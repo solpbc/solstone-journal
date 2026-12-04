@@ -388,7 +388,15 @@
       'aria-labelledby': 'ss-modal-title',
     });
     dialog.appendChild(text(doc, 'h2', null, opts.title, { id: 'ss-modal-title' }));
-    dialog.appendChild(text(doc, 'p', null, opts.body));
+    let bodyContainer = null;
+    if (Array.isArray(opts.bodyNodes)) {
+      bodyContainer = el(doc, 'div', 'ss-modal-body');
+      opts.bodyNodes.forEach((node) => { if (node) bodyContainer.appendChild(node); });
+      dialog.appendChild(bodyContainer);
+    } else {
+      bodyContainer = text(doc, 'p', null, opts.body);
+      dialog.appendChild(bodyContainer);
+    }
 
     const actions = el(doc, 'div', 'ss-act-row');
     const cancelBtn = text(doc, 'button', 'ss-btn', opts.cancelLabel || t('journal.window.sources.selective.action.cancel'), { type: 'button', 'data-modal-cancel': 'true' });
@@ -443,7 +451,55 @@
     }
     mountTarget.appendChild(wrap);
     if (typeof cancelBtn.focus === 'function') cancelBtn.focus();
-    return { close, wrap, confirmBtn, cancelBtn };
+    return { close, wrap, bodyContainer, confirmBtn, cancelBtn };
+  }
+
+  function formatDayKey(raw, timeZone) {
+    if (typeof raw !== 'string' || !raw.trim()) return '';
+    const trimmed = raw.trim();
+    let key = null;
+    const compact = /^(\d{8})$/.exec(trimmed);
+    if (compact) key = compact[1];
+    else {
+      const dashed = /^(\d{4})-(\d{2})-(\d{2})/.exec(trimmed);
+      if (dashed) key = dashed[1] + dashed[2] + dashed[3];
+    }
+    if (!key) return '';
+    if (global.JournalFormat && typeof global.JournalFormat.day === 'function') {
+      try {
+        return String(global.JournalFormat.day(key)).toLowerCase();
+      } catch (_) {}
+    }
+    const y = Number(key.slice(0, 4));
+    const m = Number(key.slice(4, 6));
+    const d = Number(key.slice(6, 8));
+    try {
+      const opts = { month: 'short', day: 'numeric', year: 'numeric', timeZone: timeZone || 'UTC' };
+      return new Intl.DateTimeFormat('en-US', opts).format(new Date(Date.UTC(y, m - 1, d, 12, 0, 0))).toLowerCase();
+    } catch (_) {
+      return `${key.slice(0, 4)}-${key.slice(4, 6)}-${key.slice(6, 8)}`;
+    }
+  }
+
+  function formatBytes(bytes) {
+    const n = Number(bytes);
+    if (!Number.isFinite(n) || n <= 0) return '0 B';
+    if (n < 1024) return Math.round(n) + ' B';
+    if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10 * 1024 ? 1 : 0) + ' KB';
+    if (n < 1024 * 1024 * 1024) {
+      const mb = n / (1024 * 1024);
+      return mb.toFixed(mb < 10 ? 1 : 0) + ' MB';
+    }
+    const gb = n / (1024 * 1024 * 1024);
+    return gb.toFixed(gb < 10 ? 2 : 1) + ' GB';
+  }
+
+  function notifyBadgesRefresh() {
+    if (typeof global.dispatchEvent === 'function' && typeof global.CustomEvent === 'function') {
+      try {
+        global.dispatchEvent(new global.CustomEvent('sol:refresh-shell-badges'));
+      } catch (_) {}
+    }
   }
 
   const frameApi = {
@@ -457,7 +513,10 @@
     },
     formatCount,
     formatShortDate,
+    formatDayKey,
+    formatBytes,
     relativeTime,
+    notifyBadgesRefresh,
     el,
     text,
     link,

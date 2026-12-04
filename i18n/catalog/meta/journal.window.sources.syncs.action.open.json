@@ -1,0 +1,21 @@
+{
+  "description": "Fallback action link label opening a sync's detail page when its status could not be loaded on /app/sources/.",
+  "context": "Journal window, sources view, journal syncs band unavailable state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3dc093b581222ed0e97ee56cff87140c127382420ccecd49580ee7f467e85957",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

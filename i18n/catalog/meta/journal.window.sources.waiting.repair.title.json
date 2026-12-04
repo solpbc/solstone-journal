@@ -1,0 +1,21 @@
+{
+  "description": "Row title in the top waiting strip on /app/sources/ for a journal sync that needs attention.",
+  "context": "Journal window, sources view, top waiting strip repair row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d3809ffcf499a7eed76ed1e8fa9d057406686960b7283add3353be35ebf731a0",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

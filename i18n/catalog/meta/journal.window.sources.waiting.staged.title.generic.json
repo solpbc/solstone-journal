@@ -1,0 +1,16 @@
+{
+  "description": "Fallback row title in the top waiting strip on /app/sources/ when a review-waiting import has no source label.",
+  "context": "Journal window, sources view, top waiting strip review row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0d227e9f89e8a8a37d57dd80864d7754753669a19441e4a08e066fc4083b6db6",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

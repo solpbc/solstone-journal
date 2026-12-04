@@ -1,0 +1,21 @@
+{
+  "description": "Footer note on a paired device card explaining where its capture toggles live when device kind is known.",
+  "context": "Journal window, sources view, paired device card footer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "kind",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "43023c386d458012ec26fbd2458c4e27e9e19b5f363369be63daf4163746fbd5",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "description": "Confirmation modal heading when disconnecting Garmin on /app/sources/garmin.",
+  "context": "Journal window, /app/sources/garmin disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d37cd674d8ad538a0afd9a75fa1508dcce8922d9fe27b071f1de974495ef482e",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "garmin",
+      "kind": "accepted-input",
+      "value": "Garmin"
+    }
+  ]
+}

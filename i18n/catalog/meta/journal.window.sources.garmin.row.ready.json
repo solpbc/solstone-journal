@@ -1,0 +1,23 @@
+{
+  "description": "Ready-to-set-up description on the Garmin sync row in /app/sources/.",
+  "context": "Journal window, sources view, Garmin sync row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4285c1e0da96c8e2570da6754ba8a1b47eb8adecc6d869f5675ae60669a95e9c",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "garmin",
+      "kind": "accepted-input",
+      "value": "Garmin"
+    }
+  ]
+}

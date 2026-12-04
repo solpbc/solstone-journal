@@ -1,0 +1,16 @@
+{
+  "description": "Row action link label to reconnect a disconnected journal sync from /app/sources/.",
+  "context": "Journal window, sources view, journal syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b3f602a4b1e60193f01cf87d147630da1564cff6eb2b05039893d18dca1d9538",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

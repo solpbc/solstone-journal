@@ -1,0 +1,23 @@
+{
+  "description": "Confirmation modal heading when disconnecting Plaud on /app/sources/plaud.",
+  "context": "Journal window, /app/sources/plaud disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c18d08dabbaff7324a3987e4efffc70f51374011a44b04a0b23e6856b47f1369",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "plaud",
+      "kind": "accepted-input",
+      "value": "Plaud"
+    }
+  ]
+}

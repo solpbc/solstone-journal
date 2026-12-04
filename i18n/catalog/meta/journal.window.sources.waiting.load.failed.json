@@ -1,0 +1,16 @@
+{
+  "description": "Degraded status message in the top strip on /app/sources/ when /app/import/api/list fails.",
+  "context": "Journal window, sources view, top waiting strip degraded state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "38be80f1138cc5191ee767506cebfa5d616ae5e3d7d3f2575ad898d2cf444b8f",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

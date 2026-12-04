@@ -1,0 +1,23 @@
+{
+  "description": "Confirmation modal heading when disconnecting Granola on /app/sources/granola.",
+  "context": "Journal window, /app/sources/granola disconnect modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "07fd2bb82a76fa58939b99ba803b1ea27de1220fd1a1c4f7adc0fb0e6c9e4701",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "granola",
+      "kind": "accepted-input",
+      "value": "Granola"
+    }
+  ]
+}

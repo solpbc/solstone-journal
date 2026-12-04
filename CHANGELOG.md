@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Granola, Plaud, and Garmin syncs now have their own pages under sources alongside email and photos, instead of living in a sync section under settings. visiting the old sync link in settings takes you to sources. sources also pins syncs that need attention, imports waiting for review, and uploads in progress at the top while any are active. paired devices now appear as cards showing only the sources each device has shared.
 - photos you import from Apple Journal exports now take their title from the entry they belong to instead of a temporary file name (photos from the new Day One import work the same way). when an entry has no title, your journal uses its opening line, or the source and date for an entry with no written text. when an entry has more than one photo, your journal numbers them. photos already in your journal keep their existing titles.
 - turning off and deleting your encrypted backup on the backup page now uses "delete" instead of "erase", and asks you to type `delete` to confirm. permanently erasing items from your journal's trash still uses "erase".
 - when a device or service supports it, your journal adds protection against future quantum computers when setting up an encrypted connection. older devices can still connect.

@@ -1,0 +1,23 @@
+{
+  "description": "Error state text on /app/sources/plaud when status fails to load.",
+  "context": "Journal window, /app/sources/plaud detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "11a92b240fc11f7b26fbb084028829a05736160b9ea6ba6075ededd5a076ffae",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "plaud",
+      "kind": "accepted-input",
+      "value": "Plaud"
+    }
+  ]
+}

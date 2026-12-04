@@ -1,0 +1,16 @@
+{
+  "description": "Action link label opening a review-waiting import from the top waiting strip on /app/sources/.",
+  "context": "Journal window, sources view, top waiting strip review row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8652aa7f9d3bf485186348ad567ddee313c6cba1f1693553cac7d45c97b933e3",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

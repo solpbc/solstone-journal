@@ -1,0 +1,23 @@
+{
+  "description": "Ready-to-set-up description on the Plaud sync row in /app/sources/.",
+  "context": "Journal window, sources view, Plaud sync row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2b55ae4f4e4f5eec4c79c0fa2dda3c43dda34223a14d1f47dca9e5a651a5b1c2",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "plaud",
+      "kind": "accepted-input",
+      "value": "Plaud"
+    }
+  ]
+}

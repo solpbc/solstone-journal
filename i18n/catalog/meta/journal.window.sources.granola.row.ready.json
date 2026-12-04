@@ -1,0 +1,23 @@
+{
+  "description": "Ready-to-set-up description on the Granola sync row in /app/sources/.",
+  "context": "Journal window, sources view, Granola sync row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b308a4c91f44c3ce81d64c6644c800ad8351c407e976eb71f2f31a741d20173d",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "granola",
+      "kind": "accepted-input",
+      "value": "Granola"
+    }
+  ]
+}

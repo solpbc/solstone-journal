@@ -1,0 +1,16 @@
+{
+  "description": "Helper line under the syncs band heading on /app/sources/.",
+  "context": "Journal window, sources view, journal syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b5a4813314751f0d794a67eb7cb805ba4cf72178a5c35eb26ca5f7c37b03ca68",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

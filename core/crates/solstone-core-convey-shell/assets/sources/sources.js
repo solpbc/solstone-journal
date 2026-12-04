@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-// A cell is the time a device last added something for that source: either an
-// upload that named it, or the device's own capture upload (one that names no
-// source, or the phone's segment upload) whose latest delivery carried it. A
-// blank cell is not a claim that the source added nothing.
+// Sources hub (`/app/sources/`) and detail-route dispatcher (`/app/sources/<slug>`).
+//
+// Shows:
+// 1. Top "waiting on you" strip (sync repairs + waiting staged reviews + active
+//    uploads; collapses completely when calm; surfaces degraded retry notice if
+//    waiting imports could not be checked).
+// 2. Device-first cards (one card per paired device with only that device's
+//    active sources and an honest app-scope note — never fake toggles).
+// 3. Folders band (when watched folders exist).
+// 4. Unified journal syncs band (Photos library when enabled, Email, Granola,
+//    Plaud, and Garmin when available on desktop) with 1-hop links into
+//    `/app/sources/<slug>`.
 
 (function (global) {
   'use strict';
@@ -14,6 +22,12 @@
 
   function t(key, args) {
     return global.JournalI18n.render(key, args || []);
+  }
+
+  function cardinal(n) {
+    return typeof global.JournalI18n.cardinalQuantity === 'function'
+      ? global.JournalI18n.cardinalQuantity(n)
+      : Number(n);
   }
 
   const COPY = {
@@ -28,10 +42,10 @@
     nothing: t('journal.window.sources.copy.nothing.nothing.added.yet'),
     error: t('journal.window.sources.copy.error.this.didn.t.load'),
     retry: t('journal.window.sources.copy.retry.try.again'),
+    devicesHeading: t('journal.window.sources.devices.heading'),
+    devicesLede: t('journal.window.sources.devices.lede'),
     syncsHeading: t('journal.window.sources.syncs.heading'),
-    syncsManage: t('journal.window.sources.syncs.manage'),
-    syncsEmpty: t('journal.window.sources.syncs.empty.hint'),
-    syncsEmptyWithGarmin: t('journal.window.sources.syncs.empty.hint.with.garmin'),
+    syncsLede: t('journal.window.sources.syncs.lede'),
     plaud: t('journal.window.sources.syncs.provider.plaud'),
     granola: t('journal.window.sources.syncs.provider.granola'),
     garmin: t('journal.window.sources.syncs.provider.garmin'),
@@ -46,10 +60,12 @@
   const SOURCES_HREF = '/app/sources/';
   const EMAIL_HREF = '/app/sources/email';
   const PHOTOS_HREF = '/app/sources/photos';
+  const GRANOLA_HREF = '/app/sources/granola';
+  const PLAUD_HREF = '/app/sources/plaud';
+  const GARMIN_HREF = '/app/sources/garmin';
   const HEALTH_HREF = '/app/health/';
   const NETWORK = '/app/network/';
   const IMPORT = '/app/import/';
-  const SYNC_SETTINGS = '/app/settings/#sync';
   const CLIENTS = '/app/network/api/clients';
   const PLAUD = '/app/settings/api/plaud';
   const GRANOLA = '/app/settings/api/granola';
@@ -57,11 +73,13 @@
   const EMAIL = '/app/sources/api/email';
   const PHOTOS = '/app/sources/photos/api/state';
   const FOLDERS = '/app/sources/api/folders';
+  const IMPORTS_WAITING = '/app/import/api/list?needs_review=1&per_page=100';
 
   const DEFAULT_SYNC = { status: 200, body: { connected: false, syncing: false } };
   const DEFAULT_GARMIN_SYNC = { status: 200, body: { available: false, connected: false, syncing: false } };
   const DEFAULT_PHOTOS_SYNC = { status: 404, body: { code: 'photos_library_disabled' } };
   const DEFAULT_FOLDERS = { status: 200, body: { folders: [] } };
+  const DEFAULT_IMPORTS = { status: 200, body: { imports: [], active_uploads: [] } };
   const DEFAULT_EMAIL_SYNC = {
     status: 200,
     body: {
@@ -95,7 +113,6 @@
     { label: t('journal.window.sources.source.or.date.unit.label.location'), keys: ['location'], carried: 'location' },
     { label: t('journal.window.sources.source.or.date.unit.label.calendar'), keys: ['calendar'] },
     { label: t('journal.window.sources.source.or.date.unit.label.camera'), keys: ['camera'] },
-    // S1 / J4 in the design system's screenshots copy file.
     { label: t('journal.window.sources.source.or.date.unit.label.screenshots'), keys: ['screenshots'] },
     { label: t('journal.window.sources.source.or.date.unit.label.photos'), keys: ['photos'] },
     { label: t('journal.window.sources.source.or.date.unit.label.folders'), keys: ['folder', 'folders'] },
@@ -103,8 +120,6 @@
   ];
 
   const NOT_ROWS = { '': true, mobile: true, 'mobile-segment': true, share: true };
-
-  // The device's own capture. Its delivery says what its latest upload carried.
   const OWN_CAPTURE = ['', 'mobile', 'mobile-segment'];
 
   const MONTHS = [
@@ -113,6 +128,9 @@
   ];
 
   function parseTime(iso) {
+    if (typeof iso === 'number' && Number.isFinite(iso)) {
+      return iso > 1e12 ? iso : iso * 1000;
+    }
     if (typeof iso !== 'string' || iso.trim() === '') return null;
     const parsed = Date.parse(iso);
     return Number.isFinite(parsed) ? parsed : null;
@@ -277,18 +295,39 @@
     return typeof entry.body.state !== 'string';
   }
 
+  function importsFailed(entry) {
+    if (!entry || entry.status !== 200) return true;
+    if (!entry.body || typeof entry.body !== 'object') return true;
+    return !Array.isArray(entry.body.imports) && !Array.isArray(entry.body.active_uploads);
+  }
+
   function syncAttention(id, data) {
     if (!data) return '';
     if (id === 'granola') {
+      if (!data.connected) return '';
       const code = typeof data.attention_code === 'string' ? data.attention_code.trim() : '';
       if (code && Object.prototype.hasOwnProperty.call(GRANOLA_ATTENTION_KEYS, code)) {
         return t(GRANOLA_ATTENTION_KEYS[code]);
       }
+      const msg = typeof data.attention === 'string' ? data.attention.trim() : '';
+      return msg;
+    }
+    if (id === 'plaud') {
+      const attention = typeof data.attention === 'string' ? data.attention.trim() : '';
+      if (attention !== '') return attention;
+      const code = typeof data.attention_code === 'string' ? data.attention_code.trim() : '';
+      if (code !== '') return t('journal.window.settings.plaud.response.storage');
+      return '';
+    }
+    if (id === 'garmin') {
+      if (!data.connected) return '';
+      const attention = typeof data.attention === 'string' ? data.attention.trim() : '';
+      if (attention !== '') return attention;
+      if (data.key_expiring_soon === true || data.attention_code === 'key_expiring') return COPY.garminExpiring;
+      return '';
     }
     const attention = typeof data.attention === 'string' ? data.attention.trim() : '';
-    if (attention !== '') return attention;
-    if (id === 'garmin' && data.key_expiring_soon === true) return COPY.garminExpiring;
-    return '';
+    return attention;
   }
 
   function unpackPayload(payload) {
@@ -301,6 +340,7 @@
         email: payload.email || DEFAULT_EMAIL_SYNC,
         photos: payload.photos || DEFAULT_PHOTOS_SYNC,
         folders: payload.folders || DEFAULT_FOLDERS,
+        imports: payload.imports || DEFAULT_IMPORTS,
       };
     }
     return {
@@ -311,6 +351,7 @@
       email: (payload && payload.email) || DEFAULT_EMAIL_SYNC,
       photos: (payload && payload.photos) || DEFAULT_PHOTOS_SYNC,
       folders: (payload && payload.folders) || DEFAULT_FOLDERS,
+      imports: (payload && payload.imports) || DEFAULT_IMPORTS,
     };
   }
 
@@ -332,17 +373,95 @@
     return node;
   }
 
-  function fillDevice(doc, box, client, rows, opts) {
-    const name = heading(client);
-    const nameNode = text(doc, box.tagName === 'ARTICLE' ? 'h2' : 'span', 'sources-name', name);
-    box.appendChild(nameNode);
-    const kind = kindWord(client);
-    if (kind) box.appendChild(text(doc, 'span', 'sources-kind', kind));
-    const mark = headingTime(client, rows);
-    if (mark.kind === 'nothing') box.appendChild(text(doc, 'span', 'sources-none', COPY.nothing));
-    if (mark.kind === 'time') {
-      box.appendChild(text(doc, 'span', 'sources-device-time', relative(mark.ms, opts.now, opts.timeZone)));
+  function emailAttentionText(data) {
+    const reason = (data && data.attention_reason) || 'password_rejected';
+    const isImapProvider = String((data && data.provider) || 'gmail').toLowerCase() === 'imap';
+    const isOAuthAccount = String((data && data.auth_mode) || '').toLowerCase() === 'oauth';
+    const isOAuthReason = isOAuthAccount
+      && (reason === 'auth_oauth_required'
+        || reason === 'oauth_required'
+        || reason === 'auth_failed'
+        || reason === 'password_rejected');
+    const isPasswordReason = !isOAuthAccount
+      && (reason === 'password_rejected'
+        || reason === 'auth_failed'
+        || reason === 'auth_app_password_required'
+        || reason === 'app_password_required'
+        || reason === 'auth_password_expired'
+        || reason === 'password_expired');
+    const gmailOffered = Boolean(data && data.gmail_sign_in_offered === true);
+    const memoryOnly = Boolean(data && data.sign_in_custody && data.sign_in_custody.tier === 'memory_only');
+    if (reason === 'gmail_sign_in_stopped') {
+      return gmailOffered
+        ? t('journal.window.sources.email.gmail.stopped.row')
+        : t('journal.window.sources.email.gmail.stopped.row.nooffer');
     }
+    if (reason === 'gmail_sign_in_needed') {
+      if (memoryOnly) {
+        return gmailOffered
+          ? t('journal.window.sources.email.gmail.needed.memory.row')
+          : t('journal.window.sources.email.gmail.needed.memory.row.nooffer');
+      }
+      return gmailOffered
+        ? t('journal.window.sources.email.gmail.needed.row')
+        : t('journal.window.sources.email.gmail.needed.row.nooffer');
+    }
+    if (reason === 'mail_sign_in_needed') {
+      return memoryOnly
+        ? t('journal.window.sources.email.imap.row.attention.needed.memory')
+        : t('journal.window.sources.email.imap.row.attention.needed');
+    }
+    if (reason === 'all_mail_hidden' || reason === 'imap_disabled') {
+      return isImapProvider
+        ? t('journal.window.sources.email.imap.row.attention.imap')
+        : t('journal.window.sources.email.row.attention.imap');
+    }
+    if (reason === 'unreachable') {
+      return isImapProvider
+        ? t('journal.window.sources.email.imap.row.attention.unreachable')
+        : t('journal.window.sources.email.row.attention.unreachable');
+    }
+    if (reason === 'sync_incomplete') {
+      return t('journal.window.sources.email.row.attention.incomplete');
+    }
+    if (isOAuthReason) return t('journal.window.sources.email.imap.row.attention.oauth');
+    if (isPasswordReason) {
+      return isImapProvider
+        ? t('journal.window.sources.email.imap.row.attention.password')
+        : t('journal.window.sources.email.row.attention.password');
+    }
+    return isImapProvider
+      ? t('journal.window.sources.email.imap.row.attention.general')
+      : t('journal.window.sources.email.row.attention.general');
+  }
+
+  function photosDeviceSummary(devices) {
+    if (!Array.isArray(devices) || devices.length === 0) return '';
+    const seen = [];
+    devices.forEach((d) => {
+      const n = d && typeof d.name === 'string' ? d.name.trim() : '';
+      if (n && seen.indexOf(n) === -1) seen.push(n);
+    });
+    return seen.join(', ');
+  }
+
+  function attentionPhotosDevice(devices) {
+    if (!Array.isArray(devices) || devices.length === 0) return '';
+    const bad = devices.filter((d) => {
+      const acc = d && d.access_state ? String(d.access_state) : '';
+      return acc === 'limited' || acc === 'denied' || acc === 'restricted';
+    });
+    return photosDeviceSummary(bad.length > 0 ? bad : devices);
+  }
+
+  function photosAttentionText(data) {
+    const substate = (data && data.substate) || '';
+    const isAlbum = substate === 'album_contract_error'
+      || (data && data.attention_reason === 'smart_album_contract_failed');
+    const attnDev = attentionPhotosDevice(data && data.devices);
+    if (isAlbum) return t('journal.window.sources.photos.row.attention.album');
+    if (attnDev) return t('journal.window.sources.photos.row.attention.access', [['device', attnDev]]);
+    return t('journal.window.sources.photos.row.attention.access.nodevice');
   }
 
   function paintSwitcher(doc, showManageDevices) {
@@ -365,8 +484,317 @@
     return header;
   }
 
+  function collectWaitingItems(unpacked, opts) {
+    const items = [];
+    const f = frame || global.SolSelectiveSync;
+
+    // 1. Sync repairs / attention
+    if (!emailFailed(unpacked.email)) {
+      const ed = unpacked.email.body;
+      if (ed.state === 'needs_attention' || ed.phase === 'needs_attention') {
+        items.push({
+          kind: 'repair',
+          id: 'email',
+          title: t('journal.window.sources.waiting.repair.title', [['source', COPY.email]]),
+          meta: emailAttentionText(ed),
+          actionLabel: t('journal.window.sources.email.row.fix'),
+          actionHref: EMAIL_HREF,
+        });
+      }
+    }
+    if (!photosHidden(unpacked.photos) && !photosFailed(unpacked.photos)) {
+      const pd = unpacked.photos.body;
+      if (pd.state === 'needs_attention') {
+        items.push({
+          kind: 'repair',
+          id: 'photos',
+          title: t('journal.window.sources.waiting.repair.title', [['source', COPY.photos]]),
+          meta: photosAttentionText(pd),
+          actionLabel: t('journal.window.sources.photos.row.open'),
+          actionHref: PHOTOS_HREF,
+        });
+      }
+    }
+    if (!syncFailed(unpacked.granola)) {
+      const gd = unpacked.granola.body;
+      const attn = syncAttention('granola', gd);
+      if (attn) {
+        items.push({
+          kind: 'repair',
+          id: 'granola',
+          title: t('journal.window.sources.waiting.repair.title', [['source', COPY.granola]]),
+          meta: attn,
+          actionLabel: gd.attention_code === 'key'
+            ? t('journal.window.sources.syncs.action.new.key')
+            : t('journal.window.sources.syncs.action.fix'),
+          actionHref: GRANOLA_HREF,
+        });
+      }
+    }
+    if (!syncFailed(unpacked.plaud)) {
+      const pld = unpacked.plaud.body;
+      const attn = syncAttention('plaud', pld);
+      if (attn) {
+        items.push({
+          kind: 'repair',
+          id: 'plaud',
+          title: t('journal.window.sources.waiting.repair.title', [['source', COPY.plaud]]),
+          meta: attn,
+          actionLabel: pld.attention_code === 'auth'
+            ? t('journal.window.sources.syncs.action.sign.in.again')
+            : t('journal.window.sources.syncs.action.fix'),
+          actionHref: PLAUD_HREF,
+        });
+      }
+    }
+    if (!garminHidden(unpacked.garmin) && !syncFailed(unpacked.garmin)) {
+      const gmd = unpacked.garmin.body;
+      const attn = syncAttention('garmin', gmd);
+      if (attn) {
+        const expiringOnly = gmd.attention_code === 'key_expiring'
+          || (!gmd.attention && gmd.key_expiring_soon === true);
+        const needsKey = expiringOnly || gmd.attention_code === 'key' || gmd.key_expiring_soon === true;
+        items.push({
+          kind: 'repair',
+          id: 'garmin',
+          title: expiringOnly
+            ? t('journal.window.sources.waiting.repair.expiring', [['source', COPY.garmin]])
+            : t('journal.window.sources.waiting.repair.title', [['source', COPY.garmin]]),
+          meta: attn,
+          actionLabel: needsKey
+            ? t('journal.window.sources.syncs.action.new.key')
+            : t('journal.window.sources.syncs.action.fix'),
+          actionHref: GARMIN_HREF,
+        });
+      }
+    }
+
+    // 2. Waiting staged bulk imports (`imports[].needs_review`)
+    const importsOk = !importsFailed(unpacked.imports);
+    if (importsOk) {
+      const rows = Array.isArray(unpacked.imports.body.imports) ? unpacked.imports.body.imports : [];
+      rows.forEach((row) => {
+        if (!row || row.needs_review !== true || !row.timestamp) return;
+        const sourceLabel = String(row.source_display || row.source_type || '').trim();
+        const title = sourceLabel
+          ? t('journal.window.sources.waiting.staged.title', [['source', sourceLabel]])
+          : t('journal.window.sources.waiting.staged.title.generic');
+        const metaParts = [];
+        const filename = String(row.filename || '').trim();
+        if (filename && filename.toLowerCase() !== sourceLabel.toLowerCase()) {
+          metaParts.push(filename);
+        }
+        const whenMs = parseTime(row.imported_at);
+        if (whenMs !== null) {
+          metaParts.push(relative(whenMs, opts.now, opts.timeZone));
+        }
+        items.push({
+          kind: 'staged',
+          id: String(row.timestamp),
+          title,
+          meta: metaParts.join(' \u00b7 '),
+          actionLabel: t('journal.window.sources.waiting.staged.action'),
+          actionHref: IMPORT + encodeURIComponent(String(row.timestamp)),
+        });
+      });
+
+      // 3. Active uploads (`active_uploads[]`)
+      const uploads = Array.isArray(unpacked.imports.body.active_uploads) ? unpacked.imports.body.active_uploads : [];
+      uploads.forEach((u) => {
+        if (!u || (u.status && u.status !== 'open')) return;
+        const name = String(u.filename || u.source_hint || '').trim() || COPY.switcherImports;
+        const phase = String(u.phase || 'sending').toLowerCase();
+        let titleKey = 'journal.window.sources.waiting.upload.sending';
+        if (phase === 'paused') titleKey = 'journal.window.sources.waiting.upload.paused';
+        else if (phase === 'checking') titleKey = 'journal.window.sources.waiting.upload.checking';
+
+        const totalBytes = Number(u.total_bytes || 0);
+        const nextOffset = Math.max(0, Number(u.next_offset || 0));
+        const metaParts = [];
+        let pct = null;
+        if (totalBytes > 0) {
+          const sentLabel = f && typeof f.formatBytes === 'function' ? f.formatBytes(Math.min(nextOffset, totalBytes)) : String(nextOffset);
+          const totalLabel = f && typeof f.formatBytes === 'function' ? f.formatBytes(totalBytes) : String(totalBytes);
+          metaParts.push(t('journal.window.sources.waiting.upload.progress', [
+            ['sent', sentLabel],
+            ['total', totalLabel],
+          ]));
+          pct = phase === 'checking'
+            ? 100
+            : Math.max(0, Math.min(100, Math.round((nextOffset / totalBytes) * 100)));
+        } else if (phase === 'checking') {
+          pct = 100;
+        }
+        const deviceNoun = String(u.device_noun || '').trim();
+        const deviceLower = deviceNoun.toLowerCase();
+        const importedVia = String(u.imported_via || '').trim().toLowerCase();
+        const isBrowser = deviceLower === 'browser'
+          || importedVia === 'web_dashboard'
+          || importedVia === 'browser';
+        const isKnownDevice = Boolean(deviceNoun) && !isBrowser;
+        if (isBrowser) {
+          metaParts.push(t('journal.window.sources.waiting.upload.from.browser'));
+        } else if (isKnownDevice) {
+          metaParts.push(t('journal.window.sources.waiting.upload.from', [['device', deviceNoun]]));
+        }
+        if (phase === 'checking' || (isKnownDevice && phase !== 'paused')) {
+          metaParts.push(t('journal.window.sources.waiting.upload.leave'));
+        }
+        items.push({
+          kind: 'upload',
+          id: String(u.upload_id || name),
+          phase,
+          pct,
+          title: t(titleKey, [['name', name]]),
+          meta: metaParts.join(' \u00b7 '),
+          actionLabel: t('journal.window.sources.waiting.upload.action'),
+          actionHref: IMPORT,
+        });
+      });
+    }
+
+    return { items, importsErrored: !importsOk };
+  }
+
+  function paintWaiting(doc, root, unpacked, opts) {
+    const collected = collectWaitingItems(unpacked, opts);
+    if (collected.items.length === 0 && !collected.importsErrored) {
+      return null;
+    }
+    const f = frame || global.SolSelectiveSync;
+    const section = el(doc, 'section', 'sources-waiting');
+    section.setAttribute('aria-labelledby', 'sources-waiting-title');
+
+    const needsOwnerAction = collected.items.some((item) => (
+      item.kind === 'repair'
+      || item.kind === 'staged'
+      || (item.kind === 'upload' && item.phase === 'paused')
+    ));
+    const headingKey = needsOwnerAction
+      ? 'journal.window.sources.waiting.heading'
+      : collected.items.length > 0
+        ? 'journal.window.sources.waiting.heading.active'
+        : 'journal.window.sources.waiting.heading.check';
+
+    const head = el(doc, 'div', 'sources-waiting-head');
+    const headCopy = el(doc, 'div', 'sources-waiting-head-copy');
+    const headingNode = text(doc, 'h2', 'sources-waiting-title', t(headingKey));
+    headingNode.setAttribute('id', 'sources-waiting-title');
+    headCopy.appendChild(headingNode);
+    if (needsOwnerAction) {
+      headCopy.appendChild(text(doc, 'p', 'sources-waiting-lede', t('journal.window.sources.waiting.lede')));
+    }
+    head.appendChild(headCopy);
+
+    if (collected.items.length > 0) {
+      const countText = t('journal.window.sources.waiting.count', [
+        ['quantity', cardinal(collected.items.length)],
+        ['count', f && typeof f.formatCount === 'function' ? f.formatCount(collected.items.length) : String(collected.items.length)],
+      ]);
+      head.appendChild(text(doc, 'span', 'sources-waiting-count', countText));
+    }
+    section.appendChild(head);
+
+    if (collected.items.length > 0) {
+      const list = el(doc, 'ul', 'sources-waiting-list');
+      collected.items.forEach((item) => {
+        const li = el(doc, 'li', 'sources-waiting-row is-' + item.kind);
+        li.setAttribute('data-waiting-kind', item.kind);
+        li.setAttribute('data-waiting-id', item.id);
+
+        const body = el(doc, 'div', 'sources-waiting-main');
+        body.appendChild(text(doc, 'strong', 'sources-waiting-item-title', item.title));
+        if (item.meta) {
+          body.appendChild(text(doc, 'span', 'sources-waiting-item-meta', item.meta));
+        }
+        if (item.kind === 'upload' && item.pct !== null) {
+          const track = el(doc, 'div', item.phase === 'paused' ? 'ss-prog-track paused' : 'ss-prog-track');
+          const fill = el(doc, 'div', 'ss-prog-fill');
+          fill.setAttribute('style', 'width:' + String(item.pct) + '%');
+          track.appendChild(fill);
+          body.appendChild(track);
+        }
+        li.appendChild(body);
+
+        const actCls = item.kind === 'repair' || item.kind === 'staged'
+          ? 'sources-waiting-action pri sources-waiting-action-' + item.id
+          : 'sources-waiting-action sources-waiting-action-' + item.id;
+        li.appendChild(link(doc, actCls, item.actionLabel, item.actionHref));
+        list.appendChild(li);
+      });
+      section.appendChild(list);
+    }
+
+    if (collected.importsErrored) {
+      const degraded = el(doc, 'div', 'sources-waiting-degraded');
+      degraded.setAttribute('role', 'status');
+      degraded.appendChild(text(doc, 'span', 'sources-waiting-degraded-text', t('journal.window.sources.waiting.load.failed')));
+      const retryBtn = text(doc, 'button', 'sources-retry-waiting', t('journal.window.sources.waiting.retry'));
+      retryBtn.setAttribute('type', 'button');
+      retryBtn.setAttribute('data-retry-waiting', 'true');
+      retryBtn.addEventListener('click', () => load(doc, root, opts, true));
+      degraded.appendChild(retryBtn);
+      section.appendChild(degraded);
+    }
+
+    return section;
+  }
+
+  function paintDeviceCard(doc, client, opts) {
+    const card = el(doc, 'article', 'sources-card sources-device');
+    const name = heading(client);
+    card.setAttribute('data-device', name);
+
+    const deviceRows = rowsFor([client]);
+    const head = el(doc, 'div', 'sources-card-head');
+    const idCol = el(doc, 'div', 'sources-card-id');
+    idCol.appendChild(text(doc, 'h3', 'sources-name', name));
+    const kind = kindWord(client);
+    if (kind) idCol.appendChild(text(doc, 'span', 'sources-kind', kind));
+    head.appendChild(idCol);
+
+    const mark = headingTime(client, deviceRows);
+    if (mark.kind === 'nothing') {
+      head.appendChild(text(doc, 'span', 'sources-none', COPY.nothing));
+    } else if (mark.kind === 'time') {
+      head.appendChild(text(doc, 'span', 'sources-device-time', relative(mark.ms, opts.now, opts.timeZone)));
+    }
+    card.appendChild(head);
+
+    if (deviceRows.length > 0) {
+      const items = el(doc, 'ul', 'sources-rows');
+      deviceRows.forEach((spec) => {
+        const parsed = sourceTime(client, spec);
+        if (parsed === null) return;
+        const item = el(doc, 'li', null);
+        item.setAttribute('data-source', spec.label);
+        item.appendChild(text(doc, 'span', 'sources-row-label', spec.label));
+        item.appendChild(text(doc, 'span', 'sources-cell', relative(parsed, opts.now, opts.timeZone)));
+        items.appendChild(item);
+      });
+      if (items.children.length > 0) {
+        card.appendChild(items);
+      }
+    }
+
+    const scopeNote = kind
+      ? t('journal.window.sources.devices.scope.kind', [['kind', kind]])
+      : t('journal.window.sources.devices.scope.generic');
+    card.appendChild(text(doc, 'p', 'sources-device-scope', scopeNote));
+    return card;
+  }
+
   function paintDevices(doc, root, clientsEntry, opts) {
     const band = el(doc, 'section', 'sources-devices-band');
+    band.setAttribute('aria-labelledby', 'sources-devices-title');
+
+    const head = el(doc, 'div', 'sources-band-head');
+    const title = text(doc, 'h2', 'sources-section-title', COPY.devicesHeading);
+    title.setAttribute('id', 'sources-devices-title');
+    head.appendChild(title);
+    head.appendChild(text(doc, 'p', 'sources-section-lede', COPY.devicesLede));
+    band.appendChild(head);
+
     const status = clientsEntry ? clientsEntry.status : 0;
     const body = clientsEntry && clientsEntry.body;
     if (failed(status, body)) {
@@ -384,67 +812,18 @@
       band.appendChild(link(doc, 'sources-pair', COPY.pair, NETWORK));
       return band;
     }
-    const rows = rowsFor(clients);
-    const cards = opts.layout === 'cards';
-    if (!cards && rows.length > 0) {
-      const table = el(doc, 'table', 'sources-matrix');
-      const head = el(doc, 'tr', null);
-      head.appendChild(el(doc, 'th', null));
-      clients.forEach((client) => {
-        const cell = el(doc, 'th', 'sources-device');
-        cell.setAttribute('data-device', heading(client));
-        fillDevice(doc, cell, client, rows, opts);
-        head.appendChild(cell);
-      });
-      const thead = el(doc, 'thead', null);
-      thead.appendChild(head);
-      table.appendChild(thead);
-      const tbody = el(doc, 'tbody', null);
-      rows.forEach((spec) => {
-        const row = el(doc, 'tr', null);
-        row.setAttribute('data-source', spec.label);
-        const label = text(doc, 'th', null, spec.label);
-        label.setAttribute('scope', 'row');
-        row.appendChild(label);
-        clients.forEach((client) => {
-          const parsed = sourceTime(client, spec);
-          const cell = text(doc, 'td', 'sources-cell', parsed === null ? '' : relative(parsed, opts.now, opts.timeZone));
-          cell.setAttribute('data-device', heading(client));
-          row.appendChild(cell);
-        });
-        tbody.appendChild(row);
-      });
-      table.appendChild(tbody);
-      band.appendChild(table);
-      return band;
-    }
-    const list = el(doc, cards ? 'div' : 'ul', cards ? 'sources-cards' : 'sources-devices');
+
+    const grid = el(doc, 'div', 'sources-cards sources-device-grid');
     clients.forEach((client) => {
-      const box = el(doc, cards ? 'article' : 'li', cards ? 'sources-card sources-device' : 'sources-device');
-      box.setAttribute('data-device', heading(client));
-      fillDevice(doc, box, client, rows, opts);
-      if (rows.length > 0) {
-        const items = el(doc, 'ul', 'sources-rows');
-        rows.forEach((spec) => {
-          const item = el(doc, 'li', null);
-          item.setAttribute('data-source', spec.label);
-          item.appendChild(text(doc, 'span', 'sources-row-label', spec.label));
-          const parsed = sourceTime(client, spec);
-          item.appendChild(text(doc, 'span', 'sources-cell', parsed === null ? '' : relative(parsed, opts.now, opts.timeZone)));
-          items.appendChild(item);
-        });
-        box.appendChild(items);
-      }
-      list.appendChild(box);
+      grid.appendChild(paintDeviceCard(doc, client, opts));
     });
-    band.appendChild(list);
+    band.appendChild(grid);
     return band;
   }
 
   function paintEmailRow(doc, emailEntry, opts) {
     const f = frame || global.SolSelectiveSync;
-    const isFailed = emailFailed(emailEntry);
-    if (isFailed) {
+    if (emailFailed(emailEntry)) {
       return f.renderSyncRow(doc, {
         id: 'email',
         name: COPY.email,
@@ -477,70 +856,12 @@
     }
 
     if (state === 'needs_attention' || phase === 'needs_attention') {
-      const reason = data.attention_reason || 'password_rejected';
-      const isImapProvider = String(data.provider || 'gmail').toLowerCase() === 'imap';
-      const isOAuthAccount = String(data.auth_mode || '').toLowerCase() === 'oauth';
-      const isOAuthReason = isOAuthAccount
-        && (reason === 'auth_oauth_required'
-          || reason === 'oauth_required'
-          || reason === 'auth_failed'
-          || reason === 'password_rejected');
-      const isPasswordReason = !isOAuthAccount
-        && (reason === 'password_rejected'
-          || reason === 'auth_failed'
-          || reason === 'auth_app_password_required'
-          || reason === 'app_password_required'
-          || reason === 'auth_password_expired'
-          || reason === 'password_expired');
-      const gmailOffered = data.gmail_sign_in_offered === true;
-      // Copy branches on the custody tier only, never on the mechanism behind it.
-      const memoryOnly = Boolean(data.sign_in_custody && data.sign_in_custody.tier === 'memory_only');
-      let statusText;
-      if (reason === 'gmail_sign_in_stopped') {
-        statusText = gmailOffered
-          ? t('journal.window.sources.email.gmail.stopped.row')
-          : t('journal.window.sources.email.gmail.stopped.row.nooffer');
-      } else if (reason === 'gmail_sign_in_needed') {
-        if (memoryOnly) {
-          statusText = gmailOffered
-            ? t('journal.window.sources.email.gmail.needed.memory.row')
-            : t('journal.window.sources.email.gmail.needed.memory.row.nooffer');
-        } else {
-          statusText = gmailOffered
-            ? t('journal.window.sources.email.gmail.needed.row')
-            : t('journal.window.sources.email.gmail.needed.row.nooffer');
-        }
-      } else if (reason === 'mail_sign_in_needed') {
-        statusText = memoryOnly
-          ? t('journal.window.sources.email.imap.row.attention.needed.memory')
-          : t('journal.window.sources.email.imap.row.attention.needed');
-      } else if (reason === 'all_mail_hidden' || reason === 'imap_disabled') {
-        statusText = isImapProvider
-          ? t('journal.window.sources.email.imap.row.attention.imap')
-          : t('journal.window.sources.email.row.attention.imap');
-      } else if (reason === 'unreachable') {
-        statusText = isImapProvider
-          ? t('journal.window.sources.email.imap.row.attention.unreachable')
-          : t('journal.window.sources.email.row.attention.unreachable');
-      } else if (reason === 'sync_incomplete') {
-        statusText = t('journal.window.sources.email.row.attention.incomplete');
-      } else if (isOAuthReason) {
-        statusText = t('journal.window.sources.email.imap.row.attention.oauth');
-      } else if (isPasswordReason) {
-        statusText = isImapProvider
-          ? t('journal.window.sources.email.imap.row.attention.password')
-          : t('journal.window.sources.email.row.attention.password');
-      } else {
-        statusText = isImapProvider
-          ? t('journal.window.sources.email.imap.row.attention.general')
-          : t('journal.window.sources.email.row.attention.general');
-      }
       return f.renderSyncRow(doc, {
         id: 'email',
         name: COPY.email,
         subtitle: account,
         state: 'needs_attention',
-        statusText,
+        statusText: emailAttentionText(data),
         actionLabel: t('journal.window.sources.email.row.fix'),
         actionHref: EMAIL_HREF,
         actionTone: 'attn',
@@ -624,7 +945,6 @@
       });
     }
 
-    // Steady `on` state
     const parts = [
       t('journal.window.sources.email.row.in.journal', [['count', f.formatCount(acc.in_journal || 0)]]),
     ];
@@ -671,25 +991,6 @@
     ['screenshots', 'journal.window.sources.photos.reason.screenshots'],
     ['noise', 'journal.window.sources.photos.reason.noise'],
   ];
-
-  function photosDeviceSummary(devices) {
-    if (!Array.isArray(devices) || devices.length === 0) return '';
-    const seen = [];
-    devices.forEach((d) => {
-      const n = d && typeof d.name === 'string' ? d.name.trim() : '';
-      if (n && seen.indexOf(n) === -1) seen.push(n);
-    });
-    return seen.join(', ');
-  }
-
-  function attentionPhotosDevice(devices) {
-    if (!Array.isArray(devices) || devices.length === 0) return '';
-    const bad = devices.filter((d) => {
-      const acc = d && d.access_state ? String(d.access_state) : '';
-      return acc === 'limited' || acc === 'denied' || acc === 'restricted';
-    });
-    return photosDeviceSummary(bad.length > 0 ? bad : devices);
-  }
 
   function latestPhotosDeviceTime(devices, field) {
     if (!Array.isArray(devices)) return null;
@@ -761,23 +1062,12 @@
     }
 
     if (topState === 'needs_attention') {
-      const isAlbum = substate === 'album_contract_error'
-        || data.attention_reason === 'smart_album_contract_failed';
-      const attnDev = attentionPhotosDevice(data.devices);
-      let statusText;
-      if (isAlbum) {
-        statusText = t('journal.window.sources.photos.row.attention.album');
-      } else if (attnDev) {
-        statusText = t('journal.window.sources.photos.row.attention.access', [['device', attnDev]]);
-      } else {
-        statusText = t('journal.window.sources.photos.row.attention.access.nodevice');
-      }
       return f.renderSyncRow(doc, {
         id: 'photos',
         name: COPY.photos,
         subtitle: dev,
         state: 'needs_attention',
-        statusText: statusText,
+        statusText: photosAttentionText(data),
         actionLabel: t('journal.window.sources.photos.row.open'),
         actionHref: PHOTOS_HREF,
         actionTone: 'attn',
@@ -816,13 +1106,13 @@
           [
             ['checked', f.formatCount(checked)],
             ['total', f.formatCount(total)],
-          ]
+          ],
         );
       } else {
         statusText = t(
           hasActiveChoice
             ? 'journal.window.sources.photos.row.scanning.rescan.empty'
-            : 'journal.window.sources.photos.row.scanning.empty'
+            : 'journal.window.sources.photos.row.scanning.empty',
         );
       }
       return f.renderSyncRow(doc, {
@@ -924,7 +1214,6 @@
       });
     }
 
-    // Steady `on` state
     const inJournal = Number(prog.in_journal || 0);
     const parts = [
       t('journal.window.sources.photos.row.in.journal', [
@@ -968,96 +1257,276 @@
     });
   }
 
+  function paintGranolaRow(doc, granolaEntry, opts) {
+    const f = frame || global.SolSelectiveSync;
+    if (syncFailed(granolaEntry)) {
+      return f.renderSyncRow(doc, {
+        id: 'granola',
+        name: COPY.granola,
+        state: 'unavailable',
+        unavailable: true,
+        statusText: COPY.syncUnavailable,
+        actionLabel: t('journal.window.sources.syncs.action.open', [['source', COPY.granola]]),
+        actionHref: GRANOLA_HREF,
+      });
+    }
+    const data = granolaEntry.body;
+    const meetings = Number(data.meetings || 0);
+    if (!data.connected) {
+      if (meetings > 0) {
+        return f.renderSyncRow(doc, {
+          id: 'granola',
+          name: COPY.granola,
+          state: 'off',
+          statusText: t('journal.window.sources.granola.row.off', [
+            ['quantity', cardinal(meetings)],
+            ['count', f.formatCount(meetings)],
+          ]),
+          actionLabel: t('journal.window.sources.syncs.action.reconnect'),
+          actionHref: GRANOLA_HREF,
+        });
+      }
+      return f.renderSyncRow(doc, {
+        id: 'granola',
+        name: COPY.granola,
+        state: 'ready_to_set_up',
+        statusText: t('journal.window.sources.granola.row.ready'),
+        actionLabel: t('journal.window.sources.syncs.action.connect'),
+        actionHref: GRANOLA_HREF,
+      });
+    }
+
+    const attn = syncAttention('granola', data);
+    if (attn) {
+      return f.renderSyncRow(doc, {
+        id: 'granola',
+        name: COPY.granola,
+        state: 'needs_attention',
+        statusText: attn,
+        actionLabel: data.attention_code === 'key'
+          ? t('journal.window.sources.syncs.action.new.key')
+          : t('journal.window.sources.syncs.action.fix'),
+        actionHref: GRANOLA_HREF,
+        actionTone: 'attn',
+      });
+    }
+
+    const parts = [];
+    const addedMs = parseTime(data.last_added);
+    parts.push(addedMs !== null
+      ? t('journal.window.sources.syncs.last.added', [['when', relative(addedMs, opts.now, opts.timeZone)]])
+      : COPY.nothing);
+    if (data.syncing === true) {
+      parts.push(COPY.syncSyncing);
+    } else {
+      const checkedMs = parseTime(data.last_sync);
+      if (checkedMs !== null) {
+        parts.push(t('journal.window.sources.syncs.last.checked', [['when', relative(checkedMs, opts.now, opts.timeZone)]]));
+      }
+    }
+
+    const rowState = !data.last_sync ? 'setting_up' : 'on';
+    return f.renderSyncRow(doc, {
+      id: 'granola',
+      name: COPY.granola,
+      state: rowState,
+      statusText: parts.join(' \u00b7 '),
+      actionLabel: t('journal.window.sources.syncs.action.manage'),
+      actionHref: GRANOLA_HREF,
+    });
+  }
+
+  function paintPlaudRow(doc, plaudEntry, opts) {
+    const f = frame || global.SolSelectiveSync;
+    if (syncFailed(plaudEntry)) {
+      return f.renderSyncRow(doc, {
+        id: 'plaud',
+        name: COPY.plaud,
+        state: 'unavailable',
+        unavailable: true,
+        statusText: COPY.syncUnavailable,
+        actionLabel: t('journal.window.sources.syncs.action.open', [['source', COPY.plaud]]),
+        actionHref: PLAUD_HREF,
+      });
+    }
+    const data = plaudEntry.body;
+    const subtitle = data.connected && data.account_label ? data.account_label : '';
+    const recordings = Number(data.recordings || 0);
+
+    // Check attention BEFORE `!connected` so unreadable credentials (`connected: false, attention_code: 'storage'`)
+    // stay aligned with `/api/shell/badges`, `"waiting on you"`, and `/app/sources/plaud`.
+    const attn = syncAttention('plaud', data);
+    if (attn) {
+      return f.renderSyncRow(doc, {
+        id: 'plaud',
+        name: COPY.plaud,
+        subtitle,
+        state: 'needs_attention',
+        statusText: attn,
+        actionLabel: data.attention_code === 'auth'
+          ? t('journal.window.sources.syncs.action.sign.in.again')
+          : t('journal.window.sources.syncs.action.fix'),
+        actionHref: PLAUD_HREF,
+        actionTone: 'attn',
+      });
+    }
+
+    if (!data.connected) {
+      if (recordings > 0) {
+        return f.renderSyncRow(doc, {
+          id: 'plaud',
+          name: COPY.plaud,
+          state: 'off',
+          statusText: t('journal.window.sources.plaud.row.off', [
+            ['quantity', cardinal(recordings)],
+            ['count', f.formatCount(recordings)],
+          ]),
+          actionLabel: t('journal.window.sources.syncs.action.reconnect'),
+          actionHref: PLAUD_HREF,
+        });
+      }
+      return f.renderSyncRow(doc, {
+        id: 'plaud',
+        name: COPY.plaud,
+        state: 'ready_to_set_up',
+        statusText: t('journal.window.sources.plaud.row.ready'),
+        actionLabel: t('journal.window.sources.syncs.action.connect'),
+        actionHref: PLAUD_HREF,
+      });
+    }
+
+    const parts = [];
+    const addedMs = parseTime(data.last_added);
+    parts.push(addedMs !== null
+      ? t('journal.window.sources.syncs.last.added', [['when', relative(addedMs, opts.now, opts.timeZone)]])
+      : COPY.nothing);
+    if (data.syncing === true) {
+      parts.push(COPY.syncSyncing);
+    } else if (data.enabled === false) {
+      parts.push(COPY.syncPaused);
+    } else {
+      const checkedMs = parseTime(data.last_sync);
+      if (checkedMs !== null) {
+        parts.push(t('journal.window.sources.syncs.last.checked', [['when', relative(checkedMs, opts.now, opts.timeZone)]]));
+      }
+    }
+
+    const rowState = data.enabled === false ? 'paused' : 'on';
+    return f.renderSyncRow(doc, {
+      id: 'plaud',
+      name: COPY.plaud,
+      subtitle,
+      state: rowState,
+      statusText: parts.join(' \u00b7 '),
+      actionLabel: t('journal.window.sources.syncs.action.manage'),
+      actionHref: PLAUD_HREF,
+    });
+  }
+
+  function paintGarminRow(doc, garminEntry, opts) {
+    if (garminHidden(garminEntry)) return null;
+    const f = frame || global.SolSelectiveSync;
+    if (syncFailed(garminEntry)) {
+      return f.renderSyncRow(doc, {
+        id: 'garmin',
+        name: COPY.garmin,
+        state: 'unavailable',
+        unavailable: true,
+        statusText: COPY.syncUnavailable,
+        actionLabel: t('journal.window.sources.syncs.action.open', [['source', COPY.garmin]]),
+        actionHref: GARMIN_HREF,
+      });
+    }
+    const data = garminEntry.body;
+    const days = Number(data.days_covered || 0);
+    const hasKept = days > 0 || Number(data.workouts || 0) > 0 || (Array.isArray(data.runs) && data.runs.length > 0);
+    if (!data.connected) {
+      if (hasKept) {
+        return f.renderSyncRow(doc, {
+          id: 'garmin',
+          name: COPY.garmin,
+          state: 'off',
+          statusText: days > 0
+            ? t('journal.window.sources.garmin.row.off', [['quantity', cardinal(days)], ['count', f.formatCount(days)]])
+            : t('journal.window.sources.garmin.row.off.none'),
+          actionLabel: t('journal.window.sources.syncs.action.reconnect'),
+          actionHref: GARMIN_HREF,
+        });
+      }
+      return f.renderSyncRow(doc, {
+        id: 'garmin',
+        name: COPY.garmin,
+        state: 'ready_to_set_up',
+        statusText: t('journal.window.sources.garmin.row.ready'),
+        actionLabel: t('journal.window.sources.syncs.action.connect'),
+        actionHref: GARMIN_HREF,
+      });
+    }
+
+    const attn = syncAttention('garmin', data);
+    if (attn) {
+      const needsKey = data.attention_code === 'key'
+        || data.attention_code === 'key_expiring'
+        || data.key_expiring_soon === true;
+      return f.renderSyncRow(doc, {
+        id: 'garmin',
+        name: COPY.garmin,
+        state: 'needs_attention',
+        statusText: attn,
+        actionLabel: needsKey
+          ? t('journal.window.sources.syncs.action.new.key')
+          : t('journal.window.sources.syncs.action.fix'),
+        actionHref: GARMIN_HREF,
+        actionTone: 'attn',
+      });
+    }
+
+    const parts = [];
+    const addedMs = parseTime(data.last_added);
+    parts.push(addedMs !== null
+      ? t('journal.window.sources.syncs.last.added', [['when', relative(addedMs, opts.now, opts.timeZone)]])
+      : COPY.nothing);
+    if (data.syncing === true) {
+      parts.push(COPY.syncSyncing);
+    } else {
+      const checkedMs = parseTime(data.last_sync);
+      if (checkedMs !== null) {
+        parts.push(t('journal.window.sources.syncs.last.checked', [['when', relative(checkedMs, opts.now, opts.timeZone)]]));
+      }
+    }
+
+    const rowState = !data.last_sync ? 'setting_up' : 'on';
+    return f.renderSyncRow(doc, {
+      id: 'garmin',
+      name: COPY.garmin,
+      state: rowState,
+      statusText: parts.join(' \u00b7 '),
+      actionLabel: t('journal.window.sources.syncs.action.manage'),
+      actionHref: GARMIN_HREF,
+    });
+  }
+
   function paintSyncs(doc, plaudEntry, granolaEntry, garminEntry, emailEntry, photosEntry, clientsEntry, opts) {
     const section = el(doc, 'section', 'sources-syncs');
-    const head = el(doc, 'div', 'sources-syncs-head');
-    head.appendChild(text(doc, 'h2', 'sources-syncs-title', COPY.syncsHeading));
-    head.appendChild(link(doc, 'sources-syncs-manage', COPY.syncsManage, SYNC_SETTINGS));
+    section.setAttribute('aria-labelledby', 'sources-syncs-title');
+
+    const head = el(doc, 'div', 'sources-band-head');
+    const title = text(doc, 'h2', 'sources-syncs-title', COPY.syncsHeading);
+    title.setAttribute('id', 'sources-syncs-title');
+    head.appendChild(title);
+    head.appendChild(text(doc, 'p', 'sources-section-lede', COPY.syncsLede));
     section.appendChild(head);
 
-    const plaudFailed = syncFailed(plaudEntry);
-    const granolaFailed = syncFailed(granolaEntry);
-    const garminAvailable = !garminHidden(garminEntry);
-    const garminFailed = garminAvailable && syncFailed(garminEntry);
-    const plaudConnected = !plaudFailed && plaudEntry.body.connected === true;
-    const granolaConnected = !granolaFailed && granolaEntry.body.connected === true;
-    const garminConnected = garminAvailable && !garminFailed && garminEntry.body.connected === true;
-
     const list = el(doc, 'ul', 'sources-sync-list');
-
-    // Selective-sync sources on the shared frame (Photos when enabled; Email).
     const photosRow = paintPhotosRow(doc, photosEntry, clientsEntry, opts);
     if (photosRow) list.appendChild(photosRow);
     list.appendChild(paintEmailRow(doc, emailEntry, opts));
+    list.appendChild(paintGranolaRow(doc, granolaEntry, opts));
+    list.appendChild(paintPlaudRow(doc, plaudEntry, opts));
+    const garminRow = paintGarminRow(doc, garminEntry, opts);
+    if (garminRow) list.appendChild(garminRow);
 
-    const providers = [
-      ['plaud', COPY.plaud, plaudEntry, plaudFailed, plaudConnected],
-      ['granola', COPY.granola, granolaEntry, granolaFailed, granolaConnected],
-    ];
-    if (garminAvailable) {
-      providers.push(['garmin', COPY.garmin, garminEntry, garminFailed, garminConnected]);
-    }
-    providers.forEach((spec) => {
-      const id = spec[0];
-      const providerName = spec[1];
-      const entry = spec[2];
-      const isFailed = spec[3];
-      const isConnected = spec[4];
-      if (!isFailed && !isConnected) return;
-
-      const row = el(doc, 'li', isFailed ? 'sources-sync-row sources-sync-unavailable' : 'sources-sync-row');
-      row.setAttribute('data-sync', id);
-
-      if (isFailed) {
-        const unavailable = el(doc, 'a', 'sources-sync-link sources-sync-unavailable-' + id);
-        unavailable.setAttribute('href', SYNC_SETTINGS);
-        unavailable.appendChild(text(doc, 'strong', 'sources-sync-name', providerName));
-        unavailable.appendChild(text(doc, 'span', 'sources-sync-sep', ' \u00b7 '));
-        unavailable.appendChild(text(doc, 'span', 'sources-sync-status', COPY.syncUnavailable));
-        row.appendChild(unavailable);
-        list.appendChild(row);
-        return;
-      }
-
-      const data = entry.body;
-      const main = el(doc, 'div', 'sources-sync-main');
-      const primary = el(doc, 'span', 'sources-sync-primary');
-      primary.appendChild(text(doc, 'strong', 'sources-sync-name', providerName));
-      primary.appendChild(text(doc, 'span', 'sources-sync-sep', ' \u00b7 '));
-      const addedMs = parseTime(data.last_added);
-      const primaryWords = addedMs !== null
-        ? t('journal.window.sources.syncs.last.added', [['when', relative(addedMs, opts.now, opts.timeZone)]])
-        : COPY.nothing;
-      primary.appendChild(text(doc, 'span', 'sources-sync-status', primaryWords));
-      main.appendChild(primary);
-
-      let secondaryWords = '';
-      if (data.syncing === true) {
-        secondaryWords = COPY.syncSyncing;
-      } else if (id === 'plaud' && data.enabled === false) {
-        secondaryWords = COPY.syncPaused;
-      } else {
-        const checkedMs = parseTime(data.last_sync);
-        if (checkedMs !== null) {
-          secondaryWords = t('journal.window.sources.syncs.last.checked', [['when', relative(checkedMs, opts.now, opts.timeZone)]]);
-        }
-      }
-      if (secondaryWords !== '') {
-        main.appendChild(text(doc, 'span', 'sources-sync-secondary', secondaryWords));
-      }
-      row.appendChild(main);
-
-      const attentionWords = syncAttention(id, data);
-      if (attentionWords !== '') {
-        row.appendChild(link(doc, 'sources-sync-attention sources-sync-attention-' + id, attentionWords, SYNC_SETTINGS));
-      }
-      list.appendChild(row);
-    });
     section.appendChild(list);
-
-    if (!plaudFailed && !granolaFailed && !garminFailed && !plaudConnected && !granolaConnected && !garminConnected) {
-      section.appendChild(text(doc, 'p', 'sources-syncs-empty', garminAvailable ? COPY.syncsEmptyWithGarmin : COPY.syncsEmpty));
-    }
     return section;
   }
 
@@ -1217,35 +1686,35 @@
     return section;
   }
 
-  // The controls a draw makes. A redraw takes out whichever one held focus,
-  // so focus goes to the same control drawn again, or else to the view's
-  // root, which ships with the page and is never redrawn.
   const CONTROLS = [
     'sources-retry',
+    'sources-retry-waiting',
     'sources-manage',
     'sources-pair',
     'sources-current',
     'sources-import',
     'sources-folder-browse',
     'sources-folder-status',
-    'sources-syncs-manage',
     'sources-sync-action-photos',
     'sources-sync-unavailable-photos',
     'sources-sync-action-email',
     'sources-sync-unavailable-email',
-    'sources-sync-unavailable-plaud',
+    'sources-sync-action-granola',
     'sources-sync-unavailable-granola',
+    'sources-sync-action-plaud',
+    'sources-sync-unavailable-plaud',
+    'sources-sync-action-garmin',
     'sources-sync-unavailable-garmin',
-    'sources-sync-attention-plaud',
-    'sources-sync-attention-granola',
-    'sources-sync-attention-garmin',
   ];
 
   function focusedControl(doc, root) {
     const active = doc.activeElement;
     if (!active || active === root || !root.contains(active)) return active === root ? 'root' : null;
-    const name = CONTROLS.find((value) => (active.className || '').split(/\s+/).indexOf(value) !== -1);
-    return name || 'root';
+    const classes = (active.className || '').split(/\s+/);
+    const name = CONTROLS.find((value) => classes.indexOf(value) !== -1);
+    if (name) return name;
+    const waitingCls = classes.find((c) => c.startsWith('sources-waiting-action-'));
+    return waitingCls || 'root';
   }
 
   function refocus(doc, root, held) {
@@ -1268,13 +1737,14 @@
     const clientsOk = !failed(clientsEntry ? clientsEntry.status : 0, clientsEntry && clientsEntry.body);
     const hasPairedDevices = clientsOk && clientsEntry.body.clients.length > 0;
     root.appendChild(paintSwitcher(doc, hasPairedDevices));
+    const waitingStrip = paintWaiting(doc, root, unpacked, opts);
+    if (waitingStrip) root.appendChild(waitingStrip);
     root.appendChild(paintDevices(doc, root, clientsEntry, opts));
     const foldersBand = paintFolders(doc, unpacked.folders, opts);
     if (foldersBand) root.appendChild(foldersBand);
     root.appendChild(paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.email, unpacked.photos, clientsEntry, opts));
   }
 
-  // The state a drawn payload reports as the view's readiness.
   function readiness(clientsEntry) {
     if (failed(clientsEntry.status, clientsEntry.body)) return 'error';
     return clientsEntry.body.clients.length === 0 ? 'empty' : 'content';
@@ -1291,75 +1761,60 @@
       const body = await response.json();
       if (ended()) return null;
       return { status: status, body: body };
-    } catch (error) {
+    } catch (_) {
       return ended() ? null : { status: 0, body: null };
     }
   }
 
-  // A view that has gone draws nothing: `opts.ended` says so, after the read
-  // and after its body, since either can answer once the view is gone.
   async function load(doc, root, opts, isRetry) {
     const ended = () => typeof opts.ended === 'function' && opts.ended();
     const prev = isRetry ? opts.last : null;
+    const needClients = !prev || !prev.clients || failed(prev.clients.status, prev.clients.body);
     const needPlaud = !prev || !prev.plaud || syncFailed(prev.plaud);
     const needGranola = !prev || !prev.granola || syncFailed(prev.granola);
     const needGarmin = !prev || !prev.garmin || (!garminHidden(prev.garmin) && syncFailed(prev.garmin));
     const needEmail = !prev || !prev.email || emailFailed(prev.email);
     const needPhotos = !prev || !prev.photos || (!photosHidden(prev.photos) && photosFailed(prev.photos));
     const needFolders = !prev || !prev.folders || (prev.folders.status !== 200 && prev.folders.status !== 404);
+    const needImports = !prev || !prev.imports || importsFailed(prev.imports);
     const results = await Promise.all([
-      fetchEndpoint(opts.fetch, CLIENTS, ended),
+      needClients ? fetchEndpoint(opts.fetch, CLIENTS, ended) : Promise.resolve(prev.clients),
       needPlaud ? fetchEndpoint(opts.fetch, PLAUD, ended) : Promise.resolve(prev.plaud),
       needGranola ? fetchEndpoint(opts.fetch, GRANOLA, ended) : Promise.resolve(prev.granola),
       needGarmin ? fetchEndpoint(opts.fetch, GARMIN, ended) : Promise.resolve(prev.garmin),
       needEmail ? fetchEndpoint(opts.fetch, EMAIL, ended) : Promise.resolve(prev.email),
       needPhotos ? fetchEndpoint(opts.fetch, PHOTOS, ended) : Promise.resolve(prev.photos),
       needFolders ? fetchEndpoint(opts.fetch, FOLDERS, ended) : Promise.resolve(prev.folders),
+      needImports ? fetchEndpoint(opts.fetch, IMPORTS_WAITING, ended) : Promise.resolve(prev.imports),
     ]);
-    if (ended() || !results[0] || !results[1] || !results[2] || !results[3] || !results[4] || !results[5] || !results[6]) return null;
-    const clients = results[0];
-    const plaud = results[1];
-    const granola = results[2];
-    const garmin = results[3];
-    const email = results[4];
-    const photos = results[5];
-    const folders = results[6];
+    if (ended() || results.some((r) => !r)) return null;
     const payload = {
-      status: clients.status,
-      body: clients.body,
-      clients: clients,
-      plaud: plaud,
-      granola: granola,
-      garmin: garmin,
-      email: email,
-      photos: photos,
-      folders: folders,
+      status: results[0].status,
+      body: results[0].body,
+      clients: results[0],
+      plaud: results[1],
+      granola: results[2],
+      garmin: results[3],
+      email: results[4],
+      photos: results[5],
+      folders: results[6],
+      imports: results[7],
     };
     opts.last = payload;
     render(doc, root, payload, opts);
-    // The view's first draw is its readiness; a retry draws again, quietly.
     if (typeof opts.ready === 'function' && !opts.reported) {
       opts.reported = true;
-      opts.ready(readiness(clients));
+      opts.ready(readiness(results[0]));
     }
     return payload;
   }
 
-  function stateFor(media, fetchFn) {
+  function stateFor(fetchFn) {
     return {
       now: Date.now(),
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
-      layout: media.matches ? 'cards' : 'wide',
       fetch: fetchFn,
       last: null,
-    };
-  }
-
-  function onLayout(doc, root, media, state) {
-    return () => {
-      state.layout = media.matches ? 'cards' : 'wide';
-      state.now = Date.now();
-      if (state.last) render(doc, root, state.last, state);
     };
   }
 
@@ -1373,9 +1828,6 @@
     }
   }
 
-  // Sources on the view contract. Delegates `/app/sources/<source>` subpaths
-  // to registered selective-sync detail views (`SolSelectiveSync`), and draws
-  // the `/app/sources/` overview otherwise.
   function mount(ctx) {
     const doc = global.document;
     const root = doc.getElementById('sources-root');
@@ -1389,11 +1841,9 @@
         return detail.mount(ctx, root, sharedFrame);
       }
     }
-    const media = global.matchMedia('(max-width: 700px)');
-    const state = stateFor(media, ctx.fetch);
+    const state = stateFor(ctx.fetch);
     state.ended = () => ctx.disposed;
     state.ready = ctx.ready;
-    ctx.on(media, 'change', onLayout(doc, root, media, state));
     load(doc, root, state, false).catch((error) => {
       if (!ctx.disposed) global.logError?.(error, { context: 'sources' });
     });

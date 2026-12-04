@@ -23,7 +23,10 @@ const GARMIN = '/app/settings/api/garmin';
 const EMAIL = '/app/sources/api/email';
 const PHOTOS = '/app/sources/photos/api/state';
 const FOLDERS = '/app/sources/api/folders';
-const FIRST_READS = [CLIENTS, PLAUD, GRANOLA, GARMIN, EMAIL, PHOTOS, FOLDERS];
+const IMPORTS = '/app/import/api/list?needs_review=1&per_page=100';
+const PLAUD_SYNC = '/app/settings/api/sync';
+const PLAUD_KEEP = '/app/import/api/keep-originals';
+const FIRST_READS = [CLIENTS, PLAUD, GRANOLA, GARMIN, EMAIL, PHOTOS, FOLDERS, IMPORTS];
 
 let cases = 0;
 async function test(name, fn) {
@@ -92,6 +95,11 @@ class Element extends Target {
     this.attrs = new Map();
     this.childNodes = [];
     this.parentNode = null;
+    this.style = {};
+    this.value = '';
+    this.checked = false;
+    this.disabled = false;
+    this.hidden = false;
   }
   get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
   get className() { return this.getAttribute('class') || ''; }
@@ -170,6 +178,7 @@ function makeDocument() {
   const doc = new Target();
   doc.title = 'sources - journal';
   doc.createElement = (tag) => new Element(doc, tag);
+  doc.createTextNode = (text) => new TextNode(text);
   doc.documentElement = new Element(doc, 'html');
   doc.body = new Element(doc, 'body');
   doc.documentElement.appendChild(doc.body);
@@ -290,6 +299,15 @@ function makePage(env, { wide = true, withApi = false } = {}) {
     loadPhotosScript() {
       vm.runInContext(env.photosScript, context, { filename: 'photos_source.js' });
     },
+    loadGranolaScript() {
+      vm.runInContext(env.granolaScript, context, { filename: 'granola_source.js' });
+    },
+    loadPlaudScript() {
+      vm.runInContext(env.plaudScript, context, { filename: 'plaud_source.js' });
+    },
+    loadGarminScript() {
+      vm.runInContext(env.garminScript, context, { filename: 'garmin_source.js' });
+    },
     async mount() {
       page.ready = [];
       page.view = await window.SolViews.mount('sources', { reportReady: (s) => page.ready.push(s) });
@@ -306,6 +324,7 @@ function makePage(env, { wide = true, withApi = false } = {}) {
       email = [200, { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }],
       photos = [404, { code: 'photos_library_disabled' }],
       folders = [200, { folders: [] }],
+      imports = [200, { imports: [], active_uploads: [] }],
     } = {}) {
       calls.filter((c) => c.url === PLAUD && !c.settled).forEach((c) => c.answer(plaud[0], plaud[1]));
       calls.filter((c) => c.url === GRANOLA && !c.settled).forEach((c) => c.answer(granola[0], granola[1]));
@@ -313,6 +332,7 @@ function makePage(env, { wide = true, withApi = false } = {}) {
       calls.filter((c) => c.url === EMAIL && !c.settled).forEach((c) => c.answer(email[0], email[1]));
       calls.filter((c) => c.url === PHOTOS && !c.settled).forEach((c) => c.answer(photos[0], photos[1]));
       calls.filter((c) => c.url === FOLDERS && !c.settled).forEach((c) => c.answer(folders[0], folders[1]));
+      calls.filter((c) => c.url === IMPORTS && !c.settled).forEach((c) => c.answer(imports[0], imports[1]));
     },
     last: () => calls.filter((c) => c.url === CLIENTS && c.method === 'GET').slice(-1)[0],
     leave() {
@@ -358,14 +378,20 @@ module.exports = async function sourcesContractCases(manifestDir) {
   const frameScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/selective_sync_frame.js'), 'utf8');
   const emailScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/email_source.js'), 'utf8');
   const photosScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/photos_source.js'), 'utf8');
+  const granolaScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/granola_source.js'), 'utf8');
+  const plaudScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/plaud_source.js'), 'utf8');
+  const garminScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/garmin_source.js'), 'utf8');
   const script = fs.readFileSync(path.join(manifestDir, 'assets/sources/sources.js'), 'utf8');
-  const env = { manifestDir, frameScript, emailScript, photosScript, script, workspace };
+  const env = { manifestDir, frameScript, emailScript, photosScript, granolaScript, plaudScript, garminScript, script, workspace };
 
   await test('the fragment declares the contract and its first reads', async () => {
     assert.ok(workspace.includes('<!-- view-contract -->'), 'the view-contract marker');
     assert.ok(workspace.includes(`<!-- first-read: /app/sources/ -> ${FIRST_READS.join(' ')} -->`), 'the first reads');
     assert.ok(workspace.includes(`<!-- first-read: /app/sources/email -> ${EMAIL} -->`), 'the email detail first read');
     assert.ok(workspace.includes(`<!-- first-read: /app/sources/photos -> ${PHOTOS} -->`), 'the photos detail first read');
+    assert.ok(workspace.includes(`<!-- first-read: /app/sources/granola -> ${GRANOLA} -->`), 'the granola detail first read');
+    assert.ok(workspace.includes(`<!-- first-read: /app/sources/plaud -> ${PLAUD} ${PLAUD_SYNC} ${PLAUD_KEEP} -->`), 'the plaud detail first reads');
+    assert.ok(workspace.includes(`<!-- first-read: /app/sources/garmin -> ${GARMIN} -->`), 'the garmin detail first read');
   });
 
   await test('the script only registers: nothing reads, draws, listens or times at load', async () => {
@@ -382,7 +408,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.strictEqual(p.window.SolViews.registered('sources'), true, 'it registers');
   });
 
-  await test('a mount reads clients and syncs once through the store, draws them and reports content', async () => {
+  await test('a mount reads clients, syncs, folders, and pending imports once through the store, draws device cards and reports content', async () => {
     const p = await boot(env);
     assert.strictEqual(p.reads().length, 1, 'one clients read');
     assert.strictEqual(p.readsOf(PLAUD).length, 1, 'one plaud read');
@@ -390,14 +416,17 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.strictEqual(p.readsOf(GARMIN).length, 1, 'one garmin read');
     assert.strictEqual(p.readsOf(EMAIL).length, 1, 'one email read');
     assert.strictEqual(p.readsOf(PHOTOS).length, 1, 'one photos read');
+    assert.strictEqual(p.readsOf(FOLDERS).length, 1, 'one folders read');
+    assert.strictEqual(p.readsOf(IMPORTS).length, 1, 'one imports read');
     assert.ok(p.reads()[0].url === CLIENTS, 'of the clients, by its absolute address');
-    assert.ok(p.media.query === '(max-width: 700px)', 'the layout query');
-    assert.strictEqual(p.media.listenerCount(), 1, 'one media listener');
+    assert.strictEqual(p.media.listenerCount(), 0, 'device cards need no matchMedia layout listener');
     p.reads()[0].answer(200, { clients: [device('studio', 5)] });
     p.answerSyncs();
     await settle();
-    assert.ok(p.root().querySelector('table') !== null, 'the wide table is drawn');
+    assert.strictEqual(p.root().querySelector('table'), null, 'no sparse matrix table is drawn');
+    assert.strictEqual(p.root().querySelectorAll('article.sources-device').length, 1, 'one device card is drawn');
     assert.ok(p.root().querySelector('.sources-syncs') !== null, 'the syncs section is drawn');
+    assert.strictEqual(p.root().querySelector('.sources-waiting'), null, 'waiting strip collapses when calm');
     assert.deepStrictEqual(p.ready, ['content'], 'ready as content');
     assert.strictEqual(p.errors.length, 0, 'no error');
   });
@@ -419,16 +448,15 @@ module.exports = async function sourcesContractCases(manifestDir) {
     });
   }
 
-  await test('the phone layout draws cards, and a layout change redraws in place', async () => {
-    const p = await boot(env, { wide: false });
-    p.reads()[0].answer(200, { clients: [device('studio', 5), device('phone', 8)] });
-    p.answerSyncs();
-    await settle();
-    assert.strictEqual(p.root().querySelectorAll('article').length, 2, 'one card each');
-    p.media.matches = false;
-    p.media.fire({ type: 'change' });
-    assert.ok(p.root().querySelector('table') !== null, 'the wide table after the change');
-    assert.strictEqual(p.reads().length, 1, 'a redraw reads nothing');
+  await test('devices render as per-device cards across desktop and mobile without any table', async () => {
+    for (const wide of [true, false]) {
+      const p = await boot(env, { wide });
+      p.reads()[0].answer(200, { clients: [device('studio', 5), device('phone', 8)] });
+      p.answerSyncs();
+      await settle();
+      assert.strictEqual(p.root().querySelector('table'), null, `no table (wide=${wide})`);
+      assert.strictEqual(p.root().querySelectorAll('article.sources-device').length, 2, `one card each (wide=${wide})`);
+    }
   });
 
   await test('dispose leaves no listener, timer, read or global, and a second mount in the same document works', async () => {
@@ -444,12 +472,10 @@ module.exports = async function sourcesContractCases(manifestDir) {
     p.leave();
     await settle();
     assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
-    assert.strictEqual(p.media.listenerCount(), 0, 'the media listener is gone');
+    assert.strictEqual(p.media.listenerCount(), 0, 'no media listener');
     assert.strictEqual(p.window.listenerCount() + p.doc.listenerCount(), 0, 'no listener stays');
     assert.strictEqual(p.timers.size, 0, 'no timer stays');
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global stays');
-    p.media.fire({ type: 'change' });
-    assert.ok(p.doc.getElementById('home') !== null, 'a layout change after leaving draws nothing');
     // Again, in the same document.
     p.place();
     await p.mount();
@@ -457,15 +483,14 @@ module.exports = async function sourcesContractCases(manifestDir) {
     p.reads()[1].answer(200, { clients: [device('studio', 5)] });
     p.answerSyncs();
     await settle();
-    assert.ok(p.root().querySelector('table') !== null, 'and draws');
-    assert.strictEqual(p.media.listenerCount(), 1, 'one media listener, not two');
+    assert.strictEqual(p.root().querySelectorAll('article.sources-device').length, 1, 'and draws');
     assert.deepStrictEqual(p.ready, ['content']);
   });
 
   await test('leaving while the reads are out aborts them, and their late answers draw nothing', async () => {
     const p = await boot(env);
     const allCalls = [...p.calls];
-    assert.strictEqual(allCalls.length, FIRST_READS.length, 'six reads in flight');
+    assert.strictEqual(allCalls.length, FIRST_READS.length, 'all first reads in flight');
     const root = p.root();
     p.leave();
     await settle();
@@ -498,23 +523,14 @@ module.exports = async function sourcesContractCases(manifestDir) {
   await test('a mount that throws part-way takes back what it added, and a second try mounts clean', async () => {
     const p = makePage(env);
     p.loadScript();
-    p.place();
-    const good = p.window.matchMedia;
-    p.window.matchMedia = () => {
-      const list = good('(max-width: 700px)');
-      list.addEventListener = () => { throw new Error('no listener here'); };
-      return list;
-    };
     let threw = false;
     try { await p.mount(); } catch (_) { threw = true; }
-    assert.ok(threw, 'the mount throws');
+    assert.ok(threw, 'the mount throws without root');
     assert.strictEqual(p.window.SolViews.current(), null, 'nothing is mounted');
     assert.strictEqual(p.calls.length, 0, 'it read nothing');
-    p.media.addEventListener = Target.prototype.addEventListener;
-    p.window.matchMedia = good;
+    p.place();
     await p.mount();
     assert.strictEqual(p.reads().length, 1, 'the second try reads');
-    assert.strictEqual(p.media.listenerCount(), 1, 'and listens once');
   });
 
   await test('"try again" makes a read of its own: never the early read that answered, nor one from an earlier arrival', async () => {
@@ -538,6 +554,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
         [ORIGIN + EMAIL]: mkEarly({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }),
         [ORIGIN + PHOTOS]: mkEarly({ source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} }),
         [ORIGIN + FOLDERS]: mkEarly({ folders: [] }),
+        [ORIGIN + IMPORTS]: mkEarly({ imports: [], active_uploads: [] }),
       },
     };
     p.loadScript();
@@ -551,7 +568,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.strictEqual(p.reads().length, 1, '"try again" asks the journal');
     p.reads()[0].answer(200, { clients: [device('studio', 5)] });
     await settle();
-    assert.ok(p.root().querySelector('table') !== null, 'and draws its own answer');
+    assert.strictEqual(p.root().querySelectorAll('article.sources-device').length, 1, 'and draws its own answer');
     // An arrival after that one: no early read is left to take.
     p.leave();
     await settle();
@@ -566,7 +583,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.ok(p.reads()[2] !== p.reads()[1], 'a new request, not the answered one');
   });
 
-  // ---- focus, after a retry and a redraw
+  // ---- focus, after a retry
 
   await test('"try again" that fails again keeps focus on "try again"; one that draws devices puts it on the view', async () => {
     const p = await boot(env);
@@ -589,44 +606,21 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.deepStrictEqual(p.ready, ['error'], 'readiness is the first load\'s');
   });
 
-  await test('a layout redraw with a link focused keeps focus on that link', async () => {
+  await test('waiting strip retry refetches failed pending imports and collapses once calm', async () => {
     const p = await boot(env);
     p.reads()[0].answer(200, { clients: [device('studio', 5)] });
-    p.answerSyncs();
+    p.answerSyncs({ imports: [503, { error: 'unavailable' }] });
     await settle();
-    p.root().querySelector('.sources-manage').focus();
-    p.media.matches = true;
-    p.media.fire({ type: 'change' });
-    focusIsSomewhere(p, 'after the redraw');
-    const link = p.root().querySelector('.sources-manage');
-    assert.ok(p.doc.activeElement === link, `focus on the new "manage devices" (it is on ${tagOf(p.doc.activeElement)})`);
-    assert.strictEqual(p.root().querySelectorAll('article').length, 1, 'drawn as cards');
-  });
-
-  await test('a layout redraw with the import link focused keeps focus on that link', async () => {
-    const p = await boot(env);
-    p.reads()[0].answer(200, { clients: [] });
-    p.answerSyncs();
+    let retry = p.root().querySelector('[data-retry-waiting]');
+    assert.ok(retry !== null, 'degraded retry button shown when imports list fails');
+    retry.focus();
+    retry.click();
+    assert.strictEqual(p.readsOf(IMPORTS).length, 2, 'retry refetches pending imports');
+    assert.strictEqual(p.reads().length, 1, 'retry skips healthy clients read');
+    p.readsOf(IMPORTS)[1].answer(200, { imports: [], active_uploads: [] });
     await settle();
-    p.root().querySelector('.sources-import').focus();
-    p.media.matches = true;
-    p.media.fire({ type: 'change' });
-    focusIsSomewhere(p, 'after the redraw');
-    const link = p.root().querySelector('.sources-import');
-    assert.ok(p.doc.activeElement === link, `focus on the new import link (it is on ${tagOf(p.doc.activeElement)})`);
-  });
-
-  await test('a layout redraw leaves focus outside the view where it is', async () => {
-    const p = await boot(env);
-    p.reads()[0].answer(200, { clients: [] });
-    p.answerSyncs();
-    await settle();
-    const outside = p.doc.createElement('button');
-    p.doc.body.appendChild(outside);
-    outside.focus();
-    p.media.matches = true;
-    p.media.fire({ type: 'change' });
-    assert.ok(p.doc.activeElement === outside, `focus stays outside (it is on ${tagOf(p.doc.activeElement)})`);
+    assert.strictEqual(p.root().querySelector('.sources-waiting'), null, 'waiting strip collapses cleanly after recovery');
+    focusIsSomewhere(p, 'after waiting retry collapses');
   });
 
   await test('/app/sources/email mounts through the shared selective-sync frame and disposes cleanly', async () => {
@@ -694,6 +688,114 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await settle();
     assert.deepStrictEqual(p.ready, ['content'], 'photos detail reports content');
     assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while scanning');
+    const view = p.view;
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
+    assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
+  await test('/app/sources/granola mounts through the shared selective-sync frame and disposes cleanly', async () => {
+    const p = makePage(env);
+    p.window.location.href = ORIGIN + '/app/sources/granola';
+    p.window.location.pathname = '/app/sources/granola';
+    p.place();
+    const keys = p.windowKeys();
+    p.loadGranolaScript();
+    p.loadScript();
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global added when loading granola detail + sources');
+    await p.mount();
+    assert.strictEqual(p.readsOf(GRANOLA).length, 1, 'one granola status read');
+    assert.strictEqual(p.reads().length, 0, 'does not read clients on granola detail route');
+    p.readsOf(GRANOLA)[0].answer(200, {
+      connected: true,
+      syncing: true,
+      meetings: 4,
+      last_sync: '2026-11-25T21:00:00Z',
+      last_added: '2026-11-25T20:00:00Z',
+      attention: null,
+      attention_code: null,
+    });
+    await settle();
+    assert.deepStrictEqual(p.ready, ['content'], 'granola detail reports content');
+    assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while syncing');
+    const view = p.view;
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
+    assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
+  await test('/app/sources/plaud mounts through the shared selective-sync frame with all three first reads and disposes cleanly', async () => {
+    const p = makePage(env);
+    p.window.location.href = ORIGIN + '/app/sources/plaud';
+    p.window.location.pathname = '/app/sources/plaud';
+    p.place();
+    const keys = p.windowKeys();
+    p.loadPlaudScript();
+    p.loadScript();
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global added when loading plaud detail + sources');
+    await p.mount();
+    assert.strictEqual(p.readsOf(PLAUD).length, 1, 'one plaud status read');
+    assert.strictEqual(p.readsOf(PLAUD_SYNC).length, 1, 'one sync prefs read');
+    assert.strictEqual(p.readsOf(PLAUD_KEEP).length, 1, 'one keep-originals read');
+    assert.strictEqual(p.reads().length, 0, 'does not read clients on plaud detail route');
+    p.readsOf(PLAUD)[0].answer(200, {
+      connected: true,
+      enabled: true,
+      syncing: true,
+      recordings: 7,
+      account_label: 'Alex',
+      last_sync: '2026-11-25T21:00:00Z',
+      last_added: '2026-11-25T20:00:00Z',
+      attention: null,
+      attention_code: null,
+    });
+    p.readsOf(PLAUD_SYNC)[0].answer(200, { plaud: { available: true, enabled: true } });
+    p.readsOf(PLAUD_KEEP)[0].answer(200, { keep_originals: { plaud: true } });
+    await settle();
+    assert.deepStrictEqual(p.ready, ['content'], 'plaud detail reports content');
+    assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while syncing');
+    const view = p.view;
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
+    assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
+  await test('/app/sources/garmin mounts through the shared selective-sync frame and disposes cleanly', async () => {
+    const p = makePage(env);
+    p.window.location.href = ORIGIN + '/app/sources/garmin';
+    p.window.location.pathname = '/app/sources/garmin';
+    p.place();
+    const keys = p.windowKeys();
+    p.loadGarminScript();
+    p.loadScript();
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global added when loading garmin detail + sources');
+    await p.mount();
+    assert.strictEqual(p.readsOf(GARMIN).length, 1, 'one garmin status read');
+    assert.strictEqual(p.reads().length, 0, 'does not read clients on garmin detail route');
+    p.readsOf(GARMIN)[0].answer(200, {
+      available: true,
+      connected: true,
+      syncing: true,
+      key_expires_on: '2027-06-01',
+      key_expiring_soon: false,
+      last_sync: '2026-11-25T21:00:00Z',
+      last_added: '2026-11-25T20:00:00Z',
+      attention: null,
+      attention_code: null,
+      days_covered: 12,
+      workouts: 3,
+      backfill: { complete: false, reached_day: '20261110' },
+      runs: [],
+    });
+    await settle();
+    assert.deepStrictEqual(p.ready, ['content'], 'garmin detail reports content');
+    assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while syncing');
     const view = p.view;
     p.leave();
     await settle();

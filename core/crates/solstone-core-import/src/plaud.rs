@@ -131,6 +131,28 @@ pub struct PlaudStatus {
     pub attention_code: Option<String>,
 }
 
+/// Fast non-blocking attention check used by shell badges. Mirrors
+/// `status(journal_root, false).attention_code.is_some()` without scanning
+/// recorded files or schedules.
+#[must_use]
+pub fn needs_attention(journal_root: &Path) -> bool {
+    match load_credential_file(journal_root, &service_id()) {
+        LoadResult::Unreadable => return true,
+        LoadResult::Absent => return false,
+        LoadResult::Present(doc) if doc.tokens.is_none() => return false,
+        LoadResult::Present(_) => {}
+    }
+    match read_sync_state(journal_root, BackendName::Plaud) {
+        SyncStateRead::Unreadable { .. } => true,
+        SyncStateRead::Absent => false,
+        SyncStateRead::Loaded(state) => state
+            .root()
+            .get("last_error_code")
+            .and_then(Value::as_str)
+            .is_some_and(|code| !code.trim().is_empty()),
+    }
+}
+
 /// Build the token-free Plaud status snapshot from credential, schedule, and sync state files.
 #[must_use]
 pub fn status(journal_root: &Path, syncing_hint: bool) -> PlaudStatus {

@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation feedback after saving a Plaud preference toggle on /app/sources/plaud.",
+  "context": "Journal window, /app/sources/plaud detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a97a917055065f496322e5e863ee8258abd4206d3b4b9d7f6fdad6643025b18",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

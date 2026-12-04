@@ -1,0 +1,21 @@
+{
+  "description": "Row title in the top waiting strip on /app/sources/ for a sync whose API key expires soon.",
+  "context": "Journal window, sources view, top waiting strip repair row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c613488c9f9f4dda6e9d6eaf74fbc3704771f756e60c489fff4c08fdc038c049",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

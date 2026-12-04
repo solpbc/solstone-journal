@@ -28353,3 +28353,125 @@ journal.window.import.daylio.review.omit = { $count ->
     [one] { $count } entry to leave out.
    *[other] { $count } entries to leave out.
 }
+
+journal.window.sources.devices.heading = devices
+
+journal.window.sources.devices.lede = each device shows only the sources it has shared.
+
+journal.window.sources.devices.scope.kind = change what's shared in the solstone app on your { $kind }.
+
+journal.window.sources.devices.scope.generic = change what's shared in the solstone app on that device.
+
+journal.window.sources.waiting.heading = waiting on you
+
+journal.window.sources.waiting.heading.active = in progress
+
+journal.window.sources.waiting.heading.check = imports
+
+journal.window.sources.waiting.lede = syncs that need attention, imports waiting for review, and uploads in progress.
+
+journal.window.sources.waiting.count = {
+        $quantity ->
+            [one] 1 item
+           *[other] { $count } items
+    }
+
+journal.window.sources.waiting.load.failed = couldn't check pending imports right now.
+
+journal.window.sources.waiting.retry = try again
+
+journal.window.sources.waiting.repair.title = { $source } needs attention
+
+journal.window.sources.waiting.repair.expiring = { $source } key expires soon
+
+journal.window.sources.waiting.staged.title = { $source } import waiting for review
+
+journal.window.sources.waiting.staged.title.generic = import waiting for review
+
+journal.window.sources.waiting.staged.action = review import
+
+journal.window.sources.waiting.upload.sending = uploading { $name }
+
+journal.window.sources.waiting.upload.paused = paused upload: { $name }
+
+journal.window.sources.waiting.upload.checking = checking { $name }
+
+journal.window.sources.waiting.upload.progress = { $sent } of { $total }
+
+journal.window.sources.waiting.upload.from = from your { $device }
+
+journal.window.sources.waiting.upload.from.browser = from a browser
+
+journal.window.sources.waiting.upload.leave = you can leave this page
+
+journal.window.sources.waiting.upload.action = open imports
+
+journal.window.sources.syncs.lede = connections that bring items into your journal.
+
+journal.window.sources.syncs.action.connect = connect
+
+journal.window.sources.syncs.action.manage = manage
+
+journal.window.sources.syncs.action.reconnect = reconnect
+
+journal.window.sources.syncs.action.fix = fix
+
+journal.window.sources.syncs.action.new.key = use a new key
+
+journal.window.sources.syncs.action.sign.in.again = sign in again
+
+journal.window.sources.syncs.action.open = open { $source }
+
+journal.window.sources.granola.row.ready = connect with a { $granola } personal API key to bring meetings into your journal.
+
+journal.window.sources.granola.row.off = {
+        $quantity ->
+            [one] disconnected. 1 meeting already in your journal stays.
+           *[other] disconnected. { $count } meetings already in your journal stay.
+    }
+
+journal.window.sources.granola.load.failed = couldn't load { $granola } status. try again.
+
+journal.window.sources.granola.disconnect.modal.title = disconnect { $granola }?
+
+journal.window.sources.granola.disconnect.modal.body = this removes your { $granola } API key and stops future checks. meetings already in your journal stay.
+
+journal.window.sources.plaud.row.ready = sign in with { $plaud } to bring recordings into your journal.
+
+journal.window.sources.plaud.row.off = {
+        $quantity ->
+            [one] disconnected. 1 recording already in your journal stays.
+           *[other] disconnected. { $count } recordings already in your journal stay.
+    }
+
+journal.window.sources.plaud.load.failed = couldn't load { $plaud } status. try again.
+
+journal.window.sources.plaud.settings.load.failed = couldn't load sync preferences. try again before changing these toggles.
+
+journal.window.sources.plaud.toggle.saved = saved.
+
+journal.window.sources.plaud.toggle.failed = couldn't save that change. try again.
+
+journal.window.sources.plaud.disconnect.modal.title = disconnect { $plaud }?
+
+journal.window.sources.plaud.disconnect.modal.body = this clears your { $plaud } sign-in and stops future checks. recordings already in your journal stay.
+
+journal.window.sources.garmin.row.ready = connect with a { $garmin } Personal API key to bring workouts, sleep, and body data into your journal.
+
+journal.window.sources.garmin.row.off = {
+        $quantity ->
+            [one] disconnected. 1 day of { $garmin } data already in your journal stays.
+           *[other] disconnected. { $count } days of { $garmin } data already in your journal stay.
+    }
+
+journal.window.sources.garmin.row.off.none = disconnected.
+
+journal.window.sources.garmin.load.failed = couldn't load { $garmin } status. try again.
+
+journal.window.sources.garmin.expires.note = if you enter the date you chose on { $garmin_connect }, your journal shows a notice here a week ahead. otherwise it still shows one during the last 24 hours.
+
+journal.window.sources.garmin.runs.preview.failed = couldn't load what this sync run added. try again.
+
+journal.window.sources.garmin.disconnect.modal.title = disconnect { $garmin }?
+
+journal.window.sources.garmin.disconnect.modal.body = this removes your { $garmin } key and stops new data from coming in. everything already in your journal stays.

@@ -1,0 +1,16 @@
+{
+  "description": "Row action link label to open a connected journal sync's detail page from /app/sources/.",
+  "context": "Journal window, sources view, journal syncs band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c3cda47e16702960d9a8cf9bb12eee713d406914917e06e1892bb3e5f49d17e",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

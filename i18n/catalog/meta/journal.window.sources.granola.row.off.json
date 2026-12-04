@@ -1,0 +1,30 @@
+{
+  "description": "Disconnected summary on the Granola sync row in /app/sources/ when meetings were previously imported.",
+  "context": "Journal window, sources view, Granola sync row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "1d178b38b85810125e03ea1be6b3fd0fcb6be9765ed1c609c09bf4a3820b9109",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

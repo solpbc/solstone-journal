@@ -1,0 +1,16 @@
+{
+  "description": "Action link label opening /app/import/ from an active upload row on /app/sources/.",
+  "context": "Journal window, sources view, top waiting strip upload row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c6205e6ac3c46861826cf4658ea92929d4d043d88b7c42fd8953cdc1bb942dd6",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

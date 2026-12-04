@@ -245,6 +245,23 @@ fn key(root: &Path) -> Result<Option<String>, Error> {
         .and_then(Value::as_str)
         .map(str::to_owned))
 }
+/// Fast non-blocking attention check used by shell badges. Returns true when
+/// Granola is connected and either recorded an attention error or its state
+/// file is unreadable; returns false when disconnected.
+#[must_use]
+pub fn needs_attention(root: &Path) -> bool {
+    let Ok(Some(_)) = key(root) else {
+        return false;
+    };
+    match state(root) {
+        Ok(state) => state
+            .error
+            .as_deref()
+            .is_some_and(|message| !message.trim().is_empty()),
+        Err(_) => true,
+    }
+}
+
 /// Does not return the credential or remote meeting content.
 pub fn status(root: &Path) -> Result<Value, Error> {
     let state = state(root)?;

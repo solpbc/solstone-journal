@@ -1,0 +1,23 @@
+{
+  "description": "Error state text on /app/sources/granola when status fails to load.",
+  "context": "Journal window, /app/sources/granola detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "832378f50429e6f3205aeca1af3c8d94241db81f794418161349ea8a8a88da52",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "granola",
+      "kind": "accepted-input",
+      "value": "Granola"
+    }
+  ]
+}

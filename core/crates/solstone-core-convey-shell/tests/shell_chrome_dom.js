@@ -2654,6 +2654,12 @@ asyncCase('status_pane publishes sol:shell-badges and honors uncertain Home live
 
   harness.chrome.setHomeBadgeDelta(null);
   assert.strictEqual(harness.chrome.getBadge('home'), null);
+
+  // Explicit badge refresh event re-fetches /api/shell/badges immediately.
+  const beforeCount = badgeEvents.length;
+  harness.window.dispatchEvent(new harness.window.CustomEvent('sol:refresh-shell-badges'));
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(badgeEvents.length, beforeCount + 1, 'sol:refresh-shell-badges triggers immediate badge refresh');
 });
 
 function dashboardLockHarness(cold = false, options = {}) {

@@ -1,0 +1,16 @@
+{
+  "description": "Row action link label to fix a journal sync needing attention from /app/sources/.",
+  "context": "Journal window, sources view, journal syncs band and waiting strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5c34453adf15834e3b7df14d3fa78d0011f6ad4d28820c6088d25e527adb1322",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

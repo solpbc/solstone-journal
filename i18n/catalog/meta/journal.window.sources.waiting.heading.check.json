@@ -1,0 +1,16 @@
+{
+  "description": "Heading for the top strip on /app/sources/ when pending imports could not be checked and no other waiting items exist.",
+  "context": "Journal window, sources view, top waiting strip degraded state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c7c373c73fdb79e2f1c885d0e177187d25aae9c08da421e91d9a4b35e0f3cfdf",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -584,6 +584,38 @@ pub fn record_sync_failure(
     save_state(root, &state)
 }
 
+/// Fast non-blocking attention check used by shell badges at a caller-supplied
+/// clock. Reads only config, state, and token cache — never traverses
+/// `imports/` or `chronicle/`.
+#[must_use]
+pub fn needs_attention_at(root: &Path, available: bool, now: Timestamp) -> bool {
+    if !available {
+        return false;
+    }
+    let Ok(Some(saved_key)) = key(root) else {
+        return false;
+    };
+    let state = match read_state(root) {
+        Ok(state) => state,
+        Err(_) => return true,
+    };
+    if state
+        .attention_code
+        .as_deref()
+        .is_some_and(|code| !code.trim().is_empty())
+    {
+        return true;
+    }
+    let expires_on = key_expires_on(root).ok().flatten();
+    is_key_expiring_soon_at(root, Some(&saved_key), expires_on.as_deref(), now)
+}
+
+/// Fast non-blocking attention check using the current wall clock.
+#[must_use]
+pub fn needs_attention(root: &Path, available: bool) -> bool {
+    needs_attention_at(root, available, Timestamp::now())
+}
+
 /// Compute Garmin's current status without reading any `body.jsonl` payloads
 /// or exposing credentials.
 pub fn status(
@@ -599,8 +631,13 @@ pub fn status(
         None
     };
     let state = read_state(root)?;
-    let key_expiring_soon =
-        connected && is_key_expiring_soon(root, saved_key.as_deref(), expires_on.as_deref());
+    let key_expiring_soon = connected
+        && is_key_expiring_soon_at(
+            root,
+            saved_key.as_deref(),
+            expires_on.as_deref(),
+            Timestamp::now(),
+        );
     let attention_code = if !connected {
         None
     } else if state.attention_code.is_some() {
@@ -629,7 +666,12 @@ pub fn status(
     })
 }
 
-fn is_key_expiring_soon(root: &Path, saved_key: Option<&str>, expires_on: Option<&str>) -> bool {
+fn is_key_expiring_soon_at(
+    root: &Path,
+    saved_key: Option<&str>,
+    expires_on: Option<&str>,
+    now: Timestamp,
+) -> bool {
     if let Some(saved_key) = saved_key {
         let digest = key_sha256(saved_key);
         if read_token_cache(root)
@@ -641,7 +683,7 @@ fn is_key_expiring_soon(root: &Path, saved_key: Option<&str>, expires_on: Option
     if let Some(expiry) = expires_on
         && let Ok(expiry_date) = Date::strptime("%Y-%m-%d", expiry)
     {
-        let today = jiff::tz::Offset::UTC.to_datetime(Timestamp::now()).date();
+        let today = jiff::tz::Offset::UTC.to_datetime(now).date();
         if let Ok(warning_start) =
             expiry_date.checked_sub(Span::new().days(KEY_EXPIRY_WARNING_DAYS))
             && today >= warning_start
@@ -980,5 +1022,60 @@ mod tests {
             Some("key")
         );
         assert!(paused_for_key_error(root.path()));
+    }
+
+    #[test]
+    fn needs_attention_at_respects_availability_clock_corrupt_state_and_skips_traversal() {
+        let root = tempfile::tempdir().unwrap();
+        fs::create_dir_all(root.path().join("config")).unwrap();
+        fs::create_dir_all(root.path().join("imports")).unwrap();
+        fs::write(root.path().join("config/journal.json"), "{}").unwrap();
+        let now: Timestamp = "2026-12-04T12:00:00Z".parse().unwrap();
+
+        // Disconnected with corrupt state file -> false.
+        fs::write(root.path().join(STATE_REL), b"{corrupt").unwrap();
+        assert!(!needs_attention_at(root.path(), true, now));
+
+        // Connected with corrupt state file -> true when available, false when unavailable.
+        set_key(
+            root.path(),
+            Some("GCDC_secret_attention_key"),
+            Some("2027-06-01"),
+        )
+        .unwrap();
+        fs::write(root.path().join(STATE_REL), b"{corrupt").unwrap();
+        assert!(needs_attention_at(root.path(), true, now));
+        assert!(!needs_attention_at(root.path(), false, now));
+
+        // Clean state, far expiry -> false, even with corrupt import manifest & chronicle files.
+        save_state(root.path(), &SourceState::default()).unwrap();
+        fs::create_dir_all(root.path().join("imports/20261204_090000")).unwrap();
+        fs::write(
+            root.path().join("imports/20261204_090000/manifest.json"),
+            b"{corrupt",
+        )
+        .unwrap();
+        fs::create_dir_all(
+            root.path()
+                .join("chronicle/20261204/import.garmin/000000_86400"),
+        )
+        .unwrap();
+        fs::write(
+            root.path()
+                .join("chronicle/20261204/import.garmin/000000_86400/body.jsonl"),
+            b"{corrupt",
+        )
+        .unwrap();
+        assert!(!needs_attention_at(root.path(), true, now));
+
+        // Expiry within KEY_EXPIRY_WARNING_DAYS of `now` -> true when available, false when not.
+        set_key(
+            root.path(),
+            Some("GCDC_secret_attention_key"),
+            Some("2026-12-08"),
+        )
+        .unwrap();
+        assert!(needs_attention_at(root.path(), true, now));
+        assert!(!needs_attention_at(root.path(), false, now));
     }
 }

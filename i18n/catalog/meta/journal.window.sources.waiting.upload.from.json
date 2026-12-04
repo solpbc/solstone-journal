@@ -1,0 +1,21 @@
+{
+  "description": "Origin device fragment on a paired-device upload row in the top strip on /app/sources/.",
+  "context": "Journal window, sources view, top waiting strip upload row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "5b2d74a860adc14a1d3516f3c24c890b1d78f08802ab4f5dcc0539ac6e7118eb",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

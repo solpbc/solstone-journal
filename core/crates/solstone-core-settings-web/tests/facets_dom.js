@@ -1226,7 +1226,7 @@ async function testCase(name, fn) {
     assert.ok(notifRow.querySelector('.sapp-open').textContent.trim().length > 0, 'the card carries an action label');
   });
 
-  await testCase('Settings retires empty API-keys tab and uses OAuth sign-in on Sync for Plaud', async () => {
+  await testCase('Settings retires empty API-keys and Sync tabs (moved to /app/sources/)', async () => {
     const harness = createHarness();
     assert.strictEqual(
       harness.document.getElementById('tab-apikeys'),
@@ -1243,21 +1243,26 @@ async function testCase(name, fn) {
       null,
       'legacy PLAUD_ACCESS_TOKEN input is retired'
     );
-    const plaudCard = harness.document.getElementById('plaudSyncCard');
-    assert.ok(plaudCard, 'Plaud card lives in Settings -> Sync');
-    assert.ok(
-      harness.document.getElementById('plaudSignIn'),
-      'Plaud card exposes Sign in with Plaud'
+    assert.strictEqual(
+      harness.document.getElementById('tab-sync'),
+      null,
+      'Sync tab is retired into /app/sources/'
     );
-    assert.ok(
-      !plaudCard.textContent.includes("open your browser's console"),
-      'Plaud card never instructs opening browser devtools'
+    assert.strictEqual(
+      harness.document.getElementById('section-sync'),
+      null,
+      'Sync section is retired into /app/sources/'
+    );
+    assert.strictEqual(
+      harness.document.getElementById('plaudSyncCard'),
+      null,
+      'Plaud card moved out of Settings into /app/sources/plaud'
     );
   });
 
-  await testCase('G3-21 transcription/vision/sync show an explicit loading state', async () => {
+  await testCase('G3-21 transcription/vision show an explicit loading state', async () => {
     const harness = createHarness();
-    for (const id of ['transcriptionLoadState', 'visionLoadState', 'syncLoadState']) {
+    for (const id of ['transcriptionLoadState', 'visionLoadState']) {
       assert.strictEqual(
         harness.document.getElementById(id).textContent,
         'loading settings…',

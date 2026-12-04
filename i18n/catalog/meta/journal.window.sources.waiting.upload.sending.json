@@ -1,0 +1,21 @@
+{
+  "description": "Row title in the top strip on /app/sources/ for an upload currently sending.",
+  "context": "Journal window, sources view, top waiting strip upload row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b9db8e506e3683996f153c7b0546c8dc8db3ed164ecd2f3538bf929b93cf051e",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

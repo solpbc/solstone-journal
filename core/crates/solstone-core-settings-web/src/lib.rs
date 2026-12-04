@@ -21,13 +21,19 @@ pub use email::needs_attention as email_needs_attention;
 pub use email::start_sign_in_holder;
 mod facets;
 mod garmin;
+pub use garmin::{
+    GARMIN_AVAILABLE, needs_attention as garmin_needs_attention,
+    needs_attention_at as garmin_needs_attention_at,
+};
 mod granola;
+pub use granola::needs_attention as granola_needs_attention;
 mod http;
 mod icons;
 mod keys;
 mod logs;
 mod owner_voice;
 mod plaud;
+pub use plaud::needs_attention as plaud_needs_attention;
 mod processing;
 mod request_body;
 mod retention;

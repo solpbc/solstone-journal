@@ -1,0 +1,16 @@
+{
+  "description": "Helper line under the waiting on you strip heading on /app/sources/.",
+  "context": "Journal window, sources view, top waiting strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dc94aaa085397401aa802720da67b276f6b1e8df1bdb0840ec6123ba797708ab",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

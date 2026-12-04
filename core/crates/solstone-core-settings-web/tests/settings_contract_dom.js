@@ -1070,26 +1070,26 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.strictEqual(p.errors.length, 0);
   });
 
-  await test('the Granola follow stops when settings goes, its read cut, and the next mount follows again', async () => {
-    const p = makePage(env, '/app/settings/#sync', { answers: journal({ '/app/settings/api/granola': { configured: true, syncing: true } }) });
-    p.loadScripts();
-    p.place();
-    const view = await p.mount();
-    assert.ok(view.ctx.held().timeouts >= 1, 'the follow is a timer of the view');
-    const granolaReads = () => p.reads('/app/settings/api/granola').length;
-    const before = granolaReads();
-    p.clock.advance(2000);
+  await test('retired #sync and #section-sync redirect to /app/sources/ before reading settings state', async () => {
+    for (const hash of ['#sync', '#section-sync']) {
+      const p = makePage(env, `/app/settings/${hash}`);
+      p.statuses.push([(call) => call.url === '/app/settings/api/state', 500]);
+      p.loadScripts();
+      p.place();
+      await p.mount();
+      assert.deepStrictEqual(p.loads, [ORIGIN + '/app/sources/'], `${hash} replaces to /app/sources/`);
+      assert.strictEqual(p.reads('/app/settings/api/').length, 0, `${hash} makes zero settings API reads before redirecting`);
+      assert.strictEqual(p.byId('tab-sync'), null, 'sync tab is gone');
+      assert.strictEqual(p.byId('section-sync'), null, 'sync section is gone');
+      assert.strictEqual(p.byId('emailSyncPointer'), null, 'email sync pointer is gone');
+      assert.strictEqual(p.byId('garminRunTrashModal'), null, 'garmin run trash modal is gone');
+      assert.strictEqual(p.qa('#settingsSectionSelect option').some((opt) => opt.getAttribute('value') === 'sync'), false, 'mobile select omits sync');
+    }
+    const live = await boot(env, '/app/settings/#guide');
+    live.window.location.set(ORIGIN + '/app/settings/#sync');
+    live.window.fire({ type: 'hashchange' });
     await settle();
-    assert.strictEqual(granolaReads(), before + 1, 'it follows every 2 s while syncing');
-    p.leave();
-    p.clock.advance(10000);
-    await settle();
-    assert.strictEqual(granolaReads(), before + 1, 'no read after settings goes');
-    await p.arrive('/app/settings/#sync');
-    const again = granolaReads();
-    p.clock.advance(2000);
-    await settle();
-    assert.strictEqual(granolaReads(), again + 1, 'the next mount follows again');
+    assert.deepStrictEqual(live.loads, [ORIGIN + '/app/sources/'], 'hashchange to #sync redirects to /app/sources/');
   });
 
   await test('ready says error once, across "try again"', async () => {
@@ -1120,14 +1120,15 @@ module.exports = async function settingsContractCases(crateDir) {
   });
 
   await test('each markup handler runs by its own event after an in-page mount', async () => {
-    const p = await boot(env, '/app/settings/#sync');
-    p.byId('granolaKey').value = 'grn_lab';
-    p.press(p.byId('granolaConnect'));
+    const p = await boot(env, '/app/settings/#storage');
+    const toggle = p.byId('emptyAudioKeep');
+    toggle.checked = !toggle.checked;
+    p.doc.dispatch(toggle, { type: 'change' });
     await settle();
-    assert.ok(p.writes().some((call) => call.url === '/app/settings/api/granola' && call.method === 'POST'), "Granola's connect posts the key");
+    assert.ok(p.writes().some((call) => call.url === '/app/settings/api/storage' && call.method === 'PUT'), 'storage empty-audio toggle saves via PUT');
     assert.ok(!p.byId('revalidateAllKeys'), 'no re-validate button: nothing here can check a key');
     const forms = p.qa('form').filter((form) => form.getAttribute('onsubmit'));
-    assert.ok(forms.length === 6, `the six form guards: ${forms.length}`);
+    assert.ok(forms.length === 5, `the five form guards: ${forms.length}`);
   });
 
   await test('dashboard lock opens the supporting app setting even with no journal PIN', async () => {
@@ -1272,7 +1273,7 @@ module.exports = async function settingsContractCases(crateDir) {
   });
 
   await test('each section is an arrival by its hash, the bare path takes the slashed address, and ?facet= shows the index', async () => {
-    const sections = ['about', 'guide', 'profile', 'transcription', 'vision', 'sync', 'storage', 'trash', 'facets', 'lock', 'localaccess'];
+    const sections = ['about', 'guide', 'profile', 'transcription', 'vision', 'storage', 'trash', 'facets', 'lock', 'localaccess'];
     for (const section of sections) {
       const p = await boot(env, `/app/settings/#${section}`);
       assert.strictEqual(activeSection(p), `section-${section}`, section);
@@ -1416,11 +1417,11 @@ module.exports = async function settingsContractCases(crateDir) {
   });
 
   await test('a press on the gone markup after settings has gone starts no write', async () => {
-    const p = await boot(env, '/app/settings/#sync');
-    p.byId('granolaKey').value = 'grn_lab';
-    const gone = p.byId('granolaConnect');
+    const p = await boot(env, '/app/settings/#storage');
+    const gone = p.byId('emptyAudioKeep');
     p.leave();
-    gone.click();
+    gone.checked = !gone.checked;
+    p.doc.dispatch(gone, { type: 'change' });
     await settle();
     assert.strictEqual(p.writes().length, 0, 'no write from a gone control');
   });
@@ -1900,31 +1901,9 @@ module.exports = async function settingsContractCases(crateDir) {
     assert.ok(after[0] < before[0] && after[1] < before[1], `the window's and the document's listeners go with settings: ${before} → ${after}`);
   });
 
-  // ---- Granola
-
-  const GRANOLA_ON = { connected: true, last_sync: '2026-11-16T10:00:00Z', last_added: '2026-11-16T09:00:00Z', meetings: 3, syncing: false, attention: null, attention_code: null };
-  async function granolaPage(start = {}) {
-    let state = { connected: false, last_sync: null, last_added: null, attention: null, attention_code: null, meetings: 0, syncing: false, ...start };
-    const base = journal();
-    const answers = (url, opts) => {
-      const u = new URL(url, ORIGIN);
-      const method = String(opts?.method || 'GET').toUpperCase();
-      if (u.pathname === '/app/settings/api/granola') {
-        if (method === 'POST') { state = { ...state, connected: true }; return {}; }
-        if (method === 'DELETE') { state = { ...state, connected: false }; return {}; }
-        return state;
-      }
-      if (u.pathname === '/app/settings/api/granola/sync') { state = { ...state, syncing: true }; return {}; }
-      return base(url, opts);
-    };
-    const p = await boot(env, '/app/settings/#sync', { answers });
-    p.granola = (next) => { state = { ...state, ...next }; };
-    return p;
-  }
-  const granolaWrites = (p, method, url = '/app/settings/api/granola') => p.writes().filter((call) => call.url === url && call.method === method).length;
   const busyNotDisabled = (el) => el.getAttribute('aria-busy') === 'true' && el.getAttribute('aria-disabled') === 'true' && !el.disabled;
   const offNotBusy = (el) => el.getAttribute('aria-disabled') === 'true' && el.getAttribute('aria-busy') === null && !el.disabled;
-  function holdGranola(p, method, url = '/app/settings/api/granola') {
+  function holdGranola(p, method, url) {
     const held = {};
     p.holds.push((call) => {
       if (call.url !== url || call.method !== method || held.call) return false;
@@ -1934,575 +1913,6 @@ module.exports = async function settingsContractCases(crateDir) {
     held.release = (body = {}, status = 200) => { p.holds.length = 0; held.call.answer(body, status); };
     return held;
   }
-
-  await test("a held Granola connect keeps the button focused and busy, the others off, and no press or Enter sends a second; its answer lands on check now", async () => {
-    const p = await granolaPage();
-    const held = holdGranola(p, 'POST');
-    const key = p.byId('granolaKey');
-    key.value = 'grn_lab';
-    const connect = p.byId('granolaConnect');
-    connect.focus();
-    p.press(connect);
-    await settle();
-    assert.ok(p.doc.activeElement === connect, `focus stays on connect: ${at(p)}`);
-    assert.ok(busyNotDisabled(connect), 'busy, not disabled');
-    p.press(connect);
-    p.key(key, 'Enter');
-    await settle();
-    assert.ok(granolaWrites(p, 'POST') === 1, `one connect: ${granolaWrites(p, 'POST')}`);
-    p.granola({ connected: true });
-    held.release();
-    await settle();
-    assert.strictEqual(at(p), 'BUTTON#granolaCheck', 'the connected controls took the key form\'s place');
-  });
-
-  await test("Granola's key by Enter connects once and keeps focus while it's out; a failed connect keeps focus on connect with its error", async () => {
-    const p = await granolaPage();
-    const held = holdGranola(p, 'POST');
-    const key = p.byId('granolaKey');
-    typeInto(key, 'grn_lab');
-    p.key(key, 'Enter');
-    await settle();
-    assert.ok(p.doc.activeElement === key, `focus stays in the key: ${at(p)}`);
-    p.key(key, 'Enter');
-    await settle();
-    assert.ok(granolaWrites(p, 'POST') === 1, `one connect: ${granolaWrites(p, 'POST')}`);
-    held.release({ error: 'refused' }, 400);
-    await settle();
-    assert.ok(p.doc.activeElement === key, `a failure keeps it: ${at(p)}`);
-    assert.ok(!p.byId('granolaKeyError').hidden, 'and says why');
-    const connect = p.byId('granolaConnect');
-    connect.focus();
-    failing(p, (call) => call.url === '/app/settings/api/granola' && call.method === 'POST');
-    p.press(connect);
-    await settle();
-    assert.ok(p.doc.activeElement === connect && connect.getAttribute('aria-busy') === null, `a failed connect stays on connect: ${at(p)}`);
-  });
-
-  await test('Granola: "use this key" lands on "use a new key", and so does the new key\'s cancel', async () => {
-    const p = await granolaPage(GRANOLA_ON);
-    const replace = p.byId('granolaReplace');
-    replace.focus();
-    p.press(replace);
-    await settle();
-    assert.strictEqual(at(p), 'INPUT#granolaKey', 'the new key');
-    p.byId('granolaKey').value = 'grn_two';
-    const connect = p.byId('granolaConnect');
-    connect.focus();
-    p.press(connect);
-    await settle();
-    assert.strictEqual(at(p), 'BUTTON#granolaReplace', 'the control the key form had taken the place of');
-    p.press(p.byId('granolaReplace'));
-    await settle();
-    const cancel = p.byId('granolaCancelKey');
-    cancel.focus();
-    p.press(cancel);
-    await settle();
-    assert.strictEqual(at(p), 'BUTTON#granolaReplace', "the cancel's");
-  });
-
-  await test('a held Granola "use this key" keeps its form: its cancel and "use a new key" do nothing while it is out', async () => {
-    const p = await granolaPage(GRANOLA_ON);
-    p.press(p.byId('granolaReplace'));
-    await settle();
-    const held = holdGranola(p, 'POST');
-    p.byId('granolaKey').value = 'grn_two';
-    const connect = p.byId('granolaConnect');
-    connect.focus();
-    p.press(connect);
-    await settle();
-    const cancel = p.byId('granolaCancelKey');
-    assert.ok(offNotBusy(cancel), 'the cancel is off');
-    p.press(cancel);
-    await settle();
-    assert.ok(!p.byId('granolaKeyForm').hidden && p.doc.activeElement === connect, `the form stays, focus on its busy button: ${at(p)}`);
-    held.release();
-    await settle();
-    assert.strictEqual(at(p), 'BUTTON#granolaReplace', 'then lands as an answered one does');
-  });
-
-  await test("a held Granola disconnect keeps its button busy and sends one; its answer lands on the line that says what happened", async () => {
-    const p = await granolaPage(GRANOLA_ON);
-    const held = holdGranola(p, 'DELETE');
-    const disconnect = p.byId('granolaDisconnect');
-    disconnect.focus();
-    p.press(disconnect);
-    await settle();
-    assert.ok(p.doc.activeElement === disconnect && busyNotDisabled(disconnect), `busy and focused: ${at(p)}`);
-    assert.ok(offNotBusy(p.byId('granolaCheck')) && offNotBusy(p.byId('granolaReplace')), 'the others are off, not busy');
-    p.press(disconnect);
-    p.press(p.byId('granolaCheck'));
-    p.press(p.byId('granolaReplace'));
-    await settle();
-    assert.ok(granolaWrites(p, 'DELETE') === 1 && granolaWrites(p, 'POST', '/app/settings/api/granola/sync') === 0, 'one disconnect, nothing else');
-    assert.ok(p.byId('granolaKeyForm').hidden, 'no key form opened under it');
-    p.granola({ connected: false });
-    held.release();
-    await settle();
-    assert.strictEqual(at(p), 'P#granolaOffKept', 'what disconnecting kept');
-  });
-
-  await test('Granola check now stays focused and busy while the check runs, a second press sends nothing, and it is check now again after', async () => {
-    const p = await granolaPage(GRANOLA_ON);
-    const check = p.byId('granolaCheck');
-    check.focus();
-    p.press(check);
-    await settle();
-    assert.ok(p.doc.activeElement === check && busyNotDisabled(check), `busy while the journal checks: ${at(p)}`);
-    p.press(check);
-    await settle();
-    assert.ok(granolaWrites(p, 'POST', '/app/settings/api/granola/sync') === 1, 'one check');
-    p.granola({ syncing: false, last_sync: '2026-11-16T11:00:00Z' });
-    p.clock.advance(2000);
-    await settle();
-    assert.ok(p.doc.activeElement === check && check.getAttribute('aria-busy') === null, `free again, still focused: ${at(p)}`);
-  });
-
-  await test("Granola's follow writes nothing when a check changes nothing, and keeps the focused node when one does", async () => {
-    const p = await granolaPage({ ...GRANOLA_ON, syncing: true });
-    const card = p.byId('granolaSyncCard');
-    const disconnect = p.byId('granolaDisconnect');
-    disconnect.focus();
-    const from = mutationMark();
-    p.clock.advance(2000);
-    await settle();
-    p.clock.advance(2000);
-    await settle();
-    const reads = p.reads('/app/settings/api/granola').length;
-    assert.ok(reads >= 3, `the follow read again: ${reads}`);
-    assert.ok(mutationsUnder(card, from) === 0, `nothing written: ${mutationsSeen(card, from)}`);
-    assert.ok(p.doc.activeElement === disconnect, `focus on the same node: ${at(p)}`);
-    p.granola({ meetings: 4 });
-    const moved = mutationMark();
-    p.clock.advance(2000);
-    await settle();
-    assert.ok(mutationsUnder(card, moved) > 0, 'a change is drawn');
-    assert.ok(p.doc.activeElement === disconnect, `and focus stays on the same node: ${at(p)}`);
-  });
-
-  // ---- Garmin Connect
-
-  const GARMIN_ON = {
-    available: true,
-    connected: true,
-    syncing: false,
-    key_expires_on: '2027-02-22',
-    key_expiring_soon: false,
-    last_sync: '2026-11-24T17:00:00Z',
-    last_added: '2026-11-24T16:30:00Z',
-    attention: null,
-    attention_code: null,
-    days_covered: 42,
-    workouts: 18,
-    backfill: { complete: true, reached_day: '2025-11-24' },
-    runs: [
-      { id: '20261124_170000', imported_at: '2026-11-24T17:00:00Z', days: ['20261117', '20261124'], days_count: 8, rows: 312 },
-    ],
-  };
-
-  async function garminPage(start = {}, opts = {}) {
-    let state = {
-      available: true,
-      connected: false,
-      syncing: false,
-      key_expires_on: null,
-      key_expiring_soon: false,
-      last_sync: null,
-      last_added: null,
-      attention: null,
-      attention_code: null,
-      days_covered: 0,
-      workouts: 0,
-      backfill: { complete: true, reached_day: null },
-      runs: [],
-      ...start,
-    };
-    let facetState = opts.facetOffer || { offer: { state: 'declined', facet: null }, facets: [], copy: {} };
-    let lastPostBody = null;
-    let lastFacetBody = null;
-    let lastTrashRun = null;
-    let lastRecoverBody = null;
-    const base = journal();
-    const answers = (url, fetchOpts) => {
-      const u = new URL(url, ORIGIN);
-      const method = String(fetchOpts?.method || 'GET').toUpperCase();
-      if (u.pathname === '/app/settings/api/garmin') {
-        if (method === 'POST') {
-          lastPostBody = fetchOpts?.body ? JSON.parse(fetchOpts.body) : null;
-          state = { ...state, connected: true, key_expires_on: lastPostBody?.key_expires_on || null, attention: null, attention_code: null };
-          return { success: true };
-        }
-        if (method === 'DELETE') {
-          state = { ...state, connected: false, syncing: false, key_expires_on: null, key_expiring_soon: false, attention: null, attention_code: null };
-          return { success: true };
-        }
-        return state;
-      }
-      if (u.pathname === '/app/settings/api/garmin/sync' && method === 'POST') {
-        state = { ...state, syncing: true };
-        return { success: true };
-      }
-      if (u.pathname === '/app/settings/api/garmin/body-facet') {
-        if (method === 'POST') {
-          lastFacetBody = fetchOpts?.body ? JSON.parse(fetchOpts.body) : null;
-          facetState = {
-            ...facetState,
-            offer: lastFacetBody?.answer === 'yes' ? { state: 'chosen', facet: 'body' } : { state: 'declined', facet: null },
-          };
-          return facetState;
-        }
-        return facetState;
-      }
-      if (u.pathname === '/app/settings/api/garmin/runs/20261124_170000/delete' && method === 'GET') {
-        return { id: '20261124_170000', source: 'garmin', imported_at: '2026-11-24T17:00:00Z', segments: 8, days: ['20261117', '20261124'], shared_days: 2, bytes: 48120, deletes_here: true, waiting: 0 };
-      }
-      if (u.pathname === '/app/settings/api/garmin/runs/20261124_170000' && method === 'DELETE') {
-        lastTrashRun = fetchOpts?.body ? JSON.parse(fetchOpts.body) : null;
-        state = { ...state, runs: state.runs.filter(r => r.id !== '20261124_170000') };
-        return { success: true, trash: { id: 'trash-garmin-1', erase_at: '2026-12-24T17:00:00Z' }, search: 'ok' };
-      }
-      if (u.pathname === '/app/settings/api/trash/recover' && method === 'POST') {
-        lastRecoverBody = fetchOpts?.body ? JSON.parse(fetchOpts.body) : null;
-        state = { ...state, runs: GARMIN_ON.runs.slice() };
-        return { done: lastRecoverBody?.ids || [], failed: [] };
-      }
-      return base(url, fetchOpts);
-    };
-    const p = await boot(env, '/app/settings/#sync', { answers });
-    p.garmin = (next) => { state = { ...state, ...next }; };
-    p.lastPostBody = () => lastPostBody;
-    p.lastFacetBody = () => lastFacetBody;
-    p.lastTrashRun = () => lastTrashRun;
-    p.lastRecoverBody = () => lastRecoverBody;
-    return p;
-  }
-
-  await test('Garmin hides cleanly on embedded mobile journals (available: false) without flashing or reading body-facet', async () => {
-    const p = await garminPage({ available: false, connected: false });
-    assert.ok(p.byId('garminSyncCard').hidden, 'Garmin card stays hidden when unavailable on mobile');
-    assert.strictEqual(p.reads('/app/settings/api/garmin/body-facet').length, 0, 'never asks body-facet when unavailable');
-  });
-
-  await test('Garmin connect sends key + optional key_expires_on, holds focus busy, rejects double submit, and lands on check now', async () => {
-    const p = await garminPage();
-    assert.ok(!p.byId('garminSyncCard').hidden, 'card is shown on desktop');
-    assert.strictEqual(p.byId('garminState').dataset.state, 'ready');
-    const held = holdGranola(p, 'POST', '/app/settings/api/garmin');
-    const key = p.byId('garminKey');
-    const exp = p.byId('garminExpiresOn');
-    key.value = 'GCDC_test_key_123';
-    exp.value = '2027-02-22';
-    const connect = p.byId('garminConnect');
-    connect.focus();
-    p.press(connect);
-    await settle();
-    assert.ok(p.doc.activeElement === connect && busyNotDisabled(connect), `busy and focused: ${at(p)}`);
-    p.press(connect);
-    p.key(key, 'Enter');
-    await settle();
-    assert.strictEqual(granolaWrites(p, 'POST', '/app/settings/api/garmin'), 1, 'single POST while busy');
-    p.garmin({ connected: true, key_expires_on: '2027-02-22' });
-    held.release({ success: true });
-    await settle();
-    assert.strictEqual(p.byId('garminKey').value, '', 'key field cleared after connect');
-    assert.strictEqual(p.byId('garminExpiresOn').value, '', 'expiry field cleared after connect');
-    assert.strictEqual(at(p), 'BUTTON#garminCheck', 'connected controls took the key form\'s place');
-  });
-
-  await test('Garmin attention states: key fault auto-opens form and hides check now; key_expiring keeps check now with calm notice', async () => {
-    const deadKey = await garminPage({ ...GARMIN_ON, attention: 'key expired', attention_code: 'key' });
-    assert.strictEqual(deadKey.byId('garminState').dataset.state, 'attention');
-    assert.ok(!deadKey.byId('garminAttention').hidden, 'attention box shown');
-    assert.ok(!deadKey.byId('garminAttentionHint').hidden, 'single-key / expiry hint shown');
-    assert.ok(!deadKey.byId('garminKeyForm').hidden, 'key form opens automatically for key fault');
-    assert.ok(deadKey.byId('garminCheck').hidden, 'check now hidden while key is dead');
-    assert.ok(!deadKey.byId('garminDisconnect').hidden, 'disconnect stays available');
-
-    const expiring = await garminPage({ ...GARMIN_ON, attention: 'key expires soon', attention_code: 'key_expiring', key_expiring_soon: true });
-    assert.strictEqual(expiring.byId('garminState').dataset.state, 'attention');
-    assert.ok(expiring.byId('garminAttention').hidden, 'no duplicate fault box on pre-expiry');
-    assert.ok(!expiring.byId('garminExpiring').hidden, 'calm pre-expiry notice shown');
-    assert.ok(expiring.byId('garminKeyForm').hidden, 'key form stays closed until owner chooses use a new key');
-    assert.ok(!expiring.byId('garminCheck').hidden, 'check now remains available while key is still valid');
-  });
-
-  await test('Garmin first-connect body_facet offer asks once, posts answer with offer, hides, and lands focus cleanly', async () => {
-    const offer = {
-      offer: { state: 'ask_make_body', facet: 'body' },
-      facets: [{ name: 'work', title: 'Work' }],
-      copy: { heading: 'facet', ask_make_body: 'make a body facet?', no_means: 'stays in body app', yes: 'yes', no: 'no' },
-    };
-    const p = await garminPage(GARMIN_ON, { facetOffer: offer });
-    assert.ok(!p.byId('garminFacetOffer').hidden, 'body facet offer is shown when unset');
-    const yesBtn = p.byId('garminFacetYes');
-    yesBtn.focus();
-    p.press(yesBtn);
-    await settle();
-    assert.deepStrictEqual(p.lastFacetBody(), { answer: 'yes', offer: { state: 'ask_make_body', facet: 'body' } });
-    assert.ok(p.byId('garminFacetOffer').hidden, 'offer hides after answer');
-    assert.strictEqual(at(p), 'BUTTON#garminCheck', 'focus lands cleanly on check now');
-  });
-
-  await test('Garmin per-run Trash opens in-page modal, loads preview, trashes chosen run only, and recovers inline', async () => {
-    const p = await garminPage(GARMIN_ON);
-    assert.ok(!p.byId('garminRuns').hidden, 'sync runs disclosure shown');
-    const trashBtn = p.byId('garminRunsList').querySelector('button[data-garmin-trash-run="20261124_170000"]');
-    assert.ok(trashBtn !== null, 'run move-to-trash button present');
-    trashBtn.focus();
-    p.press(trashBtn);
-    await settle();
-    const modal = p.byId('garminRunTrashModal');
-    assert.strictEqual(modal.style.display, 'block', 'in-page modal opened');
-    assert.ok(p.reads('/app/settings/api/garmin/runs/20261124_170000/delete').length === 1, 'async delete preview fetched');
-    p.press(p.byId('garminRunTrashConfirm'));
-    await settle();
-    assert.deepStrictEqual(p.lastTrashRun(), { erase: false, backups: false }, 'reversible per-run trash sent');
-    assert.ok(p.byId('garminRuns').hidden, 'trashed run removed from list');
-    assert.ok(!p.byId('garminRunReceipt').hidden, 'inline receipt shown');
-    const recoverBtn = p.byId('garminRunReceiptActions').querySelector('button');
-    assert.ok(recoverBtn !== null, 'inline recover button shown');
-    p.press(recoverBtn);
-    await settle();
-    assert.deepStrictEqual(p.lastRecoverBody(), { ids: ['trash-garmin-1'] }, 'inline recover posts to /app/settings/api/trash/recover');
-    assert.ok(!p.byId('garminRuns').hidden, 'recovered run returns to list');
-  });
-
-  await test('Garmin disconnect keeps data in Off state and polling writes zero mutations when unchanged', async () => {
-    const p = await garminPage({ ...GARMIN_ON, syncing: true });
-    const card = p.byId('garminSyncCard');
-    const disconnect = p.byId('garminDisconnect');
-    disconnect.focus();
-    const from = mutationMark();
-    p.clock.advance(2000);
-    await settle();
-    assert.strictEqual(mutationsUnder(card, from), 0, `no-op poll writes nothing: ${mutationsSeen(card, from)}`);
-    assert.ok(p.doc.activeElement === disconnect, `focus stays on same node: ${at(p)}`);
-    p.press(disconnect);
-    await settle();
-    assert.strictEqual(p.byId('garminState').dataset.state, 'off');
-    assert.ok(!p.byId('garminOffKept').hidden, 'kept data note shown in Off state');
-    assert.strictEqual(at(p), 'P#garminOffKept', 'disconnect lands on kept summary');
-  });
-
-  // ---- Plaud OAuth sign-in via shared window.solstoneOAuthBroker, card states, manual check & disconnect
-
-  const PLAUD_OFF = {
-    connected: false, account_label: null, enabled: false, syncing: false,
-    recordings: 0, last_sync: null, last_added: null, attention: null, attention_code: null,
-  };
-  const PLAUD_ON = {
-    connected: true, account_label: 'Alex Rivera', enabled: true, syncing: false,
-    recordings: 4, last_sync: '2026-11-22T00:00:00Z', last_added: '2026-11-21T23:00:00Z',
-    attention: null, attention_code: null,
-  };
-
-  async function plaudPage(start = {}, opts = {}) {
-    let state = { ...PLAUD_OFF, ...start };
-    let attemptStatus = { state: 'pending', reason: null, account_label: null, error: null };
-    const base = journal();
-    const p = await boot(env, '/app/settings/#sync', {
-      ...opts,
-      answers: (url, fetchOpts) => {
-        const u = new URL(url, opts.origin || ORIGIN);
-        const method = String(fetchOpts?.method || 'GET').toUpperCase();
-        if (u.pathname === '/app/settings/api/plaud') {
-          if (method === 'DELETE') {
-            if (opts.actionErrors?.disconnect) throw opts.actionErrors.disconnect;
-            state = { ...state, connected: false, account_label: null, enabled: false, syncing: false, attention: null, attention_code: null };
-            return { success: true, revoked: true };
-          }
-          return { ...state };
-        }
-        if (u.pathname === '/app/settings/api/plaud/sign-in' && method === 'POST') {
-          const req = fetchOpts?.body ? JSON.parse(fetchOpts.body) : {};
-          const redirectUri = req.redirect_uri || 'http://127.0.0.1:43210/auth/callback';
-          return {
-            attempt_id: 'att-plaud-1',
-            authorize_url: 'https://mcp.plaud.ai/authorize?state=st-1&redirect_uri=' + encodeURIComponent(redirectUri),
-            expected_state: 'st-1',
-            redirect_uri: redirectUri,
-          };
-        }
-        if (u.pathname === '/app/settings/api/plaud/sign-in/att-plaud-1' && method === 'GET') {
-          return { ...attemptStatus };
-        }
-        if (u.pathname === '/app/settings/api/plaud/sign-in/att-plaud-1/finish' && method === 'POST') {
-          state = { ...state, connected: true, account_label: 'Alex Rivera', attention: null, attention_code: null };
-          attemptStatus = { state: 'signed_in', reason: 'signed_in', account_label: 'Alex Rivera', error: null };
-          return { success: true, reason: 'signed_in', account_label: 'Alex Rivera' };
-        }
-        if (u.pathname === '/app/settings/api/plaud/sync' && method === 'POST') {
-          if (opts.actionErrors?.check) throw opts.actionErrors.check;
-          state = { ...state, syncing: true };
-          return { success: true };
-        }
-        if (u.pathname === '/app/settings/api/sync' && method === 'GET') {
-          return { plaud: { available: state.connected, enabled: state.enabled, configured: state.enabled } };
-        }
-        return base(url, fetchOpts);
-      },
-    });
-    p.plaud = (next) => { state = { ...state, ...next }; };
-    p.plaudAttempt = (next) => { attemptStatus = { ...attemptStatus, ...next }; };
-    return p;
-  }
-
-  await test('Plaud keeps action errors visible after a successful status refresh', async () => {
-    const actionErrors = {
-      check: new Error('check rejected'),
-      disconnect: new Error('disconnect rejected'),
-    };
-    const p = await plaudPage(PLAUD_ON, { actionErrors });
-    const error = p.byId('plaudActionError');
-
-    p.press(p.byId('plaudCheck'));
-    await settle();
-    assert.strictEqual(error.hidden, false, 'a failed check remains visible');
-    assert.strictEqual(p.byId('plaudLoadError').hidden, true, 'the status refresh succeeded');
-    assert.strictEqual(p.byId('plaudCheck').disabled, false, 'check can be retried');
-
-    p.press(p.byId('plaudDisconnect'));
-    await settle();
-    assert.strictEqual(error.hidden, false, 'a failed disconnect remains visible');
-    assert.strictEqual(p.byId('plaudConnected').hidden, false, 'the sign-in is still connected');
-
-    delete actionErrors.disconnect;
-    p.press(p.byId('plaudDisconnect'));
-    await settle();
-    assert.strictEqual(error.hidden, true, 'a successful retry clears the action error');
-    assert.strictEqual(p.byId('plaudOffKept').hidden, false, 'the imported recordings remain after disconnect');
-  });
-
-  await test('Plaud sign-in uses native_broker first when window.solstoneJournalHost is present and displays nickname', async () => {
-    const brokerMessages = [];
-    const journalHost = {
-      version: 2,
-      types: ['auth.prepare', 'auth.authorize', 'auth.cancel'],
-      async send(msg) {
-        brokerMessages.push(msg);
-        if (msg.type === 'auth.prepare') {
-          return { type: 'auth.prepared', id: msg.id, outcome: 'ready', session_id: 'sess-1', mode: 'loopback', redirect_uri: 'http://127.0.0.1:49999/auth/callback' };
-        }
-        if (msg.type === 'auth.authorize') {
-          return { type: 'auth.result', id: msg.id, outcome: 'callback', callback_url: 'http://127.0.0.1:49999/auth/callback?code=c1&state=st-1' };
-        }
-        return { type: 'auth.cancelled', id: msg.id };
-      },
-    };
-    const p = await plaudPage(PLAUD_OFF, { journalHost, nativeV1Capability: true });
-    assert.strictEqual(p.byId('plaudState').dataset.state, 'ready');
-    assert.strictEqual(p.byId('plaudSignedOut').hidden, false);
-    assert.strictEqual(p.byId('plaudConnected').hidden, true);
-    p.press(p.byId('plaudSignIn'));
-    await settle();
-    assert.strictEqual(brokerMessages.map((m) => m.type).join(','), 'auth.prepare,auth.authorize');
-    assert.deepStrictEqual(JSON.parse(JSON.stringify(brokerMessages[0].preferences)), [
-      { mode: 'loopback', host: '127.0.0.1', path: '/auth/callback', port: 0 },
-      { mode: 'custom_scheme', uri: 'solstone://oauth/callback' },
-    ]);
-    const startCall = p.writes().find((c) => c.url === '/app/settings/api/plaud/sign-in' && c.method === 'POST');
-    assert.strictEqual(JSON.parse(startCall.body).redirect_uri, 'http://127.0.0.1:49999/auth/callback');
-    assert.ok(p.writes().some((c) => c.url === '/app/settings/api/plaud/sign-in/att-plaud-1/finish' && c.method === 'POST'));
-    assert.strictEqual(p.byId('plaudConnected').hidden, false);
-    assert.strictEqual(p.byId('plaudState').dataset.state, 'connected');
-    assert.ok(p.byId('plaudFacts').textContent.includes('Alex Rivera'), 'shows connected nickname');
-  });
-
-  await test('Plaud offers Cancel while the native browser is open and waits for journal cancellation before retry', async () => {
-    let authorize;
-    let nativeCancelled = false;
-    const journalHost = {
-      version: 2,
-      types: ['auth.prepare', 'auth.authorize', 'auth.cancel'],
-      async send(msg) {
-        if (msg.type === 'auth.prepare') {
-          return { type: 'auth.prepared', id: msg.id, outcome: 'ready', session_id: 'sess-1', mode: 'loopback', redirect_uri: 'http://127.0.0.1:49999/auth/callback' };
-        }
-        if (msg.type === 'auth.authorize') {
-          return new Promise(resolve => {
-            authorize = () => resolve({ type: 'auth.result', id: msg.id, outcome: 'cancelled' });
-          });
-        }
-        nativeCancelled = true;
-        authorize();
-        return { type: 'auth.result', id: msg.id, outcome: 'cancelled' };
-      },
-    };
-    const p = await plaudPage(PLAUD_OFF, { journalHost, nativeV1Capability: true });
-    p.holds.push(call => call.url === '/app/settings/api/plaud/sign-in' && call.method === 'DELETE');
-    p.press(p.byId('plaudSignIn'));
-    await settle();
-    assert.ok(authorize, 'native authorization is waiting for the browser');
-    assert.strictEqual(p.byId('plaudPending').hidden, false);
-    assert.strictEqual(p.byId('plaudCancelSignIn').getAttribute('aria-disabled'), null);
-    assert.strictEqual(p.byId('plaudShowPaste').hidden, true);
-
-    p.press(p.byId('plaudCancelSignIn'));
-    await settle();
-    assert.strictEqual(nativeCancelled, true);
-    assert.strictEqual(p.byId('plaudCancelSignIn').getAttribute('aria-disabled'), 'true');
-    assert.strictEqual(p.byId('plaudSignedOut').hidden, true, 'retry waits for the cancellation response');
-    p.writes().find(call => call.url === '/app/settings/api/plaud/sign-in' && call.method === 'DELETE').answer({ success: true });
-    await settle();
-    assert.strictEqual(p.byId('plaudPending').hidden, true);
-    assert.strictEqual(p.byId('plaudSignedOut').hidden, false);
-    assert.strictEqual(p.byId('plaudSignIn').getAttribute('aria-disabled'), null);
-    assert.strictEqual(p.byId('plaudSignInError').hidden, true);
-  });
-
-  await test('Plaud sign-in uses journal_loopback on localhost plain browser and polls attempt until signed in', async () => {
-    const p = await plaudPage(PLAUD_OFF, { origin: 'http://127.0.0.1:5015' });
-    p.press(p.byId('plaudSignIn'));
-    await settle();
-    assert.strictEqual(p.byId('plaudPending').hidden, false, 'pending sign-in panel shown while waiting');
-    assert.strictEqual(p.openedUrls.length, 1, 'authorize URL opened in browser');
-    p.plaud({ connected: true, account_label: 'Alex Rivera' });
-    p.plaudAttempt({ state: 'signed_in', reason: 'signed_in', account_label: 'Alex Rivera' });
-    p.clock.advance(1600);
-    await settle();
-    assert.strictEqual(p.byId('plaudPending').hidden, true, 'pending panel hides on completion');
-    assert.strictEqual(p.byId('plaudConnected').hidden, false, 'connected panel shown');
-    assert.ok(p.byId('plaudFacts').textContent.includes('Alex Rivera'));
-  });
-
-  await test('Plaud sign-in falls back to paste_url on remote browser and submits pasted callback URL', async () => {
-    const p = await plaudPage(PLAUD_OFF, { origin: 'https://remote.journal.example' });
-    p.press(p.byId('plaudSignIn'));
-    await settle();
-    assert.strictEqual(p.byId('plaudPending').hidden, false);
-    assert.strictEqual(p.byId('plaudPastePanel').hidden, false, 'paste panel open immediately for remote browser');
-    p.byId('plaudPasteUrl').value = 'http://127.0.0.1:43210/auth/callback?code=pasted&state=st-1';
-    p.press(p.byId('plaudPasteSubmit'));
-    await settle();
-    assert.ok(p.writes().some((c) => c.url === '/app/settings/api/plaud/sign-in/att-plaud-1/finish' && c.method === 'POST'));
-    assert.strictEqual(p.byId('plaudConnected').hidden, false);
-    assert.ok(p.byId('plaudFacts').textContent.includes('Alex Rivera'));
-  });
-
-  await test('Plaud Check now triggers background sync, stops polling on view leave, and Disconnect preserves recordings', async () => {
-    const p = await plaudPage(PLAUD_ON);
-    assert.strictEqual(p.byId('plaudState').dataset.state, 'on');
-    assert.strictEqual(p.byId('field-plaud-sync-enabled').checked, true);
-    p.press(p.byId('plaudCheck'));
-    await settle();
-    assert.ok(p.writes().some((c) => c.url === '/app/settings/api/plaud/sync' && c.method === 'POST'));
-    const readsBefore = p.reads('/app/settings/api/plaud').length;
-    p.clock.advance(2000);
-    await settle();
-    assert.strictEqual(p.reads('/app/settings/api/plaud').length, readsBefore + 1, 'polls every 2s while syncing');
-    p.leave();
-    p.clock.advance(10000);
-    await settle();
-    assert.strictEqual(p.reads('/app/settings/api/plaud').length, readsBefore + 1, 'stops polling after leaving settings');
-
-    const p2 = await plaudPage(PLAUD_ON);
-    p2.press(p2.byId('plaudDisconnect'));
-    await settle();
-    assert.ok(p2.writes().some((c) => c.url === '/app/settings/api/plaud' && c.method === 'DELETE'));
-    assert.strictEqual(p2.byId('plaudState').dataset.state, 'off');
-    assert.strictEqual(p2.byId('plaudOffKept').hidden, false, 'shows kept recordings after disconnect');
-    assert.ok(p2.byId('plaudOffKept').textContent.includes('4'));
-  });
 
   // ---- speech processing, leave out other voices, photos of people
 
@@ -3083,7 +2493,7 @@ module.exports = async function settingsContractCases(crateDir) {
   const PHONE_BLUR = 865; // the slowest delay seen on a phone from the change to its blur
 
   await test("a pick from the narrow section menu, then the menu's own blur, puts focus back on the select, for every section that keeps it", async () => {
-    for (const value of ['transcription', 'profile', 'about', 'vision', 'sync', 'storage', 'trash', 'guide']) {
+    for (const value of ['transcription', 'profile', 'about', 'vision', 'storage', 'trash', 'guide']) {
       const p = await boot(env, '/app/settings/#profile');
       const before = p.view.ctx.held();
       const select = pickSection(p, value);

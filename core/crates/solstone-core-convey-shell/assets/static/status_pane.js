@@ -67,6 +67,7 @@ window.whenShellReady(() => {
 
   if (typeof window.addEventListener === 'function') {
     window.addEventListener('sol:home-badge-delta', syncHomeBadge);
+    window.addEventListener('sol:refresh-shell-badges', fetchShellBadges);
   }
 
   function fetchShellBadges() {

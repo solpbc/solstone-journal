@@ -1,0 +1,16 @@
+{
+  "description": "Inline notice on /app/sources/plaud when hourly-sync or keep-originals preferences fail to load.",
+  "context": "Journal window, /app/sources/plaud detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "de0d66b3b313e534c249f839ccbf78b89dba0756df17d4dde286e57e7da908a4",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

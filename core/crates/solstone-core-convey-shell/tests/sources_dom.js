@@ -112,26 +112,25 @@ function deviceBox(root, label) {
 }
 
 function cell(root, source, label) {
-  const row = root.querySelectorAll('[data-source]').find((node) => node.getAttribute('data-source') === source && node.tagName === 'TR')
-    || (deviceBox(root, label) && deviceBox(root, label).querySelectorAll('[data-source]').find((node) => node.getAttribute('data-source') === source));
+  const box = deviceBox(root, label);
+  if (!box) return undefined;
+  const row = box.querySelectorAll('[data-source]').find((node) => node.getAttribute('data-source') === source);
   if (!row) return undefined;
-  if (row.tagName === 'TR') {
-    const found = row.querySelectorAll('td').find((td) => td.getAttribute('data-device') === label);
-    return found ? found.textContent : undefined;
-  }
   const found = row.querySelector('.sources-cell');
   return found ? found.textContent : '';
+}
+
+function deviceRowLabels(root, label) {
+  const box = deviceBox(root, label);
+  if (!box) return [];
+  return box.querySelectorAll('li').filter((node) => node.getAttribute('data-source')).map((node) => node.getAttribute('data-source'));
 }
 
 function rowLabels(root) {
   const seen = [];
   root.querySelectorAll('[data-source]').forEach((node) => {
-    if (node.tagName !== 'TR' && node.tagName !== 'LI') return;
+    if (node.tagName !== 'LI') return;
     const label = node.getAttribute('data-source');
-    if (node.tagName === 'LI') {
-      const box = deviceBox(root, node.parent && node.parent.parent && node.parent.parent.getAttribute ? node.parent.parent.getAttribute('data-device') : '');
-      if (box && box !== root.querySelector('.sources-device') && box !== root.querySelectorAll('.sources-device')[0]) return;
-    }
     if (seen.indexOf(label) === -1) seen.push(label);
   });
   return seen;
@@ -271,7 +270,7 @@ test('an unnamed accept that says nothing it carried is the device time and not 
   }
 });
 
-test('a device\'s own capture fills the rows its latest upload carried', () => {
+test('a device\'s own capture fills only that device\'s card rows', () => {
   const root = render(ok([
     client('studio', {
       last_accepted_ingest_at: iso(NOW - 2 * MIN),
@@ -287,16 +286,22 @@ test('a device\'s own capture fills the rows its latest upload carried', () => {
       reported: { platform: 'ios', device_type: 'phone' },
     }),
   ]));
-  assert.deepStrictEqual(rowLabels(root), ['audio', 'screen', 'browsers', 'location']);
+  assert.strictEqual(root.querySelector('table'), null);
+  assert.deepStrictEqual(deviceRowLabels(root, 'studio'), ['audio', 'screen', 'browsers']);
+  assert.deepStrictEqual(deviceRowLabels(root, 'phone'), ['audio', 'location']);
   assert.strictEqual(cell(root, 'screen', 'studio'), '2 min ago');
   assert.strictEqual(cell(root, 'audio', 'studio'), '2 min ago');
-  assert.strictEqual(cell(root, 'location', 'studio'), '');
+  assert.strictEqual(cell(root, 'location', 'studio'), undefined);
   assert.strictEqual(cell(root, 'audio', 'phone'), '6 min ago');
   assert.strictEqual(cell(root, 'location', 'phone'), '6 min ago');
-  assert.strictEqual(cell(root, 'screen', 'phone'), '');
+  assert.strictEqual(cell(root, 'screen', 'phone'), undefined);
   // The device time equals its newest cell, so the heading does not repeat it.
   assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time'), null);
   assert.strictEqual(count(root, 'nothing added yet'), 0);
+  // Each card carries an honest scope note with zero fake toggle inputs.
+  assert.notStrictEqual(deviceBox(root, 'studio').querySelector('.sources-device-scope'), null);
+  assert.notStrictEqual(deviceBox(root, 'phone').querySelector('.sources-device-scope'), null);
+  assert.strictEqual(root.querySelectorAll('input').length, 0);
 });
 
 test('a named source newer than the own capture keeps its own time', () => {
@@ -324,7 +329,7 @@ test('another device does not blank this device time', () => {
       reported: { platform: 'android', device_type: 'phone' },
     }),
   ]));
-  assert.strictEqual(cell(root, 'browsers', 'studio'), '');
+  assert.strictEqual(cell(root, 'browsers', 'studio'), undefined);
   assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time').textContent, '1 hour ago');
   assert.strictEqual(count(root, 'nothing added yet'), 0);
   assert.strictEqual(deviceBox(root, 'studio').textContent.includes('desktop'), false);
@@ -349,7 +354,7 @@ test('an equal device time is not repeated', () => {
   })]));
   assert.strictEqual(cell(root, 'audio', 'studio'), '5 min ago');
   assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time'), null);
-  assert.strictEqual(count(deviceBox(root, 'studio'), '5 min ago'), 0);
+  assert.strictEqual(count(deviceBox(root, 'studio'), '5 min ago'), 1);
 });
 
 test('a source time without a device time is not nothing added yet', () => {
@@ -424,21 +429,22 @@ test('the heading uses the first non-empty label', () => {
   assert.strictEqual(root.textContent.includes('ignored'), false);
 });
 
-test('wide layout keeps client order and cards have no table', () => {
+test('device cards keep client order, never draw a table, and isolate disjoint sources per device', () => {
   const clients = [
     client('zeta', { last_accepted_ingest_at: iso(NOW - 5 * MIN), source_delivery: { audio: at(NOW - 5 * MIN) } }),
     client('alpha', { last_accepted_ingest_at: iso(NOW - 8 * MIN), source_delivery: { screen: at(NOW - 8 * MIN) } }),
   ];
-  const wide = render(ok(clients), 'wide');
-  const headers = wide.querySelectorAll('th').filter((node) => node.className.includes('sources-device'));
-  assert.deepStrictEqual(headers.map((node) => node.getAttribute('data-device')), ['zeta', 'alpha']);
-  assert.strictEqual(cell(wide, 'screen', 'zeta'), '');
-  assert.strictEqual(cell(wide, 'audio', 'alpha'), '');
-  const cards = render(ok(clients), 'cards');
-  assert.strictEqual(cards.querySelector('table'), null);
-  assert.strictEqual(cards.querySelectorAll('article').length, 2);
-  assert.strictEqual(cell(cards, 'audio', 'zeta'), '5 min ago');
-  assert.strictEqual(cell(cards, 'screen', 'alpha'), sources.relative(NOW - 8 * MIN, NOW, ZONE));
+  for (const layout of ['wide', 'cards']) {
+    const root = render(ok(clients), layout);
+    assert.strictEqual(root.querySelector('table'), null, layout);
+    const cards = root.querySelectorAll('.sources-device');
+    assert.ok(cards.every((node) => node.tagName === 'ARTICLE'), layout);
+    assert.deepStrictEqual(cards.map((node) => node.getAttribute('data-device')), ['zeta', 'alpha']);
+    assert.strictEqual(cell(root, 'audio', 'zeta'), '5 min ago');
+    assert.strictEqual(cell(root, 'screen', 'zeta'), undefined);
+    assert.strictEqual(cell(root, 'screen', 'alpha'), sources.relative(NOW - 8 * MIN, NOW, ZONE));
+    assert.strictEqual(cell(root, 'audio', 'alpha'), undefined);
+  }
 });
 
 test('empty, unreadable, and failed reads stay distinct', () => {
@@ -488,6 +494,9 @@ test('try again replaces the error with the device it gets back', async () => {
       if (url === '/app/sources/api/folders') {
         return { status: 200, json: async () => ({ folders: [] }) };
       }
+      if (url === '/app/import/api/list?needs_review=1&per_page=100') {
+        return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
+      }
       clientAttempts += 1;
       if (clientAttempts === 1) return { status: 503, json: async () => ({ reason_code: 'authorization_ledger_unreadable' }) };
       return { status: 200, json: async () => ok([client('studio', { last_accepted_ingest_at: iso(NOW - 5 * MIN) })]).body };
@@ -506,6 +515,7 @@ test('try again replaces the error with the device it gets back', async () => {
     '/app/sources/api/email',
     '/app/sources/photos/api/state',
     '/app/sources/api/folders',
+    '/app/import/api/list?needs_review=1&per_page=100',
     '/app/network/api/clients',
   ]);
   assert.ok(calls.every((call) => call.method === 'GET'));
@@ -549,10 +559,8 @@ test('framed switcher links sources and imports across empty, paired, and error 
   assert.notStrictEqual(render(ok([client('studio', {})])).querySelector('.sources-manage'), null);
 });
 
-test('syncs renders unconfigured hint alongside paired, empty, and failed device reads', () => {
+test('unified journal syncs band lists Email, Granola, Plaud, and Garmin with 1-hop /app/sources/<slug> links and zero /app/settings/#sync links', () => {
   const heading = globalThis.JournalI18n.render('journal.window.sources.syncs.heading');
-  const manage = globalThis.JournalI18n.render('journal.window.sources.syncs.manage');
-  const emptyHint = globalThis.JournalI18n.render('journal.window.sources.syncs.empty.hint');
   [
     ok([client('studio', { last_accepted_ingest_at: iso(NOW - 5 * MIN) })]),
     ok([]),
@@ -562,22 +570,25 @@ test('syncs renders unconfigured hint alongside paired, empty, and failed device
       clients: clientsPayload,
       plaud: { status: 200, body: { connected: false, syncing: false } },
       granola: { status: 200, body: { connected: false, syncing: false } },
+      garmin: { status: 200, body: { available: true, connected: false, syncing: false } },
     });
     const syncs = root.querySelector('.sources-syncs');
     assert.notStrictEqual(syncs, null);
     assert.strictEqual(syncs.querySelector('.sources-syncs-title').textContent, heading);
-    const manageLink = syncs.querySelector('.sources-syncs-manage');
-    assert.strictEqual(manageLink.getAttribute('href'), '/app/settings/#sync');
-    assert.strictEqual(manageLink.textContent, manage);
-    assert.strictEqual(syncs.querySelector('.sources-syncs-empty').textContent, emptyHint);
+    assert.strictEqual(root.querySelectorAll('a').some((a) => String(a.getAttribute('href') || '').includes('#sync')), false, 'zero links to /app/settings/#sync');
     const rows = syncs.querySelectorAll('.sources-sync-row');
-    assert.strictEqual(rows.length, 1);
-    assert.strictEqual(rows[0].getAttribute('data-sync'), 'email');
-    assert.strictEqual(rows[0].querySelector('.ss-pill').textContent, 'ready to set up');
+    assert.deepStrictEqual(rows.map((r) => r.getAttribute('data-sync')), ['email', 'granola', 'plaud', 'garmin']);
+    assert.strictEqual(rows[0].querySelector('.sources-sync-action-email').getAttribute('href'), '/app/sources/email');
+    assert.strictEqual(rows[1].querySelector('.sources-sync-action-granola').getAttribute('href'), '/app/sources/granola');
+    assert.strictEqual(rows[2].querySelector('.sources-sync-action-plaud').getAttribute('href'), '/app/sources/plaud');
+    assert.strictEqual(rows[3].querySelector('.sources-sync-action-garmin').getAttribute('href'), '/app/sources/garmin');
+    rows.forEach((r) => {
+      assert.strictEqual(r.querySelector('.ss-pill').getAttribute('data-state'), 'ready_to_set_up');
+    });
   });
 });
 
-test('connected Plaud and Granola rows cover last_added, nothing added yet, syncing, paused, and last_sync', () => {
+test('connected Plaud and Granola rows cover last_added, nothing added yet, syncing, paused, last_sync, and disconnected off state', () => {
   const root = render({
     clients: ok([client('studio', { last_accepted_ingest_at: iso(NOW - 5 * MIN) })]),
     plaud: {
@@ -586,6 +597,7 @@ test('connected Plaud and Granola rows cover last_added, nothing added yet, sync
         connected: true,
         enabled: false,
         syncing: false,
+        recordings: 9,
         last_added: iso(NOW - 14 * MIN),
         last_sync: iso(NOW - 2 * MIN),
         attention: null,
@@ -597,6 +609,7 @@ test('connected Plaud and Granola rows cover last_added, nothing added yet, sync
       body: {
         connected: true,
         syncing: true,
+        meetings: 0,
         last_added: null,
         last_sync: iso(NOW - 8 * MIN),
         attention: null,
@@ -604,49 +617,29 @@ test('connected Plaud and Granola rows cover last_added, nothing added yet, sync
       },
     },
   });
-  assert.strictEqual(root.querySelector('.sources-syncs-empty'), null);
-  const rows = root.querySelectorAll('.sources-sync-row').filter((r) => r.getAttribute('data-sync') !== 'email');
-  assert.strictEqual(rows.length, 2);
-  assert.strictEqual(rows[0].getAttribute('data-sync'), 'plaud');
-  assert.strictEqual(
-    rows[0].querySelector('.sources-sync-status').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.last.added', [['when', '14 min ago']]),
-  );
-  assert.strictEqual(
-    rows[0].querySelector('.sources-sync-secondary').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.state.paused'),
-  );
-  assert.strictEqual(rows[1].getAttribute('data-sync'), 'granola');
-  assert.strictEqual(
-    rows[1].querySelector('.sources-sync-status').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.copy.nothing.nothing.added.yet'),
-  );
-  assert.strictEqual(
-    rows[1].querySelector('.sources-sync-secondary').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.state.syncing'),
-  );
+  const granolaRow = root.querySelector('[data-sync="granola"]');
+  const plaudRow = root.querySelector('[data-sync="plaud"]');
+  assert.strictEqual(plaudRow.querySelector('.ss-pill').getAttribute('data-state'), 'paused');
+  assert.ok(plaudRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.last.added', [['when', '14 min ago']])));
+  assert.ok(plaudRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.state.paused')));
+  assert.strictEqual(plaudRow.querySelector('.sources-sync-action-plaud').getAttribute('href'), '/app/sources/plaud');
 
-  // When syncing is false and enabled is true: last_sync renders last checked; null omits secondary.
-  const checkedAndIdle = render({
+  assert.strictEqual(granolaRow.querySelector('.ss-pill').getAttribute('data-state'), 'on');
+  assert.ok(granolaRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.copy.nothing.nothing.added.yet')));
+  assert.ok(granolaRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.state.syncing')));
+  assert.strictEqual(granolaRow.querySelector('.sources-sync-action-granola').getAttribute('href'), '/app/sources/granola');
+
+  // Disconnected with kept data renders `off` state + reconnect action.
+  const disconnected = render({
     clients: ok([]),
-    plaud: {
-      status: 200,
-      body: { connected: true, enabled: true, syncing: false, last_added: iso(NOW - 30 * MIN), last_sync: iso(NOW - 3 * MIN) },
-    },
-    granola: {
-      status: 200,
-      body: { connected: true, syncing: false, last_added: null, last_sync: null },
-    },
+    plaud: { status: 200, body: { connected: false, enabled: false, syncing: false, recordings: 4 } },
+    granola: { status: 200, body: { connected: false, syncing: false, meetings: 2 } },
   });
-  const rows2 = checkedAndIdle.querySelectorAll('.sources-sync-row').filter((r) => r.getAttribute('data-sync') !== 'email');
-  assert.strictEqual(
-    rows2[0].querySelector('.sources-sync-secondary').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.last.checked', [['when', '3 min ago']]),
-  );
-  assert.strictEqual(rows2[1].querySelector('.sources-sync-secondary'), null);
+  assert.strictEqual(disconnected.querySelector('[data-sync="plaud"]').querySelector('.ss-pill').getAttribute('data-state'), 'off');
+  assert.strictEqual(disconnected.querySelector('[data-sync="granola"]').querySelector('.ss-pill').getAttribute('data-state'), 'off');
 });
 
-test('sync attention maps Granola attention_code via catalog, falls back on unknown, and renders Plaud server attention directly', () => {
+test('sync attention maps Granola attention_code via catalog, falls back on unknown, routes 1-hop to /app/sources/<slug>, and handles disconnected Plaud storage attention', () => {
   const mapped = render({
     clients: ok([]),
     plaud: {
@@ -673,13 +666,33 @@ test('sync attention maps Granola attention_code via catalog, falls back on unkn
       },
     },
   });
-  const rows = mapped.querySelectorAll('.sources-sync-row').filter((r) => r.getAttribute('data-sync') !== 'email');
-  const plaudAtt = rows[0].querySelector('.sources-sync-attention');
-  assert.strictEqual(plaudAtt.getAttribute('href'), '/app/settings/#sync');
-  assert.strictEqual(plaudAtt.textContent, 'server localized plaud message');
-  const granolaAtt = rows[1].querySelector('.sources-sync-attention');
-  assert.strictEqual(granolaAtt.getAttribute('href'), '/app/settings/#sync');
-  assert.strictEqual(granolaAtt.textContent, globalThis.JournalI18n.render('journal.window.settings.granola.response.invalidkey'));
+  const plaudRow = mapped.querySelector('[data-sync="plaud"]');
+  assert.strictEqual(plaudRow.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+  assert.ok(plaudRow.textContent.includes('server localized plaud message'));
+  assert.strictEqual(plaudRow.querySelector('.sources-sync-action-plaud').getAttribute('href'), '/app/sources/plaud');
+
+  const granolaRow = mapped.querySelector('[data-sync="granola"]');
+  assert.strictEqual(granolaRow.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+  assert.ok(granolaRow.textContent.includes(globalThis.JournalI18n.render('journal.window.settings.granola.response.invalidkey')));
+  assert.strictEqual(granolaRow.querySelector('.sources-sync-action-granola').getAttribute('href'), '/app/sources/granola');
+
+  // Disconnected Plaud with attention_code (e.g. storage) still surfaces needs_attention in both syncs and waiting strip.
+  const plaudDisconnectedAttn = render({
+    clients: ok([]),
+    plaud: {
+      status: 200,
+      body: {
+        connected: false,
+        enabled: false,
+        syncing: false,
+        recordings: 2,
+        attention: 'disk full',
+        attention_code: 'storage',
+      },
+    },
+  });
+  assert.strictEqual(plaudDisconnectedAttn.querySelector('[data-sync="plaud"]').querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+  assert.notStrictEqual(plaudDisconnectedAttn.querySelector('.sources-waiting').querySelector('[data-waiting-kind="repair"]'), null);
 
   const fallback = render({
     clients: ok([]),
@@ -696,12 +709,10 @@ test('sync attention maps Granola attention_code via catalog, falls back on unkn
       },
     },
   });
-  const oneRow = fallback.querySelectorAll('.sources-sync-row').filter((r) => r.getAttribute('data-sync') !== 'email');
-  assert.strictEqual(oneRow.length, 1);
-  assert.strictEqual(oneRow[0].querySelector('.sources-sync-attention').textContent, 'legacy granola fault text');
+  assert.ok(fallback.querySelector('[data-sync="granola"]').textContent.includes('legacy granola fault text'));
 });
 
-test('sync endpoint failure isolates per tool, never claims unconfigured, and retry refetches clients plus failed syncs only', async () => {
+test('sync endpoint failure isolates per tool, routes to /app/sources/<slug>, and retry refetches clients plus failed syncs only', async () => {
   const { doc, root } = documentFor();
   const calls = [];
   let clientAttempts = 0;
@@ -718,34 +729,22 @@ test('sync endpoint failure isolates per tool, never claims unconfigured, and re
         return { status: 200, json: async () => ({ clients: [client('studio', { last_accepted_ingest_at: iso(NOW - 4 * MIN) })] }) };
       }
       if (url === '/app/settings/api/plaud') {
-        return {
-          status: 200,
-          json: async () => ({ connected: false, enabled: false, syncing: false }),
-        };
+        return { status: 200, json: async () => ({ connected: false, enabled: false, syncing: false }) };
       }
       if (url === '/app/settings/api/garmin') {
-        return {
-          status: 200,
-          json: async () => ({ available: true, connected: false, syncing: false }),
-        };
+        return { status: 200, json: async () => ({ available: true, connected: false, syncing: false }) };
       }
       if (url === '/app/sources/api/email') {
-        return {
-          status: 200,
-          json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }),
-        };
+        return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
       }
       if (url === '/app/sources/photos/api/state') {
-        return {
-          status: 404,
-          json: async () => ({ code: 'photos_library_disabled' }),
-        };
+        return { status: 404, json: async () => ({ code: 'photos_library_disabled' }) };
       }
       if (url === '/app/sources/api/folders') {
-        return {
-          status: 200,
-          json: async () => ({ folders: [] }),
-        };
+        return { status: 200, json: async () => ({ folders: [] }) };
+      }
+      if (url === '/app/import/api/list?needs_review=1&per_page=100') {
+        return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
       }
       granolaAttempts += 1;
       if (granolaAttempts === 1) return { status: 400, json: async () => ({ error: 'storage', code: 'storage' }) };
@@ -756,31 +755,20 @@ test('sync endpoint failure isolates per tool, never claims unconfigured, and re
     },
   };
   await sources.load(doc, root, opts);
-  // Devices failed, Plaud is unconfigured, Granola returned HTTP 400:
-  // must NOT show the unconfigured hint, and must show Granola's unavailable link.
   assert.notStrictEqual(root.querySelector('[data-retry]'), null);
-  assert.strictEqual(root.querySelector('.sources-syncs-empty'), null);
-  const unavailableRows = root.querySelectorAll('.sources-sync-unavailable');
-  assert.strictEqual(unavailableRows.length, 1);
-  assert.strictEqual(unavailableRows[0].getAttribute('data-sync'), 'granola');
-  const unavailableLink = unavailableRows[0].querySelector('.sources-sync-link');
-  assert.strictEqual(unavailableLink.getAttribute('href'), '/app/settings/#sync');
-  assert.strictEqual(
-    unavailableLink.querySelector('.sources-sync-status').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.unavailable'),
-  );
+  const unavailableRow = root.querySelector('[data-sync="granola"]');
+  const unavailableLink = unavailableRow.querySelector('.sources-sync-unavailable-granola');
+  assert.notStrictEqual(unavailableLink, null);
+  assert.strictEqual(unavailableLink.getAttribute('href'), '/app/sources/granola');
+  assert.ok(unavailableRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.unavailable')));
 
-  // Clicking retry refetches clients + failed Granola, skipping healthy Plaud/Garmin/Email.
+  // Clicking retry refetches clients + failed Granola, skipping healthy Plaud/Garmin/Email/Imports.
   await root.querySelector('[data-retry]').click();
   assert.strictEqual(root.querySelector('[data-retry]'), null);
   assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time').textContent, '4 min ago');
-  assert.strictEqual(root.querySelectorAll('.sources-sync-unavailable').length, 0);
+  assert.strictEqual(root.querySelector('.sources-sync-unavailable-granola'), null);
   const connectedRow = root.querySelector('[data-sync="granola"]');
-  assert.strictEqual(connectedRow.getAttribute('data-sync'), 'granola');
-  assert.strictEqual(
-    connectedRow.querySelector('.sources-sync-status').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.last.added', [['when', '10 min ago']]),
-  );
+  assert.ok(connectedRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.last.added', [['when', '10 min ago']])));
   assert.deepStrictEqual(calls.map((c) => c.url), [
     '/app/network/api/clients',
     '/app/settings/api/plaud',
@@ -789,38 +777,35 @@ test('sync endpoint failure isolates per tool, never claims unconfigured, and re
     '/app/sources/api/email',
     '/app/sources/photos/api/state',
     '/app/sources/api/folders',
+    '/app/import/api/list?needs_review=1&per_page=100',
     '/app/network/api/clients',
     '/app/settings/api/granola',
   ]);
 });
 
-test('Garmin sync row renders on desktop, isolates failures, shows attention/expiring links, and hides cleanly when unavailable on mobile', () => {
-  // Desktop unconfigured mentions Garmin alongside Plaud and Granola.
+test('Garmin sync row renders on desktop, links to /app/sources/garmin, isolates failures, and hides cleanly when unavailable on mobile', () => {
+  // Desktop unconfigured shows Garmin row linking to /app/sources/garmin.
   const desktopEmpty = render({
     clients: ok([]),
     plaud: { status: 200, body: { connected: false, syncing: false } },
     granola: { status: 200, body: { connected: false, syncing: false } },
     garmin: { status: 200, body: { available: true, connected: false, syncing: false } },
   });
-  assert.strictEqual(
-    desktopEmpty.querySelector('.sources-syncs-empty').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.empty.hint.with.garmin'),
-  );
+  const desktopGarmin = desktopEmpty.querySelector('[data-sync="garmin"]');
+  assert.notStrictEqual(desktopGarmin, null);
+  assert.strictEqual(desktopGarmin.querySelector('.sources-sync-action-garmin').getAttribute('href'), '/app/sources/garmin');
 
-  // Embedded mobile (available: false) omits Garmin cleanly and keeps the mobile hint.
+  // Embedded mobile (available: false) omits Garmin cleanly from both syncs and waiting strip.
   const mobileHidden = render({
     clients: ok([]),
     plaud: { status: 200, body: { connected: false, syncing: false } },
     granola: { status: 200, body: { connected: false, syncing: false } },
-    garmin: { status: 200, body: { available: false, connected: false, syncing: false } },
+    garmin: { status: 200, body: { available: false, connected: false, syncing: false, key_expiring_soon: true } },
   });
-  assert.strictEqual(
-    mobileHidden.querySelector('.sources-syncs-empty').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.empty.hint'),
-  );
   assert.strictEqual(mobileHidden.querySelector('[data-sync="garmin"]'), null);
+  assert.strictEqual(mobileHidden.querySelector('.sources-waiting'), null);
 
-  // Connected Garmin row with last_added, last_sync, and key_expiring_soon fallback.
+  // Connected Garmin row with key_expiring_soon surfaces needs_attention and links to /app/sources/garmin.
   const connected = render({
     clients: ok([]),
     plaud: { status: 200, body: { connected: false, syncing: false } },
@@ -841,35 +826,122 @@ test('Garmin sync row renders on desktop, isolates failures, shows attention/exp
   });
   const row = connected.querySelector('[data-sync="garmin"]');
   assert.notStrictEqual(row, null);
-  assert.strictEqual(
-    row.querySelector('.sources-sync-name').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.provider.garmin'),
-  );
-  assert.strictEqual(
-    row.querySelector('.sources-sync-status').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.last.added', [['when', '12 min ago']]),
-  );
-  assert.strictEqual(
-    row.querySelector('.sources-sync-secondary').textContent,
-    globalThis.JournalI18n.render('journal.window.sources.syncs.last.checked', [['when', '2 min ago']]),
-  );
-  const expLink = row.querySelector('.sources-sync-attention-garmin');
-  assert.notStrictEqual(expLink, null);
-  assert.strictEqual(expLink.getAttribute('href'), '/app/settings/#sync');
-  assert.strictEqual(expLink.textContent, globalThis.JournalI18n.render('journal.window.sources.syncs.garmin.expiring'));
+  assert.strictEqual(row.querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+  assert.ok(row.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.garmin.expiring')));
+  assert.strictEqual(row.querySelector('.sources-sync-action-garmin').getAttribute('href'), '/app/sources/garmin');
 
-  // Server attention overrides expiring fallback; endpoint error isolates to Garmin row only.
+  // Endpoint error isolates to Garmin row only.
   const failedGarmin = render({
     clients: ok([]),
     plaud: { status: 200, body: { connected: true, enabled: true, syncing: false, last_added: iso(NOW - 5 * MIN), last_sync: iso(NOW - 1 * MIN) } },
     granola: { status: 200, body: { connected: false, syncing: false } },
     garmin: { status: 503, body: null },
   });
-  const rows = failedGarmin.querySelectorAll('.sources-sync-row').filter((r) => r.getAttribute('data-sync') !== 'email');
-  assert.strictEqual(rows.length, 2);
-  assert.strictEqual(rows[0].getAttribute('data-sync'), 'plaud');
-  assert.strictEqual(rows[1].getAttribute('data-sync'), 'garmin');
-  assert.notStrictEqual(rows[1].querySelector('.sources-sync-unavailable-garmin'), null);
+  assert.notStrictEqual(failedGarmin.querySelector('.sources-sync-unavailable-garmin'), null);
+  assert.strictEqual(failedGarmin.querySelector('[data-sync="garmin"]').querySelector('.sources-sync-action-garmin').getAttribute('href'), '/app/sources/garmin');
+});
+
+test('waiting on you strip collapses when calm, pins repairs + staged reviews + active uploads, and degrades honestly on imports read failure', () => {
+  // 1. Calm -> zero DOM for .sources-waiting.
+  const calm = render({
+    clients: ok([client('studio', { last_accepted_ingest_at: iso(NOW - 5 * MIN) })]),
+    plaud: { status: 200, body: { connected: false, syncing: false } },
+    granola: { status: 200, body: { connected: false, syncing: false } },
+    garmin: { status: 200, body: { available: true, connected: false, syncing: false } },
+    imports: { status: 200, body: { imports: [], active_uploads: [] } },
+  });
+  assert.strictEqual(calm.querySelector('.sources-waiting'), null);
+
+  // 2. Repairs + staged review + active uploads (sending, paused, checking, total_bytes: 0).
+  const active = render({
+    clients: ok([]),
+    email: { status: 200, body: { source: 'email', state: 'needs_attention', phase: 'needs_attention', attention_reason: 'password_rejected', connected: true } },
+    granola: { status: 200, body: { connected: true, syncing: false, attention_code: 'key', attention: 'expired' } },
+    plaud: { status: 200, body: { connected: true, syncing: false, attention_code: 'auth', attention: 'sign in again' } },
+    garmin: { status: 200, body: { available: true, connected: true, syncing: false, key_expiring_soon: true } },
+    imports: {
+      status: 200,
+      body: {
+        imports: [
+          { timestamp: '2026-12-01T10-00-00', source: 'dayone', source_label: 'Day One', filename: 'journal.zip', needs_review: true },
+          { timestamp: '2026-11-30T09-00-00', source: 'daylio', needs_review: false },
+        ],
+        active_uploads: [
+          { upload_id: 'u1', status: 'open', phase: 'sending', filename: 'takeout.zip', total_bytes: 2000, next_offset: 1000, device_noun: 'mac' },
+          { upload_id: 'u2', status: 'open', phase: 'paused', filename: 'photos.zip', total_bytes: 0, next_offset: 0, device_noun: 'iphone' },
+          { upload_id: 'u3', status: 'open', phase: 'checking', filename: 'notes.zip', total_bytes: 1000, next_offset: 1000 },
+          { upload_id: 'u4', status: 'open', phase: 'sending', filename: 'web.zip', total_bytes: 1000, next_offset: 400, device_noun: 'browser', imported_via: 'web_dashboard' },
+        ],
+      },
+    },
+  });
+  const strip = active.querySelector('.sources-waiting');
+  assert.notStrictEqual(strip, null);
+  assert.strictEqual(
+    strip.querySelector('.sources-waiting-title').textContent,
+    globalThis.JournalI18n.render('journal.window.sources.waiting.heading'),
+  );
+  // Placed before devices band (at the top of the page after switcher).
+  const children = active.children;
+  const waitingIdx = children.indexOf(strip);
+  const devicesIdx = children.findIndex((c) => c.className.includes('sources-devices-band'));
+  assert.ok(waitingIdx >= 0 && waitingIdx < devicesIdx, 'waiting strip appears above devices band');
+
+  const repairs = strip.querySelectorAll('[data-waiting-kind="repair"]');
+  assert.strictEqual(repairs.length, 4, 'email, granola, plaud, garmin repairs');
+  assert.deepStrictEqual(
+    repairs.map((r) => r.querySelector('.sources-waiting-action').getAttribute('href')),
+    ['/app/sources/email', '/app/sources/granola', '/app/sources/plaud', '/app/sources/garmin'],
+  );
+
+  const staged = strip.querySelectorAll('[data-waiting-kind="staged"]');
+  assert.strictEqual(staged.length, 1, 'only needs_review=true staged import appears');
+  assert.strictEqual(staged[0].querySelector('.sources-waiting-action').getAttribute('href'), '/app/import/2026-12-01T10-00-00');
+
+  const uploads = strip.querySelectorAll('[data-waiting-kind="upload"]');
+  assert.strictEqual(uploads.length, 4, 'device sending, paused, checking, and browser sending uploads');
+  uploads.forEach((u) => {
+    assert.strictEqual(u.querySelector('.sources-waiting-action').getAttribute('href'), '/app/import/');
+    assert.strictEqual(u.textContent.includes('NaN'), false, 'never renders NaN');
+    assert.strictEqual(u.textContent.includes('Infinity'), false, 'never renders Infinity');
+  });
+  const leaveText = globalThis.JournalI18n.render('journal.window.sources.waiting.upload.leave');
+  const fromBrowserText = globalThis.JournalI18n.render('journal.window.sources.waiting.upload.from.browser');
+  assert.strictEqual(uploads[0].textContent.includes(leaveText), true, 'paired-device sending shows leave note');
+  assert.strictEqual(uploads[1].textContent.includes(leaveText), false, 'paused omits leave note');
+  assert.strictEqual(uploads[2].textContent.includes(leaveText), true, 'checking shows leave note');
+  assert.strictEqual(uploads[3].textContent.includes(fromBrowserText), true, 'browser upload uses browser label');
+  assert.strictEqual(uploads[3].textContent.includes(leaveText), false, 'browser sending omits leave-page claim');
+
+  // 2b. Only an active sending upload uses the in-progress heading instead of "waiting on you".
+  const sendingOnly = render({
+    clients: ok([]),
+    imports: {
+      status: 200,
+      body: {
+        imports: [],
+        active_uploads: [{ upload_id: 'u1', status: 'open', phase: 'sending', filename: 'takeout.zip', total_bytes: 2000, next_offset: 500, device_noun: 'mac' }],
+      },
+    },
+  });
+  assert.strictEqual(
+    sendingOnly.querySelector('.sources-waiting-title').textContent,
+    globalThis.JournalI18n.render('journal.window.sources.waiting.heading.active'),
+  );
+  assert.strictEqual(sendingOnly.querySelector('.sources-waiting-lede'), null);
+
+  // 3. Degraded state when /app/import/api/list fails: never silently collapses!
+  const degraded = render({
+    clients: ok([]),
+    imports: { status: 503, body: null },
+  });
+  assert.notStrictEqual(degraded.querySelector('.sources-waiting'), null);
+  assert.strictEqual(
+    degraded.querySelector('.sources-waiting-title').textContent,
+    globalThis.JournalI18n.render('journal.window.sources.waiting.heading.check'),
+  );
+  assert.notStrictEqual(degraded.querySelector('.sources-waiting-degraded'), null);
+  assert.notStrictEqual(degraded.querySelector('[data-retry-waiting]'), null);
 });
 
 test('email selective-sync row covers all 8 states, inline left-out counts-only fold, and isolated API failure', () => {
@@ -1217,6 +1289,9 @@ test('folders band hides when empty or 404 and renders active, backfill, and att
   passed += await require(path.join(__dirname, 'sources_contract_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'email_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'photos_source_dom.js'))(path.join(__dirname, '..'));
+  passed += await require(path.join(__dirname, 'granola_source_dom.js'))(path.join(__dirname, '..'));
+  passed += await require(path.join(__dirname, 'plaud_source_dom.js'))(path.join(__dirname, '..'));
+  passed += await require(path.join(__dirname, 'garmin_source_dom.js'))(path.join(__dirname, '..'));
   console.log('DOM CASES: ' + passed + ' passed');
 })().catch((error) => {
   console.error(error);

@@ -1,0 +1,21 @@
+{
+  "description": "Row title in the top strip on /app/sources/ for a paused upload.",
+  "context": "Journal window, sources view, top waiting strip upload row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "459f2623ffaeca0a2a967ab05daf0e1ff6bffb870759157b81dd3c63135b3c7a",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

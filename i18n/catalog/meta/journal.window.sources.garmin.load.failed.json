@@ -1,0 +1,23 @@
+{
+  "description": "Error state text on /app/sources/garmin when status fails to load.",
+  "context": "Journal window, /app/sources/garmin detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9bb80ba301aae7275b6601b80bf6b85dc03546565846c03052539cc8641ae765",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "garmin",
+      "kind": "accepted-input",
+      "value": "Garmin"
+    }
+  ]
+}

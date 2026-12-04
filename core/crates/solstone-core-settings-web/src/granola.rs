@@ -13,8 +13,14 @@ use axum::{
 use serde_json::{Value, json};
 use solstone_core_convey_http::window_catalog::text;
 use solstone_core_import::granola;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, Ordering};
+
+/// Fast non-blocking attention check used by `/api/shell/badges`.
+#[must_use]
+pub fn needs_attention(root: &Path) -> bool {
+    granola::needs_attention(root)
+}
 
 /// A sync this server started is still running. The hourly run is its own process.
 static SYNCING: AtomicBool = AtomicBool::new(false);

@@ -1,0 +1,21 @@
+{
+  "description": "Row title in the top waiting strip on /app/sources/ for a staged bulk import waiting for owner review.",
+  "context": "Journal window, sources view, top waiting strip review row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2fe8ae55c4a8633a78b8700eb44e8f41b9b438fbe2ef384fd8fc522640588393",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

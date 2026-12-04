@@ -232,7 +232,13 @@ pub(crate) fn badges_payload_at(
 
     let email_attention = usize::from(solstone_core_settings_web::email_needs_attention(root));
     let photos_attention = usize::from(solstone_core_photos_library::photos_needs_attention(root));
-    let sources_attention = email_attention + photos_attention;
+    let granola_attention = usize::from(solstone_core_settings_web::granola_needs_attention(root));
+    let plaud_attention = usize::from(solstone_core_settings_web::plaud_needs_attention(root));
+    let garmin_attention = usize::from(solstone_core_settings_web::garmin_needs_attention_at(
+        root, now,
+    ));
+    let sources_attention =
+        email_attention + photos_attention + granola_attention + plaud_attention + garmin_attention;
     if sources_attention > 0 {
         issues += sources_attention;
         if severity != Some("red") {
@@ -692,5 +698,134 @@ mod tests {
             serde_json::from_slice(&to_bytes(resp_fast.into_body(), usize::MAX).await.unwrap())
                 .unwrap();
         assert_eq!(body_fast["sources"], 1);
+    }
+
+    #[tokio::test]
+    async fn shell_badges_surfaces_granola_plaud_and_garmin_attention() {
+        let parent = fs::canonicalize(std::env::temp_dir()).expect("temporary directory");
+        let dir = tempfile::TempDir::new_in(parent).expect("journal root");
+        fs::create_dir_all(dir.path().join("config")).expect("config dir");
+        fs::create_dir_all(dir.path().join("imports")).expect("imports dir");
+        let now: jiff::Timestamp = "2026-12-04T12:00:00Z".parse().unwrap();
+        let low_disk = live_low_disk_issues(dir.path());
+        solstone_core_brain::begin_refresh(dir.path(), now, None, None, false, None)
+            .expect("initial none brain record");
+
+        // Disconnected sources with stale/corrupt state files must contribute 0.
+        fs::write(
+            dir.path().join("config/journal.json"),
+            serde_json::to_vec(&json!({ "setup": { "completed_at": now.as_second() } })).unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            dir.path().join("imports/granola-source.json"),
+            b"{corrupt granola",
+        )
+        .unwrap();
+        fs::write(dir.path().join("imports/plaud.json"), b"{corrupt plaud").unwrap();
+        fs::write(
+            dir.path().join("imports/garmin-source.json"),
+            b"{corrupt garmin",
+        )
+        .unwrap();
+
+        let app = crate::router_with_roots_and_options(
+            dir.path().to_path_buf(),
+            None,
+            None,
+            None,
+            None,
+            None,
+            None,
+            Some(now),
+            false,
+        );
+        let read_badges = |app: axum::Router| async move {
+            let mut req = Request::get("/api/shell/badges")
+                .body(Body::empty())
+                .unwrap();
+            req.extensions_mut().insert(AccessBasis::Localhost);
+            let resp = app.oneshot(req).await.unwrap();
+            assert_eq!(resp.status(), StatusCode::OK);
+            serde_json::from_slice::<Value>(&to_bytes(resp.into_body(), usize::MAX).await.unwrap())
+                .unwrap()
+        };
+
+        let disconnected = read_badges(app.clone()).await;
+        assert_eq!(disconnected["sources"], 0);
+        assert_eq!(disconnected["home"]["issues"], low_disk);
+
+        // Connected Granola (corrupt state) + unreadable Plaud cred + connected Garmin (expiring key):
+        // all three surface on `sources` and `home.issues`.
+        fs::write(
+            dir.path().join("config/journal.json"),
+            serde_json::to_vec(&json!({
+                "setup": { "completed_at": now.as_second() },
+                "granola": { "api_key": "grn_test_badge_key" },
+                "garmin": { "api_key": "GCDC_test_badge_key", "key_expires_on": "2026-12-08" }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        // Clean Garmin state so expiry alone triggers attention; also plant a corrupt import manifest
+        // and corrupt chronicle file to confirm zero directory traversal.
+        fs::write(
+            dir.path().join("imports/garmin-source.json"),
+            r#"{"attention_code":null,"runs":[]}"#,
+        )
+        .unwrap();
+        fs::create_dir_all(dir.path().join("imports/20261204_090000")).unwrap();
+        fs::write(
+            dir.path().join("imports/20261204_090000/manifest.json"),
+            b"{corrupt manifest",
+        )
+        .unwrap();
+        fs::create_dir_all(
+            dir.path()
+                .join("chronicle/20261204/import.garmin/000000_86400"),
+        )
+        .unwrap();
+        fs::write(
+            dir.path()
+                .join("chronicle/20261204/import.garmin/000000_86400/body.jsonl"),
+            b"{corrupt body",
+        )
+        .unwrap();
+        fs::write(
+            dir.path().join("config/plaud-sign-in.json"),
+            b"{corrupt plaud cred",
+        )
+        .unwrap();
+
+        let expected_garmin = usize::from(solstone_core_settings_web::GARMIN_AVAILABLE);
+        let all_faulted = read_badges(app.clone()).await;
+        assert_eq!(all_faulted["sources"], 2 + expected_garmin);
+        assert_eq!(
+            all_faulted["home"]["issues"],
+            2 + expected_garmin + low_disk
+        );
+        assert_eq!(all_faulted["home"]["severity"], "amber");
+
+        // Connected Granola with explicit error and clean Garmin with key well in the future.
+        fs::write(
+            dir.path().join("config/journal.json"),
+            serde_json::to_vec(&json!({
+                "setup": { "completed_at": now.as_second() },
+                "granola": { "api_key": "grn_test_badge_key" },
+                "garmin": { "api_key": "GCDC_test_badge_key", "key_expires_on": "2027-06-01" }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            dir.path().join("imports/granola-source.json"),
+            r#"{"error":"Granola no longer accepts this key."}"#,
+        )
+        .unwrap();
+        fs::remove_file(dir.path().join("config/plaud-sign-in.json")).unwrap();
+
+        let granola_only = read_badges(app).await;
+        assert_eq!(granola_only["sources"], 1);
+        assert_eq!(granola_only["home"]["issues"], 1 + low_disk);
     }
 }

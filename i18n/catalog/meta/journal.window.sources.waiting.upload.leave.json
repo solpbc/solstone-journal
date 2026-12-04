@@ -1,0 +1,16 @@
+{
+  "description": "Reassurance fragment on paired-device or checking upload rows in the top strip on /app/sources/.",
+  "context": "Journal window, sources view, top waiting strip upload row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "733decfc27ae53c4bb0ff5a943672a22bf672e56a534d43fc01f52831c084fd5",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

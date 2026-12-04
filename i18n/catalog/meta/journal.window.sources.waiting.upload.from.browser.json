@@ -1,0 +1,16 @@
+{
+  "description": "Origin fragment on a browser-initiated upload row in the top strip on /app/sources/.",
+  "context": "Journal window, sources view, top waiting strip upload row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5837686b30cc27d5c13de79bc88fa076eea0aeb040f2d1d110118afaac3819fa",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

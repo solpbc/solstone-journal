@@ -1,0 +1,16 @@
+{
+  "description": "Quiet helper line under the paired devices band heading on /app/sources/.",
+  "context": "Journal window, sources view, devices band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "52b6a41322deaeb97ec84bbabe4bdc33deea9cad9f1ba52d19089a3a27f674a3",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

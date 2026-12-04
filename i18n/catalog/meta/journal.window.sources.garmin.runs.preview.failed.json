@@ -1,0 +1,16 @@
+{
+  "description": "Inline error text when loading the Trash preview for a Garmin sync run fails on /app/sources/garmin.",
+  "context": "Journal window, /app/sources/garmin sync runs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "19fea09a7ea9eedd17aeea934aee8f67db12ba98e1d5cefe25d12a4665109adb",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

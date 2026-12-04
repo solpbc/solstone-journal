@@ -1,0 +1,23 @@
+{
+  "description": "Helper note beneath the optional Garmin key expiration date field on /app/sources/garmin.",
+  "context": "Journal window, /app/sources/garmin detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c4251b1e2ad782a1224ca7d71425828e3962f87ed580b8e12f887b4af2ed66e2",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "garmin_connect",
+      "kind": "accepted-input",
+      "value": "Garmin Connect"
+    }
+  ]
+}

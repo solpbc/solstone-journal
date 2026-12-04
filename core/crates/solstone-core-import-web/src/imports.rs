@@ -575,6 +575,10 @@ pub(crate) async fn list(
     let client_item = query
         .get("client_item_id")
         .filter(|value| !value.is_empty());
+    let only_needs_review = matches!(
+        query.get("needs_review").map(String::as_str),
+        Some("1" | "true")
+    );
     let imports_dir = state.root.join("imports");
     crate::lifecycle::maybe_sweep_abandoned_uploads(&state.root);
     let active_uploads = crate::uploads::list_active_upload_values(&state.root);
@@ -648,6 +652,9 @@ pub(crate) async fn list(
                     &solstone_core_import::import_trash::source_of(&state.root, &timestamp),
                 );
             let needs_review = row_needs_review(&state, &entry.path(), &timestamp, status);
+            if only_needs_review && !needs_review {
+                continue;
+            }
             info.values.insert("deletable".into(), json!(deletable));
             // Its segments waiting in the trash, which an erase now takes too;
             // only when there are any, so a row's fields are as they were.
@@ -1748,6 +1755,42 @@ mod tests {
                 row_for(neg)
             );
         }
+
+        // Seed 26 newer completed imports so `eligible_id` falls past the default page-1 cap of 25.
+        for idx in 1..=26u32 {
+            let id = format!("20261123_{idx:06}");
+            let dir = journal.join("imports").join(&id);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(
+                dir.join("imported.json"),
+                serde_json::to_vec(&json!({
+                    "source_type": "chatgpt",
+                    "entries_written": 1,
+                    "imported_at": 1_763_900_000_i64 + i64::from(idx),
+                }))
+                .unwrap(),
+            )
+            .unwrap();
+        }
+        let filtered_state = AppState {
+            root: journal.to_path_buf(),
+            route: None,
+        };
+        let mut q = HashMap::new();
+        q.insert("needs_review".to_owned(), "1".to_owned());
+        q.insert("per_page".to_owned(), "100".to_owned());
+        let filtered_resp = list(None, State(filtered_state), Query(q)).await;
+        let filtered_bytes = axum::body::to_bytes(filtered_resp.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let filtered_body: Value = serde_json::from_slice(&filtered_bytes).unwrap();
+        let filtered_imports = filtered_body["imports"]
+            .as_array()
+            .expect("filtered imports");
+        assert_eq!(filtered_imports.len(), 1);
+        assert_eq!(filtered_imports[0]["timestamp"], eligible_id);
+        assert_eq!(filtered_imports[0]["needs_review"], json!(true));
+        assert!(filtered_body["active_uploads"].is_array());
     }
 
     #[test]

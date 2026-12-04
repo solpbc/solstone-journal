@@ -1,0 +1,30 @@
+{
+  "description": "Disconnected summary on the Plaud sync row in /app/sources/ when recordings were previously imported.",
+  "context": "Journal window, sources view, Plaud sync row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "7dc7db00be865d1ddba7f81a5750e45d5de6bae18761a16412a0cd1321c552a0",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -38,7 +38,19 @@ use crate::{
 };
 
 /// Garmin Connect sync runs on desktop journals only; mobile journals hide the card.
-pub(crate) const GARMIN_AVAILABLE: bool = !cfg!(any(target_os = "android", target_os = "ios"));
+pub const GARMIN_AVAILABLE: bool = !cfg!(any(target_os = "android", target_os = "ios"));
+
+/// Fast non-blocking attention check used by `/api/shell/badges` at a supplied clock.
+#[must_use]
+pub fn needs_attention_at(root: &Path, now: Timestamp) -> bool {
+    garmin::needs_attention_at(root, GARMIN_AVAILABLE, now)
+}
+
+/// Fast non-blocking attention check used by `/api/shell/badges`.
+#[must_use]
+pub fn needs_attention(root: &Path) -> bool {
+    garmin::needs_attention(root, GARMIN_AVAILABLE)
+}
 
 /// A Garmin sync this server requested via Callosum is still running.
 static SYNCING: AtomicBool = AtomicBool::new(false);

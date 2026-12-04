@@ -1,0 +1,16 @@
+{
+  "description": "Disconnected summary on the Garmin sync row in /app/sources/ when no days are in the journal.",
+  "context": "Journal window, sources view, Garmin sync row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c1bb53ee056adb6d5c8b0430d06f9c9597d93728afdf5c5ec5e2ecd94f4f4116",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

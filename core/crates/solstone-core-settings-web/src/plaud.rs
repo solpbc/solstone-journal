@@ -30,6 +30,12 @@ use crate::{
 /// A Plaud sync this server requested via Callosum is still running.
 static SYNCING: AtomicBool = AtomicBool::new(false);
 
+/// Fast non-blocking attention check used by `/api/shell/badges`.
+#[must_use]
+pub fn needs_attention(root: &Path) -> bool {
+    plaud::needs_attention(root)
+}
+
 const LOOPBACK_SIGNIN_TIMEOUT: Duration = Duration::from_secs(plaud::ATTEMPT_EXPIRATION_SECS);
 const PASTE_SIGNIN_TIMEOUT: Duration = Duration::from_secs(30);
 const BUS_CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
