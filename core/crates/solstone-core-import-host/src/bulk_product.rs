@@ -1058,10 +1058,9 @@ fn commit(journal: &Path, i: &mut Intent) -> Outcome<()> {
             if !parent.join(&transit).try_exists().map_err(message)? {
                 fs::rename(beneath(&stage, &rel)?, parent.join(&transit)).map_err(message)?;
             }
-            solstone_core_journal_io::media::publish_directory_noreplace(
-                parent,
-                transit.as_ref(),
-                o.segment.as_ref(),
+            solstone_core_journal_io::staged::publish_durable_directory(
+                &parent.join(&transit),
+                &dest,
             )
             .map_err(message)?;
         }
