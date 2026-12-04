@@ -6074,6 +6074,7 @@ dependencies = [
  "solstone-core-segment",
  "solstone-core-system",
  "solstone-core-time",
+ "solstone-core-trash",
  "solstone-core-window-catalog",
  "tempfile",
  "unicode-normalization",

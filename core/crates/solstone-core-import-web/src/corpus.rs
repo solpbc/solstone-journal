@@ -346,6 +346,7 @@ pub(crate) mod tests {
             "evernote",
             "google_takeout",
             "apple_journal",
+            "day_one",
             "old_blogs",
             "quick",
         ];

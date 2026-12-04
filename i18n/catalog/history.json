@@ -98552,6 +98552,244 @@
       "selector": null
     },
     {
+      "id": "journal.window.import.day.one.conflicts",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e636f6e666c69637473",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.damaged",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e64616d61676564",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.files",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e66696c6573",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        },
+        {
+          "name": "slot2",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.future",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e667574757265",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.identity",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e6964656e74697479",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.invalid",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e696e76616c6964",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.matched",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e6d617463686564",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.missing",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e6d697373696e67",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.removed",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e72656d6f766564",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.saved",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e7361766564",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.size",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e73697a65",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.unlinked",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e756e6c696e6b6564",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.unplaced",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e756e706c61636564",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.unsupported",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e756e737570706f72746564",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.verify",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e766572696679",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.day.one.version",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e6461792e6f6e652e76657273696f6e",
+      "namespace": "journal.window.import.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        },
+        {
+          "name": "slot2",
+          "kind": "accepted-input",
+          "value": "JSON"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.window.import.detail.collision.journal",
       "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e64657461696c2e636f6c6c6973696f6e2e6a6f75726e616c",
       "namespace": "journal.window.import.detail.collision",
@@ -100465,6 +100703,65 @@
           "name": "slot1",
           "kind": "accepted-input",
           "value": ".zip"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.guide.day.one.copy",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e636f7079",
+      "namespace": "journal.window.import.guide.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.guide.day.one.export",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e6578706f7274",
+      "namespace": "journal.window.import.guide.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        },
+        {
+          "name": "slot2",
+          "kind": "accepted-input",
+          "value": "JSON"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.guide.day.one.review",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e67756964652e6461792e6f6e652e726576696577",
+      "namespace": "journal.window.import.guide.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "ZIP"
         }
       ],
       "selector": null
@@ -110784,6 +111081,70 @@
           "name": "slot2",
           "kind": "accepted-input",
           "value": ".zip"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.source.day.one.description",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e6465736372697074696f6e",
+      "namespace": "journal.window.import.source.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.source.day.one.name",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e6e616d65",
+      "namespace": "journal.window.import.source.day.one",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.import.source.day.one.upload.prompt",
+      "resource": "m6a6f75726e616c2e77696e646f772e696d706f72742e736f757263652e6461792e6f6e652e75706c6f61642e70726f6d7074",
+      "namespace": "journal.window.import.source.day.one.upload",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "Day One"
+        },
+        {
+          "name": "slot2",
+          "kind": "accepted-input",
+          "value": "JSON"
+        },
+        {
+          "name": "slot3",
+          "kind": "accepted-input",
+          "value": "ZIP"
         }
       ],
       "selector": null

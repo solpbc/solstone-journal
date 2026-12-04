@@ -910,7 +910,7 @@
       const summary = [
         count('journal.window.body.count.entry', size.entries),
         count('journal.window.sources.selective.estimate.days', size.days),
-        ...(size.estimated_thoughts == null ? [] : [(size.estimated_thoughts === 0 ? window.JournalI18n.render('journal.window.import.bulk.thoughts.zero', []) : count('journal.window.sources.selective.estimate.thoughts', size.estimated_thoughts))]),
+        ...(size.estimated_thoughts == null ? [] : [size.estimated_thoughts === 0 ? window.JournalI18n.render('journal.window.import.bulk.thoughts.zero', []) : count('journal.window.sources.selective.estimate.thoughts', size.estimated_thoughts)]),
       ].join(' · ');
       const choices = size.bulk_choices || [];
       if (!Array.isArray(choices) || !choices.every(c => c && typeof c.key === 'string'
@@ -1177,8 +1177,9 @@
 
       if (flow.data.import_json?.confirmation_required && hint !== 'google_takeout') {
         const checked = flow.data.import_json.bulk_keep_original ? ' checked' : '';
+        if (hint === 'day_one' && (flow.data.import_json.bulk_selection?.from || flow.data.import_json.bulk_selection?.through)) pieces.push(`<p class="import-field-hint">${escapeHtml(window.JournalI18n.render('journal.window.import.guide.day.one.copy', []))}</p>`);
         pieces.push(`<label class="import-option-group"><input type="checkbox" data-bulk-original${checked}> `
-          + escapeHtml(window.JournalI18n.render('journal.window.import.bulk.keep.file', [])) + '</label>');
+          + escapeHtml(window.JournalI18n.render(hint === 'day_one' ? 'journal.window.import.bulk.keep.zip' : 'journal.window.import.bulk.keep.file', [])) + '</label>');
       }
       for (const choice of flow.choices || []) {
         if (choice.type === 'text' || choice.type === 'date') {

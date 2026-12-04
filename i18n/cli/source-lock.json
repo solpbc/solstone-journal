@@ -147196,6 +147196,13 @@
       ]
     },
     {
+      "id": "journal.cli.importer.list.desc.day.one",
+      "source": "c1552af31beaaffbf7e6f6b9cf096929d13735aadf0168eec6a65148105f491e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "81f4216793152688f7bbcef4cb1e3318ca547ff0b7e43a892aa478bc9512bd48",
+      "locales": []
+    },
+    {
       "id": "journal.cli.importer.list.desc.document",
       "source": "76773d5bc69d1db411b68fbb943dceb8b733f5ac63609932f3b8ce11c378a017",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

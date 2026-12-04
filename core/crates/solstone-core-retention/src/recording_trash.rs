@@ -290,22 +290,43 @@ pub fn apple_notes_companions(journal: &Path, paths: &[String]) -> Result<Vec<St
     Ok(found)
 }
 
-/// Apple Journal deduplication records for whole entry segments moving to trash.
+/// Entry identity records move with their journal segments.
 /// Record paths come from the private store, never from fields inside JSON.
 pub fn apple_journal_companions(journal: &Path, paths: &[String]) -> Result<Vec<String>, String> {
+    let mut files = entry_journal_companions(
+        journal,
+        paths,
+        "import.apple_journal",
+        "apple-journal-imports",
+    )?;
+    files.extend(entry_journal_companions(
+        journal,
+        paths,
+        "import.day_one",
+        "day-one-imports",
+    )?);
+    Ok(files)
+}
+
+fn entry_journal_companions(
+    journal: &Path,
+    paths: &[String],
+    stream_name: &str,
+    store: &str,
+) -> Result<Vec<String>, String> {
     use std::collections::BTreeSet;
     use std::fs;
 
     let segments: BTreeSet<_> = paths
         .iter()
         .filter_map(|path| crate::layout::parse_segment_rel(path))
-        .filter(|(_, stream, _)| stream == "import.apple_journal")
+        .filter(|(_, stream, _)| stream == stream_name)
         .map(|(day, _, segment)| (day, segment))
         .collect();
     if segments.is_empty() {
         return Ok(Vec::new());
     }
-    let entries_dir = journal.join("config/apple-journal-imports/entries");
+    let entries_dir = journal.join("config").join(store).join("entries");
     let entries = match fs::read_dir(&entries_dir) {
         Ok(entries) => entries,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(Vec::new()),
@@ -329,7 +350,7 @@ pub fn apple_journal_companions(journal: &Path, paths: &[String]) -> Result<Vec<
         if segments.contains(&(day.to_owned(), segment.to_owned())) {
             let entry_name = entry.file_name();
             let entry_name = entry_name.to_str().ok_or("invalid entry filename")?;
-            found.push(format!("config/apple-journal-imports/entries/{entry_name}"));
+            found.push(format!("config/{store}/entries/{entry_name}"));
         }
     }
     found.sort();

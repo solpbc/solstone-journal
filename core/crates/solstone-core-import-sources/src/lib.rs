@@ -22,6 +22,7 @@ pub mod body_stream;
 pub mod chatgpt;
 pub mod claude;
 pub mod conversations;
+pub mod day_one;
 pub mod document;
 pub mod evernote;
 pub mod garmin;

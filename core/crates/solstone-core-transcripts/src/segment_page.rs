@@ -1056,6 +1056,7 @@ fn source_channel(
             | Some("import.evernote")
             | Some("import.apple_notes")
             | Some("import.apple_journal")
+            | Some("import.day_one")
             | Some("import.old_blogs") => "Note",
             Some("import.kindle") => "Highlights",
             Some("import.ics") => "Calendar Event",

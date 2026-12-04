@@ -115,7 +115,7 @@
         "normalized_fields": [],
         "path": "/app/import/api/list",
         "status": 500,
-        "why": "\ud83d\udd34 the import history list: a LIST of enriched records, not a map"
+        "why": "🔴 the import history list: a LIST of enriched records, not a map"
       },
       {
         "body_normalized": [
@@ -448,7 +448,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "93933e0a5533114905dcd524fe4fff0a13d09db68b5c02147ac7298ca54b1a2f",
+        "body_sha256": "40b216fefa104525a3062a267ee9eb7e4e35bf3d62ceaadd79ebc9e7aca414fb",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -1207,6 +1207,17 @@
               "upload_prompt": "upload AppleJournalEntries.zip from your iphone, ipad or mac"
             },
             {
+              "accept": ".zip",
+              "description": "entries and attachments from a Day One journal",
+              "display_name": "Day One",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "day_one",
+              "upload_prompt": "choose the ZIP from a Day One JSON export"
+            },
+            {
               "accept": ".xml,.atom,.csv,.zip",
               "description": "bring posts and comments from an old blog into your journal",
               "display_name": "old blogs",
@@ -1229,7 +1240,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 16
+          "total": 17
         },
         "method": "GET",
         "normalized_fields": [],
@@ -1254,7 +1265,7 @@
         "normalized_fields": [],
         "path": "/app/import/api/list",
         "status": 200,
-        "why": "\ud83d\udd34 the import history list: a LIST of enriched records, not a map"
+        "why": "🔴 the import history list: a LIST of enriched records, not a map"
       },
       {
         "body_bytes": 759,
@@ -1532,7 +1543,7 @@
         "why": "per-app static script"
       },
       {
-        "body_sha256": "93933e0a5533114905dcd524fe4fff0a13d09db68b5c02147ac7298ca54b1a2f",
+        "body_sha256": "40b216fefa104525a3062a267ee9eb7e4e35bf3d62ceaadd79ebc9e7aca414fb",
         "body_sha256_basis": "canonical-json",
         "content_type": "application/json",
         "json": {
@@ -2291,6 +2302,17 @@
               "upload_prompt": "upload AppleJournalEntries.zip from your iphone, ipad or mac"
             },
             {
+              "accept": ".zip",
+              "description": "entries and attachments from a Day One journal",
+              "display_name": "Day One",
+              "has_guide": true,
+              "icon": "book-open",
+              "icon_svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" > <path d=\"M12 7v14\" /> <path d=\"M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z\" /> </svg>",
+              "input_type": "file",
+              "name": "day_one",
+              "upload_prompt": "choose the ZIP from a Day One JSON export"
+            },
+            {
               "accept": ".xml,.atom,.csv,.zip",
               "description": "bring posts and comments from an old blog into your journal",
               "display_name": "old blogs",
@@ -2313,7 +2335,7 @@
               "upload_prompt": "paste text or drag and drop a file"
             }
           ],
-          "total": 16
+          "total": 17
         },
         "method": "GET",
         "normalized_fields": [],
@@ -2439,7 +2461,7 @@
         ],
         "path": "/app/import/api/list",
         "status": 200,
-        "why": "\ud83d\udd34 the import history list: a LIST of enriched records, not a map"
+        "why": "🔴 the import history list: a LIST of enriched records, not a map"
       },
       {
         "body_bytes": 759,
@@ -2862,7 +2884,7 @@
         "method": "GET",
         "path": "/app/import/api/list",
         "status": 302,
-        "why": "\ud83d\udd34 the import history list: a LIST of enriched records, not a map"
+        "why": "🔴 the import history list: a LIST of enriched records, not a map"
       },
       {
         "body_bytes": 197,
