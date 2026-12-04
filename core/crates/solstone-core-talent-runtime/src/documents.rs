@@ -4,7 +4,9 @@
 use serde_json::{Map, Value};
 
 use crate::contract::GateDecision;
-use crate::floor_reading::{FloorReading, floor_budget};
+use crate::floor_reading::{
+    FloorReading, FloorReadingOutcome, document_built_event, document_not_built_event, floor_budget,
+};
 use crate::{ExecutionContext, PreparedTalent, StageError};
 
 /// A page's opening lines, at the least, worth showing a reader.
@@ -38,29 +40,51 @@ fn gate_stream_in(locale: &str, stream: Option<&str>) -> GateDecision {
     }
 }
 
-/// A long document as a window too small for all of it reads it: its first
-/// pages, where its parties, date and definitions are, then its last pages,
-/// where its signatures and schedules are, and the opening lines of pages
-/// spread evenly between them. A window that holds the whole document reads
-/// the whole document (docs/THINK.md § Documents).
-///
-/// `None` when it fits with its whole reply or holds no pages to choose between.
-pub(crate) fn floor_reading(config: &Map<String, Value>) -> Option<FloorReading> {
-    let budget = floor_budget(config)?;
-    let transcript = config.get("transcript").and_then(Value::as_str)?;
-    (solstone_core_tokens::count(transcript) > budget)
-        .then(|| read_to_budget(transcript, budget))
-        .flatten()
+/// Prepare a floor reading for a long imported document, paired with its
+/// content-free `floor_reading` run-log event. Returns no reading and no event
+/// when the document fits with its whole reply.
+pub(crate) fn prepare(talent: &str, config: &Map<String, Value>) -> FloorReadingOutcome {
+    let Some(budget) = floor_budget(config) else {
+        return FloorReadingOutcome::none();
+    };
+    let Some(transcript) = config.get("transcript").and_then(Value::as_str) else {
+        return FloorReadingOutcome::none();
+    };
+    let raw_tokens = solstone_core_tokens::count(transcript);
+    if raw_tokens <= budget {
+        return FloorReadingOutcome::none();
+    }
+    read_to_budget(talent, transcript, raw_tokens, budget)
 }
 
-fn read_to_budget(transcript: &str, budget: u32) -> Option<FloorReading> {
+fn read_to_budget(
+    talent: &str,
+    transcript: &str,
+    raw_tokens: u32,
+    budget: u32,
+) -> FloorReadingOutcome {
     let (head, pages) = split_pages(transcript);
-    if pages.len() < 2 {
-        return None;
+    let page_count = pages.len();
+    if page_count < 2 {
+        return FloorReadingOutcome::event_only(document_not_built_event(
+            talent,
+            "too_few_pages",
+            raw_tokens,
+            budget,
+            page_count,
+        ));
     }
     let count = solstone_core_tokens::count;
     // The note is counted at its longest form: every page range it can name.
-    let room = budget.checked_sub(count(head) + 96)?;
+    let Some(room) = budget.checked_sub(count(head) + 96) else {
+        return FloorReadingOutcome::event_only(document_not_built_event(
+            talent,
+            "header_exceeds_budget",
+            raw_tokens,
+            budget,
+            page_count,
+        ));
+    };
     let tokens: Vec<u32> = pages.iter().map(|page| count(page)).collect();
     let (mut first, mut front_room) = (0, room / 2);
     while first < pages.len() && tokens[first] <= front_room {
@@ -91,8 +115,26 @@ fn read_to_budget(transcript: &str, budget: u32) -> Option<FloorReading> {
     };
     loop {
         let reading = assemble(head, &pages, first, last, &chosen, excerpt_chars);
-        if count(&reading.text) <= budget || excerpt_chars == 0 {
-            return (count(&reading.text) <= budget).then_some(reading);
+        let reading_tokens = count(&reading.text);
+        if reading_tokens <= budget {
+            let event = document_built_event(
+                talent,
+                raw_tokens,
+                budget,
+                page_count,
+                reading_tokens,
+                &reading,
+            );
+            return FloorReadingOutcome::built(reading, event);
+        }
+        if excerpt_chars == 0 {
+            return FloorReadingOutcome::event_only(document_not_built_event(
+                talent,
+                "excerpts_exceed_budget",
+                raw_tokens,
+                budget,
+                page_count,
+            ));
         }
         excerpt_chars = excerpt_chars * 9 / 10;
     }
@@ -176,6 +218,8 @@ fn page_opening(page: &str, chars: usize) -> String {
 mod tests {
     use super::*;
     use serde_json::json;
+    use std::collections::BTreeSet;
+    use std::fs;
 
     const BUDGET: u32 = 20_000;
 
@@ -195,10 +239,67 @@ mod tests {
         text
     }
 
+    fn assert_closed_document_event(event: &Value) {
+        let obj = event.as_object().expect("event object");
+        assert_eq!(obj.get("event"), Some(&json!("floor_reading")));
+        assert_eq!(obj.get("kind"), Some(&json!("document")));
+        assert!(obj.get("talent").and_then(Value::as_str).is_some());
+        let built = obj.get("built").and_then(Value::as_bool).expect("built");
+        let reason = obj.get("reason").and_then(Value::as_str).expect("reason");
+        assert!(obj.get("raw_tokens").and_then(Value::as_u64).is_some());
+        assert!(obj.get("budget_tokens").and_then(Value::as_u64).is_some());
+        assert!(obj.get("pages").and_then(Value::as_u64).is_some());
+        let keys: BTreeSet<&str> = obj.keys().map(String::as_str).collect();
+        if built {
+            assert_eq!(reason, "built");
+            let expected: BTreeSet<&str> = BTreeSet::from([
+                "event",
+                "kind",
+                "talent",
+                "built",
+                "reason",
+                "raw_tokens",
+                "budget_tokens",
+                "pages",
+                "reading_tokens",
+                "pages_not_whole",
+                "chars_left_out",
+                "partial",
+            ]);
+            assert_eq!(keys, expected);
+            assert!(obj["reading_tokens"].as_u64().is_some());
+            assert!(obj["pages_not_whole"].as_u64().is_some());
+            assert!(obj["chars_left_out"].as_u64().is_some());
+            assert!(obj["partial"].as_bool().is_some());
+        } else {
+            assert_ne!(reason, "built");
+            let expected: BTreeSet<&str> = BTreeSet::from([
+                "event",
+                "kind",
+                "talent",
+                "built",
+                "reason",
+                "raw_tokens",
+                "budget_tokens",
+                "pages",
+            ]);
+            assert_eq!(keys, expected);
+        }
+    }
+
     #[test]
     fn a_long_document_keeps_its_ends_and_samples_between_them_within_the_floor() {
         for (pages, sentences) in [(30, 60), (100, 60), (500, 60), (3, 4_000)] {
-            let reading = read_to_budget(&document(pages, sentences), BUDGET).expect("sampled");
+            let text = document(pages, sentences);
+            let raw = solstone_core_tokens::count(&text);
+            let outcome = read_to_budget("documents", &text, raw, BUDGET);
+            let reading = outcome.reading.expect("sampled");
+            let event = outcome.event.expect("event");
+            assert_closed_document_event(&event);
+            assert_eq!(event["built"], json!(true));
+            assert_eq!(event["pages"], json!(pages));
+            assert_eq!(event["partial"], json!(true));
+            assert!(event["reading_tokens"].as_u64().unwrap() <= u64::from(BUDGET));
             assert!(
                 solstone_core_tokens::count(&reading.text) <= BUDGET,
                 "{pages}"
@@ -215,7 +316,11 @@ mod tests {
 
     #[test]
     fn a_document_of_many_pages_reads_its_first_page_whole_and_says_what_it_shows() {
-        let reading = read_to_budget(&document(100, 60), BUDGET).expect("sampled");
+        let text = document(100, 60);
+        let raw = solstone_core_tokens::count(&text);
+        let reading = read_to_budget("documents", &text, raw, BUDGET)
+            .reading
+            .expect("sampled");
         assert!(reading.text.contains("Closing of page 1.\n"));
         assert!(reading.text.contains("Closing of page 100.\n"));
         assert!(reading.text.contains("Opening of page 50."));
@@ -239,7 +344,10 @@ mod tests {
                     text.push('\n');
                 }
             }
-            let reading = read_to_budget(&text, BUDGET).expect("sampled");
+            let raw = solstone_core_tokens::count(&text);
+            let reading = read_to_budget("documents", &text, raw, BUDGET)
+                .reading
+                .expect("sampled");
             assert!(solstone_core_tokens::count(&reading.text) <= BUDGET);
             assert!(reading.text.contains("## Page 1\n"), "{oversized}");
             assert!(reading.text.contains("## Page 400\n"), "{oversized}");
@@ -254,7 +362,11 @@ mod tests {
         config.insert("max_output_tokens".into(), json!(9984));
         config.insert("prompt".into(), json!("Read it."));
         config.insert("transcript".into(), json!(document(100, 60)));
-        let reading = floor_reading(&config).expect("sampled");
+        let outcome = prepare("documents", &config);
+        let reading = outcome.reading.expect("sampled");
+        let event = outcome.event.expect("event");
+        assert_closed_document_event(&event);
+        assert_eq!(event["built"], json!(true));
         let mut prepared = PreparedTalent::new("documents".into(), config);
         prepared.floor_reading = Some(reading.clone());
         let request = crate::generate_request(&prepared).expect("request");
@@ -277,20 +389,166 @@ mod tests {
     }
 
     #[test]
-    fn a_document_that_fits_or_has_no_pages_stays_with_the_ordinary_path() {
+    fn document_floor_events_cover_under_floor_too_few_pages_header_overflow_and_content_free() {
+        let sentinel_header = "SENTINEL_DOC_HEADER_77123";
+        let sentinel_body = "SENTINEL_DOC_BODY_88123";
         let mut config = Map::new();
         config.insert("max_output_tokens".into(), json!(9984));
         config.insert("prompt".into(), json!("Read it."));
+
+        // Under floor: no reading and no event.
         config.insert("transcript".into(), json!(document(5, 20)));
-        assert!(floor_reading(&config).is_none());
-        config.insert("transcript".into(), json!("word ".repeat(60_000)));
-        assert!(floor_reading(&config).is_none());
-        config.insert("transcript".into(), json!(document(100, 60)));
-        let reading = floor_reading(&config).expect("sampled");
+        let outcome = prepare("documents", &config);
+        assert!(outcome.reading.is_none());
+        assert!(outcome.event.is_none());
+
+        // Over floor with 0 pages: too_few_pages, pages=0.
+        config.insert(
+            "transcript".into(),
+            json!(format!("{sentinel_header}\n{}", "word ".repeat(60_000))),
+        );
+        let outcome = prepare("documents", &config);
+        assert!(outcome.reading.is_none());
+        let ev0 = outcome.event.expect("event");
+        assert_closed_document_event(&ev0);
+        assert_eq!(ev0["built"], json!(false));
+        assert_eq!(ev0["reason"], json!("too_few_pages"));
+        assert_eq!(ev0["pages"], json!(0));
+        assert!(!ev0.to_string().contains(sentinel_header));
+
+        // Over floor with 1 page: boundary of pages.len() < 2.
+        config.insert(
+            "transcript".into(),
+            json!(format!(
+                "## 2026-11-03 12:00:00 - 12:00:00\n\n### Transcript\n# {sentinel_header}\n\n## Page 1\n\n{sentinel_body} {}",
+                "word ".repeat(35_000)
+            )),
+        );
+        let outcome = prepare("documents", &config);
+        assert!(outcome.reading.is_none());
+        let ev1 = outcome.event.expect("event");
+        assert_closed_document_event(&ev1);
+        assert_eq!(ev1["built"], json!(false));
+        assert_eq!(ev1["reason"], json!("too_few_pages"));
+        assert_eq!(ev1["pages"], json!(1));
+        assert!(!ev1.to_string().contains(sentinel_header));
+        assert!(!ev1.to_string().contains(sentinel_body));
+
+        // Over floor with huge header before ## Page 1: header_exceeds_budget.
+        config.insert(
+            "transcript".into(),
+            json!(format!(
+                "## 2026-11-03 12:00:00 - 12:00:00\n\n### Transcript\n# {sentinel_header}\n{}\n## Page 1\n\n{sentinel_body}\n## Page 2\n\nSecond page.\n",
+                "preamble ".repeat(30_000)
+            )),
+        );
+        let outcome = prepare("documents", &config);
+        assert!(outcome.reading.is_none());
+        let ev_head = outcome.event.expect("event");
+        assert_closed_document_event(&ev_head);
+        assert_eq!(ev_head["built"], json!(false));
+        assert_eq!(ev_head["reason"], json!("header_exceeds_budget"));
+        assert_eq!(ev_head["pages"], json!(2));
+        assert!(!ev_head.to_string().contains(sentinel_header));
+        assert!(!ev_head.to_string().contains(sentinel_body));
+
+        // Built event also stays content-free.
+        config.insert(
+            "transcript".into(),
+            json!(format!("# {sentinel_header}\n{}", document(100, 60))),
+        );
+        let outcome = prepare("documents", &config);
+        let reading = outcome.reading.expect("sampled");
+        let ev_built = outcome.event.expect("event");
+        assert_closed_document_event(&ev_built);
+        assert_eq!(ev_built["built"], json!(true));
+        assert!(!ev_built.to_string().contains(sentinel_header));
         assert_eq!(reading.input_budget().unwrap()["clipped"], true);
         assert_eq!(
             reading.input_budget().unwrap()["dropped_chars"],
             json!(reading.chars_left_out)
         );
+    }
+
+    #[test]
+    fn sense_on_over_floor_single_page_import_document_preserves_document_failure_event() {
+        let root = tempfile::tempdir().unwrap();
+        let journal = root.path().join("journal");
+        let talent_root = root.path().join("talents");
+        let templates_dir = root.path().join("templates");
+        let seg_dir = journal.join("chronicle/20261103/import.document/120000_0");
+        for path in [
+            &talent_root,
+            &templates_dir,
+            &journal.join("config"),
+            &seg_dir,
+        ] {
+            fs::create_dir_all(path).unwrap();
+        }
+        let payload =
+            std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
+        for (from, to) in [
+            ("talent/sense.md", talent_root.join("sense.md")),
+            (
+                "talent/sense.schema.json",
+                talent_root.join("sense.schema.json"),
+            ),
+            (
+                "think/templates/segment_preamble.md",
+                templates_dir.join("segment_preamble.md"),
+            ),
+        ] {
+            fs::copy(payload.join(from), to).unwrap();
+        }
+        fs::create_dir_all(journal.join("facets/work")).unwrap();
+        fs::write(
+            journal.join("facets/work/facet.json"),
+            r#"{"title":"Work"}"#,
+        )
+        .unwrap();
+        fs::write(
+            journal.join("config/journal.json"),
+            json!({"providers":{"active":{"provider":"test","model":"test-model"}}}).to_string(),
+        )
+        .unwrap();
+        fs::write(
+            seg_dir.join("document_transcript.md"),
+            format!(
+                "# Single Page Contract\n\n**Pages:** 1\n\n## Page 1\n\n{}\n",
+                "The clause applies throughout the term. ".repeat(4_000)
+            ),
+        )
+        .unwrap();
+        let paths = crate::prepare::RuntimePaths {
+            talent_root,
+            apps_root: root.path().join("apps"),
+            templates_dir,
+        };
+        let context = ExecutionContext { journal };
+        let req = json!({
+            "name": "sense",
+            "day": "20261103",
+            "stream": "import.document",
+            "segment": "120000_0",
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        let prepared =
+            crate::prepare::prepare(req, &paths, &context, crate::prepare::PrepareMode::Execute)
+                .expect("prepare");
+        assert!(prepared.floor_reading.is_none());
+        let ev = prepared
+            .floor_reading_event
+            .as_ref()
+            .expect("document failure event must not be clobbered by browser_reading");
+        assert_closed_document_event(ev);
+        assert_eq!(ev["talent"], json!("sense"));
+        assert_eq!(ev["built"], json!(false));
+        assert_eq!(ev["reason"], json!("too_few_pages"));
+        assert_eq!(ev["pages"], json!(1));
+        assert!(!prepared.topic_input_kinds.as_ref().is_some_and(|k| {
+            k.contains(&solstone_core_format::content::AdmittedCategory::ScreenText)
+        }));
     }
 }

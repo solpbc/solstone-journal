@@ -18,6 +18,124 @@ pub(crate) struct FloorReading {
     pub(crate) chars_left_out: usize,
 }
 
+/// Prepared floor reading paired with its content-free run-log event.
+#[derive(Clone, Debug, Default)]
+pub(crate) struct FloorReadingOutcome {
+    pub(crate) reading: Option<FloorReading>,
+    pub(crate) event: Option<Value>,
+}
+
+impl FloorReadingOutcome {
+    pub(crate) fn none() -> Self {
+        Self::default()
+    }
+
+    pub(crate) fn event_only(event: Value) -> Self {
+        Self {
+            reading: None,
+            event: Some(event),
+        }
+    }
+
+    pub(crate) fn built(reading: FloorReading, event: Value) -> Self {
+        Self {
+            reading: Some(reading),
+            event: Some(event),
+        }
+    }
+}
+
+pub(crate) fn browser_built_event(
+    talent: &str,
+    raw_tokens: u32,
+    budget_tokens: u32,
+    files: usize,
+    reading_tokens: u32,
+    reading: &FloorReading,
+) -> Value {
+    json!({
+        "event": "floor_reading",
+        "kind": "browser",
+        "talent": talent,
+        "built": true,
+        "reason": "built",
+        "raw_tokens": raw_tokens,
+        "budget_tokens": budget_tokens,
+        "files": files,
+        "reading_tokens": reading_tokens,
+        "lines_left_out": reading.pages_not_whole,
+        "chars_left_out": reading.chars_left_out,
+        "partial": reading.pages_not_whole > 0,
+    })
+}
+
+pub(crate) fn browser_not_built_event(
+    talent: &str,
+    reason: &'static str,
+    raw_tokens: u32,
+    budget_tokens: u32,
+    files: usize,
+    match_count: Option<usize>,
+) -> Value {
+    let mut event = json!({
+        "event": "floor_reading",
+        "kind": "browser",
+        "talent": talent,
+        "built": false,
+        "reason": reason,
+        "raw_tokens": raw_tokens,
+        "budget_tokens": budget_tokens,
+        "files": files,
+    });
+    if let Some(count) = match_count {
+        event["match_count"] = json!(count);
+    }
+    event
+}
+
+pub(crate) fn document_built_event(
+    talent: &str,
+    raw_tokens: u32,
+    budget_tokens: u32,
+    pages: usize,
+    reading_tokens: u32,
+    reading: &FloorReading,
+) -> Value {
+    json!({
+        "event": "floor_reading",
+        "kind": "document",
+        "talent": talent,
+        "built": true,
+        "reason": "built",
+        "raw_tokens": raw_tokens,
+        "budget_tokens": budget_tokens,
+        "pages": pages,
+        "reading_tokens": reading_tokens,
+        "pages_not_whole": reading.pages_not_whole,
+        "chars_left_out": reading.chars_left_out,
+        "partial": reading.pages_not_whole > 0,
+    })
+}
+
+pub(crate) fn document_not_built_event(
+    talent: &str,
+    reason: &'static str,
+    raw_tokens: u32,
+    budget_tokens: u32,
+    pages: usize,
+) -> Value {
+    json!({
+        "event": "floor_reading",
+        "kind": "document",
+        "talent": talent,
+        "built": false,
+        "reason": reason,
+        "raw_tokens": raw_tokens,
+        "budget_tokens": budget_tokens,
+        "pages": pages,
+    })
+}
+
 impl FloorReading {
     /// What a result read from this text records as left out, if it left anything out.
     pub(crate) fn input_budget(&self) -> Option<Value> {

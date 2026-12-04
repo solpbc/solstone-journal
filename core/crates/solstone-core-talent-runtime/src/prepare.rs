@@ -538,15 +538,22 @@ pub(crate) fn prepare_in(
     if matches!(prepared.name.as_str(), "documents" | "sense")
         && prepared.config.get("stream").and_then(Value::as_str) == Some("import.document")
     {
-        prepared.floor_reading = crate::documents::floor_reading(&prepared.config);
+        let outcome = crate::documents::prepare(&prepared.name, &prepared.config);
+        prepared.floor_reading = outcome.reading;
+        prepared.floor_reading_event = outcome.event;
     }
     if matches!(prepared.name.as_str(), "sense" | "screen") {
         prepared.entry_sources = entry_sources;
         let report = crate::terminal_reading::prepare(&mut prepared, context);
         prepared.terminal_reading = report;
-        if prepared.terminal_reading.is_none() && prepared.floor_reading.is_none() {
-            prepared.floor_reading =
-                crate::browser_reading::floor_reading(&prepared.config, &context.journal);
+        if prepared.terminal_reading.is_none()
+            && prepared.floor_reading.is_none()
+            && prepared.floor_reading_event.is_none()
+        {
+            let outcome =
+                crate::browser_reading::prepare(&prepared.name, &prepared.config, &context.journal);
+            prepared.floor_reading = outcome.reading;
+            prepared.floor_reading_event = outcome.event;
             if prepared.floor_reading.is_some()
                 && let Some(kinds) = &mut prepared.topic_input_kinds
             {

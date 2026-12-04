@@ -108,6 +108,8 @@ pub struct PreparedTalent {
     pub(crate) story_input_fitted: bool,
     /// A smaller text for a window too small for a long document or browser segment.
     pub(crate) floor_reading: Option<floor_reading::FloorReading>,
+    /// Content-free record of a browser or document floor reading over the floor budget.
+    pub(crate) floor_reading_event: Option<Value>,
     /// Set only by a stage's prompt override; a request cannot supply it.
     pub(crate) framed_request: Option<FramedRequest>,
     /// The owner turned on `debug.log_talent_requests`, so every generate
@@ -159,6 +161,7 @@ impl PreparedTalent {
             story_input_used: false,
             story_input_fitted: false,
             floor_reading: None,
+            floor_reading_event: None,
             framed_request: None,
             log_generate_input: false,
         }
@@ -1545,6 +1548,9 @@ fn generate_response(
         emit(writer, event);
     }
     if let Some(event) = prepared.participation_floor.take() {
+        emit(writer, event);
+    }
+    if let Some(event) = prepared.floor_reading_event.take() {
         emit(writer, event);
     }
     let timeout =
