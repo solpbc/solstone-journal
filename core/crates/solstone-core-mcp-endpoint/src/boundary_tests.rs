@@ -29252,3 +29252,950 @@ fn search_non_summary_truncation_metadata_lookahead_and_privacy() {
         assert_trailing_invisible("dedup_day_dup", &res_f, 1);
     }
 }
+
+#[test]
+fn legacy_unprovenanced_topics_stay_out_of_kind_filtered_search_and_bucket_honestly() {
+    use solstone_core_format::content::AdmittedCategory as Kind;
+    use solstone_core_format::content::kinds::permission_words;
+    use solstone_core_format::content::topics::{POSSIBLE_INPUTS, PROVENANCE_FILE, provenance};
+
+    let journal = base_activity_journal();
+    let root = journal.path();
+
+    // 4 spoken segments (each on its own day) with audio.jsonl AND higher-BM25
+    // unprovenanced topics.md covering all four provenance fault shapes.
+    let spoken_days = [
+        ("20250110", "090000_300", "missing"),
+        ("20250214", "100000_300", "corrupt"),
+        ("20250320", "110000_300", "unknown_field"),
+        ("20250425", "120000_300", "mismatch"),
+    ];
+    for (day, seg, mode) in spoken_days {
+        let dir = root.join(format!("chronicle/{day}/talk/{seg}"));
+        fs::create_dir_all(dir.join("talents")).unwrap();
+        fs::write(
+            dir.join("audio.jsonl"),
+            format!(
+                "{{\"raw\":\"audio.flac\"}}\n{{\"start\":\"09:00:15\",\"speaker\":\"owner\",\"text\":\"we baked a rye loaf on {day}\"}}\n"
+            ),
+        )
+        .unwrap();
+        let topic_text =
+            "## Topics\n\n- loaf bakery loaf sourdough loaf\n\n## Quotes\n\n- loaf loaf\n";
+        fs::write(dir.join("talents/topics.md"), topic_text).unwrap();
+        fs::write(dir.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+        match mode {
+            "missing" => {}
+            "corrupt" => fs::write(dir.join("talents").join(PROVENANCE_FILE), "{bad json").unwrap(),
+            "unknown_field" => {
+                let mut record = provenance(topic_text, Some(&BTreeSet::from([Kind::Transcripts])));
+                record["unknown_gate"] = json!(true);
+                fs::write(
+                    dir.join("talents").join(PROVENANCE_FILE),
+                    record.to_string(),
+                )
+                .unwrap();
+            }
+            "mismatch" => fs::write(
+                dir.join("talents").join(PROVENANCE_FILE),
+                provenance(
+                    "## Topics\n\n- different bytes\n",
+                    Some(&BTreeSet::from([Kind::Transcripts])),
+                )
+                .to_string(),
+            )
+            .unwrap(),
+            _ => unreachable!(),
+        }
+    }
+
+    // 3 non-transcript segments with unprovenanced legacy topics.md (photo, obsidian note, screen).
+    for (day, stream, seg) in [
+        ("20250502", "import.image", "120000_0"),
+        ("20250512", "obsidian", "130000_0"),
+        ("20250618", "desk", "140000_300"),
+    ] {
+        let dir = root.join(format!("chronicle/{day}/{stream}/{seg}/talents"));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("topics.md"), "## Topics\n\n- loaf loaf loaf\n").unwrap();
+        fs::write(dir.join("facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    }
+
+    // 1 extra spoken-only segment on 20250701 with NO topics.md at all, so unfiltered
+    // search(summary=true) exercises both audio.jsonl ("kind": "transcripts") and legacy
+    // topics ("kind_state": "unknown") side-by-side.
+    let pure_talk = root.join("chronicle/20250701/talk/083000_300");
+    fs::create_dir_all(pure_talk.join("talents")).unwrap();
+    fs::write(
+        pure_talk.join("audio.jsonl"),
+        "{\"raw\":\"audio.flac\"}\n{\"start\":\"08:30:10\",\"speaker\":\"owner\",\"text\":\"morning loaf toast\"}\n",
+    )
+    .unwrap();
+    fs::write(
+        pure_talk.join("talents/facets.json"),
+        r#"[{"facet":"alpha"}]"#,
+    )
+    .unwrap();
+
+    // 1 unresolved imported conversation (requires messages + transcripts, excluded from kind filters).
+    write_segment_file(
+        root,
+        "20250809",
+        "import.text",
+        "150000_300",
+        "alpha",
+        "imported.md",
+        "Unresolved loaf discussion.\n",
+    );
+
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let set_grant = |cats: &[&str]| {
+        PermissionStore::open(root)
+            .set_permission(
+                CONNECTION,
+                ReadPermission {
+                    categories: cats.iter().map(|c| (*c).to_owned()).collect(),
+                    scope: ReadScope::WholeJournal,
+                },
+            )
+            .unwrap();
+    };
+    let every_kind: Vec<&str> = permission_words().collect();
+    let topic_inputs: Vec<&str> = POSSIBLE_INPUTS.iter().map(|k| k.as_str()).collect();
+    let without_messages: Vec<&str> = every_kind
+        .iter()
+        .copied()
+        .filter(|k| *k != "messages")
+        .collect();
+
+    // Baseline under narrower grant (messages withheld): exact 5 spoken audio.jsonl hits.
+    set_grant(&without_messages);
+    let baseline_sum = probe(
+        &journal,
+        "search",
+        json!({"query": "loaf", "kind": ["transcripts"], "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(baseline_sum["total_matches"], 5, "{baseline_sum}");
+    assert_eq!(baseline_sum["total_days"], 5, "{baseline_sum}");
+    assert!(baseline_sum.get("count_is_lower_bound").is_none());
+    assert_eq!(baseline_sum["coverage"]["live_examination_complete"], true);
+    assert_eq!(
+        baseline_sum["by_kind"],
+        json!([{
+            "kind": "transcripts",
+            "count": 5,
+            "days": 5,
+            "first_day": "20250110",
+            "last_day": "20250701",
+            "by_month": {
+                "2025-01": 1,
+                "2025-02": 1,
+                "2025-03": 1,
+                "2025-04": 1,
+                "2025-07": 1
+            }
+        }])
+    );
+
+    // Full 17-kind grant AND exact 8-kind POSSIBLE_INPUTS grant (selection == grant when
+    // filtering by all 8 POSSIBLE_INPUTS).
+    for (grant_name, grant_cats, explicit_filters) in [
+        (
+            "full_17",
+            every_kind.as_slice(),
+            vec![
+                json!({"query": "loaf", "kind": ["transcripts"]}),
+                json!({"query": "loaf", "category": "transcripts"}),
+                json!({"query": "loaf", "kind": ["transcripts", "notes"]}),
+                json!({"query": "loaf", "kind": ["transcripts"], "compact": true}),
+                json!({"query": "loaf", "kind": ["transcripts"], "dedup": "day"}),
+                json!({"query": "loaf", "kind": ["transcripts"], "dedup": "none"}),
+            ],
+        ),
+        (
+            "exact_8_inputs",
+            topic_inputs.as_slice(),
+            vec![
+                json!({"query": "loaf", "kind": topic_inputs}),
+                json!({"query": "loaf", "kind": ["transcripts"]}),
+            ],
+        ),
+    ] {
+        set_grant(grant_cats);
+        for args in explicit_filters {
+            let res = probe(&journal, "search", args.clone()).unwrap();
+            let rows = res["results"].as_array().unwrap();
+            assert_eq!(rows.len(), 5, "{grant_name} {args}: {res}");
+            assert!(res.get("truncated").is_none(), "{grant_name} {args}: {res}");
+            assert_eq!(
+                res["coverage"]["live_examination_complete"], true,
+                "{grant_name} {args}: {res}"
+            );
+            for row in rows {
+                assert_eq!(
+                    row["content_kind"], "transcripts",
+                    "{grant_name} {args}: {row}"
+                );
+                assert!(row.get("time").is_some(), "{grant_name} {args}: {row}");
+            }
+        }
+        for sum_args in [
+            json!({"query": "loaf", "kind": ["transcripts"], "summary": true}),
+            json!({"query": "loaf", "category": "transcripts", "summary": true}),
+            json!({"query": "loaf", "kind": topic_inputs, "summary": true}),
+            json!({"query": "loaf", "kind": ["transcripts"], "dedup": "day", "summary": true}),
+        ] {
+            let sum = probe(&journal, "search", sum_args.clone()).unwrap();
+            assert_eq!(
+                sum["total_matches"], baseline_sum["total_matches"],
+                "{grant_name} {sum_args}: {sum}"
+            );
+            assert_eq!(
+                sum["total_days"], baseline_sum["total_days"],
+                "{grant_name} {sum_args}: {sum}"
+            );
+            assert_eq!(
+                sum["by_kind"], baseline_sum["by_kind"],
+                "{grant_name} {sum_args}: {sum}"
+            );
+            assert!(
+                sum.get("count_is_lower_bound").is_none(),
+                "{grant_name} {sum_args}: {sum}"
+            );
+            assert_eq!(
+                sum["coverage"]["live_examination_complete"], true,
+                "{grant_name} {sum_args}: {sum}"
+            );
+        }
+        // Blank-query kind=["transcripts"] also excludes unprovenanced legacy topics across all streams.
+        let browse_tx = probe(
+            &journal,
+            "search",
+            json!({"kind": ["transcripts"], "day_from": "20250101", "day_to": "20251231", "limit": 20}),
+        )
+        .unwrap();
+        let browse_rows = browse_tx["results"].as_array().unwrap();
+        assert_eq!(
+            browse_rows.len(),
+            5,
+            "{grant_name} blank browse: {browse_tx}"
+        );
+        assert!(
+            browse_rows
+                .iter()
+                .all(|row| row["content_kind"] == "transcripts" && row.get("time").is_some()),
+            "{grant_name} blank browse leaked non-audio: {browse_tx}"
+        );
+    }
+
+    // Unfiltered full-grant search, compact search, fetch, and summary still admit legacy topics,
+    // omitting content_kind/content_kinds on rows and bucketing them under kind_state: "unknown".
+    set_grant(&every_kind);
+    let unfiltered = probe(&journal, "search", json!({"query": "loaf", "limit": 20})).unwrap();
+    let unfiltered_rows = unfiltered["results"].as_array().unwrap();
+    // 4 spoken (topics.md wins collapse) + 3 non-transcript legacy topics + 1 pure audio.jsonl + 1 unresolved = 9
+    assert_eq!(unfiltered_rows.len(), 9, "{unfiltered}");
+    let legacy_row = unfiltered_rows
+        .iter()
+        .find(|row| row["date"] == "20250502")
+        .expect("unfiltered full grant returns legacy import.image topic");
+    assert!(legacy_row.get("content_kind").is_none(), "{legacy_row}");
+    assert!(legacy_row.get("content_kinds").is_none(), "{legacy_row}");
+    let fetched = probe(
+        &journal,
+        "fetch",
+        json!({"reference": legacy_row["reference"]}),
+    )
+    .unwrap();
+    assert!(fetched.get("content_kind").is_none(), "{fetched}");
+    assert!(fetched.get("content_kinds").is_none(), "{fetched}");
+    assert!(fetched["text"].as_str().unwrap().contains("loaf"));
+
+    let unfiltered_compact = probe(
+        &journal,
+        "search",
+        json!({"query": "loaf", "compact": true, "limit": 20}),
+    )
+    .unwrap();
+    let compact_legacy = unfiltered_compact["results"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|row| row["date"] == "20250502")
+        .expect("unfiltered compact returns legacy topic");
+    assert!(compact_legacy.get("content_kind").is_none());
+    assert!(compact_legacy.get("content_kinds").is_none());
+
+    let unfiltered_sum = probe(
+        &journal,
+        "search",
+        json!({"query": "loaf", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(unfiltered_sum["total_matches"], 9, "{unfiltered_sum}");
+    assert_eq!(unfiltered_sum["total_days"], 9, "{unfiltered_sum}");
+    assert!(unfiltered_sum.get("count_is_lower_bound").is_none());
+    assert_eq!(
+        unfiltered_sum["coverage"]["live_examination_complete"],
+        true
+    );
+    let by_kind = unfiltered_sum["by_kind"].as_array().unwrap();
+    let kind_sum: u64 = by_kind.iter().map(|r| r["count"].as_u64().unwrap()).sum();
+    assert_eq!(kind_sum, 9, "{by_kind:?}");
+    assert_eq!(
+        by_kind,
+        &vec![
+            json!({
+                "kind_state": "unknown",
+                "count": 7,
+                "days": 7,
+                "first_day": "20250110",
+                "last_day": "20250618",
+                "by_month": {
+                    "2025-01": 1,
+                    "2025-02": 1,
+                    "2025-03": 1,
+                    "2025-04": 1,
+                    "2025-05": 2,
+                    "2025-06": 1
+                }
+            }),
+            json!({
+                "kind": "transcripts",
+                "count": 1,
+                "days": 1,
+                "first_day": "20250701",
+                "last_day": "20250701",
+                "by_month": { "2025-07": 1 }
+            }),
+            json!({
+                "conversation_state": "unresolved",
+                "count": 1,
+                "days": 1,
+                "first_day": "20250809",
+                "last_day": "20250809",
+                "by_month": { "2025-08": 1 }
+            }),
+        ]
+    );
+    assert!(
+        by_kind
+            .iter()
+            .filter(|r| r.get("kind_state").is_some())
+            .all(|r| r.get("kind").is_none() && r.get("kinds").is_none())
+    );
+
+    // Narrower grant with messages + transcripts + facets (withholding photos):
+    // unresolved_markdown stays admitted, legacy unprovenanced topics stay excluded.
+    set_grant(&["messages", "transcripts", "facets"]);
+    let msg_tx_sum = probe(
+        &journal,
+        "search",
+        json!({"query": "loaf", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(msg_tx_sum["total_matches"], 6, "{msg_tx_sum}");
+    assert!(msg_tx_sum.get("count_is_lower_bound").is_none());
+    let msg_tx_by_kind = msg_tx_sum["by_kind"].as_array().unwrap();
+    assert!(
+        msg_tx_by_kind.iter().any(
+            |r| r.get("kind").and_then(Value::as_str) == Some("transcripts") && r["count"] == 5
+        ),
+        "{msg_tx_by_kind:?}"
+    );
+    assert!(
+        msg_tx_by_kind
+            .iter()
+            .any(
+                |r| r.get("conversation_state").and_then(Value::as_str) == Some("unresolved")
+                    && r["count"] == 1
+            ),
+        "{msg_tx_by_kind:?}"
+    );
+    assert!(
+        !msg_tx_by_kind.iter().any(|r| r.get("kind_state").is_some()),
+        "{msg_tx_by_kind:?}"
+    );
+}
+
+#[test]
+fn provenanced_single_and_multi_kind_topics_bucket_sort_and_filter_honestly() {
+    use solstone_core_format::content::AdmittedCategory as Kind;
+    use solstone_core_format::content::kinds::permission_words;
+    use solstone_core_format::content::topics::{PROVENANCE_FILE, provenance};
+
+    let journal = base_activity_journal();
+    let root = journal.path();
+
+    let write_topic = |day: &str, seg: &str, text: &str, kinds: Option<&[Kind]>| {
+        let dir = root.join(format!("chronicle/{day}/desk/{seg}/talents"));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("topics.md"), text).unwrap();
+        fs::write(dir.join("facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+        if let Some(ks) = kinds {
+            let set: BTreeSet<Kind> = ks.iter().copied().collect();
+            fs::write(
+                dir.join(PROVENANCE_FILE),
+                provenance(text, Some(&set)).to_string(),
+            )
+            .unwrap();
+        }
+    };
+
+    // Equal count (1 each) across single-kind, two multi-kind pairs, unresolved, and legacy.
+    write_topic(
+        "20250301",
+        "090000_300",
+        "## Topics\n\n- saffronneedle speech\n",
+        Some(&[Kind::Transcripts]),
+    );
+    write_topic(
+        "20250302",
+        "090000_300",
+        "## Topics\n\n- saffronneedle photo\n",
+        Some(&[Kind::Photos]),
+    );
+    write_topic(
+        "20250303",
+        "090000_300",
+        "## Topics\n\n- saffronneedle note\n",
+        Some(&[Kind::Notes]),
+    );
+    write_topic(
+        "20250304",
+        "090000_300",
+        "## Topics\n\n- saffronneedle screen\n",
+        Some(&[Kind::ScreenText]),
+    );
+    write_topic(
+        "20250305",
+        "090000_300",
+        "## Topics\n\n- saffronneedle mixed screen\n",
+        Some(&[Kind::Transcripts, Kind::ScreenText]),
+    );
+    write_topic(
+        "20250306",
+        "090000_300",
+        "## Topics\n\n- saffronneedle mixed note\n",
+        Some(&[Kind::Transcripts, Kind::Notes]),
+    );
+    write_topic(
+        "20250307",
+        "090000_300",
+        "## Topics\n\n- saffronneedle legacy\n",
+        None,
+    );
+    write_segment_file(
+        root,
+        "20250308",
+        "import.text",
+        "090000_300",
+        "alpha",
+        "imported.md",
+        "Unresolved saffronneedle exchange.\n",
+    );
+    write_activity_line(
+        root,
+        "alpha",
+        "20250305",
+        "act_saffron",
+        "Saffronneedle Writing Session",
+        100,
+        Some("writing"),
+        None,
+        None,
+        None,
+        None,
+        None,
+        None,
+    );
+
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let every_kind: Vec<String> = permission_words().map(str::to_owned).collect();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: every_kind,
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    // 1. Unfiltered summary: deterministic tie-break order on equal count=1 buckets.
+    // Single-kind ("kind") alphabetical -> multi-kind ("kinds") lexicographic token order
+    // (["transcripts", "notes"] BEFORE ["transcripts", "screen_text"]!) -> unresolved -> unknown.
+    let sum = probe(
+        &journal,
+        "search",
+        json!({"query": "saffronneedle", "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(sum["total_matches"], 9, "{sum}");
+    assert!(sum.get("count_is_lower_bound").is_none());
+    let by_kind = sum["by_kind"].as_array().unwrap();
+    let labels: Vec<Value> = by_kind
+        .iter()
+        .map(|row| {
+            if let Some(k) = row.get("kind") {
+                assert!(row.get("kinds").is_none());
+                json!({"kind": k})
+            } else if let Some(ks) = row.get("kinds") {
+                assert!(row.get("kind").is_none());
+                json!({"kinds": ks})
+            } else if let Some(cs) = row.get("conversation_state") {
+                assert!(row.get("kind").is_none() && row.get("kinds").is_none());
+                json!({"conversation_state": cs})
+            } else {
+                assert!(row.get("kind").is_none() && row.get("kinds").is_none());
+                json!({"kind_state": row["kind_state"]})
+            }
+        })
+        .collect();
+    assert_eq!(
+        labels,
+        vec![
+            json!({"kind": "facets"}),
+            json!({"kind": "notes"}),
+            json!({"kind": "photos"}),
+            json!({"kind": "screen_text"}),
+            json!({"kind": "transcripts"}),
+            json!({"kinds": ["transcripts", "notes"]}),
+            json!({"kinds": ["transcripts", "screen_text"]}),
+            json!({"conversation_state": "unresolved"}),
+            json!({"kind_state": "unknown"}),
+        ],
+        "{by_kind:?}"
+    );
+
+    // 2. Single-kind filter hits only matching single-kind + multi-kind containing it;
+    // multi-kind bucket still emits "kinds" without scalar "kind".
+    let screen_sum = probe(
+        &journal,
+        "search",
+        json!({"query": "saffronneedle", "kind": ["screen_text"], "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(screen_sum["total_matches"], 2, "{screen_sum}");
+    assert!(screen_sum.get("count_is_lower_bound").is_none());
+    let screen_by_kind = screen_sum["by_kind"].as_array().unwrap();
+    assert_eq!(screen_by_kind.len(), 2, "{screen_by_kind:?}");
+    assert_eq!(screen_by_kind[0]["kind"], "screen_text");
+    assert_eq!(screen_by_kind[0]["count"], 1);
+    assert!(screen_by_kind[1].get("kind").is_none());
+    assert_eq!(
+        screen_by_kind[1]["kinds"],
+        json!(["transcripts", "screen_text"])
+    );
+    assert_eq!(screen_by_kind[1]["count"], 1);
+
+    // Single-kind photo and notes keyword filters must retain matching provenanced
+    // topics through live row admission (not drop them as blank-query originals_only).
+    let photo_sum = probe(
+        &journal,
+        "search",
+        json!({"query": "saffronneedle", "kind": ["photos"], "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(photo_sum["total_matches"], 1, "{photo_sum}");
+    assert_eq!(photo_sum["coverage"]["live_examination_complete"], true);
+    assert!(photo_sum.get("count_is_lower_bound").is_none());
+    assert_eq!(photo_sum["by_kind"][0]["kind"], "photos");
+
+    let notes_sum = probe(
+        &journal,
+        "search",
+        json!({"query": "saffronneedle", "kind": ["notes"], "summary": true}),
+    )
+    .unwrap();
+    assert_eq!(notes_sum["total_matches"], 2, "{notes_sum}");
+    assert_eq!(notes_sum["coverage"]["live_examination_complete"], true);
+    assert!(notes_sum.get("count_is_lower_bound").is_none());
+    let notes_by_kind = notes_sum["by_kind"].as_array().unwrap();
+    assert_eq!(notes_by_kind.len(), 2, "{notes_by_kind:?}");
+    assert_eq!(notes_by_kind[0]["kind"], "notes");
+    assert_eq!(notes_by_kind[1]["kinds"], json!(["transcripts", "notes"]));
+
+    // 3. Combined activity + kind=["screen_text", "facets"] (non-first kind of {Transcripts, ScreenText}):
+    // must retain BOTH the writing activity and the {Transcripts, ScreenText} topic.
+    let combined = probe(
+        &journal,
+        "search",
+        json!({
+            "query": "saffronneedle",
+            "activity": "writing",
+            "kind": ["screen_text", "facets"],
+            "limit": 20
+        }),
+    )
+    .unwrap();
+    let combined_rows = combined["results"].as_array().unwrap();
+    assert_eq!(combined_rows.len(), 3, "{combined}");
+    assert!(
+        combined_rows
+            .iter()
+            .any(|row| row.get("content_kinds") == Some(&json!(["transcripts", "screen_text"]))),
+        "multi-kind topic selected by non-first kind was dropped: {combined}"
+    );
+
+    // 4. Exclusive activity filter (no kind filter): excludes single-kind, multi-kind, and legacy topics.
+    let exclusive = probe(
+        &journal,
+        "search",
+        json!({"query": "saffronneedle", "activity": "writing", "limit": 20}),
+    )
+    .unwrap();
+    let exclusive_rows = exclusive["results"].as_array().unwrap();
+    assert_eq!(exclusive_rows.len(), 1, "{exclusive}");
+    assert_eq!(exclusive_rows[0]["content_kind"], "facets");
+}
+
+#[test]
+fn topic_blank_query_browse_and_row_metadata_follow_exact_kind_rules() {
+    use solstone_core_format::content::AdmittedCategory as Kind;
+    use solstone_core_format::content::kinds::permission_words;
+    use solstone_core_format::content::topics::{PROVENANCE_FILE, provenance};
+    use solstone_core_journal_link::Place;
+
+    let journal = base_activity_journal();
+    let root = journal.path();
+    let day = "20250910";
+
+    let seed_topic = |seg: &str, text: &str, kinds: Option<&[Kind]>, with_audio: bool| {
+        let dir = root.join(format!("chronicle/{day}/talk/{seg}"));
+        fs::create_dir_all(dir.join("talents")).unwrap();
+        if with_audio {
+            fs::write(
+                dir.join("audio.jsonl"),
+                "{\"raw\":\"audio.flac\"}\n{\"start\":\"09:00:05\",\"speaker\":\"owner\",\"text\":\"unrelated speech line\"}\n",
+            )
+            .unwrap();
+        }
+        fs::write(dir.join("talents/topics.md"), text).unwrap();
+        fs::write(dir.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+        if let Some(ks) = kinds {
+            let set: BTreeSet<Kind> = ks.iter().copied().collect();
+            fs::write(
+                dir.join("talents").join(PROVENANCE_FILE),
+                provenance(text, Some(&set)).to_string(),
+            )
+            .unwrap();
+        }
+    };
+
+    // Single-kind and multi-kind topics for blank-query browse, facets, title, and link tests.
+    seed_topic(
+        "080000_300",
+        "# Single Note Heading\n\nmetaneedle single note\n",
+        Some(&[Kind::Notes]),
+        false,
+    );
+    seed_topic(
+        "081000_300",
+        "## Topics\n\n- metaneedle single photo\n",
+        Some(&[Kind::Photos]),
+        false,
+    );
+    seed_topic(
+        "082000_300",
+        "## Topics\n\n- metaneedle notes calendar\n",
+        Some(&[Kind::Notes, Kind::Calendar]),
+        false,
+    );
+    seed_topic(
+        "083000_300",
+        "## Topics\n\n- metaneedle notes photos\n",
+        Some(&[Kind::Notes, Kind::Photos]),
+        false,
+    );
+    seed_topic(
+        "084000_300",
+        "## Topics\n\n- metaneedle single tx\n",
+        Some(&[Kind::Transcripts]),
+        true,
+    );
+    seed_topic(
+        "085000_300",
+        "## Topics\n\n- metaneedle tx screen\n",
+        Some(&[Kind::Transcripts, Kind::ScreenText]),
+        true,
+    );
+    seed_topic(
+        "093000_300",
+        "## Topics\n\n- metaneedle msg notes\n",
+        Some(&[Kind::Messages, Kind::Notes]),
+        false,
+    );
+    seed_topic(
+        "094000_300",
+        "## Topics\n\n- metaneedle single msg\n",
+        Some(&[Kind::Messages]),
+        false,
+    );
+    seed_topic(
+        "095000_300",
+        "## Topics\n\n- metaneedle single cal\n",
+        Some(&[Kind::Calendar]),
+        true,
+    );
+    seed_topic(
+        "100000_300",
+        "## Topics\n\n- metaneedle msg cal\n",
+        Some(&[Kind::Messages, Kind::Calendar]),
+        false,
+    );
+    seed_topic(
+        "090000_300",
+        "# Multi Note Heading\n\nmetaneedle tx notes\n",
+        Some(&[Kind::Transcripts, Kind::Notes]),
+        true,
+    );
+    seed_topic(
+        "091000_300",
+        "## Topics\n\n- metaneedle tx cal\n",
+        Some(&[Kind::Transcripts, Kind::Calendar]),
+        true,
+    );
+    seed_topic(
+        "092000_300",
+        "## Topics\n\n- metaneedle legacy\n",
+        None,
+        false,
+    );
+
+    solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+
+    let every_kind: Vec<String> = permission_words().map(str::to_owned).collect();
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: every_kind,
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    // 1. Blank-query browse with kind=["notes"], category="notes", kind=["photos"],
+    //    and kind=["notes", "photos"] must exclude every {notes}, {photos}, {notes, photos},
+    //    and {notes, calendar} topic (same recorded kind must be selected AND outside {notes, photos}).
+    for browse_args in [
+        json!({"day": day, "kind": ["notes"], "limit": 50}),
+        json!({"day": day, "category": "notes", "limit": 50}),
+        json!({"day": day, "kind": ["photos"], "limit": 50}),
+        json!({"day": day, "kind": ["notes", "photos"], "limit": 50}),
+    ] {
+        let res = probe(&journal, "search", browse_args.clone()).unwrap();
+        let rows = res["results"].as_array().unwrap();
+        assert!(
+            rows.is_empty(),
+            "blank browse {browse_args} leaked topic: {res}"
+        );
+    }
+
+    // Blank-query browse with kind=["notes", "calendar"] admits {notes, calendar} (Calendar is selected & outside {notes, photos})
+    // alongside {calendar}, {messages, calendar}, and {transcripts, calendar}.
+    let notes_cal_browse = probe(
+        &journal,
+        "search",
+        json!({"day": day, "kind": ["notes", "calendar"], "limit": 50}),
+    )
+    .unwrap();
+    let nc_rows = notes_cal_browse["results"].as_array().unwrap();
+    assert!(
+        nc_rows.iter().any(|row| row["snippet"]
+            .as_str()
+            .unwrap()
+            .contains("metaneedle notes calendar")),
+        "{notes_cal_browse}"
+    );
+    assert!(
+        !nc_rows.iter().any(|row| row["snippet"]
+            .as_str()
+            .unwrap()
+            .contains("metaneedle single note")),
+        "{notes_cal_browse}"
+    );
+
+    // Unfiltered blank-query search(day=...) under full grant still admits single-kind {notes} and legacy topics.
+    let unfiltered_browse = probe(&journal, "search", json!({"day": day, "limit": 50})).unwrap();
+    let ub_rows = unfiltered_browse["results"].as_array().unwrap();
+    assert!(
+        ub_rows.iter().any(|row| row["snippet"]
+            .as_str()
+            .unwrap()
+            .contains("metaneedle single note")),
+        "{unfiltered_browse}"
+    );
+    assert!(
+        ub_rows.iter().any(|row| row["snippet"]
+            .as_str()
+            .unwrap()
+            .contains("metaneedle legacy")),
+        "{unfiltered_browse}"
+    );
+
+    // 2. Non-summary & compact search row metadata: facets, title, and link.
+    let full_rows = probe(
+        &journal,
+        "search",
+        json!({"query": "metaneedle", "limit": 50}),
+    )
+    .unwrap()["results"]
+        .as_array()
+        .unwrap()
+        .clone();
+    let compact_rows = probe(
+        &journal,
+        "search",
+        json!({"query": "metaneedle", "compact": true, "limit": 50}),
+    )
+    .unwrap()["results"]
+        .as_array()
+        .unwrap()
+        .clone();
+    assert_eq!(full_rows.len(), 13, "{full_rows:?}");
+    assert_eq!(compact_rows.len(), 13, "{compact_rows:?}");
+
+    let find_by_snippet = |needle: &str| -> &Value {
+        full_rows
+            .iter()
+            .find(|row| row["snippet"].as_str().unwrap().contains(needle))
+            .unwrap_or_else(|| panic!("missing {needle} in {full_rows:?}"))
+    };
+
+    // Facets attached on {transcripts}, {transcripts, screen_text}, and {messages, notes} (non-first kind).
+    for needle in [
+        "metaneedle single tx",
+        "metaneedle tx screen",
+        "metaneedle msg notes",
+    ] {
+        let row = find_by_snippet(needle);
+        assert_eq!(row["facets"], json!([FACET_A]), "{needle}: {row}");
+    }
+    // Facets omitted on {messages}, {calendar}, {messages, calendar}, and legacy topics.
+    for needle in [
+        "metaneedle single msg",
+        "metaneedle single cal",
+        "metaneedle msg cal",
+        "metaneedle legacy",
+    ] {
+        let row = find_by_snippet(needle);
+        assert!(row.get("facets").is_none(), "{needle}: {row}");
+    }
+    // Compact search obeys the exact same facets rule (count of facet-carrying compact rows matches full rows).
+    let full_faceted = full_rows
+        .iter()
+        .filter(|r| r.get("facets") == Some(&json!([FACET_A])))
+        .count();
+    let compact_faceted = compact_rows
+        .iter()
+        .filter(|r| r.get("facets") == Some(&json!([FACET_A])))
+        .count();
+    assert_eq!(compact_faceted, full_faceted);
+    assert_eq!(full_faceted, 9);
+
+    // Title & link rules:
+    // - Single-kind {notes} uses note_title ("Single Note Heading") and day-link fallback.
+    let single_note = find_by_snippet("metaneedle single note");
+    assert_eq!(single_note["title"], "Single Note Heading");
+    assert_eq!(
+        opened_journal_link(root, single_note),
+        Place::Day {
+            day: day.to_owned()
+        }
+    );
+    // - Multi-kind {transcripts, notes} with its own "# Multi Note Heading" keeps ordinary entry title and recording link.
+    let multi_note = find_by_snippet("metaneedle tx notes");
+    assert_ne!(multi_note["title"], "Multi Note Heading");
+    assert_eq!(
+        opened_journal_link(root, multi_note),
+        Place::Recording {
+            day: day.to_owned(),
+            stream: "talk".to_owned(),
+            segment: "090000_300".to_owned(),
+        }
+    );
+    // - Single-kind {calendar} uses Place::Day link even on a recording segment.
+    let single_cal = find_by_snippet("metaneedle single cal");
+    assert_eq!(
+        opened_journal_link(root, single_cal),
+        Place::Day {
+            day: day.to_owned()
+        }
+    );
+    // - Multi-kind {transcripts, calendar} on a recording segment keeps Place::Recording link.
+    let multi_cal = find_by_snippet("metaneedle tx cal");
+    assert_eq!(
+        opened_journal_link(root, multi_cal),
+        Place::Recording {
+            day: day.to_owned(),
+            stream: "talk".to_owned(),
+            segment: "091000_300".to_owned(),
+        }
+    );
+}
+
+#[cfg(feature = "test-hooks")]
+#[test]
+fn topic_losing_provenance_mid_search_drops_and_marks_lower_bound() {
+    use crate::source_freeze_barrier::{FreezePoint, run_with_source_freeze_barrier};
+    use solstone_core_format::content::AdmittedCategory as Kind;
+    use solstone_core_format::content::kinds::permission_words;
+    use solstone_core_format::content::topics::{PROVENANCE_FILE, provenance};
+
+    let journal = base_activity_journal();
+    let root = journal.path().to_path_buf();
+    let dir = root.join(format!("chronicle/{DAY}/talk/{SEGMENT}/talents"));
+    fs::create_dir_all(&dir).unwrap();
+    let text = "## Topics\n\n- barrierprovenanceneedle\n";
+    fs::write(dir.join("topics.md"), text).unwrap();
+    fs::write(dir.join("facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    let prov_path = dir.join(PROVENANCE_FILE);
+    fs::write(
+        &prov_path,
+        provenance(text, Some(&BTreeSet::from([Kind::Transcripts]))).to_string(),
+    )
+    .unwrap();
+
+    solstone_core_indexer_store::scan::scan_journal(&root, true).unwrap();
+
+    let every_kind: Vec<String> = permission_words().map(str::to_owned).collect();
+    PermissionStore::open(&root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: every_kind,
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+
+    let prov_to_remove = prov_path.clone();
+    let (res, fired) = run_with_source_freeze_barrier(
+        FreezePoint::Before,
+        1,
+        move || {
+            fs::remove_file(&prov_to_remove).unwrap();
+        },
+        || {
+            probe(
+                &journal,
+                "search",
+                json!({
+                    "query": "barrierprovenanceneedle",
+                    "kind": ["transcripts"],
+                    "summary": true
+                }),
+            )
+        },
+    );
+    assert!(fired, "FreezePoint::Before must fire on admitted topic hit");
+    let sum = res.unwrap();
+    assert_eq!(sum["total_matches"], 0, "{sum}");
+    assert_eq!(sum["coverage"]["live_examination_complete"], false, "{sum}");
+    assert_eq!(sum["count_is_lower_bound"], true, "{sum}");
+}

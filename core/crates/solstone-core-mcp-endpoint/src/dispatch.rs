@@ -32,7 +32,7 @@ use solstone_core_journal_io::paths::{
 };
 use solstone_core_memory_original::{OriginalRead, read_original};
 use solstone_core_possible_names::is_possible_names_path;
-use solstone_core_transcripts::{SummaryFileKind, segment_clock};
+use solstone_core_transcripts::segment_clock;
 
 use solstone_core_mcp_audit::{Admission, AuditCoordinates, Outcome, result_shape};
 
@@ -2681,6 +2681,13 @@ fn search(
         .person
         .as_ref()
         .map(|_| crate::people_view::OwnerIdentity::load(journal_root));
+    #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
+    enum SearchSummaryKind {
+        Kind(AdmittedCategory),
+        Kinds(Vec<AdmittedCategory>),
+        UnresolvedConversation,
+        UnknownKind,
+    }
     #[derive(Default)]
     struct SearchSummaryBucket {
         count: usize,
@@ -2691,7 +2698,7 @@ fn search(
     let mut summary_undated: usize = 0;
     let mut summary_days: BTreeSet<String> = BTreeSet::new();
     let mut summary_by_month: BTreeMap<String, usize> = BTreeMap::new();
-    let mut summary_by_kind: BTreeMap<SummaryFileKind, SearchSummaryBucket> = BTreeMap::new();
+    let mut summary_by_kind: BTreeMap<SearchSummaryKind, SearchSummaryBucket> = BTreeMap::new();
     let max_examined = if request.summary {
         MAX_SEARCH_SUMMARY_EXAMINED_ROWS
     } else {
@@ -3010,27 +3017,41 @@ fn search(
                 }
             }
             let photo = crate::photo_picture::is_photo_description(&hit.metadata.path);
-            let Some(category) = (if let Some(doc) = &topic {
-                doc.selected_kinds()
-                    .find(|kind| boundary.selects_kind(*kind))
+            let category: Option<AdmittedCategory> = if let Some(doc) = &topic {
+                doc.kinds
+                    .as_ref()
+                    .filter(|kinds| kinds.len() == 1)
+                    .and_then(|kinds| kinds.first().copied())
             } else {
-                solstone_core_format::content::kinds::agent_indexed_permission(
+                let Some(found) = solstone_core_format::content::kinds::agent_indexed_permission(
                     Some(journal_root),
                     &hit.metadata.path,
-                )
-            }) else {
-                live_dropped |= !probing_more;
-                continue;
+                ) else {
+                    live_dropped |= !probing_more;
+                    continue;
+                };
+                Some(found)
             };
-            let is_document = category == AdmittedCategory::Documents
+            let is_document = category == Some(AdmittedCategory::Documents)
                 && hit.metadata.path.ends_with("/document_transcript.md");
+            let has_kind_filter = request.content_kinds.is_some() || request.category.is_some();
             if request.query.trim().is_empty()
                 && ((is_document && hit.metadata.idx != 0)
-                    || (request.content_kinds.is_some()
-                        && match category {
-                            AdmittedCategory::Photos => !photo || hit.metadata.idx != 0,
-                            AdmittedCategory::Notes => topic.is_some() || hit.metadata.idx != 0,
-                            _ => false,
+                    || (has_kind_filter
+                        && if let Some(doc) = &topic {
+                            !doc.matches_kind_filter(true, |kind| {
+                                boundary.selects_kind(kind)
+                                    && !matches!(
+                                        kind,
+                                        AdmittedCategory::Notes | AdmittedCategory::Photos
+                                    )
+                            })
+                        } else {
+                            match category {
+                                Some(AdmittedCategory::Photos) => !photo || hit.metadata.idx != 0,
+                                Some(AdmittedCategory::Notes) => hit.metadata.idx != 0,
+                                _ => false,
+                            }
                         }))
             {
                 continue;
@@ -3042,6 +3063,7 @@ fn search(
                 &request,
                 record.as_ref(),
                 category,
+                topic.as_ref(),
                 person_filter_owner.as_ref(),
             ) {
                 continue;
@@ -3084,7 +3106,7 @@ fn search(
                 }
             }
             let mut location_full_text = None;
-            if category == AdmittedCategory::Places
+            if category == Some(AdmittedCategory::Places)
                 && let Some(day) = location_file_day(&hit.metadata.path)
             {
                 let live = location_documents
@@ -3110,7 +3132,7 @@ fn search(
                     continue;
                 }
                 let place = fold_literal(place);
-                let matched = if category == AdmittedCategory::Places {
+                let matched = if category == Some(AdmittedCategory::Places) {
                     fold_literal(&served_text).contains(&place)
                 } else {
                     record
@@ -3325,7 +3347,7 @@ fn search(
                 solstone_core_facets::is_body_record(record)
                     || solstone_core_format::content::is_strava_reading(record)
             }) {
-                AdmittedCategory::Body
+                Some(AdmittedCategory::Body)
             } else {
                 category
             };
@@ -3339,13 +3361,20 @@ fn search(
                 seen_filtered_body_paths.insert(hit.metadata.path.clone());
             }
             if request.summary {
-                let summary_kind = if topic.is_none()
-                    && solstone_core_format::content::conversation::unresolved_markdown(
-                        &hit.metadata.path,
-                    ) {
-                    SummaryFileKind::UnresolvedConversation
+                let summary_kind = if let Some(doc) = &topic {
+                    match &doc.kinds {
+                        Some(kinds) if kinds.len() == 1 => {
+                            SearchSummaryKind::Kind(*kinds.first().expect("one kind"))
+                        }
+                        Some(kinds) => SearchSummaryKind::Kinds(kinds.iter().copied().collect()),
+                        None => SearchSummaryKind::UnknownKind,
+                    }
+                } else if solstone_core_format::content::conversation::unresolved_markdown(
+                    &hit.metadata.path,
+                ) {
+                    SearchSummaryKind::UnresolvedConversation
                 } else {
-                    SummaryFileKind::Kind(hit_kind)
+                    SearchSummaryKind::Kind(hit_kind.expect("non-topic hit has kind"))
                 };
                 let hit_day = live_experience
                     .as_ref()
@@ -3455,7 +3484,7 @@ fn search(
                     "reference": reference,
                 })
             };
-            if live_experience.is_none() && category != AdmittedCategory::Calendar {
+            if live_experience.is_none() && category != Some(AdmittedCategory::Calendar) {
                 owner_links.entry(
                     journal_root,
                     &mut value,
@@ -3463,7 +3492,7 @@ fn search(
                     hit_activity_id.as_deref(),
                 );
             }
-            if category == AdmittedCategory::Calendar
+            if category == Some(AdmittedCategory::Calendar)
                 && value.get("link").is_none()
                 && solstone_core_journal_io::is_day_key(&hit.metadata.day)
             {
@@ -3478,7 +3507,11 @@ fn search(
             if let Some(doc) = &topic {
                 insert_topic_kinds(&mut value, doc);
             } else {
-                insert_indexed_kind(&mut value, &hit.metadata.path, hit_kind);
+                insert_indexed_kind(
+                    &mut value,
+                    &hit.metadata.path,
+                    hit_kind.expect("non-topic hit has kind"),
+                );
             }
             if (!request.compact || memory_origin.is_some())
                 && let Some(stream) =
@@ -3494,8 +3527,8 @@ fn search(
                 if request.activity.is_some() || request.content_kinds.is_some() {
                     value["title"] = json!(crate::tools::activities::activity_title(record));
                 }
-            } else if imported || category == AdmittedCategory::Notes {
-                let title = if category == AdmittedCategory::Notes {
+            } else if imported || category == Some(AdmittedCategory::Notes) {
+                let title = if category == Some(AdmittedCategory::Notes) {
                     note_title(&served_text)
                 } else {
                     material_title(&served_text)
@@ -3582,15 +3615,25 @@ fn search(
             if let Some(origin) = memory_origin {
                 value["origin"] = public_memory_origin(&origin);
             }
-            if matches!(
-                category,
-                AdmittedCategory::Photos
-                    | AdmittedCategory::Documents
-                    | AdmittedCategory::Notes
-                    | AdmittedCategory::Transcripts
-                    | AdmittedCategory::ScreenText
-                    | AdmittedCategory::Screenshots
-            ) {
+            let is_facet_attached_kind = |cat: AdmittedCategory| {
+                matches!(
+                    cat,
+                    AdmittedCategory::Photos
+                        | AdmittedCategory::Documents
+                        | AdmittedCategory::Notes
+                        | AdmittedCategory::Transcripts
+                        | AdmittedCategory::ScreenText
+                        | AdmittedCategory::Screenshots
+                )
+            };
+            let attaches_source_facets = if let Some(doc) = &topic {
+                doc.kinds
+                    .as_ref()
+                    .is_some_and(|kinds| kinds.iter().copied().any(is_facet_attached_kind))
+            } else {
+                category.is_some_and(is_facet_attached_kind)
+            };
+            if attaches_source_facets {
                 attach_source_facets(&mut value, classification.facet_ids, &listable_facets);
             }
             // A calendar result says whether it is the latest version of the
@@ -3620,29 +3663,55 @@ fn search(
         let hit_examination_cap = examined >= max_examined && raw_more_rows;
         let live_examination_complete = !hit_examination_cap && !live_dropped;
         let complete = index_coverage_complete && live_examination_complete && !degraded;
-        let summary_kind_sort_key = |kind: SummaryFileKind| -> (u8, &'static str) {
+        let summary_kind_rank = |kind: &SearchSummaryKind| -> u8 {
             match kind {
-                SummaryFileKind::Kind(cat) => (0, cat.as_str()),
-                SummaryFileKind::UnresolvedConversation => (1, "unresolved"),
+                SearchSummaryKind::Kind(_) => 0,
+                SearchSummaryKind::Kinds(_) => 1,
+                SearchSummaryKind::UnresolvedConversation => 2,
+                SearchSummaryKind::UnknownKind => 3,
             }
         };
-        let mut kind_rows: Vec<(SummaryFileKind, SearchSummaryBucket)> =
+        let compare_summary_kind =
+            |a: &SearchSummaryKind, b: &SearchSummaryKind| -> std::cmp::Ordering {
+                summary_kind_rank(a)
+                    .cmp(&summary_kind_rank(b))
+                    .then_with(|| match (a, b) {
+                        (SearchSummaryKind::Kind(left), SearchSummaryKind::Kind(right)) => {
+                            left.as_str().cmp(right.as_str())
+                        }
+                        (SearchSummaryKind::Kinds(left), SearchSummaryKind::Kinds(right)) => left
+                            .iter()
+                            .map(|kind| kind.as_str())
+                            .cmp(right.iter().map(|kind| kind.as_str())),
+                        _ => std::cmp::Ordering::Equal,
+                    })
+            };
+        let mut kind_rows: Vec<(SearchSummaryKind, SearchSummaryBucket)> =
             summary_by_kind.into_iter().collect();
         kind_rows.sort_by(|(a_kind, a), (b_kind, b)| {
             Reverse(a.count)
                 .cmp(&Reverse(b.count))
-                .then_with(|| summary_kind_sort_key(*a_kind).cmp(&summary_kind_sort_key(*b_kind)))
+                .then_with(|| compare_summary_kind(a_kind, b_kind))
         });
         let by_kind_json: Vec<Value> = kind_rows
             .into_iter()
             .map(|(kind, bucket)| {
                 let mut obj = Map::new();
                 match kind {
-                    SummaryFileKind::Kind(cat) => {
+                    SearchSummaryKind::Kind(cat) => {
                         obj.insert("kind".to_owned(), json!(cat.as_str()));
                     }
-                    SummaryFileKind::UnresolvedConversation => {
+                    SearchSummaryKind::Kinds(cats) => {
+                        obj.insert(
+                            "kinds".to_owned(),
+                            json!(cats.iter().map(|cat| cat.as_str()).collect::<Vec<_>>()),
+                        );
+                    }
+                    SearchSummaryKind::UnresolvedConversation => {
                         obj.insert("conversation_state".to_owned(), json!("unresolved"));
+                    }
+                    SearchSummaryKind::UnknownKind => {
+                        obj.insert("kind_state".to_owned(), json!("unknown"));
                     }
                 }
                 obj.insert("count".to_owned(), json!(bucket.count));
@@ -4008,18 +4077,22 @@ fn count_distinct_result_days(results: &[Value]) -> usize {
 fn matches_find_filters(
     request: &ValidatedSearch,
     record: Option<&Map<String, Value>>,
-    category: AdmittedCategory,
+    category: Option<AdmittedCategory>,
+    topic: Option<&TopicDocument>,
     owner: Option<&crate::people_view::OwnerIdentity>,
 ) -> bool {
     use crate::tools::activities::{activity_kind, activity_people_in_context};
     if request.activity.as_deref().is_some_and(|wanted| {
         // A mixed-kind find leaves selected original material in the answer.
         // With no other kind selected the activity predicate is exclusive.
-        if category != AdmittedCategory::Facets {
-            return request
-                .content_kinds
-                .as_ref()
-                .is_none_or(|kinds| !kinds.contains(&category));
+        if category != Some(AdmittedCategory::Facets) {
+            return request.content_kinds.as_ref().is_none_or(|kinds| {
+                if let Some(doc) = topic {
+                    !doc.matches_kind_filter(true, |kind| kinds.contains(&kind))
+                } else {
+                    category.is_none_or(|cat| !kinds.contains(&cat))
+                }
+            });
         }
         !record
             .and_then(activity_kind)

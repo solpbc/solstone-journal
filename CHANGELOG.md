@@ -35,6 +35,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when a connected agent with access to every kind a topic can come from searched for transcripts, older topics made from photos, notes or screen text could appear in the results and counts. those older topics now appear only in searches without a kind filter, and search summaries report multi-kind and older unlabeled topics separately instead of folding them under a single kind or counting them as transcripts.
 - a person's saved voice no longer counts samples from lines your journal now names for someone else, you included. lines your journal hasn't named still count.
 - on the speakers page, the notice after you correct, confirm or assign a line no longer disappears when the list of recordings refreshes.
 - correcting a line in your own voice no longer says "nothing else would change" when nothing was checked. the number of other lines a correction would change no longer includes lines you named yourself, which it leaves as they are.
