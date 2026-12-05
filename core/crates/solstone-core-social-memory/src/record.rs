@@ -289,10 +289,10 @@ pub(crate) mod tests {
     }
 
     #[test]
-    fn old_voice_names_do_not_survive_in_the_story_or_its_fallbacks() {
+    fn suggested_voices_do_not_survive_in_the_story_or_its_fallbacks() {
         let (dir, activity) = activity_journal();
         let root = dir.path();
-        let labels = json_for_test("medium");
+        let labels = serde_json::json!({"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,"candidate":"guest","method":"acoustic","confidence":"medium","attribution_policy":2}]}).to_string();
         for key in ["090000_300", "090500_300"] {
             fs::write(
                 root.join("chronicle/20261121/desk")
@@ -397,6 +397,35 @@ pub(crate) mod tests {
 
     fn json_for_test(confidence: &str) -> String {
         serde_json::json!({"labels":[{"sentence_id":1,"speaker":"guest","method":"acoustic","confidence":confidence}]}).to_string()
+    }
+
+    #[test]
+    fn a_recording_saved_before_the_policy_shares_as_it_did_until_rejudged() {
+        let (dir, activity) = activity_journal();
+        let root = dir.path();
+        let now: Timestamp = "2026-11-22T10:00:00Z".parse().unwrap();
+        let before = build_record(root, &activity, now, now).unwrap();
+        for labels in [
+            json_for_test("medium"),
+            json_for_test("high"),
+            serde_json::json!({"labels":[{"sentence_id":1,"speaker":"guest","method":"structural_single_speaker","confidence":"high"}]}).to_string(),
+        ] {
+            for key in ["090000_300", "090500_300"] {
+                fs::write(
+                    root.join("chronicle/20261121/desk")
+                        .join(key)
+                        .join("talents/speaker_labels.json"),
+                    &labels,
+                )
+                .unwrap();
+            }
+            let record = build_record(root, &activity, now, now).unwrap();
+            assert_eq!(record.content_digest(), before.content_digest(), "{labels}");
+            assert_eq!(
+                record.summary.as_deref(),
+                Some("We planned the sprint and split the work.")
+            );
+        }
     }
 
     #[test]

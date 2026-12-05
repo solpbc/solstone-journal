@@ -158,7 +158,7 @@ mod tests {
         let root = crate::test_support::reserve_temp_path("speech-activity");
         let dir = root.join("chronicle/20261120/watch/090000_300/talents");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("speaker_labels.json"),r#"{"labels":[{"speaker":"quinn","sentence_id":1,"method":"acoustic","confidence":"medium"}]}"#).unwrap();
+        std::fs::write(dir.join("speaker_labels.json"),r#"{"attribution_policy":2,"labels":[{"speaker":null,"candidate":"quinn","sentence_id":1,"method":"acoustic","confidence":"medium","attribution_policy":2}]}"#).unwrap();
         let rel = "facets/work/activities/20261120.jsonl";
         let raw = r#"{"id":"meeting","source":"user","stream":"watch","segments":["090000_300"],"title":"My title","story":{"body":"Quinn made the promise"},"participation":[{"entity_id":"quinn","name":"Quinn","source":"speaker_label","role":"attendee"}]}"#;
         let projected = projected_activity(&root, rel, raw).unwrap();
