@@ -6197,7 +6197,6 @@ dependencies = [
  "solstone-core-retention",
  "solstone-core-segment",
  "solstone-core-time",
- "solstone-core-transcripts",
  "solstone-core-trash",
 ]
 
