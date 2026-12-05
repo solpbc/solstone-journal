@@ -897,7 +897,7 @@ dependencies = [
 [[package]]
 name = "spl-core"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.17.0#81d4efeaa6405803223c8759badec7cb875f1084"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.18.0#a33fb8e9490550c1578d35aafaf7177bbde65463"
 dependencies = [
  "argon2",
  "base64",
@@ -914,7 +914,7 @@ dependencies = [
 [[package]]
 name = "spl-home"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.17.0#81d4efeaa6405803223c8759badec7cb875f1084"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.18.0#a33fb8e9490550c1578d35aafaf7177bbde65463"
 dependencies = [
  "rustls",
  "spl-core",
@@ -926,7 +926,7 @@ dependencies = [
 [[package]]
 name = "spl-transport"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.17.0#81d4efeaa6405803223c8759badec7cb875f1084"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.18.0#a33fb8e9490550c1578d35aafaf7177bbde65463"
 dependencies = [
  "base64",
  "futures-util",
