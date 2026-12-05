@@ -904,7 +904,13 @@ fn photo_facet_sync_tracks_hide_unhide_sibling_remove_edit_corrupt_absent_and_re
     raw.push_str("{corrupt json line\n");
     fs::write(&day_file, raw).unwrap();
     let seg_set = std::collections::BTreeSet::from(["chronicle/20261101/photos/120000_0".into()]);
-    crate::sync_photo_segment_facets(root, "work", "20261101", &seg_set);
+    let changed = |facet: &str| {
+        std::collections::BTreeMap::from([(
+            (facet.to_owned(), "20261101".to_owned()),
+            seg_set.clone(),
+        )])
+    };
+    crate::sync_photo_segment_facets(root, &changed("work")).unwrap();
     assert_eq!(
         photo_face_coords(root, "a", "20261101", "120000_0"),
         std::collections::BTreeSet::from([p0.clone(), w1.clone()])
@@ -914,13 +920,19 @@ fn photo_facet_sync_tracks_hide_unhide_sibling_remove_edit_corrupt_absent_and_re
     let stale_deleted = serde_json::to_string(&["deleted_facet", "20261101", "d1"]).unwrap();
     faceprints::sync_photo_face_activities(
         root,
-        "deleted_facet",
-        "chronicle/20261101/photos/120000_0",
-        &std::collections::BTreeSet::from([stale_deleted.clone()]),
+        &std::collections::BTreeMap::from([(
+            "chronicle/20261101/photos/120000_0".to_owned(),
+            std::collections::BTreeMap::from([(
+                ("deleted_facet".to_owned(), "20261101".to_owned()),
+                faceprints::PhotoFacetCoordinates::Replace(std::collections::BTreeSet::from([
+                    stale_deleted.clone(),
+                ])),
+            )]),
+        )]),
     )
     .unwrap();
     assert!(photo_face_coords(root, "a", "20261101", "120000_0").contains(&stale_deleted));
-    crate::sync_photo_segment_facets(root, "deleted_facet", "20261101", &seg_set);
+    crate::sync_photo_segment_facets(root, &changed("deleted_facet")).unwrap();
     assert!(!photo_face_coords(root, "a", "20261101", "120000_0").contains(&stale_deleted));
     assert!(!root.join("facets/deleted_facet").exists());
 
@@ -1036,4 +1048,302 @@ fn meeting_transitions_and_removal_still_reconcile_faces() {
     assert_eq!(rows(root, "a"), 1);
     crate::remake_activity_day(root, "work", "20261101", |_| (Some(Vec::new()), ())).unwrap();
     assert_eq!(rows(root, "a"), 0);
+}
+
+/// Records one `Source::Photo` face per holder on a photo segment, in a single
+/// publication so every holder keeps its row.
+fn record_photo_segment_faces(
+    root: &Path,
+    day: &str,
+    seg: &str,
+    holders: &[(&str, std::collections::BTreeSet<String>)],
+) {
+    fs::create_dir_all(root.join("chronicle").join(day).join("photos").join(seg)).unwrap();
+    let encoder = faceprints::Encoder {
+        id: "synthetic".into(),
+        sha256: "0".repeat(64),
+        width: faceprints::WIDTH,
+    };
+    let mut emb = vec![0.0_f32; faceprints::WIDTH];
+    emb[0] = 1.0;
+    let faces = holders
+        .iter()
+        .enumerate()
+        .map(|(idx, (holder, activities))| {
+            let face = faceprints::Face {
+                embedding: emb.clone(),
+                metadata: faceprints::Metadata {
+                    schema_version: 1,
+                    key: faceprints::FaceKey {
+                        day: day.into(),
+                        stream: "photos".into(),
+                        stream_layout: "named".into(),
+                        segment_key: seg.into(),
+                        source_name: "original.jpg".into(),
+                        frame_id: 0,
+                        face_idx: idx,
+                    },
+                    activities: activities.clone(),
+                    source: faceprints::Source::Photo,
+                    label_text: None,
+                    quality: 0.9,
+                    det_score: 0.95,
+                    face_w: 64.0,
+                    category: "photo".into(),
+                    crop: None,
+                    added_at: "2026-11-01T00:00:00Z".into(),
+                    rejected: false,
+                },
+            };
+            ((*holder).to_owned(), vec![face])
+        })
+        .collect();
+    faceprints::record_photo_faces(
+        root,
+        &format!("chronicle/{day}/photos/{seg}"),
+        &encoder,
+        &faces,
+    )
+    .unwrap();
+}
+
+/// Appends a photo activity whose deferred coordinate sync is never flushed,
+/// as when the process is killed before the end of a replay.
+fn append_photo_activity_unsynced(root: &Path, facet: &str, day: &str, id: &str, segs: &[&str]) {
+    let mut dropped = crate::PendingPhotoFacetSync::default();
+    let _ = crate::append_activity_record_checked_deferring_photo_sync(
+        root,
+        facet,
+        day,
+        json!({"id": id, "activity": "photography", "stream": "photos", "segments": segs})
+            .as_object()
+            .unwrap()
+            .clone(),
+        &mut dropped,
+        || Ok(()),
+    )
+    .unwrap();
+}
+
+#[test]
+fn full_reconcile_repairs_photo_coordinates_for_many_holders_facets_and_days_in_one_archive_pass() {
+    use solstone_core_entity::test_instrumentation as counters;
+
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    seed_photo_face_fixture(root, "20261101", &[], false);
+    crate::create_facet(root, "family", "Family", "", "", "", None).unwrap();
+    let facets = ["family", "personal", "work"];
+    let days = ["20261101", "20261102"];
+    let segs = ["120000_0", "120001_0"];
+    let holders = ["a", "extra_00"];
+    for day in days {
+        for seg in segs {
+            let rows: Vec<_> = holders
+                .iter()
+                .map(|h| (*h, std::collections::BTreeSet::new()))
+                .collect();
+            record_photo_segment_faces(root, day, seg, &rows);
+        }
+        for facet in facets {
+            append_photo_activity_unsynced(root, facet, day, &format!("{facet}_{day}"), &segs);
+        }
+    }
+    assert!(photo_face_coords(root, "extra_00", "20261102", "120001_0").is_empty());
+
+    counters::reset_test_counters();
+    crate::reconcile_faceprints(root).unwrap();
+    // The photo self-heal lists once for its target census and once for a
+    // single sync pass over all six facet-days. The meeting walk then lists
+    // once for its archived-coordinate census and once for the identity census
+    // of its candidates (the photo rows the self-heal just tagged).
+    assert_eq!(counters::entities_dir_listing_count(), 4);
+    for holder in holders {
+        for day in days {
+            for seg in segs {
+                let expected: std::collections::BTreeSet<String> = facets
+                    .iter()
+                    .map(|facet| {
+                        serde_json::to_string(&[*facet, day, &format!("{facet}_{day}")]).unwrap()
+                    })
+                    .collect();
+                assert_eq!(
+                    photo_face_coords(root, holder, day, seg),
+                    expected,
+                    "holder={holder} day={day} seg={seg}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn full_reconcile_syncs_readable_photo_rows_past_a_corrupt_day_line() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let day = "20261101";
+    seed_photo_face_fixture(root, day, &[], false);
+    let coord = |facet: &str, id: &str| serde_json::to_string(&[facet, day, id]).unwrap();
+    // A coordinate naming another day of the same facet, with no row behind it.
+    let stray = serde_json::to_string(&["work", "20261031", "z"]).unwrap();
+    record_photo_segment_faces(
+        root,
+        day,
+        "120000_0",
+        &[(
+            "a",
+            std::collections::BTreeSet::from([
+                coord("work", "maybe"),
+                coord("work", "w_hidden"),
+                stray.clone(),
+            ]),
+        )],
+    );
+    record_photo_segment_faces(
+        root,
+        day,
+        "120001_0",
+        &[(
+            "a",
+            std::collections::BTreeSet::from([coord("personal", "gone")]),
+        )],
+    );
+    append_photo_activity_unsynced(root, "work", day, "w0", &["120000_0"]);
+    append_photo_activity_unsynced(root, "personal", day, "p0", &["120001_0"]);
+    let day_file = root
+        .join("facets/work/activities")
+        .join(format!("{day}.jsonl"));
+    let mut raw = fs::read_to_string(&day_file).unwrap();
+    raw.push_str(&format!(
+        "{}\n",
+        json!({"id": "w_hidden", "activity": "photography", "stream": "photos",
+               "segments": ["120000_0"], "hidden": true})
+    ));
+    raw.push_str("{corrupt json line\n");
+    fs::write(&day_file, raw).unwrap();
+    assert!(photo_face_coords(root, "a", day, "120000_0").contains(&coord("work", "w_hidden")));
+
+    // Meeting reconciliation still defers on the unreadable line.
+    assert!(crate::reconcile_faceprints(root).is_err());
+    // The corrupt day syncs its readable rows both ways (`w0` added, hidden
+    // `w_hidden` removed) and keeps `maybe`, which the unreadable line may be.
+    // The stray is cleared by its own facet-day, which has no rows.
+    assert_eq!(
+        photo_face_coords(root, "a", day, "120000_0"),
+        std::collections::BTreeSet::from([coord("work", "maybe"), coord("work", "w0")])
+    );
+    // A healthy facet-day is repaired exactly, stale coordinate removed.
+    assert_eq!(
+        photo_face_coords(root, "a", day, "120001_0"),
+        std::collections::BTreeSet::from([coord("personal", "p0")])
+    );
+}
+
+#[test]
+fn replay_flush_syncs_every_facet_of_a_day_in_one_archive_pass() {
+    use solstone_core_entity::test_instrumentation as counters;
+
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let day = "20261101";
+    seed_photo_face_fixture(root, day, &["120000_0", "120001_0"], false);
+    counters::reset_test_counters();
+    let mut pending = crate::PendingPhotoFacetSync::default();
+    for (facet, seg) in [("work", "120000_0"), ("personal", "120001_0")] {
+        let _ = crate::append_activity_record_checked_deferring_photo_sync(
+            root,
+            facet,
+            day,
+            json!({"id": facet, "activity": "photography", "stream": "photos", "segments": [seg]})
+                .as_object()
+                .unwrap()
+                .clone(),
+            &mut pending,
+            || Ok(()),
+        )
+        .unwrap();
+    }
+    pending.flush(root);
+    assert_eq!(counters::entities_dir_listing_count(), 1);
+    for (facet, seg) in [("work", "120000_0"), ("personal", "120001_0")] {
+        assert_eq!(
+            photo_face_coords(root, "a", day, seg),
+            std::collections::BTreeSet::from(
+                [serde_json::to_string(&[facet, day, facet]).unwrap()]
+            )
+        );
+    }
+}
+
+#[test]
+fn photo_append_onto_a_day_with_a_corrupt_line_still_adds_its_coordinate() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let day = "20261101";
+    seed_photo_face_fixture(root, day, &["120000_0", "120001_0"], false);
+    let append = |id: &str, seg: &str| {
+        let _ = crate::append_activity_record(
+            root,
+            "work",
+            day,
+            json!({"id": id, "activity": "photography", "stream": "photos", "segments": [seg]})
+                .as_object()
+                .unwrap()
+                .clone(),
+        )
+        .unwrap();
+    };
+    append("w0", "120000_0");
+    let day_file = root
+        .join("facets/work/activities")
+        .join(format!("{day}.jsonl"));
+    let mut raw = fs::read_to_string(&day_file).unwrap();
+    raw.push_str("{corrupt json line\n");
+    fs::write(&day_file, raw).unwrap();
+
+    append("w1", "120001_0");
+    assert_eq!(
+        photo_face_coords(root, "a", day, "120001_0"),
+        std::collections::BTreeSet::from([serde_json::to_string(&["work", day, "w1"]).unwrap()])
+    );
+    assert!(
+        fs::read_to_string(&day_file)
+            .unwrap()
+            .contains("{corrupt json line")
+    );
+}
+
+#[test]
+fn photo_append_still_syncs_other_holders_when_one_archive_is_unreadable() {
+    let temp = tempfile::tempdir().unwrap();
+    let root = temp.path();
+    let day = "20261101";
+    seed_photo_face_fixture(root, day, &[], false);
+    record_photo_segment_faces(
+        root,
+        day,
+        "120000_0",
+        &[
+            ("a", std::collections::BTreeSet::new()),
+            ("extra_00", std::collections::BTreeSet::new()),
+        ],
+    );
+    let unreadable = root.join("entities/a/faceprints.npz");
+    fs::write(&unreadable, b"not an archive").unwrap();
+
+    let _ = crate::append_activity_record(
+        root,
+        "work",
+        day,
+        json!({"id": "w0", "activity": "photography", "stream": "photos", "segments": ["120000_0"]})
+            .as_object()
+            .unwrap()
+            .clone(),
+    )
+    .unwrap();
+    assert_eq!(
+        photo_face_coords(root, "extra_00", day, "120000_0"),
+        std::collections::BTreeSet::from([serde_json::to_string(&["work", day, "w0"]).unwrap()])
+    );
+    assert_eq!(fs::read(&unreadable).unwrap(), b"not an archive");
 }

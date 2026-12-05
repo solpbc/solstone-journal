@@ -856,7 +856,7 @@ mod disk {
         // Empty batch sync performs zero listings and zero reads.
         counters::reset_test_counters();
         assert_eq!(
-            sync_photo_face_activities_batch(root, "work", &BTreeMap::new()).unwrap(),
+            sync_photo_face_activities(root, &BTreeMap::new()).unwrap(),
             0
         );
         assert_eq!(counters::entities_dir_listing_count(), 0);
@@ -865,21 +865,24 @@ mod disk {
         // Batch photo facet sync scans only the 1 archive holder (ignoring symlink and 25 non-holders).
         let work_0 = serde_json::to_string(&["work", "20261101", "w0"]).unwrap();
         let work_1 = serde_json::to_string(&["work", "20261101", "w1"]).unwrap();
+        let replace_work = |coord: &String| {
+            BTreeMap::from([(
+                ("work".to_owned(), "20261101".to_owned()),
+                PhotoFacetCoordinates::Replace(BTreeSet::from([coord.clone()])),
+            )])
+        };
         let updates = BTreeMap::from([
             (
                 "chronicle/20261101/photos/120000_0".to_owned(),
-                BTreeSet::from([work_0.clone()]),
+                replace_work(&work_0),
             ),
             (
                 "chronicle/20261101/photos/120001_0".to_owned(),
-                BTreeSet::from([work_1.clone()]),
+                replace_work(&work_1),
             ),
         ]);
         counters::reset_test_counters();
-        assert_eq!(
-            sync_photo_face_activities_batch(root, "work", &updates).unwrap(),
-            2
-        );
+        assert_eq!(sync_photo_face_activities(root, &updates).unwrap(), 2);
         assert_eq!(counters::entities_dir_listing_count(), 1);
         assert_eq!(counters::identity_read_count(), 1);
 
@@ -903,13 +906,59 @@ mod disk {
             BTreeSet::from([personal_1.clone(), work_1.clone()])
         );
 
+        // A day with unreadable lines removes only the coordinates its
+        // readable rows account for, and keeps the rest.
+        let work_2 = serde_json::to_string(&["work", "20261101", "w2"]).unwrap();
+        let readable = BTreeMap::from([(
+            "chronicle/20261101/photos/120000_0".to_owned(),
+            BTreeMap::from([(
+                ("work".to_owned(), "20261101".to_owned()),
+                PhotoFacetCoordinates::Readable {
+                    coordinates: BTreeSet::from([work_2.clone()]),
+                    removable: BTreeSet::from([work_0.clone(), work_2.clone()]),
+                },
+            )]),
+        )]);
+        sync_photo_face_activities(root, &readable).unwrap();
+        let unknown_work = serde_json::to_string(&["work", "20261101", "unknown"]).unwrap();
+        let with_unknown = BTreeMap::from([(
+            "chronicle/20261101/photos/120001_0".to_owned(),
+            BTreeMap::from([(
+                ("work".to_owned(), "20261101".to_owned()),
+                PhotoFacetCoordinates::Readable {
+                    coordinates: BTreeSet::from([unknown_work.clone()]),
+                    removable: BTreeSet::from([work_1.clone()]),
+                },
+            )]),
+        )]);
+        sync_photo_face_activities(root, &with_unknown).unwrap();
+        let loaded = load(root, "holder").unwrap().0.unwrap();
+        let coords_for = |seg: &str| {
+            loaded
+                .faces
+                .iter()
+                .find(|f| f.metadata.key.segment_key == seg)
+                .unwrap()
+                .metadata
+                .activities
+                .clone()
+        };
+        assert_eq!(
+            coords_for("120000_0"),
+            BTreeSet::from([personal_0.clone(), work_2.clone()])
+        );
+        assert_eq!(
+            coords_for("120001_0"),
+            BTreeSet::from([personal_1.clone(), unknown_work.clone()])
+        );
+
         // `activity_coordinates` reads only the 1 archive holder.
         counters::reset_test_counters();
         let coords = activity_coordinates(root).unwrap();
         assert_eq!(counters::entities_dir_listing_count(), 1);
         assert_eq!(counters::identity_read_count(), 1);
         assert!(coords.contains(&meeting_coord));
-        assert!(coords.contains(&work_0));
+        assert!(coords.contains(&work_2));
         assert!(coords.contains(&personal_1));
 
         // Non-meeting `reconcile_activity` removes stale meeting coordinates without reading non-holders.

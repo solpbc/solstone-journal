@@ -386,6 +386,17 @@ impl FaceReconcileError {
             Self::Deferred(detail) | Self::Failed(detail) => detail,
         }
     }
+
+    /// Both details, reported as a failure if either is one.
+    fn and(self, other: Self) -> Self {
+        let failed = matches!(self, Self::Failed(_)) || matches!(other, Self::Failed(_));
+        let detail = format!("{}; {}", self.into_detail(), other.into_detail());
+        if failed {
+            Self::Failed(detail)
+        } else {
+            Self::Deferred(detail)
+        }
+    }
 }
 
 /// Reconcile one current activity after backfill or a participation change.
@@ -607,6 +618,24 @@ fn reconcile_faceprints_selected(
     if !solstone_core_entity::faceprints::enabled(root).map_err(FaceReconcileError::Failed)? {
         return Ok(0);
     }
+    if selected.is_some() {
+        return reconcile_meeting_faceprints(root, selected);
+    }
+    // Photo coordinates go first: they are synced per facet-day and cost one
+    // archive pass per slice, so neither a day the meeting walk stops on nor
+    // the walk's own length holds them back.
+    let photos = reconcile_photo_face_facets(root);
+    match (reconcile_meeting_faceprints(root, None), photos) {
+        (Ok(added), Ok(())) => Ok(added),
+        (Err(error), Ok(())) | (Ok(_), Err(error)) => Err(error),
+        (Err(meetings), Err(photos)) => Err(meetings.and(photos)),
+    }
+}
+
+fn reconcile_meeting_faceprints(
+    root: &Path,
+    selected: Option<&[(String, String, String)]>,
+) -> Result<usize, FaceReconcileError> {
     // An archive reference may still need removing even if its row is no
     // longer a meeting or its source has disappeared.
     let mut archived: BTreeMap<_, BTreeSet<_>> = BTreeMap::new();
@@ -700,16 +729,10 @@ fn reconcile_faceprints_selected(
             turn.after_unit();
         }
     }
-    if selected.is_none() {
-        reconcile_photo_face_facets(root, &mut turn)?;
-    }
     Ok(added)
 }
 
-fn reconcile_photo_face_facets(
-    root: &Path,
-    turn: &mut solstone_core_entity::faceprints::ReconcileYield,
-) -> Result<(), FaceReconcileError> {
+fn reconcile_photo_face_facets(root: &Path) -> Result<(), FaceReconcileError> {
     let targets = solstone_core_entity::faceprints::photo_archive_targets(root)
         .map_err(FaceReconcileError::Failed)?;
     if targets.segments_by_day.is_empty() && targets.referenced_facet_days.is_empty() {
@@ -728,11 +751,7 @@ fn reconcile_photo_face_facets(
             }
         }
     }
-    for ((facet, day), segments) in to_sync {
-        sync_photo_segment_facets(root, &facet, &day, &segments);
-        turn.after_unit();
-    }
-    Ok(())
+    sync_photo_segment_facets(root, &to_sync)
 }
 
 /// Point rows a facet merge moved here at this facet. A merge copies a
@@ -845,12 +864,13 @@ impl PendingPhotoFacetSync {
         self.by_facet_day.is_empty()
     }
 
-    /// Flush every queued `(facet, day)` photo-segment coordinate sync and drain
-    /// the queue so subsequent calls (or drop guards) are no-ops.
+    /// Flush every queued `(facet, day)` photo-segment coordinate sync in one
+    /// archive pass and drain the queue so subsequent calls (or drop guards)
+    /// are no-ops. A failure is logged; maintenance repairs what it left.
     pub fn flush(&mut self, root: &Path) {
         let pending = std::mem::take(&mut self.by_facet_day);
-        for ((facet, day), segments) in pending {
-            sync_photo_segment_facets(root, &facet, &day, &segments);
+        if let Err(error) = sync_photo_segment_facets(root, &pending) {
+            log::warn!("photo face facet sync deferred: {}", error.into_detail());
         }
     }
 }
@@ -919,7 +939,11 @@ fn locked_modify_day_records_with_photo_sync<T>(
             if let Some(pending) = pending_photo_sync {
                 pending.record(facet, day, changed_photo_segments);
             } else {
-                sync_photo_segment_facets(root, facet, day, &changed_photo_segments);
+                let changed =
+                    BTreeMap::from([((facet.to_owned(), day.to_owned()), changed_photo_segments)]);
+                if let Err(error) = sync_photo_segment_facets(root, &changed) {
+                    log::warn!("photo face facet sync deferred: {}", error.into_detail());
+                }
             }
         }
     }
@@ -1032,72 +1056,141 @@ fn changed_photo_segments(
         .collect()
 }
 
-/// Propagate settled facet activity coordinates onto any `Source::Photo` face
-/// rows originating from `changed_segments` referenced by `facet`'s records on
-/// `day`.
+/// Propagate settled facet activity coordinates onto the `Source::Photo` face
+/// rows of each `(facet, day)`'s changed photo segments.
 ///
-/// Re-reads the authoritative day file under canonical lock order
-/// (`entity_trust_lock` then day file lock) so a newer write always wins,
-/// defers without wiping coordinates if the facet declaration or day file has
-/// unreadable lines, and avoids creating directories for absent facets.
+/// Work is done in slices of about a second of day-file reads. Each slice holds
+/// entity trust, rereads its day files under their locks (canonical order, so a
+/// newer write always wins) and ends in one pass over the archive holders, so
+/// the archives are read once per slice rather than once per `(facet, day)`.
+/// A day file with unreadable lines still syncs its readable rows, keeping any
+/// coordinate those rows do not account for. An absent facet's coordinates are
+/// cleared without recreating its directory. A `(facet, day)` whose
+/// declaration or day file can't be read is skipped and left as it is.
+///
+/// A slice that cannot hold entity trust stops the walk. A skipped
+/// `(facet, day)` or a failed archive pass is reported after the remaining
+/// slices have run: a lock timeout as deferred, anything else as failed.
 pub fn sync_photo_segment_facets(
+    root: &Path,
+    changed: &BTreeMap<(String, String), BTreeSet<String>>,
+) -> Result<(), FaceReconcileError> {
+    let mut entries = changed
+        .iter()
+        .filter(|(_, segments)| !segments.is_empty())
+        .peekable();
+    let mut turn = solstone_core_entity::faceprints::ReconcileYield::default();
+    let mut incomplete: Option<FaceReconcileError> = None;
+    // The first error of the most serious kind carries the detail.
+    let mut note = |error: FaceReconcileError| {
+        let keep = matches!(
+            (&incomplete, &error),
+            (Some(FaceReconcileError::Failed(_)), _)
+                | (
+                    Some(FaceReconcileError::Deferred(_)),
+                    FaceReconcileError::Deferred(_)
+                )
+        );
+        if !keep {
+            incomplete = Some(error);
+        }
+    };
+    while entries.peek().is_some() {
+        {
+            let _trust = match solstone_core_entity::hold_entity_trust_lock(root) {
+                Ok(trust) => trust,
+                Err(error) => {
+                    note(map_trust_lock_error(error));
+                    break;
+                }
+            };
+            let started = std::time::Instant::now();
+            let mut updates = solstone_core_entity::faceprints::PhotoFacetUpdates::new();
+            for ((facet, day), segments) in entries.by_ref() {
+                if let Err(error) =
+                    collect_photo_facet_updates(root, facet, day, segments, &mut updates)
+                {
+                    note(error);
+                }
+                if started.elapsed() >= std::time::Duration::from_secs(1) {
+                    break;
+                }
+            }
+            if let Err(error) =
+                solstone_core_entity::faceprints::sync_photo_face_activities(root, &updates)
+            {
+                note(FaceReconcileError::Failed(error));
+            }
+        }
+        turn.after_unit();
+    }
+    incomplete.map_or(Ok(()), Err)
+}
+
+/// Add one `(facet, day)`'s coordinate changes for `segments` to `updates`,
+/// or say why it was skipped. Caller holds entity trust.
+fn collect_photo_facet_updates(
     root: &Path,
     facet: &str,
     day: &str,
-    changed_segments: &BTreeSet<String>,
-) {
-    if changed_segments.is_empty() {
-        return;
-    }
-    let Ok(_trust) = solstone_core_entity::hold_entity_trust_lock(root) else {
-        log::warn!("photo face facet sync deferred: could not acquire entity trust lock");
-        return;
-    };
+    segments: &BTreeSet<String>,
+    updates: &mut solstone_core_entity::faceprints::PhotoFacetUpdates,
+) -> Result<(), FaceReconcileError> {
     use super::declaration::DestinationObservation;
-    let declared = match super::declaration::observe_facet_destination(root, facet) {
+    use solstone_core_entity::faceprints::PhotoFacetCoordinates;
+    let skipped = |why: &str| {
+        FaceReconcileError::Failed(format!(
+            "photo face facet sync skipped {facet} {day}: {why}"
+        ))
+    };
+    let mut add = |seg_rel: &String, change: PhotoFacetCoordinates| {
+        updates
+            .entry(seg_rel.clone())
+            .or_default()
+            .insert((facet.to_owned(), day.to_owned()), change);
+    };
+    match super::declaration::observe_facet_destination(root, facet) {
         Ok(
             DestinationObservation::Ready { .. } | DestinationObservation::LegacyWithoutId { .. },
-        ) => true,
-        Ok(DestinationObservation::Absent) => false,
-        Ok(_) | Err(_) => {
-            log::warn!("unreadable facet declaration; photo face facet sync deferred");
-            return;
-        }
-    };
-    let mut updates: BTreeMap<String, BTreeSet<String>> = changed_segments
-        .iter()
-        .map(|seg| (seg.clone(), BTreeSet::new()))
-        .collect();
-    if declared {
-        let Ok(path) = day_path(root, facet, day) else {
-            return;
-        };
-        let Ok(_lock) = hold_lock(&path, LockOptions::default()) else {
-            log::warn!("photo face facet sync deferred: could not acquire day lock");
-            return;
-        };
-        let Ok(lines) = read_day_lines(&path) else {
-            log::warn!("photo face facet sync deferred: could not read day file");
-            return;
-        };
-        if !lines.kept.is_empty() {
-            log::warn!("unreadable activity rows; photo face facet sync deferred");
-            return;
-        }
-        let mut stream_cache = std::collections::HashMap::new();
-        let current =
-            photo_segment_coords_by_segment(root, facet, day, &lines.rows, &mut stream_cache);
-        for (seg_rel, coords) in &mut updates {
-            if let Some(live_coords) = current.get(seg_rel) {
-                *coords = live_coords.clone();
+        ) => {}
+        Ok(DestinationObservation::Absent) => {
+            for seg_rel in segments {
+                add(seg_rel, PhotoFacetCoordinates::Replace(BTreeSet::new()));
             }
+            return Ok(());
         }
+        Ok(_) | Err(_) => return Err(skipped("unreadable facet declaration")),
     }
-    if let Err(error) =
-        solstone_core_entity::faceprints::sync_photo_face_activities_batch(root, facet, &updates)
-    {
-        log::warn!("photo face facet sync deferred: {error}");
+    let path = day_path(root, facet, day).map_err(|error| skipped(&error.to_string()))?;
+    let _lock = hold_lock(&path, LockOptions::default()).map_err(map_day_lock_error)?;
+    let lines = read_day_lines(&path).map_err(|error| skipped(&error.to_string()))?;
+    let mut stream_cache = std::collections::HashMap::new();
+    let mut live =
+        photo_segment_coords_by_segment(root, facet, day, &lines.rows, &mut stream_cache);
+    // An unreadable line may be any record, so only coordinates the readable
+    // rows account for may be removed.
+    let removable: Option<BTreeSet<String>> = (!lines.kept.is_empty()).then(|| {
+        log::warn!("unreadable activity rows; photo face facet sync keeps their coordinates");
+        lines
+            .rows
+            .iter()
+            .map(id)
+            .filter(|record_id| !record_id.is_empty())
+            .filter_map(|record_id| serde_json::to_string(&[facet, day, record_id]).ok())
+            .collect()
+    });
+    for seg_rel in segments {
+        let coordinates = live.remove(seg_rel).unwrap_or_default();
+        let change = match &removable {
+            None => PhotoFacetCoordinates::Replace(coordinates),
+            Some(removable) => PhotoFacetCoordinates::Readable {
+                coordinates,
+                removable: removable.clone(),
+            },
+        };
+        add(seg_rel, change);
     }
+    Ok(())
 }
 
 /// A day file [`write_day_records`] wrote, with the rows whose hidden it

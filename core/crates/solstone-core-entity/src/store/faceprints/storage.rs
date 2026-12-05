@@ -627,73 +627,109 @@ pub(super) fn remove_meeting_activity_coordinate(
     Ok(0)
 }
 
-/// Sync settled facet activity coordinates for `facet` onto `Source::Photo` rows
-/// for a photo segment so facet-scoped MCP photo queries respect every settled
-/// facet without clobbering other facets' coordinates.
-pub fn sync_photo_face_activities(
-    journal: &Path,
-    facet: &str,
-    segment_relative_path: &str,
-    facet_activities: &BTreeSet<String>,
-) -> Result<usize> {
-    let updates = std::collections::BTreeMap::from([(
-        segment_relative_path.to_owned(),
-        facet_activities.clone(),
-    )]);
-    sync_photo_face_activities_batch(journal, facet, &updates)
+/// How one facet-day's activity coordinates change on a photo segment's
+/// `Source::Photo` rows. Only coordinates naming that facet and day are
+/// touched.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PhotoFacetCoordinates {
+    /// Exactly these: every other coordinate of the facet-day is removed.
+    Replace(BTreeSet<String>),
+    /// The facet-day's file has unreadable lines. `coordinates` are added; of
+    /// the coordinates already present, only those in `removable` (the ones
+    /// the readable rows account for) are removed when not in `coordinates`.
+    Readable {
+        coordinates: BTreeSet<String>,
+        removable: BTreeSet<String>,
+    },
 }
 
-/// Sync settled facet activity coordinates for `facet` across a batch of photo
-/// segments in a single pass over archive-holding entities, replacing `facet`'s
-/// coordinates for every segment key in `updates` (including clearing them when
-/// mapped to an empty set) while preserving other facets' coordinates.
-pub fn sync_photo_face_activities_batch(
-    journal: &Path,
-    facet: &str,
-    updates: &std::collections::BTreeMap<String, BTreeSet<String>>,
-) -> Result<usize> {
+/// Photo segment (relative path) -> `(facet, day)` -> how that facet-day's
+/// coordinates change.
+pub type PhotoFacetUpdates = std::collections::BTreeMap<
+    String,
+    std::collections::BTreeMap<(String, String), PhotoFacetCoordinates>,
+>;
+
+fn next_photo_coordinates(
+    current: &BTreeSet<String>,
+    by_facet_day: &std::collections::BTreeMap<(String, String), PhotoFacetCoordinates>,
+) -> BTreeSet<String> {
+    let any_replace = by_facet_day
+        .values()
+        .any(|change| matches!(change, PhotoFacetCoordinates::Replace(_)));
+    let mut next: BTreeSet<String> = current
+        .iter()
+        .filter(|coord| {
+            let Ok([facet, day, _]) = serde_json::from_str::<[String; 3]>(coord) else {
+                return !any_replace;
+            };
+            match by_facet_day.get(&(facet, day)) {
+                None => true,
+                Some(PhotoFacetCoordinates::Replace(_)) => false,
+                Some(PhotoFacetCoordinates::Readable {
+                    coordinates,
+                    removable,
+                }) => coordinates.contains(*coord) || !removable.contains(*coord),
+            }
+        })
+        .cloned()
+        .collect();
+    for change in by_facet_day.values() {
+        let (PhotoFacetCoordinates::Replace(coordinates)
+        | PhotoFacetCoordinates::Readable { coordinates, .. }) = change;
+        next.extend(coordinates.iter().cloned());
+    }
+    next
+}
+
+/// Sync settled facet activity coordinates onto `Source::Photo` rows, for any
+/// number of facet-days and photo segments, in one pass over archive-holding
+/// entities: each archive is read once and written at most once. Facet-days
+/// not named for a segment keep their coordinates. An archive that cannot be read
+/// is skipped with a warning; these coordinates are derived, and the other
+/// holders still get theirs.
+pub fn sync_photo_face_activities(journal: &Path, updates: &PhotoFacetUpdates) -> Result<usize> {
     if updates.is_empty() {
         return Ok(0);
     }
     let _trust = crate::hold_entity_trust_lock(journal).map_err(err)?;
     let mut updated = 0;
     for folder in archive_entity_folders(journal)? {
-        let dir = journal.join("entities").join(folder);
+        let dir = journal.join("entities").join(&folder);
         if !solstone_core_journal_io::path_lexists(&dir.join(ARCHIVE)).map_err(err)? {
             continue;
         }
         let (binding, _lock) = hold_directory(&dir)?;
-        if let Some(mut archive) = read_archive(&dir)? {
-            let mut changed = false;
-            for face in &mut archive.faces {
-                if face.metadata.source != Source::Photo {
-                    continue;
-                }
-                let Some(facet_activities) = segment_relative(&face.metadata.key)
-                    .ok()
-                    .and_then(|rel| updates.get(&rel))
-                else {
-                    continue;
-                };
-                let mut next: BTreeSet<String> = face
-                    .metadata
-                    .activities
-                    .iter()
-                    .filter(|coord| {
-                        serde_json::from_str::<[String; 3]>(coord).is_ok_and(|c| c[0] != facet)
-                    })
-                    .cloned()
-                    .collect();
-                next.extend(facet_activities.iter().cloned());
-                if face.metadata.activities != next {
-                    face.metadata.activities = next;
-                    changed = true;
-                    updated += 1;
-                }
+        let mut archive = match read_archive(&dir) {
+            Ok(Some(archive)) => archive,
+            Ok(None) => continue,
+            Err(error) => {
+                log::warn!(
+                    "photo face facet sync skipped an unreadable archive in {folder}: {error}"
+                );
+                continue;
             }
-            if changed {
-                save_archive(&dir, &binding, &archive)?;
+        };
+        let mut changed = false;
+        for face in &mut archive.faces {
+            if face.metadata.source != Source::Photo {
+                continue;
             }
+            let Some(by_facet_day) = segment_relative(&face.metadata.key)
+                .ok()
+                .and_then(|rel| updates.get(&rel))
+            else {
+                continue;
+            };
+            let next = next_photo_coordinates(&face.metadata.activities, by_facet_day);
+            if face.metadata.activities != next {
+                face.metadata.activities = next;
+                changed = true;
+                updated += 1;
+            }
+        }
+        if changed {
+            save_archive(&dir, &binding, &archive)?;
         }
     }
     Ok(updated)

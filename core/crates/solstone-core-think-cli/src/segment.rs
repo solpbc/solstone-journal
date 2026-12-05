@@ -8150,8 +8150,9 @@ fn ensure_historical_day_activities_batches_photo_facet_sync_including_collision
     .unwrap();
 
     // Run with a cancellation checkpoint that fires once 2 photo rows have been
-    // written (3 lines total in the day file) so `FlushPhotoFacetSync::drop`
-    // flushes the already-appended photo rows on early cancellation.
+    // written (3 lines total in the day file). The cancelled run records the
+    // error and still reaches the end-of-replay flush, which syncs the
+    // already-appended photo rows.
     let day_file = journal
         .join("facets/personal/activities")
         .join(format!("{day}.jsonl"));
