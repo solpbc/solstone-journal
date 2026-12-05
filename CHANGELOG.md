@@ -28,6 +28,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- in browser first-run setup on a computer whose memory or GPU readiness could not be checked, the screen could say to choose thinking later while continuing saved local thinking (on mac and linux) or your own model (on windows). setup now defaults to choosing later on mac and linux (matching the journal app on mac, while keeping local thinking selectable under "change") and shows your own model on windows to match the journal app on windows and what continuing saves.
 - hourly backups now finish much sooner and use less of your computer on journals that cover many days, such as after bringing in a large photo library.
 - photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
 - photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.

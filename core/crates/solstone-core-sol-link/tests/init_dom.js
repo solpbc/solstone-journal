@@ -2569,6 +2569,173 @@ async function runTests(manifestDir) {
     passedCases += 1;
   }
 
+  // CASE: Unknown hardware fit with local_admitted: true (mac/linux) defaults to "later"
+  // while matching the collapsed summary and keeping local selectable under Change.
+  {
+    executedCases += 1;
+    const env = createPageEnvironment(markup, scriptCode);
+    env.doc.getElementById('setup-copy-bootstrap').textContent = JSON.stringify(stubCopy);
+    env.boot();
+    await settle();
+
+    const stReq = env.nextPending('/init/api/state');
+    assert.ok(stReq);
+    stReq.resolve({
+      ...defaultState(),
+      mark: { state: 'locked', proposal_id: 'P_unk_ok', render: makeMark(['a', 'b']) },
+      thinking: {
+        choice: null,
+        saved: false,
+        capability: 'unknown',
+        download_bytes: null,
+        fit_band: 'unknown',
+        recommended_choice: 'later',
+        fit_summary: '',
+      },
+    });
+    await settle();
+
+    const capReq = env.nextPending('/init/api/local-capability');
+    if (capReq) {
+      capReq.resolve({
+        overall: 'unknown',
+        local_admitted: true,
+        fit_band: 'unknown',
+        recommended_choice: 'later',
+        fit_summary: '',
+        checks: [],
+      });
+      await settle();
+    }
+
+    assert.strictEqual(env.doc.getElementById('thinking-summary-row').hidden, false);
+    assert.strictEqual(env.doc.getElementById('thinking-summary').hidden, false);
+    assert.strictEqual(
+      env.doc.getElementById('thinking-summary').textContent,
+      stubCopy.thinking.choose_later
+    );
+    const laterRadio = env.doc.querySelector('input[value="later"]');
+    assert.ok(laterRadio && laterRadio.checked, 'unknown+admitted: later radio preselected');
+    const localRadio = env.doc.querySelector('input[value="local"]');
+    assert.ok(localRadio);
+    assert.strictEqual(localRadio.disabled, false, 'unknown+admitted: local stays enabled');
+    assert.strictEqual(localRadio.parent.hidden, false, 'unknown+admitted: local stays visible');
+
+    env.doc.getElementById('thinking-continue').click();
+    await settle();
+    const saveReq = env.nextPending('/init/api/action');
+    assert.ok(saveReq);
+    assert.deepStrictEqual(JSON.parse(saveReq.opts.body), { action: 'save_thinking', choice: 'later' });
+    passedCases += 1;
+  }
+
+  // CASE: Unknown hardware fit with local_admitted: true still lets an owner choose local explicitly.
+  {
+    executedCases += 1;
+    const env = createPageEnvironment(markup, scriptCode);
+    env.doc.getElementById('setup-copy-bootstrap').textContent = JSON.stringify(stubCopy);
+    env.boot();
+    await settle();
+
+    env.nextPending('/init/api/state').resolve({
+      ...defaultState(),
+      mark: { state: 'locked', proposal_id: 'P_unk_pick', render: makeMark(['a', 'b']) },
+      thinking: {
+        choice: null,
+        saved: false,
+        capability: 'unknown',
+        download_bytes: null,
+        fit_band: 'unknown',
+        recommended_choice: 'later',
+        fit_summary: '',
+      },
+    });
+    await settle();
+    const capReq = env.nextPending('/init/api/local-capability');
+    if (capReq) {
+      capReq.resolve({
+        overall: 'unknown',
+        local_admitted: true,
+        fit_band: 'unknown',
+        recommended_choice: 'later',
+        fit_summary: '',
+        checks: [],
+      });
+      await settle();
+    }
+
+    const localRadio = env.doc.querySelector('input[value="local"]');
+    localRadio.click();
+    await settle();
+    assert.strictEqual(localRadio.checked, true);
+
+    env.doc.getElementById('thinking-continue').click();
+    await settle();
+    const saveReq = env.nextPending('/init/api/action');
+    assert.ok(saveReq);
+    assert.deepStrictEqual(JSON.parse(saveReq.opts.body), { action: 'save_thinking', choice: 'local' });
+    passedCases += 1;
+  }
+
+  // CASE: Unknown hardware fit with local_admitted: false (windows / failed probe) displays the
+  // byo lane label in the collapsed summary (not choose_later), hides local, and submits "byo".
+  {
+    executedCases += 1;
+    const env = createPageEnvironment(markup, scriptCode);
+    env.doc.getElementById('setup-copy-bootstrap').textContent = JSON.stringify(stubCopy);
+    env.boot();
+    await settle();
+
+    env.nextPending('/init/api/state').resolve({
+      ...defaultState(),
+      mark: { state: 'locked', proposal_id: 'P_unk_win', render: makeMark(['a', 'b']) },
+      thinking: {
+        choice: null,
+        saved: false,
+        capability: 'unknown',
+        download_bytes: null,
+        fit_band: 'unknown',
+        recommended_choice: 'byo',
+        fit_summary: '',
+      },
+    });
+    await settle();
+    const capReq = env.nextPending('/init/api/local-capability');
+    if (capReq) {
+      capReq.resolve({
+        overall: 'unknown',
+        local_admitted: false,
+        fit_band: 'unknown',
+        recommended_choice: 'byo',
+        fit_summary: '',
+        checks: [],
+      });
+      await settle();
+    }
+
+    const byoCopy = stubCopy.thinking.choices.find(c => c.id === 'byo');
+    assert.strictEqual(env.doc.getElementById('thinking-summary-row').hidden, false);
+    assert.strictEqual(env.doc.getElementById('thinking-summary').hidden, false);
+    assert.strictEqual(
+      env.doc.getElementById('thinking-summary').textContent,
+      byoCopy.label,
+      'unknown+unadmitted: collapsed summary must display byo label, not choose_later'
+    );
+    const byoRadio = env.doc.querySelector('input[value="byo"]');
+    assert.ok(byoRadio && byoRadio.checked, 'unknown+unadmitted: byo radio preselected');
+    const localRadio = env.doc.querySelector('input[value="local"]');
+    assert.ok(localRadio);
+    assert.strictEqual(localRadio.disabled, true, 'unknown+unadmitted: local disabled');
+    assert.strictEqual(localRadio.parent.hidden, true, 'unknown+unadmitted: local hidden');
+
+    env.doc.getElementById('thinking-continue').click();
+    await settle();
+    const saveReq = env.nextPending('/init/api/action');
+    assert.ok(saveReq);
+    assert.deepStrictEqual(JSON.parse(saveReq.opts.body), { action: 'save_thinking', choice: 'byo' });
+    passedCases += 1;
+  }
+
   console.log(`DOM ASSERTIONS: ${passedCases}/${executedCases} passed`);
 }
 

@@ -292,10 +292,10 @@ impl LocalCapabilityResponse {
             "blocked" => "blocked",
             _ => "unknown",
         };
-        let recommended_choice = if overall == "ok" || (overall == "unknown" && local_admitted) {
-            "local"
-        } else {
-            "byo"
+        let recommended_choice = match fit_band {
+            "comfortable" => "local",
+            "unknown" if local_admitted => "later",
+            _ => "byo",
         };
         Self {
             overall,
@@ -842,7 +842,7 @@ pub(crate) fn local_capability_with_facts(
         LocalFitBand::Tight | LocalFitBand::Blocked => "byo",
         LocalFitBand::Unknown => {
             if response.local_admitted {
-                "local"
+                "later"
             } else {
                 "byo"
             }
@@ -3033,5 +3033,64 @@ mod recovery_route_tests {
         assert_eq!(cap_24.fit_band, "comfortable");
         assert_eq!(cap_24.recommended_choice, "local");
         assert!(cap_24.fit_summary.is_empty());
+
+        // Unknown hardware readiness -> "later" where local stays admitted (mac/linux),
+        // "byo" where local is not admitted (windows or failed probe).
+        assert_eq!(
+            super::LocalCapabilityResponse::simple("unknown", true, Vec::new()).recommended_choice,
+            "later"
+        );
+        assert_eq!(
+            super::LocalCapabilityResponse::simple("unrecognized", true, Vec::new())
+                .recommended_choice,
+            "later"
+        );
+        assert_eq!(
+            super::LocalCapabilityResponse::simple("unknown", false, Vec::new()).recommended_choice,
+            "byo"
+        );
+
+        let mut mac_unknown = base_mac(24, 18);
+        mac_unknown.memory.total_bytes = None;
+        mac_unknown.memory.available_bytes = None;
+        let cap_mac_unknown = super::local_capability_with_facts(
+            &mac_unknown,
+            &build_check_report(&mac_unknown),
+            "en-US",
+        );
+        assert_eq!(cap_mac_unknown.fit_band, "unknown");
+        assert!(cap_mac_unknown.local_admitted);
+        assert_eq!(cap_mac_unknown.recommended_choice, "later");
+
+        let mut linux_unknown = base_mac(32, 24);
+        linux_unknown.platform = PlatformInput {
+            os: "Linux".into(),
+            os_version: "6.8".into(),
+            arch: "x86_64".into(),
+        };
+        linux_unknown.nvidia.detected = true;
+        let cap_linux_unknown = super::local_capability_with_facts(
+            &linux_unknown,
+            &build_check_report(&linux_unknown),
+            "en-US",
+        );
+        assert_eq!(cap_linux_unknown.fit_band, "unknown");
+        assert!(cap_linux_unknown.local_admitted);
+        assert_eq!(cap_linux_unknown.recommended_choice, "later");
+
+        let mut win_unknown = base_mac(32, 24);
+        win_unknown.platform = PlatformInput {
+            os: "Windows".into(),
+            os_version: "10.0".into(),
+            arch: "x86_64".into(),
+        };
+        let cap_win_unknown = super::local_capability_with_facts(
+            &win_unknown,
+            &build_check_report(&win_unknown),
+            "en-US",
+        );
+        assert_eq!(cap_win_unknown.fit_band, "unknown");
+        assert!(!cap_win_unknown.local_admitted);
+        assert_eq!(cap_win_unknown.recommended_choice, "byo");
     }
 }

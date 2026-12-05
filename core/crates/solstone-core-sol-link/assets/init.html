@@ -934,7 +934,7 @@
         summaryRow.hidden = false;
       }
 
-      const activeChoiceId = userPicked ? pickedChoice : (savedChoice || (isTightOrBlocked ? recommendedChoice : null));
+      const activeChoiceId = userPicked ? pickedChoice : (savedChoice || recommendedChoice);
 
       if (activeChoiceId === 'byo' || activeChoiceId === 'spp') {
         const choiceObj = setupCopy && setupCopy.thinking && Array.isArray(setupCopy.thinking.choices)
