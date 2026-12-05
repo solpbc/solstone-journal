@@ -224,20 +224,21 @@ mod tests {
 
     #[test]
     fn cargo_home_falls_back_to_home_and_refuses_what_it_cannot_trust() {
-        let home = Some("/home/b".into());
+        let root = env::temp_dir();
+        let home = root.join("builder");
+        let fallback = home.join(".cargo");
+        let explicit = root.join("cargo");
+        let home_var = Some(home.into_os_string());
+        assert_eq!(cargo_home_from(None, home_var.clone()).unwrap(), fallback);
         assert_eq!(
-            cargo_home_from(None, home.clone()).unwrap(),
-            PathBuf::from("/home/b/.cargo")
+            cargo_home_from(Some(explicit.clone().into_os_string()), home_var.clone()).unwrap(),
+            explicit
         );
         assert_eq!(
-            cargo_home_from(Some("/opt/cargo".into()), home.clone()).unwrap(),
-            PathBuf::from("/opt/cargo")
+            cargo_home_from(Some("".into()), home_var.clone()).unwrap(),
+            fallback
         );
-        assert_eq!(
-            cargo_home_from(Some("".into()), home).unwrap(),
-            PathBuf::from("/home/b/.cargo")
-        );
-        assert!(cargo_home_from(Some("rel/cargo".into()), Some("/home/b".into())).is_err());
+        assert!(cargo_home_from(Some("rel/cargo".into()), home_var).is_err());
         assert!(cargo_home_from(None, None).is_err());
         assert!(cargo_home_from(None, Some("".into())).is_err());
     }

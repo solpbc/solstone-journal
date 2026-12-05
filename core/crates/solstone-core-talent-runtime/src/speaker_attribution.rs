@@ -1220,7 +1220,7 @@ pub(crate) mod tests {
     #[test]
     fn apply_result_does_not_write_a_tool_voiceprint_when_accumulation_runs() {
         let root = tempfile::tempdir().unwrap();
-        let mut resolved = accumulation_fixture(root.path());
+        let (mut resolved, _) = accumulation_fixture(root.path());
         write_layer4_entity(root.path(), "tool", "Terminal", Some("Tool"), false);
         resolved.labels[0].speaker = None;
         resolved.labels[0].confidence = None;
@@ -1303,7 +1303,7 @@ pub(crate) mod tests {
         std::fs::write(path, writer.finish().expect("archive").into_inner()).expect("npz");
     }
 
-    fn accumulation_fixture(root: &Path) -> Box<ResolveOutput> {
+    fn accumulation_fixture(root: &Path) -> (Box<ResolveOutput>, PathBuf) {
         for (id, principal) in [("owner", true), ("ada", false)] {
             let entity = root.join("entities").join(id);
             std::fs::create_dir_all(&entity).unwrap();
@@ -1343,7 +1343,7 @@ pub(crate) mod tests {
         resolved.labels[0].confidence = Some("high".to_owned());
         resolved.labels[0].method = Some("acoustic".to_owned());
         resolved.source = Some("transcript".to_owned());
-        resolved
+        (resolved, segment)
     }
 
     fn vector(x: f32, y: f32) -> Vec<f32> {
@@ -1357,8 +1357,7 @@ pub(crate) mod tests {
     fn all_resolved_pre_path_accumulates_eligible_voiceprints() {
         // Derived from solstone/talent/speaker_attribution.py:73-79.
         let root = tempfile::tempdir().unwrap();
-        let resolved = accumulation_fixture(root.path());
-        let segment = root.path().join("chronicle/20260101/main/090000_300");
+        let (resolved, segment) = accumulation_fixture(root.path());
         solstone_core_speaker_resolve::backfill::write_resolved_backfill_labels(
             &segment, &resolved,
         )
@@ -1383,13 +1382,12 @@ pub(crate) mod tests {
     fn post_path_accumulates_eligible_voiceprints() {
         // Derived from solstone/talent/speaker_attribution.py:204-210.
         let root = tempfile::tempdir().unwrap();
-        let mut resolved = accumulation_fixture(root.path());
+        let (mut resolved, segment) = accumulation_fixture(root.path());
         let mut maybe = resolved.labels[0].clone();
         maybe.sentence_id = 8;
         maybe.candidate = maybe.speaker.take();
         maybe.confidence = Some("medium".into());
         resolved.labels.push(maybe);
-        let segment = root.path().join("chronicle/20260101/main/090000_300");
         write_statement_embeddings(
             &segment.join("transcript.npz"),
             &[7, 8],
