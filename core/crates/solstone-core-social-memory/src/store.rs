@@ -106,6 +106,8 @@ pub struct Share {
     pub uri: String,
     pub cid: String,
     pub written_at: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    intended_readers: Vec<String>,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -143,6 +145,13 @@ pub(crate) fn new_rkey(now: Timestamp) -> String {
         .collect()
 }
 
+fn sent_lock(journal: &Path) -> Result<solstone_core_journal_io::FileLock, StoreError> {
+    let dir = journal.join(SOCIAL_DIR).join("sent");
+    fs::create_dir_all(&dir).map_err(|err| StoreError::Io(dir.clone(), err.to_string()))?;
+    solstone_core_journal_io::hold_lock(dir.join("activity-sends"), Default::default())
+        .map_err(|err| StoreError::Io(dir, err.to_string()))
+}
+
 /// Share one activity into `space` (which the signed-in account created and
 /// added its readers to).
 pub fn share_activity(
@@ -152,27 +161,85 @@ pub fn share_activity(
     space: &str,
     now: Timestamp,
 ) -> Result<Share, StoreError> {
-    let mut all = shares(journal)?;
-    if let Some(existing) = all
-        .iter()
-        .find(|s| &s.activity == activity && s.space == space)
-    {
-        return Ok(existing.clone());
-    }
-    let record = build_record(journal, activity, now, now).map_err(StoreError::Record)?;
-    let rkey = new_rkey(now);
-    let written = put_activity(session, space, &rkey, &record_value(&record))?;
-    let share = Share {
-        activity: activity.clone(),
-        space: space.to_owned(),
-        rkey,
-        created_at: record.created_at.clone(),
-        digest: record.content_digest(),
-        uri: written.uri,
-        cid: written.cid,
-        written_at: now.to_string(),
+    let _guard = sent_lock(journal)?;
+    share_in_space(journal, session, activity, space, &[], now)
+}
+
+/// Reuse the original space and key if a PUT for these exact recipients may
+/// have succeeded. A different audience always receives a separate space.
+#[cfg(feature = "dev-command")]
+pub(crate) fn share_with_readers(
+    journal: &Path,
+    session: &Session<'_>,
+    activity: &ActivityRef,
+    mut readers: Vec<String>,
+    now: Timestamp,
+) -> Result<Share, StoreError> {
+    let _guard = sent_lock(journal)?;
+    readers.sort();
+    readers.dedup();
+    let pending = shares(journal)?.into_iter().find(|s| {
+        &s.activity == activity
+            && s.digest.is_empty()
+            && s.intended_readers == readers
+            && space_authority(&s.space).ok() == Some(session.did)
+    });
+    let space = match pending {
+        Some(s) => s.space,
+        None => {
+            build_record(journal, activity, now, now).map_err(StoreError::Record)?;
+            let space = crate::space::create_space(session)?;
+            build_record(journal, activity, now, now).map_err(StoreError::Record)?;
+            let refs = readers.iter().map(String::as_str).collect::<Vec<_>>();
+            crate::space::add_readers(session, &space, &refs)?;
+            space
+        }
     };
-    all.push(share.clone());
+    share_in_space(journal, session, activity, &space, &readers, now)
+}
+
+fn share_in_space(
+    journal: &Path,
+    session: &Session<'_>,
+    activity: &ActivityRef,
+    space: &str,
+    readers: &[String],
+    now: Timestamp,
+) -> Result<Share, StoreError> {
+    let mut all = shares(journal)?;
+    let record = build_record(journal, activity, now, now).map_err(StoreError::Record)?;
+    let pos = if let Some(pos) = all
+        .iter()
+        .position(|s| &s.activity == activity && s.space == space)
+    {
+        pos
+    } else {
+        all.push(Share {
+            activity: activity.clone(),
+            space: space.to_owned(),
+            rkey: new_rkey(now),
+            created_at: record.created_at.clone(),
+            digest: String::new(),
+            uri: String::new(),
+            cid: String::new(),
+            written_at: String::new(),
+            intended_readers: readers.to_vec(),
+        });
+        // Retain the key even if the host accepts the PUT and the reply is lost.
+        save_shares(journal, all.clone())?;
+        all.len() - 1
+    };
+    let share = &mut all[pos];
+    let created = share.created_at.parse().unwrap_or(now);
+    let record = build_record(journal, activity, created, now).map_err(StoreError::Record)?;
+    if share.digest != record.content_digest() {
+        let written = put_activity(session, space, &share.rkey, &record_value(&record))?;
+        share.digest = record.content_digest();
+        share.cid = written.cid;
+        share.uri = written.uri;
+        share.written_at = now.to_string();
+    }
+    let share = share.clone();
     save_shares(journal, all)?;
     Ok(share)
 }
@@ -197,34 +264,65 @@ pub fn sync_shares(
     session: &Session<'_>,
     now: Timestamp,
 ) -> Result<SyncReport, StoreError> {
+    let _guard = sent_lock(journal)?;
     let mut report = SyncReport::default();
-    let mut kept = Vec::new();
-    for mut share in shares(journal)? {
-        let created_at: Timestamp = share.created_at.parse().unwrap_or(now);
-        match build_record(journal, &share.activity, created_at, now) {
+    let mut all = shares(journal)?;
+    let mut first_error = None;
+    for i in (0..all.len()).rev() {
+        let share = &mut all[i];
+        if space_authority(&share.space).ok() != Some(session.did) {
+            continue;
+        }
+        let created_at = share.created_at.parse().unwrap_or(now);
+        let result = match build_record(journal, &share.activity, created_at, now) {
             Ok(record) if record.content_digest() == share.digest => {
                 report.unchanged += 1;
-                kept.push(share);
+                continue;
             }
-            Ok(record) => {
-                let written =
-                    put_activity(session, &share.space, &share.rkey, &record_value(&record))?;
-                share.digest = record.content_digest();
-                share.uri = written.uri;
-                share.cid = written.cid;
-                share.written_at = now.to_string();
-                report.updated += 1;
-                kept.push(share);
+            Ok(record) => put_activity(session, &share.space, &share.rkey, &record_value(&record))
+                .map(|written| {
+                    share.digest = record.content_digest();
+                    share.uri = written.uri;
+                    share.cid = written.cid;
+                    share.written_at = now.to_string();
+                    report.updated += 1;
+                })
+                .map_err(StoreError::Space),
+            Err(
+                RecordError::ActivityNotFound
+                | RecordError::NoSegments
+                | RecordError::NoVerifiedContent,
+            ) => withdraw(session, &share.space, &share.rkey)
+                .map(|_| {
+                    all.remove(i);
+                    report.removed += 1;
+                })
+                .map_err(StoreError::Space),
+            Err(err) => Err(StoreError::Record(err)),
+        };
+        match result {
+            Ok(()) => save_shares(journal, all.clone())?,
+            Err(err) => {
+                first_error.get_or_insert(err);
             }
-            Err(RecordError::ActivityNotFound | RecordError::NoSegments) => {
-                delete_activity(session, &share.space, &share.rkey)?;
-                report.removed += 1;
-            }
-            Err(err) => return Err(StoreError::Record(err)),
         }
     }
-    save_shares(journal, kept)?;
-    Ok(report)
+    first_error.map_or(Ok(report), Err)
+}
+
+fn withdraw(session: &Session<'_>, space: &str, rkey: &str) -> Result<(), SpaceError> {
+    match delete_activity(session, space, rkey) {
+        Err(SpaceError::Rejected {
+            error: Some(code), ..
+        }) if matches!(
+            code.as_str(),
+            "RecordNotFound" | "SpaceDeleted" | "SpaceNotFound"
+        ) =>
+        {
+            Ok(())
+        }
+        other => other,
+    }
 }
 
 /// Stop sharing one activity: delete its record from the space.
@@ -234,12 +332,13 @@ pub fn unshare(
     space: &str,
     rkey: &str,
 ) -> Result<(), StoreError> {
+    let _guard = sent_lock(journal)?;
     let mut all = shares(journal)?;
     let index = all
         .iter()
         .position(|s| s.space == space && s.rkey == rkey)
         .ok_or(StoreError::UnknownShare)?;
-    delete_activity(session, space, rkey)?;
+    withdraw(session, space, rkey)?;
     all.remove(index);
     save_shares(journal, all)
 }
@@ -554,6 +653,72 @@ mod tests {
         )
         .unwrap();
         assert_eq!(third, ReceiveReport::default());
+    }
+
+    #[cfg(feature = "dev-command")]
+    #[test]
+    fn an_interrupted_activity_put_retries_at_the_same_space_and_key_with_current_words() {
+        let (dir, activity) = activity_journal();
+        let root = dir.path();
+        let space = format!("at:space/{ALICE}/app.solstone.memory.space/s1");
+        let put = "https://pds.alice.test/xrpc/com.atproto.space.putRecord";
+        let http = Routes::new(vec![
+            (
+                "https://pds.alice.test/xrpc/com.atproto.space.createSpace",
+                200,
+                json!({"space":space}),
+            ),
+            (
+                "https://pds.alice.test/xrpc/com.atproto.memberspace.putMembers",
+                200,
+                json!({}),
+            ),
+            (put, 502, json!({})),
+            (
+                put,
+                200,
+                json!({"uri":format!("{space}/{ALICE}/app.solstone.memory.activity/r1"),"cid":"c1"}),
+            ),
+        ]);
+        let key = DpopKeyPair::generate().unwrap();
+        let session = Session {
+            http: &http,
+            did: ALICE,
+            pds: "https://pds.alice.test",
+            access_token: "t",
+            dpop_key: &key,
+            now_unix: 1,
+            nonce: Default::default(),
+        };
+        let now: Timestamp = "2026-11-22T10:00:00Z".parse().unwrap();
+        let readers = vec!["did:plc:bob".to_owned()];
+        assert!(share_with_readers(root, &session, &activity, readers.clone(), now).is_err());
+        let before = shares(root).unwrap().pop().unwrap();
+        assert!(before.digest.is_empty());
+        let path = root.join("facets/work/activities/20261121.jsonl");
+        let mut row: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        row["edits"] = json!([{"actor":"owner:change","fields":["title"]}]);
+        row["title"] = json!("My corrected title");
+        fs::write(&path, row.to_string()).unwrap();
+        for key in ["090000_300", "090500_300"] {
+            let dir = root
+                .join("chronicle/20261121/desk")
+                .join(key)
+                .join("talents");
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(
+                dir.join("speaker_labels.json"),
+                r#"{"labels":[{"speaker":"guest","method":"acoustic","confidence":"medium"}]}"#,
+            )
+            .unwrap();
+        }
+        let after = share_with_readers(root, &session, &activity, readers, now).unwrap();
+        assert_eq!(before.rkey, after.rkey);
+        let sent = http.requests.lock().unwrap();
+        assert_eq!(sent.len(), 4);
+        let record: Value = serde_json::from_slice(sent[3].body.as_ref().unwrap()).unwrap();
+        assert_eq!(record["record"]["title"], "My corrected title");
+        assert!(record["record"]["summary"].is_null());
     }
 
     #[test]

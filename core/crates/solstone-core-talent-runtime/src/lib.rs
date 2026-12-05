@@ -99,6 +99,7 @@ pub struct PreparedTalent {
     pub(crate) terminal_reading: Option<Value>,
     /// What participation floor sampling read and left out, emitted once with the run.
     pub(crate) participation_floor: Option<Value>,
+    pub(crate) speech_generation: Option<String>,
     pub(crate) story_input: Option<story_input::Candidate>,
     pub(crate) story_document: Option<solstone_core_format::stored_markdown::Document>,
     pub(crate) story_messages: Option<story_messages::Candidate>,
@@ -155,6 +156,7 @@ impl PreparedTalent {
             entry_sources: Vec::new(),
             terminal_reading: None,
             participation_floor: None,
+            speech_generation: None,
             story_input: None,
             story_document: None,
             story_messages: None,

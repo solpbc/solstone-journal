@@ -1851,7 +1851,7 @@ fn transcript_local_names_page_under_a_transcripts_only_facet_grant() {
     // This occupies ordinal 100, although the owner view skips its non-string start.
     text.push_str("{\"start\":null,\"text\":\"non-string start\"}\n");
     for id in 101..=103 {
-        text.push_str(&format!("{{\"start\":\"00:00:01\",\"sentence_id\":999,\"speaker\":1,\"text\":\"sentence {id}\"}}\n"));
+        text.push_str(&format!("{{\"start\":\"00:00:01\",\"sentence_id\":{id},\"speaker\":1,\"text\":\"sentence {id}\"}}\n"));
     }
     fs::write(segment.join("audio.jsonl"), text).unwrap();
     for (id, name) in [("local-person-a", "Ada"), ("local-person-b", "Bea")] {
@@ -1876,7 +1876,7 @@ fn transcript_local_names_page_under_a_transcripts_only_facet_grant() {
         segment.join("talents/speaker_labels.json"),
         json!({"labels":[
             {"sentence_id":99,"speaker":"local-person-a"},
-            {"sentence_id":101,"speaker":"local-person-b","confidence":"high","method":"acoustic"},
+            {"sentence_id":101,"speaker":"local-person-b","confidence":"high","method":"acoustic","attribution_policy":2},
             {"sentence_id":102,"speaker":"local-person-a"}
         ]})
         .to_string(),
@@ -11350,7 +11350,7 @@ fn get_activity_sources_names_speakers_only_through_the_voice_gate() {
         dir.join("talents/speaker_labels.json"),
         json!({"labels": [
             {"sentence_id": 1, "speaker": "owner-e", "method": "user_identified"},
-            {"sentence_id": 2, "speaker": "mina-e", "method": "acoustic"},
+            {"sentence_id": 2, "speaker": "mina-e", "method": "acoustic","confidence":"high","attribution_policy":2},
             {"sentence_id": 3, "speaker": "ravi-e", "method": "contextual"}
         ]})
         .to_string(),

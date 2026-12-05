@@ -198,11 +198,21 @@ pub(crate) fn prepare_in(
     let raw_per_segment_budget =
         (floor_budget(config).unwrap_or(16_384) / (segments.len() as u32).max(1)).max(1024);
     for segment in segments {
-        let sense = read_report(&segment.path().join("talents/sense.json"), true, facet);
+        let sense = read_report(
+            journal,
+            &segment.path().join("talents/sense.json"),
+            true,
+            facet,
+        );
         let screen = if meeting_scoped {
             Report::unavailable("omitted_for_meeting")
         } else {
-            read_report(&segment.path().join("talents/screen.json"), false, None)
+            read_report(
+                journal,
+                &segment.path().join("talents/screen.json"),
+                false,
+                None,
+            )
         };
         usable_reports += usize::from(sense.usable()) + usize::from(screen.usable());
 
@@ -703,7 +713,7 @@ fn facet_activity<'a>(value: &'a Map<String, Value>, target_facet: &str) -> Opti
         })
 }
 
-fn read_report(path: &Path, sense: bool, facet: Option<&str>) -> Report {
+fn read_report(journal: &Path, path: &Path, sense: bool, facet: Option<&str>) -> Report {
     let bytes = match fs::read(path) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
@@ -717,10 +727,19 @@ fn read_report(path: &Path, sense: bool, facet: Option<&str>) -> Report {
             return Report::unavailable("unreadable");
         }
     };
-    let Ok(Value::Object(value)) = serde_json::from_slice(&bytes) else {
+    let Ok(Value::Object(mut value)) = serde_json::from_slice(&bytes) else {
         log::warn!("invalid Work segment report {}", path.display());
         return Report::unavailable("invalid");
     };
+    if sense && let Some(dir) = path.parent().and_then(Path::parent) {
+        let evidence =
+            solstone_core_transcripts::derived_speech::SpeechInputs::segment(journal, dir);
+        for field in ["activity_summary", "topics", "facets"] {
+            if !evidence.admits_field(&value, field) {
+                value.remove(field);
+            }
+        }
+    }
     let mut fields = Map::new();
     let text_key = if sense {
         "activity_summary"
@@ -981,7 +1000,7 @@ mod tests {
             json!({"labels":[
                 {"sentence_id":1,"speaker":"owner","method":"user_confirmed"},
                 {"sentence_id":2,"speaker":"person","method":"contextual"},
-                {"sentence_id":3,"speaker":"person","method":"acoustic"}
+                {"sentence_id":3,"speaker":"person","method":"acoustic","confidence":"high","attribution_policy":2}
             ]}),
         );
         write(

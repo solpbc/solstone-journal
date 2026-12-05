@@ -160,9 +160,28 @@ pub(crate) fn prepare_in(
         );
         return Ok(PreparedTalent::new(name, composed));
     }
+    if name == "participation"
+        && mode == PrepareMode::Execute
+        && let (Some(day), Some(activity)) = (
+            composed.get("day").and_then(Value::as_str),
+            composed.get("activity").and_then(Value::as_object),
+        )
+    {
+        let version = solstone_core_transcripts::derived_speech::SpeechInputs::for_activity(
+            &context.journal,
+            day,
+            activity,
+        )
+        .version();
+        composed.insert(
+            crate::participation::SPEECH_REVISION.to_owned(),
+            serde_json::json!(version),
+        );
+    }
     let sources = composed.get("sources").and_then(Value::as_object).cloned();
     let mut entry_sources = Vec::new();
     let mut topic_input_kinds = None;
+    let mut speech_generation = None;
     let mut speaker_count = None;
     let mut passage_digest = None;
     let mut entry_layout = solstone_core_transcripts::TranscriptLayout::default();
@@ -174,6 +193,10 @@ pub(crate) fn prepare_in(
             .as_ref()
             .is_some_and(transcript::sources_are_enabled)
     {
+        if matches!(name.as_str(), "work" | "conversation" | "sense") {
+            speech_generation = crate::story::speech_inputs_for_config(&context.journal, &composed)
+                .and_then(|inputs| inputs.version());
+        }
         let loaded = transcript::load_transcript_in(display_locale, &context.journal, &composed)
             .map_err(PrepareFailure::Refusal)?;
         if loaded.memory_incomplete {
@@ -498,6 +521,7 @@ pub(crate) fn prepare_in(
     let mut prepared = PreparedTalent::new(name, composed);
     prepared.story_document = story_document;
     prepared.participation_floor = participation_floor;
+    prepared.speech_generation = speech_generation;
     prepared.topic_input_kinds = topic_input_kinds;
     prepared.log_generate_input = logs_talent_requests(&context.journal);
     // Work's message notes read the raw request, before any floor packet.
@@ -1832,7 +1856,7 @@ mod tests {
         file: &str,
         header: Value,
         additional_files: &[(&str, &str)],
-    ) -> PreparedTalent {
+    ) -> (PreparedTalent, tempfile::TempDir) {
         let root = tempfile::tempdir().expect("root");
         let payload = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../payload/solstone");
         let talent_root = root.path().join("talent");
@@ -1875,7 +1899,7 @@ mod tests {
             fs::copy(payload.join("talent").join(name), talent_root.join(name))
                 .expect("talent copy");
         }
-        prepare(
+        let prepared = prepare(
             json!({"name":"sense","day":"20260101","segment":"090000_300","stream":stream})
                 .as_object()
                 .expect("request object")
@@ -1888,7 +1912,8 @@ mod tests {
             &ExecutionContext { journal },
             PrepareMode::Preview,
         )
-        .expect("prepare")
+        .expect("prepare");
+        (prepared, root)
     }
 
     fn sense_facet_choices(prepared: &PreparedTalent) -> (Value, Value, Value) {
@@ -1914,7 +1939,7 @@ mod tests {
                 json!({"imported":{"id":"20260101_090000","facet":"desk-a"},"raw":"../../../imports/20260101_090000/note.md","untimed":true,"topics":"lease terms","setting":"workplace"}),
             ),
         ] {
-            let prepared = prepare_shipped_sense(stream, file, header, &[]);
+            let (prepared, _source) = prepare_shipped_sense(stream, file, header, &[]);
             assert_eq!(
                 sense_facet_choices(&prepared),
                 (json!(["desk-a"]), json!(["high"]), json!(1)),
@@ -1954,7 +1979,7 @@ mod tests {
                 json!({"imported":{"id":"20260101_090000","facet":"gone"},"raw":"../../../imports/20260101_090000/note.md"}),
             ),
         ] {
-            let prepared = prepare_shipped_sense(stream, file, header, &[]);
+            let (prepared, _source) = prepare_shipped_sense(stream, file, header, &[]);
             assert_eq!(
                 sense_facet_choices(&prepared),
                 (
@@ -1989,12 +2014,12 @@ mod tests {
                 json!(["transcripts", "screen_text"]),
             ),
         ] {
-            let mut prepared =
+            let (mut prepared, source) =
                 prepare_shipped_sense("default", "audio.jsonl", json!({"raw":"audio.flac"}), files);
             let path = output.path().join("sense.json");
             prepared.config.insert("output_path".into(), json!(path));
             let context = ExecutionContext {
-                journal: output.path().into(),
+                journal: source.path().join("journal"),
             };
             crate::writers::write_output_if_configured(
                 &prepared,

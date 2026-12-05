@@ -86,6 +86,39 @@ fn inert(text: &str, original: &str) {
 }
 const LEGACY: &str = "![cover](https://example.test/img.png) [open](https://example.test/) <img src='https://example.test/x'> 日本語";
 #[test]
+fn tentative_transcript_speakers_stay_out_of_identity_fields_and_truncated_names() {
+    let path = "/app/transcripts/api/segment/20250205/mic/120000_300";
+    let payload = json!({"speaker_labels":{"source":"audio","labels":[{"speaker":"obsolete"}]},
+        "chunks":[{"type":"audio","sentence_id":1,"markdown":"Words","speaker_candidate":{"name":"Mina","entity_id":"mina"}}]});
+    let args = ["20250205", "mic", "120000_300"];
+    let plain = run(
+        &["transcripts", "speakers"],
+        &args,
+        vec![(path, payload.clone())],
+    );
+    assert!(plain.stdout.contains("maybe Mina?"));
+    let json_output = run(
+        &["transcripts", "speakers"],
+        &["20250205", "mic", "120000_300", "--json"],
+        vec![(path, payload)],
+    );
+    let result: Value = serde_json::from_str(&json_output.stdout).unwrap();
+    assert!(result["sentences"][0]["speaker"].is_null());
+    assert_eq!(result["sentences"][0]["candidate"]["name"], "Mina");
+    assert!(result["speaker_labels"].get("labels").is_none());
+    let cut = run(
+        &["transcripts", "read"],
+        &["20250205", "--max", "7"],
+        vec![(
+            "/app/transcripts/api/read/20250205",
+            json!({"markdown":"maybe Mina?: Words"}),
+        )],
+    );
+    assert!(cut.stdout.starts_with("maybe M"));
+    assert!(!cut.stderr.is_empty());
+}
+
+#[test]
 fn legacy_image_markup_is_literal_in_search_fields_and_raw_json() {
     assert!(active(LEGACY), "positive control");
     for flags in [vec!["needle"], vec!["needle", "--json"]] {

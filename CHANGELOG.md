@@ -17,6 +17,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- when your journal is unsure who spoke, it can suggest a name on the transcript. you can leave the suggestion as it is, confirm it or choose someone else.
 - Granola, Plaud, and Garmin syncs now have their own pages under sources alongside email and photos, instead of living in a sync section under settings. visiting the old sync link in settings takes you to sources. sources also pins syncs that need attention, imports waiting for review, and uploads in progress at the top while any are active. paired devices now appear as cards showing only the sources each device has shared.
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
 - with an updated solstone app, photos from your Photos library now show as that device's recent activity on home, as screenshots do. if one can't come in, home marks that device.

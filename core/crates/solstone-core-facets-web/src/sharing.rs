@@ -911,6 +911,7 @@ mod tests {
             "20261120",
             &exp.id,
             ComposedExperienceUpdate {
+                speech_generation: None,
                 title: "Coffee and Errand".into(),
                 summary: "Went for coffee and ran an errand.".into(),
                 locations: vec![],

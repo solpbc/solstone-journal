@@ -23,13 +23,12 @@ use solstone_core_speaker_id::labels::{
     labels_path, replace_labels_if_current_hash_matches_locked,
 };
 
-use crate::layer1::Label;
 use crate::repair_inventory::{RepairInventory, survey_repair_inventory};
 use crate::repair_operations::{
     PreparedSegmentSnapshot, REPAIR_OPERATION_SCHEMA_VERSION, RepairEvent, SegmentTupleKey,
     acquire_repair_lock, append_repair_event, fold_repair_operation, load_repair_ledger,
 };
-use crate::resolve::{ResolveMetadata, ResolveOutcome, resolve};
+use crate::resolve::{ResolveOutcome, resolve};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StartRepairRequest {
@@ -85,80 +84,14 @@ fn mint_repair_operation_id() -> String {
     format!("repair_{}", Timestamp::now().as_millisecond())
 }
 
-fn metadata_map(metadata: Option<&ResolveMetadata>) -> Map<String, Value> {
-    let mut map = Map::new();
-    if let Some(meta) = metadata {
-        map.insert(
-            "owner_centroid_last_refreshed_at".to_owned(),
-            meta.owner_centroid_last_refreshed_at
-                .as_ref()
-                .map(|s| Value::String(s.clone()))
-                .unwrap_or(Value::Null),
-        );
-        let mut vp_map = Map::new();
-        for (k, v) in &meta.voiceprint_versions {
-            vp_map.insert(k.clone(), Value::Number((*v).into()));
-        }
-        map.insert("voiceprint_versions".to_owned(), Value::Object(vp_map));
-        map.insert(
-            "candidate_evidence".to_owned(),
-            Value::Array(
-                meta.candidate_evidence
-                    .iter()
-                    .map(|evidence| {
-                        serde_json::json!({
-                            "entity_id": evidence.entity_id,
-                            "sources": evidence.sources,
-                        })
-                    })
-                    .collect(),
-            ),
-        );
-        if let Some(gaps) = &meta.candidate_evidence_gaps {
-            map.insert(
-                "candidate_evidence_gaps".to_owned(),
-                Value::Array(
-                    gaps.iter()
-                        .map(|gap| {
-                            serde_json::json!({
-                                "source": gap.source,
-                                "reason": gap.reason,
-                            })
-                        })
-                        .collect(),
-                ),
-            );
-        }
+fn resolved_values(outcome: ResolveOutcome) -> (Vec<Value>, Map<String, Value>) {
+    match outcome {
+        ResolveOutcome::Resolved(output) => (
+            crate::backfill::labels_json(&output),
+            crate::backfill::metadata_json(&output),
+        ),
+        _ => (Vec::new(), Map::new()),
     }
-    map
-}
-fn label_to_value(label: &Label) -> Value {
-    let mut map = Map::new();
-    map.insert(
-        "sentence_id".to_owned(),
-        Value::Number(label.sentence_id.into()),
-    );
-    map.insert(
-        "speaker".to_owned(),
-        label
-            .speaker
-            .as_ref()
-            .map(|s| Value::String(s.clone()))
-            .unwrap_or(Value::Null),
-    );
-    if let Some(conf) = &label.confidence {
-        map.insert("confidence".to_owned(), Value::String(conf.clone()));
-    }
-    if let Some(method) = &label.method {
-        map.insert("method".to_owned(), Value::String(method.clone()));
-    }
-    if let Some(declined) = label.owner_margin_declined {
-        map.insert("owner_margin_declined".to_owned(), Value::Bool(declined));
-    }
-    if let Some(declined) = label.acoustic_margin_declined {
-        map.insert("acoustic_margin_declined".to_owned(), Value::Bool(declined));
-    }
-    Value::Object(map)
 }
 
 fn payload_bytes_newline(bytes: &mut Vec<u8>) {
@@ -710,10 +643,7 @@ fn run_attempt(
                 )
                 .map_err(|e| e.to_string())?;
 
-                let (resolved_labels, outcome_metadata) = match outcome {
-                    ResolveOutcome::Resolved(box_out) => (box_out.labels, Some(box_out.metadata)),
-                    _ => (Vec::new(), None),
-                };
+                let (fresh_labels, meta_map_val) = resolved_values(outcome);
 
                 let corrections = read_corrections(&plan.segment_dir).map_err(|e| e.to_string())?;
                 let current_labels_val = if label_p.is_file() {
@@ -722,12 +652,6 @@ fn run_attempt(
                 } else {
                     json!({})
                 };
-
-                let meta_map_val = metadata_map(outcome_metadata.as_ref());
-                let fresh_labels = resolved_labels
-                    .iter()
-                    .map(label_to_value)
-                    .collect::<Vec<_>>();
                 let payload_val = build_repaired_label_payload(
                     current_labels_val.as_object(),
                     corrections,
@@ -855,10 +779,7 @@ fn run_attempt(
             )
             .map_err(|e| e.to_string())?;
 
-            let (resolved_labels, outcome_metadata) = match outcome {
-                ResolveOutcome::Resolved(box_out) => (box_out.labels, Some(box_out.metadata)),
-                _ => (Vec::new(), None),
-            };
+            let (fresh_labels, meta_map_val) = resolved_values(outcome);
 
             let corrections = read_corrections(&plan.segment_dir).map_err(|e| e.to_string())?;
             let current_labels_val = if label_p.is_file() {
@@ -867,12 +788,6 @@ fn run_attempt(
             } else {
                 json!({})
             };
-
-            let meta_map_val = metadata_map(outcome_metadata.as_ref());
-            let fresh_labels = resolved_labels
-                .iter()
-                .map(label_to_value)
-                .collect::<Vec<_>>();
             let payload_val = build_repaired_label_payload(
                 current_labels_val.as_object(),
                 corrections,

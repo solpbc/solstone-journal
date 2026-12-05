@@ -955,28 +955,13 @@ fn encoder() -> solstone_core_entity::EncoderIdentity {
     }
 }
 pub(crate) fn labels(output: &solstone_core_speaker_resolve::resolve::ResolveOutput) -> Vec<Value> {
-    output.labels.iter().map(|label| json!({"sentence_id":label.sentence_id,"speaker":label.speaker,"confidence":label.confidence,"method":label.method,"owner_margin_declined":label.owner_margin_declined,"acoustic_margin_declined":label.acoustic_margin_declined})).collect()
+    solstone_core_speaker_resolve::backfill::labels_json(output)
 }
 pub(crate) fn metadata(
     output: &solstone_core_speaker_resolve::resolve::ResolveOutput,
 ) -> Map<String, Value> {
-    let mut value = Map::new();
-    value.insert(
-        "owner_centroid_last_refreshed_at".to_owned(),
-        output
-            .metadata
-            .owner_centroid_last_refreshed_at
-            .clone()
-            .map_or(Value::Null, Value::String),
-    );
-    value.insert(
-        "voiceprint_versions".to_owned(),
-        json!(output.metadata.voiceprint_versions),
-    );
-    value.insert("candidate_evidence".to_owned(), Value::Array(Vec::new()));
-    value
+    solstone_core_speaker_resolve::backfill::metadata_json(output)
 }
-
 fn layout_name(layout: SegmentLayout) -> &'static str {
     match layout {
         SegmentLayout::Direct => "direct",

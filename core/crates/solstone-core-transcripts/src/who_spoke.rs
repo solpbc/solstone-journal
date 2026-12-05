@@ -98,7 +98,7 @@ pub fn load_who_spoke(
     source: Option<&str>,
     max_bytes: Option<usize>,
 ) -> WhoSpoke {
-    let (labels, rows) = journal_rows(segment_dir, max_bytes);
+    let (labels, rows) = journal_rows(segment_dir, source, max_bytes);
     let entries = match owner_entries(segment_dir, max_bytes) {
         Ok(entries) => entries,
         Err(detail) => {
@@ -150,6 +150,51 @@ fn apply_answers(
     rows
 }
 
+/// A segment resolver may return a verbatim Windows drive path while the
+/// caller holds the ordinary spelling. Match the drive and every directory
+/// component; the bounded reader still opens the result under its held root.
+pub(super) fn relative_segment_path<'a>(journal: &Path, dir: &'a Path) -> Option<&'a Path> {
+    use std::path::Component;
+    #[cfg(windows)]
+    fn drive_tail(path: &Path) -> Option<(u8, &Path)> {
+        let mut parts = path.components();
+        let Component::Prefix(prefix) = parts.next()? else {
+            return None;
+        };
+        let (std::path::Prefix::Disk(drive) | std::path::Prefix::VerbatimDisk(drive)) =
+            prefix.kind()
+        else {
+            return None;
+        };
+        (parts.next() == Some(Component::RootDir))
+            .then(|| (drive.to_ascii_uppercase(), parts.as_path()))
+    }
+    #[cfg(windows)]
+    let (journal, dir) = match (journal.components().next(), dir.components().next()) {
+        (Some(Component::Prefix(_)), Some(Component::Prefix(_))) => {
+            let (root_drive, root_path) = drive_tail(journal)?;
+            let (dir_drive, dir_path) = drive_tail(dir)?;
+            if root_drive != dir_drive
+                || !root_path
+                    .components()
+                    .all(|c| matches!(c, Component::Normal(_)))
+            {
+                return None;
+            }
+            (root_path, dir_path)
+        }
+        (Some(Component::Prefix(_) | Component::RootDir), _)
+        | (_, Some(Component::Prefix(_) | Component::RootDir)) => return None,
+        _ => (journal, dir),
+    };
+    let relative = dir.strip_prefix(journal).ok()?;
+    (!relative.as_os_str().is_empty()
+        && relative
+            .components()
+            .all(|c| matches!(c, Component::Normal(_))))
+    .then_some(relative)
+}
+
 /// Resolve labels and overrides using only the source bytes already admitted
 /// by a bounded journal reader. Missing files are normal; damaged files fail closed.
 pub(super) fn load_who_spoke_snapshot(
@@ -160,14 +205,16 @@ pub(super) fn load_who_spoke_snapshot(
 ) -> Option<(String, Vec<Map<String, Value>>)> {
     use solstone_core_journal_io::{JournalRoot, read_relative_file_bounded};
     let root = JournalRoot::open(journal).ok()?;
-    let relative = dir.strip_prefix(journal).ok()?;
+    let relative = relative_segment_path(journal, dir)?;
     let read =
         |path: &Path| read_relative_file_bounded(&root, &relative.join(path), max_bytes).ok();
     let text = String::from_utf8(read(Path::new(&format!("{source}.jsonl")))??.bytes).ok()?;
     let labels = read(Path::new("talents/speaker_labels.json"))?;
     let answers = read(&owner_line_labels_path(Path::new("")))?;
     let rows = match labels {
-        Some(file) => label_rows(&file.bytes)?,
+        Some(file) => label_rows(&file.bytes, Some(source), dir, |expected| {
+            transcript_bytes_match(text.as_bytes(), expected)
+        })?,
         None => Vec::new(),
     };
     let entries = match answers {
@@ -176,6 +223,226 @@ pub(super) fn load_who_spoke_snapshot(
     };
     let owner_set = matching_answers(source, entries, || Some(text.as_bytes()));
     Some((text, apply_answers(rows, &owner_set)))
+}
+
+/// Content fingerprint for a generated artifact. Never embeds or re-scores audio.
+pub(super) fn derivation_version(
+    dir: &Path,
+    assess_risk: bool,
+) -> Result<Option<(String, bool)>, ()> {
+    use sha2::{Digest, Sha256};
+    use std::collections::HashMap;
+    use std::io::ErrorKind;
+    use std::sync::{LazyLock, Mutex};
+
+    // Filesystem identity only selects a process-local cache entry. The
+    // persisted generation is made from UTF-8 source names and their bytes,
+    // so restoring or moving a journal preserves valid receipts.
+    let label_path = dir.join("talents/speaker_labels.json");
+    let owner_path = owner_line_labels_path(dir);
+    let mut paths = vec![label_path.clone(), owner_path.clone()];
+    let mut audio_stems = Vec::new();
+    for entry in std::fs::read_dir(dir).map_err(|_| ())? {
+        let entry = entry.map_err(|_| ())?;
+        let name = entry.file_name();
+        let Some(name) = name.to_str() else { continue };
+        let Some((stem, ext)) = name.rsplit_once('.') else {
+            continue;
+        };
+        if (stem == "audio"
+            || stem.ends_with("_audio")
+            || solstone_core_format::audio_archive::is_audio_archive_part_stem(stem))
+            && matches!(ext, "npz" | "jsonl")
+        {
+            audio_stems.push((name.to_owned(), ext == "npz"));
+            paths.push(entry.path());
+        }
+    }
+    paths.sort();
+    audio_stems.sort();
+    let mut local = Sha256::new();
+    #[cfg(windows)]
+    let mut native_versions = Some(Vec::new());
+    let mut sources = Vec::new();
+    for path in paths {
+        let meta = match std::fs::symlink_metadata(&path) {
+            Ok(m) if m.is_file() => m,
+            Err(e) if e.kind() == ErrorKind::NotFound => continue,
+            _ => return Err(()),
+        };
+        let name = path
+            .strip_prefix(dir)
+            .map_err(|_| ())?
+            .to_str()
+            .ok_or(())?
+            .replace('\\', "/");
+        local.update(name.as_bytes());
+        local.update([0]);
+        local.update(meta.len().to_le_bytes());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::MetadataExt;
+            for v in [
+                meta.dev(),
+                meta.ino(),
+                meta.ctime() as u64,
+                meta.ctime_nsec() as u64,
+            ] {
+                local.update(v.to_le_bytes());
+            }
+        }
+        #[cfg(windows)]
+        if let Some(versions) = &mut native_versions {
+            if let Some(version) = solstone_core_journal_io::media::cacheable_file_version(&path) {
+                local.update(serde_json::to_vec(&version).map_err(|_| ())?);
+                versions.push((path.clone(), version));
+            } else {
+                native_versions = None;
+            }
+        }
+        sources.push((path, name));
+    }
+    if sources.is_empty() {
+        return Ok(None);
+    }
+    for (name, _) in &audio_stems {
+        local.update(name.as_bytes());
+        local.update([0]);
+    }
+    type Cache = HashMap<std::path::PathBuf, ([u8; 32], bool, Option<(String, bool)>)>;
+    static CACHE: LazyLock<Mutex<Cache>> = LazyLock::new(|| Mutex::new(Cache::new()));
+    let signature: [u8; 32] = local.finalize().into();
+    #[cfg(windows)]
+    let reusable = native_versions.is_some();
+    #[cfg(unix)]
+    let reusable = true;
+    if reusable
+        && let Some(result) = CACHE.lock().ok().and_then(|c| {
+            c.get(dir)
+                .filter(|(key, assessed, _)| *key == signature && (*assessed || !assess_risk))
+                .map(|(_, _, result)| result.clone())
+        })
+    {
+        return Ok(result);
+    }
+
+    let mut hash = Sha256::new();
+    let mut seen = false;
+    let mut risk = false;
+    let mut source_digests = HashMap::new();
+    let mut expected_digest = None;
+    let mut machine_named = false;
+    let mut retired = false;
+    for (path, name) in sources {
+        if let Some(stem) = name.strip_suffix(".npz") {
+            // Only the ZIP directory's encoder marker affects identity policy.
+            // Neither vectors nor the waveform are read into this receipt.
+            let retired_source = retired_machine_source(dir, Some(stem));
+            hash.update(name.as_bytes());
+            hash.update([0, u8::from(retired_source)]);
+            retired |= retired_source;
+            continue;
+        }
+        if let Some(stem) = name.strip_suffix(".jsonl")
+            && path != owner_path
+            && !super::speaker_coordinates::may_have_voice_labels(dir, stem)
+        {
+            continue;
+        }
+        let bytes = solstone_core_journal_io::read_regular_file_capped(&path, 32 * 1024 * 1024)
+            .map_err(|_| ())?;
+        seen = true;
+        hash.update(name.as_bytes());
+        hash.update([0]);
+        let file_digest = Sha256::digest(&bytes);
+        hash.update(file_digest);
+        if !assess_risk {
+            continue;
+        }
+        if let Some(stem) = name.strip_suffix(".jsonl") {
+            source_digests.insert(stem.to_string(), format!("{file_digest:x}"));
+        }
+        if path == owner_path {
+            risk = true;
+        } else if path == label_path {
+            let labels = serde_json::from_slice::<Value>(&bytes).ok();
+            let source = crate::labelled_audio_source(dir);
+            risk |= labels.as_ref().is_none_or(|payload| {
+                if payload
+                    .get("prior_speaker_changed")
+                    .and_then(Value::as_bool)
+                    == Some(true)
+                {
+                    return true;
+                }
+                let mismatch = payload
+                    .get("source")
+                    .filter(|v| !v.is_null())
+                    .is_some_and(|v| v.as_str() != source.as_deref());
+                if let Some(expected) = payload.get("source_sha256") {
+                    if let (Some(source), Some(expected)) = (source.as_ref(), expected.as_str()) {
+                        expected_digest = Some((source.clone(), expected.to_owned()));
+                    } else {
+                        return true;
+                    }
+                }
+                let mut coordinates = std::collections::BTreeSet::new();
+                let bad_policy = payload
+                    .get("attribution_policy")
+                    .is_some_and(|v| v.as_u64() != Some(2));
+                payload
+                    .get("labels")
+                    .and_then(Value::as_array)
+                    .is_none_or(|rows| {
+                        rows.iter().any(|row| {
+                            let named = ["speaker", "candidate"]
+                                .iter()
+                                .any(|key| row.get(*key).is_some_and(Value::is_string));
+                            machine_named |= named
+                                && !row
+                                    .get("method")
+                                    .and_then(Value::as_str)
+                                    .is_some_and(|m| m.starts_with("user_"));
+                            let duplicate = row
+                                .get("sentence_id")
+                                .and_then(Value::as_i64)
+                                .is_some_and(|id| !coordinates.insert(id));
+                            duplicate
+                                || named
+                                    && (mismatch
+                                        || bad_policy
+                                        || solstone_core_speaker_id::attribution::matched_speaker(
+                                            row,
+                                        )
+                                        .is_none())
+                        })
+                    })
+            });
+        }
+    }
+    risk |= expected_digest
+        .is_some_and(|(source, expected)| source_digests.get(&source) != Some(&expected));
+    risk |= retired && machine_named;
+    for (name, archive) in audio_stems {
+        if archive && seen {
+            hash.update(name.as_bytes());
+            hash.update([0]);
+        }
+    }
+    let result = seen.then(|| (format!("{:x}", hash.finalize()), risk));
+    #[cfg(windows)]
+    let reusable = native_versions.is_some_and(|versions| {
+        versions.into_iter().all(|(path, version)| {
+            solstone_core_journal_io::media::cacheable_file_version(&path) == Some(version)
+        })
+    });
+    if reusable && let Ok(mut cache) = CACHE.lock() {
+        if cache.len() >= 2048 {
+            cache.clear();
+        }
+        cache.insert(dir.to_owned(), (signature, assess_risk, result.clone()));
+    }
+    Ok(result)
 }
 
 fn answer_row(sentence_id: i64, answer: &OwnerAnswer) -> Map<String, Value> {
@@ -211,6 +478,7 @@ fn read_bounded(path: &Path, max_bytes: usize) -> Result<Option<Vec<u8>>, String
 
 fn journal_rows(
     segment_dir: &Path,
+    source: Option<&str>,
     max_bytes: Option<usize>,
 ) -> (JournalLabels, Vec<Map<String, Value>>) {
     let path = segment_dir.join("talents").join("speaker_labels.json");
@@ -221,27 +489,183 @@ fn journal_rows(
         Some(max_bytes) => read_bounded(&path, max_bytes).ok().flatten(),
         None => std::fs::read(&path).ok(),
     };
-    match bytes.as_deref().and_then(label_rows) {
+    match bytes.as_deref().and_then(|bytes| {
+        label_rows(bytes, source, segment_dir, |expected| {
+            source.is_some_and(|source| source_bytes_match(segment_dir, source, expected))
+        })
+    }) {
         Some(rows) => (JournalLabels::Loaded, rows),
         None => (JournalLabels::Damaged, Vec::new()),
     }
 }
 
-fn label_rows(bytes: &[u8]) -> Option<Vec<Map<String, Value>>> {
+fn transcript_bytes_match(bytes: &[u8], expected: &str) -> bool {
+    use sha2::{Digest, Sha256};
+    expected.len() == 64 && format!("{:x}", Sha256::digest(bytes)) == expected
+}
+
+/// Bind machine attribution to the exact transcript consumed by the resolver.
+/// Metadata selects a local digest cache entry only. Persisted proof is portable.
+fn source_bytes_match(dir: &Path, source: &str, expected: &str) -> bool {
+    use sha2::{Digest, Sha256};
+    use std::collections::HashMap;
+    use std::sync::{LazyLock, Mutex};
+    if expected.len() != 64 || source.is_empty() || source.contains(['/', '\\']) {
+        return false;
+    }
+    let path = dir.join(format!("{source}.jsonl"));
+    let Ok(meta) = std::fs::symlink_metadata(&path) else {
+        return false;
+    };
+    if !meta.is_file() {
+        return false;
+    }
+    #[cfg(unix)]
+    type Stamp = (u64, u64, i64, i64, u64);
+    #[cfg(windows)]
+    type Stamp = solstone_core_journal_io::media::FileReadVersion;
+    #[cfg(unix)]
+    let stamp = {
+        use std::os::unix::fs::MetadataExt;
+        Some((
+            meta.dev(),
+            meta.ino(),
+            meta.ctime(),
+            meta.ctime_nsec(),
+            meta.len(),
+        ))
+    };
+    #[cfg(windows)]
+    let stamp = solstone_core_journal_io::media::cacheable_file_version(&path);
+    type Cache = HashMap<PathBuf, (Stamp, String)>;
+    static CACHE: LazyLock<Mutex<Cache>> = LazyLock::new(|| Mutex::new(Cache::new()));
+    if let Some(stamp) = stamp
+        && let Ok(cache) = CACHE.lock()
+        && let Some((prior, digest)) = cache.get(&path)
+        && *prior == stamp
+    {
+        return digest == expected;
+    }
+    let Ok(bytes) = solstone_core_journal_io::read_regular_file_capped(&path, 32 * 1024 * 1024)
+    else {
+        return false;
+    };
+    let digest = format!("{:x}", Sha256::digest(&bytes));
+    let matches = digest == expected;
+    #[cfg(windows)]
+    let stamp = stamp.filter(|before| {
+        Some(*before) == solstone_core_journal_io::media::cacheable_file_version(&path)
+    });
+    if let Some(stamp) = stamp
+        && let Ok(mut cache) = CACHE.lock()
+    {
+        if cache.len() >= 2048 {
+            cache.clear();
+        }
+        cache.insert(path, (stamp, digest));
+    }
+    matches
+}
+
+/// Apply source and version bindings before interpreting rows or answering a suggestion.
+pub fn label_source_matches(payload: &Value, source: Option<&str>, dir: &Path) -> bool {
+    payload
+        .get("source")
+        .filter(|v| !v.is_null())
+        .is_none_or(|v| v.as_str().is_some() && v.as_str() == source)
+        && payload.get("source_sha256").is_none_or(|v| {
+            v.as_str()
+                .zip(source)
+                .is_some_and(|(expected, source)| source_bytes_match(dir, source, expected))
+        })
+}
+
+/// The encoder marker is read from the ZIP directory, never from audio or
+/// voice vectors. The speaker library caches that marker by file revision.
+pub fn retired_machine_source(dir: &Path, source: Option<&str>) -> bool {
+    let Some(source) = source else { return false };
+    if source.is_empty() || source.contains(['/', '\\']) {
+        return true;
+    }
+    let path = dir.join(format!("{source}.npz"));
+    match std::fs::symlink_metadata(&path) {
+        Ok(meta) if meta.is_file() => {
+            solstone_core_speaker_id::embeddings::from_retired_model(&path)
+        }
+        Err(e) if e.kind() == ErrorKind::NotFound => false,
+        _ => true,
+    }
+}
+
+fn label_rows(
+    bytes: &[u8],
+    source: Option<&str>,
+    dir: &Path,
+    matches_digest: impl FnOnce(&str) -> bool,
+) -> Option<Vec<Map<String, Value>>> {
     let Value::Object(mut payload) = serde_json::from_slice(bytes).ok()? else {
         return None;
     };
+    if let Some(declared) = payload.get("source").filter(|v| !v.is_null())
+        && (declared.as_str().is_none() || declared.as_str() != source)
+    {
+        return None;
+    }
+    let bound = payload
+        .get("source_sha256")
+        .is_none_or(|v| v.as_str().is_some_and(matches_digest));
+    let supported = !retired_machine_source(dir, source)
+        && payload
+            .get("attribution_policy")
+            .is_none_or(|v| v.as_u64() == Some(2));
     let Value::Array(rows) = payload.remove("labels")? else {
         return None;
     };
-    Some(
-        rows.into_iter()
-            .filter_map(|value| match value {
-                Value::Object(row) => Some(row),
-                _ => None,
-            })
-            .collect(),
-    )
+    let mut labels: Vec<_> = rows
+        .into_iter()
+        .filter_map(|value| {
+            let Value::Object(mut row) = value else {
+                return None;
+            };
+            if !bound
+                || !supported
+                    && !row
+                        .get("method")
+                        .and_then(Value::as_str)
+                        .is_some_and(|m| m.starts_with("user_"))
+            {
+                row.retain(|key, _| key == "sentence_id");
+            }
+            Some(row)
+        })
+        .collect();
+    let coordinate = |row: &Map<String, Value>| row.get("sentence_id").and_then(Value::as_i64);
+    // Normal producer rows are strictly ordered. A damaged sidecar can give
+    // one line several identities. Retain that line exactly once as unknown.
+    if !labels
+        .windows(2)
+        .all(|pair| coordinate(&pair[0]) < coordinate(&pair[1]))
+    {
+        let mut counts = std::collections::HashMap::new();
+        for id in labels.iter().filter_map(coordinate) {
+            *counts.entry(id).or_insert(0usize) += 1;
+        }
+        labels.retain_mut(|row| {
+            let Some(id) = coordinate(row) else {
+                return true;
+            };
+            match counts.get_mut(&id) {
+                Some(0) => false,
+                Some(n) if *n > 1 => {
+                    row.retain(|key, _| key == "sentence_id");
+                    *n = 0;
+                    true
+                }
+                _ => true,
+            }
+        });
+    }
+    Some(labels)
 }
 
 fn owner_entries(
@@ -361,9 +785,9 @@ mod tests {
         fs::write(
             dir.join("talents/speaker_labels.json"),
             json!({"labels": [
-                {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "high"},
-                {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high"},
-                {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "high"}
+                {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "high", "attribution_policy": 2},
+                {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high", "attribution_policy": 2},
+                {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "high", "attribution_policy": 2}
             ]})
             .to_string(),
         )
@@ -425,6 +849,7 @@ mod tests {
             talents: TalentSource::Disabled,
             voices: Some(voices()),
             heard_owner: None,
+            candidate_labels: None,
             strava_tiles: false,
         };
         cluster_span(root, DAY, &[KEY], &sources, Some(STREAM))
@@ -629,6 +1054,114 @@ mod tests {
     }
 
     #[test]
+    fn resolved_segment_preserves_manual_owner_quotes_and_refuses_tentative_or_missing_labels() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = attributed_segment(root.path());
+        let resolved =
+            solstone_core_segment::SegmentDir::resolve_live(root.path(), DAY, KEY, STREAM).unwrap();
+        let resolved = resolved.path();
+        let labels = dir.join("talents/speaker_labels.json");
+        let voices = VoiceNames {
+            owner_voice_confirmed: false,
+            ..voices()
+        };
+        let read = |journal: &Path, path: &Path| {
+            crate::bounded_owner_voice_sentences(journal, path, &voices, 65536)
+        };
+        fs::write(
+            &labels,
+            r#"{"labels":[{"sentence_id":1,"speaker":"owner","method":"user_confirmed"}]}"#,
+        )
+        .unwrap();
+        let admitted = read(root.path(), resolved).unwrap();
+        assert_eq!(admitted.len(), 1);
+        assert_eq!(admitted[0].text, "Let us begin");
+        assert_eq!(
+            read(&root.path().canonicalize().unwrap(), &dir),
+            Some(admitted)
+        );
+        let evidence = |path| crate::derived_speech::SpeechInputs::segment(root.path(), path);
+        assert_eq!(evidence(&dir), evidence(resolved));
+        assert!(evidence(resolved).version().is_some());
+        assert!(!evidence(resolved).legacy_risk());
+        let outside = tempfile::tempdir().unwrap();
+        assert!(read(outside.path(), resolved).is_none());
+
+        fs::write(&labels, r#"{"labels":[{"sentence_id":1,"speaker":null,"candidate":"owner","confidence":"medium","attribution_policy":2,"method":"owner_centroid"}]}"#).unwrap();
+        assert!(read(root.path(), resolved).unwrap().is_empty());
+        fs::remove_file(labels).unwrap();
+        fs::remove_dir(dir.join("talents")).unwrap();
+        assert!(read(root.path(), resolved).unwrap().is_empty());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn only_equivalent_local_drive_spellings_share_a_segment() {
+        let journal = Path::new(r"C:\journal");
+        let relative = Path::new(r"chronicle\day\segment");
+        let canonical = Path::new(r"\\?\C:\journal\chronicle\day\segment");
+        assert_eq!(relative_segment_path(journal, canonical), Some(relative));
+        for outside in [
+            r"\\?\D:\journal\chronicle\day\segment",
+            r"\\?\C:\journal-other\chronicle\day\segment",
+            r"\\?\C:\journal\..\elsewhere",
+            r"\\.\C:\journal\chronicle\day\segment",
+            r"\\server\journal\chronicle\day\segment",
+            r"C:journal\chronicle\day\segment",
+        ] {
+            assert!(
+                relative_segment_path(journal, Path::new(outside)).is_none(),
+                "{outside}"
+            );
+        }
+    }
+
+    #[test]
+    fn changed_transcript_or_duplicate_coordinate_cannot_reuse_a_machine_name() {
+        use sha2::{Digest, Sha256};
+        let root = tempfile::tempdir().unwrap();
+        let dir = attributed_segment(root.path());
+        let audio = dir.join("audio.jsonl");
+        let bytes = fs::read(&audio).unwrap();
+        let file = dir.join("talents/speaker_labels.json");
+        let mut payload: Value = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
+        payload["source_sha256"] = json!(format!("{:x}", Sha256::digest(&bytes)));
+        payload["source"] = json!("audio");
+        fs::write(&file, payload.to_string()).unwrap();
+        let named = |row: &Map<String, Value>| {
+            solstone_core_speaker_id::attribution::matched_fields(row).is_some()
+        };
+        let rows = || load_who_spoke(&dir, Some("audio"), None).rows;
+        assert_eq!(rows().iter().filter(|r| named(r)).count(), 3);
+        let text = std::str::from_utf8(&bytes).unwrap();
+        let changed = text.replace("Let us begin", "Let us pause");
+        assert_eq!(changed.len(), bytes.len());
+        assert_ne!(changed.as_bytes(), bytes);
+        fs::write(&audio, changed).unwrap();
+        assert_eq!(rows().len(), 3);
+        assert!(!rows().iter().any(named));
+        let (_, bounded) = load_who_spoke_snapshot(root.path(), &dir, "audio", 65536).unwrap();
+        assert!(!bounded.iter().any(named));
+        fs::write(&audio, bytes).unwrap();
+        // A producer that had embeddings but no transcript records an
+        // explicit null. A transcript arriving later cannot inherit its names.
+        let mut missing_source = payload.clone();
+        missing_source["source_sha256"] = Value::Null;
+        fs::write(&file, missing_source.to_string()).unwrap();
+        assert!(!label_source_matches(&missing_source, Some("audio"), &dir));
+        assert!(!rows().iter().any(named));
+        let (_, bounded) = load_who_spoke_snapshot(root.path(), &dir, "audio", 65536).unwrap();
+        assert!(!bounded.iter().any(named));
+        let duplicate = payload["labels"][0].clone();
+        payload["labels"].as_array_mut().unwrap().push(duplicate);
+        fs::write(&file, payload.to_string()).unwrap();
+        let projected = rows();
+        assert_eq!(projected.len(), 3);
+        assert!(!named(&projected[0]));
+        assert!(named(&projected[1]));
+    }
+
+    #[test]
     fn the_loader_puts_answers_in_place_of_rows_and_bounds_both_files() {
         let root = tempfile::tempdir().unwrap();
         let dir = attributed_segment(root.path());
@@ -660,7 +1193,11 @@ mod tests {
         // No answer applies without a rendered source.
         let who = load_who_spoke(&dir, None, None);
         assert!(who.owner_set.is_empty());
-        assert_eq!(who.rows.len(), 3);
+        assert_eq!(who.rows.len(), 2);
+        assert_eq!(
+            who.rows[0],
+            json!({"sentence_id":2}).as_object().unwrap().clone()
+        );
 
         // Damaged or oversize labels leave the owner's rows only.
         let answers = fs::metadata(owner_line_labels_path(&dir)).unwrap().len() as usize;

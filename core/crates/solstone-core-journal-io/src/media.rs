@@ -60,7 +60,7 @@ mod windows;
 #[cfg(windows)]
 use windows as platform;
 #[cfg(windows)]
-pub use windows::publish_directory_noreplace;
+pub use windows::{cacheable_file_version, publish_directory_noreplace};
 
 const BUFFER_BYTES: usize = 64 * 1024;
 
@@ -247,6 +247,15 @@ fn checked_length(current: u64, count: u64) -> io::Result<u64> {
 pub struct FileReadVersion {
     identity: MediaIdentity,
     stamp: platform::Stamp,
+}
+
+#[cfg(windows)]
+impl FileReadVersion {
+    /// Time of the latest native change or write, in 100 ns intervals since
+    /// 1601, the same units as Windows MetadataExt::last_write_time.
+    pub fn last_change_ticks(&self) -> u64 {
+        u64::try_from(self.stamp.1.max(self.stamp.2)).unwrap_or_default()
+    }
 }
 
 /// Existing-only directory with its entire admitted chain retained.

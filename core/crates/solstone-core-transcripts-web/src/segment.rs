@@ -23,8 +23,8 @@ use solstone_core_format::audio_archive::{
     AUDIO_ARCHIVE_PLACEMENT_FILENAME, AudioArchivePlacement,
 };
 use solstone_core_format::content::{
-    Family, RawPerceptFamily, iter_talent_text_projections_for_locale, produce_chunks_for_locale,
-    produce_raw_percept_chunks, produce_raw_percept_chunks_for_locale,
+    Family, RawPerceptFamily, produce_chunks_for_locale, produce_raw_percept_chunks,
+    produce_raw_percept_chunks_for_locale,
 };
 use solstone_core_format::content::{
     FileFacts, FileFormat, FormatterView, SegmentReader, format_file, segment_file_offers,
@@ -624,7 +624,7 @@ fn prepare_segment_localized(
     let talents_dir = dir.join("talents");
     let mut sense_display = None;
     let mut md_files: std::collections::BTreeMap<_, _> =
-        iter_talent_text_projections_for_locale(&talents_dir, "", None, locale)
+        solstone_core_transcripts::segment_talent_text(root, &dir, None, locale)
             .unwrap_or_default()
             .into_iter()
             .map(|entry| {
@@ -1670,13 +1670,17 @@ fn audio_chunks(
             None
         }
     };
-    let voices = speakers.voices(
-        context.root,
-        context.day,
-        context.stream,
-        context.key,
-        source,
-    );
+    let voices = if solstone_core_transcripts::retired_machine_source(context.dir, Some(source)) {
+        BTreeMap::new()
+    } else {
+        speakers.voices(
+            context.root,
+            context.day,
+            context.stream,
+            context.key,
+            source,
+        )
+    };
     let text = entries
         .iter()
         .map(|entry| serde_json::to_string(entry).unwrap())
@@ -1738,7 +1742,10 @@ fn audio_chunks(
         let Some(start) = row.get("start").and_then(Value::as_str) else {
             continue;
         };
-        let sid = ordinals.get(index).copied().flatten();
+        let sid =
+            ordinals.get(index).copied().flatten().filter(|id| {
+                solstone_core_transcripts::line_coordinate(row, Some(*id)) == Some(*id)
+            });
         let markdown = produced
             .chunks
             .iter()
@@ -1794,10 +1801,19 @@ fn audio_chunks(
             .and_then(|id| speakers.labels.get(&id))
             .filter(|_| labelled)
         {
-            chunk
-                .as_object_mut()
-                .unwrap()
-                .insert("speaker_label".into(), serde_json::to_value(label).unwrap());
+            if let Some(candidate) = &label.candidate_row {
+                let fingerprint =
+                    solstone_core_speaker_id::owner_line_labels::LineFingerprint::of_record(row);
+                chunk["speaker_candidate"] = serde_json::to_value(label).unwrap();
+                chunk["review_revision"] =
+                    json!(solstone_core_speaker_id::attribution::review_revision(
+                        candidate,
+                        source,
+                        &fingerprint
+                    ));
+            } else {
+                chunk["speaker_label"] = serde_json::to_value(label).unwrap();
+            }
         } else if let Some(voice) = sid
             .and_then(|id| voices.get(&id))
             // A line the owner answered for, or a segment whose answers
@@ -3007,7 +3023,7 @@ mod tests {
         .unwrap();
         std::fs::write(
             segment_dir.join("talents/speaker_labels.json"),
-            json!({"labels":[{"sentence_id":3,"speaker":"ryan","confidence":"high","method":"acoustic"}]})
+            json!({"labels":[{"sentence_id":3,"speaker":"ryan","confidence":"high","method":"acoustic","attribution_policy":2}]})
                 .to_string(),
         )
         .unwrap();
@@ -4527,6 +4543,13 @@ mod tests {
                 &payload,
             ))
             .unwrap();
+            zip.start_file("encoder.npy", options).unwrap();
+            let encoder = "wespeaker-resnet34-256"
+                .chars()
+                .flat_map(|c| u32::from(c).to_le_bytes())
+                .collect::<Vec<_>>();
+            zip.write_all(&solstone_core_npy::write_npy("<U22", "()", &encoder))
+                .unwrap();
             zip.finish().unwrap();
         }
 
@@ -4555,9 +4578,9 @@ mod tests {
             fs::write(
                 dir.join("talents/speaker_labels.json"),
                 json!({"labels": [
-                    {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "high"},
-                    {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high"},
-                    {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "high"}
+                    {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "high","attribution_policy":2},
+                    {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high","attribution_policy":2},
+                    {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "high","attribution_policy":2}
                 ]})
                 .to_string(),
             )

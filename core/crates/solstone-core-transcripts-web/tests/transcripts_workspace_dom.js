@@ -3077,6 +3077,7 @@ const PICKER_SEGMENT = {
       speaker_label: { name: 'Romeo', entity_id: 'romeo', confidence_state: 'high', is_owner: false },
       owner_line_label: { speaker: 'romeo', set_at: '2020-01-16T10:00:00Z' },
     }),
+    pickerLine(5, { speaker_candidate: { name: 'Romeo', entity_id:'romeo', confidence_state:'medium' }, review_revision:'sample-revision' }),
     pickerLine(3, { speaker_voice: { voice_id: 4, entity_id: null, name: null } }),
     pickerLine(4, {
       speaker_actionable: false,
@@ -3177,6 +3178,18 @@ test('"back to your journal\'s guess" removes the owner\'s answer through the li
   await new Promise((r) => setTimeout(r, 10));
   assert.strictEqual(env.posts[0].url, '/app/transcripts/api/line-label/20200115/room/114500_300/remove');
   assert.deepStrictEqual(env.posts[0].body, { source: 'audio', sentence_id: 2 });
+});
+
+test('a tentative chip sends the candidate and revision with its line-only answer', async () => {
+  const env = await pickerEnvironment();
+  const chip = env.chip(5);
+  assert.match(chip.textContent, /maybe Romeo/i);
+  const popover = await env.openPicker(5);
+  popover.querySelector('[data-speaker-option="unknown"]').dispatchEvent({ type: 'click' });
+  await new Promise(r => setTimeout(r, 10));
+  assert.strictEqual(env.posts.length, 1);
+  assert.deepStrictEqual(env.posts[0].body, {source:'audio', sentence_id:5,
+    expected_candidate:'romeo', expected_revision:'sample-revision', speaker:{kind:'unknown'}});
 });
 
 test('a refused line answer shows its copy key beside the line', async () => {
