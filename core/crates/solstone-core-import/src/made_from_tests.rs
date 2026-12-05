@@ -990,3 +990,812 @@ fn experience_cascades_on_trash_recovers_on_untrash_and_scrubs_on_erase() {
         "expected erased before-values scrubbed: {raw_after_erase}"
     );
 }
+
+fn delete_in(root: &Path, stream: &str, dir: &str, made: &MadeFromIt) -> solstone_core_trash::Item {
+    let path = format!("chronicle/{DAY}/{stream}/{dir}");
+    let (item, _) = crate::segment_trash::trash_segment(
+        root,
+        &NoIndex,
+        made,
+        Unit::Segment {
+            day: DAY.into(),
+            stream: stream.into(),
+            segment: dir.into(),
+        },
+        path,
+        Action::SegmentDelete,
+        surface(),
+    )
+    .unwrap();
+    item
+}
+
+#[test]
+fn streamless_named_stream_trash_recover_erase_lifecycle() {
+    use solstone_core_facets::{ActivityRef, create_owner_experience, load_experiences};
+
+    let root = TempDir::new().unwrap();
+    let root_path = root.path();
+    write(
+        root_path,
+        "config/journal.json",
+        br#"{"setup":{"completed_at":1700000000000}}"#,
+    );
+    write(
+        root_path,
+        "facets/work/facet.json",
+        json!({"id": FACET_ID, "title": "work"})
+            .to_string()
+            .as_bytes(),
+    );
+    let seed_seg = |stream: &str, dir: &str, said: &str, who: &str| {
+        write(
+            root_path,
+            &format!("chronicle/{DAY}/{stream}/{dir}/audio.flac"),
+            b"sound",
+        );
+        write(
+            root_path,
+            &format!("chronicle/{DAY}/{stream}/{dir}/talents/sense.json"),
+            sense(said, who).to_string().as_bytes(),
+        );
+    };
+    seed_seg("phone", A, "phone secret talk", "Bob");
+    seed_seg("watch", B, "watch surviving talk", "Cat");
+    seed_seg("laptop", A, "laptop colliding talk", "Dan");
+    seed_seg("import.audio", C, "imported audio secret", "Eve");
+
+    // 1. Disjoint multi-stream row omitting BOTH "stream" and "facet", with edit history.
+    let multi = json!({
+        "id": "meeting_multi",
+        "activity": "meeting",
+        "segments": [A, B],
+        "title": "Owner held title",
+        "description": "phone secret talk",
+        "story": {"body": "phone secret story"},
+        "level_avg": 3.0,
+        "active_entities": ["Bob"],
+        "edits": [{
+            "actor": "owner:web",
+            "fields": ["title"],
+            "timestamp": "2026-11-10T09:00:00Z",
+            "before": {"title": "phone secret before"}
+        }],
+        "destination_id": FACET_ID,
+        "created_at": 1
+    });
+    // 2. Single-segment row omitting BOTH "stream" and "facet".
+    let single = json!({
+        "id": "meeting_single",
+        "activity": "meeting",
+        "segments": [A],
+        "title": "phone secret single",
+        "description": "phone secret talk",
+        "level_avg": 3.0,
+        "active_entities": ["Bob"],
+        "destination_id": FACET_ID,
+        "created_at": 2
+    });
+    // 3. Streamless source: "user" row pointing at A.
+    let user_row = json!({
+        "id": "user_note_a",
+        "source": "user",
+        "activity": "note",
+        "segments": [A],
+        "title": "Owner manual note",
+        "destination_id": FACET_ID,
+        "created_at": 3
+    });
+    // 4. Streamless row backed by import.audio/C.
+    let import_row = json!({
+        "id": "meeting_import",
+        "activity": "meeting",
+        "segments": [C],
+        "title": "imported audio secret",
+        "description": "imported audio secret",
+        "level_avg": 3.0,
+        "active_entities": ["Eve"],
+        "destination_id": FACET_ID,
+        "created_at": 4
+    });
+    let text: String = [&multi, &single, &user_row, &import_row]
+        .iter()
+        .map(|row| format!("{row}\n"))
+        .collect();
+    write(
+        root_path,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        text.as_bytes(),
+    );
+    let multi_story = root_path.join(format!(
+        "facets/work/activities/{DAY}/meeting_multi/story.md"
+    ));
+    write(
+        root_path,
+        &format!("facets/work/activities/{DAY}/meeting_multi/story.md"),
+        b"phone secret story",
+    );
+
+    // Experience referencing single-segment streamless activity with explicit empty stream "".
+    let exp = create_owner_experience(
+        root_path,
+        "work",
+        vec![ActivityRef {
+            day: DAY.to_owned(),
+            stream: String::new(),
+            id: "meeting_single".to_owned(),
+            facet: None,
+        }],
+        Some("Streamless solo exp".to_owned()),
+        Some("Summary".to_owned()),
+        "owner",
+        "2026-11-10T12:00:00Z",
+    )
+    .unwrap();
+    assert_eq!(
+        load_experiences(root_path, "work", DAY, false)
+            .unwrap()
+            .len(),
+        1
+    );
+
+    let made = MadeFromIt::new();
+    let item = delete_in(root_path, "phone", A, &made);
+
+    let after = records(root_path);
+    let narrowed = after
+        .iter()
+        .find(|r| r.get("id").and_then(Value::as_str) == Some("meeting_multi"))
+        .expect("disjoint omitted-facet row survives narrowing");
+    assert_eq!(narrowed["segments"], json!([B]));
+    assert!(!narrowed.contains_key("facet"));
+    assert_eq!(narrowed["description"], json!("watch surviving talk"));
+    assert_eq!(narrowed["active_entities"], json!(["Cat"]));
+    assert!(!narrowed.contains_key("story"));
+    assert!(!multi_story.exists(), "story.md must be removed");
+    assert!(
+        !solstone_core_segment::record_names_gone_segment(root_path, DAY, narrowed),
+        "narrowed row must remain visible while tombstone stands"
+    );
+    assert!(
+        after
+            .iter()
+            .all(|r| r.get("id").and_then(Value::as_str) != Some("meeting_single")),
+        "single-segment colliding-key row must be removed on union rule"
+    );
+    let user_after = after
+        .iter()
+        .find(|r| r.get("id").and_then(Value::as_str) == Some("user_note_a"))
+        .unwrap();
+    assert_eq!(user_after["segments"], json!([]));
+    assert_eq!(user_after["title"], json!("Owner manual note"));
+    assert!(
+        load_experiences(root_path, "work", DAY, false)
+            .unwrap()
+            .is_empty(),
+        "experience over deleted streamless activity must retire"
+    );
+
+    let asks_before = solstone_core_system::owner_ask::read(root_path).unwrap();
+    assert!(asks_before.values().any(|ask| {
+        ask.day == DAY
+            && ask
+                .to_seed
+                .iter()
+                .any(|asked| asked.activity == "meeting_multi")
+    }));
+
+    // Idempotent retry of recordings_changed(Detached) keeps initial snapshot verbatim and no duplicate ask.
+    let kept_first = solstone_core_trash::kept(root_path, &item.id, "made-from.json")
+        .unwrap()
+        .unwrap();
+    made.recordings_changed(
+        root_path,
+        &item,
+        Change::Detached,
+        &[solstone_core_retention::receipt::Target {
+            day: DAY.into(),
+            stream: "phone".into(),
+            dir: A.into(),
+        }],
+    )
+    .unwrap();
+    assert_eq!(
+        solstone_core_trash::kept(root_path, &item.id, "made-from.json")
+            .unwrap()
+            .unwrap(),
+        kept_first
+    );
+    assert_eq!(
+        solstone_core_system::owner_ask::read(root_path)
+            .unwrap()
+            .len(),
+        asks_before.len()
+    );
+
+    // Recover phone/A -> restores multi-segment, single-segment omitted-facet, user link, and experience.
+    crate::trash_kinds::with_kinds(root_path, |kinds| {
+        solstone_core_trash::attach(root_path, kinds, &item.id, Action::Recover, surface())
+    })
+    .unwrap();
+    let recovered = records(root_path);
+    let rec_multi = recovered
+        .iter()
+        .find(|r| r.get("id").and_then(Value::as_str) == Some("meeting_multi"))
+        .unwrap();
+    assert_eq!(rec_multi["segments"], json!([A, B]));
+    let rec_single = recovered
+        .iter()
+        .find(|r| r.get("id").and_then(Value::as_str) == Some("meeting_single"))
+        .expect("single-segment omitted-facet row must recover");
+    assert_eq!(rec_single["segments"], json!([A]));
+    assert!(!rec_single.contains_key("facet"));
+    let rec_user = recovered
+        .iter()
+        .find(|r| r.get("id").and_then(Value::as_str) == Some("user_note_a"))
+        .unwrap();
+    assert_eq!(rec_user["segments"], json!([A]));
+    assert!(
+        load_experiences(root_path, "work", DAY, false)
+            .unwrap()
+            .iter()
+            .any(|e| e.id == exp.id)
+    );
+
+    // Trash again and erase -> pre-delete edits[].before scrubbed, narrowed row stays visible.
+    let item2 = delete_in(root_path, "phone", A, &made);
+    crate::trash_kinds::with_kinds(root_path, |kinds| {
+        solstone_core_trash::erase(root_path, kinds, &item2.id, Action::Erase, surface())
+    })
+    .unwrap();
+    let raw =
+        fs::read_to_string(root_path.join(format!("facets/work/activities/{DAY}.jsonl"))).unwrap();
+    assert!(
+        !raw.contains("phone secret before"),
+        "before history must scrub: {raw}"
+    );
+    let after_erase = records(root_path);
+    let post_erase_multi = after_erase
+        .iter()
+        .find(|r| r.get("id").and_then(Value::as_str) == Some("meeting_multi"))
+        .unwrap();
+    assert!(!solstone_core_segment::record_names_gone_segment(
+        root_path,
+        DAY,
+        post_erase_multi
+    ));
+
+    // Trash import.audio/C -> streamless import activity is removed.
+    let _imp_item = delete_in(root_path, "import.audio", C, &made);
+    assert!(
+        records(root_path)
+            .iter()
+            .all(|r| r.get("id").and_then(Value::as_str) != Some("meeting_import"))
+    );
+}
+
+#[test]
+fn streamless_named_stream_exclusions_and_rearrival() {
+    use solstone_core_format::content::LIBRARY_PHOTO_RESULT;
+    use solstone_core_format::folder::FOLDER_ACTIVITY_FILE;
+    use solstone_core_segment::{NamedSegmentState, classify_named_segment_state};
+
+    let setup_with_row = |extra_source: Option<&str>| {
+        let root = TempDir::new().unwrap();
+        let rp = root.path();
+        write(
+            rp,
+            "config/journal.json",
+            br#"{"setup":{"completed_at":1700000000000}}"#,
+        );
+        write(
+            rp,
+            "facets/work/facet.json",
+            json!({"id": FACET_ID, "title": "work"})
+                .to_string()
+                .as_bytes(),
+        );
+        write(
+            rp,
+            &format!("chronicle/{DAY}/phone/{A}/audio.flac"),
+            b"live",
+        );
+        write(
+            rp,
+            &format!("chronicle/{DAY}/phone/{A}/talents/sense.json"),
+            sense("kept phone talk", "Ann").to_string().as_bytes(),
+        );
+        let mut row = json!({
+            "id": "meeting_keep",
+            "activity": "meeting",
+            "segments": [A],
+            "title": "Held title",
+            "description": "kept phone talk",
+            "edits": [{
+                "actor": "owner:web",
+                "fields": ["title"],
+                "timestamp": "2026-11-10T09:00:00Z",
+                "before": {"title": "original before value"}
+            }],
+            "destination_id": FACET_ID,
+            "created_at": 1
+        });
+        if let Some(src) = extra_source {
+            row["source"] = json!(src);
+        }
+        write(
+            rp,
+            &format!("facets/work/activities/{DAY}.jsonl"),
+            format!("{row}\n").as_bytes(),
+        );
+        write(
+            rp,
+            &format!("facets/work/activities/{DAY}/meeting_keep/story.md"),
+            b"kept story body",
+        );
+        (root, row)
+    };
+
+    let assert_all_five_intact =
+        |rp: &Path, expected_row: &Value, item_id: Option<&str>, label: &str| {
+            let raw =
+                fs::read_to_string(rp.join(format!("facets/work/activities/{DAY}.jsonl"))).unwrap();
+            assert_eq!(
+                raw,
+                format!("{expected_row}\n"),
+                "{label}: jsonl file mutated"
+            );
+            assert!(
+                rp.join(format!(
+                    "facets/work/activities/{DAY}/meeting_keep/story.md"
+                ))
+                .is_file(),
+                "{label}: story.md deleted"
+            );
+            if let Some(id) = item_id
+                && let Some(bytes) = solstone_core_trash::kept(rp, id, "made-from.json").unwrap()
+            {
+                let text = String::from_utf8_lossy(&bytes);
+                assert!(
+                    !text.contains("meeting_keep"),
+                    "{label}: row snapshotted in made-from.json: {text}"
+                );
+            }
+            let asks = solstone_core_system::owner_ask::read(rp).unwrap();
+            assert!(
+                !asks.values().any(|ask| {
+                    ask.to_seed
+                        .iter()
+                        .any(|asked| asked.activity == "meeting_keep")
+                }),
+                "{label}: unexpected AskedActivity"
+            );
+            assert!(
+                raw.contains("original before value"),
+                "{label}: edits[].before scrubbed"
+            );
+        };
+
+    // Excluded streams & non-activity dirs via real trash_segment (real tree_files manifests) + erase.
+    let agent_mem = format!("agent-memory-{}", "b".repeat(64));
+    let excluded_cases: &[(&str, &str, &[u8], Option<&str>)] = &[
+        (&agent_mem, "note.txt", b"mem", None),
+        ("my_cal", "events.jsonl", b"{}", Some("calendar")),
+        ("import.apple_health", "body.jsonl", b"{}", None),
+        ("bank", "transaction_transcript.md", b"tx", None),
+        (
+            "photos",
+            LIBRARY_PHOTO_RESULT,
+            br#"{"status":"left_out"}"#,
+            None,
+        ),
+        (
+            "folder_x",
+            &format!("talents/{FOLDER_ACTIVITY_FILE}"),
+            br#"{"v":1,"folder_id":"f1","folder_name":"docs","events":[]}"#,
+            None,
+        ),
+    ];
+    for (stream, file_rel, bytes, source) in excluded_cases {
+        let (root, expected) = setup_with_row(None);
+        let rp = root.path();
+        if let Some(src) = source {
+            write(
+                rp,
+                &format!("streams/{stream}.json"),
+                json!({
+                    "name": stream, "kind": "observer", "source": src,
+                    "host": null, "platform": null, "created_at": 1,
+                    "last_day": null, "last_segment": null, "seq": 1
+                })
+                .to_string()
+                .as_bytes(),
+            );
+        }
+        write(
+            rp,
+            &format!("chronicle/{DAY}/{stream}/{A}/{file_rel}"),
+            bytes,
+        );
+        let made = MadeFromIt::new();
+        let item = delete_in(rp, stream, A, &made);
+        assert_all_five_intact(rp, &expected, Some(&item.id), stream);
+        crate::trash_kinds::with_kinds(rp, |kinds| {
+            solstone_core_trash::erase(rp, kinds, &item.id, Action::Erase, surface())
+        })
+        .unwrap();
+        assert_all_five_intact(rp, &expected, None, stream);
+    }
+
+    // Direct staged-only .removing_<seg> holding live non-activity dir -> all five intact.
+    {
+        let (root, expected) = setup_with_row(None);
+        let rp = root.path();
+        write(
+            rp,
+            &format!("chronicle/{DAY}/bank/.removing_{A}/transaction_transcript.md"),
+            b"tx",
+        );
+        let item = solstone_core_trash::Item {
+            id: "staged-tx".into(),
+            schema: 1,
+            state: solstone_core_trash::State::Trashed,
+            unit: Unit::Segment {
+                day: DAY.into(),
+                stream: "bank".into(),
+                segment: A.into(),
+            },
+            action: Action::SegmentDelete,
+            surface: surface(),
+            trashed_at: "2026-11-10T10:00:00Z".into(),
+            settled_at: None,
+            erase_at: String::new(),
+            paths: vec![format!("chronicle/{DAY}/bank/{A}")],
+            bytes: 0,
+            pending: None,
+            label: None,
+            refs: Vec::new(),
+            needs: Vec::new(),
+            operation: None,
+            linked: false,
+            stretch: None,
+        };
+        let made = MadeFromIt::new();
+        made.recordings_changed(
+            rp,
+            &item,
+            Change::Detached,
+            &[solstone_core_retention::receipt::Target {
+                day: DAY.into(),
+                stream: "bank".into(),
+                dir: A.into(),
+            }],
+        )
+        .unwrap();
+        assert_all_five_intact(rp, &expected, Some(&item.id), "staged_tx");
+    }
+
+    // File-level import_trash own_files detach (no calendar stream record; segment is Live) -> all five intact.
+    {
+        let (root, expected) = setup_with_row(None);
+        let rp = root.path();
+        write(
+            rp,
+            &format!("chronicle/{DAY}/import.ics/{A}/other.jsonl"),
+            b"{}",
+        );
+        assert_eq!(
+            classify_named_segment_state(rp, DAY, "import.ics", A).unwrap(),
+            NamedSegmentState::Live
+        );
+        let item = solstone_core_trash::Item {
+            id: "ics-own-file".into(),
+            schema: 1,
+            state: solstone_core_trash::State::Trashed,
+            unit: Unit::Import {
+                source: "ics".into(),
+                id: "imp1".into(),
+            },
+            action: Action::ImportDelete,
+            surface: surface(),
+            trashed_at: "2026-11-10T10:00:00Z".into(),
+            settled_at: None,
+            erase_at: String::new(),
+            paths: vec![format!("chronicle/{DAY}/import.ics/{A}/calendar_1.jsonl")],
+            bytes: 0,
+            pending: None,
+            label: None,
+            refs: Vec::new(),
+            needs: Vec::new(),
+            operation: None,
+            linked: false,
+            stretch: None,
+        };
+        let made = MadeFromIt::new();
+        let target = solstone_core_retention::receipt::Target {
+            day: DAY.into(),
+            stream: "import.ics".into(),
+            dir: A.into(),
+        };
+        made.recordings_changed(rp, &item, Change::Detached, std::slice::from_ref(&target))
+            .unwrap();
+        made.recordings_erased(rp, &item, std::slice::from_ref(&target))
+            .unwrap();
+        assert_all_five_intact(rp, &expected, Some(&item.id), "own_files");
+    }
+
+    // Streamless body record colliding with trashed named-stream recording -> all five intact.
+    {
+        let (root, expected) =
+            setup_with_row(Some(solstone_core_format::content::BODY_RECORD_SOURCE));
+        let rp = root.path();
+        let made = MadeFromIt::new();
+        let item = delete_in(rp, "phone", A, &made);
+        assert_all_five_intact(rp, &expected, Some(&item.id), "streamless_body");
+    }
+
+    // purge_email_segments removing import.email without tombstone -> all five intact.
+    {
+        let (root, expected) = setup_with_row(None);
+        let rp = root.path();
+        let made = MadeFromIt::new();
+        made.purge_email_segments(
+            rp,
+            "email_sync_1",
+            &[solstone_core_retention::receipt::Target {
+                day: DAY.into(),
+                stream: "import.email".into(),
+                dir: A.into(),
+            }],
+            &[],
+            &[],
+        )
+        .unwrap();
+        assert_all_five_intact(rp, &expected, None, "purge_email");
+    }
+
+    // Whole-segment detach with concurrent re-arrival across all 4 replacement shapes:
+    // (a) live activity, (b) live non-activity discarded photo, (c) non-activity tombstone with
+    // cid != item.id, (d) absent -> all clear story.md, snapshot, queue OwnerAsk, scrub before.
+    for shape in [
+        "live-activity",
+        "live-discarded-photo",
+        "other-cid-tombstone",
+        "absent",
+    ] {
+        let (root, _) = setup_with_row(None);
+        let rp = root.path();
+        match shape {
+            "live-activity" => {
+                write(
+                    rp,
+                    &format!("chronicle/{DAY}/photos/{A}/original.jpg"),
+                    b"new",
+                );
+            }
+            "live-discarded-photo" => {
+                write(
+                    rp,
+                    &format!("chronicle/{DAY}/photos/{A}/{LIBRARY_PHOTO_RESULT}"),
+                    br#"{"status":"left_out"}"#,
+                );
+            }
+            "other-cid-tombstone" => {
+                write(
+                    rp,
+                    &format!("chronicle/{DAY}/photos/{A}/tombstone.json"),
+                    json!({
+                        "cid": "different-item-id",
+                        "manifest": [format!("chronicle/{DAY}/photos/{A}/{LIBRARY_PHOTO_RESULT}")]
+                    })
+                    .to_string()
+                    .as_bytes(),
+                );
+            }
+            "absent" => {}
+            _ => unreachable!(),
+        }
+        let item = solstone_core_trash::Item {
+            id: format!("rearrival-{shape}"),
+            schema: 1,
+            state: solstone_core_trash::State::Trashed,
+            unit: Unit::Segment {
+                day: DAY.into(),
+                stream: "photos".into(),
+                segment: A.into(),
+            },
+            action: Action::SegmentDelete,
+            surface: surface(),
+            trashed_at: "2026-11-10T10:00:00Z".into(),
+            settled_at: None,
+            erase_at: String::new(),
+            paths: vec![format!("chronicle/{DAY}/photos/{A}")],
+            bytes: 0,
+            pending: None,
+            label: None,
+            refs: Vec::new(),
+            needs: Vec::new(),
+            operation: None,
+            linked: false,
+            stretch: None,
+        };
+        let made = MadeFromIt::new();
+        let target = solstone_core_retention::receipt::Target {
+            day: DAY.into(),
+            stream: "photos".into(),
+            dir: A.into(),
+        };
+        made.recordings_changed(rp, &item, Change::Detached, std::slice::from_ref(&target))
+            .unwrap();
+        assert!(
+            !rp.join(format!(
+                "facets/work/activities/{DAY}/meeting_keep/story.md"
+            ))
+            .exists(),
+            "{shape}: stale story.md must be cleared"
+        );
+        let kept = solstone_core_trash::kept(rp, &item.id, "made-from.json")
+            .unwrap()
+            .unwrap();
+        assert!(
+            String::from_utf8_lossy(&kept).contains("meeting_keep"),
+            "{shape}: must snapshot row"
+        );
+        assert!(
+            solstone_core_system::owner_ask::read(rp)
+                .unwrap()
+                .values()
+                .any(|ask| ask
+                    .to_seed
+                    .iter()
+                    .any(|asked| asked.activity == "meeting_keep")),
+            "{shape}: must queue OwnerAsk"
+        );
+        made.recordings_erased(rp, &item, std::slice::from_ref(&target))
+            .unwrap();
+        let raw =
+            fs::read_to_string(rp.join(format!("facets/work/activities/{DAY}.jsonl"))).unwrap();
+        assert!(
+            !raw.contains("original before value"),
+            "{shape}: must scrub edits[].before"
+        );
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn streamless_named_stream_multi_target_error_and_fifo() {
+    use std::io::Write;
+    use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+    use solstone_core_format::content::LIBRARY_PHOTO_RESULT;
+    use solstone_core_segment::{NamedSegmentState, classify_named_segment_state};
+
+    struct RestoreMode(std::path::PathBuf, u32);
+    impl Drop for RestoreMode {
+        fn drop(&mut self) {
+            let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(self.1));
+        }
+    }
+
+    // 1. FIFO tombstone.json and FIFO library_photo_result.json return without blocking.
+    let fifo_root = TempDir::new().unwrap();
+    let tomb_dir = fifo_root.path().join(format!("chronicle/{DAY}/phone/{A}"));
+    fs::create_dir_all(&tomb_dir).unwrap();
+    nix::unistd::mkfifo(
+        &tomb_dir.join("tombstone.json"),
+        nix::sys::stat::Mode::S_IRUSR | nix::sys::stat::Mode::S_IWUSR,
+    )
+    .unwrap();
+    assert_eq!(
+        classify_named_segment_state(fifo_root.path(), DAY, "phone", A).unwrap(),
+        NamedSegmentState::Removed
+    );
+    let photo_dir = fifo_root.path().join(format!("chronicle/{DAY}/photos/{B}"));
+    fs::create_dir_all(&photo_dir).unwrap();
+    nix::unistd::mkfifo(
+        &photo_dir.join(LIBRARY_PHOTO_RESULT),
+        nix::sys::stat::Mode::S_IRUSR | nix::sys::stat::Mode::S_IWUSR,
+    )
+    .unwrap();
+    assert_eq!(
+        classify_named_segment_state(fifo_root.path(), DAY, "photos", B).unwrap(),
+        NamedSegmentState::Live
+    );
+
+    // 2. Multi-target detach [T1_removed, T2_unreadable] fails before committing made-from.json.
+    let probe = fifo_root.path().join("uid_probe");
+    fs::write(&probe, b"").unwrap();
+    if fs::metadata(&probe).unwrap().uid() == 0 {
+        let _ = writeln!(
+            std::io::stderr(),
+            "skipping chmod 000 assertions in streamless_named_stream_multi_target_error_and_fifo: running as uid 0"
+        );
+        return;
+    }
+
+    let root = TempDir::new().unwrap();
+    let rp = root.path();
+    write(
+        rp,
+        "facets/work/facet.json",
+        json!({"id": FACET_ID, "title": "work"})
+            .to_string()
+            .as_bytes(),
+    );
+    write(
+        rp,
+        &format!("chronicle/{DAY}/phone/{A}/tombstone.json"),
+        b"{}",
+    );
+    let locked_stream = rp.join(format!("chronicle/{DAY}/tablet"));
+    fs::create_dir_all(locked_stream.join(B)).unwrap();
+    let row = json!({
+        "id": "meeting_a",
+        "activity": "meeting",
+        "segments": [A],
+        "destination_id": FACET_ID,
+        "created_at": 1
+    });
+    write(
+        rp,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        format!("{row}\n").as_bytes(),
+    );
+    fs::set_permissions(&locked_stream, fs::Permissions::from_mode(0o000)).unwrap();
+    let _guard = RestoreMode(locked_stream, 0o755);
+
+    let item = solstone_core_trash::Item {
+        id: "multi-err-item".into(),
+        schema: 1,
+        state: solstone_core_trash::State::Trashed,
+        unit: Unit::Import {
+            source: "audio".into(),
+            id: "imp_err".into(),
+        },
+        action: Action::ImportDelete,
+        surface: surface(),
+        trashed_at: "2026-11-10T10:00:00Z".into(),
+        settled_at: None,
+        erase_at: String::new(),
+        paths: vec![
+            format!("chronicle/{DAY}/phone/{A}"),
+            format!("chronicle/{DAY}/tablet/{B}"),
+        ],
+        bytes: 0,
+        pending: None,
+        label: None,
+        refs: Vec::new(),
+        needs: Vec::new(),
+        operation: None,
+        linked: false,
+        stretch: None,
+    };
+    let made = MadeFromIt::new();
+    let err = made
+        .recordings_changed(
+            rp,
+            &item,
+            Change::Detached,
+            &[
+                solstone_core_retention::receipt::Target {
+                    day: DAY.into(),
+                    stream: "phone".into(),
+                    dir: A.into(),
+                },
+                solstone_core_retention::receipt::Target {
+                    day: DAY.into(),
+                    stream: "tablet".into(),
+                    dir: B.into(),
+                },
+            ],
+        )
+        .unwrap_err();
+    assert!(err.contains("tablet"), "unexpected error: {err}");
+    assert!(
+        solstone_core_trash::kept(rp, &item.id, "made-from.json")
+            .unwrap()
+            .is_none(),
+        "must not freeze partial made-from.json when any target fails inspection"
+    );
+}

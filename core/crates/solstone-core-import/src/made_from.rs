@@ -27,7 +27,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use solstone_core_retention::made_from::MadeFrom;
 use solstone_core_retention::receipt::Target;
-use solstone_core_system::activity_state::{Rederived, rederive_with};
+use solstone_core_system::activity_state::{Rederived, rederive_with_facet};
 use solstone_core_system::owner_ask::{self, AskedActivity, AskedExperience};
 use solstone_core_trash::{Change, Item};
 
@@ -201,15 +201,110 @@ fn voice_recordings(
         .collect()
 }
 
-/// Whether a record was made over one of `segments`.
+/// Keys of detached named-stream segments eligible to match streamless
+/// non-`_default` activity records, grouped by day. File-level imports taken
+/// from a shared segment are skipped via `parse_segment_rel(item.paths)`.
+/// Whole-segment deletions in activity-producing streams are excluded only when
+/// we can prove *this* trashed `item.id` (or its absent-path `.removing_` dir)
+/// is a non-activity directory, so concurrent re-arrivals still clear stale
+/// derived outputs and edit history. I/O errors fail fast before keep-once
+/// `made-from.json` is written.
+fn streamless_keys_by_day(
+    journal: &Path,
+    item: &Item,
+    segments: &[Target],
+) -> Result<BTreeMap<String, BTreeSet<String>>, String> {
+    use solstone_core_segment::{
+        NamedSegmentState, classify_named_segment_state, is_activity_producing_named_stream,
+        stream_segment_dir, tombstone_matches_cid,
+    };
+
+    let whole_segments: BTreeSet<(String, String, String)> = item
+        .paths
+        .iter()
+        .filter_map(|path| solstone_core_retention::layout::parse_segment_rel(path))
+        .collect();
+    let has_item_paths = !item.paths.is_empty();
+    let mut days = BTreeMap::<String, BTreeSet<String>>::new();
+
+    for target in segments {
+        let coord = (
+            target.day.clone(),
+            target.stream.clone(),
+            target.dir.clone(),
+        );
+        let is_whole = whole_segments.contains(&coord);
+        if has_item_paths && !is_whole {
+            continue;
+        }
+        if !is_activity_producing_named_stream(journal, &target.stream) {
+            continue;
+        }
+        let state = classify_named_segment_state(journal, &target.day, &target.stream, &target.dir)
+            .map_err(|error| {
+                format!(
+                    "could not inspect {}/{}/{}: {error}",
+                    target.day, target.stream, target.dir
+                )
+            })?;
+        let admit = if is_whole {
+            match state {
+                NamedSegmentState::Excluded => {
+                    let path =
+                        stream_segment_dir(journal, &target.day, &target.stream, &target.dir);
+                    let ours = tombstone_matches_cid(&path, &item.id);
+                    let staged_only = match std::fs::symlink_metadata(&path) {
+                        Err(error) if error.kind() == std::io::ErrorKind::NotFound => true,
+                        Err(error) => {
+                            return Err(format!(
+                                "could not inspect {}/{}/{}: {error}",
+                                target.day, target.stream, target.dir
+                            ));
+                        }
+                        Ok(_) => false,
+                    };
+                    !(ours || staged_only)
+                }
+                NamedSegmentState::Removed
+                | NamedSegmentState::Live
+                | NamedSegmentState::Absent => true,
+            }
+        } else {
+            state == NamedSegmentState::Removed
+        };
+        if admit {
+            let key = solstone_core_format::segment::segment_key(&target.dir)
+                .unwrap_or_else(|| target.dir.clone());
+            days.entry(target.day.clone()).or_default().insert(key);
+        }
+    }
+    Ok(days)
+}
+
+/// Whether a record was made over one of `segments` (or, for a streamless
+/// non-`_default` non-body record, over one of `streamless_keys`).
 fn over(
     journal: &Path,
     day: &str,
     record: &Map<String, Value>,
     segments: &BTreeSet<(String, String)>,
+    streamless_keys: Option<&BTreeSet<String>>,
 ) -> bool {
-    let Some(stream) = solstone_core_segment::effective_activity_stream(journal, day, record)
-    else {
+    if solstone_core_format::content::is_body_record(record)
+        || solstone_core_format::content::is_strava_reading(record)
+    {
+        return false;
+    }
+    if let Some(stream) = solstone_core_segment::effective_activity_stream(journal, day, record) {
+        return record
+            .get("segments")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .any(|key| segments.contains(&(stream.to_owned(), key.to_owned())));
+    }
+    let Some(keys) = streamless_keys else {
         return false;
     };
     record
@@ -218,7 +313,7 @@ fn over(
         .into_iter()
         .flatten()
         .filter_map(Value::as_str)
-        .any(|key| segments.contains(&(stream.to_owned(), key.to_owned())))
+        .any(|key| keys.contains(key))
 }
 
 fn record_id(record: &Map<String, Value>) -> &str {
@@ -257,11 +352,13 @@ impl MadeFromIt {
         &self,
         journal: &Path,
         days: &BTreeMap<String, BTreeSet<(String, String)>>,
+        streamless_days: Option<&BTreeMap<String, BTreeSet<String>>>,
     ) -> Result<Vec<KeptRecord>, String> {
         let facets = solstone_core_facets::list_declared_facet_names(journal)
             .map_err(|error| error.to_string())?;
         let mut kept = Vec::new();
         for (day, segments) in days {
+            let streamless_keys = streamless_days.and_then(|map| map.get(day));
             for facet in &facets {
                 let rows =
                     match solstone_core_facets::read_activity_records_strict(journal, facet, day) {
@@ -273,7 +370,7 @@ impl MadeFromIt {
                     };
                 for record in rows
                     .into_iter()
-                    .filter(|record| over(journal, day, record, segments))
+                    .filter(|record| over(journal, day, record, segments, streamless_keys))
                 {
                     kept.push(KeptRecord {
                         day: day.clone(),
@@ -325,7 +422,7 @@ impl MadeFromIt {
                         merged.insert("segments".into(), Value::from(all));
                     }
                 }
-                match rederive_with(journal, day, &merged, force) {
+                match rederive_with_facet(journal, day, Some(facet), &merged, force) {
                     Rederived::Unchanged => {
                         if merged != *row {
                             changed = true;
@@ -351,7 +448,7 @@ impl MadeFromIt {
                 if seen.contains(&id) {
                     continue;
                 }
-                match rederive_with(journal, day, back, true) {
+                match rederive_with_facet(journal, day, Some(facet), back, true) {
                     Rederived::Changed(record) => {
                         changed = true;
                         next.push(record);
@@ -639,7 +736,7 @@ impl MadeFromIt {
 
         // Re-derive or retire activities over removed/edited segments.
         let mut by_place = BTreeMap::<(String, String), BTreeSet<String>>::new();
-        for record in self.records_over(journal, &all_days)? {
+        for record in self.records_over(journal, &all_days, None)? {
             by_place
                 .entry((record.day, record.facet))
                 .or_default()
@@ -771,7 +868,7 @@ impl MadeFromIt {
                     .any(|key| edited_for_day.contains(&(stream.clone(), key.clone())));
 
                 if !touches_edited || row.get("source").and_then(Value::as_str) == Some("user") {
-                    match rederive_with(journal, day, row, false) {
+                    match rederive_with_facet(journal, day, Some(facet), row, false) {
                         Rederived::Unchanged => {
                             let mut updated = row.clone();
                             if drop_old_words(&mut updated, now) {
@@ -817,7 +914,7 @@ impl MadeFromIt {
 
                 let mut probe = row.clone();
                 probe.insert("segments".into(), Value::from(untouched_live));
-                match rederive_with(journal, day, &probe, true) {
+                match rederive_with_facet(journal, day, Some(facet), &probe, true) {
                     Rederived::Changed(mut rebuilt) => {
                         rebuilt.insert("segments".into(), Value::from(surviving_live));
                         let _ = drop_old_words(&mut rebuilt, now);
@@ -1030,13 +1127,14 @@ impl MadeFrom for MadeFromIt {
             BTreeMap::<(String, String), (BTreeSet<String>, Vec<Map<String, Value>>)>::new();
         match change {
             Change::Detached => {
+                let streamless_days = streamless_keys_by_day(journal, item, &segments)?;
                 // Kept once: a re-run after a stop keeps the first copy, taken
                 // before anything was re-made.
                 if solstone_core_trash::kept(journal, &item.id, KEPT)
                     .map_err(|error| error.to_string())?
                     .is_none()
                 {
-                    let records = self.records_over(journal, &days)?;
+                    let records = self.records_over(journal, &days, Some(&streamless_days))?;
                     let bytes = serde_json::to_vec(&Kept {
                         version: 1,
                         records,
@@ -1056,7 +1154,7 @@ impl MadeFrom for MadeFromIt {
                     log::warn!("trash: the voices drawn from its recordings stay: {error}");
                     self.skipped.borrow_mut().insert("voices".to_owned());
                 }
-                for record in self.records_over(journal, &days)? {
+                for record in self.records_over(journal, &days, Some(&streamless_days))? {
                     by_place
                         .entry((record.day, record.facet))
                         .or_default()

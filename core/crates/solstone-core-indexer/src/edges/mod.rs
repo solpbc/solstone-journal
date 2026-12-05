@@ -275,9 +275,9 @@ pub fn extract_file_edges(
             // A record naming a recording that went to the trash keeps no
             // connections, as its row keeps no search entry.
             if let Some(journal) = path.ancestors().nth(4) {
-                entries.retain(|entry| {
-                    !solstone_core_segment::record_names_gone_segment(journal, &context.day, entry)
-                });
+                let mut gone_segments =
+                    solstone_core_segment::GoneSegments::new(journal, &context.day);
+                entries.retain(|entry| !gone_segments.record_names_gone_segment(entry));
             }
             for entry in &mut entries {
                 solstone_core_transcripts::derived_speech::SpeechInputs::for_activity(
@@ -2095,5 +2095,67 @@ mod tests {
             EdgeValue::Text("Mic Target".to_string())
         );
         fs::remove_dir_all(root).expect("cleanup speaker transcript root");
+    }
+
+    #[test]
+    fn streamless_named_stream_tombstoned_activity_omits_edges_while_live_sibling_stays() {
+        let root =
+            std::env::temp_dir().join(format!("solstone-edges-streamless-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&root);
+        fs::create_dir_all(root.join("chronicle/20260430/phone/090000_300")).unwrap();
+        fs::create_dir_all(root.join("chronicle/20260430/phone/090500_300")).unwrap();
+        fs::write(
+            root.join("chronicle/20260430/phone/090500_300/tombstone.json"),
+            b"{}",
+        )
+        .unwrap();
+        let rel = "facets/work/activities/20260430.jsonl";
+        write_jsonl(
+            &root,
+            rel,
+            &[
+                json!({
+                    "id": "kept_narrowed",
+                    "title": "Kept",
+                    "created_at": 1777554000000_i64,
+                    "segments": ["090000_300"],
+                    "participation": [
+                        {"role": "attendee", "entity_id": "edge_zoe"},
+                        {"role": "attendee", "entity_id": "edge_ada"}
+                    ],
+                }),
+                json!({
+                    "id": "gone_streamless",
+                    "title": "Gone",
+                    "created_at": 1777554000000_i64,
+                    "segments": ["090000_300", "090500_300"],
+                    "participation": [
+                        {"role": "attendee", "entity_id": "edge_zoe"},
+                        {"role": "attendee", "entity_id": "edge_bob"}
+                    ],
+                }),
+            ],
+        );
+        let mut resolver = EdgeResolver::new(&root);
+        resolver.begin_file();
+        let extracted =
+            extract_file_edges(&root, rel, &root.join(rel), &mut resolver).expect("edges");
+        assert!(
+            extracted
+                .rows
+                .iter()
+                .any(|row| row.anchor.as_deref() == Some("kept_narrowed")),
+            "{:?}",
+            extracted.rows
+        );
+        assert!(
+            extracted
+                .rows
+                .iter()
+                .all(|row| row.anchor.as_deref() != Some("gone_streamless")),
+            "{:?}",
+            extracted.rows
+        );
+        fs::remove_dir_all(root).expect("cleanup streamless edge root");
     }
 }

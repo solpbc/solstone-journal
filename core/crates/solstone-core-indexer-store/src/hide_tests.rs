@@ -1317,6 +1317,59 @@ fn an_activity_naming_a_recording_that_went_to_the_trash_leaves_search_with_its_
 }
 
 #[test]
+fn a_streamless_named_stream_activity_leaves_search_with_its_story_and_returns_when_narrowed() {
+    let journal = Journal::new("made-from-streamless");
+    recording(&journal, "090000_300", false);
+    recording(&journal, "090500_300", true);
+    let streamless = |id: &str, title: &str, segments: &[&str]| {
+        json!({
+            "id": id,
+            "title": title,
+            "created_at": 1772658000000_i64,
+            "segments": segments
+        })
+    };
+    journal.lines(
+        ACTIVITIES,
+        &[
+            streamless("a", "slalphaneedle", &["090000_300"]),
+            streamless("b", "slbravoneedle", &["090000_300", "090500_300"]),
+        ],
+    );
+    let story_a = "facets/work/activities/20260304/a/story.md";
+    let story_b = "facets/work/activities/20260304/b/story.md";
+    journal.write(story_a, "# Story\n\nslalphastory stayed visible.\n");
+    journal.write(story_b, "# Story\n\nslbravostory was hidden.\n");
+
+    let report = journal.scan(true);
+    assert_eq!(report.failed, 0, "{report:?}");
+    assert!(journal.search("slbravoneedle").is_empty());
+    assert!(journal.search("slbravostory").is_empty());
+    assert_eq!(
+        journal.search("slalphaneedle"),
+        [(ACTIVITIES.to_owned(), 0)]
+    );
+    assert_eq!(journal.search("slalphastory").len(), 1);
+
+    // Narrowed row and its regenerated story.md return while the tombstone stays on disk.
+    journal.lines(
+        ACTIVITIES,
+        &[
+            streamless("a", "slalphaneedle", &["090000_300"]),
+            streamless("b", "slbravoneedle", &["090000_300"]),
+        ],
+    );
+    journal.write(story_b, "# Story\n\nslbravostory regenerated.\n");
+    journal.rescan(ACTIVITIES);
+    journal.rescan(story_b);
+    assert_eq!(
+        journal.search("slbravoneedle"),
+        [(ACTIVITIES.to_owned(), 1)]
+    );
+    assert_eq!(journal.search("slbravostory").len(), 1);
+}
+
+#[test]
 fn a_days_briefing_and_its_weeks_page_are_out_while_the_journal_makes_them_again() {
     use crate::hide::{FileHide, HideCache};
     let journal = Journal::new("made-again");

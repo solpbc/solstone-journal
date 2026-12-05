@@ -383,6 +383,7 @@ fn read_day_rows(journal: &Path, facet: &str, day: &str) -> DayRows {
     };
     let mut rows = DayRows::default();
     let mut gone = HashSet::new();
+    let mut gone_segments = solstone_core_segment::GoneSegments::new(journal, day);
     for line in text.lines().map(str::trim).filter(|line| !line.is_empty()) {
         let Ok(Value::Object(record)) = serde_json::from_str::<Value>(line) else {
             rows.damaged = true;
@@ -391,7 +392,7 @@ fn read_day_rows(journal: &Path, facet: &str, day: &str) -> DayRows {
         let Some(id) = record.get("id").and_then(Value::as_str) else {
             continue;
         };
-        if solstone_core_segment::record_names_gone_segment(journal, day, &record) {
+        if gone_segments.record_names_gone_segment(&record) {
             gone.insert(id.to_owned());
         }
         if is_hidden_activity(&record) {

@@ -1086,13 +1086,98 @@ pub fn rederive_with(
     record: &Map<String, Value>,
     force: bool,
 ) -> Rederived {
+    rederive_with_facet(journal, day, None, record, force)
+}
+
+struct SenseAccum {
+    last: Option<(String, String)>,
+    unread: bool,
+    names: Vec<String>,
+    seen: BTreeSet<String>,
+}
+
+fn accumulate_sense_from_dir(
+    dir: &Path,
+    activity: &str,
+    type_held: bool,
+    is_record_facet: &impl Fn(&str) -> bool,
+    acc: &mut SenseAccum,
+) {
+    let sense = match solstone_core_journal_io::durability::read_json_durable::<Value>(
+        solstone_core_journal_io::durability::ArtifactId::SegmentSense,
+        &dir.join("talents").join("sense.json"),
+    ) {
+        Ok(solstone_core_journal_io::durability::DurableRead::Present(sense)) => sense,
+        _ => {
+            acc.unread = true;
+            return;
+        }
+    };
+    if is_idle_sense(&sense)
+        || (!type_held && sense.get("content_type").and_then(Value::as_str) != Some(activity))
+    {
+        return;
+    }
+    let Some(entry) = sense
+        .get("facets")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_object)
+        .find(|entry| {
+            entry
+                .get("facet")
+                .and_then(Value::as_str)
+                .is_some_and(is_record_facet)
+                && entry.get("level").and_then(Value::as_str) != Some("low")
+        })
+    else {
+        return;
+    };
+    let summary = sense
+        .get("activity_summary")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let description = normalize_activity_description(
+        entry
+            .get("activity")
+            .and_then(Value::as_str)
+            .unwrap_or(summary),
+    );
+    let level = entry
+        .get("level")
+        .and_then(Value::as_str)
+        .filter(|level| *level == "high")
+        .unwrap_or("medium");
+    acc.last = Some((description, level.to_owned()));
+    for name in sense
+        .get("entities")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| entry.get("name").and_then(Value::as_str))
+    {
+        if acc.seen.insert(name.trim().to_lowercase()) {
+            acc.names.push(name.to_owned());
+        }
+    }
+}
+
+/// [`rederive_with`], supplying a fallback `facet` name for legacy records that
+/// omit `"facet"` inside their JSON object (without injecting `"facet"` into
+/// the returned record). Streamless non-`_default` records resolve per-key
+/// across activity-producing named streams on `day`.
+pub fn rederive_with_facet(
+    journal: &Path,
+    day: &str,
+    facet: Option<&str>,
+    record: &Map<String, Value>,
+    force: bool,
+) -> Rederived {
     use solstone_core_format::content::{activity_field_held, is_body_record, is_strava_reading};
     if is_body_record(record) || is_strava_reading(record) {
         return Rederived::Unchanged;
     }
-    let Some(stream) = effective_activity_stream(journal, day, record) else {
-        return Rederived::Unchanged;
-    };
     let segments = record
         .get("segments")
         .and_then(Value::as_array)
@@ -1104,18 +1189,41 @@ pub fn rederive_with(
                 .collect::<Vec<_>>()
         })
         .unwrap_or_default();
-    let live = segments
-        .iter()
-        .filter(|key| segment_live(journal, day, stream, key))
-        .cloned()
-        .collect::<Vec<_>>();
-    if live.len() == segments.len() && !force {
+    let explicit_stream = effective_activity_stream(journal, day, record);
+    let named = if explicit_stream.is_none() {
+        if segments.is_empty() {
+            return Rederived::Unchanged;
+        }
+        let scanned = solstone_core_segment::NamedStreamActivitySegments::for_day(journal, day);
+        if !segments.iter().any(|key| scanned.keys.contains_key(key)) {
+            return Rederived::Unchanged;
+        }
+        Some(scanned)
+    } else {
+        None
+    };
+
+    let live: Vec<String> = match (explicit_stream, named.as_ref()) {
+        (Some(stream), _) => segments
+            .iter()
+            .filter(|key| segment_live(journal, day, stream, key))
+            .cloned()
+            .collect(),
+        (None, Some(scanned)) => segments
+            .iter()
+            .filter(|key| !scanned.key_removed(key))
+            .cloned()
+            .collect(),
+        (None, None) => return Rederived::Unchanged,
+    };
+    let narrowed = live.len() < segments.len();
+    if !narrowed && !force {
         return Rederived::Unchanged;
     }
     let mut next = record.clone();
     next.insert("segments".to_owned(), json!(live));
     if record.get("source").and_then(Value::as_str) == Some("user") {
-        return if live.len() == segments.len() {
+        return if !narrowed {
             Rederived::Unchanged
         } else {
             Rederived::Changed(next)
@@ -1124,6 +1232,8 @@ pub fn rederive_with(
     let facet = record
         .get("facet")
         .and_then(Value::as_str)
+        .filter(|value| !value.is_empty())
+        .or_else(|| facet.filter(|value| !value.is_empty()))
         .unwrap_or_default();
     let activity = record
         .get("activity")
@@ -1143,81 +1253,56 @@ pub fn rederive_with(
                 .and_then(|facets| facets.live_name_for_reference(name))
                 .is_some_and(|live| live == facet)
     };
-    let mut last: Option<(String, String)> = None;
-    let mut unread = false;
-    let mut names = Vec::<String>::new();
-    let mut seen = BTreeSet::<String>::new();
-    for key in &live {
-        let dir = live_segment_dir(journal, day, stream, key)
-            .unwrap_or_else(|| segment_dir(journal, day, stream, key));
-        let sense = match solstone_core_journal_io::durability::read_json_durable::<Value>(
-            solstone_core_journal_io::durability::ArtifactId::SegmentSense,
-            &dir.join("talents").join("sense.json"),
-        ) {
-            Ok(solstone_core_journal_io::durability::DurableRead::Present(sense)) => sense,
-            _ => {
-                unread = true;
-                continue;
-            }
-        };
-        if is_idle_sense(&sense)
-            || (!type_held && sense.get("content_type").and_then(Value::as_str) != Some(activity))
-        {
-            continue;
-        }
-        let Some(entry) = sense
-            .get("facets")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(Value::as_object)
-            .find(|entry| {
-                entry
-                    .get("facet")
-                    .and_then(Value::as_str)
-                    .is_some_and(is_record_facet)
-                    && entry.get("level").and_then(Value::as_str) != Some("low")
-            })
-        else {
-            continue;
-        };
-        let summary = sense
-            .get("activity_summary")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        let description = normalize_activity_description(
-            entry
-                .get("activity")
-                .and_then(Value::as_str)
-                .unwrap_or(summary),
-        );
-        let level = entry
-            .get("level")
-            .and_then(Value::as_str)
-            .filter(|level| *level == "high")
-            .unwrap_or("medium");
-        last = Some((description, level.to_owned()));
-        for name in sense
-            .get("entities")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(|entry| entry.get("name").and_then(Value::as_str))
-        {
-            if seen.insert(name.trim().to_lowercase()) {
-                names.push(name.to_owned());
+    let mut acc = SenseAccum {
+        last: None,
+        unread: named
+            .as_ref()
+            .is_some_and(|scanned| scanned.unreadable_stream),
+        names: Vec::new(),
+        seen: BTreeSet::new(),
+    };
+    match (explicit_stream, named.as_ref()) {
+        (Some(stream), _) => {
+            for key in &live {
+                let dir = live_segment_dir(journal, day, stream, key)
+                    .unwrap_or_else(|| segment_dir(journal, day, stream, key));
+                accumulate_sense_from_dir(&dir, activity, type_held, &is_record_facet, &mut acc);
             }
         }
+        (None, Some(scanned)) => {
+            for key in &live {
+                let Some(entry) = scanned.keys.get(key) else {
+                    // Absent-everywhere keys do not count as unreadable.
+                    continue;
+                };
+                if entry.unreadable {
+                    acc.unread = true;
+                }
+                for dir in &entry.live {
+                    accumulate_sense_from_dir(dir, activity, type_held, &is_record_facet, &mut acc);
+                }
+            }
+        }
+        (None, None) => {}
     }
     for field in TALENT_WRITTEN_FIELDS {
         if !activity_field_held(record, field) {
             next.remove(field);
         }
     }
-    let Some((description, level)) = last else {
-        // A Sense it couldn't read might have continued it: it stays, with
-        // only what its talents wrote dropped, never removed on a failed read.
-        return if unread && !live.is_empty() {
+    let Some((description, level)) = acc.last else {
+        // A Sense it couldn't read might have continued it: it stays, never
+        // removed on a failed read. When at least one segment was removed, drop
+        // unheld description and set explicit empty active_entities so words
+        // from the deleted segment never re-appear once its key leaves segments
+        // and readers do not fall back to scanning unrelated live streams.
+        return if acc.unread && !live.is_empty() {
+            if narrowed {
+                if !activity_field_held(record, "description") {
+                    next.remove("description");
+                }
+                next.insert("active_entities".to_owned(), json!([]));
+            }
             Rederived::Changed(next)
         } else {
             Rederived::Removed
@@ -1227,7 +1312,7 @@ pub fn rederive_with(
         next.insert("description".to_owned(), json!(description));
     }
     next.insert("level_avg".to_owned(), json!(level_value(&level)));
-    next.insert("active_entities".to_owned(), json!(names));
+    next.insert("active_entities".to_owned(), json!(acc.names));
     Rederived::Changed(next)
 }
 
@@ -2498,6 +2583,321 @@ mod tests {
             let mut legacy = record(&["140000_300"]);
             legacy.remove("stream");
             assert_eq!(rederive(root.path(), DAY, &legacy), Rederived::Unchanged);
+        }
+
+        #[test]
+        fn rederive_streamless_named_stream_cases() {
+            use crate::activity_state::rederive_with_facet;
+
+            let root = tempfile::tempdir().unwrap();
+            let day_dir = root.path().join("chronicle").join(DAY);
+            let write_seg = |stream: &str, dir: &str, body: Option<Value>| {
+                let path = day_dir.join(stream).join(dir);
+                fs::create_dir_all(path.join("talents")).unwrap();
+                if let Some(val) = body {
+                    fs::write(path.join("talents/sense.json"), val.to_string()).unwrap();
+                }
+            };
+            let trash_seg = |stream: &str, dir: &str| {
+                let path = day_dir.join(stream).join(dir);
+                let _ = fs::remove_dir_all(&path);
+                fs::create_dir_all(&path).unwrap();
+                fs::write(path.join("tombstone.json"), b"{}").unwrap();
+            };
+
+            // Disjoint multi-stream row: phone/090000_300 tombstoned, watch/090500_300_summary live.
+            trash_seg("phone", "090000_300");
+            write_seg(
+                "watch",
+                "090500_300_summary",
+                Some(json!({
+                    "density": "active",
+                    "content_type": "meeting",
+                    "activity_summary": "watch summary",
+                    "facets": [{"facet": "work", "level": "medium", "activity": "watch summary"}],
+                    "entities": [{"name": "Cat"}]
+                })),
+            );
+            let mut disjoint = record(&["090000_300", "090500_300"]);
+            disjoint.remove("stream");
+            disjoint.insert("title".into(), json!("Owner held title"));
+            disjoint.insert("description".into(), json!("phone secret description"));
+            disjoint.insert("level_avg".into(), json!(3.0));
+            disjoint.insert("active_entities".into(), json!(["Bob"]));
+            disjoint.insert(
+                "participation_said".into(),
+                json!([{"name": "Bob", "quote": "secret"}]),
+            );
+            disjoint.insert(
+                "edits".into(),
+                json!([{"actor": "owner:web", "fields": ["title"], "timestamp": "2026-11-10T10:00:00Z"}]),
+            );
+            let Rederived::Changed(next) = rederive(root.path(), DAY, &disjoint) else {
+                panic!("disjoint streamless row should narrow");
+            };
+            assert_eq!(next["segments"], json!(["090500_300"]));
+            assert_eq!(next["title"], json!("Owner held title"));
+            assert!(!next.contains_key("story"));
+            assert!(!next.contains_key("participation_said"));
+            assert_eq!(next["description"], json!("watch summary"));
+            assert_eq!(next["level_avg"], json!(0.5));
+            assert_eq!(next["active_entities"], json!(["Cat"]));
+
+            // Omitted "facet" inside JSON: None -> Removed; Some("work") -> Changed without injecting "facet".
+            let mut no_facet = disjoint.clone();
+            no_facet.remove("facet");
+            assert_eq!(
+                rederive_with_facet(root.path(), DAY, None, &no_facet, false),
+                Rederived::Removed
+            );
+            let Rederived::Changed(narrowed_no_facet) =
+                rederive_with_facet(root.path(), DAY, Some("work"), &no_facet, false)
+            else {
+                panic!("facet fallback should preserve narrowed row");
+            };
+            assert!(!narrowed_no_facet.contains_key("facet"));
+            assert_eq!(narrowed_no_facet["segments"], json!(["090500_300"]));
+            assert_eq!(narrowed_no_facet["description"], json!("watch summary"));
+
+            // Single-segment recover with omitted "facet".
+            let mut single_no_facet = record(&["090500_300"]);
+            single_no_facet.remove("stream");
+            single_no_facet.remove("facet");
+            assert_eq!(
+                rederive_with_facet(root.path(), DAY, None, &single_no_facet, true),
+                Rederived::Removed
+            );
+            let Rederived::Changed(recovered_no_facet) =
+                rederive_with_facet(root.path(), DAY, Some("work"), &single_no_facet, true)
+            else {
+                panic!("facet fallback should recover single-segment row");
+            };
+            assert!(!recovered_no_facet.contains_key("facet"));
+            assert_eq!(recovered_no_facet["description"], json!("watch summary"));
+
+            // Single-segment tombstoned system row -> Removed.
+            let mut single = record(&["090000_300"]);
+            single.remove("stream");
+            assert_eq!(rederive(root.path(), DAY, &single), Rederived::Removed);
+
+            // Colliding key (removed in phone, live in laptop) is dropped (union rule).
+            write_seg("laptop", "090000_300", Some(sense("laptop live", "Dan")));
+            assert_eq!(rederive(root.path(), DAY, &single), Rederived::Removed);
+
+            // [A_removed, M_nowhere] -> Removed (absent-everywhere key does not set unread).
+            let mut with_missing = record(&["090000_300", "235000_300"]);
+            with_missing.remove("stream");
+            assert_eq!(
+                rederive(root.path(), DAY, &with_missing),
+                Rederived::Removed
+            );
+
+            // Streamless source: "user" narrows segments to [] keeping owner words.
+            let mut user_rec = record(&["090000_300"]);
+            user_rec.remove("stream");
+            user_rec.insert("source".into(), json!("user"));
+            user_rec.insert("title".into(), json!("Owner note"));
+            let Rederived::Changed(user_next) = rederive(root.path(), DAY, &user_rec) else {
+                panic!("user record should narrow to []");
+            };
+            assert_eq!(user_next["segments"], json!([]));
+            assert_eq!(user_next["title"], json!("Owner note"));
+
+            // Unanchored legacy, empty segments, and excluded stream tombstone -> Unchanged.
+            let mut empty_segs = record(&[]);
+            empty_segs.remove("stream");
+            assert_eq!(
+                rederive(root.path(), DAY, &empty_segs),
+                Rederived::Unchanged
+            );
+            trash_seg("mcp.agent", "150000_300");
+            let mut excl = record(&["150000_300"]);
+            excl.remove("stream");
+            assert_eq!(rederive(root.path(), DAY, &excl), Rederived::Unchanged);
+
+            // Surviving colliding key: deterministic path order when both match.
+            trash_seg("phone", "085500_300");
+            write_seg("alpha", "091000_300", Some(sense("alpha desc", "Ann")));
+            write_seg("zeta", "091000_300", Some(sense("zeta desc", "Zoe")));
+            let mut both_match = record(&["085500_300", "091000_300"]);
+            both_match.remove("stream");
+            let Rederived::Changed(ordered) = rederive(root.path(), DAY, &both_match) else {
+                panic!("should rederive deterministically");
+            };
+            assert_eq!(ordered["description"], json!("zeta desc"));
+            assert_eq!(ordered["active_entities"], json!(["Ann", "Zoe"]));
+
+            // Surviving colliding key with one missing sense.json (unread) and one non-matching
+            // sense.json: strips unheld description (keeps held) and sets explicit active_entities: [].
+            write_seg(
+                "alpha",
+                "092000_300",
+                Some(json!({
+                    "density": "active",
+                    "content_type": "errand",
+                    "activity_summary": "unrelated",
+                    "facets": [{"facet": "personal", "level": "high", "activity": "unrelated"}],
+                    "entities": [{"name": "Unrelated"}]
+                })),
+            );
+            write_seg("zeta", "092000_300", None);
+            let mut unread_row = record(&["085500_300", "092000_300"]);
+            unread_row.remove("stream");
+            unread_row.insert("description".into(), json!("secret from 085500"));
+            unread_row.insert("active_entities".into(), json!(["Bob"]));
+            let Rederived::Changed(cleared) = rederive(root.path(), DAY, &unread_row) else {
+                panic!("unread colliding key must preserve row");
+            };
+            assert!(!cleared.contains_key("story"));
+            assert!(!cleared.contains_key("description"));
+            assert_eq!(cleared.get("active_entities"), Some(&json!([])));
+
+            let mut held_desc = unread_row.clone();
+            held_desc.insert(
+                "edits".into(),
+                json!([{"actor": "owner:web", "fields": ["description"], "timestamp": "2026-11-10T10:00:00Z"}]),
+            );
+            let Rederived::Changed(kept_desc) = rederive(root.path(), DAY, &held_desc) else {
+                panic!("held description must stay");
+            };
+            assert_eq!(kept_desc["description"], json!("secret from 085500"));
+            assert_eq!(kept_desc.get("active_entities"), Some(&json!([])));
+
+            // Explicit-stream narrowed row with unread sense.json also strips unheld description
+            // and writes explicit active_entities: [].
+            trash_seg("expstream", "100500_300");
+            write_seg("expstream", "100000_300", None);
+            write_seg(
+                "expstream",
+                "101000_300",
+                Some(json!({
+                    "density": "active",
+                    "content_type": "errand",
+                    "activity_summary": "other",
+                    "facets": [{"facet": "personal", "level": "high", "activity": "other"}],
+                    "entities": [{"name": "Other"}]
+                })),
+            );
+            let mut exp_narrow = record(&["100000_300", "100500_300"]);
+            exp_narrow.insert("stream".into(), json!("expstream"));
+            exp_narrow.insert("description".into(), json!("deleted secret"));
+            exp_narrow.insert("active_entities".into(), json!(["Bob"]));
+            let Rederived::Changed(exp_cleared) = rederive(root.path(), DAY, &exp_narrow) else {
+                panic!("explicit unread narrowed row");
+            };
+            assert!(!exp_cleared.contains_key("description"));
+            assert_eq!(exp_cleared.get("active_entities"), Some(&json!([])));
+
+            // Partial recover (force = true, live.len() < segments.len()) on [A, B, C] where B is
+            // still tombstoned: proves gate is `live.len() < segments.len()`, NOT `!force`.
+            for is_streamless in [true, false] {
+                for init_entities in [Some(json!(["Bob"])), Some(Value::Null), None] {
+                    let mut row = record(&["100000_300", "100500_300", "101000_300"]);
+                    if is_streamless {
+                        row.remove("stream");
+                    } else {
+                        row.insert("stream".into(), json!("expstream"));
+                    }
+                    row.insert("description".into(), json!("deleted secret"));
+                    match init_entities {
+                        Some(v) => {
+                            row.insert("active_entities".into(), v);
+                        }
+                        None => {
+                            row.remove("active_entities");
+                        }
+                    }
+                    let Rederived::Changed(out) =
+                        rederive_with_facet(root.path(), DAY, Some("work"), &row, true)
+                    else {
+                        panic!("partial recover should stay Changed");
+                    };
+                    assert_eq!(out["segments"], json!(["100000_300", "101000_300"]));
+                    assert!(!out.contains_key("description"));
+                    assert_eq!(out.get("active_entities"), Some(&json!([])));
+                }
+            }
+
+            // Full recover (force = true, live.len() == segments.len()) with unreadable sense.json
+            // preserves pre-delete description and active_entities.
+            for is_streamless in [true, false] {
+                let mut full_rec = record(&["100000_300"]);
+                if is_streamless {
+                    full_rec.remove("stream");
+                } else {
+                    full_rec.insert("stream".into(), json!("expstream"));
+                }
+                full_rec.insert("description".into(), json!("kept description"));
+                full_rec.insert("active_entities".into(), json!(["Ann"]));
+                let Rederived::Changed(out) =
+                    rederive_with_facet(root.path(), DAY, Some("work"), &full_rec, true)
+                else {
+                    panic!("full recover should return Changed");
+                };
+                assert_eq!(out["description"], json!("kept description"));
+                assert_eq!(out["active_entities"], json!(["Ann"]));
+            }
+        }
+
+        #[cfg(unix)]
+        #[test]
+        fn rederive_streamless_unreadable_sibling_stream() {
+            use std::io::Write;
+            use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+            struct RestoreMode(std::path::PathBuf, u32);
+            impl Drop for RestoreMode {
+                fn drop(&mut self) {
+                    let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(self.1));
+                }
+            }
+
+            let root = tempfile::tempdir().unwrap();
+            let probe = root.path().join("uid_probe");
+            fs::write(&probe, b"").unwrap();
+            if fs::metadata(&probe).unwrap().uid() == 0 {
+                let _ = writeln!(
+                    std::io::stderr(),
+                    "skipping chmod 000 assertions in rederive_streamless_unreadable_sibling_stream: running as uid 0"
+                );
+                return;
+            }
+            let day_dir = root.path().join("chronicle").join(DAY);
+            fs::create_dir_all(day_dir.join("phone/090000_300")).unwrap();
+            fs::write(day_dir.join("phone/090000_300/tombstone.json"), b"{}").unwrap();
+            fs::create_dir_all(day_dir.join("watch/090500_300/talents")).unwrap();
+            fs::write(
+                day_dir.join("watch/090500_300/talents/sense.json"),
+                json!({
+                    "density": "active",
+                    "content_type": "errand",
+                    "activity_summary": "other",
+                    "facets": [{"facet": "personal", "level": "high", "activity": "other"}],
+                    "entities": [{"name": "Other"}]
+                })
+                .to_string(),
+            )
+            .unwrap();
+            let locked = day_dir.join("tablet");
+            fs::create_dir_all(&locked).unwrap();
+            fs::set_permissions(&locked, fs::Permissions::from_mode(0o000)).unwrap();
+            let _guard = RestoreMode(locked, 0o755);
+
+            let mut multi = record(&["090000_300", "090500_300"]);
+            multi.remove("stream");
+            multi.insert("description".into(), json!("secret phone desc"));
+            multi.insert("active_entities".into(), json!(["Bob"]));
+            let Rederived::Changed(out) = rederive(root.path(), DAY, &multi) else {
+                panic!("surviving row must not be deleted when sibling stream is unreadable");
+            };
+            assert_eq!(out["segments"], json!(["090500_300"]));
+            assert!(!out.contains_key("story"));
+            assert!(!out.contains_key("description"));
+            assert_eq!(out.get("active_entities"), Some(&json!([])));
+
+            let mut single = record(&["090000_300"]);
+            single.remove("stream");
+            assert_eq!(rederive(root.path(), DAY, &single), Rederived::Removed);
         }
     }
 }

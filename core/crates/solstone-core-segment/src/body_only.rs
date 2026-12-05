@@ -21,13 +21,13 @@ use solstone_core_journal_io::{PathOrDay, Segment, is_incidental_file_name, iter
 
 use crate::calendar::is_calendar_segment;
 
-const STREAM_MARKER: &str = "stream.json";
+pub(crate) const STREAM_MARKER: &str = "stream.json";
 const TOMBSTONE: &str = "tombstone.json";
-const TALENTS: &str = "talents";
+pub(crate) const TALENTS: &str = "talents";
 const FACETS: &str = "facets.json";
-const TRANSACTION_TRANSCRIPT_FILE: &str = "transaction_transcript.md";
-const IMPORT_KIND_FILE: &str = "import_kind.json";
-const EVENTS_FILE: &str = "events.jsonl";
+pub(crate) const TRANSACTION_TRANSCRIPT_FILE: &str = "transaction_transcript.md";
+pub(crate) const IMPORT_KIND_FILE: &str = "import_kind.json";
+pub(crate) const EVENTS_FILE: &str = "events.jsonl";
 
 /// One import's own rows, split out of a window it shares while the trash
 /// moves them (`body.<import>.jsonl`). In passing, never content of its own.

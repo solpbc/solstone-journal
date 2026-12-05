@@ -397,6 +397,7 @@ fn load_digest_activities(
     let mut activities = Vec::new();
     let calendar = solstone_core_facets::calendar_on_day(&context.journal, day);
     let hidden_entities = solstone_core_entity::hidden_participation_entity_ids(&context.journal);
+    let mut gone_segments = solstone_core_segment::GoneSegments::new(&context.journal, day);
     for (facet_idx, (facet, title)) in facets.iter().enumerate() {
         match load_activity_records(&context.journal, facet, day, false) {
             Ok(records) => {
@@ -432,13 +433,7 @@ fn load_digest_activities(
                 for record in records
                     .into_iter()
                     .filter(|record| !solstone_core_format::content::is_strava_reading(record))
-                    .filter(|record| {
-                        !solstone_core_segment::record_names_gone_segment(
-                            &context.journal,
-                            day,
-                            record,
-                        )
-                    })
+                    .filter(|record| !gone_segments.record_names_gone_segment(record))
                 {
                     let id = match record
                         .get("id")
@@ -2052,5 +2047,57 @@ mod tests {
         let part = render_digest_activity(&act(None, true, true), false);
         assert!(part.contains("\n- part of it was a recording or video you watched"));
         assert!(!render_digest_activity(&act(None, false, false), false).contains("recording"));
+    }
+
+    #[test]
+    fn morning_briefing_omits_streamless_named_stream_tombstoned_activity_and_keeps_live_sibling() {
+        let root = tempfile::tempdir().unwrap();
+        let day = "20261019";
+        fs::create_dir_all(
+            root.path()
+                .join(format!("chronicle/{day}/phone/090000_300")),
+        )
+        .unwrap();
+        fs::create_dir_all(
+            root.path()
+                .join(format!("chronicle/{day}/phone/090500_300")),
+        )
+        .unwrap();
+        fs::write(
+            root.path()
+                .join(format!("chronicle/{day}/phone/090500_300/tombstone.json")),
+            b"{}",
+        )
+        .unwrap();
+        let facet = root.path().join("facets/work");
+        fs::create_dir_all(facet.join("activities")).unwrap();
+        fs::write(facet.join("facet.json"), r#"{"title":"Work"}"#).unwrap();
+        let kept = json!({
+            "id": "act_kept",
+            "title": "Surviving Streamless Title",
+            "segments": ["090000_300"],
+            "story": {"body": "Surviving story body"}
+        });
+        let gone = json!({
+            "id": "act_gone",
+            "title": "Deleted Streamless Secret",
+            "segments": ["090000_300", "090500_300"],
+            "story": {"body": "Deleted secret body"}
+        });
+        fs::write(
+            facet.join(format!("activities/{day}.jsonl")),
+            format!("{kept}\n{gone}\n"),
+        )
+        .unwrap();
+
+        let context = ExecutionContext {
+            journal: root.path().to_owned(),
+        };
+        let date = jiff::civil::date(2026, 10, 19);
+        let values = build_packet(day, date, "test", &context).unwrap();
+        let digest = values["activity_digest"].as_str().unwrap();
+        assert!(digest.contains("Surviving Streamless Title"), "{digest}");
+        assert!(!digest.contains("Deleted Streamless Secret"), "{digest}");
+        assert!(!digest.contains("Deleted secret body"), "{digest}");
     }
 }

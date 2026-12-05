@@ -1259,31 +1259,571 @@ pub fn effective_activity_stream<'a>(
     resolves_under_default.then_some(DEFAULT_STREAM)
 }
 
+const MCP_AUDIT_STREAM: &str = "mcp.agent";
+const AGENT_MEMORY_STREAM_PREFIX: &str = "agent-memory-";
+const SENSE_FILE: &str = "sense.json";
+
+/// Plain single path component, admitting legacy ASCII-uppercase stream names.
+fn is_plain_component(value: &str) -> bool {
+    !value.is_empty()
+        && !matches!(value, "." | "..")
+        && !value.starts_with('.')
+        && !value.contains('/')
+        && !value.contains('\\')
+}
+
+/// Whether `stream` names a named chronicle stream whose segments can produce
+/// activity records. Excludes non-stream day directories, `_default`, direct
+/// segment directories, agent-memory streams, MCP audit streams, body-data
+/// streams, and calendar streams. Missing or unreadable stream records fall
+/// through to `true` (fail-safe for deletion).
+#[must_use]
+pub fn is_activity_producing_named_stream(journal: &Path, stream: &str) -> bool {
+    use solstone_core_format::content::body_records::BODY_RECORD_STREAMS;
+    use solstone_core_format::content::strava_body::STRAVA_STREAM;
+
+    if !is_plain_component(stream)
+        || matches!(
+            stream,
+            DEFAULT_STREAM | "health" | "talents" | MCP_AUDIT_STREAM
+        )
+        || solstone_core_format::segment::segment_key(stream).is_some()
+        || stream == STRAVA_STREAM
+        || BODY_RECORD_STREAMS.contains(&stream)
+        || stream.starts_with(AGENT_MEMORY_STREAM_PREFIX)
+    {
+        return false;
+    }
+    if is_safe_stream_component(stream)
+        && matches!(
+            crate::stream_record::read_typed_stream_record(&crate::stream_record::stream_record_path(
+                journal, stream,
+            )),
+            Ok(Some(record)) if record.kind == crate::device::Kind::AgentMemory.compat_label()
+        )
+    {
+        return false;
+    }
+    !crate::is_calendar_stream(journal, stream)
+}
+
+fn trailing_named_segment_coords(dir: &Path) -> Option<(&str, &str, &str)> {
+    let raw_seg = dir.file_name()?.to_str()?;
+    let seg = raw_seg.strip_prefix(STAGED_PREFIX).unwrap_or(raw_seg);
+    let stream_dir = dir.parent()?;
+    let stream = stream_dir.file_name()?.to_str()?;
+    let day = stream_dir.parent()?.file_name()?.to_str()?;
+    (is_plain_component(day) && is_plain_component(stream) && is_plain_component(seg))
+        .then_some((day, stream, seg))
+}
+
+fn parse_strict_tombstone_manifest<'a>(
+    body: &'a serde_json::Value,
+    day: &str,
+    stream: &str,
+    seg: &str,
+) -> Option<Vec<Vec<&'a str>>> {
+    let manifest = body.get("manifest")?.as_array()?;
+    let mut rels = Vec::with_capacity(manifest.len());
+    for entry in manifest {
+        let raw = entry.as_str()?;
+        if raw.contains('\\') {
+            return None;
+        }
+        let parts: Vec<&str> = raw.split('/').collect();
+        if parts
+            .iter()
+            .any(|part| part.is_empty() || matches!(*part, "." | ".."))
+        {
+            return None;
+        }
+        let ["chronicle", p_day, p_stream, p_seg, rest @ ..] = parts.as_slice() else {
+            return None;
+        };
+        if rest.is_empty() || *p_day != day || *p_stream != stream || *p_seg != seg {
+            return None;
+        }
+        rels.push(rest.to_vec());
+    }
+    Some(rels)
+}
+
+fn is_folder_reserved_or_incidental(name: &OsStr) -> bool {
+    name.to_str()
+        .is_some_and(|s| crate::content_name::is_reserved_name(s) || s.ends_with(".lock"))
+        || solstone_core_journal_io::is_incidental_file_name(name)
+}
+
+/// Whether `dir` is provably a non-activity named segment directory (live,
+/// staged, or tombstoned): deterministic transaction records, a discarded
+/// library-photo receipt under `photos`, or an activity-only watched-folder
+/// segment. Symlinks, non-regular files (such as FIFOs or directories standing
+/// in for metadata files), malformed/minimal tombstones, mismatched prefixes,
+/// and I/O errors all return `false` (fail-safe for deletion).
+fn is_non_activity_named_segment_dir(dir: &Path) -> bool {
+    use solstone_core_format::content::LIBRARY_PHOTO_RESULT;
+    use solstone_core_format::folder::FOLDER_ACTIVITY_FILE;
+    use solstone_core_journal_io::is_incidental_file_name;
+
+    use crate::body_only::{
+        EVENTS_FILE, IMPORT_KIND_FILE, STREAM_MARKER, TALENTS, TRANSACTION_TRANSCRIPT_FILE,
+    };
+
+    let Ok(dir_meta) = std::fs::symlink_metadata(dir) else {
+        return false;
+    };
+    if !dir_meta.file_type().is_dir() {
+        return false;
+    }
+    let Some((day, stream, seg)) = trailing_named_segment_coords(dir) else {
+        return false;
+    };
+    let Ok(read_dir) = std::fs::read_dir(dir) else {
+        return false;
+    };
+    let mut entries = Vec::new();
+    for entry in read_dir {
+        let Ok(entry) = entry else {
+            return false;
+        };
+        let Ok(file_type) = entry.file_type() else {
+            return false;
+        };
+        if file_type.is_symlink() {
+            return false;
+        }
+        entries.push((entry.file_name(), file_type));
+    }
+
+    if entries
+        .iter()
+        .any(|(name, _)| name == OsStr::new(TOMBSTONE_NAME))
+    {
+        // Every entry beside tombstone.json must be a regular file (no dirs,
+        // symlinks, or FIFOs/special files).
+        if !entries.iter().all(|(_, file_type)| file_type.is_file()) {
+            return false;
+        }
+        let Ok(bytes) = std::fs::read(dir.join(TOMBSTONE_NAME)) else {
+            return false;
+        };
+        let Ok(body) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+            return false;
+        };
+        let Some(rels) = parse_strict_tombstone_manifest(&body, day, stream, seg) else {
+            return false;
+        };
+        let other_names = |allowed: fn(&OsStr) -> bool| {
+            entries
+                .iter()
+                .filter(|(name, _)| name != OsStr::new(TOMBSTONE_NAME))
+                .all(|(name, _)| allowed(name))
+        };
+
+        // 1. Transactions tombstone (opaque "talents" is intentionally rejected).
+        let is_tx_sidecar = |name: &OsStr| {
+            matches!(
+                name.to_str(),
+                Some(STREAM_MARKER | IMPORT_KIND_FILE | EVENTS_FILE)
+            ) || is_incidental_file_name(name)
+        };
+        if other_names(is_tx_sidecar) {
+            let mut has_tx = false;
+            let all_tx = rels.iter().all(|rel| match rel.as_slice() {
+                [file] if *file == TRANSACTION_TRANSCRIPT_FILE => {
+                    has_tx = true;
+                    true
+                }
+                [file] => is_tx_sidecar(OsStr::new(file)),
+                _ => false,
+            });
+            if has_tx && all_tx {
+                return true;
+            }
+        }
+
+        // 2. Discarded library-photo receipt tombstone under literal `photos`.
+        let is_photo_sidecar = |name: &OsStr| {
+            matches!(name.to_str(), Some(STREAM_MARKER | EVENTS_FILE))
+                || is_incidental_file_name(name)
+        };
+        if stream == crate::PHOTOS_SOURCE && other_names(is_photo_sidecar) {
+            let mut has_result = false;
+            let all_photo = rels.iter().all(|rel| match rel.as_slice() {
+                [file] if *file == LIBRARY_PHOTO_RESULT => {
+                    has_result = true;
+                    true
+                }
+                [file] => is_photo_sidecar(OsStr::new(file)),
+                _ => false,
+            });
+            if has_result && all_photo {
+                return true;
+            }
+        }
+
+        // 3. Activity-only watched-folder tombstone.
+        if other_names(is_folder_reserved_or_incidental) {
+            let mut has_folder_activity = false;
+            let all_folder = rels.iter().all(|rel| match rel.as_slice() {
+                [parent, file] if *parent == TALENTS && *file == FOLDER_ACTIVITY_FILE => {
+                    has_folder_activity = true;
+                    true
+                }
+                [parent, file] if *parent == TALENTS && *file == SENSE_FILE => false,
+                [file] => is_folder_reserved_or_incidental(OsStr::new(file)),
+                _ => true,
+            });
+            if has_folder_activity && all_folder {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    // Live or staged directory (already verified free of top-level symlinks).
+    for (name, file_type) in &entries {
+        if (name == OsStr::new(TRANSACTION_TRANSCRIPT_FILE)
+            || name == OsStr::new(LIBRARY_PHOTO_RESULT))
+            && !file_type.is_file()
+        {
+            return false;
+        }
+        if name == OsStr::new(TALENTS) {
+            if !file_type.is_dir() {
+                return false;
+            }
+            let Ok(talent_entries) = std::fs::read_dir(dir.join(TALENTS)) else {
+                return false;
+            };
+            for talent in talent_entries {
+                let Ok(talent) = talent else {
+                    return false;
+                };
+                let Ok(tft) = talent.file_type() else {
+                    return false;
+                };
+                let tname = talent.file_name();
+                if tft.is_symlink()
+                    || tname == OsStr::new(SENSE_FILE)
+                    || (tname == OsStr::new(FOLDER_ACTIVITY_FILE) && !tft.is_file())
+                {
+                    return false;
+                }
+            }
+        }
+    }
+
+    crate::is_transactions_dir(dir)
+        || crate::is_discarded_photo_only_dir(dir)
+        || crate::is_activity_only_folder_dir(dir)
+}
+
+/// Classification of one named-stream segment location for streamless activity
+/// deletion propagation and read-side hiding.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum NamedSegmentState {
+    /// Live activity-producing segment directory.
+    Live,
+    /// Deleted, staged for removal, or occupied by an owner-deletion marker.
+    Removed,
+    /// Excluded stream or provably non-activity segment directory.
+    Excluded,
+    /// No directory or deletion marker exists (includes unmarked symlinks and plain files).
+    Absent,
+}
+
+/// Classify a single named-stream segment location (`chronicle/<day>/<stream>/<dir_name>`
+/// and its sibling `.removing_<dir_name>`). Inspects `.removing_<dir_name>` first so a
+/// concurrent staged or occupied marker is never masked by a non-activity `tombstone.json`
+/// or live non-activity directory.
+pub fn classify_named_segment_state(
+    journal: &Path,
+    day: &str,
+    stream: &str,
+    dir_name: &str,
+) -> Result<NamedSegmentState, SegmentError> {
+    if !is_plain_component(day) || !is_plain_component(dir_name) {
+        return Ok(NamedSegmentState::Absent);
+    }
+    if !is_activity_producing_named_stream(journal, stream) {
+        return Ok(NamedSegmentState::Excluded);
+    }
+    let stream_dir = journal.join("chronicle").join(day).join(stream);
+    let mut staged_name = OsString::from(STAGED_PREFIX);
+    staged_name.push(dir_name);
+    let staged = stream_dir.join(staged_name);
+    let staged_excluded = match std::fs::symlink_metadata(&staged) {
+        Ok(meta) if meta.file_type().is_dir() => {
+            if is_non_activity_named_segment_dir(&staged) {
+                true
+            } else {
+                return Ok(NamedSegmentState::Removed);
+            }
+        }
+        Ok(_) => return Ok(NamedSegmentState::Removed),
+        Err(source) if source.kind() == io::ErrorKind::NotFound => false,
+        Err(source) => {
+            return Err(SegmentError::Io {
+                path: staged,
+                source,
+            });
+        }
+    };
+
+    let path = stream_dir.join(dir_name);
+    match std::fs::symlink_metadata(&path) {
+        Ok(meta) if meta.file_type().is_dir() => {
+            let tombstone = path.join(TOMBSTONE_NAME);
+            match std::fs::symlink_metadata(&tombstone) {
+                Ok(tm) if tm.file_type().is_symlink() => Ok(NamedSegmentState::Removed),
+                Ok(_) => {
+                    if is_non_activity_named_segment_dir(&path) {
+                        Ok(NamedSegmentState::Excluded)
+                    } else {
+                        Ok(NamedSegmentState::Removed)
+                    }
+                }
+                Err(source) if source.kind() == io::ErrorKind::NotFound => {
+                    if is_non_activity_named_segment_dir(&path) {
+                        Ok(NamedSegmentState::Excluded)
+                    } else {
+                        Ok(NamedSegmentState::Live)
+                    }
+                }
+                Err(source) => Err(SegmentError::Io {
+                    path: tombstone,
+                    source,
+                }),
+            }
+        }
+        Ok(_) => Ok(if staged_excluded {
+            NamedSegmentState::Excluded
+        } else {
+            NamedSegmentState::Absent
+        }),
+        Err(source) if source.kind() == io::ErrorKind::NotFound => Ok(if staged_excluded {
+            NamedSegmentState::Excluded
+        } else {
+            NamedSegmentState::Absent
+        }),
+        Err(source) => Err(SegmentError::Io { path, source }),
+    }
+}
+
+/// Whether `dir/tombstone.json` is a regular file (never a symlink or FIFO)
+/// whose `"cid"` field equals `cid`.
+#[must_use]
+pub fn tombstone_matches_cid(dir: &Path, cid: &str) -> bool {
+    let tombstone = dir.join(TOMBSTONE_NAME);
+    let Ok(meta) = std::fs::symlink_metadata(&tombstone) else {
+        return false;
+    };
+    if !meta.file_type().is_file() {
+        return false;
+    }
+    std::fs::read(&tombstone)
+        .ok()
+        .and_then(|bytes| serde_json::from_slice::<serde_json::Value>(&bytes).ok())
+        .is_some_and(|body| body.get("cid").and_then(serde_json::Value::as_str) == Some(cid))
+}
+
+/// Aggregated state for one segment key across all activity-producing named
+/// streams of a chronicle day.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct NamedKeyDirs {
+    /// Live activity-producing segment directories for this key, sorted by path.
+    pub live: Vec<PathBuf>,
+    /// True if any activity-producing named stream holds a removed, staged, or
+    /// occupied marker for this key.
+    pub removed: bool,
+    /// True if inspecting an entry for this key failed with an I/O error.
+    pub unreadable: bool,
+}
+
+/// Per-key index of activity-producing named-stream segments on one day.
+#[derive(Clone, Debug, Default, Eq, PartialEq)]
+pub struct NamedStreamActivitySegments {
+    pub keys: std::collections::BTreeMap<String, NamedKeyDirs>,
+    /// True when the day directory or any admitted named stream directory (or
+    /// an entry name/type inside it) could not be read.
+    pub unreadable_stream: bool,
+}
+
+impl NamedStreamActivitySegments {
+    /// Scan all activity-producing named streams under `chronicle/<day>`.
+    #[must_use]
+    pub fn for_day(journal: &Path, day: &str) -> Self {
+        use std::collections::BTreeSet;
+
+        let mut index = Self::default();
+        if !is_plain_component(day) {
+            return index;
+        }
+        let day_dir = journal.join("chronicle").join(day);
+        let day_entries = match std::fs::read_dir(&day_dir) {
+            Ok(entries) => entries,
+            Err(error) if error.kind() == io::ErrorKind::NotFound => return index,
+            Err(_) => {
+                index.unreadable_stream = true;
+                return index;
+            }
+        };
+        let mut streams = BTreeSet::new();
+        for entry in day_entries {
+            let Ok(entry) = entry else {
+                index.unreadable_stream = true;
+                continue;
+            };
+            let Ok(file_type) = entry.file_type() else {
+                index.unreadable_stream = true;
+                continue;
+            };
+            // Does not follow symlinks: symlinked stream entries are skipped.
+            if !file_type.is_dir() {
+                continue;
+            }
+            let file_name = entry.file_name();
+            let Some(stream_name) = file_name.to_str() else {
+                index.unreadable_stream = true;
+                continue;
+            };
+            if is_activity_producing_named_stream(journal, stream_name) {
+                streams.insert(stream_name.to_owned());
+            }
+        }
+
+        for stream in streams {
+            let stream_dir = day_dir.join(&stream);
+            let entries = match std::fs::read_dir(&stream_dir) {
+                Ok(entries) => entries,
+                Err(error) if error.kind() == io::ErrorKind::NotFound => continue,
+                Err(_) => {
+                    index.unreadable_stream = true;
+                    continue;
+                }
+            };
+            let mut dir_names = BTreeSet::new();
+            for entry in entries {
+                let Ok(entry) = entry else {
+                    index.unreadable_stream = true;
+                    continue;
+                };
+                let file_name = entry.file_name();
+                let Some(name) = file_name.to_str() else {
+                    index.unreadable_stream = true;
+                    continue;
+                };
+                let base = name.strip_prefix(STAGED_PREFIX).unwrap_or(name);
+                if solstone_core_format::segment::segment_key(base).is_some() {
+                    dir_names.insert(base.to_owned());
+                }
+            }
+            for dir_name in dir_names {
+                let Some(key) = solstone_core_format::segment::segment_key(&dir_name) else {
+                    continue;
+                };
+                match classify_named_segment_state(journal, day, &stream, &dir_name) {
+                    Ok(NamedSegmentState::Live) => {
+                        index
+                            .keys
+                            .entry(key)
+                            .or_default()
+                            .live
+                            .push(stream_dir.join(&dir_name));
+                    }
+                    Ok(NamedSegmentState::Removed) => {
+                        index.keys.entry(key).or_default().removed = true;
+                    }
+                    Ok(NamedSegmentState::Excluded | NamedSegmentState::Absent) => {}
+                    Err(_) => {
+                        index.keys.entry(key).or_default().unreadable = true;
+                    }
+                }
+            }
+        }
+        for dirs in index.keys.values_mut() {
+            dirs.live.sort();
+        }
+        index
+    }
+
+    /// Whether `key` is removed, staged, or occupied in any activity-producing
+    /// named stream on this day.
+    #[must_use]
+    pub fn key_removed(&self, key: &str) -> bool {
+        self.keys.get(key).is_some_and(|entry| entry.removed)
+    }
+}
+
+/// Day-scoped lazy cache for [`record_names_gone_segment`]. Avoids scanning
+/// named streams when every activity row on the day carries an explicit stream
+/// or resolves under `_default`.
+pub struct GoneSegments<'a> {
+    journal: &'a Path,
+    day: &'a str,
+    named: Option<NamedStreamActivitySegments>,
+}
+
+impl<'a> GoneSegments<'a> {
+    #[must_use]
+    pub fn new(journal: &'a Path, day: &'a str) -> Self {
+        Self {
+            journal,
+            day,
+            named: None,
+        }
+    }
+
+    /// Whether `record` names a segment that went to the trash.
+    pub fn record_names_gone_segment(
+        &mut self,
+        record: &serde_json::Map<String, serde_json::Value>,
+    ) -> bool {
+        use serde_json::Value;
+
+        if solstone_core_format::content::is_body_record(record)
+            || solstone_core_format::content::is_strava_reading(record)
+        {
+            return false;
+        }
+        if let Some(stream) = effective_activity_stream(self.journal, self.day, record) {
+            return record
+                .get("segments")
+                .and_then(Value::as_array)
+                .into_iter()
+                .flatten()
+                .filter_map(Value::as_str)
+                .any(|key| !segment_live(self.journal, self.day, stream, key));
+        }
+        let Some(segments) = record.get("segments").and_then(Value::as_array) else {
+            return false;
+        };
+        if !segments.iter().any(|value| value.as_str().is_some()) {
+            return false;
+        }
+        let named = self
+            .named
+            .get_or_insert_with(|| NamedStreamActivitySegments::for_day(self.journal, self.day));
+        segments
+            .iter()
+            .filter_map(Value::as_str)
+            .any(|key| named.key_removed(key))
+    }
+}
+
 /// Whether an activity record names a segment that is no longer in the
 /// journal: what it says was made, in part, from a recording that went to the
-/// trash. A body record is its body data's own to decide, and a streamless
-/// record whose segments do not live under the default stream is never matched.
+/// trash. A body record is its body data's own to decide. A streamless record
+/// whose segments live under named streams rather than `_default` matches when
+/// any referenced key has a removed copy in an activity-producing named stream.
 pub fn record_names_gone_segment(
     journal: &std::path::Path,
     day: &str,
     record: &serde_json::Map<String, serde_json::Value>,
 ) -> bool {
-    use serde_json::Value;
-    if solstone_core_format::content::is_body_record(record)
-        || solstone_core_format::content::is_strava_reading(record)
-    {
-        return false;
-    }
-    let Some(stream) = effective_activity_stream(journal, day, record) else {
-        return false;
-    };
-    record
-        .get("segments")
-        .and_then(Value::as_array)
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .any(|key| !segment_live(journal, day, stream, key))
+    GoneSegments::new(journal, day).record_names_gone_segment(record)
 }
 
 #[cfg(test)]
@@ -1363,5 +1903,796 @@ mod effective_stream_tests {
             "segments": ["090000_300"]
         }));
         assert_eq!(effective_activity_stream(root.path(), DAY, &body), None);
+    }
+
+    #[test]
+    fn streamless_named_stream_positive_cases() {
+        let root = TempDir::new();
+        let day_dir = root.path().join("chronicle").join(DAY);
+        let write_file = |rel: &str, bytes: &[u8]| {
+            let p = root.path().join(rel);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, bytes).unwrap();
+        };
+
+        // 1. Minimal tombstone under phone.
+        write_file(
+            &format!("chronicle/{DAY}/phone/090000_300/tombstone.json"),
+            b"{}",
+        );
+        // 2. Live segment alongside tombstoned second segment.
+        write_file(
+            &format!("chronicle/{DAY}/phone/085500_300/audio.flac"),
+            b"live",
+        );
+        // 3. Tombstoned suffixed segment.
+        write_file(
+            &format!("chronicle/{DAY}/phone/091000_300_summary/tombstone.json"),
+            b"{}",
+        );
+        // 4a. Staged removal with original absent.
+        write_file(
+            &format!("chronicle/{DAY}/phone/.removing_090500_300/audio.flac"),
+            b"gone",
+        );
+        // 4b. Staged activity removal beside live non-activity transaction dir.
+        write_file(
+            &format!("chronicle/{DAY}/phone/091500_300/transaction_transcript.md"),
+            b"tx",
+        );
+        write_file(
+            &format!("chronicle/{DAY}/phone/.removing_091500_300/audio.flac"),
+            b"gone",
+        );
+        // 4c. Activity staged removal beside valid non-activity tombstone.
+        let photo_manifest = |seg: &str| {
+            json!({
+                "manifest": [
+                    format!("chronicle/{DAY}/photos/{seg}/{}", solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+                    format!("chronicle/{DAY}/photos/{seg}/stream.json"),
+                ]
+            })
+            .to_string()
+        };
+        write_file(
+            &format!("chronicle/{DAY}/photos/092000_300/tombstone.json"),
+            photo_manifest("092000_300").as_bytes(),
+        );
+        write_file(
+            &format!("chronicle/{DAY}/photos/.removing_092000_300/original.jpg"),
+            b"jpg",
+        );
+        // 4d. Occupied non-dir staged marker beside valid non-activity tombstone.
+        write_file(
+            &format!("chronicle/{DAY}/photos/092500_300/tombstone.json"),
+            photo_manifest("092500_300").as_bytes(),
+        );
+        write_file(
+            &format!("chronicle/{DAY}/photos/.removing_092500_300"),
+            b"marker",
+        );
+        // 4e. Non-activity staged removal beside valid non-activity tombstone -> Excluded.
+        write_file(
+            &format!("chronicle/{DAY}/photos/093000_300/tombstone.json"),
+            photo_manifest("093000_300").as_bytes(),
+        );
+        write_file(
+            &format!(
+                "chronicle/{DAY}/photos/.removing_093000_300/{}",
+                solstone_core_format::content::LIBRARY_PHOTO_RESULT
+            ),
+            br#"{"status":"left_out"}"#,
+        );
+        // 6. Colliding key: removed in phone, live in laptop.
+        write_file(
+            &format!("chronicle/{DAY}/laptop/090000_300/audio.flac"),
+            b"live",
+        );
+        // 7. Legacy ASCII-uppercase named stream.
+        write_file(
+            &format!("chronicle/{DAY}/Phone/094000_300/tombstone.json"),
+            b"{}",
+        );
+        // 8. Tombstoned import.audio and import.obsidian.
+        write_file(
+            &format!("chronicle/{DAY}/import.audio/094500_300/tombstone.json"),
+            b"{}",
+        );
+        write_file(
+            &format!("chronicle/{DAY}/import.obsidian/095000_300/tombstone.json"),
+            b"{}",
+        );
+        // 9. Malformed streams/<name>.json falls through to activity-producing.
+        write_file("streams/broken_meta.json", b"{not-json");
+        write_file(
+            &format!("chronicle/{DAY}/broken_meta/095500_300/tombstone.json"),
+            b"{}",
+        );
+        assert!(day_dir.is_dir());
+
+        let mut gone = GoneSegments::new(root.path(), DAY);
+        for segs in [
+            vec!["090000_300"],
+            vec!["085500_300", "090000_300"],
+            vec!["091000_300"],
+            vec!["090500_300"],
+            vec!["091500_300"],
+            vec!["092000_300"],
+            vec!["092500_300"],
+            vec!["094000_300"],
+            vec!["094500_300"],
+            vec!["095000_300"],
+            vec!["095500_300"],
+        ] {
+            let omitted = record(json!({"id": "x", "segments": segs}));
+            let empty_stream = record(json!({"id": "x", "stream": "", "segments": segs}));
+            assert!(
+                gone.record_names_gone_segment(&omitted),
+                "expected omitted stream gone for {segs:?}"
+            );
+            assert!(
+                gone.record_names_gone_segment(&empty_stream),
+                "expected empty stream gone for {segs:?}"
+            );
+            assert!(record_names_gone_segment(root.path(), DAY, &omitted));
+        }
+
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "phone", "091500_300").unwrap(),
+            NamedSegmentState::Removed
+        );
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "photos", "092000_300").unwrap(),
+            NamedSegmentState::Removed
+        );
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "photos", "092500_300").unwrap(),
+            NamedSegmentState::Removed
+        );
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "photos", "093000_300").unwrap(),
+            NamedSegmentState::Excluded
+        );
+        assert!(
+            !gone
+                .record_names_gone_segment(&record(json!({"id": "x", "segments": ["093000_300"]})))
+        );
+    }
+
+    #[test]
+    fn streamless_named_stream_negative_and_manifest_cases() {
+        use solstone_core_format::content::LIBRARY_PHOTO_RESULT;
+        use solstone_core_format::folder::FOLDER_ACTIVITY_FILE;
+
+        let root = TempDir::new();
+        let write_file = |rel: &str, bytes: &[u8]| {
+            let p = root.path().join(rel);
+            fs::create_dir_all(p.parent().unwrap()).unwrap();
+            fs::write(p, bytes).unwrap();
+        };
+        let write_stream_record = |name: &str, kind: &str, source: Option<&str>| {
+            let mut body = json!({
+                "name": name,
+                "kind": kind,
+                "host": null,
+                "platform": null,
+                "created_at": 1,
+                "last_day": null,
+                "last_segment": null,
+                "seq": 1,
+            });
+            if let Some(src) = source {
+                body["source"] = json!(src);
+            }
+            write_file(&format!("streams/{name}.json"), body.to_string().as_bytes());
+        };
+
+        // Live named streams (including import.audio / import.obsidian).
+        write_file(
+            &format!("chronicle/{DAY}/import.audio/080000_300/audio.flac"),
+            b"a",
+        );
+        write_file(
+            &format!("chronicle/{DAY}/import.obsidian/080500_300/note.md"),
+            b"n",
+        );
+
+        // Excluded streams with tombstones.
+        write_stream_record("custom_mem", "agent_memory", None);
+        write_stream_record("my_cal", "observer", Some("calendar"));
+        let agent_mem = format!("agent-memory-{}", "a".repeat(64));
+        for (idx, stream) in [
+            agent_mem.as_str(),
+            "custom_mem",
+            "mcp.agent",
+            "import.strava",
+            "import.apple_health",
+            "import.oura",
+            "import.garmin",
+            "my_cal",
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            let key = format!("10{:02}00_300", idx);
+            write_file(
+                &format!("chronicle/{DAY}/{stream}/{key}/tombstone.json"),
+                b"{}",
+            );
+            assert_eq!(
+                classify_named_segment_state(root.path(), DAY, stream, &key).unwrap(),
+                NamedSegmentState::Excluded,
+                "stream {stream}"
+            );
+            assert!(!record_names_gone_segment(
+                root.path(),
+                DAY,
+                &record(json!({"id": "x", "segments": [key]}))
+            ));
+        }
+
+        // Valid live, tombstoned, and staged-only non-activity dirs.
+        write_file(
+            &format!("chronicle/{DAY}/bank/110000_300/transaction_transcript.md"),
+            b"tx",
+        );
+        write_file(
+            &format!("chronicle/{DAY}/bank/110100_300/tombstone.json"),
+            json!({"manifest": [
+                format!("chronicle/{DAY}/bank/110100_300/transaction_transcript.md"),
+                format!("chronicle/{DAY}/bank/110100_300/stream.json"),
+            ]})
+            .to_string()
+            .as_bytes(),
+        );
+        write_file(
+            &format!("chronicle/{DAY}/bank/.removing_110200_300/transaction_transcript.md"),
+            b"tx",
+        );
+        write_file(
+            &format!("chronicle/{DAY}/photos/110300_300/{LIBRARY_PHOTO_RESULT}"),
+            br#"{"status":"left_out"}"#,
+        );
+        write_file(
+            &format!("chronicle/{DAY}/photos/110400_300/tombstone.json"),
+            json!({"manifest": [
+                format!("chronicle/{DAY}/photos/110400_300/{LIBRARY_PHOTO_RESULT}"),
+                format!("chronicle/{DAY}/photos/110400_300/events.jsonl"),
+            ]})
+            .to_string()
+            .as_bytes(),
+        );
+        write_file(
+            &format!("chronicle/{DAY}/photos/.removing_110500_300/{LIBRARY_PHOTO_RESULT}"),
+            br#"{"status":"left_out"}"#,
+        );
+        write_file(
+            &format!("chronicle/{DAY}/folder_a/110600_300/talents/{FOLDER_ACTIVITY_FILE}"),
+            b"{}",
+        );
+        write_file(
+            &format!("chronicle/{DAY}/folder_a/110700_300/tombstone.json"),
+            json!({"manifest": [
+                format!("chronicle/{DAY}/folder_a/110700_300/talents/{FOLDER_ACTIVITY_FILE}"),
+                format!("chronicle/{DAY}/folder_a/110700_300/stream.json"),
+            ]})
+            .to_string()
+            .as_bytes(),
+        );
+        write_file(
+            &format!(
+                "chronicle/{DAY}/folder_a/.removing_110800_300/talents/{FOLDER_ACTIVITY_FILE}"
+            ),
+            b"{}",
+        );
+        for (stream, key) in [
+            ("bank", "110000_300"),
+            ("bank", "110100_300"),
+            ("bank", "110200_300"),
+            ("photos", "110300_300"),
+            ("photos", "110400_300"),
+            ("photos", "110500_300"),
+            ("folder_a", "110600_300"),
+            ("folder_a", "110700_300"),
+            ("folder_a", "110800_300"),
+        ] {
+            assert_eq!(
+                classify_named_segment_state(root.path(), DAY, stream, key).unwrap(),
+                NamedSegmentState::Excluded,
+                "{stream}/{key}"
+            );
+            assert!(!record_names_gone_segment(
+                root.path(),
+                DAY,
+                &record(json!({"id": "x", "segments": [key]}))
+            ));
+        }
+
+        // Live activity <seg> beside excluded non-activity .removing_<seg> stays Live.
+        write_file(
+            &format!("chronicle/{DAY}/bank/110900_300/audio.flac"),
+            b"live",
+        );
+        write_file(
+            &format!("chronicle/{DAY}/bank/.removing_110900_300/transaction_transcript.md"),
+            b"tx",
+        );
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "bank", "110900_300").unwrap(),
+            NamedSegmentState::Live
+        );
+
+        // Paired manifest negative twins across all three types -> Removed / true.
+        let bad_manifests: &[(&str, &str, Value)] = &[
+            (
+                "photos",
+                "120000_300",
+                json!({"manifest": [
+                    format!("chronicle/{DAY}/photos/120000_300/{LIBRARY_PHOTO_RESULT}"),
+                    format!("chronicle/{DAY}/photos/120000_300/original.jpg"),
+                ]}),
+            ),
+            (
+                "photos",
+                "120100_300",
+                json!({"manifest": [
+                    format!("chronicle/{DAY}/photos/120100_300/{LIBRARY_PHOTO_RESULT}"),
+                    format!("chronicle/{DAY}/photos/120100_300/photo_observation.json"),
+                ]}),
+            ),
+            (
+                "photos",
+                "120200_300",
+                json!({"manifest": [
+                    format!("chronicle/{DAY}/photos/120200_300/{LIBRARY_PHOTO_RESULT}"),
+                    format!("chronicle/{DAY}/photos/120200_300/talents/sense.json"),
+                ]}),
+            ),
+            (
+                "folder_a",
+                "120300_300",
+                json!({"manifest": [
+                    format!("chronicle/{DAY}/folder_a/120300_300/talents/{FOLDER_ACTIVITY_FILE}"),
+                    format!("chronicle/{DAY}/folder_a/120300_300/talents/sense.json"),
+                ]}),
+            ),
+            (
+                "folder_a",
+                "120400_300",
+                json!({"manifest": [
+                    format!("chronicle/{DAY}/folder_a/120400_300/talents/{FOLDER_ACTIVITY_FILE}"),
+                    format!("chronicle/{DAY}/folder_a/120400_300/talents/./sense.json"),
+                ]}),
+            ),
+            (
+                "folder_a",
+                "120500_300",
+                json!({"manifest": [
+                    format!("chronicle/{DAY}/folder_a/120500_300/talents/{FOLDER_ACTIVITY_FILE}"),
+                    format!("chronicle/{DAY}/folder_a/120500_300/report.pdf"),
+                ]}),
+            ),
+            (
+                "bank",
+                "120600_300",
+                json!({"manifest": [
+                    format!("chronicle/{DAY}/bank/120600_300/transaction_transcript.md"),
+                    format!("chronicle/{DAY}/bank/120600_300/talents"),
+                ]}),
+            ),
+            // Mismatched prefix, "..", and "\\" across all three types.
+            (
+                "bank",
+                "120700_300",
+                json!({"manifest": [format!("chronicle/{DAY}/bank/999999_300/transaction_transcript.md")]}),
+            ),
+            (
+                "bank",
+                "120800_300",
+                json!({"manifest": [format!("chronicle/{DAY}/bank/../bank/120800_300/transaction_transcript.md")]}),
+            ),
+            (
+                "bank",
+                "120900_300",
+                json!({"manifest": [format!("chronicle\\{DAY}\\bank\\120900_300\\transaction_transcript.md")]}),
+            ),
+            (
+                "photos",
+                "121000_300",
+                json!({"manifest": [format!("chronicle/{DAY}/other/121000_300/{LIBRARY_PHOTO_RESULT}")]}),
+            ),
+            (
+                "photos",
+                "121100_300",
+                json!({"manifest": [format!("chronicle/{DAY}/photos/121100_300/../121100_300/{LIBRARY_PHOTO_RESULT}")]}),
+            ),
+            (
+                "photos",
+                "121200_300",
+                json!({"manifest": [format!("chronicle/{DAY}/photos/121200_300\\{LIBRARY_PHOTO_RESULT}")]}),
+            ),
+            (
+                "folder_a",
+                "121300_300",
+                json!({"manifest": [format!("chronicle/20261111/folder_a/121300_300/talents/{FOLDER_ACTIVITY_FILE}")]}),
+            ),
+            (
+                "folder_a",
+                "121400_300",
+                json!({"manifest": [format!("chronicle/{DAY}/folder_a/121400_300/talents/../talents/{FOLDER_ACTIVITY_FILE}")]}),
+            ),
+            (
+                "folder_a",
+                "121500_300",
+                json!({"manifest": [format!("chronicle/{DAY}/folder_a/121500_300/talents\\{FOLDER_ACTIVITY_FILE}")]}),
+            ),
+        ];
+        for (stream, key, body) in bad_manifests {
+            write_file(
+                &format!("chronicle/{DAY}/{stream}/{key}/tombstone.json"),
+                body.to_string().as_bytes(),
+            );
+            assert_eq!(
+                classify_named_segment_state(root.path(), DAY, stream, key).unwrap(),
+                NamedSegmentState::Removed,
+                "bad manifest {stream}/{key}"
+            );
+            assert!(record_names_gone_segment(
+                root.path(),
+                DAY,
+                &record(json!({"id": "x", "segments": [key]}))
+            ));
+        }
+
+        // Directory-typed entry beside valid tombstone.json -> Removed.
+        write_file(
+            &format!("chronicle/{DAY}/bank/121600_300/tombstone.json"),
+            json!({"manifest": [format!("chronicle/{DAY}/bank/121600_300/transaction_transcript.md")]})
+                .to_string()
+                .as_bytes(),
+        );
+        fs::create_dir_all(
+            root.path()
+                .join(format!("chronicle/{DAY}/bank/121600_300/stream.json")),
+        )
+        .unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "bank", "121600_300").unwrap(),
+            NamedSegmentState::Removed
+        );
+        write_file(
+            &format!("chronicle/{DAY}/folder_a/121700_300/tombstone.json"),
+            json!({"manifest": [format!("chronicle/{DAY}/folder_a/121700_300/talents/{FOLDER_ACTIVITY_FILE}")]})
+                .to_string()
+                .as_bytes(),
+        );
+        fs::create_dir_all(
+            root.path()
+                .join(format!("chronicle/{DAY}/folder_a/121700_300/foo.lock")),
+        )
+        .unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "folder_a", "121700_300").unwrap(),
+            NamedSegmentState::Removed
+        );
+
+        // Non-regular directory standing in for tombstone.json or marker files.
+        fs::create_dir_all(
+            root.path()
+                .join(format!("chronicle/{DAY}/phone/130000_300/tombstone.json")),
+        )
+        .unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "phone", "130000_300").unwrap(),
+            NamedSegmentState::Removed
+        );
+        fs::create_dir_all(root.path().join(format!(
+            "chronicle/{DAY}/bank/130100_300/transaction_transcript.md"
+        )))
+        .unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "bank", "130100_300").unwrap(),
+            NamedSegmentState::Live
+        );
+        fs::create_dir_all(root.path().join(format!(
+            "chronicle/{DAY}/photos/130200_300/{LIBRARY_PHOTO_RESULT}"
+        )))
+        .unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "photos", "130200_300").unwrap(),
+            NamedSegmentState::Live
+        );
+        fs::create_dir_all(root.path().join(format!(
+            "chronicle/{DAY}/folder_a/130300_300/talents/{FOLDER_ACTIVITY_FILE}"
+        )))
+        .unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "folder_a", "130300_300").unwrap(),
+            NamedSegmentState::Live
+        );
+        write_file(
+            &format!("chronicle/{DAY}/folder_a/130400_300/talents/{FOLDER_ACTIVITY_FILE}"),
+            b"{}",
+        );
+        fs::create_dir_all(root.path().join(format!(
+            "chronicle/{DAY}/folder_a/130400_300/talents/sense.json"
+        )))
+        .unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "folder_a", "130400_300").unwrap(),
+            NamedSegmentState::Live
+        );
+
+        // Live-only, absent-everywhere, empty segments, non-plain day, body, Strava.
+        assert!(!record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({"id": "l", "segments": ["080000_300", "080500_300"]}))
+        ));
+        assert!(!record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({"id": "m", "segments": ["235500_300"]}))
+        ));
+        assert!(!record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({"id": "e", "segments": []}))
+        ));
+        assert!(!record_names_gone_segment(
+            root.path(),
+            "../20261110",
+            &record(json!({"id": "d", "segments": ["130000_300"]}))
+        ));
+        assert!(!record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({
+                "id": "b",
+                "source": solstone_core_format::content::BODY_RECORD_SOURCE,
+                "segments": ["130000_300"]
+            }))
+        ));
+        assert!(!record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({
+                "id": "s",
+                "stream": solstone_core_format::content::strava_body::STRAVA_STREAM,
+                "segments": ["130000_300"]
+            }))
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn streamless_named_stream_unix_symlinks() {
+        use std::os::unix::fs::symlink;
+
+        use solstone_core_format::content::LIBRARY_PHOTO_RESULT;
+        use solstone_core_format::folder::FOLDER_ACTIVITY_FILE;
+
+        let root = TempDir::new();
+        let outside = TempDir::new();
+
+        // Symlink tombstone.json pointing at valid matching-prefix manifest -> Removed,
+        // then replaced in place with identical regular-file bytes -> Excluded.
+        let manifest_bytes = json!({
+            "manifest": [format!("chronicle/{DAY}/bank/090000_300/transaction_transcript.md")]
+        })
+        .to_string();
+        let target_manifest = outside.path().join("tx_manifest.json");
+        fs::write(&target_manifest, &manifest_bytes).unwrap();
+        let seg = root.path().join(format!("chronicle/{DAY}/bank/090000_300"));
+        fs::create_dir_all(&seg).unwrap();
+        symlink(&target_manifest, seg.join("tombstone.json")).unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "bank", "090000_300").unwrap(),
+            NamedSegmentState::Removed
+        );
+        assert!(record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({"id": "x", "segments": ["090000_300"]}))
+        ));
+        fs::remove_file(seg.join("tombstone.json")).unwrap();
+        fs::write(seg.join("tombstone.json"), &manifest_bytes).unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "bank", "090000_300").unwrap(),
+            NamedSegmentState::Excluded
+        );
+        assert!(!record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({"id": "x", "segments": ["090000_300"]}))
+        ));
+
+        // Top-level symlink stream.json beside valid tombstone -> Removed.
+        let dummy = outside.path().join("stream.json");
+        fs::write(&dummy, b"{}").unwrap();
+        symlink(&dummy, seg.join("stream.json")).unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "bank", "090000_300").unwrap(),
+            NamedSegmentState::Removed
+        );
+
+        // Symlinked live non-activity target files, paired with regular-file Excluded twins.
+        let tx_src = outside.path().join("tx.md");
+        fs::write(&tx_src, b"tx").unwrap();
+        let tx_dir = root.path().join(format!("chronicle/{DAY}/bank/090500_300"));
+        fs::create_dir_all(&tx_dir).unwrap();
+        symlink(&tx_src, tx_dir.join("transaction_transcript.md")).unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "bank", "090500_300").unwrap(),
+            NamedSegmentState::Live
+        );
+        fs::remove_file(tx_dir.join("transaction_transcript.md")).unwrap();
+        fs::write(tx_dir.join("transaction_transcript.md"), b"tx").unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "bank", "090500_300").unwrap(),
+            NamedSegmentState::Excluded
+        );
+
+        let photo_src = outside.path().join("photo.json");
+        fs::write(&photo_src, br#"{"status":"left_out"}"#).unwrap();
+        let photo_dir = root
+            .path()
+            .join(format!("chronicle/{DAY}/photos/091000_300"));
+        fs::create_dir_all(&photo_dir).unwrap();
+        symlink(&photo_src, photo_dir.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "photos", "091000_300").unwrap(),
+            NamedSegmentState::Live
+        );
+        fs::remove_file(photo_dir.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        fs::write(
+            photo_dir.join(LIBRARY_PHOTO_RESULT),
+            br#"{"status":"left_out"}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "photos", "091000_300").unwrap(),
+            NamedSegmentState::Excluded
+        );
+
+        let fa_src = outside.path().join("fa.json");
+        fs::write(&fa_src, b"{}").unwrap();
+        let folder_dir = root
+            .path()
+            .join(format!("chronicle/{DAY}/folder_a/091500_300"));
+        fs::create_dir_all(folder_dir.join("talents")).unwrap();
+        symlink(
+            &fa_src,
+            folder_dir.join("talents").join(FOLDER_ACTIVITY_FILE),
+        )
+        .unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "folder_a", "091500_300").unwrap(),
+            NamedSegmentState::Live
+        );
+        fs::remove_file(folder_dir.join("talents").join(FOLDER_ACTIVITY_FILE)).unwrap();
+        fs::write(folder_dir.join("talents").join(FOLDER_ACTIVITY_FILE), b"{}").unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "folder_a", "091500_300").unwrap(),
+            NamedSegmentState::Excluded
+        );
+
+        let talents_src = outside.path().join("talents_dir");
+        fs::create_dir_all(&talents_src).unwrap();
+        fs::write(talents_src.join(FOLDER_ACTIVITY_FILE), b"{}").unwrap();
+        let folder_sym = root
+            .path()
+            .join(format!("chronicle/{DAY}/folder_a/092000_300"));
+        fs::create_dir_all(&folder_sym).unwrap();
+        symlink(&talents_src, folder_sym.join("talents")).unwrap();
+        assert_eq!(
+            classify_named_segment_state(root.path(), DAY, "folder_a", "092000_300").unwrap(),
+            NamedSegmentState::Live
+        );
+
+        // Symlinked stream dir and unmarked symlinked segment dir never enter entry.live.
+        let ext_stream = outside.path().join("ext_stream");
+        fs::create_dir_all(ext_stream.join("140000_300/talents")).unwrap();
+        fs::write(ext_stream.join("140000_300/talents/sense.json"), b"{}").unwrap();
+        symlink(
+            &ext_stream,
+            root.path().join(format!("chronicle/{DAY}/sym_stream")),
+        )
+        .unwrap();
+
+        let ext_seg = outside.path().join("ext_seg");
+        fs::create_dir_all(ext_seg.join("talents")).unwrap();
+        fs::write(ext_seg.join("talents/sense.json"), b"{}").unwrap();
+        fs::create_dir_all(root.path().join(format!("chronicle/{DAY}/phone"))).unwrap();
+        symlink(
+            &ext_seg,
+            root.path()
+                .join(format!("chronicle/{DAY}/phone/140500_300")),
+        )
+        .unwrap();
+
+        let scanned = NamedStreamActivitySegments::for_day(root.path(), DAY);
+        assert!(!scanned.keys.contains_key("140000_300"));
+        assert!(!scanned.keys.contains_key("140500_300"));
+        assert!(!record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({"id": "x", "segments": ["140000_300", "140500_300"]}))
+        ));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn streamless_named_stream_unix_unreadable_and_non_utf8() {
+        use std::io::Write;
+        use std::os::unix::ffi::OsStrExt;
+        use std::os::unix::fs::{MetadataExt, PermissionsExt};
+
+        struct RestoreMode(PathBuf, u32);
+        impl Drop for RestoreMode {
+            fn drop(&mut self) {
+                let _ = fs::set_permissions(&self.0, fs::Permissions::from_mode(self.1));
+            }
+        }
+
+        let root = TempDir::new();
+        let probe = root.path().join("uid_probe");
+        fs::write(&probe, b"").unwrap();
+        let running_as_root = fs::metadata(&probe).unwrap().uid() == 0;
+
+        // Non-UTF-8 stream dir and entry set unreadable_stream without marking keys removed.
+        let day_dir = root.path().join("chronicle").join(DAY);
+        fs::create_dir_all(day_dir.join("phone/090000_300")).unwrap();
+        let bad_stream = day_dir.join(OsStr::from_bytes(b"bad\xffstream"));
+        if fs::create_dir_all(&bad_stream).is_ok() {
+            let scanned = NamedStreamActivitySegments::for_day(root.path(), DAY);
+            assert!(scanned.unreadable_stream);
+            assert!(!scanned.key_removed("090000_300"));
+            fs::remove_dir_all(&bad_stream).unwrap();
+        }
+        let bad_entry = day_dir
+            .join("phone")
+            .join(OsStr::from_bytes(b"bad\xffentry"));
+        if fs::create_dir_all(&bad_entry).is_ok() {
+            let scanned = NamedStreamActivitySegments::for_day(root.path(), DAY);
+            assert!(scanned.unreadable_stream);
+            assert!(!scanned.key_removed("090000_300"));
+            fs::remove_dir_all(&bad_entry).unwrap();
+        }
+
+        if running_as_root {
+            let _ = writeln!(
+                std::io::stderr(),
+                "skipping chmod 000 assertions in streamless_named_stream_unix_unreadable_and_non_utf8: running as uid 0"
+            );
+            return;
+        }
+
+        let locked_stream = day_dir.join("tablet");
+        fs::create_dir_all(locked_stream.join("100000_300")).unwrap();
+        let locked_seg = day_dir.join("phone/100500_300");
+        fs::create_dir_all(&locked_seg).unwrap();
+        let tomb_seg = day_dir.join("watch/101000_300");
+        fs::create_dir_all(&tomb_seg).unwrap();
+        fs::write(tomb_seg.join("tombstone.json"), b"{}").unwrap();
+
+        fs::set_permissions(&locked_stream, fs::Permissions::from_mode(0o000)).unwrap();
+        let _guard_stream = RestoreMode(locked_stream, 0o755);
+        fs::set_permissions(&locked_seg, fs::Permissions::from_mode(0o000)).unwrap();
+        let _guard_seg = RestoreMode(locked_seg, 0o755);
+
+        let scanned = NamedStreamActivitySegments::for_day(root.path(), DAY);
+        assert!(scanned.unreadable_stream);
+        assert!(scanned.keys.get("100500_300").is_some_and(|e| e.unreadable));
+        assert!(!record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({"id": "a", "segments": ["100000_300", "100500_300"]}))
+        ));
+        assert!(record_names_gone_segment(
+            root.path(),
+            DAY,
+            &record(json!({"id": "b", "segments": ["101000_300"]}))
+        ));
     }
 }
