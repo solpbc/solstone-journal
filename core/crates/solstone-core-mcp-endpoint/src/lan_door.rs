@@ -19,7 +19,7 @@ use jiff::Timestamp;
 use nix::libc;
 use rcgen::{
     BasicConstraints, CertificateParams, DistinguishedName, DnType, ExtendedKeyUsagePurpose, IsCa,
-    KeyPair, KeyUsagePurpose, PKCS_ECDSA_P256_SHA256, SanType,
+    KeyPair, KeyUsagePurpose, PKCS_ECDSA_P256_SHA256, PKCS_ECDSA_P384_SHA384, SanType,
 };
 use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 use serde::{Deserialize, Serialize};
@@ -453,7 +453,7 @@ pub struct LanIdentity {
 #[derive(Debug)]
 struct ValidatedCa {
     ca_cert_der: Vec<u8>,
-    ca_key_pem: String,
+    ca_key: Box<KeyPair>,
     ca_pem: String,
     ca_fingerprint: String,
 }
@@ -535,7 +535,9 @@ fn validate_existing_ca(journal_root: &Path) -> CaValidation {
         };
     }
 
-    let ca_key = match KeyPair::from_pem_and_sign_algo(&ca_key_content, &PKCS_ECDSA_P256_SHA256) {
+    let ca_key = match KeyPair::from_pem_and_sign_algo(&ca_key_content, &PKCS_ECDSA_P384_SHA384)
+        .or_else(|_| KeyPair::from_pem_and_sign_algo(&ca_key_content, &PKCS_ECDSA_P256_SHA256))
+    {
         Ok(k) => k,
         Err(_) => {
             return CaValidation::Invalid {
@@ -552,7 +554,7 @@ fn validate_existing_ca(journal_root: &Path) -> CaValidation {
 
     CaValidation::Valid(ValidatedCa {
         ca_cert_der,
-        ca_key_pem: ca_key_content,
+        ca_key: Box::new(ca_key),
         ca_pem: ca_pem_content,
         ca_fingerprint,
     })
@@ -667,14 +669,13 @@ fn generate_and_save_leaf(
 ) -> Result<Arc<SelectedLanIdentity>, McpServiceError> {
     let ca_params =
         CertificateParams::from_ca_cert_pem(&ca.ca_pem).map_err(|_| McpServiceError::Runtime)?;
-    let ca_key = KeyPair::from_pem_and_sign_algo(&ca.ca_key_pem, &PKCS_ECDSA_P256_SHA256)
-        .map_err(|_| McpServiceError::Runtime)?;
+    let ca_key = ca.ca_key.as_ref();
     let ca_cert = ca_params
-        .self_signed(&ca_key)
+        .self_signed(ca_key)
         .map_err(|_| McpServiceError::Runtime)?;
 
     let leaf_key =
-        KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).map_err(|_| McpServiceError::Runtime)?;
+        KeyPair::generate_for(ca_key.algorithm()).map_err(|_| McpServiceError::Runtime)?;
     let mut leaf_params = CertificateParams::default();
     let mut dn = DistinguishedName::new();
     dn.push(DnType::CommonName, "solstone lan leaf");
@@ -692,7 +693,7 @@ fn generate_and_save_leaf(
     leaf_params.not_after = now + time::Duration::days(825);
 
     let leaf_cert = leaf_params
-        .signed_by(&leaf_key, &ca_cert, &ca_key)
+        .signed_by(&leaf_key, &ca_cert, ca_key)
         .map_err(|_| McpServiceError::Runtime)?;
     let leaf_cert_pem = leaf_cert.pem();
     let leaf_key_pem = leaf_key.serialize_pem();
@@ -746,7 +747,7 @@ fn generate_and_save_ca(journal_root: &Path) -> Result<ValidatedCa, McpServiceEr
     }
 
     let ca_key =
-        KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).map_err(|_| McpServiceError::Runtime)?;
+        KeyPair::generate_for(&PKCS_ECDSA_P384_SHA384).map_err(|_| McpServiceError::Runtime)?;
     let mut ca_params = CertificateParams::default();
     let mut dn = DistinguishedName::new();
     dn.push(DnType::CommonName, "solstone lan ca");
@@ -793,7 +794,7 @@ fn generate_and_save_ca(journal_root: &Path) -> Result<ValidatedCa, McpServiceEr
 
     Ok(ValidatedCa {
         ca_cert_der,
-        ca_key_pem,
+        ca_key: Box::new(ca_key),
         ca_pem,
         ca_fingerprint,
     })
@@ -1928,8 +1929,8 @@ mod tests {
         assert_eq!(ca_cn, "solstone lan ca");
         assert_eq!(
             ca_x509.signature_algorithm.algorithm.to_string(),
-            "1.2.840.10045.4.3.2"
-        ); // ECDSA P-256
+            "1.2.840.10045.4.3.3"
+        ); // ECDSA with SHA-384
         let ca_val = ca_x509.validity();
         assert!(
             ca_val.not_after.timestamp() - ca_val.not_before.timestamp() >= 3000 * 86_400,
@@ -1942,6 +1943,19 @@ mod tests {
             .find(|e| e.tag() == "CERTIFICATE")
             .unwrap();
         let (_, leaf_x509) = parse_x509_certificate(leaf_cert_entry.contents()).unwrap();
+        for cert in [&ca_x509, &leaf_x509] {
+            assert_eq!(
+                cert.public_key()
+                    .algorithm
+                    .parameters
+                    .as_ref()
+                    .unwrap()
+                    .as_oid()
+                    .unwrap()
+                    .to_id_string(),
+                "1.3.132.0.34"
+            ); // secp384r1
+        }
         let leaf_cn = leaf_x509
             .subject()
             .iter_common_name()
@@ -1971,7 +1985,7 @@ mod tests {
         assert!(reconcile_lan_identity(root, &addresses).selected.is_some());
         let ca_pem = std::fs::read_to_string(root.join(LAN_CA_PEM_PATH)).unwrap();
         let ca_key_pem = std::fs::read_to_string(root.join(LAN_CA_KEY_PATH)).unwrap();
-        let ca_key = KeyPair::from_pem_and_sign_algo(&ca_key_pem, &PKCS_ECDSA_P256_SHA256).unwrap();
+        let ca_key = KeyPair::from_pem(&ca_key_pem).unwrap();
         let ca_cert = CertificateParams::from_ca_cert_pem(&ca_pem)
             .unwrap()
             .self_signed(&ca_key)
@@ -2127,7 +2141,7 @@ mod tests {
         // 1. Near-expiry leaf (remaining < 7 days)
         let ca_key_str = std::fs::read_to_string(journal_root.join(LAN_CA_KEY_PATH)).unwrap();
         let ca_params = CertificateParams::from_ca_cert_pem(&ca_pem_1).unwrap();
-        let ca_key = KeyPair::from_pem_and_sign_algo(&ca_key_str, &PKCS_ECDSA_P256_SHA256).unwrap();
+        let ca_key = KeyPair::from_pem(&ca_key_str).unwrap();
         let ca_cert = ca_params.self_signed(&ca_key).unwrap();
 
         let leaf_key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).unwrap();
@@ -2859,6 +2873,7 @@ mod full_tests {
         fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
             vec![
                 rustls::SignatureScheme::ECDSA_NISTP256_SHA256,
+                rustls::SignatureScheme::ECDSA_NISTP384_SHA384,
                 rustls::SignatureScheme::ED25519,
                 rustls::SignatureScheme::RSA_PSS_SHA256,
             ]
@@ -3535,7 +3550,64 @@ mod full_tests {
         };
 
         let listener = bind_admitted_address(IpAddr::V4(Ipv4Addr::LOCALHOST), test_port).unwrap();
-        let selected = test_loopback_selected_identity(&[IpAddr::V4(Ipv4Addr::LOCALHOST)]);
+        // Seed the format written before LAN roots changed to P-384.
+        let ca_key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).unwrap();
+        let mut params = CertificateParams::default();
+        params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+        params.key_usages = vec![KeyUsagePurpose::KeyCertSign];
+        let ca = params.self_signed(&ca_key).unwrap();
+        let addr = IpAddr::V4(Ipv4Addr::LOCALHOST);
+        let mut leaf_params = CertificateParams::default();
+        leaf_params.is_ca = IsCa::ExplicitNoCa;
+        leaf_params.extended_key_usages = vec![ExtendedKeyUsagePurpose::ServerAuth];
+        leaf_params.use_authority_key_identifier_extension = true;
+        leaf_params.subject_alt_names = vec![SanType::IpAddress(addr)];
+        leaf_params.not_before = time::OffsetDateTime::now_utc();
+        leaf_params.not_after = leaf_params.not_before + time::Duration::days(825);
+        let leaf_key = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).unwrap();
+        let leaf = leaf_params.signed_by(&leaf_key, &ca, &ca_key).unwrap();
+        let original_leaf = format!("{}\n{}", leaf.pem(), leaf_key.serialize_pem());
+        std::fs::create_dir_all(journal.join("mcp-endpoint")).unwrap();
+        std::fs::write(journal.join(LAN_CA_KEY_PATH), ca_key.serialize_pem()).unwrap();
+        std::fs::write(journal.join(LAN_CA_PEM_PATH), ca.pem()).unwrap();
+        std::fs::write(journal.join(LAN_LEAF_PEM_PATH), &original_leaf).unwrap();
+
+        let reused = reconcile_lan_identity(journal, &[addr]).selected.unwrap();
+        assert_eq!(
+            reused.leaf_fingerprint,
+            compute_cert_fingerprint(leaf.der())
+        );
+        assert_eq!(
+            std::fs::read_to_string(journal.join(LAN_LEAF_PEM_PATH)).unwrap(),
+            original_leaf
+        );
+        let selected = reconcile_lan_identity(journal, &[addr, IpAddr::V6(Ipv6Addr::LOCALHOST)])
+            .selected
+            .unwrap();
+        assert_ne!(selected.leaf_fingerprint, reused.leaf_fingerprint);
+        let renewed_pem = std::fs::read_to_string(journal.join(LAN_LEAF_PEM_PATH)).unwrap();
+        let renewed_entries = pem::parse_many(renewed_pem).unwrap();
+        let (_, renewed) = parse_x509_certificate(renewed_entries[0].contents()).unwrap();
+        assert_eq!(
+            renewed
+                .public_key()
+                .algorithm
+                .parameters
+                .as_ref()
+                .unwrap()
+                .as_oid()
+                .unwrap()
+                .to_id_string(),
+            "1.2.840.10045.3.1.7"
+        ); // secp256r1
+        assert_eq!(
+            std::fs::read_to_string(journal.join(LAN_CA_PEM_PATH)).unwrap(),
+            ca.pem()
+        );
+        assert_eq!(
+            std::fs::read_to_string(journal.join(LAN_CA_KEY_PATH)).unwrap(),
+            ca_key.serialize_pem()
+        );
         let server_config_cell = Arc::new(ArcSwap::from_pointee(Some(selected)));
         let oauth = Arc::new(OAuthRuntime::new_lan_door(journal));
         let sessions = Arc::new(SessionTable::new());
@@ -3563,14 +3635,15 @@ mod full_tests {
         ));
 
         // Connect over TLS
+        let mut roots = rustls::RootCertStore::empty();
+        roots.add(ca.der().clone()).unwrap();
         let client_config = Arc::new(
             rustls::ClientConfig::builder_with_provider(Arc::new(
                 rustls::crypto::aws_lc_rs::default_provider(),
             ))
             .with_safe_default_protocol_versions()
             .unwrap()
-            .dangerous()
-            .with_custom_certificate_verifier(Arc::new(NoVerify))
+            .with_root_certificates(roots)
             .with_no_client_auth(),
         );
         let tls_connector = tokio_rustls::TlsConnector::from(client_config);
