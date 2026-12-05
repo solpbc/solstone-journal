@@ -475,7 +475,13 @@ fn prior_speaker_changed(
         }
         let old_high = named("speaker") == Some(id)
             && named("candidate").is_none()
-            && fields.get("confidence").and_then(Value::as_str) == Some("high")
+            // A name saved before the versioned policy read as matched at any
+            // confidence other than medium.
+            && match fields.get("confidence").and_then(Value::as_str) {
+                Some("high") => true,
+                Some("medium") => false,
+                _ => crate::attribution::saved_before_policy(fields),
+            }
             && matches!(
                 fields.get("method").and_then(Value::as_str),
                 Some("owner_centroid" | "acoustic" | "acoustic_cluster")
@@ -967,7 +973,15 @@ mod tests {
         let maybe = json!({"sentence_id":1,"method":"acoustic","confidence":"medium","speaker":null,"candidate":"p","attribution_policy":2});
         let old_high =
             json!({"sentence_id":1,"method":"acoustic","confidence":"high","speaker":"p"});
+        let old_low = json!({"sentence_id":1,"method":"acoustic","confidence":"low","speaker":"p"});
+        let old_unrated = json!({"sentence_id":1,"method":"acoustic","speaker":"p"});
+        let current_low = json!({"sentence_id":1,"method":"acoustic","confidence":"low","speaker":"p","attribution_policy":2});
         for (old, new, expected) in [
+            (old_low.clone(), high.clone(), false),
+            (old_low, maybe.clone(), true),
+            (old_unrated.clone(), high.clone(), false),
+            (old_unrated, maybe.clone(), true),
+            (current_low, high.clone(), true),
             (old_high.clone(), high.clone(), false),
             (old_high, maybe.clone(), true),
             (maybe.clone(), high, true),

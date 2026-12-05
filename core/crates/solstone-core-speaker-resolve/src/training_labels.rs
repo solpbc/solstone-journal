@@ -76,7 +76,12 @@ impl TrainingLabels {
             let Some(id) = row.get("sentence_id").and_then(Value::as_i64) else {
                 continue;
             };
-            let speaker = solstone_core_speaker_id::attribution::matched_speaker(row);
+            // A line saved before the versioned policy still reads as named,
+            // but only a line judged under the policy can teach a voice.
+            let speaker = row
+                .as_object()
+                .filter(|row| !solstone_core_speaker_id::attribution::saved_before_policy(row))
+                .and_then(solstone_core_speaker_id::attribution::matched_fields);
             if !seen.insert(id) || speaker.is_none() {
                 evidence.blocked.insert(id);
             } else if let Some(speaker) = speaker {
@@ -147,5 +152,31 @@ mod tests {
         }
         assert!(!state.allows(Some("other_audio"), 2, "p"));
         assert!(!state.allows(Some("audio"), 2, "different"));
+    }
+
+    #[test]
+    fn a_name_saved_before_the_policy_does_not_teach_a_voice() {
+        for confidence in [json!("high"), json!("low"), Value::Null] {
+            let mut rows = vec![
+                json!({"sentence_id":1,"speaker":"p","method":"acoustic","confidence":confidence}),
+                json!({"sentence_id":2,"speaker":"p","method":"acoustic_cluster","confidence":confidence}),
+            ];
+            if confidence.is_null() {
+                for row in &mut rows {
+                    row.as_object_mut().unwrap().remove("confidence");
+                }
+            }
+            let old = TrainingLabels::from_payload(&json!({"source":"audio","labels":rows}));
+            assert!(!old.allows(Some("audio"), 1, "p"));
+            assert!(!old.allows(Some("audio"), 2, "p"));
+            assert!(!old.matches_saved_line("audio", 1, "p"));
+        }
+        let current = TrainingLabels::from_payload(
+            &json!({"source":"audio","attribution_policy":2,"labels":[
+                {"sentence_id":1,"speaker":"p","method":"acoustic","confidence":"high","attribution_policy":2}
+            ]}),
+        );
+        assert!(current.allows(Some("audio"), 1, "p"));
+        assert!(current.matches_saved_line("audio", 1, "p"));
     }
 }

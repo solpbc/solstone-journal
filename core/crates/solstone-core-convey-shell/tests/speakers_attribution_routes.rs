@@ -263,6 +263,38 @@ async fn speakers_status_and_quality_report_the_same_nonzero_observations() {
 }
 
 #[tokio::test]
+async fn names_saved_before_the_policy_count_as_matched_on_status_and_quality() {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.entity("guest", false);
+    journal.owner_centroid();
+    let rows = [
+        json!({"speaker":"guest","method":"acoustic","confidence":"high"}),
+        json!({"speaker":"guest","method":"acoustic_cluster"}),
+        json!({"speaker":"guest","method":"acoustic","confidence":"medium"}),
+        json!({"speaker":"guest","method":"acoustic","confidence":"high","attribution_policy":99}),
+    ];
+    for (i, mut row) in rows.into_iter().enumerate() {
+        row["sentence_id"] = json!(1);
+        journal.segment_at(
+            &format!("120{i}00_1"),
+            json!({"source":"audio","labels":[row]}),
+            unit(1.0, 0.0),
+        );
+    }
+    let app = router(journal.0.clone());
+    let (status, cli) = get(app.clone(), "/app/speakers/api/status").await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, quality) = get(app, "/app/speakers/api/quality").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(cli["quality"], quality);
+    assert_eq!(
+        quality["attribution_states"],
+        json!({"matched":2,"maybe":1,"unknown":1})
+    );
+}
+
+#[tokio::test]
 async fn reviewing_a_candidate_changes_one_line_without_training_or_reprocessing() {
     let journal = Journal::new();
     journal.entity("ada", false);

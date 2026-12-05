@@ -916,6 +916,11 @@ mod tests {
         let mut before_transcription = output.clone();
         before_transcription.metadata.source_sha256 = None;
         let unbound = labels_json(&before_transcription);
+        // Readers take a row without the policy for one saved by an earlier
+        // release, so every row written now must carry it.
+        for row in labels_json(&output).iter().chain(&unbound) {
+            assert_eq!(row["attribution_policy"], 2, "{row}");
+        }
         assert!(
             unbound
                 .iter()
@@ -1073,8 +1078,17 @@ mod tests {
                 12 => {
                     serde_json::json!({"attribution_policy":2,"labels":[{"method":"acoustic","speaker":"p"}]})
                 }
-                _ => serde_json::json!({"labels":[{"method":"acoustic","speaker":"p"}]}),
+                _ => serde_json::json!({"labels":[
+                    {"sentence_id":1,"method":"acoustic","speaker":"p","confidence":"high"},
+                    {"sentence_id":2,"method":"owner_centroid","speaker":"owner","confidence":"low"}
+                ]}),
             };
+            if index < 11 {
+                // Saved before the policy: still named while it waits its turn.
+                for row in row["labels"].as_array().unwrap() {
+                    assert!(solstone_core_speaker_id::attribution::matched_speaker(row).is_some());
+                }
+            }
             fs::write(seg.join("talents/speaker_labels.json"), row.to_string()).unwrap();
         }
         let first = plan_backfill_with_legacy_limit(temp.path(), false, Some(0)).unwrap();
