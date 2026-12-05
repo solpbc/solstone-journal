@@ -192,6 +192,10 @@
       skipped.push({ strategy: STRATEGIES.NATIVE_BROKER, reason: 'invalid_prepare_reply' });
       return null;
     }
+    if (options.stopOnPortConflict && prepared.type === contract.prepared &&
+        prepared.reason === 'port_unavailable') {
+      return { ok: false, strategy: STRATEGIES.NATIVE_BROKER, outcome: 'unavailable', reason: 'port_unavailable', skipped };
+    }
     if (prepared.type === contract.unsupported) {
       skipped.push({ strategy: STRATEGIES.NATIVE_BROKER, reason: 'unsupported' });
       return null;

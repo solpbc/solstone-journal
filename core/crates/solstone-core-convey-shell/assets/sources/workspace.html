@@ -6,7 +6,9 @@
 <!-- first-read: /app/sources/granola -> /app/settings/api/granola -->
 <!-- first-read: /app/sources/granola/ -> /app/settings/api/granola -->
 <!-- first-read: /app/sources/plaud -> /app/settings/api/plaud /app/settings/api/sync /app/import/api/keep-originals -->
+<!-- first-read: /app/sources/oura -> /app/settings/api/oura -->
 <!-- first-read: /app/sources/plaud/ -> /app/settings/api/plaud /app/settings/api/sync /app/import/api/keep-originals -->
+<!-- first-read: /app/sources/oura/ -> /app/settings/api/oura -->
 <!-- first-read: /app/sources/garmin -> /app/settings/api/garmin -->
 <!-- first-read: /app/sources/garmin/ -> /app/settings/api/garmin -->
 <!-- view-contract -->
@@ -1966,6 +1968,23 @@
     dl.ss-facts-dl > div { grid-template-columns: 1fr; gap: 2px; }
     .ph-picker-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+@media (pointer: coarse) {
+  .ss-detail-body:has(.oura-return-row input:focus) {
+    padding-bottom: min(36dvh, 10rem);
+  }
+}
+.oura-return-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.oura-return-row .ss-input {
+  flex: 1;
+  min-width: 0;
+}
+.oura-return-row .ss-btn {
+  flex: none;
+}
 </style>
 <main id="sources-root" class="sources-page" tabindex="-1"></main>
 <script src="/app/sources/static/selective_sync_frame.js"></script>
@@ -1973,5 +1992,6 @@
 <script src="/app/sources/static/photos_source.js" data-route-prefix="/app/sources/photos"></script>
 <script src="/app/sources/static/granola_source.js" data-route-prefix="/app/sources/granola"></script>
 <script src="/app/sources/static/plaud_source.js" data-route-prefix="/app/sources/plaud"></script>
+<script src="/app/sources/static/oura_source.js" data-route-prefix="/app/sources/oura"></script>
 <script src="/app/sources/static/garmin_source.js" data-route-prefix="/app/sources/garmin"></script>
 <script src="/app/sources/static/sources.js"></script>

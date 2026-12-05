@@ -1116,7 +1116,7 @@ journal.cli.importer.oura.app.prompt.intro = journal นี้ยังไม่
 
 journal.cli.importer.oura.app.prompt.note = ระบบเก็บข้อมูลทั้งสองค่าไว้ในการตั้งค่าของ journal นี้ และใช้เฉพาะเพื่อเชื่อมต่อกับ Oura จะไม่มีการบันทึกจนกว่า Oura จะอนุญาต วิธีทำ: { $how }
 
-journal.cli.importer.oura.app.prompt.step1 = { $indent }1. ลงชื่อเข้าใช้ที่ https://cloud.ouraring.com/oauth/applications และสร้างแอป
+journal.cli.importer.oura.app.prompt.step1 = { $indent }1. ลงชื่อเข้าใช้ที่ https://developer.ouraring.com และสร้างแอป
 
 journal.cli.importer.oura.app.prompt.step2 = { $indent }2. เพิ่ม URI เปลี่ยนเส้นทาง http://localhost:8765/callback
 

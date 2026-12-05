@@ -1154,7 +1154,7 @@ journal.cli.importer.oura.app.prompt.intro = यह जर्नल अभी Ou
 
 journal.cli.importer.oura.app.prompt.note = ये इस जर्नल की सेटिंग में रखे जाते हैं और सिर्फ़ Oura से कनेक्ट करने के लिए इस्तेमाल होते हैं। Oura की मंज़ूरी मिलने तक कुछ भी सहेजा नहीं जाता। तरीका: { $how }
 
-journal.cli.importer.oura.app.prompt.step1 = { $indent }1. https://cloud.ouraring.com/oauth/applications पर साइन इन करके ऐप बनाएँ
+journal.cli.importer.oura.app.prompt.step1 = { $indent }1. https://developer.ouraring.com पर साइन इन करके ऐप बनाएँ
 
 journal.cli.importer.oura.app.prompt.step2 = { $indent }2. रीडायरेक्ट URI http://localhost:8765/callback जोड़ें
 

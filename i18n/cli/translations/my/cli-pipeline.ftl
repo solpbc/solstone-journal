@@ -1116,7 +1116,7 @@ journal.cli.importer.oura.app.prompt.intro = ဤဂျာနယ်ကို Oura
 
 journal.cli.importer.oura.app.prompt.note = ၎င်းတို့ကို ဤဂျာနယ်၏ ဆက်တင်များတွင် သိမ်းထားပြီး Oura နှင့် ချိတ်ဆက်ရန်သာ သုံးသည်။ Oura က ခွင့်မပြုမချင်း ဘာမှ မသိမ်းပါ။ လုပ်နည်း: { $how }
 
-journal.cli.importer.oura.app.prompt.step1 = { $indent }1. https://cloud.ouraring.com/oauth/applications တွင် လက်မှတ်ထိုးဝင်ပြီး အက်ပ်တစ်ခု ဖန်တီးပါ
+journal.cli.importer.oura.app.prompt.step1 = { $indent }1. https://developer.ouraring.com တွင် လက်မှတ်ထိုးဝင်ပြီး အက်ပ်တစ်ခု ဖန်တီးပါ
 
 journal.cli.importer.oura.app.prompt.step2 = { $indent }2. ပြန်ညွှန်းမည့် URI http://localhost:8765/callback ကို ထည့်ပါ
 

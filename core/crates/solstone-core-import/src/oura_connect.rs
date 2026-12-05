@@ -2,30 +2,28 @@
 // Copyright (c) 2026 sol pbc
 
 use std::collections::BTreeMap;
-use std::io::{Read, Write};
-use std::net::{TcpListener, TcpStream};
 use std::path::{Path, PathBuf};
-use std::thread;
-use std::time::{Duration, Instant};
+use std::sync::atomic::AtomicBool;
+use std::time::Duration;
 
 use serde_json::{Value, json};
 use solstone_core_auth_flow::{
-    BrowserInvocation, code_challenge_s256, current_target_os, percent_decode, percent_encode,
-    plan_browser, random_token,
+    BrowserInvocation, code_challenge_s256, current_target_os, percent_encode, plan_browser,
+    random_token,
 };
 use solstone_core_journal_config::read_journal_config;
+use solstone_core_oauth::callback::{
+    CallbackCopy, CallbackError, CallbackOutcome, CallbackPolicy, LoopbackBindSpec, LoopbackHost,
+    LoopbackListener, parse_callback_url, receive_loopback_callback_with_copy, write_http_response,
+};
 
 use crate::oura_http::{
     app_secret, forget_connection, hold_oura_lock, keep_connection, post_oura_token_form,
 };
 use crate::{BodyIngestError, BodyIngestErrorKind};
 
-const CALLBACK_ADDR: &str = "127.0.0.1:8765";
-const CALLBACK_URL: &str = "http://localhost:8765/callback";
-/// The `Host` a browser sends when it follows `CALLBACK_URL`.
-const CALLBACK_HOST: &str = "localhost:8765";
+pub const CALLBACK_URL: &str = "http://localhost:8765/callback";
 const AUTH_URL: &str = "https://cloud.ouraring.com/oauth/authorize";
-const MAX_REQUEST_BYTES: usize = 8192;
 const OAUTH_SCOPES: [&str; 9] = [
     "daily",
     "heartrate",
@@ -147,38 +145,42 @@ impl ConnectPlatform for LiveConnectPlatform {
         expected_state: &str,
         timeout: Duration,
     ) -> Result<String, BodyIngestError> {
-        let listener = TcpListener::bind(CALLBACK_ADDR)
+        let spec = LoopbackBindSpec::fixed(LoopbackHost::Localhost, "/callback", 8765);
+        let listener = LoopbackListener::bind(&spec)
             .map_err(|_| source("authorization_callback_unavailable"))?;
-        listener
-            .set_nonblocking(true)
-            .map_err(|_| source("authorization_callback"))?;
         open_browser(authorization_url)?;
-        let deadline = Instant::now()
-            .checked_add(timeout)
-            .ok_or_else(|| source("authorization_timeout"))?;
-        loop {
-            if Instant::now() >= deadline {
-                return Err(source("authorization_timeout"));
-            }
-            match listener.accept() {
-                Ok((mut stream, _)) => {
-                    match read_callback_with_copy(&mut stream, expected_state, &self.copy) {
-                        Ok(Some(code)) => return Ok(code),
-                        Ok(None) => {}
-                        Err(error) if error.stage() == "authorization_declined" => {
-                            return Err(error);
-                        }
-                        Err(_) => {
-                            let _ = callback_response(&mut stream, 400, &self.copy.rejected);
-                        }
-                    }
-                }
-                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
-                    thread::sleep(Duration::from_millis(50));
-                }
-                Err(_) => return Err(source("authorization_callback")),
-            }
-        }
+        let copy = CallbackCopy {
+            success: self.copy.allowed.clone(),
+            failure: self.copy.rejected.clone(),
+        };
+        let mut received = receive_loopback_callback_with_copy(
+            &listener,
+            &CallbackPolicy::new(expected_state, listener.redirect_uri()),
+            timeout,
+            &AtomicBool::new(false),
+            &copy,
+        )
+        .map_err(|error| match error {
+            CallbackError::Timeout => source("authorization_timeout"),
+            _ => source("authorization_callback"),
+        })?;
+        let (status, reason, body, result) = match received.outcome {
+            CallbackOutcome::Accepted(value) => (200, "OK", &self.copy.allowed, Ok(value.code)),
+            CallbackOutcome::ProviderError { .. } => (
+                400,
+                "Bad Request",
+                &self.copy.declined,
+                Err(source("authorization_declined")),
+            ),
+            _ => (
+                400,
+                "Bad Request",
+                &self.copy.rejected,
+                Err(source("authorization_callback")),
+            ),
+        };
+        let _ = write_http_response(&mut received.stream, status, reason, body);
+        result
     }
 
     fn exchange(&mut self, form: &BTreeMap<String, String>) -> Result<Value, BodyIngestError> {
@@ -207,46 +209,110 @@ fn connect_with_platform(
     options: &OuraConnectOptions,
     platform: &mut dyn ConnectPlatform,
 ) -> Result<OuraConnectReport, BodyIngestError> {
-    let journal = pin_journal_target(journal)?;
-    let journal = journal.as_path();
     if options.timeout_seconds == 0 {
         return Err(source("authorization_timeout"));
     }
-    let client = match &options.app {
-        Some(app) => OuraClient {
-            client_id: app.client_id.clone(),
-            client_secret: Some(app.client_secret.clone()),
-        },
-        None => read_client(journal)?,
-    };
-    let state = random_token(32).map_err(|_| source("authorization_random"))?;
-    let verifier = random_token(64).map_err(|_| source("authorization_random"))?;
-    let challenge = code_challenge_s256(&verifier);
-    let scopes = OAUTH_SCOPES.map(str::to_owned).to_vec();
-    let authorization_url = authorization_url(&client.client_id, &state, &challenge, &scopes);
+    let attempt = OuraAuthorization::begin(journal, options.app.clone())?;
     let code = platform.authorization_code(
-        &authorization_url,
-        &state,
+        &attempt.authorize_url,
+        &attempt.state,
         Duration::from_secs(options.timeout_seconds),
     )?;
-    if code.is_empty() {
-        return Err(source("authorization_callback"));
+    attempt.exchange(code, |form| platform.exchange(form))
+}
+
+/// Private material for a single journal-owned authorization. Never serialized or logged.
+pub struct OuraAuthorization {
+    journal: PathBuf,
+    client: OuraClient,
+    app: Option<OuraApp>,
+    id: String,
+    state: String,
+    authorize_url: String,
+    verifier: String,
+}
+
+impl OuraAuthorization {
+    pub fn begin(journal: &Path, app: Option<OuraApp>) -> Result<Self, BodyIngestError> {
+        let journal = pin_journal_target(journal)?;
+        let client = match &app {
+            Some(app)
+                if !app.client_id.trim().is_empty() && !app.client_secret.trim().is_empty() =>
+            {
+                OuraClient {
+                    client_id: app.client_id.clone(),
+                    client_secret: Some(app.client_secret.clone()),
+                }
+            }
+            Some(_) => return Err(source("client_id_missing")),
+            None => read_client(&journal)?,
+        };
+        let state = random_token(32).map_err(|_| source("authorization_random"))?;
+        let verifier = random_token(64).map_err(|_| source("authorization_random"))?;
+        let authorize_url =
+            authorization_url(&client.client_id, &state, &code_challenge_s256(&verifier));
+        let id = random_token(24).map_err(|_| source("authorization_random"))?;
+        Ok(Self {
+            journal,
+            client,
+            app,
+            id,
+            state,
+            authorize_url,
+            verifier,
+        })
     }
-    let _lock = hold_oura_lock(journal)?;
-    let mut form = BTreeMap::from([
-        ("grant_type".to_owned(), "authorization_code".to_owned()),
-        ("code".to_owned(), code),
-        ("redirect_uri".to_owned(), CALLBACK_URL.to_owned()),
-        ("client_id".to_owned(), client.client_id),
-        ("code_verifier".to_owned(), verifier),
-    ]);
-    if let Some(secret) = client.client_secret {
-        form.insert("client_secret".to_owned(), secret);
+
+    pub fn id(&self) -> &str {
+        &self.id
     }
-    let payload = platform.exchange(&form)?;
-    let tokens = token_values(&payload)?;
-    persist_tokens(journal, tokens, options.app.as_ref())?;
-    Ok(OuraConnectReport { scopes })
+    pub fn authorize_url(&self) -> &str {
+        &self.authorize_url
+    }
+    pub fn expected_state(&self) -> &str {
+        &self.state
+    }
+
+    /// Ignore a stray browser return without consuming the attempt. A matching
+    /// provider denial consumes it just as a valid code does.
+    pub fn callback_code(&self, url: &str) -> Option<Result<String, BodyIngestError>> {
+        match parse_callback_url(url, &CallbackPolicy::new(&self.state, CALLBACK_URL)) {
+            CallbackOutcome::Accepted(value) => Some(Ok(value.code)),
+            CallbackOutcome::ProviderError { .. } => Some(Err(source("authorization_declined"))),
+            CallbackOutcome::InvalidForAttempt(_) => Some(Err(source("authorization_callback"))),
+            CallbackOutcome::Ignored(_) => None,
+        }
+    }
+
+    pub fn finish(self, code: String) -> Result<OuraConnectReport, BodyIngestError> {
+        self.exchange(code, post_oura_token_form)
+    }
+
+    fn exchange(
+        self,
+        code: String,
+        exchange: impl FnOnce(&BTreeMap<String, String>) -> Result<Value, BodyIngestError>,
+    ) -> Result<OuraConnectReport, BodyIngestError> {
+        if code.is_empty() {
+            return Err(source("authorization_callback"));
+        }
+        let _lock = hold_oura_lock(&self.journal)?;
+        let mut form = BTreeMap::from([
+            ("grant_type".to_owned(), "authorization_code".to_owned()),
+            ("code".to_owned(), code),
+            ("redirect_uri".to_owned(), CALLBACK_URL.to_owned()),
+            ("client_id".to_owned(), self.client.client_id),
+            ("code_verifier".to_owned(), self.verifier),
+        ]);
+        if let Some(secret) = self.client.client_secret {
+            form.insert("client_secret".to_owned(), secret);
+        }
+        let tokens = token_values(&exchange(&form)?)?;
+        persist_tokens(&self.journal, tokens, self.app.as_ref())?;
+        Ok(OuraConnectReport {
+            scopes: OAUTH_SCOPES.map(str::to_owned).to_vec(),
+        })
+    }
 }
 
 fn read_client(journal: &Path) -> Result<OuraClient, BodyIngestError> {
@@ -337,14 +403,14 @@ pub fn disconnect_oura(journal: &Path) -> Result<(), BodyIngestError> {
     forget_connection(journal)
 }
 
-fn authorization_url(client_id: &str, state: &str, challenge: &str, scopes: &[String]) -> String {
+fn authorization_url(client_id: &str, state: &str, challenge: &str) -> String {
     let values = BTreeMap::from([
         ("client_id", client_id.to_owned()),
         ("code_challenge", challenge.to_owned()),
         ("code_challenge_method", "S256".to_owned()),
         ("redirect_uri", CALLBACK_URL.to_owned()),
         ("response_type", "code".to_owned()),
-        ("scope", scopes.join(" ")),
+        ("scope", OAUTH_SCOPES.join(" ")),
         ("state", state.to_owned()),
     ]);
     let query = values
@@ -353,147 +419,6 @@ fn authorization_url(client_id: &str, state: &str, challenge: &str, scopes: &[St
         .collect::<Vec<_>>()
         .join("&");
     format!("{AUTH_URL}?{query}")
-}
-
-fn read_callback_with_copy(
-    stream: &mut TcpStream,
-    expected_state: &str,
-    copy: &OuraCallbackCopy,
-) -> Result<Option<String>, BodyIngestError> {
-    stream
-        .set_read_timeout(Some(Duration::from_secs(2)))
-        .map_err(|_| source("authorization_callback"))?;
-    let mut bytes = Vec::new();
-    let mut limited = stream.take((MAX_REQUEST_BYTES + 1) as u64);
-    let mut chunk = [0_u8; 1024];
-    loop {
-        let read = limited
-            .read(&mut chunk)
-            .map_err(|_| source("authorization_callback"))?;
-        if read == 0 {
-            break;
-        }
-        bytes.extend_from_slice(&chunk[..read]);
-        if bytes.windows(4).any(|window| window == b"\r\n\r\n") {
-            break;
-        }
-    }
-    if bytes.len() > MAX_REQUEST_BYTES {
-        return Err(source("authorization_callback"));
-    }
-    let request = std::str::from_utf8(&bytes).map_err(|_| source("authorization_callback"))?;
-    let line = request
-        .split("\r\n")
-        .next()
-        .ok_or_else(|| source("authorization_callback"))?;
-    let mut parts = line.split(' ');
-    if parts.next() != Some("GET") {
-        return Err(source("authorization_callback"));
-    }
-    let target = parts
-        .next()
-        .ok_or_else(|| source("authorization_callback"))?;
-    if parts.next() != Some("HTTP/1.1") || parts.next().is_some() {
-        return Err(source("authorization_callback"));
-    }
-    // A request that names another host, such as a page rebound onto this port, is refused and
-    // the connect keeps waiting.
-    if !names_callback_host(request) {
-        callback_response(stream, 400, &copy.rejected)?;
-        return Ok(None);
-    }
-    let code = match callback_code(target, expected_state) {
-        Err(error) if error.stage() == "authorization_declined" => {
-            callback_response(stream, 200, &copy.declined)?;
-            return Err(error);
-        }
-        other => other?,
-    };
-    match code {
-        Some(code) => {
-            callback_response(stream, 200, &copy.allowed)?;
-            Ok(Some(code))
-        }
-        None => {
-            callback_response(stream, 400, &copy.rejected)?;
-            Ok(None)
-        }
-    }
-}
-
-fn callback_code(target: &str, expected_state: &str) -> Result<Option<String>, BodyIngestError> {
-    let (path, query) = target
-        .split_once('?')
-        .ok_or_else(|| source("authorization_callback"))?;
-    if path != "/callback" {
-        return Ok(None);
-    }
-    let mut values: BTreeMap<String, Vec<String>> = BTreeMap::new();
-    for pair in query.split('&') {
-        let (key, value) = pair.split_once('=').unwrap_or((pair, ""));
-        values
-            .entry(percent_decode(key).map_err(|_| source("authorization_callback"))?)
-            .or_default()
-            .push(percent_decode(value).map_err(|_| source("authorization_callback"))?);
-    }
-    let one = |name| match values.get(name).map(Vec::as_slice) {
-        Some([value]) if !value.is_empty() => Some(value.as_str()),
-        _ => None,
-    };
-    if !one("state").is_some_and(|state| same_secret(state, expected_state)) {
-        return Ok(None);
-    }
-    // Oura sends the owner back with an error and no code when they decline.
-    if one("code").is_none() && values.contains_key("error") {
-        return Err(source("authorization_declined"));
-    }
-    Ok(one("code").map(str::to_owned))
-}
-
-/// Whether the request carries exactly one `Host` header, and it is the callback's.
-fn names_callback_host(request: &str) -> bool {
-    let mut hosts = request
-        .split("\r\n")
-        .skip(1)
-        .take_while(|line| !line.is_empty())
-        .filter_map(|line| line.split_once(':'))
-        .filter(|(name, _)| name.trim().eq_ignore_ascii_case("host"))
-        .map(|(_, value)| value.trim());
-    matches!(
-        (hosts.next(), hosts.next()),
-        (Some(host), None) if host.eq_ignore_ascii_case(CALLBACK_HOST)
-    )
-}
-
-/// Compare the `state` that came back with this connect's, without the time taken telling how
-/// much of it matched.
-fn same_secret(given: &str, expected: &str) -> bool {
-    let (given, expected) = (given.as_bytes(), expected.as_bytes());
-    if given.len() != expected.len() {
-        return false;
-    }
-    let difference = given
-        .iter()
-        .zip(expected)
-        .fold(0_u8, |difference, (left, right)| {
-            difference | (left ^ right)
-        });
-    std::hint::black_box(difference) == 0
-}
-
-fn callback_response(
-    stream: &mut TcpStream,
-    status: u16,
-    body: &str,
-) -> Result<(), BodyIngestError> {
-    let reason = if status == 200 { "OK" } else { "Bad Request" };
-    let response = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: text/plain; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
-        body.len()
-    );
-    stream
-        .write_all(response.as_bytes())
-        .map_err(|_| source("authorization_callback"))
 }
 
 pub(crate) trait BrowserRunner {
@@ -795,80 +720,69 @@ mod tests {
     }
 
     #[test]
-    fn callback_parser_rejects_state_confusion_duplicates_and_invalid_encoding() {
-        assert_eq!(
-            callback_code("/callback?code=hello%2Bworld&state=expected", "expected")
-                .expect("valid callback"),
-            Some("hello+world".to_owned())
+    fn brokered_return_requires_the_registered_address_and_current_state() {
+        let journal = TempDir::new();
+        let attempt = OuraAuthorization::begin(&journal.0, app_options().app).expect("begin");
+        let state = attempt.expected_state();
+        assert!(
+            attempt
+                .callback_code(&format!(
+                    "https://example.test/callback?state={state}&code=a"
+                ))
+                .is_none()
+        );
+        assert!(
+            attempt
+                .callback_code(&format!("{CALLBACK_URL}?state=wrong&code=a"))
+                .is_none()
+        );
+        assert!(
+            attempt
+                .callback_code(&format!("{CALLBACK_URL}?code=a&code=b&state={state}"))
+                .is_none()
+        );
+        assert!(
+            attempt
+                .callback_code(&format!("{CALLBACK_URL}?state={state}&error=access_denied"))
+                .unwrap()
+                .is_err()
         );
         assert_eq!(
-            callback_code("/callback?code=one&state=wrong", "expected").expect("wrong state"),
-            None
-        );
-        assert_eq!(
-            callback_code("/callback?code=one&code=two&state=expected", "expected")
-                .expect("duplicate code"),
-            None
-        );
-        assert!(callback_code("/callback?code=%GG&state=expected", "expected").is_err());
-        assert_eq!(
-            callback_code("/callback?error=access_denied&state=expected", "expected")
-                .unwrap_err()
-                .stage(),
-            "authorization_declined"
-        );
-        assert_eq!(
-            callback_code("/callback?error=access_denied&state=wrong", "expected").unwrap(),
-            None
-        );
-        assert_eq!(
-            callback_code("/other?code=one&state=expected", "expected").unwrap(),
-            None
+            attempt
+                .callback_code(&format!("{CALLBACK_URL}?code=hello%2Bworld&state={state}"))
+                .unwrap()
+                .unwrap(),
+            "hello+world"
         );
     }
 
     #[test]
-    fn a_callback_names_this_port_on_localhost_once() {
-        let request =
-            |headers: &str| format!("GET /callback?code=c&state=s HTTP/1.1\r\n{headers}\r\n");
-        assert!(names_callback_host(&request("Host: localhost:8765\r\n")));
-        assert!(names_callback_host(&request(
-            "host:LOCALHOST:8765\r\nAccept: */*\r\n"
-        )));
-        for refused in [
-            "",
-            "Host: 127.0.0.1:8765\r\n",
-            "Host: localhost\r\n",
-            "Host: localhost:8766\r\n",
-            "Host: attacker.example:8765\r\n",
-            "Host: localhost:8765.attacker.example\r\n",
-            "Host: localhost:8765\r\nHost: localhost:8765\r\n",
-            "X-Forwarded-Host: localhost:8765\r\n",
-        ] {
-            assert!(!names_callback_host(&request(refused)), "{refused:?}");
-        }
-        // A header after the blank line is body, not a header.
-        assert!(!names_callback_host(
-            "GET /callback HTTP/1.1\r\n\r\nHost: localhost:8765\r\n"
-        ));
-    }
-
-    #[test]
-    fn state_matches_only_in_full() {
-        assert!(same_secret("expected", "expected"));
-        for wrong in [
-            "",
-            "expecte",
-            "expectedd",
-            "Expected",
-            "expectee",
-            "xpected",
-        ] {
-            assert!(!same_secret(wrong, "expected"), "{wrong:?}");
+    fn a_failed_replacement_preserves_the_original_journal_connection() {
+        let journal = TempDir::new();
+        fs::write(journal.0.join("config/journal.json"), b"{}").unwrap();
+        for accepted in [true, false] {
+            let attempt = OuraAuthorization::begin(&journal.0, app_options().app).unwrap();
+            let callback = format!(
+                "{CALLBACK_URL}?state={}&code=sample",
+                attempt.expected_state()
+            );
+            let code = attempt.callback_code(&callback).unwrap().unwrap();
+            let result = attempt.exchange(code, |form| {
+                assert_eq!(form["redirect_uri"], CALLBACK_URL);
+                if !accepted {
+                    return Err(source("authorization_exchange"));
+                }
+                Ok(json!({"access_token":"first","refresh_token":"refresh","expires_in":3600}))
+            });
+            assert_eq!(result.is_ok(), accepted);
         }
         assert_eq!(
-            callback_code("/callback?code=one&state=expectee", "expected").unwrap(),
-            None
+            crate::oura_http::connection_status(&journal.0).unwrap(),
+            (true, true)
+        );
+        assert_eq!(
+            crate::oura_http::settings(&journal.0).unwrap().access_token,
+            "first"
         );
     }
 

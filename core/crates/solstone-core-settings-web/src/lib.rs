@@ -52,7 +52,9 @@ mod http;
 mod icons;
 mod keys;
 mod logs;
+mod oura;
 mod owner_voice;
+pub use oura::{OURA_AVAILABLE, catalog_status as oura_catalog_status};
 mod plaud;
 pub use plaud::catalog_status as plaud_catalog_status;
 pub use plaud::needs_attention as plaud_needs_attention;
@@ -148,8 +150,10 @@ pub(crate) fn routes_with_email_service(
     let plaud_finish_root = journal_root.clone();
     let plaud_sync_root = journal_root.clone();
     let sync_get_root = journal_root.clone();
+    let oura_routes = oura::routes(journal_root.clone());
     let sync_put_root = journal_root;
     Router::new()
+        .merge(oura_routes)
         .route("/app/settings/", get(assets::shell))
         .route(
             "/app/settings/api/granola",

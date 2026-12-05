@@ -1192,7 +1192,7 @@ journal.cli.importer.oura.app.prompt.intro = ce journal n’est pas encore conne
 
 journal.cli.importer.oura.app.prompt.note = ils sont conservés dans les paramètres de ce journal et servent uniquement à se connecter à Oura. rien n’est enregistré tant qu’Oura n’a pas donné son accord. marche à suivre : { $how }
 
-journal.cli.importer.oura.app.prompt.step1 = { $indent }1. connecte-toi sur https://cloud.ouraring.com/oauth/applications et crée une app
+journal.cli.importer.oura.app.prompt.step1 = { $indent }1. connecte-toi sur https://developer.ouraring.com et crée une app
 
 journal.cli.importer.oura.app.prompt.step2 = { $indent }2. ajoute l’URI de redirection http://localhost:8765/callback
 

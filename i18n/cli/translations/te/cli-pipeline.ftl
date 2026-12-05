@@ -2888,7 +2888,7 @@ journal.cli.importer.oura.app.needed = ఈ జర్నల్ ఇంకా మ�
 
 journal.cli.importer.oura.app.prompt.intro = ఈ జర్నల్ ఇంకా మీరు Oura తో రిజిస్టర్ చేసిన యాప్‌కు కనెక్ట్ కాలేదు. ఒకదాన్ని కనెక్ట్ చేయడానికి:
 
-journal.cli.importer.oura.app.prompt.step1 = { $indent }1. https://cloud.ouraring.com/oauth/applications లో సైన్ ఇన్ చేసి యాప్‌ను తయారు చేయండి
+journal.cli.importer.oura.app.prompt.step1 = { $indent }1. https://developer.ouraring.com లో సైన్ ఇన్ చేసి యాప్‌ను తయారు చేయండి
 
 journal.cli.importer.oura.app.prompt.step2 = { $indent }2. రీడైరెక్ట్ URI http://localhost:8765/callback చేర్చండి
 

@@ -88338,13 +88338,13 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "⁨sample⁩1. sign in at https://cloud.ouraring.com/oauth/applications and create an app",
+      "expected": "⁨sample⁩1. sign in at https://developer.ouraring.com and create an app",
       "folder": null,
       "inputs": {
         "indent": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "⁨sample⁩1. sign in at https://cloud.ouraring.com/oauth/applications and create an app",
+      "logical_expected": "⁨sample⁩1. sign in at https://developer.ouraring.com and create an app",
       "message_id": "journal.cli.importer.oura.app.prompt.step1",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.cli.importer.oura.app.prompt.step1\", &[(\"indent\", Value::String(\"sample\"))])",

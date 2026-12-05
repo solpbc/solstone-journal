@@ -1116,7 +1116,7 @@ journal.cli.importer.oura.app.prompt.intro = 这个 journal 还没连上你在 O
 
 journal.cli.importer.oura.app.prompt.note = 它们保存在这个 journal 的设置里，并且只用于连接 Oura。在 Oura 同意之前，什么也不会保存。做法：{ $how }
 
-journal.cli.importer.oura.app.prompt.step1 = { $indent }1. 在 https://cloud.ouraring.com/oauth/applications 登录并创建应用
+journal.cli.importer.oura.app.prompt.step1 = { $indent }1. 在 https://developer.ouraring.com 登录并创建应用
 
 journal.cli.importer.oura.app.prompt.step2 = { $indent }2. 添加重定向 URI http://localhost:8765/callback
 

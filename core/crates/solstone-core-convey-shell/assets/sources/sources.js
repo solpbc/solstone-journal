@@ -1524,7 +1524,7 @@
     });
   }
 
-  function paintSyncs(doc, plaudEntry, granolaEntry, garminEntry, emailEntry, photosEntry, clientsEntry, opts) {
+  function paintSyncs(doc, plaudEntry, granolaEntry, garminEntry, emailEntry, photosEntry, clientsEntry, opts, catalog) {
     const section = el(doc, 'section', 'sources-syncs');
     section.setAttribute('aria-labelledby', 'sources-syncs-title');
 
@@ -1541,6 +1541,15 @@
     list.appendChild(paintEmailRow(doc, emailEntry, opts));
     list.appendChild(paintGranolaRow(doc, granolaEntry, opts));
     list.appendChild(paintPlaudRow(doc, plaudEntry, opts));
+    const oura = catalog?.body?.syncs?.find((source) => source.slug === 'oura');
+    if (oura) {
+      list.appendChild((frame || global.SolSelectiveSync).renderSyncRow(doc, {
+        id: 'oura', name: oura.name, statusText: oura.status_label,
+        state: oura.status === 'connected' ? 'on' : (oura.status === 'attention' ? 'needs_attention' : 'ready_to_set_up'),
+        actionLabel: t('journal.window.sources.syncs.action.open', [['source', oura.name]]),
+        actionHref: '/app/sources/oura',
+      }));
+    }
     const garminRow = paintGarminRow(doc, garminEntry, opts);
     if (garminRow) list.appendChild(garminRow);
 
@@ -2159,7 +2168,7 @@
     root.appendChild(paintDevices(doc, root, clientsEntry, opts));
     const foldersBand = paintFolders(doc, unpacked.folders, opts);
     if (foldersBand) root.appendChild(foldersBand);
-    root.appendChild(paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.email, unpacked.photos, clientsEntry, opts));
+    root.appendChild(paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.email, unpacked.photos, clientsEntry, opts, unpacked.catalog));
     const discoveryBand = paintDiscovery(doc, root, unpacked.catalog, opts);
     if (discoveryBand) root.appendChild(discoveryBand);
   }

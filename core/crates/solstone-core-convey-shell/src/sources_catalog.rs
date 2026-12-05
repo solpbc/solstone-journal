@@ -435,6 +435,18 @@ fn build_syncs(
         &granola,
     ));
 
+    if solstone_core_settings_web::OURA_AVAILABLE {
+        syncs.push(sync_entry(
+            locale,
+            "oura",
+            "journal.window.sources.oura.name",
+            "journal.window.sources.oura.description",
+            "heart",
+            &["ring", "sleep", "body"],
+            &solstone_core_settings_web::oura_catalog_status(root),
+        ));
+    }
+
     let plaud = plaud_catalog_status(root);
     syncs.push(sync_entry(
         locale,

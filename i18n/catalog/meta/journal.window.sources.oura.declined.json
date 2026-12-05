@@ -1,0 +1,16 @@
+{
+  "description": "Oura connection screen: declined.",
+  "context": "Owner opens Sources, then Oura, on a paired device or in a browser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "57216e0048f4a905fad0426d2930d951cf2172968a18746e76e4b62e5b5efa97",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

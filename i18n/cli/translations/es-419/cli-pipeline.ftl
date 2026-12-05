@@ -3024,7 +3024,7 @@ journal.cli.importer.oura.app.needed = este diario todavía no está conectado a
 
 journal.cli.importer.oura.app.prompt.intro = este diario todavía no está conectado a una app que hayas registrado con Oura. para conectar una:
 
-journal.cli.importer.oura.app.prompt.step1 = { $indent }1. inicia sesión en https://cloud.ouraring.com/oauth/applications y crea una app
+journal.cli.importer.oura.app.prompt.step1 = { $indent }1. inicia sesión en https://developer.ouraring.com y crea una app
 
 journal.cli.importer.oura.app.prompt.step2 = { $indent }2. agrega el URI de redirección http://localhost:8765/callback
 

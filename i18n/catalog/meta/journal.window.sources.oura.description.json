@@ -1,0 +1,16 @@
+{
+  "description": "Oura connection screen: description.",
+  "context": "Owner opens Sources, then Oura, on a paired device or in a browser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7aab850ffa1805108a6b13064f5dac1e8deb8a988c402d9f439f6be703c1435d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

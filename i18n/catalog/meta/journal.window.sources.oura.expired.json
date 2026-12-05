@@ -1,0 +1,16 @@
+{
+  "description": "Oura connection screen: expired.",
+  "context": "Owner opens Sources, then Oura, on a paired device or in a browser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3e44d1a7137a2e6a14a130e9466c8c88395441458af479a3ac767b23aaab2a70",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

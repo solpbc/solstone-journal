@@ -1,0 +1,16 @@
+{
+  "description": "Oura connection screen: busy.",
+  "context": "Owner opens Sources, then Oura, on a paired device or in a browser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "31191addb5d40ed4e282da93b6f593608b56d7713ee89fc305ca28cca9270478",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

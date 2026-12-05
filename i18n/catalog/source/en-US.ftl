@@ -28689,3 +28689,39 @@ journal.window.import.scope.export.zip.csv = export ZIP or CSV
 journal.window.import.scope.export.zip.json = export ZIP or JSON
 
 journal.window.import.drop.fallback = { $source } · { $filename }
+
+journal.window.sources.oura.name = Oura
+
+journal.window.sources.oura.description = connect your Oura account to your journal.
+
+journal.window.sources.oura.register = register your own app with Oura. enter this exact address in its redirect URI field.
+
+journal.window.sources.oura.portal = open the Oura developer portal
+
+journal.window.sources.oura.client = client ID
+
+journal.window.sources.oura.secret = client secret
+
+journal.window.sources.oura.connect = sign in with Oura
+
+journal.window.sources.oura.waiting = finish signing in with Oura in your browser.
+
+journal.window.sources.oura.paste = after you allow access, copy the whole address from the browser and paste it here. the page may say it cannot open.
+
+journal.window.sources.oura.open = open Oura in your browser
+
+journal.window.sources.oura.invalid = that address doesn’t match this sign-in. copy the whole address from your browser and try again.
+
+journal.window.sources.oura.busy = another Oura sign-in is open. finish it or try again in five minutes.
+
+journal.window.sources.oura.port = the app couldn’t open port 8765 for Oura sign-in. try again.
+
+journal.window.sources.oura.expired = this sign-in has ended. sign in again to start over.
+
+journal.window.sources.oura.declined = Oura didn’t complete the sign-in. try again.
+
+journal.window.sources.oura.failed = your journal couldn’t connect to Oura. check your app details and try again.
+
+journal.window.sources.oura.load = your journal couldn’t read your Oura connection.
+
+journal.window.sources.oura.disconnect = disconnect Oura? your journal will forget its sign-in and app details. the data already in your journal stays.

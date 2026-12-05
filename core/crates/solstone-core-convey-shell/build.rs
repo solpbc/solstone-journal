@@ -142,6 +142,7 @@ fn main() {
     let sources_photos_static = manifest.join("assets/sources/photos_source.js");
     let sources_granola_static = manifest.join("assets/sources/granola_source.js");
     let sources_plaud_static = manifest.join("assets/sources/plaud_source.js");
+    let sources_oura_static = manifest.join("assets/sources/oura_source.js");
     let sources_garmin_static = manifest.join("assets/sources/garmin_source.js");
     let year_workspace = manifest.join("assets/year/workspace.html");
     let year_static = manifest.join("assets/year/year.js");
@@ -175,6 +176,7 @@ fn main() {
         &sources_photos_static,
         &sources_granola_static,
         &sources_plaud_static,
+        &sources_oura_static,
         &sources_garmin_static,
         &year_workspace,
         &year_static,
@@ -251,6 +253,10 @@ fn main() {
     assets.push((
         "/app/sources/static/plaud_source.js".to_owned(),
         sources_plaud_static,
+    ));
+    assets.push((
+        "/app/sources/static/oura_source.js".to_owned(),
+        sources_oura_static,
     ));
     assets.push((
         "/app/sources/static/garmin_source.js".to_owned(),

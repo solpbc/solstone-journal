@@ -140,6 +140,18 @@ async function main() {
     assert.strictEqual(broker.supportsNativeBroker(), false);
   });
 
+  await runCase('occupied fixed port stops before provider consent or paste', async () => {
+    const { broker } = createHarness({ journalHost: {
+      version: 2, types: ['auth.prepare', 'auth.authorize', 'auth.cancel'],
+      send: async (request) => ({ type: 'auth.prepared', id: request.id, outcome: 'unavailable', reason: 'port_unavailable' }),
+    } });
+    const unexpected = () => { throw new Error('started despite occupied callback'); };
+    const result = await broker.run({ preferences: [{ mode: 'loopback', host: 'localhost', path: '/callback', port: 8765 }],
+      stopOnPortConflict: true, start: unexpected, finish: unexpected, onPasteFallback: unexpected });
+    assert.strictEqual(result.ok, false);
+    assert.strictEqual(result.reason, 'port_unavailable');
+  });
+
   // Step 1: Native app broker happy path (loopback / custom_scheme).
   await runCase('step 1 native broker completes prepare -> start -> authorize -> finish', async () => {
     const sent = [];

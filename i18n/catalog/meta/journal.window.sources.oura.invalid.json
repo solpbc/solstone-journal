@@ -1,0 +1,16 @@
+{
+  "description": "Oura connection screen: invalid.",
+  "context": "Owner opens Sources, then Oura, on a paired device or in a browser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e362ce1351691a423c05195d8ba5c4ef1e68c8d402e005e9e657f4d139091445",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

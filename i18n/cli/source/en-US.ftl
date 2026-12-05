@@ -13361,7 +13361,7 @@ journal.cli.importer.oura.app.needed = this journal isn't connected to an app yo
 
 journal.cli.importer.oura.app.prompt.intro = this journal isn't connected to an app you've registered with Oura yet. to connect one:
 
-journal.cli.importer.oura.app.prompt.step1 = { $indent }1. sign in at https://cloud.ouraring.com/oauth/applications and create an app
+journal.cli.importer.oura.app.prompt.step1 = { $indent }1. sign in at https://developer.ouraring.com and create an app
 
 journal.cli.importer.oura.app.prompt.step2 = { $indent }2. add the redirect URI http://localhost:8765/callback
 

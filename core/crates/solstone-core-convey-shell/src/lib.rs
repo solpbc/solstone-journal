@@ -2505,6 +2505,8 @@ fn router_with_roots_and_options(
         .route("/app/sources/granola/", get(sources_shell))
         .route("/app/sources/plaud", get(sources_shell))
         .route("/app/sources/plaud/", get(sources_shell))
+        .route("/app/sources/oura", get(oura_sources_shell))
+        .route("/app/sources/oura/", get(oura_sources_shell))
         .route("/app/sources/garmin", get(garmin_sources_shell))
         .route("/app/sources/garmin/", get(garmin_sources_shell))
         .route("/app/sources/workspace", get(sources_workspace))
@@ -2796,11 +2798,15 @@ async fn photos_sources_shell(Extension(root): Extension<Arc<JournalRoot>>) -> R
     asset_response("/static/shell.html")
 }
 
-async fn garmin_sources_shell() -> Response {
-    garmin_sources_shell_for(solstone_core_settings_web::GARMIN_AVAILABLE)
+async fn oura_sources_shell() -> Response {
+    desktop_source_shell_for(solstone_core_settings_web::OURA_AVAILABLE)
 }
 
-fn garmin_sources_shell_for(available: bool) -> Response {
+async fn garmin_sources_shell() -> Response {
+    desktop_source_shell_for(solstone_core_settings_web::GARMIN_AVAILABLE)
+}
+
+fn desktop_source_shell_for(available: bool) -> Response {
     if !available {
         return StatusCode::NOT_FOUND.into_response();
     }
@@ -3048,6 +3054,7 @@ mod tests {
             "/app/sources/static/photos_source.js",
             "/app/sources/static/granola_source.js",
             "/app/sources/static/plaud_source.js",
+            "/app/sources/static/oura_source.js",
             "/app/sources/static/garmin_source.js",
             "/app/sources/static/sources.js",
         ] {
@@ -3066,6 +3073,19 @@ mod tests {
                 assert!(text.contains("id=\"sources-root\""), "{path}");
             }
         }
+        for path in ["/app/sources/oura", "/app/sources/oura/"] {
+            let response = app
+                .clone()
+                .oneshot(Request::get(path).body(Body::empty()).expect("request"))
+                .await
+                .expect("router responds");
+            assert_eq!(
+                response.status(),
+                super::desktop_source_shell_for(solstone_core_settings_web::OURA_AVAILABLE)
+                    .status(),
+                "{path}"
+            );
+        }
         // `/app/sources/garmin` follows `GARMIN_AVAILABLE` on live routes and returns 404 when unavailable.
         let expected_garmin_status = if solstone_core_settings_web::GARMIN_AVAILABLE {
             StatusCode::OK
@@ -3081,11 +3101,11 @@ mod tests {
             assert_eq!(response.status(), expected_garmin_status, "{path}");
         }
         assert_eq!(
-            super::garmin_sources_shell_for(true).status(),
+            super::desktop_source_shell_for(true).status(),
             StatusCode::OK
         );
         assert_eq!(
-            super::garmin_sources_shell_for(false).status(),
+            super::desktop_source_shell_for(false).status(),
             StatusCode::NOT_FOUND
         );
         // `/app/sources/photos` is 404 on a fresh journal until a capable iPhone/iPad reports in.

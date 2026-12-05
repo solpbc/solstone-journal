@@ -345,6 +345,37 @@ fn carry_over(journal: &Path) {
     }
 }
 
+/// Whether the owner has an app registration and a usable stored credential pair.
+pub fn connection_status(journal: &Path) -> Result<(bool, bool), BodyIngestError> {
+    let section = match oura_section(journal) {
+        Ok(section) => section,
+        Err(error) if error.stage() == "oura_config_missing" => return Ok((false, false)),
+        Err(error) => return Err(error),
+    };
+    let legacy = InConfig::of(&section);
+    let stored = match load_sign_in(journal) {
+        Stored::Held(value) => value,
+        Stored::Absent => SignIn::default(),
+        Stored::Unavailable => {
+            return Err(failure(BodyIngestErrorKind::Source, "sign_in_unavailable"));
+        }
+    };
+    let registered = section
+        .get("client_id")
+        .and_then(Value::as_str)
+        .is_some_and(|id| !id.is_empty());
+    let tokens = stored.tokens.or(legacy.tokens);
+    let connected = tokens.as_ref().is_some_and(|tokens| {
+        ["access_token", "refresh_token"].iter().all(|key| {
+            tokens
+                .get(*key)
+                .and_then(Value::as_str)
+                .is_some_and(|value| !value.is_empty())
+        })
+    });
+    Ok((registered, registered && connected))
+}
+
 /// The journal's Oura settings: the app's client id from config, the sign-in
 /// from the sign-in store. A sign-in config still holds is carried over first;
 /// until it can be, config's copy is used.

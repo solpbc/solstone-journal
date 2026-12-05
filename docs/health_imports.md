@@ -71,12 +71,13 @@ New Apple Health and Oura entries use the import's chosen or remembered facet, e
 
 Oura connects only through an app you register with Oura yourself. sol pbc registers no Oura app: your app's client ID and secret, its tokens and your Oura data stay in your journal, and the journal talks only to Oura.
 
-1. Sign in at [cloud.ouraring.com/oauth/applications](https://cloud.ouraring.com/oauth/applications) with your Oura account and create an application.
+1. Sign in at [developer.ouraring.com](https://developer.ouraring.com) with your Oura account and create an application.
 2. Give it the redirect URI `http://localhost:8765/callback`, exactly as written.
-3. On the computer your journal runs on, run `solstone journal importer --connect oura` in a terminal. The first time, it asks for the client ID and client secret shown on your app's page at Oura, then opens Oura's own sign-in in your browser. Allow the permissions Oura asks for there.
-4. Run `solstone journal importer --sync oura --save` to bring Oura in.
+3. Open **Sources → Oura** in the app paired with your journal. Enter the client ID and client secret from Oura and sign in. On a paired desktop, return to Sources after signing in. On a phone or in an ordinary browser, copy the final browser address back into Sources, even if the browser says it cannot open the page.
+4. To connect at the terminal instead, run `solstone journal importer --connect oura` in a terminal. The first time, it asks for the client ID and client secret shown on your app's page at Oura, then opens Oura's own sign-in in your browser. Allow the permissions Oura asks for there.
+5. Run `solstone journal importer --sync oura --save` to bring Oura in.
 
-The client ID and secret are saved in the journal's settings, with the tokens, only once Oura says yes, so a mistyped one leaves nothing saved: run the connect again. Without a terminal (from a script, say), a first connect saves nothing and says what it needs. The connect opens Oura's sign-in in a browser on the journal's computer and waits for it, so run it at that computer, not over a remote session.
+The client ID and secret are saved in the journal's settings, with the tokens, only once Oura says yes, so a mistyped one leaves nothing saved: run the connect again. When you run the command without a terminal, a first connection saves nothing and tells you which app details it needs. The terminal command opens Oura's sign-in in a browser on the journal's computer and waits for it, so run it at that computer, not over a remote session.
 
 ## Earlier body imports
 

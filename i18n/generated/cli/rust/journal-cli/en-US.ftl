@@ -5583,7 +5583,7 @@ m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e6170702e70726f6d70742e696e7
 
 m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e6170702e70726f6d70742e6e6f7465 = they're kept in this journal's settings and used only to connect to Oura. nothing is saved until Oura says yes. how: { $how }
 
-m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e6170702e70726f6d70742e7374657031 = { $indent }1. sign in at https://cloud.ouraring.com/oauth/applications and create an app
+m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e6170702e70726f6d70742e7374657031 = { $indent }1. sign in at https://developer.ouraring.com and create an app
 
 m6a6f75726e616c2e636c692e696d706f727465722e6f7572612e6170702e70726f6d70742e7374657032 = { $indent }2. add the redirect URI http://localhost:8765/callback
 
