@@ -770,7 +770,17 @@ fn prepare_backup_args(root: &Path) -> std::io::Result<PreparedBackup> {
                     && name.bytes().all(|byte| byte.is_ascii_digit())
                     && day.file_type()?.is_dir()
                 {
-                    add_slots(&format!("chronicle/{name}/indexer"), LEGACY_DAY_DATABASES)?;
+                    // Day databases only ever live in a real indexer directory.
+                    // Naming them for every other day costs restic a match per
+                    // walked path per line, every run.
+                    match fs::symlink_metadata(day.path().join("indexer")) {
+                        Ok(metadata) if metadata.is_dir() => {
+                            add_slots(&format!("chronicle/{name}/indexer"), LEGACY_DAY_DATABASES)?
+                        }
+                        Ok(_) => {}
+                        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                        Err(error) => return Err(error),
+                    }
                     if real_chronicle {
                         include_mixed_recordings(
                             &day.path().join("photos"),
@@ -4872,6 +4882,68 @@ mod tests {
         let private_path = prepared._exclude_file.path().to_owned();
         drop(prepared);
         assert!(!private_path.exists());
+    }
+
+    #[test]
+    fn day_database_slots_follow_the_indexer_directory() {
+        use solstone_core_journal_io::copy_excludes::{
+            BODY_DATABASES, LEGACY_DAY_DATABASES, SQLITE_SUFFIXES,
+        };
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        fs::create_dir_all(root.join("chronicle/20250101/indexer")).unwrap();
+        fs::write(
+            root.join("chronicle/20250101/indexer/transcripts.sqlite"),
+            b"legacy",
+        )
+        .unwrap();
+        let policy = |root: &Path| {
+            let prepared = prepare_backup_args(root).unwrap();
+            fs::read_to_string(prepared._exclude_file.path()).unwrap()
+        };
+        let before = policy(root);
+        for day in 20240000..20240300 {
+            fs::create_dir_all(root.join(format!("chronicle/{day}/photos"))).unwrap();
+        }
+        let after = policy(root);
+        assert_eq!(after.lines().count(), before.lines().count());
+        let day_lines: Vec<_> = after
+            .lines()
+            .filter(|line| line.contains("/indexer/"))
+            .collect();
+        assert_eq!(day_lines.len(), 8, "{after}");
+        assert_eq!(
+            after
+                .lines()
+                .filter(|line| line.contains("oplog--"))
+                .count(),
+            1
+        );
+        for (parent, names) in [
+            ("chronicle/20250101/indexer", LEGACY_DAY_DATABASES),
+            ("imports", BODY_DATABASES),
+        ] {
+            for name in names {
+                for suffix in SQLITE_SUFFIXES {
+                    let member = format!("/{parent}/{name}{suffix}");
+                    assert!(
+                        after.lines().any(|line| line.ends_with(&member)),
+                        "{member} missing"
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_file_named_indexer_holds_no_day_databases() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = journal.path();
+        fs::create_dir_all(root.join("chronicle/20250101")).unwrap();
+        fs::write(root.join("chronicle/20250101/indexer"), b"owner file").unwrap();
+        let prepared = prepare_backup_args(root).unwrap();
+        let policy = fs::read_to_string(prepared._exclude_file.path()).unwrap();
+        assert!(!policy.contains("/chronicle/20250101/"), "{policy}");
     }
 
     #[test]
