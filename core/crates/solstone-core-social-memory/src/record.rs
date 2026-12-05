@@ -133,18 +133,44 @@ pub fn build_record(
     let mut segments = Vec::new();
     let mut withheld_summary = false;
     for key in keys {
-        let directory = segment_directory(journal, &activity.day, stream, key);
-        if directory.join("tombstone.json").exists() {
+        use solstone_core_transcripts::derived_speech::{ActivitySegment, SpeechInputs};
+        // The recordings the activity's saved words were judged against. Body
+        // readings keep their own stream's folder.
+        let located = if solstone_core_format::content::is_body_record(&row)
+            || solstone_core_format::content::is_strava_reading(&row)
+        {
+            ActivitySegment::Folders(vec![segment_directory(journal, &activity.day, stream, key)])
+        } else {
+            SpeechInputs::activity_segment(journal, &activity.day, &row, key)
+        };
+        let directories = match located {
+            ActivitySegment::Folders(directories) => directories,
+            ActivitySegment::NoEvidence => Vec::new(),
+            ActivitySegment::Unreadable => {
+                scope.missing();
+                Vec::new()
+            }
+        };
+        let removed = |directory: &std::path::PathBuf| directory.join("tombstone.json").exists();
+        if !directories.is_empty() && directories.iter().all(removed) {
             continue;
         }
         let (start, end) = segment_bounds(&zone, &activity.day, key)
             .ok_or_else(|| RecordError::BadSegmentKey(key.to_owned()))?;
-        let inputs =
-            solstone_core_transcripts::derived_speech::SpeechInputs::segment(journal, &directory);
-        let (summary, withheld) =
-            solstone_core_facets::admitted_segment_summary(&directory, &inputs);
-        withheld_summary |= withheld;
-        scope.extend(inputs);
+        let mut summary = None;
+        let mut first = true;
+        for directory in &directories {
+            let inputs = SpeechInputs::segment(journal, directory);
+            // The summary is the first kept recording's, bound to it alone.
+            if first && !removed(directory) {
+                first = false;
+                let (kept, withheld) =
+                    solstone_core_facets::admitted_segment_summary(directory, &inputs);
+                summary = kept;
+                withheld_summary |= withheld;
+            }
+            scope.extend(inputs);
+        }
         segments.push(SharedSegment {
             started_at: start.to_string(),
             ended_at: end.to_string(),
@@ -374,6 +400,64 @@ pub(crate) mod tests {
                 "Meeting"
             );
         }
+    }
+
+    #[test]
+    fn a_share_of_an_activity_naming_no_stream_reads_the_stream_folder_that_holds_it() {
+        let (dir, activity) = activity_journal();
+        let root = dir.path();
+        // Saved before the attribution policy: a matched line keeps its standing.
+        fs::write(
+            root.join("chronicle/20261121/desk/090000_300/talents/speaker_labels.json"),
+            r#"{"labels":[{"sentence_id":1,"speaker":"guest","method":"acoustic","confidence":"high"}]}"#,
+        )
+        .unwrap();
+        let path = root.join("facets/work/activities/20261121.jsonl");
+        let mut row: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        row.as_object_mut().unwrap().remove("stream");
+        // One key no stream holds any more.
+        row["segments"] =
+            serde_json::json!(["090000_300", "090500_300", "091000_300", "093000_300"]);
+        fs::write(&path, row.to_string()).unwrap();
+        let now: Timestamp = "2026-11-22T10:00:00Z".parse().unwrap();
+        let record = build_record(root, &activity, now, now).unwrap();
+        assert_eq!(record.title, "Sprint planning");
+        assert_eq!(
+            record.summary.as_deref(),
+            Some("We planned the sprint and split the work.")
+        );
+        let summaries: Vec<_> = record
+            .segments
+            .iter()
+            .map(|segment| segment.summary.as_deref())
+            .collect();
+        // The removed recording stays out; the absent one keeps its times.
+        assert_eq!(
+            summaries,
+            [Some("Opened the board"), Some("Split the work"), None]
+        );
+
+        // A suggestion judged under the policy still holds the words there.
+        fs::write(
+            root.join("chronicle/20261121/desk/090000_300/talents/speaker_labels.json"),
+            serde_json::json!({"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,"candidate":"guest","method":"acoustic","confidence":"medium","attribution_policy":2}]}).to_string(),
+        )
+        .unwrap();
+        let held = build_record(root, &activity, now, now).unwrap();
+        assert!(held.summary.is_none());
+        assert_eq!(held.segments[0].summary, None);
+
+        // A title written after that judgement carries a receipt that proves it.
+        use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
+        let version = SpeechInputs::for_activity(root, "20261121", row.as_object().unwrap())
+            .version()
+            .unwrap();
+        row[RECEIPT] = serde_json::json!({"title": SpeechInputs::receipt(&version, &row["title"])});
+        fs::write(&path, row.to_string()).unwrap();
+        assert_eq!(
+            build_record(root, &activity, now, now).unwrap().title,
+            "Sprint planning"
+        );
     }
 
     #[test]

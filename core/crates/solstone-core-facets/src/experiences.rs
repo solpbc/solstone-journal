@@ -438,21 +438,41 @@ pub fn prepare_experience_share(root: &Path, h: &mut HydratedExperience) -> bool
         };
         let mut scope = SpeechInputs::default();
         for ev in &mut act.segment_evidence {
-            let Some(dir) = live_segment_dir(root, &ev.day, &ev.stream, &ev.segment) else {
-                scope.missing();
-                withheld |= ev.summary.is_some();
-                ev.summary = None;
-                continue;
+            use solstone_core_transcripts::derived_speech::ActivitySegment;
+            // Read each recording where the activity's saved words were judged.
+            let live = |dir: &Path| {
+                dir.is_dir()
+                    && !matches!(
+                        solstone_core_segment::owner_deletion_state(dir),
+                        Ok(state) if state != solstone_core_segment::OwnerDeletionState::Live
+                    )
             };
-            let inputs = SpeechInputs::segment(root, &dir);
-            if ev.summary.is_some() {
-                ev.summary = admitted_segment_summary(&dir, &inputs).0;
-                withheld |= ev.summary.is_none();
+            let segment_key = format!("{}/{}/{}", ev.day, ev.stream, ev.segment);
+            let dirs = match SpeechInputs::activity_segment(root, &ev.day, row, &ev.segment) {
+                ActivitySegment::Folders(dirs) if dirs.iter().any(|dir| live(dir)) => dirs,
+                ActivitySegment::NoEvidence => {
+                    segment_risk.insert(segment_key, false);
+                    continue;
+                }
+                _ => {
+                    scope.missing();
+                    withheld |= ev.summary.is_some();
+                    ev.summary = None;
+                    continue;
+                }
+            };
+            let first_live = dirs.iter().position(|dir| live(dir));
+            let mut inputs = SpeechInputs::default();
+            for (index, dir) in dirs.iter().enumerate() {
+                let own = SpeechInputs::segment(root, dir);
+                // The summary is the first live recording's, bound to it alone.
+                if Some(index) == first_live && ev.summary.is_some() {
+                    ev.summary = admitted_segment_summary(dir, &own).0;
+                    withheld |= ev.summary.is_none();
+                }
+                inputs.extend(own);
             }
-            segment_risk.insert(
-                format!("{}/{}/{}", ev.day, ev.stream, ev.segment),
-                inputs.legacy_risk(),
-            );
+            segment_risk.insert(segment_key, inputs.legacy_risk());
             scope.extend(inputs);
         }
         let raw = row;
@@ -1175,5 +1195,84 @@ mod tests {
             .expect("evidence serializes");
         assert_eq!(wire[0]["summary"], "You and Maya ordered dinner.");
         assert!(wire[1].get("summary").is_none());
+    }
+
+    #[test]
+    fn a_shared_experience_keeps_words_from_an_activity_naming_no_stream() {
+        let dir = tempfile::TempDir::new().expect("journal");
+        let root = dir.path();
+        create_facet(
+            root, "personal", "Personal", "Personal", "#6366f1", "p", None,
+        )
+        .expect("facet");
+        let row = json!({
+            "id": "meeting_180000_600",
+            "activity": "meeting",
+            "title": "Dinner planning",
+            "description": "Planning dinner with Maya",
+            "story": {"talent": "conversation", "body": "Maya picked the place."},
+            "segments": ["180000_300", "180500_300"],
+        });
+        let _ = append_activity_record(
+            root,
+            "personal",
+            "20260304",
+            row.as_object().unwrap().clone(),
+        )
+        .expect("activity");
+        // The recording sits under a named stream; the second key is gone.
+        write_segment(root, "180000_300", None);
+        let labels = root.join("chronicle/20260304/watch/180000_300/talents/speaker_labels.json");
+        std::fs::write(
+            &labels,
+            r#"{"labels":[{"sentence_id":1,"speaker":"maya","method":"acoustic","confidence":"high"}]}"#,
+        )
+        .expect("labels");
+        let experience = || {
+            serde_json::from_value::<ExperienceRecord>(json!({
+                "id": "exp_20260304_dinner",
+                "primary_facet": "personal",
+                "anchor_day": "20260304",
+                "started_at": "2026-03-04T18:00:00",
+                "ended_at": "2026-03-04T18:10:00",
+                "title": "Dinner with Maya",
+                "summary": "Maya chose where to eat.",
+                "activities": [{"day": "20260304", "stream": "", "id": "meeting_180000_600"}],
+            }))
+            .expect("experience record")
+        };
+        let mut hydrated = hydrate_experience(root, experience(), None);
+        assert!(!prepare_experience_share(root, &mut hydrated));
+        assert_eq!(hydrated.experience.title, "Dinner with Maya");
+        assert_eq!(hydrated.experience.summary, "Maya chose where to eat.");
+        assert_eq!(hydrated.hydrated.activities[0].title, "Dinner planning");
+        assert!(hydrated.hydrated.activities[0].has_story);
+
+        // A suggestion judged under the policy still holds the words there.
+        std::fs::write(
+            &labels,
+            r#"{"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,"candidate":"maya","method":"acoustic","confidence":"medium","attribution_policy":2}]}"#,
+        )
+        .expect("labels");
+        let mut hydrated = hydrate_experience(root, experience(), None);
+        assert!(prepare_experience_share(root, &mut hydrated));
+        assert!(hydrated.experience.title.is_empty());
+        assert!(!hydrated.hydrated.activities[0].has_story);
+
+        // A title composed after that judgement carries a receipt that proves it.
+        use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
+        let stored = load_activity_records(root, "personal", "20260304", true).expect("rows");
+        let version = SpeechInputs::for_activity(root, "20260304", &stored[0])
+            .version()
+            .expect("version");
+        let mut composed = experience();
+        composed.edits = vec![json!({
+            "actor": "experience_compose",
+            RECEIPT: {"title": SpeechInputs::receipt(&version, &json!("Dinner with Maya"))},
+        })];
+        let mut hydrated = hydrate_experience(root, composed, None);
+        prepare_experience_share(root, &mut hydrated);
+        assert_eq!(hydrated.experience.title, "Dinner with Maya");
+        assert!(hydrated.experience.summary.is_empty());
     }
 }

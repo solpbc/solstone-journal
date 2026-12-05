@@ -7,7 +7,7 @@
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 /// Private metadata on a generated artifact, minted only by the consuming writer.
 pub const RECEIPT: &str = "_speech_inputs";
@@ -152,45 +152,12 @@ impl SpeechInputs {
     }
 
     pub fn for_activity(root: &Path, day: &str, row: &Map<String, Value>) -> Self {
-        if solstone_core_format::content::is_body_record(row)
-            || solstone_core_format::content::is_strava_reading(row)
-        {
-            return Self::default();
-        }
-        let stream = solstone_core_segment::effective_activity_stream(root, day, row);
-        if stream.is_none() {
-            // Older unanchored work, calendar and body rows often carry a time
-            // key with no recording. Keep their independent activity metadata.
-            // A saved receipt, a conversation or voice participant is evidence
-            // that an absent recording previously informed these words.
-            let voice_history = row.contains_key(RECEIPT)
-                || matches!(
-                    row.get("activity").and_then(Value::as_str),
-                    Some("meeting" | "conversation" | "call")
-                )
-                || row
-                    .get("story")
-                    .and_then(|s| s.get("talent"))
-                    .and_then(Value::as_str)
-                    == Some("conversation")
-                || row
-                    .get("participation")
-                    .and_then(Value::as_array)
-                    .is_some_and(|parts| {
-                        parts.iter().any(|p| {
-                            p.get(RECEIPT).is_some()
-                                || matches!(
-                                    p.get("source").and_then(Value::as_str),
-                                    Some("voice" | "audio" | "speaker_label")
-                                )
-                        })
-                    });
-            if !voice_history {
-                return Self::default();
-            }
-        }
-        let stream = stream.unwrap_or(solstone_core_journal_io::paths::DEFAULT_STREAM);
         let mut result = Self::default();
+        if Self::reads_no_recording(row) {
+            return result;
+        }
+        // One reading of the day's streams serves every key of the row.
+        let mut named = None;
         for key in row
             .get("segments")
             .and_then(Value::as_array)
@@ -201,19 +168,172 @@ impl SpeechInputs {
                 result.missing();
                 continue;
             };
-            if ![day, stream, key].iter().all(|part| {
-                !part.is_empty() && !part.contains(['/', '\\']) && *part != "." && *part != ".."
-            }) {
-                result.missing();
-                continue;
-            }
-            match solstone_core_segment::SegmentDir::resolve_live(root, day, key, stream) {
-                Ok(dir) => result.extend(Self::segment(root, dir.path())),
-                Err(_) => result.missing(),
+            match locate(root, day, row, key, &mut named) {
+                ActivitySegment::Folders(dirs) => {
+                    for dir in dirs {
+                        result.extend(Self::segment(root, &dir));
+                    }
+                }
+                ActivitySegment::NoEvidence => {}
+                ActivitySegment::Unreadable => result.missing(),
             }
         }
         result
     }
+
+    /// Where [`Self::for_activity`] reads one key's evidence from. A caller
+    /// that weighs an activity segment by segment stays in step with the
+    /// evidence its words were saved against.
+    pub fn activity_segment(
+        root: &Path,
+        day: &str,
+        row: &Map<String, Value>,
+        key: &str,
+    ) -> ActivitySegment {
+        if Self::reads_no_recording(row) {
+            return ActivitySegment::NoEvidence;
+        }
+        activity_segment_dir(root, day, row, key)
+    }
+
+    fn reads_no_recording(row: &Map<String, Value>) -> bool {
+        solstone_core_format::content::is_body_record(row)
+            || solstone_core_format::content::is_strava_reading(row)
+    }
+}
+
+/// Where one segment key of an activity record lives.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ActivitySegment {
+    /// The recording folders, sorted. One unless a record that names no
+    /// stream finds the key in several streams. A folder may hold only a
+    /// removal's tombstone.
+    Folders(Vec<PathBuf>),
+    /// No folder holds the key. It carries no speech claim, as before saved
+    /// words were checked against their recordings.
+    NoEvidence,
+    /// The key, or a folder that would hold it, cannot be read.
+    Unreadable,
+}
+
+/// Locate one segment key of an activity record. A record that names its
+/// stream reads that stream. One that names none reads a folder directly
+/// under the day exactly as before. Failing that it reads every other stream
+/// that holds the key, as its story was written from: it cannot say which
+/// device heard it, so any of them can hold its words back.
+pub fn activity_segment_dir(
+    root: &Path,
+    day: &str,
+    row: &Map<String, Value>,
+    key: &str,
+) -> ActivitySegment {
+    locate(root, day, row, key, &mut None)
+}
+
+/// Every folder in a named stream of `day` that holds `key`, sorted. Read
+/// failures count as none: for a reader that only keeps more words.
+pub fn named_stream_recordings(root: &Path, day: &str, key: &str) -> Vec<PathBuf> {
+    named_stream_folders(root, day)
+        .ok()
+        .and_then(|mut named| named.remove(key))
+        .unwrap_or_default()
+}
+
+type NamedFolders = Result<BTreeMap<String, Vec<PathBuf>>, ()>;
+
+fn locate(
+    root: &Path,
+    day: &str,
+    row: &Map<String, Value>,
+    key: &str,
+    named: &mut Option<NamedFolders>,
+) -> ActivitySegment {
+    use solstone_core_journal_io::paths::DEFAULT_STREAM;
+    use solstone_core_segment::{SegmentDir, segment_live, segment_removed};
+    let stream = row
+        .get("stream")
+        .and_then(Value::as_str)
+        .filter(|stream| !stream.is_empty());
+    let plain =
+        |part: &str| !part.is_empty() && !part.contains(['/', '\\']) && part != "." && part != "..";
+    if !plain(day) || !plain(key) || !stream.is_none_or(plain) {
+        return ActivitySegment::Unreadable;
+    }
+    let resolved = |stream: &str| {
+        SegmentDir::resolve_live(root, day, key, stream)
+            .map(|dir| dir.path().to_path_buf())
+            .ok()
+    };
+    let Some(stream) = stream else {
+        if segment_live(root, day, DEFAULT_STREAM, key)
+            || segment_removed(root, day, DEFAULT_STREAM, key)
+        {
+            return resolved(DEFAULT_STREAM).map_or(ActivitySegment::Unreadable, |dir| {
+                ActivitySegment::Folders(vec![dir])
+            });
+        }
+        return match named.get_or_insert_with(|| named_stream_folders(root, day)) {
+            Ok(named) => named
+                .get(key)
+                .cloned()
+                .map_or(ActivitySegment::NoEvidence, ActivitySegment::Folders),
+            Err(()) => ActivitySegment::Unreadable,
+        };
+    };
+    match resolved(stream) {
+        Some(dir) if dir.exists() => ActivitySegment::Folders(vec![dir]),
+        // A stream folder that cannot be listed counts as holding the key.
+        Some(_)
+            if !segment_live(root, day, stream, key)
+                && !segment_removed(root, day, stream, key) =>
+        {
+            ActivitySegment::NoEvidence
+        }
+        _ => ActivitySegment::Unreadable,
+    }
+}
+
+/// Every recording folder in a named stream of `day`, by key, leaving out
+/// body windows and Strava tiles. A folder that goes while the day is read
+/// is skipped; any other read failure fails the whole reading.
+fn named_stream_folders(root: &Path, day: &str) -> NamedFolders {
+    use solstone_core_format::content::strava_body::STRAVA_STREAM;
+    use solstone_core_format::segment::segment_key;
+    use std::io::ErrorKind;
+    let read = |dir: &Path| -> Result<Vec<std::fs::DirEntry>, ()> {
+        match std::fs::read_dir(dir) {
+            Ok(entries) => entries.map(|entry| entry.map_err(|_| ())).collect(),
+            Err(error) if error.kind() == ErrorKind::NotFound => Ok(Vec::new()),
+            Err(_) => Err(()),
+        }
+    };
+    let mut found: BTreeMap<String, Vec<PathBuf>> = BTreeMap::new();
+    for entry in read(&root.join("chronicle").join(day))? {
+        let path = entry.path();
+        let name = entry.file_name();
+        let Some(stream) = name.to_str() else {
+            continue;
+        };
+        if !path.is_dir() || segment_key(stream).is_some() || stream == "health" {
+            continue;
+        }
+        for segment in read(&path)? {
+            let dir = segment.path();
+            let Some(key) = segment.file_name().to_str().and_then(segment_key) else {
+                continue;
+            };
+            if dir.is_dir()
+                && stream != STRAVA_STREAM
+                && !solstone_core_segment::is_body_only_dir(stream, &dir)
+            {
+                found.entry(key).or_default().push(dir);
+            }
+        }
+    }
+    for dirs in found.values_mut() {
+        dirs.sort();
+    }
+    Ok(found)
 }
 
 #[cfg(test)]
@@ -348,5 +468,298 @@ mod tests {
             assert!(held.legacy_risk(), "{name}");
             assert!(!held.admits(&old, None), "{name}");
         }
+    }
+
+    fn recording(root: &Path, rel: &str, labels: &Value) -> PathBuf {
+        let dir = root.join("chronicle/20261204").join(rel);
+        std::fs::create_dir_all(dir.join("talents")).unwrap();
+        std::fs::write(
+            dir.join("audio.jsonl"),
+            r#"{"start":"00:00:00","text":"Hello"}"#,
+        )
+        .unwrap();
+        std::fs::write(dir.join("talents/speaker_labels.json"), labels.to_string()).unwrap();
+        dir
+    }
+
+    fn meeting(segments: &[&str]) -> Map<String, Value> {
+        json!({
+            "activity":"meeting",
+            "segments":segments,
+            "title":"Call with the guest",
+            "description":"The guest promised to call",
+            "story":{"talent":"conversation","body":"A guest promised to call"},
+            "participation":[{"source":"voice","name":"guest"}]
+        })
+        .as_object()
+        .unwrap()
+        .clone()
+    }
+
+    fn earlier_labels() -> Value {
+        json!({"labels":[{"sentence_id":1,"speaker":"guest","method":"acoustic","confidence":"high"}]})
+    }
+
+    fn judged_suggestion() -> Value {
+        json!({"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,"candidate":"guest","method":"acoustic","confidence":"medium","attribution_policy":2}]})
+    }
+
+    fn shown(root: &Path, day: &str, row: &Map<String, Value>) -> Map<String, Value> {
+        let mut shown = row.clone();
+        SpeechInputs::for_activity(root, day, row).project_activity(&mut shown);
+        shown
+    }
+
+    fn stamped(root: &Path, row: &Map<String, Value>, field: &str) -> Map<String, Value> {
+        let version = SpeechInputs::for_activity(root, "20261204", row)
+            .version()
+            .unwrap();
+        let mut stamped = row.clone();
+        stamped.insert(
+            RECEIPT.into(),
+            json!({field: SpeechInputs::receipt(&version, &row[field])}),
+        );
+        stamped
+    }
+
+    fn version_of(root: &Path, dirs: &[&Path]) -> Option<String> {
+        let mut all = SpeechInputs::default();
+        for dir in dirs {
+            all.extend(SpeechInputs::segment(root, dir));
+        }
+        all.version()
+    }
+
+    #[test]
+    fn an_activity_naming_no_stream_keeps_its_words_from_a_named_stream_recording() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = recording(root.path(), "phone/090000_300", &earlier_labels());
+        let row = meeting(&["090000_300"]);
+        let inputs = SpeechInputs::for_activity(root.path(), "20261204", &row);
+        assert!(!inputs.legacy_risk());
+        assert_eq!(inputs.version(), version_of(root.path(), &[&dir]));
+        assert_eq!(shown(root.path(), "20261204", &row), row);
+
+        // Judged under the policy, a suggestion holds the words there too.
+        std::fs::write(
+            dir.join("talents/speaker_labels.json"),
+            judged_suggestion().to_string(),
+        )
+        .unwrap();
+        let held = shown(root.path(), "20261204", &row);
+        for field in ["title", "description", "story"] {
+            assert!(!held.contains_key(field), "{field}");
+        }
+        assert_eq!(held["participation"], json!([]));
+        // Words written after that judgement carry a receipt that proves them.
+        let story = stamped(root.path(), &row, "story");
+        let kept = shown(root.path(), "20261204", &story);
+        assert_eq!(kept["story"], row["story"]);
+        assert!(!kept.contains_key("title"));
+    }
+
+    #[test]
+    fn a_recording_directly_under_the_day_reads_as_before() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = recording(root.path(), "090000_300", &earlier_labels());
+        // The same key in a named stream does not displace the day's own folder.
+        recording(root.path(), "phone/090000_300", &judged_suggestion());
+        let row = meeting(&["090000_300"]);
+        assert_eq!(
+            activity_segment_dir(root.path(), "20261204", &row, "090000_300"),
+            ActivitySegment::Folders(vec![dir.clone()])
+        );
+        let inputs = SpeechInputs::for_activity(root.path(), "20261204", &row);
+        assert_eq!(inputs.version(), version_of(root.path(), &[&dir]));
+        assert_eq!(shown(root.path(), "20261204", &row), row);
+
+        // Nor does a stream folder that cannot be listed.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let other = root.path().join("chronicle/20261204/phone");
+            std::fs::set_permissions(&other, std::fs::Permissions::from_mode(0o000)).unwrap();
+            // Permissions do not bind a superuser; the check needs a real failure.
+            let listable = std::fs::read_dir(&other).is_ok();
+            let after = SpeechInputs::for_activity(root.path(), "20261204", &row);
+            std::fs::set_permissions(&other, std::fs::Permissions::from_mode(0o755)).unwrap();
+            if listable {
+                eprintln!("skipped: running with permission to list any folder");
+            } else {
+                assert_eq!(after, inputs);
+            }
+        }
+    }
+
+    #[test]
+    fn a_key_in_two_named_streams_reads_both_and_never_a_body_window() {
+        let root = tempfile::tempdir().unwrap();
+        let laptop = recording(root.path(), "laptop/090000_300", &earlier_labels());
+        let phone = recording(root.path(), "phone/090000_300", &earlier_labels());
+        let summary = recording(root.path(), "phone/090000_300_summary", &earlier_labels());
+        // A body window and a Strava tile sort first by name and hold the same key.
+        for (rel, file) in [
+            ("import.apple_health/090000_300", "body.jsonl"),
+            ("import.strava/090000_300", "workout.json"),
+        ] {
+            let other = root.path().join("chronicle/20261204").join(rel);
+            std::fs::create_dir_all(&other).unwrap();
+            std::fs::write(other.join(file), "{}\n").unwrap();
+        }
+        let row = meeting(&["090000_300"]);
+        assert_eq!(
+            activity_segment_dir(root.path(), "20261204", &row, "090000_300"),
+            ActivitySegment::Folders(vec![laptop.clone(), phone.clone(), summary.clone()])
+        );
+        assert_eq!(
+            SpeechInputs::for_activity(root.path(), "20261204", &row).version(),
+            version_of(root.path(), &[&laptop, &phone, &summary])
+        );
+        assert_eq!(shown(root.path(), "20261204", &row), row);
+
+        // A suggestion in either recording holds the words.
+        std::fs::write(
+            phone.join("talents/speaker_labels.json"),
+            judged_suggestion().to_string(),
+        )
+        .unwrap();
+        assert!(!shown(root.path(), "20261204", &row).contains_key("story"));
+        // A row that names its stream reads only that stream.
+        let mut named = row.clone();
+        named.insert("stream".into(), json!("laptop"));
+        assert_eq!(shown(root.path(), "20261204", &named), named);
+    }
+
+    #[test]
+    fn a_receipt_names_every_recording_it_was_minted_against() {
+        let root = tempfile::tempdir().unwrap();
+        recording(root.path(), "laptop/090000_300", &judged_suggestion());
+        let row = stamped(root.path(), &meeting(&["090000_300"]), "story");
+        assert!(shown(root.path(), "20261204", &row).contains_key("story"));
+        // Another device's copy of the window arriving later is new evidence
+        // the words were not written from: they wait to be written again.
+        recording(root.path(), "phone/090000_300", &earlier_labels());
+        assert!(!shown(root.path(), "20261204", &row).contains_key("story"));
+    }
+
+    #[test]
+    fn each_key_of_a_row_reads_its_own_folder_and_its_fields_do_not_move_the_evidence() {
+        let root = tempfile::tempdir().unwrap();
+        let direct = recording(root.path(), "090000_300", &earlier_labels());
+        let named = recording(root.path(), "phone/090500_300", &earlier_labels());
+        let row = meeting(&["090000_300", "090500_300"]);
+        assert_eq!(
+            SpeechInputs::for_activity(root.path(), "20261204", &row).version(),
+            version_of(root.path(), &[&direct, &named])
+        );
+        assert_eq!(shown(root.path(), "20261204", &row), row);
+
+        // A row with no voice history reads the same recordings, so a voice
+        // participant later written with a receipt still matches it.
+        let mut work =
+            json!({"activity":"work","segments":["090500_300"],"title":"Wrote the plan"})
+                .as_object()
+                .unwrap()
+                .clone();
+        let before = SpeechInputs::for_activity(root.path(), "20261204", &work);
+        assert_eq!(before.version(), version_of(root.path(), &[&named]));
+        let part = json!({"source":"voice","name":"guest","role":"attendee"});
+        let proof = SpeechInputs::receipt(&before.version().unwrap(), &part);
+        let mut sealed = part.clone();
+        sealed[RECEIPT] = json!(proof);
+        work.insert("participation".into(), json!([sealed]));
+        let after = SpeechInputs::for_activity(root.path(), "20261204", &work);
+        assert_eq!(after, before);
+        assert_eq!(shown(root.path(), "20261204", &work), work);
+    }
+
+    #[test]
+    fn a_recording_no_stream_holds_keeps_the_words_it_had_before_evidence_was_checked() {
+        let root = tempfile::tempdir().unwrap();
+        let present = recording(root.path(), "phone/090000_300", &earlier_labels());
+        for row in [
+            meeting(&["093000_300"]),
+            meeting(&["090000_300", "093000_300"]),
+        ] {
+            assert_eq!(
+                activity_segment_dir(root.path(), "20261204", &row, "093000_300"),
+                ActivitySegment::NoEvidence
+            );
+            assert!(!SpeechInputs::for_activity(root.path(), "20261204", &row).legacy_risk());
+            assert_eq!(shown(root.path(), "20261204", &row), row);
+        }
+        // So does one whose named stream no longer holds it.
+        let mut named = meeting(&["093000_300"]);
+        named.insert("stream".into(), json!("phone"));
+        assert_eq!(shown(root.path(), "20261204", &named), named);
+        // Or whose named stream folder is not there at all.
+        named.insert("stream".into(), json!("tablet"));
+        assert_eq!(shown(root.path(), "20261204", &named), named);
+        // And a day with no recordings at all.
+        let row = meeting(&["090000_300"]);
+        assert_eq!(shown(root.path(), "20261203", &row), row);
+
+        // Words a receipt bound to a recording that has since gone stay held.
+        let story = stamped(root.path(), &row, "story");
+        assert_eq!(
+            shown(root.path(), "20261204", &story)["story"],
+            row["story"]
+        );
+        std::fs::remove_dir_all(&present).unwrap();
+        assert!(!shown(root.path(), "20261204", &story).contains_key("story"));
+
+        // A removed recording is still a folder, read as before.
+        std::fs::create_dir_all(&present).unwrap();
+        std::fs::write(present.join("tombstone.json"), "{}").unwrap();
+        assert_eq!(
+            activity_segment_dir(root.path(), "20261204", &row, "090000_300"),
+            ActivitySegment::Folders(vec![present])
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_day_whose_streams_cannot_be_listed_still_withholds() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().unwrap();
+        recording(root.path(), "phone/090000_300", &earlier_labels());
+        recording(root.path(), "laptop/091000_300", &earlier_labels());
+        let stream = root.path().join("chronicle/20261204/laptop");
+        std::fs::set_permissions(&stream, std::fs::Permissions::from_mode(0o000)).unwrap();
+        // Permissions do not bind a superuser; the check needs a real failure.
+        let listable = std::fs::read_dir(&stream).is_ok();
+        let row = meeting(&["090000_300"]);
+        let found = activity_segment_dir(root.path(), "20261204", &row, "090000_300");
+        let projected = shown(root.path(), "20261204", &row);
+        std::fs::set_permissions(&stream, std::fs::Permissions::from_mode(0o755)).unwrap();
+        if listable {
+            eprintln!("skipped: running with permission to list any folder");
+            return;
+        }
+        assert_eq!(found, ActivitySegment::Unreadable);
+        assert!(!projected.contains_key("story"));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_named_stream_that_cannot_be_listed_still_withholds() {
+        use std::os::unix::fs::PermissionsExt;
+        let root = tempfile::tempdir().unwrap();
+        recording(root.path(), "phone/091000_300", &earlier_labels());
+        let mut row = meeting(&["090000_300"]);
+        row.insert("stream".into(), json!("phone"));
+        let stream = root.path().join("chronicle/20261204/phone");
+        std::fs::set_permissions(&stream, std::fs::Permissions::from_mode(0o000)).unwrap();
+        // Permissions do not bind a superuser; the check needs a real failure.
+        let listable = std::fs::read_dir(&stream).is_ok();
+        let found = activity_segment_dir(root.path(), "20261204", &row, "090000_300");
+        let projected = shown(root.path(), "20261204", &row);
+        std::fs::set_permissions(&stream, std::fs::Permissions::from_mode(0o755)).unwrap();
+        if listable {
+            eprintln!("skipped: running with permission to list any folder");
+            return;
+        }
+        assert_eq!(found, ActivitySegment::Unreadable);
+        assert!(!projected.contains_key("story"));
     }
 }

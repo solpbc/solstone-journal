@@ -1081,11 +1081,11 @@ fn recheck_said(journal: &Path, said: &mut Said) {
             else {
                 return lines;
             };
-            let Some(stream) =
-                solstone_core_segment::effective_activity_stream(journal, &day, &activity)
-            else {
+            if solstone_core_format::content::is_body_record(&activity)
+                || solstone_core_format::content::is_strava_reading(&activity)
+            {
                 return lines;
-            };
+            }
             for key in activity
                 .get("segments")
                 .and_then(Value::as_array)
@@ -1094,24 +1094,41 @@ fn recheck_said(journal: &Path, said: &mut Said) {
                 .filter_map(Value::as_str)
                 .collect::<BTreeSet<_>>()
             {
-                let Ok(dir) =
-                    solstone_core_segment::SegmentDir::resolve_live(journal, &day, key, stream)
-                else {
-                    continue;
+                // A record that names no stream reads its recordings wherever
+                // the day holds them, as its story was written from.
+                use solstone_core_transcripts::derived_speech::{
+                    ActivitySegment, activity_segment_dir, named_stream_recordings,
                 };
-                if !matches!(
-                    solstone_core_segment::owner_deletion_state(dir.path()),
-                    Ok(solstone_core_segment::OwnerDeletionState::Live)
-                ) {
-                    continue;
+                let mut dirs = match activity_segment_dir(journal, &day, &activity, key) {
+                    ActivitySegment::Folders(dirs) => dirs,
+                    ActivitySegment::NoEvidence | ActivitySegment::Unreadable => Vec::new(),
+                };
+                if activity
+                    .get("stream")
+                    .and_then(Value::as_str)
+                    .is_none_or(str::is_empty)
+                {
+                    dirs.extend(named_stream_recordings(journal, &day, key));
+                    dirs.sort();
+                    dirs.dedup();
                 }
-                if let Some(mut matched) = solstone_core_transcripts::bounded_owner_voice_sentences(
-                    journal,
-                    dir.path(),
-                    &voices,
-                    4 * 1024 * 1024,
-                ) {
-                    lines.append(&mut matched);
+                for dir in dirs {
+                    if !matches!(
+                        solstone_core_segment::owner_deletion_state(&dir),
+                        Ok(solstone_core_segment::OwnerDeletionState::Live)
+                    ) {
+                        continue;
+                    }
+                    if let Some(mut matched) =
+                        solstone_core_transcripts::bounded_owner_voice_sentences(
+                            journal,
+                            &dir,
+                            &voices,
+                            4 * 1024 * 1024,
+                        )
+                    {
+                        lines.append(&mut matched);
+                    }
                 }
             }
             lines
@@ -3198,6 +3215,57 @@ mod tests {
             }
             Said::Unreadable => panic!("two valid quotes refused the week"),
         }
+    }
+
+    #[test]
+    fn a_quote_from_an_activity_naming_no_stream_is_checked_in_the_stream_that_holds_it() {
+        let root = TempDir::new().unwrap();
+        write(
+            root.path(),
+            "entities/owner/entity.json",
+            r#"{"id":"owner","type":"Person","name":"Ari","is_principal":true}"#,
+        );
+        // Two devices recorded the window; the line is in the named stream.
+        for (dir, text) in [
+            ("chronicle/20260309/090000_300", "Something else"),
+            ("chronicle/20260309/mic/090000_300", "I'll get you the deck"),
+        ] {
+            write(
+                root.path(),
+                &format!("{dir}/audio.jsonl"),
+                &json!({"start":"00:00:01","sentence_id":1,"speaker":1,"text":text}).to_string(),
+            );
+            write(
+                root.path(),
+                &format!("{dir}/talents/speaker_labels.json"),
+                r#"{"labels":[{"sentence_id":1,"speaker":"owner","method":"user_confirmed"}]}"#,
+            );
+        }
+        write(
+            root.path(),
+            "facets/work/activities/20260309.jsonl",
+            &json!({"id":"meeting_1","activity":"meeting","segments":["090000_300"]}).to_string(),
+        );
+        let said = format!(
+            "[{}]",
+            activity_said(
+                "s-20260309-0",
+                "said-key",
+                "20260309",
+                "I'll get you the deck",
+                "sol://facets/work/activities/20260309#meeting_1"
+            )
+        );
+        let days: Vec<_> = (8..15)
+            .map(|d| json!({"day": format!("202603{d:02}"), "state": "nothing_shared"}))
+            .collect();
+        let body = format!(
+            r#"{{"version":1,"days":{},"memories":[],"said":{said}}}"#,
+            Value::from(days)
+        );
+        write(root.path(), "reflections/weekly/20260308.json", &body);
+        let model = page_model(root.path(), "20260308", 2026, &|_| false).unwrap();
+        assert_eq!(model["said"]["days"].as_array().unwrap().len(), 1);
     }
 
     #[test]
