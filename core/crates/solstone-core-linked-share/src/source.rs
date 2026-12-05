@@ -358,6 +358,33 @@ mod tests {
     }
 
     #[test]
+    fn names_saved_before_the_policy_still_share_but_old_medium_stays_anonymous() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = attributed(root.path());
+        let path = dir.join("talents/speaker_labels.json");
+        let saved = |rows: Value| fs::write(&path, json!({"labels": rows}).to_string()).unwrap();
+        saved(json!([
+            {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "high"},
+            {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high"},
+            {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "low"}
+        ]));
+        assert_eq!(voices_of(&dir), vec![quinn(), Voice::Owner, quinn()]);
+        saved(json!([
+            {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "medium"},
+            {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high", "owner_margin_declined": true},
+            {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "high", "attribution_policy": 99}
+        ]));
+        assert_eq!(
+            voices_of(&dir),
+            vec![
+                Voice::Unidentified,
+                Voice::Unidentified,
+                Voice::Unidentified
+            ]
+        );
+    }
+
+    #[test]
     fn candidate_only_speech_cannot_match_a_linked_person() {
         let root = tempfile::tempdir().unwrap();
         let dir = attributed(root.path());

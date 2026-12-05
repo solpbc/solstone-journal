@@ -284,4 +284,26 @@ mod tests {
             json!([{"source":"screen","name":"Independent"}])
         );
     }
+
+    #[test]
+    fn prose_from_names_saved_before_the_policy_stays_until_an_old_suggestion_appears() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("chronicle/20261204/watch/090000_300");
+        std::fs::create_dir_all(dir.join("talents")).unwrap();
+        let path = dir.join("talents/speaker_labels.json");
+        let mut rows = vec![
+            json!({"sentence_id":1,"speaker":"guest","method":"acoustic","confidence":"high"}),
+            json!({"sentence_id":2,"speaker":"owner","method":"owner_centroid","confidence":"low"}),
+        ];
+        std::fs::write(&path, json!({"labels":rows}).to_string()).unwrap();
+        let old = json!("A guest promised to call");
+        assert!(SpeechInputs::segment(root.path(), &dir).admits(&old, None));
+        rows.push(
+            json!({"sentence_id":3,"speaker":"guest","method":"acoustic","confidence":"medium"}),
+        );
+        std::fs::write(&path, json!({"labels":rows}).to_string()).unwrap();
+        let held = SpeechInputs::segment(root.path(), &dir);
+        assert!(held.legacy_risk());
+        assert!(!held.admits(&old, None));
+    }
 }
