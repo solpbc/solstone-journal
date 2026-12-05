@@ -105,8 +105,8 @@ fn plans_dedups_edits_images_and_cross_mac_reimports() {
                 "account": "iCloud",
                 "folder": ["Notes"],
                 "title": "Future Note",
-                "created_at": "2026-12-05T10:00:00Z",
-                "modified_at": "2026-12-05T10:00:00Z",
+                "created_at": "2099-12-05T10:00:00Z",
+                "modified_at": "2099-12-05T10:00:00Z",
                 "body_path": "notes/p11.md",
                 "images": []
             }
