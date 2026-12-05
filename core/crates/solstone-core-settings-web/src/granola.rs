@@ -22,6 +22,23 @@ pub fn needs_attention(root: &Path) -> bool {
     granola::needs_attention(root)
 }
 
+/// Fast O(1) read-only catalog summary used by `/app/sources/api/catalog`.
+#[must_use]
+pub fn catalog_status(root: &Path) -> crate::CatalogSyncStatus {
+    let (connected, attention_code) = granola::catalog_summary(root);
+    let state = if attention_code.is_some() {
+        crate::CatalogSyncState::Attention
+    } else if connected {
+        crate::CatalogSyncState::Connected
+    } else {
+        crate::CatalogSyncState::Available
+    };
+    crate::CatalogSyncStatus {
+        state,
+        attention_code,
+    }
+}
+
 /// A sync this server started is still running. The hourly run is its own process.
 static SYNCING: AtomicBool = AtomicBool::new(false);
 

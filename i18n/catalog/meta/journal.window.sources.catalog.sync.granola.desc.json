@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the Granola journal sync in the discovery catalog.",
+  "context": "Journal window, shared discovery catalog syncs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d291e5725136937aba86380c3e4b99f06da39b54e1183bb90a954b1ab508d817",
+  "max_length": 70,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

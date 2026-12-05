@@ -1,0 +1,16 @@
+{
+  "description": "Fallback message in the dropzone when an uploaded file was already imported.",
+  "context": "Journal window, import view, universal dropzone duplicate card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a07271ba32446649865d3fea5730eded59cc1452338b104d54676fe330d02db4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

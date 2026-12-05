@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the Garmin journal sync in the discovery catalog.",
+  "context": "Journal window, shared discovery catalog syncs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cacf511f930c9043ee302be558d6898e3ba626b830bc094eebffacb0fb92b7c7",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

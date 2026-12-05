@@ -1,0 +1,16 @@
+{
+  "description": "Category facet pill label for workout and body measurement importers (Strava, Apple Health).",
+  "context": "Journal window, shared discovery catalog categories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9cba035d0fe39e0584ac721f2e0c76fad42e0a9a0d8f0a633aeae1f3950d7179",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

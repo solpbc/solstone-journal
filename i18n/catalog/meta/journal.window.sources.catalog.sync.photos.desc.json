@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the Photos library journal sync in the discovery catalog.",
+  "context": "Journal window, shared discovery catalog syncs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3b0d2a0532a12f60a36f5ea16a07c1505fb5f0fc4587c7ed126ee64c317d7644",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -28475,3 +28475,209 @@ journal.window.sources.garmin.runs.preview.failed = couldn't load what this sync
 journal.window.sources.garmin.disconnect.modal.title = disconnect { $garmin }?
 
 journal.window.sources.garmin.disconnect.modal.body = this removes your { $garmin } key and stops new data from coming in. everything already in your journal stays.
+
+journal.window.import.waiting.heading = waiting for your review
+
+journal.window.import.waiting.review = review
+
+journal.window.import.drop.aria = drop files to import
+
+journal.window.import.drop.heading = drop files here
+
+journal.window.import.drop.subtitle = Day One, Google Takeout, ChatGPT, PDF, audio, or images. your journal figures out what it is.
+
+journal.window.import.drop.choose = choose files…
+
+journal.window.import.drop.paste = paste text
+
+journal.window.import.drop.analyzing = checking { $filename }…
+
+journal.window.import.drop.recognized = recognized { $source } · { $filename }
+
+journal.window.import.drop.override.label = wrong importer?
+
+journal.window.import.drop.override.saving = updating importer…
+
+journal.window.import.drop.override.error = couldn't switch importer. try again.
+
+journal.window.import.drop.review.cta = review before importing
+
+journal.window.import.drop.continue.cta = continue with { $source }
+
+journal.window.import.drop.confirm.cta = confirm details
+
+journal.window.import.drop.clear = clear
+
+journal.window.import.drop.already.imported = already in your journal.
+
+journal.window.import.drop.open.existing = open existing import
+
+journal.window.import.drop.error.generic = couldn't read this file. try again.
+
+journal.window.import.drop.sync.prompt.ics.heading = bring calendar events in continuously, or import this file once?
+
+journal.window.import.drop.sync.prompt.ics.body = you can bring calendar events in continuously from the solstone app on iphone, ipad, or android, or import this file once.
+
+journal.window.import.drop.sync.prompt.ics.sync = see calendar on sources
+
+journal.window.import.drop.sync.prompt.ics.once = import this file once
+
+journal.window.import.catalog.heading = import from an app or export
+
+journal.window.import.catalog.search.placeholder = search apps or formats…
+
+journal.window.import.catalog.search.aria = search importers
+
+journal.window.import.catalog.search.clear = clear search
+
+journal.window.import.catalog.facets.aria = filter importers by category
+
+journal.window.import.catalog.empty = no importers match "{ $query }".
+
+journal.window.import.catalog.reset = show all importers
+
+journal.window.import.scope.export.zip = export ZIP
+
+journal.window.import.scope.export.csv = export CSV
+
+journal.window.import.scope.blog.export = blog export
+
+journal.window.import.scope.desktop.export.zip = export ZIP · computer only
+
+journal.window.import.scope.notebook.file = notebook file
+
+journal.window.import.scope.calendar.file = calendar file
+
+journal.window.import.scope.local.folder = local folder
+
+journal.window.import.scope.document.file = document
+
+journal.window.import.scope.image.file = image
+
+journal.window.import.scope.audio.video = audio or video
+
+journal.window.import.scope.paste.text = pasted text
+
+journal.window.sources.catalog.category.popular = popular
+
+journal.window.sources.catalog.category.journals = journals
+
+journal.window.sources.catalog.category.ai.chats = AI chats
+
+journal.window.sources.catalog.category.notes = notes
+
+journal.window.sources.catalog.category.fitness = workouts & body
+
+journal.window.sources.catalog.category.blogs = blogs
+
+journal.window.sources.catalog.category.calendar.audio = calendar & audio
+
+journal.window.sources.catalog.category.all = all
+
+journal.window.sources.catalog.sync.email.desc = Gmail or IMAP email
+
+journal.window.sources.catalog.sync.photos.desc = photos your journal picks from your Photos library on iphone or ipad
+
+journal.window.sources.catalog.sync.granola.desc = meeting notes and transcripts from Granola
+
+journal.window.sources.catalog.sync.plaud.desc = voice recordings from Plaud
+
+journal.window.sources.catalog.sync.garmin.desc = workouts, sleep, and body measurements from Garmin
+
+journal.window.sources.catalog.sync.status.connected = connected
+
+journal.window.sources.catalog.sync.status.setting.up = setting up
+
+journal.window.sources.catalog.sync.status.paused = paused
+
+journal.window.sources.catalog.sync.status.attention = needs reconnect
+
+journal.window.sources.catalog.sync.status.attention.check = needs attention
+
+journal.window.sources.catalog.sync.status.attention.expiring = key expiring soon
+
+journal.window.sources.catalog.sync.status.disconnected = disconnected
+
+journal.window.sources.catalog.sync.status.available = not connected
+
+journal.window.sources.catalog.device.safari.name = Safari
+
+journal.window.sources.catalog.device.audio.desc = microphone audio, plus computer sound on windows (included with screen on linux)
+
+journal.window.sources.catalog.device.screen.desc = screen frames and active apps on desktop (with computer sound on mac, and sound on linux); screen sharing on mobile
+
+journal.window.sources.catalog.device.location.desc = places you visit
+
+journal.window.sources.catalog.device.calendar.desc = calendar events from your device
+
+journal.window.sources.catalog.device.camera.desc = periodic photos from your rear camera
+
+journal.window.sources.catalog.device.safari.desc = pages from sites you choose in Safari
+
+journal.window.sources.catalog.device.watch.desc = voice recordings from your watch
+
+journal.window.sources.catalog.device.terminal.desc = tmux sessions
+
+journal.window.sources.catalog.device.browsers.desc = pages from sites you choose with the solstone extension
+
+journal.window.sources.catalog.device.obsidian.desc = notes from your Obsidian vault
+
+journal.window.sources.catalog.device.screenshots.desc = screenshots from your device
+
+journal.window.sources.catalog.device.folders.desc = files from folders you choose
+
+journal.window.sources.catalog.scope.all.apps = the solstone app on all devices
+
+journal.window.sources.catalog.scope.mobile = the solstone app on iphone, ipad, and android
+
+journal.window.sources.catalog.scope.android = the solstone app on android
+
+journal.window.sources.catalog.scope.ios = the solstone app on iphone and ipad
+
+journal.window.sources.catalog.scope.iphone.android = the solstone app on iphone and android
+
+journal.window.sources.catalog.scope.mac.linux = the solstone app on mac and linux
+
+journal.window.sources.catalog.scope.desktop = the solstone app on mac, windows, and linux
+
+journal.window.sources.discovery.heading = add to your journal
+
+journal.window.sources.discovery.lede = connect a journal sync, drop a file, or browse one-time importers.
+
+journal.window.sources.discovery.search.placeholder = search syncs, importers, or device sources…
+
+journal.window.sources.discovery.search.aria = search sources to add
+
+journal.window.sources.discovery.drop.title = drop a file or paste text
+
+journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, audio, or images.
+
+journal.window.sources.discovery.drop.action = drop a file
+
+journal.window.sources.discovery.group.syncs = journal syncs
+
+journal.window.sources.discovery.group.importers = one-time importers
+
+journal.window.sources.discovery.group.devices = on your devices
+
+journal.window.sources.discovery.group.devices.note = turn these on in the solstone app on each device, or in the solstone extension for desktop browsers.
+
+journal.window.sources.discovery.importers.show.all = show all importers ({ $count })
+
+journal.window.sources.discovery.importers.show.fewer = show popular importers
+
+journal.window.sources.discovery.device.active = used on { $devices }
+
+journal.window.sources.discovery.empty = nothing matches "{ $query }".
+
+journal.window.sources.discovery.reset = show everything
+
+journal.window.sources.discovery.fallback.import = import files from other apps
+
+journal.window.sources.discovery.load.failed = couldn't load the full source catalog right now.
+
+journal.window.import.scope.export.zip.csv = export ZIP or CSV
+
+journal.window.import.scope.export.zip.json = export ZIP or JSON
+
+journal.window.import.drop.fallback = { $source } · { $filename }

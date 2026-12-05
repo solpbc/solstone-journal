@@ -52,6 +52,34 @@ pub fn needs_attention(root: &Path) -> bool {
     garmin::needs_attention(root, GARMIN_AVAILABLE)
 }
 
+/// Fast O(1) lock-free read-only catalog summary used by `/app/sources/api/catalog`.
+/// Returns `None` when `!GARMIN_AVAILABLE`.
+#[must_use]
+pub fn catalog_status_at(root: &Path, now: Timestamp) -> Option<crate::CatalogSyncStatus> {
+    catalog_status_for(root, GARMIN_AVAILABLE, now)
+}
+
+/// Like [`catalog_status_at`] with an explicit availability flag for deterministic tests.
+#[must_use]
+pub fn catalog_status_for(
+    root: &Path,
+    available: bool,
+    now: Timestamp,
+) -> Option<crate::CatalogSyncStatus> {
+    let (connected, attention_code) = garmin::catalog_summary_at(root, available, now)?;
+    let state = if attention_code.is_some() {
+        crate::CatalogSyncState::Attention
+    } else if connected {
+        crate::CatalogSyncState::Connected
+    } else {
+        crate::CatalogSyncState::Available
+    };
+    Some(crate::CatalogSyncStatus {
+        state,
+        attention_code,
+    })
+}
+
 /// A Garmin sync this server requested via Callosum is still running.
 static SYNCING: AtomicBool = AtomicBool::new(false);
 

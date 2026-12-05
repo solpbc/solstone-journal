@@ -1,0 +1,16 @@
+{
+  "description": "Button label to clear the discovery band search query.",
+  "context": "Journal window, sources view, discovery band empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0a0dcfe32ca8dfee2408388b17f2aae1864d17ee6f4228400cfe04e0d19f8b96",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

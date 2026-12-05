@@ -1,0 +1,21 @@
+{
+  "description": "Empty-state text shown when no brand importers match the owner's search query.",
+  "context": "Journal window, import view, brand importer catalog empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "query",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "897746a865505ced6517ec2fae3dc34e976b03dbd07b12261fe90755920823ea",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

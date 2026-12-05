@@ -1,0 +1,16 @@
+{
+  "description": "Primary link button on a staged bulk export in the dropzone to open its review page.",
+  "context": "Journal window, import view, universal dropzone CTA.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a727b4671337b6e32efebbbf50377ade81f7aad68ab31d265dd209740ee4e7f",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

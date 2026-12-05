@@ -1,0 +1,16 @@
+{
+  "description": "Heading for the Concept 1A discovery band at the bottom of /app/sources/.",
+  "context": "Journal window, sources view, discovery band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bc482f80f2cb245df5cc5f12c9221f4ba386b45b185ca88a082d4270043923f4",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing generic audio or video file imports.",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ff1d1aa24a7545b751d6499cd9f5af57da2f3baac091731a5f029dfc29a5e988",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

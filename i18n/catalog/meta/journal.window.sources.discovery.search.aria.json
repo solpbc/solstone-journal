@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the discovery band search box on /app/sources/.",
+  "context": "Journal window, sources view, discovery band search.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "08dae1ee33b5273595ceba030d71db61c2e2c0bbab67ac185b39e2c96feff29a",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

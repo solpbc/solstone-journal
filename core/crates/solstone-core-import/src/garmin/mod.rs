@@ -589,25 +589,40 @@ pub fn record_sync_failure(
 /// `imports/` or `chronicle/`.
 #[must_use]
 pub fn needs_attention_at(root: &Path, available: bool, now: Timestamp) -> bool {
+    catalog_summary_at(root, available, now).is_some_and(|(_, attention)| attention.is_some())
+}
+
+/// Fast, lock-free read-only `(connected, attention_code)` summary for the
+/// discovery catalog. Returns `None` when `!available`, performs zero directory
+/// scans or lock opens, and matches [`needs_attention_at`] identically.
+#[must_use]
+pub fn catalog_summary_at(
+    root: &Path,
+    available: bool,
+    now: Timestamp,
+) -> Option<(bool, Option<String>)> {
     if !available {
-        return false;
+        return None;
     }
     let Ok(Some(saved_key)) = key(root) else {
-        return false;
+        return Some((false, None));
     };
     let state = match read_state(root) {
         Ok(state) => state,
-        Err(_) => return true,
+        Err(_) => return Some((true, Some("storage".to_owned()))),
     };
-    if state
+    if let Some(code) = state
         .attention_code
         .as_deref()
-        .is_some_and(|code| !code.trim().is_empty())
+        .filter(|code| !code.trim().is_empty())
     {
-        return true;
+        return Some((true, Some(code.to_owned())));
     }
     let expires_on = key_expires_on(root).ok().flatten();
-    is_key_expiring_soon_at(root, Some(&saved_key), expires_on.as_deref(), now)
+    if is_key_expiring_soon_at(root, Some(&saved_key), expires_on.as_deref(), now) {
+        return Some((true, Some("key_expiring".to_owned())));
+    }
+    Some((true, None))
 }
 
 /// Fast non-blocking attention check using the current wall clock.

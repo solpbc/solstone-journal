@@ -141,6 +141,21 @@ fn seed_established_journal_with_entity_and_faces(root: &Path) {
         &BTreeMap::from([("alice".into(), faces)]),
     )
     .expect("seed faceprints archive");
+    // Seed sync state and an existing Plaud lock sidecar so `/app/sources/api/catalog`
+    // proves zero lock creation or file mutation even before `set_read_only_locks(true)`.
+    write_file(
+        root,
+        "config/email/state.json",
+        br#"{"phase":"not_connected","scan_complete":false,"scan_paused":false,"scan_checked":0,"scan_total":0,"scan_sent_found":0,"scan_eligible_sent":0,"fetching_active":false,"fetch_done":0,"fetch_total":0,"file_history_done":0,"file_history_total":0}"#,
+    );
+    write_file(root, "imports/granola-source.json", br#"{"notes":{}}"#);
+    write_file(root, "imports/garmin-source.json", br#"{"runs":[]}"#);
+    write_file(root, "imports/plaud.json.lock", b"");
+    write_file(
+        root,
+        "config/photos-library/state.json",
+        br#"{"schema":1,"scan_active":false,"scan_complete":false,"scan_paused":false,"scan_items_checked":0,"scan_items_total":0,"paused":false}"#,
+    );
     // Remove lock sidecars left behind by seeding so read-only checks start clean.
     let _ = fs::remove_dir_all(root.join("health/locks"));
     let _ = fs::remove_file(root.join("entities/alice/faceprints.npz.lock"));
@@ -234,6 +249,7 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
         "/app/transcripts/",
         "/app/items/api/list",
         "/app/import/api/sources",
+        "/app/sources/api/catalog",
         "/app/export/api/state",
     ] {
         let resp = writable_app
@@ -310,6 +326,7 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
             vec![],
         );
         let entity_before = ro_app_before
+            .clone()
             .oneshot(
                 Request::get("/app/entities/api/journal/entity/alice")
                     .header(header::HOST, "localhost")
@@ -323,6 +340,23 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
             entity_before.status(),
             StatusCode::OK,
             "entity detail must fail on chmod a-w before read-only locks are enabled"
+        );
+        // `/app/sources/api/catalog` must succeed even before read-only locks are enabled
+        // because every sync/device/import status reader it invokes is strictly lock-free.
+        let catalog_before = ro_app_before
+            .oneshot(
+                Request::get("/app/sources/api/catalog")
+                    .header(header::HOST, "localhost")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(
+            catalog_before.status(),
+            StatusCode::OK,
+            "sources catalog must succeed lock-free on chmod a-w even before set_read_only_locks(true)"
         );
     }
 
@@ -427,6 +461,7 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
         "/app/year/api/view?year=2026",
         "/app/items/api/list",
         "/app/items/api/list?limit=0",
+        "/app/sources/api/catalog",
     ] {
         let resp = ro_app
             .clone()

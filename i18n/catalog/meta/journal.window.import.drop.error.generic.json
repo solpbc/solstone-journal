@@ -1,0 +1,16 @@
+{
+  "description": "Fallback error message in the dropzone when an upload or detection request fails.",
+  "context": "Journal window, import view, universal dropzone error card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fa61334d75bb64ae4015f466ddba414024d2cdb22b49079d7456e773b4fdc706",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

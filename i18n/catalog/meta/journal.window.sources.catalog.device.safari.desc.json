@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the Safari device source on iphone and ipad.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "166411984cd179976033dee3e097917cfcee428ae43d6f4ddd593ef028a41eb6",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

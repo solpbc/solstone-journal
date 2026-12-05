@@ -3417,19 +3417,29 @@ async function runSourceCardsCarryNoInlineHandler() {
   const context = makeContext({ console, Promise });
   context.document = { getElementById: (id) => (id === 'importGrid' ? grid : null) };
   context.window = {
+    JournalI18n: context.JournalI18n,
     apiJson: async () => ({
       items: [
-        { name: ESCAPE_PAYLOAD, display_name: 'Odd source', description: 'a source with a name like that' },
-        { name: 'quick', display_name: 'Quick import', description: 'paste or drop' },
+        { name: ESCAPE_PAYLOAD, display_name: 'Odd source', description: 'a source with a name like that', generic_catchall: false, categories: ['all'], catalog_rank: 1 },
+        { name: 'quick', display_name: 'Quick import', description: 'paste or drop', generic_catchall: true, categories: [], catalog_rank: 93 },
       ],
+      categories: [{ slug: 'all', label: 'all' }],
     }),
   };
   context.cachedSources = [];
+  context.cachedCategories = [];
+  context.activeCatalogFacet = 'all';
+  context.catalogSearchQuery = '';
+  context.GENERIC_CATCHALL_SLUGS = new Set(['document', 'image', 'recording', 'quick']);
   context.sourceMetadataByName = {};
   context.sourceIconSvgByName = {};
+  context.setupUniversalDropzone = () => {};
+  context.renderCatalogFacets = () => {};
   installRealEscapeHtml(context);
   assertEscaperIsReal(context);
-  vm.runInContext(functionSource(workspace, 'loadSourceGrid'), context);
+  for (const name of ['isGenericCatchallSource', 'brandCatalogSources', 'sourceMatchesCatalogQuery', 'renderSourceGridCards', 'loadSourceGrid']) {
+    vm.runInContext(functionSource(workspace, name), context);
+  }
   await vm.runInContext('loadSourceGrid()', context);
 
   assert.ok(!/onclick=/.test(grid.innerHTML), 'no source card carries an inline handler');
@@ -3437,7 +3447,9 @@ async function runSourceCardsCarryNoInlineHandler() {
     grid.innerHTML.includes(`data-import-source="${ESCAPED_PAYLOAD}"`),
     'the source name is escaped into a data attribute'
   );
-  assert.ok(grid.innerHTML.includes('data-import-quick="true"'), 'the quick card is marked as itself');
+  const workspaceHtml = fs.readFileSync(path.join(crateDir, 'assets/workspace.html'), 'utf8');
+  assert.ok(!grid.innerHTML.includes('data-import-quick="true"'), 'generic quick catch-all is excluded from the brand grid');
+  assert.ok(workspaceHtml.includes('id="importDropPasteBtn"') && workspaceHtml.includes('data-import-quick="true"'), 'paste text button in the dropzone carries data-import-quick');
   assert.ok(!grid.innerHTML.includes('<b>'), 'no payload markup reaches the grid');
 
   // And the delegated listener acts on it, so the card is not inert.

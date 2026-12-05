@@ -1,0 +1,16 @@
+{
+  "description": "Scope chip indicating Safari page sharing is available on iphone and ipad.",
+  "context": "Journal window, shared discovery catalog device scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5041f839b6adceb25ac167731da7fdcceee582bd370257631fa256924bfbc4d2",
+  "max_length": 55,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder text inside the discovery band search box on /app/sources/.",
+  "context": "Journal window, sources view, discovery band search.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3bf42109ff4970abe54312dfb84417f77405af91910deb0401894dfab9450ff0",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

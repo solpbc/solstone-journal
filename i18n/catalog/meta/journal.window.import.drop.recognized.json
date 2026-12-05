@@ -1,0 +1,25 @@
+{
+  "description": "Recognition banner showing the detected importer and uploaded filename in the dropzone.",
+  "context": "Journal window, import view, universal dropzone result banner.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    },
+    {
+      "name": "filename",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c69ff797b976c0ec99cc6ac14aa3f810907867764fc7946423ef49644d1629ff",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the camera device source on android.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8a0f49361dbef605a51bd5b0228ab911e241ee2092f1033f2142e73276fcf6ba",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

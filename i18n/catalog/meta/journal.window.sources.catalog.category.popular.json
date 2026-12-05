@@ -1,0 +1,16 @@
+{
+  "description": "Category facet pill label for the most common importers.",
+  "context": "Journal window, shared discovery catalog categories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1893e734cc99ee056955b80fbb64e6e7c10a46c4c1b69fe18e3a0603ff7e725d",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

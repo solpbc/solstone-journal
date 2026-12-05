@@ -136,21 +136,51 @@ pub struct PlaudStatus {
 /// recorded files or schedules.
 #[must_use]
 pub fn needs_attention(journal_root: &Path) -> bool {
-    match load_credential_file(journal_root, &service_id()) {
-        LoadResult::Unreadable => return true,
-        LoadResult::Absent => return false,
-        LoadResult::Present(doc) if doc.tokens.is_none() => return false,
-        LoadResult::Present(_) => {}
+    catalog_summary(journal_root).2.is_some()
+}
+
+/// Fast, lock-free read-only `(connected, enabled, attention_code)` summary for
+/// the discovery catalog. Never opens or creates sync lock files and matches
+/// [`needs_attention`] identically on corrupt/disconnected states.
+#[must_use]
+pub fn catalog_summary(journal_root: &Path) -> (bool, bool, Option<String>) {
+    let (connected, cred_unreadable) = match load_credential_file(journal_root, &service_id()) {
+        LoadResult::Unreadable => (false, true),
+        LoadResult::Absent => (false, false),
+        LoadResult::Present(doc) => (doc.tokens.is_some(), false),
+    };
+    if cred_unreadable {
+        return (false, false, Some("storage".to_owned()));
     }
-    match read_sync_state(journal_root, BackendName::Plaud) {
-        SyncStateRead::Unreadable { .. } => true,
-        SyncStateRead::Absent => false,
+    if !connected {
+        return (false, false, None);
+    }
+    let schedules_path = journal_root.join("config/schedules.json");
+    let enabled = match read_json_durable::<Value>(ArtifactId::SchedulesConfig, &schedules_path) {
+        Ok(DurableRead::Present(Value::Object(map))) => {
+            ["sync:plaud", "owner:source:plaud"].iter().any(|name| {
+                map.get(*name).is_some_and(|entry| {
+                    entry
+                        .as_object()
+                        .and_then(|obj| obj.get("enabled"))
+                        .and_then(Value::as_bool)
+                        .unwrap_or(true)
+                })
+            })
+        }
+        _ => false,
+    };
+    let attention = match read_sync_state(journal_root, BackendName::Plaud) {
+        SyncStateRead::Unreadable { .. } => Some("storage".to_owned()),
+        SyncStateRead::Absent => None,
         SyncStateRead::Loaded(state) => state
             .root()
             .get("last_error_code")
             .and_then(Value::as_str)
-            .is_some_and(|code| !code.trim().is_empty()),
-    }
+            .filter(|code| !code.trim().is_empty())
+            .map(str::to_owned),
+    };
+    (true, enabled, attention)
 }
 
 /// Build the token-free Plaud status snapshot from credential, schedule, and sync state files.

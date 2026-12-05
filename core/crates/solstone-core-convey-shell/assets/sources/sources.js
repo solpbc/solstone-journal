@@ -66,6 +66,7 @@
   const HEALTH_HREF = '/app/health/';
   const NETWORK = '/app/network/';
   const IMPORT = '/app/import/';
+  const IMPORT_DROP = '/app/import/?action=drop';
   const CLIENTS = '/app/network/api/clients';
   const PLAUD = '/app/settings/api/plaud';
   const GRANOLA = '/app/settings/api/granola';
@@ -74,6 +75,7 @@
   const PHOTOS = '/app/sources/photos/api/state';
   const FOLDERS = '/app/sources/api/folders';
   const IMPORTS_WAITING = '/app/import/api/list?needs_review=1&per_page=100';
+  const CATALOG = '/app/sources/api/catalog';
 
   const DEFAULT_SYNC = { status: 200, body: { connected: false, syncing: false } };
   const DEFAULT_GARMIN_SYNC = { status: 200, body: { available: false, connected: false, syncing: false } };
@@ -301,6 +303,17 @@
     return !Array.isArray(entry.body.imports) && !Array.isArray(entry.body.active_uploads);
   }
 
+  function catalogHidden(entry) {
+    return Boolean(entry && entry.status === 404);
+  }
+
+  function catalogFailed(entry) {
+    if (catalogHidden(entry)) return false;
+    if (!entry || entry.status !== 200) return true;
+    if (!entry.body || typeof entry.body !== 'object') return true;
+    return !Array.isArray(entry.body.importers);
+  }
+
   function syncAttention(id, data) {
     if (!data) return '';
     if (id === 'granola') {
@@ -331,6 +344,9 @@
   }
 
   function unpackPayload(payload) {
+    const catalog = payload && Object.prototype.hasOwnProperty.call(payload, 'catalog')
+      ? payload.catalog
+      : null;
     if (payload && payload.clients && typeof payload.clients === 'object') {
       return {
         clients: payload.clients,
@@ -341,6 +357,7 @@
         photos: payload.photos || DEFAULT_PHOTOS_SYNC,
         folders: payload.folders || DEFAULT_FOLDERS,
         imports: payload.imports || DEFAULT_IMPORTS,
+        catalog: catalog,
       };
     }
     return {
@@ -352,6 +369,7 @@
       photos: (payload && payload.photos) || DEFAULT_PHOTOS_SYNC,
       folders: (payload && payload.folders) || DEFAULT_FOLDERS,
       imports: (payload && payload.imports) || DEFAULT_IMPORTS,
+      catalog: catalog,
     };
   }
 
@@ -1686,9 +1704,408 @@
     return section;
   }
 
+  function parseAddSlug(search) {
+    const raw = String(search || '').replace(/^\?/, '');
+    if (!raw) return '';
+    const pairs = raw.split('&');
+    for (let i = 0; i < pairs.length; i += 1) {
+      const idx = pairs[i].indexOf('=');
+      const key = idx >= 0 ? pairs[i].slice(0, idx) : pairs[i];
+      if (key === 'add') {
+        const val = idx >= 0 ? pairs[i].slice(idx + 1) : '';
+        try {
+          return decodeURIComponent(val.replace(/\+/g, ' ')).trim().toLowerCase();
+        } catch (_) {
+          return val.trim().toLowerCase();
+        }
+      }
+    }
+    return '';
+  }
+
+  function catalogMatches(terms, fields) {
+    if (!terms.length) return true;
+    const hay = fields.filter(Boolean).join(' ').toLowerCase();
+    for (let i = 0; i < terms.length; i += 1) {
+      if (hay.indexOf(terms[i]) === -1) return false;
+    }
+    return true;
+  }
+
+  function renderDiscoveryBody(doc, bodyHost, catalog, opts) {
+    bodyHost.textContent = '';
+    const rawQuery = String(opts.discoveryQuery || '').trim();
+    const terms = rawQuery ? rawQuery.toLowerCase().split(/\s+/).filter(Boolean) : [];
+    const searching = terms.length > 0;
+    const highlight = String(opts.addHighlight || '').trim().toLowerCase();
+
+    const syncs = Array.isArray(catalog.syncs) ? catalog.syncs : [];
+    const importers = Array.isArray(catalog.importers) ? catalog.importers : [];
+    const devices = Array.isArray(catalog.devices) ? catalog.devices : [];
+    const deviceSources = Array.isArray(catalog.device_sources) ? catalog.device_sources : [];
+    const deviceLabelById = {};
+    devices.forEach((dev) => {
+      if (dev && dev.client_id) {
+        deviceLabelById[dev.client_id] = String(dev.label || dev.kind || '').trim();
+      }
+    });
+
+    // If ?add=<slug> targets a non-popular importer, expand importers so it is visible.
+    if (highlight && !opts.discoveryShowAll) {
+      const matchedNonPopular = importers.some(
+        (imp) => imp && String(imp.slug || '').toLowerCase() === highlight && imp.popular !== true
+      );
+      if (matchedNonPopular) {
+        opts.discoveryShowAll = true;
+      }
+    }
+
+    let renderedCount = 0;
+
+    // Compact drop entry (shown at top when not searching, or when query mentions drop/file/paste/upload).
+    const dropTitle = t('journal.window.sources.discovery.drop.title');
+    const dropDesc = t('journal.window.sources.discovery.drop.desc');
+    if (!searching || catalogMatches(terms, [dropTitle, dropDesc, 'drop', 'file', 'upload', 'paste', 'text', 'pdf', 'zip', 'audio', 'image'])) {
+      const dropLink = el(doc, 'a', 'sources-discovery-drop');
+      dropLink.setAttribute('href', IMPORT_DROP);
+      dropLink.setAttribute('data-discovery-drop', 'true');
+      const copy = el(doc, 'div', 'sources-discovery-drop-copy');
+      copy.appendChild(text(doc, 'span', 'sources-discovery-drop-title', dropTitle));
+      copy.appendChild(text(doc, 'span', 'sources-discovery-drop-desc', dropDesc));
+      dropLink.appendChild(copy);
+      dropLink.appendChild(text(doc, 'span', 'sources-discovery-drop-cta', t('journal.window.sources.discovery.drop.action')));
+      bodyHost.appendChild(dropLink);
+      renderedCount += 1;
+    }
+
+    // 1. Journal syncs: unconnected by default (+ highlighted slug), connected + unconnected when searching.
+    const visibleSyncs = syncs.filter((sync) => {
+      if (!sync || !sync.slug) return false;
+      const slugLower = String(sync.slug).toLowerCase();
+      if (searching) {
+        return catalogMatches(terms, [
+          sync.slug,
+          sync.name,
+          sync.description,
+          sync.status_label,
+          ...(Array.isArray(sync.synonyms) ? sync.synonyms : []),
+        ]);
+      }
+      if (highlight && slugLower === highlight) return true;
+      return sync.status === 'available' || sync.status === 'disconnected';
+    });
+
+    if (visibleSyncs.length > 0) {
+      const group = el(doc, 'div', 'sources-discovery-group');
+      group.setAttribute('data-discovery-group', 'syncs');
+      const head = el(doc, 'div', 'sources-discovery-group-head');
+      head.appendChild(text(doc, 'h3', 'sources-discovery-group-title', t('journal.window.sources.discovery.group.syncs')));
+      group.appendChild(head);
+      const grid = el(doc, 'div', 'sources-discovery-grid');
+      visibleSyncs.forEach((sync) => {
+        const slugLower = String(sync.slug).toLowerCase();
+        const card = el(doc, 'a', 'sources-discovery-card sources-discovery-sync');
+        card.setAttribute('href', String(sync.href || (SOURCES_HREF + encodeURIComponent(sync.slug))));
+        card.setAttribute('data-discovery-slug', String(sync.slug));
+        card.setAttribute('data-discovery-kind', 'sync');
+        if (highlight && slugLower === highlight) card.setAttribute('data-highlighted', 'true');
+
+        const top = el(doc, 'div', 'sources-discovery-card-top');
+        top.appendChild(text(doc, 'span', 'sources-discovery-card-name', String(sync.name || sync.slug)));
+        if (sync.status_label) {
+          let chipCls = 'sources-discovery-chip';
+          if (sync.status === 'attention') chipCls += ' is-attention';
+          else if (sync.status === 'connected' || sync.status === 'setting_up') chipCls += ' is-connected';
+          top.appendChild(text(doc, 'span', chipCls, String(sync.status_label)));
+        }
+        card.appendChild(top);
+        if (sync.description) {
+          card.appendChild(text(doc, 'p', 'sources-discovery-card-desc', String(sync.description)));
+        }
+        grid.appendChild(card);
+      });
+      group.appendChild(grid);
+      bodyHost.appendChild(group);
+      renderedCount += visibleSyncs.length;
+    }
+
+    // 2. One-time importers: popular by default with show-all toggle; all matched when searching.
+    const matchedImporters = importers.filter((imp) => {
+      if (!imp || !imp.slug) return false;
+      if (!searching) return true;
+      return catalogMatches(terms, [
+        imp.slug,
+        imp.name,
+        imp.description,
+        imp.scope_label,
+        ...(Array.isArray(imp.synonyms) ? imp.synonyms : []),
+        ...(Array.isArray(imp.family) ? imp.family : []),
+      ]);
+    });
+    const popularImporters = matchedImporters.filter((imp) => imp.popular === true);
+    const showAllImporters = searching || Boolean(opts.discoveryShowAll) || popularImporters.length === 0 || popularImporters.length === matchedImporters.length;
+    const visibleImporters = showAllImporters ? matchedImporters : popularImporters;
+
+    if (visibleImporters.length > 0) {
+      const group = el(doc, 'div', 'sources-discovery-group');
+      group.setAttribute('data-discovery-group', 'importers');
+      const head = el(doc, 'div', 'sources-discovery-group-head');
+      head.appendChild(text(doc, 'h3', 'sources-discovery-group-title', t('journal.window.sources.discovery.group.importers')));
+      group.appendChild(head);
+      const grid = el(doc, 'div', 'sources-discovery-grid');
+      visibleImporters.forEach((imp) => {
+        const slugLower = String(imp.slug).toLowerCase();
+        const card = el(doc, 'a', 'sources-discovery-card sources-discovery-importer');
+        card.setAttribute('href', String(imp.href || (IMPORT + '#guide/' + encodeURIComponent(imp.slug))));
+        card.setAttribute('data-discovery-slug', String(imp.slug));
+        card.setAttribute('data-discovery-kind', 'importer');
+        if (highlight && slugLower === highlight) card.setAttribute('data-highlighted', 'true');
+
+        const top = el(doc, 'div', 'sources-discovery-card-top');
+        top.appendChild(text(doc, 'span', 'sources-discovery-card-name', String(imp.name || imp.slug)));
+        if (imp.scope_label) {
+          top.appendChild(text(doc, 'span', 'sources-discovery-chip', String(imp.scope_label)));
+        }
+        card.appendChild(top);
+        if (imp.description) {
+          card.appendChild(text(doc, 'p', 'sources-discovery-card-desc', String(imp.description)));
+        }
+        if (Array.isArray(imp.family) && imp.family.length > 0) {
+          const fam = el(doc, 'div', 'sources-discovery-family');
+          imp.family.forEach((label) => {
+            fam.appendChild(text(doc, 'span', 'sources-discovery-badge', String(label)));
+          });
+          card.appendChild(fam);
+        }
+        grid.appendChild(card);
+      });
+      group.appendChild(grid);
+
+      if (!searching && popularImporters.length > 0 && popularImporters.length < matchedImporters.length) {
+        const toggleLabel = opts.discoveryShowAll
+          ? t('journal.window.sources.discovery.importers.show.fewer')
+          : t('journal.window.sources.discovery.importers.show.all', [['count', String(matchedImporters.length)]]);
+        const toggleBtn = text(doc, 'button', 'sources-discovery-more', toggleLabel);
+        toggleBtn.setAttribute('type', 'button');
+        toggleBtn.setAttribute('data-discovery-toggle-all', 'true');
+        toggleBtn.addEventListener('click', () => {
+          opts.discoveryShowAll = !opts.discoveryShowAll;
+          renderDiscoveryBody(doc, bodyHost, catalog, opts);
+        });
+        group.appendChild(toggleBtn);
+      }
+      bodyHost.appendChild(group);
+      renderedCount += visibleImporters.length;
+    }
+
+    // 3. Device sources: read-only scope notes + active devices (zero fake toggles/checkboxes).
+    const visibleDeviceSources = deviceSources.filter((src) => {
+      if (!src || !src.slug) return false;
+      if (!searching) return true;
+      return catalogMatches(terms, [
+        src.slug,
+        src.name,
+        src.description,
+        src.scope_label,
+        ...(Array.isArray(src.synonyms) ? src.synonyms : []),
+      ]);
+    });
+
+    if (visibleDeviceSources.length > 0) {
+      const group = el(doc, 'div', 'sources-discovery-group');
+      group.setAttribute('data-discovery-group', 'devices');
+      const head = el(doc, 'div', 'sources-discovery-group-head');
+      head.appendChild(text(doc, 'h3', 'sources-discovery-group-title', t('journal.window.sources.discovery.group.devices')));
+      head.appendChild(text(doc, 'p', 'sources-discovery-group-note', t('journal.window.sources.discovery.group.devices.note')));
+      group.appendChild(head);
+      const grid = el(doc, 'div', 'sources-discovery-grid');
+      visibleDeviceSources.forEach((src) => {
+        const slugLower = String(src.slug).toLowerCase();
+        const card = el(doc, 'article', 'sources-discovery-card sources-discovery-device');
+        card.setAttribute('data-discovery-slug', String(src.slug));
+        card.setAttribute('data-discovery-kind', 'device_source');
+        if (highlight && slugLower === highlight) card.setAttribute('data-highlighted', 'true');
+
+        const top = el(doc, 'div', 'sources-discovery-card-top');
+        top.appendChild(text(doc, 'span', 'sources-discovery-card-name', String(src.name || src.slug)));
+        if (src.scope_label) {
+          top.appendChild(text(doc, 'span', 'sources-discovery-chip', String(src.scope_label)));
+        }
+        card.appendChild(top);
+        if (src.description) {
+          card.appendChild(text(doc, 'p', 'sources-discovery-card-desc', String(src.description)));
+        }
+        const activeIds = Array.isArray(src.active_on) ? src.active_on : [];
+        if (activeIds.length > 0) {
+          const names = activeIds
+            .map((cid) => deviceLabelById[cid] || '')
+            .filter(Boolean);
+          if (names.length > 0) {
+            card.appendChild(text(
+              doc,
+              'p',
+              'sources-discovery-active',
+              t('journal.window.sources.discovery.device.active', [['devices', names.join(', ')]]),
+            ));
+          }
+        }
+        grid.appendChild(card);
+      });
+      group.appendChild(grid);
+      bodyHost.appendChild(group);
+      renderedCount += visibleDeviceSources.length;
+    }
+
+    if (renderedCount === 0 && searching) {
+      const empty = el(doc, 'div', 'sources-discovery-empty');
+      empty.appendChild(text(doc, 'span', null, t('journal.window.sources.discovery.empty', [['query', rawQuery]])));
+      const reset = text(doc, 'button', 'sources-discovery-reset', t('journal.window.sources.discovery.reset'));
+      reset.setAttribute('type', 'button');
+      reset.setAttribute('data-discovery-clear-search', 'true');
+      reset.addEventListener('click', () => {
+        opts.discoveryQuery = '';
+        const input = doc.getElementById('sources-discovery-search');
+        if (input) input.value = '';
+        renderDiscoveryBody(doc, bodyHost, catalog, opts);
+        if (input && typeof input.focus === 'function') input.focus();
+      });
+      empty.appendChild(reset);
+      bodyHost.appendChild(empty);
+    }
+  }
+
+  function paintDiscovery(doc, root, catalogEntry, opts) {
+    if (!catalogEntry) return null;
+    const section = el(doc, 'section', 'sources-discovery');
+    section.setAttribute('id', 'add');
+    section.setAttribute('aria-labelledby', 'sources-discovery-title');
+
+    // Older journal (404): degrade silently to a calm import link with zero error/retry noise.
+    if (catalogHidden(catalogEntry)) {
+      const head = el(doc, 'div', 'sources-band-head');
+      const title = text(doc, 'h2', 'sources-section-title', t('journal.window.sources.discovery.heading'));
+      title.setAttribute('id', 'sources-discovery-title');
+      head.appendChild(title);
+      section.appendChild(head);
+      const fallback = el(doc, 'div', 'sources-discovery-fallback');
+      fallback.appendChild(link(doc, 'ss-action-link accent sources-discovery-fallback-link', t('journal.window.sources.discovery.fallback.import'), IMPORT));
+      section.appendChild(fallback);
+      return section;
+    }
+
+    // Transient failure (500/network): calm notice + wired retry button + import link.
+    if (catalogFailed(catalogEntry)) {
+      const head = el(doc, 'div', 'sources-band-head');
+      const title = text(doc, 'h2', 'sources-section-title', t('journal.window.sources.discovery.heading'));
+      title.setAttribute('id', 'sources-discovery-title');
+      head.appendChild(title);
+      section.appendChild(head);
+      const fallback = el(doc, 'div', 'sources-discovery-fallback');
+      fallback.setAttribute('role', 'status');
+      fallback.appendChild(text(doc, 'span', 'sources-discovery-fallback-text', t('journal.window.sources.discovery.load.failed')));
+      const actions = el(doc, 'div', 'sources-discovery-fallback-actions');
+      const retryBtn = text(doc, 'button', 'sources-retry-discovery', COPY.retry);
+      retryBtn.setAttribute('type', 'button');
+      retryBtn.setAttribute('data-retry-discovery', 'true');
+      retryBtn.addEventListener('click', () => load(doc, root, opts, true));
+      actions.appendChild(retryBtn);
+      actions.appendChild(link(doc, 'ss-action-link accent sources-discovery-fallback-link', t('journal.window.sources.discovery.fallback.import'), IMPORT));
+      fallback.appendChild(actions);
+      section.appendChild(fallback);
+      return section;
+    }
+
+    const head = el(doc, 'div', 'sources-discovery-head');
+    const headCopy = el(doc, 'div', 'sources-discovery-head-copy');
+    const title = text(doc, 'h2', 'sources-section-title', t('journal.window.sources.discovery.heading'));
+    title.setAttribute('id', 'sources-discovery-title');
+    headCopy.appendChild(title);
+    headCopy.appendChild(text(doc, 'p', 'sources-section-lede', t('journal.window.sources.discovery.lede')));
+    head.appendChild(headCopy);
+
+    const search = el(doc, 'input', 'sources-discovery-search');
+    search.setAttribute('type', 'search');
+    search.setAttribute('id', 'sources-discovery-search');
+    search.setAttribute('placeholder', t('journal.window.sources.discovery.search.placeholder'));
+    search.setAttribute('aria-label', t('journal.window.sources.discovery.search.aria'));
+    search.setAttribute('autocomplete', 'off');
+    search.value = String(opts.discoveryQuery || '');
+    head.appendChild(search);
+    section.appendChild(head);
+
+    const bodyHost = el(doc, 'div', 'sources-discovery-body');
+    renderDiscoveryBody(doc, bodyHost, catalogEntry.body, opts);
+    section.appendChild(bodyHost);
+
+    search.addEventListener('input', () => {
+      opts.discoveryQuery = search.value || '';
+      renderDiscoveryBody(doc, bodyHost, catalogEntry.body, opts);
+    });
+    return section;
+  }
+
+  function findDiscoveryCard(section, slug) {
+    const wanted = String(slug || '').trim().toLowerCase();
+    if (!wanted) return null;
+    const cards = section.querySelectorAll('[data-discovery-slug]');
+    for (let i = 0; i < cards.length; i += 1) {
+      if (String(cards[i].getAttribute('data-discovery-slug') || '').toLowerCase() === wanted) {
+        return cards[i];
+      }
+    }
+    return null;
+  }
+
+  function applyDiscoveryDeepLink(doc, root, opts) {
+    if (typeof opts.ended === 'function' && opts.ended()) return;
+    const loc = opts.location || global.location;
+    if (!loc) return;
+    const addSlug = parseAddSlug(loc.search);
+    const hash = String(loc.hash || '');
+    const section = root.querySelector('#add');
+    if (!section) return;
+
+    if (addSlug) {
+      opts.addHighlight = addSlug;
+      let target = findDiscoveryCard(section, addSlug);
+      if (!target && opts.last && opts.last.catalog && !catalogFailed(opts.last.catalog) && !catalogHidden(opts.last.catalog)) {
+        const bodyHost = section.querySelector('.sources-discovery-body');
+        if (bodyHost) {
+          opts.discoveryShowAll = true;
+          renderDiscoveryBody(doc, bodyHost, opts.last.catalog.body, opts);
+          target = findDiscoveryCard(section, addSlug);
+        }
+      }
+      if (target) {
+        target.setAttribute('data-highlighted', 'true');
+        if (target.tagName !== 'A' && target.tagName !== 'BUTTON' && target.getAttribute('tabindex') === null) {
+          target.setAttribute('tabindex', '-1');
+        }
+        if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'center' });
+        if (typeof target.focus === 'function') target.focus({ preventScroll: true });
+        return;
+      }
+    }
+
+    if (hash === '#add') {
+      if (section.getAttribute('tabindex') === null) section.setAttribute('tabindex', '-1');
+      if (typeof section.scrollIntoView === 'function') section.scrollIntoView({ block: 'start' });
+      const search = section.querySelector('.sources-discovery-search');
+      if (search && typeof search.focus === 'function') {
+        search.focus({ preventScroll: true });
+      } else if (typeof section.focus === 'function') {
+        section.focus({ preventScroll: true });
+      }
+    }
+  }
+
   const CONTROLS = [
     'sources-retry',
     'sources-retry-waiting',
+    'sources-retry-discovery',
+    'sources-discovery-search',
+    'sources-discovery-more',
+    'sources-discovery-reset',
     'sources-manage',
     'sources-pair',
     'sources-current',
@@ -1743,6 +2160,8 @@
     const foldersBand = paintFolders(doc, unpacked.folders, opts);
     if (foldersBand) root.appendChild(foldersBand);
     root.appendChild(paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.email, unpacked.photos, clientsEntry, opts));
+    const discoveryBand = paintDiscovery(doc, root, unpacked.catalog, opts);
+    if (discoveryBand) root.appendChild(discoveryBand);
   }
 
   function readiness(clientsEntry) {
@@ -1777,6 +2196,7 @@
     const needPhotos = !prev || !prev.photos || (!photosHidden(prev.photos) && photosFailed(prev.photos));
     const needFolders = !prev || !prev.folders || (prev.folders.status !== 200 && prev.folders.status !== 404);
     const needImports = !prev || !prev.imports || importsFailed(prev.imports);
+    const needCatalog = !prev || !prev.catalog || (!catalogHidden(prev.catalog) && catalogFailed(prev.catalog));
     const results = await Promise.all([
       needClients ? fetchEndpoint(opts.fetch, CLIENTS, ended) : Promise.resolve(prev.clients),
       needPlaud ? fetchEndpoint(opts.fetch, PLAUD, ended) : Promise.resolve(prev.plaud),
@@ -1786,6 +2206,7 @@
       needPhotos ? fetchEndpoint(opts.fetch, PHOTOS, ended) : Promise.resolve(prev.photos),
       needFolders ? fetchEndpoint(opts.fetch, FOLDERS, ended) : Promise.resolve(prev.folders),
       needImports ? fetchEndpoint(opts.fetch, IMPORTS_WAITING, ended) : Promise.resolve(prev.imports),
+      needCatalog ? fetchEndpoint(opts.fetch, CATALOG, ended) : Promise.resolve(prev.catalog),
     ]);
     if (ended() || results.some((r) => !r)) return null;
     const payload = {
@@ -1799,12 +2220,23 @@
       photos: results[5],
       folders: results[6],
       imports: results[7],
+      catalog: results[8],
     };
     opts.last = payload;
     render(doc, root, payload, opts);
     if (typeof opts.ready === 'function' && !opts.reported) {
       opts.reported = true;
       opts.ready(readiness(results[0]));
+    }
+    const loc = opts.location || global.location;
+    if (!opts.deepLinkApplied && loc && (parseAddSlug(loc.search) || String(loc.hash || '') === '#add')) {
+      opts.deepLinkApplied = true;
+      const runDeepLink = () => applyDiscoveryDeepLink(doc, root, opts);
+      if (typeof opts.schedule === 'function') {
+        opts.schedule(runDeepLink);
+      } else {
+        runDeepLink();
+      }
     }
     return payload;
   }
@@ -1815,6 +2247,10 @@
       timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
       fetch: fetchFn,
       last: null,
+      discoveryQuery: '',
+      discoveryShowAll: false,
+      addHighlight: '',
+      deepLinkApplied: false,
     };
   }
 
@@ -1844,6 +2280,22 @@
     const state = stateFor(ctx.fetch);
     state.ended = () => ctx.disposed;
     state.ready = ctx.ready;
+    state.location = global.location;
+    state.addHighlight = parseAddSlug(global.location && global.location.search);
+    state.schedule = (fn) => {
+      if (typeof ctx.setTimeout === 'function') {
+        ctx.setTimeout(fn, 0);
+      } else {
+        fn();
+      }
+    };
+    if (typeof ctx.on === 'function') {
+      ctx.on(global, 'hashchange', () => {
+        if (!ctx.disposed && global.location && global.location.hash === '#add') {
+          state.schedule(() => applyDiscoveryDeepLink(doc, root, state));
+        }
+      });
+    }
     load(doc, root, state, false).catch((error) => {
       if (!ctx.disposed) global.logError?.(error, { context: 'sources' });
     });

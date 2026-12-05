@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the calendar device source on mobile apps.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "36070dd8311f0c646c83e1fe3b64bb51a265e2812dece6d5ea6a641ce4a4c0d9",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

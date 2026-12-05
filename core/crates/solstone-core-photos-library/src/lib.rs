@@ -18,13 +18,14 @@ pub mod selection;
 pub mod types;
 
 pub use holding::{
-    DEVICE_CONNECTED_WINDOW_SECS, HOLDING_DIR_REL, SCAN_BUSY, SCAN_RESTART,
-    can_run_others_face_check, capable_device_kinds, choose_range, choose_range_with_live_seen,
-    dashboard_state, dashboard_state_at, dashboard_state_with_live_seen, holding_root,
-    lease_wanted, list_landed_photos, mark_wanted_non_copy, photos_library_enabled,
-    photos_library_visible, photos_needs_attention, rebuild_from_plain_json, rebuild_sqlite_index,
-    record_capable_device, remove_capable_device, scan_batch, scan_batch_for_attempt, scan_changes,
-    scan_finish, scan_finish_for_attempt, scan_start, scan_start_with_activation, set_paused,
+    DEVICE_CONNECTED_WINDOW_SECS, HOLDING_DIR_REL, PhotosCatalogState, PhotosCatalogStatus,
+    SCAN_BUSY, SCAN_RESTART, can_run_others_face_check, capable_device_kinds, choose_range,
+    choose_range_with_live_seen, dashboard_state, dashboard_state_at,
+    dashboard_state_with_live_seen, holding_root, lease_wanted, list_landed_photos,
+    mark_wanted_non_copy, photos_catalog_status, photos_library_enabled, photos_library_visible,
+    photos_needs_attention, rebuild_from_plain_json, rebuild_sqlite_index, record_capable_device,
+    remove_capable_device, scan_batch, scan_batch_for_attempt, scan_changes, scan_finish,
+    scan_finish_for_attempt, scan_start, scan_start_with_activation, set_paused,
     set_paused_with_live_seen, sqlite_cache_path, turn_off, turn_off_with_live_seen,
     update_device_status, widen_range, widen_range_with_live_seen,
 };

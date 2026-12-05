@@ -32,193 +32,449 @@ struct SourceMetadata {
     name: &'static str,
     display_name: &'static str,
     icon: &'static str,
+    catalog_icon: &'static str,
     description: &'static str,
     input_type: &'static str,
     upload_prompt: &'static str,
     has_guide: bool,
     accept: &'static str,
+    scope_label: &'static str,
+    categories: &'static [&'static str],
+    synonyms: &'static [&'static str],
+    family: &'static [&'static str],
+    popular: bool,
+    heavy_desktop: bool,
+    generic_catchall: bool,
+    catalog_rank: u8,
 }
+
+const CATALOG_CATEGORIES: &[(&str, &str)] = &[
+    ("popular", "journal.window.sources.catalog.category.popular"),
+    (
+        "journals",
+        "journal.window.sources.catalog.category.journals",
+    ),
+    (
+        "ai_chats",
+        "journal.window.sources.catalog.category.ai.chats",
+    ),
+    ("notes", "journal.window.sources.catalog.category.notes"),
+    ("fitness", "journal.window.sources.catalog.category.fitness"),
+    ("blogs", "journal.window.sources.catalog.category.blogs"),
+    (
+        "calendar_audio",
+        "journal.window.sources.catalog.category.calendar.audio",
+    ),
+    ("all", "journal.window.sources.catalog.category.all"),
+];
 
 const SOURCES: &[SourceMetadata] = &[
     SourceMetadata {
         name: "ics",
         display_name: "journal.window.import.source.ics.name",
         icon: "calendar",
+        catalog_icon: "calendar",
         description: "journal.window.import.source.ics.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.ics.upload.prompt",
         has_guide: true,
         accept: ".ics,.zip",
+        scope_label: "journal.window.import.scope.calendar.file",
+        categories: &["calendar_audio"],
+        synonyms: &[
+            "calendar",
+            "ical",
+            "ics",
+            "google calendar",
+            "apple calendar",
+            "outlook",
+            "events",
+        ],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 12,
     },
     SourceMetadata {
         name: "chatgpt",
         display_name: "journal.window.import.source.chatgpt.name",
         icon: "message-square",
+        catalog_icon: "message-square",
         description: "journal.window.import.source.chatgpt.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.chatgpt.upload.prompt",
         has_guide: true,
         accept: ".zip",
+        scope_label: "journal.window.import.scope.export.zip",
+        categories: &["popular", "ai_chats"],
+        synonyms: &["openai", "gpt", "ai", "chats", "conversations", "json"],
+        family: &[],
+        popular: true,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 2,
     },
     SourceMetadata {
         name: "claude",
         display_name: "journal.window.import.source.claude.name",
         icon: "message-circle",
+        catalog_icon: "message-circle",
         description: "journal.window.import.source.claude.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.claude.upload.prompt",
         has_guide: true,
         accept: ".zip",
+        scope_label: "journal.window.import.scope.export.zip",
+        categories: &["popular", "ai_chats"],
+        synonyms: &["anthropic", "ai", "chats", "conversations", "json"],
+        family: &[],
+        popular: true,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 3,
     },
     SourceMetadata {
         name: "gemini",
         display_name: "journal.window.import.source.gemini.name",
         icon: "sparkles",
+        catalog_icon: "sparkles",
         description: "journal.window.import.source.gemini.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.gemini.upload.prompt",
         has_guide: true,
         accept: ".zip,.json",
+        scope_label: "journal.window.import.scope.export.zip.json",
+        categories: &["ai_chats"],
+        synonyms: &["google", "bard", "ai", "chats", "takeout", "json"],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 10,
     },
     SourceMetadata {
         name: "journal_archive",
         display_name: "journal.window.import.source.journal.archive.name",
         icon: "book",
+        catalog_icon: "book",
         description: "journal.window.import.source.journal.archive.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.journal.archive.upload.prompt",
         has_guide: true,
         accept: ".zip",
+        scope_label: "journal.window.import.scope.export.zip",
+        categories: &["journals"],
+        synonyms: &["solstone", "journal", "backup", "merge", "zip"],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 13,
     },
     SourceMetadata {
         name: "audio_archive",
         display_name: "journal.window.import.source.audio.archive.name",
         icon: "archive",
+        catalog_icon: "archive",
         description: "journal.window.import.source.audio.archive.description",
         input_type: "path_input",
         upload_prompt: "journal.window.import.source.audio.archive.upload.prompt",
         has_guide: false,
         accept: "",
+        scope_label: "journal.window.import.scope.local.folder",
+        categories: &["calendar_audio"],
+        synonyms: &[
+            "voice",
+            "audio",
+            "recordings",
+            "memos",
+            "folder",
+            "mp3",
+            "m4a",
+            "wav",
+        ],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 14,
     },
     SourceMetadata {
         name: "recording",
         display_name: "journal.window.import.source.recording.name",
         icon: "mic",
+        catalog_icon: "mic",
         description: "journal.window.import.source.recording.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.recording.upload.prompt",
         has_guide: false,
         accept: ".flac,.gif,.jpeg,.jpg,.m4a,.mov,.mp3,.mp4,.ogg,.opus,.png,.wav,.webm,.webp",
+        scope_label: "journal.window.import.scope.audio.video",
+        categories: &[],
+        synonyms: &[
+            "audio", "video", "voice", "memo", "mp3", "m4a", "wav", "mp4", "mov",
+        ],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: true,
+        catalog_rank: 90,
     },
     SourceMetadata {
         name: "document",
         display_name: "journal.window.import.source.document.name",
         icon: "file",
+        catalog_icon: "file",
         description: "journal.window.import.source.document.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.document.upload.prompt",
         has_guide: false,
         accept: ".pdf,.docx,.docm,.xlsx,.xlsm,.xlsb,.pptx,.pptm,.ppsx,.doc,.xls,.ppt,.epub,.odt,.ods,.odp,.rtf,.eml,.csv,.tsv,.html,.htm",
+        scope_label: "journal.window.import.scope.document.file",
+        categories: &[],
+        synonyms: &[
+            "pdf",
+            "word",
+            "docx",
+            "spreadsheet",
+            "xlsx",
+            "epub",
+            "rtf",
+            "html",
+            "csv",
+        ],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: true,
+        catalog_rank: 91,
     },
     SourceMetadata {
         name: "image",
         display_name: "journal.window.import.source.image.name",
         icon: "image",
+        catalog_icon: "image",
         description: "journal.window.import.source.image.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.image.upload.prompt",
         has_guide: false,
         accept: ".png,.jpg,.jpeg,.webp,.gif",
+        scope_label: "journal.window.import.scope.image.file",
+        categories: &[],
+        synonyms: &[
+            "photo",
+            "picture",
+            "png",
+            "jpg",
+            "jpeg",
+            "webp",
+            "screenshot",
+        ],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: true,
+        catalog_rank: 92,
     },
     SourceMetadata {
         name: "strava",
         display_name: "journal.window.import.source.strava.name",
         icon: "activity",
+        catalog_icon: "activity",
         description: "journal.window.import.source.strava.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.strava.upload.prompt",
         has_guide: true,
         accept: ".zip,.csv",
+        scope_label: "journal.window.import.scope.export.zip.csv",
+        categories: &["popular", "fitness"],
+        synonyms: &[
+            "workouts", "running", "cycling", "rides", "runs", "gpx", "fit", "csv",
+        ],
+        family: &[],
+        popular: true,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 6,
     },
     SourceMetadata {
         name: "apple_health",
         display_name: "journal.window.import.source.apple.health.name",
         icon: "heart-pulse",
+        catalog_icon: "heart-pulse",
         description: "journal.window.import.source.apple.health.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.apple.health.upload.prompt",
         has_guide: true,
         accept: ".zip",
+        scope_label: "journal.window.import.scope.desktop.export.zip",
+        categories: &["popular", "fitness"],
+        synonyms: &[
+            "body",
+            "workouts",
+            "steps",
+            "sleep",
+            "heart rate",
+            "iphone",
+            "watch",
+            "xml",
+        ],
+        family: &[],
+        popular: true,
+        heavy_desktop: true,
+        generic_catchall: false,
+        catalog_rank: 7,
     },
     SourceMetadata {
         name: "evernote",
         display_name: "journal.window.import.source.evernote.name",
         icon: "file",
+        catalog_icon: "file",
         description: "journal.window.import.source.evernote.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.evernote.upload.prompt",
         has_guide: false,
         accept: ".enex",
+        scope_label: "journal.window.import.scope.notebook.file",
+        categories: &["notes"],
+        synonyms: &["notes", "enex", "notebooks", "clippings"],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 11,
     },
     SourceMetadata {
         name: "google_takeout",
         display_name: "journal.window.import.keep.name",
         icon: "book-open",
+        catalog_icon: "book-open",
         description: "journal.window.import.keep.description",
         input_type: "file",
         upload_prompt: "journal.window.import.keep.pick",
         has_guide: true,
         accept: ".zip",
+        scope_label: "journal.window.import.scope.export.zip",
+        categories: &["popular", "notes", "blogs"],
+        synonyms: &["google", "keep", "blogger", "takeout", "notes", "zip"],
+        family: &["Google Keep", "Blogger"],
+        popular: true,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 4,
     },
     SourceMetadata {
         name: "apple_journal",
         display_name: "journal.window.import.source.apple.journal.name",
         icon: "book-open",
+        catalog_icon: "book-open",
         description: "journal.window.import.source.apple.journal.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.apple.journal.upload.prompt",
         has_guide: true,
         accept: ".zip",
+        scope_label: "journal.window.import.scope.export.zip",
+        categories: &["journals"],
+        synonyms: &["apple", "diary", "journal", "iphone", "html", "zip"],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 8,
     },
     SourceMetadata {
         name: "daylio",
         display_name: "journal.window.import.source.daylio.name",
         icon: "book-open",
+        catalog_icon: "book-open",
         description: "journal.window.import.source.daylio.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.daylio.choose",
         has_guide: true,
         accept: ".csv",
+        scope_label: "journal.window.import.scope.export.csv",
+        categories: &["journals"],
+        synonyms: &["mood", "diary", "journal", "tracker", "csv"],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 9,
     },
     SourceMetadata {
         name: "day_one",
         display_name: "journal.window.import.source.day.one.name",
         icon: "book-open",
+        catalog_icon: "book-open",
         description: "journal.window.import.source.day.one.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.day.one.upload.prompt",
         has_guide: true,
         accept: ".zip",
+        scope_label: "journal.window.import.scope.export.zip",
+        categories: &["popular", "journals"],
+        synonyms: &["diary", "journal", "json", "zip"],
+        family: &[],
+        popular: true,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 1,
     },
     SourceMetadata {
         name: "old_blogs",
         display_name: "journal.window.import.source.blog.name",
         icon: "book-open",
+        catalog_icon: "rss",
         description: "journal.window.import.source.blog.description",
         input_type: "file",
         upload_prompt: "journal.window.import.source.blog.upload.prompt",
         has_guide: false,
         accept: ".xml,.atom,.csv,.zip",
+        scope_label: "journal.window.import.scope.blog.export",
+        categories: &["popular", "blogs", "journals"],
+        synonyms: &[
+            "wordpress",
+            "wxr",
+            "blogger",
+            "tumblr",
+            "livejournal",
+            "dreamwidth",
+            "blog",
+            "xml",
+            "atom",
+            "csv",
+        ],
+        family: &[
+            "WordPress",
+            "Blogger",
+            "Tumblr",
+            "LiveJournal",
+            "Dreamwidth",
+        ],
+        popular: true,
+        heavy_desktop: false,
+        generic_catchall: false,
+        catalog_rank: 5,
     },
     SourceMetadata {
         name: "quick",
         display_name: "journal.window.import.source.quick.name",
         icon: "zap",
+        catalog_icon: "zap",
         description: "journal.window.import.source.quick.description",
         input_type: "text",
         upload_prompt: "journal.window.import.source.quick.upload.prompt",
         has_guide: false,
         accept: "",
+        scope_label: "journal.window.import.scope.paste.text",
+        categories: &[],
+        synonyms: &["paste", "text", "note", "quick"],
+        family: &[],
+        popular: false,
+        heavy_desktop: false,
+        generic_catchall: true,
+        catalog_rank: 93,
     },
 ];
 
@@ -524,6 +780,67 @@ fn time_zone_names() -> &'static [String] {
 /// brought in by a journal on a computer.
 const DESKTOP_ONLY: &[&str] = &["apple_health"];
 
+pub(crate) fn is_file_source_slug(name: &str) -> bool {
+    source(name).is_some_and(|item| item.input_type == "file")
+}
+
+pub(crate) fn is_desktop_only_source(name: &str) -> bool {
+    DESKTOP_ONLY.contains(&name)
+}
+
+/// Localized discovery catalog categories (`[{ slug, label }]`) shared by
+/// `/app/import/api/sources` and `/app/sources/api/catalog`.
+#[must_use]
+pub fn catalog_categories(locale: &str) -> Vec<Value> {
+    CATALOG_CATEGORIES
+        .iter()
+        .map(|(slug, key)| {
+            json!({
+                "slug": slug,
+                "label": text(locale, key),
+            })
+        })
+        .collect()
+}
+
+/// Localized brand-first importer catalog (`!generic_catchall`) for
+/// `/app/sources/api/catalog`, sorted in curated discovery order and respecting
+/// desktop-only capability gates.
+#[must_use]
+pub fn catalog_importers(locale: &str, on_phone: bool) -> Vec<Value> {
+    let mut items: Vec<&SourceMetadata> = SOURCES
+        .iter()
+        .filter(|item| !item.generic_catchall && !(on_phone && DESKTOP_ONLY.contains(&item.name)))
+        .collect();
+    items.sort_by_key(|item| item.catalog_rank);
+    items
+        .into_iter()
+        .map(|item| {
+            json!({
+                "slug": item.name,
+                "name": text(locale, item.display_name),
+                "description": text(locale, item.description),
+                "icon": item.catalog_icon,
+                "scope_label": text(locale, item.scope_label),
+                "categories": item.categories,
+                "synonyms": item.synonyms,
+                "family": item.family,
+                "popular": item.popular,
+                "heavy_desktop": item.heavy_desktop,
+                "has_guide": item.has_guide,
+                "accept": item.accept,
+                "href": format!("/app/import/#guide/{}", item.name),
+            })
+        })
+        .collect()
+}
+
+/// Read-only count of open non-expired uploads under `<journal>/imports/.uploads/`.
+#[must_use]
+pub fn active_uploads_count(root: &Path) -> usize {
+    crate::uploads::list_active_upload_values(root).len()
+}
+
 pub(crate) async fn sources(
     selected_locale: Option<Extension<ResponseLocale>>,
     State(state): State<AppState>,
@@ -533,26 +850,48 @@ pub(crate) async fn sources(
     let offered = SOURCES
         .iter()
         .filter(|item| !(on_phone && DESKTOP_ONLY.contains(&item.name)));
-    let items: Vec<Value> = offered.map(|item| {
-        let mut value = json!({
-        "name": item.name, "display_name": text(locale, item.display_name), "icon": item.icon,
-        "description": text(locale, item.description), "input_type": item.input_type, "upload_prompt": text(locale, item.upload_prompt),
-        "has_guide": item.has_guide, "accept": item.accept, "icon_svg": ICONS.get(item.icon),
-        });
-        if item.name == "apple_health" {
-            value["too_big_words"] = json!(solstone_core_import_sources::body_status::too_big_to_upload_words_localized(locale));
-        }
-        if item.name == "audio_archive" {
-            value["time_zones"] = json!(time_zone_names());
-        }
-        value
-    }).collect();
+    let items: Vec<Value> = offered
+        .map(|item| {
+            let mut value = json!({
+                "name": item.name,
+                "display_name": text(locale, item.display_name),
+                "icon": item.icon,
+                "description": text(locale, item.description),
+                "input_type": item.input_type,
+                "upload_prompt": text(locale, item.upload_prompt),
+                "has_guide": item.has_guide,
+                "accept": item.accept,
+                "icon_svg": ICONS.get(item.icon),
+                "scope_label": text(locale, item.scope_label),
+                "categories": item.categories,
+                "synonyms": item.synonyms,
+                "family": item.family,
+                "popular": item.popular,
+                "heavy_desktop": item.heavy_desktop,
+                "generic_catchall": item.generic_catchall,
+                "catalog_rank": item.catalog_rank,
+                "href": format!("/app/import/#guide/{}", item.name),
+            });
+            if item.name == "apple_health" {
+                value["too_big_words"] = json!(
+                    solstone_core_import_sources::body_status::too_big_to_upload_words_localized(
+                        locale
+                    )
+                );
+            }
+            if item.name == "audio_archive" {
+                value["time_zones"] = json!(time_zone_names());
+            }
+            value
+        })
+        .collect();
     let total = items.len();
     json_response(
         StatusCode::OK,
         json!({
             "items": items,
             "total": total,
+            "categories": catalog_categories(locale),
             "resumable": {
                 "threshold_bytes": crate::uploads::RESUMABLE_THRESHOLD_BYTES,
                 "chunk_bytes": crate::uploads::RESUMABLE_CHUNK_BYTES,
@@ -803,17 +1142,75 @@ pub fn pending_review_summaries_in(
     collect_pending_reviews(root, route, locale)
 }
 
+/// Locale-aware read-only staged review entries for `/app/sources/api/catalog`.
+///
+/// Shares the exact eligibility rules of [`pending_review_summaries_in`] with
+/// zero disk writes. `days` and `thoughts` are `null` while preview has not yet
+/// completed (never fabricated as `0`).
+#[must_use]
+pub fn catalog_staged_reviews(
+    root: &Path,
+    route: Option<&crate::ImportRouteSlot>,
+    locale: &str,
+) -> Vec<Value> {
+    collect_pending_review_entries(root, route, locale)
+        .into_iter()
+        .map(|entry| {
+            json!({
+                "id": entry.id,
+                "source": entry.source_slug,
+                "display_name": entry.display_name,
+                "file_name": entry.file_name,
+                "days": entry.days,
+                "thoughts": entry.thoughts,
+                "href": format!("/app/import/{}", entry.id),
+            })
+        })
+        .collect()
+}
+
+struct PendingReviewEntry {
+    id: String,
+    source_slug: String,
+    display_name: String,
+    file_name: String,
+    days: Option<u64>,
+    thoughts: Option<u64>,
+    swept_after_hour: bool,
+}
+
 fn collect_pending_reviews(
     root: &Path,
     route: Option<&crate::ImportRouteSlot>,
     locale: &str,
 ) -> (usize, Vec<Value>) {
+    let entries = collect_pending_review_entries(root, route, locale);
+    let count = entries.len();
+    let summaries = entries
+        .into_iter()
+        .take(3)
+        .map(|entry| {
+            json!({
+                "id": entry.id,
+                "source": entry.display_name,
+                "swept_after_hour": entry.swept_after_hour,
+            })
+        })
+        .collect();
+    (count, summaries)
+}
+
+fn collect_pending_review_entries(
+    root: &Path,
+    route: Option<&crate::ImportRouteSlot>,
+    locale: &str,
+) -> Vec<PendingReviewEntry> {
     let imports_dir = root.join("imports");
     let Ok(entries) = fs::read_dir(&imports_dir) else {
-        return (0, Vec::new());
+        return Vec::new();
     };
     let mut sync_made: Option<solstone_core_import::sync_state::SyncMadeImports> = None;
-    let mut items: Vec<(String, String, bool)> = Vec::new();
+    let mut items: Vec<PendingReviewEntry> = Vec::new();
     for entry in entries.flatten() {
         let timestamp = entry.file_name().to_string_lossy().into_owned();
         if timestamp.len() != 15 || timestamp.matches('_').count() != 1 || !entry.path().is_dir() {
@@ -888,28 +1285,37 @@ fn collect_pending_reviews(
         {
             let source_slug = hint
                 .filter(|value| !value.is_empty())
-                .unwrap_or(projection.source_type.as_str());
-            let swept_after_hour = matches!(source_slug, "apple_health" | "strava");
-            let source_label = source_display_localized(locale, source_slug)
+                .unwrap_or(projection.source_type.as_str())
+                .to_owned();
+            let swept_after_hour = matches!(source_slug.as_str(), "apple_health" | "strava");
+            let display_name = source_display_localized(locale, &source_slug)
                 .or_else(|| source_display_localized(locale, &projection.source_type))
                 .unwrap_or(projection.source_display);
-            items.push((timestamp, source_label, swept_after_hour));
+            let file_name = metadata
+                .get("original_filename")
+                .and_then(Value::as_str)
+                .unwrap_or("")
+                .to_owned();
+            let preview_size = metadata.get("preview").and_then(|p| p.get("size"));
+            let days = preview_size
+                .and_then(|s| s.get("days"))
+                .and_then(Value::as_u64);
+            let thoughts = preview_size
+                .and_then(|s| s.get("estimated_thoughts"))
+                .and_then(Value::as_u64);
+            items.push(PendingReviewEntry {
+                id: timestamp,
+                source_slug,
+                display_name,
+                file_name,
+                days,
+                thoughts,
+                swept_after_hour,
+            });
         }
     }
-    items.sort_by(|left, right| right.0.cmp(&left.0));
-    let count = items.len();
-    let summaries = items
-        .into_iter()
-        .take(3)
-        .map(|(id, source, swept_after_hour)| {
-            json!({
-                "id": id,
-                "source": source,
-                "swept_after_hour": swept_after_hour,
-            })
-        })
-        .collect();
-    (count, summaries)
+    items.sort_by(|left, right| right.id.cmp(&left.id));
+    items
 }
 
 pub(crate) async fn detail(
@@ -1974,5 +2380,111 @@ mod tests {
             SOURCES.iter().all(|source| source.name != "apple_notes"),
             "Apple Notes is only usable locally in the macOS app and must stay absent from the journal's web import sources"
         );
+    }
+
+    #[tokio::test]
+    async fn sources_endpoint_includes_catalog_fields_categories_and_omits_apple_health_on_embedded_mobile()
+     {
+        use axum::body::{Body, to_bytes};
+        use axum::http::{Request, StatusCode};
+        use tower::ServiceExt;
+
+        let dir = tempdir().unwrap();
+
+        let resp = crate::routes(dir.path().to_path_buf())
+            .oneshot(
+                Request::get("/app/import/api/sources")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::OK);
+        let desktop: Value =
+            serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
+
+        let categories = desktop["categories"].as_array().expect("categories array");
+        let cat_slugs: Vec<&str> = categories
+            .iter()
+            .filter_map(|row| row["slug"].as_str())
+            .collect();
+        assert!(cat_slugs.contains(&"popular"));
+        assert!(cat_slugs.contains(&"all"));
+
+        let sources = desktop["items"].as_array().expect("items array");
+        assert_eq!(sources.len(), SOURCES.len());
+
+        let old_blogs = sources
+            .iter()
+            .find(|row| row["name"] == "old_blogs")
+            .expect("old_blogs");
+        assert_eq!(old_blogs["icon"], "book-open");
+        assert_eq!(
+            old_blogs["family"],
+            json!([
+                "WordPress",
+                "Blogger",
+                "Tumblr",
+                "LiveJournal",
+                "Dreamwidth"
+            ])
+        );
+        assert_eq!(old_blogs["generic_catchall"], false);
+        let day_one = sources
+            .iter()
+            .find(|row| row["name"] == "day_one")
+            .expect("day_one");
+        let ics = sources
+            .iter()
+            .find(|row| row["name"] == "ics")
+            .expect("ics");
+        assert!(
+            day_one["catalog_rank"].as_u64().unwrap() < ics["catalog_rank"].as_u64().unwrap(),
+            "popular brand sources must expose lower catalog_rank than non-popular ones"
+        );
+
+        let takeout = sources
+            .iter()
+            .find(|row| row["name"] == "google_takeout")
+            .expect("google_takeout");
+        assert_eq!(takeout["family"], json!(["Google Keep", "Blogger"]));
+
+        for catchall in ["document", "image", "recording", "quick"] {
+            let row = sources
+                .iter()
+                .find(|row| row["name"] == catchall)
+                .unwrap_or_else(|| panic!("missing {catchall}"));
+            assert_eq!(row["generic_catchall"], true);
+        }
+
+        let apple_health = sources
+            .iter()
+            .find(|row| row["name"] == "apple_health")
+            .expect("apple_health on desktop");
+        assert_eq!(apple_health["heavy_desktop"], true);
+
+        // Embedded mobile omits apple_health while keeping categories[] and other brand sources.
+        let route = std::sync::Arc::new(crate::ImportRouteSlot::new());
+        let mobile_resp = crate::routes_with_embedded(dir.path().to_path_buf(), route)
+            .oneshot(
+                Request::get("/app/import/api/sources")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(mobile_resp.status(), StatusCode::OK);
+        let mobile: Value =
+            serde_json::from_slice(&to_bytes(mobile_resp.into_body(), usize::MAX).await.unwrap())
+                .unwrap();
+        let mobile_names: Vec<&str> = mobile["items"]
+            .as_array()
+            .expect("mobile items")
+            .iter()
+            .filter_map(|row| row["name"].as_str())
+            .collect();
+        assert!(!mobile_names.contains(&"apple_health"));
+        assert!(mobile_names.contains(&"day_one"));
+        assert!(!mobile["categories"].as_array().unwrap().is_empty());
     }
 }

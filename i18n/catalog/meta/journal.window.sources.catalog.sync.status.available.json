@@ -1,0 +1,16 @@
+{
+  "description": "Status chip for a journal sync that is available to connect.",
+  "context": "Journal window, shared discovery catalog sync status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0877c78c4bce87aeb75b0abaf1e0079cdd6dd1427daf8053507098246c046f09",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

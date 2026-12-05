@@ -194,6 +194,7 @@ mod shared_sources;
 #[cfg(test)]
 mod shell_bundle_tests;
 pub mod source_link;
+mod sources_catalog;
 mod speakers;
 #[cfg(feature = "test-hooks")]
 pub mod speakers_attribution;
@@ -2508,6 +2509,7 @@ fn router_with_roots_and_options(
         .route("/app/sources/static/{*rest}", get(sources_static))
         .merge(photos_library::router())
         .merge(folders_source::router())
+        .merge(sources_catalog::router(import_route.clone()))
         .merge(solstone_core_entities::api_router(journal_root.clone()))
         .merge(match import_route.clone() {
             Some(route) => solstone_core_settings_web::routes_with_attachment_reader(

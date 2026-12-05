@@ -1,0 +1,16 @@
+{
+  "description": "Primary button in the .ics prompt to proceed with importing the dropped .ics file once.",
+  "context": "Journal window, import view, universal dropzone calendar disambiguation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ae8365955fa141e4573f1af847617081c407cdd855c48ef4036f8933802aa840",
+  "max_length": 45,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

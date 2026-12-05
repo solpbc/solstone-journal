@@ -1,0 +1,16 @@
+{
+  "description": "Error text shown when overriding the detected importer fails.",
+  "context": "Journal window, import view, universal dropzone override control.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7fe5bc63f4d3b87bab43f65c8426f9bde8382124724fcfd6aaa1e8797f332afa",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Category facet pill label for journal and diary importers.",
+  "context": "Journal window, shared discovery catalog categories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cc45bfcd57aae6677ab0f18c6121385b0923009a973bbfc15536fb1d0163c9ce",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

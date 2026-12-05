@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the terminal device source on mac and linux.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6cf9c19f2405c23912949ea01e4738ffa4427ef837a777a9ec498765f0775048",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

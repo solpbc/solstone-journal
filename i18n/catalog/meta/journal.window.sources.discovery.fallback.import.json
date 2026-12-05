@@ -1,0 +1,16 @@
+{
+  "description": "Fallback link to /app/import/ shown when the discovery catalog endpoint is unavailable.",
+  "context": "Journal window, sources view, discovery band fallback.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2dd51d2177853abd9eb2faeff81cd40fb03b11f5deb0da46107670957e1982a4",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

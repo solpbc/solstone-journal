@@ -562,9 +562,53 @@ function listAnswer(rows = [importRow(DONE, 'success'), importRow(RUNNING, 'runn
 
 function sourcesAnswer() {
   return {
+    categories: [
+      { slug: 'popular', label: 'popular' },
+      { slug: 'journals', label: 'journals' },
+      { slug: 'ai_chats', label: 'AI chats' },
+      { slug: 'blogs', label: 'blogs' },
+      { slug: 'all', label: 'all' },
+    ],
     items: [
-      { name: 'chatgpt', display_name: 'ChatGPT', description: 'your chats', has_guide: false, input_type: 'file', accept: '.zip' },
-      { name: 'quick', display_name: 'quick import', description: 'a file or text' },
+      {
+        name: 'chatgpt',
+        display_name: 'ChatGPT',
+        description: 'your chats',
+        has_guide: false,
+        input_type: 'file',
+        accept: '.zip',
+        categories: ['popular', 'ai_chats'],
+        synonyms: ['openai', 'gpt'],
+        family: [],
+        popular: true,
+        generic_catchall: false,
+        catalog_rank: 1,
+      },
+      {
+        name: 'day_one',
+        display_name: 'Day One',
+        description: 'journal export',
+        has_guide: false,
+        input_type: 'file',
+        accept: '.zip',
+        categories: ['popular', 'journals'],
+        synonyms: ['diary'],
+        family: [],
+        popular: true,
+        generic_catchall: false,
+        catalog_rank: 2,
+      },
+      {
+        name: 'quick',
+        display_name: 'quick import',
+        description: 'a file or text',
+        generic_catchall: true,
+        categories: [],
+        synonyms: ['paste'],
+        family: [],
+        popular: false,
+        catalog_rank: 93,
+      },
     ],
   };
 }
@@ -2623,6 +2667,256 @@ module.exports = async function importContractCases(crateDir) {
     assert.strictEqual(heldPut.aborted, true, 'upload_aborted SSE aborts in-flight browser PUT');
     assert.strictEqual(p.errors.length, 0, 'cross-tab cancel surfaces zero error toasts');
     assert.ok(p.byId('importTransferStrip').hidden, 'strip hides after upload_aborted');
+  });
+
+  await test('two doors: generic catch-alls stay out of #importGrid; search crosses facets; facet pills and family badges work', async () => {
+    const richSources = () => ({
+      categories: [
+        { slug: 'popular', label: 'popular' },
+        { slug: 'journals', label: 'journals' },
+        { slug: 'ai_chats', label: 'AI chats' },
+        { slug: 'notes', label: 'notes' },
+        { slug: 'blogs', label: 'blogs' },
+        { slug: 'all', label: 'all' },
+      ],
+      items: [
+        { name: 'day_one', display_name: 'Day One', description: 'journal zip', categories: ['popular', 'journals'], synonyms: ['diary'], family: [], popular: true, generic_catchall: false, catalog_rank: 1 },
+        { name: 'chatgpt', display_name: 'ChatGPT', description: 'ai chats', categories: ['popular', 'ai_chats'], synonyms: ['openai'], family: [], popular: true, generic_catchall: false, catalog_rank: 2 },
+        { name: 'google_takeout', display_name: 'Google Takeout', description: 'notes and blogs', categories: ['popular', 'notes', 'blogs'], synonyms: ['keep', 'blogger'], family: ['Google Keep', 'Blogger'], popular: true, generic_catchall: false, catalog_rank: 3 },
+        { name: 'old_blogs', display_name: 'blogs', description: 'blog exports', categories: ['popular', 'blogs', 'journals'], synonyms: ['wordpress', 'tumblr', 'livejournal'], family: ['WordPress', 'Blogger', 'Tumblr', 'LiveJournal', 'Dreamwidth'], popular: true, generic_catchall: false, catalog_rank: 4 },
+        { name: 'document', display_name: 'document', description: 'pdf', categories: [], synonyms: [], family: [], popular: false, generic_catchall: true, catalog_rank: 90 },
+        { name: 'image', display_name: 'image', description: 'img', categories: [], synonyms: [], family: [], popular: false, generic_catchall: true, catalog_rank: 91 },
+        { name: 'recording', display_name: 'recording', description: 'audio', categories: [], synonyms: [], family: [], popular: false, generic_catchall: true, catalog_rank: 92 },
+        { name: 'quick', display_name: 'quick', description: 'paste', categories: [], synonyms: [], family: [], popular: false, generic_catchall: true, catalog_rank: 93 },
+      ],
+    });
+    const p = await boot(env, '/app/import/', {
+      answers: journal({ 'GET /app/import/api/sources': richSources }),
+    });
+
+    // Generic catch-alls absent from #importGrid; paste text lives in #importDropzone.
+    const gridSlugs = p.qa('#importGrid [data-import-source]').map(el => el.getAttribute('data-import-source'));
+    assert.deepStrictEqual(gridSlugs, ['day_one', 'chatgpt', 'google_takeout', 'old_blogs']);
+    assert.strictEqual(p.qa('#importGrid [data-import-quick]').length, 0);
+    assert.ok(p.q('#importDropzone [data-import-quick="true"]'), 'paste text button lives in dropzone');
+    assert.strictEqual(p.qa('.import-family-badge').length, 2, 'Google Takeout renders family badges');
+    assert.strictEqual(p.qa('.import-blog-guides a').length, 5, 'old_blogs preserves 5 external guide links');
+
+    // Narrow to AI chats facet.
+    p.press(p.q('[data-import-facet="ai_chats"]'));
+    assert.deepStrictEqual(
+      p.qa('#importGrid [data-import-source]').map(el => el.getAttribute('data-import-source')),
+      ['chatgpt']
+    );
+
+    // Search by synonym ("wordpress") matches across ALL brand importers even while AI chats facet is active.
+    const search = p.byId('importCatalogSearch');
+    search.value = 'wordpress';
+    p.doc.dispatch(search, { type: 'input' });
+    assert.deepStrictEqual(
+      p.qa('#importGrid [data-import-source]').map(el => el.getAttribute('data-import-source')),
+      ['old_blogs']
+    );
+
+    // Search by family ("Google Keep") matches google_takeout.
+    search.value = 'Google Keep';
+    p.doc.dispatch(search, { type: 'input' });
+    assert.deepStrictEqual(
+      p.qa('#importGrid [data-import-source]').map(el => el.getAttribute('data-import-source')),
+      ['google_takeout']
+    );
+
+    // Empty search state + clear reset restores all brand importers.
+    search.value = 'zzzz-no-match';
+    p.doc.dispatch(search, { type: 'input' });
+    assert.strictEqual(p.qa('#importGrid [data-import-source]').length, 0);
+    p.press(p.q('#importGrid [data-import-clear-search]'));
+    assert.strictEqual(p.qa('#importGrid [data-import-source]').length, 4);
+  });
+
+  await test('two doors: universal dropzone recognition, override success/failure, .ics sync prompt, Takeout review CTA, guide handoff, stale drop cancellation, and waiting strip', async () => {
+    let metaFail = false;
+    let listRows = [
+      importRow(DONE, 'success'),
+      importRow('20261204_090000', 'pending', {
+        source_type: 'google_takeout',
+        source_hint: 'google_takeout',
+        source_display: 'Google Takeout',
+        original_filename: 'takeout.zip',
+        needs_review: true,
+      }),
+    ];
+    let saveResponder = (_u, opts) => {
+      const file = opts.body.get('file');
+      if (file.name === 'takeout.zip') {
+        return {
+          path: '/journal/imports/20261204_100000/takeout.zip',
+          timestamp: '20261204_100000',
+          source_timestamp: '20261204_100000',
+          source: 'text',
+          detected_source: 'google_takeout',
+          compatible_importers: ['google_takeout', 'day_one', 'chatgpt', 'old_blogs'],
+          requires_review: true,
+          metadata: { original_filename: 'takeout.zip', source_hint: 'google_takeout', confirmation_required: true },
+        };
+      }
+      if (file.name === 'calendar.ics') {
+        return {
+          path: '/journal/imports/20261204_100100/calendar.ics',
+          timestamp: '20261204_100100',
+          source_timestamp: '20261204_100100',
+          source: 'text',
+          detected_source: 'ics',
+          compatible_importers: ['ics', 'chatgpt'],
+          requires_review: false,
+          metadata: { original_filename: 'calendar.ics', source_hint: 'ics' },
+        };
+      }
+      return {
+        path: '/journal/imports/20261204_100200/chats.zip',
+        timestamp: '20261204_100200',
+        source_timestamp: '20261204_100200',
+        source: 'text',
+        detected_source: 'chatgpt',
+        compatible_importers: ['chatgpt', 'day_one'],
+        requires_review: false,
+        metadata: { original_filename: 'chats.zip', source_hint: 'chatgpt' },
+      };
+    };
+
+    const p = makePage(env, '/app/import/', {
+      answers: journal({
+        'GET /app/import/api/list': () => listAnswer(listRows),
+        'POST /app/import/api/save': (u, opts) => saveResponder(u, opts),
+        'POST /app/import/api/meta': (_u, opts) => {
+          const body = JSON.parse(opts.body);
+          if (metaFail) return { error: 'override rejected' };
+          return {
+            status: 'ok',
+            path: body.path,
+            source_hint: body.source_hint,
+            requires_review: body.source_hint === 'day_one' || body.source_hint === 'google_takeout',
+          };
+        },
+      }),
+    });
+    p.loadScripts();
+    p.place();
+    await p.mount();
+    await settle();
+
+    // Waiting strip shows pending staged review with 1-hop /app/import/<id> link.
+    assert.strictEqual(p.byId('importWaitingStrip').hidden, false);
+    assert.ok(p.q('#importWaitingStrip a[href="/app/import/20261204_090000"]'));
+
+    // 1. Drop Google Takeout zip -> recognition banner + 1-hop review link to /app/import/<id>.
+    const input = p.byId('universalFileInput');
+    input.files = [{ name: 'takeout.zip', size: 128, type: 'application/zip' }];
+    p.doc.dispatch(input, { type: 'change' });
+    await settle();
+    assert.strictEqual(p.byId('importDropResult').hidden, false);
+    assert.ok(p.q('#importDropResult a[href="/app/import/20261204_100000"]'), 'Takeout routes 1-hop to review page');
+
+    // 2. Drop .ics -> calm two-choice sync-vs-import card with zero checkboxes/fake toggles.
+    input.files = [{ name: 'calendar.ics', size: 64, type: 'text/calendar' }];
+    p.doc.dispatch(input, { type: 'change' });
+    await settle();
+    assert.ok(p.q('[data-drop-sync-prompt="ics"]'), '.ics shows sync-vs-import prompt');
+    assert.strictEqual(p.qa('#importDropResult input[type="checkbox"]').length, 0, 'zero fake toggles');
+    assert.ok(p.q('#importDropResult a[href="/app/sources/?add=calendar#add"]'));
+
+    // 3. Override failure reverts <select> and renders error without switching CTA.
+    metaFail = true;
+    p.statuses.push([c => c.method === 'POST' && c.url === '/app/import/api/meta', 400]);
+    const selFail = p.byId('dropOverrideSelect');
+    selFail.value = 'chatgpt';
+    selFail.onchange();
+    await settle();
+    assert.strictEqual(p.byId('dropOverrideSelect').value, 'ics', 'failed override reverts select to committed source');
+    assert.ok(p.byId('dropOverrideError'), 'failed override surfaces visible error');
+    assert.ok(p.q('[data-drop-sync-prompt="ics"]'), 'CTA stays on committed source after failed override');
+
+    // 4. Override success switches .ics -> chatgpt and hides .ics sync prompt.
+    metaFail = false;
+    p.statuses.length = 0;
+    const selOk = p.byId('dropOverrideSelect');
+    selOk.value = 'chatgpt';
+    selOk.onchange();
+    await settle();
+    const metaCall = p.calls.filter(c => c.method === 'POST' && c.url === '/app/import/api/meta').pop();
+    assert.deepStrictEqual(JSON.parse(metaCall.body), {
+      path: '/journal/imports/20261204_100100/calendar.ics',
+      source_hint: 'chatgpt',
+      override_source: true,
+    });
+    assert.strictEqual(p.q('[data-drop-sync-prompt="ics"]'), null, 'override hides .ics prompt');
+
+    // 5. Continuing from drop banner into #guide/chatgpt preserves staged filename after loadGuidedFlow.
+    p.press(p.q('[data-drop-continue="0"]'));
+    await settle();
+    assert.strictEqual(p.window.location.hash, '#guide/chatgpt');
+    assert.strictEqual(p.byId('guidedFileLabel').textContent, 'calendar.ics');
+
+    // Return to grid and verify 400 already_imported error display + clear.
+    p.press(p.q('.import-back-link'));
+    await settle();
+    p.statuses.push([c => c.method === 'POST' && c.url === '/app/import/api/save', 400]);
+    saveResponder = () => ({ kind: 'already_imported', error: 'already imported', duplicate: { import_id: DONE } });
+    input.files = [{ name: 'dup.zip', size: 64, type: 'application/zip' }];
+    p.doc.dispatch(input, { type: 'change' });
+    await settle();
+    assert.ok(p.q(`#importDropResult a[href="/app/import/${DONE}"]`), 'already_imported links to existing import');
+    p.press(p.q('[data-drop-clear="0"]'));
+    assert.strictEqual(p.byId('importDropResult').hidden, true);
+    p.statuses.length = 0;
+
+    // 6. Stale drop cancellation: a second drop invalidates an in-flight first save.
+    saveResponder = (_u, opts) => {
+      const file = opts.body.get('file');
+      return {
+        path: `/journal/imports/20261204_100999/${file.name}`,
+        timestamp: '20261204_100999',
+        source_timestamp: '20261204_100999',
+        source: 'text',
+        detected_source: 'chatgpt',
+        compatible_importers: ['chatgpt'],
+        requires_review: false,
+        metadata: { original_filename: file.name, source_hint: 'chatgpt' },
+      };
+    };
+    p.holds.push(c => c.method === 'POST' && c.url === '/app/import/api/save');
+    input.files = [{ name: 'first-stale.zip', size: 32, type: 'application/zip' }];
+    p.doc.dispatch(input, { type: 'change' });
+    await settle();
+    const firstHeld = p.held().find(c => c.method === 'POST' && c.url === '/app/import/api/save');
+    assert.ok(firstHeld, 'first drop is in flight');
+    p.holds.length = 0;
+    input.files = [{ name: 'second-wins.zip', size: 32, type: 'application/zip' }];
+    p.doc.dispatch(input, { type: 'change' });
+    await settle();
+    firstHeld.answer(saveResponder(null, { body: firstHeld.body }), 200);
+    await settle();
+    assert.ok(p.byId('importDropResult').textContent.includes('second-wins.zip'));
+    assert.ok(!p.byId('importDropResult').textContent.includes('first-stale.zip'));
+  });
+
+  await test('two doors: ?source=<slug> opens guide once without loop on Back, and ?action=drop focuses drop button via ctx timer', async () => {
+    const pSource = await boot(env, '/app/import/?source=chatgpt');
+    await settle();
+    assert.strictEqual(pSource.window.location.hash, '#guide/chatgpt');
+    assert.strictEqual(pSource.window.location.search, '', 'source param cleared on guide push');
+    pSource.press(pSource.q('.import-back-link'));
+    await settle();
+    assert.strictEqual(pSource.window.location.hash, '');
+    assert.strictEqual(pSource.byId('importGrid').style.display, '');
+
+    const pDrop = await boot(env, '/app/import/?action=drop');
+    pDrop.clock.advance(0);
+    await settle();
+    assert.strictEqual(pDrop.doc.activeElement, pDrop.byId('importDropChooseBtn'));
+    pDrop.leave();
+    await settle();
+    assert.strictEqual(pDrop.clock.live(), 0, 'action=drop timer cleaned cleanly on dispose');
   });
 
   return cases;

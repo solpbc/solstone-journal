@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing importers that take an exported ZIP archive or CSV file (such as Strava).",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1b51d03d806ce261f1ff644c04129ddbaa71931f20d7709f6c4d90a143499eb7",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

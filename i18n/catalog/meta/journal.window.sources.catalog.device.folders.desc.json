@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the local folders device source on desktop.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5913eb78407d9647fbf5084b1d326560bf9f817a500026b91fb4d12f407727a6",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the audio device source across phones and desktop apps.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "87573ebb2cd8693a0814d6dd28ee10c371bdf8f839c03848cf09279f08e3a99f",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

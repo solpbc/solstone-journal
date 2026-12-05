@@ -12,20 +12,41 @@ use axum::{
 use solstone_core_convey_http::{coalesce::ResponseLocale, window_catalog::response_locale};
 use solstone_core_journal_io::LockOptions;
 
+/// Normalized catalog sync state shared across journal sync providers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum CatalogSyncState {
+    Connected,
+    SettingUp,
+    Paused,
+    Attention,
+    Disconnected,
+    Available,
+}
+
+/// Read-only sync provider summary for `GET /app/sources/api/catalog`.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CatalogSyncStatus {
+    pub state: CatalogSyncState,
+    pub attention_code: Option<String>,
+}
+
 mod activities;
 mod assets;
 mod config;
 mod convey;
 mod email;
+pub use email::catalog_status as email_catalog_status;
 pub use email::needs_attention as email_needs_attention;
 pub use email::start_sign_in_holder;
 mod facets;
 mod garmin;
 pub use garmin::{
-    GARMIN_AVAILABLE, needs_attention as garmin_needs_attention,
+    GARMIN_AVAILABLE, catalog_status_at as garmin_catalog_status_at,
+    catalog_status_for as garmin_catalog_status_for, needs_attention as garmin_needs_attention,
     needs_attention_at as garmin_needs_attention_at,
 };
 mod granola;
+pub use granola::catalog_status as granola_catalog_status;
 pub use granola::needs_attention as granola_needs_attention;
 mod http;
 mod icons;
@@ -33,6 +54,7 @@ mod keys;
 mod logs;
 mod owner_voice;
 mod plaud;
+pub use plaud::catalog_status as plaud_catalog_status;
 pub use plaud::needs_attention as plaud_needs_attention;
 mod processing;
 mod request_body;

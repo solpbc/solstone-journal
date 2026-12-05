@@ -1,0 +1,16 @@
+{
+  "description": "Secondary button in the universal dropzone to open the paste-text import flow.",
+  "context": "Journal window, import view, universal dropzone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4c9805e1f79850da8a3daf0445223386c348c79214ae27a3fcb4aab2d45d947e",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

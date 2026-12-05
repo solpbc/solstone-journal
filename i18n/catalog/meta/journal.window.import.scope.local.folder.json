@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing local folder audio archive imports.",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "54d8995cc99fcdb6a2ad68d91f81317d74704747d571f673544aafaba8ed420f",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Link button in the dropzone duplicate card pointing to the existing import page.",
+  "context": "Journal window, import view, universal dropzone duplicate card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6d7c243e3aa5cbcb01807a7f7aeb4235f7e3b32b40a94f2684e220ea0ccd8df6",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

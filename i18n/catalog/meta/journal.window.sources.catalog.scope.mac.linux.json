@@ -1,0 +1,16 @@
+{
+  "description": "Scope chip indicating a device source is available on mac and linux.",
+  "context": "Journal window, shared discovery catalog device scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0845dfa8658cd5d894e9ff73851fe4ed91dacccfd1d15163df748a4b05d9cacb",
+  "max_length": 55,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

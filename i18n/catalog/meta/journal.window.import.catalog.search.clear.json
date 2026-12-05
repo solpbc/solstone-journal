@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the button that clears the brand importer search input.",
+  "context": "Journal window, import view, brand importer catalog search.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "752c1dfe660b67769be747c61a0a5efddf6ba7a73feaa564a59187d491b65d12",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Heading above the brand-first importer catalog on /app/import/.",
+  "context": "Journal window, import view, brand importer catalog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0e3576bab61b5be33d5f9878b477ad109d6a9a73aebc72112fd2db641ff32111",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Explanation of continuous calendar sync vs one-time .ics import.",
+  "context": "Journal window, import view, universal dropzone calendar disambiguation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5eb639ecfa80e306e83c037e2b0722b3ad5f9690011d201be7516614a17f2f1b",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

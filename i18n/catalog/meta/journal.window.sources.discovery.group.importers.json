@@ -1,0 +1,16 @@
+{
+  "description": "Subheading for one-time importer cards inside the discovery band on /app/sources/.",
+  "context": "Journal window, sources view, discovery band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a2dbbe40c106d3ad51b751dcf943b778b2fb061b94080b4a6e78f87cb6bb0d8f",
+  "max_length": 35,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

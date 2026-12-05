@@ -1,0 +1,16 @@
+{
+  "description": "Honest scope note explaining that device sources are turned on in each device's solstone app.",
+  "context": "Journal window, sources view, discovery band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1a7d7db3b31232721b6e9626613ecb0135cf96d903540244af0ba9a125d99662",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

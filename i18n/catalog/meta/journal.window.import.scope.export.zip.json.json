@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing importers that take an exported ZIP archive or JSON file (such as Gemini).",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a75eefc643b6391fe1bd29d8e3a834dc69e5c64750e3ab7a54fd4768d85f2eb1",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

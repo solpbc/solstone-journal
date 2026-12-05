@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing importers that take an exported CSV file.",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b09bf8643f2c96c2447031b3b166b0c7c92d59ada925359a5dbf2c842e300f27",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

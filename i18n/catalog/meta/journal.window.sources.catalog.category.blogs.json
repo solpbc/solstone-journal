@@ -1,0 +1,16 @@
+{
+  "description": "Category facet pill label for blog export importers.",
+  "context": "Journal window, shared discovery catalog categories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "32b32d55ee498cb3307810f1c0699759be500f16de0c8141f0ddb2a1fa458145",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

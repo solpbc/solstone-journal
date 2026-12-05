@@ -1,0 +1,16 @@
+{
+  "description": "Status text while switching the detected importer on a staged upload.",
+  "context": "Journal window, import view, universal dropzone override control.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7cb24d4af5dc96ec426340a1b27eeaa50fbee6c2353e664a998abb07e6752356",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

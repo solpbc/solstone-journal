@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the desktop browsers device source.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bd4f472b765b11c5e627ae7514f9be1a42c5c4504f501c542fd9289861771db1",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

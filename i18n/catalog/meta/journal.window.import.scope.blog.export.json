@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing the multi-platform blog importer.",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3257e98266b234e0c21c1db4e1e8109a05a4fafac59e6d2068405f108da88a0c",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

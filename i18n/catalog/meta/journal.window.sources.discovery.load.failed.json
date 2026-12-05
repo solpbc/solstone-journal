@@ -1,0 +1,16 @@
+{
+  "description": "Degraded notice shown when GET /app/sources/api/catalog fails transiently.",
+  "context": "Journal window, sources view, discovery band fallback.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "39d6cd1712c0471d4da06e31f81067ca50a70e2bb4da95e54fac6640b6bdd995",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing importers that take an exported ZIP archive.",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b84b63f83c49155bd107a6d9f6de1539123f877bcc2cb9cdad822a97f8cebd51",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

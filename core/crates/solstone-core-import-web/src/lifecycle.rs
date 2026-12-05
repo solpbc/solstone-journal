@@ -820,7 +820,7 @@ fn resolved_summary(
 }
 
 pub(crate) fn summary(metadata: &ImportMetadata) -> Value {
-    json!({
+    let mut body = json!({
         "schema_version": 1,
         "status": "staged",
         "replay": false,
@@ -845,7 +845,16 @@ pub(crate) fn summary(metadata: &ImportMetadata) -> Value {
             "timestamp_detection_no_match_reason": metadata.get("timestamp_detection_no_match_reason").cloned().unwrap_or(Value::Null),
             "source_inference": metadata.get("source_inference").cloned().unwrap_or_else(|| json!("default")),
         },
-    })
+    });
+    if let Some(detected) = metadata.get("detected_source") {
+        body["detected_source"] = detected.clone();
+        body["compatible_importers"] = metadata
+            .get("compatible_importers")
+            .cloned()
+            .unwrap_or_else(|| json!([]));
+        body["requires_review"] = json!(crate::bulk::requires_review(metadata));
+    }
+    body
 }
 
 pub(crate) fn replay_summary(metadata: &ImportMetadata) -> Value {
@@ -879,9 +888,12 @@ pub(crate) fn staged_by_source_hash(
         .find_map(|timestamp| {
             let metadata = read_import_metadata(root, &timestamp).ok()?;
             let previous = metadata.get("source_hint").and_then(Value::as_str);
-            // Content identity alone cannot select a parser for a mixed archive.
-            if (crate::bulk::supported(previous) || crate::bulk::supported(requested))
-                && previous != requested
+            // Content identity alone cannot select a parser when two distinct hints
+            // (or a bulk vs non-bulk parser) target the same archive.
+            if previous != requested
+                && (crate::bulk::supported(previous)
+                    || crate::bulk::supported(requested)
+                    || (previous.is_some() && requested.is_some()))
             {
                 return None;
             }
@@ -1050,6 +1062,110 @@ async fn stage_saved_file(state: AppState, input: VerifiedFileStageInput) -> Res
     }
 }
 
+/// Specific non-bulk importers probed when a file is dropped without an explicit `source_hint`.
+const SPECIFIC_DROP_DETECTORS: &[(solstone_core_import::RegistrySource, &str)] = &[
+    (
+        solstone_core_import::RegistrySource::AppleJournal,
+        "apple_journal",
+    ),
+    (
+        solstone_core_import::RegistrySource::JournalArchive,
+        "journal_archive",
+    ),
+    (solstone_core_import::RegistrySource::Chatgpt, "chatgpt"),
+    (solstone_core_import::RegistrySource::Claude, "claude"),
+    (solstone_core_import::RegistrySource::Gemini, "gemini"),
+    (solstone_core_import::RegistrySource::Evernote, "evernote"),
+    (solstone_core_import::RegistrySource::Ics, "ics"),
+];
+
+fn detect_specific_non_bulk(path: &Path) -> Option<&'static str> {
+    SPECIFIC_DROP_DETECTORS.iter().find_map(|(source, slug)| {
+        solstone_core_import_sources::registry::claims(*source, path)
+            .unwrap_or(false)
+            .then_some(*slug)
+    })
+}
+
+fn generic_importer_slug(saved_source: &str) -> &'static str {
+    match saved_source {
+        "image" => "image",
+        "document" => "document",
+        "audio" => "recording",
+        _ => "text",
+    }
+}
+
+/// Strictly parser-compatible file-importer slugs for pre-start `wrong importer?` override.
+/// Lists only importers whose parser actually accepts this file's extension so an owner
+/// cannot pick an incompatible override target that would fail downstream at preview/start.
+fn compatible_importers_for(
+    original_filename: &str,
+    mime_type: Option<&str>,
+    detected: &str,
+    on_phone: bool,
+) -> Vec<String> {
+    let ext = Path::new(original_filename)
+        .extension()
+        .and_then(|e| e.to_str())
+        .unwrap_or_default()
+        .to_ascii_lowercase();
+    let mut list: Vec<String> = match ext.as_str() {
+        "zip" => {
+            let mut zip_sources = vec![
+                "day_one",
+                "google_takeout",
+                "chatgpt",
+                "claude",
+                "gemini",
+                "old_blogs",
+                "strava",
+                "apple_journal",
+                "journal_archive",
+                "ics",
+            ];
+            if !on_phone {
+                zip_sources.insert(7, APPLE_SOURCE);
+            }
+            zip_sources
+        }
+        "csv" => vec!["daylio", "strava", "old_blogs", "document"],
+        "xml" | "atom" => vec!["old_blogs"],
+        "json" => vec!["gemini"],
+        "ics" => vec!["ics"],
+        "enex" => vec!["evernote"],
+        "png" | "jpg" | "jpeg" | "webp" | "gif" => vec!["image"],
+        "mp3" | "m4a" | "wav" | "ogg" | "opus" | "flac" | "mp4" | "mov" | "webm" => {
+            vec!["recording"]
+        }
+        e if e == "pdf"
+            || e == solstone_core_import_sources::attached_note::EXTENSION
+            || solstone_core_doc_extract::is_unambiguous_document_extension(e)
+            || matches!(e, "tsv" | "html" | "htm") =>
+        {
+            vec!["document"]
+        }
+        _ => match source_for(original_filename, mime_type) {
+            "image" => vec!["image"],
+            "document" => vec!["document"],
+            "audio" => vec!["recording"],
+            _ => Vec::new(),
+        },
+    }
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    if let Some(pos) = list.iter().position(|slug| slug == detected) {
+        let matched = list.remove(pos);
+        list.insert(0, matched);
+    } else if crate::imports::is_file_source_slug(detected)
+        && !(on_phone && crate::imports::is_desktop_only_source(detected))
+    {
+        list.insert(0, detected.to_owned());
+    }
+    list
+}
+
 /// Shared staging pipeline for both `/app/import/api/save` (`Incoming::File`) and
 /// `/app/import/api/uploads/{id}/commit`, ensuring identical refusal order, deduplication,
 /// source detection, timestamp placement, and `import.json` creation.
@@ -1068,6 +1184,7 @@ pub(crate) fn stage_verified_upload_file(
         mut data,
         context,
     } = input;
+    let was_unhinted = text_value(&data, "source_hint").trim().is_empty();
     if let Some(sentence) = evernote_upload_refusal(&data, Some(file_size)) {
         return StagedCommitOutcome {
             response: error(
@@ -1270,12 +1387,95 @@ pub(crate) fn stage_verified_upload_file(
         Some(name) if crate::bulk::supported(Some(name)) => Some(name),
         _ => None,
     };
-    let apple_upload = selected == Some(APPLE_SOURCE)
-        || (selected.is_none()
-            && state.route.is_none()
-            && solstone_core_import_sources::apple_export::detect_apple_zip_any_name(
+    let apple_zip_any_name = selected.is_none()
+        && solstone_core_import_sources::apple_export::detect_apple_zip_any_name(&stage_target);
+    let apple_upload =
+        selected == Some(APPLE_SOURCE) || (state.route.is_none() && apple_zip_any_name);
+    let infer_apple_raw = selected.is_none()
+        && bulk_source.is_none()
+        && (apple_zip_any_name
+            || solstone_core_import_sources::apple_export::detect_apple_source(&stage_target)
+                .is_ok_and(|apple| apple));
+    if was_unhinted && state.route.is_some() && infer_apple_raw {
+        if let Some(part) = restore_upload_part_to.as_ref() {
+            let _ = install_retained_file(
                 &stage_target,
-            ));
+                part,
+                AtomicWriteOptions { mode: Some(0o600) },
+            );
+        }
+        return StagedCommitOutcome {
+            response: crate::http::refusal(
+                StatusCode::BAD_REQUEST,
+                crate::http::error_body(
+                    &solstone_core_convey_http::window_catalog::text(
+                        solstone_core_convey_http::window_catalog::ENGLISH,
+                        "journal.window.import.response.preview.embedded.body",
+                    ),
+                    ImportReasonCode::InvalidOperationForState.as_wire(),
+                    solstone_core_import::cli_render::EMBEDDED_BODY_REFUSAL.to_owned(),
+                    Some(ImportErrorKind::PlanFailed),
+                ),
+                "journal.window.import.response.preview.embedded.body",
+            ),
+            import_id: None,
+        };
+    }
+    let infer_apple = state.route.is_none() && infer_apple_raw;
+    let specific_detected = if selected.is_none() && bulk_source.is_none() && !infer_apple {
+        detect_specific_non_bulk(&stage_target)
+    } else {
+        None
+    };
+    if was_unhinted
+        && specific_detected == Some("evernote")
+        && let Some(sentence) =
+            evernote_upload_refusal(&json!({"source_hint": "evernote"}), Some(file_size))
+    {
+        if let Some(part) = restore_upload_part_to.as_ref() {
+            let _ = install_retained_file(
+                &stage_target,
+                part,
+                AtomicWriteOptions { mode: Some(0o600) },
+            );
+        }
+        return StagedCommitOutcome {
+            response: error(
+                StatusCode::BAD_REQUEST,
+                "journal.window.import.response.error.this.export.is.over.gb.in",
+                "evernote_export_too_big",
+                sentence.to_owned(),
+                None,
+            ),
+            import_id: None,
+        };
+    }
+    let detected_drop_slug: Option<String> = if was_unhinted {
+        Some(
+            if is_strava {
+                STRAVA_SOURCE
+            } else if let Some(source) = bulk_source {
+                source
+            } else if infer_apple {
+                APPLE_SOURCE
+            } else if let Some(specific) = specific_detected {
+                specific
+            } else {
+                generic_importer_slug(detected_source)
+            }
+            .to_owned(),
+        )
+    } else {
+        None
+    };
+    let compatible_importers = detected_drop_slug.as_deref().map(|detected| {
+        compatible_importers_for(
+            &original_filename,
+            mime_type.as_deref(),
+            detected,
+            state.route.is_some(),
+        )
+    });
     // Wait for the verified, correctly named file to identify what this delivery reads.
     let replay = (|| {
         if !strava_card
@@ -1305,9 +1505,18 @@ pub(crate) fn stage_verified_upload_file(
                 import_id: None,
             });
         }
-        if let Some(existing) =
-            staged_by_source_hash(&state.root, &source_hash, bulk_source.or(selected))
-        {
+        if let Some(existing) = staged_by_source_hash(
+            &state.root,
+            &source_hash,
+            bulk_source
+                .or(if infer_apple {
+                    Some(APPLE_SOURCE)
+                } else {
+                    None
+                })
+                .or(specific_detected)
+                .or(selected),
+        ) {
             let existing_id = recorded_directory_id(&existing).as_str().map(str::to_owned);
             return Some(StagedCommitOutcome {
                 response: json_response(
@@ -1339,9 +1548,6 @@ pub(crate) fn stage_verified_upload_file(
         }
         return outcome;
     }
-    let infer_apple = state.route.is_none()
-        && solstone_core_import_sources::apple_export::detect_apple_source(&stage_target)
-            .is_ok_and(|apple| apple);
     let published = staged.publish(&state.root, &source_timestamp, |candidate| {
         let import_id = candidate.as_str();
         let target = contained_import_file(&state.root, import_id, &filename)?;
@@ -1385,6 +1591,9 @@ pub(crate) fn stage_verified_upload_file(
         if let Some(source) = bulk_source {
             metadata.insert("source_hint".into(), json!(source));
             metadata.insert("confirmation_required".into(), json!(true));
+            if was_unhinted {
+                metadata.insert("source_inference".into(), json!(source));
+            }
             if via_blog_card {
                 metadata.insert(
                     "bulk_selection".into(),
@@ -1394,6 +1603,20 @@ pub(crate) fn stage_verified_upload_file(
         } else if source_hint(&metadata).is_none() && infer_apple {
             metadata.insert("source_hint".to_owned(), json!(APPLE_SOURCE));
             metadata.insert("source_inference".to_owned(), json!(APPLE_SOURCE));
+        } else if source_hint(&metadata).is_none()
+            && let Some(specific) = specific_detected
+        {
+            metadata.insert("source_hint".to_owned(), json!(specific));
+            metadata.insert("source_inference".to_owned(), json!(specific));
+        } else if was_unhinted && is_strava {
+            metadata.insert("source_inference".to_owned(), json!(STRAVA_SOURCE));
+        }
+        if let Some(detected) = detected_drop_slug.as_deref() {
+            metadata.insert("detected_source".to_owned(), json!(detected));
+            metadata.insert(
+                "compatible_importers".to_owned(),
+                json!(compatible_importers.as_deref().unwrap_or(&[])),
+            );
         }
         if let Some(area) = data
             .get("area")
@@ -2215,8 +2438,104 @@ pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>)
     {
         return invalid_state("content already imported", None);
     }
+    let override_source = data
+        .get("override_source")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
     let mut changed = Map::new();
-    if crate::bulk::requires_review(&metadata)
+    let mut source_overridden = false;
+    if override_source {
+        if solstone_core_import::saved_start::saved_start_state(&metadata, timestamp)
+            != solstone_core_import::saved_start::SavedStartState::Eligible
+            || state
+                .root
+                .join("imports")
+                .join(timestamp)
+                .join("imported.json")
+                .exists()
+            || apple_card_already_ran(&state.root, timestamp, false)
+        {
+            return invalid_state("import already started or processed", None);
+        }
+        let projection = solstone_core_import::project_import_result(&state.root, timestamp);
+        if projection.status != solstone_core_import::ProjectionStatus::Pending
+            || projection.raw_publication.is_some()
+        {
+            return invalid_state("import already started or processed", None);
+        }
+        let requested_hint = clean_optional(data.get("source_hint"));
+        if let Some(ref slug) = requested_hint {
+            if !crate::imports::is_file_source_slug(slug) {
+                return invalid_state("unknown or unsupported importer", None);
+            }
+            if state.route.is_some() && crate::imports::is_desktop_only_source(slug) {
+                return crate::http::refusal(
+                    StatusCode::BAD_REQUEST,
+                    crate::http::error_body(
+                        &solstone_core_convey_http::window_catalog::text(
+                            solstone_core_convey_http::window_catalog::ENGLISH,
+                            "journal.window.import.response.preview.embedded.body",
+                        ),
+                        ImportReasonCode::InvalidOperationForState.as_wire(),
+                        solstone_core_import::cli_render::EMBEDDED_BODY_REFUSAL.to_owned(),
+                        Some(ImportErrorKind::PlanFailed),
+                    ),
+                    "journal.window.import.response.preview.embedded.body",
+                );
+            }
+            if slug == "evernote"
+                && let Some(sentence) = evernote_upload_refusal(
+                    &json!({"source_hint": "evernote"}),
+                    metadata.get("file_size").and_then(Value::as_u64),
+                )
+            {
+                return error(
+                    StatusCode::BAD_REQUEST,
+                    "journal.window.import.response.error.this.export.is.over.gb.in",
+                    "evernote_export_too_big",
+                    sentence.to_owned(),
+                    None,
+                );
+            }
+        }
+        let next_is_bulk = crate::bulk::supported(requested_hint.as_deref());
+        if !matches!(
+            requested_hint.as_deref(),
+            Some(STRAVA_SOURCE | APPLE_SOURCE)
+        ) && !next_is_bulk
+            && metadata
+                .get("source_hash")
+                .and_then(Value::as_str)
+                .is_some_and(|hash| manifest_exists(&state.root, &SourceHash::new(hash.to_owned())))
+        {
+            return invalid_state("content already imported", None);
+        }
+        let next_value = requested_hint.clone().map_or(Value::Null, Value::String);
+        if metadata.get("source_hint") != Some(&next_value) {
+            metadata.insert("source_hint".to_owned(), next_value.clone());
+            metadata.insert("source_inference".to_owned(), json!("owner_override"));
+            if let Some(ref slug) = requested_hint {
+                metadata.insert("detected_source".to_owned(), json!(slug));
+            }
+            for stale in [
+                "preview",
+                "bulk_selection",
+                "bulk_keep_original",
+                "bulk_check_error",
+                "notebook",
+                solstone_core_import::BODY_FACET_METADATA,
+            ] {
+                metadata.remove(stale);
+            }
+            if next_is_bulk {
+                metadata.insert("confirmation_required".to_owned(), json!(true));
+            } else {
+                metadata.remove("confirmation_required");
+            }
+            changed.insert("source_hint".to_owned(), next_value);
+            source_overridden = true;
+        }
+    } else if crate::bulk::requires_review(&metadata)
         && let Some(hint) = data.get("source_hint")
         && Some(hint) != metadata.get("source_hint")
     {
@@ -2315,7 +2634,7 @@ pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>)
             changed.insert(key.to_owned(), value.clone());
         }
     }
-    if crate::bulk::requires_review(&metadata) && !changed.is_empty() {
+    if crate::bulk::requires_review(&metadata) && !changed.is_empty() && !source_overridden {
         // The bytes still match. Reuse their immutable snapshot on the next preview.
         if let Some(record) = metadata.get_mut("preview").and_then(Value::as_object_mut) {
             record.remove("token");
@@ -2327,10 +2646,24 @@ pub(crate) async fn meta(State(state): State<AppState>, Json(data): Json<Value>)
     {
         return metadata_failed(format!("Failed to update metadata: {error}"));
     }
-    json_response(
-        StatusCode::OK,
-        json!({"status":"ok","path":raw_path,"timestamp":timestamp,"updated":changed}),
-    )
+    let needs_bulk_check = source_overridden && crate::bulk::requires_review(&metadata);
+    let requires_review = crate::bulk::requires_review(&metadata);
+    let current_hint = metadata.get("source_hint").cloned().unwrap_or(Value::Null);
+    drop(_guard);
+    if needs_bulk_check {
+        crate::bulk::begin_check(state.clone(), timestamp.to_owned());
+    }
+    let mut response = json!({
+        "status": "ok",
+        "path": raw_path,
+        "timestamp": timestamp,
+        "updated": changed,
+    });
+    if override_source {
+        response["source_hint"] = current_hint;
+        response["requires_review"] = json!(requires_review);
+    }
+    json_response(StatusCode::OK, response)
 }
 
 fn relocation_error(error: ImportError, old_timestamp: &str, timestamp: &str) -> Response {
@@ -3417,6 +3750,14 @@ pub(crate) fn detect_inprocess_source(
     command_path: &str,
 ) -> Option<solstone_core_import::RegistrySource> {
     let source_hint = source_hint(metadata);
+    // An explicit non-image/non-document source_hint (for example an owner override
+    // targeting `daylio`, `strava`, `old_blogs`, or `recording`) must never be
+    // hijacked back into the in-process image or document shortcut.
+    if let Some(hint) = source_hint.as_deref()
+        && !matches!(hint, "image" | "document")
+    {
+        return None;
+    }
     let source = clean_optional(metadata.get("source"));
     let extension = Path::new(command_path)
         .extension()
@@ -8361,5 +8702,593 @@ mod tests {
                 )
             );
         }
+    }
+
+    fn assert_matches_save_response_schema(body: &Value) {
+        let schema = crate::mobile_import_contract::schema_json();
+        let save_def = &schema["$defs"]["save_response"];
+        for required in save_def["required"].as_array().expect("required list") {
+            let key = required.as_str().expect("required key");
+            assert!(
+                body.get(key).is_some(),
+                "save_response missing required field `{key}` in {body}"
+            );
+        }
+        assert_eq!(body["schema_version"], 1);
+        assert_eq!(body["status"], "staged");
+        assert!(body["replay"].is_boolean());
+        assert_eq!(body["recommended_action"], "start");
+        let valid_sources: Vec<&str> = schema["$defs"]["source"]["enum"]
+            .as_array()
+            .expect("source enum")
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        let source = body["source"].as_str().expect("source string");
+        assert!(
+            valid_sources.contains(&source),
+            "unexpected wire source `{source}`"
+        );
+    }
+
+    #[tokio::test]
+    async fn unhinted_save_and_uploads_commit_return_detected_source_compatible_importers_and_satisfy_save_schema()
+     {
+        let root = TempDir::new().unwrap();
+
+        // 1. Unhinted .ics -> detected_source = "ics", compatible_importers omits "document".
+        let ics_bytes = b"BEGIN:VCALENDAR\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:u1\r\nDTSTART:20250101T120000Z\r\nSUMMARY:Lunch\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+        let (boundary, body) =
+            multipart_upload_bytes("drop-ics", "calendar.ics", "text/calendar", ics_bytes);
+        let resp = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/save")
+                    .header(
+                        "content-type",
+                        format!("multipart/form-data; boundary={boundary}"),
+                    )
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, ics_json) = response_json(resp).await;
+        assert_eq!(status, StatusCode::OK, "{ics_json}");
+        assert_matches_save_response_schema(&ics_json);
+        assert_eq!(ics_json["detected_source"], "ics");
+        assert_eq!(ics_json["requires_review"], false);
+        let ics_compat: Vec<&str> = ics_json["compatible_importers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        assert_eq!(ics_compat, vec!["ics"]);
+        assert!(!ics_compat.contains(&"document"));
+
+        // 2. Unhinted .enex -> detected_source = "evernote", compatible_importers omits "document".
+        let enex_bytes = b"<?xml version=\"1.0\" encoding=\"UTF-8\"?><en-export><note><title>Test</title><content><![CDATA[<en-note>Hello</en-note>]]></content><created>20250101T120000Z</created></note></en-export>";
+        let (boundary, body) =
+            multipart_upload_bytes("drop-enex", "notes.enex", "application/xml", enex_bytes);
+        let resp = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/save")
+                    .header(
+                        "content-type",
+                        format!("multipart/form-data; boundary={boundary}"),
+                    )
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, enex_json) = response_json(resp).await;
+        assert_eq!(status, StatusCode::OK, "{enex_json}");
+        assert_matches_save_response_schema(&enex_json);
+        assert_eq!(enex_json["detected_source"], "evernote");
+        let enex_compat: Vec<&str> = enex_json["compatible_importers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        assert_eq!(enex_compat, vec!["evernote"]);
+        assert!(!enex_compat.contains(&"document"));
+
+        // 3. Unhinted .png -> detected_source = "image", compatible_importers omits "recording".
+        let png_bytes = b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR\x00\x00\x00\x01\x00\x00\x00\x01\x08\x02\x00\x00\x00\x90wS\xde";
+        let (boundary, body) =
+            multipart_upload_bytes("drop-png", "photo.png", "image/png", png_bytes);
+        let resp = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/save")
+                    .header(
+                        "content-type",
+                        format!("multipart/form-data; boundary={boundary}"),
+                    )
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, png_json) = response_json(resp).await;
+        assert_eq!(status, StatusCode::OK, "{png_json}");
+        assert_matches_save_response_schema(&png_json);
+        assert_eq!(png_json["detected_source"], "image");
+        let png_compat: Vec<&str> = png_json["compatible_importers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        assert_eq!(png_compat, vec!["image"]);
+        assert!(!png_compat.contains(&"recording"));
+
+        // 4. Unhinted resumable upload commit (/uploads/{id}/commit) for a Day One zip.
+        let day_one_zip = make_zip_bytes(
+            "Journal.json",
+            br#"{"metadata":{"version":"1.0"},"entries":[{"uuid":"00000000000000000000000000000001","isPinned":true,"creationDate":"2025-01-02T12:00:00Z","text":"hello journal"}]}"#,
+        );
+        let full_sha = format!("{:x}", Sha256::digest(&day_one_zip));
+        let create_resp = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post(crate::uploads::UPLOAD_COLLECTION_PATH)
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "client_item_id": "drop-chunk-dayone",
+                            "filename": "dayone.zip",
+                            "mime_type": "application/zip",
+                            "total_bytes": day_one_zip.len(),
+                            "imported_via": "web_dashboard",
+                            "device_noun": "browser",
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (create_status, created) = response_json(create_resp).await;
+        assert_eq!(create_status, StatusCode::CREATED, "{created}");
+        let upload_id = created["upload_id"].as_str().unwrap().to_owned();
+
+        let put_resp = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::put(format!(
+                    "{}/{upload_id}?offset=0",
+                    crate::uploads::UPLOAD_COLLECTION_PATH
+                ))
+                .header("content-type", "application/octet-stream")
+                .header("content-length", day_one_zip.len().to_string())
+                .header("x-chunk-sha256", &full_sha)
+                .body(Body::from(day_one_zip.clone()))
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (put_status, put_json) = response_json(put_resp).await;
+        assert_eq!(put_status, StatusCode::OK, "{put_json}");
+
+        let commit_resp = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post(format!(
+                    "{}/{upload_id}/commit",
+                    crate::uploads::UPLOAD_COLLECTION_PATH
+                ))
+                .header("content-type", "application/json")
+                .body(Body::from(json!({ "sha256": full_sha }).to_string()))
+                .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (commit_status, committed) = response_json(commit_resp).await;
+        assert_eq!(commit_status, StatusCode::OK, "{committed}");
+        assert_matches_save_response_schema(&committed);
+        assert_eq!(committed["detected_source"], "day_one");
+        assert_eq!(committed["requires_review"], true);
+        let zip_compat: Vec<&str> = committed["compatible_importers"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter_map(Value::as_str)
+            .collect();
+        assert!(zip_compat.contains(&"day_one"));
+        assert!(zip_compat.contains(&"old_blogs"));
+        assert!(zip_compat.contains(&"google_takeout"));
+    }
+
+    #[tokio::test]
+    async fn unhinted_refusals_cover_embedded_mobile_apple_health_and_evernote_size_ceiling() {
+        let root = TempDir::new().unwrap();
+        let route = std::sync::Arc::new(crate::ImportRouteSlot::new());
+
+        // 1. Embedded mobile refuses an unhinted Apple Health zip cleanly instead of staging as text.
+        let apple_zip = make_zip_bytes(
+            "apple_health_export/export.xml",
+            br#"<?xml version="1.0" encoding="UTF-8"?><HealthData locale="en_US"></HealthData>"#,
+        );
+        let (boundary, body) =
+            multipart_upload_bytes("drop-apple", "export.zip", "application/zip", &apple_zip);
+        let resp = crate::routes_with_embedded(root.path().to_path_buf(), route.clone())
+            .oneshot(
+                Request::post("/app/import/api/save")
+                    .header(
+                        "content-type",
+                        format!("multipart/form-data; boundary={boundary}"),
+                    )
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, refused) = response_json(resp).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{refused}");
+        assert_eq!(refused["kind"], "plan_failed");
+
+        // 2. Unhinted Evernote size ceiling check fires both in stage_verified_upload_file helper
+        //    and in override_source: true to "evernote".
+        let oversized = solstone_core_import_sources::evernote::MAX_EXPORT_BYTES + 1;
+        assert!(
+            super::evernote_upload_refusal(&json!({"source_hint": "evernote"}), Some(oversized))
+                .is_some()
+        );
+        let staged_id = "20261204_120001";
+        let staged_dir = root.path().join("imports").join(staged_id);
+        fs::create_dir_all(&staged_dir).unwrap();
+        let file_path = staged_dir.join("notes.enex");
+        fs::write(&file_path, b"<en-export></en-export>").unwrap();
+        let mut meta: ImportMetadata = serde_json::from_value(json!({
+            "import_id": staged_id,
+            "original_filename": "notes.enex",
+            "file_path": file_path.to_string_lossy(),
+            "file_size": oversized,
+            "source_hash": "d".repeat(64),
+            "source_timestamp": staged_id,
+            "source_hint": "old_blogs",
+            "is_local_path": false,
+        }))
+        .unwrap();
+        solstone_core_import::saved_start::initialize_saved_start(&mut meta, staged_id).unwrap();
+        write_import_metadata(root.path(), staged_id, &meta).unwrap();
+
+        let resp = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/meta")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "path": file_path,
+                            "source_hint": "evernote",
+                            "override_source": true,
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (status, body) = response_json(resp).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{body}");
+        assert_eq!(body["reason_code"], "evernote_export_too_big");
+    }
+
+    #[tokio::test]
+    async fn override_source_switches_importers_clears_stale_preview_and_enforces_guards() {
+        let root = TempDir::new().unwrap();
+        let day_one_zip = make_zip_bytes(
+            "Journal.json",
+            br#"{"metadata":{"version":"1.0"},"entries":[{"uuid":"00000000000000000000000000000002","isPinned":true,"creationDate":"2025-01-03T12:00:00Z","text":"entry"}]}"#,
+        );
+        let (boundary, body) =
+            multipart_upload_bytes("ov-dayone", "export.zip", "application/zip", &day_one_zip);
+        let save_resp = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/save")
+                    .header(
+                        "content-type",
+                        format!("multipart/form-data; boundary={boundary}"),
+                    )
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (save_status, saved) = response_json(save_resp).await;
+        assert_eq!(save_status, StatusCode::OK, "{saved}");
+        let ts = saved["timestamp"].as_str().unwrap().to_owned();
+        let path = saved["path"].as_str().unwrap().to_owned();
+
+        // Seed a stale preview on the staged day_one metadata.
+        let mut stored = read_import_metadata(root.path(), &ts).unwrap();
+        stored.insert("preview".to_owned(), json!({"days": 3, "entries": 4}));
+        write_import_metadata(root.path(), &ts, &stored).unwrap();
+
+        // 1. Default POST /meta without override_source preserves bulk guard.
+        let guard_resp = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/meta")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({ "path": path, "source_hint": "old_blogs" }).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(guard_resp.status(), StatusCode::BAD_REQUEST);
+
+        // 2. override_source: true switches day_one -> old_blogs, clears stale preview, keeps requires_review.
+        let ov_blog = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/meta")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "path": path,
+                            "source_hint": "old_blogs",
+                            "override_source": true
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (st_blog, body_blog) = response_json(ov_blog).await;
+        assert_eq!(st_blog, StatusCode::OK, "{body_blog}");
+        assert_eq!(body_blog["source_hint"], "old_blogs");
+        assert_eq!(body_blog["requires_review"], true);
+        let after_blog = read_import_metadata(root.path(), &ts).unwrap();
+        assert_eq!(after_blog["source_hint"], "old_blogs");
+        assert_eq!(after_blog["source_inference"], "owner_override");
+        assert!(after_blog.get("preview").is_none());
+        assert_eq!(after_blog["confirmation_required"], true);
+
+        // 3. Invalid / non-file / mobile-desktop-only slugs are refused.
+        for bad_slug in ["not_real", "quick", "audio_archive"] {
+            let bad = crate::routes(root.path().to_path_buf())
+                .oneshot(
+                    Request::post("/app/import/api/meta")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({
+                                "path": path,
+                                "source_hint": bad_slug,
+                                "override_source": true
+                            })
+                            .to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(bad.status(), StatusCode::BAD_REQUEST, "slug {bad_slug}");
+        }
+        let mobile_route = std::sync::Arc::new(crate::ImportRouteSlot::new());
+        let mobile_ah = crate::routes_with_embedded(root.path().to_path_buf(), mobile_route)
+            .oneshot(
+                Request::post("/app/import/api/meta")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "path": path,
+                            "source_hint": "apple_health",
+                            "override_source": true
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(mobile_ah.status(), StatusCode::BAD_REQUEST);
+
+        // 4. override_source: true switches old_blogs -> chatgpt and clears confirmation_required.
+        let ov_chat = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/meta")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "path": path,
+                            "source_hint": "chatgpt",
+                            "override_source": true
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (st_chat, body_chat) = response_json(ov_chat).await;
+        assert_eq!(st_chat, StatusCode::OK, "{body_chat}");
+        assert_eq!(body_chat["source_hint"], "chatgpt");
+        assert_eq!(body_chat["requires_review"], false);
+        let after_chat = read_import_metadata(root.path(), &ts).unwrap();
+        assert!(after_chat.get("confirmation_required").is_none());
+
+        // 5. CSV override daylio -> document -> strava verifies detect_inprocess_source respects explicit hint.
+        let csv_bytes = b"full_date,date,weekday,time,mood,activities,note_title,note\n2025-01-01,Jan 1,Wednesday,09:00,good,reading,Morning,Hello\n";
+        let (boundary, body) =
+            multipart_upload_bytes("ov-csv", "daylio_export.csv", "text/csv", csv_bytes);
+        let csv_save = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/save")
+                    .header(
+                        "content-type",
+                        format!("multipart/form-data; boundary={boundary}"),
+                    )
+                    .body(Body::from(body))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (csv_st, csv_saved) = response_json(csv_save).await;
+        assert_eq!(csv_st, StatusCode::OK, "{csv_saved}");
+        let csv_ts = csv_saved["timestamp"].as_str().unwrap().to_owned();
+        let csv_path = csv_saved["path"].as_str().unwrap().to_owned();
+        assert_eq!(csv_saved["detected_source"], "daylio");
+
+        // Override to document -> detect_inprocess_source returns Document.
+        let ov_doc = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/meta")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "path": csv_path,
+                            "source_hint": "document",
+                            "override_source": true
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ov_doc.status(), StatusCode::OK);
+        let csv_meta_doc = read_import_metadata(root.path(), &csv_ts).unwrap();
+        assert_eq!(
+            super::detect_inprocess_source(&csv_meta_doc, &csv_path),
+            Some(solstone_core_import::RegistrySource::Document)
+        );
+
+        // Override to strava -> detect_inprocess_source returns None (never hijacked back to Document).
+        let ov_strava = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/meta")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "path": csv_path,
+                            "source_hint": "strava",
+                            "override_source": true
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ov_strava.status(), StatusCode::OK);
+        let csv_meta_strava = read_import_metadata(root.path(), &csv_ts).unwrap();
+        assert_eq!(
+            super::detect_inprocess_source(&csv_meta_strava, &csv_path),
+            None
+        );
+
+        // 6. Previously-imported content cannot be overridden from bulk to a non-bulk importer.
+        let dup_id = "20261204_120055";
+        let dup_dir = root.path().join("imports").join(dup_id);
+        fs::create_dir_all(&dup_dir).unwrap();
+        let dup_file = dup_dir.join("dup.zip");
+        fs::write(&dup_file, &day_one_zip).unwrap();
+        let dup_hash = hash_source(&dup_file).unwrap();
+        write_manifest(&ManifestWriteRequest {
+            journal_root: root.path(),
+            import_id: "20261201_000000",
+            source_type: "chatgpt",
+            source_hash: &dup_hash,
+            entry_count: 1,
+            days_affected: &[],
+            files_created: &[],
+            imported_via: "test",
+            link_id: None,
+            observer_handle: None,
+            raw_retention: None,
+            span: None,
+        })
+        .unwrap();
+        let mut dup_meta: ImportMetadata = serde_json::from_value(json!({
+            "import_id": dup_id,
+            "original_filename": "dup.zip",
+            "file_path": dup_file.to_string_lossy(),
+            "file_size": day_one_zip.len(),
+            "source_hash": dup_hash.as_str(),
+            "source_timestamp": dup_id,
+            "source_hint": "day_one",
+            "confirmation_required": true,
+            "is_local_path": false,
+        }))
+        .unwrap();
+        solstone_core_import::saved_start::initialize_saved_start(&mut dup_meta, dup_id).unwrap();
+        write_import_metadata(root.path(), dup_id, &dup_meta).unwrap();
+
+        let dup_ov = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/meta")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "path": dup_file,
+                            "source_hint": "chatgpt",
+                            "override_source": true
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (dup_st, dup_body) = response_json(dup_ov).await;
+        assert_eq!(dup_st, StatusCode::BAD_REQUEST, "{dup_body}");
+
+        // 7. Refuses override once imported.json exists (already processed).
+        fs::write(
+            root.path().join("imports").join(&ts).join("imported.json"),
+            br#"{"status":"success"}"#,
+        )
+        .unwrap();
+        let after_done = crate::routes(root.path().to_path_buf())
+            .oneshot(
+                Request::post("/app/import/api/meta")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({
+                            "path": path,
+                            "source_hint": "claude",
+                            "override_source": true
+                        })
+                        .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(after_done.status(), StatusCode::BAD_REQUEST);
+    }
+
+    #[test]
+    fn staged_by_source_hash_separates_distinct_non_bulk_source_hints() {
+        use super::staged_by_source_hash;
+        let root = tempfile::tempdir().unwrap();
+        let hash = SourceHash::new("e".repeat(64));
+        for (id, hint) in [
+            ("20261204_130000", "chatgpt"),
+            ("20261204_130001", "claude"),
+        ] {
+            let dir = root.path().join("imports").join(id);
+            fs::create_dir_all(&dir).unwrap();
+            let file = dir.join("export.zip");
+            fs::write(&file, b"archive").unwrap();
+            let mut m = json!({
+                "import_id": id,
+                "timestamp": id,
+                "file_path": file,
+                "source_hint": hint,
+                "source_hash": hash.as_str(),
+            })
+            .as_object()
+            .unwrap()
+            .clone();
+            solstone_core_import::saved_start::initialize_saved_start(&mut m, id).unwrap();
+            write_import_metadata(root.path(), id, &m).unwrap();
+        }
+        for hint in ["chatgpt", "claude"] {
+            let found = staged_by_source_hash(root.path(), &hash, Some(hint)).unwrap();
+            assert_eq!(found["source_hint"], hint);
+        }
+        assert!(staged_by_source_hash(root.path(), &hash, Some("gemini")).is_none());
     }
 }

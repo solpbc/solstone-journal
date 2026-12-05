@@ -1,0 +1,21 @@
+{
+  "description": "Live status text while a dropped file is uploaded and inspected by the journal.",
+  "context": "Journal window, import view, universal dropzone status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "filename",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4034fa9fc1a7f1f71e569d40181741b62362b55e72e32a4ecc52ecfad67f31ea",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

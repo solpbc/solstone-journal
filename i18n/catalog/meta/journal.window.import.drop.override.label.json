@@ -1,0 +1,16 @@
+{
+  "description": "Label beside the compatible-importer override selector in the dropzone recognition banner.",
+  "context": "Journal window, import view, universal dropzone override control.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "92113060496a8737d47391839cdc7dc51f97836be43e4badc629e3beac3387e7",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

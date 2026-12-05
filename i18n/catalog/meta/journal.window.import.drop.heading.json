@@ -1,0 +1,16 @@
+{
+  "description": "Primary heading for the universal dropzone on /app/import/.",
+  "context": "Journal window, import view, universal dropzone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ca87053b49f9d49deb47c03dac9860dc24ab4caadfe7494831f8e9a2bd1174db",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

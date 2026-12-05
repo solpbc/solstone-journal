@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the screenshots device source.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3eeb01fbf780985ff438bab83811d9d88efbc0f3e4f64211dc6ef764c39726c8",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

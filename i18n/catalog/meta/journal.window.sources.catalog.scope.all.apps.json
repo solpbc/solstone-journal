@@ -1,0 +1,16 @@
+{
+  "description": "Scope chip indicating a device source is available in all solstone apps.",
+  "context": "Journal window, shared discovery catalog device scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "871ff4554edaa96eb9df875d1c6d373ba91f4b19a9f71b4d515ee8cc20c58c3c",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

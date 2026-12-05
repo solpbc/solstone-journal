@@ -1,0 +1,16 @@
+{
+  "description": "Primary button on a detected plain-text upload in the dropzone to open the confirmation modal.",
+  "context": "Journal window, import view, universal dropzone CTA.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8dd5843354952aacc0fc09110a2b33247b425551237d28427c159d7ef9733c6d",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

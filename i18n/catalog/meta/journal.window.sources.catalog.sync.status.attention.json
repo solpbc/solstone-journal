@@ -1,0 +1,16 @@
+{
+  "description": "Status chip for a journal sync whose credentials or key need reconnecting.",
+  "context": "Journal window, shared discovery catalog sync status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2da6a53a33ff57af882a232923218787c301f5ef757226e472ee47eeec42190a",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

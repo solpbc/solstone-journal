@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the Apple Watch device source on iphone.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "86def68cc26fe5ad4bc0ad81b849847684681baf9018fdf5bfe25835e820b165",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

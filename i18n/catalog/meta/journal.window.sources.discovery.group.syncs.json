@@ -1,0 +1,16 @@
+{
+  "description": "Subheading for journal sync cards inside the discovery band on /app/sources/.",
+  "context": "Journal window, sources view, discovery band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aec46b80636b86ad2a0fd1e77862184caad9dc44ea604c296b0969afa1075e55",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

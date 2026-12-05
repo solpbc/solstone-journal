@@ -266,9 +266,34 @@ pub(crate) mod tests {
                             "chunk_bytes": crate::uploads::RESUMABLE_CHUNK_BYTES,
                             "max_file_bytes": crate::uploads::MAX_UPLOAD_FILE_BYTES,
                         });
+                        expected["categories"] = json!(crate::imports::catalog_categories(
+                            solstone_core_convey_http::window_catalog::ENGLISH
+                        ));
                     }
                     serde_json::from_slice::<Value>(&actual_body)
-                        .map(|value| {
+                        .map(|mut value| {
+                            if path == "/app/import/api/sources"
+                                && let Some(items) =
+                                    value.get_mut("items").and_then(Value::as_array_mut)
+                            {
+                                for item in items {
+                                    if let Some(obj) = item.as_object_mut() {
+                                        for additive in [
+                                            "scope_label",
+                                            "categories",
+                                            "synonyms",
+                                            "family",
+                                            "popular",
+                                            "heavy_desktop",
+                                            "generic_catchall",
+                                            "catalog_rank",
+                                            "href",
+                                        ] {
+                                            obj.remove(additive);
+                                        }
+                                    }
+                                }
+                            }
                             if case.get("body_normalized").is_some() {
                                 normalize_journal_root(value, &root.path().to_string_lossy())
                             } else {
@@ -369,6 +394,15 @@ pub(crate) mod tests {
             "has_guide",
             "accept",
             "icon_svg",
+            "scope_label",
+            "categories",
+            "synonyms",
+            "family",
+            "popular",
+            "heavy_desktop",
+            "generic_catchall",
+            "catalog_rank",
+            "href",
         ]
         .into_iter()
         .collect();
@@ -394,8 +428,8 @@ pub(crate) mod tests {
             .iter()
             .find(|case| case["path"] == "/app/import/api/sources")
             .unwrap();
-        // The platform's too-large words and resumable upload limits aren't in
-        // the frozen recording (see ac4).
+        // The platform's too-large words, resumable upload limits, and catalog
+        // metadata aren't in the frozen recording (see ac4).
         assert_eq!(
             body["resumable"],
             json!({
@@ -404,10 +438,31 @@ pub(crate) mod tests {
                 "max_file_bytes": crate::uploads::MAX_UPLOAD_FILE_BYTES,
             })
         );
+        assert_eq!(
+            body["categories"],
+            json!(crate::imports::catalog_categories(
+                solstone_core_convey_http::window_catalog::ENGLISH
+            ))
+        );
         let mut recorded_shape = body.clone();
         recorded_shape.as_object_mut().unwrap().remove("resumable");
+        recorded_shape.as_object_mut().unwrap().remove("categories");
         for item in recorded_shape["items"].as_array_mut().unwrap() {
-            item.as_object_mut().unwrap().remove("too_big_words");
+            let obj = item.as_object_mut().unwrap();
+            for additive in [
+                "too_big_words",
+                "scope_label",
+                "categories",
+                "synonyms",
+                "family",
+                "popular",
+                "heavy_desktop",
+                "generic_catchall",
+                "catalog_rank",
+                "href",
+            ] {
+                obj.remove(additive);
+            }
         }
         assert_eq!(
             format!("{:x}", Sha256::digest(canonical_json(&recorded_shape))),

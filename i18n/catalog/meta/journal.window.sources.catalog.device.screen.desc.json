@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the screen device source.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "108d7c666df18dfee844fd67d0183a1373b248ca014d6786b23dd47196ae7096",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

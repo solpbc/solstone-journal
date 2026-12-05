@@ -1,0 +1,25 @@
+{
+  "description": "Header line in the drop area when an uploaded file uses the default text fallback rather than a matched app importer.",
+  "context": "Journal window, import view, universal drop area result card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    },
+    {
+      "name": "filename",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "aa4183326454b29942924ac4acf75ce995bd865e2429330d61c0370c5024fbef",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

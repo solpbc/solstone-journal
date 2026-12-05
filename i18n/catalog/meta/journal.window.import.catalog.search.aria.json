@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the brand importer search input on /app/import/.",
+  "context": "Journal window, import view, brand importer catalog search.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "39ff91e47cf1ea60db24f7aacf3b53579dc3ed7fb2b88fc0c3612e0877e12a8f",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

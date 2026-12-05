@@ -205,19 +205,90 @@ pub fn covered_ranges_for(range: RangePreset) -> Vec<RangePreset> {
     }
 }
 
+/// Lightweight read-only catalog state for email sync (`GET /app/sources/api/catalog`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum EmailCatalogState {
+    Connected,
+    SettingUp,
+    Attention,
+    Disconnected,
+    Available,
+}
+
+/// Fast read-only email catalog summary matching [`needs_attention`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EmailCatalogSummary {
+    pub state: EmailCatalogState,
+    pub attention_reason: Option<String>,
+}
+
 /// Fast non-blocking check for Home/rail attention badges: true iff credentials
 /// exist and the last check/sync recorded an unresolved attention reason.
 #[must_use]
 pub fn needs_attention(root: &Path) -> bool {
+    catalog_summary(root).state == EmailCatalogState::Attention
+}
+
+/// Fast O(1) read-only summary for the discovery catalog. Reads only
+/// credentials, `state.json`, and `choice.json` (never `decisions.json`,
+/// `landed.json`, `runs`, or `chronicle/`), and matches [`needs_attention`]
+/// identically on every attention state.
+#[must_use]
+pub fn catalog_summary(root: &Path) -> EmailCatalogSummary {
     let Ok(Some(creds)) = store::read_credentials(root) else {
-        return false;
+        let phase = store::read_state(root)
+            .ok()
+            .map(|s| s.phase)
+            .unwrap_or_default();
+        return EmailCatalogSummary {
+            state: if phase == "disconnected" {
+                EmailCatalogState::Disconnected
+            } else {
+                EmailCatalogState::Available
+            },
+            attention_reason: None,
+        };
     };
-    if sign_in_attention(root, creds.auth_mode).is_some() {
-        return true;
+    if let Some(reason) = sign_in_attention(root, creds.auth_mode) {
+        return EmailCatalogSummary {
+            state: EmailCatalogState::Attention,
+            attention_reason: Some(reason.to_owned()),
+        };
     }
-    store::read_state(root)
-        .ok()
-        .is_some_and(|s| s.attention_reason.is_some() || sync_fault_attention(&s).is_some())
+    let state = match store::read_state(root) {
+        Ok(s) => s,
+        Err(_) => {
+            return EmailCatalogSummary {
+                state: EmailCatalogState::Connected,
+                attention_reason: None,
+            };
+        }
+    };
+    if let Some(reason) = state
+        .attention_reason
+        .clone()
+        .or_else(|| sync_fault_attention(&state).map(str::to_owned))
+    {
+        return EmailCatalogSummary {
+            state: EmailCatalogState::Attention,
+            attention_reason: Some(reason),
+        };
+    }
+    let choice_exists = store::read_choice(root).ok().flatten().is_some();
+    if matches!(
+        state.phase.as_str(),
+        "scanning" | "scan_paused" | "awaiting_choice"
+    ) || !choice_exists
+    {
+        return EmailCatalogSummary {
+            state: EmailCatalogState::SettingUp,
+            attention_reason: None,
+        };
+    }
+    EmailCatalogSummary {
+        state: EmailCatalogState::Connected,
+        attention_reason: None,
+    }
 }
 
 /// Whether checking older email files needs an action on the email source.

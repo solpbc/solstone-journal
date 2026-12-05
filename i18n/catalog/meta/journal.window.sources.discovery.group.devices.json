@@ -1,0 +1,16 @@
+{
+  "description": "Subheading for read-only native device source cards inside the discovery band on /app/sources/.",
+  "context": "Journal window, sources view, discovery band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "20099637c8860a0c58440aa47755414813038b4dffaa0897392e011f4624d9ba",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

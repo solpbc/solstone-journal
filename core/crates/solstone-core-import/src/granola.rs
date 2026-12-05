@@ -250,16 +250,29 @@ fn key(root: &Path) -> Result<Option<String>, Error> {
 /// file is unreadable; returns false when disconnected.
 #[must_use]
 pub fn needs_attention(root: &Path) -> bool {
+    catalog_summary(root).1.is_some()
+}
+
+/// Fast read-only `(connected, attention_code)` summary for the discovery catalog.
+/// Matches [`needs_attention`] on disconnected-stale-error and connected-corrupt states.
+#[must_use]
+pub fn catalog_summary(root: &Path) -> (bool, Option<String>) {
     let Ok(Some(_)) = key(root) else {
-        return false;
+        return (false, None);
     };
-    match state(root) {
+    let attention = match state(root) {
         Ok(state) => state
             .error
             .as_deref()
-            .is_some_and(|message| !message.trim().is_empty()),
-        Err(_) => true,
-    }
+            .filter(|message| !message.trim().is_empty())
+            .map(|message| {
+                Error::from_message(message)
+                    .map_or("unknown", Error::code)
+                    .to_owned()
+            }),
+        Err(_) => Some("storage".to_owned()),
+    };
+    (true, attention)
 }
 
 /// Does not return the credential or remote meeting content.

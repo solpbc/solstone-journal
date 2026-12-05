@@ -1,0 +1,16 @@
+{
+  "description": "Action button label in the top waiting strip on /app/import/ to open a staged import review.",
+  "context": "Journal window, import view, waiting strip row action.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "577fd7387dccc8f22366ad03cf6040440e68e7b4b07acd271c426c22c5f7e09a",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

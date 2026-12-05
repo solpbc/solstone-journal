@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the two-choice card shown when an owner drops a .ics calendar file.",
+  "context": "Journal window, import view, universal dropzone calendar disambiguation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6f569412c70929035b2b3d8dc6c64609658fea6d0596389748f394bb42e0b178",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

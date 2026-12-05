@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder text inside the brand importer search input on /app/import/.",
+  "context": "Journal window, import view, brand importer catalog search.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e0d796a42ed3dc3b0baff3b33a308dd777851ccf697b906bf35f5c4f223c3d6c",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

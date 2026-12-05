@@ -290,6 +290,80 @@ pub fn photos_needs_attention(journal: &Path) -> bool {
         .is_some_and(|s| s.attention_reason.is_some())
 }
 
+/// Lightweight read-only catalog state for `GET /app/sources/api/catalog`.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PhotosCatalogState {
+    Connected,
+    SettingUp,
+    Paused,
+    Attention,
+    Disconnected,
+    Available,
+}
+
+/// Read-only O(1) Photos catalog summary matching [`photos_needs_attention`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PhotosCatalogStatus {
+    pub state: PhotosCatalogState,
+    pub attention_reason: Option<String>,
+}
+
+/// Compute the Photos Library catalog state without reading `decisions.json`,
+/// scanning `chronicle/`, or taking any file lock. Returns `None` when Photos
+/// Library is hidden on this journal.
+#[must_use]
+pub fn photos_catalog_status(journal: &Path) -> Option<PhotosCatalogStatus> {
+    if !photos_library_visible(journal) {
+        return None;
+    }
+    if !holding_root(journal).is_dir() {
+        let is_off = journal.join(TURNED_OFF_MARKER_REL).is_file()
+            || journal.join("config/photos/received").is_dir();
+        return Some(PhotosCatalogStatus {
+            state: if is_off {
+                PhotosCatalogState::Disconnected
+            } else {
+                PhotosCatalogState::Available
+            },
+            attention_reason: None,
+        });
+    }
+    let Ok(state) = load_holding_state(journal) else {
+        return Some(PhotosCatalogStatus {
+            state: PhotosCatalogState::Available,
+            attention_reason: None,
+        });
+    };
+    if let Some(reason) = state.attention_reason {
+        return Some(PhotosCatalogStatus {
+            state: PhotosCatalogState::Attention,
+            attention_reason: Some(reason),
+        });
+    }
+    if state.paused {
+        return Some(PhotosCatalogStatus {
+            state: PhotosCatalogState::Paused,
+            attention_reason: None,
+        });
+    }
+    if state.chosen_range.is_some() {
+        return Some(PhotosCatalogStatus {
+            state: PhotosCatalogState::Connected,
+            attention_reason: None,
+        });
+    }
+    if state.scan_active || state.scan_complete || state.scan_paused {
+        return Some(PhotosCatalogStatus {
+            state: PhotosCatalogState::SettingUp,
+            attention_reason: None,
+        });
+    }
+    Some(PhotosCatalogStatus {
+        state: PhotosCatalogState::Available,
+        attention_reason: None,
+    })
+}
+
 #[must_use]
 pub fn holding_root(journal: &Path) -> PathBuf {
     journal.join(HOLDING_DIR_REL)

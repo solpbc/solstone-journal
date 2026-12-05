@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing the quick paste-text import flow.",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4a2008e0d013020992ccaec5e0af617a426c4c9b41f6d268c9fcb76bfa20f04e",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

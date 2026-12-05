@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing Evernote .enex notebook file imports.",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f53d04a10c2053ed6cc23c53968f7eb9e5bf493608e328f549bdf3be86af8948",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

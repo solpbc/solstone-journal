@@ -1,0 +1,16 @@
+{
+  "description": "Short chip describing .ics calendar file imports.",
+  "context": "Journal window, importer catalog card scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "acceece941ae9bbe4a48171f9bb24b9dfd845765d10893c649be603988ef3f97",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

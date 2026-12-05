@@ -1,0 +1,21 @@
+{
+  "description": "Button to expand all one-time importers in the discovery band on /app/sources/.",
+  "context": "Journal window, sources view, discovery band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3907ab0947405268130c96f6ee40fc79666eeca283bedbabaf498558076be394",
+  "max_length": 45,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -230,6 +230,23 @@ pub fn needs_attention(root: &Path) -> bool {
     sync::needs_attention(root)
 }
 
+/// Fast O(1) read-only catalog summary used by `/app/sources/api/catalog`.
+#[must_use]
+pub fn catalog_status(root: &Path) -> crate::CatalogSyncStatus {
+    let summary = sync::catalog_summary(root);
+    let state = match summary.state {
+        sync::EmailCatalogState::Connected => crate::CatalogSyncState::Connected,
+        sync::EmailCatalogState::SettingUp => crate::CatalogSyncState::SettingUp,
+        sync::EmailCatalogState::Attention => crate::CatalogSyncState::Attention,
+        sync::EmailCatalogState::Disconnected => crate::CatalogSyncState::Disconnected,
+        sync::EmailCatalogState::Available => crate::CatalogSyncState::Available,
+    };
+    crate::CatalogSyncStatus {
+        state,
+        attention_code: summary.attention_reason,
+    }
+}
+
 /// How often the running journal syncs a mailbox whose sign-in it holds in memory.
 const HOLDER_SYNC_EVERY: Duration = Duration::from_secs(60 * 60);
 

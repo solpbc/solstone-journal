@@ -1,0 +1,16 @@
+{
+  "description": "Subtitle inside the compact drop entry card in the discovery band on /app/sources/.",
+  "context": "Journal window, sources view, discovery band drop card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "33c4c3d3e3697a0b8ddd9b054cd068673bea428a2dfdba1a43f96ca2b30fce0f",
+  "max_length": 90,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

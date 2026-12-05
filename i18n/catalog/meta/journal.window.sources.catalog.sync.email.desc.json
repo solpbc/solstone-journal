@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the Email journal sync in the discovery catalog.",
+  "context": "Journal window, shared discovery catalog syncs.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "97eb9c9bedc4d002964eed4cfb4e7ea42fd82df1fd4c83b26c4d7514a96cfdd2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

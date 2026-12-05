@@ -39,6 +39,7 @@ function at(ms, extra) {
 }
 
 function matches(node, sel) {
+  if (sel.startsWith('#')) return node.attrs.id === sel.slice(1);
   if (sel.startsWith('.')) return node.className.split(/\s+/).includes(sel.slice(1));
   if (sel.startsWith('[')) {
     const eq = sel.match(/^\[([^\]]+)="([^"]*)"\]$/);
@@ -92,7 +93,7 @@ function documentFor() {
     root,
     doc: {
       createElement: make,
-      getElementById: (id) => (id === 'sources-root' ? root : null),
+      getElementById: (id) => (id === 'sources-root' ? root : root.querySelector('#' + id)),
     },
   };
 }
@@ -497,6 +498,9 @@ test('try again replaces the error with the device it gets back', async () => {
       if (url === '/app/import/api/list?needs_review=1&per_page=100') {
         return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
       }
+      if (url === '/app/sources/api/catalog') {
+        return { status: 200, json: async () => ({ version: 1, waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 }, syncs: [], categories: [], importers: [], devices: [], devices_unavailable: false, device_sources: [] }) };
+      }
       clientAttempts += 1;
       if (clientAttempts === 1) return { status: 503, json: async () => ({ reason_code: 'authorization_ledger_unreadable' }) };
       return { status: 200, json: async () => ok([client('studio', { last_accepted_ingest_at: iso(NOW - 5 * MIN) })]).body };
@@ -516,6 +520,7 @@ test('try again replaces the error with the device it gets back', async () => {
     '/app/sources/photos/api/state',
     '/app/sources/api/folders',
     '/app/import/api/list?needs_review=1&per_page=100',
+    '/app/sources/api/catalog',
     '/app/network/api/clients',
   ]);
   assert.ok(calls.every((call) => call.method === 'GET'));
@@ -746,6 +751,9 @@ test('sync endpoint failure isolates per tool, routes to /app/sources/<slug>, an
       if (url === '/app/import/api/list?needs_review=1&per_page=100') {
         return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
       }
+      if (url === '/app/sources/api/catalog') {
+        return { status: 200, json: async () => ({ version: 1, waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 }, syncs: [], categories: [], importers: [], devices: [], devices_unavailable: false, device_sources: [] }) };
+      }
       granolaAttempts += 1;
       if (granolaAttempts === 1) return { status: 400, json: async () => ({ error: 'storage', code: 'storage' }) };
       return {
@@ -762,7 +770,7 @@ test('sync endpoint failure isolates per tool, routes to /app/sources/<slug>, an
   assert.strictEqual(unavailableLink.getAttribute('href'), '/app/sources/granola');
   assert.ok(unavailableRow.textContent.includes(globalThis.JournalI18n.render('journal.window.sources.syncs.unavailable')));
 
-  // Clicking retry refetches clients + failed Granola, skipping healthy Plaud/Garmin/Email/Imports.
+  // Clicking retry refetches clients + failed Granola, skipping healthy Plaud/Garmin/Email/Imports/Catalog.
   await root.querySelector('[data-retry]').click();
   assert.strictEqual(root.querySelector('[data-retry]'), null);
   assert.strictEqual(deviceBox(root, 'studio').querySelector('.sources-device-time').textContent, '4 min ago');
@@ -778,6 +786,7 @@ test('sync endpoint failure isolates per tool, routes to /app/sources/<slug>, an
     '/app/sources/photos/api/state',
     '/app/sources/api/folders',
     '/app/import/api/list?needs_review=1&per_page=100',
+    '/app/sources/api/catalog',
     '/app/network/api/clients',
     '/app/settings/api/granola',
   ]);
@@ -1278,6 +1287,171 @@ test('folders band hides when empty or 404 and renders active, backfill, and att
     },
   });
   assert.strictEqual(zeroFolder.querySelector('.sources-folder-browse'), null);
+});
+
+test('concept 1A add-to-your-journal band renders drop entry, unconnected syncs, importers, read-only device sources, and filters all groups together', () => {
+  const catalogBody = {
+    version: 1,
+    waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+    syncs: [
+      { slug: 'email', name: 'Email', description: 'Gmail or IMAP', icon: 'mail', status: 'connected', status_label: 'connected', href: '/app/sources/email', synonyms: ['gmail', 'imap'] },
+      { slug: 'granola', name: 'Granola', description: 'meeting notes', icon: 'file-text', status: 'available', status_label: 'not connected', href: '/app/sources/granola', synonyms: ['meetings'] },
+    ],
+    categories: [{ slug: 'popular', label: 'popular' }, { slug: 'all', label: 'all' }],
+    importers: [
+      { slug: 'day_one', name: 'Day One', description: 'journal zip', icon: 'book-open', scope_label: 'one-time import', categories: ['popular', 'journals'], synonyms: ['diary'], family: [], popular: true, heavy_desktop: false, href: '/app/import/#guide/day_one' },
+      { slug: 'old_blogs', name: 'blogs', description: 'blog exports', icon: 'rss', scope_label: 'blog export', categories: ['popular', 'blogs'], synonyms: ['wordpress', 'tumblr'], family: ['WordPress', 'Blogger', 'Tumblr', 'LiveJournal', 'Dreamwidth'], popular: true, heavy_desktop: false, href: '/app/import/#guide/old_blogs' },
+      { slug: 'evernote', name: 'Evernote', description: 'enex notebooks', icon: 'file-text', scope_label: 'one-time import', categories: ['notes'], synonyms: ['enex'], family: [], popular: false, heavy_desktop: false, href: '/app/import/#guide/evernote' },
+    ],
+    devices: [
+      { client_id: 'cid-mac', label: 'work mac', platform: 'macos', kind: 'mac', last_seen_at: iso(NOW - 2 * MIN), active_sources: ['terminal'] },
+    ],
+    devices_unavailable: false,
+    device_sources: [
+      { slug: 'terminal', name: 'terminal', description: 'shell sessions', icon: 'terminal', platforms: ['macos', 'linux'], scope_label: 'solstone app on mac & linux', synonyms: ['tmux', 'shell'], active_on: ['cid-mac'] },
+      { slug: 'obsidian', name: 'Obsidian', description: 'vault notes', icon: 'book-open', platforms: ['macos'], scope_label: 'solstone app on all devices', synonyms: ['vault', 'markdown'], active_on: [] },
+    ],
+  };
+
+  const { doc, root } = documentFor();
+  const opts = { now: NOW, timeZone: ZONE, discoveryQuery: '', discoveryShowAll: false };
+  sources.render(doc, root, { clients: ok([]), catalog: { status: 200, body: catalogBody } }, opts);
+
+  const band = root.querySelector('#add');
+  assert.notStrictEqual(band, null, 'discovery band rendered');
+  assert.strictEqual(band.querySelector('[data-discovery-drop]').getAttribute('href'), '/app/import/?action=drop');
+
+  // Unconnected sync shown by default; connected sync hidden until searched.
+  assert.notStrictEqual(band.querySelector('[data-discovery-slug="granola"]'), null);
+  assert.strictEqual(band.querySelector('[data-discovery-slug="email"]'), null);
+  assert.strictEqual(band.querySelector('[data-discovery-slug="granola"]').getAttribute('href'), '/app/sources/granola');
+
+  // Popular importers shown by default with family badges + toggle for non-popular.
+  assert.notStrictEqual(band.querySelector('[data-discovery-slug="day_one"]'), null);
+  assert.strictEqual(band.querySelector('[data-discovery-slug="day_one"]').getAttribute('href'), '/app/import/#guide/day_one');
+  assert.strictEqual(band.querySelector('[data-discovery-slug="evernote"]'), null);
+  assert.strictEqual(band.querySelectorAll('.sources-discovery-badge').length, 5);
+
+  // Toggle expands all importers.
+  band.querySelector('[data-discovery-toggle-all]').click();
+  assert.notStrictEqual(band.querySelector('[data-discovery-slug="evernote"]'), null);
+
+  // Device sources are read-only with active device label and zero fake checkboxes/toggles.
+  const termCard = band.querySelector('[data-discovery-slug="terminal"]');
+  assert.strictEqual(termCard.tagName, 'ARTICLE');
+  assert.ok(termCard.textContent.includes('work mac'));
+  assert.strictEqual(band.querySelectorAll('input').filter((n) => n.getAttribute('type') === 'checkbox').length, 0, 'zero fake toggles in discovery');
+
+  // Search filters across syncs (including connected syncs!), importers (by synonym), and device sources.
+  const search = band.querySelector('.sources-discovery-search');
+  const fireInput = () => (search.listeners.input || []).forEach((fn) => fn());
+  search.value = 'gmail';
+  fireInput();
+  assert.notStrictEqual(band.querySelector('[data-discovery-slug="email"]'), null, 'search finds connected syncs too');
+
+  search.value = 'wordpress';
+  fireInput();
+  assert.notStrictEqual(band.querySelector('[data-discovery-slug="old_blogs"]'), null);
+  assert.strictEqual(band.querySelector('[data-discovery-slug="day_one"]'), null);
+
+  search.value = 'tmux';
+  fireInput();
+  assert.notStrictEqual(band.querySelector('[data-discovery-slug="terminal"]'), null);
+
+  // Empty search renders reset button that restores everything.
+  search.value = 'zzznomatch';
+  fireInput();
+  band.querySelector('[data-discovery-clear-search]').click();
+  assert.strictEqual(search.value, '');
+  assert.notStrictEqual(band.querySelector('[data-discovery-slug="day_one"]'), null);
+});
+
+test('concept 1A catalog 404 degrades silently without error/retry; 500 shows retry that re-fetches and paints on 200', async () => {
+  // 404 (older journal): calm import link only, no retry button.
+  const root404 = render({ clients: ok([]), catalog: { status: 404, body: {} } });
+  const band404 = root404.querySelector('#add');
+  assert.notStrictEqual(band404, null);
+  assert.strictEqual(band404.querySelector('[data-retry-discovery]'), null, '404 shows no retry button');
+  assert.strictEqual(band404.querySelector('.sources-discovery-fallback-link').getAttribute('href'), '/app/import/');
+
+  // 500 -> shows retry button -> clicking retry re-fetches only catalog and paints discovery on 200.
+  const { doc, root } = documentFor();
+  let catalogAttempts = 0;
+  const calls = [];
+  const opts = {
+    now: NOW,
+    timeZone: ZONE,
+    discoveryQuery: '',
+    discoveryShowAll: false,
+    fetch: async (url) => {
+      calls.push(url);
+      if (url === '/app/network/api/clients') return { status: 200, json: async () => ({ clients: [] }) };
+      if (url === '/app/settings/api/plaud' || url === '/app/settings/api/granola') return { status: 200, json: async () => ({ connected: false, syncing: false }) };
+      if (url === '/app/settings/api/garmin') return { status: 200, json: async () => ({ available: false, connected: false, syncing: false }) };
+      if (url === '/app/sources/api/email') return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
+      if (url === '/app/sources/photos/api/state') return { status: 404, json: async () => ({ code: 'photos_library_disabled' }) };
+      if (url === '/app/sources/api/folders') return { status: 200, json: async () => ({ folders: [] }) };
+      if (url === '/app/import/api/list?needs_review=1&per_page=100') return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
+      catalogAttempts += 1;
+      if (catalogAttempts === 1) return { status: 500, json: async () => ({ error: 'catalog_read_failed' }) };
+      return {
+        status: 200,
+        json: async () => ({
+          version: 1,
+          waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+          syncs: [],
+          categories: [{ slug: 'all', label: 'all' }],
+          importers: [{ slug: 'day_one', name: 'Day One', description: 'journal', icon: 'book-open', scope_label: 'one-time import', categories: ['popular'], synonyms: [], family: [], popular: true, heavy_desktop: false, href: '/app/import/#guide/day_one' }],
+          devices: [],
+          devices_unavailable: false,
+          device_sources: [],
+        }),
+      };
+    },
+  };
+  await sources.load(doc, root, opts);
+  const retryBtn = root.querySelector('[data-retry-discovery]');
+  assert.notStrictEqual(retryBtn, null, '500 shows discovery retry button');
+  await retryBtn.click();
+  assert.strictEqual(root.querySelector('[data-retry-discovery]'), null);
+  assert.notStrictEqual(root.querySelector('[data-discovery-slug="day_one"]'), null);
+  assert.strictEqual(calls.filter((u) => u === '/app/sources/api/catalog').length, 2);
+});
+
+test('malformed ?add query with CSS selector characters never throws', async () => {
+  const { doc, root } = documentFor();
+  const opts = {
+    now: NOW,
+    timeZone: ZONE,
+    discoveryQuery: '',
+    discoveryShowAll: false,
+    location: { search: '?add=bad%22%5D%5Bslug', hash: '#add' },
+    fetch: async (url) => {
+      if (url === '/app/network/api/clients') return { status: 200, json: async () => ({ clients: [] }) };
+      if (url === '/app/sources/photos/api/state') return { status: 404, json: async () => ({ code: 'photos_library_disabled' }) };
+      if (url === '/app/sources/api/folders') return { status: 200, json: async () => ({ folders: [] }) };
+      if (url.startsWith('/app/import/api/list')) return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
+      if (url === '/app/sources/api/catalog') {
+        return {
+          status: 200,
+          json: async () => ({
+            version: 1,
+            waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+            syncs: [],
+            categories: [{ slug: 'all', label: 'all' }],
+            importers: [{ slug: 'day_one', name: 'Day One', description: 'journal', icon: 'book-open', scope_label: 'export ZIP', categories: ['popular'], synonyms: [], family: [], popular: true, heavy_desktop: false, href: '/app/import/#guide/day_one' }],
+            devices: [],
+            devices_unavailable: false,
+            device_sources: [],
+          }),
+        };
+      }
+      return { status: 200, json: async () => ({ connected: false, syncing: false }) };
+    },
+  };
+  await sources.load(doc, root, opts);
+  assert.notStrictEqual(root.querySelector('#add'), null);
+  assert.strictEqual(root.querySelector('[data-highlighted="true"]'), null);
 });
 
 (async () => {

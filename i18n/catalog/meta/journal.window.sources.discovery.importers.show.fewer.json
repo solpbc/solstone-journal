@@ -1,0 +1,16 @@
+{
+  "description": "Button to collapse the one-time importers list back to popular entries.",
+  "context": "Journal window, sources view, discovery band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "88827ecf6e65cdc1f3a1b970bde8b3f1eabb29029320385d259c616f30344e0b",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Heading for the top waiting strip on /app/import/ when staged imports await owner review.",
+  "context": "Journal window, import view, waiting strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fefe8601870a9f024b1f7a0c41ed823a1d0bc2d35eb4568dd6d765911be017fd",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

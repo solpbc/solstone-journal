@@ -1,0 +1,21 @@
+{
+  "description": "Empty-state text when a discovery search matches no syncs, importers, or device sources.",
+  "context": "Journal window, sources view, discovery band empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "query",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "823362981fbfd6cdcce013b8632e2f951a8e08c4c43edbb2c187b1c72f034cc7",
+  "max_length": 70,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

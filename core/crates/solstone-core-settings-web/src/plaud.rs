@@ -36,6 +36,25 @@ pub fn needs_attention(root: &Path) -> bool {
     plaud::needs_attention(root)
 }
 
+/// Fast O(1) lock-free read-only catalog summary used by `/app/sources/api/catalog`.
+#[must_use]
+pub fn catalog_status(root: &Path) -> crate::CatalogSyncStatus {
+    let (connected, enabled, attention_code) = plaud::catalog_summary(root);
+    let state = if attention_code.is_some() {
+        crate::CatalogSyncState::Attention
+    } else if connected && !enabled {
+        crate::CatalogSyncState::Paused
+    } else if connected {
+        crate::CatalogSyncState::Connected
+    } else {
+        crate::CatalogSyncState::Available
+    };
+    crate::CatalogSyncStatus {
+        state,
+        attention_code,
+    }
+}
+
 const LOOPBACK_SIGNIN_TIMEOUT: Duration = Duration::from_secs(plaud::ATTEMPT_EXPIRATION_SECS);
 const PASTE_SIGNIN_TIMEOUT: Duration = Duration::from_secs(30);
 const BUS_CONNECT_TIMEOUT: Duration = Duration::from_secs(2);

@@ -1,0 +1,16 @@
+{
+  "description": "Status chip for a Garmin journal sync whose personal API key is expiring soon.",
+  "context": "Journal window, shared discovery catalog sync status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eb9ad757a636b740683b87320f23090a5de30417d4e42a08f35fda6e1dad4c53",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

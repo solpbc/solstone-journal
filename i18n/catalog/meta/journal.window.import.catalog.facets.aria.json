@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the category facet pill group on /app/import/.",
+  "context": "Journal window, import view, brand importer catalog facets.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "79ca49a5b207043ef43031db49e5998c7f7c02cc3aa9906a16e4488410fd2fae",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

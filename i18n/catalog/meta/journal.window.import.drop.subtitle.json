@@ -1,0 +1,16 @@
+{
+  "description": "Supporting subtitle inside the universal dropzone explaining accepted files and auto-detection.",
+  "context": "Journal window, import view, universal dropzone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1db19b843f51eaf2719953b19bbd170e132b09094b28547d1e0497d4c6dd053e",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

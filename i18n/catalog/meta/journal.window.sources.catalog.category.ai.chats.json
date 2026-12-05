@@ -1,0 +1,16 @@
+{
+  "description": "Category facet pill label for AI chat export importers (ChatGPT, Claude, Gemini).",
+  "context": "Journal window, shared discovery catalog categories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8e5ee66b7ed093b0bcef321cca787deaeab5df3874ff093d03fc793b20520a73",
+  "max_length": 24,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

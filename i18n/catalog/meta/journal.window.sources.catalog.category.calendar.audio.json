@@ -1,0 +1,16 @@
+{
+  "description": "Category facet pill label for calendar and audio importers.",
+  "context": "Journal window, shared discovery catalog categories.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8c4122ebed9411d84acfed5fbb462c7572791602d6f228579cb48b4c32b46a6f",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Secondary link button in the .ics prompt taking the owner to calendar sync discovery on sources.",
+  "context": "Journal window, import view, universal dropzone calendar disambiguation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a18b7cb426386afcf5a86f803e15f54b6e4f368860efaefe4eacb9d1595ab728",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

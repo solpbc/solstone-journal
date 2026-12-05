@@ -52,8 +52,15 @@
   display: inline-flex;
   align-items: center;
   min-height: 2rem;
+  color: var(--orange-text-aa);
+  font-size: 0.85rem;
+  font-weight: 500;
   text-decoration: underline;
+  text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
+}
+.import-blog-guides a:hover {
+  text-decoration-thickness: 2px;
 }
 .import-source-card:hover {
   transform: translateY(-2px);
@@ -1140,6 +1147,409 @@
         opacity: 0.7;
     }
 }
+
+.import-waiting-strip {
+  background: var(--amber-wash);
+  border: 1px solid color-mix(in srgb, var(--amber) 34%, var(--hairline));
+  border-radius: 14px;
+  padding: 14px 18px;
+  margin-bottom: 18px;
+}
+.import-waiting-strip[hidden] { display: none; }
+.import-waiting-head {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  letter-spacing: 0.01em;
+}
+.import-waiting-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.import-waiting-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+}
+.import-waiting-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 200px;
+}
+.import-waiting-source {
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--ink);
+}
+.import-waiting-file {
+  font-size: 13px;
+  color: var(--ink-soft);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.import-waiting-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--orange);
+  color: var(--ink-on-brand);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.import-waiting-link:hover {
+  background: var(--orange-hover, var(--orange));
+  text-decoration: none;
+}
+
+.import-dropzone {
+  background: var(--paper);
+  border: 1.5px dashed var(--hairline-2);
+  border-radius: 14px;
+  padding: 20px 22px;
+  margin-bottom: 24px;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.import-dropzone.dragover {
+  border-color: var(--orange);
+  background: var(--orange-wash);
+}
+.import-dropzone-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.import-dropzone-copy {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+.import-dropzone-title {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.import-dropzone-sub {
+  margin: 4px 0 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+.import-dropzone-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.import-dropzone-actions .import-primary-btn,
+.import-dropzone-actions .import-secondary-btn {
+  min-height: 44px;
+  padding: 10px 18px;
+}
+.import-drop-status {
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+  min-height: 0;
+}
+.import-drop-status:empty { display: none; }
+.import-drop-result {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.import-drop-result[hidden] { display: none; }
+.import-drop-card {
+  background: var(--cream);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.import-drop-card--error {
+  background: var(--danger-wash);
+  border-color: color-mix(in srgb, var(--danger) 35%, var(--hairline));
+}
+.import-drop-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.import-drop-recognized {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  word-break: break-word;
+}
+.import-drop-override {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.import-drop-override label {
+  margin: 0;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+.import-drop-override select {
+  min-height: 44px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.import-drop-override-err {
+  font-size: 13px;
+  color: var(--danger);
+  margin: 0;
+}
+.import-drop-sync-prompt {
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.import-drop-sync-heading {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+.import-drop-sync-body {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+  line-height: 1.45;
+}
+.import-drop-cta-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.import-drop-cta-row a,
+.import-drop-cta-row button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}
+.import-drop-clear-btn {
+  margin-left: auto;
+  background: transparent;
+  border: 0;
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  padding: 8px 12px;
+  min-height: 44px;
+  border-radius: 8px;
+}
+.import-drop-clear-btn:hover {
+  color: var(--ink);
+  background: var(--hairline);
+}
+
+.import-catalog-controls {
+  margin-bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.import-catalog-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.import-catalog-heading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ink);
+}
+.import-catalog-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  max-width: 360px;
+}
+.import-catalog-search-icon {
+  position: absolute;
+  left: 12px;
+  display: inline-flex;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+.import-catalog-search-icon svg {
+  width: 16px;
+  height: 16px;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.75;
+}
+.import-catalog-search {
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 38px 8px 36px;
+  border-radius: 10px;
+  border: 1px solid var(--hairline-2);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+}
+.import-catalog-search:focus {
+  outline: none;
+  border-color: var(--orange);
+}
+.import-catalog-search-clear {
+  position: absolute;
+  right: 4px;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.import-catalog-search-clear[hidden] { display: none; }
+.import-catalog-search-clear:hover {
+  background: var(--hairline);
+  color: var(--ink);
+}
+.import-catalog-facets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.import-catalog-facets[data-search-active="true"] .import-facet-pill {
+  opacity: 0.72;
+}
+.import-facet-pill {
+  min-height: 44px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background: var(--paper);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+.import-facet-pill:hover {
+  border-color: var(--hairline-2);
+  color: var(--ink);
+}
+.import-facet-pill[aria-pressed="true"] {
+  background: var(--orange-wash);
+  border-color: var(--orange);
+  color: var(--ink);
+  font-weight: 600;
+}
+.import-source-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.import-source-scope {
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--cream);
+  border: 1px solid var(--hairline);
+  border-radius: 999px;
+  padding: 2px 9px;
+  max-width: 100%;
+  line-height: 1.3;
+  overflow-wrap: break-word;
+}
+.import-source-card-family {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+.import-family-badge {
+  font-size: 12px;
+  color: var(--ink-soft);
+  background: var(--cream);
+  border: 1px solid var(--hairline);
+  border-radius: 6px;
+  padding: 2px 7px;
+}
+.import-catalog-empty {
+  grid-column: 1 / -1;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: 12px;
+  padding: 24px 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.import-catalog-empty p {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 14px;
+}
+.import-catalog-empty button {
+  min-height: 44px;
+}
+@media (max-width: 720px) {
+  .import-dropzone { padding: 16px; }
+  .import-catalog-search-wrap { max-width: none; width: 100%; }
+  .import-blog-guides a { min-height: 44px; }
+}
 </style>
 <div id="importListView">
 <div class="workspace-content-wide">
@@ -1153,6 +1563,33 @@
     <p class="intake-switcher-lede">{{journal.window.import.switcher.lede}}</p>
   </header>
   <section id="importTransferStrip" class="import-transfer-strip" hidden aria-live="polite"></section>
+  <section id="importWaitingStrip" class="import-waiting-strip" hidden aria-live="polite"></section>
+  <section id="importDropzone" class="import-dropzone" aria-label="{{journal.window.import.drop.aria}}">
+    <div class="import-dropzone-head">
+      <div class="import-dropzone-copy">
+        <h2 class="import-dropzone-title">{{journal.window.import.drop.heading}}</h2>
+        <p class="import-dropzone-sub">{{journal.window.import.drop.subtitle}}</p>
+      </div>
+      <div class="import-dropzone-actions">
+        <button type="button" id="importDropChooseBtn" class="import-primary-btn" data-drop-choose>{{journal.window.import.drop.choose}}</button>
+        <button type="button" id="importDropPasteBtn" class="import-secondary-btn" data-import-quick="true">{{journal.window.import.drop.paste}}</button>
+        <input id="universalFileInput" type="file" multiple style="display:none" />
+      </div>
+    </div>
+    <div id="importDropStatus" class="import-drop-status" role="status" aria-live="polite"></div>
+    <div id="importDropResult" class="import-drop-result" hidden></div>
+  </section>
+  <section id="importCatalogControls" class="import-catalog-controls">
+    <div class="import-catalog-top">
+      <h2 class="import-catalog-heading">{{journal.window.import.catalog.heading}}</h2>
+      <div class="import-catalog-search-wrap">
+        <span class="import-catalog-search-icon" aria-hidden="true" id="importCatalogSearchIcon"></span>
+        <input id="importCatalogSearch" class="import-catalog-search" type="search" placeholder="{{journal.window.import.catalog.search.placeholder}}" aria-label="{{journal.window.import.catalog.search.aria}}" autocomplete="off" />
+        <button type="button" id="importCatalogSearchClear" class="import-catalog-search-clear" data-import-clear-search aria-label="{{journal.window.import.catalog.search.clear}}" hidden>&times;</button>
+      </div>
+    </div>
+    <div id="importCatalogFacets" class="import-catalog-facets" role="group" aria-label="{{journal.window.import.catalog.facets.aria}}"></div>
+  </section>
   <div id="importGrid" class="import-source-grid"></div>
 
   <div id="importGuide" class="import-guided-flow" style="display:none">
@@ -1739,8 +2176,24 @@ let stravaFacet = null;
 const MAX_UPLOAD_BYTES = 4 * 1024 * 1024 * 1024;
 // The Apple Health preview in flight, so the card can cancel it.
 let applePreviewAbort = null;
-// What the quick and guided flows have saved so far, for this mount only.
-const importDraft = { quickClientItemId: null, quickSaved: null, guidedClientItemId: null };
+// What the quick, guided, and drop flows have saved so far, for this mount only.
+const importDraft = { quickClientItemId: null, quickSaved: null, guidedClientItemId: null, dropClientItemId: null };
+let cachedCategories = [];
+let activeCatalogFacet = 'all';
+let catalogSearchQuery = '';
+let dropResults = [];
+let handledInitialQuery = false;
+let dropzoneWired = false;
+const GENERIC_CATCHALL_SLUGS = new Set(['document', 'image', 'recording', 'quick']);
+const SYNC_VS_IMPORT_PAIRS = {
+  ics: {
+    headingKey: 'journal.window.import.drop.sync.prompt.ics.heading',
+    bodyKey: 'journal.window.import.drop.sync.prompt.ics.body',
+    syncHref: '/app/sources/?add=calendar#add',
+    syncCtaKey: 'journal.window.import.drop.sync.prompt.ics.sync',
+    onceCtaKey: 'journal.window.import.drop.sync.prompt.ics.once',
+  },
+};
 let importEvents = {};
 const importGenerationFloor = {};
 // One page session's worth of generation floors. The list route's own ceiling is
@@ -1809,24 +2262,37 @@ async function navigateTo(view, options = {}) {
   const held = options.held !== undefined ? options.held : importHeld();
   const leftSource = options.leftSource !== undefined ? options.leftSource : currentGuideSource;
   const grid = document.getElementById('importGrid');
+  const dropzone = document.getElementById('importDropzone');
+  const catalogControls = document.getElementById('importCatalogControls');
+  const waitingStrip = document.getElementById('importWaitingStrip');
   const modeSwitcher = document.getElementById('importModeSwitcher');
   const guide = document.getElementById('importGuide');
   const cleanView = view ? String(view).replace(/^#/, '') : '';
-  const nextHash = cleanView === 'grid' || !cleanView ? '' : `#${cleanView}`;
+  const isGridView = cleanView === 'grid' || !cleanView;
+  const nextHash = isGridView ? '' : `#${cleanView}`;
   if (!cleanView.startsWith('guide/') && window.JournalOwnerFolders) window.JournalOwnerFolders.cancel();
   // Where the owner was when this navigation started. The hash is written after
   // the awaits below, and in that window the owner can navigate somewhere else.
   const hashAtEntry = window.location.hash;
 
   if (grid) {
-    grid.style.display = cleanView === 'grid' || !cleanView ? '' : 'none';
+    grid.style.display = isGridView ? '' : 'none';
+  }
+  if (dropzone) {
+    dropzone.style.display = isGridView ? '' : 'none';
+  }
+  if (catalogControls) {
+    catalogControls.style.display = isGridView ? '' : 'none';
+  }
+  if (waitingStrip) {
+    waitingStrip.style.display = isGridView ? '' : 'none';
   }
   // The framed switcher header shows and hides with the cards.
   if (modeSwitcher) {
-    modeSwitcher.style.display = cleanView === 'grid' || !cleanView ? '' : 'none';
+    modeSwitcher.style.display = isGridView ? '' : 'none';
   }
   if (guide) {
-    guide.style.display = cleanView === 'grid' || !cleanView ? 'none' : '';
+    guide.style.display = isGridView ? 'none' : '';
   }
 
   if (cleanView.startsWith('guide/')) {
@@ -1885,8 +2351,20 @@ async function navigateTo(view, options = {}) {
   try {
     storedHash = new URL(nextHash || '#', window.location.href).hash;
   } catch (_) { /* compared as written */ }
-  if (updateHash && !ctx.disposed && window.location.hash !== storedHash) {
-    ctx.history.push(`${window.location.pathname}${window.location.search}${nextHash || ''}`);
+  let nextSearch = window.location.search || '';
+  if (nextSearch) {
+    try {
+      const cleaned = new URLSearchParams(nextSearch);
+      if (cleaned.has('source') || cleaned.has('action')) {
+        cleaned.delete('source');
+        cleaned.delete('action');
+        const qs = cleaned.toString();
+        nextSearch = qs ? `?${qs}` : '';
+      }
+    } catch (_) { /* keep existing search */ }
+  }
+  if (updateHash && !ctx.disposed && (window.location.hash !== storedHash || nextSearch !== (window.location.search || ''))) {
+    ctx.history.push(`${window.location.pathname}${nextSearch}${nextHash || ''}`);
   }
   landShownPart(cleanView || 'grid', held, leftSource);
 }
@@ -1947,8 +2425,11 @@ function focusShownPart(view, leftSource = null) {
     ? document.querySelector('#guideSteps .import-guide-title')
     : view.startsWith('progress/')
       ? document.querySelector('.import-progress-panel')
-      : (leftSource && cards().find(card => (leftSource === 'quick' ? card.hasAttribute('data-import-quick') : card.getAttribute('data-import-source') === leftSource)))
-        || cards()[0];
+      : (leftSource === 'quick'
+          ? document.querySelector('[data-import-quick]')
+          : (leftSource && cards().find(card => card.getAttribute('data-import-source') === leftSource)))
+        || cards()[0]
+        || document.getElementById('importDropChooseBtn');
   if (!target) return;
   if (!target.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT|SELECT|TEXTAREA)$/.test(target.tagName)) target.setAttribute('tabindex', '-1');
   target.focus({ preventScroll: true });
@@ -1956,39 +2437,98 @@ function focusShownPart(view, leftSource = null) {
 
 let resumableUploadConfig = null;
 
-async function loadSourceGrid() {
-  if (!cachedSources.length) {
-    const payload = await ctx.read('/app/import/api/sources');
-    cachedSources = payload.items || [];
-    if (typeof resumableUploadConfig !== 'undefined' && payload.resumable && typeof payload.resumable.threshold_bytes === 'number') {
-      resumableUploadConfig = {
-        thresholdBytes: payload.resumable.threshold_bytes,
-        chunkBytes: typeof payload.resumable.chunk_bytes === 'number' ? payload.resumable.chunk_bytes : 4 * 1024 * 1024,
-        maxFileBytes: typeof payload.resumable.max_file_bytes === 'number' ? payload.resumable.max_file_bytes : 4 * 1024 * 1024 * 1024,
-      };
-    }
-    sourceMetadataByName = Object.fromEntries(cachedSources.map(source => [source.name, source]));
-    sourceIconSvgByName = Object.fromEntries(cachedSources.map(source => [source.name, source.icon_svg || '']));
+function isGenericCatchallSource(source) {
+  if (!source) return true;
+  if (typeof source.generic_catchall === 'boolean') return source.generic_catchall;
+  return GENERIC_CATCHALL_SLUGS.has(source.name);
+}
+
+function brandCatalogSources() {
+  return cachedSources
+    .filter(source => !isGenericCatchallSource(source))
+    .slice()
+    .sort((a, b) => (a.catalog_rank ?? 999) - (b.catalog_rank ?? 999));
+}
+
+function renderCatalogFacets() {
+  const host = document.getElementById('importCatalogFacets');
+  if (!host) return;
+  if (!cachedCategories.length) {
+    drawMarkup(host, '');
+    return;
+  }
+  const hasSearch = Boolean(catalogSearchQuery.trim());
+  const hadSearch = host.getAttribute('data-search-active') === 'true';
+  if (hasSearch && !hadSearch) host.setAttribute('data-search-active', 'true');
+  else if (!hasSearch && hadSearch) host.removeAttribute('data-search-active');
+  drawMarkup(host, cachedCategories.map(cat => {
+    const pressed = activeCatalogFacet === cat.slug ? 'true' : 'false';
+    return `<button type="button" class="import-facet-pill" data-import-facet="${escapeHtml(cat.slug)}" aria-pressed="${pressed}">${escapeHtml(cat.label)}</button>`;
+  }).join(''));
+}
+
+function sourceMatchesCatalogQuery(source, terms) {
+  const haystack = [
+    source.name || '',
+    source.display_name || '',
+    source.description || '',
+    ...(Array.isArray(source.synonyms) ? source.synonyms : []),
+    ...(Array.isArray(source.family) ? source.family : []),
+  ].join(' ').toLowerCase();
+  return terms.every(term => haystack.includes(term));
+}
+
+function renderSourceGridCards() {
+  const grid = document.getElementById('importGrid');
+  if (!grid) return;
+  const query = catalogSearchQuery.trim().toLowerCase();
+  const clearBtn = document.getElementById('importCatalogSearchClear');
+  if (clearBtn && clearBtn.hidden !== !query) clearBtn.hidden = !query;
+
+  const brands = brandCatalogSources();
+  let visible;
+  if (query) {
+    const terms = query.split(/\s+/).filter(Boolean);
+    visible = brands.filter(source => sourceMatchesCatalogQuery(source, terms));
+  } else if (activeCatalogFacet === 'all') {
+    visible = brands;
+  } else if (activeCatalogFacet === 'popular') {
+    visible = brands.filter(source => source.popular === true || (Array.isArray(source.categories) && source.categories.includes('popular')));
+  } else {
+    visible = brands.filter(source => Array.isArray(source.categories) && source.categories.includes(activeCatalogFacet));
   }
 
-  const grid = document.getElementById('importGrid');
-  if (!grid) {
+  if (!visible.length) {
+    const msg = query
+      ? window.JournalI18n.render('journal.window.import.catalog.empty', [['query', catalogSearchQuery.trim()]])
+      : window.JournalI18n.render('journal.window.import.catalog.empty', [['query', activeCatalogFacet]]);
+    drawMarkup(grid, `
+      <div class="import-catalog-empty">
+        <p>${escapeHtml(msg)}</p>
+        <button type="button" class="import-secondary-btn" data-import-clear-search>${window.JournalI18n.renderHtml('journal.window.import.catalog.reset')}</button>
+      </div>
+    `);
     return;
   }
 
   // The card carries the source name in a data attribute and the delegated
-  // listener reads it, the same way the repeat button does. An inline onclick
-  // builds a line of JavaScript out of a server string, and an attribute escape
-  // is the only thing standing between that string and the script context.
-  drawMarkup(grid, cachedSources.map(source => {
-    const cardAttr = source.name === 'quick'
-      ? 'data-import-quick="true"'
-      : `data-import-source="${escapeHtml(source.name)}"`;
+  // listener reads it, the same way the repeat button does.
+  drawMarkup(grid, visible.map(source => {
+    const scopeChip = source.scope_label
+      ? `<span class="import-source-scope">${escapeHtml(source.scope_label)}</span>`
+      : '';
+    const familyBadges = source.name !== 'old_blogs' && Array.isArray(source.family) && source.family.length
+      ? `<div class="import-source-card-family">${source.family.map(item => `<span class="import-family-badge">${escapeHtml(item)}</span>`).join('')}</div>`
+      : '';
     const button = `
-      <button type="button" class="import-source-card" ${cardAttr}>
-        <div class="import-source-card-icon" aria-label="${escapeHtml(source.display_name)}">${source.icon_svg || ''}</div>
+      <button type="button" class="import-source-card" data-import-source="${escapeHtml(source.name)}">
+        <div class="import-source-card-top">
+          <div class="import-source-card-icon" aria-hidden="true">${source.icon_svg || ''}</div>
+          ${scopeChip}
+        </div>
         <div class="import-source-card-name">${escapeHtml(source.display_name)}</div>
         <div class="import-source-card-desc">${escapeHtml(source.description || '')}</div>
+        ${familyBadges}
       </button>
     `;
     if (source.name !== 'old_blogs') return button;
@@ -2001,6 +2541,426 @@ async function loadSourceGrid() {
     ].map(([platform, url]) => `<a href="${url}" target="_blank" rel="noopener noreferrer">${platform}</a>`).join('');
     return `<article class="import-blog-card">${button}<div class="import-blog-guides">${guides}</div></article>`;
   }).join(''));
+}
+
+function dropImporterLabel(slug) {
+  if (!slug) return '';
+  return sourceMetadataByName[slug]?.display_name || IMPORT_SOURCE_NAMES[slug] || slug;
+}
+
+function renderDropResults() {
+  const host = document.getElementById('importDropResult');
+  if (!host) return;
+  if (!dropResults.length) {
+    drawMarkup(host, '');
+    host.hidden = true;
+    return;
+  }
+  host.hidden = false;
+  const cards = dropResults.map((entry, idx) => {
+    if (entry.kind === 'error') {
+      return `
+        <div class="import-drop-card import-drop-card--error" data-drop-card-idx="${idx}">
+          <div class="import-drop-card-top">
+            <div class="import-drop-recognized">${escapeHtml(entry.message)}</div>
+            <button type="button" class="import-drop-clear-btn" data-drop-clear="${idx}">${window.JournalI18n.renderHtml('journal.window.import.drop.clear')}</button>
+          </div>
+        </div>
+      `;
+    }
+    if (entry.kind === 'duplicate') {
+      const link = entry.existingId
+        ? `<a class="import-secondary-btn" href="/app/import/${encodeURIComponent(entry.existingId)}">${window.JournalI18n.renderHtml('journal.window.import.drop.open.existing')}</a>`
+        : '';
+      return `
+        <div class="import-drop-card" data-drop-card-idx="${idx}">
+          <div class="import-drop-card-top">
+            <div class="import-drop-recognized">${escapeHtml(entry.message)}</div>
+          </div>
+          <div class="import-drop-cta-row">
+            ${link}
+            <button type="button" class="import-drop-clear-btn" data-drop-clear="${idx}">${window.JournalI18n.renderHtml('journal.window.import.drop.clear')}</button>
+          </div>
+        </div>
+      `;
+    }
+
+    const sourceLabelText = dropImporterLabel(entry.detectedSource);
+    const recognized = entry.detectedSource === 'text'
+      ? window.JournalI18n.render('journal.window.import.drop.fallback', [
+          ['source', sourceLabelText],
+          ['filename', entry.filename],
+        ])
+      : window.JournalI18n.render('journal.window.import.drop.recognized', [
+          ['source', sourceLabelText],
+          ['filename', entry.filename],
+        ]);
+    const selectId = idx === 0 ? 'dropOverrideSelect' : `dropOverrideSelect_${idx}`;
+    const compat = Array.isArray(entry.compatibleImporters) ? entry.compatibleImporters : [];
+    const hasCurrentInCompat = compat.includes(entry.detectedSource);
+    const overrideHtml = compat.length > 1
+      ? `
+        <div class="import-drop-override">
+          <label for="${selectId}">${window.JournalI18n.renderHtml('journal.window.import.drop.override.label')}</label>
+          <select id="${selectId}" data-drop-override-idx="${idx}"${entry.busy ? ' disabled' : ''}>
+            ${!hasCurrentInCompat ? `<option value="" selected>${escapeHtml(sourceLabelText)}</option>` : ''}
+            ${compat.map(slug => `<option value="${escapeHtml(slug)}"${slug === entry.detectedSource ? ' selected' : ''}>${escapeHtml(dropImporterLabel(slug))}</option>`).join('')}
+          </select>
+          ${entry.busy ? `<span>${window.JournalI18n.renderHtml('journal.window.import.drop.override.saving')}</span>` : ''}
+        </div>
+      `
+      : '';
+    const overrideErrHtml = entry.overrideError
+      ? `<p class="import-drop-override-err" id="${idx === 0 ? 'dropOverrideError' : `dropOverrideError_${idx}`}" role="alert">${escapeHtml(entry.overrideError)}</p>`
+      : '';
+
+    const pair = SYNC_VS_IMPORT_PAIRS[entry.detectedSource];
+    let actionHtml = '';
+    if (pair) {
+      actionHtml = `
+        <div class="import-drop-sync-prompt" data-drop-sync-prompt="${escapeHtml(entry.detectedSource)}">
+          <p class="import-drop-sync-heading">${window.JournalI18n.renderHtml(pair.headingKey)}</p>
+          <p class="import-drop-sync-body">${window.JournalI18n.renderHtml(pair.bodyKey)}</p>
+          <div class="import-drop-cta-row">
+            <a class="import-secondary-btn" href="${pair.syncHref}">${window.JournalI18n.renderHtml(pair.syncCtaKey)}</a>
+            <button type="button" class="import-primary-btn" data-drop-continue="${idx}"${entry.busy ? ' disabled' : ''}>${window.JournalI18n.renderHtml(pair.onceCtaKey)}</button>
+            <button type="button" class="import-drop-clear-btn" data-drop-clear="${idx}">${window.JournalI18n.renderHtml('journal.window.import.drop.clear')}</button>
+          </div>
+        </div>
+      `;
+    } else if (entry.requiresReview && entry.saved?.timestamp) {
+      actionHtml = `
+        <div class="import-drop-cta-row">
+          <a class="import-primary-btn" href="/app/import/${encodeURIComponent(entry.saved.timestamp)}">${window.JournalI18n.renderHtml('journal.window.import.drop.review.cta')}</a>
+          <button type="button" class="import-drop-clear-btn" data-drop-clear="${idx}">${window.JournalI18n.renderHtml('journal.window.import.drop.clear')}</button>
+        </div>
+      `;
+    } else {
+      const ctaText = entry.detectedSource && sourceMetadataByName[entry.detectedSource]
+        ? window.JournalI18n.render('journal.window.import.drop.continue.cta', [['source', sourceLabelText]])
+        : window.JournalI18n.render('journal.window.import.drop.confirm.cta');
+      actionHtml = `
+        <div class="import-drop-cta-row">
+          <button type="button" class="import-primary-btn" data-drop-continue="${idx}"${entry.busy ? ' disabled' : ''}>${escapeHtml(ctaText)}</button>
+          <button type="button" class="import-drop-clear-btn" data-drop-clear="${idx}">${window.JournalI18n.renderHtml('journal.window.import.drop.clear')}</button>
+        </div>
+      `;
+    }
+
+    return `
+      <div class="import-drop-card" data-drop-card-idx="${idx}" data-drop-source="${escapeHtml(entry.detectedSource)}">
+        <div class="import-drop-card-top">
+          <div class="import-drop-recognized">${escapeHtml(recognized)}</div>
+          ${overrideHtml}
+        </div>
+        ${overrideErrHtml}
+        ${actionHtml}
+      </div>
+    `;
+  }).join('');
+  drawMarkup(host, cards);
+  host.querySelectorAll('select[data-drop-override-idx]').forEach(sel => {
+    const idx = Number(sel.getAttribute('data-drop-override-idx'));
+    const entry = Number.isInteger(idx) ? dropResults[idx] : null;
+    if (entry?.detectedSource) {
+      const compat = Array.isArray(entry.compatibleImporters) ? entry.compatibleImporters : [];
+      sel.value = compat.includes(entry.detectedSource) ? entry.detectedSource : '';
+    }
+    sel.onchange = () => {
+      if (Number.isInteger(idx) && sel.value) overrideDropSource(idx, sel.value);
+    };
+  });
+}
+
+async function overrideDropSource(idx, nextSlug) {
+  const entry = dropResults[idx];
+  if (!entry || entry.kind !== 'staged' || !entry.saved?.path || !nextSlug || nextSlug === entry.detectedSource) return;
+  const previousSource = entry.detectedSource;
+  entry.busy = true;
+  entry.overrideError = '';
+  renderDropResults();
+  try {
+    const resp = await importWrite('/app/import/api/meta', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        path: entry.saved.path,
+        source_hint: nextSlug,
+        override_source: true,
+      }),
+    });
+    const data = await resp.json().catch(() => ({}));
+    if (ctx.disposed || dropResults[idx] !== entry) return;
+    if (!resp.ok) {
+      entry.detectedSource = previousSource;
+      entry.busy = false;
+      entry.overrideError = importErrorMessage(
+        data,
+        window.JournalI18n.render('journal.window.import.drop.override.error')
+      );
+      renderDropResults();
+      return;
+    }
+    entry.detectedSource = data.source_hint || nextSlug;
+    entry.requiresReview = Boolean(data.requires_review);
+    entry.saved = {
+      ...entry.saved,
+      detected_source: entry.detectedSource,
+      requires_review: entry.requiresReview,
+      metadata: {
+        ...(entry.saved.metadata || {}),
+        source_hint: entry.detectedSource,
+      },
+    };
+    entry.busy = false;
+    entry.overrideError = '';
+    renderDropResults();
+    if (entry.requiresReview) {
+      loadImports().catch(() => {});
+    }
+  } catch (_) {
+    if (ctx.disposed || dropResults[idx] !== entry) return;
+    entry.detectedSource = previousSource;
+    entry.busy = false;
+    entry.overrideError = window.JournalI18n.render('journal.window.import.drop.override.error');
+    renderDropResults();
+  }
+}
+
+async function continueFromDrop(idx) {
+  const entry = dropResults[idx];
+  if (!entry || entry.kind !== 'staged' || entry.busy) return;
+  const targetSlug = entry.detectedSource;
+  if (!targetSlug || targetSlug === 'text' || !sourceMetadataByName[targetSlug]) {
+    showDetect(entry.saved);
+    return;
+  }
+  await navigateTo(`guide/${targetSlug}`);
+  if (ctx.disposed || currentGuideSource !== targetSlug) return;
+  currentGuidedSaved = entry.saved;
+  currentGuidedFile = entry.file || null;
+  const fileLabel = document.getElementById('guidedFileLabel');
+  if (fileLabel) fileLabel.textContent = entry.filename;
+  if (isTerminalDuplicate(entry.saved)) {
+    showDedupNotice(entry.saved.duplicate, Boolean(entry.saved.in_progress));
+    return;
+  }
+  const start = document.getElementById('guidedStartBtn');
+  if (start) {
+    start.hidden = false;
+    const li = start.closest('li');
+    if (li) li.hidden = false;
+    start.focus?.({ preventScroll: true });
+  }
+}
+
+async function handleHostDropPick(dropToken) {
+  const host = importHost();
+  if (!host) return;
+  const c = window.solstoneImportContract;
+  const id = crypto.randomUUID();
+  try {
+    const reply = await host.send({
+      type: c.pick,
+      id,
+      area: 'quick',
+      accept: [],
+      multiple: true,
+      context: {},
+      ...(dropToken ? { drop: dropToken } : {}),
+    });
+    if (ctx.disposed || reply.id !== id) return;
+    for (const item of reply.items || []) {
+      handoffStatus(item.item, '', null, item.name, { state: 'waiting' });
+    }
+    for (const item of reply.refused || []) {
+      handoffStatus(crypto.randomUUID(), item.reason || handoffText('refused'), null, item.name, { state: 'attention', retryable: false });
+    }
+    if (reply.outcome !== 'queued') {
+      handoffStatus(id, reply.reason || handoffText(({ busy: 'busy', cancelled: 'cancelled' })[reply.outcome] || 'refused'), null, null, { state: 'attention', retryable: false });
+    }
+  } catch (error) {
+    handoffStatus(id, error?.message || handoffText('refused'), null, null, { state: 'attention', retryable: false });
+  }
+}
+
+async function handleUniversalDropFiles(fileList) {
+  const files = Array.from(fileList || []).filter(Boolean);
+  if (!files.length) return;
+  await loadSourceGrid();
+  if (ctx.disposed) return;
+
+  invalidateImportPreview('drop');
+  const revision = previewRevisions.drop;
+  const statusEl = document.getElementById('importDropStatus');
+  dropResults = [];
+  renderDropResults();
+
+  let anyReviewStaged = false;
+  for (const file of files) {
+    if (revision !== previewRevisions.drop || ctx.disposed) return;
+    if (statusEl) {
+      statusEl.textContent = window.JournalI18n.render('journal.window.import.drop.analyzing', [['filename', file.name]]);
+    }
+    importDraft.dropClientItemId = crypto.randomUUID();
+    try {
+      let response;
+      let data;
+      if (typeof shouldUseResumableWebUpload === 'function' && shouldUseResumableWebUpload(file)) {
+        const res = await uploadBrowserFileResumable(file, {
+          clientItemIdKey: 'dropClientItemId',
+          statusId: 'importDropStatus',
+        });
+        response = res.response;
+        data = res.data;
+      } else {
+        const fd = new FormData();
+        fd.append('imported_via', 'browser');
+        fd.append('file', file);
+        fd.append('client_item_id', importDraft.dropClientItemId);
+        ({ response, data } = await saveBrowserForm(fd, 'drop'));
+      }
+      if (revision !== previewRevisions.drop || ctx.disposed) return;
+      if (!response.ok) {
+        if (response.status === 400 && data?.kind === 'already_imported') {
+          dropResults.push({
+            kind: 'duplicate',
+            filename: file.name,
+            existingId: data.duplicate?.import_id || data.import_id || null,
+            message: importErrorMessage(data, window.JournalI18n.render('journal.window.import.drop.already.imported')),
+          });
+        } else {
+          dropResults.push({
+            kind: 'error',
+            filename: file.name,
+            message: importErrorMessage(data, window.JournalI18n.render('journal.window.import.drop.error.generic')),
+          });
+        }
+        renderDropResults();
+        continue;
+      }
+      if (isTerminalDuplicate(data)) {
+        dropResults.push({
+          kind: 'duplicate',
+          filename: file.name,
+          existingId: data.duplicate?.import_id || null,
+          message: duplicateNoticeText(data.duplicate, Boolean(data.in_progress)),
+        });
+        renderDropResults();
+        continue;
+      }
+      const detectedSource = data.detected_source || data.metadata?.source_hint || data.source || 'text';
+      const compatibleImporters = Array.isArray(data.compatible_importers) && data.compatible_importers.length
+        ? data.compatible_importers.slice()
+        : [detectedSource];
+      const requiresReview = Boolean(data.requires_review || data.metadata?.confirmation_required);
+      if (requiresReview) anyReviewStaged = true;
+      dropResults.push({
+        kind: 'staged',
+        saved: data,
+        file,
+        filename: data.metadata?.original_filename || file.name,
+        detectedSource,
+        compatibleImporters,
+        requiresReview,
+        busy: false,
+        overrideError: '',
+      });
+      renderDropResults();
+    } catch (err) {
+      if (err?.cancelled || revision !== previewRevisions.drop || ctx.disposed) return;
+      dropResults.push({
+        kind: 'error',
+        filename: file.name,
+        message: err?.message || window.JournalI18n.render('journal.window.import.drop.error.generic'),
+      });
+      renderDropResults();
+    }
+  }
+  if (statusEl && revision === previewRevisions.drop && !ctx.disposed) {
+    statusEl.textContent = '';
+  }
+  if (anyReviewStaged && !ctx.disposed) {
+    loadImports().catch(() => {});
+  }
+}
+
+function setupUniversalDropzone() {
+  if (dropzoneWired) return;
+  dropzoneWired = true;
+  const searchIcon = document.getElementById('importCatalogSearchIcon');
+  if (searchIcon && window.ConveyIcons?.svg) {
+    drawMarkup(searchIcon, window.ConveyIcons.svg('search'));
+  }
+  const dropzone = document.getElementById('importDropzone');
+  const fileInput = document.getElementById('universalFileInput');
+  const searchInput = document.getElementById('importCatalogSearch');
+  if (dropzone) {
+    ['dragenter', 'dragover'].forEach(evName => {
+      ctx.on(dropzone, evName, event => {
+        event.preventDefault();
+        dropzone.classList.add('dragover');
+      });
+    });
+    ['dragleave', 'drop'].forEach(evName => {
+      ctx.on(dropzone, evName, event => {
+        event.preventDefault();
+        dropzone.classList.remove('dragover');
+      });
+    });
+    ctx.on(dropzone, 'drop', event => {
+      const files = event.dataTransfer?.files;
+      if (files && files.length) {
+        handleUniversalDropFiles(files);
+      }
+    });
+  }
+  if (fileInput) {
+    ctx.on(fileInput, 'change', event => {
+      const files = event.target?.files;
+      if (files && files.length) {
+        handleUniversalDropFiles(files);
+      }
+      if (event.target) event.target.value = '';
+    });
+  }
+  if (searchInput) {
+    ctx.on(searchInput, 'input', event => {
+      catalogSearchQuery = event.target?.value || '';
+      renderCatalogFacets();
+      renderSourceGridCards();
+    });
+    ctx.on(searchInput, 'keydown', event => {
+      if (event.key === 'Escape' && catalogSearchQuery) {
+        event.preventDefault();
+        catalogSearchQuery = '';
+        searchInput.value = '';
+        renderCatalogFacets();
+        renderSourceGridCards();
+      }
+    });
+  }
+}
+
+async function loadSourceGrid() {
+  setupUniversalDropzone();
+  if (!cachedSources.length) {
+    const payload = await ctx.read('/app/import/api/sources');
+    cachedSources = payload.items || [];
+    cachedCategories = Array.isArray(payload.categories) ? payload.categories : [];
+    if (typeof resumableUploadConfig !== 'undefined' && payload.resumable && typeof payload.resumable.threshold_bytes === 'number') {
+      resumableUploadConfig = {
+        thresholdBytes: payload.resumable.threshold_bytes,
+        chunkBytes: typeof payload.resumable.chunk_bytes === 'number' ? payload.resumable.chunk_bytes : 4 * 1024 * 1024,
+        maxFileBytes: typeof payload.resumable.max_file_bytes === 'number' ? payload.resumable.max_file_bytes : 4 * 1024 * 1024 * 1024,
+      };
+    }
+    sourceMetadataByName = Object.fromEntries(cachedSources.map(source => [source.name, source]));
+    sourceIconSvgByName = Object.fromEntries(cachedSources.map(source => [source.name, source.icon_svg || '']));
+  }
+
+  renderCatalogFacets();
+  renderSourceGridCards();
 }
 
 function showQuickImport() {
@@ -2360,18 +3320,50 @@ function importRowNeedsReview(imp) {
   ));
 }
 
+function renderWaitingStrip(rows) {
+  const strip = document.getElementById('importWaitingStrip');
+  if (!strip) return;
+  const waiting = Array.isArray(rows) ? rows.filter(importRowNeedsReview) : [];
+  if (!waiting.length) {
+    drawMarkup(strip, '');
+    if (!strip.hidden) strip.hidden = true;
+    return;
+  }
+  const itemsHtml = waiting.map(imp => {
+    const id = String(imp.timestamp || '');
+    const sourceName = importSourceName(imp.source_type || imp.source_hint, imp.source_display) || imp.source_display || imp.source_type || '';
+    const fileLabel = imp.original_filename || imp.file || id;
+    return `
+      <li class="import-waiting-item" data-waiting-id="${escapeHtml(id)}">
+        <div class="import-waiting-meta">
+          <span class="import-waiting-source">${escapeHtml(sourceName)}</span>
+          <span class="import-waiting-file">${escapeHtml(fileLabel)}</span>
+        </div>
+        <a class="import-waiting-link" href="/app/import/${encodeURIComponent(id)}">${window.JournalI18n.renderHtml('journal.window.import.waiting.review')}</a>
+      </li>
+    `;
+  }).join('');
+  drawMarkup(strip, `
+    <h2 class="import-waiting-head">${window.JournalI18n.renderHtml('journal.window.import.waiting.heading')}</h2>
+    <ul class="import-waiting-list">${itemsHtml}</ul>
+  `);
+  if (strip.hidden) strip.hidden = false;
+}
+
 function updateImportReviewPill(rows) {
   const pill = document.getElementById('importReviewCount');
-  if (!pill) return;
   const count = Array.isArray(rows) ? rows.filter(importRowNeedsReview).length : 0;
-  if (count > 0) {
-    const sr = window.JournalI18n.render('journal.window.import.switcher.review.sr', [['count', String(count)]]);
-    drawMarkup(pill, `<span aria-hidden="true">${escapeHtml(String(count))}</span><span class="sr-only"> ${escapeHtml(sr)}</span>`);
-    if (pill.hidden) pill.hidden = false;
-  } else {
-    if (pill.textContent !== '') pill.textContent = '';
-    if (!pill.hidden) pill.hidden = true;
+  if (pill) {
+    if (count > 0) {
+      const sr = window.JournalI18n.render('journal.window.import.switcher.review.sr', [['count', String(count)]]);
+      drawMarkup(pill, `<span aria-hidden="true">${escapeHtml(String(count))}</span><span class="sr-only"> ${escapeHtml(sr)}</span>`);
+      if (pill.hidden) pill.hidden = false;
+    } else {
+      if (pill.textContent !== '') pill.textContent = '';
+      if (!pill.hidden) pill.hidden = true;
+    }
   }
+  renderWaitingStrip(rows);
 }
 
 function renderImportRow(imp, picking = false) {
@@ -4870,7 +5862,14 @@ if (importHost()) {
   region.appendChild(heading);
   region.appendChild(list);
   document.getElementById('importGuide')?.before(region);
-  ctx.on(window, window.solstoneImportContract.drop, event => dropOnCurrentCard?.(event));
+  ctx.on(window, window.solstoneImportContract.drop, event => {
+    if (currentGuideSource && typeof dropOnCurrentCard === 'function') {
+      dropOnCurrentCard(event);
+    } else if (!currentGuideSource && !ctx.disposed) {
+      event.preventDefault();
+      handleHostDropPick(event.detail?.token);
+    }
+  });
   ctx.on(window, window.solstoneImportContract.event, event => updateHandoffEvent(event.detail));
 }
 
@@ -5404,7 +6403,8 @@ async function uploadBrowserFileResumable(file, options = {}) {
   };
   localBrowserUploads.set(clientItemId, ctlRecord);
 
-  const statusNode = document.getElementById('importUploadStatus');
+  const statusNode = document.getElementById(options.statusId || 'importUploadStatus')
+    || document.getElementById('importDropStatus');
   pendingFileUploads += 1;
   if (statusNode) {
     statusNode.textContent = window.JournalI18n.render('journal.window.import.visible.text.uploading.your.file.keep.this.page');
@@ -5976,7 +6976,7 @@ async function saveGuidedPath(source) {
 }
 
 const importPreviews = { guided: null, quick: null };
-const previewRevisions = { guided: 0, quick: 0 };
+const previewRevisions = { guided: 0, quick: 0, drop: 0 };
 const importInFlight = { guided: false, quick: false };
 
 function invalidateImportPreview(kind) {
@@ -6926,6 +7926,65 @@ ctx.on(importMain, 'click', event => {
     }
     return;
   }
+  const dropChoose = event.target.closest('[data-drop-choose]');
+  if (dropChoose) {
+    event.stopPropagation();
+    if (importHost()) {
+      handleHostDropPick(null);
+    } else {
+      document.getElementById('universalFileInput')?.click();
+    }
+    return;
+  }
+  const dropClear = event.target.closest('[data-drop-clear]');
+  if (dropClear) {
+    event.stopPropagation();
+    const idx = Number(dropClear.getAttribute('data-drop-clear'));
+    if (Number.isInteger(idx) && idx >= 0 && idx < dropResults.length) {
+      dropResults.splice(idx, 1);
+      renderDropResults();
+    }
+    return;
+  }
+  const dropContinue = event.target.closest('[data-drop-continue]');
+  if (dropContinue) {
+    event.stopPropagation();
+    const idx = Number(dropContinue.getAttribute('data-drop-continue'));
+    if (Number.isInteger(idx)) {
+      continueFromDrop(idx);
+    }
+    return;
+  }
+  const facetPill = event.target.closest('[data-import-facet]');
+  if (facetPill) {
+    event.stopPropagation();
+    const slug = facetPill.getAttribute('data-import-facet');
+    if (slug) {
+      activeCatalogFacet = slug;
+      if (catalogSearchQuery) {
+        catalogSearchQuery = '';
+        const searchEl = document.getElementById('importCatalogSearch');
+        if (searchEl) searchEl.value = '';
+      }
+      renderCatalogFacets();
+      renderSourceGridCards();
+    }
+    return;
+  }
+  const clearSearch = event.target.closest('[data-import-clear-search]');
+  if (clearSearch) {
+    event.stopPropagation();
+    catalogSearchQuery = '';
+    activeCatalogFacet = 'all';
+    const searchEl = document.getElementById('importCatalogSearch');
+    if (searchEl) {
+      searchEl.value = '';
+      searchEl.focus?.({ preventScroll: true });
+    }
+    renderCatalogFacets();
+    renderSourceGridCards();
+    return;
+  }
   const sourceCard = event.target.closest('[data-import-source], [data-import-quick]');
   if (sourceCard) {
     event.stopPropagation();
@@ -7010,7 +8069,7 @@ function handleImporterEvent(eventData) {
 
 function bindImportReturnRead() {
   const returned = () => {
-    if (importDraft.quickClientItemId || importDraft.guidedClientItemId) loadImports();
+    if (importDraft.quickClientItemId || importDraft.guidedClientItemId || importDraft.dropClientItemId) loadImports();
     const source = sourceMetadataByName[currentGuideSource];
     if (window.JournalOwnerFolders && source) reconcileGuidedFolder(source);
     const view = window.location.hash.slice(1);
@@ -7082,6 +8141,31 @@ function initImportWorkspace() {
     .finally(() => {
       // A delete on an import's own page comes back here with its receipt.
       if (typeof showStashedImportReceipt === 'function') showStashedImportReceipt();
+      if (!ctx.disposed && typeof handledInitialQuery !== 'undefined' && !handledInitialQuery && !window.location.hash) {
+        let params = null;
+        try {
+          params = new URLSearchParams(window.location.search || '');
+        } catch (_) { /* ignore malformed search */ }
+        const requestedSource = params ? (params.get('source') || '').trim() : '';
+        const requestedAction = params ? (params.get('action') || '').trim() : '';
+        if (requestedSource && (requestedSource === 'quick' || sourceMetadataByName[requestedSource])) {
+          handledInitialQuery = true;
+          navigateTo(`guide/${requestedSource}`);
+          return;
+        }
+        if (requestedAction === 'drop') {
+          handledInitialQuery = true;
+          handleHashChange();
+          ctx.setTimeout(() => {
+            if (ctx.disposed) return;
+            const dz = document.getElementById('importDropzone');
+            const choose = document.getElementById('importDropChooseBtn');
+            dz?.scrollIntoView?.({ block: 'start' });
+            choose?.focus?.({ preventScroll: true });
+          }, 0);
+          return;
+        }
+      }
       handleHashChange();
     });
 }

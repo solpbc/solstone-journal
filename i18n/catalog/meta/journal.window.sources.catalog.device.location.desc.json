@@ -1,0 +1,16 @@
+{
+  "description": "Short description of the location device source on mobile apps.",
+  "context": "Journal window, shared discovery catalog device sources.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1322a63ba21fbde83911c20218ed7841a8be1c2c016d9a4504947dce8729d461",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

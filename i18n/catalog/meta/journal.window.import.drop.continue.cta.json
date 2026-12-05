@@ -1,0 +1,21 @@
+{
+  "description": "Primary button on a detected single-step upload in the dropzone to continue into its guided flow.",
+  "context": "Journal window, import view, universal dropzone CTA.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "source",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "27605e3e74941bbc85f99db6d622ee43f905f86573caa18ed8ff0cf556455ad7",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

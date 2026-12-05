@@ -1,0 +1,16 @@
+{
+  "description": "Button label in the empty search state to clear filters and show all brand importers.",
+  "context": "Journal window, import view, brand importer catalog empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fe35e55e6d0445b732c0df824808587364c905aa9d1bc98b5eea055c19e27a5b",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

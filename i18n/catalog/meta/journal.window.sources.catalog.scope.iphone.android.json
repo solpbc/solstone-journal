@@ -1,0 +1,16 @@
+{
+  "description": "Scope chip indicating watch recordings are available in the solstone app on iphone and android.",
+  "context": "Journal window, shared discovery catalog device scope chip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "25e1fd5d5a7976d7eebcad64a777d5106d9141b57d930df9549ac4391c4f7164",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the universal file dropzone region on /app/import/.",
+  "context": "Journal window, import view, universal dropzone.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3fa828f32db2f11e68644c3bcd1c3a3e5de13654a63bfd27c066f972260f3b28",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

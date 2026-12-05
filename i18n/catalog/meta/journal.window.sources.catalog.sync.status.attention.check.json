@@ -1,0 +1,16 @@
+{
+  "description": "Status chip for a journal sync with a non-credential attention condition.",
+  "context": "Journal window, shared discovery catalog sync status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "45cab31c4ee6314bb387731f0a8cec71ce70686b35352a27dab6f2ac88280859",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

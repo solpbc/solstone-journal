@@ -24,9 +24,10 @@ const EMAIL = '/app/sources/api/email';
 const PHOTOS = '/app/sources/photos/api/state';
 const FOLDERS = '/app/sources/api/folders';
 const IMPORTS = '/app/import/api/list?needs_review=1&per_page=100';
+const CATALOG = '/app/sources/api/catalog';
 const PLAUD_SYNC = '/app/settings/api/sync';
 const PLAUD_KEEP = '/app/import/api/keep-originals';
-const FIRST_READS = [CLIENTS, PLAUD, GRANOLA, GARMIN, EMAIL, PHOTOS, FOLDERS, IMPORTS];
+const FIRST_READS = [CLIENTS, PLAUD, GRANOLA, GARMIN, EMAIL, PHOTOS, FOLDERS, IMPORTS, CATALOG];
 
 let cases = 0;
 async function test(name, fn) {
@@ -161,7 +162,10 @@ class Element extends Target {
   }
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   focusable() {
-    return ['A', 'BUTTON'].includes(this.tagName) || this.hasAttribute('tabindex');
+    return ['A', 'BUTTON', 'INPUT'].includes(this.tagName) || this.hasAttribute('tabindex');
+  }
+  scrollIntoView() {
+    this.scrolledIntoView = (this.scrolledIntoView || 0) + 1;
   }
   focus() {
     if (!this.isConnected || !this.focusable()) return;
@@ -217,11 +221,11 @@ function makePage(env, { wide = true, withApi = false } = {}) {
   const window = new Target();
   const calls = [];
   const errors = [];
-  const timers = new Set();
+  const timers = new Map();
   let serial = 0;
   window.document = doc;
   window.location = { href: ORIGIN + '/app/sources/', pathname: '/app/sources/', search: '', hash: '', origin: ORIGIN };
-  window.setTimeout = (fn, ms) => { serial += 1; timers.add(serial); return serial; };
+  window.setTimeout = (fn, _ms) => { serial += 1; timers.set(serial, fn); return serial; };
   window.clearTimeout = (id) => { timers.delete(id); };
   window.setInterval = window.setTimeout;
   window.clearInterval = window.clearTimeout;
@@ -325,6 +329,21 @@ function makePage(env, { wide = true, withApi = false } = {}) {
       photos = [404, { code: 'photos_library_disabled' }],
       folders = [200, { folders: [] }],
       imports = [200, { imports: [], active_uploads: [] }],
+      catalog = [200, {
+        version: 1,
+        waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+        syncs: [
+          { slug: 'granola', name: 'Granola', description: 'meeting notes', icon: 'file-text', status: 'available', status_label: 'not connected', href: '/app/sources/granola', synonyms: ['meetings'] },
+        ],
+        categories: [{ slug: 'popular', label: 'popular' }, { slug: 'all', label: 'all' }],
+        importers: [
+          { slug: 'day_one', name: 'Day One', description: 'journal', icon: 'book-open', scope_label: 'one-time import', categories: ['popular'], synonyms: [], family: [], popular: true, heavy_desktop: false, href: '/app/import/#guide/day_one' },
+          { slug: 'evernote', name: 'Evernote', description: 'notes', icon: 'file-text', scope_label: 'one-time import', categories: ['notes'], synonyms: ['enex'], family: [], popular: false, heavy_desktop: false, href: '/app/import/#guide/evernote' },
+        ],
+        devices: [],
+        devices_unavailable: false,
+        device_sources: [],
+      }],
     } = {}) {
       calls.filter((c) => c.url === PLAUD && !c.settled).forEach((c) => c.answer(plaud[0], plaud[1]));
       calls.filter((c) => c.url === GRANOLA && !c.settled).forEach((c) => c.answer(granola[0], granola[1]));
@@ -333,8 +352,14 @@ function makePage(env, { wide = true, withApi = false } = {}) {
       calls.filter((c) => c.url === PHOTOS && !c.settled).forEach((c) => c.answer(photos[0], photos[1]));
       calls.filter((c) => c.url === FOLDERS && !c.settled).forEach((c) => c.answer(folders[0], folders[1]));
       calls.filter((c) => c.url === IMPORTS && !c.settled).forEach((c) => c.answer(imports[0], imports[1]));
+      calls.filter((c) => c.url === CATALOG && !c.settled).forEach((c) => c.answer(catalog[0], catalog[1]));
     },
     last: () => calls.filter((c) => c.url === CLIENTS && c.method === 'GET').slice(-1)[0],
+    runTimers() {
+      const pending = [...timers.entries()];
+      timers.clear();
+      pending.forEach(([, fn]) => { if (typeof fn === 'function') fn(); });
+    },
     leave() {
       window.SolViews.dispose();
       shellMain.replaceChildren();
@@ -418,6 +443,7 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.strictEqual(p.readsOf(PHOTOS).length, 1, 'one photos read');
     assert.strictEqual(p.readsOf(FOLDERS).length, 1, 'one folders read');
     assert.strictEqual(p.readsOf(IMPORTS).length, 1, 'one imports read');
+    assert.strictEqual(p.readsOf(CATALOG).length, 1, 'one catalog read');
     assert.ok(p.reads()[0].url === CLIENTS, 'of the clients, by its absolute address');
     assert.strictEqual(p.media.listenerCount(), 0, 'device cards need no matchMedia layout listener');
     p.reads()[0].answer(200, { clients: [device('studio', 5)] });
@@ -555,6 +581,16 @@ module.exports = async function sourcesContractCases(manifestDir) {
         [ORIGIN + PHOTOS]: mkEarly({ source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} }),
         [ORIGIN + FOLDERS]: mkEarly({ folders: [] }),
         [ORIGIN + IMPORTS]: mkEarly({ imports: [], active_uploads: [] }),
+        [ORIGIN + CATALOG]: mkEarly({
+          version: 1,
+          waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+          syncs: [],
+          categories: [],
+          importers: [],
+          devices: [],
+          devices_unavailable: false,
+          device_sources: [],
+        }),
       },
     };
     p.loadScript();
@@ -801,6 +837,54 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await settle();
     assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
     assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
+  await test('/app/sources/?add=<slug> and #add survive router settleAfterMove microtask, respond to hashchange, and dispose cleanly', async () => {
+    const p = makePage(env);
+    p.window.location.href = ORIGIN + '/app/sources/?add=evernote';
+    p.window.location.pathname = '/app/sources/';
+    p.window.location.search = '?add=evernote';
+    p.window.location.hash = '';
+    p.place();
+    const keys = p.windowKeys();
+    p.loadScript();
+    await p.mount();
+    p.reads()[0].answer(200, { clients: [device('studio', 5)] });
+    p.answerSyncs();
+    await settle();
+
+    // Simulate router.js settleAfterMove focusing the view root in a microtask after ready().
+    p.root().focus();
+    assert.strictEqual(p.doc.activeElement, p.root(), 'router settleAfterMove focuses view root first');
+    assert.strictEqual(p.timers.size, 1, 'deep-link macrotask scheduled via ctx.setTimeout');
+
+    // Macrotask fires after settleAfterMove: highlights & focuses non-popular importer card.
+    p.runTimers();
+    const target = p.root().querySelector('[data-discovery-slug="evernote"]');
+    assert.notStrictEqual(target, null, 'non-popular evernote auto-expanded for ?add=evernote');
+    assert.strictEqual(target.getAttribute('data-highlighted'), 'true');
+    assert.strictEqual(p.doc.activeElement, target, '?add=<slug> focus wins after settleAfterMove');
+    assert.ok(target.scrolledIntoView >= 1, '?add=<slug> scrolled into view');
+
+    // Same-path hashchange to #add scrolls & focuses search without remounting.
+    p.window.location.search = '';
+    p.window.location.hash = '#add';
+    p.window.fire({ type: 'hashchange' });
+    assert.strictEqual(p.timers.size, 1, 'hashchange schedules macrotask');
+    p.runTimers();
+    const search = p.root().querySelector('.sources-discovery-search');
+    assert.strictEqual(p.doc.activeElement, search, 'same-path #add hashchange focuses discovery search');
+
+    // Dispose cleans up hashchange listener and any pending timer cleanly.
+    const view = p.view;
+    p.window.fire({ type: 'hashchange' });
+    assert.strictEqual(p.timers.size, 1);
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
+    assert.strictEqual(p.timers.size, 0, 'pending deep-link timer cleared on dispose');
+    assert.strictEqual(p.window.listenerCount(), 0, 'hashchange listener removed on dispose');
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
   });
 
