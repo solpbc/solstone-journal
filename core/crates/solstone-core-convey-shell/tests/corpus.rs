@@ -337,6 +337,16 @@ fn strip_permanent_status_integrity_addition_from_actual(actual: &mut Value) {
     assert!(integrity.get("checked_at_ms").is_some());
 }
 
+fn strip_permanent_speakers_quality_attribution_states_addition_from_actual(actual: &mut Value) {
+    let states = actual
+        .as_object_mut()
+        .expect("speakers quality is an object")
+        .remove("attribution_states")
+        .expect("speakers quality reports attribution states");
+    // The established corpus journal has no labelled speech.
+    assert_eq!(states, json!({"matched": 0, "maybe": 0, "unknown": 0}));
+}
+
 fn apply_client_capture_projection_rename(expected: &mut Value) {
     #[cfg(target_os = "linux")]
     {
@@ -1169,6 +1179,11 @@ async fn corpus_gate_and_converted_surface_match_all_non_deferred_cases() {
                     strip_permanent_status_security_addition_from_actual(&mut actual);
                     strip_permanent_status_sources_rev_addition_from_actual(&mut actual);
                     strip_permanent_status_integrity_addition_from_actual(&mut actual);
+                }
+                if phase == "established" && path == "/app/speakers/api/quality" {
+                    strip_permanent_speakers_quality_attribution_states_addition_from_actual(
+                        &mut actual,
+                    );
                 }
                 if phase == "established" && path == "/app/speakers/api/state" {
                     // The corpus checks the state contract, not the evolving

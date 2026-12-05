@@ -164,11 +164,16 @@ async fn speaker_dates_follow_ingest_retention_admission_and_label_changes() {
     // The date count needs embedding presence, not a readable speaker payload.
     fs::write(segment.join("talents/speakers.json"), "{malformed").unwrap();
     let labels = segment.join("talents/speaker_labels.json");
-    fs::write(
-        &labels,
-        serde_json::json!({"labels":[{"speaker":"reader","confidence":"high"}]}).to_string(),
-    )
-    .unwrap();
+    let machine_labels = |confidence: &str| {
+        serde_json::json!({"labels":[{
+            "speaker":"reader",
+            "confidence":confidence,
+            "method":"acoustic",
+            "attribution_policy":2
+        }]})
+        .to_string()
+    };
+    fs::write(&labels, machine_labels("high")).unwrap();
     assert_eq!(get(&app, index).await["months"]["202601"], 1);
     assert_eq!(get(&app, grid).await["activity"]["20260101"], 1);
     assert_eq!(get(&app, grid).await["days"]["20260101"], 1);
@@ -192,17 +197,20 @@ async fn speaker_dates_follow_ingest_retention_admission_and_label_changes() {
         assert_eq!(value["days"]["20260101"].as_u64(), review.then_some(1));
     }
     for (confidence, review) in [("medium", true), ("high", false)] {
-        fs::write(
-            &labels,
-            serde_json::json!({"labels":[{"speaker":"reader","confidence":confidence}]})
-                .to_string(),
-        )
-        .unwrap();
+        fs::write(&labels, machine_labels(confidence)).unwrap();
         assert_eq!(
             get(&app, grid).await["days"]["20260101"].as_u64(),
             review.then_some(1),
         );
     }
+    // A label written before the current attribution policy names nobody, so
+    // its admitted speaker still needs review.
+    fs::write(
+        &labels,
+        serde_json::json!({"labels":[{"speaker":"reader","confidence":"high"}]}).to_string(),
+    )
+    .unwrap();
+    assert_eq!(get(&app, grid).await["days"]["20260101"].as_u64(), Some(1));
 
     fs::remove_file(segment.join("audio.npz")).unwrap();
     fs::create_dir(segment.join("audio.npz")).unwrap();

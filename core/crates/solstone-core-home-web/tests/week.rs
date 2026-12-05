@@ -1326,12 +1326,47 @@ fn said_week_json() -> String {
     .to_owned()
 }
 
+/// A saved quote shows only while the activity it cites still holds the owner
+/// saying it: an admitted owner, that activity's recording, and the line
+/// confirmed as the owner's. Records carry no title, so they add no week rows.
+fn write_owner_said_evidence(root: &Path, quotes: &[(&str, &str)]) {
+    let owner = root.join("entities/owner/entity.json");
+    fs::create_dir_all(owner.parent().unwrap()).unwrap();
+    fs::write(
+        &owner,
+        r#"{"id":"owner","type":"Person","name":"Ari","is_principal":true}"#,
+    )
+    .unwrap();
+    for (day, quote) in quotes {
+        let segment = root.join(format!("chronicle/{day}/mic/090000_300"));
+        fs::create_dir_all(segment.join("talents")).unwrap();
+        fs::write(
+            segment.join("audio.jsonl"),
+            json!({"start":"00:00:01","sentence_id":1,"speaker":1,"text":quote}).to_string(),
+        )
+        .unwrap();
+        fs::write(
+            segment.join("talents/speaker_labels.json"),
+            r#"{"labels":[{"sentence_id":1,"speaker":"owner","method":"user_confirmed"}]}"#,
+        )
+        .unwrap();
+        let activities = root.join(format!("facets/work/activities/{day}.jsonl"));
+        fs::create_dir_all(activities.parent().unwrap()).unwrap();
+        fs::write(
+            activities,
+            json!({"id":"meeting_1","stream":"mic","segments":["090000_300"]}).to_string(),
+        )
+        .unwrap();
+    }
+}
+
 #[tokio::test]
 async fn week_leave_out_accepts_a_said_key_and_refuses_the_others() {
     let journal = TempDir::new().unwrap();
     let weekly = journal.path().join("reflections/weekly");
     fs::create_dir_all(&weekly).unwrap();
     fs::write(weekly.join("20260308.json"), said_week_json()).unwrap();
+    write_owner_said_evidence(journal.path(), &[("20260309", "I'll get you the deck")]);
     let router = test_router(journal.path());
 
     let (status, _, body) = post(
@@ -1548,6 +1583,13 @@ fn week_dom_contract() {
     fs::write(weekly_dir.join("20260315.json"), week_0315).unwrap();
     fs::write(weekly_dir.join("20260322.json"), week_all_states).unwrap();
     fs::write(weekly_dir.join("20260329.json"), week_said).unwrap();
+    write_owner_said_evidence(
+        root,
+        &[
+            ("20260330", "I'll get you the deck"),
+            ("20260331", "let's go with blue then"),
+        ],
+    );
 
     let model_primary = solstone_core_home::weekly::page_model(
         root,
