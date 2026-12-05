@@ -65,6 +65,9 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "health/scheduler.json",
     // The model-call line's waiting tickets belong to this computer's processes.
     "health/model-calls",
+    // What a model wrote before it ran out, kept about a week for diagnosis. A
+    // backup or copy would keep it longer than that.
+    "health/incomplete-answers",
     "health/**/*.sock",
     "health/**/*.pid",
     "health/**/*.port",
@@ -298,6 +301,8 @@ mod tests {
             "health/callosum.sock",
             "health/generate.sock",
             "health/model-calls/wait-1-00000000000000000001-00000000000000000001-a.ticket",
+            "health/incomplete-answers/20261205.jsonl",
+            "health/incomplete-answers/20261205.wedged-1764932100-line-2.jsonl",
             "health/callosum.pipe-secret",
             "health/supervisor.process_instance",
             "health/parent-loss/active-generation.json",
@@ -362,6 +367,8 @@ mod tests {
             "chronicle/20261112/health/120000_60/health/parent-loss/active-generation.json",
             "chronicle/notes/health/oplog--owner.log",
             "health/pruning-runs/run.jsonl",
+            "health/incomplete-answers-notes/20261205.jsonl",
+            "chronicle/20260101/health/incomplete-answers/20261205.jsonl",
             "chronicle/20260101/health/talent-provenance/run.json",
             "chronicle/20261003/health/daily-units/u-entities%3Aentity_suggest.f-personal.json",
             "chronicle/20261003/import.audio/120001_7/owner.execution.lock",

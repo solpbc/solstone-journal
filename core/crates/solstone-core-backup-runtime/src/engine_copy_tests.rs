@@ -104,6 +104,7 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         "health/brain-fingerprint.key",
         "health/brain-refresh.lease",
         "health/callosum.sock",
+        "health/incomplete-answers/20261205.jsonl",
         "health/supervisor.pid",
         "health/parent-loss/active-generation.json",
         "health/parent-loss/coordinator.lease",

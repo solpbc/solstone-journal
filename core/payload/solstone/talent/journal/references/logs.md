@@ -142,6 +142,7 @@ The `health/` directory contains log files for long-running services.
 **Files:**
 - `health/<service>.log` – log output for each service (e.g., `observe.log`, `cortex.log`, `convey.log`)
 - `health/retention.log` – retired legacy JSONL retention-purge summaries; existing journals may contain historical entries, but no live writer appends new ones
+- `health/incomplete-answers/YYYYMMDD.jsonl` – one JSONL line per thinking call whose JSON answer the model never finished (it reached its output ceiling or stopped early), written on the owner's day: `timestamp`, `context` (the talent or step), `model`, `finish_reason`, `usage`, `answer_chars`, and the answer's first 1,500 characters as `answer_head` with its last 1,500 as `answer_tail` when it is longer than 3,000 (otherwise `answer_head` is the whole answer). Nothing is written for a finished answer. Log cleanup removes these after about a week whatever `retention.journal_logs.days` says (a shorter window wins; with cleanup turned off they stay), and backups and copies leave them out. Read one to see where a model looped or ran on
 - `health/pruning-runs/YYYYMMDD.jsonl` – per-segment raw-media offload audit records, one JSONL line per real archive-confirmed offload deletion with `kind: "raw_media_offload"`, day, stream, segment, files, bytes freed, and `processed_at`; offload dry-runs do not write pruning-run records
 
 These logs are useful for debugging service issues. See [DOCTOR.md](../../../docs/DOCTOR.md) for diagnostics and troubleshooting guidance.

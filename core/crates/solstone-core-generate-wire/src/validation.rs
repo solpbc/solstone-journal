@@ -62,6 +62,9 @@ pub enum ValidationFailure {
 pub struct ProviderResultAssessment {
     pub failure: Option<ValidationFailure>,
     pub token_log_error: Option<io::Error>,
+    /// Keeping an unfinished answer failed. Already printed to stderr; the
+    /// outcome is the same either way.
+    pub capture_error: Option<io::Error>,
 }
 
 pub fn assess_provider_result(view: ProviderResultView<'_>) -> ProviderResultAssessment {
@@ -100,9 +103,44 @@ pub fn assess_provider_result(view: ProviderResultView<'_>) -> ProviderResultAss
         None
     };
 
+    // Keep what an unfinished JSON answer said, so an owner can see where the
+    // model ran on. A blank one has nothing to keep.
+    let capture_error = match &failure {
+        Some(ValidationFailure::IncompleteJson { finish_reason }) if !blank => {
+            crate::incomplete_answer::record_incomplete_answer(
+                &crate::incomplete_answer::IncompleteAnswer {
+                    journal_path: view.journal_path,
+                    context: view.context,
+                    model: view.model,
+                    finish_reason: finish_reason.as_str(),
+                    usage: view.usage,
+                    text: view.text,
+                },
+            )
+            .err()
+        }
+        _ => None,
+    };
+    if let Some(error) = &capture_error {
+        eprintln!("incomplete answer capture failed: {error}");
+    }
+
     ProviderResultAssessment {
         failure,
         token_log_error,
+        capture_error,
+    }
+}
+
+impl SanitizedFinishReason {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Stop => "stop",
+            Self::ToolCalls => "tool_calls",
+            Self::MaxTokens => "max_tokens",
+            Self::ContentFilter => "content_filter",
+            Self::Unknown => "unknown",
+        }
     }
 }
 
@@ -235,6 +273,147 @@ mod tests {
         let text = fs::read_to_string(only_token_log(&journal)).unwrap();
         let line: Value = serde_json::from_str(text.trim()).unwrap();
         assert_eq!(line["usage"]["input_tokens"], 2);
+        let _ = fs::remove_dir_all(journal);
+    }
+
+    fn incomplete_answer_lines(journal: &Path) -> Vec<Value> {
+        let dir = journal.join(crate::incomplete_answer::INCOMPLETE_ANSWERS_DIR);
+        let Ok(entries) = fs::read_dir(&dir) else {
+            return Vec::new();
+        };
+        let mut lines = Vec::new();
+        for entry in entries {
+            let path = entry.unwrap().path();
+            if path.extension().is_some_and(|ext| ext == "jsonl") {
+                for line in fs::read_to_string(path).unwrap().lines() {
+                    lines.push(serde_json::from_str(line).unwrap());
+                }
+            }
+        }
+        lines
+    }
+
+    fn json_view<'a>(
+        journal: &'a Path,
+        text: &'a str,
+        finish_reason: &'a str,
+        usage: &'a Value,
+    ) -> ProviderResultView<'a> {
+        let mut result = view(journal, text, finish_reason, usage);
+        result.json_output = true;
+        result
+    }
+
+    #[test]
+    fn an_unfinished_json_answer_is_kept_whole_when_short() {
+        let journal = temp_journal();
+        let usage = json!({"input_tokens": 5482, "output_tokens": 3072});
+        let text = "{\"experiences\": [{\"topic_anchor\": \"standup";
+        let assessment = assess_provider_result(json_view(&journal, text, "length", &usage));
+        assert!(assessment.capture_error.is_none());
+        let lines = incomplete_answer_lines(&journal);
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        let line = &lines[0];
+        assert_eq!(line["context"], "test.generate");
+        assert_eq!(line["model"], "model");
+        assert_eq!(line["finish_reason"], "max_tokens");
+        assert_eq!(line["usage"]["output_tokens"], 3072);
+        assert_eq!(line["answer_chars"], text.chars().count());
+        assert_eq!(line["answer_head"], text);
+        assert!(line.get("answer_tail").is_none(), "{line}");
+        let _ = fs::remove_dir_all(journal);
+    }
+
+    #[test]
+    fn a_long_unfinished_answer_keeps_its_start_and_end() {
+        let journal = temp_journal();
+        let usage = json!({});
+        // Multi-byte characters sit at both cut points.
+        let text = format!(
+            "{}{}{}",
+            "ä".repeat(1_500),
+            "x".repeat(2_000),
+            "ü".repeat(1_500)
+        );
+        assess_provider_result(json_view(&journal, &text, "max_tokens", &usage));
+        let lines = incomplete_answer_lines(&journal);
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        assert_eq!(lines[0]["answer_chars"], 5_000);
+        assert_eq!(lines[0]["answer_head"], "ä".repeat(1_500));
+        assert_eq!(lines[0]["answer_tail"], "ü".repeat(1_500));
+        let _ = fs::remove_dir_all(journal);
+    }
+
+    #[test]
+    fn a_stopped_cut_off_answer_keeps_its_own_finish_reason() {
+        let journal = temp_journal();
+        let usage = json!({});
+        let assessment =
+            assess_provider_result(json_view(&journal, "{\"a\": ", "content_filter", &usage));
+        assert_eq!(
+            assessment.failure,
+            Some(ValidationFailure::IncompleteJson {
+                finish_reason: SanitizedFinishReason::ContentFilter,
+            })
+        );
+        let lines = incomplete_answer_lines(&journal);
+        assert_eq!(lines.len(), 1, "{lines:?}");
+        assert_eq!(lines[0]["finish_reason"], "content_filter");
+        let _ = fs::remove_dir_all(journal);
+    }
+
+    #[test]
+    fn nothing_is_kept_for_a_finished_blank_or_text_answer() {
+        let journal = temp_journal();
+        let usage = json!({});
+        let text = "{\"experiences\": []}";
+        // The same answer, finished.
+        assert!(
+            assess_provider_result(json_view(&journal, text, "stop", &usage))
+                .failure
+                .is_none()
+        );
+        // Blank JSON at the ceiling with no thinking is still an unfinished
+        // answer, and it has nothing to keep.
+        assert_eq!(
+            assess_provider_result(json_view(&journal, "   ", "length", &usage)).failure,
+            Some(ValidationFailure::IncompleteJson {
+                finish_reason: SanitizedFinishReason::MaxTokens,
+            })
+        );
+        // A plain-text answer that ran out is accepted as it is.
+        assert!(
+            assess_provider_result(view(&journal, "a long reply", "length", &usage))
+                .failure
+                .is_none()
+        );
+        assert!(incomplete_answer_lines(&journal).is_empty());
+        let _ = fs::remove_dir_all(journal);
+    }
+
+    #[test]
+    fn a_failed_capture_changes_nothing_else() {
+        let journal = temp_journal();
+        fs::create_dir_all(journal.join("health")).unwrap();
+        fs::write(
+            journal.join(crate::incomplete_answer::INCOMPLETE_ANSWERS_DIR),
+            b"not a folder",
+        )
+        .unwrap();
+        let usage = json!({"input_tokens": 2});
+        let assessment = assess_provider_result(json_view(&journal, "{\"a\": ", "length", &usage));
+        assert_eq!(
+            assessment.failure,
+            Some(ValidationFailure::IncompleteJson {
+                finish_reason: SanitizedFinishReason::MaxTokens,
+            })
+        );
+        assert!(assessment.capture_error.is_some());
+        assert!(assessment.token_log_error.is_none());
+        let token_line: Value =
+            serde_json::from_str(fs::read_to_string(only_token_log(&journal)).unwrap().trim())
+                .unwrap();
+        assert_eq!(token_line["usage"]["input_tokens"], 2);
         let _ = fs::remove_dir_all(journal);
     }
 

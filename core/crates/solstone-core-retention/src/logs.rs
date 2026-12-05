@@ -64,6 +64,10 @@ pub enum DatedBy {
     Stem,
     /// The filename stem, as epoch milliseconds.
     StemEpochMillis,
+    /// The stem's leading `YYYYMMDD`, when the stem is exactly that or goes on
+    /// with `.`: a day file and the side file a shared append moves a cut-short
+    /// line into (`<day>.wedged-<stamp>-line-<n>.jsonl`) age together.
+    StemDayPrefix,
     /// The entry's own modification time.
     ///
     /// ⚠ The weakest dating available, and used only where there is nothing else: a
@@ -140,6 +144,9 @@ pub struct Class {
     pub exempt_stem_suffixes: &'static [&'static str],
     /// Leaf prefixes never pruned, however old.
     pub exempt_leaf_prefixes: &'static [&'static str],
+    /// The longest this class is kept, in days, whatever the journal's window.
+    /// A shorter window still wins.
+    pub max_days: Option<u32>,
 }
 
 /// Every class, mirroring the reference's `CLASS_NAMES` plus legacy whole-file logs.
@@ -154,6 +161,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "health_diagnostic_logs",
@@ -168,6 +176,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "supervisor_logs",
@@ -180,6 +189,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "chronicle_task_log",
@@ -192,6 +202,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "chronicle_health_logs",
@@ -206,6 +217,7 @@ pub const CLASSES: &[Class] = &[
         // Canonical oplogs require a descriptor-bound lease probe before removal;
         // `oplog_retention` owns that separate liveness-gated pass.
         exempt_leaf_prefixes: &["oplog--"],
+        max_days: None,
     },
     Class {
         name: "talent_run_logs",
@@ -219,6 +231,7 @@ pub const CLASSES: &[Class] = &[
         // ⛔ A live run's log. Deleting it truncates a talent mid-run.
         exempt_stem_suffixes: &["_active"],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "talent_day_index",
@@ -228,6 +241,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "cogitate_history_cache",
@@ -240,6 +254,7 @@ pub const CLASSES: &[Class] = &[
         // of this class until the door can offer an explicit link-only primitive.
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "tokens",
@@ -249,6 +264,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "local_inference",
@@ -258,6 +274,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "awareness_logs",
@@ -267,6 +284,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "config_actions",
@@ -276,6 +294,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
     Class {
         name: "facet_logs",
@@ -288,6 +307,20 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
+    },
+    // The start and end of JSON answers a model never finished. They hold what
+    // the model wrote about the owner's day, so they go after about a week
+    // whatever the journal's log window.
+    Class {
+        name: "incomplete_answers",
+        location: Location::Fixed("health/incomplete-answers"),
+        leaf: LeafMatcher::Extensions(&["jsonl"]),
+        dated_by: DatedBy::StemDayPrefix,
+        entry: EntryKind::File,
+        exempt_stem_suffixes: &[],
+        exempt_leaf_prefixes: &[],
+        max_days: Some(7),
     },
     // Historical root-level pruning audit files, retained for deferred cleanup.
     Class {
@@ -298,6 +331,7 @@ pub const CLASSES: &[Class] = &[
         entry: EntryKind::File,
         exempt_stem_suffixes: &[],
         exempt_leaf_prefixes: &[],
+        max_days: None,
     },
 ];
 
@@ -403,6 +437,14 @@ pub struct LogPolicy {
 // zero-day window that prunes everything. `plan` enforces the second.
 
 /// Parse a `YYYYMMDD` component.
+/// The leading `YYYYMMDD` of a stem that is exactly a day or goes on with `.`.
+fn parse_day_prefix(stem: &str) -> Option<Date> {
+    let (day, rest) = stem.split_at_checked(8)?;
+    (rest.is_empty() || rest.starts_with('.'))
+        .then(|| parse_day(day))
+        .flatten()
+}
+
 fn parse_day(text: &str) -> Option<Date> {
     solstone_core_time::parse_day(text)
 }
@@ -576,11 +618,20 @@ pub fn plan(journal: &Path, policy: &LogPolicy, today: Date) -> LogPlan {
         // ⛔ `days: 0` is not "prune everything". An unset window keeps.
         return built;
     }
-    let Some(cutoff) = days_before(today, u64::from(policy.days)) else {
+    let Some(window_cutoff) = days_before(today, u64::from(policy.days)) else {
         return built;
     };
 
     for class in CLASSES {
+        let cutoff = match class.max_days {
+            Some(max_days) if max_days < policy.days => {
+                match days_before(today, u64::from(max_days)) {
+                    Some(capped) => capped,
+                    None => continue,
+                }
+            }
+            _ => window_cutoff,
+        };
         let Some(roots) = class_roots(journal, class) else {
             built.absent_classes.push(class.name);
             continue;
@@ -651,6 +702,7 @@ pub fn plan(journal: &Path, policy: &LogPolicy, today: Date) -> LogPlan {
                     DatedBy::ExpandedDir => expanded.as_deref().and_then(parse_day),
                     DatedBy::Stem => parse_day(stem),
                     DatedBy::StemEpochMillis => parse_epoch_millis(stem),
+                    DatedBy::StemDayPrefix => parse_day_prefix(stem),
                     DatedBy::Mtime => entry
                         .path
                         .symlink_metadata()

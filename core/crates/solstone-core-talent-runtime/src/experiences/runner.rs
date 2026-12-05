@@ -91,6 +91,7 @@ fn load_named_talent(
 
 fn call_json_generate(
     generate: &dyn GenerateExecutor,
+    talent: &str,
     prompt_body: &str,
     schema: &Value,
     temperature: f64,
@@ -98,7 +99,8 @@ fn call_json_generate(
 ) -> Result<Value, String> {
     let req = GenerateRequest {
         id: None,
-        context: "experiences".to_owned(),
+        // The step's own name, as the supervisor's runs log it.
+        context: talent.to_owned(),
         contents: vec![ContentPart::Text {
             text: prompt_body.to_owned(),
         }],
@@ -223,8 +225,15 @@ pub fn run_detect_day(
             continue;
         };
         let prompt = cfg_1a.body.replace("$facet_digest", &digest);
-        let raw = call_json_generate(generate, &prompt, &schema_1a, temp_1a, max_out_1a)
-            .map_err(|e| format!("experiences_detect_facet {facet}: {e}"))?;
+        let raw = call_json_generate(
+            generate,
+            "experiences_detect_facet",
+            &prompt,
+            &schema_1a,
+            temp_1a,
+            max_out_1a,
+        )
+        .map_err(|e| format!("experiences_detect_facet {facet}: {e}"))?;
         // Only a real answer counts as "found nothing": an empty answer
         // replaces the facet's untouched automatic Experiences.
         if !raw.get("experiences").is_some_and(Value::is_array) {
@@ -289,8 +298,15 @@ pub fn run_detect_day(
     let packet_1b =
         render_stage1b_arbitration_packet(&pool, &mut all_candidates, max_out_1b, overhead_1b);
     let prompt_1b = cfg_1b.body.replace("$candidates_packet", &packet_1b);
-    let raw_1b = call_json_generate(generate, &prompt_1b, &schema_1b, temp_1b, max_out_1b)
-        .map_err(|e| format!("experiences_detect: {e}"))?;
+    let raw_1b = call_json_generate(
+        generate,
+        "experiences_detect",
+        &prompt_1b,
+        &schema_1b,
+        temp_1b,
+        max_out_1b,
+    )
+    .map_err(|e| format!("experiences_detect: {e}"))?;
     if !raw_1b.get("verdicts").is_some_and(Value::is_array) {
         return Err("experiences_detect: answer has no verdicts array".to_owned());
     }
@@ -390,7 +406,14 @@ pub fn run_compose_experience(
     }
 
     let base_prompt = cfg.body.replace("$experience_packet", &packet.prompt_text);
-    let raw_1 = call_json_generate(generate, &base_prompt, &schema, temp, max_out)?;
+    let raw_1 = call_json_generate(
+        generate,
+        "experience_compose",
+        &base_prompt,
+        &schema,
+        temp,
+        max_out,
+    )?;
     let (mut composed, mut audit) = postprocess_compose_output(&raw_1, &packet);
 
     let mut retried = false;
@@ -401,7 +424,14 @@ pub fn run_compose_experience(
             base_prompt,
             build_corrective_retry_suffix(&audit, &packet.owner.preferred)
         );
-        if let Ok(raw_2) = call_json_generate(generate, &retry_prompt, &schema, 0.1, max_out) {
+        if let Ok(raw_2) = call_json_generate(
+            generate,
+            "experience_compose",
+            &retry_prompt,
+            &schema,
+            0.1,
+            max_out,
+        ) {
             let (composed_2, audit_2) = postprocess_compose_output(&raw_2, &packet);
             // Prefer pass 2 if it reduced or eliminated violations.
             if audit_2.retry_reasons.len() <= audit.retry_reasons.len() {
@@ -493,6 +523,16 @@ mod tests {
                     },
                 )),
             }
+        }
+    }
+
+    /// Records each call's context, then answers as the script it wraps.
+    struct Recording<'a>(&'a Script, std::sync::Mutex<Vec<String>>);
+
+    impl GenerateExecutor for Recording<'_> {
+        fn execute(&self, req: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+            self.1.lock().unwrap().push(req.context.clone());
+            self.0.execute(req)
         }
     }
 
@@ -624,5 +664,41 @@ mod tests {
         assert!(!err.contains("work") && !err.contains("home"), "{err}");
         assert!(err.contains("incomplete_json_length"), "{err}");
         assert_eq!(ids(root), vec![whole_day]);
+    }
+
+    #[test]
+    fn each_call_is_logged_under_its_own_step() {
+        let (dir, _) = journal_with_whole_day();
+        const FOUND: &str = r#"{"experiences": [{"topic_anchor": "quarterly plan", "title_hint": "Quarterly plan calls", "category": "meeting_or_call", "extends_experience_id": null, "activity_handles": ["WO01", "WO02", "WO03", "WO04"]}]}"#;
+        let script = Script(Default::default(), &[FOUND]);
+        let recording = Recording(&script, Default::default());
+        let err = run_detect_day(
+            dir.path(),
+            DAY,
+            None,
+            false,
+            &recording,
+            &payload("talent"),
+            &payload("apps"),
+        )
+        .unwrap_err();
+        assert!(err.starts_with("experiences_detect:"), "{err}");
+        assert_eq!(
+            *recording.1.lock().unwrap(),
+            vec!["experiences_detect_facet", "experiences_detect"]
+        );
+
+        let script = Script(Default::default(), &[r#"{"title": "x"}"#]);
+        let recording = Recording(&script, Default::default());
+        call_json_generate(
+            &recording,
+            "experience_compose",
+            "prompt",
+            &json!({}),
+            0.2,
+            64,
+        )
+        .unwrap();
+        assert_eq!(*recording.1.lock().unwrap(), vec!["experience_compose"]);
     }
 }

@@ -1432,6 +1432,8 @@ journal.window.settings.logs.class.facet = ကဏ္ဍ လုပ်ဆောင
 
 journal.window.settings.logs.class.health.diagnostic = ပြဿနာရှာဖွေမှု မှတ်တမ်းများ
 
+journal.window.settings.logs.class.incomplete.answers = မပြီးဆုံးသော အဖြေ မှတ်တမ်းများ
+
 journal.window.settings.logs.class.local.inference = စက်တွင်း မော်ဒယ် မှတ်တမ်းများ
 
 journal.window.settings.logs.class.oplog.retention = ပြီးစီးသော လည်ပတ်မှုမှတ်တမ်းများ

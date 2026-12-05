@@ -1428,6 +1428,8 @@ journal.window.settings.logs.class.facet = บันทึกกิจกรร�
 
 journal.window.settings.logs.class.health.diagnostic = บันทึกการวินิจฉัย
 
+journal.window.settings.logs.class.incomplete.answers = บันทึกคำตอบที่ไม่สมบูรณ์
+
 journal.window.settings.logs.class.local.inference = บันทึกโมเดลบนเครื่อง
 
 journal.window.settings.logs.class.oplog.retention = บันทึกการทำงานที่เสร็จแล้ว

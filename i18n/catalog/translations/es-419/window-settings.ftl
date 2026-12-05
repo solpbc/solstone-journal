@@ -192,6 +192,8 @@ journal.window.settings.logs.class.facet = registros de actividad de facetas
 
 journal.window.settings.logs.class.health.diagnostic = registros de diagnóstico
 
+journal.window.settings.logs.class.incomplete.answers = registros de respuestas incompletas
+
 journal.window.settings.logs.class.local.inference = registros del modelo local
 
 journal.window.settings.logs.class.oplog.retention = registros de operaciones terminadas

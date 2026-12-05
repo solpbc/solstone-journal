@@ -200,6 +200,82 @@ fn stem_dated_classes_prune_past_the_window_and_keep_inside_it() {
     teardown(&bed);
 }
 
+/// Unfinished model answers go after about a week, whatever the journal's
+/// window, and a cut-short append's side file goes with its day.
+#[test]
+fn incomplete_answers_are_kept_about_a_week_whatever_the_window() {
+    let bed = Bed::new("incomplete-answers");
+    // Today is 2026-12-12.
+    bed.file("health/incomplete-answers/20261206.jsonl", b"6 days");
+    bed.file("health/incomplete-answers/20261205.jsonl", b"7 days");
+    bed.file("health/incomplete-answers/20261204.jsonl", b"8 days");
+    bed.file(
+        "health/incomplete-answers/20261203.wedged-1764756900-line-2.jsonl",
+        b"a cut-short line",
+    );
+    bed.file("health/incomplete-answers/notes.jsonl", b"undated");
+    bed.file("health/incomplete-answers/20261126x.jsonl", b"not a day");
+    bed.file("tokens/20261204.jsonl", b"8 days");
+
+    let built = bed.plan(30, "2026-12-12");
+    let pruned: Vec<LogTarget> = built
+        .by_class("incomplete_answers")
+        .into_iter()
+        .cloned()
+        .collect();
+    assert_eq!(
+        rels(&pruned),
+        vec![
+            "health/incomplete-answers/20261203.wedged-1764756900-line-2.jsonl",
+            "health/incomplete-answers/20261204.jsonl",
+        ]
+    );
+    assert!(built.by_class("tokens").is_empty(), "{built:?}");
+    let kept = |rel: &str| {
+        built
+            .retained
+            .iter()
+            .find(|kept| kept.rel == rel)
+            .map(|kept| kept.reason.clone())
+    };
+    assert!(matches!(
+        kept("health/incomplete-answers/20261205.jsonl"),
+        Some(Kept::TooYoung(_))
+    ));
+    assert!(matches!(
+        kept("health/incomplete-answers/20261206.jsonl"),
+        Some(Kept::TooYoung(_))
+    ));
+    for undated in [
+        "health/incomplete-answers/notes.jsonl",
+        "health/incomplete-answers/20261126x.jsonl",
+    ] {
+        assert!(matches!(kept(undated), Some(Kept::Undateable)), "{undated}");
+    }
+
+    // A shorter window still wins.
+    let short = bed.plan(3, "2026-12-12");
+    assert!(
+        short
+            .by_class("incomplete_answers")
+            .iter()
+            .any(|target| target.rel() == "health/incomplete-answers/20261206.jsonl"),
+        "{short:?}"
+    );
+
+    // Log cleanup turned off keeps them, as it keeps every log.
+    let off = plan(
+        &bed.root,
+        &LogPolicy {
+            days: 30,
+            enabled: false,
+        },
+        date("2026-12-12"),
+    );
+    assert!(off.prunable.is_empty(), "{off:?}");
+    teardown(&bed);
+}
+
 /// 🔴 The class the reference does not have: the pruner now prunes its own runs.
 #[test]
 fn the_pruning_run_records_are_themselves_prunable() {
@@ -1139,6 +1215,7 @@ fn every_class_in_the_table_can_produce_a_target() {
     bed.file("config/actions/20260101.jsonl", b"a");
     bed.file("facets/work/logs/20260101.jsonl", b"a");
     bed.file("health/pruning-runs/20260101.jsonl", b"a");
+    bed.file("health/incomplete-answers/20260101.jsonl", b"a");
 
     let built = bed.plan(7, "2026-08-05");
     assert!(

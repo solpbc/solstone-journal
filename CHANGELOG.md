@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- when a thinking model doesn't finish an answer, your journal now keeps the start and end of what it wrote in `health/incomplete-answers/`, so you can see where it got stuck, such as a model on your own endpoint repeating itself until it runs out of room. these files hold what the model wrote about your day. they stay on your computer, backups leave them out, and log cleanup removes them after about a week, unless you've turned log retention off. deleting or erasing the segment they came from doesn't remove them sooner. thanks @dvanduzer for the report (#430).
 - the old blogs importer now reads a WordPress `.zip` archive holding one or more XML export files directly, including the multi-part `.zip` exports WordPress.com sends for large sites, keeping linked attachments tied to their posts across split files.
 - imports now opens with an area to drop files at the top, alongside importers you can search or filter by category. in a browser, drop a file to have your journal pick its importer, switch importers before starting if needed, or go straight to review before importing for exports like Day One and Google Takeout. dropping a calendar `.ics` file there also notes that you can bring calendar events in continuously from the solstone app on iphone, ipad, or android.
 - sources now includes an "add to your journal" section at the bottom where you can search journal syncs, one-time importers, and device sources in one place, or jump straight to dropping a file on imports.
@@ -29,6 +30,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `solstone journal experiences detect` and `solstone journal experiences recompose` now record token usage under each step's own name, as your journal's own runs do, instead of all under `experiences`.
 - in browser first-run setup on a computer whose memory or GPU readiness could not be checked, the screen could say to choose thinking later while continuing saved local thinking (on mac and linux) or your own model (on windows). setup now defaults to choosing later on mac and linux (matching the journal app on mac, while keeping local thinking selectable under "change") and shows your own model on windows to match the journal app on windows and what continuing saves.
 - hourly backups now finish much sooner and use less of your computer on journals that cover many days, such as after bringing in a large photo library.
 - photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.

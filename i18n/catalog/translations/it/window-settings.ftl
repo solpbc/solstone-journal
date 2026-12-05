@@ -4370,6 +4370,8 @@ journal.window.settings.logs.class.facet = registri delle attività delle faccet
 
 journal.window.settings.logs.class.health.diagnostic = registri diagnostici
 
+journal.window.settings.logs.class.incomplete.answers = registri delle risposte incomplete
+
 journal.window.settings.logs.class.local.inference = registri del modello in locale
 
 journal.window.settings.logs.class.oplog.retention = registri delle operazioni concluse

@@ -4782,6 +4782,8 @@ journal.window.settings.logs.class.facet = facet activity logs
 
 journal.window.settings.logs.class.health.diagnostic = diagnostic logs
 
+journal.window.settings.logs.class.incomplete.answers = unfinished answer logs
+
 journal.window.settings.logs.class.local.inference = local model logs
 
 journal.window.settings.logs.class.oplog.retention = finished operational logs

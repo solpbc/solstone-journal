@@ -2149,6 +2149,8 @@ journal.window.settings.logs.class.facet = Protokolle der Facettenaktivität
 
 journal.window.settings.logs.class.health.diagnostic = Diagnoseprotokolle
 
+journal.window.settings.logs.class.incomplete.answers = Protokolle unvollständiger Antworten
+
 journal.window.settings.logs.class.local.inference = Protokolle des lokalen Modells
 
 journal.window.settings.logs.class.oplog.retention = abgeschlossene Betriebsprotokolle

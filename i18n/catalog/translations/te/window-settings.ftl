@@ -4212,6 +4212,8 @@ journal.window.settings.logs.class.facet = ఫాసెట్ కార్యక
 
 journal.window.settings.logs.class.health.diagnostic = డయాగ్నస్టిక్ లాగ్‌లు
 
+journal.window.settings.logs.class.incomplete.answers = అసంపూర్ణ సమాధానాల లాగ్‌లు
+
 journal.window.settings.logs.class.local.inference = లోకల్ మోడల్ లాగ్‌లు
 
 journal.window.settings.logs.class.oplog.retention = ముగిసిన ఆపరేషన్ లాగ్‌లు

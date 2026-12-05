@@ -1428,6 +1428,8 @@ journal.window.settings.logs.class.facet = 分面活动日志
 
 journal.window.settings.logs.class.health.diagnostic = 诊断日志
 
+journal.window.settings.logs.class.incomplete.answers = 未完成回答的日志
+
 journal.window.settings.logs.class.local.inference = 本地模型日志
 
 journal.window.settings.logs.class.oplog.retention = 已完成的运行日志

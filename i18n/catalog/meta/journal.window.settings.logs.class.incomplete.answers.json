@@ -1,0 +1,16 @@
+{
+  "description": "Plain display name for unfinished model answers in log cleanup preview.",
+  "context": "Journal window. Plain display name for unfinished model answers (the start and end of answers the thinking model never finished, kept about a week) in log cleanup preview.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bb8ae8a59300083d5d284604aad0b0d2a44073dbb4598945e1dfdd7632860131",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

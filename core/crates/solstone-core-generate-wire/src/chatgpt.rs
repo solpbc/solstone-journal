@@ -1236,8 +1236,9 @@ mod tests {
             ChatGptResult::Generated(g) => {
                 assert_eq!(g.finish_reason, "max_tokens");
                 assert_eq!(g.model, "gpt-test");
+                let journal = crate::validation::isolated_journal_dir("chatgpt-incomplete");
                 let view = ProviderResultView {
-                    journal_path: std::path::Path::new("/unused"),
+                    journal_path: &journal,
                     context: "test",
                     model: &g.model,
                     text: &g.text,
@@ -1254,6 +1255,7 @@ mod tests {
                         finish_reason: SanitizedFinishReason::MaxTokens,
                     })
                 );
+                let _ = std::fs::remove_dir_all(journal);
             }
             ChatGptResult::Failed(f) => panic!("expected Generated, got {f:?}"),
         }

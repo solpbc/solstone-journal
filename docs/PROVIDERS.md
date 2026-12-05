@@ -202,6 +202,12 @@ journal's log. Set only the keys your model needs.
   settings. Review it when you switch to a different model.
 - `debug.log_talent_requests` logs the talent's request, not the request sent
   to your endpoint, so sampling doesn't appear there.
+- When a model doesn't finish a JSON answer (`incomplete_json_length` and the
+  other incomplete-answer refusals), the journal keeps the answer's first and
+  last 1,500 characters in `health/incomplete-answers/<day>.jsonl`, with the
+  call's context, model and token counts. That shows whether the model looped,
+  ran on inside one string or kept adding items. Log cleanup removes these
+  after about a week, and backups leave them out.
 
 Bundled and configured local endpoints can use different JSON grammar engines.
 Shipped talent schemas therefore stay inside the measured regex subset shared

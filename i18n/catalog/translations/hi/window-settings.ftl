@@ -1488,6 +1488,8 @@ journal.window.settings.logs.class.facet = पहलू की गतिवि�
 
 journal.window.settings.logs.class.health.diagnostic = समस्या की जाँच के लॉग
 
+journal.window.settings.logs.class.incomplete.answers = अधूरे जवाबों के लॉग
+
 journal.window.settings.logs.class.local.inference = स्थानीय मॉडल के लॉग
 
 journal.window.settings.logs.class.oplog.retention = पूरे हो चुके संचालन के लॉग
