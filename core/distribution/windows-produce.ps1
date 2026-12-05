@@ -240,7 +240,8 @@ try {
     Set-BuildEnvironment 'GIT_NO_REPLACE_OBJECTS' '1'
     Set-BuildEnvironment 'GIT_TERMINAL_PROMPT' '0'
     Set-BuildEnvironment 'MSBUILDDISABLENODEREUSE' '1'
-    Set-BuildEnvironment 'CARGO_BUILD_JOBS' '2'
+    $producerJobs=[string][Math]::Max(2,[Math]::Min(16,[Environment]::ProcessorCount))
+    Set-BuildEnvironment 'CARGO_BUILD_JOBS' $producerJobs
     $git=Join-Path $GitRoot 'cmd\git.exe'
     Require-File $git
     Set-BuildEnvironment 'PATH' ((Split-Path -Parent $git)+';'+$env:PATH)
@@ -279,7 +280,7 @@ try {
     foreach ($name in @('PATH','INCLUDE','LIB','LIBPATH')) { $hostEnvironment[$name]=[Environment]::GetEnvironmentVariable($name,'Process') }
     $msbuild=Join-Path $vs 'MSBuild\Current\Bin\MSBuild.exe'
     foreach ($program in @($cargo,$rustc,$cl,$link,$msbuild,$git,(Join-Path $GitRoot 'mingw64\bin\git.exe'))) { Add-Deny $program }
-    Invoke-Native 'build-recorder' $cargo @('build','--manifest-path','core\Cargo.toml','-p','solstone-core-distribution','--bin','solstone-distribution','--target','x86_64-pc-windows-msvc','--locked','--offline','-j','2') $RecorderRepositoryRoot 1800
+    Invoke-Native 'build-recorder' $cargo @('build','--manifest-path','core\Cargo.toml','-p','solstone-core-distribution','--bin','solstone-distribution','--target','x86_64-pc-windows-msvc','--locked','--offline','-j',$producerJobs) $RecorderRepositoryRoot 1800
     $recorder=Join-Path $RecorderRepositoryRoot 'core\target\x86_64-pc-windows-msvc\debug\solstone-distribution.exe'
     Require-File $recorder
     Add-Deny $recorder
