@@ -530,6 +530,18 @@ mod tests {
         all.version()
     }
 
+    /// A permission check a superuser passes anyway cannot fail, so the test
+    /// says it was skipped where the run's log shows it: straight to the
+    /// process's stderr, which the test harness does not capture.
+    #[cfg(unix)]
+    fn skipped_as_superuser(test: &str) {
+        use std::io::Write;
+        let _ = writeln!(
+            std::io::stderr(),
+            "SKIPPED {test}: running with permission to list any folder, so the unreadable case is not exercised"
+        );
+    }
+
     #[test]
     fn an_activity_naming_no_stream_keeps_its_words_from_a_named_stream_recording() {
         let root = tempfile::tempdir().unwrap();
@@ -584,7 +596,7 @@ mod tests {
             let after = SpeechInputs::for_activity(root.path(), "20261204", &row);
             std::fs::set_permissions(&other, std::fs::Permissions::from_mode(0o755)).unwrap();
             if listable {
-                eprintln!("skipped: running with permission to list any folder");
+                skipped_as_superuser("a_recording_directly_under_the_day_reads_as_before");
             } else {
                 assert_eq!(after, inputs);
             }
@@ -733,7 +745,7 @@ mod tests {
         let projected = shown(root.path(), "20261204", &row);
         std::fs::set_permissions(&stream, std::fs::Permissions::from_mode(0o755)).unwrap();
         if listable {
-            eprintln!("skipped: running with permission to list any folder");
+            skipped_as_superuser("a_day_whose_streams_cannot_be_listed_still_withholds");
             return;
         }
         assert_eq!(found, ActivitySegment::Unreadable);
@@ -756,7 +768,7 @@ mod tests {
         let projected = shown(root.path(), "20261204", &row);
         std::fs::set_permissions(&stream, std::fs::Permissions::from_mode(0o755)).unwrap();
         if listable {
-            eprintln!("skipped: running with permission to list any folder");
+            skipped_as_superuser("a_named_stream_that_cannot_be_listed_still_withholds");
             return;
         }
         assert_eq!(found, ActivitySegment::Unreadable);
