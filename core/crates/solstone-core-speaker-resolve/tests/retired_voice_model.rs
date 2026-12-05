@@ -250,6 +250,11 @@ fn the_daily_catch_up_clears_names_on_retired_model_recordings_and_keeps_hand_na
 
     // A current recording left with a placeholder before the voice was saved.
     let placeholder = recording(root, "20261021");
+    fs::write(
+        placeholder.join("mic_audio.jsonl"),
+        "{}\n{\"sentence_id\":1,\"start\":0,\"text\":\"A current statement.\"}\n",
+    )
+    .unwrap();
     npz(
         &placeholder.join("mic_audio.npz"),
         &[(1, axis(0))],

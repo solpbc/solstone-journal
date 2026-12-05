@@ -1467,7 +1467,19 @@ pub fn get_activity_record(
     day: &str,
     record_id: &str,
 ) -> Result<Option<ActivityRecord>, ActivityRecordStoreError> {
-    Ok(load_activity_records(root, facet, day, true)?
+    Ok(get_stored_activity_record(root, facet, day, record_id)?.map(normalize))
+}
+
+/// Load the current, non-body activity with its original fields. Consumers
+/// checking evidence must distinguish stored words from display fallbacks.
+pub fn get_stored_activity_record(
+    root: &Path,
+    facet: &str,
+    day: &str,
+    record_id: &str,
+) -> Result<Option<ActivityRecord>, ActivityRecordStoreError> {
+    let rows = read_rows(&day_path(root, facet, day)?)?;
+    Ok(current_activity_rows(root, facet, day, rows, true)
         .into_iter()
         .find(|row| id(row) == record_id))
 }
@@ -2054,7 +2066,7 @@ fn actor_may_write(record: &ActivityRecord, actor: &str) -> bool {
 }
 
 pub(super) fn normalize(mut record: ActivityRecord) -> ActivityRecord {
-    let title = title(&record);
+    let title = activity_display_title(&record);
     record.insert("title".to_owned(), Value::String(title));
     record.insert(
         "details".to_owned(),
@@ -2076,7 +2088,8 @@ pub(super) fn normalize(mut record: ActivityRecord) -> ActivityRecord {
     record
 }
 
-fn title(record: &ActivityRecord) -> String {
+/// Display title of an activity, including its category or id as a fallback.
+pub fn activity_display_title(record: &ActivityRecord) -> String {
     for key in ["title", "description", "activity", "id"] {
         let value = string(record, key);
         if !value.is_empty() {

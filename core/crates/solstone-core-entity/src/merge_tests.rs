@@ -1069,10 +1069,14 @@ fn commit_rewrites_segment_speaker_labels() {
     let journal = voiceprint_journal();
     let path = journal.join("chronicle/20260102/080000_300/talents/speaker_labels.json");
     fs::create_dir_all(path.parent().unwrap()).unwrap();
-    fs::write(&path, br#"{"labels":[{"speaker":"source"}]}"#).unwrap();
+    fs::write(&path, br#"{"labels":[{"speaker":"source"},{"speaker":null,"candidate":"source","confidence":"medium"}]}"#).unwrap();
     commit_segment_merge(&journal);
     let value: serde_json::Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
     assert_eq!(value["labels"][0]["speaker"], "target");
+    assert_eq!(
+        value["labels"][1],
+        json!({"speaker": null, "candidate": "target", "confidence": "medium"})
+    );
     fs::remove_dir_all(journal).unwrap();
 }
 

@@ -160,7 +160,16 @@ pub fn segment_plans(
         let mut rows_to_append = Vec::new();
         for sentence_id in sentence_ids {
             let prior = labels.get(&sentence_id).cloned();
-            let intended = json!({"sentence_id":sentence_id,"speaker":target_id,"confidence":"high","method":"user_identified"});
+            let mut intended = prior
+                .clone()
+                .unwrap_or_else(|| json!({"sentence_id":sentence_id}));
+            let intended_row = intended
+                .as_object_mut()
+                .expect("indexed label is an object");
+            intended_row.remove("candidate");
+            intended_row.insert("speaker".into(), json!(target_id));
+            intended_row.insert("confidence".into(), json!("high"));
+            intended_row.insert("method".into(), json!("user_identified"));
             label_entries.push(json!({
                 "sentence_id": sentence_id,
                 "prior_state": if prior.is_some() { "present" } else { "absent" },

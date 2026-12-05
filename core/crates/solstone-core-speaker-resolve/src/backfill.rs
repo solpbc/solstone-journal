@@ -132,6 +132,19 @@ pub fn plan_backfill_segments(
     journal_root: &Path,
     reattribute: bool,
 ) -> Result<BackfillPlan, BackfillError> {
+    plan_backfill_with_legacy_limit(journal_root, reattribute, None)
+}
+
+// Limit requalification of existing labels to eight segments per ordinary
+// non-training maintenance pass. Rotate the start by day so repeatedly
+// unreadable embeddings cannot starve the rest of the journal.
+pub(crate) fn plan_backfill_with_legacy_limit(
+    journal_root: &Path,
+    reattribute: bool,
+    maintenance_day: Option<u64>,
+) -> Result<BackfillPlan, BackfillError> {
+    const LEGACY_PER_PASS: usize = 8;
+    let mut legacy = Vec::new();
     let mut total_scanned = 0;
     let mut skipped_no_embeddings = 0;
     let mut protected_skipped = 0;
@@ -141,6 +154,9 @@ pub fn plan_backfill_segments(
     let mut to_process = Vec::new();
     let mut first_gap: Option<PathBuf> = None;
     let owner_absent = owner_voice_absent(journal_root);
+    let can_refresh = maintenance_day.is_some()
+        && !owner_absent
+        && matches!(admitted_owner_id(journal_root), OwnerAdmission::Admitted(_));
 
     for segment in scan_segments(journal_root)? {
         total_scanned += 1;
@@ -149,14 +165,48 @@ pub fn plan_backfill_segments(
             continue;
         }
         let labels_path = segment.path.join("talents/speaker_labels.json");
-        let class = classify_speaker_labels_file(&labels_path);
+        let (class, has_automatic, needs_refresh) = match std::fs::read(&labels_path) {
+            Ok(bytes) => match serde_json::from_slice::<Value>(&bytes) {
+                Ok(payload) => {
+                    let automatic =
+                        payload
+                            .get("labels")
+                            .and_then(Value::as_array)
+                            .is_some_and(|rows| {
+                                rows.iter().filter_map(Value::as_object).any(|row| {
+                                    !solstone_core_speaker_id::labels::is_user_label(row)
+                                })
+                            });
+                    (
+                        classify_speaker_labels_payload(&payload),
+                        automatic,
+                        if automatic && can_refresh {
+                            match payload.get("attribution_policy") {
+                                None => Some(Refresh::Ready),
+                                Some(version) if version.as_u64() == Some(2) => {
+                                    transcript_refresh(&segment.path, &labels_path, &payload)
+                                }
+                                _ => None,
+                            }
+                        } else {
+                            None
+                        },
+                    )
+                }
+                Err(_) => (SpeakerLabelsClass::Gap, false, None),
+            },
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound && !labels_path.is_symlink() => {
+                (SpeakerLabelsClass::Absent, false, None)
+            }
+            Err(_) => (SpeakerLabelsClass::Gap, false, None),
+        };
         if crate::retired_model::recording_from_retired_model(&segment.path) {
             match class {
                 SpeakerLabelsClass::Gap => {
                     gap_skipped += 1;
                     first_gap.get_or_insert(labels_path);
                 }
-                _ if holds_automatic_label(&labels_path) => {
+                _ if has_automatic => {
                     to_process.push(BackfillSegmentKey {
                         day: segment.day,
                         stream_layout: segment.layout,
@@ -192,6 +242,16 @@ pub fn plan_backfill_segments(
                         stream: segment.stream,
                         segment_key: segment.name,
                     });
+                } else if let Some(refresh) = needs_refresh {
+                    legacy.push((
+                        BackfillSegmentKey {
+                            day: segment.day,
+                            stream_layout: segment.layout,
+                            stream: segment.stream,
+                            segment_key: segment.name,
+                        },
+                        refresh,
+                    ));
                 } else {
                     protected_skipped += 1;
                 }
@@ -199,6 +259,20 @@ pub fn plan_backfill_segments(
         }
     }
 
+    if let Some(day) = maintenance_day
+        && !legacy.is_empty()
+    {
+        let offset = (day.wrapping_mul(LEGACY_PER_PASS as u64) % legacy.len() as u64) as usize;
+        legacy.rotate_left(offset);
+        protected_skipped += legacy.len().saturating_sub(LEGACY_PER_PASS);
+        for (segment, refresh) in legacy.into_iter().take(LEGACY_PER_PASS) {
+            if refresh.required() {
+                to_process.push(segment);
+            } else {
+                protected_skipped += 1;
+            }
+        }
+    }
     if let Some(path) = first_gap {
         log::warn!(
             "speaker label backfill skipped {gap_skipped} segment(s) whose speaker_labels.json cannot be read or parsed, first {}",
@@ -217,19 +291,80 @@ pub fn plan_backfill_segments(
     })
 }
 
-/// Whether a readable labels file holds a label the owner didn't set by hand.
-fn holds_automatic_label(labels_path: &Path) -> bool {
-    std::fs::read_to_string(labels_path)
-        .ok()
-        .and_then(|text| serde_json::from_str::<Value>(&text).ok())
-        .and_then(|payload| payload.get("labels").and_then(Value::as_array).cloned())
-        .is_some_and(|labels| {
-            labels.iter().any(|label| {
-                label
-                    .as_object()
-                    .is_some_and(|label| !solstone_core_speaker_id::labels::is_user_label(label))
+enum Refresh {
+    Ready,
+    VerifyTranscript {
+        segment: PathBuf,
+        source: String,
+        sha256: String,
+    },
+}
+impl Refresh {
+    fn required(self) -> bool {
+        match self {
+            Self::Ready => true,
+            Self::VerifyTranscript {
+                segment,
+                source,
+                sha256,
+            } => !solstone_core_transcripts::label_source_matches(
+                &serde_json::json!({"source":source,"source_sha256":sha256}),
+                Some(&source),
+                &segment,
+            ),
+        }
+    }
+}
+
+// Only a scheduling hint. Readers verify their own content binding. Defer exact
+// comparisons until the rotating eight-segment budget has been applied.
+fn transcript_refresh(segment: &Path, labels: &Path, payload: &Value) -> Option<Refresh> {
+    let source = payload.get("source")?.as_str()?;
+    if Path::new(source).file_name().and_then(|s| s.to_str()) != Some(source) {
+        return None;
+    }
+    let raw = segment.join(format!("{source}.jsonl"));
+    let digest = payload.get("source_sha256").and_then(Value::as_str);
+    match std::fs::symlink_metadata(&raw) {
+        Ok(meta) if meta.is_file() => {
+            if digest.is_none() {
+                return Some(Refresh::Ready);
+            }
+            #[cfg(windows)]
+            {
+                use std::os::windows::fs::MetadataExt;
+                let version = solstone_core_journal_io::media::cacheable_file_version(&raw);
+                let saved = std::fs::metadata(labels).ok().map(|m| m.last_write_time());
+                if version
+                    .zip(saved)
+                    .is_some_and(|(v, t)| v.last_change_ticks() < t)
+                {
+                    return None;
+                }
+            }
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::MetadataExt;
+                let latest =
+                    (meta.ctime(), meta.ctime_nsec()).max((meta.mtime(), meta.mtime_nsec()));
+                if std::fs::metadata(labels)
+                    .ok()
+                    .is_some_and(|saved| latest < (saved.mtime(), saved.mtime_nsec()))
+                {
+                    return None;
+                }
+            }
+            Some(Refresh::VerifyTranscript {
+                segment: segment.to_owned(),
+                source: source.to_owned(),
+                sha256: digest?.to_owned(),
             })
-        })
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound && digest.is_some() => {
+            Some(Refresh::Ready)
+        }
+        _ => None,
+    }
 }
 
 /// Inspect embeddings in the segment directory without throwing non-resumable errors.
@@ -407,11 +542,11 @@ pub fn write_resolved_backfill_labels(
     segment: &Path,
     output: &crate::resolve::ResolveOutput,
 ) -> Result<(), solstone_core_speaker_id::labels::LabelsError> {
-    let labels = output.labels.iter().map(label_json).collect::<Vec<_>>();
+    let labels = labels_json(output);
     write_full_labels_checked(
         segment,
         labels,
-        &metadata_json(&output.metadata),
+        &metadata_json(output),
         &backfill_checkpoint,
     )
 }
@@ -499,11 +634,26 @@ fn accumulate_voiceprints_for_segment(
     }
 }
 
-fn label_json(label: &crate::layer1::Label) -> Value {
-    let mut value = serde_json::json!({"sentence_id":label.sentence_id});
+pub fn labels_json(output: &crate::resolve::ResolveOutput) -> Vec<Value> {
+    let bound = output.metadata.source_sha256.is_some();
+    output
+        .labels
+        .iter()
+        .map(|label| label_json(label, bound))
+        .collect()
+}
+
+fn label_json(label: &crate::layer1::Label, bound: bool) -> Value {
+    // The acoustic pass may run before words arrive. Keep those diagnostics
+    // in memory; a later transcript cannot inherit their positional identities.
+    if !bound {
+        return serde_json::json!({"sentence_id":label.sentence_id, "attribution_policy":2,"speaker":null});
+    }
+    let mut value = serde_json::json!({"sentence_id":label.sentence_id, "attribution_policy":2});
     let object = value.as_object_mut().expect("label is an object");
-    if let Some(speaker) = &label.speaker {
-        object.insert("speaker".to_owned(), Value::String(speaker.clone()));
+    object.insert("speaker".to_owned(), serde_json::json!(label.speaker));
+    if let Some(candidate) = &label.candidate {
+        object.insert("candidate".to_owned(), Value::String(candidate.clone()));
     }
     if let Some(confidence) = &label.confidence {
         object.insert("confidence".to_owned(), Value::String(confidence.clone()));
@@ -526,8 +676,15 @@ fn label_json(label: &crate::layer1::Label) -> Value {
     value
 }
 
-fn metadata_json(metadata: &crate::resolve::ResolveMetadata) -> Map<String, Value> {
+pub fn metadata_json(output: &crate::resolve::ResolveOutput) -> Map<String, Value> {
+    let metadata = &output.metadata;
     let mut value = Map::new();
+    value.insert("attribution_policy".into(), Value::from(2));
+    value.insert("source".into(), serde_json::json!(output.source));
+    value.insert(
+        "source_sha256".into(),
+        serde_json::json!(metadata.source_sha256),
+    );
     value.insert(
         "owner_centroid_last_refreshed_at".to_owned(),
         metadata
@@ -719,6 +876,7 @@ mod tests {
             labels: vec![
                 Label {
                     sentence_id: 1,
+                    candidate: None,
                     speaker: Some("replacement".to_owned()),
                     confidence: Some("high".to_owned()),
                     method: Some("acoustic".to_owned()),
@@ -727,9 +885,10 @@ mod tests {
                 },
                 Label {
                     sentence_id: 2,
-                    speaker: Some("fresh".to_owned()),
-                    confidence: Some("low".to_owned()),
-                    method: Some("cluster".to_owned()),
+                    candidate: Some("fresh".to_owned()),
+                    speaker: None,
+                    confidence: Some("medium".to_owned()),
+                    method: Some("acoustic_cluster".to_owned()),
                     owner_margin_declined: Some(true),
                     acoustic_margin_declined: Some(true),
                 },
@@ -739,6 +898,7 @@ mod tests {
             source: Some("audio".to_owned()),
             candidates: vec![],
             metadata: ResolveMetadata {
+                source_sha256: Some("a".repeat(64)),
                 owner_centroid_last_refreshed_at: Some("2026-08-08T00:00:00Z".to_owned()),
                 voiceprint_versions: HashMap::from([("fresh".to_owned(), 3)]),
                 candidate_evidence: vec![CandidateEvidence {
@@ -753,12 +913,28 @@ mod tests {
             },
         };
 
+        let mut before_transcription = output.clone();
+        before_transcription.metadata.source_sha256 = None;
+        let unbound = labels_json(&before_transcription);
+        assert!(
+            unbound
+                .iter()
+                .all(|row| row["speaker"].is_null() && row.get("candidate").is_none())
+        );
+        assert_eq!(
+            metadata_json(&before_transcription)["source_sha256"],
+            Value::Null
+        );
         write_resolved_backfill_labels(&segment, &output).unwrap();
         let saved: Value =
             serde_json::from_slice(&fs::read(segment.join("talents/speaker_labels.json")).unwrap())
                 .unwrap();
         assert_eq!(saved["labels"][0], preserved);
-        assert_eq!(saved["labels"][1]["speaker"], "fresh");
+        assert_eq!(saved["labels"][1]["speaker"], Value::Null);
+        assert_eq!(saved["labels"][1]["candidate"], "fresh");
+        assert_eq!(saved["labels"][1]["attribution_policy"], 2);
+        assert_eq!(saved["attribution_policy"], 2);
+        assert_eq!(saved["source"], "audio");
         assert_eq!(saved["labels"][1]["owner_margin_declined"], true);
         assert_eq!(saved["labels"][1]["acoustic_margin_declined"], true);
         assert_eq!(
@@ -845,6 +1021,77 @@ mod tests {
         assert_eq!(
             classify_speaker_labels_file(&stub_path),
             SpeakerLabelsClass::Stub
+        );
+    }
+
+    #[test]
+    fn same_tick_bound_transcript_is_refreshed_only_when_its_content_changed() {
+        let root = Temp::new();
+        let segment = root.path();
+        let labels = segment.join("sidecar.json");
+        let source = segment.join("audio.jsonl");
+        let original = b"first line";
+        let corrected = b"other line";
+        let payload = serde_json::json!({"source":"audio","source_sha256":
+            solstone_core_speaker_id::labels::compute_bytes_sha256(original)});
+        fs::write(&labels, payload.to_string()).unwrap();
+        fs::write(&source, original).unwrap();
+        let tick = filetime::FileTime::from_last_modification_time(&fs::metadata(&labels).unwrap());
+        filetime::set_file_mtime(&source, tick).unwrap();
+        assert!(!transcript_refresh(segment, &labels, &payload).is_some_and(Refresh::required));
+        fs::write(&source, corrected).unwrap();
+        filetime::set_file_mtime(&source, tick).unwrap();
+        assert_eq!(
+            fs::metadata(&source).unwrap().modified().unwrap(),
+            fs::metadata(&labels).unwrap().modified().unwrap()
+        );
+        assert!(transcript_refresh(segment, &labels, &payload).is_some_and(Refresh::required));
+    }
+
+    #[test]
+    fn bounded_maintenance_rotates_only_unversioned_machine_segments() {
+        let temp = Temp::new();
+        let owner = temp.path().join("entities/owner");
+        fs::create_dir_all(&owner).unwrap();
+        fs::write(
+            owner.join("entity.json"),
+            serde_json::json!({"id":"owner","name":"Owner","type":"Person","is_principal":true})
+                .to_string(),
+        )
+        .unwrap();
+        let centroid = owner_centroid_file(temp.path(), "owner").unwrap();
+        fs::create_dir_all(centroid.parent().unwrap()).unwrap();
+        fs::write(centroid, b"saved").unwrap();
+        for index in 0..13 {
+            let seg = temp
+                .path()
+                .join(format!("chronicle/20260808/mic/12{index:02}00_300"));
+            fs::create_dir_all(seg.join("talents")).unwrap();
+            fs::write(seg.join("audio.npz"), b"fixture").unwrap();
+            let row = match index {
+                11 => serde_json::json!({"labels":[{"method":"user_corrected","speaker":"p"}]}),
+                12 => {
+                    serde_json::json!({"attribution_policy":2,"labels":[{"method":"acoustic","speaker":"p"}]})
+                }
+                _ => serde_json::json!({"labels":[{"method":"acoustic","speaker":"p"}]}),
+            };
+            fs::write(seg.join("talents/speaker_labels.json"), row.to_string()).unwrap();
+        }
+        let first = plan_backfill_with_legacy_limit(temp.path(), false, Some(0)).unwrap();
+        let second = plan_backfill_with_legacy_limit(temp.path(), false, Some(1)).unwrap();
+        assert_eq!(first.selected, 8);
+        assert_eq!(first.protected_skipped, 5);
+        let all: std::collections::HashSet<_> = first
+            .to_process
+            .iter()
+            .chain(&second.to_process)
+            .map(|row| row.segment_key.as_str())
+            .collect();
+        assert_eq!(all.len(), 11);
+        assert!(!all.contains("121100_300") && !all.contains("121200_300"));
+        assert_eq!(
+            plan_backfill_segments(temp.path(), false).unwrap().selected,
+            0
         );
     }
 
@@ -1353,6 +1600,7 @@ mod publication_fence {
         ResolveOutput {
             labels: vec![Label {
                 sentence_id: 1,
+                candidate: None,
                 speaker: Some("alice".to_owned()),
                 confidence: Some("high".to_owned()),
                 method: Some("acoustic".to_owned()),
@@ -1364,6 +1612,7 @@ mod publication_fence {
             source: Some("transcript".to_owned()),
             candidates: Vec::new(),
             metadata: ResolveMetadata {
+                source_sha256: Some("a".repeat(64)),
                 owner_centroid_last_refreshed_at: None,
                 voiceprint_versions: HashMap::new(),
                 candidate_evidence: Vec::new(),
@@ -1567,6 +1816,10 @@ mod publication_fence {
     fn accumulation(root: &Path) -> AccumulationRequest {
         let dir = root.join("chronicle/20260808/main/120000_300");
         fs::create_dir_all(&dir).unwrap();
+        fs::create_dir_all(dir.join("talents")).unwrap();
+        fs::write(dir.join("talents/speaker_labels.json"),json!({"source":"transcript","attribution_policy":2,
+            "labels":[{"sentence_id":4,"speaker":"alice","confidence":"high","method":"acoustic","attribution_policy":2}]
+        }).to_string()).unwrap();
         person(root, "owner", true);
         person(root, "alice", false);
         write_owner_centroid(

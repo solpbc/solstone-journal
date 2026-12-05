@@ -32,6 +32,7 @@ dev-command = [
 rig = ["dev-command", "dep:rustls"]
 
 [dependencies]
+solstone-core-transcripts.workspace = true
 image = { workspace = true, optional = true }
 jiff.workspace = true
 base64 = "0.22"

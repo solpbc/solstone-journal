@@ -107,7 +107,9 @@ pub(crate) fn load_segment(
         let Some(stem) = file.strip_suffix(".jsonl") else {
             continue;
         };
-        if stem.ends_with("audio") {
+        if stem.ends_with("audio")
+            || solstone_core_format::audio_archive::is_audio_archive_part_stem(stem)
+        {
             let Some(rows) = analyzed_rows(&dir.join(file)) else {
                 continue;
             };
@@ -115,9 +117,11 @@ pub(crate) fn load_segment(
                 .as_ref()
                 .filter(|(source, _)| source == stem)
                 .map(|(_, names)| names);
-            source
-                .utterances
-                .extend(rows.iter().filter_map(|row| utterance(row, names)));
+            let mut ordinal = 0;
+            source.utterances.extend(rows.iter().filter_map(|row| {
+                let line = solstone_core_transcripts::next_line_coordinate(row, &mut ordinal);
+                utterance(row, names, line)
+            }));
         } else if (stem == "screen" || stem.ends_with("_screen")) && !stem.starts_with("tmux_") {
             let Some(rows) = analyzed_rows(&dir.join(file)) else {
                 continue;
@@ -164,7 +168,7 @@ fn segment_labels(dir: &Path, voices: &VoiceNames) -> Option<(String, BTreeMap<i
         .filter_map(|row| {
             let sentence = row.get("sentence_id")?.as_i64()?;
             let name = voices.name_for(row)?;
-            let speaker = row.get("speaker")?.as_str()?;
+            let speaker = solstone_core_speaker_id::attribution::matched_fields(row)?;
             let voice = if speaker == voices.principal {
                 Voice::Owner
             } else {
@@ -179,16 +183,18 @@ fn segment_labels(dir: &Path, voices: &VoiceNames) -> Option<(String, BTreeMap<i
     Some((source, labels))
 }
 
-fn utterance(row: &Map<String, Value>, labels: Option<&BTreeMap<i64, Voice>>) -> Option<Utterance> {
+fn utterance(
+    row: &Map<String, Value>,
+    labels: Option<&BTreeMap<i64, Voice>>,
+    line: Option<i64>,
+) -> Option<Utterance> {
     let text = ["corrected", "text"]
         .iter()
         .filter_map(|key| row.get(*key).and_then(Value::as_str))
         .map(str::trim)
         .find(|text| !text.is_empty())?
         .to_owned();
-    let voice = row
-        .get("sentence_id")
-        .and_then(Value::as_i64)
+    let voice = line
         .and_then(|id| labels?.get(&id).cloned())
         .unwrap_or(Voice::Unidentified);
     Some(Utterance {
@@ -277,9 +283,9 @@ mod tests {
         fs::write(
             dir.join("talents/speaker_labels.json"),
             json!({"labels": [
-                {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "high"},
-                {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high"},
-                {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "high"}
+                {"sentence_id": 1, "speaker": "quinn", "method": "acoustic", "confidence": "high","attribution_policy":2},
+                {"sentence_id": 2, "speaker": "owner", "method": "owner_centroid", "confidence": "high","attribution_policy":2},
+                {"sentence_id": 3, "speaker": "quinn", "method": "acoustic", "confidence": "high","attribution_policy":2}
             ]})
             .to_string(),
         )
@@ -334,6 +340,60 @@ mod tests {
             id: "quinn".to_owned(),
             name: "Quinn".to_owned(),
         }
+    }
+
+    #[test]
+    fn legacy_medium_is_anonymous_for_linked_sharing() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = attributed(root.path());
+        let path = dir.join("talents/speaker_labels.json");
+        let mut labels: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        labels["labels"][0]["confidence"] = json!("medium");
+        fs::write(path, serde_json::to_vec(&labels).unwrap()).unwrap();
+        answer(&dir, &[entry(2, Some("owner")), entry(3, Some("quinn"))]);
+        assert_eq!(
+            voices_of(&dir),
+            vec![Voice::Unidentified, Voice::Owner, quinn()]
+        );
+    }
+
+    #[test]
+    fn candidate_only_speech_cannot_match_a_linked_person() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = attributed(root.path());
+        let mut transcript = format!(
+            "{}\n",
+            json!({"_solstone_processing":{"state":STATE_ANALYZED}})
+        );
+        let mut labels = Vec::new();
+        for sentence in 1..=12 {
+            transcript.push_str(&format!("{}\n",json!({"sentence_id":sentence,"speaker":1,"start":"00:00:01","text":"Saving a seat."})));
+            labels.push(json!({"sentence_id":sentence,"speaker":null,"candidate":"quinn","confidence":"medium","method":"acoustic"}));
+        }
+        fs::write(dir.join("audio.jsonl"), transcript).unwrap();
+        let path = dir.join("talents/speaker_labels.json");
+        fs::write(&path, json!({"labels":labels}).to_string()).unwrap();
+        let who = crate::PersonRef::new("quinn", "Quinn", &[]);
+        let owner = crate::Owner::new(Some("owner".into()), "Journal Owner", &[]);
+        let source = load_segment(&dir, "090000_60", Some(&voices()));
+        let no_model = |_: &str, _: &str| -> Result<Value, String> {
+            panic!("tentative speech triggered the model")
+        };
+        assert!(crate::matching::match_sources(&[source], &who, &owner, &no_model).is_none());
+        for row in labels.iter_mut().take(10) {
+            row.as_object_mut().unwrap().remove("candidate");
+            row["speaker"] = json!("quinn");
+            row["confidence"] = json!("high");
+            row["attribution_policy"] = json!(2);
+        }
+        fs::write(path, json!({"labels":labels}).to_string()).unwrap();
+        let source = load_segment(&dir, "090000_60", Some(&voices()));
+        assert!(
+            crate::matching::match_sources(std::slice::from_ref(&source), &who, &owner, &no_model)
+                .is_some()
+        );
+        let (_, unidentified) = crate::lines::utterance_party(&source.utterances[11], &who, &owner);
+        assert_eq!(unidentified, "Speaker 1");
     }
 
     #[test]

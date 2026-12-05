@@ -5,7 +5,7 @@
 //!
 //! The answers live in each segment's `talents/owner_line_labels.json`
 //! (format and read: `solstone_core_speaker_id::owner_line_labels`). Nothing
-//! here reads or writes the segment's speaker labels, its corrections, any
+//! here writes the segment's speaker labels, its corrections, any
 //! voiceprint or any owner-voice state: an answer is the owner's word about
 //! who spoke, never voice evidence.
 //!
@@ -158,6 +158,8 @@ pub enum OwnerLineLabelError {
     },
     #[error("lines of {requested} can't be labelled; the segment's labelled source is {labelled}")]
     WrongSource { requested: String, labelled: String },
+    #[error("the suggestion changed before this line was answered")]
+    ReviewChanged,
     #[error("no lines were named")]
     NoLines,
     #[error("line {sentence_id} isn't a line of {audio_source}")]
@@ -204,6 +206,7 @@ impl OwnerLineLabelError {
             Self::SourceUnsupported { .. } => "owner_line_source_unsupported",
             Self::WrongSource { .. } => "owner_line_wrong_source",
             Self::NoLines => "owner_line_empty",
+            Self::ReviewChanged => "owner_line_review_changed",
             Self::LineNotFound { .. } => "owner_line_not_found",
             Self::LineIdMismatch { .. } => "owner_line_id_mismatch",
             Self::PersonNotFound(_)
@@ -224,6 +227,11 @@ impl OwnerLineLabelError {
     pub fn render_in(&self, locale: &str) -> String {
         use solstone_core_window_catalog::{Value, render};
         match self {
+            Self::ReviewChanged => render(
+                locale,
+                "journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer",
+                &[],
+            ),
             Self::SegmentUnavailable(detail) => render(
                 locale,
                 "journal.window.speakers.owner.line.labels.error.segment.unavailable",
@@ -361,6 +369,24 @@ pub fn set_owner_line_labels(
     set_owner_line_labels_checked(journal, lines, speaker, &|| Ok(()))
 }
 
+/// Save a review answer only while the displayed transcript and candidate still agree.
+pub fn set_reviewed_line(
+    journal: &Path,
+    line: &OwnerLine,
+    speaker: &LineSpeaker,
+    expected_candidate: &str,
+    expected_revision: &str,
+) -> Result<Vec<SetLine>, OwnerLineLabelError> {
+    set_locked(
+        journal,
+        std::slice::from_ref(line),
+        speaker,
+        &|| Ok(()),
+        Some((expected_candidate, expected_revision)),
+    )
+    .map(|(set, _, _)| set)
+}
+
 /// [`set_owner_line_labels`], renewing `checkpoint` before each step that
 /// creates or replaces anything.
 pub fn set_owner_line_labels_checked(
@@ -369,7 +395,7 @@ pub fn set_owner_line_labels_checked(
     speaker: &LineSpeaker,
     checkpoint: Checkpoint<'_>,
 ) -> Result<Vec<SetLine>, OwnerLineLabelError> {
-    set_locked(journal, lines, speaker, checkpoint).map(|(results, _, _)| results)
+    set_locked(journal, lines, speaker, checkpoint, None).map(|(results, _, _)| results)
 }
 
 /// [`set_owner_line_labels`], then `then` while the answers are still locked.
@@ -394,7 +420,7 @@ pub fn set_owner_line_labels_checked_then<T, E>(
     checkpoint: Checkpoint<'_>,
     then: impl FnOnce(&[SetLine]) -> Result<T, E>,
 ) -> Result<Result<T, E>, OwnerLineLabelError> {
-    let (results, written, _trust) = set_locked(journal, lines, speaker, checkpoint)?;
+    let (results, written, _trust) = set_locked(journal, lines, speaker, checkpoint, None)?;
     finish(written, || then(&results))
 }
 
@@ -426,6 +452,7 @@ fn set_locked(
     lines: &[OwnerLine],
     speaker: &LineSpeaker,
     checkpoint: Checkpoint<'_>,
+    review: Option<(&str, &str)>,
 ) -> Result<Locked, OwnerLineLabelError> {
     if lines.is_empty() {
         return Err(OwnerLineLabelError::NoLines);
@@ -435,6 +462,7 @@ fn set_locked(
     let set_at =
         solstone_core_time::utc_z(jiff::Timestamp::now(), solstone_core_time::Precision::Nanos);
     let mut changes = Vec::new();
+    let mut review_lock = None;
     let mut results = Vec::new();
     for (segment_dir, keys) in by_segment(lines.iter().map(|line| {
         (
@@ -481,6 +509,64 @@ fn set_locked(
                 set_at: set_at.clone(),
             };
             let prior = find(&prepared.entries, entry.key()).cloned();
+            if let Some((expected_candidate, expected_revision)) = review {
+                let talents = prepared
+                    .talents
+                    .as_ref()
+                    .ok_or(OwnerLineLabelError::ReviewChanged)?;
+                review_lock = Some(
+                    talents
+                        .lock_named("speaker_labels.json", &|| {
+                            prepared.segment.admitted(checkpoint)?;
+                            talents.revalidate()
+                        })
+                        .map_err(OwnerLineLabelError::Lock)?,
+                );
+                let bytes = talents
+                    .read_named("speaker_labels.json")
+                    .map_err(|_| OwnerLineLabelError::ReviewChanged)?
+                    .ok_or(OwnerLineLabelError::ReviewChanged)?;
+                let payload: Value = serde_json::from_slice(&bytes)
+                    .map_err(|_| OwnerLineLabelError::ReviewChanged)?;
+                if !solstone_core_transcripts::label_source_matches(
+                    &payload,
+                    Some(&source),
+                    segment_dir,
+                ) || solstone_core_transcripts::retired_machine_source(
+                    segment_dir,
+                    Some(&source),
+                ) || payload
+                    .get("attribution_policy")
+                    .is_some_and(|p| p.as_u64() != Some(2))
+                {
+                    return Err(OwnerLineLabelError::ReviewChanged);
+                }
+                let rows = payload
+                    .get("labels")
+                    .and_then(Value::as_array)
+                    .ok_or(OwnerLineLabelError::ReviewChanged)?;
+                let mut matching = rows.iter().filter(|row| {
+                    row.get("sentence_id").and_then(Value::as_i64) == Some(sentence_id)
+                });
+                let row = matching
+                    .next()
+                    .and_then(Value::as_object)
+                    .ok_or(OwnerLineLabelError::ReviewChanged)?;
+                if prior
+                    .as_ref()
+                    .is_some_and(|previous| previous.fingerprint == entry.fingerprint)
+                    || matching.next().is_some()
+                    || solstone_core_speaker_id::attribution::candidate_fields(row)
+                        != Some(expected_candidate)
+                    || solstone_core_speaker_id::attribution::review_revision(
+                        row,
+                        &source,
+                        &entry.fingerprint,
+                    ) != expected_revision
+                {
+                    return Err(OwnerLineLabelError::ReviewChanged);
+                }
+            }
             upsert(&mut next, entry);
             results.push(SetLine {
                 line: OwnerLine {
@@ -495,6 +581,7 @@ fn set_locked(
         changes.push(Change { prepared, next });
     }
     let written = commit(changes, checkpoint)?;
+    drop(review_lock);
     Ok((results, written, trust))
 }
 
@@ -812,15 +899,12 @@ fn surviving_id(journal: &Path, id: &str) -> Result<String, OwnerLineLabelError>
 
 /// The source both the transcript renderer and the transcript page label.
 pub fn agreed_source(segment_dir: &Path) -> Result<String, OwnerLineLabelError> {
-    let labelled = solstone_core_transcripts::labelled_audio_source(segment_dir);
-    let (transcript_page, _) = solstone_core_transcripts::speaker_label_source(segment_dir);
-    match (labelled, transcript_page) {
-        (Some(labelled), Some(page)) if labelled == page => Ok(labelled),
-        (labelled, transcript_page) => Err(OwnerLineLabelError::SourceUnsupported {
-            labelled,
-            transcript_page,
-        }),
-    }
+    solstone_core_transcripts::labelled_audio_source(segment_dir).ok_or(
+        OwnerLineLabelError::SourceUnsupported {
+            labelled: None,
+            transcript_page: None,
+        },
+    )
 }
 
 /// A source's statements by ordinal.
@@ -1136,22 +1220,30 @@ impl Talents {
     }
 
     fn read_store(&self) -> Result<Option<Vec<u8>>, String> {
+        self.read_named(OWNER_LINE_LABELS_FILE)
+    }
+
+    fn read_named(&self, name: &str) -> Result<Option<Vec<u8>>, String> {
         #[cfg(unix)]
         return solstone_core_journal_io::read_bytes_bound(
             &self.directory,
-            std::ffi::OsStr::new(OWNER_LINE_LABELS_FILE),
+            std::ffi::OsStr::new(name),
         )
         .map_err(|error| error.to_string());
         #[cfg(not(unix))]
-        return read_optional(&self.store_path());
+        return read_optional(&self.path.join(name));
     }
 
     /// Hold the file's lock, created beneath the retained directory.
     fn lock(&self, admitted: Checkpoint<'_>) -> Result<FileLock, String> {
+        self.lock_named(OWNER_LINE_LABELS_FILE, admitted)
+    }
+
+    fn lock_named(&self, name: &str, admitted: Checkpoint<'_>) -> Result<FileLock, String> {
         #[cfg(unix)]
         return solstone_core_journal_io::hold_lock_bound_checked(
             &self.directory,
-            std::ffi::OsStr::new(OWNER_LINE_LABELS_FILE),
+            std::ffi::OsStr::new(name),
             &self.path,
             LockOptions::default(),
             false,
@@ -1160,7 +1252,7 @@ impl Talents {
         .map_err(|error| error.to_string());
         #[cfg(not(unix))]
         return solstone_core_journal_io::hold_lock_checked(
-            self.store_path(),
+            self.path.join(name),
             LockOptions::default(),
             admitted,
         )

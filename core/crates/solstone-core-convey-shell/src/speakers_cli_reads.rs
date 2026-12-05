@@ -24,7 +24,7 @@ use crate::speakers_calendar::{
     audio_embedding_sources, is_day, label_has_admitted_speaker, live_entities,
     scan_segment_embeddings,
 };
-use crate::speakers_quality::{label_has_ineligible_speaker, quality_tier_for_label};
+use crate::speakers_quality::label_has_ineligible_speaker;
 use crate::speakers_review::is_admissible_speaker_entity;
 use crate::speakers_source::is_safe_source_component;
 use crate::window_catalog;
@@ -184,45 +184,47 @@ pub async fn review(
                 StatusCode::INTERNAL_SERVER_ERROR,
             ),
         };
-        let labels = labels_by_sentence(&segment);
+        let labels = labels_by_sentence(&segment, &source);
         let admitted_speaker_ids = journal_entities(&root.0)
             .iter()
             .filter(|(_, entity)| is_admissible_speaker_entity(entity))
             .map(|(entity_id, _)| entity_id.clone())
             .collect::<BTreeSet<_>>();
-        let sentences = raw
-            .lines()
-            .skip(1)
-            .enumerate()
-            .filter_map(|(index, line)| {
-                let entry: Value = serde_json::from_str(line).ok()?;
-                let id = i64::try_from(index + 1).ok()?;
-                let label = labels.get(&id);
-                let active_label = active_speaker_label(label, &admitted_speaker_ids);
-                let speaker = active_label
-                    .and_then(|value| value.get("speaker"))
-                    .cloned()
-                    .unwrap_or(Value::Null);
-                let confidence = active_label
-                    .and_then(|value| value.get("confidence"))
-                    .cloned()
-                    .unwrap_or(Value::Null);
-                let method = active_label
-                    .and_then(|value| value.get("method"))
-                    .cloned()
-                    .unwrap_or(Value::Null);
-                let needs_review = label.is_none() || speaker.is_null();
-                Some(json!({
-                    "sentence_id": id,
-                    "text": entry.get("text").cloned().unwrap_or_else(|| json!("")),
-                    "has_embedding": embedded.contains(&id),
-                    "speaker": speaker,
-                    "confidence": confidence,
-                    "method": method,
-                    "needs_review": needs_review,
-                }))
-            })
-            .collect::<Vec<_>>();
+        let mut ordinal = 0;
+        let sentences = raw.lines().enumerate().filter_map(|(index, line)| {
+            let entry: Value = serde_json::from_str(line).ok()?;
+            let record = entry.as_object()?;
+            if !record.contains_key("start") && !record.contains_key("text") {
+                return None;
+            }
+            let coordinate = solstone_core_transcripts::next_line_coordinate(record, &mut ordinal);
+            let ordinal_id = record.get("start").and_then(|_| i64::try_from(ordinal).ok());
+            let id = ordinal_id.or_else(|| i64::try_from(index.max(1)).ok())?;
+            let verified = ordinal_id == Some(id) && coordinate == Some(id);
+            let label = labels.get(&id).filter(|_| verified);
+            let active = active_speaker_label(label, &admitted_speaker_ids);
+            let speaker = active.and_then(solstone_core_speaker_id::attribution::matched_speaker);
+            let candidate = active.and_then(solstone_core_speaker_id::attribution::candidate_speaker);
+            let revision = candidate.and_then(|_| {
+                Some(solstone_core_speaker_id::attribution::review_revision(
+                    active?.as_object()?,
+                    &source,
+                    &solstone_core_speaker_id::owner_line_labels::LineFingerprint::of_record(record),
+                ))
+            });
+            let method = label.and_then(|value| value.get("method")).and_then(Value::as_str);
+            Some(json!({
+                "sentence_id": id,
+                "text": entry.get("text").and_then(Value::as_str).unwrap_or_default(),
+                "has_embedding": verified && embedded.contains(&id),
+                "speaker": speaker,
+                "candidate": candidate,
+                "review_revision": revision,
+                "confidence": active.and_then(|value| value.get("confidence")),
+                "method": active.and_then(|value| value.get("method")),
+                "needs_review": speaker.is_none() && method != Some("user_labeled"),
+            }))
+        }).collect::<Vec<_>>();
         Json(json!({"success":true,"day":day,"stream_layout":layout_name(layout.expect("successful lookup decoded layout")),"stream":stream,"segment_key":segment_key,"source":source,"sentences":sentences})).into_response()
     })
     .await
@@ -234,19 +236,19 @@ pub async fn status(
 ) -> Response {
     let locale = window_catalog::response_locale(locale);
     spawn_blocking_response(OwnerReadRole::SpeakersStatus, move || {
-        let owner_id = match solstone_core_speaker_resolve::owner_admission::admitted_owner_id(&root.0)
-        {
-            solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Admitted(id) => id,
-            solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Invalid => {
-                return err(
-                    locale,
-                    "speaker_owner_identity_invalid",
-                    "journal.window.speakers.error.status.owner.identity.invalid",
-                    "configured owner identity is not admitted",
-                    StatusCode::CONFLICT,
-                );
-            }
-        };
+        let owner_id =
+            match solstone_core_speaker_resolve::owner_admission::admitted_owner_id(&root.0) {
+                solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Admitted(id) => id,
+                solstone_core_speaker_resolve::owner_admission::OwnerAdmission::Invalid => {
+                    return err(
+                        locale,
+                        "speaker_owner_identity_invalid",
+                        "journal.window.speakers.error.status.owner.identity.invalid",
+                        "configured owner identity is not admitted",
+                        StatusCode::CONFLICT,
+                    );
+                }
+            };
         let entities = journal_entities(&root.0);
         let admitted_speaker_ids = entities
             .iter()
@@ -290,6 +292,18 @@ pub async fn status(
                 );
             }
         };
+        let quality = match crate::speakers_quality::quality_status(&root.0) {
+            Ok(value) => value,
+            Err(error) => {
+                return err(
+                    locale,
+                    "speaker_command_failed",
+                    "journal.window.speakers.error.that.speaker.command.didn.t.finish",
+                    &format!("{error:?}"),
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                );
+            }
+        };
         Json(json!({
             "embeddings": embeddings_section(&segments),
             "owner": owner,
@@ -298,7 +312,7 @@ pub async fn status(
             "clusters": clusters_section(&root.0),
             "imports": imports_section(&segments),
             "attribution": attribution_section(&segments, &admitted_speaker_ids),
-            "quality": quality_section(&root.0, &segments, &voiceprint, &admitted_speaker_ids, &owner_id),
+            "quality": quality,
         }))
         .into_response()
     })
@@ -345,7 +359,10 @@ pub async fn suggest(
         let mut suggestions = Vec::new();
         suggestions.extend(import_linkable(&root.0, &segments));
         suggestions.extend(candidate_pair_suggestions(&root.0));
-        suggestions.extend(low_confidence_suggestions(&segments));
+        let admitted = crate::speakers_calendar::admitted_speaker_ids(
+            &crate::speakers_calendar::load_all_journal_entities(&root.0),
+        );
+        suggestions.extend(low_confidence_suggestions(&segments, &admitted));
         suggestions.sort_by_key(suggestion_sort_key);
         let items = suggestions.into_iter().take(limit).collect::<Vec<_>>();
         Json(json!({"status":"ok","items":items,"issues":[],"markdown":format_suggestions(locale, &items)}))
@@ -383,8 +400,8 @@ fn err(locale: &str, code: &str, message_id: &str, detail: &str, status: StatusC
     .into_response()
 }
 
-fn labels_by_sentence(segment: &Path) -> BTreeMap<i64, Value> {
-    read_json(&segment.join("talents/speaker_labels.json"))
+fn labels_by_sentence(segment: &Path, source: &str) -> BTreeMap<i64, Value> {
+    crate::speakers_calendar::effective_speaker_labels(segment, Some(source))
         .and_then(|value| value.get("labels").and_then(Value::as_array).cloned())
         .unwrap_or_default()
         .into_iter()
@@ -434,11 +451,6 @@ fn journal_entities(root: &Path) -> BTreeMap<String, Value> {
         .into_iter()
         .map(|(_, entity)| (entity.id, entity.value))
         .collect()
-}
-
-fn owner_centroid_exists(root: &Path, owner_id: &str) -> bool {
-    solstone_core_speaker_resolve::owner_centroid::owner_centroid_file(root, owner_id)
-        .is_ok_and(|path| path.exists())
 }
 
 fn embeddings_section(segments: &[CatalogedSegment]) -> Value {
@@ -629,7 +641,7 @@ fn attribution_section(
     let mut confidence = BTreeMap::<String, usize>::new();
     let mut method = BTreeMap::<String, usize>::new();
     for segment in segments {
-        let Some(rows) = read_json(&segment.path.join("talents/speaker_labels.json"))
+        let Some(rows) = crate::speakers_calendar::effective_speaker_labels(&segment.path, None)
             .and_then(|value| value.get("labels").and_then(Value::as_array).cloned())
         else {
             continue;
@@ -661,80 +673,6 @@ fn attribution_section(
         }
     }
     json!({"files":files,"labels":labels,"by_confidence":confidence,"by_method":method})
-}
-
-fn quality_section(
-    root: &Path,
-    segments: &[CatalogedSegment],
-    voiceprint: &BTreeMap<String, Value>,
-    admitted_speaker_ids: &BTreeSet<String>,
-    owner_id: &str,
-) -> Value {
-    let mut tier = json!({"high_statements":0,"medium_statements":0,"margin_declined_statements":0,"unlabeled_sentence_statements":0,"skipped_stub_segments":0,"no_labels_file_segments":0});
-    let mut unreadable = json!({"speaker_labels_window_count":0,"speaker_corrections_window_count":0,"total_window_count":0});
-    let mut corrections = 0usize;
-    let mut empty = 0usize;
-    for segment in segments.iter().rev().take(30) {
-        if !fs::read_dir(&segment.path)
-            .ok()
-            .into_iter()
-            .flatten()
-            .flatten()
-            .any(|entry| {
-                entry.path().extension().and_then(|ext| ext.to_str()) == Some("npz")
-                    && (entry.file_name().to_string_lossy() == "audio.npz"
-                        || entry.file_name().to_string_lossy().ends_with("_audio.npz"))
-            })
-        {
-            continue;
-        }
-        match read_json(&segment.path.join("talents/speaker_labels.json")) {
-            None => {
-                tier["no_labels_file_segments"] =
-                    json!(tier["no_labels_file_segments"].as_u64().unwrap_or(0) + 1)
-            }
-            Some(payload) => match payload.get("labels").and_then(Value::as_array) {
-                None => {
-                    unreadable["speaker_labels_window_count"] = json!(
-                        unreadable["speaker_labels_window_count"]
-                            .as_u64()
-                            .unwrap_or(0)
-                            + 1
-                    );
-                    unreadable["total_window_count"] =
-                        json!(unreadable["total_window_count"].as_u64().unwrap_or(0) + 1);
-                }
-                Some(rows) => {
-                    if payload.get("skipped") == Some(&Value::Bool(true)) {
-                        tier["skipped_stub_segments"] =
-                            json!(tier["skipped_stub_segments"].as_u64().unwrap_or(0) + 1);
-                    } else if rows.is_empty() {
-                        empty += 1;
-                    }
-                    for row in rows {
-                        let target = quality_tier_for_label(row, admitted_speaker_ids);
-                        tier[target] = json!(tier[target].as_u64().unwrap_or(0) + 1);
-                    }
-                }
-            },
-        }
-        if let Some(payload) = read_json(&segment.path.join("talents/speaker_corrections.json")) {
-            if let Some(rows) = payload.get("corrections").and_then(Value::as_array) {
-                corrections += rows.len();
-            } else {
-                unreadable["speaker_corrections_window_count"] = json!(
-                    unreadable["speaker_corrections_window_count"]
-                        .as_u64()
-                        .unwrap_or(0)
-                        + 1
-                );
-                unreadable["total_window_count"] =
-                    json!(unreadable["total_window_count"].as_u64().unwrap_or(0) + 1);
-            }
-        }
-    }
-    let centroid = owner_centroid_exists(root, owner_id);
-    json!({"quality_window_days":30,"quality_window_count":segments.iter().map(|segment| &segment.day).collect::<BTreeSet<_>>().len().min(30),"quality_window_error_count":unreadable["total_window_count"],"tier_histogram":tier,"demotions_by_class":{"owner_margin_declined":{"high_statements":0,"medium_statements":0,"none_statements":0,"total_statements":0},"acoustic_margin_declined":{"high_statements":0,"medium_statements":0,"none_statements":0,"total_statements":0}},"corrections_window_count":corrections,"unreadable_files":unreadable,"empty_labels_without_skipped_segments":empty,"owner_voice":{"bootstrap_state":if centroid { "bootstrapped" } else { "pre_bootstrap" },"status":voiceprint.get("status").cloned().unwrap_or_else(|| json!("none")),"centroid_saved":centroid,"evidence_tier":voiceprint.get("evidence_tier").cloned().unwrap_or(Value::Null),"evidence_count":0,"built_at":Value::Null,"refreshed_at":Value::Null}})
 }
 
 fn import_linkable(root: &Path, segments: &[CatalogedSegment]) -> Vec<Value> {
@@ -813,29 +751,36 @@ fn candidate_pair_suggestions(root: &Path) -> Vec<Value> {
     values
 }
 
-fn low_confidence_suggestions(segments: &[CatalogedSegment]) -> Vec<Value> {
+fn low_confidence_suggestions(
+    segments: &[CatalogedSegment],
+    admitted: &BTreeSet<String>,
+) -> Vec<Value> {
     let mut values = Vec::new();
     for segment in segments {
-        let Some(rows) = read_json(&segment.path.join("talents/speaker_labels.json"))
-            .and_then(|value| value.get("labels").and_then(Value::as_array).cloned())
+        let Some(payload) = crate::speakers_calendar::effective_speaker_labels(&segment.path, None)
         else {
+            continue;
+        };
+        let Some(rows) = payload.get("labels").and_then(Value::as_array) else {
             continue;
         };
         let total = rows.len();
         let medium = rows
             .iter()
-            .filter(|row| row.get("confidence").and_then(Value::as_str) != Some("high"))
+            .filter(|row| {
+                crate::speakers_calendar::speaker_sentence_needs_review(
+                    Some(row),
+                    Some(&payload),
+                    admitted,
+                )
+            })
             .count();
         if medium <= 10 {
             continue;
         }
         let missing = rows
             .iter()
-            .filter(|row| {
-                row.get("speaker")
-                    .and_then(Value::as_str)
-                    .is_none_or(str::is_empty)
-            })
+            .filter(|row| !crate::speakers_calendar::label_has_admitted_speaker(row, admitted))
             .count();
         values.push(json!({"type":"low_confidence_review","day":segment.day,"segment_key":segment.name,"stream":segment.stream,"stream_layout":layout_name(segment.layout),"medium_or_null_count":medium,"total_labels":total,"has_speakers":segment.path.join("talents/speakers.json").is_file(),"null_proportion": if total == 0 { 0.0 } else { missing as f64 / total as f64 }}));
     }
@@ -1079,10 +1024,7 @@ mod tests {
 
     use solstone_core_journal_io::SegmentLayout;
 
-    use super::{
-        CatalogedSegment, active_speaker_label, attribution_section, quality_section,
-        speakers_section,
-    };
+    use super::{CatalogedSegment, active_speaker_label, attribution_section, speakers_section};
 
     #[test]
     fn sentence_embedding_read_reports_unproved_names_instead_of_no_embeddings() {
@@ -1135,11 +1077,12 @@ mod tests {
         let segment = root.join("segment");
         fs::create_dir_all(segment.join("talents")).expect("talents directory");
         fs::write(segment.join("audio.npz"), []).expect("audio marker");
+        fs::write(segment.join("audio.jsonl"), "{\"raw\":\"audio.flac\"}\n{\"start\":\"10:00:00\",\"text\":\"one\"}\n{\"start\":\"10:00:01\",\"text\":\"two\"}\n").unwrap();
         fs::write(
             segment.join("talents/speaker_labels.json"),
             json!({"labels":[
-                {"speaker":"person","confidence":"high","method":"automatic"},
-                {"speaker":"tool","confidence":"high","method":"automatic"}
+                {"sentence_id":1,"speaker":"person","confidence":"high","method":"acoustic","attribution_policy":2},
+                {"sentence_id":2,"speaker":"tool","confidence":"high","method":"acoustic","attribution_policy":2}
             ]})
             .to_string(),
         )
@@ -1191,18 +1134,17 @@ mod tests {
         let attribution = attribution_section(&segments, &admitted);
         assert_eq!(attribution["by_confidence"]["high"], 1);
         assert_eq!(attribution["by_confidence"]["unknown"], 1);
-        assert_eq!(attribution["by_method"]["automatic"], 1);
+        assert_eq!(attribution["by_method"]["acoustic"], 1);
         assert_eq!(attribution["by_method"]["unknown"], 1);
 
-        let quality = quality_section(&root, &segments, &BTreeMap::new(), &admitted, "person");
-        assert_eq!(quality["tier_histogram"]["high_statements"], 1);
-        assert_eq!(
-            quality["tier_histogram"]["unlabeled_sentence_statements"],
-            1
-        );
-
         assert!(active_speaker_label(Some(&json!({"speaker":"tool"})), &admitted,).is_none());
-        assert!(active_speaker_label(Some(&json!({"speaker":"person"})), &admitted,).is_some());
+        assert!(
+            active_speaker_label(
+                Some(&json!({"speaker":"person","method":"user_labeled"})),
+                &admitted,
+            )
+            .is_some()
+        );
         let _ = fs::remove_dir_all(root);
     }
 
