@@ -1,12 +1,12 @@
 {
-  "description": "Navigation label in the journal's view.home view.",
-  "context": "Journal window, view.home view. Navigation label.",
+  "description": "Navigation label for the journal dashboard's landing page (today; internal route /app/home/).",
+  "context": "Journal window, today page (/app/home/). Navigation label for the view itself, not a calendar adverb and distinct from the native solstone app's home.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "682640950b9214f1f3bffe5f94b9d89e3b5effafbf3e9c21647605df43b5e7d2",
+  "source_revision": "c06a054ffe4cfb9e1f693e11d9f1fdeed4bacc1941c956bf4c51e3cc36aae22e",
   "max_length": 60,
   "risk": "routine",
   "auto_merge": true,

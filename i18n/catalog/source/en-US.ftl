@@ -4876,10 +4876,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [settings-erasing] removed from your backups in settings, erasing what was in the way
         [settings-except] removed from your backups in settings, except notes in facets no longer in your journal
         [settings-both] removed from your backups in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed from your backups in home
-        [home-erasing] removed from your backups in home, erasing what was in the way
-        [home-except] removed from your backups in home, except notes in facets no longer in your journal
-        [home-both] removed from your backups in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed from your backups on the today page
+        [home-erasing] removed from your backups on the today page, erasing what was in the way
+        [home-except] removed from your backups on the today page, except notes in facets no longer in your journal
+        [home-both] removed from your backups on the today page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed from your backups
         [backup-erasing] removed from your backups, erasing what was in the way
         [backup-except] removed from your backups, except notes in facets no longer in your journal
@@ -4927,10 +4927,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [settings-erasing] removed from your backups, except some older ones that still hold it in settings, erasing what was in the way
         [settings-except] removed from your backups, except some older ones that still hold it in settings, except notes in facets no longer in your journal
         [settings-both] removed from your backups, except some older ones that still hold it in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed from your backups, except some older ones that still hold it in home
-        [home-erasing] removed from your backups, except some older ones that still hold it in home, erasing what was in the way
-        [home-except] removed from your backups, except some older ones that still hold it in home, except notes in facets no longer in your journal
-        [home-both] removed from your backups, except some older ones that still hold it in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed from your backups on the today page, except some older ones that still hold it
+        [home-erasing] removed from your backups on the today page, except some older ones that still hold it, erasing what was in the way
+        [home-except] removed from your backups on the today page, except some older ones that still hold it, except notes in facets no longer in your journal
+        [home-both] removed from your backups on the today page, except some older ones that still hold it, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed from your backups, except some older ones that still hold it
         [backup-erasing] removed from your backups, except some older ones that still hold it, erasing what was in the way
         [backup-except] removed from your backups, except some older ones that still hold it, except notes in facets no longer in your journal
@@ -4978,10 +4978,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [settings-erasing] removed from your backups in settings · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
         [settings-except] removed from your backups in settings · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
         [settings-both] removed from your backups in settings · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed from your backups in home · a part identical to something you kept stays, as part of what you kept.
-        [home-erasing] removed from your backups in home · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
-        [home-except] removed from your backups in home · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
-        [home-both] removed from your backups in home · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept.
+        [home-erasing] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
+        [home-except] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
+        [home-both] removed from your backups on the today page · a part identical to something you kept stays, as part of what you kept., erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed from your backups · a part identical to something you kept stays, as part of what you kept.
         [backup-erasing] removed from your backups · a part identical to something you kept stays, as part of what you kept., erasing what was in the way
         [backup-except] removed from your backups · a part identical to something you kept stays, as part of what you kept., except notes in facets no longer in your journal
@@ -5029,10 +5029,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [settings-erasing] removed from your backups, but copies may stay in storage in settings, erasing what was in the way
         [settings-except] removed from your backups, but copies may stay in storage in settings, except notes in facets no longer in your journal
         [settings-both] removed from your backups, but copies may stay in storage in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed from your backups, but copies may stay in storage in home
-        [home-erasing] removed from your backups, but copies may stay in storage in home, erasing what was in the way
-        [home-except] removed from your backups, but copies may stay in storage in home, except notes in facets no longer in your journal
-        [home-both] removed from your backups, but copies may stay in storage in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed from your backups on the today page, but copies may stay in storage
+        [home-erasing] removed from your backups on the today page, but copies may stay in storage, erasing what was in the way
+        [home-except] removed from your backups on the today page, but copies may stay in storage, except notes in facets no longer in your journal
+        [home-both] removed from your backups on the today page, but copies may stay in storage, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed from your backups, but copies may stay in storage
         [backup-erasing] removed from your backups, but copies may stay in storage, erasing what was in the way
         [backup-except] removed from your backups, but copies may stay in storage, except notes in facets no longer in your journal
@@ -5080,10 +5080,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [settings-erasing] deleted when you turned off backup in settings, erasing what was in the way
         [settings-except] deleted when you turned off backup in settings, except notes in facets no longer in your journal
         [settings-both] deleted when you turned off backup in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] deleted when you turned off backup in home
-        [home-erasing] deleted when you turned off backup in home, erasing what was in the way
-        [home-except] deleted when you turned off backup in home, except notes in facets no longer in your journal
-        [home-both] deleted when you turned off backup in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] deleted when you turned off backup on the today page
+        [home-erasing] deleted when you turned off backup on the today page, erasing what was in the way
+        [home-except] deleted when you turned off backup on the today page, except notes in facets no longer in your journal
+        [home-both] deleted when you turned off backup on the today page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] deleted when you turned off backup
         [backup-erasing] deleted when you turned off backup, erasing what was in the way
         [backup-except] deleted when you turned off backup, except notes in facets no longer in your journal
@@ -5131,10 +5131,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [settings-erasing] merged into another facet in settings, erasing what was in the way
         [settings-except] merged into another facet in settings, except notes in facets no longer in your journal
         [settings-both] merged into another facet in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] merged into another facet in home
-        [home-erasing] merged into another facet in home, erasing what was in the way
-        [home-except] merged into another facet in home, except notes in facets no longer in your journal
-        [home-both] merged into another facet in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] merged into another facet on the today page
+        [home-erasing] merged into another facet on the today page, erasing what was in the way
+        [home-except] merged into another facet on the today page, except notes in facets no longer in your journal
+        [home-both] merged into another facet on the today page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] merged into another facet in backup
         [backup-erasing] merged into another facet in backup, erasing what was in the way
         [backup-except] merged into another facet in backup, except notes in facets no longer in your journal
@@ -5182,10 +5182,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [settings-erasing] finished deleting in settings, erasing what was in the way
         [settings-except] finished deleting in settings, except notes in facets no longer in your journal
         [settings-both] finished deleting in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] finished deleting in home
-        [home-erasing] finished deleting in home, erasing what was in the way
-        [home-except] finished deleting in home, except notes in facets no longer in your journal
-        [home-both] finished deleting in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] finished deleting on the originals page
+        [home-erasing] finished deleting on the originals page, erasing what was in the way
+        [home-except] finished deleting on the originals page, except notes in facets no longer in your journal
+        [home-both] finished deleting on the originals page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] finished deleting in backup
         [backup-erasing] finished deleting in backup, erasing what was in the way
         [backup-except] finished deleting in backup, except notes in facets no longer in your journal
@@ -5233,10 +5233,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [settings-erasing] removed after you approved it in settings, erasing what was in the way
         [settings-except] removed after you approved it in settings, except notes in facets no longer in your journal
         [settings-both] removed after you approved it in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed after you approved it in home
-        [home-erasing] removed after you approved it in home, erasing what was in the way
-        [home-except] removed after you approved it in home, except notes in facets no longer in your journal
-        [home-both] removed after you approved it in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed after you approved it on the originals page
+        [home-erasing] removed after you approved it on the originals page, erasing what was in the way
+        [home-except] removed after you approved it on the originals page, except notes in facets no longer in your journal
+        [home-both] removed after you approved it on the originals page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed after you approved it in backup
         [backup-erasing] removed after you approved it in backup, erasing what was in the way
         [backup-except] removed after you approved it in backup, except notes in facets no longer in your journal
@@ -5284,10 +5284,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [settings-erasing] removed in settings, erasing what was in the way
         [settings-except] removed in settings, except notes in facets no longer in your journal
         [settings-both] removed in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed in home
-        [home-erasing] removed in home, erasing what was in the way
-        [home-except] removed in home, except notes in facets no longer in your journal
-        [home-both] removed in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed on the today page
+        [home-erasing] removed on the today page, erasing what was in the way
+        [home-except] removed on the today page, except notes in facets no longer in your journal
+        [home-both] removed on the today page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed in backup
         [backup-erasing] removed in backup, erasing what was in the way
         [backup-except] removed in backup, except notes in facets no longer in your journal
@@ -5335,10 +5335,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [settings-erasing] deleted in settings, erasing what was in the way
         [settings-except] deleted in settings, except notes in facets no longer in your journal
         [settings-both] deleted in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] deleted in home
-        [home-erasing] deleted in home, erasing what was in the way
-        [home-except] deleted in home, except notes in facets no longer in your journal
-        [home-both] deleted in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] deleted on the today page
+        [home-erasing] deleted on the today page, erasing what was in the way
+        [home-except] deleted on the today page, except notes in facets no longer in your journal
+        [home-both] deleted on the today page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] deleted in backup
         [backup-erasing] deleted in backup, erasing what was in the way
         [backup-except] deleted in backup, except notes in facets no longer in your journal
@@ -5386,10 +5386,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [settings-erasing] cleared in settings, erasing what was in the way
         [settings-except] cleared in settings, except notes in facets no longer in your journal
         [settings-both] cleared in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] cleared in home
-        [home-erasing] cleared in home, erasing what was in the way
-        [home-except] cleared in home, except notes in facets no longer in your journal
-        [home-both] cleared in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] cleared on the today page
+        [home-erasing] cleared on the today page, erasing what was in the way
+        [home-except] cleared on the today page, except notes in facets no longer in your journal
+        [home-both] cleared on the today page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] cleared in backup
         [backup-erasing] cleared in backup, erasing what was in the way
         [backup-except] cleared in backup, except notes in facets no longer in your journal
@@ -5437,10 +5437,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [settings-erasing] removed because "leave out other voices" was on in settings, erasing what was in the way
         [settings-except] removed because "leave out other voices" was on in settings, except notes in facets no longer in your journal
         [settings-both] removed because "leave out other voices" was on in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] removed because "leave out other voices" was on in home
-        [home-erasing] removed because "leave out other voices" was on in home, erasing what was in the way
-        [home-except] removed because "leave out other voices" was on in home, except notes in facets no longer in your journal
-        [home-both] removed because "leave out other voices" was on in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] removed on the today page because "leave out other voices" was on
+        [home-erasing] removed on the today page because "leave out other voices" was on, erasing what was in the way
+        [home-except] removed on the today page because "leave out other voices" was on, except notes in facets no longer in your journal
+        [home-both] removed on the today page because "leave out other voices" was on, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] removed because "leave out other voices" was on in backup
         [backup-erasing] removed because "leave out other voices" was on in backup, erasing what was in the way
         [backup-except] removed because "leave out other voices" was on in backup, except notes in facets no longer in your journal
@@ -5488,10 +5488,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [settings-erasing] erased in settings, erasing what was in the way
         [settings-except] erased in settings, except notes in facets no longer in your journal
         [settings-both] erased in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] erased in home
-        [home-erasing] erased in home, erasing what was in the way
-        [home-except] erased in home, except notes in facets no longer in your journal
-        [home-both] erased in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] erased on the today page
+        [home-erasing] erased on the today page, erasing what was in the way
+        [home-except] erased on the today page, except notes in facets no longer in your journal
+        [home-both] erased on the today page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] erased in backup
         [backup-erasing] erased in backup, erasing what was in the way
         [backup-except] erased in backup, except notes in facets no longer in your journal
@@ -5539,10 +5539,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [settings-erasing] erased on its date in settings, erasing what was in the way
         [settings-except] erased on its date in settings, except notes in facets no longer in your journal
         [settings-both] erased on its date in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] erased on its date in home
-        [home-erasing] erased on its date in home, erasing what was in the way
-        [home-except] erased on its date in home, except notes in facets no longer in your journal
-        [home-both] erased on its date in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] erased on its date on the today page
+        [home-erasing] erased on its date on the today page, erasing what was in the way
+        [home-except] erased on its date on the today page, except notes in facets no longer in your journal
+        [home-both] erased on its date on the today page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] erased on its date in backup
         [backup-erasing] erased on its date in backup, erasing what was in the way
         [backup-except] erased on its date in backup, except notes in facets no longer in your journal
@@ -5590,10 +5590,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [settings-erasing] recovered in settings, erasing what was in the way
         [settings-except] recovered in settings, except notes in facets no longer in your journal
         [settings-both] recovered in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] recovered in home
-        [home-erasing] recovered in home, erasing what was in the way
-        [home-except] recovered in home, except notes in facets no longer in your journal
-        [home-both] recovered in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] recovered on the today page
+        [home-erasing] recovered on the today page, erasing what was in the way
+        [home-except] recovered on the today page, except notes in facets no longer in your journal
+        [home-both] recovered on the today page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] recovered in backup
         [backup-erasing] recovered in backup, erasing what was in the way
         [backup-except] recovered in backup, except notes in facets no longer in your journal
@@ -5641,10 +5641,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [settings-erasing] moved to the trash in settings, erasing what was in the way
         [settings-except] moved to the trash in settings, except notes in facets no longer in your journal
         [settings-both] moved to the trash in settings, erasing what was in the way, except notes in facets no longer in your journal
-        [home-plain] moved to the trash in home
-        [home-erasing] moved to the trash in home, erasing what was in the way
-        [home-except] moved to the trash in home, except notes in facets no longer in your journal
-        [home-both] moved to the trash in home, erasing what was in the way, except notes in facets no longer in your journal
+        [home-plain] moved to the trash on the originals page
+        [home-erasing] moved to the trash on the originals page, erasing what was in the way
+        [home-except] moved to the trash on the originals page, except notes in facets no longer in your journal
+        [home-both] moved to the trash on the originals page, erasing what was in the way, except notes in facets no longer in your journal
         [backup-plain] moved to the trash in backup
         [backup-erasing] moved to the trash in backup, erasing what was in the way
         [backup-except] moved to the trash in backup, except notes in facets no longer in your journal
@@ -6196,7 +6196,7 @@ journal.window.settings.visible.text.facet.description.appearance.hint = tells y
 
 journal.window.settings.visible.text.facet.description.hint = tells your journal what belongs here and what doesn't, so it can sort your day between facets.
 
-journal.window.settings.visible.text.facet.icon.hint = shown in settings, activities, home, entities, and agents.
+journal.window.settings.visible.text.facet.icon.hint = shown in settings, activities, today, entities, and agents.
 
 journal.window.settings.visible.text.facet.no.description.detail.note = add a description to help your journal tell "{ $facet_name }" apart from your other facets.
 
@@ -16334,7 +16334,7 @@ journal.window.view.health.source = your journal's own checks
 
 journal.window.view.home.description = today and yesterday, written up, and anything your journal needs from you
 
-journal.window.view.home.label = home
+journal.window.view.home.label = today
 
 journal.window.view.home.source = written by your journal from everything in it
 
@@ -17193,7 +17193,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = its original media in the trash is erased with it.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = recovering puts it back in its segment. if your retention settings still mark it, it's back on home's list the next time that list rebuilds.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = recovering puts it back in its segment. if your retention settings still mark it, it's back on the originals page the next time its list rebuilds.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = its segment is no longer in your journal, so this can't be recovered.
 
@@ -23624,7 +23624,7 @@ journal.window.chrome.view.status.document.title = { $view ->
         [curation] suggestions - journal
         [entities] entities - journal
         [health] status - journal
-        [home] home - journal
+        [home] today - journal
         [import] import - journal
         [map] map - journal
         [more] more - journal
@@ -23649,7 +23649,7 @@ journal.window.more.pin.status.action.pin = { $view ->
         [curation] pin suggestions to the side rail
         [entities] pin entities to the side rail
         [health] pin status to the side rail
-        [home] pin home to the side rail
+        [home] pin today to the side rail
         [import] pin import to the side rail
         [map] pin map to the side rail
         [more] pin more to the side rail
@@ -23674,7 +23674,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
         [curation] unpin suggestions from the side rail
         [entities] unpin entities from the side rail
         [health] unpin status from the side rail
-        [home] unpin home from the side rail
+        [home] unpin today from the side rail
         [import] unpin import from the side rail
         [map] unpin map from the side rail
         [more] unpin more from the side rail

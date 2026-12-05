@@ -2238,6 +2238,8 @@ fn router_with_roots_and_options(
         .route("/app/devices/workspace", get(clients::redirect_workspace))
         .route("/app/status", get(redirect_status_app))
         .route("/app/status/", get(redirect_status_app))
+        .route("/app/today", get(redirect_today_app))
+        .route("/app/today/", get(redirect_today_app))
         .merge(if include_agents {
             Router::new()
                 .route("/app/agents/", get(agents_shell))
@@ -2862,6 +2864,14 @@ async fn redirect_status_app(RawQuery(query): RawQuery) -> Response {
     Redirect::permanent(&location).into_response()
 }
 
+async fn redirect_today_app(RawQuery(query): RawQuery) -> Response {
+    let location = match query.filter(|query| !query.is_empty()) {
+        Some(query) => format!("/app/home/?{query}"),
+        None => "/app/home/".to_owned(),
+    };
+    Redirect::permanent(&location).into_response()
+}
+
 async fn not_found() -> Response {
     not_found_response()
 }
@@ -3406,6 +3416,78 @@ mod tests {
                 expected_location,
                 "{path}"
             );
+        }
+    }
+
+    #[tokio::test]
+    async fn today_app_alias_redirects_permanently_when_established_and_stays_session_gated() {
+        let unestablished = tempfile::TempDir::new_in("/var/tmp").unwrap();
+        let gated_app = router(unestablished.path().to_path_buf());
+        for path in ["/app/today", "/app/today/"] {
+            for request in [
+                Request::get(path).body(Body::empty()).unwrap(),
+                Request::post(path).body(Body::empty()).unwrap(),
+            ] {
+                let method = request.method().clone();
+                let response = gated_app.clone().oneshot(request).await.unwrap();
+                assert_eq!(response.status(), StatusCode::FOUND, "{method} {path}");
+                assert_eq!(
+                    response.headers()[header::LOCATION],
+                    "/init",
+                    "{method} {path}"
+                );
+            }
+        }
+
+        let established = established_temp_journal();
+        let app = router(established.path().to_path_buf());
+        for (path, expected_location) in [
+            ("/app/today", "/app/home/"),
+            ("/app/today/", "/app/home/"),
+            ("/app/today?", "/app/home/"),
+            ("/app/today/?", "/app/home/"),
+            ("/app/today?day=20261205", "/app/home/?day=20261205"),
+            ("/app/today/?day=20261205", "/app/home/?day=20261205"),
+        ] {
+            for request in [
+                Request::get(path).body(Body::empty()).unwrap(),
+                Request::head(path).body(Body::empty()).unwrap(),
+            ] {
+                let method = request.method().clone();
+                let response = app.clone().oneshot(request).await.unwrap();
+                assert_eq!(
+                    response.status(),
+                    StatusCode::PERMANENT_REDIRECT,
+                    "{method} {path}"
+                );
+                assert_eq!(
+                    response.headers()[header::LOCATION],
+                    expected_location,
+                    "{method} {path}"
+                );
+            }
+        }
+
+        for path in ["/app/today", "/app/today/"] {
+            let response = app
+                .clone()
+                .oneshot(Request::post(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(
+                response.status(),
+                StatusCode::METHOD_NOT_ALLOWED,
+                "POST {path}"
+            );
+        }
+
+        for path in ["/app/today/foo", "/app/today/api/pulse"] {
+            let response = app
+                .clone()
+                .oneshot(Request::get(path).body(Body::empty()).unwrap())
+                .await
+                .unwrap();
+            assert_eq!(response.status(), StatusCode::NOT_FOUND, "GET {path}");
         }
     }
 

@@ -275,7 +275,7 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         focus(FocusGroup::Keeps, 0),
         "journal.window.view.home.description",
         "journal.window.view.home.source",
-        &["today", "yesterday", "briefing", "week"],
+        &["today", "home", "yesterday", "briefing", "week"],
         None,
         0,
         None,

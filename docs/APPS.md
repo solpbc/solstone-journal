@@ -35,7 +35,7 @@ serves, in order, so the agents app appears only where its routes are
 mounted), `version`, `clock`, `pinned` (the resolved `convey.pinned_views` list
 from `config/journal.json`, defaulting to `transcripts`, `entities`,
 `activities`, and `curation`), and `pin_offers_seen` (`convey.pin_offers_seen`).
-The desktop side rail groups `home` and pinned `keeps` views under `your
+The desktop side rail groups `home` (displayed as `today`; `/app/today` and `/app/today/` redirect permanently to `/app/home/`) and pinned `keeps` views under `your
 journal`, pinned `shape` views and `more` under `shaping`, and pinned `runs`
 views plus the fixed management rail (`sources`, `import`, `agents` when agent
 routes are mounted, `network`, `settings`, ordered by `rail_rank`) under

@@ -1,6 +1,6 @@
 {
-  "description": "Browser document title per journal view using status for the health route.",
-  "context": "Journal window. Browser document title per journal view using status for the health route.",
+  "description": "Browser document title per journal view using status for the health route and today for the home route.",
+  "context": "Journal window. Browser document title per journal view using status for /app/health/ and today for /app/home/.",
   "bundles": [
     "journal-window"
   ],
@@ -15,7 +15,7 @@
     }
   ],
   "format_intent": "enum",
-  "source_revision": "e505391f1b749ee1aad38b81043c5cdc7b4b25237a14a8d0cc0410b8bf6e8b9e",
+  "source_revision": "1325ec4ae61fe6f072bb02cfa6eef200144ccb631a4d311c7df5c9e3d1093de7",
   "max_length": 1000,
   "risk": "routine",
   "auto_merge": true,

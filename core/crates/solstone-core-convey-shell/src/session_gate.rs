@@ -96,6 +96,7 @@ fn is_exempt_with_agents(path: &str, include_agents: bool) -> bool {
                             && name != "news"
                             && name != "agents"
                             && name != "status"
+                            && name != "today"
                             && served_app(name, include_agents).is_none()
                     })
             }
@@ -720,5 +721,7 @@ mod tests {
         assert!(!is_exempt("/app/news/workspace"));
         assert!(!is_exempt("/app/status"));
         assert!(!is_exempt("/app/status/"));
+        assert!(!is_exempt("/app/today"));
+        assert!(!is_exempt("/app/today/"));
     }
 }

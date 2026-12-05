@@ -550,6 +550,16 @@ fn strip_permanent_app_metadata_from_actual(actual: &mut Value) {
             );
             object.insert("label".to_owned(), Value::String("health".to_owned()));
         }
+        if name == "home" {
+            assert!(
+                object
+                    .get("label")
+                    .and_then(Value::as_str)
+                    .is_some_and(|label| !label.is_empty() && label != "home"),
+                "home's display label diverged from the frozen corpus slug"
+            );
+            object.insert("label".to_owned(), Value::String("home".to_owned()));
+        }
         if name != "more" {
             assert!(
                 !object
@@ -814,7 +824,11 @@ fn global_facet_contract_divergence_rejects_missing_or_malformed_fields_before_r
 fn app_metadata(name: &str) -> Value {
     json!({
         "name": name,
-        "label": if name == "curation" { "suggestions" } else { name },
+        "label": match name {
+            "curation" => "suggestions",
+            "home" => "today",
+            other => other,
+        },
         "pinnable": name != "more" && name != "home",
         "focus": if name == "more" {
             Value::Null
@@ -867,7 +881,7 @@ fn permanent_app_metadata_strip_requires_valid_fields_on_every_app() {
             "missing field",
             json!({"apps": [{
                 "name": "home",
-                "label": "home",
+                "label": "today",
                 "pinnable": false,
                 "focus": {"group": "keeps", "rank": 0},
                 "description": "shows something",
@@ -880,7 +894,7 @@ fn permanent_app_metadata_strip_requires_valid_fields_on_every_app() {
             "wrong type",
             json!({"apps": [{
                 "name": "home",
-                "label": "home",
+                "label": "today",
                 "pinnable": "no",
                 "focus": {"group": "keeps", "rank": 0},
                 "description": "shows something",
@@ -894,7 +908,7 @@ fn permanent_app_metadata_strip_requires_valid_fields_on_every_app() {
             "unknown group",
             json!({"apps": [{
                 "name": "home",
-                "label": "home",
+                "label": "today",
                 "pinnable": false,
                 "focus": {"group": "primary", "rank": 0},
                 "description": "shows something",
@@ -911,6 +925,34 @@ fn permanent_app_metadata_strip_requires_valid_fields_on_every_app() {
                 "label": "curation",
                 "pinnable": true,
                 "focus": {"group": "shape", "rank": 2},
+                "description": "shows something",
+                "source": "",
+                "keywords": [],
+                "rail_group": null,
+                "rail_rank": 0
+            }]}),
+        ),
+        (
+            "home label",
+            json!({"apps": [{
+                "name": "home",
+                "label": "home",
+                "pinnable": false,
+                "focus": {"group": "keeps", "rank": 0},
+                "description": "shows something",
+                "source": "",
+                "keywords": [],
+                "rail_group": null,
+                "rail_rank": 0
+            }]}),
+        ),
+        (
+            "home empty label",
+            json!({"apps": [{
+                "name": "home",
+                "label": "",
+                "pinnable": false,
+                "focus": {"group": "keeps", "rank": 0},
                 "description": "shows something",
                 "source": "",
                 "keywords": [],

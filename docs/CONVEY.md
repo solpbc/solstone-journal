@@ -9,7 +9,7 @@ Flask app, and `make install` does not install it.
 Per-app HTTP lives in `solstone-core-*-web` crates or in
 `convey-shell/assets/<app>/`. See [APPS.md](APPS.md).
 
-`/` redirects to `/app/home/`. App surfaces live at `/app/{name}/`.
+`/` redirects to `/app/home/` (displayed as `today`; `/app/today` and `/app/today/` permanently redirect to `/app/home/`). App surfaces live at `/app/{name}/`.
 
 ### Frontend conventions
 
@@ -23,7 +23,7 @@ Read it before touching any workspace, shell chrome, or shared client helper.
 The canonical static shell has dedicated `#app-rail` and `#app-dock` slots.
 `shell_boot.js` renders the grouped rail and four-slot dock from the app table
 in the shell's script bundle and the served `app_names` on `/api/shell`. The
-rail groups `home` and pinned `keeps` views under `your journal`, pinned
+rail groups `home` (displayed as `today`) and pinned `keeps` views under `your journal`, pinned
 `shape` views and `more` (`/app/more/`) under `shaping`, and pinned `runs`
 views plus `rail_group` `management` (`sources`, `import`, `agents`, `network`,
 `settings` by `rail_rank`) under `running`. `/app/more/` lists every served

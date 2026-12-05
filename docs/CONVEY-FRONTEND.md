@@ -80,13 +80,13 @@ serving path.
    (`window.SOL_SHELL_REGISTRY`, generated from the registry at build time) and
    hands the rest of the shell one object with `apps`, `settings`, `version`,
    `clock`, `pinned`, and `pin_offers_seen`. `shell_boot.js` calls `renderAppRail`
-   and `renderAppDock`. The desktop rail groups `home` and pinned `keeps` views
+   and `renderAppDock`. The desktop rail groups `home` (displayed as `today`; `/app/today/` redirects permanently to `/app/home/`) and pinned `keeps` views
    under `your journal`, pinned `shape` views and `more` under `shaping`, and
    pinned `runs` views plus fixed management views (`sources`, `import`, `agents`,
    `network`, `settings`) under `running`. The mobile dock holds four slots:
-   `home`, the first two pins, and `more`. Live count badges (`GET /api/shell/badges`
+   `home` (`today`), the first two pins, and `more`. Live count badges (`GET /api/shell/badges`
    + `window.solShellChrome.setBadge`) sit on `home`, `suggestions`, and `import`,
-   while the live status mark is published via `window.solShellStatus` for Home's
+   while the live status mark is published via `window.solShellStatus` for `today`'s
    `status` link to `/app/health/` (`/app/status/` redirects permanently).
    The same status node survives navigation rebuilds. Health mounts the shared
    status details section after its workspace loads. `/app/more/` is the page
@@ -264,7 +264,7 @@ The app definitions ship with the code, in `shell.js`, as
   "apps": [
     {
       "name": "home",
-      "label": "home",
+      "label": "today",
       "icon": "🏠",
       "icon_svg": "<svg …>",
       "date_nav": false,
@@ -273,7 +273,7 @@ The app definitions ship with the code, in `shell.js`, as
       "focus": { "group": "keeps", "rank": 0 },
       "description": "today and yesterday, written up, and anything your journal needs from you",
       "source": "written by your journal from everything in it",
-      "keywords": ["today", "yesterday", "briefing", "week"],
+      "keywords": ["today", "home", "yesterday", "briefing", "week"],
       "rail_group": null,
       "rail_rank": 0,
       "workspace_url": "/app/home/workspace",
