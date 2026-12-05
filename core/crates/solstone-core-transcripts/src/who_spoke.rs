@@ -225,11 +225,19 @@ pub(super) fn load_who_spoke_snapshot(
     Some((text, apply_answers(rows, &owner_set)))
 }
 
+/// The fingerprint of a recording's speaker evidence, from [`derivation_version`].
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(super) struct Derivation {
+    pub hash: String,
+    pub legacy_risk: bool,
+    /// The same fingerprint with the speaker label files left out: what
+    /// `hash` was before any speaker was named, if the recording is unchanged.
+    /// `None` when only label files were read.
+    pub unlabelled: Option<String>,
+}
+
 /// Content fingerprint for a generated artifact. Never embeds or re-scores audio.
-pub(super) fn derivation_version(
-    dir: &Path,
-    assess_risk: bool,
-) -> Result<Option<(String, bool)>, ()> {
+pub(super) fn derivation_version(dir: &Path, assess_risk: bool) -> Result<Option<Derivation>, ()> {
     use sha2::{Digest, Sha256};
     use std::collections::HashMap;
     use std::io::ErrorKind;
@@ -309,7 +317,7 @@ pub(super) fn derivation_version(
         local.update(name.as_bytes());
         local.update([0]);
     }
-    type Cache = HashMap<std::path::PathBuf, ([u8; 32], bool, Option<(String, bool)>)>;
+    type Cache = HashMap<std::path::PathBuf, ([u8; 32], bool, Option<Derivation>)>;
     static CACHE: LazyLock<Mutex<Cache>> = LazyLock::new(|| Mutex::new(Cache::new()));
     let signature: [u8; 32] = local.finalize().into();
     #[cfg(windows)]
@@ -328,6 +336,10 @@ pub(super) fn derivation_version(
 
     let mut hash = Sha256::new();
     let mut seen = false;
+    // Every update but the label files', in the same order, so it equals the
+    // hash this recording had before attribution wrote them.
+    let mut unlabelled = Sha256::new();
+    let mut unlabelled_seen = false;
     let mut risk = false;
     let mut source_digests = HashMap::new();
     let mut expected_digest = None;
@@ -338,8 +350,10 @@ pub(super) fn derivation_version(
             // Only the ZIP directory's encoder marker affects identity policy.
             // Neither vectors nor the waveform are read into this receipt.
             let retired_source = retired_machine_source(dir, Some(stem));
-            hash.update(name.as_bytes());
-            hash.update([0, u8::from(retired_source)]);
+            for digest in [&mut hash, &mut unlabelled] {
+                digest.update(name.as_bytes());
+                digest.update([0, u8::from(retired_source)]);
+            }
             retired |= retired_source;
             continue;
         }
@@ -352,10 +366,14 @@ pub(super) fn derivation_version(
         let bytes = solstone_core_journal_io::read_regular_file_capped(&path, 32 * 1024 * 1024)
             .map_err(|_| ())?;
         seen = true;
-        hash.update(name.as_bytes());
-        hash.update([0]);
         let file_digest = Sha256::digest(&bytes);
-        hash.update(file_digest);
+        let label = path == label_path || path == owner_path;
+        unlabelled_seen |= !label;
+        for digest in std::iter::once(&mut hash).chain((!label).then_some(&mut unlabelled)) {
+            digest.update(name.as_bytes());
+            digest.update([0]);
+            digest.update(file_digest);
+        }
         if !assess_risk {
             continue;
         }
@@ -439,8 +457,16 @@ pub(super) fn derivation_version(
             hash.update(name.as_bytes());
             hash.update([0]);
         }
+        if archive && unlabelled_seen {
+            unlabelled.update(name.as_bytes());
+            unlabelled.update([0]);
+        }
     }
-    let result = seen.then(|| (format!("{:x}", hash.finalize()), risk));
+    let result = seen.then(|| Derivation {
+        hash: format!("{:x}", hash.finalize()),
+        legacy_risk: risk,
+        unlabelled: unlabelled_seen.then(|| format!("{:x}", unlabelled.finalize())),
+    });
     #[cfg(windows)]
     let reusable = native_versions.is_some_and(|versions| {
         versions.into_iter().all(|(path, version)| {

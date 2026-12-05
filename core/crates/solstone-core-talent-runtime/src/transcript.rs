@@ -29,6 +29,9 @@ pub(crate) struct LoadedTranscript {
     pub sources: Vec<Option<EntrySource>>,
     pub layout: TranscriptLayout,
     pub input_kinds: Option<BTreeSet<solstone_core_format::content::AdmittedCategory>>,
+    /// Lines of an imported recording read as the owner's by voice, before any
+    /// label file named them: evidence a speech receipt cannot see.
+    pub heard_owner: bool,
 }
 
 pub(crate) fn sources_from_config(config: &Map<String, Value>) -> Sources {
@@ -315,6 +318,10 @@ pub(crate) fn load_transcript_in_with_meeting_scope(
     if composed.get("name").and_then(Value::as_str) == Some("sense") {
         sources.heard_owner = imported_owner_lines(journal, composed);
     }
+    let heard_owner = sources
+        .heard_owner
+        .as_ref()
+        .is_some_and(|lines| !lines.is_empty());
     // An activity's segments are read from the stream its record names, when
     // the request names none: another stream can hold the same segment key.
     let stream = effective_stream(composed);
@@ -432,6 +439,7 @@ pub(crate) fn load_transcript_in_with_meeting_scope(
         sources: transcript.sources,
         layout: transcript.layout,
         input_kinds: transcript.input_kinds,
+        heard_owner,
     })
 }
 

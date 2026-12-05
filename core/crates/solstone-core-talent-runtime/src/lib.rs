@@ -100,6 +100,8 @@ pub struct PreparedTalent {
     /// What participation floor sampling read and left out, emitted once with the run.
     pub(crate) participation_floor: Option<Value>,
     pub(crate) speech_generation: Option<String>,
+    /// Sense read owner lines heard by voice before attribution labelled them.
+    pub(crate) speech_heard_owner: bool,
     pub(crate) story_input: Option<story_input::Candidate>,
     pub(crate) story_document: Option<solstone_core_format::stored_markdown::Document>,
     pub(crate) story_messages: Option<story_messages::Candidate>,
@@ -157,6 +159,7 @@ impl PreparedTalent {
             terminal_reading: None,
             participation_floor: None,
             speech_generation: None,
+            speech_heard_owner: false,
             story_input: None,
             story_document: None,
             story_messages: None,

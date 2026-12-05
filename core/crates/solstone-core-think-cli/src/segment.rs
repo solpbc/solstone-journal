@@ -5531,6 +5531,35 @@ fn normalize_sense_subjects(sense: &Map<String, Value>) -> Map<String, Value> {
     normalized
 }
 
+/// Carry each rewritten field's receipt over to its rewritten value, so a
+/// normalized line stays proved against the same speaker evidence as the
+/// line Sense wrote. A field whose receipt no longer holds stays unproved.
+fn reseal_normalized(
+    journal: &std::path::Path,
+    segment: &std::path::Path,
+    written: &Map<String, Value>,
+    mut normalized: Map<String, Value>,
+) -> Map<String, Value> {
+    use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
+    let Some(Value::Object(receipts)) = normalized.get(RECEIPT).cloned() else {
+        return normalized;
+    };
+    let inputs = std::cell::LazyCell::new(|| SpeechInputs::segment(journal, segment));
+    let mut resealed = receipts.clone();
+    for (field, proof) in &receipts {
+        let (Some(old), Some(new)) = (written.get(field), normalized.get(field)) else {
+            continue;
+        };
+        if old != new
+            && let Some(receipt) = inputs.reseal(old, proof, new, &receipts)
+        {
+            resealed.insert(field.clone(), Value::String(receipt));
+        }
+    }
+    normalized.insert(RECEIPT.to_owned(), Value::Object(resealed));
+    normalized
+}
+
 pub(crate) fn write_sense_and_change<W: std::io::Write>(
     context: &ThinkContext,
     log: &mut RunLogWriter<W>,
@@ -5542,7 +5571,12 @@ pub(crate) fn write_sense_and_change<W: std::io::Write>(
     if (context.cancel_checkpoint)() {
         return Err("thinking cancelled".into());
     }
-    let sense = normalize_sense_subjects(sense);
+    let sense = reseal_normalized(
+        &context.journal,
+        segment,
+        sense,
+        normalize_sense_subjects(sense),
+    );
     let sense = &sense;
     // Source-derived, not measured: sense_splitter.py:13-68 writes these
     // durable projections after both actual and no-input Sense completion.

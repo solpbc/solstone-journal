@@ -11,12 +11,18 @@ use std::path::{Path, PathBuf};
 
 /// Private metadata on a generated artifact, minted only by the consuming writer.
 pub const RECEIPT: &str = "_speech_inputs";
+/// A receipt entry marking a generation whose input already named the owner
+/// by voice before any label file did. Its words are proved only against the
+/// complete evidence, label files included.
+pub const HEARD_OWNER: &str = "_heard_owner";
 
 /// Fingerprints of the voice-bearing sources a generation read. Non-speech
 /// segments need no entry. An unreadable source cannot authorize a generation.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SpeechInputs {
     versions: BTreeMap<String, String>,
+    /// Each recording's fingerprint with its speaker label files left out.
+    unlabelled: BTreeMap<String, String>,
     unreadable: bool,
     legacy_risk: bool,
 }
@@ -40,9 +46,13 @@ impl SpeechInputs {
             return result;
         };
         match super::who_spoke::derivation_version(dir, assess_risk) {
-            Ok(Some((hash, legacy_risk))) => {
-                result.legacy_risk = legacy_risk;
-                result.versions.insert(key.replace('\\', "/"), hash);
+            Ok(Some(derivation)) => {
+                let key = key.replace('\\', "/");
+                result.legacy_risk = derivation.legacy_risk;
+                if let Some(unlabelled) = derivation.unlabelled {
+                    result.unlabelled.insert(key.clone(), unlabelled);
+                }
+                result.versions.insert(key, derivation.hash);
             }
             Ok(None) => {}
             Err(()) => result.unreadable = true,
@@ -54,6 +64,7 @@ impl SpeechInputs {
         self.unreadable |= other.unreadable;
         self.legacy_risk |= other.legacy_risk;
         self.versions.extend(other.versions);
+        self.unlabelled.extend(other.unlabelled);
     }
 
     pub fn missing(&mut self) {
@@ -61,12 +72,25 @@ impl SpeechInputs {
     }
 
     pub fn version(&self) -> Option<String> {
+        Self::digest(self, &self.versions)
+    }
+
+    /// The version these recordings had before any speaker was named in them,
+    /// had they been read then. Words generated then saw no speaker's name.
+    fn unlabelled_version(&self) -> Option<String> {
+        if self.unlabelled.is_empty() {
+            return None;
+        }
+        Self::digest(self, &self.unlabelled)
+    }
+
+    fn digest(&self, versions: &BTreeMap<String, String>) -> Option<String> {
         if self.unreadable {
             return None;
         }
         let mut digest = Sha256::new();
         digest.update(b"matched-speech-v1\0");
-        for (key, value) in &self.versions {
+        for (key, value) in versions {
             digest.update(key.as_bytes());
             digest.update([0]);
             digest.update(value.as_bytes());
@@ -83,15 +107,48 @@ impl SpeechInputs {
     }
 
     /// The receipt binds both the evidence version and the exact output.
+    /// Words written before attribution named anyone in these recordings, as
+    /// Sense's are, saw no name it gave, so naming someone later leaves them
+    /// standing. A changed recording, or a name the words were written from
+    /// changing, still holds them.
+    /// Not for a Sense record or any receipt map that may carry
+    /// [`HEARD_OWNER`]: read those with [`Self::admits_field`].
     pub fn admits(&self, value: &Value, proof: Option<&Value>) -> bool {
-        match proof {
-            None => !self.legacy_risk(),
-            Some(proof) => self.version().is_some_and(|version| {
-                proof
-                    .as_str()
-                    .is_some_and(|saved| saved == Self::receipt(&version, value))
-            }),
-        }
+        self.admits_heard(value, proof, false)
+    }
+
+    fn admits_heard(&self, value: &Value, proof: Option<&Value>, heard_owner: bool) -> bool {
+        let Some(proof) = proof else {
+            return !self.legacy_risk();
+        };
+        proof
+            .as_str()
+            .is_some_and(|saved| self.proving_version(saved, value, heard_owner).is_some())
+    }
+
+    /// The evidence version `saved` proves `value` against, if any.
+    fn proving_version(&self, saved: &str, value: &Value, heard_owner: bool) -> Option<String> {
+        [
+            self.version(),
+            (!heard_owner).then(|| self.unlabelled_version()).flatten(),
+        ]
+        .into_iter()
+        .flatten()
+        .find(|version| saved == Self::receipt(version, value))
+    }
+
+    /// The receipt for `new`, a value rewritten from `old` with no speaker
+    /// input of its own, bound to the same evidence `proof` bound `old` to.
+    /// `None` when `proof` does not admit `old`: the rewrite stays held too.
+    pub fn reseal(
+        &self,
+        old: &Value,
+        proof: &Value,
+        new: &Value,
+        receipts: &Map<String, Value>,
+    ) -> Option<String> {
+        self.proving_version(proof.as_str()?, old, heard_owner(receipts))
+            .map(|version| Self::receipt(&version, new))
     }
 
     pub fn receipt(version: &str, value: &Value) -> String {
@@ -102,9 +159,14 @@ impl SpeechInputs {
     }
 
     pub fn admits_field(&self, fields: &Map<String, Value>, field: &str) -> bool {
-        fields
-            .get(field)
-            .is_some_and(|value| self.admits(value, fields.get(RECEIPT).and_then(|r| r.get(field))))
+        let receipts = fields.get(RECEIPT).and_then(Value::as_object);
+        fields.get(field).is_some_and(|value| {
+            self.admits_heard(
+                value,
+                receipts.and_then(|r| r.get(field)),
+                receipts.is_some_and(heard_owner),
+            )
+        })
     }
 
     /// Redact only generated fields whose old speaker inputs cannot be proved.
@@ -200,6 +262,10 @@ impl SpeechInputs {
         solstone_core_format::content::is_body_record(row)
             || solstone_core_format::content::is_strava_reading(row)
     }
+}
+
+fn heard_owner(receipts: &Map<String, Value>) -> bool {
+    receipts.get(HEARD_OWNER).and_then(Value::as_bool) == Some(true)
 }
 
 /// Where one segment key of an activity record lives.
@@ -727,6 +793,134 @@ mod tests {
             activity_segment_dir(root.path(), "20261204", &row, "090000_300"),
             ActivitySegment::Folders(vec![present])
         );
+    }
+
+    #[test]
+    fn the_unlabelled_version_is_the_version_before_any_label_file() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = root.path().join("chronicle/20261204/phone/090000_300");
+        std::fs::create_dir_all(dir.join("talents")).unwrap();
+        for name in ["audio.jsonl", "zoom_audio.jsonl"] {
+            std::fs::write(dir.join(name), r#"{"start":"00:00:00","text":"Hello"}"#).unwrap();
+        }
+        let mut zip = zip::ZipWriter::new(std::fs::File::create(dir.join("audio.npz")).unwrap());
+        zip.start_file("encoder.npy", zip::write::SimpleFileOptions::default())
+            .unwrap();
+        zip.finish().unwrap();
+        let before = SpeechInputs::segment(root.path(), &dir);
+        let words = json!("Someone promised to call");
+        let proof = json!(SpeechInputs::receipt(&before.version().unwrap(), &words));
+        // Either label file, or both, leaves the earlier evidence provable.
+        let owner = solstone_core_speaker_id::owner_line_labels::owner_line_labels_path(&dir);
+        let labels = dir.join("talents/speaker_labels.json");
+        for written in [vec![&labels], vec![&owner], vec![&labels, &owner]] {
+            for path in &written {
+                std::fs::write(path, judged_suggestion().to_string()).unwrap();
+            }
+            let after = SpeechInputs::segment(root.path(), &dir);
+            assert_ne!(after.version(), before.version());
+            assert_eq!(after.unlabelled_version(), before.version());
+            assert!(after.admits(&words, Some(&proof)));
+            for path in &written {
+                std::fs::remove_file(path).unwrap();
+            }
+        }
+        // Words read while a label file stood are not provable without it.
+        std::fs::write(&labels, earlier_labels().to_string()).unwrap();
+        let labelled = SpeechInputs::segment(root.path(), &dir);
+        let named = json!(SpeechInputs::receipt(&labelled.version().unwrap(), &words));
+        std::fs::remove_file(&labels).unwrap();
+        assert!(!SpeechInputs::segment(root.path(), &dir).admits(&words, Some(&named)));
+        // A recording holding nothing but a label file has no earlier evidence.
+        std::fs::remove_file(dir.join("audio.jsonl")).unwrap();
+        std::fs::remove_file(dir.join("zoom_audio.jsonl")).unwrap();
+        std::fs::remove_file(dir.join("audio.npz")).unwrap();
+        std::fs::write(&labels, judged_suggestion().to_string()).unwrap();
+        let only = SpeechInputs::segment(root.path(), &dir);
+        assert!(only.version().is_some());
+        assert!(only.unlabelled.is_empty());
+    }
+
+    #[test]
+    fn words_that_heard_the_owner_before_labels_are_proved_only_with_the_labels() {
+        let root = tempfile::tempdir().unwrap();
+        let dir = recording(root.path(), "import.audio/090000_300", &earlier_labels());
+        let labels = dir.join("talents/speaker_labels.json");
+        std::fs::remove_file(&labels).unwrap();
+        let before = SpeechInputs::segment(root.path(), &dir);
+        let version = before.version().unwrap();
+        let summary = json!("You promised to call");
+        let sealed = |heard: bool| {
+            let mut receipts = Map::new();
+            receipts.insert(
+                "activity_summary".into(),
+                json!(SpeechInputs::receipt(&version, &summary)),
+            );
+            if heard {
+                receipts.insert(HEARD_OWNER.into(), json!(true));
+            }
+            json!({"activity_summary": summary, RECEIPT: receipts})
+                .as_object()
+                .unwrap()
+                .clone()
+        };
+        for heard in [false, true] {
+            assert!(before.admits_field(&sealed(heard), "activity_summary"));
+        }
+        std::fs::write(&labels, judged_suggestion().to_string()).unwrap();
+        let after = SpeechInputs::segment(root.path(), &dir);
+        assert!(after.admits_field(&sealed(false), "activity_summary"));
+        // Attribution may now say the owner did not say it.
+        let heard = sealed(true);
+        assert!(!after.admits_field(&heard, "activity_summary"));
+        let receipts = heard[RECEIPT].as_object().unwrap();
+        assert_eq!(
+            after.reseal(
+                &summary,
+                &receipts["activity_summary"],
+                &json!("Promised to call"),
+                receipts
+            ),
+            None
+        );
+    }
+
+    #[test]
+    fn an_activity_story_written_before_any_recording_was_named_keeps_standing() {
+        let root = tempfile::tempdir().unwrap();
+        let unnamed = json!({"labels":[]});
+        let first = recording(root.path(), "phone/090000_300", &unnamed);
+        let second = recording(root.path(), "phone/090500_300", &unnamed);
+        for dir in [&first, &second] {
+            std::fs::remove_file(dir.join("talents/speaker_labels.json")).unwrap();
+        }
+        let row = stamped(
+            root.path(),
+            &meeting(&["090000_300", "090500_300"]),
+            "story",
+        );
+        for dir in [&first, &second] {
+            std::fs::write(
+                dir.join("talents/speaker_labels.json"),
+                judged_suggestion().to_string(),
+            )
+            .unwrap();
+        }
+        assert_eq!(shown(root.path(), "20261204", &row)["story"], row["story"]);
+        // Written while one of them already had a label file, it is held once
+        // the other is named: only all-unnamed evidence is provable later.
+        std::fs::remove_file(second.join("talents/speaker_labels.json")).unwrap();
+        let mixed = stamped(
+            root.path(),
+            &meeting(&["090000_300", "090500_300"]),
+            "story",
+        );
+        std::fs::write(
+            second.join("talents/speaker_labels.json"),
+            judged_suggestion().to_string(),
+        )
+        .unwrap();
+        assert!(!shown(root.path(), "20261204", &mixed).contains_key("story"));
     }
 
     #[cfg(unix)]

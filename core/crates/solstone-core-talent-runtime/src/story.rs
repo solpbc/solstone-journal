@@ -44,7 +44,7 @@ pub(crate) fn speech_inputs_for_config(
     let stream = config
         .get("stream")
         .and_then(Value::as_str)
-        .unwrap_or("default");
+        .unwrap_or(solstone_core_journal_io::DEFAULT_STREAM);
     let dir = solstone_core_segment::live_segment_dir(root, day, stream, key)?;
     Some(SpeechInputs::segment(root, &dir))
 }

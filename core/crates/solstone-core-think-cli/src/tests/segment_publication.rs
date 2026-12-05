@@ -1856,3 +1856,133 @@ fn write_sense_and_change_normalizes_subject_prefixes_across_all_outputs() {
         assert_eq!(saved_facets[1]["activity"], want_personal);
     }
 }
+
+#[test]
+fn a_normalized_sense_line_keeps_the_receipt_its_written_line_had() {
+    use serde_json::{Map, Value};
+    use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
+    let (_journal, context) = fixture_journal();
+    let segment = context.day_dir.join("phone/120000_60");
+    fs::create_dir_all(segment.join("talents")).unwrap();
+    fs::write(
+        segment.join("audio.jsonl"),
+        "{\"start\":\"00:00:01\",\"text\":\"The beds go in on Saturday.\",\"speaker\":1}\n",
+    )
+    .unwrap();
+    let inputs = || SpeechInputs::segment(&context.journal, &segment);
+    // Sense as its writer saves it: each field bound to the evidence it read.
+    let mut sense = serde_json::json!({"density":"active","content_type":"meeting",
+        "activity_summary":"The user is planning the garden beds",
+        "facets":[{"facet":"work","activity":"The user is planning the garden beds","level":"high"}],
+        "topics":["garden"]})
+    .as_object()
+    .unwrap()
+    .clone();
+    let version = inputs().version().unwrap();
+    let receipts: Map<String, Value> = sense
+        .iter()
+        .map(|(k, v)| (k.clone(), Value::String(SpeechInputs::receipt(&version, v))))
+        .collect();
+    sense.insert(RECEIPT.into(), Value::Object(receipts.clone()));
+    let mut log = RunLogWriter::open(&context.journal, DAY, "segment");
+    write_sense_and_change(
+        &context,
+        &mut log,
+        "120000_60",
+        Some("phone"),
+        &segment,
+        &sense,
+    )
+    .unwrap();
+    let saved = || -> Map<String, Value> {
+        serde_json::from_slice(&fs::read(segment.join("talents/sense.json")).unwrap()).unwrap()
+    };
+    let published = saved();
+    assert_ne!(published["activity_summary"], sense["activity_summary"]);
+    assert_ne!(published["facets"], sense["facets"]);
+    for field in ["activity_summary", "facets", "topics"] {
+        assert!(inputs().admits_field(&published, field), "{field}");
+    }
+    // Attribution naming someone later leaves the lines Sense wrote standing.
+    fs::write(
+        segment.join("talents/speaker_labels.json"),
+        serde_json::json!({"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,
+            "candidate":"Ada","confidence":"medium","method":"acoustic","attribution_policy":2}]})
+        .to_string(),
+    )
+    .unwrap();
+    for field in ["activity_summary", "facets", "topics"] {
+        assert!(
+            inputs().admits_field(&saved(), field),
+            "{field} after attribution"
+        );
+    }
+    // Attribution can label the recording before the pass publishes Sense; the
+    // rewrite then stays bound to what Sense read, not to the new labels.
+    fs::remove_file(segment.join("talents/speaker_labels.json")).unwrap();
+    let suggestion = |name: &str| {
+        serde_json::json!({"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,
+            "candidate":name,"confidence":"medium","method":"acoustic","attribution_policy":2}]})
+        .to_string()
+    };
+    fs::write(
+        segment.join("talents/speaker_labels.json"),
+        suggestion("Ada"),
+    )
+    .unwrap();
+    write_sense_and_change(
+        &context,
+        &mut log,
+        "120000_60",
+        Some("phone"),
+        &segment,
+        &sense,
+    )
+    .unwrap();
+    fs::write(
+        segment.join("talents/speaker_labels.json"),
+        suggestion("Grace"),
+    )
+    .unwrap();
+    for field in ["activity_summary", "facets"] {
+        assert!(
+            inputs().admits_field(&saved(), field),
+            "{field} after relabelling"
+        );
+    }
+    // The mark that Sense heard the owner before labels survives the rewrite.
+    let mut heard = sense.clone();
+    heard[RECEIPT].as_object_mut().unwrap().insert(
+        solstone_core_transcripts::derived_speech::HEARD_OWNER.into(),
+        Value::Bool(true),
+    );
+    write_sense_and_change(
+        &context,
+        &mut log,
+        "120000_60",
+        Some("phone"),
+        &segment,
+        &heard,
+    )
+    .unwrap();
+    assert_eq!(
+        saved()[RECEIPT][solstone_core_transcripts::derived_speech::HEARD_OWNER],
+        true
+    );
+    // A line whose receipt did not hold before the rewrite stays unproved after it.
+    let mut stale = sense.clone();
+    stale.insert(
+        RECEIPT.into(),
+        serde_json::json!({"activity_summary": SpeechInputs::receipt("other", &sense["activity_summary"])}),
+    );
+    write_sense_and_change(
+        &context,
+        &mut log,
+        "120000_60",
+        Some("phone"),
+        &segment,
+        &stale,
+    )
+    .unwrap();
+    assert!(!inputs().admits_field(&saved(), "activity_summary"));
+}

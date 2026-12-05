@@ -792,6 +792,9 @@ fn read_report(journal: &Path, path: &Path, sense: bool, facet: Option<&str>) ->
 }
 
 #[cfg(test)]
+mod sense_receipt_tests;
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use tempfile::TempDir;

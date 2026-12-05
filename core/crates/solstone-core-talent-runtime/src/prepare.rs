@@ -181,6 +181,7 @@ pub(crate) fn prepare_in(
     let sources = composed.get("sources").and_then(Value::as_object).cloned();
     let mut entry_sources = Vec::new();
     let mut topic_input_kinds = None;
+    let mut speech_heard_owner = false;
     let mut speech_generation = None;
     let mut speaker_count = None;
     let mut passage_digest = None;
@@ -215,6 +216,7 @@ pub(crate) fn prepare_in(
         entry_sources = loaded.sources;
         if name == "sense" {
             topic_input_kinds = loaded.input_kinds;
+            speech_heard_owner = loaded.heard_owner;
         }
         entry_layout = loaded.layout;
         if mode == PrepareMode::Preview
@@ -522,6 +524,7 @@ pub(crate) fn prepare_in(
     prepared.story_document = story_document;
     prepared.participation_floor = participation_floor;
     prepared.speech_generation = speech_generation;
+    prepared.speech_heard_owner = speech_heard_owner;
     prepared.topic_input_kinds = topic_input_kinds;
     prepared.log_generate_input = logs_talent_requests(&context.journal);
     // Work's message notes read the raw request, before any floor packet.

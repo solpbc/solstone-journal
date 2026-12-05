@@ -179,14 +179,14 @@ pub(crate) fn write_output_if_configured_cancellable(
                     serde_json::json!(kind_words(kinds)),
                 );
             }
-            use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
+            use solstone_core_transcripts::derived_speech::{HEARD_OWNER, RECEIPT, SpeechInputs};
             sense.remove(RECEIPT);
             if let Some(version) = &prepared.speech_generation
                 && current_sense_inputs
                     .as_ref()
                     .is_some_and(|v| v.voice_bearing())
             {
-                let fields: serde_json::Map<_, _> = sense
+                let mut fields: serde_json::Map<_, _> = sense
                     .iter()
                     .filter(|(key, _)| !key.starts_with('_'))
                     .map(|(key, value)| {
@@ -197,6 +197,9 @@ pub(crate) fn write_output_if_configured_cancellable(
                     })
                     .collect();
                 if !fields.is_empty() {
+                    if prepared.speech_heard_owner {
+                        fields.insert(HEARD_OWNER.into(), Value::Bool(true));
+                    }
                     sense.insert(RECEIPT.into(), Value::Object(fields));
                 }
             }
