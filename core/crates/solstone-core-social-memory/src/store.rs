@@ -708,7 +708,7 @@ mod tests {
             fs::create_dir_all(&dir).unwrap();
             fs::write(
                 dir.join("speaker_labels.json"),
-                r#"{"labels":[{"speaker":"guest","method":"acoustic","confidence":"medium"}]}"#,
+                r#"{"attribution_policy":2,"labels":[{"speaker":null,"candidate":"guest","method":"acoustic","confidence":"medium","attribution_policy":2}]}"#,
             )
             .unwrap();
         }

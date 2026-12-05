@@ -286,24 +286,67 @@ mod tests {
     }
 
     #[test]
-    fn prose_from_names_saved_before_the_policy_stays_until_an_old_suggestion_appears() {
+    fn prose_from_a_recording_saved_before_the_policy_keeps_its_standing_until_rejudged() {
         let root = tempfile::tempdir().unwrap();
         let dir = root.path().join("chronicle/20261204/watch/090000_300");
         std::fs::create_dir_all(dir.join("talents")).unwrap();
         let path = dir.join("talents/speaker_labels.json");
-        let mut rows = vec![
-            json!({"sentence_id":1,"speaker":"guest","method":"acoustic","confidence":"high"}),
-            json!({"sentence_id":2,"speaker":"owner","method":"owner_centroid","confidence":"low"}),
-        ];
-        std::fs::write(&path, json!({"labels":rows}).to_string()).unwrap();
         let old = json!("A guest promised to call");
-        assert!(SpeechInputs::segment(root.path(), &dir).admits(&old, None));
-        rows.push(
-            json!({"sentence_id":3,"speaker":"guest","method":"acoustic","confidence":"medium"}),
-        );
-        std::fs::write(&path, json!({"labels":rows}).to_string()).unwrap();
+        let mut activity = json!({"title":"Call with the guest","story":{"body":"A guest promised to call"},"participation":[{"source":"voice","name":"guest"}]}).as_object().unwrap().clone();
+        let earlier = json!({"labels":[
+            {"sentence_id":1,"speaker":"guest","method":"acoustic","confidence":"high"},
+            {"sentence_id":2,"speaker":"owner","method":"owner_centroid","confidence":"low"},
+            {"sentence_id":3,"speaker":"guest","method":"acoustic","confidence":"medium"},
+            {"sentence_id":4,"speaker":"guest","method":"structural_single_speaker","confidence":"high"},
+            {"sentence_id":5,"speaker":"guest","method":"acoustic","confidence":"high","acoustic_margin_declined":true}
+        ]});
+        std::fs::write(&path, earlier.to_string()).unwrap();
+        let kept = SpeechInputs::segment(root.path(), &dir);
+        assert!(!kept.legacy_risk());
+        assert!(kept.admits(&old, None));
+        let unchanged = activity.clone();
+        kept.project_activity(&mut activity);
+        assert_eq!(activity, unchanged);
+
+        // Once judged under the policy, a suggestion holds the old words.
+        std::fs::write(
+            &path,
+            json!({"attribution_policy":2,"labels":[
+                {"sentence_id":1,"speaker":null,"candidate":"guest","method":"acoustic","confidence":"medium","attribution_policy":2}
+            ]})
+            .to_string(),
+        )
+        .unwrap();
         let held = SpeechInputs::segment(root.path(), &dir);
         assert!(held.legacy_risk());
         assert!(!held.admits(&old, None));
+        held.project_activity(&mut activity);
+        assert!(!activity.contains_key("story"));
+        assert!(!activity.contains_key("title"));
+        assert_eq!(activity["participation"], json!([]));
+
+        let keyless =
+            json!({"sentence_id":1,"speaker":"guest","method":"acoustic","confidence":"medium"});
+        for (name, labels) in [
+            // A row restored without the field into a judged file.
+            (
+                "judged file",
+                json!({"attribution_policy":2,"labels":[keyless.clone()]}),
+            ),
+            // Other reasons to doubt an earlier file still hold its words.
+            (
+                "duplicate line",
+                json!({"labels":[keyless.clone(), keyless.clone()]}),
+            ),
+            (
+                "other source",
+                json!({"source":"audio","labels":[keyless.clone()]}),
+            ),
+        ] {
+            std::fs::write(&path, labels.to_string()).unwrap();
+            let held = SpeechInputs::segment(root.path(), &dir);
+            assert!(held.legacy_risk(), "{name}");
+            assert!(!held.admits(&old, None), "{name}");
+        }
     }
 }

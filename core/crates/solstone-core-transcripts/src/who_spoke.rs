@@ -390,6 +390,10 @@ pub(super) fn derivation_version(
                 let bad_policy = payload
                     .get("attribution_policy")
                     .is_some_and(|v| v.as_u64() != Some(2));
+                // Words generated from a recording no release has judged
+                // since the versioned policy keep their earlier standing
+                // until maintenance judges the recording again.
+                let earlier_file = payload.get("attribution_policy").is_none();
                 payload
                     .get("labels")
                     .and_then(Value::as_array)
@@ -407,14 +411,21 @@ pub(super) fn derivation_version(
                                 .get("sentence_id")
                                 .and_then(Value::as_i64)
                                 .is_some_and(|id| !coordinates.insert(id));
+                            let earlier_machine_row = earlier_file
+                                && row.get("attribution_policy").is_none()
+                                && !row
+                                    .get("method")
+                                    .and_then(Value::as_str)
+                                    .is_some_and(|m| m.starts_with("user_"));
                             duplicate
                                 || named
                                     && (mismatch
                                         || bad_policy
-                                        || solstone_core_speaker_id::attribution::matched_speaker(
-                                            row,
-                                        )
-                                        .is_none())
+                                        || !earlier_machine_row
+                                            && solstone_core_speaker_id::attribution::matched_speaker(
+                                                row,
+                                            )
+                                            .is_none())
                         })
                     })
             });

@@ -6491,7 +6491,7 @@ fn current_and_read_only_legacy_indexes_keep_only_supported_activity_chunks() {
         .len()
     };
     assert_eq!(find(), 2);
-    fs::write(&label, r#"{"labels":[{"sentence_id":1,"method":"acoustic","speaker":"quinn","confidence":"medium"}]}"#).unwrap();
+    fs::write(&label, r#"{"attribution_policy":2,"labels":[{"sentence_id":1,"method":"acoustic","speaker":null,"candidate":"quinn","confidence":"medium","attribution_policy":2}]}"#).unwrap();
     assert_eq!(find(), 1);
     // Reproduce an older index before any writable open. The read-only
     // reader may install compatibility views only in its own connection.

@@ -1589,7 +1589,7 @@ mod tests {
         let first_key = list(root).unwrap()[0].rkey.clone();
         let dir = root.join("chronicle/20261120/watch/090000_1800/talents");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("speaker_labels.json"),r#"{"labels":[{"sentence_id":1,"speaker":"quinn","confidence":"medium","method":"acoustic"}]}"#).unwrap();
+        std::fs::write(dir.join("speaker_labels.json"),r#"{"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,"candidate":"quinn","confidence":"medium","method":"acoustic","attribution_policy":2}]}"#).unwrap();
         sync_all_with(root, &session);
         let writes = server.take_writes();
         assert_eq!(writes.len(), 1);
