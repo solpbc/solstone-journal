@@ -197,7 +197,7 @@ Choose a provider in the journal's thinking app. The available paths have differ
 
 - **confidential processing**, if you would rather not run a provider yourself. It is off until you turn it on. While it is active, your journal verifies the service before material leaves; if it cannot verify the service, the material stays in your journal. See [what material reaches your AI provider](DATA-FLOW.md) for the full conditions and data flow.
 
-for the local path, your own endpoint, API-key providers, and confidential processing, see [what material reaches your AI provider](DATA-FLOW.md) for what leaves your device, where it goes, and under whose terms. for signing in with a ChatGPT plan (which sends requests directly from your journal to OpenAI using your sign-in rather than a developer API key), see [provider setup](docs/PROVIDERS.md) and OpenAI's terms for your ChatGPT plan.
+for what leaves your device, where it goes, and under whose terms across all of these options, see [what material reaches your AI provider](DATA-FLOW.md) (and [provider setup](docs/PROVIDERS.md) for configuration details).
 
 ## Install the solstone app on your devices
 

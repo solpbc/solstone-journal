@@ -14,11 +14,11 @@ if you configure your own compatible model endpoint instead, each model request 
 
 ## with a hosted provider (Google / OpenAI / Anthropic): only that task, only to them
 
-if you connect a hosted provider, each model request contains that task's prompt plus the context relevant to *that task*, which may include text or an image. the request goes directly from your machine to the provider's API, using **your own API key under your own provider account**.
+if you connect a hosted provider, each model request contains that task's prompt plus the context relevant to *that task*, which may include text or an image. the request goes directly from your machine to the provider's API, using **your own API key under your own provider account**, or, for OpenAI, **your own ChatGPT plan** (OAuth sign-in via **Continue with ChatGPT**).
 
 - it is per task, not a bulk upload. that might be a transcript, screen text, a screen frame, an image you share, or a rendered document page. an image file you import goes as a fresh copy of its pixels, scaled down if it is large. the metadata stored in the file, such as where and when a photo was taken and on what camera, is left out, and so is the file name. your whole journal is not sent.
 - it goes **straight from your machine to the provider**. the request does not pass through a sol pbc server. sol pbc is never in the middle and never sees the request, the content, or the response.
-- it uses **your key, your account**. you create the key in the provider's own developer console; solstone just stores it locally and uses it. the relationship is between you and the provider.
+- it uses **your own sign-in or key**. for API keys, you create the key in the provider's own developer console; for a ChatGPT plan, you sign in directly with OpenAI. in both cases your journal stores the credential locally and calls the provider's API directly (`api.openai.com` for both OpenAI options). the relationship is between you and the provider.
 
 ## what does not go to sol pbc automatically
 
@@ -34,17 +34,19 @@ this is not a setting you have to find and switch off: it's a covenant in sol pb
 
 ## what happens to it then is governed by *your* agreement with the provider
 
-this document describes the model requests. what a provider does after receiving one is governed by the agreement between you and that provider, on the account whose key you used. that is why your-key-your-account matters:
+this document describes the model requests. what a provider does after receiving one is governed by the agreement between you and that provider, on the account whose key or sign-in you used. that is why bringing your own credential matters:
 
 - with your own Anthropic key, the request is governed by **Anthropic's developer API terms** (the console key from `console.anthropic.com`), **not** the consumer `claude.ai` chat terms — and it's your account, so that boundary is yours to set, not ours.
-- with your own OpenAI key, it's the **OpenAI platform/API terms** (`platform.openai.com`), not the `chatgpt.com` consumer terms.
+- with your own OpenAI API key, it is governed by the **OpenAI platform/API terms** (`platform.openai.com`), not the `chatgpt.com` consumer terms.
+- with your own ChatGPT plan, it is governed by **OpenAI's terms and controls for your ChatGPT plan** (distinct from developer API-key terms, even though requests go to `api.openai.com`).
 - with Google, review the **Google AI / Gemini API terms** for the project and key you use; see the in-product note when you add a Gemini key.
 - with the bundled local model, none of this applies to model requests, because they stay on your machine.
 
-each provider states its own data-use and retention terms; because you bring your own key, those terms — and any controls the provider offers — are yours to read and set directly:
+each provider states its own data-use and retention terms; because you bring your own key or sign-in, those terms and any controls the provider offers are yours to read and set directly:
 
 - Anthropic (developer API): https://www.anthropic.com/legal/commercial-terms and https://privacy.anthropic.com
 - OpenAI (platform/API): https://openai.com/policies/row-terms-of-use and https://platform.openai.com/docs/guides/your-data
+- OpenAI (ChatGPT plan usage and settings): https://chatgpt.com/settings/usage
 - Google (Gemini API): https://ai.google.dev/gemini-api/terms
 
 solstone's job is to make the choice — and its consequences — legible. the choice itself is yours.

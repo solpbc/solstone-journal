@@ -23,7 +23,7 @@ Your journal is a folder of dated directories on a machine you choose. You can r
 - **imports.** Audio and images, documents, calendar files, conversation exports from ChatGPT, Claude and Gemini, Plaud devices, Apple Health and Oura body data, and archives from another journal.
 - **full-text search.** From the command line and from your agents: `solstone call journal search`.
 - **your agents, your choice.** Claude Code, Codex, Gemini CLI, or anything that runs a shell reads your journal through its solstone skill. The journal does not chat with you. Your agent does, grounded in your journal.
-- **local by default.** Transcription, speaker analysis and thinking run on your own machine unless you choose otherwise.
+- **local-first processing.** transcription and speaker analysis run on your own machine by default, and nothing leaves for thinking unless you connect your own model or turn on confidential processing. first-run setup preselects local thinking when your computer fits it comfortably; see [choosing a provider](INSTALL.md#choosing-a-provider).
 
 <img src="docs/static/screenshot-transcripts.png" alt="a speaker-attributed transcript in the journal's web interface" width="800">
 
@@ -83,7 +83,7 @@ On linux, check whether a computer is ready for the local models after the tree 
 solstone journal check   # gpu, memory, disk, and the bundled models: a one-shot readiness verdict
 ```
 
-The default local thinking model wants about 6 GB of GPU memory on linux or a 16 GB Apple Silicon mac. A machine below that bar still runs the journal; it brings its own provider key, or turns on confidential processing instead. On windows the local thinking model needs a compatible GPU; without one, the same two choices apply. See [choosing a provider](INSTALL.md#choosing-a-provider).
+the bundled local thinking model needs enough GPU memory on linux or windows, or unified memory on an apple silicon mac. a computer with tight headroom, below that bar, or without a supported GPU still runs the journal; first-run setup preselects your own model (your own ChatGPT plan, developer API key, or OpenAI-compatible endpoint), or you can turn on confidential processing or choose later. when the check confirms the minimum bar, local thinking stays selectable. see [choosing a provider](INSTALL.md#choosing-a-provider).
 
 ## The solstone command
 
@@ -142,8 +142,8 @@ What an agent gets back is structured and citable. This is `solstone call entiti
 
 Text and image completions use Generate, the journal's completion boundary. Transcription has its own model path. You choose where the processing runs:
 
-1. **Local, the default.** Transcription (Parakeet), speaker analysis, screen description and the thinking model (Qwen, fetched when you choose local) run on your own machine. Nothing leaves.
-2. **Your own provider key.** Google, OpenAI, Anthropic, or any OpenAI-compatible endpoint you run yourself. The task's prompt, text and images go straight from your machine to that provider, under your key and your account. sol pbc is never in the path.
+1. **local (preselected when your computer fits it comfortably).** transcription (Parakeet), speaker analysis, screen description and the thinking model (Qwen, fetched when you choose local) run on your own machine. model requests stay on your device.
+2. **your own model.** sign in with your own ChatGPT plan (using **Continue with ChatGPT**), use your own developer API key for Google, OpenAI, or Anthropic, or point to any OpenAI-compatible endpoint you run yourself. each task's prompt, text and images go straight from your machine to that destination, under your own sign-in or key. sol pbc is never in the path.
 3. **Confidential processing, operated by sol pbc.** Off until you turn it on. While it is on, your journal verifies the service by attestation before anything leaves, and the work is done in memory and not retained.
 
 The plain-language account of each model path is [DATA-FLOW.md](DATA-FLOW.md). Optional sol pbc services disclose their connection and processing records when you enable them.
