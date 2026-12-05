@@ -110,6 +110,11 @@ call :phase compile
 echo === cargo check --locked --keep-going (every library and binary test target) ===
 cargo check --manifest-path core\Cargo.toml --locked --workspace --exclude solstone-core-speakers-analyze --exclude solstone-core-speakers-onnx --exclude solstone-core-vad-analyze --lib --bins --profile test --keep-going || exit /b 1
 
+call :phase prebuild
+set "JOURNAL_WIN_CI_BATCH_INDEX=core\target\win-ci-batch-index.json"
+del /q "%JOURNAL_WIN_CI_BATCH_INDEX%" >nul 2>&1
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\win-ci-batch.ps1 -Mode build -CmdPath scripts\win-ci.cmd -IndexPath "%JOURNAL_WIN_CI_BATCH_INDEX%" || exit /b 1
+
 echo === native restic owner-filename round trip ===
 call :run_exact_library "solstone-core-backup-runtime" "engine::copy_tests::real_restic_preserves_owner_names_and_excludes_operational_secrets" "full-tests" "ignored" || exit /b 1
 echo === cargo test --locked (portable archive owner filenames) ===
@@ -118,13 +123,12 @@ call :run_exact_integration "solstone-core-import-sources" "source_archive_contr
 
 call :phase portable
 echo === cargo test --locked (retention architecture contract) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-retention --test architecture || exit /b 1
+call :run_suite "solstone-core-retention" "test" "architecture" "" "" || exit /b 1
 echo === cargo build --locked (portable journal substrate and CI runner) ===
-cargo build --manifest-path core\Cargo.toml --locked -p solstone-core-journal -p solstone-core-journal-config -p solstone-core-journal-io -p solstone-core-system -p solstone-core-win-owner-rail || exit /b 1
-cargo build --manifest-path core\Cargo.toml --locked -p solstone-core-repository-contracts --bin solstone-ci || exit /b 1
+cargo build --manifest-path core\Cargo.toml --locked -p solstone-core-journal -p solstone-core-journal-config -p solstone-core-journal-io -p solstone-core-system -p solstone-core-win-owner-rail -p solstone-core-repository-contracts -p solstone-core-vulkan-probe --lib --bin solstone-system-test-child --bin solstone-core-win-owner-rail --bin solstone-ci --bin solstone-core-vulkan-probe || exit /b 1
 call :run_exact_library "solstone-core-installed-payload" "pin::stock_fixture_tests::stock_minisign_package_and_malformed_comment_signatures" "test-fixture-pin" || exit /b 1
 echo === cargo test --locked (the Windows journal app) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-journal-app || exit /b 1
+call :run_suite "solstone-core-journal-app" "bin" "journal-app" "" "" || exit /b 1
 call :run_exact_binary "solstone-core-journal-app" "journal-app" "setup_receiver::native_tests::prepared_receiver_reads_real_resources_and_guards_launch" "full-tests" || exit /b 1
 call :run_exact_binary "solstone-core-journal-app" "journal-app" "setup_receiver::native_tests::prepared_receiver_refuses_real_directory_junctions" "full-tests" || exit /b 1
 call :run_exact_binary "solstone-core-journal-app" "journal-app" "update::package_admission::tests::production_metadata_and_namespace_duplicates" "full-tests" || exit /b 1
@@ -142,19 +146,19 @@ call :run_exact_binary "solstone-core-journal-app" "journal-app" "update::tests:
 call :run_exact_binary "solstone-core-journal-app" "journal-app" "update::tests::full_tests::non_plain_filename_does_not_delete_outside_packages_dir" "full-tests" || exit /b 1
 call :run_exact_binary "solstone-core-journal-app" "journal-app" "convey::tests::full_tests::a_slow_setup_answer_still_reaches_home" "full-tests" || exit /b 1
 echo === cargo test --locked (Windows local thinking runtime) ===
-cargo build --manifest-path core\Cargo.toml --locked -p solstone-core-vulkan-probe --bin solstone-core-vulkan-probe || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-vulkan-probe --bin solstone-core-vulkan-probe || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-callosum --lib --features full-tests windows_native_tests || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-system --lib --features full-tests provider_runtime || exit /b 1
+rem solstone-core-vulkan-probe built in the unified substrate cargo build above.
+call :run_suite "solstone-core-vulkan-probe" "bin" "solstone-core-vulkan-probe" "" "" || exit /b 1
+call :run_suite "solstone-core-callosum" "lib" "" "full-tests" "windows_native_tests" || exit /b 1
+call :run_suite "solstone-core-system" "lib" "" "full-tests" "provider_runtime" || exit /b 1
 echo === cargo test --locked (late material reaches an old or finished day) ===
 call :run_exact_library "solstone-core-think-cli" "planner::tests::discovery_reaches_old_segments_and_never_queues_their_day_first" || exit /b 1
 call :run_exact_library "solstone-core-think-cli" "planner::owner_ask_tests::an_experience_ask_is_ranked_and_started_until_its_own_story_is_current" "full-tests" || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-local --lib --features full-tests || exit /b 1
+call :run_suite "solstone-core-local" "lib" "" "full-tests" "" || exit /b 1
 call :run_exact_library "solstone-core-generate-wire" "confidential::tests::nvattest_directory_refuses_config_outside_an_installed_windows_package" || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-generate-wire --lib || exit /b 1
+call :run_suite "solstone-core-generate-wire" "lib" "" "" "" || exit /b 1
 echo === cargo test --locked (Windows portal installer Job ownership) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-convey-shell --lib --features full-tests thinking_install || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-convey-shell --lib --features full-tests thinking_install::windows::tests::native::windows_installer_job_receipt -- --exact --ignored --nocapture || exit /b 1
+call :run_suite "solstone-core-convey-shell" "lib" "" "full-tests" "thinking_install" || exit /b 1
+call :run_suite "solstone-core-convey-shell" "lib" "" "full-tests" "thinking_install::windows::tests::native::windows_installer_job_receipt --exact --ignored --nocapture" || exit /b 1
 echo === cargo test --locked (confidential processing is offered on Windows) ===
 call :run_exact_library "solstone-core-spp-ratls" "nvattest_authority::tests::only_a_platform_with_a_verifier_target_offers_confidential_processing" || exit /b 1
 call :run_exact_library "solstone-core-spp-ratls" "nvattest_authority::tests::no_shipped_platform_holds_its_owners_back" || exit /b 1
@@ -194,8 +198,8 @@ call :run_exact_integration "solstone-core-convey-shell" "thinking_runs_dom" "th
 call :run_exact_binary "solstone-core" "solstone-core" "install_provider::tests::local_unavailable_readiness_refuses_without_executor" "full-tests" || exit /b 1
 call :run_exact_binary "solstone-core" "solstone-core" "install_provider::tests::local_refusal_reports_persistence_failure" "full-tests" || exit /b 1
 echo === cargo test --locked (Windows paired-device door listens on this computer by default) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-convey-shell --lib --features full-tests local_network || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-convey-shell --lib --features full-tests windows_firewall || exit /b 1
+call :run_suite "solstone-core-convey-shell" "lib" "" "full-tests" "local_network" || exit /b 1
+call :run_suite "solstone-core-convey-shell" "lib" "" "full-tests" "windows_firewall" || exit /b 1
 :: solstone-core legs build with the features every shipped journal carries
 :: (core\distribution\shipped-core-features.txt), so they test what owners run
 :: and share one dependency build with the agent-connector build below.
@@ -213,7 +217,7 @@ echo === cargo test --locked (Windows installer process identity) ===
 cargo test --manifest-path core\Cargo.toml --locked -p solstone-core --bin solstone-core --features full-tests,journal-mcp-endpoint install_provider::tests::local_install_reaches_existing_lease_with_current_process_identity -- --exact --nocapture || exit /b 1
 
 echo === cargo test --locked (portable journal config substrate) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-journal-config --lib || exit /b 1
+call :run_suite "solstone-core-journal-config" "lib" "" "" "" || exit /b 1
 echo === cargo test --locked (credential-bound publication and lease controls) ===
 call :run_exact_library "solstone-core-journal-io" "whole_journal_restore::windows_tests::admitted_use_and_drain_share_the_canonical_windows_key" "full-tests" || exit /b 1
 echo === cargo test --locked (a restore during setup on the recorded path) ===
@@ -292,9 +296,9 @@ del /q "%JOURNAL_WIN_CI_ORDINARY_OWNER_LOG%" >nul 2>&1
 set "JOURNAL_WIN_CI_ORDINARY_OWNER_EVIDENCE=passed"
 
 echo === cargo test --locked (journal-io library) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-journal-io --lib || exit /b 1
+call :run_suite "solstone-core-journal-io" "lib" "" "" "" || exit /b 1
 echo === cargo test --locked (offload library with filesystem contracts) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-offload --lib --features full-tests -- --test-threads=1 || exit /b 1
+call :run_suite "solstone-core-offload" "lib" "" "full-tests" "--test-threads=1" || exit /b 1
 echo === abandoned offload stage and recorded restore recovery ===
 call :run_exact_library "solstone-core-journal-io" "media::activity_carrier::tests::abandoned_stage_retirement_removes_only_empty_or_its_download" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-retention" "restore_intent::abandoned::windows_tests::unpublished_recorded_restore_releases_stage_and_intent_on_windows" "full-tests" || exit /b 1
@@ -304,17 +308,17 @@ echo === checking required journal portability tests ===
 call :require_journal_test tests::config_strip_matches_python_control_whitespace || exit /b 1
 call :require_journal_test tests::ensure_journal_dir_reports_non_directory_parent || exit /b 1
 echo === cargo test --locked (journal library) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-journal --lib || exit /b 1
+call :run_suite "solstone-core-journal" "lib" "" "" "" || exit /b 1
 echo === cargo test --locked (ingest resolve: the write path paired apps upload through) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-ingest-resolve --lib || exit /b 1
+call :run_suite "solstone-core-ingest-resolve" "lib" "" "" "" || exit /b 1
 echo === cargo test --locked (import preview never inherits parent admission) ===
 call :run_exact_library solstone-core-import-web preview::tests::a_preview_child_does_not_receive_its_parents_launch_admission full-tests || exit /b 1
 echo === cargo test --locked (PDF import worker: signed-package resolution and argv) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-import-sources --lib document::windows_worker || exit /b 1
+call :run_suite "solstone-core-import-sources" "lib" "" "" "document::windows_worker" || exit /b 1
 echo === cargo test --locked (imported files keep their source time: documents and images) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-import-sources --lib shared::windows_set_times_tests || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-import-sources --lib image::tests::an_imported_image_keeps_its_bytes_and_source_time || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-import-sources --test source_document_contracts document::ac8_document_preserves_owner_source_and_installs_private_mtime_copy -- --exact || exit /b 1
+call :run_suite "solstone-core-import-sources" "lib" "" "" "shared::windows_set_times_tests" || exit /b 1
+call :run_suite "solstone-core-import-sources" "lib" "" "" "image::tests::an_imported_image_keeps_its_bytes_and_source_time" || exit /b 1
+call :run_suite "solstone-core-import-sources" "test" "source_document_contracts" "" "document::ac8_document_preserves_owner_source_and_installs_private_mtime_copy --exact" || exit /b 1
 call :run_exact_integration "solstone-core-import-sources" "source_document_contracts" "document::attached_note_import_keeps_drawings_with_one_document_across_replay_and_collision" || exit /b 1
 
 :: The agent connector: the journal binary with it compiled in, its audit
@@ -324,11 +328,11 @@ call :phase shipped-core
 echo === cargo build --locked (journal with the agent connector) ===
 cargo build --manifest-path core\Cargo.toml --locked -p solstone-core --bin solstone-core --features journal-mcp-endpoint || exit /b 1
 echo === cargo test --locked (agent connector audit record) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-mcp-audit --lib || exit /b 1
+call :run_suite "solstone-core-mcp-audit" "lib" "" "" "" || exit /b 1
 echo === cargo test --locked (agent connector routine suite) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-mcp-endpoint --lib -- --test-threads=1 || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-home --lib weekly || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-convey-shell --test source_link -- --test-threads=1 || exit /b 1
+call :run_suite "solstone-core-mcp-endpoint" "lib" "" "" "--test-threads=1" || exit /b 1
+call :run_suite "solstone-core-home" "lib" "" "" "weekly" || exit /b 1
+call :run_suite "solstone-core-convey-shell" "test" "source_link" "" "--test-threads=1" || exit /b 1
 call :run_exact_integration "solstone-core-convey-shell" "source_link" "weekly_reflection_source_links" || exit /b 1
 call :run_exact_library "solstone-core-mcp-endpoint" "tools::week::tests::whole_journal_grant_advertises_and_calls_get_week" || exit /b 1
 call :run_exact_library "solstone-core-mcp-endpoint" "tools::week::tests::memory_and_quote_leave_outs_are_independent" || exit /b 1
@@ -336,9 +340,9 @@ call :run_exact_library "solstone-core-mcp-endpoint" "tools::week::tests::naviga
 call :run_exact_library "solstone-core-callosum" "reader::tests::reported_zone_accepts_relative_journal_paths" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-callosum" "reader::tests::reported_zone_only_reads_bounded_regular_receipts" "full-tests" || exit /b 1
 echo === cargo test --locked (agent connector boundary suite) ===
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-mcp-endpoint --lib --features full-tests,test-hooks -- --test-threads=1 || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-segment --lib --features full-tests agent_memory_ -- --test-threads=1 || exit /b 1
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-journal-io --lib --features full-tests relative_tests -- --test-threads=1 || exit /b 1
+call :run_suite "solstone-core-mcp-endpoint" "lib" "" "full-tests,test-hooks" "--test-threads=1" || exit /b 1
+call :run_suite "solstone-core-segment" "lib" "" "full-tests" "agent_memory_ --test-threads=1" || exit /b 1
+call :run_suite "solstone-core-journal-io" "lib" "" "full-tests" "relative_tests --test-threads=1" || exit /b 1
 call :run_exact_library "solstone-core-journal-io" "locking::existing_read_lock_tests::existing_read_lock_creates_nothing_and_excludes_the_authority_writer" "full-tests,test-hooks" || exit /b 1
 call :run_exact_library "solstone-core-retention" "door::tests::segment_delete_waits_for_ordinary_and_nested_readers" "full-tests" || exit /b 1
 call :run_exact_library "solstone-core-retention" "door::tests::segment_delete_refuses_a_claim_that_appears_during_retry" "full-tests" || exit /b 1
@@ -347,7 +351,7 @@ cargo clippy --manifest-path core\Cargo.toml --locked -p solstone-core-retention
 echo JOURNAL_WIN_CI_MCP_ENDPOINT=executed/pass
 echo === cargo test --locked (journal doctor library, platform checks included) ===
 :: Every other leg compiles the doctor only as a dependency.
-cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-doctor --lib --features full-tests || exit /b 1
+call :run_suite "solstone-core-doctor" "lib" "" "full-tests" "" || exit /b 1
 
 call :run_exact_library "solstone-core-system" "process::platform::launch_control::installed_task_controls::installed_entry_refuses_cross_variant_and_every_changed_action_field" || exit /b 1
 call :run_exact_library "solstone-core-system" "process::platform::launch_control::installed_task_controls::installed_wire_refuses_hosted_fields_unknown_variant_and_file_grants" || exit /b 1
@@ -410,11 +414,23 @@ exit /b 1
 :ordinary_owner_cleanup_failed
 goto :ordinary_owner_failed
 
+:run_suite
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\win-ci-batch.ps1 -Mode run -IndexPath "%JOURNAL_WIN_CI_BATCH_INDEX%" -Package "%~1" -Kind "%~2" -Target "%~3" -Features "%~4" -SuiteArgs "%~5"
+exit /b %ERRORLEVEL%
+
 :require_journal_test
 set "JOURNAL_WIN_CI_TEST=%~1"
 set "JOURNAL_WIN_CI_TEST_LOG=core\target\journal-win-ci-required-%RANDOM%%RANDOM%.log"
+if not defined JOURNAL_WIN_CI_BATCH_INDEX goto :require_journal_test_cargo
+if not exist "%JOURNAL_WIN_CI_BATCH_INDEX%" goto :require_journal_test_cargo
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\win-ci-batch.ps1 -Mode run -IndexPath "%JOURNAL_WIN_CI_BATCH_INDEX%" -Package "solstone-core-journal" -Kind "lib" -ExactTest "%JOURNAL_WIN_CI_TEST%" -LogPath "%JOURNAL_WIN_CI_TEST_LOG%"
+set "JOURNAL_WIN_CI_TEST_EXIT=%ERRORLEVEL%"
+if "%JOURNAL_WIN_CI_TEST_EXIT%"=="86" goto :require_journal_test_cargo
+goto :require_journal_test_check
+:require_journal_test_cargo
 cargo test --manifest-path core\Cargo.toml --locked -p solstone-core-journal --lib -- --exact "%JOURNAL_WIN_CI_TEST%" --show-output > "%JOURNAL_WIN_CI_TEST_LOG%" 2>&1
 set "JOURNAL_WIN_CI_TEST_EXIT=%ERRORLEVEL%"
+:require_journal_test_check
 type "%JOURNAL_WIN_CI_TEST_LOG%"
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check-win-exact-result.ps1 -LogPath "%JOURNAL_WIN_CI_TEST_LOG%" -TestName "%JOURNAL_WIN_CI_TEST%" -TestExitCode %JOURNAL_WIN_CI_TEST_EXIT% || exit /b 1
 exit /b 0
@@ -428,9 +444,19 @@ set "JOURNAL_WIN_CI_EXACT_LOG=core\target\journal-win-ci-library-%RANDOM%%RANDOM
 set "JOURNAL_WIN_CI_EXACT_FEATURES="
 if not "%~3"=="" set "JOURNAL_WIN_CI_EXACT_FEATURES=--features %~3"
 set "JOURNAL_WIN_CI_EXACT_IGNORED="
+set "JOURNAL_WIN_CI_BATCH_IGNORED="
 if "%~4"=="ignored" set "JOURNAL_WIN_CI_EXACT_IGNORED=--ignored"
+if "%~4"=="ignored" set "JOURNAL_WIN_CI_BATCH_IGNORED=-Ignored"
+if not defined JOURNAL_WIN_CI_BATCH_INDEX goto :run_exact_library_cargo
+if not exist "%JOURNAL_WIN_CI_BATCH_INDEX%" goto :run_exact_library_cargo
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\win-ci-batch.ps1 -Mode run -IndexPath "%JOURNAL_WIN_CI_BATCH_INDEX%" -Package "%~1" -Kind "lib" -Features "%~3" -ExactTest "%~2" %JOURNAL_WIN_CI_BATCH_IGNORED% -LogPath "%JOURNAL_WIN_CI_EXACT_LOG%"
+set "JOURNAL_WIN_CI_EXACT_EXIT=%ERRORLEVEL%"
+if "%JOURNAL_WIN_CI_EXACT_EXIT%"=="86" goto :run_exact_library_cargo
+goto :run_exact_library_check
+:run_exact_library_cargo
 cargo test --manifest-path core\Cargo.toml --locked -p "%~1" --lib %JOURNAL_WIN_CI_EXACT_FEATURES% -- --exact "%~2" %JOURNAL_WIN_CI_EXACT_IGNORED% --show-output > "%JOURNAL_WIN_CI_EXACT_LOG%" 2>&1
 set "JOURNAL_WIN_CI_EXACT_EXIT=%ERRORLEVEL%"
+:run_exact_library_check
 type "%JOURNAL_WIN_CI_EXACT_LOG%"
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check-win-exact-result.ps1 -LogPath "%JOURNAL_WIN_CI_EXACT_LOG%" -TestName "%~2" -TestExitCode %JOURNAL_WIN_CI_EXACT_EXIT% || exit /b 1
 exit /b 0
@@ -440,8 +466,16 @@ exit /b 0
 set "JOURNAL_WIN_CI_EXACT_LOG=core\target\journal-win-ci-integration-%RANDOM%%RANDOM%.log"
 set "JOURNAL_WIN_CI_EXACT_FEATURES="
 if not "%~4"=="" set "JOURNAL_WIN_CI_EXACT_FEATURES=--features %~4"
+if not defined JOURNAL_WIN_CI_BATCH_INDEX goto :run_exact_integration_cargo
+if not exist "%JOURNAL_WIN_CI_BATCH_INDEX%" goto :run_exact_integration_cargo
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\win-ci-batch.ps1 -Mode run -IndexPath "%JOURNAL_WIN_CI_BATCH_INDEX%" -Package "%~1" -Kind "test" -Target "%~2" -Features "%~4" -ExactTest "%~3" -LogPath "%JOURNAL_WIN_CI_EXACT_LOG%"
+set "JOURNAL_WIN_CI_EXACT_EXIT=%ERRORLEVEL%"
+if "%JOURNAL_WIN_CI_EXACT_EXIT%"=="86" goto :run_exact_integration_cargo
+goto :run_exact_integration_check
+:run_exact_integration_cargo
 cargo test --manifest-path core\Cargo.toml --locked -p "%~1" --test "%~2" %JOURNAL_WIN_CI_EXACT_FEATURES% -- --exact "%~3" --show-output > "%JOURNAL_WIN_CI_EXACT_LOG%" 2>&1
 set "JOURNAL_WIN_CI_EXACT_EXIT=%ERRORLEVEL%"
+:run_exact_integration_check
 type "%JOURNAL_WIN_CI_EXACT_LOG%"
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check-win-exact-result.ps1 -LogPath "%JOURNAL_WIN_CI_EXACT_LOG%" -TestName "%~3" -TestExitCode %JOURNAL_WIN_CI_EXACT_EXIT% || exit /b 1
 exit /b 0
@@ -449,8 +483,16 @@ exit /b 0
 
 :run_exact_binary
 set "JOURNAL_WIN_CI_EXACT_LOG=core\target\journal-win-ci-binary-%RANDOM%%RANDOM%.log"
+if not defined JOURNAL_WIN_CI_BATCH_INDEX goto :run_exact_binary_cargo
+if not exist "%JOURNAL_WIN_CI_BATCH_INDEX%" goto :run_exact_binary_cargo
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\win-ci-batch.ps1 -Mode run -IndexPath "%JOURNAL_WIN_CI_BATCH_INDEX%" -Package "%~1" -Kind "bin" -Target "%~2" -Features "%~4" -ExactTest "%~3" -LogPath "%JOURNAL_WIN_CI_EXACT_LOG%"
+set "JOURNAL_WIN_CI_EXACT_EXIT=%ERRORLEVEL%"
+if "%JOURNAL_WIN_CI_EXACT_EXIT%"=="86" goto :run_exact_binary_cargo
+goto :run_exact_binary_check
+:run_exact_binary_cargo
 cargo test --manifest-path core\Cargo.toml --locked -p "%~1" --bin "%~2" --features "%~4" -- --exact "%~3" --show-output > "%JOURNAL_WIN_CI_EXACT_LOG%" 2>&1
 set "JOURNAL_WIN_CI_EXACT_EXIT=%ERRORLEVEL%"
+:run_exact_binary_check
 type "%JOURNAL_WIN_CI_EXACT_LOG%"
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\check-win-exact-result.ps1 -LogPath "%JOURNAL_WIN_CI_EXACT_LOG%" -TestName "%~3" -TestExitCode %JOURNAL_WIN_CI_EXACT_EXIT% || exit /b 1
 exit /b 0
