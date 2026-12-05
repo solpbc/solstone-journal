@@ -98,6 +98,8 @@ struct AssertionClaims<'a> {
     acme_account_uri: Option<&'a str>,
     #[serde(skip_serializing_if = "Option::is_none")]
     acme_account_replace: Option<bool>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cnf_jkt: Option<&'a str>,
 }
 
 #[derive(Serialize)]
@@ -112,49 +114,53 @@ struct ServiceEnableClaims<'a> {
     exp: i64,
 }
 
+/// Compute the RFC 7638 SHA-256 JWK thumbprint (canonical unpadded base64url)
+/// for a raw 32-byte Ed25519 public key (`{"crv":"Ed25519","kty":"OKP","x":"<x>"}`).
+#[must_use]
+pub fn ed25519_jwk_thumbprint(public_key: &[u8; 32]) -> String {
+    let x = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(public_key);
+    let canonical = format!(r#"{{"crv":"Ed25519","kty":"OKP","x":"{x}"}}"#);
+    let hash = ring::digest::digest(&ring::digest::SHA256, canonical.as_bytes());
+    base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(hash.as_ref())
+}
+
 /// Sign a compact home-reach assertion with the committed CA private key.
 pub fn sign_home_reach_assertion(
     scope: &str,
     committed: &CommittedIdentity,
     wall_unix_seconds: i64,
 ) -> Result<HomeReachAssertion, HomeReachAssertionError> {
-    sign_home_reach_assertion_inner(scope, committed, wall_unix_seconds, None, None)
+    sign_home_reach_assertion_inner(scope, committed, wall_unix_seconds, None, None, None)
 }
 
-/// Sign a compact home-reach assertion that also carries the journal's ACME
-/// account URL as a signed claim, so the service can pin the address's CAA
-/// record to that account from the journal's own authenticated request.
-pub fn sign_home_reach_assertion_with_acme_account(
-    scope: &str,
+/// Sign a compact `mcp.bridge.register` home-reach assertion binding the
+/// journal's Ed25519 proof-of-possession public key (`cnf_jkt`, RFC 7638
+/// SHA-256 JWK thumbprint) and optional ACME account pin / replace claims.
+///
+/// `acme_account_replace: true` is emitted only when `acme_account_uri` is
+/// `Some` and `replace_acme_account` is `true`. Accepting a fixed `[u8; 32]`
+/// public key guarantees `cnf_jkt` is always a canonical 43-character unpadded
+/// base64url SHA-256 thumbprint.
+pub fn sign_mcp_bridge_assertion(
     committed: &CommittedIdentity,
     wall_unix_seconds: i64,
-    acme_account_uri: &str,
+    pop_public_key: &[u8; 32],
+    acme_account_uri: Option<&str>,
+    replace_acme_account: bool,
 ) -> Result<HomeReachAssertion, HomeReachAssertionError> {
+    let cnf_jkt = ed25519_jwk_thumbprint(pop_public_key);
+    let replace = if acme_account_uri.is_some() && replace_acme_account {
+        Some(true)
+    } else {
+        None
+    };
     sign_home_reach_assertion_inner(
-        scope,
+        "mcp.bridge.register",
         committed,
         wall_unix_seconds,
-        Some(acme_account_uri),
-        None,
-    )
-}
-
-/// Sign the account-URL assertion with the owner's request to move the
-/// address's pinned account to this one. The service swaps the pin only while
-/// it still holds the account it read, so a request that races another change
-/// is refused rather than applied.
-pub fn sign_home_reach_assertion_replacing_acme_account(
-    scope: &str,
-    committed: &CommittedIdentity,
-    wall_unix_seconds: i64,
-    acme_account_uri: &str,
-) -> Result<HomeReachAssertion, HomeReachAssertionError> {
-    sign_home_reach_assertion_inner(
-        scope,
-        committed,
-        wall_unix_seconds,
-        Some(acme_account_uri),
-        Some(true),
+        acme_account_uri,
+        replace,
+        Some(cnf_jkt.as_str()),
     )
 }
 
@@ -164,6 +170,7 @@ fn sign_home_reach_assertion_inner(
     wall_unix_seconds: i64,
     acme_account_uri: Option<&str>,
     acme_account_replace: Option<bool>,
+    cnf_jkt: Option<&str>,
 ) -> Result<HomeReachAssertion, HomeReachAssertionError> {
     let exp = wall_unix_seconds
         .checked_add(ASSERTION_LIFETIME_SECONDS)
@@ -188,6 +195,7 @@ fn sign_home_reach_assertion_inner(
         exp,
         acme_account_uri,
         acme_account_replace,
+        cnf_jkt,
     })
     .map_err(|_| HomeReachAssertionError::ClaimsJsonSerialization)?;
     let claims = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(&claims_bytes);
@@ -643,6 +651,17 @@ mod tests {
             .decode(claims_segment)
             .expect("claims decodes");
         let claims: serde_json::Value = serde_json::from_slice(&claims_bytes).expect("claims JSON");
+        let mut claim_keys: Vec<&str> = claims
+            .as_object()
+            .expect("claims object")
+            .keys()
+            .map(String::as_str)
+            .collect();
+        claim_keys.sort_unstable();
+        assert_eq!(
+            claim_keys,
+            ["aud", "exp", "iat", "instance_id", "iss", "scope"]
+        );
         assert_eq!(claims["iss"], format!("home:{}", committed.instance_id()));
         assert_eq!(claims["aud"], "solstone-reach");
         assert_eq!(claims["scope"], scope);
@@ -675,52 +694,169 @@ mod tests {
     }
 
     #[test]
-    fn the_acme_account_claim_is_signed_only_when_asked_for() {
+    fn ed25519_jwk_thumbprint_matches_rfc7638_vectors() {
+        let decode_key = |x: &str| -> [u8; 32] {
+            base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(x)
+                .expect("base64url key")
+                .try_into()
+                .expect("32-byte key")
+        };
+        let vectors = [
+            // RFC 8037 Appendix A.3 (exercises `_` in x and thumbprint).
+            (
+                "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo",
+                "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k",
+            ),
+            // Historical bridge fixture Ed25519 key.
+            (
+                "AsjOOYUMUDDGYVvf2a02SDEXab1H9W3Zvc4WXzymL4c",
+                "CZbYYt_dBktNcEfOmpeVoe3Q35dI7Dd65Ab4fQyHZ5I",
+            ),
+            // Fixed Ed25519 test key (exercises `-` in both x and thumbprint).
+            (
+                "WAnp_vbc7Fjw8uOw1n6YgKEZV-CDrOhYNcO2yPuva30",
+                "qfvIXA7k3YuuJsjtpSKNA2714HjzM-P52zw5bKl-S80",
+            ),
+        ];
+        for (x, expected) in vectors {
+            let key = decode_key(x);
+            let actual = ed25519_jwk_thumbprint(&key);
+            assert_eq!(actual, expected, "x={x}");
+            assert_eq!(actual.len(), 43);
+            assert!(!actual.contains('='));
+            let decoded = base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(&actual)
+                .expect("thumbprint decodes");
+            assert_eq!(decoded.len(), 32);
+            assert_eq!(
+                base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(decoded),
+                actual
+            );
+        }
+        assert_ne!(
+            ed25519_jwk_thumbprint(&decode_key(vectors[0].0)),
+            ed25519_jwk_thumbprint(&decode_key(vectors[1].0))
+        );
+    }
+
+    #[test]
+    fn mcp_bridge_assertion_signs_cnf_jkt_and_optional_acme_claims() {
         let temp = TempDir::new();
         let (committed, spki_der) = write_committed_fixture(temp.path());
         let wall = 1_700_000_000_i64;
-        let plain = sign_home_reach_assertion("mcp.bridge.register", &committed, wall)
-            .expect("plain signs");
-        let (_, plain_claims) = claims_of(&plain.compact);
-        let mut keys: Vec<&str> = plain_claims
-            .as_object()
-            .expect("object")
-            .keys()
-            .map(String::as_str)
-            .collect();
-        keys.sort_unstable();
-        assert_eq!(keys, ["aud", "exp", "iat", "instance_id", "iss", "scope"]);
-
+        let pop_key: [u8; 32] = base64::engine::general_purpose::URL_SAFE_NO_PAD
+            .decode("WAnp_vbc7Fjw8uOw1n6YgKEZV-CDrOhYNcO2yPuva30")
+            .expect("decode key")
+            .try_into()
+            .expect("32 bytes");
+        let expected_jkt = "qfvIXA7k3YuuJsjtpSKNA2714HjzM-P52zw5bKl-S80";
+        let other_jkt = "kPrK_qmxVWaYVA9wwBF6Iuo3vVzz7TxHCTwXBygrS4k";
         let uri = "https://acme-v02.api.letsencrypt.org/acme/acct/123456";
-        let with = sign_home_reach_assertion_with_acme_account(
-            "mcp.bridge.register",
-            &committed,
-            wall,
-            uri,
-        )
-        .expect("claim signs");
-        let (signing_input, claims) = claims_of(&with.compact);
-        assert_eq!(claims["acme_account_uri"], uri);
-        assert_eq!(claims.get("acme_account_replace"), None);
-        for key in ["aud", "exp", "iat", "instance_id", "iss", "scope"] {
-            assert_eq!(claims[key], plain_claims[key], "{key}");
-        }
-        assert!(verify_sig(&spki_der, &signing_input, &with.signature));
 
-        let replacing = sign_home_reach_assertion_replacing_acme_account(
-            "mcp.bridge.register",
-            &committed,
-            wall,
-            uri,
-        )
-        .expect("replace claim signs");
-        let (signing_input, claims) = claims_of(&replacing.compact);
-        assert_eq!(claims["acme_account_uri"], uri);
-        assert_eq!(claims["acme_account_replace"], true);
-        for key in ["aud", "exp", "iat", "instance_id", "iss", "scope"] {
-            assert_eq!(claims[key], plain_claims[key], "{key}");
+        let cases: &[(Option<&str>, bool, &[&str])] = &[
+            (
+                None,
+                false,
+                &[
+                    "aud",
+                    "cnf_jkt",
+                    "exp",
+                    "iat",
+                    "instance_id",
+                    "iss",
+                    "scope",
+                ],
+            ),
+            (
+                None,
+                true,
+                &[
+                    "aud",
+                    "cnf_jkt",
+                    "exp",
+                    "iat",
+                    "instance_id",
+                    "iss",
+                    "scope",
+                ],
+            ),
+            (
+                Some(uri),
+                false,
+                &[
+                    "acme_account_uri",
+                    "aud",
+                    "cnf_jkt",
+                    "exp",
+                    "iat",
+                    "instance_id",
+                    "iss",
+                    "scope",
+                ],
+            ),
+            (
+                Some(uri),
+                true,
+                &[
+                    "acme_account_replace",
+                    "acme_account_uri",
+                    "aud",
+                    "cnf_jkt",
+                    "exp",
+                    "iat",
+                    "instance_id",
+                    "iss",
+                    "scope",
+                ],
+            ),
+        ];
+
+        for &(account_uri, replace, expected_keys) in cases {
+            let signed =
+                sign_mcp_bridge_assertion(&committed, wall, &pop_key, account_uri, replace)
+                    .expect("mcp assertion signs");
+            let (signing_input, claims) = claims_of(&signed.compact);
+            let mut keys: Vec<&str> = claims
+                .as_object()
+                .expect("claims object")
+                .keys()
+                .map(String::as_str)
+                .collect();
+            keys.sort_unstable();
+            assert_eq!(keys, expected_keys, "uri={account_uri:?} replace={replace}");
+            assert_eq!(claims["scope"], "mcp.bridge.register");
+            assert_eq!(claims["iss"], format!("home:{}", committed.instance_id()));
+            assert_eq!(claims["aud"], "solstone-reach");
+            assert_eq!(claims["instance_id"], committed.instance_id());
+            assert_eq!(claims["iat"], wall);
+            assert_eq!(claims["exp"], wall + 240);
+            assert_eq!(claims["cnf_jkt"], expected_jkt);
+            assert_eq!(
+                claims
+                    .get("acme_account_uri")
+                    .and_then(serde_json::Value::as_str),
+                account_uri
+            );
+            if account_uri.is_some() && replace {
+                assert_eq!(claims["acme_account_replace"], true);
+            } else {
+                assert_eq!(claims.get("acme_account_replace"), None);
+            }
+            assert!(verify_sig(&spki_der, &signing_input, &signed.signature));
+
+            // Mutating cnf_jkt specifically to another valid 43-char thumbprint breaks the signature.
+            let header_segment = signed.compact.split('.').next().expect("header");
+            let mut tampered = claims.clone();
+            tampered["cnf_jkt"] = serde_json::Value::String(other_jkt.to_owned());
+            let tampered_segment = base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .encode(serde_json::to_vec(&tampered).expect("tampered JSON"));
+            assert!(!verify_sig(
+                &spki_der,
+                &format!("{header_segment}.{tampered_segment}"),
+                &signed.signature
+            ));
         }
-        assert!(verify_sig(&spki_der, &signing_input, &replacing.signature));
     }
 
     #[test]
@@ -729,13 +865,26 @@ mod tests {
         let (committed, _) = write_committed_fixture(temp.path());
         let (result, consumed) =
             run_with_home_reach_fault(HomeReachFaultPrimitive::SigningKeyLoad, || {
-                sign_home_reach_assertion("mcp.bridge.register", &committed, i64::MAX)
+                sign_home_reach_assertion("push.relay.enroll", &committed, i64::MAX)
             });
         assert_eq!(
             result.unwrap_err(),
             HomeReachAssertionError::ExpirationOverflow
         );
         assert!(!consumed, "overflow must fail before any checkpoint");
+
+        let (mcp_result, mcp_consumed) =
+            run_with_home_reach_fault(HomeReachFaultPrimitive::SigningKeyLoad, || {
+                sign_mcp_bridge_assertion(&committed, i64::MAX, &[0u8; 32], None, false)
+            });
+        assert_eq!(
+            mcp_result.unwrap_err(),
+            HomeReachAssertionError::ExpirationOverflow
+        );
+        assert!(
+            !mcp_consumed,
+            "mcp overflow must fail before any checkpoint"
+        );
     }
 
     #[test]
@@ -763,10 +912,16 @@ mod tests {
             ),
         ] {
             let (result, consumed) = run_with_home_reach_fault(primitive, || {
-                sign_home_reach_assertion("mcp.bridge.register", &committed, wall)
+                sign_home_reach_assertion("push.relay.enroll", &committed, wall)
             });
             assert_eq!(result.unwrap_err(), expected_err);
             assert!(consumed);
+
+            let (mcp_result, mcp_consumed) = run_with_home_reach_fault(primitive, || {
+                sign_mcp_bridge_assertion(&committed, wall, &[0u8; 32], None, false)
+            });
+            assert_eq!(mcp_result.unwrap_err(), expected_err);
+            assert!(mcp_consumed);
         }
     }
 

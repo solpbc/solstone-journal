@@ -92,30 +92,20 @@ fn build_account_registration_request_replacing(
     wall_unix_seconds: i64,
     replace_account: bool,
 ) -> Result<McpAccountRequest, McpAccountWireError> {
+    let pop_public_key: [u8; 32] = owner
+        .keypair
+        .public_key()
+        .as_ref()
+        .try_into()
+        .map_err(|_| McpAccountWireError::SigningKeyLoad)?;
     let acme_account_uri = owner.cached_acme_account_uri();
-    let assertion = match acme_account_uri.as_deref() {
-        Some(uri) if replace_account => {
-            solstone_core_sol_link::home_reach::sign_home_reach_assertion_replacing_acme_account(
-                "mcp.bridge.register",
-                &owner.committed,
-                wall_unix_seconds,
-                uri,
-            )
-        }
-        Some(uri) => {
-            solstone_core_sol_link::home_reach::sign_home_reach_assertion_with_acme_account(
-                "mcp.bridge.register",
-                &owner.committed,
-                wall_unix_seconds,
-                uri,
-            )
-        }
-        None => solstone_core_sol_link::home_reach::sign_home_reach_assertion(
-            "mcp.bridge.register",
-            &owner.committed,
-            wall_unix_seconds,
-        ),
-    }
+    let assertion = solstone_core_sol_link::home_reach::sign_mcp_bridge_assertion(
+        &owner.committed,
+        wall_unix_seconds,
+        &pop_public_key,
+        acme_account_uri.as_deref(),
+        replace_account,
+    )
     .map_err(|error| match error {
         solstone_core_sol_link::home_reach::HomeReachAssertionError::ExpirationOverflow => {
             McpAccountWireError::ExpirationOverflow
@@ -136,8 +126,7 @@ fn build_account_registration_request_replacing(
         }
     })?;
 
-    let pop_key = base64::engine::general_purpose::URL_SAFE_NO_PAD
-        .encode(owner.keypair.public_key().as_ref());
+    let pop_key = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(pop_public_key);
     let body = serialize_request(&RequestBody {
         instance_id: owner.committed.instance_id(),
         assertion: &assertion.compact,
@@ -2459,6 +2448,197 @@ mod tests {
     }
 
     #[test]
+    fn registration_binds_cnf_jkt_across_all_acme_combinations_and_renewal() {
+        const FIXED_POP_X: &str = "WAnp_vbc7Fjw8uOw1n6YgKEZV-CDrOhYNcO2yPuva30";
+        const FIXED_POP_CNF_JKT: &str = "qfvIXA7k3YuuJsjtpSKNA2714HjzM-P52zw5bKl-S80";
+        let uri = "https://acme-v02.api.letsencrypt.org/acme/acct/123456";
+        let wall = 1_700_000_000_i64;
+        let (_root, owner) = owner_with_pop(&fixed_pop_pkcs8());
+
+        let inspect = |request: &McpAccountRequest,
+                       expected_spki_der: &[u8],
+                       expected_claim_keys: &[&str]|
+         -> (serde_json::Value, serde_json::Value) {
+            let body: serde_json::Value =
+                serde_json::from_slice(request.body_bytes()).expect("request JSON");
+            assert_object_keys(&body, &["instance_id", "assertion", "ca_pubkey", "cnf_jwk"]);
+            assert!(body.get("cnf_jkt").is_none(), "never in the unsigned body");
+            let cnf_jwk = &body["cnf_jwk"];
+            assert_object_keys(cnf_jwk, &["kty", "crv", "x"]);
+            let x = cnf_jwk["x"].as_str().expect("x");
+            assert_canonical_base64url(x);
+
+            let assertion = body["assertion"].as_str().expect("assertion");
+            let (header_seg, claims_seg, sig_seg) = compact_parts(assertion);
+            let claims: serde_json::Value = serde_json::from_slice(
+                &base64::engine::general_purpose::URL_SAFE_NO_PAD
+                    .decode(claims_seg)
+                    .expect("claims bytes"),
+            )
+            .expect("claims JSON");
+            let sig = base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(sig_seg)
+                .expect("sig bytes");
+            assert!(signature_verifies(
+                expected_spki_der,
+                &format!("{header_seg}.{claims_seg}"),
+                &sig
+            ));
+            let mut keys: Vec<&str> = claims
+                .as_object()
+                .expect("claims object")
+                .keys()
+                .map(String::as_str)
+                .collect();
+            keys.sort_unstable();
+            assert_eq!(keys, expected_claim_keys);
+            let cnf_jkt = claims["cnf_jkt"].as_str().expect("cnf_jkt claim");
+            assert_eq!(cnf_jkt.len(), 43);
+            assert_canonical_base64url(cnf_jkt);
+            assert_eq!(cnf_jkt, independent_ed25519_jwk_thumbprint(x));
+            (claims, body)
+        };
+
+        let spki = owner.committed.ca().spki_der();
+        for replace in [false, true] {
+            let req = build_account_registration_request_replacing(&owner, wall, replace)
+                .expect("request without acme_account_uri");
+            let (claims, body) = inspect(
+                &req,
+                spki,
+                &[
+                    "aud",
+                    "cnf_jkt",
+                    "exp",
+                    "iat",
+                    "instance_id",
+                    "iss",
+                    "scope",
+                ],
+            );
+            assert_eq!(body["cnf_jwk"]["x"], FIXED_POP_X);
+            assert_eq!(claims["cnf_jkt"], FIXED_POP_CNF_JKT);
+            assert!(claims.get("acme_account_uri").is_none());
+            assert!(claims.get("acme_account_replace").is_none());
+        }
+
+        owner.set_acme_account_uri_for_test(uri);
+        let req_with_uri = build_account_registration_request_replacing(&owner, wall, false)
+            .expect("request with acme_account_uri");
+        let (claims_with_uri, _) = inspect(
+            &req_with_uri,
+            spki,
+            &[
+                "acme_account_uri",
+                "aud",
+                "cnf_jkt",
+                "exp",
+                "iat",
+                "instance_id",
+                "iss",
+                "scope",
+            ],
+        );
+        assert_eq!(claims_with_uri["cnf_jkt"], FIXED_POP_CNF_JKT);
+        assert_eq!(claims_with_uri["acme_account_uri"], uri);
+        assert!(claims_with_uri.get("acme_account_replace").is_none());
+
+        let req_replacing = build_account_registration_request_replacing(&owner, wall, true)
+            .expect("request replacing acme_account_uri");
+        let (claims_replacing, _) = inspect(
+            &req_replacing,
+            spki,
+            &[
+                "acme_account_replace",
+                "acme_account_uri",
+                "aud",
+                "cnf_jkt",
+                "exp",
+                "iat",
+                "instance_id",
+                "iss",
+                "scope",
+            ],
+        );
+        assert_eq!(claims_replacing["cnf_jkt"], FIXED_POP_CNF_JKT);
+        assert_eq!(claims_replacing["acme_account_uri"], uri);
+        assert_eq!(claims_replacing["acme_account_replace"], true);
+
+        let renewal = owner.renewal_owner();
+        let req_renewal =
+            build_account_registration_request(&renewal, wall + 60).expect("renewal request");
+        let (claims_renewal, _) = inspect(
+            &req_renewal,
+            spki,
+            &[
+                "acme_account_uri",
+                "aud",
+                "cnf_jkt",
+                "exp",
+                "iat",
+                "instance_id",
+                "iss",
+                "scope",
+            ],
+        );
+        assert_eq!(claims_renewal["cnf_jkt"], claims_with_uri["cnf_jkt"]);
+
+        let second_pop = Ed25519KeyPair::generate_pkcs8(&SystemRandom::new())
+            .expect("second PoP key")
+            .as_ref()
+            .to_vec();
+        let (_second_root, second_owner) = owner_with_pop(&second_pop);
+        let req_second =
+            build_account_registration_request(&second_owner, wall).expect("second owner request");
+        let (claims_second, _) = inspect(
+            &req_second,
+            second_owner.committed.ca().spki_der(),
+            &[
+                "aud",
+                "cnf_jkt",
+                "exp",
+                "iat",
+                "instance_id",
+                "iss",
+                "scope",
+            ],
+        );
+        assert_ne!(claims_second["cnf_jkt"], FIXED_POP_CNF_JKT);
+    }
+
+    // One-off fixture emitter for cross-repo interoperability tests at fixed clock 1_700_000_000.
+    // ECDSA uses SystemRandom and is not byte-stable across runs, so this stays #[ignore].
+    #[test]
+    #[ignore]
+    fn capture_mcp_bridge_cnf_jkt_fixture() {
+        let (_root, owner) = owner_with_pop(&fixed_pop_pkcs8());
+        let uri = "https://acme-v02.api.letsencrypt.org/acme/acct/123456";
+        owner.set_acme_account_uri_for_test(uri);
+        let wall = 1_700_000_000_i64;
+        let request =
+            build_account_registration_request_replacing(&owner, wall, false).expect("request");
+        let body: serde_json::Value =
+            serde_json::from_slice(request.body_bytes()).expect("request JSON");
+        let x = body["cnf_jwk"]["x"].as_str().expect("x");
+        let fixture = serde_json::json!({
+            "generator": "capture_mcp_bridge_cnf_jkt_fixture",
+            "clock_unix_seconds": wall,
+            "acme_account_uri": uri,
+            "expected_cnf_jkt": independent_ed25519_jwk_thumbprint(x),
+            "request": body,
+        });
+        let target = std::env::temp_dir().join("mcp-bridge-cnf-jkt-rust.json");
+        std::fs::write(
+            target,
+            format!(
+                "{}\n",
+                serde_json::to_string_pretty(&fixture).expect("fixture JSON")
+            ),
+        )
+        .expect("writes fixture");
+    }
+
+    #[test]
     fn account_service_refusals_map_to_their_holds_and_other_bodies_do_not() {
         let (_root, owner) = owner_with_pop(&fixed_pop_pkcs8());
         let clock = TestAccountClock::new(REGISTRATION_WALL_START);
@@ -2802,7 +2982,15 @@ mod tests {
         assert_eq!(header["typ"], "home-reach");
         assert_object_keys(
             &claims,
-            &["iss", "aud", "scope", "instance_id", "iat", "exp"],
+            &[
+                "iss",
+                "aud",
+                "scope",
+                "instance_id",
+                "iat",
+                "exp",
+                "cnf_jkt",
+            ],
         );
         assert_eq!(claims["iss"], format!("home:{expected_instance_id}"));
         assert_eq!(claims["aud"], "solstone-reach");
@@ -2810,6 +2998,10 @@ mod tests {
         assert_eq!(claims["instance_id"], expected_instance_id);
         assert_eq!(claims["iat"], expected_iat);
         assert_eq!(claims["exp"], expected_iat + 240);
+        let actual_jkt = claims["cnf_jkt"].as_str().expect("cnf_jkt");
+        assert_eq!(actual_jkt.len(), 43);
+        assert_canonical_base64url(actual_jkt);
+        assert_eq!(actual_jkt, independent_ed25519_jwk_thumbprint(actual_pop));
         assert_eq!(
             claims["exp"].as_i64().expect("exp") - claims["iat"].as_i64().expect("iat"),
             240
@@ -2819,6 +3011,12 @@ mod tests {
             &format!("{header_segment}.{claims_segment}"),
             &signature
         ));
+    }
+
+    fn independent_ed25519_jwk_thumbprint(x: &str) -> String {
+        let canonical = format!(r#"{{"crv":"Ed25519","kty":"OKP","x":"{x}"}}"#);
+        let digest = ring::digest::digest(&ring::digest::SHA256, canonical.as_bytes());
+        base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(digest.as_ref())
     }
 
     fn independent_ca_public_key_pem(spki_der: &[u8]) -> String {
@@ -4760,6 +4958,18 @@ mod tests {
         assert_eq!(body["instance_id"], owner.committed.instance_id());
         assert_eq!(body["cnf_jwk"]["kty"], "OKP");
         assert_eq!(body["cnf_jwk"]["crv"], "Ed25519");
+        assert!(body.get("cnf_jkt").is_none());
+        let (_, claims_seg, _) = compact_parts(body["assertion"].as_str().expect("assertion"));
+        let wire_claims: serde_json::Value = serde_json::from_slice(
+            &base64::engine::general_purpose::URL_SAFE_NO_PAD
+                .decode(claims_seg)
+                .expect("wire claims bytes"),
+        )
+        .expect("wire claims JSON");
+        assert_eq!(
+            wire_claims["cnf_jkt"],
+            independent_ed25519_jwk_thumbprint(body["cnf_jwk"]["x"].as_str().expect("x"))
+        );
     }
 
     #[test]
@@ -5289,7 +5499,7 @@ mod tests {
         owner.set_acme_account_uri_for_test(ACCOUNT_URI);
         let clock = TestAccountClock::new(REGISTRATION_WALL_START);
 
-        // No click: the account URL alone.
+        // No click: the account URL alone (plus signed cnf_jkt).
         let (result, claims) = attempt_with(
             &owner,
             &clock,
@@ -5298,6 +5508,10 @@ mod tests {
         result.expect("attempt succeeds");
         assert_eq!(claims["acme_account_uri"], ACCOUNT_URI);
         assert_eq!(claims.get("acme_account_replace"), None);
+        assert_eq!(
+            claims["cnf_jkt"],
+            "qfvIXA7k3YuuJsjtpSKNA2714HjzM-P52zw5bKl-S80"
+        );
         assert!(crate::sme_account_replace::read_notice(owner.journal_path()).is_none());
 
         // The click: the signed request carries it, the answer spends it, and
@@ -5311,6 +5525,10 @@ mod tests {
         result.expect("attempt succeeds");
         assert_eq!(claims["acme_account_uri"], ACCOUNT_URI);
         assert_eq!(claims["acme_account_replace"], true);
+        assert_eq!(
+            claims["cnf_jkt"],
+            "qfvIXA7k3YuuJsjtpSKNA2714HjzM-P52zw5bKl-S80"
+        );
         assert!(!click_pending(&owner));
         let notice = crate::sme_account_replace::read_notice(owner.journal_path()).expect("notice");
         assert_eq!(notice.address, "aaaqeaye.solstone.me");
