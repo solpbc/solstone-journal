@@ -8,12 +8,11 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use solstone_core_journal_config::{
-    MCP_ENDPOINT_LOOPBACK_PORT, McpEndpointCapability, mcp_endpoint_capability, read_journal_config,
+    McpEndpointCapability, mcp_endpoint_capability, read_journal_config,
 };
 use solstone_core_system::lifecycle::{
     HostedServiceParentRuntime, HostedServiceShutdownEvidence, ParentLossReason,
 };
-use tokio::net::TcpListener;
 use tokio::sync::{oneshot, watch};
 use tokio::task::JoinSet;
 
@@ -28,7 +27,7 @@ pub enum McpServiceError {
     Bootstrap,
     /// The account-authorized TLS tunnel could not be established.
     Tunnel,
-    /// The fixed loopback listener could not bind.
+    /// The hosted loopback listener could not bind.
     Bind,
     /// The listener ended unexpectedly.
     Listener,
@@ -228,7 +227,7 @@ async fn run_endpoint_topology(
     );
     let tls_config = mcp_endpoint_server_config(&tls);
     let resource_origin = format!("https://{}", tls.authorized_hostname());
-    let listener = TcpListener::bind(("127.0.0.1", MCP_ENDPOINT_LOOPBACK_PORT))
+    let (listener, listener_port) = crate::bridge_forwarder::bind_listener()
         .await
         .map_err(|_| McpServiceError::Bind)?;
 
@@ -285,6 +284,7 @@ async fn run_endpoint_topology(
             forwarder_owner,
             forwarder_tls,
             forwarder_session,
+            listener_port,
             &mut forwarder_shutdown,
         )
         .await

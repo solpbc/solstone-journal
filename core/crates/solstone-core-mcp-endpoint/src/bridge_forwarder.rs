@@ -1,25 +1,24 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Fixed journal-local forwarding for bridge-opened opaque byte streams.
+//! Journal-local forwarding for bridge-opened opaque byte streams.
 //!
-//! This module neither binds a port nor interprets the bytes it copies. Lane B
-//! owns the one loopback listener; this side owns the bounded bridge session
-//! and reconnect lifecycle only.
+//! Each activation binds one private loopback listener. Its forwarder keeps the
+//! assigned destination through every carrier generation.
 
+use std::net::Ipv4Addr;
 use std::path::Path;
 use std::sync::Arc;
 
 use ring::rand::{SecureRandom as _, SystemRandom};
-use solstone_core_journal_config::MCP_ENDPOINT_LOOPBACK_PORT;
-use tokio::net::TcpStream;
+use tokio::io::{AsyncRead, AsyncWrite};
+use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Semaphore, watch};
 use tokio::task::JoinSet;
 use tokio::time::{Duration, Instant, sleep, timeout, timeout_at};
 
 use crate::{
     McpBridgeCarrierError, McpBridgeSession, McpEndpointOwnerContext, McpEndpointTlsService,
-    McpPublicStream,
 };
 
 const PUBLIC_STREAM_TASK_LIMIT: usize = 255;
@@ -28,8 +27,10 @@ const COPY_BUFFER_BYTES: usize = 16 * 1024;
 const CONNECTED_BACKOFF_RESET_AFTER: Duration = Duration::from_secs(60);
 const FORWARDER_SHUTDOWN_BOUND: Duration = Duration::from_secs(2);
 
-fn loopback_target() -> std::net::SocketAddr {
-    std::net::SocketAddr::from(([127, 0, 0, 1], MCP_ENDPOINT_LOOPBACK_PORT))
+pub(crate) async fn bind_listener() -> std::io::Result<(TcpListener, u16)> {
+    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
+    let port = listener.local_addr()?.port();
+    Ok((listener, port))
 }
 
 /// Wait out one failed reconnect. A refusal the account service explains (a
@@ -63,6 +64,7 @@ async fn wait_after_failed_connect(
 /// Run one bridge generation at a time until the supervisor requests shutdown.
 pub(crate) async fn run(
     owner: &McpEndpointOwnerContext,
+    listener_port: u16,
     shutdown: &mut watch::Receiver<bool>,
 ) -> Result<(), McpBridgeCarrierError> {
     let mut backoff_cap_seconds = 1_u64;
@@ -87,7 +89,7 @@ pub(crate) async fn run(
             }
         };
         let connected_at = Instant::now();
-        let _ = forward_generation(session, shutdown).await;
+        let _ = forward_generation(session, listener_port, shutdown).await;
         if shutdown_requested(shutdown) {
             return Ok(());
         }
@@ -110,6 +112,7 @@ pub(crate) async fn run_bound_session(
     owner: McpEndpointOwnerContext,
     tls: Arc<McpEndpointTlsService>,
     initial_session: McpBridgeSession,
+    listener_port: u16,
     shutdown: &mut watch::Receiver<bool>,
 ) -> Result<(), McpBridgeCarrierError> {
     let mut backoff_cap_seconds = 1_u64;
@@ -145,7 +148,7 @@ pub(crate) async fn run_bound_session(
             }
         };
         let connected_at = Instant::now();
-        let _ = forward_generation(session, shutdown).await;
+        let _ = forward_generation(session, listener_port, shutdown).await;
         if shutdown_requested(shutdown) {
             return Ok(());
         }
@@ -159,6 +162,7 @@ pub(crate) async fn run_bound_session(
 
 async fn forward_generation(
     session: McpBridgeSession,
+    listener_port: u16,
     shutdown: &mut watch::Receiver<bool>,
 ) -> Result<(), McpBridgeCarrierError> {
     let permits = Arc::new(Semaphore::new(PUBLIC_STREAM_TASK_LIMIT));
@@ -185,7 +189,7 @@ async fn forward_generation(
                 let task_shutdown = generation_shutdown.clone();
                 tasks.spawn(async move {
                     let _permit = permit;
-                    forward_stream(stream, task_shutdown).await;
+                    forward_stream(stream, listener_port, task_shutdown).await;
                 });
             }
             joined = tasks.join_next(), if !tasks.is_empty() => {
@@ -199,13 +203,17 @@ async fn forward_generation(
     generation_result.and(session_result)
 }
 
-async fn forward_stream(mut public: McpPublicStream, mut shutdown: watch::Receiver<bool>) {
+async fn forward_stream(
+    mut public: impl AsyncRead + AsyncWrite + Unpin,
+    listener_port: u16,
+    mut shutdown: watch::Receiver<bool>,
+) {
     let loopback = tokio::select! {
         changed = shutdown.changed() => {
             let _ = changed;
             return;
         }
-        connected = timeout(LOOPBACK_CONNECT_TIMEOUT, TcpStream::connect(loopback_target())) => {
+        connected = timeout(LOOPBACK_CONNECT_TIMEOUT, TcpStream::connect((Ipv4Addr::LOCALHOST, listener_port))) => {
             match connected {
                 Ok(Ok(stream)) => stream,
                 Ok(Err(_)) | Err(_) => return,
@@ -273,11 +281,6 @@ fn shutdown_requested(shutdown: &watch::Receiver<bool>) -> bool {
 #[cfg(all(test, not(feature = "full-tests")))]
 mod tests {
     use super::*;
-
-    #[test]
-    fn loopback_target_is_the_one_lane_b_listener() {
-        assert_eq!(loopback_target(), "127.0.0.1:7658".parse().unwrap());
-    }
 
     #[test]
     fn jitter_caps_are_closed_and_never_zero() {
@@ -399,5 +402,46 @@ mod tests {
         send.send_replace(true);
         settle().await;
         assert!(task.is_finished());
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod socket_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn hosted_streams_use_their_own_bound_port() {
+        use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+
+        let (first, first_port) = bind_listener().await.unwrap();
+        let (second, second_port) = bind_listener().await.unwrap();
+        assert_ne!(first_port, second_port);
+        let (stop, shutdown) = watch::channel(false);
+        timeout(Duration::from_secs(5), async {
+            for (listener, port, tag) in [
+                (&first, first_port, 1),
+                (&second, second_port, 2),
+                (&first, first_port, 3),
+            ] {
+                assert_eq!(listener.local_addr().unwrap().ip(), Ipv4Addr::LOCALHOST);
+                let (mut caller, stream) = tokio::io::duplex(64);
+                let task = tokio::spawn(forward_stream(stream, port, shutdown.clone()));
+                let (mut server, _) = listener.accept().await.unwrap();
+                caller.write_u8(tag).await.unwrap();
+                assert_eq!(server.read_u8().await.unwrap(), tag);
+                server.write_u8(tag + 1).await.unwrap();
+                assert_eq!(caller.read_u8().await.unwrap(), tag + 1);
+                drop((caller, server));
+                task.await.unwrap();
+            }
+            let (mut caller, stream) = tokio::io::duplex(64);
+            let task = tokio::spawn(forward_stream(stream, second_port, shutdown));
+            let (_server, _) = second.accept().await.unwrap();
+            stop.send_replace(true);
+            task.await.unwrap();
+            assert_eq!(caller.read(&mut [0]).await.unwrap(), 0);
+        })
+        .await
+        .expect("streams reached the selected listener and stopped");
     }
 }

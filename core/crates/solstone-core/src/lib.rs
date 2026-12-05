@@ -48,16 +48,14 @@ mod mcp_endpoint_public_surface_tests {
         mcp_endpoint_server_config,
     };
     use solstone_core_indexer_query::{AdmittedCategory, ConnectionScope};
-    use solstone_core_journal_config::MCP_ENDPOINT_LOOPBACK_PORT;
 
     #[test]
-    fn lane_b_can_consume_the_one_root_tls_and_port_seam() {
+    fn hosted_endpoint_can_consume_the_root_tls_service() {
         fn consume(service: &McpEndpointTlsService) -> Arc<rustls::ServerConfig> {
             mcp_endpoint_server_config(service)
         }
 
         let _ = consume;
-        assert_eq!(MCP_ENDPOINT_LOOPBACK_PORT, 7658);
     }
 
     #[test]

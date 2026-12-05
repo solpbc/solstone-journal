@@ -247,7 +247,7 @@ code is for.
 |------|--------------------------|---------|
 | `local` | `http://127.0.0.1:7659/mcp`, loopback only | on |
 | `lan` | `https://<address>:7660/mcp` on each private address the journal holds: 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16, 100.64.0.0/10 on a VPN interface, and fc00::/7 | off |
-| `solstone.me` | the owner-authorized bridge, which carries remote agent traffic to the listener on `127.0.0.1:7658` | off |
+| `solstone.me` | the owner-authorized bridge, which carries remote agent traffic to a private loopback listener | off |
 | `hostname` | `https://<hostname>/mcp` on an owner-operated domain (`mcp_endpoint.byo_hostname`) | off |
 
 The supervisor runs the `mcp_local_door` service, which hosts the local, LAN
@@ -287,12 +287,10 @@ journal-config commit [--journal PATH] --expect sha256:<value returned by
 read>`. Use `--expect absent` when creating an absent configuration file. Set
 `mcp_endpoint.enabled` to `false` (or remove the block) to disable the runtime
 capability. A build that omits `journal-mcp-endpoint` also cannot start the
-endpoint. The supervisor reads this capability when it constructs its hosted
-process inventory and does not re-evaluate it on each tick; restart the
-supervisor after changing it to enable or disable the endpoint.
+endpoint. The hosted endpoint process monitors this setting while it runs.
 
-When both gates are satisfied, the listener is fixed at `127.0.0.1:7658`; the
-address and port are not configurable. The local, LAN and hostname doors do not
+When the endpoint starts, the OS assigns its listener a port on `127.0.0.1`.
+The bridge forwards to that port for the lifetime of the listener. The local, LAN and hostname doors do not
 read this capability.
 
 ### Tokens and status
@@ -322,7 +320,7 @@ The Streamable HTTP target is `/mcp` at every door. An agent on the same
 computer uses the local door, `http://127.0.0.1:7659/mcp`. An agent on the
 same private network uses the LAN door.
 
-The `127.0.0.1:7658` listener behind `solstone.me` is not a drop-in HTTPS URL.
+Remote agents use the public `solstone.me` URL.
 TLS there requires the owner-authorized hostname as both the TLS server name
 (SNI) and the certificate-validation name, and a client that sends `127.0.0.1`,
 `localhost`, or no SNI will not complete the handshake. That hostname is not
@@ -339,7 +337,7 @@ For an owner-operated custom domain (`mcp_endpoint.byo_hostname`), TLS
 terminates directly inside the journal process using automated ACME issuance
 over the `tls-alpn-01` challenge. Raw public TCP forwarding targets
 `<journal>/mcp-endpoint/byo/ingress.sock` on macOS and Linux, and the loopback
-address `127.0.0.1:7661` on Windows, never `127.0.0.1:7658`. The process that
+address `127.0.0.1:7661` on Windows. The process that
 copies those bytes can read them. On Windows the agents app applies a hostname
 change through the door's next state update rather than a cutover socket.
 Clients connect to `https://<hostname>/mcp`.

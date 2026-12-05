@@ -49,9 +49,6 @@ pub enum McpEndpointForceStagingRenewalError {
     ForceStagingRenewalRequiresStaging,
 }
 
-/// Loopback port reserved for the journal-local MCP endpoint.
-pub const MCP_ENDPOINT_LOOPBACK_PORT: u16 = 7658;
-
 /// Loopback port reserved for the direct local agent door.
 pub const MCP_LOCAL_DOOR_PORT: u16 = 7659;
 

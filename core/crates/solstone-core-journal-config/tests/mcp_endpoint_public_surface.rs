@@ -3,8 +3,7 @@
 
 use serde_json::json;
 use solstone_core_journal_config::{
-    JournalConfigRead, MCP_ENDPOINT_LOOPBACK_PORT, McpEndpointCapability,
-    McpEndpointCapabilityError, mcp_endpoint_capability,
+    JournalConfigRead, McpEndpointCapability, McpEndpointCapabilityError, mcp_endpoint_capability,
 };
 
 fn read(config: serde_json::Value) -> JournalConfigRead {
@@ -35,6 +34,4 @@ fn public_mcp_endpoint_surface_is_exhaustive() {
         Ok(McpEndpointCapability::Enabled) => panic!("invalid configuration must fail"),
         Err(McpEndpointCapabilityError::EnabledMustBeBoolean) => {}
     }
-
-    assert_eq!(MCP_ENDPOINT_LOOPBACK_PORT, 7658u16);
 }
