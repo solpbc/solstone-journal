@@ -3171,6 +3171,18 @@ pub struct PreparedDocument {
 }
 
 impl PreparedDocument {
+    /// Title the document by what it belongs to instead of its file name. An
+    /// attached note keeps its own title.
+    pub fn retitle(&mut self, title: &str) {
+        let keep_rasters = match self.doc_model.body {
+            DocumentBody::Pdf { .. } => true,
+            DocumentBody::Extracted { .. } => false,
+            DocumentBody::AttachedNote(_) => return,
+        };
+        self.doc_model.title = title.to_owned();
+        self.transcript = self.doc_model.build_document(keep_rasters).into_text();
+    }
+
     pub fn extraction_complete(&self) -> bool {
         self.stats.unavailable_pages == 0 && self.stats.unavailable_descriptions == 0
     }

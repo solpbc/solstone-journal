@@ -25323,6 +25323,12 @@ m6a6f75726e616c2e77696e646f772e7374617475732e7265706f72742e6661696c6564 = status
 
 m6a6f75726e616c2e77696e646f772e7374617475732e7265706f72742e756e617661696c61626c65 = status report unavailable
 
+m6a6f75726e616c2e77696e646f772e73746f7265642e6174746163686d656e742e656e7472792e6e756d62657265642e617564696f = { $title } (recording { $index })
+
+m6a6f75726e616c2e77696e646f772e73746f7265642e6174746163686d656e742e656e7472792e6e756d62657265642e706466 = { $title } (PDF { $index })
+
+m6a6f75726e616c2e77696e646f772e73746f7265642e6174746163686d656e742e656e7472792e6e756d62657265642e766964656f = { $title } (video { $index })
+
 m6a6f75726e616c2e77696e646f772e73746f7265642e626f64792e73756d6d6172792e616374697669746965732e6e6f2e6661636574 = { $i18nCategory ->
     [one] 1 workout, night of sleep or mindfulness session isn't listed on the activities page, because that part of your journal has no facet.
    *[other] { $count } of the workouts, nights of sleep and mindfulness sessions aren't listed on the activities page, because those parts of your journal have no facet.

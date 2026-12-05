@@ -165,6 +165,8 @@ pub struct PlannedFile {
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PlannedBinary {
     pub file_name: String,
+    /// What the owner sees it called, when its file name is not that.
+    pub title: Option<String>,
     pub bytes: Vec<u8>,
     pub owner_timestamp: String,
 }
@@ -507,6 +509,7 @@ fn decide(
                 for image in note_images {
                     images.push(PlannedBinary {
                         file_name: image.file_name.clone(),
+                        title: None,
                         bytes: image.bytes.clone(),
                         owner_timestamp: owner_timestamp.clone(),
                     });
@@ -514,6 +517,7 @@ fn decide(
                 for pdf in note_pdfs {
                     pdfs.push(PlannedBinary {
                         file_name: pdf.file_name.clone(),
+                        title: None,
                         bytes: pdf.bytes.clone(),
                         owner_timestamp: owner_timestamp.clone(),
                     });

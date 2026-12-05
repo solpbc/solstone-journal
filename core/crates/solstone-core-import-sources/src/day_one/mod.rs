@@ -61,7 +61,7 @@ fn entry_photo_base_title(raw: &Value) -> Option<String> {
     let rich_lines = rich_text_lines(raw);
     crate::journal_photo_title::extract_prose_title(&rich_lines, true)
 }
-fn fallback_image_title_for_record(record: &Record) -> String {
+fn fallback_attachment_title_for_record(record: &Record) -> String {
     entry_photo_base_title(&record.raw).unwrap_or_else(|| {
         crate::journal_photo_title::untitled_photo_title(
             crate::journal_photo_title::day_one_source_key(),
@@ -721,20 +721,17 @@ pub fn link_recordings(records: &mut [Record], files: &mut [PlannedFile]) {
                     "/app/transcripts/{}?stream={}#{}/transcript",
                     placement.day, placement.stream, placement.segment
                 );
+                // Every kind is labelled by its entry, never by the export's
+                // generated member name. A record saved before attachments
+                // carried titles takes the entry-derived title.
                 let fallback_label;
-                let raw_label = if a.kind == "image" {
-                    if let Some(title) = a.title.as_deref().map(str::trim).filter(|s| !s.is_empty())
-                    {
-                        title
-                    } else {
-                        fallback_label = fallback_image_title_for_record(record);
-                        &fallback_label
-                    }
+                let raw_label = if let Some(title) =
+                    a.title.as_deref().map(str::trim).filter(|s| !s.is_empty())
+                {
+                    title
                 } else {
-                    Path::new(&a.member)
-                        .file_name()
-                        .and_then(|s| s.to_str())
-                        .unwrap_or(&a.kind)
+                    fallback_label = fallback_attachment_title_for_record(record);
+                    &fallback_label
                 };
                 let label = raw_label.replace(['[', ']', '\n', '\r'], " ");
                 let markdown = format!("[{label}]({link})");

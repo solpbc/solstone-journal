@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use super::archive::{Archive, verified_media};
+use crate::journal_photo_title::AttachmentKind;
 use jiff::Timestamp;
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -64,22 +65,25 @@ fn embedded(v: &Value, ids: &mut BTreeSet<String>) {
         _ => {}
     }
 }
-fn register_image_slot(
-    slot_by_key: &mut HashMap<String, usize>,
-    declared_slots: &mut Vec<Option<String>>,
-    key: &str,
-    caption: Option<String>,
-) -> usize {
-    if let Some(&existing) = slot_by_key.get(key) {
-        if declared_slots[existing].is_none() && caption.is_some() {
-            declared_slots[existing] = caption;
+/// One title slot per distinct attachment an entry declares, in entry order.
+#[derive(Default)]
+struct Slots {
+    by_key: HashMap<(AttachmentKind, String), usize>,
+    declared: Vec<(AttachmentKind, Option<String>)>,
+}
+impl Slots {
+    fn register(&mut self, kind: AttachmentKind, key: &str, caption: Option<String>) -> usize {
+        if let Some(&existing) = self.by_key.get(&(kind, key.to_owned())) {
+            if self.declared[existing].1.is_none() && caption.is_some() {
+                self.declared[existing].1 = caption;
+            }
+            return existing;
         }
-        return existing;
+        let idx = self.declared.len();
+        self.declared.push((kind, caption));
+        self.by_key.insert((kind, key.to_owned()), idx);
+        idx
     }
-    let idx = declared_slots.len();
-    declared_slots.push(caption);
-    slot_by_key.insert(key.to_owned(), idx);
-    idx
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -97,8 +101,7 @@ pub(super) fn inspect(
     let mut ids = BTreeSet::new();
     let rich = super::rich(v);
     embedded(&rich, &mut ids);
-    let mut slot_by_key: HashMap<String, usize> = HashMap::new();
-    let mut declared_slots: Vec<Option<String>> = Vec::new();
+    let mut slots = Slots::default();
     let mut asset_slots: Vec<Option<usize>> = Vec::new();
     for &field in FIELDS {
         for (raw_idx, item) in v[field].as_array().into_iter().flatten().enumerate() {
@@ -118,14 +121,18 @@ pub(super) fn inspect(
             let item_caption = item["caption"]
                 .as_str()
                 .and_then(|c| crate::journal_photo_title::extract_prose_title(c, true));
-            let photo_slot = (field == "photos").then(|| {
-                register_image_slot(
-                    &mut slot_by_key,
-                    &mut declared_slots,
-                    &slot_key,
-                    item_caption.clone(),
-                )
-            });
+            let category = match field {
+                "photos" => Some("image"),
+                "audios" => Some("audio"),
+                "videos" => Some("video"),
+                "pdfs" => Some("pdf"),
+                _ => None,
+            };
+            // A declared kind takes its slot before its bytes are found, so
+            // numbering stays stable across runs that miss a member.
+            let declared_slot = category
+                .and_then(AttachmentKind::from_media_kind)
+                .map(|kind| slots.register(kind, &slot_key, item_caption.clone()));
             let Some(candidates) = paths.get(&md5) else {
                 result.missing += 1;
                 continue;
@@ -159,13 +166,6 @@ pub(super) fn inspect(
                     continue;
                 }
             };
-            let category = match field {
-                "photos" => Some("image"),
-                "audios" => Some("audio"),
-                "videos" => Some("video"),
-                "pdfs" => Some("pdf"),
-                _ => None,
-            };
             if category.is_some_and(|expected| expected != kind) {
                 result.damaged += 1;
                 continue;
@@ -177,18 +177,10 @@ pub(super) fn inspect(
                 result.damaged += 1;
                 continue;
             };
-            let image_slot = if kind == "image" {
-                Some(photo_slot.unwrap_or_else(|| {
-                    register_image_slot(
-                        &mut slot_by_key,
-                        &mut declared_slots,
-                        &slot_key,
-                        item_caption,
-                    )
-                }))
-            } else {
-                None
-            };
+            let slot = declared_slot.or_else(|| {
+                AttachmentKind::from_media_kind(kind)
+                    .map(|kind| slots.register(kind, &slot_key, item_caption))
+            });
             result.assets.push(Asset {
                 member: path.clone(),
                 id: id.into(),
@@ -199,32 +191,60 @@ pub(super) fn inspect(
                 title: None,
                 placements: Vec::new(),
             });
-            asset_slots.push(image_slot);
+            asset_slots.push(slot);
         }
     }
-    if !declared_slots.is_empty() {
+    if !slots.declared.is_empty() {
         let untitled = crate::journal_photo_title::untitled_photo_title(
             crate::journal_photo_title::day_one_source_key(),
             entry_iso_date,
         );
-        let slot_bases: Vec<String> = declared_slots
+        let slot_bases: Vec<String> = slots
+            .declared
             .iter()
-            .map(|caption| {
+            .map(|(_, caption)| {
                 entry_base_title
                     .map(str::to_owned)
                     .or_else(|| caption.clone())
                     .unwrap_or_else(|| untitled.clone())
             })
             .collect();
+        // Attachments that would read the same are numbered, each in its own
+        // kind's words and counted within its kind. A photo is numbered only
+        // among photos, so its title is the same whatever else the entry holds;
+        // any other kind is numbered when it shares its base with anything.
         let mut base_counts: HashMap<&str, usize> = HashMap::new();
-        for base in &slot_bases {
+        let mut photo_base_counts: HashMap<&str, usize> = HashMap::new();
+        for (base, (kind, _)) in slot_bases.iter().zip(&slots.declared) {
             *base_counts.entry(base.as_str()).or_insert(0) += 1;
+            if *kind == AttachmentKind::Photo {
+                *photo_base_counts.entry(base.as_str()).or_insert(0) += 1;
+            }
         }
+        let mut seen: HashMap<AttachmentKind, usize> = HashMap::new();
+        let kind_index: Vec<usize> = slots
+            .declared
+            .iter()
+            .map(|(kind, _)| {
+                let n = seen.entry(*kind).or_insert(0);
+                *n += 1;
+                *n
+            })
+            .collect();
         for (asset, maybe_slot) in result.assets.iter_mut().zip(asset_slots) {
             if let Some(slot_idx) = maybe_slot {
                 let base = &slot_bases[slot_idx];
-                let final_title = if base_counts[base.as_str()] > 1 {
-                    crate::journal_photo_title::numbered_photo_title(base, slot_idx + 1)
+                let sharing = if slots.declared[slot_idx].0 == AttachmentKind::Photo {
+                    photo_base_counts[base.as_str()]
+                } else {
+                    base_counts[base.as_str()]
+                };
+                let final_title = if sharing > 1 {
+                    crate::journal_photo_title::numbered_attachment_title(
+                        slots.declared[slot_idx].0,
+                        base,
+                        kind_index[slot_idx],
+                    )
                 } else {
                     base.clone()
                 };

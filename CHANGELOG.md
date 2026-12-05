@@ -24,6 +24,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
 - with an updated solstone app, photos from your Photos library now show as that device's recent activity on home, as screenshots do. if one can't come in, home marks that device.
 - the import page on android and iphone development journals no longer has a Plaud row.
+- PDFs, audio recordings and videos you import from Day One exports now take their title from the entry they belong to, the way photos do, instead of the string of letters and numbers the export names them with. when two attachments in an entry would otherwise read the same, your journal adds a number to tell them apart. attachments already in your journal keep their existing titles.
 
 ### Fixed
 

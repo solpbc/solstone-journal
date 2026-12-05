@@ -1,0 +1,25 @@
+{
+  "description": "Numbered title for an imported PDF when an imported journal entry holds more than one attachment sharing the same base title.",
+  "context": "Line 1 heading of the PDF's document_transcript.md and its inline link label in an imported Day One entry's note when the entry includes several attachments that would otherwise read the same. 'PDF' names the kind of attachment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "index",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1df72fe78318a9fab49d39eb045eb71c83f416634934008a6e3235ac0338f773",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1405,18 +1405,30 @@ fn run_entry_journal(
                         solstone_core_import_sources::journal_photo_title::day_one_source_key(),
                         JournalPhotoStorage::Extract,
                     ),
-                    "pdf" => install_entry_pdfs(
-                        journal,
-                        &import_id,
-                        seams,
-                        &[evernote::PlannedBinary {
-                            file_name,
-                            bytes,
-                            owner_timestamp,
-                        }],
-                        &mut Vec::new(),
-                        container_policy.is_some(),
-                    ),
+                    "pdf" => {
+                        use solstone_core_import_sources::journal_photo_title as titles;
+                        // Never the export's generated file name.
+                        let title = match asset.title.as_deref().map(str::trim) {
+                            Some(title) if !title.is_empty() => title.to_owned(),
+                            _ => titles::untitled_photo_title(
+                                titles::day_one_source_key(),
+                                &when.strftime("%Y-%m-%d").to_string(),
+                            ),
+                        };
+                        install_entry_pdfs(
+                            journal,
+                            &import_id,
+                            seams,
+                            &[evernote::PlannedBinary {
+                                file_name,
+                                title: Some(title),
+                                bytes,
+                                owner_timestamp,
+                            }],
+                            &mut Vec::new(),
+                            container_policy.is_some(),
+                        )
+                    }
                     _ => {
                         let JournalAudio {
                             segments,
@@ -2642,6 +2654,11 @@ fn install_entry_pdfs(
         let mut prepared = document::prepare_document_import(&request, seams.pdf, seams.model);
         if !prepared.hard_failures.is_empty() {
             return Err(prepared.hard_failures.join("\n"));
+        }
+        if let Some(title) = &pdf.title {
+            for item in &mut prepared.items {
+                item.prepared.retitle(title);
+            }
         }
         if prepared.items.is_empty() {
             return Err(prepared

@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Entry-derived titles for photos imported from journals whose media assets
-//! are named by generated IDs (Apple Journal UUIDs, Day One MD5 hashes).
+//! Entry-derived titles for photos and other attachments imported from journals
+//! whose media assets are named by generated IDs (Apple Journal UUIDs, Day One
+//! MD5 hashes).
 //!
 //! Stored headings and inline link labels are rendered in canonical `ENGLISH`
 //! matching the other `journal.window.stored.image.*` transcript lines on disk.
@@ -72,10 +73,48 @@ pub fn untitled_photo_title(source_key: &str, iso_date: &str) -> String {
 /// Disambiguate multiple photos from the same entry that share a base title.
 #[must_use]
 pub fn numbered_photo_title(base: &str, index: usize) -> String {
+    numbered_attachment_title(AttachmentKind::Photo, base, index)
+}
+
+/// The kinds of attachment a journal entry can carry, each numbered in its own words.
+#[derive(Clone, Copy, Debug, Eq, Hash, Ord, PartialEq, PartialOrd)]
+pub enum AttachmentKind {
+    Photo,
+    Pdf,
+    Recording,
+    Video,
+}
+
+impl AttachmentKind {
+    /// The importer's media kind (`image`, `pdf`, `audio`, `video`); any other kind has none.
+    #[must_use]
+    pub fn from_media_kind(kind: &str) -> Option<Self> {
+        match kind {
+            "image" => Some(Self::Photo),
+            "pdf" => Some(Self::Pdf),
+            "audio" => Some(Self::Recording),
+            "video" => Some(Self::Video),
+            _ => None,
+        }
+    }
+
+    const fn numbered_key(self) -> &'static str {
+        match self {
+            Self::Photo => NUMBERED_ENTRY_KEY,
+            Self::Pdf => "journal.window.stored.attachment.entry.numbered.pdf",
+            Self::Recording => "journal.window.stored.attachment.entry.numbered.audio",
+            Self::Video => "journal.window.stored.attachment.entry.numbered.video",
+        }
+    }
+}
+
+/// Disambiguate attachments from the same entry that share a base title.
+#[must_use]
+pub fn numbered_attachment_title(kind: AttachmentKind, base: &str, index: usize) -> String {
     let idx = index.to_string();
     solstone_core_window_catalog::render(
         ENGLISH,
-        NUMBERED_ENTRY_KEY,
+        kind.numbered_key(),
         &[
             ("title", CatalogValue::String(base)),
             ("index", CatalogValue::String(&idx)),

@@ -22630,6 +22630,12 @@ journal.window.stored.image.entry.untitled = { $source } · { $date }
 
 journal.window.stored.image.entry.numbered = { $title } (photo { $index })
 
+journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index })
+
+journal.window.stored.attachment.entry.numbered.audio = { $title } (recording { $index })
+
+journal.window.stored.attachment.entry.numbered.video = { $title } (video { $index })
+
 journal.window.stored.event.all.day.single = **{ $date }** (all day)
 
 journal.window.stored.event.all.day.multi = { $quantity ->

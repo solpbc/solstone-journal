@@ -377,3 +377,203 @@ fn photo_slot_numbering_stays_stable_across_missing_and_unsupported_runs() {
     );
     assert!(!legacy.block.contains(MD5_A), "{}", legacy.block);
 }
+
+#[test]
+fn pdf_audio_and_video_attachments_are_titled_by_their_entry_never_their_md5() {
+    use crate::journal_photo_title::{
+        AttachmentKind, day_one_source_key, numbered_attachment_title, untitled_photo_title,
+    };
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path().join("journal");
+    let md5 = |bytes: &[u8]| format!("{:x}", md5::compute(bytes));
+    // Distinct bytes per member: the importer verifies each against its md5.
+    let blob = |name: &str| format!("bytes of {name}").into_bytes();
+    let names = [
+        ("p1", "png"),
+        ("p2", "png"),
+        ("pdf", "pdf"),
+        ("a1", "m4a"),
+        ("a2", "m4a"),
+        ("v1", "mp4"),
+        ("v2", "mp4"),
+        ("lone", "pdf"),
+        ("pair_photo", "png"),
+        ("pair_pdf", "pdf"),
+        ("only_photo", "png"),
+    ];
+    let digest: BTreeMap<&str, String> = names.iter().map(|(n, _)| (*n, md5(&blob(n)))).collect();
+    let folder = |ext: &str| match ext {
+        "png" => "photos",
+        "pdf" => "pdfs",
+        "m4a" => "audios",
+        _ => "videos",
+    };
+    let members: Vec<(String, Vec<u8>)> = names
+        .iter()
+        .map(|(n, ext)| (format!("{}/{}.{ext}", folder(ext), digest[n]), blob(n)))
+        .collect();
+    let item = |n: &str| json!({"identifier": n, "md5": digest[n], "date": "2025-02-01T12:00:00Z"});
+    let entries = json!([
+        {
+            "uuid": "00000000000000000000000000000020",
+            "creationDate": "2025-02-01T12:00:00Z",
+            "isPinned": false,
+            "title": "Canyon Trip",
+            "text": "Down to the river.",
+            "photos": [item("p1")],
+            "pdfs": [item("pdf")],
+            // The same recording referenced twice keeps one label.
+            "audios": [item("a1"), item("a2"), {"identifier": "a1again", "md5": digest["a1"], "date": "2025-02-01T12:00:00Z"}],
+            "videos": [item("v1"), item("v2")],
+            // A photo arriving after the other kinds registered.
+            "attachments": [item("p2")]
+        },
+        {
+            "uuid": "00000000000000000000000000000021",
+            "creationDate": "2025-02-02T12:00:00Z",
+            "isPinned": false,
+            "pdfs": [item("lone")]
+        },
+        {
+            "uuid": "00000000000000000000000000000022",
+            "creationDate": "2025-02-03T12:00:00Z",
+            "isPinned": false,
+            "title": "Harbor",
+            "text": "Boats.",
+            "photos": [item("pair_photo")],
+            "pdfs": [item("pair_pdf")]
+        },
+        {
+            "uuid": "00000000000000000000000000000023",
+            "creationDate": "2025-02-04T12:00:00Z",
+            "isPinned": false,
+            "title": "Garden",
+            "text": "Tomatoes.",
+            "photos": [item("only_photo")]
+        }
+    ]);
+    let media: Vec<(&str, &[u8])> = members
+        .iter()
+        .map(|(member, bytes)| (member.as_str(), bytes.as_slice()))
+        .collect();
+    let zip = export_with_media(tmp.path(), "mixed.zip", entries, &media);
+    let mut plan = inspect(&root, &zip, &Default::default());
+
+    // Every attachment gets a placement, so every one is linked from its note.
+    for record in &mut plan.updates {
+        for (n, asset) in record.assets.iter_mut().enumerate() {
+            asset.placements = vec![solstone_core_import::size::Recording {
+                day: record.day.clone(),
+                stream: format!("import.{}", asset.kind),
+                segment: format!("12000{n}_1"),
+            }];
+        }
+    }
+    link_recordings(&mut plan.updates, &mut plan.notes.files);
+    let record = |uuid: &str| plan.updates.iter().find(|r| r.uuid == uuid).unwrap();
+    let title = |uuid: &str, id: &str| -> String {
+        record(uuid)
+            .assets
+            .iter()
+            .find(|a| a.id == id)
+            .unwrap_or_else(|| panic!("{id} not planned"))
+            .title
+            .clone()
+            .unwrap()
+    };
+    let labels = |uuid: &str| -> Vec<String> {
+        let block = &record(uuid).block;
+        block
+            .match_indices("](/app/transcripts/")
+            .map(|(end, _)| block[block[..end].rfind('[').unwrap() + 1..end].to_owned())
+            .collect()
+    };
+    for uuid in [
+        "00000000000000000000000000000020",
+        "00000000000000000000000000000021",
+        "00000000000000000000000000000022",
+    ] {
+        let block = &record(uuid).block;
+        for hash in digest.values() {
+            assert!(!block.contains(hash.as_str()), "{block}");
+        }
+    }
+
+    // A mixed entry: one label per distinct attachment, each naming the entry,
+    // and the twice-referenced recording reads the same both times.
+    let mixed = "00000000000000000000000000000020";
+    let all = labels(mixed);
+    assert_eq!(all.len(), 8, "{all:?}");
+    assert!(all.iter().all(|l| l.contains("Canyon Trip")), "{all:?}");
+    let distinct: BTreeSet<_> = all.iter().collect();
+    assert_eq!(distinct.len(), 7, "{all:?}");
+    assert_eq!(title(mixed, "a1again"), title(mixed, "a1"));
+    // Each kind counts its own, and the same index reads differently per kind.
+    for (kind, ids) in [
+        (AttachmentKind::Photo, ["p1", "p2"]),
+        (AttachmentKind::Recording, ["a1", "a2"]),
+        (AttachmentKind::Video, ["v1", "v2"]),
+    ] {
+        for (n, id) in ids.iter().enumerate() {
+            assert_eq!(
+                title(mixed, id),
+                numbered_attachment_title(kind, "Canyon Trip", n + 1)
+            );
+        }
+    }
+    assert_eq!(
+        title(mixed, "pdf"),
+        numbered_attachment_title(AttachmentKind::Pdf, "Canyon Trip", 1)
+    );
+    let first: BTreeSet<_> = [
+        AttachmentKind::Photo,
+        AttachmentKind::Pdf,
+        AttachmentKind::Recording,
+        AttachmentKind::Video,
+    ]
+    .into_iter()
+    .map(|kind| numbered_attachment_title(kind, "Canyon Trip", 1))
+    .collect();
+    assert_eq!(first.len(), 4, "{first:?}");
+
+    // An untitled, textless entry's only PDF takes the source and date.
+    assert_eq!(
+        labels("00000000000000000000000000000021"),
+        [untitled_photo_title(day_one_source_key(), "2025-02-02")]
+    );
+    // One photo and one PDF in the same entry never read alike, and the photo
+    // keeps the title it has when it is alone.
+    let pair = labels("00000000000000000000000000000022");
+    assert_eq!(pair.len(), 2, "{pair:?}");
+    assert_ne!(pair[0], pair[1]);
+    assert!(pair.iter().all(|l| l.contains("Harbor")), "{pair:?}");
+    assert_eq!(
+        title("00000000000000000000000000000022", "pair_photo"),
+        "Harbor"
+    );
+    // A photo alone in its entry keeps the entry's title as it is.
+    assert_eq!(
+        title("00000000000000000000000000000023", "only_photo"),
+        "Garden"
+    );
+
+    // A record saved before attachments carried titles never links by md5.
+    let mut legacy = record("00000000000000000000000000000021").clone();
+    legacy.block =
+        "<!-- Day One legacy -->\n![](dayone-moment://lone)\n<!-- /Day One legacy h -->".into();
+    legacy.assets[0].title = None;
+    let mut files = vec![PlannedFile {
+        day: legacy.day.clone(),
+        segment: legacy.segment.clone(),
+        contents: legacy.block.clone(),
+        units: 1,
+        display_receipt: None,
+    }];
+    link_recordings(std::slice::from_mut(&mut legacy), &mut files);
+    assert!(
+        legacy.block.contains("](/app/transcripts/"),
+        "{}",
+        legacy.block
+    );
+    assert!(!legacy.block.contains(&digest["lone"]), "{}", legacy.block);
+}

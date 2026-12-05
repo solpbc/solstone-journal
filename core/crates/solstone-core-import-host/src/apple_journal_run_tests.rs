@@ -1360,3 +1360,125 @@ fn install_journal_images_empty_title_falls_back_to_source_and_date_never_id() {
         "E4A2F01B-1234-5678-90AB-CDEF12345678.png"
     );
 }
+
+#[test]
+fn day_one_pdf_and_recording_are_titled_by_their_entry_not_their_md5() {
+    use solstone_core_import_sources::document::{
+        PdfPage, PdfPayload, PdfWorker, PdfWorkerRequest, WorkerFailure,
+    };
+    struct TextPdf;
+    impl PdfWorker for TextPdf {
+        fn execute(&self, _request: &PdfWorkerRequest) -> Result<PdfPayload, WorkerFailure> {
+            Ok(PdfPayload {
+                schema: "sol-pdf/1".to_owned(),
+                page_count: 1,
+                pages: vec![PdfPage {
+                    index: 1,
+                    chars: 64,
+                    text: Some(
+                        "a page of text that is long enough to stand in the journal without a model"
+                            .to_owned(),
+                    ),
+                    ..PdfPage::default()
+                }],
+                ..PdfPayload::default()
+            })
+        }
+    }
+    const PDF: &[u8] = b"%PDF-1.4 note";
+    const PDF_MD5: &str = "d5c4275571fefdc8ef063247b9cca9eb";
+    const M4A: &[u8] = include_bytes!("../../../fixtures/allowlist_codec_corpus/alac.m4a");
+    const M4A_MD5: &str = "b86dec57f25d2087fee463a411ff8324";
+
+    let journal = tempfile::tempdir().unwrap();
+    let files = tempfile::tempdir().unwrap();
+    write_utc_zone(journal.path());
+    let archive = files.path().join("DayOneExport.zip");
+    let manifest = json!({"metadata": {"version": "1.0"}, "entries": [{
+        "uuid": "20000000000000000000000000000001",
+        "creationDate": "2025-03-01T12:00:00Z",
+        "isPinned": false,
+        "title": "Harbor Walk",
+        "text": "Boats in the fog.",
+        "pdfs": [{"identifier": "d", "md5": PDF_MD5, "date": "2025-03-01T12:00:00Z"}],
+        "audios": [{"identifier": "a", "md5": M4A_MD5, "date": "2025-03-01T12:05:00Z"}]
+    }]});
+    let pdf_member = format!("pdfs/{PDF_MD5}.pdf");
+    let m4a_member = format!("audios/{M4A_MD5}.m4a");
+    fs::write(
+        &archive,
+        build_stored_zip(&[
+            ("Journal.json", manifest.to_string().as_bytes()),
+            (&pdf_member, PDF),
+            (&m4a_member, M4A),
+        ]),
+    )
+    .unwrap();
+    let reindex = IndexScan {
+        journal: journal.path().to_owned(),
+    };
+    let seams = SourceSeams {
+        pdf: &TextPdf,
+        model: &NullDocumentModelClient,
+        image: &DescribedImage,
+        reindex: &reindex,
+    };
+    let dispatch = RegistryDispatch {
+        source: RegistrySource::DayOne,
+        media: archive.clone(),
+        timestamp: "20261204_150000".into(),
+        dry_run: false,
+        json: true,
+        force: false,
+        owner_timestamp: None,
+        fallback_timestamp: None,
+        facet: ImportFacet::Unattended,
+        listed_moves_shown: None,
+        bulk_selection: Default::default(),
+    };
+    let (run, _) = run_with_seams(dispatch, journal.path(), &seams);
+    assert_eq!(run.exit_code, 0, "{}", run.stderr);
+
+    // The PDF's page opens with its entry's title; where it came from still
+    // names the export's file.
+    let documents = journal.path().join("chronicle/20250301/import.document");
+    let segment = fs::read_dir(&documents)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .find(|path| path.join("document_transcript.md").is_file())
+        .unwrap_or_else(|| panic!("no document under {}", documents.display()));
+    let transcript = fs::read_to_string(segment.join("document_transcript.md")).unwrap();
+    let heading = transcript.lines().next().unwrap();
+    assert!(heading.starts_with("# "), "{transcript}");
+    assert!(heading.contains("Harbor Walk"), "{transcript}");
+    assert!(!transcript.contains(PDF_MD5), "{transcript}");
+    // Whether the original stays in the import's container or beside the
+    // page, the source name is the export member's name.
+    let source: serde_json::Value =
+        serde_json::from_slice(&fs::read(segment.join("document_source.json")).unwrap()).unwrap();
+    assert_eq!(source["source_name"], format!("{PDF_MD5}.pdf"));
+
+    // The note links the PDF and the recording by their entry, told apart,
+    // never by their file names.
+    let record: serde_json::Value = serde_json::from_slice(
+        &fs::read(
+            journal
+                .path()
+                .join("config/day-one-imports/entries/20000000000000000000000000000001.json"),
+        )
+        .unwrap(),
+    )
+    .unwrap();
+    let block = record["block"].as_str().unwrap();
+    let labels: Vec<&str> = block
+        .match_indices("](/app/transcripts/")
+        .map(|(end, _)| &block[block[..end].rfind('[').unwrap() + 1..end])
+        .collect();
+    assert_eq!(labels.len(), 2, "{block}");
+    assert_ne!(labels[0], labels[1], "{block}");
+    assert!(labels.iter().all(|l| l.contains("Harbor Walk")), "{block}");
+    assert!(
+        !block.contains(PDF_MD5) && !block.contains(M4A_MD5),
+        "{block}"
+    );
+}

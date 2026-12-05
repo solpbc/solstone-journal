@@ -1,0 +1,25 @@
+{
+  "description": "Numbered title for an imported video when an imported journal entry holds more than one attachment sharing the same base title.",
+  "context": "Inline link label for the video in an imported Day One entry's note when the entry includes several attachments that would otherwise read the same. 'video' names the kind of attachment.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "title",
+      "type": "string"
+    },
+    {
+      "name": "index",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "966492ba5cfaf7e073851c94a3e89e4d0baadf4417149a560c9efb5cc1c54089",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
