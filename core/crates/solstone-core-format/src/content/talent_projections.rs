@@ -61,8 +61,9 @@ pub fn iter_talent_text_projections_for_locale(
     )
 }
 
-/// Pass each original through the caller's evidence projection before rendering
-/// it. A Markdown fallback has no structured fields to narrow.
+/// Pass each original's records through the caller before rendering them; the
+/// caller may tidy them in place, or return `false` to leave the original out.
+/// A Markdown fallback has no records.
 pub fn project_talent_text(
     talents_dir: &Path,
     talents_dir_rel: &str,

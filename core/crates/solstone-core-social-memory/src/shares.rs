@@ -381,10 +381,7 @@ pub fn views(root: &Path, address: &Address) -> Result<Vec<Value>, Error> {
     if selected.is_empty() {
         return Ok(Vec::new());
     }
-    let mut hydrated = hydrate(root, address)?;
-    if let Some(h) = &mut hydrated {
-        solstone_core_facets::prepare_experience_share(root, h);
-    }
+    let hydrated = hydrate(root, address)?;
     let signed = crate::cli::DashboardAccount::new(root.to_owned()).status()?["signed_in"] == true;
     let composing = signed && pending_owner_compose(root, address)?;
     Ok(selected
@@ -542,11 +539,8 @@ fn put_with(
     s.tier = policy.tier_token().into();
     s.mask = mask;
     s.approved = match effective_for_share(root, &h, s) {
-        EffectiveExperience::Ready(mut effective) => {
-            solstone_core_facets::prepare_experience_share(root, &mut effective);
-            ApprovedWords::selected(&s.mask, &effective)
-        }
-        EffectiveExperience::Hold => ApprovedWords::default(),
+        EffectiveExperience::Ready(ref effective) => ApprovedWords::selected(&s.mask, effective),
+        EffectiveExperience::Hold => ApprovedWords::selected(&s.mask, &h),
     };
     s.state = "updating".into();
     s.remove = false;
@@ -583,13 +577,6 @@ fn push(root: &Path, link: &Link, s: &mut Share) -> Result<(), Error> {
         return Ok(());
     }
     if !hide && pending_owner_compose(root, &s.address)? {
-        if (s.digest.is_some() || s.put_pending)
-            && let Some(mut view) = h.clone()
-            && solstone_core_facets::prepare_experience_share(root, &mut view)
-        {
-            // A pending rewrite cannot keep discredited words live.
-            links::network(root, |_, session| delete_remote(root, session, link, s))?;
-        }
         s.state = "updating".into();
         return Ok(());
     }
@@ -627,17 +614,9 @@ fn push_with_session(
         404,
         "journal.window.facets.experiences.error.find.experience",
     ))?;
-    let mut effective = match effective_for_share(root, h, s) {
+    let effective = match effective_for_share(root, h, s) {
         EffectiveExperience::Ready(effective) => effective,
-        EffectiveExperience::Hold => {
-            let mut current = h.clone();
-            if (s.digest.is_some() || s.put_pending)
-                && solstone_core_facets::prepare_experience_share(root, &mut current)
-            {
-                return delete_remote(root, session, link, s);
-            }
-            return Ok(());
-        }
+        EffectiveExperience::Hold => return Ok(()),
     };
     if !effective
         .hydrated
@@ -649,8 +628,7 @@ fn push_with_session(
         // additions remain; retract the remote copy without publishing unreviewed items.
         return delete_remote(root, session, link, s);
     }
-    let review = solstone_core_facets::prepare_experience_share(root, &mut effective);
-    write_live(root, session, link, s, &effective, review)
+    write_live(root, session, link, s, &effective)
 }
 
 fn delete_remote(
@@ -688,68 +666,11 @@ impl From<Error> for ProjectError {
     }
 }
 
-/// Material that the reviewed share would publish before any blobs are sent.
-fn plan(
-    root: &Path,
-    h: &HydratedExperience,
-    s: &Share,
-    tier: ShareDetailPolicy,
-    created: Timestamp,
-) -> Result<Value, Error> {
-    project::<ProjectError>(root, h, tier, &s.mask, created, created, |m| {
-        Ok(Some(json!([m.media_ref, m.image_url, m.caption])))
-    })
-    .map_err(|e| e.0)?
-    .ok_or_else(changed)
-}
-
 fn changed() -> Error {
     Error(
         409,
         "journal.window.facets.experiences.error.experience.changed.being.shared",
     )
-}
-
-fn has_reportable_content(record: &Value) -> bool {
-    ["title", "summary", "locations", "people"]
-        .iter()
-        .any(|key| record.get(*key).is_some())
-        || ["activities", "moments"].iter().any(|key| {
-            record
-                .get(*key)
-                .and_then(Value::as_array)
-                .into_iter()
-                .flatten()
-                .any(|item| {
-                    ["title", "summary", "media"]
-                        .iter()
-                        .any(|key| item.get(*key).is_some())
-                        || item
-                            .get("segments")
-                            .and_then(Value::as_array)
-                            .into_iter()
-                            .flatten()
-                            .any(|s| s.get("summary").is_some())
-                })
-        })
-}
-
-fn check_plan(
-    root: &Path,
-    s: &Share,
-    tier: ShareDetailPolicy,
-    created: Timestamp,
-    expected: &Value,
-) -> Result<(), Error> {
-    let current = hydrate(root, &s.address)?.ok_or_else(changed)?;
-    let EffectiveExperience::Ready(mut effective) = effective_for_share(root, &current, s) else {
-        return Err(changed());
-    };
-    solstone_core_facets::prepare_experience_share(root, &mut effective);
-    if &plan(root, &effective, s, tier, created)? != expected {
-        return Err(changed());
-    }
-    Ok(())
 }
 
 fn write_live(
@@ -758,7 +679,6 @@ fn write_live(
     link: &Link,
     s: &mut Share,
     h: &HydratedExperience,
-    review: bool,
 ) -> Result<(), Error> {
     s.approved.reconcile(&mut s.mask, h);
     let now = Timestamp::now();
@@ -772,20 +692,11 @@ fn write_live(
         500,
         "journal.window.facets.experiences.error.read.share.settings",
     ))?;
-    let expected = plan(root, h, s, tier, created)?;
-    if review && !has_reportable_content(&expected) {
-        if s.digest.is_some() || s.put_pending || s.state == "waiting" {
-            delete_remote(root, session, link, s)?;
-        }
-        return Ok(());
-    }
     let mut uploads = Uploads::load(root, &link.space, &s.rkey, session.did, session.pds)?;
     let mut omitted = std::collections::BTreeSet::new();
     let Some(mut record) =
         project::<ProjectError>(root, h, tier, &s.mask, created, created, |media| {
-            let image = uploads.photo(root, session, media, || {
-                check_plan(root, s, tier, created, &expected)
-            })?;
+            let image = uploads.photo(root, session, media)?;
             if image.is_none() {
                 omitted.insert(media.media_ref.clone());
             }
@@ -798,19 +709,12 @@ fn write_live(
             "journal.window.facets.experiences.error.experience.changed.being.shared",
         ));
     };
-    if review && !has_reportable_content(&record) {
-        if s.digest.is_some() || s.put_pending {
-            delete_remote(root, session, link, s)?;
-        }
-        return Ok(());
-    }
     let digest = crate::record::hex(&Sha256::digest(record.to_string().as_bytes()));
     s.omitted_photos = omitted.len();
     if !s.put_pending && s.digest.as_ref() == Some(&digest) {
         return Ok(());
     }
     record["updatedAt"] = now.to_string().into();
-    check_plan(root, s, tier, created, &expected)?;
     if !s.put_pending {
         // An accepted PUT can lose its acknowledgement. Persist the same record
         // key before sending so a later correction can replace or withdraw it.
@@ -1180,7 +1084,6 @@ mod tests {
             "20261120",
             &initial.id,
             ComposedExperienceUpdate {
-                speech_generation: None,
                 title: "Morning coffee".into(),
                 summary: "Coffee at the cafe.".into(),
                 locations: vec!["Cafe".into()],
@@ -1259,7 +1162,6 @@ mod tests {
             "20261120",
             &initial.id,
             ComposedExperienceUpdate {
-                speech_generation: None,
                 title: "Coffee and Doctor Visit".into(),
                 summary: "Coffee followed by a doctor visit.".into(),
                 locations: vec!["Cafe".into(), "Clinic".into()],
@@ -1366,7 +1268,6 @@ mod tests {
             "20261120",
             &initial.id,
             ComposedExperienceUpdate {
-                speech_generation: None,
                 title: "Ignored because owner holds title".into(),
                 summary: "Coffee, doctor visit, and secret pharmacy stop.".into(),
                 locations: vec!["Cafe".into(), "Clinic".into(), "Pharmacy".into()],
@@ -1525,7 +1426,7 @@ mod tests {
     }
 
     #[test]
-    fn a_live_experience_drops_a_tentative_claim_but_keeps_the_owners_words_at_the_same_key() {
+    fn a_live_experience_keeps_its_key_after_a_lost_reply_and_its_words_through_speaker_changes() {
         let (dir, link, _, act, _, _) = setup_journal();
         let root = dir.path();
         let server = MockSpaceServer::new();
@@ -1589,15 +1490,62 @@ mod tests {
         let first_key = list(root).unwrap()[0].rkey.clone();
         let dir = root.join("chronicle/20261120/watch/090000_1800/talents");
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("speaker_labels.json"),r#"{"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,"candidate":"quinn","confidence":"medium","method":"acoustic","attribution_policy":2}]}"#).unwrap();
+        let labels = |body: Value| {
+            std::fs::write(dir.join("speaker_labels.json"), body.to_string()).unwrap();
+        };
+        let matched = json!({"sentence_id":1,"speaker":"quinn","confidence":"high","method":"acoustic","attribution_policy":2});
+        labels(json!({"attribution_policy":2,"labels":[matched.clone()]}));
         sync_all_with(root, &session);
         let writes = server.take_writes();
         assert_eq!(writes.len(), 1);
-        assert!(writes[0].1.get("title").is_none());
+        assert_eq!(writes[0].1["title"], "Quinn spoke");
         assert_eq!(writes[0].1["summary"], "My note");
         assert_eq!(list(root).unwrap()[0].rkey, first_key);
-        sync_all_with(root, &session);
-        assert!(server.take_writes().is_empty());
+        assert!(!list(root).unwrap()[0].put_pending);
+        // The words are shown as stored whatever the speaker labels now say:
+        // a speaker change regenerates them, it never withdraws them.
+        for (change, write) in [
+            (
+                "a suggestion",
+                Box::new(|| {
+                    labels(
+                        json!({"attribution_policy":2,"labels":[matched.clone(),{"sentence_id":2,"speaker":null,"candidate":"ada","confidence":"medium","method":"acoustic","attribution_policy":2}]}),
+                    )
+                }) as Box<dyn Fn()>,
+            ),
+            (
+                "a metadata rewrite",
+                Box::new(|| {
+                    labels(
+                        json!({"labels":[matched.clone()],"attribution_policy":2,"generated_at":"2026-11-21T00:00:00Z"}),
+                    )
+                }),
+            ),
+            (
+                "an owner answer",
+                Box::new(|| {
+                    std::fs::write(
+                        dir.join("owner_line_labels.json"),
+                        json!({"version":1,"entries":[{"source":"audio","sentence_id":1,"start":"00:00:01","text_sha256":"0","speaker":"quinn","set_at":"2026-11-21T00:00:00Z"}]}).to_string(),
+                    )
+                    .unwrap();
+                }),
+            ),
+            (
+                "line 1 demoted",
+                Box::new(|| {
+                    labels(
+                        json!({"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,"candidate":"quinn","confidence":"medium","method":"acoustic","attribution_policy":2}]}),
+                    )
+                }),
+            ),
+        ] {
+            write();
+            sync_all_with(root, &session);
+            assert!(server.take_writes().is_empty(), "{change}");
+            assert!(server.take_deletes().is_empty(), "{change}");
+            assert_eq!(list(root).unwrap()[0].rkey, first_key, "{change}");
+        }
     }
 
     #[test]
@@ -1687,7 +1635,6 @@ mod tests {
             "20261120",
             &initial.id,
             ComposedExperienceUpdate {
-                speech_generation: None,
                 title: "Morning coffee and appointment".into(),
                 summary: "Ignored because owner holds summary".into(),
                 locations: vec!["Cafe".into()],

@@ -881,8 +881,7 @@ pub(super) async fn share_preview(
     };
     match get_experience(&root, &facet, &anchor_day, &exp_id) {
         Ok(Some(exp)) => {
-            let mut hydrated = hydrate_experience(&root, exp, None);
-            solstone_core_facets::prepare_experience_share(&root, &mut hydrated);
+            let hydrated = hydrate_experience(&root, exp, None);
             let preview = project_experience_for_share(&hydrated, tier);
             Json(json!({ "preview": preview })).into_response()
         }

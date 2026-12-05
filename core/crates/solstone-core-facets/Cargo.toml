@@ -10,7 +10,6 @@ license.workspace = true
 publish = false
 
 [dependencies]
-solstone-core-transcripts.workspace = true
 solstone-core-cli-copy.workspace = true
 solstone-core-callosum = { workspace = true, optional = true }
 solstone-core-removals.workspace = true

@@ -36,7 +36,8 @@ use solstone_core_memory_original::{OriginalRead, read_original};
 use crate::StoreError;
 use crate::activity_provenance::{
     activity_membership_current, activity_source_current, delete_activity_provenance, digest_bytes,
-    missing_activity_memberships, record_activity_membership, record_activity_provenance,
+    hidden_flag, missing_activity_memberships, record_activity_membership,
+    record_activity_provenance,
 };
 use crate::calendar::{
     Identity, Relisted, forget_calendar_path, index_calendar_file, listing_zone, relist,
@@ -892,7 +893,7 @@ fn scan_journal_pass(
             && db_stamps
                 .get(rel.as_str())
                 .is_some_and(|stamp| stamp.matches(*mtime, *size))
-            && activity_source_current(&conn, journal, rel, path, &hides.decide(journal, rel))?
+            && activity_source_current(&conn, rel, path, &hides.decide(journal, rel))?
         {
             continue;
         }
@@ -3201,7 +3202,7 @@ fn ensure_file_current(
         && stored_stamp.is_some_and(|stamp| stamp.matches(mtime, observed_size))
         && activity_membership_current(conn, rel)?
         && (family != Family::Activity
-            || activity_source_current(conn, journal, rel, path, &hides.decide(journal, rel))?)
+            || activity_source_current(conn, rel, path, &hides.decide(journal, rel))?)
         && (family != Family::AgentMemory
             || (memory_original.is_some() && memory_original_exists(conn, rel)?))
         && (family != Family::ScreenText || screen_text_file_current(conn, journal, rel)?)
@@ -3329,10 +3330,7 @@ fn index_file(
         })?
     };
     let activity_digest = (family == Family::Activity).then(|| digest_bytes(text.as_bytes()));
-    let projected = (family == Family::Activity)
-        .then(|| solstone_core_indexer::activity_speech::projected_activity(journal, rel, &text))
-        .flatten();
-    let produced = produce_chunks(family, rel, projected.as_deref().unwrap_or(&text));
+    let produced = produce_chunks(family, rel, &text);
     let metadata = extract_path_metadata(rel);
     let facet = metadata.facet.to_lowercase();
     let agent = produced
@@ -3382,14 +3380,13 @@ fn index_file(
             )
         })?;
         if let Some(digest) = activity_digest {
-            record_activity_provenance(conn, rowid, &digest, chunk.source.as_ref()).map_err(
-                |error| {
+            record_activity_provenance(conn, rowid, &digest, hidden_flag(chunk.source.as_ref()))
+                .map_err(|error| {
                     solstone_core_cli_copy::MessageDetail::message(
                         "journal.cli.journal.indexer.files.activity.provenance.insert",
                         [("rel", &(rel)), ("error", &(error))],
                     )
-                },
-            )?;
+                })?;
         }
         if let Some(offset_ms) = chunk.group_offset_ms {
             conn.execute(

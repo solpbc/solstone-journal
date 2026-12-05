@@ -24,31 +24,6 @@ pub(crate) const RELATIONS: &[&str] = &[
 pub(crate) const SOURCE_BODY_KEY: &str = "_source_body";
 /// Runtime-owned config key: the response says its request reached the model
 /// whole, with nothing fitted away.
-pub(crate) fn speech_inputs_for_config(
-    root: &std::path::Path,
-    config: &Map<String, Value>,
-) -> Option<solstone_core_transcripts::derived_speech::SpeechInputs> {
-    use solstone_core_transcripts::derived_speech::SpeechInputs;
-    let day = config.get("day")?.as_str()?;
-    if let Some(activity) = config.get("activity").and_then(Value::as_object) {
-        // A custom span or freeform input cannot mint proof for the activity.
-        if config
-            .get("span")
-            .is_some_and(|span| Some(span) != activity.get("segments"))
-        {
-            return None;
-        }
-        return Some(SpeechInputs::for_activity(root, day, activity));
-    }
-    let key = config.get("segment")?.as_str()?;
-    let stream = config
-        .get("stream")
-        .and_then(Value::as_str)
-        .unwrap_or(solstone_core_journal_io::DEFAULT_STREAM);
-    let dir = solstone_core_segment::live_segment_dir(root, day, stream, key)?;
-    Some(SpeechInputs::segment(root, &dir))
-}
-
 pub(crate) const INPUT_WHOLE_KEY: &str = "_input_whole";
 
 /// The built-in Story talents whose source-word body was measured.
@@ -582,12 +557,6 @@ pub fn commit(
             .and_then(|item| item.get("segments")),
     ) {
         object.insert(crate::READ_SEGMENTS.into(), read.clone());
-        if let Some(version) = &prepared.speech_generation {
-            object.insert(
-                "_read_speech_generation".into(),
-                Value::String(version.clone()),
-            );
-        }
     }
     // Python returns "" after the mutation; CommittedNoOutput is explicit.
     Ok(CommitPlan::Write(crate::writers::WriteIntent::Story {
@@ -645,14 +614,6 @@ pub(crate) fn apply_story_cancellable(
         // trash while it ran): not applied, and nothing failed. The record is
         // asked to be written again from what it holds now.
         return Ok(());
-    }
-    use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
-    let generation = value.get("_read_speech_generation").and_then(Value::as_str);
-    let current = generation.map(|_| SpeechInputs::for_activity(root, day, &record));
-    if let Some(expected) = generation
-        && current.as_ref().and_then(SpeechInputs::version).as_deref() != Some(expected)
-    {
-        return Err("activity speaker evidence changed while its Story was being written".into());
     }
     let entities = crate::detected_resolution_entities(root, facet, day)?;
     let owner = crate::JournalOwner::load(root)?;
@@ -787,22 +748,6 @@ pub(crate) fn apply_story_cancellable(
     }
     patch.insert("story".into(), story);
     patch.insert("relations".into(), Value::Array(relations));
-    if let Some(version) = generation
-        && current.as_ref().is_some_and(SpeechInputs::voice_bearing)
-    {
-        let mut receipts = record
-            .get(RECEIPT)
-            .and_then(Value::as_object)
-            .cloned()
-            .unwrap_or_default();
-        for (field, written) in &patch {
-            receipts.insert(
-                field.clone(),
-                Value::String(SpeechInputs::receipt(version, written)),
-            );
-        }
-        patch.insert(RECEIPT.into(), Value::Object(receipts));
-    }
     // The outer enrichment guard still owns the exclusive facet trust lock.
     // Retire the old attribution before an equal-worded model Story can replace it.
     let path = solstone_core_format::talent_display::activity_path(root, facet, day);

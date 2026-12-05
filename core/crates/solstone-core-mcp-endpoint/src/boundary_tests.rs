@@ -1833,6 +1833,90 @@ fn fetched_documents_and_activity_records_keep_journal_markup_literal() {
 }
 
 #[test]
+fn an_agent_reads_activity_words_as_stored_through_speaker_changes() {
+    let journal = tempfile::Builder::new()
+        .prefix("activity-as-stored-")
+        .tempdir_in(crate::test_scratch())
+        .unwrap();
+    setup_facets(journal.path());
+    let segment = journal.path().join("chronicle/20261010/mic/090000_300");
+    fs::create_dir_all(segment.join("talents")).unwrap();
+    fs::write(
+        segment.join("audio.jsonl"),
+        "{\"start\":\"09:00:01\",\"text\":\"Ship the garden plan.\"}\n",
+    )
+    .unwrap();
+    // Written before attribution named anyone in the recording.
+    write_activity(
+        journal.path(),
+        "facets/alpha/activities/20261010.jsonl",
+        &format!(
+            "{}\n",
+            json!({"id":"call","title":"Garden call with Ada","stream":"mic","segments":["090000_300"],
+                "story":{"body":"Ada asked to ship the gardenplanneedle"},
+                "participation":[{"name":"Ada","entity_id":"ada","role":"attendee","source":"voice"}]})
+        ),
+    );
+    solstone_core_indexer_store::scan::scan_journal(journal.path(), true).unwrap();
+    grant_whole_journal(journal.path());
+    let labels = segment.join("talents/speaker_labels.json");
+    let matched = json!({"sentence_id":1,"speaker":"ada","method":"acoustic","confidence":"high","attribution_policy":2});
+    let demoted = json!({"sentence_id":1,"speaker":null,"candidate":"ada","method":"acoustic","confidence":"medium","attribution_policy":2});
+    let changes = [
+        (
+            "Ada matched on line 1",
+            "speaker_labels.json",
+            json!({"attribution_policy":2,"labels":[matched.clone()]}),
+        ),
+        (
+            "a suggestion",
+            "speaker_labels.json",
+            json!({"attribution_policy":2,"labels":[matched.clone(),
+            {"sentence_id":2,"speaker":null,"candidate":"bob","method":"acoustic","confidence":"medium","attribution_policy":2}]}),
+        ),
+        (
+            "a metadata rewrite",
+            "speaker_labels.json",
+            json!({"labels":[matched],"attribution_policy":2,"generated_at":"2026-10-10T10:00:00Z"}),
+        ),
+        (
+            "an owner answer",
+            "owner_line_labels.json",
+            json!({"version":1,"entries":[{"source":"audio","sentence_id":1,
+            "start":"09:00:01","text_sha256":"0","speaker":"ada","set_at":"2026-10-10T10:00:00Z"}]}),
+        ),
+        (
+            "line 1 demoted",
+            "speaker_labels.json",
+            json!({"attribution_policy":2,"labels":[demoted]}),
+        ),
+    ];
+    let reads = |change: &str| {
+        let hits = activity_hits_for(&journal, "gardenplanneedle");
+        assert_eq!(hits.len(), 1, "{change}: {hits:?}");
+        let record = probe(
+            &journal,
+            "fetch",
+            json!({"reference": hits[0]["reference"]}),
+        )
+        .unwrap();
+        let parsed: Value = serde_json::from_str(record["text"].as_str().unwrap()).unwrap();
+        assert_eq!(parsed["title"], "Garden call with Ada", "{change}");
+        assert_eq!(
+            parsed["story"]["body"], "Ada asked to ship the gardenplanneedle",
+            "{change}"
+        );
+        assert_eq!(parsed["participation"][0]["name"], "Ada", "{change}");
+    };
+    reads("before attribution");
+    for (change, file, body) in changes {
+        fs::write(segment.join("talents").join(file), body.to_string()).unwrap();
+        reads(change);
+    }
+    assert!(labels.is_file());
+}
+
+#[test]
 fn transcript_local_names_page_under_a_transcripts_only_facet_grant() {
     let journal = fixture();
     let segment = journal

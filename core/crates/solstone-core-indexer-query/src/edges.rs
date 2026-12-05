@@ -476,16 +476,11 @@ pub fn open_edges_reader(journal: &Path) -> Result<Connection, EdgeQueryError> {
     }
     let connection = Connection::open_with_flags(&path, OpenFlags::SQLITE_OPEN_READ_ONLY)
         .map_err(|error| unavailable(path.clone(), error))?;
-    // Only read projections of the affected edge families. A temporary view
-    // leaves the index on disk untouched, including before its first upgrade.
+    // Speaker label edges are read through a projection that keeps only the
+    // names their recording still matches. A temporary view leaves the index
+    // on disk untouched, including before its first upgrade. Every other
+    // edge is served as indexed.
     let has_inputs: bool = connection.query_row("SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='speaker_edge_inputs' AND type='table')", [], |r| r.get(0)).map_err(|e| unavailable(path.clone(),e))?;
-    let has_files: bool = connection
-        .query_row(
-            "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE name='edge_files' AND type='table')",
-            [],
-            |r| r.get(0),
-        )
-        .map_err(|e| unavailable(path.clone(), e))?;
     let cached =
         std::cell::RefCell::new(std::collections::BTreeMap::<String, Option<String>>::new());
     let root = journal.to_owned();
@@ -509,8 +504,8 @@ pub fn open_edges_reader(journal: &Path) -> Result<Connection, EdgeQueryError> {
             },
         )
         .map_err(|e| unavailable(path.clone(), e))?;
-    // A legacy/moved source may still prove some of its rows. Re-extract only
-    // the queried file on that slow path, and keep independently grounded rows.
+    // A stale or unstamped label file may still prove some of its rows.
+    // Re-extract only the queried file on that slow path.
     use solstone_core_indexer::edges::{EdgeValue, candidates::EdgeResolver, extract_file_edges};
     let root = journal.to_owned();
     let resolver = std::cell::RefCell::new(EdgeResolver::new(journal));
@@ -595,20 +590,12 @@ pub fn open_edges_reader(journal: &Path) -> Result<Connection, EdgeQueryError> {
         )
         .map_err(|e| unavailable(path.clone(), e))?;
     let current = "solstone_current_edge(e.path,json_array(e.src,e.dst,e.kind,e.directed,e.src_name,e.dst_name,e.day,e.facet,e.source,e.path,e.anchor,e.label,e.ts,e.weight),e.kind)";
-    let before_upgrade = if has_files {
-        "(NOT EXISTS (SELECT 1 FROM main.edge_files WHERE path='edges:speaker-tiers') OR EXISTS (SELECT 1 FROM main.edge_files f WHERE f.path=e.path AND f.mtime<=0)) AND EXISTS (SELECT 1 FROM main.edge_files f WHERE f.path >= e.day||'/' AND f.path < e.day||'0' AND f.path LIKE '%/talents/speaker_labels.json')"
-    } else {
-        "1"
-    };
-    let gated = format!(
-        "CASE WHEN e.path GLOB '*/talents/speaker_labels.json' OR (e.source IN ('relation','participation') AND ({before_upgrade})) THEN {current} ELSE 1 END"
-    );
     let predicate = if has_inputs {
         format!(
-            "CASE WHEN e.path NOT GLOB '*/talents/speaker_labels.json' AND e.source NOT IN ('relation','participation') THEN 1 WHEN EXISTS (SELECT 1 FROM main.speaker_edge_inputs i WHERE i.path=e.path) THEN (CASE WHEN (SELECT i.version=solstone_edge_inputs(e.path) FROM main.speaker_edge_inputs i WHERE i.path=e.path) THEN 1 ELSE {current} END) ELSE {gated} END"
+            "CASE WHEN e.path NOT GLOB '*/talents/speaker_labels.json' THEN 1 WHEN (SELECT i.version=solstone_edge_inputs(e.path) FROM main.speaker_edge_inputs i WHERE i.path=e.path) THEN 1 ELSE {current} END"
         )
     } else {
-        gated
+        format!("CASE WHEN e.path GLOB '*/talents/speaker_labels.json' THEN {current} ELSE 1 END")
     };
     connection.execute_batch(&format!("CREATE TEMP VIEW edges AS SELECT e.rowid AS rowid, e.* FROM main.edges e WHERE {predicate}")).map_err(|e| unavailable(path.clone(),e))?;
     connection

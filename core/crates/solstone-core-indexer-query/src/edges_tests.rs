@@ -2134,20 +2134,30 @@ fn pre_tier_and_stale_speaker_connections_are_withheld_before_the_scanner_runs()
     assert_eq!(count(), 1);
     fs::write(&file,r#"{"labels":[{"sentence_id":1,"speaker":null,"candidate":"guest","method":"acoustic","confidence":"medium","attribution_policy":2}]}"#).unwrap();
     assert_eq!(count(), 0);
-    // A manually recorded relationship on the same day is served before
-    // migration and while its facet/day waits for a bounded refresh.
+    drop(stored);
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn activity_connections_are_served_as_indexed_through_speaker_changes() {
+    let root = root("activity-edges-as-stored");
+    let segment = root.join("chronicle/20261120/watch/090000_300");
+    fs::create_dir_all(segment.join("talents")).unwrap();
+    fs::write(
+        segment.join("audio.jsonl"),
+        r#"{"start":"00:00:01","text":"I will send the report."}"#,
+    )
+    .unwrap();
+    let labels = segment.join("talents/speaker_labels.json");
+    let matched = serde_json::json!({"sentence_id":1,"speaker":"ada","method":"acoustic","confidence":"high","attribution_policy":2});
     let independent = "facets/work/activities/20261120.jsonl";
     let activity = root.join(independent);
     fs::create_dir_all(activity.parent().unwrap()).unwrap();
-    fs::write(&activity,r#"{"id":"call","title":"My note","created_at":42,"edits":[{"actor":"owner:change","fields":["relations"]}],"relations":[{"from_entity_id":"ada","to_entity_id":"bob","kind":"knows","note":"My account"}]}"#).unwrap();
+    // Written before attribution named anyone in the recording.
+    fs::write(&activity,r#"{"id":"call","title":"Call with Ada","stream":"watch","segments":["090000_300"],"created_at":42,"relations":[{"from_entity_id":"ada","to_entity_id":"bob","kind":"knows","note":"Ada mentioned Bob"}]}"#).unwrap();
     solstone_core_indexer_store::scan::rescan_file(&root, std::path::Path::new(independent))
         .unwrap();
-    stored
-        .execute(
-            "DELETE FROM edge_files WHERE path='edges:speaker-tiers'",
-            [],
-        )
-        .unwrap();
+    let stored = open_index(&root).unwrap();
     let visible = || {
         open_edges_reader(&root)
             .unwrap()
@@ -2159,16 +2169,77 @@ fn pre_tier_and_stale_speaker_connections_are_withheld_before_the_scanner_runs()
             .unwrap()
     };
     assert_eq!(visible(), 1);
-    stored
-        .execute(
-            "INSERT INTO edge_files(path,mtime) VALUES('edges:speaker-tiers',1)",
-            [],
-        )
-        .unwrap();
-    stored
-        .execute("UPDATE edge_files SET mtime=-1 WHERE path=?", [independent])
-        .unwrap();
-    assert_eq!(visible(), 1);
+    type Change<'a> = (&'a str, Box<dyn Fn() + 'a>);
+    let changes: [Change; 5] = [
+        (
+            "Ada matched on line 1",
+            Box::new(|| {
+                fs::write(
+                    &labels,
+                    serde_json::json!({"attribution_policy":2,"labels":[matched.clone()]})
+                        .to_string(),
+                )
+                .unwrap();
+            }),
+        ),
+        (
+            "a suggestion",
+            Box::new(|| {
+                fs::write(&labels, serde_json::json!({"attribution_policy":2,"labels":[matched.clone(),{"sentence_id":2,"speaker":null,"candidate":"bob","method":"acoustic","confidence":"medium","attribution_policy":2}]}).to_string()).unwrap();
+            }),
+        ),
+        (
+            "a metadata rewrite",
+            Box::new(|| {
+                fs::write(&labels, serde_json::json!({"labels":[matched.clone()],"attribution_policy":2,"generated_at":"2026-11-20T00:00:00Z"}).to_string()).unwrap();
+            }),
+        ),
+        (
+            "an owner answer",
+            Box::new(|| {
+                fs::write(
+                    segment.join("talents/owner_line_labels.json"),
+                    serde_json::json!({"version":1,"entries":[{"source":"audio","sentence_id":1,"start":"00:00:01","text_sha256":"0","speaker":"ada","set_at":"2026-11-20T00:00:00Z"}]}).to_string(),
+                )
+                .unwrap();
+            }),
+        ),
+        (
+            "line 1 demoted",
+            Box::new(|| {
+                fs::write(&labels, serde_json::json!({"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,"candidate":"ada","method":"acoustic","confidence":"medium","attribution_policy":2}]}).to_string()).unwrap();
+            }),
+        ),
+    ];
+    for (change, apply) in changes {
+        apply();
+        assert_eq!(visible(), 1, "{change}");
+        // Neither the speaker tier marker nor a pending refresh gates them.
+        stored
+            .execute(
+                "DELETE FROM edge_files WHERE path='edges:speaker-tiers'",
+                [],
+            )
+            .unwrap();
+        assert_eq!(visible(), 1, "{change}: before the tier marker");
+        stored
+            .execute(
+                "INSERT INTO edge_files(path,mtime) VALUES('edges:speaker-tiers',1)",
+                [],
+            )
+            .unwrap();
+        stored
+            .execute("UPDATE edge_files SET mtime=-1 WHERE path=?", [independent])
+            .unwrap();
+        assert_eq!(visible(), 1, "{change}: awaiting refresh");
+        // A rescan leaves the file's connections as its bytes give them.
+        stored
+            .execute("UPDATE edge_files SET mtime=0 WHERE path=?", [independent])
+            .unwrap();
+        solstone_core_indexer_store::scan::rescan_file(&root, std::path::Path::new(independent))
+            .unwrap();
+        assert_eq!(visible(), 1, "{change}: rescanned");
+    }
     drop(stored);
     fs::remove_dir_all(root).unwrap();
 }

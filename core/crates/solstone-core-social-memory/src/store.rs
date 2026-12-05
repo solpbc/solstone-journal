@@ -288,16 +288,14 @@ pub fn sync_shares(
                     report.updated += 1;
                 })
                 .map_err(StoreError::Space),
-            Err(
-                RecordError::ActivityNotFound
-                | RecordError::NoSegments
-                | RecordError::NoVerifiedContent,
-            ) => withdraw(session, &share.space, &share.rkey)
-                .map(|_| {
-                    all.remove(i);
-                    report.removed += 1;
-                })
-                .map_err(StoreError::Space),
+            Err(RecordError::ActivityNotFound | RecordError::NoSegments) => {
+                withdraw(session, &share.space, &share.rkey)
+                    .map(|_| {
+                        all.remove(i);
+                        report.removed += 1;
+                    })
+                    .map_err(StoreError::Space)
+            }
             Err(err) => Err(StoreError::Record(err)),
         };
         match result {
@@ -718,7 +716,11 @@ mod tests {
         assert_eq!(sent.len(), 4);
         let record: Value = serde_json::from_slice(sent[3].body.as_ref().unwrap()).unwrap();
         assert_eq!(record["record"]["title"], "My corrected title");
-        assert!(record["record"]["summary"].is_null());
+        // A suggestion leaves the stored story shared as it is.
+        assert_eq!(
+            record["record"]["summary"],
+            "We planned the sprint and split the work."
+        );
     }
 
     #[test]

@@ -9,7 +9,6 @@ use std::fs;
 use serde_json::{Map, Value, json};
 use solstone_core_system_health::find_segment_dir;
 use solstone_core_time::Precision;
-use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
 
 use crate::contract::{CommitPlan, ParsedOutput, PrePostState};
 use crate::writers::WriteIntent;
@@ -17,7 +16,6 @@ use crate::{PreparedTalent, StageError, stage_error};
 
 /// Matched lines that show a voice was heard in an activity.
 const HEARD_LINES: usize = 2;
-pub(crate) const SPEECH_REVISION: &str = "_participation_speech_revision";
 
 pub fn parse(
     output: &str,
@@ -62,16 +60,12 @@ pub fn commit(
                 "activity destination identity is missing",
             )
         })?;
-    let mut activity = activity.clone();
-    if let Some(version) = prepared.config.get(SPEECH_REVISION) {
-        activity.insert(SPEECH_REVISION.to_owned(), version.clone());
-    }
     Ok(CommitPlan::Write(WriteIntent::Participation {
         destination_id: destination_id.to_owned(),
         output,
         facet: facet.to_owned(),
         day: day.to_owned(),
-        activity,
+        activity: activity.clone(),
     }))
 }
 
@@ -152,7 +146,6 @@ pub(crate) fn apply_result_cancellable(
     let mut resolved = Vec::new();
     for entry in entries.iter().filter_map(Value::as_object) {
         let mut entry = entry.clone();
-        entry.remove(RECEIPT);
         let name = entry
             .get("name")
             .and_then(Value::as_str)
@@ -558,25 +551,7 @@ pub(crate) fn apply_result_cancellable(
             }
         }
     }
-    let mut resolved = dedupe_participation(resolved);
-    if let Some(expected) = activity.get(SPEECH_REVISION) {
-        let current = SpeechInputs::for_activity(journal, day, &stored).version();
-        if current.is_none() || current.as_deref() != expected.as_str() {
-            return Ok(());
-        }
-        if let Some(version) = current {
-            for row in &mut resolved {
-                row.remove(RECEIPT);
-                if matches!(
-                    row.get("source").and_then(Value::as_str),
-                    Some("voice" | "speaker_label" | "audio" | "transcript")
-                ) {
-                    let proof = SpeechInputs::receipt(&version, &Value::Object(row.clone()));
-                    row.insert(RECEIPT.to_owned(), Value::String(proof));
-                }
-            }
-        }
-    }
+    let resolved = dedupe_participation(resolved);
     let mut patch = Map::from_iter([(
         "participation".to_owned(),
         Value::Array(resolved.into_iter().map(Value::Object).collect()),
@@ -949,30 +924,11 @@ pub fn judge_again(
         .and_then(Value::as_array)
         .map(Vec::as_slice)
         .or_else(|| logged.of(facet, day, record_id));
-    let speech_inputs =
-        std::cell::LazyCell::new(|| SpeechInputs::for_activity(journal, day, &stored));
     let mut judged = listed.clone();
     for entry in judged.iter_mut().filter(|entry| asked(entry)) {
         let Some(entry) = entry.as_object_mut() else {
             continue;
         };
-        // Identity words from an invalidated generation cannot corroborate a
-        // new link. A held owner answer and independent sources retain their roles.
-        let by_voice = matches!(
-            entry.get("source").and_then(Value::as_str),
-            Some("voice" | "speaker_label" | "audio" | "transcript")
-        );
-        let prior = by_voice.then(|| {
-            let mut words = entry.clone();
-            let proof = words.remove(RECEIPT);
-            (Value::Object(words), proof)
-        });
-        if prior
-            .as_ref()
-            .is_some_and(|(words, proof)| !speech_inputs.admits(words, proof.as_ref()))
-        {
-            continue;
-        }
         let listed_name = entry
             .get("name")
             .and_then(Value::as_str)
@@ -1025,6 +981,10 @@ pub fn judge_again(
                 &solstone_core_entity_matching::normalize_resolution_query(&listed_name),
             )
         });
+        let by_voice = matches!(
+            entry.get("source").and_then(Value::as_str),
+            Some("voice" | "speaker_label")
+        );
         // Taken off someone an answer named: what bore that person out says
         // nothing of who the name is now.
         let taken_back =
@@ -1070,20 +1030,6 @@ pub fn judge_again(
             );
         }
         entry.insert("role".to_owned(), Value::String(role));
-        if let Some((prior, proof)) = prior {
-            entry.remove(RECEIPT);
-            let updated = Value::Object(entry.clone());
-            if updated != prior {
-                if let Some(version) = speech_inputs.version() {
-                    entry.insert(
-                        RECEIPT.to_owned(),
-                        Value::String(SpeechInputs::receipt(&version, &updated)),
-                    );
-                }
-            } else if let Some(proof) = proof {
-                entry.insert(RECEIPT.to_owned(), proof);
-            }
-        }
     }
     if &judged == listed {
         return Ok(Rejudged::Same);

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Sense runs before speaker attribution. What it wrote stays readable after
-//! attribution judges the recording, on every reader of its fields.
+//! Sense runs before speaker attribution. What it wrote is shown as stored
+//! on every reader of its fields, whatever attribution later says about who
+//! spoke.
 
 use super::*;
 use crate::ExecutionContext;
 use serde_json::json;
-use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
 use std::fs;
 use std::path::PathBuf;
 
@@ -119,12 +119,6 @@ fn sense_output() -> Value {
 impl Fixture {
     /// Sense as the scheduler runs it: prepared, then written by its writer.
     fn run_sense(&self) {
-        self.run_sense_hearing_owner(false);
-    }
-
-    /// `heard`: its transcript read some lines as the owner's by voice, as an
-    /// imported recording's does before attribution labels it.
-    fn run_sense_hearing_owner(&self, heard: bool) {
         let mut request = json!({"name": "sense", "day": DAY, "segment": KEY});
         if let Some(stream) = self.stream {
             request["stream"] = json!(stream);
@@ -136,7 +130,6 @@ impl Fixture {
             crate::prepare::PrepareMode::Execute,
         )
         .unwrap();
-        prepared.speech_heard_owner |= heard;
         prepared.config.insert(
             "output_path".into(),
             json!(self.segment.join("talents/sense.json")),
@@ -148,8 +141,7 @@ impl Fixture {
         );
         assert!(
             self.segment.join("talents/sense.json").is_file(),
-            "Sense wrote {written:?} from {:?}",
-            prepared.speech_generation
+            "Sense wrote {written:?}"
         );
     }
 
@@ -175,16 +167,32 @@ impl Fixture {
         .unwrap();
     }
 
+    fn owner_answer(&self) {
+        use sha2::{Digest, Sha256};
+        fs::write(
+            self.segment.join("talents/owner_line_labels.json"),
+            json!({"version": 1, "entries": [{
+                "source": "audio",
+                "sentence_id": 1,
+                "start": "00:00:01",
+                "text_sha256": format!("{:x}", Sha256::digest(b"Let's walk through the garden plan.")),
+                "speaker": "Ada",
+                "set_at": "2026-12-04T09:05:00Z"
+            }]})
+            .to_string(),
+        )
+        .unwrap();
+    }
+
     fn saved(&self) -> Map<String, Value> {
         serde_json::from_slice(&fs::read(self.segment.join("talents/sense.json")).unwrap()).unwrap()
     }
 
     /// What each reader of Sense shows: the transcript page and talent
-    /// input, the Experiences prefilter, a share's summary, and Work stories.
+    /// input, the Experiences prefilter, and Work stories.
     fn read(&self) -> Readers {
         let journal = &self.context.journal;
         let projected = solstone_core_transcripts::segment_talent_text(
-            journal,
             &self.segment,
             Some(&|stem: &str| stem == "sense"),
             "en-US",
@@ -201,20 +209,10 @@ impl Fixture {
             KEY,
             "work",
         );
-        let (share, _) = solstone_core_facets::admitted_segment_summary(
-            &self.segment,
-            &SpeechInputs::segment(journal, &self.segment),
-        );
-        let story = read_report(
-            journal,
-            &self.segment.join("talents/sense.json"),
-            true,
-            Some("work"),
-        );
+        let story = read_report(&self.segment.join("talents/sense.json"), true, Some("work"));
         Readers {
             projected,
             prefilter: artifacts.facet_activity,
-            share,
             story: story
                 .fields
                 .get("activity_summary")
@@ -228,7 +226,6 @@ impl Fixture {
 struct Readers {
     projected: String,
     prefilter: String,
-    share: Option<String>,
     story: Option<String>,
 }
 
@@ -237,97 +234,101 @@ impl Readers {
         self.projected
             .contains("Planning when the garden beds go in")
             && self.prefilter == "Garden planning call"
-            && self.share.as_deref() == Some("Planning when the garden beds go in")
             && self.story.as_deref() == Some("Garden planning call")
     }
+}
 
-    fn shows_nothing(&self) -> bool {
-        !self.projected.contains("garden")
-            && self.prefilter.is_empty()
-            && self.share.is_none()
-            && self.story.is_none()
+fn label(sentence_id: u64, name: &str, confidence: &str) -> Value {
+    if confidence == "high" {
+        json!({"sentence_id": sentence_id, "speaker": name, "confidence": "high", "method": "acoustic", "attribution_policy": 2})
+    } else {
+        json!({"sentence_id": sentence_id, "speaker": null, "candidate": name, "confidence": confidence, "method": "acoustic", "attribution_policy": 2})
     }
-}
-
-fn matched(name: &str) -> Value {
-    json!({"attribution_policy": 2, "labels": [
-        {"sentence_id": 1, "speaker": name, "confidence": "high", "method": "acoustic", "attribution_policy": 2}
-    ]})
-}
-
-fn suggested(name: &str) -> Value {
-    json!({"attribution_policy": 2, "labels": [
-        {"sentence_id": 1, "speaker": null, "candidate": name, "confidence": "medium", "method": "acoustic", "attribution_policy": 2}
-    ]})
 }
 
 #[test]
-fn sense_written_before_attribution_stays_readable_after_it() {
+fn sense_is_shown_as_stored_through_every_speaker_change() {
     for stream in [Some("phone"), None] {
-        for labels in [None, Some(matched("Ada")), Some(suggested("Ada"))] {
-            let f = fixture(stream);
-            f.run_sense();
-            assert!(
-                f.saved().contains_key(RECEIPT),
-                "{stream:?}: Sense carries a receipt"
-            );
-            let before = f.read();
-            assert!(
-                before.shows_everything(),
-                "{stream:?}: before attribution {before:?} saved {:?}",
-                f.saved()
-            );
-            match &labels {
-                None => f.attribute(),
-                Some(labels) => f.labels(labels.clone()),
-            }
+        let f = fixture(stream);
+        // Written before attribution judged anyone in the recording.
+        f.run_sense();
+        assert!(
+            !f.saved().contains_key("_speech_inputs") && !f.saved().contains_key("_heard_owner"),
+            "{stream:?}: Sense saves no speaker bookkeeping: {:?}",
+            f.saved()
+        );
+        let shown = f.read();
+        assert!(
+            shown.shows_everything(),
+            "{stream:?}: before attribution {shown:?}"
+        );
+        f.attribute();
+        let shown = f.read();
+        assert!(
+            shown.shows_everything(),
+            "{stream:?}: after attribution {shown:?}"
+        );
+        let matched = label(1, "Ada", "high");
+        type Change<'a> = (&'a str, Box<dyn Fn() + 'a>);
+        let changes: [Change; 6] = [
+            (
+                "Ada matched on line 1",
+                Box::new(|| {
+                    f.labels(json!({"attribution_policy": 2, "labels": [matched.clone()]}))
+                }),
+            ),
+            (
+                "a suggestion",
+                Box::new(|| {
+                    f.labels(json!({"attribution_policy": 2, "labels": [matched.clone(), label(2, "Bob", "medium")]}))
+                }),
+            ),
+            (
+                "a metadata rewrite",
+                Box::new(|| {
+                    f.labels(json!({"labels": [matched.clone()], "attribution_policy": 2, "generated_at": "2026-12-04T10:00:00Z"}))
+                }),
+            ),
+            ("an owner answer", Box::new(|| f.owner_answer())),
+            (
+                "line 1 demoted",
+                Box::new(|| {
+                    f.labels(
+                        json!({"attribution_policy": 2, "labels": [label(1, "Ada", "medium")]}),
+                    )
+                }),
+            ),
+            (
+                "the transcript changed",
+                Box::new(|| {
+                    fs::write(
+                        f.segment.join("audio.jsonl"),
+                        r#"{"start":"00:00:01","text":"Something else was said.","speaker":1}"#,
+                    )
+                    .unwrap();
+                }),
+            ),
+        ];
+        for (change, apply) in changes {
+            apply();
             let shown = f.read();
-            assert!(
-                shown.shows_everything(),
-                "{stream:?} {labels:?}: after attribution {shown:?}"
-            );
-            // A recording changed since Sense read it still holds its words.
-            fs::write(
-                f.segment.join("audio.jsonl"),
-                r#"{"start":"00:00:01","text":"Something else was said.","speaker":1}"#,
-            )
-            .unwrap();
-            let shown = f.read();
-            assert!(shown.shows_nothing(), "{stream:?} {labels:?}: {shown:?}");
+            assert!(shown.shows_everything(), "{stream:?} {change}: {shown:?}");
         }
     }
 }
 
 #[test]
-fn sense_written_from_a_name_is_held_once_the_name_becomes_a_suggestion() {
-    for stream in [Some("phone"), None] {
-        let f = fixture(stream);
-        f.labels(matched("Ada"));
-        f.run_sense();
-        assert!(
-            f.read().shows_everything(),
-            "{stream:?}: while the name stands"
-        );
-        f.labels(suggested("Ada"));
-        let shown = f.read();
-        assert!(shown.shows_nothing(), "{stream:?}: {shown:?}");
-        // Labels removed altogether are still a change from what Sense read.
-        fs::remove_file(f.segment.join("talents/speaker_labels.json")).unwrap();
-        let shown = f.read();
-        assert!(shown.shows_nothing(), "{stream:?} unlabelled: {shown:?}");
-    }
-}
-
-#[test]
-fn sense_that_heard_the_owner_before_labels_is_held_once_labels_say_otherwise() {
-    let f = fixture(Some("import.audio"));
-    f.run_sense_hearing_owner(true);
-    assert_eq!(
-        f.saved()[RECEIPT][solstone_core_transcripts::derived_speech::HEARD_OWNER],
-        true
-    );
-    assert!(f.read().shows_everything());
-    f.labels(suggested("Ada"));
+fn bookkeeping_an_earlier_build_left_in_sense_is_not_shown() {
+    let f = fixture(Some("phone"));
+    let mut stored = sense_output();
+    stored["_speech_inputs"] = json!({"v": "old", "activity_summary": "old"});
+    stored["_heard_owner"] = json!(true);
+    fs::write(f.segment.join("talents/sense.json"), stored.to_string()).unwrap();
     let shown = f.read();
-    assert!(shown.shows_nothing(), "{shown:?}");
+    assert!(shown.shows_everything(), "{shown:?}");
+    assert!(
+        !shown.projected.contains("_speech_inputs") && !shown.projected.contains("_heard_owner"),
+        "{}",
+        shown.projected
+    );
 }

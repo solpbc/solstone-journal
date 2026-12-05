@@ -470,16 +470,10 @@ pub fn read_segment_artifacts(
         return out;
     };
     let tdir = sdir.join("talents");
-    let speech = solstone_core_transcripts::derived_speech::SpeechInputs::segment(journal, &sdir);
     let sense_p = tdir.join("sense.json");
     if let Ok(text) = fs::read_to_string(&sense_p)
-        && let Ok(Value::Object(mut sj)) = serde_json::from_str::<Value>(&text)
+        && let Ok(sj) = serde_json::from_str::<Value>(&text)
     {
-        for field in ["activity_summary", "topics", "facets"] {
-            if !speech.admits_field(&sj, field) {
-                sj.remove(field);
-            }
-        }
         if let Some(fmap) = sj.get("facets").and_then(Value::as_object) {
             if let Some(fa) = fmap
                 .get(facet)
@@ -513,13 +507,11 @@ pub fn read_segment_artifacts(
         }
     }
     if out.summary.is_empty()
-        && !speech.legacy_risk()
         && let Ok(text) = fs::read_to_string(tdir.join("activity.md"))
     {
         out.summary = text.trim().to_owned();
     }
     if out.topics.is_empty()
-        && !speech.legacy_risk()
         && let Ok(text) = fs::read_to_string(tdir.join("topics.md"))
     {
         let mut in_topics = true;

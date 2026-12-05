@@ -242,8 +242,6 @@ pub struct ComposerActivityEntry {
 /// Assembled composer input packet and validation tables for one Experience.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ComposePacket {
-    #[serde(default)]
-    pub speech_generation: Option<String>,
     pub experience_id: String,
     pub primary_facet: String,
     pub anchor_day: String,
@@ -295,18 +293,10 @@ pub fn build_composer_packet(
     let owner = OwnerIdentity::load(journal);
     let persons = PersonIndex::load(journal);
 
-    let mut speech = solstone_core_transcripts::derived_speech::SpeechInputs::default();
     let by_day_facet =
         experience_composition_inputs(journal, experience).map_err(|error| error.to_string())?;
     let mut deduped: Vec<(String, String, Map<String, Value>)> = Vec::new();
-    for ((d, f), mut rows) in by_day_facet {
-        for row in &mut rows {
-            let evidence = solstone_core_transcripts::derived_speech::SpeechInputs::for_activity(
-                journal, &d, row,
-            );
-            evidence.project_activity(row);
-            speech.extend(evidence);
-        }
+    for ((d, f), rows) in by_day_facet {
         for row in collapse_m5_subsets(journal, &d, rows) {
             deduped.push((d.clone(), f.clone(), row));
         }
@@ -600,7 +590,6 @@ pub fn build_composer_packet(
     );
 
     Ok(ComposePacket {
-        speech_generation: speech.version(),
         experience_id: experience.id.clone(),
         primary_facet: experience.primary_facet.clone(),
         anchor_day: experience.anchor_day.clone(),
@@ -1501,7 +1490,6 @@ pub fn postprocess_compose_output(
     audit.retry_reasons = retry_reasons;
 
     let composed = ComposedExperienceUpdate {
-        speech_generation: packet.speech_generation.clone(),
         title,
         summary,
         locations: clean_locations,
@@ -1873,6 +1861,109 @@ mod tests {
     use serde_json::json;
 
     #[test]
+    fn the_composer_reads_activity_words_as_stored_through_speaker_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        solstone_core_facets::create_facet(
+            journal,
+            "work",
+            "Work",
+            "Work facet",
+            "#6366f1",
+            "✨",
+            None,
+        )
+        .unwrap();
+        let segment = journal.join("chronicle/20260304/watch/090000_300");
+        fs_write(
+            &segment.join("audio.jsonl"),
+            "{\"start\":\"09:00:01\",\"text\":\"Ship the garden plan.\"}\n",
+        );
+        // Written before attribution named anyone in the recording.
+        fs_write(
+            &journal.join("facets/work/activities/20260304.jsonl"),
+            &format!(
+                "{}\n",
+                json!({"id":"call","activity":"meeting","stream":"watch","segments":["090000_300"],
+                    "title":"Garden call with Ada","description":"Ada planned the garden",
+                    "story":{"body":"Ada asked to ship the garden plan on Saturday."}})
+            ),
+        );
+        let experience = solstone_core_facets::upsert_detected_experience(
+            journal,
+            "work",
+            "20260304",
+            None,
+            "Garden call",
+            None,
+            vec![ActivityRef {
+                day: "20260304".to_owned(),
+                stream: "watch".to_owned(),
+                id: "call".to_owned(),
+                facet: None,
+            }],
+            "2026-03-04T09:00:00",
+            "2026-03-04T09:05:00",
+            "2026-03-04T10:00:00Z",
+        )
+        .unwrap()
+        .unwrap();
+        let reads = |change: &str| {
+            let packet = build_composer_packet(journal, &experience, 4_096, 0).unwrap();
+            assert_eq!(packet.act_entries.len(), 1, "{change}");
+            assert_eq!(packet.act_entries[0].description, "Ada planned the garden");
+            assert!(
+                packet
+                    .prompt_text
+                    .contains("Ada asked to ship the garden plan on Saturday."),
+                "{change}: {}",
+                packet.prompt_text
+            );
+        };
+        reads("before attribution");
+        let labels = segment.join("talents/speaker_labels.json");
+        let matched = json!({"sentence_id":1,"speaker":"ada","method":"acoustic","confidence":"high","attribution_policy":2});
+        for (change, path, body) in [
+            (
+                "Ada matched on line 1",
+                labels.clone(),
+                json!({"attribution_policy":2,"labels":[matched.clone()]}),
+            ),
+            (
+                "a suggestion",
+                labels.clone(),
+                json!({"attribution_policy":2,"labels":[matched.clone(),
+                {"sentence_id":2,"speaker":null,"candidate":"bob","method":"acoustic","confidence":"medium","attribution_policy":2}]}),
+            ),
+            (
+                "a metadata rewrite",
+                labels.clone(),
+                json!({"labels":[matched],"attribution_policy":2,"generated_at":"2026-03-04T10:00:00Z"}),
+            ),
+            (
+                "an owner answer",
+                segment.join("talents/owner_line_labels.json"),
+                json!({"version":1,"entries":[{"source":"audio",
+                "sentence_id":1,"start":"09:00:01","text_sha256":"0","speaker":"ada","set_at":"2026-03-04T10:00:00Z"}]}),
+            ),
+            (
+                "line 1 demoted",
+                labels.clone(),
+                json!({"attribution_policy":2,"labels":[
+                {"sentence_id":1,"speaker":null,"candidate":"ada","method":"acoustic","confidence":"medium","attribution_policy":2}]}),
+            ),
+        ] {
+            fs_write(&path, &body.to_string());
+            reads(change);
+        }
+    }
+
+    fn fs_write(path: &Path, body: &str) {
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(path, body).unwrap();
+    }
+
+    #[test]
     fn locations_grounding_drops_ungrounded_venue_and_keeps_grounded_place() {
         let corpus = "Alex met Maya for lunch at Riverside Cafe and walked along River Park.";
         assert!(is_location_grounded("Riverside Cafe", corpus));
@@ -1884,7 +1975,6 @@ mod tests {
     #[test]
     fn moment_timestamps_clamp_to_referenced_segment_bounds() {
         let packet = ComposePacket {
-            speech_generation: None,
             experience_id: "exp_20260304_demo".to_owned(),
             primary_facet: "personal".to_owned(),
             anchor_day: "20260304".to_owned(),
@@ -2003,7 +2093,6 @@ mod tests {
         let act1 = act("ACT1", "social_080000_600", "080000_600", 8);
         let act2 = act("ACT2", "social_110000_600", "110000_600", 11);
         let packet = ComposePacket {
-            speech_generation: None,
             experience_id: "exp_scope".to_owned(),
             primary_facet: "personal".to_owned(),
             anchor_day: "20260304".to_owned(),
@@ -2109,7 +2198,6 @@ mod tests {
         assert_eq!(violations.raw_stream_tokens, vec!["obsidian"]);
 
         let mut comp = ComposedExperienceUpdate {
-            speech_generation: None,
             title: "Notes check".to_owned(),
             summary: "Alex checked obsidian notes with Speaker 1 using gate code 4829.".to_owned(),
             locations: vec![],
@@ -2144,7 +2232,6 @@ mod tests {
             })
             .collect();
         let mut comp = ComposedExperienceUpdate {
-            speech_generation: None,
             title: "Meeting with Maya".to_owned(),
             summary: "The user reviewed plans with Maya and you said \"you are welcome\" and \u{201c}your turn\u{201d}."
                 .to_owned(),
@@ -2301,7 +2388,6 @@ mod tests {
         assert!(prompt.contains("location (device reported): at Lookout Mountain"));
 
         let packet = ComposePacket {
-            speech_generation: None,
             experience_id: "exp_photo".to_owned(),
             primary_facet: "personal".to_owned(),
             anchor_day: "20260304".to_owned(),
@@ -2471,7 +2557,6 @@ mod tests {
             media_items: vec![],
         };
         let packet = ComposePacket {
-            speech_generation: None,
             experience_id: "exp_sens".to_owned(),
             primary_facet: "personal".to_owned(),
             anchor_day: "20260304".to_owned(),
@@ -2586,7 +2671,6 @@ mod tests {
                 violations.sensitive_leak
             );
             let mut comp = ComposedExperienceUpdate {
-                speech_generation: None,
                 title: "Clean experience".to_owned(),
                 summary: text.to_owned(),
                 locations: vec![],

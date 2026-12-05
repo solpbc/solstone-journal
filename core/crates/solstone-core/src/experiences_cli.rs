@@ -906,10 +906,9 @@ pub fn execute(
                 }
                 Err(e) => return CliRun::fail(1, format!("failed to read experience: {e}")),
             };
-            let mut hydrated =
+            let hydrated =
                 hydrate_experience(journal, record, Some(include_cross_facet_candidates));
             if let Some(policy) = share_tier {
-                solstone_core_facets::prepare_experience_share(journal, &mut hydrated);
                 let projected = project_experience_for_share(&hydrated, policy);
                 if as_json {
                     CliRun::ok(format_json(&json!({ "preview": projected })))

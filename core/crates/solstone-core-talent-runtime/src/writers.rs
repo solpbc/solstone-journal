@@ -151,21 +151,6 @@ pub(crate) fn write_output_if_configured_cancellable(
     );
     // Persist the worker's own source kinds in the same atomic Sense result.
     // Routing retries and continuations carry it with the same result.
-    let current_sense_inputs = (prepared.name == "sense" && prepared.speech_generation.is_some())
-        .then(|| crate::story::speech_inputs_for_config(&context.journal, &prepared.config))
-        .flatten();
-    if let Some(expected) = prepared
-        .speech_generation
-        .as_deref()
-        .filter(|_| prepared.name == "sense")
-        && current_sense_inputs
-            .as_ref()
-            .and_then(|v| v.version())
-            .as_deref()
-            != Some(expected)
-    {
-        return Err("segment speaker evidence changed while Sense was being written".into());
-    }
     let sense_output = (prepared.name == "sense")
         .then(|| serde_json::from_str::<serde_json::Map<String, Value>>(&output).ok())
         .flatten()
@@ -178,30 +163,6 @@ pub(crate) fn write_output_if_configured_cancellable(
                     SENSE_INPUT_KINDS.to_owned(),
                     serde_json::json!(kind_words(kinds)),
                 );
-            }
-            use solstone_core_transcripts::derived_speech::{HEARD_OWNER, RECEIPT, SpeechInputs};
-            sense.remove(RECEIPT);
-            if let Some(version) = &prepared.speech_generation
-                && current_sense_inputs
-                    .as_ref()
-                    .is_some_and(|v| v.voice_bearing())
-            {
-                let mut fields: serde_json::Map<_, _> = sense
-                    .iter()
-                    .filter(|(key, _)| !key.starts_with('_'))
-                    .map(|(key, value)| {
-                        (
-                            key.to_owned(),
-                            Value::String(SpeechInputs::receipt(version, value)),
-                        )
-                    })
-                    .collect();
-                if !fields.is_empty() {
-                    if prepared.speech_heard_owner {
-                        fields.insert(HEARD_OWNER.into(), Value::Bool(true));
-                    }
-                    sense.insert(RECEIPT.into(), Value::Object(fields));
-                }
             }
             Value::Object(sense).to_string()
         });

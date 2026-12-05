@@ -225,30 +225,22 @@ pub(super) fn load_who_spoke_snapshot(
     Some((text, apply_answers(rows, &owner_set)))
 }
 
-/// The fingerprint of a recording's speaker evidence, from [`derivation_version`].
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(super) struct Derivation {
-    pub hash: String,
-    pub legacy_risk: bool,
-    /// The same fingerprint with the speaker label files left out: what
-    /// `hash` was before any speaker was named, if the recording is unchanged.
-    /// `None` when only label files were read.
-    pub unlabelled: Option<String>,
-}
-
-/// Content fingerprint for a generated artifact. Never embeds or re-scores audio.
-pub(super) fn derivation_version(dir: &Path, assess_risk: bool) -> Result<Option<Derivation>, ()> {
+/// Content fingerprint of a recording's speaker evidence: its speaker label
+/// file, the owner's line answers and every voice-bearing audio source. The
+/// speaker edges a label file yields are stamped with it. Never embeds or
+/// re-scores audio. `Ok(None)` when the folder holds none of these.
+pub(super) fn derivation_version(dir: &Path) -> Result<Option<String>, ()> {
     use sha2::{Digest, Sha256};
     use std::collections::HashMap;
     use std::io::ErrorKind;
     use std::sync::{LazyLock, Mutex};
 
     // Filesystem identity only selects a process-local cache entry. The
-    // persisted generation is made from UTF-8 source names and their bytes,
-    // so restoring or moving a journal preserves valid receipts.
+    // fingerprint is made from UTF-8 source names and their bytes, so
+    // restoring or moving a journal preserves it.
     let label_path = dir.join("talents/speaker_labels.json");
     let owner_path = owner_line_labels_path(dir);
-    let mut paths = vec![label_path.clone(), owner_path.clone()];
+    let mut paths = vec![label_path, owner_path.clone()];
     let mut audio_stems = Vec::new();
     for entry in std::fs::read_dir(dir).map_err(|_| ())? {
         let entry = entry.map_err(|_| ())?;
@@ -317,7 +309,7 @@ pub(super) fn derivation_version(dir: &Path, assess_risk: bool) -> Result<Option
         local.update(name.as_bytes());
         local.update([0]);
     }
-    type Cache = HashMap<std::path::PathBuf, ([u8; 32], bool, Option<Derivation>)>;
+    type Cache = HashMap<std::path::PathBuf, ([u8; 32], Option<String>)>;
     static CACHE: LazyLock<Mutex<Cache>> = LazyLock::new(|| Mutex::new(Cache::new()));
     let signature: [u8; 32] = local.finalize().into();
     #[cfg(windows)]
@@ -327,8 +319,8 @@ pub(super) fn derivation_version(dir: &Path, assess_risk: bool) -> Result<Option
     if reusable
         && let Some(result) = CACHE.lock().ok().and_then(|c| {
             c.get(dir)
-                .filter(|(key, assessed, _)| *key == signature && (*assessed || !assess_risk))
-                .map(|(_, _, result)| result.clone())
+                .filter(|(key, _)| *key == signature)
+                .map(|(_, result)| result.clone())
         })
     {
         return Ok(result);
@@ -336,25 +328,12 @@ pub(super) fn derivation_version(dir: &Path, assess_risk: bool) -> Result<Option
 
     let mut hash = Sha256::new();
     let mut seen = false;
-    // Every update but the label files', in the same order, so it equals the
-    // hash this recording had before attribution wrote them.
-    let mut unlabelled = Sha256::new();
-    let mut unlabelled_seen = false;
-    let mut risk = false;
-    let mut source_digests = HashMap::new();
-    let mut expected_digest = None;
-    let mut machine_named = false;
-    let mut retired = false;
     for (path, name) in sources {
         if let Some(stem) = name.strip_suffix(".npz") {
             // Only the ZIP directory's encoder marker affects identity policy.
-            // Neither vectors nor the waveform are read into this receipt.
-            let retired_source = retired_machine_source(dir, Some(stem));
-            for digest in [&mut hash, &mut unlabelled] {
-                digest.update(name.as_bytes());
-                digest.update([0, u8::from(retired_source)]);
-            }
-            retired |= retired_source;
+            // Neither vectors nor the waveform are read into this fingerprint.
+            hash.update(name.as_bytes());
+            hash.update([0, u8::from(retired_machine_source(dir, Some(stem)))]);
             continue;
         }
         if let Some(stem) = name.strip_suffix(".jsonl")
@@ -366,107 +345,17 @@ pub(super) fn derivation_version(dir: &Path, assess_risk: bool) -> Result<Option
         let bytes = solstone_core_journal_io::read_regular_file_capped(&path, 32 * 1024 * 1024)
             .map_err(|_| ())?;
         seen = true;
-        let file_digest = Sha256::digest(&bytes);
-        let label = path == label_path || path == owner_path;
-        unlabelled_seen |= !label;
-        for digest in std::iter::once(&mut hash).chain((!label).then_some(&mut unlabelled)) {
-            digest.update(name.as_bytes());
-            digest.update([0]);
-            digest.update(file_digest);
-        }
-        if !assess_risk {
-            continue;
-        }
-        if let Some(stem) = name.strip_suffix(".jsonl") {
-            source_digests.insert(stem.to_string(), format!("{file_digest:x}"));
-        }
-        if path == owner_path {
-            risk = true;
-        } else if path == label_path {
-            let labels = serde_json::from_slice::<Value>(&bytes).ok();
-            let source = crate::labelled_audio_source(dir);
-            risk |= labels.as_ref().is_none_or(|payload| {
-                if payload
-                    .get("prior_speaker_changed")
-                    .and_then(Value::as_bool)
-                    == Some(true)
-                {
-                    return true;
-                }
-                let mismatch = payload
-                    .get("source")
-                    .filter(|v| !v.is_null())
-                    .is_some_and(|v| v.as_str() != source.as_deref());
-                if let Some(expected) = payload.get("source_sha256") {
-                    if let (Some(source), Some(expected)) = (source.as_ref(), expected.as_str()) {
-                        expected_digest = Some((source.clone(), expected.to_owned()));
-                    } else {
-                        return true;
-                    }
-                }
-                let mut coordinates = std::collections::BTreeSet::new();
-                let bad_policy = payload
-                    .get("attribution_policy")
-                    .is_some_and(|v| v.as_u64() != Some(2));
-                // Words generated from a recording no release has judged
-                // since the versioned policy keep their earlier standing
-                // until maintenance judges the recording again.
-                let earlier_file = payload.get("attribution_policy").is_none();
-                payload
-                    .get("labels")
-                    .and_then(Value::as_array)
-                    .is_none_or(|rows| {
-                        rows.iter().any(|row| {
-                            let named = ["speaker", "candidate"]
-                                .iter()
-                                .any(|key| row.get(*key).is_some_and(Value::is_string));
-                            machine_named |= named
-                                && !row
-                                    .get("method")
-                                    .and_then(Value::as_str)
-                                    .is_some_and(|m| m.starts_with("user_"));
-                            let duplicate = row
-                                .get("sentence_id")
-                                .and_then(Value::as_i64)
-                                .is_some_and(|id| !coordinates.insert(id));
-                            let earlier_machine_row = earlier_file
-                                && row.get("attribution_policy").is_none()
-                                && !row
-                                    .get("method")
-                                    .and_then(Value::as_str)
-                                    .is_some_and(|m| m.starts_with("user_"));
-                            duplicate
-                                || named
-                                    && (mismatch
-                                        || bad_policy
-                                        || !earlier_machine_row
-                                            && solstone_core_speaker_id::attribution::matched_speaker(
-                                                row,
-                                            )
-                                            .is_none())
-                        })
-                    })
-            });
-        }
+        hash.update(name.as_bytes());
+        hash.update([0]);
+        hash.update(Sha256::digest(&bytes));
     }
-    risk |= expected_digest
-        .is_some_and(|(source, expected)| source_digests.get(&source) != Some(&expected));
-    risk |= retired && machine_named;
     for (name, archive) in audio_stems {
         if archive && seen {
             hash.update(name.as_bytes());
             hash.update([0]);
         }
-        if archive && unlabelled_seen {
-            unlabelled.update(name.as_bytes());
-            unlabelled.update([0]);
-        }
     }
-    let result = seen.then(|| Derivation {
-        hash: format!("{:x}", hash.finalize()),
-        legacy_risk: risk,
-        unlabelled: unlabelled_seen.then(|| format!("{:x}", unlabelled.finalize())),
-    });
+    let result = seen.then(|| format!("{:x}", hash.finalize()));
     #[cfg(windows)]
     let reusable = native_versions.is_some_and(|versions| {
         versions.into_iter().all(|(path, version)| {
@@ -477,7 +366,7 @@ pub(super) fn derivation_version(dir: &Path, assess_risk: bool) -> Result<Option
         if cache.len() >= 2048 {
             cache.clear();
         }
-        cache.insert(dir.to_owned(), (signature, assess_risk, result.clone()));
+        cache.insert(dir.to_owned(), (signature, result.clone()));
     }
     Ok(result)
 }
@@ -1117,10 +1006,9 @@ mod tests {
             read(&root.path().canonicalize().unwrap(), &dir),
             Some(admitted)
         );
-        let evidence = |path| crate::derived_speech::SpeechInputs::segment(root.path(), path);
+        let evidence = |path| crate::derived_speech::segment_version(root.path(), path);
         assert_eq!(evidence(&dir), evidence(resolved));
-        assert!(evidence(resolved).version().is_some());
-        assert!(!evidence(resolved).legacy_risk());
+        assert!(evidence(resolved).is_some());
         let outside = tempfile::tempdir().unwrap();
         assert!(read(outside.path(), resolved).is_none());
 

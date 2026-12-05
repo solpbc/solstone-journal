@@ -1704,7 +1704,7 @@ fn process_segment(
             TalentSource::All => stem != "screen_text",
             TalentSource::Only(stems) => stems.contains(stem),
         };
-        match segment_talent_text(root, &segment.path, Some(&stem_filter), "en-US") {
+        match segment_talent_text(&segment.path, Some(&stem_filter), "en-US") {
             Ok(projections) => {
                 for projection in projections {
                     if !projection.text.trim().is_empty() {
@@ -1736,47 +1736,26 @@ fn process_segment(
     entries
 }
 
-/// Project recorded talent outputs through the same speech evidence on the
-/// transcript page and on talent input. Independent visual sources need no
-/// voice lookup. The ordinary segment is inspected at most once per read.
+/// Project recorded talent outputs for the transcript page and talent input,
+/// as stored. Bookkeeping keys earlier development builds wrote into Sense
+/// are dropped.
 pub fn segment_talent_text(
-    root: &Path,
     segment: &Path,
     stems: Option<&dyn Fn(&str) -> bool>,
     locale: &str,
 ) -> std::io::Result<Vec<solstone_core_format::content::TalentTextProjection>> {
-    let inputs = std::cell::LazyCell::new(|| derived_speech::SpeechInputs::segment(root, segment));
     solstone_core_format::content::project_talent_text(
         &segment.join("talents"),
         "",
         stems,
         locale,
-        |stem, family, records| match family {
-            Family::Sense => {
+        |_stem, family, records| {
+            if matches!(family, Family::Sense) {
                 for row in records {
-                    if inputs.legacy_risk() || row.contains_key(derived_speech::RECEIPT) {
-                        let keys: Vec<_> = row
-                            .keys()
-                            .filter(|key| inputs.admits_field(row, key))
-                            .cloned()
-                            .collect();
-                        row.retain(|key, _| keys.contains(key) && key != derived_speech::RECEIPT);
-                    }
+                    row.retain(|key, _| !derived_speech::is_bookkeeping_key(key));
                 }
-                true
             }
-            Family::Markdown
-                if !matches!(
-                    stem,
-                    "screen_text" | "image_transcript" | "screenshot_transcript"
-                ) =>
-            {
-                !inputs.legacy_risk()
-            }
-            Family::PossibleNames | Family::Activity | Family::MorningBriefing => {
-                !inputs.legacy_risk()
-            }
-            _ => true,
+            true
         },
     )
 }

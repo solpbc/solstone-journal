@@ -98,7 +98,7 @@ pub(crate) fn admit_activity(
             cursor_proof: Some(proof),
         });
     };
-    let (mut record, rec_identity) = if require_binding {
+    let (record, rec_identity) = if require_binding {
         let Some(target_id) = record_identity else {
             return Ok(ActivityAdmit::Withheld { cursor_proof: None });
         };
@@ -120,24 +120,6 @@ pub(crate) fn admit_activity(
         };
         pair
     };
-    let day = Path::new(path)
-        .file_stem()
-        .and_then(|s| s.to_str())
-        .unwrap_or_default();
-    let inputs = solstone_core_transcripts::derived_speech::SpeechInputs::for_activity(
-        journal_root,
-        day,
-        &record,
-    );
-    if let Some(safe) =
-        solstone_core_indexer_query::current_speech_activity_chunks(journal_root, path, &text)
-        && usize::try_from(idx).ok().and_then(|n| safe.get(n)) != Some(&observation.content)
-    {
-        return Ok(ActivityAdmit::Withheld {
-            cursor_proof: Some(proof),
-        });
-    }
-    inputs.project_activity(&mut record);
     Ok(ActivityAdmit::Admitted(AdmittedActivity {
         text: observation.content,
         hidden: observation.hidden,

@@ -122,10 +122,6 @@ pub(crate) fn invalidate_edges(
         let suffix = format!("%{SPEAKER_LABELS_SUFFIX}");
         tx.execute("DELETE FROM edges WHERE path LIKE ?", [&suffix])?;
         report.marked += mark_where(&tx, "path LIKE ?", &[&suffix])?;
-        // These sources can also carry generated names from the same recording.
-        // Restrict the queue to facet/day files on days with voice sidecars.
-        let affected = "path GLOB 'facets/*/activities/????????.jsonl' AND substr(path,-14,8) IN (SELECT substr(path,1,8) FROM edge_files WHERE path LIKE '%/talents/speaker_labels.json')";
-        report.marked += mark_where(&tx, affected, &[])?;
         set_marker(&tx, SPEAKER_TIERS_PATH, 1)?;
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;

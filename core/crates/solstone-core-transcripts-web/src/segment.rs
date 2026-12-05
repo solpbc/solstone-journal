@@ -624,7 +624,7 @@ fn prepare_segment_localized(
     let talents_dir = dir.join("talents");
     let mut sense_display = None;
     let mut md_files: std::collections::BTreeMap<_, _> =
-        solstone_core_transcripts::segment_talent_text(root, &dir, None, locale)
+        solstone_core_transcripts::segment_talent_text(&dir, None, locale)
             .unwrap_or_default()
             .into_iter()
             .map(|entry| {

@@ -6440,21 +6440,23 @@ fn kind_filtered_pagination_excludes_unprovenanced_topics_and_falls_through_on_b
 }
 
 #[test]
-fn current_and_read_only_legacy_indexes_keep_only_supported_activity_chunks() {
-    let root = temp_root("speech-chunk-proof");
+fn indexed_activity_words_stay_searchable_through_speaker_changes() {
+    let root = temp_root("speech-chunks-as-stored");
     let rel = "facets/work/activities/20260105.jsonl";
     let activity = root.join(rel);
     fs::create_dir_all(activity.parent().unwrap()).unwrap();
     let segment = root.join("chronicle/20260105/desk/090000_300");
     fs::create_dir_all(segment.join("talents")).unwrap();
-    let label = segment.join("talents/speaker_labels.json");
     fs::write(
-        &label,
-        r#"{"labels":[{"sentence_id":1,"method":"user_labeled","speaker":"quinn"}]}"#,
+        segment.join("audio.jsonl"),
+        r#"{"start":"00:00:01","text":"I will send the report."}"#,
     )
     .unwrap();
+    let label = segment.join("talents/speaker_labels.json");
+    let matched = serde_json::json!({"sentence_id":1,"speaker":"quinn","method":"acoustic","confidence":"high","attribution_policy":2});
+    let labels = |body: serde_json::Value| fs::write(&label, body.to_string()).unwrap();
     let rows = [
-        serde_json::json!({"id":"call","activity":"meeting","title":"Quinn promised the report","stream":"desk","segments":["090000_300"]}),
+        serde_json::json!({"id":"call","activity":"meeting","title":"Quinn promised the report","stream":"desk","segments":["090000_300"],"participation":[{"entity_id":"quinn","name":"Quinn","source":"speaker_label","role":"attendee"}]}),
         serde_json::json!({"id":"note","activity":"work","title":"Quinn in my written notes"}),
     ];
     fs::write(
@@ -6465,16 +6467,6 @@ fn current_and_read_only_legacy_indexes_keep_only_supported_activity_chunks() {
             .join("\n"),
     )
     .unwrap();
-    scan_journal(&root, true).unwrap();
-    let conn = Connection::open(db_path(&root)).unwrap();
-    let flags = conn
-        .prepare("SELECT needs_speech_check FROM activity_provenance ORDER BY rowid")
-        .unwrap()
-        .query_map([], |row| row.get::<_, bool>(0))
-        .unwrap()
-        .collect::<Result<Vec<_>, _>>()
-        .unwrap();
-    assert_eq!(flags, [true, false]);
     let find = || {
         owner_search(
             &root,
@@ -6490,35 +6482,84 @@ fn current_and_read_only_legacy_indexes_keep_only_supported_activity_chunks() {
         .results
         .len()
     };
+    // Written before attribution named anyone in the recording.
+    scan_journal(&root, true).unwrap();
     assert_eq!(find(), 2);
-    fs::write(&label, r#"{"attribution_policy":2,"labels":[{"sentence_id":1,"method":"acoustic","speaker":null,"candidate":"quinn","confidence":"medium","attribution_policy":2}]}"#).unwrap();
-    assert_eq!(find(), 1);
-    // Reproduce an older index before any writable open. The read-only
-    // reader may install compatibility views only in its own connection.
-    conn.execute_batch("DROP VIEW speech_activity_paths; DROP VIEW speech_activity_proof; ALTER TABLE activity_provenance DROP COLUMN needs_speech_check; DROP TABLE speaker_edge_inputs;").unwrap();
-    assert_eq!(find(), 1);
-    assert_eq!(
-        conn.query_row(
-            "SELECT count(*) FROM sqlite_schema WHERE name='speech_activity_paths'",
-            [],
-            |r| r.get::<_, i64>(0)
-        )
-        .unwrap(),
-        0
-    );
+    type Change<'a> = (&'a str, Box<dyn Fn() + 'a>);
+    let changes: [Change; 5] = [
+        (
+            "Quinn matched on line 1",
+            Box::new(|| {
+                labels(serde_json::json!({"attribution_policy":2,"labels":[matched.clone()]}))
+            }),
+        ),
+        (
+            "a suggestion",
+            Box::new(|| {
+                labels(
+                    serde_json::json!({"attribution_policy":2,"labels":[matched.clone(),{"sentence_id":2,"speaker":null,"candidate":"ada","method":"acoustic","confidence":"medium","attribution_policy":2}]}),
+                )
+            }),
+        ),
+        (
+            "a metadata rewrite",
+            Box::new(|| {
+                labels(
+                    serde_json::json!({"labels":[matched.clone()],"attribution_policy":2,"generated_at":"2026-01-05T00:00:00Z"}),
+                )
+            }),
+        ),
+        (
+            "an owner answer",
+            Box::new(|| {
+                fs::write(
+                    segment.join("talents/owner_line_labels.json"),
+                    serde_json::json!({"version":1,"entries":[{"source":"audio","sentence_id":1,"start":"00:00:01","text_sha256":"0","speaker":"quinn","set_at":"2026-01-05T00:00:00Z"}]}).to_string(),
+                )
+                .unwrap();
+            }),
+        ),
+        (
+            "line 1 demoted",
+            Box::new(|| {
+                labels(
+                    serde_json::json!({"attribution_policy":2,"labels":[{"sentence_id":1,"speaker":null,"candidate":"quinn","method":"acoustic","confidence":"medium","attribution_policy":2}]}),
+                )
+            }),
+        ),
+    ];
+    for (change, apply) in changes {
+        apply();
+        assert_eq!(find(), 2, "{change}: read");
+        // Indexed afresh after the change, the words are the same.
+        scan_journal(&root, true).unwrap();
+        assert_eq!(find(), 2, "{change}: reindexed");
+    }
+    fs::remove_dir_all(root).unwrap();
+}
+
+#[test]
+fn a_view_an_earlier_build_left_in_the_index_is_dropped_on_open() {
+    let root = temp_root("stale-index-view");
+    let rel = root.join("facets/work/activities/20260105.jsonl");
+    fs::create_dir_all(rel.parent().unwrap()).unwrap();
+    fs::write(&rel, r#"{"id":"note","activity":"work","title":"A note"}"#).unwrap();
+    scan_journal(&root, true).unwrap();
+    let conn = Connection::open(db_path(&root)).unwrap();
+    conn.execute_batch("CREATE VIEW left_behind AS SELECT path FROM files")
+        .unwrap();
     drop(conn);
     let reopened = open_index(&root).unwrap();
     assert_eq!(
         reopened
             .query_row(
-                "SELECT count(*) FROM activity_provenance WHERE needs_speech_check IS NULL",
+                "SELECT count(*) FROM sqlite_schema WHERE type='view'",
                 [],
                 |r| r.get::<_, i64>(0)
             )
             .unwrap(),
-        2
+        0
     );
-    assert_eq!(find(), 1);
     drop(reopened);
     fs::remove_dir_all(root).unwrap();
 }

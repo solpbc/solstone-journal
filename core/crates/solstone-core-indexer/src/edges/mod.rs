@@ -279,14 +279,6 @@ pub fn extract_file_edges(
                     solstone_core_segment::GoneSegments::new(journal, &context.day);
                 entries.retain(|entry| !gone_segments.record_names_gone_segment(entry));
             }
-            for entry in &mut entries {
-                solstone_core_transcripts::derived_speech::SpeechInputs::for_activity(
-                    journal,
-                    &context.day,
-                    entry,
-                )
-                .project_activity(entry);
-            }
             activity::extract_activity_edges(&entries, &context)?
         }
         EdgeSourceKind::Observation => {

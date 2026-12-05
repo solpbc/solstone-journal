@@ -128,70 +128,8 @@ pub fn match_activity(
             ]
         )
     );
-    let checked = CurrentInputs::new(journal, day, &activity, talents);
     let sources = read_sources(journal, day, &activity, talents.diagnostic_locale());
-    let matched = match_sources(&sources, person, owner, &checked)?;
-    checked.current().then_some(matched)
-}
-
-/// A model can be in flight while the owner corrects a line. Recheck the
-/// recording inputs immediately before each provider call and before release.
-pub(crate) struct CurrentInputs<'a> {
-    journal: &'a Path,
-    day: &'a str,
-    activity: &'a ActivityRef,
-    original: Option<String>,
-    caller: &'a dyn TalentCaller,
-}
-
-impl<'a> CurrentInputs<'a> {
-    pub(crate) fn new(
-        journal: &'a Path,
-        day: &'a str,
-        activity: &'a ActivityRef,
-        caller: &'a dyn TalentCaller,
-    ) -> Self {
-        let mut checked = Self {
-            journal,
-            day,
-            activity,
-            caller,
-            original: None,
-        };
-        checked.original = checked.version();
-        checked
-    }
-
-    fn version(&self) -> Option<String> {
-        use solstone_core_transcripts::derived_speech::SpeechInputs;
-        let mut all = SpeechInputs::default();
-        for segment in &self.activity.segments {
-            if let Some(dir) = solstone_core_system_health::find_segment_dir(
-                self.journal,
-                self.day,
-                segment,
-                self.activity.stream.as_deref(),
-            ) {
-                all.extend(SpeechInputs::segment(self.journal, &dir));
-            }
-        }
-        all.version()
-    }
-
-    pub(crate) fn current(&self) -> bool {
-        self.original.is_some() && self.version() == self.original
-    }
-}
-impl TalentCaller for CurrentInputs<'_> {
-    fn diagnostic_locale(&self) -> &str {
-        self.caller.diagnostic_locale()
-    }
-    fn call(&self, talent: &str, text: &str) -> Result<Value, String> {
-        if !self.current() {
-            return Err("recording changed while preparing the share".into());
-        }
-        self.caller.call_for(self.diagnostic_locale(), talent, text)
-    }
+    match_sources(&sources, person, owner, talents)
 }
 
 pub(crate) fn read_sources(

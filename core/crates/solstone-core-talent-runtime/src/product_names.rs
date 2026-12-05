@@ -864,19 +864,6 @@ mod tests {
             .unwrap()
             .remove(solstone_core_format::content::topics::SENSE_INPUT_KINDS);
         assert_eq!(input_kinds, Some(json!(["transcripts"])));
-        let inputs = solstone_core_transcripts::derived_speech::SpeechInputs::segment(
-            &journal,
-            source.parent().unwrap(),
-        );
-        assert!(inputs.admits_field(written.as_object().unwrap(), "title"));
-        assert!(inputs.admits_field(written.as_object().unwrap(), "quotes"));
-        assert!(
-            written
-                .as_object_mut()
-                .unwrap()
-                .remove(solstone_core_transcripts::derived_speech::RECEIPT)
-                .is_some()
-        );
         assert_eq!(written, expected);
         assert_eq!(fs::read(source).unwrap(), raw);
         let events = String::from_utf8(events).unwrap();

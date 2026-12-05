@@ -235,12 +235,6 @@ fn write_stub_labels_inner(
             }
         }
     }
-    if current
-        .as_ref()
-        .is_some_and(|old| prior_speaker_changed(old, &user_labels, None))
-    {
-        result.insert("prior_speaker_changed".into(), true.into());
-    }
     result.insert("labels".to_owned(), Value::Array(user_labels));
     result.insert("skipped".to_owned(), Value::Bool(true));
     result.insert("reason".to_owned(), Value::String(reason.to_owned()));
@@ -324,9 +318,6 @@ pub fn patch_labels(
         });
     }
 
-    if prior_speaker_changed(&base, &labels, base.get("source").and_then(Value::as_str)) {
-        base.insert("prior_speaker_changed".into(), true.into());
-    }
     base.insert("labels".to_owned(), Value::Array(labels));
     write_labels(&path, Value::Object(base), &|| Ok(()))
 }
@@ -397,9 +388,6 @@ pub fn restore_label_rows(
         let sentence_id = label.as_object().and_then(label_sentence_id);
         (sentence_id.is_none(), sentence_id.unwrap_or(0))
     });
-    if prior_speaker_changed(&base, &labels, base.get("source").and_then(Value::as_str)) {
-        base.insert("prior_speaker_changed".into(), true.into());
-    }
     base.insert("labels".to_owned(), Value::Array(labels));
     write_labels(&path, Value::Object(base), &|| Ok(()))?;
     Ok(report)
@@ -426,70 +414,6 @@ pub fn compute_file_sha256(path: &Path) -> Result<String, std::io::Error> {
         Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(EMPTY_SHA256.to_owned()),
         Err(err) => Err(err),
     }
-}
-
-// Stale prose can outlive the candidate that caused it. Remember the first
-// change to an automatic identity, without retaining that person's name.
-fn prior_speaker_changed(
-    current: &Map<String, Value>,
-    next: &[Value],
-    next_source: Option<&str>,
-) -> bool {
-    if current.get("prior_speaker_changed") == Some(&Value::Bool(true)) {
-        return true;
-    }
-    let Some(rows) = current.get("labels").and_then(Value::as_array) else {
-        return false;
-    };
-    let by_id = next
-        .iter()
-        .filter_map(|row| Some((label_sentence_id(row.as_object()?)?, row)))
-        .collect::<HashMap<_, _>>();
-    let different_source = current
-        .get("source")
-        .and_then(Value::as_str)
-        .zip(next_source)
-        .is_some_and(|(old, new)| old != new);
-    rows.iter().any(|old| {
-        let Some(fields) = old.as_object() else {
-            return false;
-        };
-        if is_user_label(fields) {
-            return false;
-        }
-        let named = |key| {
-            fields
-                .get(key)
-                .and_then(Value::as_str)
-                .filter(|id| !id.is_empty())
-        };
-        let Some(id) = named("speaker").or_else(|| named("candidate")) else {
-            return false;
-        };
-        let new = label_sentence_id(fields).and_then(|sid| by_id.get(&sid).copied());
-        if different_source {
-            return true;
-        }
-        if new == Some(old) {
-            return false;
-        }
-        let old_high = named("speaker") == Some(id)
-            && named("candidate").is_none()
-            // A name saved before the versioned policy read as matched at any
-            // confidence other than medium.
-            && match fields.get("confidence").and_then(Value::as_str) {
-                Some("high") => true,
-                Some("medium") => false,
-                _ => crate::attribution::saved_before_policy(fields),
-            }
-            && matches!(
-                fields.get("method").and_then(Value::as_str),
-                Some("owner_centroid" | "acoustic" | "acoustic_cluster")
-            )
-            && fields.get("owner_margin_declined") != Some(&Value::Bool(true))
-            && fields.get("acoustic_margin_declined") != Some(&Value::Bool(true));
-        !(old_high && new.and_then(crate::attribution::matched_speaker) == Some(id))
-    })
 }
 
 /// Build intended label payload by merging fresh resolver labels with existing user labels and applying corrections.
@@ -583,11 +507,6 @@ pub fn build_repaired_label_payload(
     user_only.sort_by_key(|(sentence_id, _)| *sentence_id);
     merged_labels.extend(user_only.into_iter().map(|(_, label)| label));
 
-    if current_labels.is_some_and(|old| prior_speaker_changed(old, &merged_labels, new_source))
-        || changed && current_labels.is_some_and(|old| prior_speaker_changed(old, &[], new_source))
-    {
-        result.insert("prior_speaker_changed".into(), true.into());
-    }
     result.insert("labels".to_owned(), Value::Array(merged_labels));
     result.insert(
         "owner_centroid_last_refreshed_at".to_owned(),
@@ -963,49 +882,6 @@ mod tests {
             let saved: Value =
                 serde_json::from_slice(&fs::read(labels_path(root.path())).unwrap()).unwrap();
             assert_eq!(saved.get("partial_input"), partial.as_ref());
-        }
-    }
-
-    #[test]
-    fn rewriting_a_prior_machine_identity_invalidates_old_prose_permanently() {
-        use serde_json::json;
-        let high = json!({"sentence_id":1,"method":"acoustic","confidence":"high","speaker":"p","attribution_policy":2});
-        let maybe = json!({"sentence_id":1,"method":"acoustic","confidence":"medium","speaker":null,"candidate":"p","attribution_policy":2});
-        let old_high =
-            json!({"sentence_id":1,"method":"acoustic","confidence":"high","speaker":"p"});
-        let old_low = json!({"sentence_id":1,"method":"acoustic","confidence":"low","speaker":"p"});
-        let old_unrated = json!({"sentence_id":1,"method":"acoustic","speaker":"p"});
-        let current_low = json!({"sentence_id":1,"method":"acoustic","confidence":"low","speaker":"p","attribution_policy":2});
-        for (old, new, expected) in [
-            (old_low.clone(), high.clone(), false),
-            (old_low, maybe.clone(), true),
-            (old_unrated.clone(), high.clone(), false),
-            (old_unrated, maybe.clone(), true),
-            (current_low, high.clone(), true),
-            (old_high.clone(), high.clone(), false),
-            (old_high, maybe.clone(), true),
-            (maybe.clone(), high, true),
-            (maybe, json!({"sentence_id":1,"speaker":null}), true),
-        ] {
-            let base = json!({"labels":[old]});
-            let next = build_repaired_label_payload(
-                base.as_object(),
-                vec![],
-                vec![new.clone()],
-                &Map::new(),
-            )
-            .unwrap();
-            assert_eq!(
-                next["prior_speaker_changed"].as_bool().unwrap_or(false),
-                expected
-            );
-            let repeat =
-                build_repaired_label_payload(next.as_object(), vec![], vec![new], &Map::new())
-                    .unwrap();
-            assert_eq!(
-                repeat.get("prior_speaker_changed"),
-                next.get("prior_speaker_changed")
-            );
         }
     }
 

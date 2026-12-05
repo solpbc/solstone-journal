@@ -1243,6 +1243,8 @@ pub(crate) fn clean_activity_record_for_wire_with_owner(
     owner: Option<&crate::people_view::OwnerIdentity>,
 ) -> Map<String, Value> {
     record.remove("stream");
+    // Bookkeeping keys an earlier build saved beside the words.
+    solstone_core_transcripts::derived_speech::strip_bookkeeping(&mut record);
     // The talent's list before the journal judged it: it can name the owner
     // and call someone an attendee the journal found no proof of.
     record.remove("participation_said");
@@ -3478,6 +3480,21 @@ mod tests {
             {"timestamp":"t0","actor":"cli:create","fields":["title"],"note":"created"},
         ]));
         assert_eq!(clean_activity_record_for_wire(plain.clone()), plain);
+    }
+
+    #[test]
+    fn bookkeeping_an_earlier_build_saved_never_reaches_an_agent() {
+        let cleaned = clean_activity_record_for_wire(
+            json!({"id":"a","title":"Call with Ada","_speech_inputs":{"title":"v"},
+                "participation":[{"name":"Ada","role":"attendee","_speech_inputs":"v"}]})
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        assert_eq!(
+            Value::Object(cleaned),
+            json!({"id":"a","title":"Call with Ada","participation":[{"name":"Ada","role":"attendee"}]})
+        );
     }
 
     #[test]
