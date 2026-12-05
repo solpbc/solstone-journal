@@ -113,9 +113,11 @@ impl HostPaths {
     pub fn require_none<'a>(
         &self,
         staged: impl IntoIterator<Item = (&'a str, &'a [u8])>,
-    ) -> Result<(), ProduceError> {
+    ) -> Result<usize, ProduceError> {
+        let mut files_scanned = 0;
         let mut leaks = Vec::new();
         for (dest, bytes) in staged {
+            files_scanned += 1;
             let classes = self.classes_in(bytes);
             if !classes.is_empty() {
                 let excerpt = self.first_excerpt(bytes).unwrap_or_default();
@@ -126,7 +128,7 @@ impl HostPaths {
             }
         }
         if leaks.is_empty() {
-            return Ok(());
+            return Ok(files_scanned);
         }
         Err(ProduceError::new(format!(
             "unexpected:\n  staged files name a build-host path\n{}",
@@ -151,6 +153,17 @@ fn find(haystack: &[u8], needle: &[u8]) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn clean_scan_counts_each_visited_file() {
+        let paths = HostPaths::new(&[("work directory", Path::new("/build"))]);
+        assert_eq!(
+            paths
+                .require_none([("bin/a", &b"clean"[..]), ("bin/b", &b""[..])])
+                .unwrap(),
+            2
+        );
+    }
 
     #[test]
     fn a_cargo_registry_path_is_named_by_its_class() {

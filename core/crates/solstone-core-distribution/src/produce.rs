@@ -122,6 +122,7 @@ pub struct ProduceReport {
     pub onnx_source: String,
     pub onnx_wheel_sha256: String,
     pub artifacts: Vec<PathBuf>,
+    pub host_path_files_scanned: usize,
     /// What the successful produce removed from its warm cache. A failure
     /// here leaves a larger cache, never a wrong artifact.
     pub cache_prune: Result<target_cache::Pruned, String>,
@@ -1142,7 +1143,7 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
         staged_files_borrowed.iter().copied(),
         &ffmpeg_outputs,
     )?;
-    host_paths.require_none(
+    let host_path_files_scanned = host_paths.require_none(
         staged_files_borrowed
             .iter()
             .copied()
@@ -1368,6 +1369,7 @@ fn finish_produce(finish: FinishProduce<'_>) -> Result<ProduceReport, ProduceErr
         },
         onnx_wheel_sha256: spec.wheel_sha256.to_owned(),
         artifacts: produced_artifacts,
+        host_path_files_scanned,
         cache_prune: Ok(target_cache::Pruned::default()),
     })
 }

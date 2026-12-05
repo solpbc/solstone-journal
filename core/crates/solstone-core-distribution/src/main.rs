@@ -518,6 +518,10 @@ fn main() -> ExitCode {
                             for path in report.artifacts {
                                 println!("{}", path.display());
                             }
+                            println!(
+                                "build_host_paths files_scanned={} refusals=0",
+                                report.host_path_files_scanned
+                            );
                             match report.cache_prune {
                                 Ok(pruned) => eprintln!(
                                     "warm cache: removed {} superseded entries ({} bytes)",
