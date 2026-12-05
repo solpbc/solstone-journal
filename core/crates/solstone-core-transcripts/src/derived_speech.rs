@@ -232,6 +232,22 @@ fn named_stream_folders(root: &Path, day: &str) -> NamedFolders {
 
 #[cfg(test)]
 mod tests {
+    /// Where each folder sits under the journal. Windows spells the same folder
+    /// with and without its verbatim prefix depending on how it was found, so
+    /// tests compare places rather than raw paths.
+    fn places(dirs: &[PathBuf]) -> Vec<String> {
+        dirs.iter()
+            .map(|dir| solstone_core_journal_io::paths::segment_origin(dir))
+            .collect()
+    }
+
+    fn found_places(found: ActivitySegment) -> Option<Vec<String>> {
+        match found {
+            ActivitySegment::Folders(dirs) => Some(places(&dirs)),
+            _ => None,
+        }
+    }
+
     use super::*;
     use serde_json::json;
 
@@ -356,11 +372,19 @@ mod tests {
         recording(root.path(), "phone/090000_300", &labels());
         let row = meeting(&["090000_300"]);
         assert_eq!(
-            activity_segment_dir(root.path(), "20261204", &row, "090000_300"),
-            ActivitySegment::Folders(vec![dir.clone()])
+            found_places(activity_segment_dir(
+                root.path(),
+                "20261204",
+                &row,
+                "090000_300"
+            )),
+            Some(places(std::slice::from_ref(&dir)))
         );
         let found = activity_recordings(root.path(), "20261204", &row);
-        assert_eq!(found, Some(vec![dir]));
+        assert_eq!(
+            found.as_deref().map(places),
+            Some(places(std::slice::from_ref(&dir)))
+        );
 
         // Nor does a stream folder that cannot be listed.
         #[cfg(unix)]
@@ -398,19 +422,30 @@ mod tests {
         let row = meeting(&["090000_300"]);
         let all = vec![laptop.clone(), phone, summary];
         assert_eq!(
-            activity_segment_dir(root.path(), "20261204", &row, "090000_300"),
-            ActivitySegment::Folders(all.clone())
+            found_places(activity_segment_dir(
+                root.path(),
+                "20261204",
+                &row,
+                "090000_300"
+            )),
+            Some(places(&all))
         );
         assert_eq!(
-            named_stream_recordings(root.path(), "20261204", "090000_300"),
-            all
+            places(&named_stream_recordings(
+                root.path(),
+                "20261204",
+                "090000_300"
+            )),
+            places(&all)
         );
         // A row that names its stream reads only that stream.
         let mut named = row.clone();
         named.insert("stream".into(), json!("laptop"));
         assert_eq!(
-            activity_recordings(root.path(), "20261204", &named),
-            Some(vec![laptop])
+            activity_recordings(root.path(), "20261204", &named)
+                .as_deref()
+                .map(places),
+            Some(places(&[laptop]))
         );
     }
 
@@ -421,8 +456,10 @@ mod tests {
         let named = recording(root.path(), "phone/090500_300", &labels());
         let row = meeting(&["090000_300", "090500_300"]);
         assert_eq!(
-            activity_recordings(root.path(), "20261204", &row),
-            Some(vec![direct, named])
+            activity_recordings(root.path(), "20261204", &row)
+                .as_deref()
+                .map(places),
+            Some(places(&[direct, named]))
         );
     }
 
