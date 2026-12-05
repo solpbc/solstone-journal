@@ -13,7 +13,7 @@ use super::invalid;
 
 const MAX_DEPTH: usize = 64;
 const MAX_NODES: usize = 40_000;
-const MAX_RECORD_BYTES: usize = 8 * 1024 * 1024;
+pub(super) const MAX_RECORD_BYTES: usize = 8 * 1024 * 1024;
 
 #[derive(Default)]
 pub(super) struct Node {
@@ -103,6 +103,49 @@ impl Layout {
             Self::Wxr | Self::Tumblr => 2,
             Self::Blogger | Self::Monthly => 1,
         }
+    }
+}
+
+pub(super) fn root_layout<R: BufRead>(input: R) -> io::Result<Layout> {
+    let mut reader = NsReader::from_reader(input);
+    let mut buf = Vec::new();
+    loop {
+        let event = reader.read_event_into(&mut buf).map_err(invalid)?;
+        match event {
+            Event::Start(tag) | Event::Empty(tag) => {
+                if tag.len() > MAX_RECORD_BYTES {
+                    return Err(invalid("invalid or oversized blog XML"));
+                }
+                let root = node(&reader, &tag)?;
+                return match root.name.as_str() {
+                    "rss" => Ok(Layout::Wxr),
+                    "atom:feed" => Ok(Layout::Blogger),
+                    "livejournal" => Ok(Layout::Monthly),
+                    "tumblr" => Ok(Layout::Tumblr),
+                    _ => Err(invalid("unrecognized blog XML root")),
+                };
+            }
+            Event::Text(value) => {
+                let txt = value.xml10_content().map_err(invalid)?;
+                if !txt.trim().is_empty() {
+                    return Err(invalid("unexpected text outside XML root"));
+                }
+            }
+            Event::DocType(_) => return Err(invalid("blog XML cannot contain a document type")),
+            Event::Decl(d) => {
+                if let Some(encoding) = d.encoding() {
+                    let enc = encoding.map_err(invalid)?;
+                    if !enc.eq_ignore_ascii_case(b"utf-8") && !enc.eq_ignore_ascii_case(b"us-ascii")
+                    {
+                        return Err(invalid("unsupported blog XML encoding"));
+                    }
+                }
+            }
+            Event::Eof => return Err(invalid("incomplete blog XML")),
+            Event::Comment(_) | Event::PI(_) => {}
+            _ => return Err(invalid("unexpected content outside XML root")),
+        }
+        buf.clear();
     }
 }
 

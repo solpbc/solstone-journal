@@ -1,8 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-use super::{Blog, Entry, Node, invalid, markup, nonempty};
-use std::io;
+use super::{
+    Blog, Entry, Node, invalid, markup, nonempty, normalize_wordpress_id, read_xml, read_zip_bytes,
+};
+use std::collections::BTreeMap;
+use std::io::{self, Read, Seek};
+use zip::ZipArchive;
 
 fn sql(value: String, utc: bool) -> String {
     if value.starts_with("0000-") || value.is_empty() {
@@ -108,4 +112,94 @@ pub(super) fn read(blog: &mut Blog, node: Node) -> io::Result<()> {
         _ => {}
     }
     Ok(())
+}
+
+fn is_macos_metadata(path: &str) -> bool {
+    let first = path.split('/').next().unwrap_or("");
+    let leaf = path.rsplit('/').next().unwrap_or(path);
+    first == "__MACOSX" || leaf.eq_ignore_ascii_case(".DS_Store") || leaf.starts_with("._")
+}
+
+fn is_xml_member(path: &str) -> bool {
+    let leaf = path.rsplit('/').next().unwrap_or(path);
+    leaf.rsplit_once('.')
+        .is_some_and(|(stem, ext)| !stem.is_empty() && ext.eq_ignore_ascii_case("xml"))
+}
+
+pub(super) fn read_zip_with_limits<R: Read + Seek>(
+    zip: &mut ZipArchive<R>,
+    members: &BTreeMap<String, usize>,
+    max_bytes: u64,
+    max_entries: usize,
+) -> io::Result<Blog> {
+    let mut xml_members = Vec::new();
+    for (name, &index) in members {
+        if is_macos_metadata(name) {
+            continue;
+        }
+        if !is_xml_member(name) {
+            return Err(invalid("no recognized blog export in ZIP archive"));
+        }
+        xml_members.push(index);
+    }
+    if xml_members.is_empty() {
+        return Err(invalid("no recognized blog export in ZIP archive"));
+    }
+    let mut remaining = max_bytes;
+    let mut expected_id: Option<String> = None;
+    let mut merged = Blog {
+        platform: "wordpress",
+        recognized: true,
+        ..Blog::default()
+    };
+    for index in xml_members {
+        let size = zip.by_index(index).map_err(invalid)?.size();
+        if size > remaining {
+            return Err(invalid("WordPress export exceeds size limit"));
+        }
+        remaining -= size;
+        let data = read_zip_bytes(zip, index, size)?;
+        let slice = data.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(&data);
+        let part = read_xml(slice)?;
+        if part.platform != "wordpress" {
+            return Err(invalid("unrecognized WordPress export in ZIP archive"));
+        }
+        let part_id = normalize_wordpress_id(&part.id);
+        match &expected_id {
+            None => expected_id = Some(part_id),
+            Some(prev) if prev == &part_id => {}
+            Some(prev) if !prev.is_empty() && !part_id.is_empty() => {
+                return Err(invalid("WordPress export ZIP contains multiple blogs"));
+            }
+            Some(_) => {
+                return Err(invalid(
+                    "WordPress export ZIP has inconsistent blog identity",
+                ));
+            }
+        }
+        if merged.title.is_empty() {
+            let trimmed = part.title.trim();
+            if !trimmed.is_empty() {
+                merged.title = trimmed.to_owned();
+            }
+        }
+        for entry in part.entries {
+            merged.push_with_limit(entry, max_entries)?;
+        }
+        for (parent, items) in part.attachments {
+            merged.attachments.entry(parent).or_default().extend(items);
+        }
+        for (kind, count) in part.omitted {
+            merged.omit_many(&kind, count);
+        }
+    }
+    for items in merged.attachments.values_mut() {
+        items.sort();
+        items.dedup();
+    }
+    if merged.entries.is_empty() {
+        return Err(invalid("no recognized WordPress posts"));
+    }
+    merged.id = expected_id.unwrap_or_default();
+    Ok(merged)
 }

@@ -4,7 +4,6 @@
 use super::{Blog, Entry, html, invalid, markup, xml};
 use jiff::civil::DateTime;
 use std::collections::{BTreeMap, BTreeSet};
-use std::fs::File;
 use std::io::{self, Cursor, Read, Seek};
 use zip::ZipArchive;
 
@@ -14,35 +13,7 @@ const MAX_PAGE: u64 = 4 * 1024 * 1024;
 pub(super) fn names<R: Read + Seek>(
     zip: ZipArchive<R>,
 ) -> io::Result<(ZipArchive<R>, BTreeMap<String, usize>)> {
-    if zip.len() > 100_000 {
-        return Err(invalid("too many Tumblr ZIP members"));
-    }
-    let (mut zip, members) = crate::zip_names::prove_open_zip(zip).map_err(invalid)?;
-    let mut names = BTreeMap::new();
-    for (i, n) in members.into_iter().enumerate() {
-        // Some native posts.zip files include this one unused absolute stylesheet.
-        if n == "/style.css" {
-            continue;
-        }
-        if n.contains(['\\', '\0'])
-            || n.strip_suffix('/')
-                .unwrap_or(&n)
-                .split('/')
-                .any(|p| matches!(p, "" | "." | ".."))
-        {
-            return Err(invalid("invalid Tumblr ZIP member"));
-        }
-        let f = zip.by_index(i).map_err(invalid)?;
-        if f.is_dir() {
-            continue;
-        }
-        if f.unix_mode()
-            .is_some_and(|m| !matches!(m & 0o170000, 0 | 0o100000))
-            || names.insert(n, i).is_some()
-        {
-            return Err(invalid("ambiguous Tumblr ZIP member"));
-        }
-    }
+    let (zip, names, _) = super::open_zip_names(zip, true)?;
     Ok((zip, names))
 }
 
@@ -51,20 +22,10 @@ pub(super) fn bytes<R: Read + Seek>(
     index: usize,
     limit: u64,
 ) -> io::Result<Vec<u8>> {
-    let member = zip.by_index(index).map_err(invalid)?;
-    let size = member.size();
-    if size > limit {
-        return Err(invalid("Tumblr ZIP member exceeds limit"));
-    }
-    let mut buf = Vec::new();
-    member.take(size + 1).read_to_end(&mut buf)?;
-    if buf.len() as u64 != size {
-        return Err(invalid("inconsistent Tumblr ZIP member size"));
-    }
-    Ok(buf)
+    super::read_zip_bytes(zip, index, limit)
 }
 
-fn post_id(name: &str) -> Option<&str> {
+pub(super) fn post_id(name: &str) -> Option<&str> {
     let (dir, file) = name.rsplit_once('/')?;
     if !matches!(dir, "html" | "posts" | "posts/html") {
         return None;
@@ -285,8 +246,10 @@ fn post_files<R: Read + Seek>(
     Ok(())
 }
 
-pub(super) fn archive(file: File) -> io::Result<Blog> {
-    let (mut zip, members) = names(ZipArchive::new(file).map_err(invalid)?)?;
+pub(super) fn archive_from<R: Read + Seek>(
+    mut zip: ZipArchive<R>,
+    members: BTreeMap<String, usize>,
+) -> io::Result<Blog> {
     let mut blog = Blog {
         platform: "tumblr",
         ..Blog::default()

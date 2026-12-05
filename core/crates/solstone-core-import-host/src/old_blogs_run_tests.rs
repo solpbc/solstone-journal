@@ -286,3 +286,110 @@ fn old_blogs_trashing_a_later_reply_preserves_the_original_post() {
         0
     );
 }
+
+#[test]
+fn old_blogs_wordpress_zip_publishes_dedups_keeps_original_and_trashes() {
+    use solstone_core_import::import_trash::Imports;
+    use solstone_core_removals::{Action, Page, Surface};
+    use solstone_core_retention::{NoIndex, made_from::NothingMade};
+
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path().join("journal");
+    let source = RegistrySource::OldBlogs;
+    let part0 = br#"<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:wp="http://wordpress.org/export/1.2/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Island</title><wp:base_blog_url>https://island.wordpress.com</wp:base_blog_url><wp:wxr_version>1.2</wp:wxr_version><item><wp:post_type>post</wp:post_type><wp:post_id>10</wp:post_id><title>Morning tide</title><wp:post_date_gmt>2014-06-01 07:00:00</wp:post_date_gmt><content:encoded><![CDATA[<p>Low water.</p>]]></content:encoded></item></channel></rss>"#;
+    let part1 = br#"<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:wp="http://wordpress.org/export/1.2/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Island</title><wp:base_blog_url>https://island.wordpress.com/</wp:base_blog_url><wp:wxr_version>1.2</wp:wxr_version><item><wp:post_type>post</wp:post_type><wp:post_id>11</wp:post_id><title>Evening tide</title><wp:post_date_gmt>2014-06-02 19:00:00</wp:post_date_gmt><content:encoded><![CDATA[<p>High water.</p>]]></content:encoded></item><item><wp:post_type>attachment</wp:post_type><wp:post_id>100</wp:post_id><wp:post_parent>10</wp:post_parent><wp:attachment_url>https://island.wordpress.com/tide.jpg</wp:attachment_url><title>tide</title></item></channel></rss>"#;
+
+    let id = "20261205_060000";
+    let import_dir = journal.join("imports").join(id);
+    fs::create_dir_all(&import_dir).unwrap();
+    let zip_file = import_dir.join("island.wordpress.2026-12-05.zip");
+    {
+        let mut zip = zip::ZipWriter::new(fs::File::create(&zip_file).unwrap());
+        let opts = zip::write::SimpleFileOptions::default();
+        zip.start_file("island.wordpress.000.xml", opts).unwrap();
+        zip.write_all(part0).unwrap();
+        zip.start_file("island.wordpress.001.xml", opts).unwrap();
+        zip.write_all(part1).unwrap();
+        zip.finish().unwrap();
+    }
+    assert!(solstone_core_import_sources::old_blogs::claims_path(
+        &zip_file
+    ));
+
+    let standalone_post10 = br#"<?xml version="1.0" encoding="UTF-8"?><rss version="2.0" xmlns:wp="http://wordpress.org/export/1.2/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><title>Island</title><wp:base_blog_url>https://island.wordpress.com</wp:base_blog_url><wp:wxr_version>1.2</wp:wxr_version><item><wp:post_type>post</wp:post_type><wp:post_id>10</wp:post_id><title>Morning tide</title><wp:post_date_gmt>2014-06-01 07:00:00</wp:post_date_gmt><content:encoded><![CDATA[<p>Low water.</p>]]></content:encoded></item><item><wp:post_type>attachment</wp:post_type><wp:post_id>100</wp:post_id><wp:post_parent>10</wp:post_parent><wp:attachment_url>https://island.wordpress.com/tide.jpg</wp:attachment_url><title>tide</title></item></channel></rss>"#;
+    let standalone = tmp.path().join("part0.xml");
+    fs::write(&standalone, standalone_post10).unwrap();
+
+    let mut meta = serde_json::Map::from_iter([
+        ("source_type".into(), json!("old_blogs")),
+        ("source_hint".into(), json!("old_blogs")),
+        ("timestamp".into(), json!(id)),
+        ("file_path".into(), json!(&zip_file)),
+        (
+            "source_hash".into(),
+            json!(
+                solstone_core_import::hash_source(&zip_file)
+                    .unwrap()
+                    .as_str()
+            ),
+        ),
+        ("confirmation_required".into(), json!(true)),
+        ("bulk_keep_original".into(), json!(true)),
+    ]);
+    solstone_core_import::originals::record_staged_upload(&mut meta, &zip_file);
+    fs::write(
+        import_dir.join("import.json"),
+        serde_json::to_vec(&meta).unwrap(),
+    )
+    .unwrap();
+    let snapshot = solstone_core_import::snapshot::create(&journal, id, &zip_file).unwrap();
+    let reviewed = import_dir.join(&snapshot.relative);
+
+    let opts = BTreeMap::new();
+    let size = inspect(&journal, &reviewed, id, source, &opts);
+    assert_eq!(size["ready"], true, "{size}");
+    assert_eq!(size["entries"], 2);
+    assert_eq!(size["days"], 2);
+    meta.insert(
+        "preview".into(),
+        json!({"size":size,"source":zip_file,"relative":snapshot.relative,"digest":snapshot.digest,"token":"reviewed"}),
+    );
+    fs::write(
+        import_dir.join("import.json"),
+        serde_json::to_vec(&meta).unwrap(),
+    )
+    .unwrap();
+    let saved = invoke(&journal, &reviewed, id, source, &opts, false);
+    assert_eq!(saved.exit_code, 0, "{}", saved.stderr);
+    assert!(zip_file.is_file(), "kept original ZIP must remain on disk");
+    let rows = fs::read_to_string(import_dir.join("content_manifest.jsonl")).unwrap();
+    assert!(rows.contains("Morning tide") && rows.contains("Evening tide"));
+
+    // Standalone part0 re-import skips post 10 as a duplicate across standalone vs ZIP.
+    let dup = inspect(&journal, &standalone, "20261205_060001", source, &opts);
+    assert_eq!(dup["entries"], 0);
+    assert_eq!(dup["estimated_thoughts"], 0);
+
+    // Trash removes both entries; re-inspecting sees them again; restore hides them again.
+    let imports = Imports::new(&NoIndex, &NothingMade);
+    let surface = || Surface::Web { page: Page::Import };
+    let trashed = imports
+        .trash(&journal, id, Action::ImportDelete, surface())
+        .unwrap();
+    assert_eq!(
+        inspect(&journal, &standalone, "20261205_060002", source, &opts)["entries"],
+        1
+    );
+    solstone_core_trash::attach(
+        &journal,
+        &[&imports],
+        &trashed.id,
+        Action::Recover,
+        surface(),
+    )
+    .unwrap();
+    assert_eq!(
+        inspect(&journal, &standalone, "20261205_060003", source, &opts)["entries"],
+        0
+    );
+}

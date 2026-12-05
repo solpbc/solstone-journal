@@ -102,6 +102,9 @@ impl<'a> Planner<'a> {
                 _ => self.plan.ready = false,
             }
         }
+        if blog.platform == "wordpress" {
+            blog.id = super::normalize_wordpress_id(&blog.id);
+        }
         if blog.id.is_empty() {
             blog.id = input(
                 &mut self.plan,
@@ -122,7 +125,7 @@ impl<'a> Planner<'a> {
             blog.id = blog.id.trim_end_matches(".archive").to_owned();
         }
         if blog.platform == "wordpress" {
-            blog.id = blog.id.trim_end_matches('/').to_owned();
+            blog.id = super::normalize_wordpress_id(&blog.id);
         }
         if blog.entries.iter().any(|e| e.kind == "comment")
             && option(
@@ -270,6 +273,11 @@ impl<'a> Planner<'a> {
             .filter(|e| e.kind != "comment" && !e.id.is_empty())
             .map(|e| (e.id.clone(), stamp(e)))
             .collect();
+        for items in blog.attachments.values_mut() {
+            items.sort();
+            items.dedup();
+        }
+        let mut matched_attachments = BTreeSet::new();
         let mut seen = BTreeMap::new();
         let mut links = 0;
         let mut orphans = 0;
@@ -279,11 +287,11 @@ impl<'a> Planner<'a> {
                 continue;
             }
             if entry.kind != "comment"
-                && let Some(media) = blog.attachments.remove(&entry.id)
+                && let Some(media) = blog.attachments.get(&entry.id)
             {
+                matched_attachments.insert(entry.id.clone());
                 entry.media.extend(media.iter().map(|m| m.url.clone()));
-                entry.linked_attachments = media;
-                entry.linked_attachments.sort_by(|a, b| a.id.cmp(&b.id));
+                entry.linked_attachments = media.clone();
             }
             let mut parent = posts.get(&entry.post).copied();
             if entry.kind == "comment" && parent.is_none() && !entry.post.is_empty() {
@@ -444,11 +452,14 @@ impl<'a> Planner<'a> {
                 .lines
                 .push(detail("orphans", &orphans.to_string()));
         }
-        if !blog.attachments.is_empty() {
-            self.omit(
-                &copy("unplacedmedia"),
-                blog.attachments.values().map(Vec::len).sum(),
-            );
+        let unplaced: usize = blog
+            .attachments
+            .iter()
+            .filter(|(parent, _)| !matched_attachments.contains(*parent))
+            .map(|(_, items)| items.len())
+            .sum();
+        if unplaced > 0 {
+            self.omit(&copy("unplacedmedia"), unplaced);
         }
         Ok(())
     }
