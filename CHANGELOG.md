@@ -8,8 +8,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- imports now opens with an area to drop files at the top, alongside importers you can search or filter by category. in a browser, drop a file to have your journal pick its importer, switch importers before starting if needed, or go straight to review before importing for exports like Day One and Google Takeout. dropping a calendar `.ics` file there also notes that you can bring calendar events in continuously from the solstone app on iphone, ipad, or android.
-- sources now includes an "add to your journal" section at the bottom where you can search journal syncs, one-time importers, and device sources in one place, or jump straight to dropping a file on imports.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.
 - the android development app opens the dashboard after setup and keeps the screen awake while your journal runs in the foreground. a dim screen lets you leave it running; tap once to return to the controls.
@@ -19,16 +17,12 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- when your journal is unsure who spoke, it can suggest a name on the transcript. you can leave the suggestion as it is, confirm it or choose someone else.
-- Granola, Plaud, and Garmin syncs now have their own pages under sources alongside email and photos, instead of living in a sync section under settings. visiting the old sync link in settings takes you to sources. sources also pins syncs that need attention, imports waiting for review, and uploads in progress at the top while any are active. paired devices now appear as cards showing only the sources each device has shared.
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
 - with an updated solstone app, photos from your Photos library now show as that device's recent activity on home, as screenshots do. if one can't come in, home marks that device.
 - the import page on android and iphone development journals no longer has a Plaud row.
-- PDFs, audio recordings and videos you import from Day One exports now take their title from the entry they belong to, the way photos do, instead of the string of letters and numbers the export names them with. when two attachments in an entry would otherwise read the same, your journal adds a number to tell them apart. attachments already in your journal keep their existing titles.
 
 ### Fixed
 
-- hourly backups now finish much sooner and use less of your computer on journals that cover many days, such as after bringing in a large photo library.
 - photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
 - photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
@@ -69,6 +63,24 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Removed
 
 - the journal's built-in audio folder sync is gone, including its controls and scheduled sync on the android and iphone development journals. leftover audio-folder schedules are removed on startup. recordings already in your journal stay, and you can still import an audio file or an audio archive.
+
+## [2.0.101] - 2026-12-05
+
+### Added
+
+- imports now opens with an area to drop files at the top, alongside importers you can search or filter by category. in a browser, drop a file and your journal picks its importer, which you can switch before starting. exports like Day One and Google Takeout go to review before importing. drop a calendar `.ics` file there and imports also points out that you can bring calendar events in continuously from the solstone app on iphone, ipad, or android.
+- sources now includes an "add to your journal" section at the bottom where you can search journal syncs, one-time importers, and device sources in one place, or jump straight to dropping a file on imports.
+
+### Changed
+
+- when a voice is only a possible match, your journal can suggest a name on the transcript. you can leave the suggestion as it is, confirm it or choose someone else.
+- your Granola, Plaud and Garmin syncs now have their own pages under sources, beside email, instead of a sync section in settings. the old sync link in settings now takes you to sources. sources now pins anything waiting on you at the top: syncs that need attention, imports waiting for review and uploads in progress. paired devices now appear as cards that show only the sources each device has shared.
+- when you import a Day One export, its PDFs, audio recordings and videos now take their title from the entry they belong to, the way photos do, instead of the string of letters and numbers the export names them with. when an entry has more than one PDF, recording or video with the same title, your journal numbers them. attachments already in your journal keep their existing titles.
+- experiences your journal writes now leave out more kinds of codes and numbers, such as wifi, keypad and restroom codes, PINs, and confirmation, ticket or invoice numbers.
+
+### Fixed
+
+- hourly backups now finish faster and use less of your computer on journals that cover many days, such as after an import that reaches back many years.
 
 ## [2.0.100] - 2026-12-04
 
