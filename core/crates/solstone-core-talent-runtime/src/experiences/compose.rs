@@ -242,6 +242,8 @@ pub struct ComposerActivityEntry {
 /// Assembled composer input packet and validation tables for one Experience.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ComposePacket {
+    #[serde(default)]
+    pub speech_generation: Option<String>,
     pub experience_id: String,
     pub primary_facet: String,
     pub anchor_day: String,
@@ -293,10 +295,18 @@ pub fn build_composer_packet(
     let owner = OwnerIdentity::load(journal);
     let persons = PersonIndex::load(journal);
 
+    let mut speech = solstone_core_transcripts::derived_speech::SpeechInputs::default();
     let by_day_facet =
         experience_composition_inputs(journal, experience).map_err(|error| error.to_string())?;
     let mut deduped: Vec<(String, String, Map<String, Value>)> = Vec::new();
-    for ((d, f), rows) in by_day_facet {
+    for ((d, f), mut rows) in by_day_facet {
+        for row in &mut rows {
+            let evidence = solstone_core_transcripts::derived_speech::SpeechInputs::for_activity(
+                journal, &d, row,
+            );
+            evidence.project_activity(row);
+            speech.extend(evidence);
+        }
         for row in collapse_m5_subsets(journal, &d, rows) {
             deduped.push((d.clone(), f.clone(), row));
         }
@@ -590,6 +600,7 @@ pub fn build_composer_packet(
     );
 
     Ok(ComposePacket {
+        speech_generation: speech.version(),
         experience_id: experience.id.clone(),
         primary_facet: experience.primary_facet.clone(),
         anchor_day: experience.anchor_day.clone(),
@@ -1490,6 +1501,7 @@ pub fn postprocess_compose_output(
     audit.retry_reasons = retry_reasons;
 
     let composed = ComposedExperienceUpdate {
+        speech_generation: packet.speech_generation.clone(),
         title,
         summary,
         locations: clean_locations,
@@ -1872,6 +1884,7 @@ mod tests {
     #[test]
     fn moment_timestamps_clamp_to_referenced_segment_bounds() {
         let packet = ComposePacket {
+            speech_generation: None,
             experience_id: "exp_20260304_demo".to_owned(),
             primary_facet: "personal".to_owned(),
             anchor_day: "20260304".to_owned(),
@@ -1990,6 +2003,7 @@ mod tests {
         let act1 = act("ACT1", "social_080000_600", "080000_600", 8);
         let act2 = act("ACT2", "social_110000_600", "110000_600", 11);
         let packet = ComposePacket {
+            speech_generation: None,
             experience_id: "exp_scope".to_owned(),
             primary_facet: "personal".to_owned(),
             anchor_day: "20260304".to_owned(),
@@ -2095,6 +2109,7 @@ mod tests {
         assert_eq!(violations.raw_stream_tokens, vec!["obsidian"]);
 
         let mut comp = ComposedExperienceUpdate {
+            speech_generation: None,
             title: "Notes check".to_owned(),
             summary: "Alex checked obsidian notes with Speaker 1 using gate code 4829.".to_owned(),
             locations: vec![],
@@ -2129,6 +2144,7 @@ mod tests {
             })
             .collect();
         let mut comp = ComposedExperienceUpdate {
+            speech_generation: None,
             title: "Meeting with Maya".to_owned(),
             summary: "The user reviewed plans with Maya and you said \"you are welcome\" and \u{201c}your turn\u{201d}."
                 .to_owned(),
@@ -2285,6 +2301,7 @@ mod tests {
         assert!(prompt.contains("location (device reported): at Lookout Mountain"));
 
         let packet = ComposePacket {
+            speech_generation: None,
             experience_id: "exp_photo".to_owned(),
             primary_facet: "personal".to_owned(),
             anchor_day: "20260304".to_owned(),
@@ -2370,7 +2387,10 @@ mod tests {
                 "Alex shared wifi code 9012 with guests.",
                 "Alex shared [redacted] with guests.",
             ),
-            ("Gate code 4829 opened the entry.", "[redacted] opened the entry."),
+            (
+                "Gate code 4829 opened the entry.",
+                "[redacted] opened the entry.",
+            ),
             (
                 "Alex entered PIN: 4829 on arrival.",
                 "Alex entered [redacted] on arrival.",
@@ -2451,6 +2471,7 @@ mod tests {
             media_items: vec![],
         };
         let packet = ComposePacket {
+            speech_generation: None,
             experience_id: "exp_sens".to_owned(),
             primary_facet: "personal".to_owned(),
             anchor_day: "20260304".to_owned(),
@@ -2565,6 +2586,7 @@ mod tests {
                 violations.sensitive_leak
             );
             let mut comp = ComposedExperienceUpdate {
+                speech_generation: None,
                 title: "Clean experience".to_owned(),
                 summary: text.to_owned(),
                 locations: vec![],

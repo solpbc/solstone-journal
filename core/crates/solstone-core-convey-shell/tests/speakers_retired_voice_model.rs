@@ -212,7 +212,7 @@ async fn mark(root: &Path, day: &str, sentence_id: usize) {
             root,
             "/app/speakers/api/assign-attribution",
             json!({"day":day,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,
-                   "source":SOURCE,"sentence_id":sentence_id,"speaker":"owner"}),
+                   "source":SOURCE,"sentence_id":sentence_id,"speaker":"owner","teach_voice":true}),
         )
         .await;
         if status == 200 {

@@ -236,6 +236,7 @@ pub fn bootstrap_voiceprints(
         let Some(last_seen_ts) = segment_start_ts_ms(&timezone, &segment.day, &segment.key) else {
             continue;
         };
+        let training = crate::training_labels::TrainingLabels::read(&segment.path);
         for source in &segment.sources {
             if overlaps(&segment.path, source)
                 || !crate::voiceprint_playback::allows_transcript(
@@ -250,6 +251,9 @@ pub fn bootstrap_voiceprints(
                 continue;
             };
             for (sentence_id, values) in embeddings.statements {
+                if !training.allows(Some(source), sentence_id, &entity_id) {
+                    continue;
+                }
                 let key = provenance_key(
                     &segment.day,
                     segment.layout,
@@ -349,6 +353,7 @@ pub fn seed_from_imports(
             continue;
         };
 
+        let training = crate::training_labels::TrainingLabels::read(&segment.path);
         for source in &segment.sources {
             if overlaps(&segment.path, source)
                 || !crate::voiceprint_playback::allows_transcript(
@@ -437,6 +442,9 @@ pub fn seed_from_imports(
                     }
                     continue;
                 };
+                if !training.allows(Some(source), sentence_id, &entity_id) {
+                    continue;
+                }
                 stats.speakers_found.entry(entity_name.clone()).or_default();
                 let keys = existing_keys.entry(entity_id.clone()).or_insert_with(|| {
                     metadata_keys(load_entity_voiceprints_file(

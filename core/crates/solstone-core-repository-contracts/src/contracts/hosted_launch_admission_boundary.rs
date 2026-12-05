@@ -517,6 +517,11 @@ const SCANNED_MODULE_SOURCES: &[(&str, &str, &str)] = &[
     ),
     (
         "convey",
+        "sources_catalog",
+        include_str!("../../../solstone-core-convey-shell/src/sources_catalog.rs"),
+    ),
+    (
+        "convey",
         "speakers",
         include_str!("../../../solstone-core-convey-shell/src/speakers.rs"),
     ),

@@ -56,17 +56,30 @@ const ENCODER_MEMBER: &str = "encoder.npy";
 pub fn from_retired_model(path: &Path) -> bool {
     use std::collections::HashMap;
     use std::sync::{Mutex, OnceLock};
-    use std::time::SystemTime;
-
-    type Stamp = (Option<SystemTime>, u64);
+    #[cfg(unix)]
+    type Stamp = (u64, u64, i64, i64, u64);
+    #[cfg(windows)]
+    type Stamp = solstone_core_journal_io::media::FileReadVersion;
     static SEEN: OnceLock<Mutex<HashMap<PathBuf, (Stamp, bool)>>> = OnceLock::new();
-
-    let Ok(metadata) = std::fs::metadata(path) else {
-        return false;
+    #[cfg(unix)]
+    let stamp = {
+        use std::os::unix::fs::MetadataExt;
+        let Ok(metadata) = std::fs::metadata(path) else {
+            return false;
+        };
+        Some((
+            metadata.dev(),
+            metadata.ino(),
+            metadata.ctime(),
+            metadata.ctime_nsec(),
+            metadata.len(),
+        ))
     };
-    let stamp = (metadata.modified().ok(), metadata.len());
+    #[cfg(windows)]
+    let stamp = solstone_core_journal_io::media::cacheable_file_version(path);
     let seen = SEEN.get_or_init(|| Mutex::new(HashMap::new()));
-    if let Some((known, retired)) = seen.lock().ok().and_then(|seen| seen.get(path).copied())
+    if let Some(stamp) = stamp
+        && let Some((known, retired)) = seen.lock().ok().and_then(|seen| seen.get(path).copied())
         && known == stamp
     {
         return retired;
@@ -76,7 +89,13 @@ pub fn from_retired_model(path: &Path) -> bool {
         .and_then(|file| ZipArchive::new(file).ok())
         .and_then(|archive| crate::zip_names::prove_open_zip(archive).ok())
         .is_some_and(|(_, names)| !names.iter().any(|name| name == ENCODER_MEMBER));
-    if let Ok(mut seen) = seen.lock() {
+    #[cfg(windows)]
+    let stamp = stamp.filter(|before| {
+        Some(*before) == solstone_core_journal_io::media::cacheable_file_version(path)
+    });
+    if let Some(stamp) = stamp
+        && let Ok(mut seen) = seen.lock()
+    {
         seen.insert(path.to_path_buf(), (stamp, retired));
     }
     retired

@@ -92,6 +92,8 @@ pub fn build_package(
     talents: &dyn TalentCaller,
 ) -> Option<SharePackage> {
     let activity = ActivityRef::from_record(record);
+    let checked = crate::matching::CurrentInputs::new(journal, day, &activity, talents);
+    let talents: &dyn TalentCaller = &checked;
     let sources = read_sources(journal, day, &activity, talents.diagnostic_locale());
     let matched = match_sources(&sources, person, owner, talents)?;
     let segments = summarize_segments(&sources, &matched, person, owner, talents);
@@ -112,6 +114,9 @@ pub fn build_package(
                     .and_then(|(_, partial)| partial.as_ref()),
             ),
     );
+    if !checked.current() {
+        return None;
+    }
     Some(SharePackage {
         partial_input,
         sender: owner.name.clone(),

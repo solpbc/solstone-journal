@@ -716,6 +716,9 @@ fn speaker_rows(payload: &Value) -> Vec<Value> {
                     .unwrap_or(false),
             ),
         );
+        if let Some(candidate) = chunk.get("speaker_candidate") {
+            row.insert("candidate".to_owned(), candidate.clone());
+        }
         row.insert("speaker".to_string(), label);
         rows.push(Value::Object(row));
     }
@@ -736,19 +739,37 @@ fn speaker_result(
         "segment_key".to_string(),
         Value::String(segment.to_string()),
     );
-    result.insert(
-        "speaker_labels".to_string(),
-        payload
-            .get("speaker_labels")
-            .cloned()
-            .filter(|value| !value.is_null())
-            .unwrap_or_else(|| Value::Object(Map::new())),
-    );
+    let mut metadata = Map::new();
+    if let Some(labels) = payload.get("speaker_labels") {
+        for key in [
+            "source",
+            "present",
+            "loaded",
+            "ambiguous",
+            "who_spoke_present",
+        ] {
+            if let Some(value) = labels.get(key) {
+                metadata.insert(key.to_owned(), value.clone());
+            }
+        }
+    }
+    result.insert("speaker_labels".into(), Value::Object(metadata));
     result.insert("sentences".to_string(), Value::Array(rows.to_vec()));
     Value::Object(result)
 }
 
 fn row_speaker_text(locale: &str, row: &Value) -> (String, String) {
+    if let Some(name) = row
+        .get("candidate")
+        .and_then(|candidate| candidate.get("name"))
+        .and_then(Value::as_str)
+    {
+        let is_owner = row["candidate"].get("is_owner").and_then(Value::as_bool) == Some(true);
+        return (
+            solstone_core_window_catalog::tentative_speaker(locale, name, is_owner),
+            "medium".to_owned(),
+        );
+    }
     let label = row.get("speaker").unwrap_or(&Value::Null);
     if label.is_null()
         || label

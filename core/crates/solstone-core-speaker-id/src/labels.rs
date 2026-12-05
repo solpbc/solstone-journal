@@ -144,7 +144,7 @@ pub fn write_full_labels(
 
 pub fn write_full_labels_checked(
     segment_dir: &Path,
-    mut fresh_labels: Vec<Value>,
+    fresh_labels: Vec<Value>,
     metadata: &Map<String, Value>,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<(), LabelsError> {
@@ -163,103 +163,10 @@ pub fn write_full_labels_checked(
     };
     let _lock = hold_lock(&path, LockOptions::default()).map_err(LabelsError::Lock)?;
     admitted().map_err(LabelsError::PublicationRefused)?;
-    let corrected =
-        corrections_by_sentence(read_corrections(segment_dir).map_err(LabelsError::Corrections)?)?;
-
-    let current = read_current_labels(&path);
-    let mut result = current.clone().unwrap_or_default();
-    result.remove("skipped");
-    result.remove("reason");
-
-    for label in &mut fresh_labels {
-        let Some(label) = label.as_object_mut() else {
-            continue;
-        };
-        let Some(sentence_id) = label_sentence_id(label) else {
-            continue;
-        };
-        if let Some(correction) = corrected.get(&sentence_id) {
-            apply_correction_overlay(label, correction);
-        }
-    }
-
-    let mut user_by_sentence = HashMap::new();
-    if let Some(labels) = current
-        .as_ref()
-        .and_then(|current| current.get("labels"))
-        .and_then(Value::as_array)
-    {
-        for label in labels {
-            let Some(object) = label.as_object() else {
-                continue;
-            };
-            let Some(sentence_id) = label_sentence_id(object) else {
-                continue;
-            };
-            if is_user_label(object) {
-                user_by_sentence.insert(sentence_id, label.clone());
-            }
-        }
-    }
-
-    let mut merged_labels = Vec::new();
-    let mut fresh_sentence_ids = HashSet::new();
-    for label in fresh_labels {
-        let sentence_id = label.as_object().and_then(label_sentence_id);
-        let Some(sentence_id) = sentence_id else {
-            merged_labels.push(label);
-            continue;
-        };
-        fresh_sentence_ids.insert(sentence_id);
-        merged_labels.push(user_by_sentence.get(&sentence_id).cloned().unwrap_or(label));
-    }
-
-    let mut user_only: Vec<_> = user_by_sentence
-        .into_iter()
-        .filter(|(sentence_id, _)| !fresh_sentence_ids.contains(sentence_id))
-        .collect();
-    user_only.sort_by_key(|(sentence_id, _)| *sentence_id);
-    merged_labels.extend(user_only.into_iter().map(|(_, label)| label));
-
-    result.insert("labels".to_owned(), Value::Array(merged_labels));
-    result.insert(
-        "owner_centroid_last_refreshed_at".to_owned(),
-        metadata
-            .get("owner_centroid_last_refreshed_at")
-            .cloned()
-            .unwrap_or(Value::Null),
-    );
-    result.insert(
-        "voiceprint_versions".to_owned(),
-        metadata
-            .get("voiceprint_versions")
-            .cloned()
-            .unwrap_or_else(|| Value::Object(Map::new())),
-    );
-    result.insert(
-        "candidate_evidence".to_owned(),
-        metadata
-            .get("candidate_evidence")
-            .filter(|value| py_truthy(value))
-            .cloned()
-            .unwrap_or_else(|| Value::Array(Vec::new())),
-    );
-    if let Some(partial) = metadata.get("partial_input").filter(|v| v.is_object()) {
-        result.insert("partial_input".into(), partial.clone());
-    } else {
-        result.remove("partial_input");
-    }
-    if let Some(gaps) = metadata
-        .get("candidate_evidence_gaps")
-        .filter(|value| py_truthy(value))
-    {
-        result.insert("candidate_evidence_gaps".to_owned(), gaps.clone());
-    } else {
-        result.remove("candidate_evidence_gaps");
-    }
-
-    admitted().map_err(LabelsError::PublicationRefused)?;
-    write_labels_bound(&path, &parent, Value::Object(result), &admitted)
+    let corrections = read_corrections(segment_dir).map_err(LabelsError::Corrections)?;
+    let current = read_existing_labels(&path, true)?;
+    let result = build_repaired_label_payload(Some(&current), corrections, fresh_labels, metadata)?;
+    write_labels_bound(&path, &parent, result, &admitted)
 }
 
 /// Write a skipped-labels payload, replacing every label the speaker step wrote.
@@ -312,12 +219,28 @@ fn write_stub_labels_inner(
         read_current_labels(&path)
     };
     let user_labels = current
+        .as_ref()
         .and_then(|current| current.get("labels").and_then(Value::as_array).cloned())
         .unwrap_or_default()
         .into_iter()
         .filter(|label| label.as_object().is_some_and(is_user_label))
         .collect::<Vec<_>>();
     let mut result = Map::new();
+    if !user_labels.is_empty()
+        && let Some(old) = &current
+    {
+        for field in ["source", "source_sha256"] {
+            if let Some(value) = old.get(field) {
+                result.insert(field.into(), value.clone());
+            }
+        }
+    }
+    if current
+        .as_ref()
+        .is_some_and(|old| prior_speaker_changed(old, &user_labels, None))
+    {
+        result.insert("prior_speaker_changed".into(), true.into());
+    }
     result.insert("labels".to_owned(), Value::Array(user_labels));
     result.insert("skipped".to_owned(), Value::Bool(true));
     result.insert("reason".to_owned(), Value::String(reason.to_owned()));
@@ -371,6 +294,11 @@ pub fn patch_labels(
     for (sentence_id, fields) in deduplicated {
         if let Some(index) = labels_by_sentence.get(&sentence_id).copied() {
             if let Some(label) = labels[index].as_object_mut() {
+                if fields.contains_key("speaker") {
+                    label.remove("candidate");
+                } else if fields.get("candidate").is_some_and(Value::is_string) {
+                    label.insert("speaker".into(), Value::Null);
+                }
                 for (key, value) in fields {
                     label.insert(key, value);
                 }
@@ -396,6 +324,9 @@ pub fn patch_labels(
         });
     }
 
+    if prior_speaker_changed(&base, &labels, base.get("source").and_then(Value::as_str)) {
+        base.insert("prior_speaker_changed".into(), true.into());
+    }
     base.insert("labels".to_owned(), Value::Array(labels));
     write_labels(&path, Value::Object(base), &|| Ok(()))
 }
@@ -466,6 +397,9 @@ pub fn restore_label_rows(
         let sentence_id = label.as_object().and_then(label_sentence_id);
         (sentence_id.is_none(), sentence_id.unwrap_or(0))
     });
+    if prior_speaker_changed(&base, &labels, base.get("source").and_then(Value::as_str)) {
+        base.insert("prior_speaker_changed".into(), true.into());
+    }
     base.insert("labels".to_owned(), Value::Array(labels));
     write_labels(&path, Value::Object(base), &|| Ok(()))?;
     Ok(report)
@@ -494,6 +428,64 @@ pub fn compute_file_sha256(path: &Path) -> Result<String, std::io::Error> {
     }
 }
 
+// Stale prose can outlive the candidate that caused it. Remember the first
+// change to an automatic identity, without retaining that person's name.
+fn prior_speaker_changed(
+    current: &Map<String, Value>,
+    next: &[Value],
+    next_source: Option<&str>,
+) -> bool {
+    if current.get("prior_speaker_changed") == Some(&Value::Bool(true)) {
+        return true;
+    }
+    let Some(rows) = current.get("labels").and_then(Value::as_array) else {
+        return false;
+    };
+    let by_id = next
+        .iter()
+        .filter_map(|row| Some((label_sentence_id(row.as_object()?)?, row)))
+        .collect::<HashMap<_, _>>();
+    let different_source = current
+        .get("source")
+        .and_then(Value::as_str)
+        .zip(next_source)
+        .is_some_and(|(old, new)| old != new);
+    rows.iter().any(|old| {
+        let Some(fields) = old.as_object() else {
+            return false;
+        };
+        if is_user_label(fields) {
+            return false;
+        }
+        let named = |key| {
+            fields
+                .get(key)
+                .and_then(Value::as_str)
+                .filter(|id| !id.is_empty())
+        };
+        let Some(id) = named("speaker").or_else(|| named("candidate")) else {
+            return false;
+        };
+        let new = label_sentence_id(fields).and_then(|sid| by_id.get(&sid).copied());
+        if different_source {
+            return true;
+        }
+        if new == Some(old) {
+            return false;
+        }
+        let old_high = named("speaker") == Some(id)
+            && named("candidate").is_none()
+            && fields.get("confidence").and_then(Value::as_str) == Some("high")
+            && matches!(
+                fields.get("method").and_then(Value::as_str),
+                Some("owner_centroid" | "acoustic" | "acoustic_cluster")
+            )
+            && fields.get("owner_margin_declined") != Some(&Value::Bool(true))
+            && fields.get("acoustic_margin_declined") != Some(&Value::Bool(true));
+        !(old_high && new.and_then(crate::attribution::matched_speaker) == Some(id))
+    })
+}
+
 /// Build intended label payload by merging fresh resolver labels with existing user labels and applying corrections.
 pub fn build_repaired_label_payload(
     current_labels: Option<&Map<String, Value>>,
@@ -502,9 +494,39 @@ pub fn build_repaired_label_payload(
     metadata: &Map<String, Value>,
 ) -> Result<Value, LabelsError> {
     let corrected = corrections_by_sentence(corrections)?;
+    let old_source = current_labels
+        .and_then(|v| v.get("source"))
+        .and_then(Value::as_str);
+    let new_source = metadata.get("source").and_then(Value::as_str);
+    let old_hash = current_labels
+        .and_then(|v| v.get("source_sha256"))
+        .and_then(Value::as_str);
+    let changed = old_source
+        .zip(new_source)
+        .is_some_and(|(old, new)| old != new)
+        || old_hash
+            .is_some_and(|old| metadata.get("source_sha256").and_then(Value::as_str) != Some(old));
+    if changed
+        && (!corrected.is_empty()
+            || current_labels
+                .and_then(|v| v.get("labels"))
+                .and_then(Value::as_array)
+                .is_some_and(|rows| rows.iter().filter_map(Value::as_object).any(is_user_label)))
+    {
+        return Err(LabelsError::PublicationRefused(
+            "speaker annotations belong to a different transcript revision".into(),
+        ));
+    }
     let mut result = current_labels.cloned().unwrap_or_default();
     result.remove("skipped");
     result.remove("reason");
+    for field in ["source", "source_sha256", "attribution_policy"] {
+        if let Some(value) = metadata.get(field) {
+            result.insert(field.to_owned(), value.clone());
+        } else {
+            result.remove(field);
+        }
+    }
 
     for label in &mut fresh_labels {
         let Some(label) = label.as_object_mut() else {
@@ -555,6 +577,11 @@ pub fn build_repaired_label_payload(
     user_only.sort_by_key(|(sentence_id, _)| *sentence_id);
     merged_labels.extend(user_only.into_iter().map(|(_, label)| label));
 
+    if current_labels.is_some_and(|old| prior_speaker_changed(old, &merged_labels, new_source))
+        || changed && current_labels.is_some_and(|old| prior_speaker_changed(old, &[], new_source))
+    {
+        result.insert("prior_speaker_changed".into(), true.into());
+    }
     result.insert("labels".to_owned(), Value::Array(merged_labels));
     result.insert(
         "owner_centroid_last_refreshed_at".to_owned(),
@@ -693,6 +720,13 @@ fn read_current_labels(path: &Path) -> Option<Map<String, Value>> {
 }
 
 fn read_patch_base(path: &Path) -> Result<Map<String, Value>, LabelsError> {
+    read_existing_labels(path, false)
+}
+
+fn read_existing_labels(
+    path: &Path,
+    allow_metadata_only: bool,
+) -> Result<Map<String, Value>, LabelsError> {
     let bytes = match fs::read(path) {
         Ok(bytes) => bytes,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
@@ -711,6 +745,11 @@ fn read_patch_base(path: &Path) -> Result<Map<String, Value>, LabelsError> {
     let base = value
         .as_object()
         .ok_or_else(|| LabelsError::MalformedCurrentLabels("expected an object".to_owned()))?;
+    // The original full writer preserved extensions in a metadata-only
+    // sidecar. A present but malformed labels value is not that format.
+    if allow_metadata_only && !base.contains_key("labels") {
+        return Ok(base.clone());
+    }
     let labels = base
         .get("labels")
         .and_then(Value::as_array)
@@ -780,12 +819,14 @@ pub fn apply_correction_overlay(label: &mut Map<String, Value>, correction: &Map
         None => {
             let is_undo = matches!(correction.get("correction_kind"), Some(Value::String(kind)) if kind == "identify_undo");
             if is_undo {
+                label.remove("candidate");
                 label.insert("speaker".to_owned(), Value::Null);
                 label.insert("confidence".to_owned(), Value::Null);
                 label.insert("method".to_owned(), Value::Null);
             }
         }
         Some(speaker) => {
+            label.remove("candidate");
             label.insert("speaker".to_owned(), speaker.clone());
             label.insert("confidence".to_owned(), Value::String("high".to_owned()));
             let method = match get_present(correction, "original_speaker") {
@@ -916,6 +957,41 @@ mod tests {
             let saved: Value =
                 serde_json::from_slice(&fs::read(labels_path(root.path())).unwrap()).unwrap();
             assert_eq!(saved.get("partial_input"), partial.as_ref());
+        }
+    }
+
+    #[test]
+    fn rewriting_a_prior_machine_identity_invalidates_old_prose_permanently() {
+        use serde_json::json;
+        let high = json!({"sentence_id":1,"method":"acoustic","confidence":"high","speaker":"p","attribution_policy":2});
+        let maybe = json!({"sentence_id":1,"method":"acoustic","confidence":"medium","speaker":null,"candidate":"p","attribution_policy":2});
+        let old_high =
+            json!({"sentence_id":1,"method":"acoustic","confidence":"high","speaker":"p"});
+        for (old, new, expected) in [
+            (old_high.clone(), high.clone(), false),
+            (old_high, maybe.clone(), true),
+            (maybe.clone(), high, true),
+            (maybe, json!({"sentence_id":1,"speaker":null}), true),
+        ] {
+            let base = json!({"labels":[old]});
+            let next = build_repaired_label_payload(
+                base.as_object(),
+                vec![],
+                vec![new.clone()],
+                &Map::new(),
+            )
+            .unwrap();
+            assert_eq!(
+                next["prior_speaker_changed"].as_bool().unwrap_or(false),
+                expected
+            );
+            let repeat =
+                build_repaired_label_payload(next.as_object(), vec![], vec![new], &Map::new())
+                    .unwrap();
+            assert_eq!(
+                repeat.get("prior_speaker_changed"),
+                next.get("prior_speaker_changed")
+            );
         }
     }
 

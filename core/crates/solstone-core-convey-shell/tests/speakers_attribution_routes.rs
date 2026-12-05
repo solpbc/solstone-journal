@@ -217,7 +217,94 @@ async fn get(app: axum::Router, path: &str) -> (StatusCode, Value) {
 }
 
 fn request() -> Value {
-    json!({"day":DAY,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1})
+    json!({"day":DAY,"stream_layout":"named","stream":STREAM,"segment_key":SEGMENT,"source":SOURCE,"sentence_id":1,"teach_voice":true})
+}
+
+#[tokio::test]
+async fn speakers_status_and_quality_report_the_same_nonzero_observations() {
+    let journal = Journal::new();
+    journal.entity("owner", true);
+    journal.entity("guest", false);
+    journal.owner_centroid();
+    let rows = [
+        json!({"speaker":"guest","method":"acoustic","confidence":"high"}),
+        json!({"candidate":"owner","method":"owner_centroid","confidence":"medium","owner_margin_declined":true}),
+        json!({"candidate":"guest","method":"acoustic","confidence":"medium","acoustic_margin_declined":true}),
+        json!({"speaker":null,"method":"acoustic","acoustic_margin_declined":true}),
+    ];
+    for (i, mut row) in rows.into_iter().enumerate() {
+        row["sentence_id"] = json!(1);
+        row["attribution_policy"] = json!(2);
+        journal.segment_at(
+            &format!("120{i}00_1"),
+            json!({"source":"audio","labels":[row]}),
+            unit(1.0, 0.0),
+        );
+    }
+    let app = router(journal.0.clone());
+    let (status, cli) = get(app.clone(), "/app/speakers/api/status").await;
+    assert_eq!(status, StatusCode::OK);
+    let (status, quality) = get(app, "/app/speakers/api/quality").await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(cli["quality"], quality);
+    assert_eq!(
+        quality["attribution_states"],
+        json!({"matched":1,"maybe":2,"unknown":1})
+    );
+    assert_eq!(quality["owner_voice"]["evidence_count"], 5);
+    assert_eq!(
+        quality["demotions_by_class"]["owner_margin_declined"]["total_statements"],
+        1
+    );
+    assert_eq!(
+        quality["demotions_by_class"]["acoustic_margin_declined"]["total_statements"],
+        2
+    );
+}
+
+#[tokio::test]
+async fn reviewing_a_candidate_changes_one_line_without_training_or_reprocessing() {
+    let journal = Journal::new();
+    journal.entity("ada", false);
+    journal.entity("bea", false);
+    let row = json!({"sentence_id":1,"speaker":null,"candidate":"ada","method":"acoustic","confidence":"medium"});
+    journal.segment(json!({"labels":[row]}));
+    let dir = journal
+        .0
+        .join("chronicle")
+        .join(DAY)
+        .join(STREAM)
+        .join(SEGMENT);
+    let labels = dir.join("talents/speaker_labels.json");
+    let before = fs::read(&labels).unwrap();
+    let fingerprint = solstone_core_speaker_id::owner_line_labels::LineFingerprint::of_record(
+        json!({"start":"00:00:01","text":"test"})
+            .as_object()
+            .unwrap(),
+    );
+    let revision = solstone_core_speaker_id::attribution::review_revision(
+        row.as_object().unwrap(),
+        SOURCE,
+        &fingerprint,
+    );
+    let mut body = request();
+    body.as_object_mut().unwrap().remove("teach_voice");
+    body["expected_candidate"] = json!("ada");
+    body["expected_revision"] = json!("stale");
+    let endpoint = "/app/speakers/api/confirm-attribution";
+    let (status, stale) = call(router(journal.0.clone()), endpoint, body.clone()).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    assert_eq!(stale["error"], "that speaker suggestion is out of date.");
+    body["expected_revision"] = json!(revision);
+    let (status, response) = call(router(journal.0.clone()), endpoint, body.clone()).await;
+    assert_eq!(status, StatusCode::OK, "{response}");
+    assert_eq!(fs::read(&labels).unwrap(), before);
+    assert!(!dir.join("talents/speaker_corrections.json").exists());
+    assert!(solstone_core_entity::load_entity_voiceprints_file(&journal.0, "ada").is_none());
+    let (status, _) = call(router(journal.0.clone()), endpoint, body).await;
+    assert_eq!(status, StatusCode::CONFLICT);
+    let who = solstone_core_transcripts::load_who_spoke(&dir, Some(SOURCE), None);
+    assert_eq!(who.owner_set[&1].speaker.as_deref(), Some("ada"));
 }
 
 #[tokio::test]

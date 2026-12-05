@@ -25,7 +25,30 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use solstone_core_journal_io::{DEFAULT_STREAM, JsonWriteOptions, write_json};
 
-const INDEX_VERSION: u32 = 2;
+const INDEX_VERSION: u32 = 4;
+
+#[cfg(windows)]
+use solstone_core_journal_io::media::{
+    FileReadVersion as EvidenceVersion, cacheable_file_version as evidence_version,
+};
+
+#[cfg(unix)]
+type EvidenceVersion = (u64, u64, i64, i64, u64);
+
+#[cfg(unix)]
+fn evidence_version(path: &Path) -> Option<EvidenceVersion> {
+    use std::os::unix::fs::MetadataExt;
+    let meta = std::fs::symlink_metadata(path)
+        .ok()
+        .filter(|m| m.is_file())?;
+    Some((
+        meta.dev(),
+        meta.ino(),
+        meta.ctime(),
+        meta.ctime_nsec(),
+        meta.len(),
+    ))
+}
 
 /// Journal-relative location of the evidence index.
 pub fn voiceprint_evidence_path(journal_root: &Path) -> PathBuf {
@@ -34,10 +57,13 @@ pub fn voiceprint_evidence_path(journal_root: &Path) -> PathBuf {
 
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 struct SegmentEvidence {
-    /// Modification time of the labels file in ms, or -1 when it is absent.
-    modified_ms: i64,
+    // None means the file could not be given a reusable revision. It never
+    // matches another None when evidence depends on that file.
+    labels_version: Option<EvidenceVersion>,
+    transcript_version: Option<EvidenceVersion>,
     /// Entity ids the segment's candidate evidence named.
     named: BTreeSet<String>,
+    training: crate::training_labels::TrainingLabels,
     /// Sentence id to the entity the owner labelled it as.
     owner: BTreeMap<i64, String>,
     /// Sentence id to the entity the line is named for now, by any method.
@@ -111,12 +137,20 @@ impl VoiceprintEvidence {
         self.refresh(&segment);
         let ids = self.ids_for(entity_id);
         let evidence = self.segments.get(&segment)?;
+        let approved = ids.iter().any(|id| {
+            evidence.training.allows(
+                metadata.get("source").and_then(Value::as_str),
+                sentence_id,
+                id,
+            )
+        });
         Some((
-            evidence.named.iter().any(|named| ids.contains(named)),
-            evidence
-                .owner
-                .get(&sentence_id)
-                .is_some_and(|owner| ids.contains(owner)),
+            approved && evidence.named.iter().any(|named| ids.contains(named)),
+            approved
+                && evidence
+                    .owner
+                    .get(&sentence_id)
+                    .is_some_and(|owner| ids.contains(owner)),
         ))
     }
 
@@ -153,15 +187,21 @@ impl VoiceprintEvidence {
             .join("chronicle")
             .join(segment)
             .join("talents/speaker_labels.json");
-        let modified_ms = std::fs::metadata(&path)
-            .and_then(|metadata| metadata.modified())
-            .ok()
-            .and_then(|time| time.duration_since(std::time::UNIX_EPOCH).ok())
-            .map_or(-1, |duration| duration.as_millis() as i64);
-        if self
-            .segments
-            .get(segment)
-            .is_some_and(|evidence| evidence.modified_ms == modified_ms)
+        let dir = path
+            .parent()
+            .and_then(Path::parent)
+            .expect("segment-local labels");
+        let labels_before = evidence_version(&path);
+        let transcript_revision =
+            |source: &str| evidence_version(&dir.join(format!("{source}.jsonl")));
+        if labels_before.is_some()
+            && self.segments.get(segment).is_some_and(|evidence| {
+                evidence.labels_version == labels_before
+                    && evidence.training.source().is_none_or(|source| {
+                        evidence.transcript_version.is_some()
+                            && evidence.transcript_version == transcript_revision(source)
+                    })
+            })
         {
             return;
         }
@@ -176,8 +216,29 @@ impl VoiceprintEvidence {
                 .into_iter()
                 .flatten()
         };
+        // Capture the source revision around the actual digest check. A
+        // write inside this window may make our observation unusable on the
+        // next pass, even if both files have settled before that pass starts.
+        let source = labels
+            .as_ref()
+            .and_then(|v| v.get("source"))
+            .and_then(Value::as_str)
+            .filter(|s| {
+                !s.is_empty() && Path::new(s).file_name().and_then(|v| v.to_str()) == Some(*s)
+            });
+        let transcript_before = source.and_then(transcript_revision);
+        let training = labels
+            .as_ref()
+            .map(|payload| crate::training_labels::TrainingLabels::from_segment(dir, payload))
+            .unwrap_or_default();
+        let transcript_version = transcript_before.filter(|before| {
+            training.source().and_then(transcript_revision).as_ref() == Some(before)
+        });
         let evidence = SegmentEvidence {
-            modified_ms,
+            labels_version: labels_before
+                .filter(|before| evidence_version(&path).as_ref() == Some(before)),
+            transcript_version,
+            training,
             named: labels
                 .as_ref()
                 .and_then(|labels| labels.get("candidate_evidence"))
@@ -214,8 +275,10 @@ impl VoiceprintEvidence {
                 })
                 .collect(),
         };
-        self.segments.insert(segment.to_owned(), evidence);
-        self.dirty = true;
+        if self.segments.get(segment) != Some(&evidence) {
+            self.segments.insert(segment.to_owned(), evidence);
+            self.dirty = true;
+        }
     }
 
     fn ids_for(&mut self, entity_id: &str) -> BTreeSet<String> {
@@ -368,6 +431,48 @@ mod tests {
             .unwrap();
         let mut reloaded = VoiceprintEvidence::load(root.path());
         assert!(reloaded.supports("ada", &row(1)));
+    }
+
+    #[test]
+    fn same_tick_label_and_transcript_edits_revoke_persisted_training_support() {
+        for change_labels in [true, false] {
+            let root = tempfile::TempDir::new().unwrap();
+            let segment = "20261029/mic/100000_300";
+            let dir = root.path().join("chronicle").join(segment);
+            let labels_path = dir.join("talents/speaker_labels.json");
+            let source = dir.join("audio.jsonl");
+            std::fs::create_dir_all(labels_path.parent().unwrap()).unwrap();
+            let original = b"first line";
+            std::fs::write(&source, original).unwrap();
+            let payload = |suggestion: bool| {
+                let label = if suggestion {
+                    json!({"sentence_id":1,"attribution_policy":2,"speaker":null,"candidate":"ada","confidence":"medium","method":"acoustic"})
+                } else {
+                    json!({"sentence_id":1,"attribution_policy":2,"speaker":"ada","confidence":"high","method":"acoustic"})
+                };
+                format!("{:512}",json!({"labels":[label],"source":"audio","attribution_policy":2,
+                    "source_sha256":solstone_core_speaker_id::labels::compute_bytes_sha256(original),
+                    "candidate_evidence":[{"entity_id":"ada","sources":["speakers"]}]}).to_string())
+            };
+            std::fs::write(&labels_path, payload(false)).unwrap();
+            let path = if change_labels { &labels_path } else { &source };
+            let before = std::fs::metadata(path).unwrap();
+            let tick = filetime::FileTime::from_last_modification_time(&before);
+            let mut saved = VoiceprintEvidence::load(root.path());
+            assert!(saved.supports("ada", &row(1)));
+            saved.save();
+            if change_labels {
+                std::fs::write(path, payload(true)).unwrap();
+            } else {
+                std::fs::write(path, b"other line").unwrap();
+            }
+            filetime::set_file_mtime(path, tick).unwrap();
+            let after = std::fs::metadata(path).unwrap();
+            assert_eq!(before.len(), after.len());
+            assert_eq!(before.modified().unwrap(), after.modified().unwrap());
+            let mut reloaded = VoiceprintEvidence::load(root.path());
+            assert!(!reloaded.supports("ada", &row(1)));
+        }
     }
 
     #[test]

@@ -481,7 +481,7 @@ function review(day, key) {
     has_labels: true, summary: { total: 2, confirmed: 0, needs_review: 1 },
     entities: [{ id: 'ada', name: 'Ada' }, { id: 'owner', name: 'Me' }],
     sentences: [
-      { id: 1, text: 'first line', start: 0, end: 2, speaker: 'ada', speaker_entity_id: 'ada', speaker_name: 'Ada', method: 'acoustic', confidence: 'medium', needs_review: true },
+      { id: 1, text: 'first line', start: 0, end: 2, speaker_entity_id: null, speaker_name: null, candidate: { entity_id: 'ada', name: 'Ada', is_owner: false }, review_revision: 'revision-1', method: 'acoustic', confidence: 'medium', needs_review: true },
       { id: 2, text: 'second line', start: 2, end: 4, speaker: 'owner', speaker_name: 'Me', method: 'owner_centroid', confidence: 0.9 },
     ],
   };
@@ -1190,6 +1190,7 @@ module.exports = async function speakersContractCases(manifestDir) {
     await settle();
     const confirm = p.q('.spk-confirm-btn');
     assert.ok(confirm, 'a line can be confirmed');
+    assert.ok(p.q('.spk-unknown-btn'), 'the same candidate can be marked unknown');
     p.holds.push((call) => call.url === '/app/speakers/api/confirm-attribution');
     confirm.click();
     await settle();

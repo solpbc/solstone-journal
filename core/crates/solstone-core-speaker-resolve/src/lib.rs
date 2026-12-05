@@ -8,6 +8,7 @@
 pub mod activity_reresolution;
 pub mod admission;
 pub mod artifact_wipe;
+mod attribution_policy;
 pub mod audio_sample;
 pub mod backfill;
 pub mod backfill_coordinator;
@@ -51,6 +52,7 @@ pub mod segment_catalog;
 pub mod speaker_candidate_pair_review_candidates;
 pub mod speaker_review_candidates;
 pub mod speakers_trash;
+mod training_labels;
 pub mod transcribed_clusters;
 pub mod voice_members;
 pub mod voice_tags;

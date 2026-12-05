@@ -39,6 +39,7 @@ pub(crate) fn sources_from_config(config: &Map<String, Value>) -> Sources {
         voices: None,
         heard_owner: None,
         // A talent never reads a workout: it is body data.
+        candidate_labels: None,
         strava_tiles: false,
     }
 }
@@ -151,6 +152,7 @@ fn imported_owner_lines(journal: &Path, composed: &Map<String, Value>) -> Option
         .iter()
         .filter(|label| {
             label.method.as_deref() == Some("owner_centroid")
+                && label.confidence.as_deref() == Some("high")
                 && label.owner_margin_declined != Some(true)
         })
         .filter_map(|label| Some((label.sentence_id, label.speaker.as_deref()?)))
@@ -459,6 +461,7 @@ pub fn activity_span_transcript(
         talents: TalentSource::Disabled,
         voices: None,
         heard_owner: None,
+        candidate_labels: None,
         strava_tiles: false,
     };
     let (transcript, _counts, _memory) =

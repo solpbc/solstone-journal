@@ -2642,7 +2642,12 @@ mod publication_tests {
             stall_audio_factor: 0.0,
             poll_interval: Duration::from_secs(1),
         };
-        let parent = temp.path().join("journal/chronicle/20260811/import.audio");
+        let parent = temp
+            .path()
+            .join("journal")
+            .join("chronicle")
+            .join("20260811")
+            .join("import.audio");
 
         // 1. Mid-loop !work_continues() rolls back chunk 0 cleanly; retry uses exact canonical keys.
         // Chunk 0 succeeds (including custody publication), chunk 1 triggers a tolerated drop and
@@ -2729,7 +2734,10 @@ mod publication_tests {
         };
         let locked_chunk0 = locked_req
             .journal_root
-            .join("chronicle/20260811/import.audio/120000_300");
+            .join("chronicle")
+            .join("20260811")
+            .join("import.audio")
+            .join("120000_300");
         let mut held_lock = None;
         let err = import_embedded_audio_with_seams(
             locked_req,

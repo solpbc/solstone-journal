@@ -867,6 +867,7 @@ fn experience_cascades_on_trash_recovers_on_untrash_and_scrubs_on_erase() {
         DAY,
         &exp_two.id,
         ComposedExperienceUpdate {
+            speech_generation: None,
             title: "Launch day".to_owned(),
             summary: "Planning and follow-up.".to_owned(),
             locations: vec![],
