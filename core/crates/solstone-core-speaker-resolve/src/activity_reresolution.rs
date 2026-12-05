@@ -298,14 +298,8 @@ impl SpeakerMap {
                 let Some(label) = labels.get(&sentence_id) else {
                     continue;
                 };
-                let method = label
-                    .get("method")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default();
-                if !is_trusted_non_principal_method(method) {
-                    continue;
-                }
-                let Some(person) = label.get("speaker").and_then(Value::as_str) else {
+                let Some(person) = solstone_core_speaker_id::attribution::matched_speaker(label)
+                else {
                     continue;
                 };
                 if people.names.contains_key(person) && people.principal.as_deref() != Some(person)
@@ -339,12 +333,6 @@ impl SpeakerMap {
             .all(|other| other == person)
             .then_some(person.as_str())
     }
-}
-
-/// Non-principal speaker-label methods trusted by `VoiceNames::name_for`:
-/// owner assignments (`user_*`) and acoustic voiceprint matches.
-fn is_trusted_non_principal_method(method: &str) -> bool {
-    method.starts_with("user_") || matches!(method, "acoustic" | "acoustic_cluster")
 }
 
 /// Parse a "Speaker N" or "speaker N" name into its number.
@@ -717,7 +705,7 @@ mod tests {
             segment_key: "120000_300".to_owned(),
         }];
         let resolved = reresolve_changed_segments(root.path(), &changed, &[]).unwrap();
-        assert_eq!(resolved, 3);
+        assert_eq!(resolved, 1);
         let people = record(root.path())["participation"].clone();
         // Structural and methodless labels stay gated.
         assert_eq!(people[0]["name"], "Speaker 1");
@@ -726,12 +714,12 @@ mod tests {
         assert!(people[1]["entity_id"].is_null());
         assert_eq!(people[2]["name"], "Speaker 3");
         assert!(people[2]["entity_id"].is_null());
-        // Trusted user_*, acoustic, and acoustic_cluster labels resolve.
+        // The hand assignment resolves, while both acoustic suggestions stay anonymous.
         assert_eq!(people[3]["name"], "Cara");
         assert_eq!(people[3]["entity_id"], "cara");
-        assert_eq!(people[4]["name"], "Dana");
-        assert_eq!(people[4]["entity_id"], "dana");
-        assert_eq!(people[5]["name"], "Eli");
-        assert_eq!(people[5]["entity_id"], "eli");
+        assert_eq!(people[4]["name"], "Speaker 5");
+        assert!(people[4]["entity_id"].is_null());
+        assert_eq!(people[5]["name"], "Speaker 6");
+        assert!(people[5]["entity_id"].is_null());
     }
 }

@@ -46,9 +46,9 @@ use crate::record::ActivityRef;
 #[cfg(feature = "rig")]
 use crate::rig::{RigConfig, RigDns, RigHttp};
 use crate::sign_in_scope;
-use crate::space::{Session, add_readers, create_space, space_authority};
+use crate::space::{Session, space_authority};
 use crate::store::{
-    self, ReceiveReport, followed_spaces, receive_space, share_activity, shares, sync_shares,
+    self, ReceiveReport, followed_spaces, receive_space, share_with_readers, shares, sync_shares,
 };
 
 /// The journal's stored atproto sign-in, `config/atproto-social-sign-in.json`.
@@ -219,6 +219,13 @@ fn dispatch(out: &Output<'_>, net: &Net, journal: &Path, args: &[String]) -> Res
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     match words.as_slice() {
         ["experience-sync"] => {
+            // Activity and Experience shares have separate signing/choice stores.
+            // A scheduled pass must also revise an earlier activity publication.
+            let activities = if shares(journal)?.is_empty() {
+                Ok(())
+            } else {
+                sync(out, net, journal)
+            };
             let account = DashboardAccount::new(journal.to_owned());
             if account
                 .status()
@@ -226,13 +233,15 @@ fn dispatch(out: &Output<'_>, net: &Net, journal: &Path, args: &[String]) -> Res
                 ["signed_in"]
                 != true
             {
-                return Ok(());
+                return activities;
             }
             let received = crate::sync::sync(journal);
             let sent = crate::shares::sync(journal);
-            sent.and(received).map_err(|err| {
-                Failure::Detail(solstone_core_window_catalog::text(out.locale, err.1))
-            })
+            sent.and(received)
+                .map_err(|err| {
+                    Failure::Detail(solstone_core_window_catalog::text(out.locale, err.1))
+                })
+                .and(activities)
         }
         ["resolve", who] => resolve(out, net, who),
         ["sign-in", who] => sign_in(out, net, journal, who),
@@ -1296,10 +1305,7 @@ fn share(
     let title =
         crate::record::build_record(journal, activity, Timestamp::now(), Timestamp::now())?.title;
     let session = signed.session(net);
-    let space = create_space(&session)?;
-    let reader_refs: Vec<&str> = readers.iter().map(String::as_str).collect();
-    add_readers(&session, &space, &reader_refs)?;
-    let shared = share_activity(journal, &session, activity, &space, Timestamp::now())?;
+    let shared = share_with_readers(journal, &session, activity, readers, Timestamp::now())?;
     out.line(
         "journal.cli.social.share.done",
         &[

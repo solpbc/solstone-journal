@@ -332,6 +332,7 @@ fn production_publication_and_thinking_reader_expose_all_source_content() {
             talents: solstone_core_transcripts::TalentSource::Disabled,
             voices: None,
             heard_owner: None,
+            candidate_labels: None,
             strava_tiles: false,
         },
     );
@@ -400,6 +401,7 @@ fn a_note_without_spoken_turns_is_ready_for_thinking() {
             talents: solstone_core_transcripts::TalentSource::Disabled,
             voices: None,
             heard_owner: None,
+            candidate_labels: None,
             strava_tiles: false,
         },
     );

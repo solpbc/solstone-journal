@@ -83,7 +83,7 @@ pub use projections::{
 pub use shape::{SHAPE_SIDECAR_BASENAME, parse_shape_name, resolve_content_shape};
 pub use talent_projections::{
     ConsumedOriginal, TalentTextProjection, iter_talent_text_projections,
-    iter_talent_text_projections_for_locale, talent_projection_map,
+    iter_talent_text_projections_for_locale, project_talent_text, talent_projection_map,
 };
 
 /// Private import provenance. This file is not a content input.
@@ -3293,6 +3293,26 @@ fn truncate_string(value: &str, max_chars: usize) -> String {
     let mut truncated: String = value.chars().take(max_chars).collect();
     truncated.push_str("...");
     truncated
+}
+
+pub const EXCHANGE_SENDER_CONTEXT: &str = "Corresponded in written exchange.";
+pub const EXCHANGE_RECIPIENT_CONTEXT: &str = "Corresponded in email.";
+pub const EXCHANGE_ANSWERED_CONTEXT: &str = "Corresponded in email reply.";
+
+pub fn read_from_exchange(row: &serde_json::Map<String, serde_json::Value>) -> bool {
+    row.get("role").and_then(serde_json::Value::as_str) == Some("corresponded")
+        && row.get("source").and_then(serde_json::Value::as_str) == Some("transcript")
+        && row
+            .get("context")
+            .and_then(serde_json::Value::as_str)
+            .is_some_and(|context| {
+                [
+                    EXCHANGE_SENDER_CONTEXT,
+                    EXCHANGE_RECIPIENT_CONTEXT,
+                    EXCHANGE_ANSWERED_CONTEXT,
+                ]
+                .contains(&context)
+            })
 }
 
 #[cfg(test)]

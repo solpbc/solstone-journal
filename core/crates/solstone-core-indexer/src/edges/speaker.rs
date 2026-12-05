@@ -203,6 +203,51 @@ pub(super) fn build_speaker_entity_index(journal: &Path) -> Result<SpeakerEntity
     })
 }
 
+/// Verify old pair rows without extracting mention text the query did not ask for.
+pub fn current_spoke_with_edges(
+    journal: &Path,
+    rel: &str,
+    resolver: &mut EdgeResolver,
+) -> Result<Vec<super::NormalizedEdge>, EdgeError> {
+    let (composite_id, segment) = parse_speaker_label_path(rel)?;
+    if solstone_core_format::segment::segment_parse(&segment).is_none() {
+        return Ok(Vec::new());
+    }
+    let dir = journal.join("chronicle").join(&composite_id);
+    if !dir.join("talents/speaker_labels.json").is_file() {
+        return Ok(Vec::new());
+    }
+    let source = solstone_core_transcripts::labelled_audio_source(&dir);
+    let view =
+        solstone_core_transcripts::load_who_spoke(&dir, source.as_deref(), Some(4 * 1024 * 1024));
+    if view.labels != solstone_core_transcripts::JournalLabels::Loaded {
+        // A damaged sidecar may still have an independent owner answer. The
+        // full extractor distinguishes valid JSON objects from unreadable files.
+        let path = dir.join("talents/speaker_labels.json");
+        return super::extract_file_edges(journal, rel, &path, resolver).map(|file| {
+            file.rows
+                .into_iter()
+                .filter(|row| row.kind == "spoke-with")
+                .collect()
+        });
+    }
+    let labels = view.rows.into_iter().map(Value::Object).collect::<Vec<_>>();
+    let mut speakers = BTreeSet::new();
+    for id in distinct_speaker_ids(&labels) {
+        if let Some(folder) = resolver.admitted_speaker_folder(&id)? {
+            speakers.insert(folder);
+        }
+    }
+    let meta = crate::metadata::extract_path_metadata(rel);
+    let ts = segment_start_ts_ms(&meta.day, &segment, &resolver.owner_timezone()?)?;
+    let context = EdgeContext {
+        path: rel.to_owned(),
+        day: meta.day,
+        facet: meta.facet,
+    };
+    super::normalize_edges(spoke_with_rows(&speakers, &context, &composite_id, ts))
+}
+
 fn parse_speaker_label_path(path: &str) -> Result<(String, String), EdgeError> {
     let normalized = path.replace('\\', "/");
     let parts: Vec<&str> = normalized.split('/').collect();
@@ -216,48 +261,25 @@ fn parse_speaker_label_path(path: &str) -> Result<(String, String), EdgeError> {
 }
 
 fn distinct_speaker_ids(labels: &[Value]) -> BTreeSet<String> {
-    let mut speaker_ids = BTreeSet::new();
-    for label in labels {
-        let Value::Object(label) = label else {
-            continue;
-        };
-        let Some(Value::String(speaker)) = label.get("speaker") else {
-            continue;
-        };
-        if !speaker.is_empty() {
-            speaker_ids.insert(speaker.clone());
-        }
-    }
-    speaker_ids
+    labels
+        .iter()
+        .filter_map(solstone_core_speaker_id::attribution::matched_speaker)
+        .map(str::to_owned)
+        .collect()
 }
 
 fn valid_label_records(labels: &[Value]) -> Vec<LabelRecord> {
-    let mut records = Vec::new();
-    for label in labels {
-        let Value::Object(label) = label else {
-            continue;
-        };
-        let Some(Value::String(speaker)) = label.get("speaker") else {
-            continue;
-        };
-        if speaker.is_empty() {
-            continue;
-        }
-        let Some(Value::Number(sentence_id)) = label.get("sentence_id") else {
-            continue;
-        };
-        let Some(sentence_id) = sentence_id.as_i64() else {
-            continue;
-        };
-        if sentence_id <= 0 {
-            continue;
-        }
-        records.push(LabelRecord {
-            speaker: speaker.clone(),
-            sentence_id,
-        });
-    }
-    records
+    labels
+        .iter()
+        .filter_map(|label| {
+            let speaker = solstone_core_speaker_id::attribution::matched_speaker(label)?;
+            let sentence_id = label.get("sentence_id")?.as_i64()?;
+            (sentence_id > 0).then(|| LabelRecord {
+                speaker: speaker.to_owned(),
+                sentence_id,
+            })
+        })
+        .collect()
 }
 
 fn spoke_with_rows(
@@ -669,7 +691,7 @@ fn load_journal_entities(journal: &Path) -> Result<Vec<(String, JsonObject)>, Ed
 }
 
 // This mirrors `is_admissible_person` for the indexer's raw JSON entities.
-fn is_admissible_speaker_entity(entity: &JsonObject) -> bool {
+pub(super) fn is_admissible_speaker_entity(entity: &JsonObject) -> bool {
     entity.get("type").and_then(Value::as_str) == Some("Person")
         && !json_truthy(entity.get("blocked"))
         && !entity
@@ -1070,7 +1092,7 @@ mod tests {
             facet: String::new(),
         };
         // No sentence IDs: exercise speaker admission without mention extraction.
-        let payload = json!({"labels":[{"speaker":"one"},{"speaker":"two"}]});
+        let payload = json!({"labels":[{"method":"user_assigned","confidence":"high","speaker":"one"},{"method":"user_assigned","confidence":"high","speaker":"two"}]});
         let extract = |resolver: &mut EdgeResolver| {
             extract_speaker_edges(payload.as_object().unwrap(), &context, &root, resolver)
                 .unwrap()
@@ -1118,8 +1140,8 @@ mod tests {
         )
         .unwrap();
         let payload = json!({"labels":[
-            {"speaker":"bee","sentence_id":1},
-            {"speaker":"carol","sentence_id":2}
+            {"method":"user_assigned","confidence":"high","speaker":"bee","sentence_id":1},
+            {"method":"user_assigned","confidence":"high","speaker":"carol","sentence_id":2}
         ]});
         let context = EdgeContext {
             path: format!("{composite_id}/talents/speaker_labels.json"),
@@ -1166,7 +1188,7 @@ mod tests {
         )
         .unwrap();
         let payload = json!({
-            "labels": [{"speaker": "speaker_one", "sentence_id": 3}]
+            "labels": [{"method":"user_assigned","confidence":"high","speaker":"speaker_one", "sentence_id": 3}]
         });
         let context = EdgeContext {
             path: format!("{composite_id}/talents/speaker_labels.json"),

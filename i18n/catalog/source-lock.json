@@ -577234,7 +577234,7 @@
     },
     {
       "id": "journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer",
-      "source": "0b0bc8be1a24a5acabd37e301ea60f7e2777d7c55b45271127c96d506b4ed6fa",
+      "source": "ccd3be4162512c684fd982d82a832ea5893e758d50943b348040ff69513ab235",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -582690,7 +582690,7 @@
     },
     {
       "id": "journal.window.speakers.window.state.text.attribution.confirmed",
-      "source": "666ec8e7204c5fc9291126daba2714172ab10e26ce170f4cd4f4a2f2737cbf4f",
+      "source": "892949bd6e5e0ed25f0aaf23a7e230ef0ccd3ae85bc293b125a40fa72f34fc57",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [

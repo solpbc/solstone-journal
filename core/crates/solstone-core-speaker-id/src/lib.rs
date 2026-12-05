@@ -12,6 +12,7 @@
 
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
+pub mod attribution;
 pub mod calibration;
 pub mod corrections;
 pub mod embeddings;

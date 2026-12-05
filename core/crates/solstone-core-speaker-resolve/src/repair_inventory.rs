@@ -342,8 +342,10 @@ pub fn survey_repair_inventory(journal_root: &Path) -> Result<RepairInventory, S
                                             .or_default() += 1;
                                     }
 
-                                    if let Some(speaker) =
-                                        row.get("speaker").and_then(Value::as_str)
+                                    if let Some(speaker) = row
+                                        .get("speaker")
+                                        .and_then(Value::as_str)
+                                        .or_else(|| row.get("candidate").and_then(Value::as_str))
                                     {
                                         referenced_effective_ids.insert(speaker.to_owned());
 

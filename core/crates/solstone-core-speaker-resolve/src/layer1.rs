@@ -16,6 +16,7 @@ use crate::voiceprint_centroid::{VoiceprintCentroidCache, VoiceprintLoadGap};
 pub struct Label {
     pub sentence_id: i64,
     pub speaker: Option<String>,
+    pub candidate: Option<String>,
     pub confidence: Option<String>,
     pub method: Option<String>,
     pub owner_margin_declined: Option<bool>,
@@ -23,11 +24,22 @@ pub struct Label {
 }
 
 /// Layer 1 output required to continue through Layers 2 and 3.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct Layer1Result {
     pub labels: BTreeMap<i64, Label>,
+    pub(crate) scores: BTreeMap<i64, VoiceScores>,
     pub non_owner_sids: Vec<i64>,
     pub margin_declined_sids: HashSet<i64>,
+}
+
+/// The two strongest admissible guest comparisons suffice to check an
+/// individual proposal against every saved voice, including the owner.
+#[derive(Debug, Clone, PartialEq)]
+pub(crate) struct VoiceScores {
+    pub owner: f32,
+    pub best_guest: Option<String>,
+    pub best: f32,
+    pub runner_up: f32,
 }
 
 /// Dependencies and per-call inputs for owner-centroid separation.
@@ -54,6 +66,7 @@ pub fn separate_owner_statements(
                 *sentence_id,
                 Label {
                     sentence_id: *sentence_id,
+                    candidate: None,
                     speaker: None,
                     confidence: None,
                     method: None,
@@ -66,33 +79,61 @@ pub fn separate_owner_statements(
     let mut non_owner_sids = Vec::new();
     let mut margin_declined_sids = HashSet::new();
 
+    let gallery = context
+        .margin_non_principal_entity_ids
+        .iter()
+        .filter_map(|id| {
+            cache
+                .entry_for(
+                    context.journal_root,
+                    id,
+                    context.stream,
+                    context.now_ms,
+                    voiceprint_gaps,
+                )
+                .centroid
+                .map(|centroid| (id, centroid))
+        })
+        .collect::<Vec<_>>();
+    let mut scores = BTreeMap::new();
     for (sentence_id, embedding) in statements {
         let Some(normalized) = normalize_embedding(embedding) else {
             continue;
         };
         let score = dot(&normalized, &context.owner.centroid);
-        let mut owner_claimed = score >= context.owner.threshold;
-        if owner_claimed && let Some(margin) = context.owner.margin {
-            let mut best_non_owner_cos = f32::NEG_INFINITY;
-            for entity_id in context.margin_non_principal_entity_ids {
-                let entry = cache.entry_for(
-                    context.journal_root,
-                    entity_id,
-                    context.stream,
-                    context.now_ms,
-                    voiceprint_gaps,
-                );
-                if let Some(centroid) = entry.centroid {
-                    best_non_owner_cos = best_non_owner_cos.max(dot(&normalized, &centroid));
-                }
+        let mut best_guest = None;
+        let mut best = f32::NEG_INFINITY;
+        let mut runner_up = f32::NEG_INFINITY;
+        for (id, centroid) in &gallery {
+            let cosine = gallery_dot(&normalized, centroid);
+            if cosine > best {
+                runner_up = best;
+                best = cosine;
+                best_guest = Some(*id);
+            } else {
+                runner_up = runner_up.max(cosine);
             }
-            owner_claimed = score - best_non_owner_cos >= margin;
         }
+        scores.insert(
+            *sentence_id,
+            VoiceScores {
+                owner: score,
+                best_guest: best_guest.cloned(),
+                best,
+                runner_up,
+            },
+        );
+        let owner_claimed = score >= context.owner.threshold
+            && context
+                .owner
+                .margin
+                .is_none_or(|margin| score - best >= margin);
         if owner_claimed {
             labels.insert(
                 *sentence_id,
                 Label {
                     sentence_id: *sentence_id,
+                    candidate: None,
                     speaker: Some(context.owner_entity_id.to_owned()),
                     confidence: Some("high".to_owned()),
                     method: Some("owner_centroid".to_owned()),
@@ -113,6 +154,7 @@ pub fn separate_owner_statements(
     }
     Layer1Result {
         labels,
+        scores,
         non_owner_sids,
         margin_declined_sids,
     }
@@ -123,4 +165,21 @@ fn dot(left: &[f32], right: &[f32]) -> f32 {
         .zip(right)
         .map(|(left, right)| left * right)
         .sum()
+}
+
+// Independent lanes let the compiler vectorize the 256-term comparison.
+// Preserve a scalar tail for other embedding widths.
+fn gallery_dot(left: &[f32], right: &[f32]) -> f32 {
+    let len = left.len().min(right.len());
+    let chunks = len / 8 * 8;
+    let mut sums = [0.0; 8];
+    for (a, b) in left[..chunks]
+        .chunks_exact(8)
+        .zip(right[..chunks].chunks_exact(8))
+    {
+        for i in 0..8 {
+            sums[i] += a[i] * b[i];
+        }
+    }
+    sums.iter().sum::<f32>() + dot(&left[chunks..len], &right[chunks..len])
 }

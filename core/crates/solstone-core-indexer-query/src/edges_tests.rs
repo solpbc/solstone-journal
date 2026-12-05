@@ -2100,3 +2100,75 @@ fn survivor_name_overrides_both_stored_edge_name_and_registry_name() {
 
     cleanup(root);
 }
+
+#[test]
+fn pre_tier_and_stale_speaker_connections_are_withheld_before_the_scanner_runs() {
+    let root = root("tier-cutover");
+    let rel = "20261120/watch/090000_300/talents/speaker_labels.json";
+    let file = root.join("chronicle").join(rel);
+    fs::create_dir_all(file.parent().unwrap()).unwrap();
+    fs::write(
+        &file,
+        r#"{"labels":[{"sentence_id":1,"speaker":"guest","method":"user_confirmed"}]}"#,
+    )
+    .unwrap();
+    let stored = open_index(&root).unwrap();
+    stored.execute("INSERT INTO edges(src,dst,kind,directed,source,path,weight) VALUES('owner','guest','spoke-with',0,'speaker',?,1)",[rel]).unwrap();
+    stored
+        .execute("INSERT INTO edge_files(path,mtime) VALUES(?,1)", [rel])
+        .unwrap();
+    let count = || {
+        open_edges_reader(&root)
+            .unwrap()
+            .query_row("SELECT count(*) FROM edges", [], |r| r.get::<_, i64>(0))
+            .unwrap()
+    };
+    assert_eq!(count(), 0);
+    let stamp = solstone_core_indexer::activity_speech::edge_inputs(&root, rel).unwrap();
+    stored
+        .execute(
+            "INSERT INTO speaker_edge_inputs VALUES(?,?)",
+            params![rel, stamp],
+        )
+        .unwrap();
+    assert_eq!(count(), 1);
+    fs::write(&file,r#"{"labels":[{"sentence_id":1,"speaker":null,"candidate":"guest","method":"acoustic","confidence":"medium","attribution_policy":2}]}"#).unwrap();
+    assert_eq!(count(), 0);
+    // A manually recorded relationship on the same day is served before
+    // migration and while its facet/day waits for a bounded refresh.
+    let independent = "facets/work/activities/20261120.jsonl";
+    let activity = root.join(independent);
+    fs::create_dir_all(activity.parent().unwrap()).unwrap();
+    fs::write(&activity,r#"{"id":"call","title":"My note","created_at":42,"edits":[{"actor":"owner:change","fields":["relations"]}],"relations":[{"from_entity_id":"ada","to_entity_id":"bob","kind":"knows","note":"My account"}]}"#).unwrap();
+    solstone_core_indexer_store::scan::rescan_file(&root, std::path::Path::new(independent))
+        .unwrap();
+    stored
+        .execute(
+            "DELETE FROM edge_files WHERE path='edges:speaker-tiers'",
+            [],
+        )
+        .unwrap();
+    let visible = || {
+        open_edges_reader(&root)
+            .unwrap()
+            .query_row(
+                "SELECT count(*) FROM edges WHERE path=?",
+                [independent],
+                |r| r.get::<_, i64>(0),
+            )
+            .unwrap()
+    };
+    assert_eq!(visible(), 1);
+    stored
+        .execute(
+            "INSERT INTO edge_files(path,mtime) VALUES('edges:speaker-tiers',1)",
+            [],
+        )
+        .unwrap();
+    stored
+        .execute("UPDATE edge_files SET mtime=-1 WHERE path=?", [independent])
+        .unwrap();
+    assert_eq!(visible(), 1);
+    drop(stored);
+    fs::remove_dir_all(root).unwrap();
+}

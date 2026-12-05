@@ -61,13 +61,13 @@ pub async fn quality(
 }
 
 #[derive(Debug)]
-enum QualityError {
+pub(crate) enum QualityError {
     IdentityInvalid,
     Catalog(CatalogBuildError),
     Archive(String),
 }
 
-fn quality_status(root: &Path) -> Result<QualityStatus, QualityError> {
+pub(crate) fn quality_status(root: &Path) -> Result<QualityStatus, QualityError> {
     // The label counts don't depend on who the owner is. While the owner
     // hasn't added their name they are still true, and only the owner's own
     // voice has nothing to report yet.
@@ -100,6 +100,11 @@ fn quality_status(root: &Path) -> Result<QualityStatus, QualityError> {
         quality_window_days: QUALITY_WINDOW_DAYS,
         quality_window_count: window_days.len(),
         quality_window_error_count: counters.unreadable_files.total_window_count,
+        attribution_states: serde_json::json!({
+            "matched":counters.tier_histogram.high_statements,
+            "maybe":counters.tier_histogram.medium_statements,
+            "unknown":counters.tier_histogram.unlabeled_sentence_statements+counters.tier_histogram.margin_declined_statements
+        }),
         tier_histogram: counters.tier_histogram,
         demotions_by_class: counters.demotions_by_class,
         corrections_window_count: counters.corrections_window_count,
@@ -154,7 +159,8 @@ struct UnreadableFiles {
 }
 
 #[derive(Serialize)]
-struct QualityStatus {
+pub(crate) struct QualityStatus {
+    attribution_states: Value,
     quality_window_days: usize,
     quality_window_count: usize,
     quality_window_error_count: usize,
@@ -198,20 +204,24 @@ fn count_segment_quality(
     counters: &mut Counters,
     admitted_speaker_ids: &BTreeSet<String>,
 ) {
-    count_label_file(
-        &segment.join("talents/speaker_labels.json"),
-        counters,
-        admitted_speaker_ids,
-    );
+    count_label_file(segment, counters);
+    if let Some(effective) = crate::speakers_calendar::effective_speaker_labels(segment, None)
+        && let Some(rows) = effective.get("labels").and_then(Value::as_array)
+    {
+        for row in rows {
+            count_label(row, counters, admitted_speaker_ids);
+        }
+    }
     count_corrections_file(&segment.join("talents/speaker_corrections.json"), counters);
 }
 
-fn count_label_file(path: &Path, counters: &mut Counters, admitted_speaker_ids: &BTreeSet<String>) {
+fn count_label_file(segment: &Path, counters: &mut Counters) {
+    let path = segment.join("talents/speaker_labels.json");
     if !path.exists() {
         counters.tier_histogram.no_labels_file_segments += 1;
         return;
     }
-    let Some(payload) = read_json_object(path) else {
+    let Some(payload) = read_json_object(&path) else {
         count_unreadable(counters, UnreadableKind::Labels);
         return;
     };
@@ -228,8 +238,13 @@ fn count_label_file(path: &Path, counters: &mut Counters, admitted_speaker_ids: 
     } else if labels.is_empty() {
         counters.empty_labels_without_skipped_segments += 1;
     }
-    for label in labels {
-        count_label(label, counters, admitted_speaker_ids);
+    let (source, _) = solstone_core_transcripts::speaker_label_source(segment);
+    if !solstone_core_transcripts::retired_machine_source(segment, source.as_deref())
+        && solstone_core_transcripts::label_source_matches(&payload, source.as_deref(), segment)
+    {
+        for label in labels {
+            count_label_demotions(label, counters);
+        }
     }
 }
 
@@ -243,7 +258,7 @@ fn label_is_classifiable(label: &Value) -> bool {
         })
 }
 
-fn count_label(label: &Value, counters: &mut Counters, admitted_speaker_ids: &BTreeSet<String>) {
+fn count_label_demotions(label: &Value, counters: &mut Counters) {
     let confidence = label.get("confidence").and_then(Value::as_str);
     let owner_declined = label.get("owner_margin_declined") == Some(&Value::Bool(true));
     let acoustic_declined = label.get("acoustic_margin_declined") == Some(&Value::Bool(true));
@@ -259,6 +274,9 @@ fn count_label(label: &Value, counters: &mut Counters, admitted_speaker_ids: &BT
             confidence,
         );
     }
+}
+
+fn count_label(label: &Value, counters: &mut Counters, admitted_speaker_ids: &BTreeSet<String>) {
     match quality_tier_for_label(label, admitted_speaker_ids) {
         "high_statements" => counters.tier_histogram.high_statements += 1,
         "medium_statements" => counters.tier_histogram.medium_statements += 1,
@@ -286,15 +304,10 @@ pub(crate) fn quality_tier_for_label(
     if label_has_ineligible_speaker(label, admitted_speaker_ids) {
         return "unlabeled_sentence_statements";
     }
-    match label.get("confidence").and_then(Value::as_str) {
-        Some("high") => "high_statements",
-        Some("medium") => "medium_statements",
-        _ if label.get("owner_margin_declined") == Some(&Value::Bool(true))
-            || label.get("acoustic_margin_declined") == Some(&Value::Bool(true)) =>
-        {
-            "margin_declined_statements"
-        }
-        _ => "unlabeled_sentence_statements",
+    if solstone_core_speaker_id::attribution::matched_speaker(label).is_some() {
+        "high_statements"
+    } else {
+        "medium_statements"
     }
 }
 
@@ -517,7 +530,7 @@ enum ManualOwnerTagResolution {
 // label file and source overlap once, without retaining data across requests.
 #[derive(Default)]
 struct ManualOwnerTagReads {
-    labels: BTreeMap<PathBuf, Option<Vec<Value>>>,
+    labels: BTreeMap<PathBuf, Option<Value>>,
     overlap: BTreeMap<PathBuf, f64>,
 }
 
@@ -566,19 +579,29 @@ fn manual_owner_tag_stream(
     let labels = reads
         .labels
         .entry(segment.join("talents/speaker_labels.json"))
-        .or_insert_with_key(|path| {
-            read_json_object(path)
-                .and_then(|labels| labels.get("labels").and_then(Value::as_array).cloned())
-        });
-    let Some(labels) = labels else {
+        .or_insert_with_key(|path| read_json_object(path));
+    let Some(labels) = labels
+        .as_ref()
+        .filter(|payload| {
+            solstone_core_transcripts::speaker_label_source(&segment)
+                .0
+                .as_deref()
+                == Some(source)
+                && solstone_core_transcripts::label_source_matches(payload, Some(source), &segment)
+        })
+        .and_then(|payload| payload.get("labels").and_then(Value::as_array))
+    else {
         return ManualOwnerTagResolution::NotTagged;
     };
-    let label = labels
+    let mut matching = labels
         .iter()
-        .find(|label| value_as_i64(label.get("sentence_id")) == Some(sentence_id));
-    let Some(label) = label else {
+        .filter(|row| value_as_i64(row.get("sentence_id")) == Some(sentence_id));
+    let Some(label) = matching.next() else {
         return ManualOwnerTagResolution::NotTagged;
     };
+    if matching.next().is_some() {
+        return ManualOwnerTagResolution::NotTagged;
+    }
     if label.get("speaker").and_then(Value::as_str) != Some(principal_id) {
         return ManualOwnerTagResolution::NotTagged;
     }
@@ -744,11 +767,17 @@ mod tests {
     fn invalid_speaker_is_reclassified_as_unlabeled() {
         let admitted = BTreeSet::from(["person".to_owned()]);
         assert_eq!(
-            quality_tier_for_label(&json!({"speaker":"tool","confidence":"high"}), &admitted),
+            quality_tier_for_label(
+                &json!({"speaker":"tool","confidence":"high","method":"acoustic","attribution_policy":2}),
+                &admitted
+            ),
             "unlabeled_sentence_statements"
         );
         assert_eq!(
-            quality_tier_for_label(&json!({"speaker":"person","confidence":"high"}), &admitted),
+            quality_tier_for_label(
+                &json!({"speaker":"person","confidence":"high","method":"acoustic","attribution_policy":2}),
+                &admitted
+            ),
             "high_statements"
         );
         assert_eq!(

@@ -6,6 +6,7 @@
 //! each of its segments' times and summaries; nothing else from the journal.
 
 use std::fmt;
+#[cfg(test)]
 use std::fs;
 use std::path::Path;
 
@@ -84,6 +85,7 @@ pub enum RecordError {
     ActivityNotFound,
     ActivityUnreadable(String),
     NoSegments,
+    NoVerifiedContent,
     BadSegmentKey(String),
 }
 
@@ -92,6 +94,7 @@ impl fmt::Display for RecordError {
         match self {
             Self::ActivityNotFound => formatter.write_str("activity not found"),
             Self::ActivityUnreadable(detail) => write!(formatter, "activity unreadable: {detail}"),
+            Self::NoVerifiedContent => formatter.write_str("no verified activity content to share"),
             Self::NoSegments => formatter.write_str("activity has no segments left to share"),
             Self::BadSegmentKey(key) => write!(formatter, "segment key {key} is malformed"),
         }
@@ -110,7 +113,7 @@ pub fn build_record(
     created_at: Timestamp,
     now: Timestamp,
 ) -> Result<ActivityRecord, RecordError> {
-    let row = solstone_core_facets::get_activity_record(
+    let mut row = solstone_core_facets::get_stored_activity_record(
         journal,
         &activity.facet,
         &activity.day,
@@ -126,7 +129,9 @@ pub fn build_record(
         .map(|keys| keys.iter().filter_map(Value::as_str).collect())
         .unwrap_or_default();
 
+    let mut scope = solstone_core_transcripts::derived_speech::SpeechInputs::default();
     let mut segments = Vec::new();
+    let mut withheld_summary = false;
     for key in keys {
         let directory = segment_directory(journal, &activity.day, stream, key);
         if directory.join("tombstone.json").exists() {
@@ -134,15 +139,30 @@ pub fn build_record(
         }
         let (start, end) = segment_bounds(&zone, &activity.day, key)
             .ok_or_else(|| RecordError::BadSegmentKey(key.to_owned()))?;
+        let inputs =
+            solstone_core_transcripts::derived_speech::SpeechInputs::segment(journal, &directory);
+        let (summary, withheld) =
+            solstone_core_facets::admitted_segment_summary(&directory, &inputs);
+        withheld_summary |= withheld;
+        scope.extend(inputs);
         segments.push(SharedSegment {
             started_at: start.to_string(),
             ended_at: end.to_string(),
-            summary: segment_summary(&directory),
+            summary,
         });
     }
     let (Some(first), Some(last)) = (segments.first(), segments.last()) else {
         return Err(RecordError::NoSegments);
     };
+    let had_activity_words = [
+        row.get("title"),
+        row.get("description"),
+        row.get("story").and_then(|s| s.get("body")),
+    ]
+    .into_iter()
+    .flatten()
+    .any(|v| v.as_str().is_some_and(|s| !s.trim().is_empty()));
+    scope.project_activity(&mut row);
     let text = |field: &str| {
         row.get(field)
             .and_then(Value::as_str)
@@ -157,12 +177,19 @@ pub fn build_record(
         .map(str::trim)
         .filter(|text| !text.is_empty())
         .map(ToOwned::to_owned);
+    let stored_title = text("title").or_else(|| text("description"));
+    let summary = story.or_else(|| text("description"));
+    if (scope.legacy_risk() || had_activity_words || withheld_summary)
+        && stored_title.is_none()
+        && summary.is_none()
+        && segments.iter().all(|s| s.summary.is_none())
+    {
+        return Err(RecordError::NoVerifiedContent);
+    }
     Ok(ActivityRecord {
         record_type: ACTIVITY_COLLECTION.to_owned(),
-        title: text("title")
-            .or_else(|| text("description"))
-            .unwrap_or_default(),
-        summary: story.or_else(|| text("description")),
+        title: stored_title.unwrap_or_else(|| solstone_core_facets::activity_display_title(&row)),
+        summary,
         started_at: first.started_at.clone(),
         ended_at: last.ended_at.clone(),
         segments,
@@ -182,17 +209,6 @@ fn segment_directory(
         Some(stream) => day_dir.join(stream).join(key),
         None => day_dir.join(key),
     }
-}
-
-/// The segment's own one-line summary, from its Sense output.
-fn segment_summary(directory: &Path) -> Option<String> {
-    let text = fs::read_to_string(directory.join("talents/sense.json")).ok()?;
-    let json: Value = serde_json::from_str(&text).ok()?;
-    json.get("activity_summary")
-        .and_then(Value::as_str)
-        .map(str::trim)
-        .filter(|summary| !summary.is_empty())
-        .map(ToOwned::to_owned)
 }
 
 /// A segment key `HHMMSS_LEN` read as wall time in the owner's zone on `day`,
@@ -270,6 +286,117 @@ pub(crate) mod tests {
                 id: "meeting_090000_300".to_owned(),
             },
         )
+    }
+
+    #[test]
+    fn old_voice_names_do_not_survive_in_the_story_or_its_fallbacks() {
+        let (dir, activity) = activity_journal();
+        let root = dir.path();
+        let labels = json_for_test("medium");
+        for key in ["090000_300", "090500_300"] {
+            fs::write(
+                root.join("chronicle/20261121/desk")
+                    .join(key)
+                    .join("talents/speaker_labels.json"),
+                &labels,
+            )
+            .unwrap();
+        }
+        let now: Timestamp = "2026-11-22T10:00:00Z".parse().unwrap();
+        assert_eq!(
+            build_record(root, &activity, now, now),
+            Err(RecordError::NoVerifiedContent)
+        );
+        let path = root.join("facets/work/activities/20261121.jsonl");
+        let mut row: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
+        row["edits"] = serde_json::json!([{"actor":"owner:change","fields":["title"]}]);
+        row["title"] = "What I wrote".into();
+        fs::write(path, row.to_string()).unwrap();
+        let record = build_record(root, &activity, now, now).unwrap();
+        assert_eq!(record.title, "What I wrote");
+        assert_eq!(record.summary, None);
+        assert!(
+            record
+                .segments
+                .iter()
+                .all(|segment| segment.summary.is_none())
+        );
+    }
+
+    #[test]
+    fn losing_the_only_stamped_words_withholds_the_share_but_an_owner_title_survives() {
+        use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
+        for stamped_field in ["title", "description", "activity_summary"] {
+            let (dir, activity) = activity_journal();
+            let root = dir.path();
+            let seg = root.join("chronicle/20261121/desk/090000_300");
+            let labels = seg.join("talents/speaker_labels.json");
+            fs::write(
+                &labels,
+                r#"{"labels":[{"sentence_id":1,"speaker":"guest","method":"user_labeled"}]}"#,
+            )
+            .unwrap();
+            let version = SpeechInputs::segment(root, &seg).version().unwrap();
+            let statement = serde_json::json!("The guest agreed.");
+            let proof = SpeechInputs::receipt(&version, &statement);
+            let path = root.join("facets/work/activities/20261121.jsonl");
+            let mut row = serde_json::json!({"id": activity.id, "activity":"meeting", "stream":"desk","segments":["090000_300"]});
+            let mut sense = serde_json::json!({});
+            if stamped_field == "activity_summary" {
+                sense["activity_summary"] = statement;
+                sense[RECEIPT]["activity_summary"] = proof.into();
+            } else {
+                row[stamped_field] = statement;
+                row[RECEIPT][stamped_field] = proof.into();
+            }
+            fs::write(seg.join("talents/sense.json"), sense.to_string()).unwrap();
+            fs::write(&path, row.to_string()).unwrap();
+            let now: Timestamp = "2026-11-22T10:00:00Z".parse().unwrap();
+            let admitted = build_record(root, &activity, now, now).unwrap();
+            if stamped_field == "activity_summary" {
+                assert_eq!(
+                    admitted.segments[0].summary.as_deref(),
+                    Some("The guest agreed.")
+                );
+            } else {
+                assert_eq!(admitted.title, "The guest agreed.");
+            }
+            fs::remove_file(labels).unwrap();
+            assert_eq!(
+                build_record(root, &activity, now, now),
+                Err(RecordError::NoVerifiedContent)
+            );
+            row["source"] = "user".into();
+            row["title"] = "Meeting".into();
+            fs::write(&path, row.to_string()).unwrap();
+            assert_eq!(
+                build_record(root, &activity, now, now).unwrap().title,
+                "Meeting"
+            );
+        }
+    }
+
+    #[test]
+    fn a_metadata_only_activity_keeps_its_display_title() {
+        let (dir, activity) = activity_journal();
+        let root = dir.path();
+        let seg = root.join("chronicle/20261121/desk/090000_300");
+        fs::write(seg.join("talents/sense.json"), "{}").unwrap();
+        let row = serde_json::json!({"id":activity.id,"activity":"meeting","stream":"desk","segments":["090000_300"]});
+        fs::write(
+            root.join("facets/work/activities/20261121.jsonl"),
+            row.to_string(),
+        )
+        .unwrap();
+        let now: Timestamp = "2026-11-22T10:00:00Z".parse().unwrap();
+        let record = build_record(root, &activity, now, now).unwrap();
+        assert_eq!(record.title, "Meeting");
+        assert!(record.summary.is_none());
+        assert!(record.segments[0].summary.is_none());
+    }
+
+    fn json_for_test(confidence: &str) -> String {
+        serde_json::json!({"labels":[{"sentence_id":1,"speaker":"guest","method":"acoustic","confidence":confidence}]}).to_string()
     }
 
     #[test]

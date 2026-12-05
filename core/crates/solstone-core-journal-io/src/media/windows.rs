@@ -433,6 +433,41 @@ pub(super) fn stamp(file: &File) -> io::Result<Stamp> {
     Ok((file.metadata()?.len(), info.LastWriteTime, info.ChangeTime))
 }
 
+/// Native revision suitable for reusing a prior content decision. A recently
+/// changed file can be rewritten in place within one filesystem clock tick.
+/// Such observations must never populate a reusable cache entry.
+pub fn cacheable_file_version(path: &Path) -> Option<super::FileReadVersion> {
+    cacheable_file_version_at(path, std::time::SystemTime::now())
+}
+
+fn cacheable_file_version_at(
+    path: &Path,
+    now: std::time::SystemTime,
+) -> Option<super::FileReadVersion> {
+    use std::os::windows::fs::OpenOptionsExt;
+    let file = File::options()
+        .read(true)
+        .access_mode(FILE_READ_ATTRIBUTES | FILE_READ_DATA)
+        // Windows may defer the change stamp until a writer closes its handle.
+        .share_mode(FILE_SHARE_READ | FILE_SHARE_DELETE)
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+        .open(path)
+        .ok()?;
+    require_kind(file.as_raw_handle(), false).ok()?;
+    let identity = identity(&file).ok()?;
+    let stamp = stamp(&file).ok()?;
+    let (_, written, changed) = stamp;
+    // FILETIME uses 100 ns intervals since 1601. A two-second window also
+    // covers filesystems whose last-write timestamp has two-second precision.
+    const UNIX_EPOCH_TICKS: u128 = 116_444_736_000_000_000;
+    const QUIET_TICKS: u128 = 20_000_000;
+    let now_ticks =
+        UNIX_EPOCH_TICKS + now.duration_since(std::time::UNIX_EPOCH).ok()?.as_nanos() / 100;
+    let latest = u128::try_from(written.max(changed)).ok()?;
+    (written > 0 && changed > 0 && now_ticks.checked_sub(latest)? > QUIET_TICKS)
+        .then_some(super::FileReadVersion { identity, stamp })
+}
+
 fn require_kind(handle: RawHandle, directory: bool) -> io::Result<()> {
     let mut info = FILE_ATTRIBUTE_TAG_INFO::default();
     // SAFETY: exact initialized output buffer and retained handle for synchronous query.
@@ -753,6 +788,34 @@ fn native_status(status: i32) -> io::Result<()> {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn cache_versions_exclude_rapid_equal_size_rewrites_and_bind_file_identity() {
+        use std::fs;
+        use std::time::{Duration, SystemTime};
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("current");
+        let replacement = dir.path().join("replacement");
+        fs::write(&path, b"old").unwrap();
+        fs::write(&replacement, b"new").unwrap();
+        let later = SystemTime::now() + Duration::from_secs(5);
+        let first = super::cacheable_file_version_at(&path, later).unwrap();
+        let other = super::cacheable_file_version_at(&replacement, later).unwrap();
+        assert_ne!(first.identity, other.identity);
+        let writing = fs::OpenOptions::new().write(true).open(&path).unwrap();
+        assert_eq!(super::cacheable_file_version_at(&path, later), None);
+        drop(writing);
+        fs::write(&path, b"new").unwrap();
+        assert_eq!(super::cacheable_file_version(&path), None);
+        fs::remove_file(&path).unwrap();
+        fs::rename(&replacement, &path).unwrap();
+        assert_eq!(
+            super::cacheable_file_version_at(&path, later)
+                .unwrap()
+                .identity,
+            other.identity
+        );
+    }
+
     use super::*;
 
     #[test]

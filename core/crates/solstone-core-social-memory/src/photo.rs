@@ -113,6 +113,7 @@ impl Uploads {
         journal: &Path,
         session: &Session<'_>,
         media: &HydratedMedia,
+        check: impl FnOnce() -> Result<(), Error>,
     ) -> Result<Option<Value>, Error> {
         if !self.can_upload {
             return Ok(None);
@@ -174,6 +175,7 @@ impl Uploads {
         {
             Some(blob) => blob.clone(),
             None => {
+                check()?;
                 let body = session.call(
                     "com.atproto.repo.uploadBlob",
                     XrpcBody::Bytes("image/jpeg", &bytes),

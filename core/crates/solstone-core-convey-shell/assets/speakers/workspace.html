@@ -2870,6 +2870,7 @@ function runDay(ctx, page) {
       const key = ownerTeachStatementKey(item);
       if (
         sentence.has_embedding === true
+        && !sentence.candidate
         && !sentence.speaker_entity_id
         && !declined.has(key)
       ) {
@@ -4361,6 +4362,11 @@ function runDay(ctx, page) {
   }
 
   function renderSpeakerDisplay(sentence) {
+    if (sentence.candidate) {
+      return '<span class="spk-review-state">' + (sentence.candidate.is_owner
+        ? window.JournalI18n.renderHtml('journal.window.transcripts.speaker.chip.maybe.owner')
+        : window.JournalI18n.renderHtml('journal.window.transcripts.speaker.chip.maybe.name', [['speaker_name', sentence.candidate.name]])) + '</span>';
+    }
     if (!sentence.speaker_name) {
       return `<span class="spk-review-state">${window.JournalI18n.renderHtml('journal.window.speakers.visible.text.unassigned')}</span>`;
     }
@@ -4403,7 +4409,7 @@ function runDay(ctx, page) {
       `<option value="${escapeHtml(entity.entity_id)}">${escapeHtml(entity.name)}</option>`
     )).join('');
 
-    if (sentence.speaker_entity_id) {
+    if (sentence.speaker_entity_id || sentence.candidate) {
       const correctSelect = `
         <select class="spk-select-small spk-correct-select" aria-label="${window.JournalI18n.renderHtml('journal.window.speakers.accessible.name.correct.attribution')}" data-sentence-id="${sentence.id}">
           <option value="">${window.JournalI18n.renderHtml('journal.window.speakers.option.label.correct')}</option>
@@ -4412,10 +4418,11 @@ function runDay(ctx, page) {
         <button class="spk-btn spk-btn-primary spk-apply-btn" data-sentence-id="${sentence.id}" data-action="correct" style="display:none" aria-label="${window.JournalI18n.renderHtml('journal.window.speakers.accessible.name.apply.correction')}">&#10003;</button>
       `;
 
-      if (sentence.confidence === 'medium') {
+      if (sentence.candidate) {
         return `
           <button class="spk-btn spk-btn-primary spk-confirm-btn" data-sentence-id="${sentence.id}">${window.JournalI18n.renderHtml('journal.window.speakers.button.label.confirm')}</button>
           ${correctSelect}
+          <button class="spk-btn spk-unknown-btn" data-sentence-id="${sentence.id}">${window.JournalI18n.renderHtml('journal.window.transcripts.speaker.copy.picker.unknown')}</button>
         `;
       }
 
@@ -4449,6 +4456,9 @@ function runDay(ctx, page) {
       });
     });
 
+    detailPanel.querySelectorAll('.spk-unknown-btn').forEach(btn => {
+      btn.addEventListener('click', () => answerCandidateUnknown(Number(btn.dataset.sentenceId)));
+    });
     detailPanel.querySelectorAll('.spk-confirm-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         const sentenceId = parseInt(btn.dataset.sentenceId, 10);
@@ -4495,10 +4505,27 @@ function runDay(ctx, page) {
     });
   }
 
+  async function answerCandidateUnknown(sentenceId) {
+    const sentence = currentSentences.find(s => s.id === sentenceId);
+    if (!sentence?.candidate) return;
+    try {
+      const path = [day, selectedSegment.stream, selectedSegment.key].map(encodeURIComponent).join('/');
+      await apiJson('/app/transcripts/api/line-label/' + path, {
+        method: 'POST', headers: {'Content-Type':'application/json','x-solstone-actor':'owner'},
+        body: JSON.stringify({source:selectedSource, sentence_id:sentenceId, stream_layout:segmentLayout(selectedSegment),
+          speaker:{kind:'unknown'}, expected_candidate:sentence.candidate.entity_id, expected_revision:sentence.review_revision}),
+      });
+      await loadReview(selectedSegment, selectedSource);
+      loadSegments();
+    } catch (err) {
+      showStatusBySentence(sentenceId, err.serverMessage || window.JournalI18n.render('journal.window.speakers.window.explanation.something.went.wrong.try.again'), 'error');
+    }
+  }
+
   async function confirmAttribution(sentenceId) {
     try {
       const sentence = currentSentences.find(s => s.id === sentenceId);
-      const isPrincipalAttestation = Boolean(sentence?.is_owner);
+      if (!sentence?.candidate) return;
       await apiJson('/app/speakers/api/confirm-attribution', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -4509,20 +4536,14 @@ function runDay(ctx, page) {
           segment_key: selectedSegment.key,
           source: selectedSource,
           sentence_id: sentenceId,
+          expected_candidate: sentence.candidate.entity_id,
+          expected_revision: sentence.review_revision,
         }),
       });
-      if (sentence) {
-        sentence.confidence = 'high';
-        sentence.method = 'user_confirmed';
-        sentence.needs_review = false;
-        sentence.is_correction = true;
-      }
-      renderReviewList();
+      await loadReview(selectedSegment, selectedSource);
       showStatusBySentence(sentenceId, window.JournalI18n.render('journal.window.speakers.window.state.text.attribution.confirmed'), 'success');
       loadSegments();
-      if (isPrincipalAttestation) {
-        checkOwnerStatus();
-      }
+
     } catch (err) {
       showStatusBySentence(
         sentenceId,
@@ -4548,6 +4569,8 @@ function runDay(ctx, page) {
           source: selectedSource,
           sentence_id: sentenceId,
           new_speaker: newSpeaker,
+          expected_candidate: priorSentence?.candidate?.entity_id,
+          expected_revision: priorSentence?.review_revision,
         }),
       });
       await loadReview(selectedSegment, selectedSource);
