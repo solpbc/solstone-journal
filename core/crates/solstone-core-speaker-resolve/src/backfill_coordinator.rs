@@ -701,8 +701,14 @@ fn run_backfill_attempt(
                 )
             };
             std::thread::sleep(ENTITY_TRUST_YIELD);
+            // Only a change to who the labels name asks: a rewrite of their
+            // metadata, or one that names the same people, leaves the words
+            // made from them as they are.
+            let named = |bytes: Option<Vec<u8>>| {
+                solstone_core_transcripts::label_namings(&segment_path, bytes.as_deref())
+            };
             if let Some(before) = labels_before
-                && std::fs::read(&labels_path).ok() != before
+                && named(before) != named(std::fs::read(&labels_path).ok())
             {
                 relabelled.push(crate::activity_reresolution::ChangedSegment {
                     day: key.day.clone(),
@@ -788,15 +794,19 @@ fn hold_member_for_test(journal_root: &Path) -> Option<solstone_core_entity::Ent
     Some(trust)
 }
 
-/// Once a checkpoint is written, ask the journal to think again the recent
-/// activities over the segments whose labels changed before it. A resumed
-/// operation may ask again for a segment; a repeated ask only runs it again.
+/// Once a checkpoint is written, ask the journal to correct the activities
+/// over the segments whose named speakers changed before it. A resumed
+/// operation may ask again for a segment; the asks of one day merge.
 fn ask_after_checkpoint(
     journal_root: &Path,
     relabelled: &mut Vec<crate::activity_reresolution::ChangedSegment>,
 ) {
     if !relabelled.is_empty() {
-        crate::activity_reresolution::ask_after_relabel(journal_root, relabelled);
+        crate::activity_reresolution::ask_after_relabel(
+            journal_root,
+            relabelled,
+            Some(solstone_core_system::owner_ask::RELABEL_CAUSE),
+        );
         relabelled.clear();
     }
 }

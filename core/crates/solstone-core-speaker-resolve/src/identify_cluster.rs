@@ -281,7 +281,7 @@ fn reresolve_after_identify(request: &IdentifyClusterRequest, result: &Value) {
     ) {
         log::warn!("identify: derived people not re-resolved: {error}");
     }
-    crate::activity_reresolution::ask_after_relabel(&request.journal_root, &changed);
+    crate::activity_reresolution::ask_after_relabel(&request.journal_root, &changed, None);
 }
 
 /// The segments whose labels a naming's plan writes, each once.
@@ -3648,12 +3648,12 @@ mod tests {
     }
 
     #[test]
-    fn a_naming_asks_again_for_activities_on_recent_days_only() {
+    fn a_naming_asks_again_as_the_owner_for_activities_on_every_day() {
         use crate::activity_reresolution::relabel_fixture::{
-            RECENT, TOO_OLD, activities, asked, now, recent_only,
+            OLD, RECENT, activities, asked, both_days, now,
         };
         let temp = Temp::new();
-        activities(temp.path(), "120000_300", &[RECENT, TOO_OLD]);
+        activities(temp.path(), "120000_300", &[RECENT, OLD]);
         let request = IdentifyClusterRequest {
             journal_root: temp.path().to_path_buf(),
             cluster_id: 1,
@@ -3667,7 +3667,7 @@ mod tests {
             caller: String::new(),
             actor: None,
         };
-        let members = [RECENT, TOO_OLD]
+        let members = [RECENT, OLD]
             .map(|day| {
                 member_json(&MemberProvenance {
                     day: day.into(),
@@ -3722,6 +3722,6 @@ mod tests {
                 &json!({"status":"identified","operation_id":"idop_recent"}),
             );
         });
-        assert_eq!(asked(temp.path()), recent_only());
+        assert_eq!(asked(temp.path()), both_days(None));
     }
 }

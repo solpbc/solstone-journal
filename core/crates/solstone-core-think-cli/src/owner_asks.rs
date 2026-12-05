@@ -59,15 +59,38 @@ pub(crate) struct DayAsk {
     pub(crate) holds: bool,
     /// The newest such ask's creation time.
     pub(crate) asked_at_ms: Option<i64>,
+    /// Every ask on the day is the journal's own correction after a relabel.
+    pub(crate) correction_only: bool,
 }
 
 impl DayAsk {
-    /// Work the owner is waiting on takes band 2, unless its own band is higher.
+    /// The band of the day's work, and the band spend on it is permitted on:
+    /// work the owner is waiting on takes band 2, unless its own band is
+    /// higher. A day only corrections ask keeps its own band.
     pub(crate) fn band(self, band: WorkBand) -> WorkBand {
-        if self.asked && band > WorkBand::Waiting {
+        if self.asked && !self.correction_only && band > WorkBand::Waiting {
             WorkBand::Waiting
         } else {
             band
+        }
+    }
+
+    /// Where an activity task on the day sorts. On a day the owner asked, it
+    /// takes [`Self::band`]. On a day only corrections ask, it takes the
+    /// bottom of band 2, unless its own band is higher: its source time is
+    /// the day alone, which sorts below every dated band 2 task, newest day
+    /// first, and above bands 3 to 6. This orders work only; spend on it is
+    /// still permitted on [`Self::band`].
+    pub(crate) fn priority(self, priority: WorkPriority, day: &str) -> WorkPriority {
+        if !self.correction_only || priority.band <= WorkBand::Waiting {
+            return WorkPriority {
+                band: self.band(priority.band),
+                ..priority
+            };
+        }
+        WorkPriority {
+            band: WorkBand::Waiting,
+            source_time: day.parse().unwrap_or(0),
         }
     }
 }
@@ -165,11 +188,18 @@ impl AskPass {
                         }
                     }
                 }
-                let seeded =
-                    crate::activity::seed_refresh(&contexts[&ask.day], &name.activity, &name.facet);
+                let context = &contexts[&ask.day];
+                // A relabel that left what the talents read as it was runs nothing.
+                let seeded = if ask.cause.as_deref() == Some(owner_ask::RELABEL_CAUSE)
+                    && crate::activity::speech_view_unchanged(context, &name.activity, &name.facet)
+                {
+                    Ok(Seeded::Current)
+                } else {
+                    crate::activity::seed_refresh(context, &name.activity, &name.facet)
+                };
                 let dropped = match seeded {
                     Ok(Seeded::Busy) => continue,
-                    Ok(Seeded::Recorded) => None,
+                    Ok(Seeded::Recorded | Seeded::Current) => None,
                     Ok(Seeded::Dropped(reason)) => Some(reason),
                     Err(error) => {
                         pass.errors.push(format!("{}: {error}", ask.day));
@@ -254,6 +284,8 @@ impl AskPass {
                 continue;
             }
             let day = self.days.entry(ask.day.clone()).or_default();
+            let correction = ask.cause.as_deref() == Some(owner_ask::RELABEL_CAUSE);
+            day.correction_only = correction && (day.correction_only || !day.asked);
             day.asked = true;
             day.asked_at_ms = Some(day.asked_at_ms.unwrap_or(i64::MIN).max(ask.created_at_ms));
             day.holds |= !ask.to_seed.is_empty()
@@ -512,7 +544,8 @@ impl AskPass {
             let Some(ask) = self.asks.get(id).cloned() else {
                 continue;
             };
-            if ask.finished() {
+            // An ask whose activities still run is kept: it places their work.
+            if ask.finished() && (ask.seeded.is_empty() || !self.day(&ask.day).holds) {
                 if self.apply(journal, id, |current| (*current == ask).then_some(None)) {
                     self.ended.push(ask);
                 }
@@ -832,5 +865,47 @@ mod week_spacing_tests {
         assert_eq!(week_spacing(&step(2), true), 2 * WEEK_ATTEMPT_SPACING_MS);
         assert_eq!(week_spacing(&step(4), true), 8 * WEEK_ATTEMPT_SPACING_MS);
         assert_eq!(week_spacing(&step(40), true), 24 * WEEK_ATTEMPT_SPACING_MS);
+    }
+}
+
+#[cfg(test)]
+mod correction_band_tests {
+    use solstone_core_journal_config::work_priority::{WorkBand, WorkPriority};
+
+    use super::DayAsk;
+
+    fn at(band: WorkBand, source_time: u64) -> WorkPriority {
+        WorkPriority { band, source_time }
+    }
+
+    #[test]
+    fn a_correction_sorts_below_dated_band_two_and_above_band_three_newest_day_first() {
+        let correction = DayAsk {
+            asked: true,
+            correction_only: true,
+            ..DayAsk::default()
+        };
+        let owner = DayAsk {
+            asked: true,
+            ..DayAsk::default()
+        };
+        // Yesterday's live segment work, and an older day the owner asked for.
+        let yesterday = at(WorkBand::Waiting, 20261204090000);
+        let asked = owner.priority(at(WorkBand::Remake, 20261001120000), "20261001");
+        assert_eq!(asked, at(WorkBand::Waiting, 20261001120000));
+        // A recent day's backlog.
+        let recent = at(WorkBand::Recent, 20261203090000);
+        let newer = correction.priority(at(WorkBand::Remake, 20261102120000), "20261102");
+        let older = correction.priority(at(WorkBand::Completing, 20260901120000), "20260901");
+        assert_eq!(newer, at(WorkBand::Waiting, 20261102));
+        let mut order = [recent, older, newer, asked, yesterday];
+        order.sort_by_key(|priority| priority.sort_key());
+        assert_eq!(order, [yesterday, asked, newer, older, recent]);
+        // Work already in band 1 or 2 keeps its place.
+        let live = at(WorkBand::Now, 20261205090000);
+        assert_eq!(correction.priority(live, "20261205"), live);
+        // A correction keeps the day's own band for spend and daily work.
+        assert_eq!(correction.band(WorkBand::Remake), WorkBand::Remake);
+        assert_eq!(owner.band(WorkBand::Remake), WorkBand::Waiting);
     }
 }

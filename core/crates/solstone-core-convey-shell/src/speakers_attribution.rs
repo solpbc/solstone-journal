@@ -748,7 +748,7 @@ fn ask_after_propagation(root: &std::path::Path, result: &Value) {
             )
         })
         .collect::<Vec<_>>();
-    solstone_core_speaker_resolve::activity_reresolution::ask_after_relabel(root, &changed);
+    solstone_core_speaker_resolve::activity_reresolution::ask_after_relabel(root, &changed, None);
 }
 
 enum PropagationError {
@@ -1865,7 +1865,7 @@ mod tests {
     }
 
     #[test]
-    fn a_committed_propagation_asks_again_for_recent_activities_over_changed_segments() {
+    fn a_committed_propagation_asks_again_for_activities_over_changed_segments_on_every_day() {
         let root = tempfile::tempdir().unwrap();
         fs::create_dir_all(root.path().join("config")).unwrap();
         fs::write(
@@ -1874,11 +1874,11 @@ mod tests {
         )
         .unwrap();
         solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
-        // Today is 20261031: 20261024 is the oldest day rewritten, 20261023 too old.
+        // Today is 20261031. A changed segment is asked for however old its day.
         for (day, id, segment) in [
             ("20261024", "changed", "120000_300"),
             ("20261024", "unchanged", "121000_300"),
-            ("20261023", "too_old", "120000_300"),
+            ("20261001", "older", "120000_300"),
         ] {
             let row = json!({"id":id,"activity":"meeting","stream":"mic","segments":[segment]});
             let _ = solstone_core_facets::append_activity_record(
@@ -1893,13 +1893,13 @@ mod tests {
         let result = json!({"segments":[
             segment("changed", "20261024", "120000_300"),
             segment("unchanged", "20261024", "121000_300"),
-            segment("changed", "20261023", "120000_300"),
+            segment("changed", "20261001", "120000_300"),
         ]});
         let now: jiff::Timestamp = "2026-10-31T12:00:00Z".parse().unwrap();
         solstone_core_system::owner_ask::with_fixed_clock(now, || {
             super::ask_after_propagation(root.path(), &result);
         });
-        let asks = solstone_core_system::owner_ask::read(root.path())
+        let mut asks = solstone_core_system::owner_ask::read(root.path())
             .unwrap()
             .into_values()
             .map(|ask| {
@@ -1910,12 +1910,22 @@ mod tests {
                         .map(|asked| asked.activity)
                         .collect::<Vec<_>>(),
                     ask.thaw,
+                    ask.cause,
                 )
             })
             .collect::<Vec<_>>();
+        asks.sort();
         assert_eq!(
             asks,
-            [("20261024".to_owned(), vec!["changed".to_owned()], false)]
+            [
+                ("20261001".to_owned(), vec!["older".to_owned()], false, None),
+                (
+                    "20261024".to_owned(),
+                    vec!["changed".to_owned()],
+                    false,
+                    None
+                ),
+            ]
         );
     }
 }

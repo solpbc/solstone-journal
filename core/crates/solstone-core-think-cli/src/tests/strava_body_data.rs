@@ -378,7 +378,7 @@ fn work(context: &context::ThinkContext, activity: &str, state: &str) {
         context,
         "work",
         activity,
-        hash,
+        (hash, Ok(None)),
         BTreeSet::from(["participation".to_owned()]),
         false,
     )
@@ -630,7 +630,7 @@ fn a_deleted_strava_workouts_day_still_rebuilds() {
             .unwrap()
             .unwrap();
     let hash = segment::compute_activity_input_hash(&context, DAY, &record).unwrap();
-    segment::write_activity_provenance(&context, DAY, "work", STRAVA_IDS[0], &hash).unwrap();
+    segment::write_activity_provenance(&context, DAY, "work", STRAVA_IDS[0], &hash, None).unwrap();
     let outcome = solstone_core_retention::door::remove_segments(
         &context.journal,
         &[solstone_core_retention::Target {

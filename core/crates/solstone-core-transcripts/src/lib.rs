@@ -30,6 +30,7 @@ mod segment_page;
 mod speaker_coordinates;
 #[cfg(test)]
 mod speech_evidence_tests;
+mod speech_view;
 mod who_spoke;
 
 use percept_absence::PerceptFamily;
@@ -40,8 +41,9 @@ pub use possible_name_labels::{PossibleNameLabels, label_statement, statement_te
 pub use speaker_coordinates::{
     line_coordinate, next_line_coordinate, next_statement_ordinal, speaker_label_source,
 };
+pub use speech_view::speech_view;
 pub use who_spoke::{
-    JournalLabels, OWNER_ANSWER_METHOD, OwnerAnswer, UnreadableAnswers, WhoSpoke,
+    JournalLabels, OWNER_ANSWER_METHOD, OwnerAnswer, UnreadableAnswers, WhoSpoke, label_namings,
     label_source_matches, load_who_spoke, retired_machine_source,
 };
 
@@ -121,26 +123,64 @@ impl VoiceNames {
 
     /// The display name for one `speaker_labels.json` row, if its evidence names a speaker.
     pub fn name_for(&self, row: &Map<String, Value>) -> Option<String> {
-        let speaker = solstone_core_speaker_id::attribution::matched_fields(row)?;
-        let method = row
-            .get("method")
-            .and_then(Value::as_str)
-            .unwrap_or_default();
-        let by_owner = method.starts_with("user_");
+        let speaker = self.named_id(row)?;
         if speaker == self.principal {
-            let heard = method == "owner_centroid"
-                && self.owner_voice_confirmed
-                && !row
-                    .get("owner_margin_declined")
-                    .and_then(Value::as_bool)
-                    .unwrap_or(false);
-            (by_owner || heard).then(|| self.owner_label().to_owned())
-        } else if by_owner || matches!(method, "acoustic" | "acoustic_cluster") {
-            self.people.get(speaker).cloned()
+            Some(self.owner_label().to_owned())
         } else {
-            None
+            self.people.get(speaker).cloned()
         }
     }
+
+    /// The entity [`Self::name_for`] names a row's speaker as.
+    pub fn named_id<'r>(&self, row: &'r Map<String, Value>) -> Option<&'r str> {
+        let (speaker, evidence) = label_naming(row)?;
+        let named = if speaker == self.principal {
+            match evidence {
+                LabelEvidence::Owner => true,
+                LabelEvidence::OwnerVoice => self.owner_voice_confirmed,
+                LabelEvidence::Voice => false,
+            }
+        } else {
+            evidence != LabelEvidence::OwnerVoice && self.people.contains_key(speaker)
+        };
+        named.then_some(speaker)
+    }
+}
+
+/// The evidence a label row names its speaker on.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
+pub enum LabelEvidence {
+    /// The owner's own assignment.
+    Owner,
+    /// A match against the owner's voiceprint.
+    OwnerVoice,
+    /// A match against another person's voice.
+    Voice,
+}
+
+/// The entity a label row's evidence can name, and that evidence. Whether a
+/// reader names it also depends on who is admitted ([`VoiceNames::named_id`]).
+pub fn label_naming(row: &Map<String, Value>) -> Option<(&str, LabelEvidence)> {
+    let speaker = solstone_core_speaker_id::attribution::matched_fields(row)?;
+    let method = row
+        .get("method")
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let evidence = if method.starts_with("user_") {
+        LabelEvidence::Owner
+    } else if method == "owner_centroid"
+        && !row
+            .get("owner_margin_declined")
+            .and_then(Value::as_bool)
+            .unwrap_or(false)
+    {
+        LabelEvidence::OwnerVoice
+    } else if matches!(method, "acoustic" | "acoustic_cluster") {
+        LabelEvidence::Voice
+    } else {
+        return None;
+    };
+    Some((speaker, evidence))
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

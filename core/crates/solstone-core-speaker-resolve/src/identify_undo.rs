@@ -120,10 +120,11 @@ pub fn undo_identify_operation(
         return undo_recoverable_result(&ledger_path, operation_id, error.to_string());
     }
     drop(trust);
-    // The undone labels reach recent activities as the naming did.
+    // The undone labels reach activities as the naming did.
     crate::activity_reresolution::ask_after_relabel(
         journal_root,
         &crate::identify_cluster::changed_segments(&state.prepared_plan),
+        None,
     );
     Ok(report)
 }
@@ -555,15 +556,15 @@ mod tests {
     }
 
     #[test]
-    fn an_undo_asks_again_for_activities_on_recent_days_only() {
+    fn an_undo_asks_again_as_the_owner_for_activities_on_every_day() {
         use crate::activity_reresolution::relabel_fixture::{
-            RECENT, TOO_OLD, activities, asked, now, recent_only,
+            OLD, RECENT, activities, asked, both_days, now,
         };
         let temporary = Temp::new();
-        activities(&temporary.0, "120000_300", &[RECENT, TOO_OLD]);
+        activities(&temporary.0, "120000_300", &[RECENT, OLD]);
         let operation_id = "idop_recent";
         let mut prepared_plan = plan(operation_id);
-        prepared_plan["cluster"]["members"] = json!([RECENT, TOO_OLD].map(|day| json!({
+        prepared_plan["cluster"]["members"] = json!([RECENT, OLD].map(|day| json!({
             "day":day,"stream_layout":"named","stream":"mic","segment_key":"120000_300",
             "source":"audio","sentence_id":1
         })));
@@ -600,6 +601,6 @@ mod tests {
             undo_identify_operation(&temporary.0, operation_id, &encoder()).unwrap()
         });
         assert_eq!(result["status"], "undone", "{result}");
-        assert_eq!(asked(&temporary.0), recent_only());
+        assert_eq!(asked(&temporary.0), both_days(None));
     }
 }

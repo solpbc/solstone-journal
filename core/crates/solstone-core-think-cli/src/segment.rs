@@ -5208,7 +5208,9 @@ pub(crate) fn activity_context(context: &ThinkContext, day: &str) -> Result<Thin
     Ok(day_context)
 }
 
-fn activity_input_changed(
+/// Whether an activity's input changed since its talents last ran: its input
+/// fingerprint, or the speech view they were told who spoke by.
+pub(crate) fn activity_input_changed(
     context: &ThinkContext,
     routing_day: &str,
     facet: &str,
@@ -5219,17 +5221,52 @@ fn activity_input_changed(
     let Some(input_hash) = input_hash else {
         return (true, None);
     };
-    let path = activity_provenance_path(context, routing_day, facet, activity_id);
-    let stored = std::fs::read(&path)
-        .ok()
-        .and_then(|bytes| serde_json::from_slice::<Value>(&bytes).ok())
-        .and_then(|value| {
-            value
-                .get("input_hash")
-                .and_then(Value::as_str)
-                .map(ToOwned::to_owned)
-        });
-    (stored.as_deref() != Some(&input_hash), Some(input_hash))
+    let stored = read_activity_provenance(context, routing_day, facet, activity_id);
+    let stored = |key: &str| {
+        stored
+            .as_ref()
+            .and_then(|value| value.get(key))
+            .and_then(Value::as_str)
+    };
+    let changed = stored("input_hash") != Some(&input_hash)
+        || speech_view_changed(
+            stored("speech_view"),
+            &current_speech_view(context, routing_day, record),
+        );
+    (changed, Some(input_hash))
+}
+
+/// An activity's speech view as it reads now: `None` when it holds no
+/// speech, an error when it can't be read.
+pub(crate) type SpeechView = std::io::Result<Option<String>>;
+
+/// The speech view of an activity record filed under `day`.
+pub(crate) fn current_speech_view(
+    context: &ThinkContext,
+    day: &str,
+    record: &Map<String, Value>,
+) -> SpeechView {
+    solstone_core_transcripts::speech_view(&context.journal, day, record, context.voice_names())
+}
+
+/// Whether the speech view talents last read differs from the current one.
+/// Only a view known on both sides can differ: one stored before views were
+/// kept, or a current one that can't be read, is unchanged, so a transient
+/// error never runs the talents again.
+pub(crate) fn speech_view_changed(stored: Option<&str>, current: &SpeechView) -> bool {
+    matches!((stored, current), (Some(stored), Ok(current)) if current.as_deref() != Some(stored))
+}
+
+/// An activity's input provenance, as written when its talents last ran.
+pub(crate) fn read_activity_provenance(
+    context: &ThinkContext,
+    day: &str,
+    facet: &str,
+    activity_id: &str,
+) -> Option<Value> {
+    let path = activity_provenance_path(context, day, facet, activity_id);
+    let bytes = std::fs::read(path).ok()?;
+    serde_json::from_slice(&bytes).ok()
 }
 
 pub(crate) fn compute_activity_input_hash(
@@ -5249,19 +5286,26 @@ pub(crate) fn activity_provenance_path(
     solstone_core_system::activity_provenance::input_path(&context.journal, day, facet, activity_id)
 }
 
+/// Record what an activity's talents ran on: its input fingerprint and, when
+/// known, the speech view they read.
 pub(crate) fn write_activity_provenance(
     context: &ThinkContext,
     day: &str,
     facet: &str,
     activity_id: &str,
     input_hash: &str,
+    speech_view: Option<&str>,
 ) -> Result<(), String> {
     context.checkpoint()?;
     let path = activity_provenance_path(context, day, facet, activity_id);
     if let Some(parent) = path.parent() {
         std::fs::create_dir_all(parent).map_err(|error| error.to_string())?;
     }
-    let bytes = serde_json::to_vec(&serde_json::json!({"schema_version":1,"facet":facet,"activity_id":activity_id,"input_hash":input_hash})).map_err(|error| error.to_string())?;
+    let mut provenance = serde_json::json!({"schema_version":1,"facet":facet,"activity_id":activity_id,"input_hash":input_hash});
+    if let Some(view) = speech_view {
+        provenance["speech_view"] = Value::String(view.to_owned());
+    }
+    let bytes = serde_json::to_vec(&provenance).map_err(|error| error.to_string())?;
     context.checkpoint()?;
     atomic_replace(&path, &bytes, AtomicWriteOptions::default()).map_err(|error| error.to_string())
 }

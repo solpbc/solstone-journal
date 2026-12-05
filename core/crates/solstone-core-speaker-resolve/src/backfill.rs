@@ -1456,42 +1456,54 @@ mod tests {
         segment
     }
 
+    fn principal(root: &Path) {
+        let owner = root.join("entities/owner");
+        fs::create_dir_all(&owner).unwrap();
+        fs::write(
+            owner.join("entity.json"),
+            serde_json::json!({"id":"owner","name":"owner","type":"Person","is_principal":true})
+                .to_string(),
+        )
+        .unwrap();
+    }
+
+    fn run_backfill(root: &Path, operation_id: &str, commit: bool, reattribute: bool) {
+        let request = crate::backfill_coordinator::StartBackfillRequest {
+            operation_id: Some(operation_id.to_owned()),
+            commit,
+            reattribute,
+            accumulation: false,
+            now_ms: 1,
+        };
+        let status = solstone_core_system::owner_ask::with_fixed_clock(
+            crate::activity_reresolution::relabel_fixture::now(),
+            || crate::backfill_coordinator::run_backfill_blocking(root, &request).unwrap(),
+        );
+        assert_eq!(status.status, BackfillStatusKind::Done, "{operation_id}");
+    }
+
     #[test]
-    fn a_committed_backfill_that_changes_labels_asks_and_a_dry_run_does_not() {
+    fn a_backfill_that_names_no_one_before_or_after_asks_nothing() {
         let _backfill = crate::backfill_coordinator::COORDINATOR_TEST_LOCK
             .lock()
             .unwrap_or_else(|e| e.into_inner());
-        use crate::activity_reresolution::relabel_fixture::{
-            RECENT, TOO_OLD, activities, asked, now, recent_only,
-        };
+        use crate::activity_reresolution::relabel_fixture::{OLD, RECENT, activities};
         for (commit, ask_store_damaged) in [(false, false), (true, false), (true, true)] {
             let temp = Temp::new();
-            let owner = temp.path().join("entities/owner");
-            fs::create_dir_all(&owner).unwrap();
-            fs::write(
-                owner.join("entity.json"),
-                serde_json::json!({"id":"owner","name":"owner","type":"Person","is_principal":true})
-                    .to_string(),
-            )
-            .unwrap();
-            activities(temp.path(), "120000_300", &[RECENT, TOO_OLD]);
-            let segments = [RECENT, TOO_OLD].map(|day| embedded_segment(temp.path(), day));
+            principal(temp.path());
+            activities(temp.path(), "120000_300", &[RECENT, OLD]);
+            let segments = [RECENT, OLD].map(|day| embedded_segment(temp.path(), day));
             let ask_store = temp.path().join("health/owner-asks.json");
             if ask_store_damaged {
                 fs::create_dir_all(ask_store.parent().unwrap()).unwrap();
                 fs::write(&ask_store, "{").unwrap();
             }
-            let request = crate::backfill_coordinator::StartBackfillRequest {
-                operation_id: Some(format!("bfop-ask-{commit}-{ask_store_damaged}")),
+            run_backfill(
+                temp.path(),
+                &format!("bfop-ask-{commit}-{ask_store_damaged}"),
                 commit,
-                reattribute: false,
-                accumulation: false,
-                now_ms: 1,
-            };
-            let status = solstone_core_system::owner_ask::with_fixed_clock(now(), || {
-                crate::backfill_coordinator::run_backfill_blocking(temp.path(), &request).unwrap()
-            });
-            assert_eq!(status.status, BackfillStatusKind::Done, "{commit}");
+                false,
+            );
             for segment in &segments {
                 assert_eq!(
                     segment.join("talents/speaker_labels.json").exists(),
@@ -1499,14 +1511,47 @@ mod tests {
                     "{commit}"
                 );
             }
+            // Labels written where there were none still name no one.
             if ask_store_damaged {
                 assert_eq!(fs::read_to_string(&ask_store).unwrap(), "{");
-            } else if commit {
-                assert_eq!(asked(temp.path()), recent_only());
             } else {
-                assert!(!ask_store.exists());
+                assert!(!ask_store.exists(), "{commit}");
             }
         }
+    }
+
+    #[test]
+    fn a_backfill_that_withdraws_a_name_asks_one_correction_per_day_however_old() {
+        let _backfill = crate::backfill_coordinator::COORDINATOR_TEST_LOCK
+            .lock()
+            .unwrap_or_else(|e| e.into_inner());
+        use crate::activity_reresolution::relabel_fixture::{
+            OLD, RECENT, activities, asked, both_days,
+        };
+        use solstone_core_system::owner_ask::RELABEL_CAUSE;
+        let temp = Temp::new();
+        principal(temp.path());
+        activities(temp.path(), "120000_300", &[RECENT, OLD]);
+        let segments = [RECENT, OLD].map(|day| embedded_segment(temp.path(), day));
+        // Each recording names a guest no saved voice can match any more.
+        let name_the_guest = || {
+            for segment in &segments {
+                fs::create_dir_all(segment.join("talents")).unwrap();
+                fs::write(
+                    segment.join("talents/speaker_labels.json"),
+                    serde_json::json!({"labels":[{"sentence_id":1,"speaker":"guest","method":"acoustic","confidence":"high","attribution_policy":2}]})
+                        .to_string(),
+                )
+                .unwrap();
+            }
+        };
+        name_the_guest();
+        run_backfill(temp.path(), "bfop-withdraw-1", true, true);
+        assert_eq!(asked(temp.path()), both_days(Some(RELABEL_CAUSE)));
+        // A later checkpoint on the same days merges into their asks.
+        name_the_guest();
+        run_backfill(temp.path(), "bfop-withdraw-2", true, true);
+        assert_eq!(asked(temp.path()), both_days(Some(RELABEL_CAUSE)));
     }
 }
 

@@ -1406,6 +1406,7 @@ mod tests {
     #[cfg(all(test, feature = "full-tests"))]
     mod segment_publication;
     mod settle_publication;
+    mod speech_view;
     mod strava_body_data;
     use std::cell::Cell;
     use std::collections::BTreeSet;

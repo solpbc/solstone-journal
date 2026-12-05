@@ -1309,3 +1309,192 @@ fn a_page_run_is_offered_every_pass_and_counted_at_most_once_an_hour_up_to_three
     let progress = inventory(root.path()).owner_asks.unwrap();
     assert_eq!(progress.week_unfinished.get("attempts_exhausted"), Some(&3));
 }
+
+/// The journal's own relabelling of a segment, as a backfill asks after it.
+fn relabel(root: &Path, day: &str, key: &str) {
+    owner_ask::ask_after_relabel(
+        root,
+        &[owner_ask::RelabelledSegment {
+            day: day.into(),
+            stream: "notes".into(),
+            segment_key: key.into(),
+        }],
+        Some(owner_ask::RELABEL_CAUSE),
+    );
+}
+
+fn day_context(root: &Path, day: &str) -> crate::context::ThinkContext {
+    crate::context::ThinkContext::new(
+        root,
+        day.into(),
+        root.join("chronicle").join(day),
+        jiff::Timestamp::now().as_millisecond(),
+    )
+    .unwrap()
+}
+
+/// The activity's talents ran on what it reads now, the speech view included.
+fn ran(root: &Path, day: &str, asked: &AskedActivity) {
+    let context = day_context(root, day);
+    let record =
+        solstone_core_facets::get_activity_record(root, &asked.facet, day, &asked.activity)
+            .unwrap()
+            .unwrap();
+    let hash = crate::segment::compute_activity_input_hash(&context, day, &record).unwrap();
+    let view = crate::segment::current_speech_view(&context, day, &record).unwrap();
+    assert!(view.is_some());
+    crate::segment::write_activity_provenance(
+        &context,
+        day,
+        &asked.facet,
+        &asked.activity,
+        &hash,
+        view.as_deref(),
+    )
+    .unwrap();
+}
+
+fn configure(root: &Path, provider: &str, processing: serde_json::Value) {
+    std::fs::write(
+        root.join("config/journal.json"),
+        serde_json::json!({
+            "identity": {"timezone": "UTC"},
+            "providers": {"active": {"provider": provider, "model": "fixture"}},
+            "processing": processing,
+        })
+        .to_string(),
+    )
+    .unwrap();
+}
+
+fn position(plan: &[(String, WorkBand)], reference: &str) -> usize {
+    plan.iter()
+        .position(|(r, _)| r == reference)
+        .unwrap_or_else(|| panic!("{reference} not in {plan:?}"))
+}
+
+#[test]
+fn a_relabel_seeds_an_old_activity_and_retires_one_whose_speech_view_stands() {
+    let root = journal();
+    let (old_day, current_day) = (days_ago(30), days_ago(40));
+    // Never run with a view kept: a real relabel runs it, however old.
+    let old = activity(root.path(), &old_day, "reading_090000_300", "090000_300");
+    // Ran on the speech it reads now: a relabel that names the same people
+    // runs nothing.
+    let current = activity(
+        root.path(),
+        &current_day,
+        "reading_090000_300",
+        "090000_300",
+    );
+    ran(root.path(), &current_day, &current);
+    relabel(root.path(), &old_day, "090000_300");
+    relabel(root.path(), &current_day, "090000_300");
+    assert_eq!(asks(root.path()).len(), 2);
+    let queue = queue(root.path());
+    plan(root.path(), &queue);
+    assert!(work_record(root.path(), &old_day, &old).exists());
+    assert!(!work_record(root.path(), &current_day, &current).exists());
+    let left = asks(root.path());
+    assert_eq!(left.len(), 1, "{left:?}");
+    assert_eq!(left[0].day, old_day);
+    assert_eq!(left[0].seeded, BTreeSet::from([old.clone()]));
+
+    // The activity's work ran; a second relabel on the open ask runs it again.
+    std::fs::remove_file(work_record(root.path(), &old_day, &old)).unwrap();
+    relabel(root.path(), &old_day, "090000_300");
+    let merged = asks(root.path());
+    assert_eq!(merged.len(), 1);
+    assert_eq!(merged[0].to_seed, BTreeSet::from([old.clone()]));
+    plan(root.path(), &queue);
+    assert!(work_record(root.path(), &old_day, &old).exists());
+}
+
+#[test]
+fn a_correction_runs_below_the_owners_work_and_above_backlog_newest_day_first() {
+    let root = journal();
+    let (newer_day, older_day, owner_day, recent_day) =
+        (days_ago(30), days_ago(45), days_ago(60), days_ago(3));
+    let newer = activity(root.path(), &newer_day, "reading_090000_300", "090000_300");
+    let older = activity(root.path(), &older_day, "reading_090000_300", "090000_300");
+    let owned = activity(root.path(), &owner_day, "reading_090000_300", "090000_300");
+    let recent = activity(root.path(), &recent_day, "reading_090000_300", "090000_300");
+    relabel(root.path(), &newer_day, "090000_300");
+    relabel(root.path(), &older_day, "090000_300");
+    owner_ask::record(
+        root.path(),
+        &owner_day,
+        std::slice::from_ref(&owned),
+        false,
+        1,
+    )
+    .unwrap();
+    // A recent day's activity work, in its own band 3.
+    crate::activity::enqueue(
+        &day_context(root.path(), &recent_day),
+        &recent.activity,
+        &recent.facet,
+        false,
+    )
+    .unwrap()
+    .unwrap();
+    let queue = queue(root.path());
+    let planned = plan(root.path(), &queue);
+    let at = |day: &str, asked: &AskedActivity| position(&planned, &activity_reference(day, asked));
+    let (newer_at, older_at) = (at(&newer_day, &newer), at(&older_day, &older));
+    assert_eq!(planned[newer_at].1, WorkBand::Waiting);
+    assert_eq!(planned[older_at].1, WorkBand::Waiting);
+    assert_eq!(planned[at(&recent_day, &recent)].1, WorkBand::Recent);
+    assert!(at(&owner_day, &owned) < newer_at, "{planned:?}");
+    assert!(newer_at < older_at, "{planned:?}");
+    assert!(
+        planned[older_at + 1..]
+            .iter()
+            .all(|(_, band)| *band > WorkBand::Waiting),
+        "{planned:?}"
+    );
+
+    // An owner ask on a correction's day gives it the owner's place again.
+    owner_ask::record(
+        root.path(),
+        &older_day,
+        std::slice::from_ref(&older),
+        false,
+        2,
+    )
+    .unwrap();
+    let planned = plan(root.path(), &queue);
+    assert!(
+        position(&planned, &activity_reference(&older_day, &older))
+            < position(&planned, &activity_reference(&newer_day, &newer)),
+        "{planned:?}"
+    );
+}
+
+#[test]
+fn a_correction_on_an_old_day_spends_only_where_its_own_band_may() {
+    let root = journal();
+    let day = days_ago(30);
+    let asked = activity(root.path(), &day, "reading_090000_300", "090000_300");
+    relabel(root.path(), &day, "090000_300");
+    let reference = activity_reference(&day, &asked);
+    let queue = queue(root.path());
+    for (provider, processing, runs) in [
+        ("openai", serde_json::json!({}), false),
+        (
+            "openai",
+            serde_json::json!({"history_confirmed": true}),
+            true,
+        ),
+        ("local", serde_json::json!({"backfill_paused": true}), false),
+        ("local", serde_json::json!({}), true),
+    ] {
+        configure(root.path(), provider, processing.clone());
+        let planned = plan(root.path(), &queue);
+        assert_eq!(
+            planned.iter().any(|(r, _)| r == &reference),
+            runs,
+            "{provider} {processing}: {planned:?}"
+        );
+    }
+}

@@ -26,7 +26,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value};
 use solstone_core_speaker_id::owner_line_labels::{
     LineFingerprint, OwnerLineEntry, OwnerLineLabels, decode_owner_line_labels,
-    owner_line_labels_path, read_owner_line_labels,
+    owner_line_labels_path, read_owner_line_labels_checked,
 };
 
 use crate::{line_coordinate, next_statement_ordinal};
@@ -98,8 +98,30 @@ pub fn load_who_spoke(
     source: Option<&str>,
     max_bytes: Option<usize>,
 ) -> WhoSpoke {
-    let (labels, rows) = journal_rows(segment_dir, source, max_bytes);
-    let entries = match owner_entries(segment_dir, max_bytes) {
+    load(segment_dir, source, max_bytes, &mut None)
+}
+
+/// [`load_who_spoke`], unbounded, for a reader that must tell a read that
+/// failed from a file that names no one: a labels file or owner's answers
+/// that can't be read is an error. A malformed file reads as it does there.
+pub(crate) fn load_who_spoke_or_io_error(
+    segment_dir: &Path,
+    source: Option<&str>,
+) -> std::io::Result<WhoSpoke> {
+    let mut failed = None;
+    let who = load(segment_dir, source, None, &mut failed);
+    failed.map_or(Ok(who), Err)
+}
+
+/// Load who spoke, keeping the first read error in `failed`.
+fn load(
+    segment_dir: &Path,
+    source: Option<&str>,
+    max_bytes: Option<usize>,
+    failed: &mut Option<std::io::Error>,
+) -> WhoSpoke {
+    let (labels, rows) = journal_rows(segment_dir, source, max_bytes, failed);
+    let entries = match owner_entries(segment_dir, max_bytes, failed) {
         Ok(entries) => entries,
         Err(detail) => {
             return WhoSpoke {
@@ -406,6 +428,7 @@ fn journal_rows(
     segment_dir: &Path,
     source: Option<&str>,
     max_bytes: Option<usize>,
+    failed: &mut Option<std::io::Error>,
 ) -> (JournalLabels, Vec<Map<String, Value>>) {
     let path = segment_dir.join("talents").join("speaker_labels.json");
     if !path.is_file() {
@@ -413,7 +436,9 @@ fn journal_rows(
     }
     let bytes = match max_bytes {
         Some(max_bytes) => read_bounded(&path, max_bytes).ok().flatten(),
-        None => std::fs::read(&path).ok(),
+        None => read_labels(&path)
+            .map_err(|error| failed.get_or_insert(error))
+            .ok(),
     };
     match bytes.as_deref().and_then(|bytes| {
         label_rows(bytes, source, segment_dir, |expected| {
@@ -423,6 +448,48 @@ fn journal_rows(
         Some(rows) => (JournalLabels::Loaded, rows),
         None => (JournalLabels::Damaged, Vec::new()),
     }
+}
+
+#[cfg(test)]
+thread_local! {
+    /// Fails every labels file read on this thread. A superuser reads any
+    /// file, so a test can't make the read fail through permissions.
+    pub(crate) static LABELS_UNREADABLE: std::cell::Cell<bool> =
+        const { std::cell::Cell::new(false) };
+}
+
+fn read_labels(path: &Path) -> std::io::Result<Vec<u8>> {
+    #[cfg(test)]
+    if LABELS_UNREADABLE.get() {
+        return Err(std::io::Error::other("labels read failed"));
+    }
+    std::fs::read(path)
+}
+
+/// Who a speaker labels file names on each line of the segment's labelled
+/// source, and on what evidence, as a reader binds its rows to the source:
+/// all of the file a reader names speakers from. `bytes` is the file as it
+/// was or is, `None` when there was none. Unusable bytes name no one.
+pub fn label_namings(
+    dir: &Path,
+    bytes: Option<&[u8]>,
+) -> BTreeMap<i64, (String, crate::LabelEvidence)> {
+    let source = crate::labelled_audio_source(dir);
+    let source = source.as_deref();
+    bytes
+        .and_then(|bytes| {
+            label_rows(bytes, source, dir, |expected| {
+                source.is_some_and(|source| source_bytes_match(dir, source, expected))
+            })
+        })
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|row| {
+            let line = row.get("sentence_id")?.as_i64()?;
+            let (speaker, evidence) = crate::label_naming(row)?;
+            Some((line, (speaker.to_owned(), evidence)))
+        })
+        .collect()
 }
 
 fn transcript_bytes_match(bytes: &[u8], expected: &str) -> bool {
@@ -597,12 +664,18 @@ fn label_rows(
 fn owner_entries(
     segment_dir: &Path,
     max_bytes: Option<usize>,
+    failed: &mut Option<std::io::Error>,
 ) -> Result<Vec<OwnerLineEntry>, String> {
     let Some(max_bytes) = max_bytes else {
-        return match read_owner_line_labels(segment_dir) {
-            OwnerLineLabels::Absent => Ok(Vec::new()),
-            OwnerLineLabels::Present(entries) => Ok(entries),
-            OwnerLineLabels::Unreadable(detail) => Err(detail),
+        return match read_owner_line_labels_checked(segment_dir) {
+            Ok(OwnerLineLabels::Absent) => Ok(Vec::new()),
+            Ok(OwnerLineLabels::Present(entries)) => Ok(entries),
+            Ok(OwnerLineLabels::Unreadable(detail)) => Err(detail),
+            Err(error) => {
+                let detail = format!("{}: {error}", owner_line_labels_path(segment_dir).display());
+                failed.get_or_insert(error);
+                Err(detail)
+            }
         };
     };
     match read_bounded(&owner_line_labels_path(segment_dir), max_bytes)? {

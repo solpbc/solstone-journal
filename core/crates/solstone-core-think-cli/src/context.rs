@@ -212,6 +212,8 @@ pub struct ThinkContext {
     pub(crate) sense_executor: Option<Arc<dyn solstone_core_sense::SenseExecutor>>,
     pub(crate) phase_runner:
         Option<Arc<dyn crate::phase_process::PhaseProcessRunner + Send + Sync>>,
+    /// Who activity talents name by voice, read once per pass.
+    voices: Arc<std::sync::OnceLock<solstone_core_transcripts::VoiceNames>>,
 }
 
 impl ThinkContext {
@@ -270,6 +272,7 @@ impl ThinkContext {
             cancel_checkpoint,
             sense_executor: None,
             phase_runner: Some(phase_runner),
+            voices: Arc::default(),
         }
     }
 
@@ -378,6 +381,7 @@ impl ThinkContext {
             cancel_checkpoint: Arc::new(|| false),
             sense_executor: None,
             phase_runner: None,
+            voices: Arc::default(),
         })
     }
 
@@ -393,6 +397,14 @@ impl ThinkContext {
     pub fn with_rebuild_recovery(mut self, enabled: bool) -> Self {
         self.rebuild_recovery = enabled;
         self
+    }
+
+    /// Who an activity's talents name by voice, read once for this pass.
+    /// Without an admitted owner they name no one.
+    pub(crate) fn voice_names(&self) -> &solstone_core_transcripts::VoiceNames {
+        self.voices.get_or_init(|| {
+            solstone_core_talent_runtime::voice_names(&self.journal).unwrap_or_default()
+        })
     }
 
     pub(crate) fn checkpoint(&self) -> Result<(), String> {

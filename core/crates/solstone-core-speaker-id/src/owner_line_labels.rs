@@ -121,20 +121,30 @@ pub enum OwnerLineLabels {
 
 /// Read a segment's owner line labels without changing the file.
 pub fn read_owner_line_labels(segment_dir: &Path) -> OwnerLineLabels {
+    read_owner_line_labels_checked(segment_dir).unwrap_or_else(|source| {
+        let path = owner_line_labels_path(segment_dir);
+        OwnerLineLabels::Unreadable(format!("{}: {source}", path.display()))
+    })
+}
+
+/// [`read_owner_line_labels`], with a read that fails as an error rather
+/// than as an unreadable file. Content that isn't a valid record is still
+/// [`OwnerLineLabels::Unreadable`].
+pub fn read_owner_line_labels_checked(segment_dir: &Path) -> std::io::Result<OwnerLineLabels> {
     let path = owner_line_labels_path(segment_dir);
-    match observe_json_durable::<Value>(ArtifactId::SegmentOwnerLineLabels, &path) {
-        DurableObservation::Absent => OwnerLineLabels::Absent,
-        DurableObservation::Present(value) => match entries_from_value(&value) {
-            Ok(entries) => OwnerLineLabels::Present(entries),
-            Err(detail) => OwnerLineLabels::Unreadable(format!("{}: {detail}", path.display())),
+    Ok(
+        match observe_json_durable::<Value>(ArtifactId::SegmentOwnerLineLabels, &path) {
+            DurableObservation::Absent => OwnerLineLabels::Absent,
+            DurableObservation::Present(value) => match entries_from_value(&value) {
+                Ok(entries) => OwnerLineLabels::Present(entries),
+                Err(detail) => OwnerLineLabels::Unreadable(format!("{}: {detail}", path.display())),
+            },
+            DurableObservation::Malformed { path, source } => {
+                OwnerLineLabels::Unreadable(format!("{}: {source}", path.display()))
+            }
+            DurableObservation::Unreadable { source, .. } => return Err(source),
         },
-        DurableObservation::Malformed { path, source } => {
-            OwnerLineLabels::Unreadable(format!("{}: {source}", path.display()))
-        }
-        DurableObservation::Unreadable { path, source } => {
-            OwnerLineLabels::Unreadable(format!("{}: {source}", path.display()))
-        }
-    }
+    )
 }
 
 /// Decode the bytes of an owner line labels file. Empty bytes hold no

@@ -46,10 +46,12 @@ const LOADER_TOKENS: [&str; 1] = ["load_who_spoke"];
 
 /// Production sources allowed to call the who-spoke loader: the loader itself
 /// and the readers that show who spoke, relative to `core/crates`.
-const LOADER_ALLOWED: [&str; 11] = [
+const LOADER_ALLOWED: [&str; 12] = [
     "solstone-core-transcripts/src/who_spoke.rs",
     // The talent transcript view and the owner's own lines.
     "solstone-core-transcripts/src/lib.rs",
+    // The speech view: who an activity's talents are told spoke each line.
+    "solstone-core-transcripts/src/speech_view.rs",
     // The agent and connected-agent segment page.
     "solstone-core-transcripts/src/segment_page.rs",
     // The transcript page's speaker chips.

@@ -42,15 +42,44 @@ pub(crate) fn enqueue(
     if configs.is_empty() {
         return Ok(None);
     }
+    let speech_view = crate::segment::current_speech_view(context, &context.day, &record);
     ActivityWork::begin(
         context,
         facet,
         activity_id,
-        input_hash,
+        (input_hash, speech_view),
         configs.iter().map(|c| c.key.clone()).collect(),
         refresh,
     )
     .map(|work| Some(work.into_claim()))
+}
+
+/// Whether the speech view an activity's talents last read is the one it has
+/// now, so a relabel over it changed nothing they are told. Not when either
+/// side is unknown: an activity whose talents ran before views were kept, or
+/// one whose view can't be read now.
+pub(crate) fn speech_view_unchanged(
+    context: &ThinkContext,
+    activity_id: &str,
+    facet: &str,
+) -> bool {
+    let Ok(Some(record)) = get_activity_record(&context.journal, facet, &context.day, activity_id)
+    else {
+        return false;
+    };
+    let provenance =
+        crate::segment::read_activity_provenance(context, &context.day, facet, activity_id);
+    let Some(stored) = provenance
+        .as_ref()
+        .and_then(|value| value.get("speech_view"))
+        .and_then(Value::as_str)
+    else {
+        return false;
+    };
+    matches!(
+        crate::segment::current_speech_view(context, &context.day, &record),
+        Ok(Some(current)) if current == stored
+    )
 }
 
 /// How seeding an owner-asked activity went.
@@ -60,6 +89,8 @@ pub(crate) enum Seeded {
     Recorded,
     /// Another run holds it or its earlier work is still running; ask again later.
     Busy,
+    /// Its talents already read what it would run them on; nothing is recorded.
+    Current,
     /// It cannot run again, for this reason.
     Dropped(&'static str),
 }
@@ -540,11 +571,12 @@ fn run_selected(
         .get("activity")
         .and_then(Value::as_str)
         .unwrap_or_default();
+    let speech_view = crate::segment::current_speech_view(context, &context.day, &record);
     let mut work = ActivityWork::begin_held(
         context,
         facet,
         activity_id,
-        input_hash,
+        (input_hash, speech_view),
         configs.iter().map(|c| c.key.clone()).collect(),
         refresh,
         held,

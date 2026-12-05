@@ -48,6 +48,11 @@ struct Record {
     version: u32,
     identity: ActivityRetry,
     input_hash: String,
+    /// The speech view the talents read, as it was when the work began: the
+    /// one the provenance keeps once they have run. `None` when the activity
+    /// holds no speech or its view could not be read.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    speech_view: Option<String>,
     remaining: BTreeSet<String>,
     uses: BTreeMap<String, String>,
     #[serde(default)]
@@ -329,11 +334,11 @@ impl ActivityWork {
         context: &ThinkContext,
         facet: &str,
         activity: &str,
-        input_hash: String,
+        input: (String, crate::segment::SpeechView),
         names: BTreeSet<String>,
         refresh: bool,
     ) -> Result<Self, String> {
-        Self::begin_held(context, facet, activity, input_hash, names, refresh, None)
+        Self::begin_held(context, facet, activity, input, names, refresh, None)
     }
 
     /// [`Self::begin`], keeping a claim this run already holds for the same
@@ -342,11 +347,13 @@ impl ActivityWork {
         context: &ThinkContext,
         facet: &str,
         activity: &str,
-        input_hash: String,
+        (input_hash, speech_view): (String, crate::segment::SpeechView),
         names: BTreeSet<String>,
         refresh: bool,
         held: Option<FileLock>,
     ) -> Result<Self, String> {
+        let view_changed =
+            |stored: Option<&str>| crate::segment::speech_view_changed(stored, &speech_view);
         let identity = ActivityRetry {
             day: context.day.clone(),
             facet: facet.to_owned(),
@@ -363,7 +370,7 @@ impl ActivityWork {
         context.checkpoint()?;
         let old = read_in(context.locale(), &path)?;
         if let Some(old) = old.as_ref()
-            && (refresh || old.input_hash != input_hash)
+            && (refresh || old.input_hash != input_hash || view_changed(old.speech_view.as_deref()))
         {
             for id in old.uses.values() {
                 if solstone_core_cortex_client::use_file_status(
@@ -379,19 +386,25 @@ impl ActivityWork {
         }
         let refreshing = refresh || old.as_ref().is_some_and(|record| record.refresh);
         let mut names = names;
-        if old.is_none() && !refresh {
-            let provenance =
-                crate::segment::activity_provenance_path(context, &context.day, facet, activity);
-            if let Ok(bytes) = std::fs::read(provenance)
-                && let Ok(value) = serde_json::from_slice::<serde_json::Value>(&bytes)
-                && value["input_hash"].as_str() == Some(input_hash.as_str())
-            {
-                names.clear();
-            }
+        // The view these talents will read; none when it can't be read.
+        let mut begun_view = speech_view.as_ref().ok().cloned().flatten();
+        if old.is_none()
+            && !refresh
+            && let Some(value) =
+                crate::segment::read_activity_provenance(context, &context.day, facet, activity)
+            && value["input_hash"].as_str() == Some(input_hash.as_str())
+            && !view_changed(value["speech_view"].as_str())
+        {
+            // Nothing runs, so the provenance keeps the view it holds, as it holds it.
+            names.clear();
+            begun_view = value["speech_view"].as_str().map(str::to_owned);
         }
         let record = match old {
             Some(mut record)
-                if !refresh && (record.input_hash == input_hash || !record.parked.is_empty()) =>
+                if !refresh
+                    && ((record.input_hash == input_hash
+                        && !view_changed(record.speech_view.as_deref()))
+                        || !record.parked.is_empty()) =>
             {
                 if record.identity != identity {
                     return Err("activity work identity mismatch".to_owned());
@@ -401,6 +414,9 @@ impl ActivityWork {
                 record.remaining.retain(|name| names.contains(name));
                 if context.retry.is_some() {
                     record.input_hash = input_hash;
+                    if let Ok(view) = speech_view {
+                        record.speech_view = view;
+                    }
                 }
                 record
             }
@@ -408,6 +424,7 @@ impl ActivityWork {
                 version: 1,
                 identity,
                 input_hash,
+                speech_view: begun_view,
                 remaining: names,
                 uses: BTreeMap::new(),
                 parked: BTreeSet::new(),
@@ -565,6 +582,7 @@ impl ActivityWork {
                 &self.record.identity.facet,
                 &self.record.identity.activity,
                 &self.record.input_hash,
+                self.record.speech_view.as_deref(),
             )?;
             // If interrupted after publication, a later retry sees the completed
             // empty record and repeats only this cleanup, never model execution.
@@ -1336,6 +1354,9 @@ pub(crate) fn seed_activity_retries_from_states_checked(
         }
         let input_hash = crate::segment::compute_activity_input_hash(&context, day, &record)
             .ok_or_else(|| "cannot fingerprint interrupted activity".to_owned())?;
+        let speech_view = crate::segment::current_speech_view(&context, day, &record)
+            .ok()
+            .flatten();
         ActivityWork {
             path,
             _claim: claim,
@@ -1344,6 +1365,7 @@ pub(crate) fn seed_activity_retries_from_states_checked(
                 version: 1,
                 identity,
                 input_hash,
+                speech_view,
                 remaining: uses.keys().cloned().collect(),
                 uses: uses.into_iter().filter(|(_, id)| !id.is_empty()).collect(),
                 parked: BTreeSet::new(),
@@ -1474,6 +1496,7 @@ mod tests {
                 "home",
                 "writing_090000_300",
                 &hash,
+                None,
             )
             .unwrap();
             assert_eq!(
@@ -1543,6 +1566,7 @@ mod tests {
             "home",
             "writing_090000_300",
             &hash,
+            None,
         )
         .unwrap();
         let receipt =
@@ -1624,7 +1648,7 @@ mod tests {
                 &context,
                 "home",
                 "writing_090000_300",
-                "old-input".into(),
+                ("old-input".into(), Ok(None)),
                 BTreeSet::from(["work".into()]),
                 false,
             )
@@ -1950,6 +1974,7 @@ mod tests {
                 version: 1,
                 identity,
                 input_hash: "input".into(),
+                speech_view: None,
                 remaining: BTreeSet::from(["activity".into()]),
                 uses: BTreeMap::new(),
                 parked: BTreeSet::from(["activity".into()]),

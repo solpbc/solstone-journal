@@ -1657,7 +1657,7 @@ fn hosted_checkpoint_skips_activity_provenance_and_work_removal_and_uncancelled_
         &cancelled_context,
         "work",
         "meeting1",
-        "hash_abc".to_owned(),
+        ("hash_abc".to_owned(), Ok(None)),
         std::collections::BTreeSet::new(),
         false,
     )

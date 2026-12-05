@@ -83,6 +83,8 @@ pub struct OwnerAsk {
     /// `trash:<operation>` when recordings on the day went to the trash or
     /// came back. Such an ask merges per cause and day, keeps what was made
     /// from the day out of search while it is pending, and never gives up.
+    /// [`RELABEL_CAUSE`] when the journal's own labelling changed who an
+    /// activity's lines name; it also merges per cause and day.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub cause: Option<String>,
     /// The trash items whose change this ask carries, so a re-run of one
@@ -99,6 +101,11 @@ pub struct OwnerAsk {
 
 /// An experience found by automatic detection, to compose on a discovery pass.
 pub const DETECT_CAUSE: &str = "detect";
+
+/// The journal's own speaker labelling changed who the lines of activities on
+/// the day name. Their words are corrected after newer work and ahead of the
+/// backlog.
+pub const RELABEL_CAUSE: &str = "relabel";
 
 /// The cause prefix of an ask the trash files.
 pub use solstone_core_journal_io::trash_asks::TRASH_CAUSE;
@@ -620,25 +627,22 @@ pub struct RelabelledSegment {
     pub segment_key: String,
 }
 
-/// How many closed days before today a broad label change still rewrites.
-pub const RECENT_DAYS: i64 = 7;
-
 /// After a committed change rewrote speaker labels across many segments, ask
-/// the journal to think again the activities over them, for today and the
-/// last [`RECENT_DAYS`] closed days in the owner's zone. Older days stay as
-/// written, a day with no such activities gets no ask, and no briefing thaws.
-/// A failed ask is logged and never fails the change.
-pub fn ask_after_relabel(journal: &Path, changed: &[RelabelledSegment]) {
+/// the journal to think again the activities over them, however old their
+/// day. `cause` is `None` for the owner's own naming or correction, which is
+/// the owner's ask, and [`RELABEL_CAUSE`] for the journal's own labelling. A
+/// day with no such activities gets no ask, and no briefing thaws. A failed
+/// ask is logged and never fails the change.
+pub fn ask_after_relabel(journal: &Path, changed: &[RelabelledSegment], cause: Option<&str>) {
     let today = now()
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
         .date();
-    let earliest = today - jiff::Span::new().days(RECENT_DAYS);
     let mut by_day = BTreeMap::<&str, BTreeSet<(String, String)>>::new();
     for segment in changed {
         let Some(date) = solstone_core_time::parse_day(&segment.day) else {
             continue;
         };
-        if date < earliest || date > today {
+        if date > today {
             continue;
         }
         by_day
@@ -657,7 +661,7 @@ pub fn ask_after_relabel(journal: &Path, changed: &[RelabelledSegment]) {
         if activities.is_empty() {
             continue;
         }
-        if let Err(error) = ask_again(journal, day, &activities) {
+        if let Err(error) = ask_again(journal, day, &activities, cause) {
             log::warn!("relabel: activities on {day} not asked again: {error}");
         }
     }
@@ -691,12 +695,84 @@ fn ask_again(
     journal: &Path,
     day: &str,
     activities: &[AskedActivity],
+    cause: Option<&str>,
 ) -> Result<OwnerAsk, AskError> {
+    let now_ms = now().as_millisecond();
+    let ask = match cause {
+        None => record(journal, day, activities, false, now_ms)?,
+        Some(cause) => record_for_cause(journal, day, cause, activities, now_ms)?,
+    };
     #[cfg(any(test, feature = "test-hooks"))]
-    if let Some(now) = FIXED_NOW.get() {
-        return record(journal, day, activities, false, now.as_millisecond());
+    if FIXED_NOW.get().is_some() {
+        return Ok(ask);
     }
-    think_again(journal, day, activities, false)
+    wake(journal, day);
+    Ok(ask)
+}
+
+/// Save an ask the journal makes itself, for `cause`, to run `activities` on
+/// `day` again. It never thaws the briefing or re-makes the week's page.
+///
+/// One ask per cause and day. A later ask merges into it: an activity it
+/// names goes back to be run again even if the ask already ran it, since what
+/// that run read has changed since.
+fn record_for_cause(
+    journal: &Path,
+    day: &str,
+    cause: &str,
+    activities: &[AskedActivity],
+    now_ms: i64,
+) -> Result<OwnerAsk, AskError> {
+    if !valid_day(day) {
+        return Err(AskError::InvalidDay);
+    }
+    if activities.iter().any(|asked| !valid_activity(day, asked)) {
+        return Err(AskError::InvalidActivity);
+    }
+    if activities.is_empty() {
+        return Err(AskError::Empty);
+    }
+    let mut random = [0u8; 16];
+    getrandom::fill(&mut random).map_err(|error| AskError::Write(error.to_string()))?;
+    let fresh_id: String = random.iter().map(|byte| format!("{byte:02x}")).collect();
+    mutate(journal, |asks| {
+        let existing = asks
+            .values()
+            .find(|ask| ask.day == day && ask.cause.as_deref() == Some(cause))
+            .cloned();
+        let Some(current) = existing else {
+            let ask = OwnerAsk {
+                id: fresh_id.clone(),
+                day: day.to_owned(),
+                created_at_ms: now_ms,
+                to_seed: activities.iter().cloned().collect(),
+                seeded: BTreeSet::new(),
+                thaw: false,
+                thaw_done: false,
+                thaw_capped: false,
+                dropped: BTreeMap::new(),
+                week: WeekStep {
+                    ended: Some(WEEK_BUILT.to_owned()),
+                    ..WeekStep::default()
+                },
+                cause: Some(cause.to_owned()),
+                items: BTreeSet::new(),
+                experiences: BTreeSet::new(),
+                extra: BTreeMap::new(),
+            };
+            asks.insert(fresh_id.clone(), ask.clone());
+            return Ok((ask, true));
+        };
+        let mut next = current.clone();
+        for asked in activities {
+            next.seeded.remove(asked);
+            next.to_seed.insert(asked.clone());
+        }
+        next.created_at_ms = next.created_at_ms.max(now_ms);
+        let changed = next != current;
+        asks.insert(next.id.clone(), next.clone());
+        Ok((next, changed))
+    })
 }
 
 /// Change one ask under the store lock. `change` sees the ask as it is now
@@ -1026,10 +1102,10 @@ mod tests {
     }
 
     #[test]
-    fn a_relabel_asks_for_recent_days_by_the_owners_day_and_skips_days_without_activities() {
+    fn a_relabel_asks_for_every_past_day_by_the_owners_day_and_skips_days_without_activities() {
         let (root, now) = denver_journal();
-        // Today is 20261031 in the owner's zone: 20261024 is seven closed days
-        // back and 20261023 eight.
+        // Today is 20261031 in the owner's zone: 20261001 is thirty days
+        // back and 20261101 is tomorrow there.
         activity(root.path(), "work", "20261024", "kept", "mic", "120000_300");
         activity(
             root.path(),
@@ -1047,11 +1123,12 @@ mod tests {
             "phone",
             "120000_300",
         );
+        activity(root.path(), "work", "20261001", "old", "mic", "120000_300");
         activity(
             root.path(),
             "work",
-            "20261023",
-            "too_old",
+            "20261101",
+            "tomorrow",
             "mic",
             "120000_300",
         );
@@ -1060,28 +1137,87 @@ mod tests {
                 root.path(),
                 &[
                     relabelled("20261024", "mic", "120000_300"),
-                    relabelled("20261023", "mic", "120000_300"),
-                    // A recent day with no activity over the segment.
+                    relabelled("20261001", "mic", "120000_300"),
+                    relabelled("20261101", "mic", "120000_300"),
+                    // A day with no activity over the segment.
                     relabelled("20261030", "mic", "090000_300"),
                 ],
+                None,
             );
         });
-        let asks = read(root.path()).unwrap().into_values().collect::<Vec<_>>();
-        assert_eq!(asks.len(), 1);
-        assert_eq!(asks[0].day, "20261024");
-        assert!(!asks[0].thaw);
+        let mut asks = read(root.path()).unwrap().into_values().collect::<Vec<_>>();
+        asks.sort_by(|a, b| a.day.cmp(&b.day));
         assert_eq!(
-            asks[0].to_seed,
+            asks.iter().map(|ask| ask.day.as_str()).collect::<Vec<_>>(),
+            ["20261001", "20261024"]
+        );
+        assert!(asks.iter().all(|ask| !ask.thaw && ask.cause.is_none()));
+        assert_eq!(asks[0].to_seed, BTreeSet::from([asked("work", "old")]));
+        assert_eq!(
+            asks[1].to_seed,
             BTreeSet::from([asked("work", "kept"), asked("home", "other_facet")])
         );
-        assert_eq!(asks[0].created_at_ms, now.as_millisecond());
+        assert_eq!(asks[1].created_at_ms, now.as_millisecond());
     }
 
     #[test]
-    fn a_relabel_with_no_recent_activity_asks_nothing() {
+    fn the_journals_own_relabels_merge_into_one_ask_per_day_that_runs_again() {
+        let (root, now) = denver_journal();
+        activity(root.path(), "work", "20261001", "a", "mic", "120000_300");
+        activity(root.path(), "work", "20261001", "b", "mic", "130000_300");
+        let relabel = |segment| {
+            with_fixed_clock(now, || {
+                ask_after_relabel(
+                    root.path(),
+                    &[relabelled("20261001", "mic", segment)],
+                    Some(RELABEL_CAUSE),
+                );
+            });
+        };
+        relabel("120000_300");
+        relabel("130000_300");
+        let asks = read(root.path()).unwrap();
+        assert_eq!(asks.len(), 1);
+        let ask = asks.values().next().unwrap().clone();
+        assert_eq!(ask.cause.as_deref(), Some(RELABEL_CAUSE));
+        assert!(!ask.thaw);
+        // It never re-makes the week's page.
+        assert_eq!(ask.week.ended.as_deref(), Some(WEEK_BUILT));
+        assert_eq!(
+            ask.to_seed,
+            BTreeSet::from([asked("work", "a"), asked("work", "b")])
+        );
+        // Once its activities ran, another relabel over one runs it again.
+        update(root.path(), &ask.id, |current| {
+            let mut next = current.clone();
+            next.seeded = std::mem::take(&mut next.to_seed);
+            Some(Some(next))
+        })
+        .unwrap();
+        relabel("120000_300");
+        let again = read(root.path()).unwrap()[&ask.id].clone();
+        assert_eq!(again.to_seed, BTreeSet::from([asked("work", "a")]));
+        assert_eq!(again.seeded, BTreeSet::from([asked("work", "b")]));
+        // An owner naming is the owner's own ask, never merged.
+        with_fixed_clock(now, || {
+            ask_after_relabel(
+                root.path(),
+                &[relabelled("20261001", "mic", "120000_300")],
+                None,
+            );
+        });
+        assert_eq!(read(root.path()).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_relabel_with_no_activity_asks_nothing() {
         let (root, now) = denver_journal();
         with_fixed_clock(now, || {
-            ask_after_relabel(root.path(), &[relabelled("20261031", "mic", "120000_300")]);
+            ask_after_relabel(
+                root.path(),
+                &[relabelled("20261031", "mic", "120000_300")],
+                None,
+            );
         });
         assert!(!path(root.path()).exists());
     }
@@ -1093,7 +1229,11 @@ mod tests {
         std::fs::create_dir_all(path(root.path()).parent().unwrap()).unwrap();
         std::fs::write(path(root.path()), "{").unwrap();
         with_fixed_clock(now, || {
-            ask_after_relabel(root.path(), &[relabelled("20261031", "mic", "120000_300")]);
+            ask_after_relabel(
+                root.path(),
+                &[relabelled("20261031", "mic", "120000_300")],
+                None,
+            );
         });
         assert_eq!(std::fs::read_to_string(path(root.path())).unwrap(), "{");
     }

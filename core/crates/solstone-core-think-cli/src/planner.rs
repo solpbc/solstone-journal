@@ -1018,8 +1018,12 @@ fn talent_retries(
             _ => (None, None),
         };
         let mut p = priority(day, segment.as_deref(), today, explicit);
+        // Spend is permitted on the band the ask gives the day, whatever
+        // place a correction takes.
+        let mut spend = p.band;
         if matches!(record.unit, Unit::Activity { .. }) {
-            p.band = ask.band(p.band);
+            spend = ask.band(p.band);
+            p = ask.priority(p, day);
         }
         report.holds.push(WorkHold {
             retry_unit: Some(id.clone()),
@@ -1038,7 +1042,7 @@ fn talent_retries(
             }
             continue;
         };
-        if !policy.permits(p.band) {
+        if !policy.permits(spend) {
             report.band(p.band).permission_held += 1;
             continue;
         }
@@ -2546,22 +2550,25 @@ fn reconcile_pass_with_roots(
             let today = jiff::Timestamp::now()
                 .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
                 .date();
-            let mut p = priority(
+            let natural = priority(
                 &day,
                 None,
                 today,
                 intents.get(&day).map(|_| WorkBand::Waiting),
             );
-            p.band = asks.day(&day).band(p.band);
+            // Spend is permitted on the band the ask gives the day, whatever
+            // place a correction takes.
+            let spend = asks.day(&day).band(natural.band);
+            let p = asks.day(&day).priority(natural, &day);
             day_report.band(p.band).activities_owed += 1;
-            if !policy.permits(p.band) {
+            if !policy.permits(spend) {
                 day_report.band(p.band).permission_held += 1;
                 held(
                     &mut day_report,
                     &day,
                     None,
                     p.band,
-                    policy.hold_reason(p.band),
+                    policy.hold_reason(spend),
                 );
                 continue;
             }

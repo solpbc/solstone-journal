@@ -61,11 +61,16 @@ pub(crate) fn may_have_voice_labels(dir: &Path, stem: &str) -> bool {
 /// Choose a recorded source without attributing one microphone's line numbers to another.
 /// The usual single-source case only lists the directory once.
 pub fn speaker_label_source(dir: &Path) -> (Option<String>, bool) {
+    speaker_label_source_or_io_error(dir).unwrap_or((None, false))
+}
+
+/// [`speaker_label_source`], failing when the recording folder can't be listed.
+pub(crate) fn speaker_label_source_or_io_error(
+    dir: &Path,
+) -> std::io::Result<(Option<String>, bool)> {
     let mut audio = Vec::new();
     let mut embedded = Vec::new();
-    let Ok(entries) = fs::read_dir(dir) else {
-        return (None, false);
-    };
+    let entries = fs::read_dir(dir)?;
     for entry in entries.flatten() {
         let Ok(name) = entry.file_name().into_string() else {
             continue;
@@ -88,10 +93,10 @@ pub fn speaker_label_source(dir: &Path) -> (Option<String>, bool) {
         }
     }
     if embedded.len() == 1 {
-        return (embedded.pop(), false);
+        return Ok((embedded.pop(), false));
     }
     if embedded.is_empty() && audio.len() < 2 {
-        return (audio.pop(), false);
+        return Ok((audio.pop(), false));
     }
     let binding = solstone_core_journal_io::JournalRoot::open(dir)
         .ok()
@@ -110,9 +115,9 @@ pub fn speaker_label_source(dir: &Path) -> (Option<String>, bool) {
         && audio.contains(&source)
         && (embedded.is_empty() || embedded.contains(&source))
     {
-        return (Some(source), false);
+        return Ok((Some(source), false));
     }
-    (None, true)
+    Ok((None, true))
 }
 
 #[cfg(test)]

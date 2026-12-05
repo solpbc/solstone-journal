@@ -33,9 +33,11 @@ pub struct ChangedSegment {
 }
 
 /// After a committed change rewrote the speaker labels of `changed`, ask the
-/// journal to think again the recent activities over them. A failed ask is
-/// logged and never fails the change.
-pub fn ask_after_relabel(journal: &Path, changed: &[ChangedSegment]) {
+/// journal to think again the activities over them: as the owner's ask for
+/// an owner's naming or correction (`cause` `None`), or as the journal's own
+/// correction ([`solstone_core_system::owner_ask::RELABEL_CAUSE`]). A failed
+/// ask is logged and never fails the change.
+pub fn ask_after_relabel(journal: &Path, changed: &[ChangedSegment], cause: Option<&str>) {
     let changed = changed
         .iter()
         .map(
@@ -46,18 +48,18 @@ pub fn ask_after_relabel(journal: &Path, changed: &[ChangedSegment]) {
             },
         )
         .collect::<Vec<_>>();
-    solstone_core_system::owner_ask::ask_after_relabel(journal, &changed);
+    solstone_core_system::owner_ask::ask_after_relabel(journal, &changed, cause);
 }
 
 /// A journal for checking which activities a relabel asks again: the owner's
 /// zone is UTC and the clock is fixed at noon on 31 October 2026, so
-/// 20261024 is the oldest day asked and 20261023 is too old.
+/// 20261024 is a week back and 20261001 a month.
 #[cfg(test)]
 pub(crate) mod relabel_fixture {
     use std::path::Path;
 
     pub(crate) const RECENT: &str = "20261024";
-    pub(crate) const TOO_OLD: &str = "20261023";
+    pub(crate) const OLD: &str = "20261001";
 
     pub(crate) fn now() -> jiff::Timestamp {
         "2026-10-31T12:00:00Z".parse().unwrap()
@@ -85,8 +87,12 @@ pub(crate) mod relabel_fixture {
         }
     }
 
-    /// Each ask's day and the activities it names.
-    pub(crate) fn asked(root: &Path) -> Vec<(String, Vec<String>, bool)> {
+    /// One ask: its day, the activities it names, whether it thaws the
+    /// briefing, and its cause.
+    pub(crate) type Asked = (String, Vec<String>, bool, Option<String>);
+
+    /// Each ask, by day.
+    pub(crate) fn asked(root: &Path) -> Vec<Asked> {
         let mut asks = solstone_core_system::owner_ask::read(root)
             .unwrap()
             .into_values()
@@ -98,6 +104,7 @@ pub(crate) mod relabel_fixture {
                         .map(|asked| asked.activity)
                         .collect(),
                     ask.thaw,
+                    ask.cause,
                 )
             })
             .collect::<Vec<_>>();
@@ -105,9 +112,19 @@ pub(crate) mod relabel_fixture {
         asks
     }
 
-    /// What a relabel over a recent and a too-old day asks.
-    pub(crate) fn recent_only() -> Vec<(String, Vec<String>, bool)> {
-        vec![(RECENT.to_owned(), vec![format!("on_{RECENT}")], false)]
+    /// What a relabel over the month-old and the week-old day asks: both,
+    /// for `cause`.
+    pub(crate) fn both_days(cause: Option<&str>) -> Vec<Asked> {
+        [OLD, RECENT]
+            .map(|day| {
+                (
+                    day.to_owned(),
+                    vec![format!("on_{day}")],
+                    false,
+                    cause.map(str::to_owned),
+                )
+            })
+            .to_vec()
     }
 }
 
