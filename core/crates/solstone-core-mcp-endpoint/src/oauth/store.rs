@@ -7692,7 +7692,10 @@ mod tests {
         let code1 = auth1.code.clone();
         let client_id1 = client1.client_id.clone();
 
+        // The test clock is per thread; give the redeeming thread the same one.
+        let thread_now = current_time().as_second();
         let handle = std::thread::spawn(move || {
+            set_now(thread_now);
             store_thread.redeem_authorization_code(
                 &code1,
                 &client_id1,
@@ -7874,7 +7877,10 @@ mod tests {
         let code1 = auth1.code.clone();
         let client_id1 = client1.client_id.clone();
 
+        // The test clock is per thread; give the redeeming thread the same one.
+        let thread_now = current_time().as_second();
         let handle = std::thread::spawn(move || {
+            set_now(thread_now);
             store_thread.redeem_takeover_without_oauth_lock(
                 &code1,
                 &client_id1,

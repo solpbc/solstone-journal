@@ -2284,7 +2284,8 @@ mod tests {
         // Build a purely synthetic 40,000-asset library matching real large-library
         // populations: ~24k eligible own stills, ~14k kept all-time (~1,700 in last
         // year), ~3,800 others' photos corroborated near own moments, ~12.2k left out.
-        let now = jiff::Timestamp::from_second(1_795_100_000).unwrap(); // 2026-11-19T14:53:20Z
+        // Relative to the real clock: choosing a range measures "1y" from now.
+        let now = jiff::Timestamp::now();
         let catalog = vec![
             SmartAlbumCatalogEntry {
                 id: "sa-cbm".to_owned(),

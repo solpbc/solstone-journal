@@ -301,11 +301,12 @@ fn loopback_browser_sign_in_flow() {
 
     let transport = Arc::new(ExchangeTransport::new());
 
-    // Payload: {"iss":"https://auth.openai.com","aud":"dynamic_issued_client","exp":2000000000,"nonce":"<nonce>","sub":"sub-browser","email":"user@example.com"}
+    // Payload: {"iss":"https://auth.openai.com","aud":"dynamic_issued_client","exp":<an hour from now>,"nonce":"<nonce>","sub":"sub-browser","email":"user@example.com"}
+    // The exchange checks exp against the real clock on the listener thread.
     let payload_json = serde_json::json!({
         "iss": "https://auth.openai.com",
         "aud": "dynamic_issued_client",
-        "exp": 2000000000u64,
+        "exp": crate::store::now_secs() + 3600,
         "nonce": nonce,
         "sub": "sub-browser",
         "email": "user@example.com",
