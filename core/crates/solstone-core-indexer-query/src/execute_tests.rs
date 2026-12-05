@@ -6438,3 +6438,87 @@ fn kind_filtered_pagination_excludes_unprovenanced_topics_and_falls_through_on_b
 
     fs::remove_dir_all(root).unwrap();
 }
+
+#[test]
+fn current_and_read_only_legacy_indexes_keep_only_supported_activity_chunks() {
+    let root = temp_root("speech-chunk-proof");
+    let rel = "facets/work/activities/20260105.jsonl";
+    let activity = root.join(rel);
+    fs::create_dir_all(activity.parent().unwrap()).unwrap();
+    let segment = root.join("chronicle/20260105/desk/090000_300");
+    fs::create_dir_all(segment.join("talents")).unwrap();
+    let label = segment.join("talents/speaker_labels.json");
+    fs::write(
+        &label,
+        r#"{"labels":[{"sentence_id":1,"method":"user_labeled","speaker":"quinn"}]}"#,
+    )
+    .unwrap();
+    let rows = [
+        serde_json::json!({"id":"call","activity":"meeting","title":"Quinn promised the report","stream":"desk","segments":["090000_300"]}),
+        serde_json::json!({"id":"note","activity":"work","title":"Quinn in my written notes"}),
+    ];
+    fs::write(
+        &activity,
+        rows.iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join("\n"),
+    )
+    .unwrap();
+    scan_journal(&root, true).unwrap();
+    let conn = Connection::open(db_path(&root)).unwrap();
+    let flags = conn
+        .prepare("SELECT needs_speech_check FROM activity_provenance ORDER BY rowid")
+        .unwrap()
+        .query_map([], |row| row.get::<_, bool>(0))
+        .unwrap()
+        .collect::<Result<Vec<_>, _>>()
+        .unwrap();
+    assert_eq!(flags, [true, false]);
+    let find = || {
+        owner_search(
+            &root,
+            OwnerBoundary,
+            &SearchRequest {
+                query: "Quinn".into(),
+                limit: 10,
+                ..Default::default()
+            },
+            reference_date(),
+        )
+        .unwrap()
+        .results
+        .len()
+    };
+    assert_eq!(find(), 2);
+    fs::write(&label, r#"{"labels":[{"sentence_id":1,"method":"acoustic","speaker":"quinn","confidence":"medium"}]}"#).unwrap();
+    assert_eq!(find(), 1);
+    // Reproduce an older index before any writable open. The read-only
+    // reader may install compatibility views only in its own connection.
+    conn.execute_batch("DROP VIEW speech_activity_paths; DROP VIEW speech_activity_proof; ALTER TABLE activity_provenance DROP COLUMN needs_speech_check; DROP TABLE speaker_edge_inputs;").unwrap();
+    assert_eq!(find(), 1);
+    assert_eq!(
+        conn.query_row(
+            "SELECT count(*) FROM sqlite_schema WHERE name='speech_activity_paths'",
+            [],
+            |r| r.get::<_, i64>(0)
+        )
+        .unwrap(),
+        0
+    );
+    drop(conn);
+    let reopened = open_index(&root).unwrap();
+    assert_eq!(
+        reopened
+            .query_row(
+                "SELECT count(*) FROM activity_provenance WHERE needs_speech_check IS NULL",
+                [],
+                |r| r.get::<_, i64>(0)
+            )
+            .unwrap(),
+        2
+    );
+    assert_eq!(find(), 1);
+    drop(reopened);
+    fs::remove_dir_all(root).unwrap();
+}

@@ -27,6 +27,7 @@ required-features = ["test-hooks"]
 workspace = true
 
 [dependencies]
+solstone-core-window-catalog.workspace = true
 image.workspace = true
 axum = { workspace = true, features = ["tokio"] }
 serde.workspace = true
@@ -53,6 +54,7 @@ solstone-core-retention.workspace = true
 solstone-core-removals.workspace = true
 solstone-core-trash.workspace = true
 log.workspace = true
+solstone-core-speaker-id.workspace = true
 solstone-core-speaker-resolve.workspace = true
 solstone-core-serving = { path = "../solstone-core-serving" }
 solstone-core-system.workspace = true

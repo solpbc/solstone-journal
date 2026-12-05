@@ -400,6 +400,7 @@ pub(crate) fn read_segment_span(
         let mut inside = resumed.clone();
         let mut entries = Vec::new();
         let mut turn_parts = Vec::new();
+        let mut candidates = Vec::new();
         let mut content_kinds = Vec::new();
         let mut unresolved_conversation = false;
         let mut untimed = false;
@@ -472,6 +473,11 @@ pub(crate) fn read_segment_span(
             last_version = version;
             let empty_page = page.entries.is_empty();
             for entry in page.entries {
+                if let Some(name) = &entry.speaker_candidate {
+                    let candidate = json!({"entry":entries.len(),"state":"maybe","name":name});
+                    bytes += candidate.to_string().len();
+                    candidates.push(candidate);
+                }
                 if let Some(part) = entry.turn_part {
                     turn_parts.push(json!({"entry":entries.len(),"part":part}));
                 }
@@ -514,6 +520,9 @@ pub(crate) fn read_segment_span(
                     byte_offset: None, statement_ordinal: None, message:None,
                 })?,
             });
+            if !candidates.is_empty() {
+                section["speaker_candidates"] = json!(candidates);
+            }
             if !turn_parts.is_empty() {
                 section["turn_parts"] = json!(turn_parts);
             }
@@ -868,12 +877,20 @@ fn read_spoken_range_inner(
                 320_usize + spoken.speakers.iter().map(|s| s.len() + 4).sum::<usize>();
             let mut entries = Vec::new();
             let mut entries_wire = 0_usize;
+            let mut candidates = Vec::new();
             let mut split_at: Option<usize> = None;
             for (pos_idx, &line_idx) in selected_indices.iter().enumerate().skip(start_pos) {
                 let text =
                     solstone_core_format::markdown::literal_text(&spoken.lines[line_idx].text);
-                let item_wire =
-                    serde_json::to_string(&text).map_or(text.len() + 4, |s| s.len() + 1);
+                let candidate = spoken.lines[line_idx]
+                    .speaker_candidate
+                    .as_ref()
+                    .map(|name| json!({"entry":entries.len(),"state":"maybe","name":name}));
+                let item_wire = serde_json::to_string(&text)
+                    .map_or(text.len() + 4, |s| s.len() + 1)
+                    + candidate
+                        .as_ref()
+                        .map_or(0, |value| value.to_string().len() + 1);
                 let projected = page_wire_bytes + seg_overhead + entries_wire + item_wire;
                 if projected > RANGE_PAGE_BYTES {
                     if entries.is_empty() && !read.is_empty() {
@@ -890,6 +907,9 @@ fn read_spoken_range_inner(
                         split_at = Some(pos_idx);
                         break;
                     }
+                }
+                if let Some(candidate) = candidate {
+                    candidates.push(candidate);
                 }
                 entries_wire += item_wire;
                 entries.push(text);
@@ -922,6 +942,9 @@ fn read_spoken_range_inner(
                     },
                 )?,
             });
+            if !candidates.is_empty() {
+                section["speaker_candidates"] = json!(candidates);
+            }
             owner_links.attach(journal_root, &mut section, day, &item.stream, &item.name);
             if spoken.untimed {
                 section["untimed"] = Value::Bool(true);
@@ -1132,13 +1155,24 @@ pub(crate) fn read_spoken_single_segment(
     }
     let mut entries = Vec::new();
     let mut entries_wire = 0_usize;
+    let mut candidates = Vec::new();
     let mut split_at: Option<usize> = None;
     for (pos_idx, &line_idx) in selected_indices.iter().enumerate().skip(start_pos) {
         let text = solstone_core_format::markdown::literal_text(&spoken.lines[line_idx].text);
-        let item_wire = serde_json::to_string(&text).map_or(text.len() + 4, |s| s.len() + 1);
+        let candidate = spoken.lines[line_idx]
+            .speaker_candidate
+            .as_ref()
+            .map(|name| json!({"entry":entries.len(),"state":"maybe","name":name}));
+        let item_wire = serde_json::to_string(&text).map_or(text.len() + 4, |s| s.len() + 1)
+            + candidate
+                .as_ref()
+                .map_or(0, |value| value.to_string().len() + 1);
         if !entries.is_empty() && entries_wire + item_wire > RANGE_PAGE_BYTES {
             split_at = Some(pos_idx);
             break;
+        }
+        if let Some(candidate) = candidate {
+            candidates.push(candidate);
         }
         entries_wire += item_wire;
         entries.push(text);
@@ -1206,6 +1240,9 @@ pub(crate) fn read_spoken_single_segment(
         "reference": kept_reference,
         "next_cursor": next_cursor,
     });
+    if !candidates.is_empty() {
+        response["speaker_candidates"] = json!(candidates);
+    }
     crate::journal_links::Recordings::default().attach(
         journal_root,
         &mut response,

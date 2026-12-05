@@ -711,7 +711,7 @@ mod tests {
         // An attributed one.
         fs::write(
             dir.join("talents/speaker_labels.json"),
-            json!({"labels":[{"sentence_id":2,"speaker":"owner","method":"owner_centroid"}]})
+            json!({"labels":[{"sentence_id":2,"speaker":"owner","method":"owner_centroid","confidence":"high","attribution_policy":2}]})
                 .to_string(),
         )
         .unwrap();

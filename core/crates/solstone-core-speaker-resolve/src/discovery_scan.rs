@@ -181,7 +181,9 @@ pub fn discovery_candidates(root: &std::path::Path) -> Result<DiscoveryCandidate
                     })?;
                 let mut attributed = BTreeSet::new();
                 for row in labels {
-                    if row.get("speaker").is_some_and(|value| !value.is_null()) {
+                    if row.get("speaker").is_some_and(|value| !value.is_null())
+                        || row.get("candidate").is_some_and(|value| !value.is_null())
+                    {
                         let sentence_id = row
                             .get("sentence_id")
                             .and_then(Value::as_i64)

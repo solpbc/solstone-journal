@@ -218,8 +218,8 @@
       "why": "invalid day deep link returns an empty 404"
     },
     {
-        "body_bytes": 7732,
-        "body_sha256": "d11741c6e3078a16945571125643775ae1ee02b5d664f0e1e0c6f76aede6fa4a",
+      "body_bytes": 7732,
+      "body_sha256": "d11741c6e3078a16945571125643775ae1ee02b5d664f0e1e0c6f76aede6fa4a",
       "body_sha256_basis": "raw-body",
       "headers": {
         "Cache-Control": "public, max-age=300",
@@ -251,7 +251,9 @@
           "end": "20260731",
           "start": "20260728"
         },
-        "days": {},
+        "days": {
+          "20260731": 1
+        },
         "pending": {}
       },
       "method": "GET",
@@ -294,13 +296,18 @@
         "Content-Type": "application/json"
       },
       "json": {
+        "attribution_states": {
+          "matched": 1,
+          "maybe": 1,
+          "unknown": 0
+        },
         "corrections_window_count": 1,
         "demotions_by_class": {
           "acoustic_margin_declined": {
             "high_statements": 0,
-            "medium_statements": 0,
+            "medium_statements": 1,
             "none_statements": 0,
-            "total_statements": 0
+            "total_statements": 1
           },
           "owner_margin_declined": {
             "high_statements": 0,
@@ -322,19 +329,19 @@
         },
         "quality_window_count": 30,
         "quality_window_days": 30,
-        "quality_window_error_count": 3,
+        "quality_window_error_count": 2,
         "tier_histogram": {
-          "high_statements": 0,
+          "high_statements": 1,
           "margin_declined_statements": 0,
-          "medium_statements": 0,
+          "medium_statements": 1,
           "no_labels_file_segments": 1,
           "skipped_stub_segments": 0,
           "unlabeled_sentence_statements": 0
         },
         "unreadable_files": {
           "speaker_corrections_window_count": 0,
-          "speaker_labels_window_count": 3,
-          "total_window_count": 3
+          "speaker_labels_window_count": 2,
+          "total_window_count": 2
         }
       },
       "method": "GET",
@@ -1000,7 +1007,9 @@
       "json": {
         "segments": [
           {
-            "attribution_needs_review": 0,
+            "attribution_matched": 1,
+            "attribution_maybe": 1,
+            "attribution_needs_review": 1,
             "attribution_non_owner_total": 2,
             "attribution_null": 0,
             "attribution_total": 2,
@@ -1020,6 +1029,8 @@
             "stream_layout": "named"
           },
           {
+            "attribution_matched": 0,
+            "attribution_maybe": 0,
             "attribution_needs_review": 0,
             "attribution_non_owner_total": 0,
             "attribution_null": 0,
@@ -1057,7 +1068,9 @@
       "json": {
         "segments": [
           {
-            "attribution_needs_review": 0,
+            "attribution_matched": 1,
+            "attribution_maybe": 1,
+            "attribution_needs_review": 1,
             "attribution_non_owner_total": 2,
             "attribution_null": 0,
             "attribution_total": 2,
@@ -1097,6 +1110,8 @@
       "json": {
         "segments": [
           {
+            "attribution_matched": 0,
+            "attribution_maybe": 0,
             "attribution_needs_review": 0,
             "attribution_non_owner_total": 0,
             "attribution_null": 0,
@@ -1321,19 +1336,25 @@
             "text": "Good morning."
           },
           {
-            "confidence": "low",
+            "candidate": {
+              "entity_id": "alan_turing",
+              "is_owner": false,
+              "name": "Alan Turing"
+            },
+            "confidence": "medium",
             "duration_s": 2.5,
             "has_embedding": true,
             "id": 2,
             "is_correction": false,
             "is_owner": false,
             "method": "acoustic",
-            "needs_review": false,
+            "needs_review": true,
             "offset": -28795,
             "original_speaker_entity_id": null,
             "original_speaker_name": null,
-            "speaker_entity_id": "alan_turing",
-            "speaker_name": "Alan Turing",
+            "review_revision": "0c716ec1afd9ceb50f0739f9f2fbbf989d1081151dcfd7699e436fdb930de750",
+            "speaker_entity_id": null,
+            "speaker_name": null,
             "text": "The index rebuild finished."
           },
           {
@@ -1356,7 +1377,7 @@
         "source": "mic_audio",
         "summary": {
           "corrections": 0,
-          "needs_review": 1,
+          "needs_review": 2,
           "total": 3
         }
       },

@@ -140,6 +140,48 @@ fn merge(root: &Path, source: &str, target: &str) {
 }
 
 #[test]
+fn a_changed_review_cannot_answer_another_line_or_train_a_voice() {
+    let root = journal();
+    let dir = segment(root.path(), "120000_300", 1);
+    fs::create_dir_all(dir.join("talents")).unwrap();
+    let target = line(&dir, 1);
+    let path = dir.join("talents/speaker_labels.json");
+    let label = json!({"sentence_id":1,"speaker":null,"candidate":"ada","confidence":"medium","method":"acoustic"});
+    fs::write(&path, json!({"labels":[label.clone()]}).to_string()).unwrap();
+    let input = json!({"start":"00:00:01","text":"line 1"});
+    let revision = solstone_core_speaker_id::attribution::review_revision(
+        label.as_object().unwrap(),
+        "audio",
+        &LineFingerprint::of_record(input.as_object().unwrap()),
+    );
+    let save = |person, token| {
+        set_reviewed_line(
+            root.path(),
+            &target,
+            &LineSpeaker::Person("bo".to_owned()),
+            person,
+            token,
+        )
+    };
+    assert_eq!(
+        save("bo", &revision),
+        Err(OwnerLineLabelError::ReviewChanged)
+    );
+    assert_eq!(save("ada", "old"), Err(OwnerLineLabelError::ReviewChanged));
+    assert!(save("ada", &revision).is_ok());
+    assert_eq!(
+        save("ada", &revision),
+        Err(OwnerLineLabelError::ReviewChanged)
+    );
+    let OwnerLineLabels::Present(saved) = read_owner_line_labels(&dir) else {
+        panic!("missing owner answer");
+    };
+    assert_eq!(saved[0].speaker.as_deref(), Some("bo"));
+    let stored: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    assert_eq!(stored["labels"][0], label);
+}
+
+#[test]
 fn entries_round_trip_and_removing_an_absent_line_changes_nothing() {
     let root = journal();
     let segment = segment(root.path(), "120000_300", 3);
@@ -219,7 +261,7 @@ fn assert_set_refused(
 }
 
 #[test]
-fn segments_whose_transcript_views_disagree_on_the_source_are_refused() {
+fn line_writes_require_the_same_exact_source_as_transcript_reads() {
     let root = journal();
     let rows = jsonl(&[json!({"start": "00:00:01", "text": "hi", "sentence_id": 1})]);
     let part = format!("p0001_{HEX}");
@@ -237,8 +279,8 @@ fn segments_whose_transcript_views_disagree_on_the_source_are_refused() {
         &[line(&disagree, 1)],
         &LineSpeaker::Unknown,
         |error| {
-            matches!(error, OwnerLineLabelError::SourceUnsupported { labelled, transcript_page }
-                if labelled.as_deref() == Some("audio") && transcript_page.as_deref() == Some(part.as_str()))
+            matches!(error, OwnerLineLabelError::WrongSource { requested, labelled }
+                if requested == "audio" && labelled == &part)
         },
     );
 

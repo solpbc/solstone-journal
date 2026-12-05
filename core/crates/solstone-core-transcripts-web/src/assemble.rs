@@ -59,6 +59,29 @@ pub(crate) async fn api_read(
     solstone_core_convey_http::owner_read::spawn_blocking_response(
         solstone_core_convey_http::owner_read::OwnerReadRole::TranscriptsRead,
         move || {
+            let voices = solstone_core_talent_runtime::agent_speakers(&journal_root)
+                .map(|speakers| speakers.voices);
+            let candidate_labels = voices.as_ref().map(|voices| {
+                let mut labels = voices
+                    .people
+                    .iter()
+                    .map(|(id, name)| {
+                        (
+                            id.clone(),
+                            solstone_core_window_catalog::tentative_speaker(locale, name, false),
+                        )
+                    })
+                    .collect::<std::collections::BTreeMap<_, _>>();
+                labels.insert(
+                    voices.principal.clone(),
+                    solstone_core_window_catalog::tentative_speaker(
+                        locale,
+                        voices.owner_label(),
+                        true,
+                    ),
+                );
+                labels
+            });
             let sources = Sources {
                 transcripts: query.transcripts.as_deref() == Some("1"),
                 percepts: query.percepts.as_deref() == Some("1"),
@@ -69,8 +92,8 @@ pub(crate) async fn api_read(
                 },
                 // Named as an agent's read names them, through the same voice
                 // gate: an agent is this read's usual reader.
-                voices: solstone_core_talent_runtime::agent_speakers(&journal_root)
-                    .map(|speakers| speakers.voices),
+                voices,
+                candidate_labels,
                 heard_owner: None,
                 // The owner's own page keeps showing their workouts, except on
                 // a day they hid: a workout reads only on the day it started.
@@ -284,7 +307,7 @@ mod tests {
         body["markdown"].as_str().unwrap().to_owned()
     }
 
-    /// The read names speakers as an agent's read does: the owner's lines by
+    /// The owner review names confirmed lines by
     /// recognized voice or the owner's own answer, a person by voice, and
     /// everyone else by number.
     #[tokio::test]
@@ -322,6 +345,7 @@ mod tests {
                 r#"{"start":"00:00:02","speaker":2,"sentence_id":2,"text":"Heard as Mina"}"#,
                 r#"{"start":"00:00:03","speaker":1,"sentence_id":3,"text":"Answered as mine"}"#,
                 r#"{"start":"00:00:04","speaker":2,"sentence_id":4,"text":"Guessed as Mina"}"#,
+                r#"{"start":"00:00:05","speaker":2,"sentence_id":5,"text":"Consider this line"}"#,
                 "",
             ]
             .join("\n"),
@@ -330,10 +354,11 @@ mod tests {
         fs::write(
             segment.join("talents/speaker_labels.json"),
             json!({"labels": [
-                {"sentence_id": 1, "speaker": "olu", "method": "owner_centroid", "confidence": "high", "owner_margin_declined": null},
-                {"sentence_id": 2, "speaker": "mina", "method": "acoustic", "confidence": "high"},
+                {"sentence_id": 1, "speaker": "olu", "method": "owner_centroid", "confidence": "high", "owner_margin_declined": null,"attribution_policy":2},
+                {"sentence_id": 2, "speaker": "mina", "method": "acoustic", "confidence": "high","attribution_policy":2},
                 {"sentence_id": 3, "speaker": "olu", "method": "user_confirmed", "confidence": "high"},
-                {"sentence_id": 4, "speaker": "mina", "method": "contextual", "confidence": "medium"}
+                {"sentence_id": 4, "speaker": "mina", "method": "contextual", "confidence": "medium"},
+                {"sentence_id": 5, "speaker": null, "candidate":"mina", "method": "acoustic", "confidence":"medium"}
             ]})
             .to_string(),
         )
@@ -342,6 +367,10 @@ mod tests {
 
         // No confirmed voiceprint yet: a voice match alone names no owner.
         let markdown = read_markdown(root.path(), uri).await;
+        assert!(
+            markdown.contains("maybe Mina?: Consider this line"),
+            "{markdown}"
+        );
         assert!(markdown.contains("Speaker 1: Heard as mine"), "{markdown}");
         assert!(markdown.contains("Mina: Heard as Mina"), "{markdown}");
         assert!(

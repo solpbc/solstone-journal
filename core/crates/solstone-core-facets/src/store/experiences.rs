@@ -167,6 +167,8 @@ pub struct ExperienceActivitiesMutation {
 /// Output of a `experience_compose` pass applied onto a stored Experience.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct ComposedExperienceUpdate {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub speech_generation: Option<String>,
     pub title: String,
     pub summary: String,
     pub locations: Vec<String>,
@@ -1290,6 +1292,43 @@ pub fn apply_composed_experience(
                 id: exp_id.to_owned(),
             });
         };
+        use solstone_core_transcripts::derived_speech::{RECEIPT, SpeechInputs};
+        let mut receipts = Map::new();
+        if let Some(version) = &composed.speech_generation {
+            let inputs = experience_composition_inputs(root, existing)?;
+            let mut current = SpeechInputs::default();
+            for ((day, _), rows) in inputs {
+                for row in rows {
+                    current.extend(SpeechInputs::for_activity(root, &day, &row));
+                }
+            }
+            if current.version().as_ref() != Some(version) {
+                return Err(ExperienceStoreError::Activity(
+                    super::activity_records::ActivityRecordStoreError::PublicationRefused {
+                        detail: "speaker evidence changed during experience composition".to_owned(),
+                    },
+                ));
+            }
+            if current.voice_bearing() {
+                for (key, value) in [
+                    ("title", json!(composed.title.trim())),
+                    ("summary", json!(composed.summary.trim())),
+                    ("locations", json!(composed.locations)),
+                    ("entity_refs", json!(composed.entity_refs)),
+                ] {
+                    receipts.insert(
+                        key.into(),
+                        Value::String(SpeechInputs::receipt(version, &value)),
+                    );
+                }
+                for moment in &composed.moments {
+                    receipts.insert(
+                        format!("moment/{}", moment.id),
+                        Value::String(SpeechInputs::receipt(version, &json!(moment.summary))),
+                    );
+                }
+            }
+        }
         let prior = ExperienceWordsSnapshot::from_record(existing);
         let prev_moments = existing.moments.clone();
         let prev_media: BTreeSet<String> = existing
@@ -1400,6 +1439,11 @@ pub fn apply_composed_experience(
             "actor": "experience_compose",
             "fields": ["title", "summary", "locations", "entity_refs", "moments"]
         }));
+        if !receipts.is_empty()
+            && let Some(last) = existing.edits.last_mut()
+        {
+            last[RECEIPT] = Value::Object(receipts);
+        }
         let out = existing.clone();
         Ok((rows, true, out))
     })
@@ -2271,6 +2315,7 @@ mod tests {
             "20260304",
             &created.id,
             ComposedExperienceUpdate {
+                speech_generation: None,
                 title: "Model replacement title".to_owned(),
                 summary: "Alex had dinner and took notes.".to_owned(),
                 locations: vec!["Downtown".to_owned()],

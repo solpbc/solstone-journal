@@ -4012,7 +4012,7 @@
     }
 
     function speakerChipModel(item) {
-      const label = item.speaker_label || null;
+      const label = item.speaker_label || item.speaker_candidate || null;
       // A line carrying the owner's own answer shows that answer, marked as theirs.
       if (item.owner_line_label) {
         const named = item.owner_line_label.speaker && label;
@@ -4046,7 +4046,7 @@
 
       const name = speakerNameForLabel(label);
       const hasMargin = !!(label.owner_margin_declined || label.acoustic_margin_declined);
-      if (hasMargin) {
+      if (item.speaker_candidate || hasMargin) {
         return {
           text: label.is_owner
             ? window.JournalI18n.render('journal.window.transcripts.speaker.chip.maybe.owner')
@@ -4125,7 +4125,7 @@
 
     function voiceChipId(item) {
       const voice = item.speaker_voice;
-      if (item.speaker_label || !voice) return '';
+      if (item.speaker_label || item.speaker_candidate || !voice) return '';
       const id = Number(voice.voice_id);
       return Number.isFinite(id) && id > 0 ? String(id) : '';
     }
@@ -4165,6 +4165,8 @@
           data-sentence-id="${Number.isFinite(sentenceId) ? sentenceId : ''}"
           data-line-words="${escapeHtml(speakerLineWords(item.markdown))}"
           data-speaker-source="${escapeHtml(item.speaker_source || '')}"
+          data-review-candidate="${escapeHtml(item.speaker_candidate?.entity_id || '')}"
+          data-review-revision="${escapeHtml(item.review_revision || '')}"
           data-voice-id="${escapeHtml(voiceId)}"
           data-voice-sentence-count="${escapeHtml(String(item.speaker_voice?.sentence_count || ''))}"
           data-voice-recording-count="${escapeHtml(String(item.speaker_voice?.recording_count || ''))}"
@@ -4174,7 +4176,7 @@
           data-teach="${!unavailableReason && !ownerSet ? '1' : ''}"
           aria-haspopup="dialog"
           aria-expanded="false"
-          aria-label="${escapeHtml(actionLabel)}"
+          aria-label="${escapeHtml(item.speaker_candidate ? model.text + ', ' + actionLabel : actionLabel)}"
         >
           ${renderSpeakerChipInner(model)}
         </button>
@@ -4725,7 +4727,12 @@
         source: trigger.dataset.speakerSource || '',
         sentence_id: Number(trigger.dataset.sentenceId)
       };
+      if (trigger.dataset.streamLayout) body.stream_layout = trigger.dataset.streamLayout;
       if (!remove) {
+        if (trigger.dataset.reviewCandidate) {
+          body.expected_candidate = trigger.dataset.reviewCandidate;
+          body.expected_revision = trigger.dataset.reviewRevision;
+        }
         body.speaker = target.kind === 'person' ? { kind: 'person', id: target.entityId } : { kind: target.kind };
       }
       trigger.disabled = true;

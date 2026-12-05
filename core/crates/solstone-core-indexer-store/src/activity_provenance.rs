@@ -23,7 +23,8 @@ pub(crate) const CREATE_ACTIVITY_PROVENANCE: &str = "\
 CREATE TABLE IF NOT EXISTS activity_provenance(
 rowid INTEGER PRIMARY KEY,
 digest BLOB NOT NULL,
-hidden INTEGER NOT NULL CHECK (hidden IN (0, 1))
+hidden INTEGER NOT NULL CHECK (hidden IN (0, 1)),
+needs_speech_check INTEGER DEFAULT NULL CHECK (needs_speech_check IN (0, 1))
 )";
 
 pub(crate) const CREATE_ACTIVITY_MEMBERSHIP: &str = "\
@@ -90,11 +91,20 @@ pub(crate) fn record_activity_provenance(
     conn: &Connection,
     rowid: i64,
     digest: &[u8; 32],
-    hidden: bool,
+    source: Option<&JsonObject>,
 ) -> Result<(), StoreError> {
+    let needs_speech_check = source.is_none_or(|row| {
+        !solstone_core_format::content::is_body_record(row)
+            && !solstone_core_format::content::is_strava_reading(row)
+            && (row.contains_key("_speech_inputs")
+                || row
+                    .get("segments")
+                    .and_then(serde_json::Value::as_array)
+                    .is_some_and(|segments| !segments.is_empty()))
+    });
     conn.execute(
-        "INSERT INTO activity_provenance(rowid, digest, hidden) VALUES (?, ?, ?)",
-        params![rowid, digest.as_slice(), i64::from(hidden)],
+        "INSERT INTO activity_provenance(rowid, digest, hidden, needs_speech_check) VALUES (?, ?, ?, ?)",
+        params![rowid, digest.as_slice(), hidden_flag(source), needs_speech_check],
     )?;
     Ok(())
 }
@@ -124,6 +134,7 @@ pub(crate) fn delete_activity_provenance(
 /// failure.
 pub(crate) fn activity_source_current(
     conn: &Connection,
+    journal: &Path,
     rel: &str,
     path: &Path,
     hide: &FileHide,
@@ -136,6 +147,23 @@ pub(crate) fn activity_source_current(
         return Ok(false);
     }
     let digest = digest_bytes(text.as_bytes());
+    let projected = solstone_core_indexer::activity_speech::projected_activity(journal, rel, &text);
+    if projected.is_some() || text.contains("\"_speech_inputs\"") {
+        let wanted = produce_chunks(Family::Activity, rel, projected.as_deref().unwrap_or(&text))
+            .chunks
+            .into_iter()
+            .enumerate()
+            .filter(|(_, c)| hide.keeps(Family::Activity, c))
+            .map(|(idx, c)| (idx as i64, c.content.trim().to_owned()))
+            .collect::<Vec<_>>();
+        let mut statement = conn.prepare_cached("SELECT chunks.idx, chunks.content FROM chunk_sources s JOIN chunks ON chunks.rowid=s.rowid WHERE s.path=? ORDER BY chunks.idx")?;
+        let stored = statement
+            .query_map([rel], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))?
+            .collect::<Result<Vec<_>, _>>()?;
+        if wanted != stored {
+            return Ok(false);
+        }
+    }
     let chunk_count: i64 = conn.query_row(CHUNK_COUNT_FOR_PATH, [rel], |row| row.get(0))?;
     if chunk_count == 0 {
         return Ok(!activity_file_has_chunk(rel, &text, hide));

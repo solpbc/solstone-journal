@@ -11,6 +11,7 @@ mod observation;
 pub mod registry;
 mod screen;
 mod speaker;
+pub use speaker::current_spoke_with_edges;
 
 use std::fmt;
 use std::fs;
@@ -278,6 +279,14 @@ pub fn extract_file_edges(
                     !solstone_core_segment::record_names_gone_segment(journal, &context.day, entry)
                 });
             }
+            for entry in &mut entries {
+                solstone_core_transcripts::derived_speech::SpeechInputs::for_activity(
+                    journal,
+                    &context.day,
+                    entry,
+                )
+                .project_activity(entry);
+            }
             activity::extract_activity_edges(&entries, &context)?
         }
         EdgeSourceKind::Observation => {
@@ -301,7 +310,19 @@ pub fn extract_file_edges(
             document::extract_document_edges(&payload, &context, resolver)?
         }
         EdgeSourceKind::Speaker => {
-            let payload = read_json_object(path, "speaker labels")?;
+            let mut payload = read_json_object(path, "speaker labels")?;
+            if let Some(dir) = path.parent().and_then(Path::parent) {
+                let source = solstone_core_transcripts::labelled_audio_source(dir);
+                let view = solstone_core_transcripts::load_who_spoke(
+                    dir,
+                    source.as_deref(),
+                    Some(4 * 1024 * 1024),
+                );
+                payload.insert(
+                    "labels".into(),
+                    Value::Array(view.rows.into_iter().map(Value::Object).collect()),
+                );
+            }
             let extracted = speaker::extract_speaker_edges(&payload, &context, journal, resolver)?;
             warnings = extracted.warnings;
             extracted.rows
@@ -1860,18 +1881,30 @@ mod tests {
             "speaker_blocked",
             json!({"name":"Speaker Blocked","type":"Person","blocked":true}),
         );
+        seed_entity_value(
+            &root,
+            "candidate",
+            json!({"name":"Carol Candidate","type":"Person"}),
+        );
+        write_jsonl(
+            &root,
+            "chronicle/20260430/default/120000_300/audio.jsonl",
+            &[json!({"start":"00:00:00","text":"Hello"})],
+        );
         let rel = "20260430/default/120000_300/talents/speaker_labels.json";
         write_json(
             &root,
             &format!("chronicle/{rel}"),
             json!({"labels":[
-                {"speaker":"speaker_b","sentence_id":0},
-                {"speaker":"speaker_a","sentence_id":0},
-                {"speaker":"speaker_tool","sentence_id":0},
-                {"speaker":"speaker_2","sentence_id":0},
-                {"speaker":"speaker_blocked","sentence_id":0},
-                {"speaker":"","sentence_id":0},
-                {"speaker":123,"sentence_id":0}
+                {"method":"user_assigned","confidence":"high","speaker":"speaker_b","sentence_id":1},
+                {"method":"user_assigned","confidence":"high","speaker":"speaker_a","sentence_id":2},
+                {"method":"user_assigned","confidence":"high","speaker":"speaker_tool","sentence_id":3},
+                {"method":"user_assigned","confidence":"high","speaker":"speaker_2","sentence_id":4},
+                {"method":"user_assigned","confidence":"high","speaker":"speaker_blocked","sentence_id":5},
+                {"method":"acoustic","confidence":"medium","speaker":"candidate","sentence_id":6},
+                {"method":"acoustic","confidence":"medium","speaker":null,"candidate":"candidate","sentence_id":7},
+                {"method":"user_assigned","confidence":"high","speaker":"","sentence_id":8},
+                {"speaker":123,"sentence_id":9}
             ]}),
         );
 
@@ -1889,6 +1922,10 @@ mod tests {
         assert_eq!(row.source, "speaker");
         assert_eq!(row.directed, 0);
         assert_eq!(row.ts, EdgeValue::Int(1_777_550_400_000));
+        assert_eq!(
+            current_spoke_with_edges(&root, rel, &mut EdgeResolver::new(&root)).unwrap(),
+            extracted.rows
+        );
         fs::remove_dir_all(root).expect("cleanup speaker spoke root");
     }
 
@@ -1916,8 +1953,8 @@ mod tests {
             &root,
             &format!("chronicle/{rel}"),
             json!({"labels":[
-                {"speaker":"edge_speaker","sentence_id":1},
-                {"speaker":"edge_speaker","sentence_id":2}
+                {"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":1},
+                {"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":2}
             ]}),
         );
         write_jsonl(
@@ -1974,7 +2011,7 @@ mod tests {
         write_json(
             &root,
             &format!("chronicle/{unresolved_rel}"),
-            json!({"labels":[{"speaker":"edge_speaker","sentence_id":1}]}),
+            json!({"labels":[{"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":1}]}),
         );
         let mut resolver = EdgeResolver::new(&root);
         resolver.begin_file();
@@ -1998,7 +2035,7 @@ mod tests {
         write_json(
             &root,
             &format!("chronicle/{missing_rel}"),
-            json!({"labels":[{"speaker":"edge_speaker","sentence_id":1}]}),
+            json!({"labels":[{"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":1}]}),
         );
         let missing_npz = root
             .join("chronicle")
@@ -2025,7 +2062,7 @@ mod tests {
         write_json(
             &root,
             &format!("chronicle/{precedence_rel}"),
-            json!({"labels":[{"speaker":"edge_speaker","sentence_id":1}]}),
+            json!({"labels":[{"method":"user_assigned","confidence":"high","speaker":"edge_speaker","sentence_id":1}]}),
         );
         write_jsonl(
             &root,

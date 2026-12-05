@@ -32,6 +32,7 @@ pub(crate) const EDGE_EXTRACTOR_VERSION: i64 = 1;
 
 const EXTRACTOR_PATH: &str = "edges:extractor";
 const TIMEZONE_PATH: &str = "edges:timezone";
+const SPEAKER_TIERS_PATH: &str = "edges:speaker-tiers";
 const SPEAKERS_PATH: &str = "edges:speakers";
 const CANDIDATES_PREFIX: &str = "edges:candidates:";
 const SPEAKER_LABELS_SUFFIX: &str = "/talents/speaker_labels.json";
@@ -110,6 +111,22 @@ pub(crate) fn invalidate_edges(
         report.marked += mark_where(&tx, "1", &[])?;
         set_marker(&tx, EXTRACTOR_PATH, EDGE_EXTRACTOR_VERSION)?;
         set_marker(&tx, TIMEZONE_PATH, timezone)?;
+        crate::db::admit_scan_journal(checkpoint)?;
+        tx.commit()?;
+    }
+
+    // Retire old identity edges before the bounded refresh. A missing or
+    // unreadable source cannot keep a formerly tentative name in a query.
+    if !known.contains_key(SPEAKER_TIERS_PATH) {
+        let tx = conn.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        let suffix = format!("%{SPEAKER_LABELS_SUFFIX}");
+        tx.execute("DELETE FROM edges WHERE path LIKE ?", [&suffix])?;
+        report.marked += mark_where(&tx, "path LIKE ?", &[&suffix])?;
+        // These sources can also carry generated names from the same recording.
+        // Restrict the queue to facet/day files on days with voice sidecars.
+        let affected = "path GLOB 'facets/*/activities/????????.jsonl' AND substr(path,-14,8) IN (SELECT substr(path,1,8) FROM edge_files WHERE path LIKE '%/talents/speaker_labels.json')";
+        report.marked += mark_where(&tx, affected, &[])?;
+        set_marker(&tx, SPEAKER_TIERS_PATH, 1)?;
         crate::db::admit_scan_journal(checkpoint)?;
         tx.commit()?;
     }

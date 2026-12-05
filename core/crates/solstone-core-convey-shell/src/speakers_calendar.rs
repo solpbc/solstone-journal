@@ -210,7 +210,7 @@ pub async fn segments(
             .map(|mut segment| {
                 add_attribution_counts(
                     &mut segment.payload,
-                    load_speaker_labels(&segment.path).as_ref(),
+                    effective_speaker_labels(&segment.path, None).as_ref(),
                     principal_id.as_deref(),
                     &admitted_speaker_ids,
                 );
@@ -298,7 +298,7 @@ fn speaker_grid_counts(root: &Path) -> Result<(DayCounts, DayCounts), CatalogBui
             }
             activity_count += 1;
             if segment_has_speaker_review(
-                load_speaker_labels(&segment.path).as_ref(),
+                effective_speaker_labels(&segment.path, None).as_ref(),
                 &admitted_speaker_ids,
             ) {
                 needs_review_count += 1;
@@ -428,7 +428,10 @@ pub(crate) fn audio_embedding_sources(path: &Path) -> Vec<String> {
                 return None;
             }
             let stem = path.file_stem()?.to_str()?;
-            if stem != "audio" && !stem.ends_with("_audio") {
+            if stem != "audio"
+                && !stem.ends_with("_audio")
+                && !solstone_core_format::audio_archive::is_audio_archive_part_stem(stem)
+            {
                 return None;
             }
             path.is_file().then(|| stem.to_owned())
@@ -450,6 +453,39 @@ pub(crate) fn load_segment_speakers(path: &Path) -> Vec<String> {
 
 pub(crate) fn load_speaker_labels(path: &Path) -> Option<Value> {
     read_json(&path.join("talents/speaker_labels.json"))
+}
+
+/// Resolve the same source and owner answers the transcript page shows. Keep
+/// unresolvable machine rows anonymous, so counts include the source's lines.
+pub(crate) fn effective_speaker_labels(path: &Path, requested: Option<&str>) -> Option<Value> {
+    let (source, _) = solstone_core_transcripts::speaker_label_source(path);
+    let who = solstone_core_transcripts::load_who_spoke(path, source.as_deref(), None);
+    if !who.present() {
+        return None;
+    }
+    let raw = load_speaker_labels(path);
+    if who.labels == solstone_core_transcripts::JournalLabels::Damaged && who.rows.is_empty() {
+        // A present empty document and a wholly unreadable file have distinct
+        // review states. Neither carries an admissible identity.
+        return raw.map(|_| json!({}));
+    }
+    let mut payload = raw.unwrap_or_else(|| json!({}));
+    let rows = if source.is_some()
+        && requested.is_none_or(|requested| Some(requested) == source.as_deref())
+        && who.owner_unreadable.is_none()
+    {
+        who.rows.into_iter().map(Value::Object).collect()
+    } else {
+        payload
+            .get("labels")
+            .and_then(Value::as_array)
+            .into_iter()
+            .flatten()
+            .map(|row| json!({"sentence_id":row.get("sentence_id")}))
+            .collect()
+    };
+    payload["labels"] = Value::Array(rows);
+    Some(payload)
 }
 
 fn read_json(path: &Path) -> Option<Value> {
@@ -480,6 +516,12 @@ pub(crate) fn speaker_sentence_needs_review(
     admitted_speaker_ids: &BTreeSet<String>,
 ) -> bool {
     match label.filter(|label| value_truthy(label)) {
+        Some(label)
+            if label.get("method").and_then(Value::as_str) == Some("user_labeled")
+                && label.get("speaker") == Some(&Value::Null) =>
+        {
+            false
+        }
         Some(label) => {
             label.get("confidence").and_then(Value::as_str) == Some("medium")
                 || !label_has_admitted_speaker(label, admitted_speaker_ids)
@@ -505,12 +547,12 @@ fn segment_has_speaker(
     admitted_speaker_ids: &BTreeSet<String>,
 ) -> bool {
     admitted_speaker_ids.contains(speaker)
-        && load_speaker_labels(path)
+        && effective_speaker_labels(path, None)
             .and_then(|labels| labels.get("labels").and_then(Value::as_array).cloned())
             .is_some_and(|labels| {
-                labels
-                    .iter()
-                    .any(|label| label.get("speaker").and_then(Value::as_str) == Some(speaker))
+                labels.iter().any(|label| {
+                    solstone_core_speaker_id::attribution::matched_speaker(label) == Some(speaker)
+                })
             })
 }
 
@@ -526,9 +568,8 @@ pub(crate) fn label_has_admitted_speaker(
     label: &Value,
     admitted_speaker_ids: &BTreeSet<String>,
 ) -> bool {
-    label
-        .get("speaker")
-        .and_then(Value::as_str)
+    solstone_core_speaker_id::attribution::matched_speaker(label)
+        .or_else(|| solstone_core_speaker_id::attribution::candidate_speaker(label))
         .is_some_and(|entity_id| !entity_id.is_empty() && admitted_speaker_ids.contains(entity_id))
 }
 
@@ -593,8 +634,8 @@ fn add_attribution_counts(
     let owner_count = labels
         .iter()
         .filter(|label| {
-            label.get("speaker").is_some_and(value_truthy)
-                && label.get("speaker").and_then(Value::as_str) == principal_id
+            principal_id.is_some()
+                && solstone_core_speaker_id::attribution::matched_speaker(label) == principal_id
         })
         .count();
     let object = payload
@@ -604,6 +645,18 @@ fn add_attribution_counts(
     object.insert(
         "attribution_needs_review".to_owned(),
         json!(attribution_needs_review),
+    );
+    let maybe = labels
+        .iter()
+        .filter(|label| {
+            solstone_core_speaker_id::attribution::candidate_speaker(label)
+                .is_some_and(|id| admitted_speaker_ids.contains(id))
+        })
+        .count();
+    object.insert("attribution_maybe".to_owned(), json!(maybe));
+    object.insert(
+        "attribution_matched".to_owned(),
+        json!(attribution_total - maybe - attribution_null),
     );
     object.insert("attribution_null".to_owned(), json!(attribution_null));
     object.insert(
@@ -620,6 +673,8 @@ fn add_zero_attribution_counts(payload: &mut Value) {
         "attribution_total",
         "attribution_needs_review",
         "attribution_null",
+        "attribution_matched",
+        "attribution_maybe",
         "attribution_non_owner_total",
     ] {
         object.insert(key.to_owned(), json!(0));
@@ -688,8 +743,8 @@ mod tests {
     fn invalid_speakers_are_unassigned_for_review_and_attribution_counts() {
         let admitted = BTreeSet::from(["person".to_owned()]);
         let labels = json!({"labels":[
-            {"speaker":"person","confidence":"high"},
-            {"speaker":"tool","confidence":"high"}
+            {"speaker":"person","confidence":"high","method":"acoustic","attribution_policy":2},
+            {"speaker":"tool","confidence":"high","method":"acoustic","attribution_policy":2}
         ]});
         assert!(!speaker_sentence_needs_review(
             Some(&labels["labels"][0]),

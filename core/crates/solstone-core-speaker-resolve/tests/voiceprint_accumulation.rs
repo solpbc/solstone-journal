@@ -108,7 +108,24 @@ fn request(
     entities: Vec<&str>,
 ) -> AccumulationRequest {
     let dir = t.path().join("chronicle/20260808/main/120000_300");
-    let _ = fs::create_dir_all(&dir);
+    fs::create_dir_all(dir.join("talents")).unwrap();
+    let rows = labels
+        .iter()
+        .map(|line| {
+            json!({
+                "sentence_id":line.sentence_id,"speaker":line.speaker,"confidence":line.confidence,
+                "method":line.method,"attribution_policy":2
+            })
+        })
+        .collect::<Vec<_>>();
+    fs::write(
+        dir.join("talents/speaker_labels.json"),
+        json!({
+            "source":"transcript","attribution_policy":2,"labels":rows
+        })
+        .to_string(),
+    )
+    .unwrap();
     AccumulationRequest {
         journal_root: t.path().to_path_buf(),
         day: "20260808".into(),
@@ -176,14 +193,14 @@ fn ac3_absent_owner_centroid_writes_nothing_with_a_specific_outcome() {
 fn invalid_owner_identity_writes_nothing_with_a_distinct_outcome() {
     let t = TempDir::new();
     entity(&t, "alice", "Person", false);
-    let before = content_snapshot(t.path());
-    let result = accumulate_voiceprints(&request(
+    let input = request(
         &t,
         vec![label(1, "alice")],
         vec![embedding(1, vector(0.0, 1.0))],
         vec!["alice"],
-    ))
-    .unwrap();
+    );
+    let before = content_snapshot(t.path());
+    let result = accumulate_voiceprints(&input).unwrap();
     assert!(matches!(
         result,
         AccumulationOutcome::IdentityInvalid { .. }
@@ -468,7 +485,8 @@ fn accumulation_deduplicates_canonical_keys_in_mixed_metadata_archives() {
         );
         req.stream_layout = SegmentLayout::Direct;
         req.stream = "_default".into();
-        fs::create_dir_all(t.path().join("chronicle/20260808/120000_300")).unwrap();
+        let day = t.path().join("chronicle/20260808");
+        fs::rename(day.join("main/120000_300"), day.join("120000_300")).unwrap();
         let outcome = accumulate_voiceprints(&req).unwrap();
         assert_eq!(
             skip(&outcome, AccumulationSkipReason::ExistingVoiceprint),
@@ -608,4 +626,38 @@ fn outlier_gate_still_refuses_a_true_outlier_among_current_rows() {
     ))
     .unwrap();
     assert_eq!(skip(&result, AccumulationSkipReason::Outlier), 1);
+}
+
+#[test]
+fn a_native_high_request_cannot_enroll_an_absent_or_tentative_saved_line() {
+    let t = TempDir::new();
+    owner(&t);
+    entity(&t, "alice", "Person", false);
+    let input = request(
+        &t,
+        vec![label(1, "alice")],
+        vec![embedding(1, vector(0., 1.))],
+        vec!["alice"],
+    );
+    let path = t
+        .path()
+        .join("chronicle/20260808/main/120000_300/talents/speaker_labels.json");
+    fs::remove_file(&path).unwrap();
+    assert_eq!(
+        skip(
+            &accumulate_voiceprints(&input).unwrap(),
+            AccumulationSkipReason::LowConfidence
+        ),
+        1
+    );
+    fs::write(path,json!({"source":"transcript","attribution_policy":2,"labels":[
+        {"sentence_id":1,"speaker":null,"candidate":"alice","confidence":"medium","method":"acoustic","attribution_policy":2}
+    ]}).to_string()).unwrap();
+    assert_eq!(
+        skip(
+            &accumulate_voiceprints(&input).unwrap(),
+            AccumulationSkipReason::LowConfidence
+        ),
+        1
+    );
 }

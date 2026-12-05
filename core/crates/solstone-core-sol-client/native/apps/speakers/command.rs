@@ -296,7 +296,11 @@ pub fn attribute_segment(ctx: CommandContext<'_>) -> CommandOutput {
 
 #[must_use]
 pub fn correct(ctx: CommandContext<'_>) -> CommandOutput {
-    let value_options = &[("--stream-layout", None)];
+    let value_options = &[
+        ("--stream-layout", None),
+        ("--expected-candidate", None),
+        ("--expected-revision", None),
+    ];
     let locale = locale_for_options(ctx, value_options);
     let parsed = match parse_args(
         locale,
@@ -371,6 +375,8 @@ pub fn correct(ctx: CommandContext<'_>) -> CommandOutput {
             "source": source,
             "sentence_id": sentence_id,
             "new_speaker": new_speaker,
+            "expected_candidate": parsed.value("--expected-candidate"),
+            "expected_revision": parsed.value("--expected-revision"),
         })),
     ) {
         Ok(result) => result,

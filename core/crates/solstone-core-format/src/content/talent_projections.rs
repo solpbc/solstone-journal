@@ -52,6 +52,24 @@ pub fn iter_talent_text_projections_for_locale(
     stem_filter: Option<&dyn Fn(&str) -> bool>,
     locale: &str,
 ) -> io::Result<Vec<TalentTextProjection>> {
+    project_talent_text(
+        talents_dir,
+        talents_dir_rel,
+        stem_filter,
+        locale,
+        |_, _, _| true,
+    )
+}
+
+/// Pass each original through the caller's evidence projection before rendering
+/// it. A Markdown fallback has no structured fields to narrow.
+pub fn project_talent_text(
+    talents_dir: &Path,
+    talents_dir_rel: &str,
+    stem_filter: Option<&dyn Fn(&str) -> bool>,
+    locale: &str,
+    mut admit: impl FnMut(&str, super::Family, &mut [super::JsonObject]) -> bool,
+) -> io::Result<Vec<TalentTextProjection>> {
     if !talents_dir.is_dir() {
         return Ok(Vec::new());
     }
@@ -82,7 +100,10 @@ pub fn iter_talent_text_projections_for_locale(
                 resolve_content_shape(&json_path, &classifier_rel)
         {
             let text = fs::read_to_string(&json_path)?;
-            let records = parse_records_for_family(family, &text);
+            let mut records = parse_records_for_family(family, &text);
+            if !admit(stem, family, &mut records) {
+                continue;
+            }
             let produced =
                 produce_chunks_by_shape_for_locale(family, Some(&classifier_rel), &records, locale);
             let text = produced
@@ -107,7 +128,7 @@ pub fn iter_talent_text_projections_for_locale(
         }
 
         let md_path = talents_dir.join(format!("{key}.md"));
-        if md_path.is_file() {
+        if md_path.is_file() && admit(stem, super::Family::Markdown, &mut []) {
             let text = fs::read_to_string(&md_path)?.trim().to_string();
             if !text.is_empty() {
                 projections.push(TalentTextProjection {

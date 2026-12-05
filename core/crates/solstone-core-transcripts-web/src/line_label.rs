@@ -96,10 +96,34 @@ fn target(
             ),
         ));
     };
+    let segment_dir = if let Some(layout) = body.get("stream_layout") {
+        use solstone_core_speaker_resolve::segment_catalog::{
+            SegmentLookup, decode_stream_layout_value, lookup_segment,
+        };
+        match lookup_segment(
+            root,
+            &day,
+            &stream,
+            &key,
+            decode_stream_layout_value(Some(layout)),
+        ) {
+            SegmentLookup::Present(dir) => dir,
+            _ => {
+                return Err(invalid(
+                    locale,
+                    text(
+                        locale,
+                        "journal.window.transcripts.response.detail.day.stream.and.segment.name.one",
+                    ),
+                ));
+            }
+        }
+    } else {
+        root.join("chronicle")
+            .join(crate::segment_media::segment_rel(&day, &stream, &key))
+    };
     let line = OwnerLine {
-        segment_dir: root
-            .join("chronicle")
-            .join(crate::segment_media::segment_rel(&day, &stream, &key)),
+        segment_dir,
         source: source.to_owned(),
         sentence_id,
     };
@@ -125,6 +149,14 @@ fn invalid(locale: &str, detail: String) -> Response {
 }
 
 fn store_refused(locale: &str, error: &OwnerLineLabelError) -> Response {
+    if matches!(error, OwnerLineLabelError::ReviewChanged) {
+        return legacy_error_response(
+            error.reason_code(),
+            error.render_in(locale),
+            text(locale, "journal.window.chrome.reload.hint"),
+            StatusCode::CONFLICT,
+        );
+    }
     let status = match error {
         OwnerLineLabelError::NoLines => StatusCode::BAD_REQUEST,
         OwnerLineLabelError::Lock(_) | OwnerLineLabelError::MergeRecoveryPending => {
@@ -208,6 +240,35 @@ pub(crate) async fn set_line_label(
             StatusCode::BAD_REQUEST,
         );
     };
+    if target.body.contains_key("expected_candidate")
+        || target.body.contains_key("expected_revision")
+    {
+        let (Some(candidate), Some(revision)) = (
+            target
+                .body
+                .get("expected_candidate")
+                .and_then(Value::as_str),
+            target.body.get("expected_revision").and_then(Value::as_str),
+        ) else {
+            return invalid(
+                locale,
+                text(
+                    locale,
+                    "journal.window.transcripts.response.detail.source.and.sentence.id.name.the",
+                ),
+            );
+        };
+        return match solstone_core_speaker_resolve::owner_line_labels::set_reviewed_line(
+            root,
+            &target.line,
+            &speaker,
+            candidate,
+            revision,
+        ) {
+            Ok(_) => Json(serde_json::json!({"ok":true,"asked":false})).into_response(),
+            Err(error) => store_refused(locale, &error),
+        };
+    }
     match set_owner_line_labels(root, std::slice::from_ref(&target.line), &speaker) {
         Ok(_) => Json(think_again(root, &target)).into_response(),
         Err(error) => store_refused(locale, &error),

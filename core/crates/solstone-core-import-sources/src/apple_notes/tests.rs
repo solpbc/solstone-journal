@@ -80,6 +80,14 @@ fn plans_dedups_edits_images_and_cross_mac_reimports() {
     let tmp = TempDir::new().unwrap();
     let zone = TimeZone::UTC;
     let today = date(2026, 12, 1);
+    // Preview uses the real clock; planning below uses the fixed test day.
+    let future_day = jiff::Timestamp::now()
+        .to_zoned_datetime(zone.clone())
+        .date()
+        .max(today)
+        .checked_add(jiff::Span::new().days(7))
+        .unwrap();
+    let future_time = format!("{future_day}T10:00:00Z");
 
     let archive_v1 = tmp.path().join("notes-v1.zip");
     let manifest_v1 = json!({
@@ -105,8 +113,8 @@ fn plans_dedups_edits_images_and_cross_mac_reimports() {
                 "account": "iCloud",
                 "folder": ["Notes"],
                 "title": "Future Note",
-                "created_at": "2099-12-05T10:00:00Z",
-                "modified_at": "2099-12-05T10:00:00Z",
+                "created_at": future_time,
+                "modified_at": future_time,
                 "body_path": "notes/p11.md",
                 "images": []
             }
