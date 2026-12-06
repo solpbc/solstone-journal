@@ -1417,6 +1417,34 @@ fn a_relabel_seeds_what_it_changed_and_retires_the_rest_unrun() {
 }
 
 #[test]
+fn a_relabel_whose_speech_view_cannot_be_read_runs_nothing() {
+    let root = journal();
+    let day = days_ago(30);
+    let asked = activity(root.path(), &day, "reading_090000_300", "090000_300");
+    ran(root.path(), &day, &asked, true);
+    // Who spoke can't be read: a folder where the owner's answers belong.
+    let answers = root
+        .path()
+        .join("chronicle")
+        .join(&day)
+        .join("notes/090000_300/talents/owner_line_labels.json");
+    std::fs::create_dir_all(&answers).unwrap();
+    let record =
+        solstone_core_facets::get_activity_record(root.path(), "work", &day, &asked.activity)
+            .unwrap()
+            .unwrap();
+    assert!(
+        crate::segment::current_speech_view(&day_context(root.path(), &day), &day, &record)
+            .is_err()
+    );
+    relabel(root.path(), &day, "090000_300");
+    let queue = queue(root.path());
+    plan(root.path(), &queue);
+    assert!(!work_record(root.path(), &day, &asked).exists());
+    assert!(asks(root.path()).is_empty());
+}
+
+#[test]
 fn a_correction_runs_below_the_owners_work_and_above_backlog_newest_day_first() {
     let root = journal();
     let (newer_day, older_day, owner_day, recent_day) =

@@ -57,8 +57,8 @@ pub(crate) fn enqueue(
 /// Whether a relabel has anything to correct in an activity: its talents
 /// ran before, and the speech view they read may not be the one it has now.
 /// An activity whose talents never ran is not one a relabel starts. One that
-/// ran before views were kept, or whose view can't be read now, may have
-/// changed, so it runs.
+/// ran before views were kept may have changed, so it runs. One whose view
+/// can't be read now does not: its talents would read no names either.
 pub(crate) fn relabel_changed(context: &ThinkContext, activity_id: &str, facet: &str) -> bool {
     let Some(provenance) =
         crate::segment::read_activity_provenance(context, &context.day, facet, activity_id)
@@ -72,10 +72,10 @@ pub(crate) fn relabel_changed(context: &ThinkContext, activity_id: &str, facet: 
     else {
         return true;
     };
-    !matches!(
-        crate::segment::current_speech_view(context, &context.day, &record),
-        Ok(Some(current)) if current == stored
-    )
+    match crate::segment::current_speech_view(context, &context.day, &record) {
+        Ok(current) => current.as_deref() != Some(stored),
+        Err(_) => false,
+    }
 }
 
 /// How seeding an owner-asked activity went.

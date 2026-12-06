@@ -32,8 +32,22 @@ pub fn speech_view(
     activity: &Map<String, Value>,
     voices: &VoiceNames,
 ) -> io::Result<Option<String>> {
-    let recordings = crate::derived_speech::activity_recordings(journal, day, activity)
+    let located = crate::derived_speech::activity_recordings(journal, day, activity)
         .ok_or_else(|| io::Error::other("an activity recording can't be read"))?;
+    if located.is_empty() {
+        return Ok(None);
+    }
+    // Each key reads the one recording the talent transcript reads for it,
+    // even where a record naming no stream finds the key in several streams.
+    let stream = activity.get("stream").and_then(Value::as_str);
+    let recordings = activity
+        .get("segments")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter_map(Value::as_str)
+        .filter_map(|key| crate::find_segment(journal, day, key, stream))
+        .map(|segment| segment.path);
     let mut digest = Sha256::new();
     digest.update(b"speech-view-v1\0");
     let mut speech = false;
@@ -155,6 +169,30 @@ mod tests {
             encode_owner_line_labels(&[entry]),
         )
         .unwrap();
+    }
+
+    #[test]
+    fn a_key_in_two_streams_reads_only_the_recording_the_transcript_reads() {
+        let root = tempfile::tempdir().unwrap();
+        let read = recording(root.path());
+        let other = root.path().join("chronicle").join(DAY).join("zz").join(KEY);
+        fs::create_dir_all(other.join("talents")).unwrap();
+        fs::write(other.join("audio.jsonl"), LINES.join("\n") + "\n").unwrap();
+        write_labels(&other, &labels());
+        let mut streamless = meeting();
+        streamless.remove("stream");
+        let view = || speech_view(root.path(), DAY, &streamless, &voices()).unwrap();
+        let before = view();
+        assert!(before.is_some());
+        let reassigned = json!({"labels": [row(1, "pat", "acoustic")]});
+        write_labels(&other, &reassigned);
+        assert_eq!(
+            view(),
+            before,
+            "the transcript never reads the second stream"
+        );
+        write_labels(&read, &reassigned);
+        assert_ne!(view(), before);
     }
 
     #[test]

@@ -590,18 +590,13 @@ pub fn activities_over(
             }
         };
         for record in records {
-            let Some(stream) =
-                solstone_core_segment::effective_activity_stream(journal, day, &record)
-            else {
-                continue;
-            };
             let holds = record
                 .get("segments")
                 .and_then(serde_json::Value::as_array)
                 .into_iter()
                 .flatten()
                 .filter_map(serde_json::Value::as_str)
-                .any(|key| segments.contains(&(stream.to_owned(), key.to_owned())));
+                .any(|key| reads_segment(journal, day, &record, key, segments));
             let Some(id) = record.get("id").and_then(serde_json::Value::as_str) else {
                 continue;
             };
@@ -617,6 +612,40 @@ pub fn activities_over(
     activities.sort();
     activities.dedup();
     Ok(activities)
+}
+
+/// Whether `record` reads `key` from one of `segments`, located the way its
+/// words were made: a record that names its stream reads that stream; one that
+/// names none reads the key directly under the day, failing that every named
+/// stream that holds it. A body record or a Strava reading reads no recording.
+fn reads_segment(
+    journal: &Path,
+    day: &str,
+    record: &serde_json::Map<String, serde_json::Value>,
+    key: &str,
+    segments: &BTreeSet<(String, String)>,
+) -> bool {
+    use solstone_core_journal_io::DEFAULT_STREAM;
+    if let Some(stream) = record
+        .get("stream")
+        .and_then(serde_json::Value::as_str)
+        .filter(|stream| !stream.is_empty())
+    {
+        return segments.contains(&(stream.to_owned(), key.to_owned()));
+    }
+    if solstone_core_format::content::is_body_record(record)
+        || solstone_core_format::content::is_strava_reading(record)
+    {
+        return false;
+    }
+    if solstone_core_segment::segment_live(journal, day, DEFAULT_STREAM, key)
+        || solstone_core_segment::segment_removed(journal, day, DEFAULT_STREAM, key)
+    {
+        return segments.contains(&(DEFAULT_STREAM.to_owned(), key.to_owned()));
+    }
+    segments
+        .iter()
+        .any(|(stream, changed)| changed == key && stream != DEFAULT_STREAM)
 }
 
 /// One segment whose speaker label bytes a committed change rewrote.
@@ -1244,6 +1273,41 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let ask = think_again(root.path(), "20260101", &[asked("work", "a")], true).unwrap();
         assert_eq!(read(root.path()).unwrap()[&ask.id], ask);
+    }
+
+    #[test]
+    fn activities_over_finds_a_record_naming_no_stream_whose_recording_is_in_a_named_stream() {
+        let root = tempfile::tempdir().unwrap();
+        let day = "20260813";
+        solstone_core_facets::create_facet(root.path(), "work", "work", "", "", "", None).unwrap();
+        for dir in ["suze/164425_300", "090000_300_summary"] {
+            std::fs::create_dir_all(root.path().join("chronicle").join(day).join(dir)).unwrap();
+        }
+        for (id, seg) in [("named", "164425_300"), ("direct", "090000_300")] {
+            let row = serde_json::json!({"id": id, "activity": "meeting", "segments": [seg]});
+            let _ = solstone_core_facets::append_activity_record(
+                root.path(),
+                "work",
+                day,
+                row.as_object().unwrap().clone(),
+            )
+            .unwrap();
+        }
+        let over = |stream: &str, key: &str| {
+            activities_over(
+                root.path(),
+                day,
+                &BTreeSet::from([(stream.to_owned(), key.to_owned())]),
+            )
+            .unwrap()
+        };
+        assert_eq!(over("suze", "164425_300"), vec![asked("work", "named")]);
+        // A key under the day reads only from there.
+        assert_eq!(over("suze", "090000_300"), vec![]);
+        assert_eq!(
+            over(solstone_core_journal_io::DEFAULT_STREAM, "090000_300"),
+            vec![asked("work", "direct")]
+        );
     }
 
     #[test]
