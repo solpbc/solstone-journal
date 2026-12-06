@@ -171,7 +171,7 @@ fn config_payload(journal_root: &std::path::Path, config: &Map<String, Value>) -
         .unwrap_or(Value::Null);
     let per_stream = retention.and_then(|values| values.get("per_stream")).and_then(Value::as_object).cloned().unwrap_or_default().into_iter().map(|(name, policy)| {
         let policy = policy.as_object();
-        (name, json!({"raw_media": policy.and_then(|values| values.get("raw_media")).cloned().unwrap_or(json!("keep")), "raw_media_days": policy.and_then(|values| values.get("raw_media_days")).cloned().unwrap_or_else(|| raw_media_days.clone())}))
+        (name, json!({"raw_media": policy.and_then(|values| values.get("raw_media")).cloned().unwrap_or(json!("keep")), "raw_media_days": policy.and_then(|values| values.get("raw_media_days")).cloned().unwrap_or(Value::Null)}))
     }).collect::<Map<_, _>>();
     let logs = retention
         .and_then(|values| values.get("journal_logs"))
@@ -317,7 +317,7 @@ mod tests {
         assert!(config.get("summary").is_none());
         assert_eq!(
             config["retention"]["per_stream"]["phone"]["raw_media_days"],
-            14
+            Value::Null
         );
         fs::write(root.join("chronicle"), "cannot scan").unwrap();
         assert_eq!(
@@ -541,5 +541,112 @@ mod tests {
             None,
         );
         assert!(!w4[0]["message"].as_str().unwrap().contains(nudge));
+    }
+
+    #[tokio::test]
+    async fn omitted_per_stream_raw_media_days_projects_null_and_round_trip_stays_kept() {
+        let temporary = TempDir::new().unwrap();
+        let root = temporary.path();
+        fs::create_dir(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            json!({
+                "retention": {
+                    "raw_media": "days",
+                    "raw_media_days": 30,
+                    "per_stream": {
+                        "phone": { "raw_media": "days" },
+                        "kept": { "raw_media": "keep" },
+                        "processed": { "raw_media": "processed" },
+                        "empty": {},
+                        "explicit_null": { "raw_media": "days", "raw_media_days": null },
+                        "explicit_zero": { "raw_media": "days", "raw_media_days": 0 },
+                        "explicit_days": { "raw_media": "days", "raw_media_days": 14 }
+                    }
+                }
+            })
+            .to_string(),
+        )
+        .unwrap();
+
+        let config = body(super::get_config(ENGLISH, root.to_owned()).await).await;
+        let full = body(super::get(ENGLISH, root.to_owned()).await).await;
+        for payload in [&config, &full] {
+            let streams = &payload["retention"]["per_stream"];
+            assert_eq!(streams["phone"]["raw_media_days"], Value::Null);
+            assert_eq!(streams["kept"]["raw_media_days"], Value::Null);
+            assert_eq!(streams["processed"]["raw_media_days"], Value::Null);
+            assert_eq!(streams["empty"]["raw_media"], "keep");
+            assert_eq!(streams["empty"]["raw_media_days"], Value::Null);
+            assert_eq!(streams["explicit_null"]["raw_media_days"], Value::Null);
+            assert_eq!(streams["explicit_zero"]["raw_media_days"], 0);
+            assert_eq!(streams["explicit_days"]["raw_media_days"], 14);
+        }
+
+        // Round-tripping the projected per_stream (without explicit_zero, which PUT rejects)
+        // while updating another stream or setting global retention to keep must NOT arm phone.
+        let mut round_trip = config["retention"]["per_stream"]
+            .as_object()
+            .unwrap()
+            .clone();
+        round_trip.remove("explicit_zero");
+        round_trip.insert("other".to_owned(), json!({"raw_media": "keep"}));
+        let put_body = serde_json::to_vec(&json!({
+            "raw_media": "keep",
+            "raw_media_days": null,
+            "per_stream": round_trip,
+        }))
+        .unwrap();
+        let response = crate::retention::update(
+            ENGLISH,
+            root.to_owned(),
+            solstone_core_journal_io::LockOptions::default(),
+            axum::body::Bytes::from(put_body),
+        )
+        .await;
+        assert_eq!(response.status(), 200);
+
+        let saved: Map<String, Value> =
+            serde_json::from_slice(&fs::read(root.join("config/journal.json")).unwrap()).unwrap();
+        let effective = super::policy_from_journal_config(&saved);
+        assert_eq!(effective.rule_for("phone").period, None);
+        assert_eq!(effective.rule_for("empty").period, None);
+        assert_eq!(
+            effective.rule_for("explicit_days").period,
+            Some(solstone_core_retention::policy::Days(14))
+        );
+
+        // Malformed global raw_media_days must not leak into per_stream entries and block writes.
+        fs::write(
+            root.join("config/journal.json"),
+            json!({
+                "retention": {
+                    "raw_media": "days",
+                    "raw_media_days": "ninety",
+                    "per_stream": { "tmux": { "raw_media": "processed" } }
+                }
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let malformed = body(super::get_config(ENGLISH, root.to_owned()).await).await;
+        assert_eq!(
+            malformed["retention"]["per_stream"]["tmux"]["raw_media_days"],
+            Value::Null
+        );
+        let recover_body = serde_json::to_vec(&json!({
+            "raw_media": "keep",
+            "raw_media_days": null,
+            "per_stream": malformed["retention"]["per_stream"],
+        }))
+        .unwrap();
+        let recover = crate::retention::update(
+            ENGLISH,
+            root.to_owned(),
+            solstone_core_journal_io::LockOptions::default(),
+            axum::body::Bytes::from(recover_body),
+        )
+        .await;
+        assert_eq!(recover.status(), 200);
     }
 }

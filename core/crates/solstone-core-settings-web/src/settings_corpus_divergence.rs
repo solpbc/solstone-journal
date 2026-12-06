@@ -253,6 +253,43 @@ pub fn apply_permanent_storage_custody_summary_divergence(expected: &mut Value) 
     recompute_case_digests(expected);
 }
 
+/// Permanent narrow divergence introduced 2026-12-06: per-stream retention
+/// entries shadow the global rule rather than inheriting global
+/// `raw_media_days`, so omitted `per_stream.<name>.raw_media_days` projects as
+/// `null` instead of copying the global value (which previously armed
+/// effectively-kept `"days"` streams on read-modify-write and blocked writes
+/// when global `raw_media_days` was malformed). Applies only to the four frozen
+/// `GET api/storage` cases whose stored `per_stream.tmux` omits
+/// `raw_media_days`.
+pub fn apply_permanent_per_stream_raw_media_days_divergence(expected: &mut Value) {
+    let mut updated = 0;
+    for (phase, captured) in [
+        ("malformed", Value::from("ninety")),
+        ("populated", Value::from(90)),
+        ("rich", Value::from(90)),
+        ("tokened", Value::from(90)),
+    ] {
+        let tmux = expected
+            .pointer_mut(&format!(
+                "/phases/{phase}/GET api~1storage/normalized/retention/per_stream/tmux"
+            ))
+            .and_then(Value::as_object_mut)
+            .unwrap_or_else(|| panic!("frozen {phase} GET api/storage per_stream.tmux"));
+        assert_eq!(
+            tmux.get("raw_media_days"),
+            Some(&captured),
+            "frozen {phase} GET api/storage copied global raw_media_days onto per_stream.tmux"
+        );
+        tmux.insert("raw_media_days".to_owned(), Value::Null);
+        updated += 1;
+    }
+    assert_eq!(
+        updated, 4,
+        "frozen settings corpus has four phases with per_stream.tmux omitting raw_media_days"
+    );
+    recompute_case_digests(expected);
+}
+
 /// Permanent narrow divergence introduced 2026-11-24: generic settings
 /// operation refusals now direct the owner to `journal status` instead of the
 /// retired `health dashboard` wording. Applies only to the seven captured

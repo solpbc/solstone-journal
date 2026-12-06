@@ -952,6 +952,22 @@ mod tests {
         );
     }
 
+    #[test]
+    fn per_stream_days_without_raw_media_days_keeps_rather_than_inheriting_global() {
+        let retention = serde_json::json!({
+            "raw_media": "days",
+            "raw_media_days": 14,
+            "per_stream": {
+                "phone": { "raw_media": "days" },
+                "empty": {},
+            },
+        });
+        let policy = policy_from_retention(retention.as_object().unwrap());
+        assert_eq!(policy.rule_for("phone"), Rule::keep());
+        assert_eq!(policy.rule_for("empty"), Rule::keep());
+        assert_eq!(policy.rule_for("screen").period, Some(Days(14)));
+    }
+
     /// Declared priority decides, and the longer retention wins a tie of intent.
     #[test]
     fn declared_priority_decides_between_matching_rules() {

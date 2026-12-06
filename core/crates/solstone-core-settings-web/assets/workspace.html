@@ -10132,8 +10132,10 @@ async function saveRetentionConfig(data) {
   const payload = {
     raw_media: mode,
     raw_media_days: days,
-    per_stream: data.per_stream || storageData?.retention?.per_stream || {},
   };
+  if (data && data.per_stream !== undefined) {
+    payload.per_stream = data.per_stream;
+  }
   try {
     await window.saveControl({
       el,
