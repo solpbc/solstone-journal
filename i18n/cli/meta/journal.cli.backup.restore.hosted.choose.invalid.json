@@ -1,0 +1,23 @@
+{
+  "description": "Feedback after unrecognized input at the backup selection prompt.",
+  "context": "Interactive TTY feedback in solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "81caa04f66672b463ff9d555beb78704d20e43996cfd83403922489cfb5d8203",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "quit",
+      "kind": "accepted-input",
+      "value": "q"
+    }
+  ]
+}

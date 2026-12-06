@@ -1,0 +1,16 @@
+{
+  "description": "Indicates the journal could not determine whether recovery is currently running.",
+  "context": "Stdout line from solstone journal recovery status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6830a9462bc7226b96fdd5a16fbf441d6d87612bfbb09a1258bdc2e503d2a56d",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

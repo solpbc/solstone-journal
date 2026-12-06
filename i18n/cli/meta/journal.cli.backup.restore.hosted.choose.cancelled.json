@@ -1,0 +1,16 @@
+{
+  "description": "Error when the owner cancels at the interactive backup selection prompt.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cae0b38c6bf74a18fd8c48cf6a51344edd3ea138b206373c39eac4c6da6787a5",
+  "max_length": 132,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

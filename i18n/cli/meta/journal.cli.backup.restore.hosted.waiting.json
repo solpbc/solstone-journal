@@ -1,0 +1,16 @@
+{
+  "description": "Status line shown while waiting for approval in the services portal.",
+  "context": "Flushed immediately before polling in solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d8e46cea8a82f4d1f250ad3e82f999abd9fc9714c510e32f8183f303c9b3bb2a",
+  "max_length": 134,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the journal returns HTTP 404 on a setup-recovery endpoint.",
+  "context": "Output from solstone journal recovery status, retry, or stop.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7cd945678b867fe0ccb5e4ab4cd5f882702dc3e37d2fdda955b74233425ef3a2",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

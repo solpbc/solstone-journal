@@ -1,0 +1,16 @@
+{
+  "description": "Error when running init mark --regenerate after the mark is locked.",
+  "context": "Stderr line from solstone journal init mark --regenerate.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dfc6938acdaa7a61457d45badcb00ff3896cc38bdc47e2da2d90e785c91d8e7f",
+  "max_length": 164,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

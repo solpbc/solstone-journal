@@ -1,0 +1,23 @@
+{
+  "description": "Fallback shown when a URL exceeds the terminal QR code capacity.",
+  "context": "Printed by pairing or restore CLI commands when a URL is longer than 858 bytes.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d3a4fe4cc43a88abbe18fff09af8813dfa24f9b30b2df59eaa958652dfb6f0d7",
+  "max_length": 172,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "qr",
+      "kind": "accepted-input",
+      "value": "QR"
+    }
+  ]
+}

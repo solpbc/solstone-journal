@@ -1,0 +1,16 @@
+{
+  "description": "Owner-facing label displayed for the bring-your-own-model thinking option.",
+  "context": "Shown in solstone journal init human output when byo thinking is saved.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "48eec35cdda1f434245bc54f6adcd0a3f3c54d92457c381610f0c95a3ca95238",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

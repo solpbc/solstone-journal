@@ -1,0 +1,21 @@
+{
+  "description": "Usage error when --wait-seconds or --poll-interval is zero, negative, or non-numeric.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "flag",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c4297cbb24719e778d6fb0a903d6e765e28beb97051455fda0b6f640fb42eabc",
+  "max_length": 148,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

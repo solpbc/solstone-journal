@@ -1,0 +1,16 @@
+{
+  "description": "Shown when the owner quits or closes input during interactive init.",
+  "context": "Stderr line from solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2ac4b54fa13c9f871f4e24a73ee12e60225ecaae7ed98f2286a538576f86c6cb",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

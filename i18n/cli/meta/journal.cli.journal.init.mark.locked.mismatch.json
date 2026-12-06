@@ -1,0 +1,21 @@
+{
+  "description": "Error when --proposal-id disagrees with the journal's already-locked mark.",
+  "context": "Stderr line from solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "current",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4ba55c6bd4e8c150cb3d6ad91b802d1857385f0460e6c2acc8a3c88c32150778",
+  "max_length": 177,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

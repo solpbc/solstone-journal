@@ -1,0 +1,78 @@
+{
+  "description": "Help text for solstone journal backup restore --hosted.",
+  "context": "Displayed when the owner runs solstone journal backup restore --hosted --help.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dc350378b54f55baba1df198d92e856f00c5a06941d541ea5bdff7f09e7819e2",
+  "max_length": 1414,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    },
+    {
+      "name": "company",
+      "kind": "accepted-input",
+      "value": "sol pbc"
+    },
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal backup restore --hosted [options]"
+    },
+    {
+      "name": "flag_file",
+      "kind": "flag",
+      "value": "--recovery-key-file <path>"
+    },
+    {
+      "name": "flag_stdin",
+      "kind": "flag",
+      "value": "--recovery-key-stdin"
+    },
+    {
+      "name": "flag_snap",
+      "kind": "flag",
+      "value": "--snapshot <id>"
+    },
+    {
+      "name": "flag_sub",
+      "kind": "flag",
+      "value": "--subtree <subtree>"
+    },
+    {
+      "name": "flag_wait",
+      "kind": "flag",
+      "value": "--wait-seconds <secs>"
+    },
+    {
+      "name": "flag_poll",
+      "kind": "flag",
+      "value": "--poll-interval <secs>"
+    },
+    {
+      "name": "flag_no_qr",
+      "kind": "flag",
+      "value": "--no-qr"
+    },
+    {
+      "name": "flag_ascii",
+      "kind": "flag",
+      "value": "--qr-ascii"
+    },
+    {
+      "name": "flag_json",
+      "kind": "flag",
+      "value": "--json"
+    }
+  ]
+}

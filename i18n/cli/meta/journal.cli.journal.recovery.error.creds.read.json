@@ -1,0 +1,21 @@
+{
+  "description": "Error when opening or reading the BYO credentials file fails.",
+  "context": "Stderr line from solstone journal recovery retry.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "reason",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f557539ec13f5788388a98e86701f310675b86dbd289dca6ae64039c3da2f0af",
+  "max_length": 155,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

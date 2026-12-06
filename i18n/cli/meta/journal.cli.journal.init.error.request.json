@@ -1,0 +1,21 @@
+{
+  "description": "Generic error wrapper for failed local setup HTTP calls.",
+  "context": "Stderr line from solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "message",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "522b7b5ebc4c2d8f5ecc4577290791acada9d0553a9720d98897ebc8ce28205a",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

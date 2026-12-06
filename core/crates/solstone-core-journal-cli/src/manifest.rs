@@ -10,6 +10,7 @@ pub const ROOT_COMMANDS: &[&str] = &[
     "path",
     "status",
     "root",
+    "init",
     "notify",
     "indexer",
     "about",
@@ -47,6 +48,21 @@ pub(crate) const LOCAL_PATHS: &[LocalPath] = &[
         leaf: "merge",
         token: "facet merge",
     },
+    LocalPath {
+        group: "recovery",
+        leaf: "status",
+        token: "recovery status",
+    },
+    LocalPath {
+        group: "recovery",
+        leaf: "retry",
+        token: "recovery retry",
+    },
+    LocalPath {
+        group: "recovery",
+        leaf: "stop",
+        token: "recovery stop",
+    },
 ];
 pub const JOURNAL_COMMAND_COUNT: usize =
     ROOT_COMMANDS.len() + crate::processes::PROCESS_SPECS.len() + LOCAL_PATHS.len();
@@ -56,6 +72,7 @@ pub(crate) enum Primitive {
     Path,
     Status,
     Root,
+    Init,
     Notify,
     Indexer,
     About,
@@ -67,6 +84,7 @@ pub(crate) fn primitive_for(token: &str) -> Option<Primitive> {
         "--path" | "path" => Some(Primitive::Path),
         "status" => Some(Primitive::Status),
         "root" => Some(Primitive::Root),
+        "init" => Some(Primitive::Init),
         "notify" => Some(Primitive::Notify),
         "indexer" => Some(Primitive::Indexer),
         "about" => Some(Primitive::About),

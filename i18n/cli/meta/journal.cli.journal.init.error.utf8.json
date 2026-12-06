@@ -1,0 +1,23 @@
+{
+  "description": "Error when command-line arguments contain non-UTF-8 bytes.",
+  "context": "Stderr line from solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "01b53b219b9cff26c666d14bbeaf9e1e95817c384fe4b250ca879b8e4c6d357f",
+  "max_length": 152,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal init"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Status line when the journal is paused in whole-journal recovery.",
+  "context": "Stdout line from solstone journal init status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "state",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1848b0a5035526e103b3e5c89135cd147933fe5b10effa478c9c39fc2eda17c2",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

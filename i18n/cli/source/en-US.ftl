@@ -13772,3 +13772,199 @@ journal.cli.importer.blog.skipped = entries skipped: { $value }
 
 
 journal.cli.importer.list.desc.daylio = moods, activities, and notes from a { $slot1 } { $slot2 } export
+
+journal.cli.journal.host.status.mark = Mark: { $mark }
+
+journal.cli.journal.host.status.mark.unavailable = unavailable right now
+
+journal.cli.client.network.pair.mark = Mark: { $mark }
+
+journal.cli.client.qr.too.large = link is too long to show as a terminal { $qr } code; copy the link above.
+
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }set up a new journal from the terminal without opening a browser.{ $line_break }{ $line_break }subcommands:{ $line_break }  { $sub_status }    show current setup progress and mark{ $line_break }  { $sub_mark }      show or regenerate a mark proposal{ $line_break }  { $sub_lock }      permanently lock the proposed mark{ $line_break }  { $sub_thinking }  save a thinking choice ({ $choices }){ $line_break }  { $sub_finalize }  finish setup (optional { $flag_tz }){ $line_break }{ $line_break }thinking choices:{ $line_break }  { $tok_local }         run a model on this computer{ $line_break }  { $tok_byo }           use your own model{ $line_break }  { $tok_conf }  use confidential processing{ $line_break }  { $tok_later }         choose later{ $line_break }{ $line_break }options:{ $line_break }  { $flag_accept }      lock the current or newly generated mark proposal{ $line_break }  { $flag_prop }  lock a specific proposal ID{ $line_break }  { $flag_think }     choose thinking ({ $choices }){ $line_break }  { $flag_tz }     set an IANA time zone name{ $line_break }  { $flag_json }             print machine-readable output
+
+journal.cli.journal.init.thinking.label.confidential = confidential processing
+
+journal.cli.journal.init.thinking.label.byo = your own model
+
+journal.cli.journal.init.already.done = your journal is already set up. run { $cmd } to check it.
+
+journal.cli.journal.init.recovery.paused = your journal is paused in recovery. run { $cmd } to check it.
+
+journal.cli.journal.init.usage.flags.conflict = choose either { $flag_a } or { $flag_b }, not both.
+
+journal.cli.journal.init.usage.unknown = unknown option or argument for { $cmd }: { $arg }
+
+journal.cli.journal.init.usage.missing.value = missing value for { $flag }.
+
+journal.cli.journal.init.usage.missing.proposal = pass the proposal ID from { $cmd }.
+
+journal.cli.journal.init.usage.missing.thinking = choose a thinking option: { $tok_local }, { $tok_byo } (your own model), { $tok_conf } (confidential processing), or { $tok_later }.
+
+journal.cli.journal.init.usage.invalid.thinking = unknown thinking option '{ $choice }'. valid options: { $tok_local }, { $tok_byo } (your own model), { $tok_conf } (confidential processing), or { $tok_later }.
+
+journal.cli.journal.init.noninteractive.mark = your journal's mark isn't locked yet. pass { $flag_a } or { $flag_b }, or run { $cmd } first.
+
+journal.cli.journal.init.noninteractive.thinking = no thinking option is saved yet. pass { $flag }.
+
+journal.cli.journal.init.status.done = Setup: complete
+
+journal.cli.journal.init.status.pending = Setup: incomplete
+
+journal.cli.journal.init.status.recovery = Setup: paused in recovery ({ $state })
+
+journal.cli.journal.init.status.mark.locked = Mark (locked): { $mark }
+
+journal.cli.journal.init.status.mark.proposed = Mark (proposed): { $mark }
+
+journal.cli.journal.init.status.mark.uncommitted = Mark: not set up yet
+
+journal.cli.journal.init.status.mark.unavailable = Mark: unavailable right now
+
+journal.cli.journal.init.status.proposal = Proposal ID: { $id }
+
+journal.cli.journal.init.status.thinking.saved = Thinking: { $choice }
+
+journal.cli.journal.init.status.thinking.unset = Thinking: not chosen yet
+
+journal.cli.journal.init.mark.locked = Locked mark: { $mark }
+
+journal.cli.journal.init.mark.conflict = that mark proposal is no longer current. run { $cmd } to see the current proposal ID.
+
+journal.cli.journal.init.mark.locked.mismatch = your journal's mark is already locked to a different ID ({ $current }).
+
+journal.cli.journal.init.mark.already.locked = your journal's mark is already locked and can't be regenerated.
+
+journal.cli.journal.init.thinking.saved = saved thinking choice: { $choice }
+
+journal.cli.journal.init.thinking.local.unavailable = local thinking isn't available on this computer. choose one of: { $tok_byo } (your own model), { $tok_conf } (confidential processing), or { $tok_later }.
+
+journal.cli.journal.init.thinking.download.failed = saved thinking choice { $local }, but the model download didn't start: { $detail }
+
+journal.cli.journal.init.finalized = setup is complete.
+
+journal.cli.journal.init.partial.mark.locked = note: your journal's mark is already permanently locked ({ $mark }).
+
+journal.cli.journal.init.prompt.mark = lock this mark, regenerate a new one, or quit? { $keys }:
+
+journal.cli.journal.init.prompt.mark.invalid = enter { $lock } to lock, { $regen } to regenerate, or { $quit } to quit.
+
+journal.cli.journal.init.prompt.thinking = choose thinking ({ $tok_local }, { $tok_byo }, { $tok_conf }, { $tok_later }):
+
+journal.cli.journal.init.prompt.timezone = time zone (IANA name, press Enter to keep current):
+
+journal.cli.journal.init.cancelled = setup cancelled.
+
+journal.cli.journal.init.error.utf8 = arguments to { $cmd } must be valid UTF-8.
+
+journal.cli.journal.init.error.request = setup request failed: { $message }
+
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }inspect, retry, or stop paused journal recovery on this computer without a paired device.{ $line_break }{ $line_break }subcommands:{ $line_break }  { $sub_status }  show whether your journal is paused in recovery{ $line_break }  { $sub_retry }   retry a pending recovery restore{ $line_break }  { $sub_stop }    stop an active recovery restore{ $line_break }{ $line_break }retry options:{ $line_break }  { $flag_file }     read recovery key from a file{ $line_break }  { $flag_stdin }           read recovery key from standard input{ $line_break }  { $flag_snap }              verify expected snapshot ID{ $line_break }  { $flag_sub }          verify expected subtree{ $line_break }  { $flag_byo }  read own-storage credentials from a file{ $line_break }  { $flag_broker }       confirm the services portal URL to refresh saved backup credentials{ $line_break }  { $flag_json }                         print machine-readable output
+
+journal.cli.journal.recovery.not.paused = your journal isn't paused in recovery.
+
+journal.cli.journal.recovery.status.state = Recovery: { $state }
+
+journal.cli.journal.recovery.status.active.yes = In progress: yes
+
+journal.cli.journal.recovery.status.active.no = In progress: no
+
+journal.cli.journal.recovery.status.active.unknown = In progress: unknown
+
+journal.cli.journal.recovery.status.snapshot = Snapshot: { $snapshot }
+
+journal.cli.journal.recovery.status.subtree = Subtree: { $subtree }
+
+journal.cli.journal.recovery.status.source.hosted = Source: encrypted backup (operated by { $company })
+
+journal.cli.journal.recovery.status.source.byo = Source: your own storage ({ $backend }, { $repository })
+
+journal.cli.journal.recovery.retry.accepted = recovery restore completed.
+
+journal.cli.journal.recovery.retry.prompt = recovery key:
+
+journal.cli.journal.recovery.stop.done = recovery stopped.
+
+journal.cli.journal.recovery.usage.unknown = unknown option or argument for { $cmd }: { $arg }
+
+journal.cli.journal.recovery.usage.missing.value = missing value for { $flag }.
+
+journal.cli.journal.recovery.usage.key.conflict = choose either { $flag_a } or { $flag_b }, not both.
+
+journal.cli.journal.recovery.usage.key.argv = pass the recovery key with { $flag_a }, { $flag_b }, or the hidden prompt instead of on the command line.
+
+journal.cli.journal.recovery.error.utf8 = arguments to { $cmd } must be valid UTF-8.
+
+journal.cli.journal.recovery.error.key.empty = recovery key can't be empty.
+
+journal.cli.journal.recovery.error.key.large = recovery key input is too large.
+
+journal.cli.journal.recovery.error.key.tty = no interactive terminal available for a hidden recovery-key prompt. pass { $flag_a } or { $flag_b }.
+
+journal.cli.journal.recovery.error.key.cancelled = recovery-key entry cancelled.
+
+journal.cli.journal.recovery.error.key.read = couldn't read recovery key ({ $reason }).
+
+journal.cli.journal.recovery.error.creds.json = couldn't read the storage credentials file as a { $json } object.
+
+journal.cli.journal.recovery.error.creds.field = storage credentials file is missing or has an invalid '{ $field }' field.
+
+journal.cli.journal.recovery.error.creds.read = couldn't read the storage credentials file ({ $reason }).
+
+journal.cli.journal.recovery.error.request = recovery request failed: { $message }
+
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }restore an encrypted backup operated by { $company } during setup or paused recovery of that backup, over the running journal's local connection.{ $line_break }{ $line_break }options:{ $line_break }  { $flag_file }  read recovery key from a file{ $line_break }  { $flag_stdin }        read recovery key from standard input{ $line_break }  { $flag_snap }           snapshot ID to restore (or verify in recovery){ $line_break }  { $flag_sub }       verify expected subtree{ $line_break }  { $flag_wait }       seconds to wait for services portal approval (default 900){ $line_break }  { $flag_poll }      seconds between status checks (default 2){ $line_break }  { $flag_no_qr }                     skip printing a terminal QR code{ $line_break }  { $flag_ascii }                  draw the terminal QR code with plain ASCII{ $line_break }  { $flag_json }                      print one JSON result (approval link goes to stderr)
+
+journal.cli.backup.restore.hosted.prompt.key = recovery key:
+
+journal.cli.backup.restore.hosted.portal = approve the restore in the services portal (any browser): { $url }
+
+journal.cli.backup.restore.hosted.waiting = waiting for approval in the services portal…
+
+journal.cli.backup.restore.hosted.done = restore complete.
+
+journal.cli.backup.restore.hosted.done.snapshot = restored backup { $snapshot }.
+
+journal.cli.backup.restore.hosted.choose.heading = available backups:
+
+journal.cli.backup.restore.hosted.choose.prompt = enter backup number or snapshot ID (or { $quit } to cancel):
+
+journal.cli.backup.restore.hosted.choose.invalid = enter a number from the list, a snapshot ID, or { $quit } to cancel.
+
+journal.cli.backup.restore.hosted.choose.noninteractive = multiple backups are available. re-run with { $flag } to choose one.
+
+journal.cli.backup.restore.hosted.choose.empty = no backups were found for this restore.
+
+journal.cli.backup.restore.hosted.choose.missing = no matching backup was found for snapshot '{ $snapshot }'.
+
+journal.cli.backup.restore.hosted.choose.ambiguous = snapshot '{ $snapshot }' matched more than one backup and can't be chosen for restore.
+
+journal.cli.backup.restore.hosted.choose.cancelled = restore cancelled before choosing a backup.
+
+journal.cli.backup.restore.hosted.error.recovery.state = your journal is paused in recovery ({ $state }) and can't start restoring an encrypted backup operated by { $company } right now. run { $cmd } to check it.
+
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = your journal is paused recovering from your own storage, not encrypted backup operated by { $company }. run { $cmd } instead.
+
+journal.cli.backup.restore.hosted.error.recovery.mismatch = the requested snapshot or subtree doesn't match the pending recovery ({ $snapshot }, { $subtree }).
+
+journal.cli.backup.restore.hosted.error.portal.url = your journal returned an unsafe or missing approval URL.
+
+journal.cli.backup.restore.hosted.error.capability = your journal couldn't start the restore session.
+
+journal.cli.backup.restore.hosted.error.operation.missing = restore stopped reporting status before completing.
+
+journal.cli.backup.restore.hosted.error.degraded = restore finished with a problem and needs attention.
+
+journal.cli.backup.restore.hosted.error.subscription = encrypted backup isn't on yet. finish turning it on in the services portal, then try the restore again.
+
+journal.cli.backup.restore.hosted.error.refused = restore was refused.
+
+journal.cli.backup.restore.hosted.error.failed = restore failed.
+
+journal.cli.backup.restore.hosted.error.timeout = timed out waiting for restore approval.
+
+journal.cli.backup.restore.hosted.usage.unknown = unknown option or argument for { $cmd }: { $arg }
+
+journal.cli.backup.restore.hosted.usage.missing.value = missing value for { $flag }.
+
+journal.cli.backup.restore.hosted.usage.positive.int = { $flag } must be a positive whole number of seconds.

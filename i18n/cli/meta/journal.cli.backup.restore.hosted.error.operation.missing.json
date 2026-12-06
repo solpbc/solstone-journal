@@ -1,0 +1,16 @@
+{
+  "description": "Error when polling restore status returns a null or missing operation.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "18dfe89d609d611e3f6b768044b05d6694e161d4cebdab0f4382f9e7f0501fdc",
+  "max_length": 145,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

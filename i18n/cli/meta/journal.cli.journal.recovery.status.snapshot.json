@@ -1,0 +1,21 @@
+{
+  "description": "Shows the recorded snapshot identifier for a pending recovery.",
+  "context": "Stdout line from solstone journal recovery status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "snapshot",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1ee3ab8aae6eb61be87c96647c44b6b78541a9719c03046ddf613696815642ea",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

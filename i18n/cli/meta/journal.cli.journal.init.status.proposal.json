@@ -1,0 +1,21 @@
+{
+  "description": "Shows the proposal identifier for an unlocked mark candidate.",
+  "context": "Stdout line from solstone journal init status or mark.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "id",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "af0aa916ef2a2f9a5a0afc9e61640a29cc500df889c5df7c0bd4d49d8d4fac63",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

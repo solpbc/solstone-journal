@@ -1,0 +1,21 @@
+{
+  "description": "Confirms the selected thinking choice was saved.",
+  "context": "Stdout line from solstone journal init thinking.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "choice",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "34d728e737f0a93336cc4b9cb15c2ebe5b6e666e53ece1c9540b4ccf8bea4f76",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

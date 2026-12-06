@@ -1,0 +1,16 @@
+{
+  "description": "Heading printed above the list of restorable encrypted backups.",
+  "context": "Printed by solstone journal backup restore --hosted during backup selection.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "140c955a04688b003780d6e06bf49e14286eed9cd514192479d78d216d1a6edc",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

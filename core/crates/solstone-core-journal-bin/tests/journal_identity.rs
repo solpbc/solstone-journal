@@ -1030,7 +1030,7 @@ fn journal_identity_runs_path_status_and_root_without_spawning() {
     assert_eq!(
         String::from_utf8(status.stdout).expect("stdout should be utf-8"),
         format!(
-            "Journal: {}\nSource: env\nExists: no\nDays: 0\n",
+            "Journal: {}\nSource: env\nExists: no\nDays: 0\nMark: your journal's identity is created when its mark is locked in during setup.\n",
             journal.display()
         )
     );
@@ -1177,7 +1177,7 @@ fn journal_status_counts_days_and_rejects_a_file_root() {
     assert_eq!(
         String::from_utf8(status.stdout).expect("stdout should be utf-8"),
         format!(
-            "Journal: {}\nSource: env\nExists: yes\nDays: 1\n",
+            "Journal: {}\nSource: env\nExists: yes\nDays: 1\nMark: your journal's identity is created when its mark is locked in during setup.\n",
             journal.display()
         )
     );

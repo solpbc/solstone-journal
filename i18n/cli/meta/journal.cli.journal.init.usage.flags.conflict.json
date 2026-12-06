@@ -1,0 +1,28 @@
+{
+  "description": "Usage error when both --accept-mark and --proposal-id are passed.",
+  "context": "Stderr usage line for solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "93860b90e3a4ac83ef4c6d4ad6d20f0e0a9f060dbfe14fa28ed21525eb978faf",
+  "max_length": 152,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "flag_a",
+      "kind": "flag",
+      "value": "--accept-mark"
+    },
+    {
+      "name": "flag_b",
+      "kind": "flag",
+      "value": "--proposal-id"
+    }
+  ]
+}

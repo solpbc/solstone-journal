@@ -1,0 +1,21 @@
+{
+  "description": "Shown when a chosen encrypted backup snapshot finishes restoring.",
+  "context": "Stdout line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "snapshot",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4893ed627935a23f75982d6988947e56c564a1812d8c6519e66de280950e1408",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

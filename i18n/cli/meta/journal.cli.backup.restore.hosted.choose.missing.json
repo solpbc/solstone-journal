@@ -1,0 +1,21 @@
+{
+  "description": "Error when no available backup matches the requested or recorded snapshot and subtree.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "snapshot",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8e11d9dd4fe34c5dd370af8114d8cdfac93225a392a053e6bdbc5c2359e43bd0",
+  "max_length": 156,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Indicates the pending recovery uses owner-supplied S3 or B2 storage.",
+  "context": "Stdout line from solstone journal recovery status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "backend",
+      "type": "string"
+    },
+    {
+      "name": "repository",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c9f8826fe2216ca73280000098207e50cdd1f23de5e1f5f32495d8b140547482",
+  "max_length": 153,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

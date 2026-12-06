@@ -1,0 +1,33 @@
+{
+  "description": "Error when recovery is waiting or unavailable rather than pending.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "state",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "04b430ffd0744d2749af837699361127f3c3928f887076e52483f114aa35b168",
+  "max_length": 342,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "company",
+      "kind": "accepted-input",
+      "value": "sol pbc"
+    },
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal recovery status"
+    }
+  ]
+}

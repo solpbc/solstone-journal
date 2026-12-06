@@ -1,0 +1,16 @@
+{
+  "description": "Error when the encrypted backup catalog returns zero snapshots.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "eacdc7e3fdf0e23866e7d7b059a4980cb159f792f0db03b6e7cf24925d4ebb14",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

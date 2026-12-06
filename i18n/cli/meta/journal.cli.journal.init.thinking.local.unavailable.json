@@ -1,0 +1,33 @@
+{
+  "description": "Error when local thinking is chosen on hardware that cannot run it.",
+  "context": "Stderr line from solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1910704d93d809d145e26b61d601e9a7aab7992afa71b2f849de995766a4ba05",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "tok_byo",
+      "kind": "accepted-input",
+      "value": "byo"
+    },
+    {
+      "name": "tok_conf",
+      "kind": "accepted-input",
+      "value": "confidential"
+    },
+    {
+      "name": "tok_later",
+      "kind": "accepted-input",
+      "value": "later"
+    }
+  ]
+}

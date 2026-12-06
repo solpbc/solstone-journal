@@ -1,0 +1,28 @@
+{
+  "description": "Usage error when an unrecognized option or positional argument is passed to init.",
+  "context": "Stderr usage line for solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "arg",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ed7749f4bfa1163f553acf990bd96f90ebd16b6c370afee2d6d4d2bb64bbd138",
+  "max_length": 163,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal init"
+    }
+  ]
+}

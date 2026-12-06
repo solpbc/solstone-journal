@@ -6885,3 +6885,35 @@ async fn cancelled_restore_worker_does_not_cancel_later_idle_destination_validat
         );
     }
 }
+
+#[tokio::test]
+async fn post_setup_hosted_restore_routes_return_409_journal_already_set_up() {
+    let root = crate::test_support::root("unestablished");
+    std::fs::create_dir_all(root.path().join("config")).expect("config dir");
+    std::fs::write(
+        root.path().join("config/journal.json"),
+        serde_json::to_vec(&json!({ "setup": { "completed_at": 1_700_000_000_000_u64 } }))
+            .expect("json"),
+    )
+    .expect("write journal.json");
+    let deps = engine_deps(
+        root.path().to_path_buf(),
+        Arc::new(ScriptRunner::with_outputs(vec![])),
+        Arc::new(HttpScript::default()),
+        None,
+    );
+
+    let (status_bound, body_bound) = post_json(
+        &deps,
+        "/app/backup/restore-hosted",
+        Some(json!({ "recovery_key": crate::test_support::RECOVERY_KEY })),
+    )
+    .await;
+    assert_eq!(status_bound, 409, "{body_bound}");
+    assert_eq!(body_bound["reason_code"], "journal_already_set_up");
+
+    let (status_prep, body_prep) =
+        post_json(&deps, "/app/backup/restore-hosted/prepare", None).await;
+    assert_eq!(status_prep, 409, "{body_prep}");
+    assert_eq!(body_prep["reason_code"], "journal_already_set_up");
+}

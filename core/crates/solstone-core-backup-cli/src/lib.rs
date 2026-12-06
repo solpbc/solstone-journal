@@ -38,6 +38,7 @@ use solstone_core_window_catalog as window;
 
 mod error_copy;
 use error_copy::{backup_error, tool_error};
+mod hosted_restore;
 mod owned_restore;
 mod owned_teardown;
 pub use owned_restore::OwnedRestoreCliOutcome;
@@ -104,6 +105,9 @@ pub fn run_cli(args: &[String], journal: &Path) -> CliOutcome {
             day.as_deref(),
             json_output,
         )));
+    }
+    if hosted_restore::is_hosted_restore_invocation(args) {
+        return CliOutcome::Rendered(hosted_restore::run(args));
     }
     CliOutcome::Rendered(run_rendered_cli(args, journal))
 }

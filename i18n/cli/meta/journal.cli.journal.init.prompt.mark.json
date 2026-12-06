@@ -1,0 +1,23 @@
+{
+  "description": "Interactive prompt asking whether to lock or regenerate the proposed journal mark.",
+  "context": "Interactive TTY prompt in solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1245423f7f3fab4cb8abe3ab1befc42124edab5e9cd3b1899d6237d8f03f6879",
+  "max_length": 152,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "keys",
+      "kind": "accepted-input",
+      "value": "[l/r/q]"
+    }
+  ]
+}

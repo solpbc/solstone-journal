@@ -1,0 +1,23 @@
+{
+  "description": "Usage error when solstone journal init lock is called without a proposal ID.",
+  "context": "Stderr usage line for solstone journal init lock.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0b8a9404abfa16a62ddeb99974905c7171f151446fc4fe1e298040737cfaf706",
+  "max_length": 148,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal init mark"
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Confirms a synchronous recovery retry call succeeded.",
+  "context": "Stdout line from solstone journal recovery retry.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "018dc089ef353028fdd000632c07869a0ebbc04c846d02325231f544f3764cb8",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

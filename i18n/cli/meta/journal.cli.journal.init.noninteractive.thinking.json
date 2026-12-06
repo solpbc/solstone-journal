@@ -1,0 +1,23 @@
+{
+  "description": "Error when non-interactive init runs without a saved thinking choice or --thinking flag.",
+  "context": "Stderr line for non-TTY solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e7c652ce47e920d10ae97ffc1a07599f117a09f2d133df284febeeacd2874fcb",
+  "max_length": 192,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "flag",
+      "kind": "flag",
+      "value": "--thinking <local|byo|confidential|later>"
+    }
+  ]
+}

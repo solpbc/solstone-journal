@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- you can now set up a journal, lock its mark, and manage paused recovery without a browser (`solstone journal init`, `solstone journal recovery`). during setup or paused recovery of an encrypted backup operated by sol pbc, `solstone journal backup restore --hosted` prints a link and QR code to approve in the services portal. recovery retry and `restore --hosted` read your recovery key from a hidden prompt, standard input, or file. `solstone journal status` and `solstone call link pair` now show your journal's mark (colors and two words), and pairing prints the link, mark, and a terminal QR code right away before waiting.
 - you can now connect your Oura account from sources on a phone or computer paired with your journal. if you already connected Oura from the terminal, your connection keeps working.
 
 - when a thinking model doesn't finish an answer, your journal now keeps the start and end of what it wrote in `health/incomplete-answers/`, so you can see where it got stuck, such as a model on your own endpoint repeating itself until it runs out of room. these files hold what the model wrote about your day. they stay on your computer, backups leave them out, and log cleanup removes them after about a week, unless you've turned log retention off. deleting or erasing the segment they came from doesn't remove them sooner. thanks @dvanduzer for the report (#430).

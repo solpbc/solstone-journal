@@ -1,0 +1,16 @@
+{
+  "description": "Error when polling exceeds --wait-seconds.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5160d235af38138dcab9685c2e5f08c5e3719e8eaab19bbce20bc451155d24e7",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

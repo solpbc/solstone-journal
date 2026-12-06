@@ -1,0 +1,21 @@
+{
+  "description": "Status line showing a locked journal mark in canonical spoken format.",
+  "context": "Stdout line from solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "mark",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "00be7b269731385ee04919cc36dace75936d43cc470deb5587916b5e0d6eff51",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

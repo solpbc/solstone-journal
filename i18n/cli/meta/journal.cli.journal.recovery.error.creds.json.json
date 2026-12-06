@@ -1,0 +1,23 @@
+{
+  "description": "Error when the BYO credentials file is not valid JSON (never echoes file contents).",
+  "context": "Stderr line from solstone journal recovery retry.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1839bd760eb50826e305ed721fec2d3ee7601d3603f2f9f13897b7d9109a9b29",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "json",
+      "kind": "accepted-input",
+      "value": "JSON"
+    }
+  ]
+}

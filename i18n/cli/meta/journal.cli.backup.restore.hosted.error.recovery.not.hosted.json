@@ -1,0 +1,28 @@
+{
+  "description": "Error when --hosted restore is invoked during a paused own-storage (S3/B2) recovery.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9f90900e195c7a62928aecc97e992bce540faffe26a896c21f5c71735a19d10a",
+  "max_length": 292,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "company",
+      "kind": "accepted-input",
+      "value": "sol pbc"
+    },
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal recovery retry"
+    }
+  ]
+}

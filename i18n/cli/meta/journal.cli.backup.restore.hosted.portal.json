@@ -1,0 +1,21 @@
+{
+  "description": "Displays the services portal approval link before waiting.",
+  "context": "Flushed immediately to stdout (or stderr under --json) by backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "url",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c6bc48aa658aa8c7faf878cb773ac32e8f7ff9979242a2c9059a76b5a2758774",
+  "max_length": 169,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

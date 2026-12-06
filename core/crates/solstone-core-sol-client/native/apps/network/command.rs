@@ -9,9 +9,12 @@ use jiff::tz::Offset;
 use serde_json::{Value, json};
 
 use crate::args::parse_args_for;
-use crate::command::{CommandContext, CommandOutput};
+use crate::command::{
+    CommandContext, CommandOutput, flush_streaming_stdout, streaming_stdout_is_tty,
+};
 use crate::decode::decode_response;
 use crate::error::{ClientError, service_down_for};
+use crate::qr::{QrCode, should_use_ansi_bw};
 use crate::transport::{ApiRequest, HttpMethod, QueryParam, TimeoutPolicy};
 use solstone_core_cli_copy::{MessageDetail, Value as CopyValue, display_for, render_for};
 
@@ -104,7 +107,12 @@ pub fn observer_pause(ctx: CommandContext<'_>) -> CommandOutput {
 pub fn pair(ctx: CommandContext<'_>) -> CommandOutput {
     let options: &[&str] = &["--device-label", "--as", "--timeout"];
     let locale = ctx.human_locale_with_options(options);
-    let parsed = match parse_args_for(locale, ctx.args, options, &["--no-wait"]) {
+    let parsed = match parse_args_for(
+        locale,
+        ctx.args,
+        options,
+        &["--no-wait", "--no-qr", "--qr-ascii"],
+    ) {
         Ok(parsed) => parsed,
         Err(error) => return stderr(error, 1),
     };
@@ -174,6 +182,7 @@ pub fn pair(ctx: CommandContext<'_>) -> CommandOutput {
     let nonce = string_field_value(&response, "nonce");
     let pair_link = string_field_value(&response, "pair_link");
     let ca_fp = string_field_value(&response, "ca_fingerprint");
+    let mark_line = pair_identity_mark_line(locale, ctx);
     let mut out = String::new();
     push_line(
         &mut out,
@@ -183,6 +192,7 @@ pub fn pair(ctx: CommandContext<'_>) -> CommandOutput {
             [("link", &pair_link)],
         ),
     );
+    push_line(&mut out, mark_line);
     push_line(
         &mut out,
         render_for(locale, "journal.cli.client.network.cli.pair.join.hint", &[]),
@@ -192,7 +202,7 @@ pub fn pair(ctx: CommandContext<'_>) -> CommandOutput {
         "link".to_string(),
         "join".to_string(),
         "--code".to_string(),
-        pair_link,
+        pair_link.clone(),
     ];
     if !device_label.is_empty() {
         join_cmd.push("--label".to_string());
@@ -217,6 +227,29 @@ pub fn pair(ctx: CommandContext<'_>) -> CommandOutput {
             ),
         );
     }
+    if !parsed.has_flag("--no-qr") && !pair_link.is_empty() {
+        push_line(&mut out, "");
+        match QrCode::encode(pair_link.as_bytes()) {
+            Ok(code) => {
+                let rendered = if parsed.has_flag("--qr-ascii") {
+                    code.render_ascii()
+                } else {
+                    let ansi = should_use_ansi_bw(
+                        streaming_stdout_is_tty(),
+                        ctx.env.get("NO_COLOR").map(String::as_str),
+                    );
+                    code.render_half_block(ansi)
+                };
+                push_line(&mut out, rendered);
+            }
+            Err(_) => {
+                push_line(
+                    &mut out,
+                    render_for(locale, "journal.cli.client.qr.too.large", &[]),
+                );
+            }
+        }
+    }
     if parsed.has_flag("--no-wait") {
         return CommandOutput::success(out);
     }
@@ -225,6 +258,7 @@ pub fn pair(ctx: CommandContext<'_>) -> CommandOutput {
         &mut out,
         render_for(locale, "journal.cli.client.network.pair.wait", &[]),
     );
+    let _ = flush_streaming_stdout(&mut out);
 
     let before_response = match request_json(
         locale,
@@ -1282,6 +1316,511 @@ fn shell_quote(value: &str) -> String {
     format!("'{}'", value.replace('\'', "'\"'\"'"))
 }
 
+/// Best-effort canonical spoken mark for an active pairing session.
+///
+/// Never hides an already-minted `pair-link:` when identity lookup fails or is malformed;
+/// distinguishes uncommitted (`availability == "none"`) from unreadable honestly.
+fn pair_identity_mark_line(locale: &str, ctx: CommandContext<'_>) -> String {
+    let Ok(body) = request_json(
+        locale,
+        ctx,
+        HttpMethod::Get,
+        "/app/network/api/identity",
+        vec![],
+        None,
+    ) else {
+        return render_for(locale, "journal.cli.client.network.mark.unavailable", &[]);
+    };
+    if let Some(spoken) = body
+        .get("mark")
+        .and_then(crate::mark_text::spoken_mark_from_render_value)
+    {
+        return display_for(
+            locale,
+            "journal.cli.client.network.pair.mark",
+            [("mark", &spoken)],
+        );
+    }
+    let availability = body.get("availability").and_then(Value::as_str);
+    if availability == Some("none") {
+        return render_for(locale, "journal.cli.client.network.mark.none", &[]);
+    }
+    if availability != Some("unavailable")
+        && let Some(instance_id) = body
+            .get("instance_id")
+            .and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|id| !id.is_empty())
+        && let Ok(mark) = crate::mark_text::mark_from_jid(instance_id)
+    {
+        let spoken = crate::mark_text::spoken_mark(&mark.to_render_spec());
+        return display_for(
+            locale,
+            "journal.cli.client.network.pair.mark",
+            [("mark", &spoken)],
+        );
+    }
+    render_for(locale, "journal.cli.client.network.mark.unavailable", &[])
+}
+
 fn python_repr(value: &str) -> String {
     format!("'{}'", value.replace('\\', "\\\\").replace('\'', "\\'"))
+}
+
+#[cfg(test)]
+mod pair_and_status_tests {
+    use std::cell::RefCell;
+    use std::collections::BTreeMap;
+    use std::rc::Rc;
+    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+    use serde_json::json;
+
+    use super::*;
+    use crate::command::{StdoutFlushSink, with_stdout_flush_sink};
+    use crate::mark_text::{
+        MARK_UNAVAILABLE_LINE, NO_IDENTITY_YET_LINE, mark_from_jid, spoken_mark,
+    };
+    use crate::seam::{Clock, ExpectedHttpCall, ScriptedHttpTransport};
+    use crate::transport::HttpResponse;
+
+    const JID: &str = "01234567-89ab-8cde-8f01-23456789abcd";
+    const SAMPLE_LINK: &str =
+        "solstone://pair?n=nonce123&fp=sha256:abcdef0123456789&h=192.168.1.42:7657";
+
+    #[derive(Debug, PartialEq, Eq)]
+    enum Event {
+        Flushed(String),
+        Slept(Duration),
+    }
+
+    struct RecordingSink {
+        events: Rc<RefCell<Vec<Event>>>,
+    }
+
+    impl StdoutFlushSink for RecordingSink {
+        fn flush_stdout(&self, chunk: &str) {
+            self.events
+                .borrow_mut()
+                .push(Event::Flushed(chunk.to_owned()));
+        }
+    }
+
+    struct AdvancingClock {
+        now_secs: RefCell<u64>,
+        events: Rc<RefCell<Vec<Event>>>,
+    }
+
+    impl Clock for AdvancingClock {
+        fn now(&self) -> SystemTime {
+            UNIX_EPOCH + Duration::from_secs(*self.now_secs.borrow())
+        }
+
+        fn monotonic(&self) -> Duration {
+            Duration::from_secs(*self.now_secs.borrow())
+        }
+
+        fn sleep(&self, duration: Duration) {
+            self.events.borrow_mut().push(Event::Slept(duration));
+            *self.now_secs.borrow_mut() += duration.as_secs().max(1);
+        }
+    }
+
+    fn ok_json(body: Value) -> HttpResponse {
+        HttpResponse {
+            status: 200,
+            headers: vec![],
+            body: body.to_string().into_bytes(),
+            policy: TimeoutPolicy::Api,
+        }
+    }
+
+    fn pair_start_call() -> ExpectedHttpCall {
+        ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Post,
+                path: "/app/network/pair-start".to_owned(),
+                params: vec![],
+                json: Some(json!({"device_label": ""})),
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(ok_json(json!({
+                "nonce": "nonce123",
+                "pair_link": SAMPLE_LINK,
+                "ca_fingerprint": "abcdef0123456789"
+            }))),
+        }
+    }
+
+    fn identity_call(status: u16, body: Value) -> ExpectedHttpCall {
+        ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Get,
+                path: "/app/network/api/identity".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(HttpResponse {
+                status,
+                headers: vec![],
+                body: body.to_string().into_bytes(),
+                policy: TimeoutPolicy::Api,
+            }),
+        }
+    }
+
+    fn devices_call(devices: Value) -> ExpectedHttpCall {
+        ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Get,
+                path: "/app/network/api/devices".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(ok_json(json!({"devices": devices}))),
+        }
+    }
+
+    fn ctx<'a>(
+        args: &'a [String],
+        env: &'a BTreeMap<String, String>,
+        transport: &'a ScriptedHttpTransport,
+        clock: Option<&'a dyn Clock>,
+    ) -> CommandContext<'a> {
+        CommandContext {
+            args,
+            env,
+            stdin: "".into(),
+            transport,
+            clock,
+            files: None,
+            build_identity: None,
+            client_item_ids: None,
+            notification_sink: None,
+            link_pairing: None,
+            link_serve: None,
+            link_status_probe: None,
+        }
+    }
+
+    #[test]
+    fn pair_emits_unstyled_pair_link_canonical_mark_and_qr_modes() {
+        let spec = mark_from_jid(JID).expect("mark").to_render_spec();
+        let spoken = spoken_mark(&spec);
+        let env = BTreeMap::new();
+
+        // Default half-block QR + canonical mark.
+        let t_default = ScriptedHttpTransport::new(vec![
+            pair_start_call(),
+            identity_call(
+                200,
+                json!({"committed": true, "availability": "ready", "instance_id": JID, "mark": spec}),
+            ),
+        ]);
+        let args_default = vec!["--no-wait".to_owned()];
+        let out = pair(ctx(&args_default, &env, &t_default, None));
+        assert_eq!(out.exit, 0);
+        let first_line = out.stdout.lines().next().expect("pair-link line");
+        assert_eq!(first_line, format!("pair-link: {SAMPLE_LINK}"));
+        assert!(!first_line.contains('\x1b'));
+        assert!(out.stdout.contains(&spoken), "{}", out.stdout);
+        assert!(
+            out.stdout.contains('█') || out.stdout.contains('▀'),
+            "{}",
+            out.stdout
+        );
+        t_default.assert_done();
+
+        // ASCII QR mode.
+        let t_ascii = ScriptedHttpTransport::new(vec![
+            pair_start_call(),
+            identity_call(
+                200,
+                json!({"committed": false, "availability": "none", "mark": null}),
+            ),
+        ]);
+        let args_ascii = vec!["--no-wait".to_owned(), "--qr-ascii".to_owned()];
+        let out_ascii = pair(ctx(&args_ascii, &env, &t_ascii, None));
+        assert_eq!(out_ascii.exit, 0);
+        assert!(out_ascii.stdout.contains(NO_IDENTITY_YET_LINE));
+        assert!(out_ascii.stdout.contains("##"));
+        assert!(!out_ascii.stdout.contains('█'));
+        t_ascii.assert_done();
+
+        // --no-qr wins over --qr-ascii, and identity HTTP 500 still prints minted pair-link.
+        let t_no_qr = ScriptedHttpTransport::new(vec![
+            pair_start_call(),
+            identity_call(500, json!({"error": "corrupt"})),
+        ]);
+        let args_no_qr = vec![
+            "--no-wait".to_owned(),
+            "--no-qr".to_owned(),
+            "--qr-ascii".to_owned(),
+        ];
+        let out_no_qr = pair(ctx(&args_no_qr, &env, &t_no_qr, None));
+        assert_eq!(out_no_qr.exit, 0);
+        assert!(
+            out_no_qr
+                .stdout
+                .lines()
+                .any(|l| l == format!("pair-link: {SAMPLE_LINK}"))
+        );
+        assert!(out_no_qr.stdout.contains(MARK_UNAVAILABLE_LINE));
+        assert!(!out_no_qr.stdout.contains("##"));
+        assert!(!out_no_qr.stdout.contains('█'));
+        t_no_qr.assert_done();
+    }
+
+    #[test]
+    fn pair_flushes_link_mark_and_qr_before_wait_loop_without_duplicating_on_success_error_or_timeout()
+     {
+        let spec = mark_from_jid(JID).expect("mark").to_render_spec();
+        let spoken = spoken_mark(&spec);
+        let env = BTreeMap::new();
+
+        // 1. Success path: flush happens before sleep, returned stdout has only tail.
+        let events = Rc::new(RefCell::new(Vec::new()));
+        let sink = Rc::new(RecordingSink {
+            events: Rc::clone(&events),
+        });
+        let clock = AdvancingClock {
+            now_secs: RefCell::new(1_000),
+            events: Rc::clone(&events),
+        };
+        let t_ok = ScriptedHttpTransport::new(vec![
+            pair_start_call(),
+            identity_call(
+                200,
+                json!({"committed": true, "availability": "ready", "instance_id": JID, "mark": spec}),
+            ),
+            devices_call(json!([])),
+            devices_call(json!([{
+                "fingerprint": "sha256:newdev",
+                "device_label": "Phone",
+                "paired_at": "2026-12-05T00:00:00Z"
+            }])),
+        ]);
+        let args_wait = vec!["--timeout".to_owned(), "5".to_owned()];
+        let out = with_stdout_flush_sink(true, sink, || {
+            pair(ctx(&args_wait, &env, &t_ok, Some(&clock)))
+        });
+        assert_eq!(out.exit, 0);
+        let recorded = events.borrow();
+        assert!(recorded.len() >= 2, "{recorded:?}");
+        let Event::Flushed(ref flushed) = recorded[0] else {
+            panic!("expected Flushed first, got {recorded:?}");
+        };
+        assert_eq!(
+            flushed.lines().next(),
+            Some(format!("pair-link: {SAMPLE_LINK}").as_str())
+        );
+        assert!(flushed.contains(&spoken), "{flushed}");
+        assert!(
+            flushed.contains("\x1b[30;47m"),
+            "TTY should emit black-on-white SGR"
+        );
+        assert!(matches!(recorded[1], Event::Slept(_)), "{recorded:?}");
+        assert!(
+            !out.stdout.contains("pair-link:"),
+            "must not duplicate flushed header: {}",
+            out.stdout
+        );
+        assert!(out.stdout.contains("Phone"), "{}", out.stdout);
+        t_ok.assert_done();
+
+        // 2. Poll error path: returned stdout must not duplicate flushed header.
+        let err_events = Rc::new(RefCell::new(Vec::new()));
+        let err_sink = Rc::new(RecordingSink {
+            events: Rc::clone(&err_events),
+        });
+        let t_err = ScriptedHttpTransport::new(vec![
+            pair_start_call(),
+            identity_call(200, json!({"committed": false, "availability": "none"})),
+            ExpectedHttpCall::Request {
+                expected: ApiRequest {
+                    method: HttpMethod::Get,
+                    path: "/app/network/api/devices".to_owned(),
+                    params: vec![],
+                    json: None,
+                    headers: vec![],
+                    policy: TimeoutPolicy::Api,
+                },
+                result: Err(ClientError::unreachable("dropped".to_owned())),
+            },
+        ]);
+        let out_err = with_stdout_flush_sink(false, err_sink, || {
+            pair(ctx(&args_wait, &env, &t_err, None))
+        });
+        assert_eq!(out_err.exit, 1);
+        assert!(!out_err.stdout.contains("pair-link:"), "{}", out_err.stdout);
+        assert_eq!(err_events.borrow().len(), 1);
+        t_err.assert_done();
+
+        // 3. Timeout path (exit 2): returned stdout has only timeout line.
+        let to_events = Rc::new(RefCell::new(Vec::new()));
+        let to_sink = Rc::new(RecordingSink {
+            events: Rc::clone(&to_events),
+        });
+        let to_clock = AdvancingClock {
+            now_secs: RefCell::new(2_000),
+            events: Rc::clone(&to_events),
+        };
+        let t_to = ScriptedHttpTransport::new(vec![
+            pair_start_call(),
+            identity_call(200, json!({"committed": false, "availability": "none"})),
+            devices_call(json!([])),
+        ]);
+        let args_zero = vec!["--timeout".to_owned(), "0".to_owned()];
+        let out_to = with_stdout_flush_sink(false, to_sink, || {
+            pair(ctx(&args_zero, &env, &t_to, Some(&to_clock)))
+        });
+        assert_eq!(out_to.exit, 2);
+        assert!(!out_to.stdout.contains("pair-link:"), "{}", out_to.stdout);
+        assert_eq!(to_events.borrow().len(), 1);
+        t_to.assert_done();
+    }
+
+    #[test]
+    fn status_emits_canonical_mark_and_distinguishes_uncommitted_unreadable_and_not_set_up() {
+        let spec = mark_from_jid(JID).expect("mark").to_render_spec();
+        let spoken = spoken_mark(&spec);
+        let env = BTreeMap::new();
+        let empty_args: Vec<String> = vec![];
+
+        let status_call = |body: Value| ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Get,
+                path: "/app/network/api/status".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(ok_json(body)),
+        };
+        let private_link_call = || ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Get,
+                path: "/app/network/api/private-link".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(ok_json(json!({
+                "posture": "direct",
+                "state": "not_enabled"
+            }))),
+        };
+
+        let t_committed = ScriptedHttpTransport::new(vec![
+            status_call(json!({
+                "instance_id": JID,
+                "enrolled": false,
+                "relay_url": null
+            })),
+            private_link_call(),
+            devices_call(json!([])),
+        ]);
+        let out = status(ctx(&empty_args, &env, &t_committed, None));
+        assert_eq!(out.exit, 0);
+        assert!(out.stdout.contains(&spoken), "{}", out.stdout);
+        t_committed.assert_done();
+
+        let t_uncommitted = ScriptedHttpTransport::new(vec![
+            status_call(json!({ "instance_id": null, "enrolled": false })),
+            private_link_call(),
+            devices_call(json!([])),
+            identity_call(200, json!({"committed": false, "availability": "none"})),
+        ]);
+        let out_none = status(ctx(&empty_args, &env, &t_uncommitted, None));
+        assert_eq!(out_none.exit, 0);
+        assert!(out_none.stdout.contains(NO_IDENTITY_YET_LINE));
+        t_uncommitted.assert_done();
+
+        let t_unreadable = ScriptedHttpTransport::new(vec![
+            status_call(json!({ "instance_id": null, "enrolled": false })),
+            private_link_call(),
+            devices_call(json!([])),
+            identity_call(
+                200,
+                json!({"committed": true, "availability": "unavailable"}),
+            ),
+        ]);
+        let out_unavail = status(ctx(&empty_args, &env, &t_unreadable, None));
+        assert_eq!(out_unavail.exit, 0);
+        assert!(out_unavail.stdout.contains(MARK_UNAVAILABLE_LINE));
+        t_unreadable.assert_done();
+
+        let t_not_set_up = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Get,
+                path: "/app/network/api/status".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(HttpResponse {
+                status: 302,
+                headers: vec![("Location".to_owned(), "/init".to_owned())],
+                body: vec![],
+                policy: TimeoutPolicy::Api,
+            }),
+        }]);
+        let out_redirect = status(ctx(&empty_args, &env, &t_not_set_up, None));
+        assert_ne!(out_redirect.exit, 0);
+        t_not_set_up.assert_done();
+    }
+
+    #[test]
+    fn unpair_operates_over_local_transport_for_last_device_and_zero_paired_devices() {
+        let env = BTreeMap::new();
+        let target_fp = vec!["sha256:lastdev".to_owned()];
+        let t_ok = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Post,
+                path: "/app/network/unpair".to_owned(),
+                params: vec![],
+                json: Some(json!({"fingerprint": "sha256:lastdev"})),
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(ok_json(json!({"unpaired": true}))),
+        }]);
+        let out_ok = unpair(ctx(&target_fp, &env, &t_ok, None));
+        assert_eq!(out_ok.exit, 0);
+        t_ok.assert_done();
+
+        let target_label = vec!["Phone".to_owned()];
+        let t_empty = ScriptedHttpTransport::new(vec![ExpectedHttpCall::Request {
+            expected: ApiRequest {
+                method: HttpMethod::Post,
+                path: "/app/network/unpair".to_owned(),
+                params: vec![],
+                json: Some(json!({"device_label": "Phone"})),
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            },
+            result: Ok(HttpResponse {
+                status: 404,
+                headers: vec![],
+                body: json!({
+                    "error": "paired device not found",
+                    "reason_code": "paired_device_not_found"
+                })
+                .to_string()
+                .into_bytes(),
+                policy: TimeoutPolicy::Api,
+            }),
+        }]);
+        let out_empty = unpair(ctx(&target_label, &env, &t_empty, None));
+        assert_eq!(out_empty.exit, 1);
+        t_empty.assert_done();
+    }
 }

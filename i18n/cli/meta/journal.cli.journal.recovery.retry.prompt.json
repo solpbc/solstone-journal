@@ -1,0 +1,16 @@
+{
+  "description": "Hidden terminal prompt asking for the owner's backup recovery key.",
+  "context": "Interactive TTY prompt in solstone journal recovery retry.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "24b2f406375709585e2814e8926820a1c911f23034fcf9a2409d155937b65d6b",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

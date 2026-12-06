@@ -1,0 +1,23 @@
+{
+  "description": "Shown on HTTP 409 proposal_conflict when locking a stale proposal ID.",
+  "context": "Stderr line from solstone journal init lock.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "45f5cc36bd75bc262cad081f8f2c427cc68a1bbeff2db97e6c14c842364dec08",
+  "max_length": 228,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal init mark"
+    }
+  ]
+}

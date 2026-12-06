@@ -2699,6 +2699,108 @@ mod recovery_route_tests {
     }
 
     #[tokio::test]
+    async fn init_cli_wire_contract_transitions_unavailable_to_proposed_to_locked_and_done() {
+        let journal = tempfile::tempdir().expect("journal");
+        let host: Arc<dyn SetupHost> = Arc::new(NoopSetupHost);
+
+        // Cold journal: read-only state reports "unavailable" with null proposal/render.
+        let (st, body, _) = call(
+            journal.path(),
+            host.clone(),
+            AccessBasis::Localhost,
+            Method::GET,
+            "/init/api/state",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["done"], false);
+        assert_eq!(body["mark"]["state"], "unavailable");
+        assert!(body["mark"]["proposal_id"].is_null());
+        assert!(body["mark"]["render"].is_null());
+
+        // GET /init/mark creates the initial candidate proposal.
+        let (st, mark_body, _) = call(
+            journal.path(),
+            host.clone(),
+            AccessBasis::Localhost,
+            Method::GET,
+            "/init/mark",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{mark_body}");
+        assert_eq!(mark_body["availability"], "candidate");
+        assert_eq!(mark_body["locked"], false);
+        let proposal_id = mark_body["proposal_id"]
+            .as_str()
+            .expect("proposal_id")
+            .to_owned();
+        assert!(
+            solstone_core_sol_client::mark_text::spoken_mark_from_render_value(&mark_body["mark"])
+                .is_some()
+        );
+
+        // Subsequent GET /init/api/state reports "proposed" with canonical render spec.
+        let (st, proposed_state, _) = call(
+            journal.path(),
+            host.clone(),
+            AccessBasis::Localhost,
+            Method::GET,
+            "/init/api/state",
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{proposed_state}");
+        assert_eq!(proposed_state["mark"]["state"], "proposed");
+        assert_eq!(proposed_state["mark"]["proposal_id"], proposal_id);
+        assert!(
+            solstone_core_sol_client::mark_text::spoken_mark_from_render_value(
+                &proposed_state["mark"]["render"]
+            )
+            .is_some()
+        );
+
+        // Lock mark, save thinking choice, and finalize.
+        let (st, locked_body, _) = call(
+            journal.path(),
+            host.clone(),
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/api/action",
+            Some(json!({"action": "commit_mark", "proposal_id": proposal_id})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{locked_body}");
+        assert_eq!(locked_body["mark"]["state"], "locked");
+
+        let (st, think_body, _) = call(
+            journal.path(),
+            host.clone(),
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/api/action",
+            Some(json!({"action": "save_thinking", "choice": "later"})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{think_body}");
+        assert_eq!(think_body["thinking"]["saved"], true);
+        assert_eq!(think_body["thinking"]["choice"], "later");
+
+        let (st, final_body, _) = call(
+            journal.path(),
+            host,
+            AccessBasis::Localhost,
+            Method::POST,
+            "/init/api/action",
+            Some(json!({"action": "finalize"})),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{final_body}");
+        assert_eq!(final_body["done"], true);
+    }
+
+    #[tokio::test]
     async fn pending_restore_keeps_local_recovery_and_does_not_materialize_config() {
         let journal = tempfile::tempdir().expect("journal");
         publish(journal.path());

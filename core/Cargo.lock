@@ -4959,6 +4959,7 @@ dependencies = [
  "solstone-core-offload",
  "solstone-core-removals",
  "solstone-core-retention",
+ "solstone-core-sol-client",
  "solstone-core-system-health",
  "solstone-core-time",
  "solstone-core-window-catalog",
@@ -6392,6 +6393,7 @@ dependencies = [
  "solstone-core-removals",
  "solstone-core-service-unit",
  "solstone-core-sol-client",
+ "solstone-core-sol-link",
  "solstone-core-system",
  "solstone-core-system-health",
  "solstone-core-thinking-copy",
@@ -7401,6 +7403,7 @@ name = "solstone-core-sol-client"
 version = "2.0.100"
 dependencies = [
  "base64 0.22.1",
+ "crossterm",
  "jiff 1.0.0",
  "nix 0.30.1",
  "pulldown-cmark",
@@ -7417,6 +7420,7 @@ dependencies = [
  "spl-core",
  "ureq",
  "windows-sys 0.61.2",
+ "zeroize",
 ]
 
 [[package]]

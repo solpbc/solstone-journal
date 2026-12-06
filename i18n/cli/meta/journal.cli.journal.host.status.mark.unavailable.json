@@ -1,0 +1,16 @@
+{
+  "description": "Shown after Mark: when committed identity files exist on disk but cannot be read or verified.",
+  "context": "Printed by solstone journal status when identity material is incomplete, unreadable, or mismatched.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "35084100a3532d1c31dff72b4177e5e8edc40b5f20efe92d9a032785317ad0d2",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

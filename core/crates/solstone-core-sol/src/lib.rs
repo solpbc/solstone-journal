@@ -24,7 +24,7 @@ use solstone_core_sol_client::seam::{
 };
 use solstone_core_sol_client::transport::{UreqHttpTransport, UreqLinkStatusProbe};
 use solstone_core_sol_client_cli::{
-    DispatchSeams, LinkDispatch, LinkDispatchSeams, Outcome, dispatch_sol_call_with_seams,
+    DispatchSeams, LinkDispatch, LinkDispatchSeams, Outcome, dispatch_sol_call_streaming,
     dispatch_sol_import_with_seams, dispatch_sol_link_with_seams, dispatch_sol_status_with_seams,
     evaluate_args, help,
 };
@@ -991,19 +991,33 @@ fn run_dispatched_with_runtime(
     let build_identity = RealBuildIdentityProvider;
     let client_item_ids = RealClientItemIdProvider;
     let output = match outcome {
-        Outcome::Migrated { .. } | Outcome::MovedStub { .. } => dispatch_sol_call_with_seams(
-            &args,
-            env,
-            stdin,
-            DispatchSeams {
-                transport: transport.as_ref(),
-                clock: None,
-                files: Some(&files),
-                build_identity: Some(&build_identity),
-                client_item_ids: Some(&client_item_ids),
-                notification_sink: None,
-            },
-        ),
+        Outcome::Migrated { .. } | Outcome::MovedStub { .. } => {
+            struct LiveStdoutSink;
+            impl solstone_core_sol_client::command::StdoutFlushSink for LiveStdoutSink {
+                fn flush_stdout(&self, chunk: &str) {
+                    use std::io::Write as _;
+                    let mut out = std::io::stdout();
+                    let _ = out.write_all(chunk.as_bytes());
+                    let _ = out.flush();
+                }
+            }
+            let is_tty = std::io::IsTerminal::is_terminal(&std::io::stdout());
+            dispatch_sol_call_streaming(
+                &args,
+                env,
+                stdin,
+                DispatchSeams {
+                    transport: transport.as_ref(),
+                    clock: None,
+                    files: Some(&files),
+                    build_identity: Some(&build_identity),
+                    client_item_ids: Some(&client_item_ids),
+                    notification_sink: None,
+                },
+                is_tty,
+                std::rc::Rc::new(LiveStdoutSink),
+            )
+        }
         Outcome::Import { .. } => dispatch_sol_import_with_seams(
             &args,
             env,
@@ -2424,7 +2438,7 @@ mod tests {
         ];
         let env = BTreeMap::new();
         let transport = ScriptedHttpTransport::new(vec![]);
-        let output = dispatch_sol_call_with_seams(
+        let output = solstone_core_sol_client_cli::dispatch_sol_call_with_seams(
             &args,
             &env,
             "",
@@ -2921,5 +2935,162 @@ mod tests {
         assert_eq!(json["hold"], "unknown");
         assert!(!*fetch.fetch_called.lock().unwrap());
         assert!(runner.recorded_args.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn dispatch_sol_call_streaming_flushes_link_pair_before_polling_without_duplication() {
+        use std::cell::RefCell;
+        use std::rc::Rc;
+        use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+        use serde_json::json;
+        use solstone_core_sol_client::command::StdoutFlushSink;
+        use solstone_core_sol_client::mark_text::{mark_from_jid, spoken_mark};
+        use solstone_core_sol_client::seam::{Clock, ExpectedHttpCall};
+        use solstone_core_sol_client::transport::{
+            ApiRequest, HttpMethod, HttpResponse, TimeoutPolicy,
+        };
+
+        const JID: &str = "01234567-89ab-8cde-8f01-23456789abcd";
+        const LINK: &str = "solstone://pair?n=stream1&fp=sha256:001122&h=192.168.1.9:7657";
+
+        let spec = mark_from_jid(JID).expect("mark").to_render_spec();
+        let spoken = spoken_mark(&spec);
+        let events: Rc<RefCell<Vec<&'static str>>> = Rc::new(RefCell::new(Vec::new()));
+        let flushed_text: Rc<RefCell<String>> = Rc::new(RefCell::new(String::new()));
+
+        struct Sink {
+            events: Rc<RefCell<Vec<&'static str>>>,
+            flushed: Rc<RefCell<String>>,
+        }
+        impl StdoutFlushSink for Sink {
+            fn flush_stdout(&self, chunk: &str) {
+                self.events.borrow_mut().push("flush");
+                self.flushed.borrow_mut().push_str(chunk);
+            }
+        }
+        struct FakeClock {
+            now: RefCell<u64>,
+            events: Rc<RefCell<Vec<&'static str>>>,
+        }
+        impl Clock for FakeClock {
+            fn now(&self) -> SystemTime {
+                UNIX_EPOCH + Duration::from_secs(*self.now.borrow())
+            }
+            fn monotonic(&self) -> Duration {
+                Duration::from_secs(*self.now.borrow())
+            }
+            fn sleep(&self, d: Duration) {
+                self.events.borrow_mut().push("sleep");
+                *self.now.borrow_mut() += d.as_secs().max(1);
+            }
+        }
+
+        let ok = |value: serde_json::Value| HttpResponse {
+            status: 200,
+            headers: vec![],
+            body: value.to_string().into_bytes(),
+            policy: TimeoutPolicy::Api,
+        };
+        let transport = ScriptedHttpTransport::new(vec![
+            ExpectedHttpCall::Request {
+                expected: ApiRequest {
+                    method: HttpMethod::Post,
+                    path: "/app/network/pair-start".to_owned(),
+                    params: vec![],
+                    json: Some(json!({"device_label": ""})),
+                    headers: vec![],
+                    policy: TimeoutPolicy::Api,
+                },
+                result: Ok(ok(json!({
+                    "nonce": "stream1",
+                    "pair_link": LINK,
+                    "ca_fingerprint": "001122"
+                }))),
+            },
+            ExpectedHttpCall::Request {
+                expected: ApiRequest {
+                    method: HttpMethod::Get,
+                    path: "/app/network/api/identity".to_owned(),
+                    params: vec![],
+                    json: None,
+                    headers: vec![],
+                    policy: TimeoutPolicy::Api,
+                },
+                result: Ok(ok(json!({
+                    "committed": true,
+                    "availability": "ready",
+                    "instance_id": JID,
+                    "mark": spec
+                }))),
+            },
+            ExpectedHttpCall::Request {
+                expected: ApiRequest {
+                    method: HttpMethod::Get,
+                    path: "/app/network/api/devices".to_owned(),
+                    params: vec![],
+                    json: None,
+                    headers: vec![],
+                    policy: TimeoutPolicy::Api,
+                },
+                result: Ok(ok(json!({"devices": []}))),
+            },
+            ExpectedHttpCall::Request {
+                expected: ApiRequest {
+                    method: HttpMethod::Get,
+                    path: "/app/network/api/devices".to_owned(),
+                    params: vec![],
+                    json: None,
+                    headers: vec![],
+                    policy: TimeoutPolicy::Api,
+                },
+                result: Ok(ok(json!({"devices": [{
+                    "fingerprint": "sha256:dev1",
+                    "device_label": "Laptop",
+                    "paired_at": "2026-12-05T00:00:00Z"
+                }]}))),
+            },
+        ]);
+        let clock = FakeClock {
+            now: RefCell::new(100),
+            events: Rc::clone(&events),
+        };
+        let sink = Rc::new(Sink {
+            events: Rc::clone(&events),
+            flushed: Rc::clone(&flushed_text),
+        });
+        let args = vec![
+            "link".to_owned(),
+            "pair".to_owned(),
+            "--timeout".to_owned(),
+            "5".to_owned(),
+        ];
+        let env = BTreeMap::new();
+        let out = dispatch_sol_call_streaming(
+            &args,
+            &env,
+            "",
+            DispatchSeams {
+                transport: &transport,
+                clock: Some(&clock),
+                files: None,
+                build_identity: None,
+                client_item_ids: None,
+                notification_sink: None,
+            },
+            false,
+            sink,
+        );
+        assert_eq!(out.exit, 0);
+        assert_eq!(&*events.borrow(), &["flush", "sleep"]);
+        let flushed = flushed_text.borrow();
+        assert_eq!(
+            flushed.lines().next(),
+            Some(format!("pair-link: {LINK}").as_str())
+        );
+        assert!(flushed.contains(&spoken), "{flushed}");
+        assert!(!out.stdout.contains("pair-link:"), "{}", out.stdout);
+        assert!(out.stdout.contains("Laptop"), "{}", out.stdout);
+        transport.assert_done();
     }
 }

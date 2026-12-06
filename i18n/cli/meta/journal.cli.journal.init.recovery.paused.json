@@ -1,0 +1,23 @@
+{
+  "description": "Error shown when running init while whole-journal recovery is paused.",
+  "context": "Stderr line returned by solstone journal init while recovery holds the journal.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "35137f4ff0d72354a571613e9093c533275c1bb346737c92ad2de23c123f4780",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal recovery status"
+    }
+  ]
+}

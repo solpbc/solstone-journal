@@ -1,0 +1,38 @@
+{
+  "description": "Usage error when solstone journal init thinking is called without a choice.",
+  "context": "Stderr usage line for solstone journal init thinking.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d50c1ce380e55e828332bdb8b1c2088d7b365132ea007ec96ec3e217f01a4687",
+  "max_length": 230,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "tok_local",
+      "kind": "accepted-input",
+      "value": "local"
+    },
+    {
+      "name": "tok_byo",
+      "kind": "accepted-input",
+      "value": "byo"
+    },
+    {
+      "name": "tok_conf",
+      "kind": "accepted-input",
+      "value": "confidential"
+    },
+    {
+      "name": "tok_later",
+      "kind": "accepted-input",
+      "value": "later"
+    }
+  ]
+}

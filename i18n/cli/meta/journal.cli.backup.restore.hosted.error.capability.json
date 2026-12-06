@@ -1,0 +1,16 @@
+{
+  "description": "Error when preparing the restore session succeeds without a usable session token.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "05f8eea9c78d847b24eb8288106865ee2f0b994ab29329daf6eaba021eca82de",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

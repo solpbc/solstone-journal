@@ -1,0 +1,16 @@
+{
+  "description": "Status line showing setup has not finished yet.",
+  "context": "Stdout line from solstone journal init status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7edb492fa465db6fbb3e4dba63176653ab6910de0f7333261bc6017e2c167837",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

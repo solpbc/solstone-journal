@@ -1,0 +1,16 @@
+{
+  "description": "Indicates no recovery restore attempt is currently running.",
+  "context": "Stdout line from solstone journal recovery status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f7be00d8c65b8322fb21972764adcbf115c3717fc51845863de44e8e4aeca0e6",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

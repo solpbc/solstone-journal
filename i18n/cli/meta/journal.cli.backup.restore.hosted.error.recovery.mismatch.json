@@ -1,0 +1,25 @@
+{
+  "description": "Error when --snapshot or --subtree disagrees with the journal's pending recovery record.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "snapshot",
+      "type": "string"
+    },
+    {
+      "name": "subtree",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "601a01f99da62754be96a1b69b201102217d09c6187ac45663dfea5bc21d757d",
+  "max_length": 222,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

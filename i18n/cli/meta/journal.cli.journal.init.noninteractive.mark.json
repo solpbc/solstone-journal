@@ -1,0 +1,33 @@
+{
+  "description": "Error when non-interactive init runs while the journal mark is still unlocked.",
+  "context": "Stderr line for non-TTY solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "602d906ecdd33017c77cb2677b674844e4adf91036075852e741748959722daa",
+  "max_length": 256,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "flag_a",
+      "kind": "flag",
+      "value": "--accept-mark"
+    },
+    {
+      "name": "flag_b",
+      "kind": "flag",
+      "value": "--proposal-id <id>"
+    },
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal init mark"
+    }
+  ]
+}

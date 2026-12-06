@@ -1,0 +1,21 @@
+{
+  "description": "Confirms the journal mark that was permanently locked.",
+  "context": "Stdout line after locking a mark in solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "mark",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "61378f39c01cd015e37a4573caabaffe96832ae0895c08a16b40a7863fe3957f",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

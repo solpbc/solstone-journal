@@ -1,0 +1,16 @@
+{
+  "description": "Confirms an active recovery attempt was stopped.",
+  "context": "Stdout line from solstone journal recovery stop.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "795c4c7e00bf4c3f8560ac836fa69beae8c6803749c99c19782e815d5d3ceaab",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

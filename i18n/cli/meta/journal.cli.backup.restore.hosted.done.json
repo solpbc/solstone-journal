@@ -1,0 +1,16 @@
+{
+  "description": "Shown when encrypted backup restore finishes directly with phase done.",
+  "context": "Stdout line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f256a50a1e561f1833e850b6a90cdca465f7aa908161a83bd740840a41ffd9fb",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

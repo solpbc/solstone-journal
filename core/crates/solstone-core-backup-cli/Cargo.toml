@@ -25,6 +25,7 @@ solstone-core-backup.workspace = true
 solstone-core-backup-runtime.workspace = true
 solstone-core-installed-payload.workspace = true
 solstone-core-offload.workspace = true
+solstone-core-sol-client.workspace = true
 # Restic's own reason reaches the owner, so it is sanitized before it is printed.
 solstone-core-system-health.workspace = true
 solstone-core-time.workspace = true

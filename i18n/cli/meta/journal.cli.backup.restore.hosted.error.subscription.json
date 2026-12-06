@@ -1,0 +1,16 @@
+{
+  "description": "Error when encrypted backup is not active yet in the services portal.",
+  "context": "Stderr line from solstone journal backup restore --hosted on needs_subscription.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ec47207efe7ca35948e55a1ed4dc50d4810a469ab6d28b9d0ee8697eef3a4661",
+  "max_length": 228,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "description": "Shown after unrecognized input at the mark prompt.",
+  "context": "Interactive TTY feedback in solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c6bc22e041eecad49b53a91bc6502aed5cad18bf8d593f2137b27b2beb0be731",
+  "max_length": 139,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "lock",
+      "kind": "accepted-input",
+      "value": "l"
+    },
+    {
+      "name": "regen",
+      "kind": "accepted-input",
+      "value": "r"
+    },
+    {
+      "name": "quit",
+      "kind": "accepted-input",
+      "value": "q"
+    }
+  ]
+}

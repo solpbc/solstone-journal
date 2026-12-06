@@ -1,0 +1,21 @@
+{
+  "description": "Shows the recorded subtree path for a pending recovery.",
+  "context": "Stdout line from solstone journal recovery status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "subtree",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "42ed6c3f8efaaceb39300e2d0dc174952daad9890836c7f9ceb3cfb92ebbbe45",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "description": "Interactive prompt asking for the journal's thinking choice.",
+  "context": "Interactive TTY prompt in solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d2779319c376d15559c7386f6fc754dfdaa94cb89c5674c7174d3ed1baab933a",
+  "max_length": 144,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "tok_local",
+      "kind": "accepted-input",
+      "value": "local"
+    },
+    {
+      "name": "tok_byo",
+      "kind": "accepted-input",
+      "value": "byo"
+    },
+    {
+      "name": "tok_conf",
+      "kind": "accepted-input",
+      "value": "confidential"
+    },
+    {
+      "name": "tok_later",
+      "kind": "accepted-input",
+      "value": "later"
+    }
+  ]
+}

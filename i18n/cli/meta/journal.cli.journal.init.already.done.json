@@ -1,0 +1,23 @@
+{
+  "description": "Error shown when running a mutating init command against an already initialized journal.",
+  "context": "Stderr line returned by solstone journal init subcommands when setup is complete.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9edcf34caa2eca336201aba439157128c3c09b88ccb91bc5b878880d6910fedd",
+  "max_length": 179,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal status"
+    }
+  ]
+}

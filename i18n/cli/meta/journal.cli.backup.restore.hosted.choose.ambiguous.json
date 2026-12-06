@@ -1,0 +1,21 @@
+{
+  "description": "Error when a snapshot ID appears more than once in the catalog, since hosted/choose selects strictly by snapshot ID.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "snapshot",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "17ebb10fdd10afa27881d48ffc1ccda821a1c6a4d6a1d0a927c46c44c1783842",
+  "max_length": 201,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

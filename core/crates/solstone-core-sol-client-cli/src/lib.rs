@@ -2,7 +2,9 @@
 // Copyright (c) 2026 sol pbc
 
 use solstone_core_sol_client::aggregate;
-use solstone_core_sol_client::command::{CommandContext, CommandOutput, Stdin};
+use solstone_core_sol_client::command::{
+    CommandContext, CommandOutput, Stdin, StdoutFlushSink, with_stdout_flush_sink,
+};
 use solstone_core_sol_client::resident::ResidentHandler;
 use solstone_core_sol_client::seam::{
     BuildIdentityProvider, ClientItemIdProvider, Clock, FileProvider, HttpTransport,
@@ -10,6 +12,7 @@ use solstone_core_sol_client::seam::{
 };
 use std::collections::BTreeMap;
 use std::ffi::{OsStr, OsString};
+use std::rc::Rc;
 
 pub mod help;
 
@@ -225,6 +228,20 @@ pub fn dispatch_sol_call<'a>(
             notification_sink: None,
         },
     )
+}
+
+#[must_use]
+pub fn dispatch_sol_call_streaming<'a>(
+    args: &[String],
+    env: &BTreeMap<String, String>,
+    stdin: impl Into<Stdin<'a>>,
+    seams: DispatchSeams<'_>,
+    stdout_is_tty: bool,
+    sink: Rc<dyn StdoutFlushSink>,
+) -> CommandOutput {
+    with_stdout_flush_sink(stdout_is_tty, sink, || {
+        dispatch_sol_call_with_seams(args, env, stdin, seams)
+    })
 }
 
 #[must_use]

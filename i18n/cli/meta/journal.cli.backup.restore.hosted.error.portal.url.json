@@ -1,0 +1,16 @@
+{
+  "description": "Error when the approval URL returned by the journal is missing or does not start with https://.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "07b0cb787c9c2f920ab737959a868f9e37d9412dea9e891523c05e5fea80928f",
+  "max_length": 153,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

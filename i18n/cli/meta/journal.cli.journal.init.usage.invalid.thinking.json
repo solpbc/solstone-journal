@@ -1,0 +1,43 @@
+{
+  "description": "Usage error when an invalid thinking choice is supplied during init.",
+  "context": "Stderr line for solstone journal init thinking.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "choice",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "29693987ab679ee56777a27b1e672d0672334f2a8b9c2b696a036e956916b536",
+  "max_length": 275,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "tok_local",
+      "kind": "accepted-input",
+      "value": "local"
+    },
+    {
+      "name": "tok_byo",
+      "kind": "accepted-input",
+      "value": "byo"
+    },
+    {
+      "name": "tok_conf",
+      "kind": "accepted-input",
+      "value": "confidential"
+    },
+    {
+      "name": "tok_later",
+      "kind": "accepted-input",
+      "value": "later"
+    }
+  ]
+}

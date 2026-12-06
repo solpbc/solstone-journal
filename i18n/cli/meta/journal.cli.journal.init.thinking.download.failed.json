@@ -1,0 +1,28 @@
+{
+  "description": "Warning error when saving local thinking succeeds on disk before starting the download fails.",
+  "context": "Stderr line from solstone journal init on HTTP 503 start_failed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "detail",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e1f147a99683bbd3df1b7aaf7a66e8e1d25c680cec57cfec0eea6a6e6418a138",
+  "max_length": 187,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "local",
+      "kind": "accepted-input",
+      "value": "local"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "description": "Indicates the pending recovery uses encrypted backup storage operated by sol pbc.",
+  "context": "Stdout line from solstone journal recovery status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "59436310af0a9f5452ca24626989b5c60e9b3231fd05aee93c811c91a09c7e57",
+  "max_length": 137,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "company",
+      "kind": "accepted-input",
+      "value": "sol pbc"
+    }
+  ]
+}

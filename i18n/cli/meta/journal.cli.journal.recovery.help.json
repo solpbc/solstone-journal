@@ -1,0 +1,78 @@
+{
+  "description": "Help text for solstone journal recovery.",
+  "context": "Displayed for solstone journal recovery --help or bare usage.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "486b492bac5e4c169aa0473faa4b58e7fea7480b6de5a38af155ba262cd818f1",
+  "max_length": 1361,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    },
+    {
+      "name": "cmd",
+      "kind": "command",
+      "value": "solstone journal recovery <status|retry|stop> [options]"
+    },
+    {
+      "name": "sub_status",
+      "kind": "command",
+      "value": "status"
+    },
+    {
+      "name": "sub_retry",
+      "kind": "command",
+      "value": "retry"
+    },
+    {
+      "name": "sub_stop",
+      "kind": "command",
+      "value": "stop"
+    },
+    {
+      "name": "flag_file",
+      "kind": "flag",
+      "value": "--recovery-key-file <path>"
+    },
+    {
+      "name": "flag_stdin",
+      "kind": "flag",
+      "value": "--recovery-key-stdin"
+    },
+    {
+      "name": "flag_snap",
+      "kind": "flag",
+      "value": "--snapshot <id>"
+    },
+    {
+      "name": "flag_sub",
+      "kind": "flag",
+      "value": "--subtree <subtree>"
+    },
+    {
+      "name": "flag_byo",
+      "kind": "flag",
+      "value": "--byo-credentials-file <path>"
+    },
+    {
+      "name": "flag_broker",
+      "kind": "flag",
+      "value": "--broker-endpoint <url>"
+    },
+    {
+      "name": "flag_json",
+      "kind": "flag",
+      "value": "--json"
+    }
+  ]
+}

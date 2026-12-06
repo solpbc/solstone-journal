@@ -1,0 +1,21 @@
+{
+  "description": "Journal status line showing the journal's canonical spoken mark or its uncommitted/unavailable state.",
+  "context": "Printed as a status line by solstone journal status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "mark",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "63f260fbe1016e04bdff693ffd0e67d9d04426b860160aef368a4ebeeb94941e",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

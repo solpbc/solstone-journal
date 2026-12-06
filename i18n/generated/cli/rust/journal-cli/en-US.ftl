@@ -364,6 +364,62 @@ m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e736e61707
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e6661696c7572652e756e6b6e6f776e2e636f6465 = restore failed: stopped without a reason ({ $code }); { $counters }.
 
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f73652e616d626967756f7573 = snapshot '{ $snapshot }' matched more than one backup and can't be chosen for restore.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f73652e63616e63656c6c6564 = restore cancelled before choosing a backup.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f73652e656d707479 = no backups were found for this restore.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f73652e68656164696e67 = available backups:
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f73652e696e76616c6964 = enter a number from the list, a snapshot ID, or { "q" } to cancel.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f73652e6d697373696e67 = no matching backup was found for snapshot '{ $snapshot }'.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f73652e6e6f6e696e746572616374697665 = multiple backups are available. re-run with { "--snapshot <id>" } to choose one.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e63686f6f73652e70726f6d7074 = enter backup number or snapshot ID (or { "q" } to cancel):
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e646f6e65 = restore complete.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e646f6e652e736e617073686f74 = restored backup { $snapshot }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e6361706162696c697479 = your journal couldn't start the restore session.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e6465677261646564 = restore finished with a problem and needs attention.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e6661696c6564 = restore failed.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e6f7065726174696f6e2e6d697373696e67 = restore stopped reporting status before completing.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e706f7274616c2e75726c = your journal returned an unsafe or missing approval URL.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e7265636f766572792e6d69736d61746368 = the requested snapshot or subtree doesn't match the pending recovery ({ $snapshot }, { $subtree }).
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e7265636f766572792e6e6f742e686f73746564 = your journal is paused recovering from your own storage, not encrypted backup operated by { "sol pbc" }. run { "solstone journal recovery retry" } instead.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e7265636f766572792e7374617465 = your journal is paused in recovery ({ $state }) and can't start restoring an encrypted backup operated by { "sol pbc" } right now. run { "solstone journal recovery status" } to check it.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e72656675736564 = restore was refused.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e737562736372697074696f6e = encrypted backup isn't on yet. finish turning it on in the services portal, then try the restore again.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e6572726f722e74696d656f7574 = timed out waiting for restore approval.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e68656c70 = usage: { "solstone journal backup restore --hosted [options]" }{ "\u000a" }{ "\u000a" }restore an encrypted backup operated by { "sol pbc" } during setup or paused recovery of that backup, over the running journal's local connection.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--recovery-key-file <path>" }  read recovery key from a file{ "\u000a" }  { "--recovery-key-stdin" }        read recovery key from standard input{ "\u000a" }  { "--snapshot <id>" }           snapshot ID to restore (or verify in recovery){ "\u000a" }  { "--subtree <subtree>" }       verify expected subtree{ "\u000a" }  { "--wait-seconds <secs>" }       seconds to wait for services portal approval (default 900){ "\u000a" }  { "--poll-interval <secs>" }      seconds between status checks (default 2){ "\u000a" }  { "--no-qr" }                     skip printing a terminal QR code{ "\u000a" }  { "--qr-ascii" }                  draw the terminal QR code with plain ASCII{ "\u000a" }  { "--json" }                      print one JSON result (approval link goes to stderr)
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e706f7274616c = approve the restore in the services portal (any browser): { $url }
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e70726f6d70742e6b6579 = recovery key:
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e75736167652e6d697373696e672e76616c7565 = missing value for { $flag }.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e75736167652e706f7369746976652e696e74 = { $flag } must be a positive whole number of seconds.
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e75736167652e756e6b6e6f776e = unknown option or argument for { "solstone journal backup restore --hosted" }: { $arg }
+
+m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e686f737465642e77616974696e67 = waiting for approval in the services portal…
+
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e626f64792e72656275696c642e6661696c6564 = Recording the result also failed: your journal couldn't be rebuilt from the restored files.
 
 m6a6f75726e616c2e636c692e6261636b75702e726573746f72652e7265636f7264696e672e6661696c7572652e64657374696e6174696f6e2e61646d697373696f6e2e6661696c6564 = Recording the result also failed: the backup destination couldn't be reached.
@@ -1022,6 +1078,8 @@ m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e706169722e66696e676572707
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e706169722e6c696e6b = { "pair-link" }: { $link }
 
+m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e706169722e6d61726b = Mark: { $mark }
+
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e706169722e706169726564 = Paired: { $label }
 
 m6a6f75726e616c2e636c692e636c69656e742e6e6574776f726b2e706169722e726573756c742e64617465 = { "  " }paired_at:{ "  " } { $date }
@@ -1123,6 +1181,8 @@ m6a6f75726e616c2e636c692e636c69656e742e6f7074696f6e2e756e6b6e6f776e = Error: unk
 m6a6f75726e616c2e636c692e636c69656e742e6f7074696f6e2e76616c7565 = Error: option { $option } requires an argument.
 
 m6a6f75726e616c2e636c692e636c69656e742e706f72742e696e76616c6964 = { "SOLSTONE_CONVEY_PORT" } must be an integer from 1 to 65535.
+
+m6a6f75726e616c2e636c692e636c69656e742e71722e746f6f2e6c61726765 = link is too long to show as a terminal { "QR" } code; copy the link above.
 
 m6a6f75726e616c2e636c692e636c69656e742e737464696e2e72656164 = native { "solstone" } { "stdin" } read failed: { $error }
 
@@ -7186,6 +7246,10 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e686f73742e7374617475732e657869737473 = 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e686f73742e7374617475732e696e7370656374 = native journal status failed: could not inspect { $path }: { $error }
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e686f73742e7374617475732e6d61726b = Mark: { $mark }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e686f73742e7374617475732e6d61726b2e756e617661696c61626c65 = unavailable right now
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e686f73742e7374617475732e75746638 = native journal status failed: resolved journal path is not valid UTF-8
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e617267756d656e742e617267756d656e74 = unexpected argument
@@ -7679,6 +7743,84 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e73747265616d2e72656164 
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e696e64657865722e7761726e696e67 = warning: { $warning }
 
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e616c72656164792e646f6e65 = your journal is already set up. run { "solstone journal status" } to check it.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e63616e63656c6c6564 = setup cancelled.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6572726f722e72657175657374 = setup request failed: { $message }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6572726f722e75746638 = arguments to { "solstone journal init" } must be valid UTF-8.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e66696e616c697a6564 = setup is complete.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e68656c70 = usage: { "solstone journal init [--accept-mark | --proposal-id <id>] [--thinking <local|byo|confidential|later>] [--timezone <iana>] [--json]" }{ "\u000a" }       { "solstone journal init <status|mark|lock|thinking|finalize> [options]" }{ "\u000a" }{ "\u000a" }set up a new journal from the terminal without opening a browser.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }    show current setup progress and mark{ "\u000a" }  { "mark [--regenerate]" }      show or regenerate a mark proposal{ "\u000a" }  { "lock <proposal-id>" }      permanently lock the proposed mark{ "\u000a" }  { "thinking <choice>" }  save a thinking choice ({ "local|byo|confidential|later" }){ "\u000a" }  { "finalize" }  finish setup (optional { "--timezone <iana>" }){ "\u000a" }{ "\u000a" }thinking choices:{ "\u000a" }  { "local" }         run a model on this computer{ "\u000a" }  { "byo" }           use your own model{ "\u000a" }  { "confidential" }  use confidential processing{ "\u000a" }  { "later" }         choose later{ "\u000a" }{ "\u000a" }options:{ "\u000a" }  { "--accept-mark" }      lock the current or newly generated mark proposal{ "\u000a" }  { "--proposal-id <id>" }  lock a specific proposal ID{ "\u000a" }  { "--thinking <choice>" }     choose thinking ({ "local|byo|confidential|later" }){ "\u000a" }  { "--timezone <iana>" }     set an IANA time zone name{ "\u000a" }  { "--json" }             print machine-readable output
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e616c72656164792e6c6f636b6564 = your journal's mark is already locked and can't be regenerated.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e636f6e666c696374 = that mark proposal is no longer current. run { "solstone journal init mark" } to see the current proposal ID.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b6564 = Locked mark: { $mark }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6d61726b2e6c6f636b65642e6d69736d61746368 = your journal's mark is already locked to a different ID ({ $current }).
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e6d61726b = your journal's mark isn't locked yet. pass { "--accept-mark" } or { "--proposal-id <id>" }, or run { "solstone journal init mark" } first.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e6e6f6e696e7465726163746976652e7468696e6b696e67 = no thinking option is saved yet. pass { "--thinking <local|byo|confidential|later>" }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7061727469616c2e6d61726b2e6c6f636b6564 = note: your journal's mark is already permanently locked ({ $mark }).
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b = lock this mark, regenerate a new one, or quit? { "[l/r/q]" }:
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e6d61726b2e696e76616c6964 = enter { "l" } to lock, { "r" } to regenerate, or { "q" } to quit.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e7468696e6b696e67 = choose thinking ({ "local" }, { "byo" }, { "confidential" }, { "later" }):
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e70726f6d70742e74696d657a6f6e65 = time zone (IANA name, press Enter to keep current):
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7265636f766572792e706175736564 = your journal is paused in recovery. run { "solstone journal recovery status" } to check it.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e646f6e65 = Setup: complete
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e6c6f636b6564 = Mark (locked): { $mark }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e70726f706f736564 = Mark (proposed): { $mark }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e617661696c61626c65 = Mark: unavailable right now
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e6d61726b2e756e636f6d6d6974746564 = Mark: not set up yet
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70656e64696e67 = Setup: incomplete
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e70726f706f73616c = Proposal ID: { $id }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e7265636f76657279 = Setup: paused in recovery ({ $state })
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e7468696e6b696e672e7361766564 = Thinking: { $choice }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7374617475732e7468696e6b696e672e756e736574 = Thinking: not chosen yet
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7468696e6b696e672e646f776e6c6f61642e6661696c6564 = saved thinking choice { "local" }, but the model download didn't start: { $detail }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7468696e6b696e672e6c6162656c2e62796f = your own model
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7468696e6b696e672e6c6162656c2e636f6e666964656e7469616c = confidential processing
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7468696e6b696e672e6c6f63616c2e756e617661696c61626c65 = local thinking isn't available on this computer. choose one of: { "byo" } (your own model), { "confidential" } (confidential processing), or { "later" }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e7468696e6b696e672e7361766564 = saved thinking choice: { $choice }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e666c6167732e636f6e666c696374 = choose either { "--accept-mark" } or { "--proposal-id" }, not both.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e696e76616c69642e7468696e6b696e67 = unknown thinking option '{ $choice }'. valid options: { "local" }, { "byo" } (your own model), { "confidential" } (confidential processing), or { "later" }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e70726f706f73616c = pass the proposal ID from { "solstone journal init mark" }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e7468696e6b696e67 = choose a thinking option: { "local" }, { "byo" } (your own model), { "confidential" } (confidential processing), or { "later" }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e6d697373696e672e76616c7565 = missing value for { $flag }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e696e69742e75736167652e756e6b6e6f776e = unknown option or argument for { "solstone journal init" }: { $arg }
+
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f63616c2e6469726563746f7279 = not a real directory: { $path }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e6c6f63616c2e6661696c757265 = { "solstone journal" } { $token }: { $message }
@@ -7720,6 +7862,60 @@ m6a6f75726e616c2e636c692e6a6f75726e616c2e70726f636573732e61646d697373696f6e = jo
 m6a6f75726e616c2e636c692e6a6f75726e616c2e70726f636573732e626f6479 = native journal process launch failed: no native body for { $token }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e70726f636573732e6c61756e6368 = native journal process launch failed: { $error }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e63726564732e6669656c64 = storage credentials file is missing or has an invalid '{ $field }' field.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e63726564732e6a736f6e = couldn't read the storage credentials file as a { "JSON" } object.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e63726564732e72656164 = couldn't read the storage credentials file ({ $reason }).
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e6b65792e63616e63656c6c6564 = recovery-key entry cancelled.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e6b65792e656d707479 = recovery key can't be empty.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e6b65792e6c61726765 = recovery key input is too large.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e6b65792e72656164 = couldn't read recovery key ({ $reason }).
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e6b65792e747479 = no interactive terminal available for a hidden recovery-key prompt. pass { "--recovery-key-file" } or { "--recovery-key-stdin" }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e72657175657374 = recovery request failed: { $message }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6572726f722e75746638 = arguments to { "solstone journal recovery" } must be valid UTF-8.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e68656c70 = usage: { "solstone journal recovery <status|retry|stop> [options]" }{ "\u000a" }{ "\u000a" }inspect, retry, or stop paused journal recovery on this computer without a paired device.{ "\u000a" }{ "\u000a" }subcommands:{ "\u000a" }  { "status" }  show whether your journal is paused in recovery{ "\u000a" }  { "retry" }   retry a pending recovery restore{ "\u000a" }  { "stop" }    stop an active recovery restore{ "\u000a" }{ "\u000a" }retry options:{ "\u000a" }  { "--recovery-key-file <path>" }     read recovery key from a file{ "\u000a" }  { "--recovery-key-stdin" }           read recovery key from standard input{ "\u000a" }  { "--snapshot <id>" }              verify expected snapshot ID{ "\u000a" }  { "--subtree <subtree>" }          verify expected subtree{ "\u000a" }  { "--byo-credentials-file <path>" }  read own-storage credentials from a file{ "\u000a" }  { "--broker-endpoint <url>" }       confirm the services portal URL to refresh saved backup credentials{ "\u000a" }  { "--json" }                         print machine-readable output
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e6e6f742e706175736564 = your journal isn't paused in recovery.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e6163636570746564 = recovery restore completed.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e72657472792e70726f6d7074 = recovery key:
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e6163746976652e6e6f = In progress: no
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e6163746976652e756e6b6e6f776e = In progress: unknown
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e6163746976652e796573 = In progress: yes
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e736e617073686f74 = Snapshot: { $snapshot }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e736f757263652e62796f = Source: your own storage ({ $backend }, { $repository })
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e736f757263652e686f73746564 = Source: encrypted backup (operated by { "sol pbc" })
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e7374617465 = Recovery: { $state }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e7374617475732e73756274726565 = Subtree: { $subtree }
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e73746f702e646f6e65 = recovery stopped.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e75736167652e6b65792e61726776 = pass the recovery key with { "--recovery-key-file" }, { "--recovery-key-stdin" }, or the hidden prompt instead of on the command line.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e75736167652e6b65792e636f6e666c696374 = choose either { "--recovery-key-file" } or { "--recovery-key-stdin" }, not both.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e75736167652e6d697373696e672e76616c7565 = missing value for { $flag }.
+
+m6a6f75726e616c2e636c692e6a6f75726e616c2e7265636f766572792e75736167652e756e6b6e6f776e = unknown option or argument for { "solstone journal recovery" }: { $arg }
 
 m6a6f75726e616c2e636c692e6a6f75726e616c2e7265736f6c7574696f6e2e636f6e666967 = native journal resolution failed: config decode failed
 

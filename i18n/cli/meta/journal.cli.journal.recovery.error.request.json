@@ -1,0 +1,21 @@
+{
+  "description": "Generic error wrapper for failed local recovery HTTP requests.",
+  "context": "Stderr line from solstone journal recovery.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "message",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "33975f3aa655a3ffd42b58053ae86d354c2c470783ae4b9c6c232143c5d4edbc",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

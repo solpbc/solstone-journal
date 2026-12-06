@@ -1,0 +1,16 @@
+{
+  "description": "Error when encrypted backup restore ends with phase error.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b64d10aeb0ec503ffd05bbd0a68dea62d020cd6ac9d678c6159d8545e1dcbf47",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

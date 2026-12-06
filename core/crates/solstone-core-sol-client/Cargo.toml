@@ -24,11 +24,13 @@ solstone-core-format = { workspace = true }
 solstone-core-time = { workspace = true }
 spl-core = { workspace = true }
 ureq = { workspace = true }
+zeroize = "1.8"
 
 [dev-dependencies]
 pulldown-cmark.workspace = true
 
 [target.'cfg(windows)'.dependencies]
+crossterm.workspace = true
 solstone-core-journal-io = { workspace = true }
 windows-sys = { workspace = true }
 

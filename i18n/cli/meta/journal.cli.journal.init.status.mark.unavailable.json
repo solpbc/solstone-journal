@@ -1,0 +1,16 @@
+{
+  "description": "Status or error line when the journal's mark cannot be read.",
+  "context": "Output from solstone journal init when identity files are unreadable or invalid.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ec52e27e7506257c88bd534773f454d4fda284e3776634a717aca33c98315e2f",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Interactive prompt for an optional IANA time zone during init.",
+  "context": "Interactive TTY prompt in solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7a566a6025c1e59d629e5bc2e3be8b869996ff6536ab0c29574e22c667ebdc72",
+  "max_length": 145,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

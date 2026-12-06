@@ -303,7 +303,7 @@ fn public_journal_alias_is_a_notice() {
     assert_eq!(
         String::from_utf8(status.stdout).expect("status stdout should be utf-8"),
         format!(
-            "Journal: {}\nSource: env\nExists: yes\nDays: 1\n",
+            "Journal: {}\nSource: env\nExists: yes\nDays: 1\nMark: your journal's identity is created when its mark is locked in during setup.\n",
             journal.display()
         )
     );

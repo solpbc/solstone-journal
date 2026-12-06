@@ -9,7 +9,9 @@ use crate::seam::{
 };
 use crate::transport::{ApiRequest, HttpMethod, TimeoutPolicy};
 use serde_json::Value;
+use std::cell::RefCell;
 use std::collections::BTreeMap;
+use std::rc::Rc;
 
 /// Select a plural form while preserving the exact count in its separate display argument.
 /// Above the portable catalog range, the final six digits cover the supported CLDR rules.
@@ -139,6 +141,68 @@ pub struct CommandOutput {
     pub stdout: String,
     pub stderr: String,
     pub exit: i32,
+}
+
+/// Optional pre-wait stdout flush sink installed for commands that wait/poll after
+/// printing interactive information (such as `solstone call link pair`).
+pub trait StdoutFlushSink {
+    fn flush_stdout(&self, chunk: &str);
+}
+
+#[derive(Clone)]
+struct ActiveFlushSink {
+    stdout_is_tty: bool,
+    sink: Rc<dyn StdoutFlushSink>,
+}
+
+thread_local! {
+    static ACTIVE_FLUSH_SINK: RefCell<Option<ActiveFlushSink>> = const { RefCell::new(None) };
+}
+
+/// Run `f` with a thread-local pre-wait stdout flush sink active, restoring any prior
+/// sink on exit or unwind.
+pub fn with_stdout_flush_sink<R>(
+    stdout_is_tty: bool,
+    sink: Rc<dyn StdoutFlushSink>,
+    f: impl FnOnce() -> R,
+) -> R {
+    struct ResetGuard(Option<ActiveFlushSink>);
+    impl Drop for ResetGuard {
+        fn drop(&mut self) {
+            ACTIVE_FLUSH_SINK.with(|slot| {
+                *slot.borrow_mut() = self.0.take();
+            });
+        }
+    }
+    let previous = ACTIVE_FLUSH_SINK.with(|slot| {
+        slot.borrow_mut().replace(ActiveFlushSink {
+            stdout_is_tty,
+            sink,
+        })
+    });
+    let _guard = ResetGuard(previous);
+    f()
+}
+
+/// Whether the active streaming stdout sink is attached to an interactive terminal.
+pub(crate) fn streaming_stdout_is_tty() -> bool {
+    ACTIVE_FLUSH_SINK.with(|slot| slot.borrow().as_ref().is_some_and(|s| s.stdout_is_tty))
+}
+
+/// Flush `buffer` through the active streaming stdout sink if one is installed,
+/// clearing `buffer` immediately so callers never re-print already-flushed output
+/// on completion, poll error, or timeout.
+pub(crate) fn flush_streaming_stdout(buffer: &mut String) -> bool {
+    let sink = ACTIVE_FLUSH_SINK.with(|slot| slot.borrow().as_ref().map(|s| Rc::clone(&s.sink)));
+    if let Some(sink) = sink {
+        if !buffer.is_empty() {
+            sink.flush_stdout(buffer);
+            buffer.clear();
+        }
+        true
+    } else {
+        false
+    }
 }
 
 impl CommandOutput {

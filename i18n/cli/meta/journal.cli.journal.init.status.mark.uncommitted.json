@@ -1,0 +1,16 @@
+{
+  "description": "Status line when a cold journal has no mark proposal or locked mark yet.",
+  "context": "Stdout line from solstone journal init status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "edcf9d8ff49ac697e7f14a8d72e38a0b3d2047677cbad1b507ebc13bdaa00a5a",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

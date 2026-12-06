@@ -1,0 +1,23 @@
+{
+  "description": "Error when multiple backups exist and stdin cannot prompt interactively.",
+  "context": "Stderr line from solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1c1cde5d178dfc135bd82a8c11f296487418755bd9a3d8fa18472899da060684",
+  "max_length": 182,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "flag",
+      "kind": "flag",
+      "value": "--snapshot <id>"
+    }
+  ]
+}

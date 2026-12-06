@@ -72,6 +72,10 @@ pub(crate) fn dispatch(token: &str, args: &[OsString]) -> Outcome {
         "archive merge" => archive_merge(args),
         "facet doctor" => facet_doctor(args),
         "facet merge" => facet_merge(args),
+        "recovery help" => crate::recovery::help_command(args),
+        "recovery status" => crate::recovery::status(args),
+        "recovery retry" => crate::recovery::retry(args),
+        "recovery stop" => crate::recovery::stop(args),
         _ => failure(
             token,
             &solstone_core_cli_copy::render_for(

@@ -1,0 +1,16 @@
+{
+  "description": "Confirms cold journal initialization has finished.",
+  "context": "Stdout line from solstone journal init finalize.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "db3dca9d5e40ed56d647394e15231b1c35700fe6bf39268da548e05ab55bff5b",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

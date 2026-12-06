@@ -1,0 +1,21 @@
+{
+  "description": "Status line showing an unlocked mark proposal in canonical spoken format.",
+  "context": "Stdout line from solstone journal init.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "mark",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "909c2234a7d1f0dd1996c6c51f6ca5afb49d92439d2c7fe910fa961356465c96",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

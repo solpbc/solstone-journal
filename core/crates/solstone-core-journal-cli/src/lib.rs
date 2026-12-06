@@ -9,12 +9,14 @@ mod facet_copy;
 mod facet_names;
 pub mod help;
 mod host;
+mod init;
 mod layout;
 mod local_ops;
 pub mod manifest;
 mod notify;
 mod notify_handler;
 mod processes;
+mod recovery;
 mod runner;
 
 #[cfg(test)]
@@ -390,6 +392,24 @@ pub fn evaluate_args(args: &[OsString]) -> JournalCommand {
             verbose,
         };
     }
+    if value == "recovery" {
+        return match rest.first().and_then(|leaf| leaf.to_str()) {
+            None | Some("--help" | "-h") => JournalCommand::Local {
+                token: "recovery help",
+                rest: rest.to_vec(),
+                verbose,
+            },
+            Some(leaf) => {
+                manifest::local_for(value, leaf).map_or(JournalCommand::Unknown, |token| {
+                    JournalCommand::Local {
+                        token,
+                        rest: rest[1..].to_vec(),
+                        verbose,
+                    }
+                })
+            }
+        };
+    }
     if matches!(value, "archive" | "facet" | "lock" | "news") {
         let Some(leaf) = rest.first().and_then(|leaf| leaf.to_str()) else {
             return JournalCommand::Unknown;
@@ -470,6 +490,7 @@ pub fn dispatch(command: JournalCommand, spawner: &dyn ProcessSpawner) -> Outcom
                     host::root()
                 }
             }
+            Some(manifest::Primitive::Init) => init::run(&rest),
             Some(manifest::Primitive::Notify) => notify::notify(&rest),
             Some(manifest::Primitive::Indexer) => local_ops::dispatch("indexer", &rest),
             Some(manifest::Primitive::About) => {
@@ -884,7 +905,7 @@ mod tests {
             .iter()
             .map(|path| path.join("\u{0}"))
             .collect::<BTreeSet<_>>();
-        assert_eq!(JOURNAL_COMMAND_COUNT, 57);
+        assert_eq!(JOURNAL_COMMAND_COUNT, 61);
         assert_eq!(paths.len(), JOURNAL_COMMAND_COUNT);
         assert_eq!(unique.len(), JOURNAL_COMMAND_COUNT);
         assert_eq!(JOURNAL_HOST_COMMAND_COUNT, 41);

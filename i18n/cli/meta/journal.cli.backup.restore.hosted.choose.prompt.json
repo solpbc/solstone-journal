@@ -1,0 +1,23 @@
+{
+  "description": "Interactive prompt for choosing which backup snapshot to restore.",
+  "context": "Interactive TTY prompt in solstone journal backup restore --hosted.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bf1ffa7995d45dcf1dba927c8a2952b01589e2161efa4fa268face7ef55229f6",
+  "max_length": 147,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "quit",
+      "kind": "accepted-input",
+      "value": "q"
+    }
+  ]
+}

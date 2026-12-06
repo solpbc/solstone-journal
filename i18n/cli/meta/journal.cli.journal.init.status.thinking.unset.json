@@ -1,0 +1,16 @@
+{
+  "description": "Shows that no thinking choice has been saved yet.",
+  "context": "Stdout line from solstone journal init status.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "679c8fbe7bedafb2dd1e7532c9e92eb71c475faa454b8f932e98e590f0b1d2cc",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

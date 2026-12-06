@@ -1,0 +1,16 @@
+{
+  "description": "Owner-facing label displayed for the confidential processing thinking option.",
+  "context": "Shown in solstone journal init human output when confidential processing is saved.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "08ce27e22abbf9eeb9fb8aeb89ed9cd898ba1a8b17251e652705957d32618ba8",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
-// authority-source-sha256: 0279809b35ab9a689f22a26aca5d2d799c5e353a56054323151d6eef06e88da4
+// authority-source-sha256: c719205f1852c64e63f40a62f4f0547f79345eeb5c418cd8c2a71f02e60bf48f
 
 use crate::aggregate::{Handler, InventoryEntry};
 use crate::resident::ResidentHandler;
@@ -722,7 +722,7 @@ pub const ENTRIES: &[InventoryEntry] = &[
         kind: "command",
         help: "Start a pairing link, print join-ready credentials, optionally wait.",
         authority_path: "core/native-sol/apps/network/native/authority.toml",
-        params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"device_label\",\"nargs\":1,\"options\":[\"--device-label\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"as_role\",\"nargs\":1,\"options\":[\"--as\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":300,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"timeout_seconds\",\"nargs\":1,\"options\":[\"--timeout\"],\"required\":false,\"secondary\":[],\"type\":\"integer\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"no_wait\",\"nargs\":1,\"options\":[\"--no-wait\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"}]",
+        params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"device_label\",\"nargs\":1,\"options\":[\"--device-label\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"as_role\",\"nargs\":1,\"options\":[\"--as\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":300,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"timeout_seconds\",\"nargs\":1,\"options\":[\"--timeout\"],\"required\":false,\"secondary\":[],\"type\":\"integer\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"no_wait\",\"nargs\":1,\"options\":[\"--no-wait\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"no_qr\",\"nargs\":1,\"options\":[\"--no-qr\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"qr_ascii\",\"nargs\":1,\"options\":[\"--qr-ascii\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"}]",
         entry_type: "http",
         operation_id: "link.pair",
         method: Some("POST"),
