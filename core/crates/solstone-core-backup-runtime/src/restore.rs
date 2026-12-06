@@ -390,6 +390,74 @@ pub(crate) fn restore_args(snapshot_id: &str, tree_path: &str, target: &str) -> 
     args
 }
 
+/// Narrow restored `mcp-endpoint/` entries to `0o700` dirs / `0o600` regular
+/// files so backups created on Windows satisfy Unix's owner-only mode checks.
+/// Skips absent trees, symlinks, special files, and live excluded runtime paths.
+#[cfg(unix)]
+fn tighten_restored_endpoint_permissions(journal: &Path) -> std::io::Result<()> {
+    use nix::errno::Errno;
+    use nix::fcntl::{AT_FDCWD, OFlag, openat};
+    use nix::sys::stat::{Mode, SFlag, fchmod, fstat};
+    use std::os::fd::AsFd;
+
+    let endpoint_path = journal.join("mcp-endpoint");
+    let dir_flags = OFlag::O_RDONLY | OFlag::O_DIRECTORY | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC;
+    let root_fd = match openat(AT_FDCWD, &endpoint_path, dir_flags, Mode::empty()) {
+        Ok(fd) => fd,
+        Err(Errno::ENOENT | Errno::ENOTDIR | Errno::ELOOP) => return Ok(()),
+        Err(err) => return Err(std::io::Error::from(err)),
+    };
+
+    fn walk<F: AsFd>(dir_fd: &F, dir_path: &Path, rel_prefix: &str) -> std::io::Result<()> {
+        let dir_flags = OFlag::O_RDONLY | OFlag::O_DIRECTORY | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC;
+        let file_flags = OFlag::O_RDONLY | OFlag::O_NONBLOCK | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC;
+        let mode_mask = Mode::from_bits_truncate(0o777);
+        let dir_mode = Mode::from_bits_truncate(0o700);
+        let file_mode = Mode::from_bits_truncate(0o600);
+
+        let stat = fstat(dir_fd).map_err(std::io::Error::from)?;
+        if (Mode::from_bits_truncate(stat.st_mode) & mode_mask) != dir_mode {
+            fchmod(dir_fd, dir_mode).map_err(std::io::Error::from)?;
+        }
+
+        for entry in std::fs::read_dir(dir_path)? {
+            let entry = entry?;
+            let file_type = entry.file_type()?;
+            if file_type.is_symlink() {
+                continue;
+            }
+            let name = entry.file_name();
+            let rel = format!("{rel_prefix}/{}", name.to_string_lossy());
+            if solstone_core_journal_io::copy_excludes::copy_excluded(&rel) {
+                continue;
+            }
+            if file_type.is_dir() {
+                match openat(dir_fd, name.as_os_str(), dir_flags, Mode::empty()) {
+                    Ok(child_fd) => walk(&child_fd, &dir_path.join(&name), &rel)?,
+                    Err(Errno::ENOENT | Errno::ENOTDIR | Errno::ELOOP) => continue,
+                    Err(err) => return Err(std::io::Error::from(err)),
+                }
+            } else if file_type.is_file() {
+                let child_fd = match openat(dir_fd, name.as_os_str(), file_flags, Mode::empty()) {
+                    Ok(fd) => fd,
+                    Err(Errno::ENOENT | Errno::ELOOP | Errno::ENXIO) => continue,
+                    Err(err) => return Err(std::io::Error::from(err)),
+                };
+                let child_stat = fstat(&child_fd).map_err(std::io::Error::from)?;
+                let kind = SFlag::from_bits_truncate(child_stat.st_mode) & SFlag::S_IFMT;
+                if kind == SFlag::S_IFREG
+                    && (Mode::from_bits_truncate(child_stat.st_mode) & mode_mask) != file_mode
+                {
+                    fchmod(&child_fd, file_mode).map_err(std::io::Error::from)?;
+                }
+            }
+        }
+        Ok(())
+    }
+
+    walk(&root_fd, &endpoint_path, "mcp-endpoint")
+}
+
 #[cfg(not(target_os = "ios"))]
 struct PreparedRestore {
     args: Vec<String>,
@@ -1399,6 +1467,21 @@ fn restore_journal_with(
     // the entered key nor ordinary restore bookkeeping may overwrite its material.
     if let Some(reason) = restore_pending_rotation_refusal(journal) {
         return unrecorded_outcome(counters.into_draft("error", Some(reason.into()), false, false));
+    }
+    #[cfg(unix)]
+    if let Err(error) = tighten_restored_endpoint_permissions(target_path) {
+        log::warn!("restore: failed to tighten mcp-endpoint permissions: {error}");
+        return finish(
+            journal,
+            services.clock,
+            recorder,
+            counters.into_draft(
+                "error",
+                Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned()),
+                false,
+                false,
+            ),
+        );
     }
     let check = match restic(
         services,
@@ -3225,5 +3308,103 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[cfg(not(target_os = "ios"))]
+    #[test]
+    fn restore_args_excludes_only_rooted_mcp_endpoint_runtime_paths() {
+        let args = restore_args("snap-1", "/journal", "/target");
+        assert!(
+            !args.windows(2).any(|pair| pair[0] == "--exclude"
+                && (pair[1] == "/mcp-endpoint" || pair[1] == "mcp-endpoint")),
+            "durable mcp-endpoint must not be blanket-excluded on restore: {args:?}"
+        );
+        for pattern in [
+            "/mcp-endpoint/**/*.sock",
+            "/mcp-endpoint/**/*.lock",
+            "/mcp-endpoint/**/*.tmp",
+            "/mcp-endpoint/**/.tmp*",
+            "/mcp-endpoint/local-door-state.json",
+            "/mcp-endpoint/lan-door-state.json",
+            "/mcp-endpoint/byo-door-state.json",
+            "/mcp-endpoint/owner-state.json",
+            "/mcp-endpoint/owner-state.display.json",
+            "/mcp-endpoint/sme-account-replace.json",
+        ] {
+            assert!(
+                args.windows(2)
+                    .any(|pair| pair[0] == "--exclude" && pair[1] == pattern),
+                "missing {pattern} in {args:?}"
+            );
+        }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn tighten_restored_endpoint_permissions_normalizes_durable_entries_only() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        // Absent mcp-endpoint directory is a no-op.
+        tighten_restored_endpoint_permissions(root).unwrap();
+
+        let endpoint = root.join("mcp-endpoint");
+        let tls = endpoint.join("tls");
+        let readonly_dir = endpoint.join("byo");
+        std::fs::create_dir_all(&tls).unwrap();
+        std::fs::create_dir_all(&readonly_dir).unwrap();
+
+        let key = endpoint.join("pop.ed25519.pk8");
+        let acct = tls.join("account-production.pk8");
+        let readonly_key = readonly_dir.join("client-key");
+        let live_state = endpoint.join("local-door-state.json");
+        let outside = root.join("outside.txt");
+        let link = endpoint.join("escape-link");
+
+        std::fs::write(&key, b"k").unwrap();
+        std::fs::write(&acct, b"a").unwrap();
+        std::fs::write(&readonly_key, b"r").unwrap();
+        std::fs::write(&live_state, b"live").unwrap();
+        std::fs::write(&outside, b"outside").unwrap();
+        symlink(&outside, &link).unwrap();
+
+        std::fs::set_permissions(&endpoint, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::set_permissions(&tls, std::fs::Permissions::from_mode(0o755)).unwrap();
+        std::fs::set_permissions(&key, std::fs::Permissions::from_mode(0o644)).unwrap();
+        std::fs::set_permissions(&acct, std::fs::Permissions::from_mode(0o644)).unwrap();
+        std::fs::set_permissions(&live_state, std::fs::Permissions::from_mode(0o644)).unwrap();
+        std::fs::set_permissions(&outside, std::fs::Permissions::from_mode(0o644)).unwrap();
+        std::fs::set_permissions(&readonly_key, std::fs::Permissions::from_mode(0o444)).unwrap();
+        std::fs::set_permissions(&readonly_dir, std::fs::Permissions::from_mode(0o555)).unwrap();
+
+        tighten_restored_endpoint_permissions(root).unwrap();
+
+        for dir in [&endpoint, &tls, &readonly_dir] {
+            assert_eq!(
+                std::fs::metadata(dir).unwrap().permissions().mode() & 0o777,
+                0o700,
+                "{}",
+                dir.display()
+            );
+        }
+        for file in [&key, &acct, &readonly_key] {
+            assert_eq!(
+                std::fs::metadata(file).unwrap().permissions().mode() & 0o777,
+                0o600,
+                "{}",
+                file.display()
+            );
+        }
+        assert_eq!(
+            std::fs::metadata(&live_state).unwrap().permissions().mode() & 0o777,
+            0o644,
+            "excluded live runtime state must be left untouched"
+        );
+        assert_eq!(
+            std::fs::metadata(&outside).unwrap().permissions().mode() & 0o777,
+            0o644,
+            "symlink target outside mcp-endpoint must never be touched"
+        );
     }
 }

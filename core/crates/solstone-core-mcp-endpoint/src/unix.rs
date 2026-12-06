@@ -69,7 +69,7 @@ struct EndpointDirectory {
     file: File,
 }
 
-/// Owner-only descriptor for the endpoint's non-portable TLS state.
+/// Owner-only descriptor for the endpoint's TLS state.
 ///
 /// It is deliberately crate-private: callers may neither supply another
 /// directory nor obtain the descriptor that names private certificate bytes.

@@ -14,8 +14,6 @@ use solstone_core_journal_io::operational_log::{
 const PRUNED_ROOTS: &[&str] = &["indexer", "cache", ".cache"];
 
 const EXTRA_PREFIXES: &[&str] = &[
-    "mcp-endpoint/byo/ingress.sock",
-    "mcp-endpoint/byo/cutover.sock",
     "imports/archive-merge-work",
     "awareness/activity_state",
     "awareness/activity_settle",
@@ -31,9 +29,6 @@ const OMITTED_REGULAR_FILES: &[&str] = &[
     "stats-refresh-work.json.lock",
     "stats.json.lock",
     "backup-activity.lock",
-    "mcp-endpoint/local-door-state.json",
-    "mcp-endpoint/lan-door-state.json",
-    "mcp-endpoint/byo-door-state.json",
     "awareness/discovery_clusters.json",
     "awareness/activity_state.json",
     "awareness/speaker_candidates.json.lock",
@@ -249,10 +244,7 @@ fn is_sign_in_credential_member(member: &str) -> bool {
 }
 
 fn portable_copy_excluded(member: &str) -> bool {
-    if member == "mcp-endpoint"
-        || member.starts_with("mcp-endpoint/")
-        || is_sign_in_credential_member(member)
-    {
+    if is_sign_in_credential_member(member) {
         return member.split('/').any(|part| {
             part.starts_with(".removing_")
                 || part.starts_with(".tmp")
@@ -269,8 +261,12 @@ fn windows_runtime_state(member: &str) -> bool {
         return false;
     };
     let root = root.to_ascii_lowercase();
+    if root == "mcp-endpoint" {
+        // Every pattern under mcp-endpoint/ is ASCII lowercase and application-owned.
+        return copy_excluded(&format!("{root}/{}", tail.to_ascii_lowercase()));
+    }
     // Recognize runtime namespaces without changing shared leaf patterns.
-    ["config", "link", "backup", "mcp-endpoint"].contains(&root.as_str())
+    ["config", "link", "backup"].contains(&root.as_str())
         && portable_copy_excluded(&format!("{root}/{tail}"))
 }
 
@@ -416,7 +412,14 @@ mod tests {
             "mcp-endpoint/local-door-state.json",
             "mcp-endpoint/lan-door-state.json",
             "mcp-endpoint/byo-door-state.json",
+            "mcp-endpoint/owner-state.json",
+            "mcp-endpoint/owner-state.display.json",
+            "mcp-endpoint/sme-account-replace.json",
             "mcp-endpoint/.create.lock",
+            "mcp-endpoint/.door-state-publication.lock",
+            "mcp-endpoint/correction-suggestions/suggestions.lock.lock",
+            "mcp-endpoint/oauth.json.tmp",
+            "mcp-endpoint/.tmp_direct",
             "mcp-endpoint/tls/.tmp_candidate",
             "mcp-endpoint/nested/.removing_old/key",
             "config/chatgpt-sign-in.json.tmp",
@@ -457,6 +460,9 @@ mod tests {
             "backup/hosted/binding.json",
             "peers/remote/client.key",
             "mcp-endpoint/pop.ed25519.pk8",
+            "mcp-endpoint/tls/account-production.pk8",
+            "mcp-endpoint/sme-account-replaced.json",
+            "mcp-endpoint/sme-account-replaced-seen.json",
             "link/client.json",
             "link/service-ca.key",
             "link",
@@ -486,7 +492,9 @@ mod tests {
             assert!(!deny_member(path, true), "{path}");
         }
 
-        assert!(!deny_member("mcp-endpoint/local-door-state.json", false));
+        assert!(deny_member("mcp-endpoint/local-door-state.json", false));
+        assert!(deny_member("mcp-endpoint/byo/ingress.sock", false));
+        assert!(!deny_member("awareness/discovery_clusters.json", false));
         assert!(!deny_member("stats.json", false));
         assert!(!deny_member("link", false));
         assert!(!deny_member("link/client-descriptions.json", false));
@@ -603,6 +611,29 @@ mod tests {
                 !deny_legacy_symlink(path),
                 "non-legacy symlink must be surfaced, not silently hidden: {path}"
             );
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_mixed_case_mcp_endpoint_runtime_paths_are_denied() {
+        for path in [
+            "mcp-endpoint/LOCAL-DOOR-STATE.JSON",
+            "MCP-Endpoint/BYO/INGRESS.SOCK",
+            "MCP-Endpoint/Owner-State.json",
+            "mcp-endpoint/OWNER-STATE.DISPLAY.JSON",
+            "mcp-endpoint/SME-ACCOUNT-REPLACE.JSON",
+            "mcp-endpoint/.CREATE.LOCK",
+            "mcp-endpoint/OAUTH.JSON.TMP",
+            "mcp-endpoint/TLS/.TMP_CANDIDATE",
+        ] {
+            assert!(deny_member(path, true), "{path}");
+        }
+        for path in [
+            "MCP-Endpoint/Pop.Ed25519.PK8",
+            "MCP-Endpoint/SME-ACCOUNT-REPLACED.JSON",
+        ] {
+            assert!(!deny_member(path, true), "{path}");
         }
     }
 }
