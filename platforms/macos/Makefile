@@ -671,9 +671,11 @@ verify-ja1r-gate-journal: ja1r-gate-clean-tree
 # the rig has produced any evidence at all. The appcast and GitHub helpers are
 # the support checkout's; they read Sources/journal/Info.plist, the app changelog
 # and the DMG from this package root.
+PQ_PUBLISH_ARGS ?=
+
 publish-appcast-journal: verify-ja1r-gate-journal
 	@$(MAKE) publish-preflight
-	$(PUBLISH_PY) $(SUPPORT_SCRIPTS)/publish-appcast.py $(JOURNAL_DIST_VERSION) --app journal --build $(JOURNAL_DIST_BUILD)
+	$(PUBLISH_PY) $(SUPPORT_SCRIPTS)/publish-appcast.py $(JOURNAL_DIST_VERSION) --app journal --build $(JOURNAL_DIST_BUILD) --support-checkout "$(MACOS_SUPPORT_ROOT)" $(PQ_PUBLISH_ARGS)
 
 publish-appcast-journal-staging:
 	@$(MAKE) publish-preflight

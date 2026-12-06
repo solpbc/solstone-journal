@@ -57,6 +57,8 @@
 	<false/>
 	<key>SUShowReleaseNotes</key>
 	<true/>
+	<key>SUVerifyUpdateBeforeExtraction</key>
+	<true/>
 	<key>SolstoneSetupCapabilities</key>
 	<array>
 		<string>setup-sequence-v1</string>
