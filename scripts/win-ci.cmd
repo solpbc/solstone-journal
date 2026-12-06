@@ -110,6 +110,13 @@ call :phase compile
 echo === cargo check --locked --keep-going (every library and binary test target) ===
 cargo check --manifest-path core\Cargo.toml --locked --workspace --exclude solstone-core-speakers-analyze --exclude solstone-core-speakers-onnx --exclude solstone-core-vad-analyze --lib --bins --profile test --keep-going || exit /b 1
 
+:: Build the portable substrate and CI runner, then run Windows clippy before
+:: test prebuild so Windows-only lint fails fast.
+echo === cargo build --locked (portable journal substrate and CI runner) ===
+cargo build --manifest-path core\Cargo.toml --locked -p solstone-core-journal -p solstone-core-journal-config -p solstone-core-journal-io -p solstone-core-system -p solstone-core-win-owner-rail -p solstone-core-repository-contracts -p solstone-core-vulkan-probe --lib --bin solstone-system-test-child --bin solstone-core-win-owner-rail --bin solstone-ci --bin solstone-core-vulkan-probe || exit /b 1
+call :phase lint
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\win-ci-clippy.ps1 -Runner "%CD%\core\target\x86_64-pc-windows-msvc\debug\solstone-ci.exe" || exit /b 1
+
 call :phase prebuild
 set "JOURNAL_WIN_CI_BATCH_INDEX=core\target\win-ci-batch-index.json"
 del /q "%JOURNAL_WIN_CI_BATCH_INDEX%" >nul 2>&1
@@ -124,8 +131,6 @@ call :run_exact_integration "solstone-core-import-sources" "source_archive_contr
 call :phase portable
 echo === cargo test --locked (retention architecture contract) ===
 call :run_suite "solstone-core-retention" "test" "architecture" "" "" || exit /b 1
-echo === cargo build --locked (portable journal substrate and CI runner) ===
-cargo build --manifest-path core\Cargo.toml --locked -p solstone-core-journal -p solstone-core-journal-config -p solstone-core-journal-io -p solstone-core-system -p solstone-core-win-owner-rail -p solstone-core-repository-contracts -p solstone-core-vulkan-probe --lib --bin solstone-system-test-child --bin solstone-core-win-owner-rail --bin solstone-ci --bin solstone-core-vulkan-probe || exit /b 1
 call :run_exact_library "solstone-core-installed-payload" "pin::stock_fixture_tests::stock_minisign_package_and_malformed_comment_signatures" "test-fixture-pin" || exit /b 1
 echo === cargo test --locked (the Windows journal app) ===
 call :run_suite "solstone-core-journal-app" "bin" "journal-app" "" "" || exit /b 1
@@ -203,8 +208,6 @@ call :run_suite "solstone-core-convey-shell" "lib" "" "full-tests" "windows_fire
 :: solstone-core legs build with the features every shipped journal carries
 :: (core\distribution\shipped-core-features.txt), so they test what owners run
 :: and share one dependency build with the agent-connector build below.
-call :phase lint
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\win-ci-clippy.ps1 -Runner "%CD%\core\target\x86_64-pc-windows-msvc\debug\solstone-ci.exe" || exit /b 1
 call :phase native-dispatch
 echo === cargo test --locked (Windows brain owner dispatcher) ===
 call :run_exact_integration "solstone-core-journal-bin" "windows_hosted_native_exit" "unhosted_journal_brain_owner_dispatches_to_native_binary" || exit /b 1
