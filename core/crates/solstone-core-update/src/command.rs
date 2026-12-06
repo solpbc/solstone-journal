@@ -44,10 +44,13 @@ pub fn render_help() -> String {
 }
 
 pub fn render_help_in(locale: &str) -> String {
-    format!(
-        "{}\n",
-        solstone_core_cli_copy::render_for(locale, "journal.cli.sol.update.help", &[])
-    )
+    let raw = solstone_core_cli_copy::render_for(locale, "journal.cli.sol.update.help", &[]);
+    // Updates are forward-only; omit the retired --rollback flag from help.
+    let filtered: Vec<&str> = raw
+        .lines()
+        .filter(|line| !line.contains("--rollback"))
+        .collect();
+    format!("{}\n", filtered.join("\n"))
 }
 
 pub fn parse_args(args: &[OsString]) -> Result<UpdateArgs, CommandParseError> {
@@ -294,7 +297,11 @@ fn validate_version_pattern(locale: &str, version: &str) -> Result<(), CommandPa
     }
 
     for part in parts {
-        if part.is_empty() || !part.chars().all(|c| c.is_ascii_digit()) {
+        if part.is_empty()
+            || part.len() > 20
+            || !part.bytes().all(|c| c.is_ascii_digit())
+            || (part != "0" && part.starts_with('0'))
+        {
             return Err(CommandParseError {
                 message: solstone_core_cli_copy::display_for(
                     locale,
@@ -306,7 +313,10 @@ fn validate_version_pattern(locale: &str, version: &str) -> Result<(), CommandPa
     }
 
     if let Some(rev) = revision
-        && (rev.is_empty() || !rev.chars().all(|c| c.is_ascii_digit()))
+        && (rev.is_empty()
+            || rev.len() > 20
+            || rev.starts_with('0')
+            || !rev.bytes().all(|c| c.is_ascii_digit()))
     {
         return Err(CommandParseError {
             message: solstone_core_cli_copy::display_for(
@@ -390,11 +400,28 @@ mod tests {
 
     #[test]
     fn parse_rejects_malformed_version_pattern() {
-        let bad = ["2.0", "v2.0.48", "2.0.48-beta", "2.0.48-r", "2.0.x"];
+        let bad = [
+            "2.0",
+            "v2.0.48",
+            "2.0.48-beta",
+            "2.0.48-r",
+            "2.0.x",
+            "2.0.0101-r1",
+            "02.0.48",
+            "2.0.101-r0",
+            "2.0.101-r01",
+        ];
         for v in bad {
             let args = vec![OsString::from("--version"), OsString::from(v)];
             assert!(parse_args(&args).is_err(), "expected error for {v}");
         }
+    }
+
+    #[test]
+    fn help_hides_rollback_and_verify_target() {
+        let help = render_help();
+        assert!(!help.contains("--rollback"));
+        assert!(!help.contains("--verify-target"));
     }
 
     #[test]

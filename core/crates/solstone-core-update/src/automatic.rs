@@ -168,33 +168,106 @@ pub trait SecurityFloor {
 }
 
 /// Reads the advisory the journal keeps in its own folder.
+///
+/// On Linux, cached advisories are cryptographically re-authenticated against
+/// the stored signed ML-DSA-65 offer, the current persisted `update-auth/`
+/// trust policy (catching expiry and leaf revocation), lane watermarks, and the
+/// minisign signature — matching Convey's `current()` confidence rule.
 pub struct StoredAdvisoryFloor {
     pub journal: PathBuf,
+    pub data_dir: PathBuf,
+    pub lane: String,
     pub now_unix: u64,
 }
 
-impl SecurityFloor for StoredAdvisoryFloor {
-    fn linux_floor(&self) -> Option<String> {
+impl StoredAdvisoryFloor {
+    #[cfg(target_os = "linux")]
+    fn linux_floor_with_pin(
+        &self,
+        pin: &crate::auth::profile::Root,
+        key: &crate::advisory::PublicKey,
+    ) -> Option<String> {
         #[derive(Deserialize)]
         struct Stored {
             document: String,
             signature: String,
+            #[serde(default)]
+            pq_verified: bool,
+            #[serde(default)]
+            lane: Option<String>,
+            #[serde(default)]
+            advisory_path: Option<String>,
+            #[serde(default)]
+            offer_sha256: Option<String>,
+            #[serde(default)]
+            offer_sequence: Option<u64>,
+            #[serde(default)]
+            offer_hex: Option<String>,
         }
         let bytes = fs::read(self.journal.join("health/security-advisory.json")).ok()?;
         let stored: Stored = serde_json::from_slice(&bytes).ok()?;
-        let key = crate::advisory::platform_key().ok()?;
-        let advisory = crate::advisory::verify(
-            stored.document.as_bytes(),
-            stored.signature.as_bytes(),
-            &key,
+        if !stored.pq_verified {
+            return None;
+        }
+        let lane = stored.lane.as_deref().filter(|l| *l == self.lane)?;
+        let advisory_path = stored.advisory_path.as_deref()?;
+        let offer_sha256 = stored.offer_sha256.as_deref()?;
+        let offer_sequence = stored.offer_sequence?;
+        let offer_bytes = crate::auth::profile::unhex(stored.offer_hex.as_deref()?)?;
+        let advisory = crate::advisory::verify_cached_pq_advisory_with_pin(
+            &self.data_dir,
+            pin,
+            key,
             self.now_unix,
-            None,
+            &crate::advisory::CachedPqAdvisoryInput {
+                lane,
+                document: stored.document.as_bytes(),
+                signature: stored.signature.as_bytes(),
+                advisory_path,
+                offer_sha256,
+                offer_sequence,
+                offer_bytes: &offer_bytes,
+            },
         )
         .ok()?;
         advisory
             .journal
             .get("linux")
             .map(|floor| floor.fixed_in.clone())
+    }
+}
+
+impl SecurityFloor for StoredAdvisoryFloor {
+    fn linux_floor(&self) -> Option<String> {
+        #[cfg(target_os = "linux")]
+        {
+            let pin = crate::auth::active_root_pin().ok()?;
+            let key = crate::advisory::platform_key().ok()?;
+            self.linux_floor_with_pin(&pin, &key)
+        }
+        #[cfg(not(target_os = "linux"))]
+        {
+            #[derive(Deserialize)]
+            struct Stored {
+                document: String,
+                signature: String,
+            }
+            let bytes = fs::read(self.journal.join("health/security-advisory.json")).ok()?;
+            let stored: Stored = serde_json::from_slice(&bytes).ok()?;
+            let key = crate::advisory::platform_key().ok()?;
+            let advisory = crate::advisory::verify(
+                stored.document.as_bytes(),
+                stored.signature.as_bytes(),
+                &key,
+                self.now_unix,
+                None,
+            )
+            .ok()?;
+            advisory
+                .journal
+                .get("linux")
+                .map(|floor| floor.fixed_in.clone())
+        }
     }
 }
 
@@ -673,6 +746,10 @@ pub struct UnattendedRun<'a> {
 
 impl UnattendedRun<'_> {
     pub fn run(&self) -> RunOutcome {
+        self.run_with_compiled_version(None)
+    }
+
+    pub fn run_with_compiled_version(&self, compiled_version: Option<&str>) -> RunOutcome {
         if read_choice(self.data_dir) != Choice::On {
             return quiet("off");
         }
@@ -685,7 +762,7 @@ impl UnattendedRun<'_> {
                 installed: None,
             };
         }
-        let step = self.step(&mut state);
+        let step = self.step(&mut state, compiled_version);
         state.last_check_unix = Some(self.now_unix);
         state.last_result = Some(step.result.clone());
         if step.failure {
@@ -706,7 +783,7 @@ impl UnattendedRun<'_> {
         }
     }
 
-    fn step(&self, state: &mut State) -> Step {
+    fn step(&self, state: &mut State, compiled_version: Option<&str>) -> Step {
         match read_hold_state(self.data_dir) {
             HoldState::Unheld => {}
             HoldState::Held => return Step::skipped("held"),
@@ -720,23 +797,72 @@ impl UnattendedRun<'_> {
         if self.meter.metered() == Some(true) {
             return Step::skipped("metered");
         }
+        let Ok(pin) = crate::auth::active_root_pin() else {
+            return Step::failed("pin-invalid");
+        };
         let listing = match self.catalogue.listing(&pos.lane, None) {
             Ok(listing) => listing,
             Err(refusal) if refusal.code == "fetch-failed" => return Step::skipped("offline"),
             Err(refusal) => return Step::failed(refusal.code),
         };
+        let Some(ref pq) = listing.pq else {
+            return Step::failed("pq-missing");
+        };
+        let persisted = match crate::auth::read_state(self.data_dir, &pin) {
+            Ok(st) => st,
+            Err(err) => return Step::failed(err.code),
+        };
+        if let Some(ref st) = persisted
+            && let Some(entry) = st.lane_state(crate::auth::PRODUCT_LINUX_TREE, &pos.lane)
+        {
+            let Some(cand_key) = crate::auth::parse_coordinate_tuple(&listing.platform_version)
+            else {
+                return Step::failed("catalogue-invalid");
+            };
+            let Some(cand_journal) = crate::auth::parse_semver_tuple(&listing.journal_version)
+            else {
+                return Step::failed("catalogue-invalid");
+            };
+            let cand_desktop = listing
+                .desktop_version
+                .as_deref()
+                .and_then(crate::auth::parse_semver_tuple);
+            if let Some(ref accepted) = entry.accepted_release
+                && let Err(err) =
+                    crate::auth::check_floor_forward(accepted, cand_key, cand_journal, cand_desktop)
+            {
+                return Step::failed(err.code);
+            }
+            if let Some(ref installed) = entry.installed_release
+                && let Err(err) = crate::auth::check_floor_forward(
+                    installed,
+                    cand_key,
+                    cand_journal,
+                    cand_desktop,
+                )
+            {
+                return Step::failed(err.code);
+            }
+        }
+        if pq_floor_is_downgrade(&pos, &listing, compiled_version) {
+            return Step::failed("downgrade-refused");
+        }
         // The release rail never moves a coordinate back, so an older one is
-        // someone serving a stale catalogue to hold this computer back.
+        // refused even if the persisted update-auth floor was not yet written.
         if let Some(ref highest) = state.highest_platform_version
             && matches!(
                 compare_platform_versions(&listing.platform_version, highest),
                 Some(Ordering::Less) | None
             )
         {
-            return Step::failed("catalogue-went-backwards");
+            return Step::failed("downgrade-refused");
         }
         raise_highest(state, &listing.platform_version);
-        if let Some(floor) = self.floor.linux_floor()
+        let effective_floor = pq
+            .advisory_linux_floor
+            .clone()
+            .or_else(|| self.floor.linux_floor());
+        if let Some(floor) = effective_floor
             && crate::advisory::is_below(&pos.current_journal_version, &floor)
             && crate::advisory::is_below(&listing.journal_version, &floor)
         {
@@ -745,10 +871,24 @@ impl UnattendedRun<'_> {
         if !platform_update_available(&pos, &listing) {
             return Step::succeeded("up-to-date", None);
         }
+        if let Some(prefix) = pos.prefix.as_deref()
+            && let Some((_, tree_dir)) = crate::ownership::positive_tree_release(prefix)
+            && let Err(err) = crate::auth::check_installed_payload_digest(
+                self.data_dir,
+                &pin,
+                &pos.lane,
+                &tree_dir,
+            )
+        {
+            return Step::failed(err.code);
+        }
         let Some(ref copy) = listing.installer else {
             return Step::skipped("waiting-for-signed-installer");
         };
-        let script = match self
+        let Some(expected_len) = pq.installer_length else {
+            return Step::failed("pq-missing");
+        };
+        let fetched = match self
             .copy_fetch
             .fetch_copy(&pos.lane, &listing.platform_version, copy)
         {
@@ -759,13 +899,106 @@ impl UnattendedRun<'_> {
                 return Step::failed("installer-digest-mismatch");
             }
         };
-        let result = self.install(&pos, &listing, &script);
-        self.copy_fetch.cleanup(&script);
+        let read_res = crate::auth::profile::read_bounded_regular_file(
+            &fetched,
+            crate::fetch::MAX_SCRIPT_SIZE as usize,
+            "installer copy",
+        );
+        self.copy_fetch.cleanup(&fetched);
+        let Ok(script_bytes) = read_res else {
+            return Step::failed("installer-unavailable");
+        };
+        if script_bytes.len() as u64 != expected_len
+            || crate::auth::hex(&crate::auth::sha256(&script_bytes)) != copy.sha256
+        {
+            return Step::failed("installer-digest-mismatch");
+        }
+        let (trust_path, offer_path) = match crate::auth::resolve_cached_auth_files(
+            self.data_dir,
+            &pos.lane,
+            pq.cached_trust_path.as_deref(),
+            pq.cached_offer_path.as_deref(),
+            &pq.trust_bytes,
+            &pq.offer_bytes,
+        ) {
+            Ok(paths) => paths,
+            Err(err) => return Step::failed(err.code),
+        };
+        let staged = match crate::auth::write_staged_bytes(
+            self.data_dir,
+            "unattended-install",
+            &script_bytes,
+        ) {
+            Ok(path) => path,
+            Err(err) => return Step::failed(err.code),
+        };
+        // Canonicalize the running verifier BEFORE any component can flip `current`.
+        let verifier = crate::auth::canonical_verifier_path(self.executable);
+        let pq_ctx = crate::auth::DelegatedPqContext {
+            verifier,
+            trust: trust_path,
+            offer: offer_path,
+            state_dir: Some(self.data_dir.to_path_buf()),
+        };
+        let pending = crate::auth::PendingInstall {
+            coordinate: listing.platform_version.clone(),
+            journal_version: listing.journal_version.clone(),
+            offer_sha256: pq.offer_sha256.clone(),
+            offer_sequence: pq.offer_sequence,
+            started_unix: self.now_unix,
+            components: pos.components.iter().map(|c| c.name.clone()).collect(),
+        };
+        if let Err(err) =
+            crate::auth::record_pending_install(self.data_dir, &pin, &pos.lane, pending)
+        {
+            let _ = fs::remove_file(&staged);
+            return Step::failed(err.code);
+        }
+        let result = self.install(&pos, &listing, &staged, &pq_ctx);
+        let _ = fs::remove_file(&staged);
+        if result.installed.is_some()
+            && let Some((ver, rev)) = crate::auth::parse_coordinate_tuple(&listing.platform_version)
+            && let Some(jver) = crate::auth::parse_semver_tuple(&listing.journal_version)
+        {
+            let floor = crate::auth::ReleaseFloor {
+                coordinate: listing.platform_version.clone(),
+                version: ver,
+                revision: rev,
+                journal_version: jver,
+                desktop_version: listing
+                    .desktop_version
+                    .as_deref()
+                    .and_then(crate::auth::parse_semver_tuple),
+                offer_sha256: pq.offer_sha256.clone(),
+                offer_sequence: pq.offer_sequence,
+            };
+            let payload = pos
+                .prefix
+                .as_deref()
+                .and_then(crate::auth::measure_installed_payload);
+            if let Err(err) = crate::auth::record_install_completed(
+                self.data_dir,
+                &pin,
+                &pos.lane,
+                floor,
+                payload,
+            ) {
+                return Step::failed(err.code);
+            }
+        }
         result
     }
 
-    fn install(&self, pos: &PositiveOwnership, listing: &CatalogueListing, script: &Path) -> Step {
-        let Ok(invocations) = unattended_invocations(script, pos, &listing.platform_version) else {
+    fn install(
+        &self,
+        pos: &PositiveOwnership,
+        listing: &CatalogueListing,
+        script: &Path,
+        pq: &crate::auth::DelegatedPqContext,
+    ) -> Step {
+        let Ok(invocations) =
+            unattended_invocations_with_pq(script, pos, &listing.platform_version, Some(pq))
+        else {
             return Step::failed("argv-failed");
         };
         for args in invocations {
@@ -789,6 +1022,56 @@ impl UnattendedRun<'_> {
         }
         Step::succeeded("installed", Some(listing.platform_version.clone()))
     }
+}
+
+/// Whether `listing` moves any installed component or platform coordinate
+/// backward relative to `pos` or `compiled_version`. Omitting retired `tmux`
+/// is not a downgrade.
+#[must_use]
+pub fn pq_floor_is_downgrade(
+    pos: &PositiveOwnership,
+    listing: &CatalogueListing,
+    compiled_version: Option<&str>,
+) -> bool {
+    let effective_journal = match compiled_version {
+        Some(compiled)
+            if compare_semver_3part(compiled, &pos.current_journal_version)
+                == Some(Ordering::Greater) =>
+        {
+            compiled
+        }
+        _ => pos.current_journal_version.as_str(),
+    };
+    if matches!(
+        compare_semver_3part(&listing.journal_version, effective_journal),
+        Some(Ordering::Less) | None
+    ) {
+        return true;
+    }
+    if let Some(ref current_platform) = pos.current_platform_version
+        && matches!(
+            compare_platform_versions(&listing.platform_version, current_platform),
+            Some(Ordering::Less) | None
+        )
+    {
+        return true;
+    }
+    if let Some(desktop) = pos.components.iter().find(|c| c.name == "desktop")
+        && let Some(current_desktop) = desktop.version.as_deref()
+    {
+        match listing.desktop_version.as_deref() {
+            Some(candidate_desktop) => {
+                if matches!(
+                    compare_semver_3part(candidate_desktop, current_desktop),
+                    Some(Ordering::Less) | None
+                ) {
+                    return true;
+                }
+            }
+            None => return true,
+        }
+    }
+    false
 }
 
 /// Whether the catalogue offers something newer than this platform install.
@@ -824,6 +1107,15 @@ pub fn unattended_invocations(
     script: &Path,
     pos: &PositiveOwnership,
     platform_version: &str,
+) -> Result<Vec<Vec<OsString>>, String> {
+    unattended_invocations_with_pq(script, pos, platform_version, None)
+}
+
+pub fn unattended_invocations_with_pq(
+    script: &Path,
+    pos: &PositiveOwnership,
+    platform_version: &str,
+    pq: Option<&crate::auth::DelegatedPqContext>,
 ) -> Result<Vec<Vec<OsString>>, String> {
     validate_safe_arg(&pos.lane)?;
     validate_safe_arg(platform_version)?;
@@ -873,6 +1165,18 @@ pub fn unattended_invocations(
         }
         if policy == ServicePolicy::NoStart {
             argv.push("--no-start".into());
+        }
+        if let Some(pq_ctx) = pq {
+            crate::delegate::append_pq_flags(&mut argv, pq_ctx)?;
+        }
+        #[cfg(feature = "update-test-origin")]
+        {
+            let (origin, host) = update_origin();
+            if host == "127.0.0.1" {
+                validate_safe_arg(&origin)?;
+                argv.push("--origin".into());
+                argv.push(origin.into());
+            }
         }
         invocations.push(argv);
     }
@@ -1076,6 +1380,8 @@ mod tests {
             journal_version: "2.0.80".to_owned(),
             desktop_version: Some(desktop.to_owned()),
             installer: None,
+            bootstrap: None,
+            pq: None,
         };
         let mut pos = owned(&[
             ("journal", ServicePolicy::Start),
@@ -1222,15 +1528,35 @@ mod run_tests {
         }
     }
 
+    const TEST_COPY_BYTES: &[u8] = b"#!/bin/sh\necho unattended\n";
+
     fn listing(platform: &str, journal: &str, copy: bool) -> CatalogueListing {
+        let sha = crate::auth::hex(&crate::auth::sha256(TEST_COPY_BYTES));
         CatalogueListing {
             platform_version: platform.to_owned(),
             journal_version: journal.to_owned(),
             desktop_version: None,
             installer: copy.then(|| InstallerCopy {
                 filename: "install.sh".to_owned(),
-                sha256: "a".repeat(64),
-                revision: 22,
+                sha256: sha,
+                revision: 24,
+            }),
+            bootstrap: None,
+            pq: Some(crate::auth::VerifiedPqAuthorization {
+                trust_bytes: b"fixture-trust".to_vec(),
+                offer_bytes: b"fixture-offer".to_vec(),
+                offer_sha256: crate::auth::hex(&crate::auth::sha256(b"fixture-offer")),
+                offer_sequence: 1,
+                policy_generation: 1,
+                cached_trust_path: None,
+                cached_offer_path: None,
+                installer_length: copy.then_some(TEST_COPY_BYTES.len() as u64),
+                bootstrap_length: None,
+                advisory_sequence: Some(1),
+                advisory_path: Some(format!("security/advisories/{}.json", "b".repeat(64))),
+                advisory_linux_floor: None,
+                advisory_document: None,
+                advisory_signature: None,
             }),
         }
     }
@@ -1263,6 +1589,7 @@ mod run_tests {
         fs::create_dir_all(&data).unwrap();
         fs::write(data.join("install.conf"), format!("[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.80-r1\n[component:journal]\nroute=tree\nstatus=installed\n", prefix.display())).unwrap();
         let home = dir.path().join("home");
+        fs::write(dir.path().join("copy.sh"), TEST_COPY_BYTES).unwrap();
         Fixture {
             etc: dir.path().join("etc"),
             exe: prefix.join("current/bin/solstone"),
@@ -1280,13 +1607,29 @@ mod run_tests {
         floor: Floor,
     }
 
-    fn seams(listings: Vec<Result<CatalogueListing, CatalogueRefusal>>) -> Seams {
+    fn seams_for(f: &Fixture, listings: Vec<Result<CatalogueListing, CatalogueRefusal>>) -> Seams {
         Seams {
             catalogue: Catalogue(Mutex::new(listings)),
             copy: Copy(
-                Mutex::new(vec![Ok(PathBuf::from("/var/tmp/copy.sh"))]),
+                Mutex::new(vec![Ok(f._dir.path().join("copy.sh"))]),
                 Mutex::new(0),
             ),
+            runner: Runner(
+                Mutex::new(vec![installed(true, "installed")]),
+                Mutex::new(Vec::new()),
+            ),
+            meter: Meter(None),
+            floor: Floor(None),
+        }
+    }
+
+    fn seams(listings: Vec<Result<CatalogueListing, CatalogueRefusal>>) -> Seams {
+        let path =
+            std::env::temp_dir().join(format!("solstone-auto-test-copy-{}.sh", std::process::id()));
+        let _ = fs::write(&path, TEST_COPY_BYTES);
+        Seams {
+            catalogue: Catalogue(Mutex::new(listings)),
+            copy: Copy(Mutex::new(vec![Ok(path)]), Mutex::new(0)),
             runner: Runner(
                 Mutex::new(vec![installed(true, "installed")]),
                 Mutex::new(Vec::new()),
@@ -1343,7 +1686,15 @@ mod run_tests {
         assert_eq!(*s.copy.1.lock().unwrap(), 1);
         let args = s.runner.1.lock().unwrap();
         assert_eq!(args.len(), 1);
-        assert_eq!(args[0][0], OsString::from("/var/tmp/copy.sh"));
+        assert!(
+            args[0][0]
+                .to_string_lossy()
+                .contains("update-auth/staging/unattended-install-")
+        );
+        assert!(args[0].contains(&OsString::from("--pq-verifier")));
+        assert!(args[0].contains(&OsString::from("--pq-trust")));
+        assert!(args[0].contains(&OsString::from("--pq-offer")));
+        assert!(args[0].contains(&OsString::from("--pq-state-dir")));
         let state = read_state(&f.data);
         assert_eq!(state.last_installed.as_deref(), Some("2.0.81-r1"));
         assert_eq!(state.highest_platform_version.as_deref(), Some("2.0.81-r1"));
@@ -1413,6 +1764,26 @@ mod run_tests {
             ),
             (
                 Err(CatalogueRefusal {
+                    code: "pq-missing",
+                    message: String::new(),
+                }),
+                Ok(PathBuf::new()),
+                installed(true, ""),
+                "pq-missing",
+                true,
+            ),
+            (
+                Err(CatalogueRefusal {
+                    code: "pq-unavailable",
+                    message: String::new(),
+                }),
+                Ok(PathBuf::new()),
+                installed(true, ""),
+                "pq-unavailable",
+                true,
+            ),
+            (
+                Err(CatalogueRefusal {
                     code: "fetch-failed",
                     message: String::new(),
                 }),
@@ -1459,7 +1830,14 @@ mod run_tests {
         ] {
             let f = fixture();
             on(&f);
-            let mut s = seams(vec![answer]);
+            let mut s = seams_for(&f, vec![answer]);
+            let copy = copy.map(|p| {
+                if p.as_os_str().is_empty() {
+                    f._dir.path().join("copy.sh")
+                } else {
+                    p
+                }
+            });
             s.copy = Copy(Mutex::new(vec![copy]), Mutex::new(0));
             s.runner = Runner(Mutex::new(vec![runner]), Mutex::new(Vec::new()));
             let outcome = run(&f, &s);
@@ -1479,8 +1857,8 @@ mod run_tests {
             ("2.0.99-r1", "installed"),
             ("2.0.100-r1", "installed"),
             ("2.0.100-r1", "up-to-date"),
-            ("2.0.99-r9", "catalogue-went-backwards"),
-            ("2.0.100", "catalogue-went-backwards"),
+            ("2.0.99-r9", "downgrade-refused"),
+            ("2.0.100", "downgrade-refused"),
         ] {
             // The fixture's journal stays at 2.0.80; only the coordinate moves.
             let s = seams(vec![Ok(listing(offered, "2.0.80", true))]);
@@ -1630,5 +2008,250 @@ mod run_tests {
             );
         fs::write(f.data.join("install.conf"), package).unwrap();
         assert_eq!(receipt_tree_prefix(&f.data), None);
+    }
+
+    #[test]
+    fn pq_missing_pauses_after_two_runs_and_remove_all_preserves_update_auth() {
+        let f = fixture();
+        on(&f);
+        let mut no_pq = listing("2.0.81-r1", "2.0.81", true);
+        no_pq.pq = None;
+        let s = seams_for(&f, vec![Ok(no_pq)]);
+        let first = run(&f, &s);
+        assert_eq!(
+            (first.result.as_str(), first.failure, first.paused),
+            ("pq-missing", true, false)
+        );
+        let second = run(&f, &s);
+        assert_eq!(
+            (second.result.as_str(), second.failure, second.paused),
+            ("pq-missing", true, true)
+        );
+
+        let auth_file = f.data.join("update-auth/state.json");
+        fs::create_dir_all(auth_file.parent().unwrap()).unwrap();
+        fs::write(&auth_file, b"{\"v\":1}").unwrap();
+        let systemctl = Recording::default();
+        remove_all(&f.data, &f.home, &systemctl).unwrap();
+        assert!(auth_file.is_file(), "remove_all must preserve update-auth/");
+    }
+
+    #[test]
+    fn compiled_floor_and_desktop_downgrade_refuse_while_retiring_tmux_succeeds() {
+        let f = fixture();
+        on(&f);
+        // Compiled version 2.0.82 catches tampered lower install-receipt claiming 2.0.80.
+        let s = seams_for(&f, vec![Ok(listing("2.0.81-r1", "2.0.81", true))]);
+        let out = UnattendedRun {
+            catalogue: &s.catalogue,
+            copy_fetch: &s.copy,
+            runner: &s.runner,
+            probe: &Probe,
+            meter: &s.meter,
+            floor: &s.floor,
+            executable: &f.exe,
+            data_dir: &f.data,
+            etc_dir: &f.etc,
+            now_unix: 1_700_000_000,
+        }
+        .run_with_compiled_version(Some("2.0.82"));
+        assert_eq!(
+            (out.result.as_str(), out.failure),
+            ("downgrade-refused", true)
+        );
+
+        // Add installed desktop 2.0.50 and retired tmux 2.0.20.
+        let f2 = fixture();
+        on(&f2);
+        let mut conf = fs::read_to_string(f2.data.join("install.conf")).unwrap();
+        conf.push_str("[component:desktop]\nroute=tree\nstatus=installed\nversion=2.0.50\n");
+        conf.push_str("[component:tmux]\nroute=tree\nstatus=installed\nversion=2.0.20\n");
+        fs::write(f2.data.join("install.conf"), conf).unwrap();
+
+        let mut down_desktop = listing("2.0.81-r1", "2.0.81", true);
+        down_desktop.desktop_version = Some("2.0.49".to_owned());
+        let s_down = seams_for(&f2, vec![Ok(down_desktop)]);
+        assert_eq!(run(&f2, &s_down).result, "downgrade-refused");
+
+        let mut ok_retire_tmux = listing("2.0.81-r1", "2.0.81", true);
+        ok_retire_tmux.desktop_version = Some("2.0.50".to_owned());
+        let s_ok = seams_for(&f2, vec![Ok(ok_retire_tmux)]);
+        assert_eq!(run(&f2, &s_ok).result, "installed");
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn stored_advisory_floor_reauthenticates_pq_offer_and_rejects_forged_or_revoked() {
+        use crate::auth::profile::{
+            AdvisoryRef, Bundle, DAY, Offer, PRODUCT_LINUX_TREE, Policy, PolicySigner, Release,
+            Root, Scope, SigningKey, TYP_POLICY, Target, sha256, sign_offer, sign1,
+        };
+        let now = 1_800_000_000_u64;
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path().join("journal");
+        let data = dir.path().join("data");
+        fs::create_dir_all(journal.join("health")).unwrap();
+        let kp = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
+        let root = SigningKey::from_label("saf-root");
+        let leaf1 = SigningKey::from_label("saf-leaf1");
+        let leaf2 = SigningKey::from_label("saf-leaf2");
+        let pin = Root::new(1, root.public_key.clone()).unwrap();
+        let scope = vec![Scope {
+            product: PRODUCT_LINUX_TREE.to_owned(),
+            lanes: vec!["release".to_owned()],
+            arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+        }];
+        let doc = format!(
+            "{{\"schema_version\":1,\"sequence\":7,\"issued_unix\":{},\"expires_unix\":{},\"journal\":{{\"linux\":{{\"fixed_in\":\"2.0.105\",\"notes\":\"https://solstone.app/security\"}}}},\"clients\":{{}}}}",
+            now - 60,
+            now + 20 * DAY
+        );
+        let sig = minisign::sign(
+            Some(&kp.pk),
+            &kp.sk,
+            std::io::Cursor::new(doc.as_bytes()),
+            Some("solstone security advisory 7"),
+            None,
+        )
+        .unwrap()
+        .into_string();
+        let doc_sha = sha256(doc.as_bytes());
+        let adv_path = format!("security/advisories/{}.json", crate::auth::hex(&doc_sha));
+
+        let pol1 = Policy {
+            root_generation: 1,
+            root_kid: root.kid,
+            generation: 1,
+            issued: now - 100,
+            expires: now + 30 * DAY,
+            signers: vec![PolicySigner {
+                kid: leaf1.kid,
+                public_key: leaf1.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: scope.clone(),
+            }],
+            revoked: vec![],
+        };
+        let b1 = Bundle {
+            policy: sign1(&root, TYP_POLICY, &pol1.to_payload()).unwrap(),
+            transitions: vec![],
+        }
+        .encode();
+        let (vr1, vp1, vp1_b) =
+            crate::auth::profile::verify_bundle_with_policy_bytes(&b1, &pin, now).unwrap();
+        crate::auth::commit_verified_trust(&data, &pin, &b1, &vr1, &vp1, &vp1_b).unwrap();
+
+        let offer = Offer {
+            product: PRODUCT_LINUX_TREE.to_owned(),
+            lane: "release".to_owned(),
+            policy_generation: 1,
+            sequence: 3,
+            issued: now - 30,
+            expires: now + 5 * DAY,
+            release: Release::new([2, 0, 105], 1),
+            targets: vec![Target {
+                path: "solstone/release/2.0.105-r1/platform.json".to_owned(),
+                kind: "catalogue".to_owned(),
+                arch: "any".to_owned(),
+                length: 2,
+                sha256: sha256(b"{}"),
+            }],
+            advisories: vec![AdvisoryRef {
+                path: adv_path.clone(),
+                sequence: 7,
+                length: doc.len() as u64,
+                sha256: doc_sha,
+            }],
+        };
+        let offer_bytes = sign_offer(&leaf1, &offer).unwrap();
+        let offer_sha = crate::auth::hex(&sha256(&offer_bytes));
+        let stored_path = journal.join("health/security-advisory.json");
+
+        // Forged cached flags without authentic signed offer bytes return None even with valid minisig.
+        fs::write(
+            &stored_path,
+            serde_json::json!({
+                "document": doc,
+                "signature": sig,
+                "pq_verified": true,
+                "lane": "release",
+                "advisory_path": adv_path,
+                "offer_sha256": offer_sha,
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let floor = StoredAdvisoryFloor {
+            journal: journal.clone(),
+            data_dir: data.clone(),
+            lane: "release".to_owned(),
+            now_unix: now,
+        };
+        assert_eq!(floor.linux_floor_with_pin(&pin, &kp.pk), None);
+
+        // Full authentic cached offer verifies.
+        fs::write(
+            &stored_path,
+            serde_json::json!({
+                "document": doc,
+                "signature": sig,
+                "pq_verified": true,
+                "lane": "release",
+                "advisory_path": adv_path,
+                "offer_sha256": offer_sha,
+                "offer_sequence": 3,
+                "offer_hex": crate::auth::hex(&offer_bytes),
+            })
+            .to_string(),
+        )
+        .unwrap();
+        assert_eq!(
+            floor.linux_floor_with_pin(&pin, &kp.pk).as_deref(),
+            Some("2.0.105")
+        );
+
+        // Wrong lane or expired offer returns None.
+        let wrong_lane = StoredAdvisoryFloor {
+            lane: "staging".to_owned(),
+            ..StoredAdvisoryFloor {
+                journal: journal.clone(),
+                data_dir: data.clone(),
+                lane: "release".to_owned(),
+                now_unix: now,
+            }
+        };
+        assert_eq!(wrong_lane.linux_floor_with_pin(&pin, &kp.pk), None);
+        let expired_offer = StoredAdvisoryFloor {
+            journal: journal.clone(),
+            data_dir: data.clone(),
+            lane: "release".to_owned(),
+            now_unix: now + 6 * DAY,
+        };
+        assert_eq!(expired_offer.linux_floor_with_pin(&pin, &kp.pk), None);
+
+        // Gen-2 policy revoking leaf1 invalidates the cached floor immediately.
+        let pol2 = Policy {
+            root_generation: 1,
+            root_kid: root.kid,
+            generation: 2,
+            issued: now,
+            expires: now + 30 * DAY,
+            signers: vec![PolicySigner {
+                kid: leaf2.kid,
+                public_key: leaf2.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: scope,
+            }],
+            revoked: vec![leaf1.kid],
+        };
+        let b2 = Bundle {
+            policy: sign1(&root, TYP_POLICY, &pol2.to_payload()).unwrap(),
+            transitions: vec![],
+        }
+        .encode();
+        let (vr2, vp2, vp2_b) =
+            crate::auth::profile::verify_bundle_with_policy_bytes(&b2, &pin, now).unwrap();
+        crate::auth::commit_verified_trust(&data, &pin, &b2, &vr2, &vp2, &vp2_b).unwrap();
+        assert_eq!(floor.linux_floor_with_pin(&pin, &kp.pk), None);
     }
 }

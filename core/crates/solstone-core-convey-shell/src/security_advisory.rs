@@ -16,7 +16,7 @@
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::time::{Duration, SystemTime};
 
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
@@ -82,6 +82,18 @@ pub(crate) struct Device {
 struct Stored {
     document: String,
     signature: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pq_verified: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    lane: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    advisory_path: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    offer_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    offer_sequence: Option<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    offer_hex: Option<String>,
 }
 
 fn stored_path(journal: &Path) -> PathBuf {
@@ -127,7 +139,7 @@ fn run(journal: &Path) {
     let mut fetched_at: Option<SystemTime> = None;
     loop {
         let now = SystemTime::now();
-        let now_unix = now.duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs());
+        let now_unix = solstone_core_update::auth::current_now_unix();
         let current = key.as_ref().and_then(|key| {
             if fetch_due(fetched_at, now) && refresh(journal, key, now_unix) {
                 fetched_at = Some(now);
@@ -156,6 +168,99 @@ fn fetch_due(fetched_at: Option<SystemTime>, now: SystemTime) -> bool {
 }
 
 /// Fetch, verify and keep a newer advisory. Returns whether one verified.
+#[cfg(target_os = "linux")]
+fn refresh(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> bool {
+    let data_dir = solstone_core_update::owner_data_dir();
+    let lane = linux_advisory_lane(data_dir.as_deref());
+    let accepted = data_dir.as_deref().and_then(|dir| {
+        current_linux_in(journal, dir, &lane, key, now_unix).map(|adv| adv.sequence)
+    });
+    let verified = match advisory::fetch_and_verify_pq_for_linux(
+        &lane,
+        data_dir.as_deref(),
+        key,
+        now_unix,
+        accepted,
+    ) {
+        Ok(verified) => verified,
+        Err((code, detail)) => {
+            log::warn!("linux security advisory refresh refused ({code}): {detail}");
+            return false;
+        }
+    };
+    let (Ok(document), Ok(signature)) = (
+        String::from_utf8(verified.document),
+        String::from_utf8(verified.signature),
+    ) else {
+        return false;
+    };
+    write_stored(
+        journal,
+        &Stored {
+            document,
+            signature,
+            pq_verified: true,
+            lane: Some(verified.lane),
+            advisory_path: Some(verified.advisory_path),
+            offer_sha256: Some(verified.offer_sha256),
+            offer_sequence: Some(verified.offer_sequence),
+            offer_hex: Some(solstone_core_update::auth::hex(&verified.offer_bytes)),
+        },
+    )
+}
+
+#[cfg(target_os = "linux")]
+fn linux_advisory_lane(data_dir: Option<&Path>) -> String {
+    let (Some(data_dir), Ok(executable)) = (data_dir, std::env::current_exe()) else {
+        return "release".to_owned();
+    };
+    match solstone_core_update::classify_ownership(
+        &executable,
+        data_dir,
+        Path::new("/etc"),
+        &solstone_core_update::RealPackageProbe,
+    ) {
+        solstone_core_update::OwnershipResult::Positive(pos) => pos.lane,
+        _ => "release".to_owned(),
+    }
+}
+
+#[cfg(target_os = "linux")]
+fn current_linux_in(
+    journal: &Path,
+    data_dir: &Path,
+    expected_lane: &str,
+    key: &advisory::PublicKey,
+    now_unix: u64,
+) -> Option<Advisory> {
+    let stored = read_stored(journal)?;
+    if !stored.pq_verified {
+        return None;
+    }
+    let lane = stored.lane.as_deref().filter(|l| *l == expected_lane)?;
+    let advisory_path = stored.advisory_path.as_deref()?;
+    let offer_sha256 = stored.offer_sha256.as_deref()?;
+    let offer_sequence = stored.offer_sequence?;
+    let offer_bytes = solstone_core_update::auth::profile::unhex(stored.offer_hex.as_deref()?)?;
+    advisory::verify_cached_pq_advisory(
+        data_dir,
+        key,
+        now_unix,
+        &advisory::CachedPqAdvisoryInput {
+            lane,
+            document: stored.document.as_bytes(),
+            signature: stored.signature.as_bytes(),
+            advisory_path,
+            offer_sha256,
+            offer_sequence,
+            offer_bytes: &offer_bytes,
+        },
+    )
+    .ok()
+}
+
+/// Fetch, verify and keep a newer advisory. Returns whether one verified.
+#[cfg(not(target_os = "linux"))]
 fn refresh(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> bool {
     let accepted = read_stored(journal).and_then(|stored| {
         serde_json::from_str::<Value>(&stored.document)
@@ -178,11 +283,29 @@ fn refresh(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> bool {
         &Stored {
             document,
             signature,
+            pq_verified: false,
+            lane: None,
+            advisory_path: None,
+            offer_sha256: None,
+            offer_sequence: None,
+            offer_hex: None,
         },
     )
 }
 
-/// The kept advisory, while it is still current.
+/// The kept advisory, while it is still current. On Linux, cached advisories
+/// are re-authenticated against the stored signed ML-DSA-65 offer digest and
+/// sequence, the current persisted `update-auth/` trust policy (catching expiry
+/// and leaf revocation), lane watermarks, and the minisign signature; anything
+/// less returns `None` (`unconfirmed`).
+#[cfg(target_os = "linux")]
+fn current(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> Option<Advisory> {
+    let data_dir = solstone_core_update::owner_data_dir()?;
+    let lane = linux_advisory_lane(Some(&data_dir));
+    current_linux_in(journal, &data_dir, &lane, key, now_unix)
+}
+
+#[cfg(not(target_os = "linux"))]
 fn current(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> Option<Advisory> {
     let stored = read_stored(journal)?;
     advisory::verify(
@@ -639,7 +762,7 @@ mod tests {
 
     #[test]
     fn the_fetch_is_due_daily_and_on_a_clock_set_back() {
-        let at = UNIX_EPOCH + Duration::from_secs(1_000_000);
+        let at = std::time::UNIX_EPOCH + Duration::from_secs(1_000_000);
         assert!(fetch_due(None, at));
         assert!(!fetch_due(
             Some(at),
@@ -647,5 +770,40 @@ mod tests {
         ));
         assert!(fetch_due(Some(at), at + FETCH_EVERY));
         assert!(fetch_due(Some(at), at - Duration::from_secs(1)));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn linux_current_refuses_legacy_ed_only_or_forged_pq_provenance_flags() {
+        let journal = tempfile::tempdir().unwrap();
+        let data = tempfile::tempdir().unwrap();
+        let key = advisory::platform_key().unwrap();
+        let now = 2_000_000_000_u64;
+        let legacy = Stored {
+            document: r#"{"schema_version":1,"sequence":4}"#.to_owned(),
+            signature: "sig".to_owned(),
+            pq_verified: false,
+            lane: None,
+            advisory_path: None,
+            offer_sha256: None,
+            offer_sequence: None,
+            offer_hex: None,
+        };
+        assert!(write_stored(journal.path(), &legacy));
+        assert!(current_linux_in(journal.path(), data.path(), "release", &key, now).is_none());
+
+        // Mere bool/path/hash presence without a verifiable signed offer and trust state is unconfirmed.
+        let forged_flags = Stored {
+            document: legacy.document.clone(),
+            signature: legacy.signature.clone(),
+            pq_verified: true,
+            lane: Some("release".to_owned()),
+            advisory_path: Some(format!("security/advisories/{}.json", "a".repeat(64))),
+            offer_sha256: Some("b".repeat(64)),
+            offer_sequence: Some(1),
+            offer_hex: Some("deadbeef".to_owned()),
+        };
+        assert!(write_stored(journal.path(), &forged_flags));
+        assert!(current_linux_in(journal.path(), data.path(), "release", &key, now).is_none());
     }
 }

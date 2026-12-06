@@ -696,6 +696,8 @@ mod update_tests {
                     journal_version: "2.0.49".to_owned(),
                     desktop_version: None,
                     installer: None,
+                    bootstrap: None,
+                    pq: None,
                 })
             } else {
                 Err(CatalogueRefusal {

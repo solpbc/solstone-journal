@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on linux, updates started by your installed `solstone` command (manual checks, `solstone update`, and daily automatic updates) and security advisory checks now verify the catalogue, installer copy, security advisory, and downloaded release files against a release offer carrying a post-quantum signature (ML-DSA-65) alongside minisign. your install keeps forward-only verification state under your local data folder and moves forward only (`--rollback` and any `--version` other than the current release are refused).
 - the home page in your journal's dashboard is now called today, keeping home for the solstone app. existing `/app/home/` bookmarks and links keep working, and `/app/today/` takes you there too.
 - when your journal is unsure who spoke, it can suggest a name on the transcript. you can leave the suggestion as it is, confirm it or choose someone else.
 - Granola, Plaud, and Garmin syncs now have their own pages under sources alongside email and photos, instead of living in a sync section under settings. visiting the old sync link in settings takes you to sources. sources also pins syncs that need attention, imports waiting for review, and uploads in progress at the top while any are active. paired devices now appear as cards showing only the sources each device has shared.

@@ -8122,6 +8122,7 @@ dependencies = [
 name = "solstone-core-update"
 version = "2.0.100"
 dependencies = [
+ "aws-lc-rs",
  "minisign",
  "serde",
  "serde_json",

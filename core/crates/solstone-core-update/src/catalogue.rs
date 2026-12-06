@@ -1,22 +1,36 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! The signed Linux release catalogue, read and verified in-process.
+//! The dual-signed Linux release catalogue, read and verified in-process.
 //!
-//! Checking for an update fetches `latest`, `platform.json` and its minisign
-//! signature, verifies the signature against the compiled platform release
-//! key, and reads the versions. It runs no downloaded code.
+//! Checking for an update fetches `trust.cbor` and the lane's ML-DSA-65
+//! `offer.cose`, verifies the trust bundle (persisting root transitions and
+//! policy revocations immediately), verifies `offer.cose`, enforces mandatory
+//! security-advisory binding on `release`, confirms `latest` agrees with the
+//! offered coordinate, verifies `platform.json` and `platform.json.minisig`
+//! against both `offer.targets` and the compiled minisign platform release key,
+//! cross-checks `installer` and `bootstrap` digests against `offer.targets`,
+//! verifies the bound immutable security advisory against both `offer` and
+//! minisign, and only then commits the lane's offer/advisory/release watermarks.
+//! It runs no downloaded code.
 
 use std::path::Path;
 use std::sync::Mutex;
 
 use minisign::PublicKey;
 
-use crate::fetch::{download_bytes, update_origin};
+use crate::auth::{
+    MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, PRODUCT_LINUX_TREE, Root, TRUST_BUNDLE_PATH,
+    VerifiedPqAuthorization, active_root_pin, check_advisory_ref_canonical, check_target_bytes,
+    commit_verified_offer, commit_verified_trust, current_now_unix, hex, load_trusted_root,
+    offer_origin_path, parse_semver_tuple, sha256, verify_bundle_with_policy_bytes, verify_offer,
+};
+use crate::fetch::{FetchError, download_bytes, download_bytes_checked, update_origin};
 
 const LATEST_MAX_BYTES: u64 = 86;
 const MANIFEST_MAX_BYTES: u64 = 4 * 1024 * 1024;
 const SIGNATURE_MAX_BYTES: u64 = 16 * 1024;
+const ADVISORY_MAX_BYTES: u64 = 64 * 1024;
 const MAX_DIGITS: usize = 20;
 
 /// What a verified catalogue says is current on a lane.
@@ -27,9 +41,12 @@ pub struct CatalogueListing {
     pub journal_version: String,
     pub desktop_version: Option<String>,
     /// The installer copy published beside this catalogue, as the signed
-    /// catalogue names it. Catalogues from before installer revision 22 name
-    /// none, and nothing runs an installer for them unattended.
+    /// catalogue names it.
     pub installer: Option<InstallerCopy>,
+    /// The standalone journal bootstrap script named in `components.journal.provenance.bootstrap`.
+    pub bootstrap: Option<BootstrapCopy>,
+    /// Verified ML-DSA-65 authorization material for this catalogue.
+    pub pq: Option<VerifiedPqAuthorization>,
 }
 
 /// An installer copy a signed catalogue names: published at
@@ -41,6 +58,15 @@ pub struct InstallerCopy {
     pub revision: u64,
 }
 
+/// A standalone journal bootstrap copy named in `platform.json`: published at
+/// `solstone-journal/<lane>/<journal_version>/<filename>` on the update origin.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct BootstrapCopy {
+    pub filename: String,
+    pub url: String,
+    pub sha256: String,
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CatalogueRefusal {
     pub code: &'static str,
@@ -48,7 +74,7 @@ pub struct CatalogueRefusal {
 }
 
 impl CatalogueRefusal {
-    fn new(code: &'static str, message: impl Into<String>) -> Self {
+    pub(crate) fn new(code: &'static str, message: impl Into<String>) -> Self {
         Self {
             code,
             message: message.into(),
@@ -57,7 +83,7 @@ impl CatalogueRefusal {
 }
 
 /// Where the update check learns the latest release. The only production
-/// implementation, [`RealPlatformCatalogue`], verifies before it answers.
+/// implementation, [`RealPlatformCatalogue`], dual-verifies before it answers.
 pub trait PlatformCatalogue: Send + Sync {
     fn listing(
         &self,
@@ -74,9 +100,32 @@ pub trait PlatformCatalogue: Send + Sync {
     }
 }
 
-/// Reads one catalogue document by its path under the update origin.
+/// Reads one catalogue or authorization document by its origin-root path
+/// (leading `/`).
 pub trait CatalogueBytes {
     fn get(&self, path: &str, max_bytes: u64) -> std::io::Result<Vec<u8>>;
+
+    fn get_checked(&self, path: &str, max_bytes: u64) -> Result<Vec<u8>, FetchError> {
+        self.get(path, max_bytes).map_err(|err| match err.kind() {
+            std::io::ErrorKind::ConnectionRefused
+            | std::io::ErrorKind::ConnectionReset
+            | std::io::ErrorKind::ConnectionAborted
+            | std::io::ErrorKind::NotConnected
+            | std::io::ErrorKind::TimedOut
+            | std::io::ErrorKind::AddrNotAvailable
+            | std::io::ErrorKind::HostUnreachable
+            | std::io::ErrorKind::NetworkUnreachable => FetchError::Offline(err.to_string()),
+            std::io::ErrorKind::NotFound => FetchError::HttpStatus(404),
+            _ => {
+                let msg = err.to_string();
+                if msg == "404" || msg.contains("status 404") {
+                    FetchError::HttpStatus(404)
+                } else {
+                    FetchError::Invalid(msg)
+                }
+            }
+        })
+    }
 }
 
 struct HttpCatalogueBytes;
@@ -85,6 +134,11 @@ impl CatalogueBytes for HttpCatalogueBytes {
     fn get(&self, path: &str, max_bytes: u64) -> std::io::Result<Vec<u8>> {
         let (origin, host) = update_origin();
         download_bytes(&format!("{origin}{path}"), host, max_bytes)
+    }
+
+    fn get_checked(&self, path: &str, max_bytes: u64) -> Result<Vec<u8>, FetchError> {
+        let (origin, host) = update_origin();
+        download_bytes_checked(&format!("{origin}{path}"), host, max_bytes)
     }
 }
 
@@ -115,7 +169,24 @@ impl PlatformCatalogue for RealPlatformCatalogue {
                 ),
             )
         })?;
-        verified_listing_in(locale, &HttpCatalogueBytes, &key, lane, version)
+        let pq_pin = active_root_pin().map_err(|err| {
+            CatalogueRefusal::new(
+                "pin-invalid",
+                format!("update authorization root pin is invalid: {}", err.detail),
+            )
+        })?;
+        let data_dir = crate::owner_data_dir();
+        let now_unix = current_now_unix();
+        verified_dual_listing_in(
+            locale,
+            &HttpCatalogueBytes,
+            &key,
+            &pq_pin,
+            data_dir.as_deref(),
+            now_unix,
+            lane,
+            version,
+        )
     }
 }
 
@@ -169,20 +240,16 @@ impl PlatformCatalogue for StoredCatalogue {
     }
 }
 
-/// Fetch and verify the catalogue for `lane`, at `version` or at `latest`.
-pub fn verified_listing(
-    bytes: &dyn CatalogueBytes,
-    key: &PublicKey,
-    lane: &str,
-    version: Option<&str>,
-) -> Result<CatalogueListing, CatalogueRefusal> {
-    verified_listing_in(solstone_core_cli_copy::ENGLISH, bytes, key, lane, version)
-}
-
-pub fn verified_listing_in(
+/// Fetch and dual-verify the catalogue for `lane` under both ML-DSA-65
+/// (`solpbc-update-auth/1`) and native Ed25519 minisign.
+#[allow(clippy::too_many_arguments)]
+pub fn verified_dual_listing_in(
     locale: &str,
     bytes: &dyn CatalogueBytes,
     key: &PublicKey,
+    pq_pin: &Root,
+    data_dir: Option<&Path>,
+    now_unix: u64,
     lane: &str,
     version: Option<&str>,
 ) -> Result<CatalogueListing, CatalogueRefusal> {
@@ -196,41 +263,124 @@ pub fn verified_listing_in(
             ),
         ));
     }
+    if let Some(v) = version
+        && !is_catalogue_coordinate(v)
+    {
+        return Err(CatalogueRefusal::new(
+            "version-invalid",
+            solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.sol.update.catalogue.version",
+                &[],
+            ),
+        ));
+    }
+
+    let trust_bytes = fetch_pq(locale, bytes, TRUST_BUNDLE_PATH, MAX_BUNDLE_BYTES as u64)?;
+
+    let trusted_root = match data_dir {
+        Some(dir) => {
+            load_trusted_root(dir, pq_pin).map_err(|e| CatalogueRefusal::new(e.code, e.detail))?
+        }
+        None => pq_pin.clone(),
+    };
+    let (verified_root, policy, policy_bytes) =
+        verify_bundle_with_policy_bytes(&trust_bytes, &trusted_root, now_unix)
+            .map_err(|e| CatalogueRefusal::new(e.code, e.detail))?;
+
+    // Stage 1 watermark commit: authenticate and persist trust.cbor BEFORE
+    // fetching offer.cose so a stopped promotion, missing offer (404), server
+    // error, or offline interruption never drops a newer policy revocation or
+    // root transition.
+    let cached_trust_path = match data_dir {
+        Some(dir) => Some(
+            commit_verified_trust(
+                dir,
+                pq_pin,
+                &trust_bytes,
+                &verified_root,
+                &policy,
+                &policy_bytes,
+            )
+            .map_err(|e| CatalogueRefusal::new(e.code, e.detail))?,
+        ),
+        None => None,
+    };
+
+    let offer_path = offer_origin_path(lane);
+    let offer_bytes = fetch_pq(locale, bytes, &offer_path, MAX_OFFER_BYTES as u64)?;
+
+    let offer = verify_offer(&offer_bytes, &policy, PRODUCT_LINUX_TREE, lane, now_unix)
+        .map_err(|e| CatalogueRefusal::new(e.code, e.detail))?;
+    if offer.release.revision == 0 {
+        return Err(CatalogueRefusal::new(
+            "release-coordinate",
+            "linux tree offer must carry a positive catalogue revision",
+        ));
+    }
+
+    // Release lane requires an advisory from first admission, even with no
+    // previously persisted advisory in state.json.
+    if lane == "release" && offer.advisories.len() != 1 {
+        return Err(CatalogueRefusal::new(
+            "advisory-missing",
+            "release offer must bind a security advisory",
+        ));
+    }
+    if let Some(adv_ref) = offer.advisories.first() {
+        check_advisory_ref_canonical(adv_ref)
+            .map_err(|e| CatalogueRefusal::new(e.code, e.detail))?;
+    }
+
+    // Always enforce the lane cutover rule (`latest` == authorized offer),
+    // including for explicit `--version` requests, so a pinned request cannot
+    // select a candidate whose offer landed before `latest` promotion finished.
+    let latest = fetch_catalogue(
+        locale,
+        bytes,
+        &format!("/solstone/{lane}/latest"),
+        LATEST_MAX_BYTES,
+    )?;
+    let parsed_latest = parse_latest(locale, &latest)?;
+    if parsed_latest != offer.release.coordinate {
+        return Err(CatalogueRefusal::new(
+            "pq-offer-mismatch",
+            format!(
+                "lane pointer {parsed_latest} does not match authorized offer {}",
+                offer.release.coordinate
+            ),
+        ));
+    }
+
+    let offer_journal_ver = offer.release.version_string();
     let resolved = match version {
-        Some(version) if is_catalogue_coordinate(version) => version.to_owned(),
-        Some(_) => {
+        None => parsed_latest,
+        Some(v) if v == parsed_latest => parsed_latest,
+        Some(v) if !v.contains("-r") && v == offer_journal_ver => parsed_latest,
+        Some(v) => {
             return Err(CatalogueRefusal::new(
-                "version-invalid",
-                solstone_core_cli_copy::render_for(
-                    locale,
-                    "journal.cli.sol.update.catalogue.version",
-                    &[],
+                "pq-version-not-offered",
+                format!(
+                    "requested version {v} is not the active authorized release ({})",
+                    offer.release.coordinate
                 ),
             ));
         }
-        None => {
-            let latest = fetch(
-                locale,
-                bytes,
-                &format!("/solstone/{lane}/latest"),
-                LATEST_MAX_BYTES,
-            )?;
-            parse_latest(locale, &latest)?
-        }
     };
-    let base = format!("/solstone/{lane}/{resolved}");
-    let manifest = fetch(
+
+    let catalogue_rel = format!("solstone/{lane}/{resolved}/platform.json");
+    let sig_rel = format!("solstone/{lane}/{resolved}/platform.json.minisig");
+    let manifest = fetch_catalogue(
         locale,
         bytes,
-        &format!("{base}/platform.json"),
+        &format!("/{catalogue_rel}"),
         MANIFEST_MAX_BYTES,
     )?;
-    let signature = fetch(
-        locale,
-        bytes,
-        &format!("{base}/platform.json.minisig"),
-        SIGNATURE_MAX_BYTES,
-    )?;
+    let signature = fetch_catalogue(locale, bytes, &format!("/{sig_rel}"), SIGNATURE_MAX_BYTES)?;
+
+    verify_typed_any_target(&offer, &catalogue_rel, "catalogue", &manifest)?;
+    verify_typed_any_target(&offer, &sig_rel, "signature", &signature)?;
+
     solstone_core_installed_payload::verify_prehashed_signature_with(
         key,
         &manifest,
@@ -247,24 +397,278 @@ pub fn verified_listing_in(
             ),
         )
     })?;
-    read_manifest(locale, &manifest, key, lane, &resolved)
+
+    let mut listing = read_manifest(locale, &manifest, key, lane, &resolved)?;
+    if listing.platform_version != offer.release.coordinate
+        || listing.journal_version != offer_journal_ver
+    {
+        return Err(CatalogueRefusal::new(
+            "pq-offer-mismatch",
+            "catalogue release coordinates disagree with the authorized offer",
+        ));
+    }
+
+    let installer_rel = format!("solstone/{lane}/{resolved}/install.sh");
+    let installer_target = offer.find_target(&installer_rel);
+    let installer_length = match (&listing.installer, installer_target) {
+        (Some(copy), Some(target)) => {
+            if target.kind != "installer"
+                || target.arch != "any"
+                || hex(&target.sha256) != copy.sha256
+            {
+                return Err(CatalogueRefusal::new(
+                    "pq-offer-mismatch",
+                    "catalogue installer copy does not match the authorized offer",
+                ));
+            }
+            Some(target.length)
+        }
+        (Some(_), None) | (None, Some(_)) => {
+            return Err(CatalogueRefusal::new(
+                "pq-offer-mismatch",
+                "catalogue installer declaration does not match the authorized offer",
+            ));
+        }
+        (None, None) => None,
+    };
+
+    let bootstrap_rel = format!(
+        "solstone-journal/{lane}/{}/solstone-journal-{}-install.sh",
+        listing.journal_version, listing.journal_version
+    );
+    let bootstrap_target = offer.find_target(&bootstrap_rel);
+    let bootstrap_length = match (&listing.bootstrap, bootstrap_target) {
+        (Some(copy), Some(target)) => {
+            if target.kind != "bootstrap"
+                || target.arch != "any"
+                || hex(&target.sha256) != copy.sha256
+            {
+                return Err(CatalogueRefusal::new(
+                    "pq-offer-mismatch",
+                    "catalogue journal bootstrap does not match the authorized offer",
+                ));
+            }
+            Some(target.length)
+        }
+        (Some(_), None) | (None, Some(_)) => {
+            return Err(CatalogueRefusal::new(
+                "pq-offer-mismatch",
+                "catalogue journal bootstrap declaration does not match the authorized offer",
+            ));
+        }
+        (None, None) => None,
+    };
+
+    let mut advisory_sequence = None;
+    let mut advisory_path = None;
+    let mut advisory_linux_floor = None;
+    let mut advisory_document = None;
+    let mut advisory_signature = None;
+
+    if let Some(adv_ref) = offer.advisories.first() {
+        if adv_ref.length > ADVISORY_MAX_BYTES {
+            return Err(CatalogueRefusal::new(
+                "advisory-too-large",
+                "bound security advisory exceeds maximum size",
+            ));
+        }
+        let doc = fetch_advisory(
+            locale,
+            bytes,
+            &format!("/{}", adv_ref.path),
+            ADVISORY_MAX_BYTES,
+        )?;
+        if doc.len() as u64 != adv_ref.length || sha256(&doc) != adv_ref.sha256 {
+            return Err(CatalogueRefusal::new(
+                "advisory-mismatch",
+                "fetched security advisory does not match the authorized offer",
+            ));
+        }
+        let sig = fetch_advisory(
+            locale,
+            bytes,
+            &format!("/{}.minisig", adv_ref.path),
+            SIGNATURE_MAX_BYTES,
+        )?;
+        let verified = crate::advisory::verify(&doc, &sig, key, now_unix, None).map_err(|err| {
+            let code = match err {
+                crate::advisory::AdvisoryRefusal::Expired => "advisory-expired",
+                crate::advisory::AdvisoryRefusal::SignatureInvalid => "advisory-signature-invalid",
+                crate::advisory::AdvisoryRefusal::SchemaInvalid => "advisory-schema-invalid",
+                crate::advisory::AdvisoryRefusal::Replayed => "advisory-rollback",
+                crate::advisory::AdvisoryRefusal::PinInvalid => "pin-invalid",
+                crate::advisory::AdvisoryRefusal::FetchFailed => "fetch-failed",
+            };
+            CatalogueRefusal::new(
+                code,
+                format!("security advisory verification failed ({code})"),
+            )
+        })?;
+        if verified.sequence != adv_ref.sequence {
+            return Err(CatalogueRefusal::new(
+                "advisory-sequence-mismatch",
+                format!(
+                    "security advisory sequence {} does not match offer sequence {}",
+                    verified.sequence, adv_ref.sequence
+                ),
+            ));
+        }
+        advisory_sequence = Some(verified.sequence);
+        advisory_path = Some(adv_ref.path.clone());
+        advisory_linux_floor = verified.journal.get("linux").map(|f| f.fixed_in.clone());
+        advisory_document = Some(doc);
+        advisory_signature = Some(sig);
+    }
+
+    let desktop_tuple = listing
+        .desktop_version
+        .as_deref()
+        .and_then(parse_semver_tuple);
+
+    // Stage 2 watermark commit: only after offer, latest, catalogue, minisign,
+    // cross-field digests, and mandatory advisory all pass.
+    let cached_offer_path = match data_dir {
+        Some(dir) => {
+            let adv_commit = advisory_sequence.zip(advisory_document.as_deref());
+            Some(
+                commit_verified_offer(
+                    dir,
+                    pq_pin,
+                    lane,
+                    &offer_bytes,
+                    &offer,
+                    adv_commit,
+                    desktop_tuple,
+                )
+                .map_err(|e| CatalogueRefusal::new(e.code, e.detail))?,
+            )
+        }
+        None => None,
+    };
+
+    listing.pq = Some(VerifiedPqAuthorization {
+        offer_sha256: hex(&sha256(&offer_bytes)),
+        offer_sequence: offer.sequence,
+        policy_generation: policy.generation,
+        trust_bytes,
+        offer_bytes,
+        cached_trust_path,
+        cached_offer_path,
+        installer_length,
+        bootstrap_length,
+        advisory_sequence,
+        advisory_path,
+        advisory_linux_floor,
+        advisory_document,
+        advisory_signature,
+    });
+    Ok(listing)
 }
 
-fn fetch(
+fn verify_typed_any_target(
+    offer: &crate::auth::Offer,
+    path: &str,
+    expected_kind: &str,
+    bytes: &[u8],
+) -> Result<(), CatalogueRefusal> {
+    let Some(target) = offer.find_target(path) else {
+        return Err(CatalogueRefusal::new(
+            "target-missing",
+            format!("authorized offer does not name {path}"),
+        ));
+    };
+    if target.kind != expected_kind {
+        return Err(CatalogueRefusal::new(
+            "pq-offer-mismatch",
+            format!(
+                "authorized target {path} has unexpected kind {}",
+                target.kind
+            ),
+        ));
+    }
+    if target.arch != "any" {
+        return Err(CatalogueRefusal::new(
+            "target-arch",
+            format!("authorized target {path} must have arch any"),
+        ));
+    }
+    check_target_bytes(offer, path, bytes).map_err(|e| CatalogueRefusal::new(e.code, e.detail))
+}
+
+fn fetch_pq(
     locale: &str,
     bytes: &dyn CatalogueBytes,
     path: &str,
     max_bytes: u64,
 ) -> Result<Vec<u8>, CatalogueRefusal> {
-    bytes.get(path, max_bytes).map_err(|_| {
-        CatalogueRefusal::new(
+    bytes.get_checked(path, max_bytes).map_err(|err| match err {
+        FetchError::Offline(_) => CatalogueRefusal::new(
             "fetch-failed",
             solstone_core_cli_copy::render_for(
                 locale,
                 "journal.cli.sol.update.catalogue.download",
                 &[],
             ),
-        )
+        ),
+        FetchError::HttpStatus(404) => CatalogueRefusal::new(
+            "pq-missing",
+            "update authorization metadata is missing on the update origin.",
+        ),
+        FetchError::HttpStatus(status) => CatalogueRefusal::new(
+            "pq-unavailable",
+            format!("update authorization metadata returned status {status}."),
+        ),
+        FetchError::Invalid(msg) => CatalogueRefusal::new("pq-unavailable", msg),
+    })
+}
+
+fn fetch_catalogue(
+    locale: &str,
+    bytes: &dyn CatalogueBytes,
+    path: &str,
+    max_bytes: u64,
+) -> Result<Vec<u8>, CatalogueRefusal> {
+    bytes.get_checked(path, max_bytes).map_err(|err| match err {
+        FetchError::Offline(_) => CatalogueRefusal::new(
+            "fetch-failed",
+            solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.sol.update.catalogue.download",
+                &[],
+            ),
+        ),
+        FetchError::HttpStatus(status) => CatalogueRefusal::new(
+            "catalogue-unavailable",
+            format!("release catalogue fetch failed with status {status}."),
+        ),
+        FetchError::Invalid(msg) => CatalogueRefusal::new("catalogue-unavailable", msg),
+    })
+}
+
+fn fetch_advisory(
+    locale: &str,
+    bytes: &dyn CatalogueBytes,
+    path: &str,
+    max_bytes: u64,
+) -> Result<Vec<u8>, CatalogueRefusal> {
+    bytes.get_checked(path, max_bytes).map_err(|err| match err {
+        FetchError::Offline(_) => CatalogueRefusal::new(
+            "fetch-failed",
+            solstone_core_cli_copy::render_for(
+                locale,
+                "journal.cli.sol.update.catalogue.download",
+                &[],
+            ),
+        ),
+        FetchError::HttpStatus(404) => CatalogueRefusal::new(
+            "advisory-missing",
+            "bound security advisory is missing on the update origin.",
+        ),
+        FetchError::HttpStatus(status) => CatalogueRefusal::new(
+            "advisory-unavailable",
+            format!("bound security advisory returned status {status}."),
+        ),
+        FetchError::Invalid(msg) => CatalogueRefusal::new("advisory-unavailable", msg),
     })
 }
 
@@ -396,6 +800,12 @@ fn read_manifest(
             )));
         }
     };
+    let bootstrap = match value["components"]["journal"]["provenance"].get("bootstrap") {
+        None => None,
+        Some(block) => Some(read_bootstrap_copy(block, lane, journal).ok_or_else(|| {
+            invalid("journal bootstrap provenance in catalogue is malformed".to_owned())
+        })?),
+    };
     let keynum: [u8; 8] = key.keynum().try_into().map_err(|_| {
         invalid(solstone_core_cli_copy::render_for(
             locale,
@@ -416,7 +826,15 @@ fn read_manifest(
         journal_version: journal.to_owned(),
         desktop_version,
         installer,
+        bootstrap,
+        pq: None,
     })
+}
+
+fn is_lower_hex64(s: &str) -> bool {
+    s.len() == 64
+        && s.bytes()
+            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
 }
 
 fn read_installer_copy(block: &serde_json::Value) -> Option<InstallerCopy> {
@@ -427,14 +845,34 @@ fn read_installer_copy(block: &serde_json::Value) -> Option<InstallerCopy> {
     let filename = fields.get("filename")?.as_str()?;
     let sha256 = fields.get("sha256")?.as_str()?;
     let revision = fields.get("revision")?.as_u64()?;
-    let digest_ok = sha256.len() == 64
-        && sha256
-            .bytes()
-            .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-    (filename == "install.sh" && digest_ok && revision > 0).then(|| InstallerCopy {
+    (filename == "install.sh" && is_lower_hex64(sha256) && revision > 0).then(|| InstallerCopy {
         filename: filename.to_owned(),
         sha256: sha256.to_owned(),
         revision,
+    })
+}
+
+fn read_bootstrap_copy(
+    block: &serde_json::Value,
+    lane: &str,
+    journal_version: &str,
+) -> Option<BootstrapCopy> {
+    let fields = block.as_object()?;
+    if fields.len() != 3 {
+        return None;
+    }
+    let url = fields.get("url")?.as_str()?;
+    let sha256 = fields.get("sha256")?.as_str()?;
+    let contract_version = fields.get("contract_version")?.as_u64()?;
+    let expected_filename = format!("solstone-journal-{journal_version}-install.sh");
+    let expected_suffix = format!("/solstone-journal/{lane}/{journal_version}/{expected_filename}");
+    let url_ok = (url.starts_with("https://") || url.starts_with("http://127.0.0.1:"))
+        && !url.contains('?')
+        && url.ends_with(&expected_suffix);
+    (url_ok && is_lower_hex64(sha256) && contract_version == 2).then(|| BootstrapCopy {
+        filename: expected_filename,
+        url: url.to_owned(),
+        sha256: sha256.to_owned(),
     })
 }
 
@@ -470,61 +908,271 @@ mod tests {
     use minisign::KeyPair;
 
     use super::*;
+    use crate::auth::profile::{
+        AdvisoryRef, Bundle, DAY, Offer, Policy, PolicySigner, Release, Scope, SigningKey,
+        TYP_POLICY, Target, sign_offer, sign1,
+    };
 
-    struct Served(HashMap<String, Vec<u8>>);
+    const NOW: u64 = 1_800_000_000;
+
+    struct Served {
+        files: HashMap<String, Vec<u8>>,
+        statuses: HashMap<String, u16>,
+        offline: bool,
+    }
+
+    impl Served {
+        fn new(files: HashMap<String, Vec<u8>>) -> Self {
+            Self {
+                files,
+                statuses: HashMap::new(),
+                offline: false,
+            }
+        }
+    }
 
     impl CatalogueBytes for Served {
         fn get(&self, path: &str, max_bytes: u64) -> std::io::Result<Vec<u8>> {
-            let bytes = self
-                .0
-                .get(path)
-                .cloned()
-                .ok_or_else(|| std::io::Error::other("404"))?;
+            self.get_checked(path, max_bytes).map_err(|err| match err {
+                FetchError::Offline(m) => {
+                    std::io::Error::new(std::io::ErrorKind::ConnectionRefused, m)
+                }
+                FetchError::HttpStatus(404) => {
+                    std::io::Error::new(std::io::ErrorKind::NotFound, "404")
+                }
+                FetchError::HttpStatus(code) => std::io::Error::other(format!("status {code}")),
+                FetchError::Invalid(m) => std::io::Error::new(std::io::ErrorKind::InvalidData, m),
+            })
+        }
+
+        fn get_checked(&self, path: &str, max_bytes: u64) -> Result<Vec<u8>, FetchError> {
+            if self.offline {
+                return Err(FetchError::Offline("connection refused".to_owned()));
+            }
+            if let Some(&code) = self.statuses.get(path) {
+                return Err(FetchError::HttpStatus(code));
+            }
+            let Some(bytes) = self.files.get(path).cloned() else {
+                return Err(FetchError::HttpStatus(404));
+            };
             if bytes.len() as u64 > max_bytes {
-                return Err(std::io::Error::other("too large"));
+                return Err(FetchError::Invalid(format!(
+                    "response exceeds {max_bytes} bytes"
+                )));
             }
             Ok(bytes)
         }
     }
 
-    struct Answers(Mutex<Vec<Result<CatalogueListing, CatalogueRefusal>>>);
-
-    impl PlatformCatalogue for Answers {
-        fn listing(&self, _: &str, _: Option<&str>) -> Result<CatalogueListing, CatalogueRefusal> {
-            self.0.lock().unwrap().remove(0)
-        }
+    struct DualFixture {
+        ed: KeyPair,
+        root: SigningKey,
+        leaf: SigningKey,
+        leaf2: SigningKey,
+        pin: Root,
+        bundle_g1: Vec<u8>,
     }
 
-    #[test]
-    fn the_stored_answer_is_the_newest_one_for_its_lane() {
-        let listing = CatalogueListing {
-            platform_version: "2.0.65-r1".to_owned(),
-            journal_version: "2.0.65".to_owned(),
-            desktop_version: None,
-            installer: None,
-        };
-        let refusal = CatalogueRefusal::new("signature-invalid", "refused");
-        let origin = Answers(Mutex::new(vec![Ok(listing.clone()), Err(refusal.clone())]));
-        let stored = StoredCatalogue::new();
-        let code = |answer: Result<CatalogueListing, CatalogueRefusal>| answer.unwrap_err().code;
+    impl DualFixture {
+        fn new() -> Self {
+            let root = SigningKey::from_label("cat-root-1");
+            let pin = Root::new(1, root.public_key.clone()).unwrap();
+            let mut fx = Self {
+                ed: KeyPair::generate_unencrypted_keypair().unwrap(),
+                root,
+                leaf: SigningKey::from_label("cat-leaf-1"),
+                leaf2: SigningKey::from_label("cat-leaf-2"),
+                pin,
+                bundle_g1: Vec::new(),
+            };
+            fx.bundle_g1 = fx.bundle(1, false);
+            fx
+        }
 
-        assert_eq!(
-            code(stored.listing("release", None)),
-            "update-check-pending"
-        );
+        fn bundle(&self, policy_gen: u64, revoke_leaf1: bool) -> Vec<u8> {
+            let mut signers = vec![PolicySigner {
+                kid: self.leaf2.kid,
+                public_key: self.leaf2.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: vec![Scope {
+                    product: PRODUCT_LINUX_TREE.to_owned(),
+                    lanes: vec!["release".to_owned(), "staging".to_owned()],
+                    arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                }],
+            }];
+            let mut revoked = Vec::new();
+            if revoke_leaf1 {
+                revoked.push(self.leaf.kid);
+            } else {
+                signers.push(PolicySigner {
+                    kid: self.leaf.kid,
+                    public_key: self.leaf.public_key.clone(),
+                    role: "release".to_owned(),
+                    scopes: vec![Scope {
+                        product: PRODUCT_LINUX_TREE.to_owned(),
+                        lanes: vec!["release".to_owned(), "staging".to_owned()],
+                        arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                    }],
+                });
+            }
+            signers.sort_by_key(|s| s.kid);
+            let pol = Policy {
+                root_generation: 1,
+                root_kid: self.root.kid,
+                generation: policy_gen,
+                issued: NOW - 100,
+                expires: NOW + 30 * DAY,
+                signers,
+                revoked,
+            };
+            Bundle {
+                policy: sign1(&self.root, TYP_POLICY, &pol.to_payload()).unwrap(),
+                transitions: vec![],
+            }
+            .encode()
+        }
 
-        assert!(stored.refresh(&origin, "release"));
-        assert_eq!(stored.listing("release", None), Ok(listing));
-        // It answers only for the lane it holds, and only about the latest release.
-        assert_eq!(code(stored.listing("dev", None)), "update-check-pending");
-        assert_eq!(
-            code(stored.listing("release", Some("2.0.65-r1"))),
-            "update-check-pending"
-        );
+        #[allow(clippy::too_many_arguments)]
+        fn build_served(
+            &self,
+            lane: &str,
+            ver: [u64; 3],
+            rev: u64,
+            seq: u64,
+            include_advisory: bool,
+            adv_seq: u64,
+            adv_expires: u64,
+        ) -> Served {
+            let jver = format!("{}.{}.{}", ver[0], ver[1], ver[2]);
+            let coord = format!("{jver}-r{rev}");
+            let inst_bytes = b"#!/bin/sh\necho platform\n".to_vec();
+            let boot_bytes = b"#!/bin/sh\necho bootstrap\n".to_vec();
+            let manifest = serde_json::to_vec(&serde_json::json!({
+                "catalogue_revision": rev,
+                "components": {
+                    "journal": {
+                        "version": jver,
+                        "provenance": {
+                            "bootstrap": {
+                                "url": format!("https://updates.example.test/solstone-journal/{lane}/{jver}/solstone-journal-{jver}-install.sh"),
+                                "sha256": hex(&sha256(&boot_bytes)),
+                                "contract_version": 2,
+                            }
+                        }
+                    },
+                    "desktop": {"version": "2.0.50"},
+                },
+                "installer": {
+                    "filename": "install.sh",
+                    "revision": 24,
+                    "sha256": hex(&sha256(&inst_bytes)),
+                },
+                "lane": lane,
+                "minimum_installer_revision": 20,
+                "platform_key_id": key_id(&self.ed.pk),
+                "protocol_version": 1,
+                "schema_version": 2,
+                "version": jver,
+            }))
+            .unwrap();
+            let sig = sign(&self.ed, &manifest, "solstone platform release manifest");
 
-        // A refused catalogue replaces a good answer instead of hiding behind it.
-        assert!(!stored.refresh(&origin, "release"));
-        assert_eq!(stored.listing("release", None), Err(refusal));
+            let cat_rel = format!("solstone/{lane}/{coord}/platform.json");
+            let sig_rel = format!("solstone/{lane}/{coord}/platform.json.minisig");
+            let inst_rel = format!("solstone/{lane}/{coord}/install.sh");
+            let boot_rel =
+                format!("solstone-journal/{lane}/{jver}/solstone-journal-{jver}-install.sh");
+
+            let mut targets = vec![
+                Target {
+                    path: cat_rel.clone(),
+                    kind: "catalogue".to_owned(),
+                    arch: "any".to_owned(),
+                    length: manifest.len() as u64,
+                    sha256: sha256(&manifest),
+                },
+                Target {
+                    path: sig_rel.clone(),
+                    kind: "signature".to_owned(),
+                    arch: "any".to_owned(),
+                    length: sig.len() as u64,
+                    sha256: sha256(&sig),
+                },
+                Target {
+                    path: inst_rel.clone(),
+                    kind: "installer".to_owned(),
+                    arch: "any".to_owned(),
+                    length: inst_bytes.len() as u64,
+                    sha256: sha256(&inst_bytes),
+                },
+                Target {
+                    path: boot_rel.clone(),
+                    kind: "bootstrap".to_owned(),
+                    arch: "any".to_owned(),
+                    length: boot_bytes.len() as u64,
+                    sha256: sha256(&boot_bytes),
+                },
+            ];
+            targets.sort_by(|a, b| a.path.cmp(&b.path));
+
+            let mut files = HashMap::from([
+                (TRUST_BUNDLE_PATH.to_owned(), self.bundle_g1.clone()),
+                (
+                    format!("/solstone/{lane}/latest"),
+                    format!("{coord}\n").into_bytes(),
+                ),
+                (format!("/{cat_rel}"), manifest),
+                (format!("/{sig_rel}"), sig),
+                (format!("/{inst_rel}"), inst_bytes),
+                (format!("/{boot_rel}"), boot_bytes),
+            ]);
+
+            let advisories = if include_advisory {
+                let adv_doc = serde_json::to_vec(&serde_json::json!({
+                    "schema_version": 1,
+                    "sequence": adv_seq,
+                    "issued_unix": NOW - 50,
+                    "expires_unix": adv_expires,
+                    "journal": {"linux": {"fixed_in": jver, "notes": "https://solstone.app/notes"}},
+                    "clients": {},
+                }))
+                .unwrap();
+                let adv_sig = sign(
+                    &self.ed,
+                    &adv_doc,
+                    &crate::advisory::trusted_comment(adv_seq),
+                );
+                let adv_sha = sha256(&adv_doc);
+                let adv_rel = format!("security/advisories/{}.json", hex(&adv_sha));
+                files.insert(format!("/{adv_rel}"), adv_doc.clone());
+                files.insert(format!("/{adv_rel}.minisig"), adv_sig);
+                vec![AdvisoryRef {
+                    path: adv_rel,
+                    length: adv_doc.len() as u64,
+                    sha256: adv_sha,
+                    sequence: adv_seq,
+                }]
+            } else {
+                vec![]
+            };
+
+            let offer = Offer {
+                product: PRODUCT_LINUX_TREE.to_owned(),
+                lane: lane.to_owned(),
+                policy_generation: 1,
+                sequence: seq,
+                issued: NOW - 50,
+                expires: NOW + 14 * DAY,
+                release: Release::new(ver, rev),
+                targets,
+                advisories,
+            };
+            files.insert(
+                offer_origin_path(lane),
+                sign_offer(&self.leaf, &offer).unwrap(),
+            );
+            Served::new(files)
+        }
     }
 
     fn key_id(key: &PublicKey) -> String {
@@ -534,12 +1182,12 @@ mod tests {
         )
     }
 
-    fn sign(pair: &KeyPair, bytes: &[u8]) -> Vec<u8> {
+    fn sign(pair: &KeyPair, bytes: &[u8], comment: &str) -> Vec<u8> {
         minisign::sign(
             Some(&pair.pk),
             &pair.sk,
             Cursor::new(bytes),
-            Some("solstone platform release manifest"),
+            Some(comment),
             None,
         )
         .unwrap()
@@ -547,134 +1195,279 @@ mod tests {
         .into_bytes()
     }
 
-    fn manifest(key: &PublicKey) -> Vec<u8> {
-        serde_json::to_vec(&serde_json::json!({
-            "catalogue_revision": 1,
-            "components": {
-                "journal": {"version": "2.0.59"},
-                "desktop": {"version": "2.0.29"},
-                "tmux": {"version": "2.0.20"},
-            },
-            "lane": "release",
-            "minimum_installer_revision": 8,
-            "platform_key_id": key_id(key),
-            "protocol_version": 1,
-            "schema_version": 2,
-            "version": "2.0.59",
-        }))
-        .unwrap()
-    }
-
-    fn served(manifest: &[u8], signature: &[u8]) -> Served {
-        let base = "/solstone/release/2.0.59-r1";
-        Served(HashMap::from([
-            (
-                "/solstone/release/latest".to_owned(),
-                b"2.0.59-r1\n".to_vec(),
-            ),
-            (format!("{base}/platform.json"), manifest.to_vec()),
-            (format!("{base}/platform.json.minisig"), signature.to_vec()),
-        ]))
+    fn check(
+        fx: &DualFixture,
+        site: &Served,
+        data_dir: Option<&Path>,
+        lane: &str,
+        version: Option<&str>,
+    ) -> Result<CatalogueListing, CatalogueRefusal> {
+        verified_dual_listing_in(
+            solstone_core_cli_copy::ENGLISH,
+            site,
+            &fx.ed.pk,
+            &fx.pin,
+            data_dir,
+            NOW,
+            lane,
+            version,
+        )
     }
 
     #[test]
-    fn a_signed_catalogue_lists_its_versions() {
-        let pair = KeyPair::generate_unencrypted_keypair().unwrap();
-        let bytes = manifest(&pair.pk);
-        let site = served(&bytes, &sign(&pair, &bytes));
+    fn dual_verified_release_commits_state_and_binds_installer_bootstrap_and_advisory() {
+        let fx = DualFixture::new();
+        let dir = tempfile::tempdir().unwrap();
+        let site = fx.build_served("release", [2, 0, 101], 1, 1, true, 1, NOW + 7 * DAY);
+        let got = check(&fx, &site, Some(dir.path()), "release", None).unwrap();
+        assert_eq!(got.platform_version, "2.0.101-r1");
+        assert_eq!(got.journal_version, "2.0.101");
+        assert_eq!(got.desktop_version.as_deref(), Some("2.0.50"));
+        assert!(got.installer.is_some());
+        assert!(got.bootstrap.is_some());
+        let pq = got.pq.unwrap();
+        assert_eq!(pq.offer_sequence, 1);
+        assert_eq!(pq.advisory_sequence, Some(1));
+        assert_eq!(pq.advisory_linux_floor.as_deref(), Some("2.0.101"));
+        assert!(pq.cached_trust_path.unwrap().is_file());
+        assert!(pq.cached_offer_path.unwrap().is_file());
+
+        // Renewed offer with incremented advisory sequence and identical release succeeds.
+        let renewed = fx.build_served("release", [2, 0, 101], 1, 2, true, 2, NOW + 14 * DAY);
+        let got2 = check(&fx, &renewed, Some(dir.path()), "release", None).unwrap();
+        assert_eq!(got2.pq.unwrap().advisory_sequence, Some(2));
+    }
+
+    #[test]
+    fn http_404_is_pq_missing_non_200_is_pq_unavailable_and_offline_is_fetch_failed() {
+        let fx = DualFixture::new();
+        let mut ed_only = fx.build_served("release", [2, 0, 101], 1, 1, true, 1, NOW + 7 * DAY);
+        ed_only.files.remove(&offer_origin_path("release"));
         assert_eq!(
-            verified_listing(&site, &pair.pk, "release", None),
-            Ok(CatalogueListing {
-                platform_version: "2.0.59-r1".to_owned(),
-                journal_version: "2.0.59".to_owned(),
-                desktop_version: Some("2.0.29".to_owned()),
-                installer: None,
-            })
-        );
-    }
-
-    #[test]
-    fn a_signed_catalogue_names_its_installer_copy_and_a_malformed_name_is_refused() {
-        let pair = KeyPair::generate_unencrypted_keypair().unwrap();
-        let with = |installer: serde_json::Value| {
-            let mut value: serde_json::Value = serde_json::from_slice(&manifest(&pair.pk)).unwrap();
-            value["installer"] = installer;
-            serde_json::to_vec(&value).unwrap()
-        };
-        let digest = "ab".repeat(32);
-        let bytes =
-            with(serde_json::json!({"filename": "install.sh", "revision": 22, "sha256": digest}));
-        let site = served(&bytes, &sign(&pair, &bytes));
-        assert_eq!(
-            verified_listing(&site, &pair.pk, "release", None)
-                .unwrap()
-                .installer,
-            Some(InstallerCopy {
-                filename: "install.sh".to_owned(),
-                sha256: digest.clone(),
-                revision: 22,
-            })
-        );
-        for block in [
-            serde_json::json!({"filename": "other.sh", "revision": 22, "sha256": digest}),
-            serde_json::json!({"filename": "install.sh", "revision": 22, "sha256": "AB".repeat(32)}),
-            serde_json::json!({"filename": "install.sh", "revision": "22", "sha256": digest}),
-            serde_json::json!({"filename": "install.sh", "revision": 22, "sha256": digest, "url": "x"}),
-            serde_json::json!("install.sh"),
-        ] {
-            let bytes = with(block);
-            let site = served(&bytes, &sign(&pair, &bytes));
-            assert_eq!(
-                verified_listing(&site, &pair.pk, "release", None)
-                    .unwrap_err()
-                    .code,
-                "schema-invalid"
-            );
-        }
-    }
-
-    #[test]
-    fn altered_bytes_or_another_key_are_refused_before_they_are_read() {
-        let pair = KeyPair::generate_unencrypted_keypair().unwrap();
-        let other = KeyPair::generate_unencrypted_keypair().unwrap();
-        let bytes = manifest(&pair.pk);
-        let mut altered = bytes.clone();
-        let at = altered.len() - 2;
-        altered[at] ^= 1;
-        for site in [
-            served(&altered, &sign(&pair, &bytes)),
-            served(&bytes, &sign(&other, &bytes)),
-            served(&bytes, b"not a signature"),
-        ] {
-            assert_eq!(
-                verified_listing(&site, &pair.pk, "release", None)
-                    .unwrap_err()
-                    .code,
-                "signature-invalid"
-            );
-        }
-    }
-
-    #[test]
-    fn a_signed_catalogue_for_another_release_is_refused() {
-        let pair = KeyPair::generate_unencrypted_keypair().unwrap();
-        let bytes = manifest(&pair.pk);
-        let mut site = served(&bytes, &sign(&pair, &bytes));
-        site.0.insert(
-            "/solstone/release/latest".to_owned(),
-            b"2.0.59-r2\n".to_vec(),
-        );
-        let base = "/solstone/release/2.0.59-r2";
-        site.0
-            .insert(format!("{base}/platform.json"), bytes.clone());
-        site.0
-            .insert(format!("{base}/platform.json.minisig"), sign(&pair, &bytes));
-        assert_eq!(
-            verified_listing(&site, &pair.pk, "release", None)
+            check(&fx, &ed_only, None, "release", None)
                 .unwrap_err()
                 .code,
-            "release-coherence"
+            "pq-missing"
         );
+
+        ed_only.statuses.insert(offer_origin_path("release"), 500);
+        assert_eq!(
+            check(&fx, &ed_only, None, "release", None)
+                .unwrap_err()
+                .code,
+            "pq-unavailable"
+        );
+
+        ed_only.offline = true;
+        assert_eq!(
+            check(&fx, &ed_only, None, "release", None)
+                .unwrap_err()
+                .code,
+            "fetch-failed"
+        );
+    }
+
+    #[test]
+    fn release_requires_advisory_from_first_admission_even_with_empty_state() {
+        let fx = DualFixture::new();
+        let dir = tempfile::tempdir().unwrap();
+        let no_adv = fx.build_served("release", [2, 0, 101], 1, 1, false, 1, NOW + 7 * DAY);
+        assert_eq!(
+            check(&fx, &no_adv, Some(dir.path()), "release", None)
+                .unwrap_err()
+                .code,
+            "advisory-missing"
+        );
+        // Non-release lane may omit advisory on first admission.
+        let staging = fx.build_served("staging", [2, 0, 101], 1, 1, false, 1, NOW + 7 * DAY);
+        assert!(check(&fx, &staging, Some(dir.path()), "staging", None).is_ok());
+    }
+
+    #[test]
+    fn refuses_expired_or_tampered_advisory_latest_mismatch_and_bad_minisig() {
+        let fx = DualFixture::new();
+        // Expired advisory under valid offer.
+        let exp = fx.build_served("release", [2, 0, 101], 1, 1, true, 1, NOW);
+        assert_eq!(
+            check(&fx, &exp, None, "release", None).unwrap_err().code,
+            "advisory-expired"
+        );
+
+        // Tampered advisory signature (wrong minisign key).
+        let mut bad_adv_sig = fx.build_served("release", [2, 0, 101], 1, 1, true, 1, NOW + DAY);
+        let other = KeyPair::generate_unencrypted_keypair().unwrap();
+        let adv_sig_key = bad_adv_sig
+            .files
+            .keys()
+            .find(|k| k.starts_with("/security/advisories/") && k.ends_with(".minisig"))
+            .unwrap()
+            .clone();
+        let adv_doc_key = adv_sig_key.strip_suffix(".minisig").unwrap().to_owned();
+        let doc_bytes = bad_adv_sig.files.get(&adv_doc_key).unwrap().clone();
+        bad_adv_sig.files.insert(
+            adv_sig_key,
+            sign(&other, &doc_bytes, &crate::advisory::trusted_comment(1)),
+        );
+        assert_eq!(
+            check(&fx, &bad_adv_sig, None, "release", None)
+                .unwrap_err()
+                .code,
+            "advisory-signature-invalid"
+        );
+
+        // `latest` mismatch against offer coordinate.
+        let mut mismatch = fx.build_served("release", [2, 0, 101], 1, 1, true, 1, NOW + DAY);
+        mismatch.files.insert(
+            "/solstone/release/latest".to_owned(),
+            b"2.0.102-r1\n".to_vec(),
+        );
+        assert_eq!(
+            check(&fx, &mismatch, None, "release", None)
+                .unwrap_err()
+                .code,
+            "pq-offer-mismatch"
+        );
+
+        // Requested version not matching active offer.
+        let good = fx.build_served("release", [2, 0, 101], 1, 1, true, 1, NOW + DAY);
+        assert_eq!(
+            check(&fx, &good, None, "release", Some("2.0.102-r1"))
+                .unwrap_err()
+                .code,
+            "pq-version-not-offered"
+        );
+    }
+
+    #[test]
+    fn partial_admission_persists_trust_revocation_without_advancing_offer_sequence() {
+        let fx = DualFixture::new();
+        let dir = tempfile::tempdir().unwrap();
+        // Serve policy gen 2 revoking leaf1 alongside an offer still signed by leaf1.
+        let mut site = fx.build_served("release", [2, 0, 101], 1, 7, true, 1, NOW + DAY);
+        site.files
+            .insert(TRUST_BUNDLE_PATH.to_owned(), fx.bundle(2, true));
+        assert_eq!(
+            check(&fx, &site, Some(dir.path()), "release", None)
+                .unwrap_err()
+                .code,
+            "signer-revoked"
+        );
+        let st = crate::auth::read_state(dir.path(), &fx.pin)
+            .unwrap()
+            .unwrap();
+        assert_eq!(st.policy_generation, 2);
+        assert!(st.lane_state(PRODUCT_LINUX_TREE, "release").is_none());
+    }
+
+    #[test]
+    fn trust_bundle_persists_when_offer_is_missing_and_blocks_old_leaf_across_restart() {
+        let fx = DualFixture::new();
+        let dir = tempfile::tempdir().unwrap();
+        // Stopped promotion: gen-2 trust revoking leaf1 is published while offer.cose is 404.
+        let mut stopped = fx.build_served("release", [2, 0, 101], 1, 7, true, 1, NOW + DAY);
+        stopped
+            .files
+            .insert(TRUST_BUNDLE_PATH.to_owned(), fx.bundle(2, true));
+        stopped.files.remove(&offer_origin_path("release"));
+        assert_eq!(
+            check(&fx, &stopped, Some(dir.path()), "release", None)
+                .unwrap_err()
+                .code,
+            "pq-missing"
+        );
+        // Fresh read (simulating process restart): gen-2 policy watermark persisted.
+        let st = crate::auth::read_state(dir.path(), &fx.pin)
+            .unwrap()
+            .unwrap();
+        assert_eq!(st.policy_generation, 2);
+
+        // Even if the origin reverts to gen-1 trust + leaf1 offer, restart rejects it.
+        let old = fx.build_served("release", [2, 0, 101], 1, 7, true, 1, NOW + DAY);
+        assert_eq!(
+            check(&fx, &old, Some(dir.path()), "release", None)
+                .unwrap_err()
+                .code,
+            "policy-rollback"
+        );
+    }
+
+    #[test]
+    fn explicit_version_refuses_offer_before_latest_promotion() {
+        let fx = DualFixture::new();
+        let mut site = fx.build_served("release", [2, 0, 102], 1, 9, true, 1, NOW + DAY);
+        // Stopped promotion: offer.cose already names 2.0.102-r1 while latest is still 2.0.101-r1.
+        site.files.insert(
+            "/solstone/release/latest".to_owned(),
+            b"2.0.101-r1\n".to_vec(),
+        );
+        assert_eq!(
+            check(&fx, &site, None, "release", Some("2.0.102-r1"))
+                .unwrap_err()
+                .code,
+            "pq-offer-mismatch"
+        );
+        assert_eq!(
+            check(&fx, &site, None, "release", Some("2.0.102"))
+                .unwrap_err()
+                .code,
+            "pq-offer-mismatch"
+        );
+        assert_eq!(
+            check(&fx, &site, None, "release", Some("2.0.101-r1"))
+                .unwrap_err()
+                .code,
+            "pq-offer-mismatch"
+        );
+    }
+
+    #[test]
+    fn stored_catalogue_overwrites_prior_good_listing_with_pq_refusal() {
+        let fx = DualFixture::new();
+        let good = fx.build_served("release", [2, 0, 101], 1, 1, true, 1, NOW + DAY);
+        let mut bad = fx.build_served("release", [2, 0, 101], 1, 1, true, 1, NOW + DAY);
+        bad.files.remove(&offer_origin_path("release"));
+
+        struct SiteCat<'a>(&'a DualFixture, &'a Served);
+        impl PlatformCatalogue for SiteCat<'_> {
+            fn listing(
+                &self,
+                lane: &str,
+                version: Option<&str>,
+            ) -> Result<CatalogueListing, CatalogueRefusal> {
+                check(self.0, self.1, None, lane, version)
+            }
+        }
+
+        let stored = StoredCatalogue::new();
+        assert!(stored.refresh(&SiteCat(&fx, &good), "release"));
+        assert!(stored.listing("release", None).is_ok());
+        assert!(!stored.refresh(&SiteCat(&fx, &bad), "release"));
+        assert_eq!(
+            stored.listing("release", None).unwrap_err().code,
+            "pq-missing"
+        );
+    }
+
+    #[test]
+    fn installer_copy_validation_rejects_malformed_fields() {
+        let digest = "ab".repeat(32);
+        assert!(
+            read_installer_copy(&serde_json::json!({
+                "filename": "install.sh",
+                "revision": 24,
+                "sha256": digest,
+            }))
+            .is_some()
+        );
+        for block in [
+            serde_json::json!({"filename": "other.sh", "revision": 24, "sha256": digest}),
+            serde_json::json!({"filename": "install.sh", "revision": 24, "sha256": "AB".repeat(32)}),
+            serde_json::json!({"filename": "install.sh", "revision": "24", "sha256": digest}),
+            serde_json::json!({"filename": "install.sh", "revision": 24, "sha256": digest, "url": "x"}),
+            serde_json::json!("install.sh"),
+        ] {
+            assert!(read_installer_copy(&block).is_none());
+        }
     }
 
     #[test]

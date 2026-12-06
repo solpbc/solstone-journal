@@ -5,6 +5,7 @@
 compile_error!("update-test-origin is for qualification rigs and never builds optimized");
 
 pub mod advisory;
+pub mod auth;
 pub mod automatic;
 pub mod catalogue;
 pub mod command;
@@ -20,7 +21,8 @@ use std::path::Path;
 use serde::{Deserialize, Serialize};
 
 pub use catalogue::{
-    CatalogueListing, CatalogueRefusal, PlatformCatalogue, RealPlatformCatalogue, StoredCatalogue,
+    BootstrapCopy, CatalogueListing, CatalogueRefusal, InstallerCopy, PlatformCatalogue,
+    RealPlatformCatalogue, StoredCatalogue,
 };
 pub use command::{
     CommandMode, CommandParseError, UpdateArgs, parse_args, parse_args_in, render_help,
@@ -28,7 +30,9 @@ pub use command::{
 };
 pub use delegate::{
     InstallerOutput, InstallerRunner, PlatformInvocation, RealInstallerRunner, StdinMode,
-    UnattendedInstallerRunner, build_native_mutation_argv, build_platform_mutation_invocations,
+    UnattendedInstallerRunner, append_pq_flags, build_native_mutation_argv,
+    build_native_mutation_argv_with_pq, build_platform_mutation_invocations,
+    build_platform_mutation_invocations_with_pq,
 };
 pub use downgrade::{
     ReleaseMetadata, RollbackRefusal, check_target_admissibility, compare_semver_3part,
@@ -220,7 +224,7 @@ pub fn check(
     os_linux: bool,
     lane_override: Option<&str>,
 ) -> UpdateReport {
-    check_selected(
+    check_selected_with_listing(
         solstone_core_cli_copy::ENGLISH,
         catalogue,
         probe,
@@ -230,7 +234,35 @@ pub fn check(
         os_linux,
         lane_override,
         None,
+        None,
     )
+    .0
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn check_with_compiled_version(
+    catalogue: &dyn PlatformCatalogue,
+    probe: &dyn PackageProbe,
+    executable: &Path,
+    data_dir: &Path,
+    etc_dir: &Path,
+    os_linux: bool,
+    lane_override: Option<&str>,
+    compiled_version: Option<&str>,
+) -> UpdateReport {
+    check_selected_with_listing(
+        solstone_core_cli_copy::ENGLISH,
+        catalogue,
+        probe,
+        executable,
+        data_dir,
+        etc_dir,
+        os_linux,
+        lane_override,
+        None,
+        compiled_version,
+    )
+    .0
 }
 
 /// Refresh `stored` from `source` for this install's lane, and report whether
@@ -250,27 +282,114 @@ pub fn refresh_stored_catalogue(
     }
 }
 
-struct InstallerLease<'a> {
+struct StagedScriptGuard {
     path: std::path::PathBuf,
-    fetch: &'a dyn InstallerFetch,
 }
-impl Drop for InstallerLease<'_> {
+
+impl Drop for StagedScriptGuard {
     fn drop(&mut self) {
-        self.fetch.cleanup(&self.path);
+        let _ = std::fs::remove_file(&self.path);
     }
 }
-fn acquire(
-    fetch: &dyn InstallerFetch,
-    source: InstallerSource,
-) -> std::io::Result<InstallerLease<'_>> {
-    Ok(InstallerLease {
-        path: fetch.fetch(source)?,
-        fetch,
-    })
+
+fn check_persisted_floors(
+    data_dir: &Path,
+    lane: &str,
+    listing: &CatalogueListing,
+) -> Result<(), (&'static str, String)> {
+    let pin = auth::active_root_pin().map_err(|e| (e.code, e.detail))?;
+    let Some(state) = auth::read_state(data_dir, &pin).map_err(|e| (e.code, e.detail))? else {
+        return Ok(());
+    };
+    let Some(entry) = state.lane_state(auth::PRODUCT_LINUX_TREE, lane) else {
+        return Ok(());
+    };
+    let Some(cand_key) = auth::parse_coordinate_tuple(&listing.platform_version) else {
+        return Err((
+            "catalogue-invalid",
+            "catalogue platform version is not canonical".to_owned(),
+        ));
+    };
+    let Some(cand_journal) = auth::parse_semver_tuple(&listing.journal_version) else {
+        return Err((
+            "catalogue-invalid",
+            "catalogue journal version is not canonical".to_owned(),
+        ));
+    };
+    let cand_desktop = listing
+        .desktop_version
+        .as_deref()
+        .and_then(auth::parse_semver_tuple);
+    if let Some(ref accepted) = entry.accepted_release {
+        auth::check_floor_forward(accepted, cand_key, cand_journal, cand_desktop)
+            .map_err(|e| (e.code, e.detail))?;
+    }
+    if let Some(ref installed) = entry.installed_release {
+        auth::check_floor_forward(installed, cand_key, cand_journal, cand_desktop)
+            .map_err(|e| (e.code, e.detail))?;
+    }
+    Ok(())
+}
+
+fn requested_version_is_below_floor(
+    pos: &PositiveOwnership,
+    data_dir: &Path,
+    lane: &str,
+    requested: &str,
+    compiled_version: Option<&str>,
+) -> Result<bool, (&'static str, String)> {
+    let Some((req_ver, req_rev)) = auth::parse_coordinate_tuple(requested) else {
+        return Err((
+            "version-invalid",
+            format!("requested version {requested:?} is not canonical"),
+        ));
+    };
+    let has_rev = requested.contains("-r");
+    let effective_journal = match compiled_version {
+        Some(compiled)
+            if compare_semver_3part(compiled, &pos.current_journal_version)
+                == Some(Ordering::Greater) =>
+        {
+            compiled
+        }
+        _ => pos.current_journal_version.as_str(),
+    };
+    if let Some(cur_j) = auth::parse_semver_tuple(effective_journal)
+        && req_ver < cur_j
+    {
+        return Ok(true);
+    }
+    if has_rev
+        && let Some(ref cur_plat) = pos.current_platform_version
+        && let Some(cur_key) = auth::parse_coordinate_tuple(cur_plat)
+        && (req_ver, req_rev) < cur_key
+    {
+        return Ok(true);
+    }
+    let pin = auth::active_root_pin().map_err(|e| (e.code, e.detail))?;
+    if let Some(state) = auth::read_state(data_dir, &pin).map_err(|e| (e.code, e.detail))?
+        && let Some(entry) = state.lane_state(auth::PRODUCT_LINUX_TREE, lane)
+    {
+        for floor in [
+            entry.accepted_release.as_ref(),
+            entry.installed_release.as_ref(),
+        ]
+        .into_iter()
+        .flatten()
+        {
+            if req_ver < floor.journal_version {
+                return Ok(true);
+            }
+            if has_rev && (req_ver, req_rev) < floor.key() {
+                return Ok(true);
+            }
+        }
+    }
+    Ok(false)
 }
 
 #[allow(clippy::too_many_arguments)]
-fn check_selected(
+fn check_selected_with_listing(
     locale: &str,
     catalogue: &dyn PlatformCatalogue,
     probe: &dyn PackageProbe,
@@ -280,34 +399,49 @@ fn check_selected(
     os_linux: bool,
     lane_override: Option<&str>,
     version: Option<&str>,
-) -> UpdateReport {
+    compiled_version: Option<&str>,
+) -> (UpdateReport, Option<CatalogueListing>) {
     let hold = read_hold_state(data_dir);
 
     if !os_linux {
-        return UpdateReport::refusal_unknown(
-            "non-linux",
-            &solstone_core_cli_copy::render_for(locale, "journal.cli.sol.update.report.linux", &[]),
-            HoldState::Unknown,
+        return (
+            UpdateReport::refusal_unknown(
+                "non-linux",
+                &solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.sol.update.report.linux",
+                    &[],
+                ),
+                HoldState::Unknown,
+            ),
+            None,
         );
     }
 
     if hold == HoldState::Unknown {
-        return UpdateReport::refusal_unknown(
-            "hold-unknown",
-            &solstone_core_cli_copy::render_for(
-                locale,
-                "journal.cli.sol.update.report.hold.unreadable",
-                &[],
+        return (
+            UpdateReport::refusal_unknown(
+                "hold-unknown",
+                &solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.sol.update.report.hold.unreadable",
+                    &[],
+                ),
+                hold,
             ),
-            hold,
+            None,
         );
     }
     let ownership = ownership::classify_ownership_in(locale, executable, data_dir, etc_dir, probe);
     let pos = match ownership {
-        OwnershipResult::SourceCheckout => return UpdateReport::checkout_unknown_in(locale, hold),
-        OwnershipResult::NotOwned => return UpdateReport::not_owned_unknown_in(locale, hold),
+        OwnershipResult::SourceCheckout => {
+            return (UpdateReport::checkout_unknown_in(locale, hold), None);
+        }
+        OwnershipResult::NotOwned => {
+            return (UpdateReport::not_owned_unknown_in(locale, hold), None);
+        }
         OwnershipResult::Refusal { code, message } => {
-            return UpdateReport::refusal_unknown(&code, &message, hold);
+            return (UpdateReport::refusal_unknown(&code, &message, hold), None);
         }
         OwnershipResult::Positive(pos) => pos,
     };
@@ -318,38 +452,93 @@ fn check_selected(
     let listing = match catalogue.listing_for(locale, lane, version) {
         Ok(listing) => listing,
         Err(refusal) => {
-            return UpdateReport {
-                code: Some(refusal.code.to_owned()),
-                message: Some(refusal.message),
-                ..base_report(&pos, hold, lane)
-            };
+            return (
+                UpdateReport {
+                    code: Some(refusal.code.to_owned()),
+                    message: Some(refusal.message),
+                    ..base_report(&pos, hold, lane)
+                },
+                None,
+            );
         }
     };
-    let (latest_journal, latest_platform, latest_desktop) = (
-        listing.journal_version,
-        listing.platform_version,
-        listing.desktop_version,
-    );
+    let latest_journal = listing.journal_version.clone();
+    let latest_platform = listing.platform_version.clone();
+    let latest_desktop = listing.desktop_version.clone();
 
+    let version_matches = match version {
+        None => true,
+        Some(v) if v == latest_platform => true,
+        Some(v) if !v.contains("-r") && v == latest_journal => true,
+        Some(_) => false,
+    };
     if compare_platform_versions(&latest_platform, &latest_platform).is_none()
         || compare_semver_3part(&latest_journal, &latest_journal).is_none()
         || latest_desktop
             .as_deref()
             .is_some_and(|v| compare_semver_3part(v, v).is_none())
-        || version.is_some_and(|v| v != latest_platform)
+        || !version_matches
     {
-        return UpdateReport::refusal_unknown(
-            "catalogue-invalid",
-            &solstone_core_cli_copy::render_for(
-                locale,
-                "journal.cli.sol.update.report.catalogue.invalid",
-                &[],
+        return (
+            UpdateReport::refusal_unknown(
+                "catalogue-invalid",
+                &solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.sol.update.report.catalogue.invalid",
+                    &[],
+                ),
+                hold,
             ),
-            hold,
+            None,
+        );
+    }
+
+    if let Err((code, detail)) = check_persisted_floors(data_dir, lane, &listing) {
+        return (
+            UpdateReport {
+                availability: Availability::Unknown,
+                latest: Some(latest_journal),
+                latest_platform_version: Some(latest_platform),
+                code: Some(code.to_owned()),
+                message: Some(detail),
+                ..base_report(&pos, hold, lane)
+            },
+            None,
         );
     }
 
     if pos.route_kind == RouteKind::NativeTree {
+        let effective_journal = match compiled_version {
+            Some(compiled)
+                if compare_semver_3part(compiled, &pos.current_journal_version)
+                    == Some(Ordering::Greater) =>
+            {
+                compiled
+            }
+            _ => pos.current_journal_version.as_str(),
+        };
+        if matches!(
+            compare_semver_3part(&latest_journal, effective_journal),
+            Some(Ordering::Less) | None
+        ) {
+            return (
+                UpdateReport {
+                    availability: Availability::Unknown,
+                    current: Some(pos.current_journal_version),
+                    platform_version: None,
+                    latest: Some(latest_journal),
+                    latest_platform_version: Some(latest_platform),
+                    lane: Some(lane.to_owned()),
+                    route: Some(pos.route_kind.as_str().to_owned()),
+                    hold,
+                    target: None,
+                    code: Some("downgrade-refused".to_owned()),
+                    message: Some(downgrade::DOWNGRADE_REFUSED_MESSAGE.to_owned()),
+                    components: None,
+                },
+                None,
+            );
+        }
         // Native tree compares journal component version only
         let is_newer = matches!(
             compare_semver_3part(&latest_journal, &pos.current_journal_version),
@@ -368,32 +557,46 @@ fn check_selected(
             (Availability::NotAvailable, None)
         };
 
-        UpdateReport {
-            availability: avail,
-            current: Some(pos.current_journal_version),
-            platform_version: None,
-            latest: Some(latest_journal),
-            latest_platform_version: Some(latest_platform),
-            lane: Some(lane.to_owned()),
-            route: Some(pos.route_kind.as_str().to_owned()),
-            hold,
-            target,
-            code: None,
-            message: None,
-            components: None,
-        }
+        (
+            UpdateReport {
+                availability: avail,
+                current: Some(pos.current_journal_version),
+                platform_version: None,
+                latest: Some(latest_journal),
+                latest_platform_version: Some(latest_platform),
+                lane: Some(lane.to_owned()),
+                route: Some(pos.route_kind.as_str().to_owned()),
+                hold,
+                target,
+                code: None,
+                message: None,
+                components: None,
+            },
+            Some(listing),
+        )
     } else {
+        if automatic::pq_floor_is_downgrade(&pos, &listing, compiled_version) {
+            return (
+                UpdateReport {
+                    availability: Availability::Unknown,
+                    current: Some(pos.current_journal_version),
+                    platform_version: pos.current_platform_version,
+                    latest: Some(latest_journal),
+                    latest_platform_version: Some(latest_platform),
+                    lane: Some(lane.to_owned()),
+                    route: Some(pos.route_kind.as_str().to_owned()),
+                    hold,
+                    target: None,
+                    code: Some("downgrade-refused".to_owned()),
+                    message: Some(downgrade::DOWNGRADE_REFUSED_MESSAGE.to_owned()),
+                    components: None,
+                },
+                None,
+            );
+        }
         // Platform routes compare the recorded platform version and each
         // installed component's version.
-        let is_newer = automatic::platform_update_available(
-            &pos,
-            &CatalogueListing {
-                platform_version: latest_platform.clone(),
-                journal_version: latest_journal.clone(),
-                desktop_version: latest_desktop.clone(),
-                installer: None,
-            },
-        );
+        let is_newer = automatic::platform_update_available(&pos, &listing);
 
         let (avail, target) = if is_newer {
             (
@@ -407,20 +610,23 @@ fn check_selected(
             (Availability::NotAvailable, None)
         };
 
-        UpdateReport {
-            availability: avail,
-            current: Some(pos.current_journal_version),
-            platform_version: pos.current_platform_version,
-            latest: Some(latest_journal),
-            latest_platform_version: Some(latest_platform),
-            lane: Some(lane.to_owned()),
-            route: Some(pos.route_kind.as_str().to_owned()),
-            hold,
-            target,
-            code: None,
-            message: None,
-            components: None,
-        }
+        (
+            UpdateReport {
+                availability: avail,
+                current: Some(pos.current_journal_version),
+                platform_version: pos.current_platform_version,
+                latest: Some(latest_journal),
+                latest_platform_version: Some(latest_platform),
+                lane: Some(lane.to_owned()),
+                route: Some(pos.route_kind.as_str().to_owned()),
+                hold,
+                target,
+                code: None,
+                message: None,
+                components: None,
+            },
+            Some(listing),
+        )
     }
 }
 
@@ -495,6 +701,26 @@ pub fn perform_in(
     os_linux: bool,
     args: &UpdateArgs,
 ) -> Result<UpdateReport, (UpdateReport, i32)> {
+    perform_with_compiled_version(
+        locale, catalogue, runner, fetch, probe, executable, data_dir, etc_dir, os_linux, args,
+        None,
+    )
+}
+
+#[allow(clippy::too_many_arguments, clippy::result_large_err)]
+pub fn perform_with_compiled_version(
+    locale: &str,
+    catalogue: &dyn PlatformCatalogue,
+    runner: &dyn InstallerRunner,
+    fetch: &dyn InstallerFetch,
+    probe: &dyn PackageProbe,
+    executable: &Path,
+    data_dir: &Path,
+    etc_dir: &Path,
+    os_linux: bool,
+    args: &UpdateArgs,
+    compiled_version: Option<&str>,
+) -> Result<UpdateReport, (UpdateReport, i32)> {
     let hold = read_hold_state(data_dir);
     let refusal =
         |code: &str, message: &str| (UpdateReport::refusal_unknown(code, message, hold), 1);
@@ -502,6 +728,14 @@ pub fn perform_in(
         return Err(refusal(
             "non-linux",
             &solstone_core_cli_copy::render_for(locale, "journal.cli.sol.update.report.linux", &[]),
+        ));
+    }
+    // Forward-only: refuse --rollback immediately before hold, package, or
+    // network checks so zero network requests and zero disk writes happen.
+    if args.mode == CommandMode::Rollback {
+        return Err(refusal(
+            "downgrade-refused",
+            downgrade::DOWNGRADE_REFUSED_MESSAGE,
         ));
     }
     let pos = match ownership::classify_ownership_in(locale, executable, data_dir, etc_dir, probe) {
@@ -575,7 +809,7 @@ pub fn perform_in(
             return Ok(report);
         }
         CommandMode::Check => {
-            report = check_selected(
+            report = check_selected_with_listing(
                 locale,
                 catalogue,
                 probe,
@@ -585,7 +819,9 @@ pub fn perform_in(
                 true,
                 args.lane.as_deref(),
                 None,
-            );
+                compiled_version,
+            )
+            .0;
             let available = match report.availability {
                 Availability::Available => true,
                 Availability::NotAvailable => false,
@@ -630,7 +866,8 @@ pub fn perform_in(
             });
             return Ok(report);
         }
-        _ => {}
+        CommandMode::Rollback => unreachable!("handled above"),
+        CommandMode::Update => {}
     }
     if hold == HoldState::Held {
         return Err(refusal(
@@ -648,151 +885,172 @@ pub fn perform_in(
             ),
         ));
     }
-    let journal_is_package = pos
-        .components
-        .iter()
-        .any(|c| (c.name == "journal" || c.name == "cli") && c.route != "tree");
-    if args.mode == CommandMode::Rollback && journal_is_package {
-        return Err(refusal(
-            "downgrade-route-unsupported",
-            &solstone_core_cli_copy::render_for(
-                locale,
-                "journal.cli.sol.update.report.rollback.package",
-                &[],
-            ),
-        ));
+    if let Some(req_ver) = args.version.as_deref() {
+        match requested_version_is_below_floor(&pos, data_dir, lane, req_ver, compiled_version) {
+            Ok(true) => {
+                return Err(refusal(
+                    "downgrade-refused",
+                    downgrade::DOWNGRADE_REFUSED_MESSAGE,
+                ));
+            }
+            Ok(false) => {}
+            Err((code, detail)) => return Err(refusal(code, &detail)),
+        }
     }
-    let retained = if args.mode == CommandMode::Rollback
-        && pos.route_kind == RouteKind::NativeTree
-        && args.version.is_some()
+    let (checked_report, maybe_listing) = check_selected_with_listing(
+        locale,
+        catalogue,
+        probe,
+        executable,
+        data_dir,
+        etc_dir,
+        true,
+        Some(lane),
+        args.version.as_deref(),
+        compiled_version,
+    );
+    report = checked_report;
+    if report.availability == Availability::Unknown {
+        return Err((report, 1));
+    }
+    if args.version.is_none()
+        && args.lane.is_none()
+        && report.availability == Availability::NotAvailable
+        && !moves_to_platform
     {
-        args.version.clone()
-    } else if args.mode == CommandMode::Rollback && args.version.is_none() {
-        let prefix = pos.prefix.as_deref().ok_or_else(|| {
-            refusal(
-                "ownership-unknown",
-                &solstone_core_cli_copy::render_for(
-                    locale,
-                    "journal.cli.sol.update.report.install.directory",
-                    &[],
-                ),
-            )
-        })?;
-        Some(
-            downgrade::select_newest_admissible_rollback_in(
-                locale,
-                prefix,
-                &pos.current_journal_version,
-            )
-            .map_err(|e| refusal(&e.code, &e.message))?
-            .0,
-        )
-    } else {
-        None
-    };
-    // Platform revisions cannot be inferred from a retained native version.
-    // Native-only rollback needs no platform mapping.
-    let (target_journal, target_platform) = if let Some(ref retained) = retained {
-        if pos.route_kind == RouteKind::NativeTree {
-            (retained.clone(), None)
-        } else {
-            return Err(refusal(
-                "platform-revision-unknown",
-                &solstone_core_cli_copy::render_for(
-                    locale,
-                    "journal.cli.sol.update.report.platform.older",
-                    &[],
-                ),
-            ));
-        }
-    } else {
-        report = check_selected(
+        report.message = Some(solstone_core_cli_copy::render_for(
             locale,
-            catalogue,
-            probe,
-            executable,
-            data_dir,
-            etc_dir,
-            true,
-            Some(lane),
-            args.version.as_deref(),
-        );
-        if report.availability == Availability::Unknown {
-            return Err((report, 1));
-        }
-        if args.mode == CommandMode::Update
-            && args.version.is_none()
-            && args.lane.is_none()
-            && report.availability == Availability::NotAvailable
-            && !moves_to_platform
-        {
-            report.message = Some(solstone_core_cli_copy::render_for(
-                locale,
-                "journal.cli.sol.update.report.current",
-                &[],
-            ));
-            return Ok(report);
-        }
-        (
-            report.latest.clone().expect("validated catalogue journal"),
-            report.latest_platform_version.clone(),
-        )
-    };
-    let older = version_is_older(&target_journal, &pos.current_journal_version);
-    if older || args.mode == CommandMode::Rollback {
-        if journal_is_package {
-            return Err(refusal(
-                "downgrade-route-unsupported",
-                &solstone_core_cli_copy::render_for(
-                    locale,
-                    "journal.cli.sol.update.report.rollback.package",
-                    &[],
-                ),
-            ));
-        }
-        let prefix = pos.prefix.as_deref().ok_or_else(|| {
-            refusal(
-                "ownership-unknown",
-                &solstone_core_cli_copy::render_for(
-                    locale,
-                    "journal.cli.sol.update.report.install.directory",
-                    &[],
-                ),
-            )
-        })?;
-        downgrade::check_target_admissibility_in(
-            locale,
-            prefix,
-            &pos.current_journal_version,
-            &target_journal,
-        )
-        .map_err(|e| refusal(&e.code, &e.message))?;
+            "journal.cli.sol.update.report.current",
+            &[],
+        ));
+        return Ok(report);
     }
+    let verified_listing = maybe_listing.expect("validated catalogue listing");
+    let target_journal = verified_listing.journal_version.clone();
+    let target_platform = Some(verified_listing.platform_version.clone());
+
+    let Some(ref pq) = verified_listing.pq else {
+        return Err(refusal(
+            "pq-missing",
+            "update authorization metadata is missing.",
+        ));
+    };
+    let pin = auth::active_root_pin().map_err(|e| refusal(e.code, &e.detail))?;
+    if let Some(prefix) = pos.prefix.as_deref()
+        && let Some((_, tree_dir)) = positive_tree_release(prefix)
+    {
+        auth::check_installed_payload_digest(data_dir, &pin, lane, &tree_dir)
+            .map_err(|e| refusal(e.code, &e.detail))?;
+    }
+
     let source = if pos.route_kind == RouteKind::NativeTree && !moves_to_platform {
         InstallerSource::Native
     } else {
         InstallerSource::Platform
     };
-    let script = acquire(fetch, source).map_err(|_| {
-        refusal(
-            "fetch-failed",
-            &solstone_core_cli_copy::render_for(
-                locale,
-                "journal.cli.sol.update.report.installer.fetch",
-                &[],
+    let (origin_path, expected_length, expected_sha256) = match source {
+        InstallerSource::Platform => {
+            let Some(ref copy) = verified_listing.installer else {
+                return Err(refusal(
+                    "installer-unavailable",
+                    "verified catalogue does not name a signed installer copy.",
+                ));
+            };
+            let Some(len) = pq.installer_length else {
+                return Err(refusal(
+                    "pq-missing",
+                    "authorized offer does not bind the installer copy length.",
+                ));
+            };
+            (
+                format!(
+                    "solstone/{lane}/{}/{}",
+                    verified_listing.platform_version, copy.filename
+                ),
+                len,
+                copy.sha256.as_str(),
+            )
+        }
+        InstallerSource::Native => {
+            let Some(ref copy) = verified_listing.bootstrap else {
+                return Err(refusal(
+                    "installer-unavailable",
+                    "verified catalogue does not name a signed journal bootstrap copy.",
+                ));
+            };
+            let Some(len) = pq.bootstrap_length else {
+                return Err(refusal(
+                    "pq-missing",
+                    "authorized offer does not bind the journal bootstrap copy length.",
+                ));
+            };
+            (
+                format!(
+                    "solstone-journal/{lane}/{}/{}",
+                    verified_listing.journal_version, copy.filename
+                ),
+                len,
+                copy.sha256.as_str(),
+            )
+        }
+    };
+
+    let script_bytes = fetch
+        .fetch_verified_bytes(source, &origin_path, expected_length, expected_sha256)
+        .map_err(|err| match err {
+            fetch::CopyFetchError::Offline => refusal(
+                "fetch-failed",
+                &solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.sol.update.report.installer.fetch",
+                    &[],
+                ),
             ),
-        )
-    })?;
+            fetch::CopyFetchError::Unavailable => refusal(
+                "installer-unavailable",
+                &solstone_core_cli_copy::render_for(
+                    locale,
+                    "journal.cli.sol.update.report.installer.fetch",
+                    &[],
+                ),
+            ),
+            fetch::CopyFetchError::DigestMismatch => refusal(
+                "installer-digest-mismatch",
+                "downloaded installer copy does not match its authenticated digest.",
+            ),
+        })?;
+    let (trust_path, offer_path) = auth::resolve_cached_auth_files(
+        data_dir,
+        lane,
+        pq.cached_trust_path.as_deref(),
+        pq.cached_offer_path.as_deref(),
+        &pq.trust_bytes,
+        &pq.offer_bytes,
+    )
+    .map_err(|e| refusal(e.code, &e.detail))?;
+    let staged_script = StagedScriptGuard {
+        path: auth::write_staged_bytes(data_dir, "manual-install", &script_bytes)
+            .map_err(|e| refusal(e.code, &e.detail))?,
+    };
+    // Canonicalize the running verifier BEFORE any component can flip `current`.
+    let verifier = auth::canonical_verifier_path(executable);
+    let pq_ctx = auth::DelegatedPqContext {
+        verifier,
+        trust: trust_path,
+        offer: offer_path,
+        state_dir: Some(data_dir.to_path_buf()),
+    };
     let invocations = if moves_to_platform {
         // The platform installer finds the journal in its default prefix, so
         // it gets no prefix of its own: its tree components keep the default.
-        build_platform_mutation_invocations(
-            &script.path,
+        build_platform_mutation_invocations_with_pq(
+            &staged_script.path,
             &pos.components,
             None,
             report.latest_platform_version.as_deref(),
             lane,
             args.yes,
+            Some(&pq_ctx),
         )
         .map_err(|_| {
             refusal(
@@ -807,13 +1065,14 @@ pub fn perform_in(
     } else if pos.route_kind == RouteKind::NativeTree {
         let component = pos.components.first().expect("positive native component");
         vec![PlatformInvocation {
-            args: build_native_mutation_argv(
-                &script.path,
+            args: build_native_mutation_argv_with_pq(
+                &staged_script.path,
                 pos.prefix.as_deref().expect("positive native prefix"),
                 &target_journal,
                 lane,
                 &component.name,
                 component.policy,
+                Some(&pq_ctx),
             )
             .map_err(|_| {
                 refusal(
@@ -829,13 +1088,14 @@ pub fn perform_in(
             components: vec![component.name.clone()],
         }]
     } else {
-        build_platform_mutation_invocations(
-            &script.path,
+        build_platform_mutation_invocations_with_pq(
+            &staged_script.path,
             &pos.components,
             pos.platform_prefix.as_deref(),
             target_platform.as_deref(),
             lane,
             args.yes,
+            Some(&pq_ctx),
         )
         .map_err(|_| {
             refusal(
@@ -848,6 +1108,20 @@ pub fn perform_in(
             )
         })?
     };
+    auth::record_pending_install(
+        data_dir,
+        &pin,
+        lane,
+        auth::PendingInstall {
+            coordinate: verified_listing.platform_version.clone(),
+            journal_version: verified_listing.journal_version.clone(),
+            offer_sha256: pq.offer_sha256.clone(),
+            offer_sequence: pq.offer_sequence,
+            started_unix: auth::current_now_unix(),
+            components: pos.components.iter().map(|c| c.name.clone()).collect(),
+        },
+    )
+    .map_err(|e| refusal(e.code, &e.detail))?;
     let mut components = Vec::new();
     for invocation in invocations {
         let out = match runner.run(
@@ -916,6 +1190,28 @@ pub fn perform_in(
                 out.exit_code.filter(|c| *c > 0 && *c < 126).unwrap_or(1),
             ));
         }
+    }
+    if let Some((ver, rev)) = auth::parse_coordinate_tuple(&verified_listing.platform_version)
+        && let Some(jver) = auth::parse_semver_tuple(&verified_listing.journal_version)
+    {
+        let floor = auth::ReleaseFloor {
+            coordinate: verified_listing.platform_version.clone(),
+            version: ver,
+            revision: rev,
+            journal_version: jver,
+            desktop_version: verified_listing
+                .desktop_version
+                .as_deref()
+                .and_then(auth::parse_semver_tuple),
+            offer_sha256: pq.offer_sha256.clone(),
+            offer_sequence: pq.offer_sequence,
+        };
+        let payload = pos
+            .prefix
+            .as_deref()
+            .and_then(auth::measure_installed_payload);
+        auth::record_install_completed(data_dir, &pin, lane, floor, payload)
+            .map_err(|e| refusal(e.code, &e.detail))?;
     }
     report.current = Some(target_journal);
     report.platform_version = if pos.route_kind == RouteKind::NativeTree && !moves_to_platform {
@@ -1049,9 +1345,14 @@ mod tests {
         fetch_called: Mutex<bool>,
     }
 
+    const TEST_SCRIPT_BYTES: &[u8] = b"#!/bin/sh\nexit 0\n";
+
     impl InstallerFetch for ScriptedFetch {
         fn fetch(&self, _source: InstallerSource) -> std::io::Result<PathBuf> {
             *self.fetch_called.lock().unwrap() = true;
+            if !self.script_path.exists() {
+                let _ = fs::write(&self.script_path, TEST_SCRIPT_BYTES);
+            }
             Ok(self.script_path.clone())
         }
     }
@@ -1102,16 +1403,54 @@ mod tests {
         }
     }
 
-    fn listing(platform: &str, journal: &str) -> Catalogue {
+    fn listing_with_script(
+        platform: &str,
+        journal: &str,
+        desktop: Option<&str>,
+        script_bytes: &[u8],
+    ) -> Catalogue {
+        let sha = auth::hex(&auth::sha256(script_bytes));
+        let len = script_bytes.len() as u64;
         Catalogue {
             answer: Ok(CatalogueListing {
                 platform_version: platform.to_owned(),
                 journal_version: journal.to_owned(),
-                desktop_version: None,
-                installer: None,
+                desktop_version: desktop.map(str::to_owned),
+                installer: Some(InstallerCopy {
+                    filename: "install.sh".to_owned(),
+                    sha256: sha.clone(),
+                    revision: 24,
+                }),
+                bootstrap: Some(BootstrapCopy {
+                    filename: format!("solstone-journal-{journal}-install.sh"),
+                    url: format!(
+                        "https://updates.example.test/solstone-journal/release/{journal}/solstone-journal-{journal}-install.sh"
+                    ),
+                    sha256: sha,
+                }),
+                pq: Some(auth::VerifiedPqAuthorization {
+                    trust_bytes: b"fixture-trust".to_vec(),
+                    offer_bytes: b"fixture-offer".to_vec(),
+                    offer_sha256: auth::hex(&auth::sha256(b"fixture-offer")),
+                    offer_sequence: 1,
+                    policy_generation: 1,
+                    cached_trust_path: None,
+                    cached_offer_path: None,
+                    installer_length: Some(len),
+                    bootstrap_length: Some(len),
+                    advisory_sequence: Some(1),
+                    advisory_path: Some(format!("security/advisories/{}.json", "a".repeat(64))),
+                    advisory_linux_floor: None,
+                    advisory_document: None,
+                    advisory_signature: None,
+                }),
             }),
             asked: Mutex::new(Vec::new()),
         }
+    }
+
+    fn listing(platform: &str, journal: &str) -> Catalogue {
+        listing_with_script(platform, journal, None, TEST_SCRIPT_BYTES)
     }
 
     fn refusing(code: &'static str) -> Catalogue {
@@ -1317,7 +1656,7 @@ mod tests {
     }
 
     #[test]
-    fn check_returns_not_available_when_catalogue_is_older() {
+    fn check_refuses_downgrade_when_catalogue_is_older() {
         let temp = tempfile::tempdir().unwrap();
         let prefix = temp.path().join("local");
         make_tree(&prefix, "2.0.48");
@@ -1337,7 +1676,8 @@ mod tests {
         let catalogue = listing("2.0.47-r1", "2.0.47");
 
         let rep = check(&catalogue, &probe, &exe, &data, &etc, true, None);
-        assert_eq!(rep.availability, Availability::NotAvailable);
+        assert_eq!(rep.availability, Availability::Unknown);
+        assert_eq!(rep.code.as_deref(), Some("downgrade-refused"));
     }
 
     #[test]
@@ -1530,177 +1870,200 @@ mod tests {
     }
 
     #[test]
-    fn perform_rollback_package_refuses_with_downgrade_route_unsupported() {
-        let temp = tempfile::tempdir().unwrap();
-        let data = temp.path().join("data");
-        fs::create_dir_all(&data).unwrap();
-
-        let etc = temp.path().join("etc");
-        let etc_sol = etc.join("solstone");
-        fs::create_dir_all(&etc_sol).unwrap();
-
-        let ini = "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=deb\nphase=complete\nstatus=installed\npackage_name=solstone-journal\npackage_version=2.0.48\nservice_policy=start\n";
-        fs::write(etc_sol.join("install.conf"), ini).unwrap();
-
-        let exe = PathBuf::from("/usr/bin/solstone");
-        let probe = MockPackageProbe(true);
-
-        let catalogue = listing("2.0.49-r1", "2.0.49");
-        let runner = ScriptedRunner {
-            responses: Mutex::new(Vec::new()),
-            recorded_args: Mutex::new(Vec::new()),
-        };
-        let fetch = ScriptedFetch {
-            script_path: temp.path().join("install.sh"),
-            fetch_called: Mutex::new(false),
-        };
-
-        let args = UpdateArgs {
-            mode: CommandMode::Rollback,
-            json: false,
-            lane: None,
-            version: None,
-            yes: false,
-        };
-
-        let res = perform(
-            &catalogue, &runner, &fetch, &probe, &exe, &data, &etc, true, &args,
-        );
-        let (err_rep, exit) = res.unwrap_err();
-        assert_eq!(exit, 1);
-        assert_eq!(err_rep.code.as_deref(), Some("downgrade-route-unsupported"));
-        assert_eq!(
-            err_rep.message.as_deref(),
-            Some("this package route cannot install an older journal. nothing was changed.")
-        );
+    fn perform_rollback_always_refuses_forward_only_without_network_or_disk_writes() {
+        for (held, package, version) in [
+            (false, true, None),
+            (true, false, None),
+            (false, false, Some("2.0.47-r1")),
+            (true, true, Some("2.0.47")),
+        ] {
+            let temp = tempfile::tempdir().unwrap();
+            let prefix = temp.path().join("local");
+            make_tree(&prefix, "2.0.48");
+            let data = temp.path().join("data");
+            fs::create_dir_all(&data).unwrap();
+            if held {
+                set_hold(&data).unwrap();
+            }
+            let etc = temp.path().join("etc");
+            if package {
+                let etc_sol = etc.join("solstone");
+                fs::create_dir_all(&etc_sol).unwrap();
+                fs::write(
+                    etc_sol.join("install.conf"),
+                    "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=deb\nphase=complete\nstatus=installed\npackage_name=solstone-journal\npackage_version=2.0.48\nservice_policy=start\n",
+                )
+                .unwrap();
+            } else {
+                fs::write(
+                    data.join("install.conf"),
+                    format!(
+                        "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nstatus=installed\nno_start=0\n",
+                        prefix.display()
+                    ),
+                )
+                .unwrap();
+            }
+            let exe = if package {
+                PathBuf::from("/usr/bin/solstone")
+            } else {
+                prefix.join("current/bin/solstone")
+            };
+            let catalogue = listing("2.0.47-r1", "2.0.47");
+            let runner = ScriptedRunner {
+                responses: Mutex::new(Vec::new()),
+                recorded_args: Mutex::new(Vec::new()),
+            };
+            let fetch = ScriptedFetch {
+                script_path: temp.path().join("install.sh"),
+                fetch_called: Mutex::new(false),
+            };
+            let args = UpdateArgs {
+                mode: CommandMode::Rollback,
+                json: false,
+                lane: None,
+                version: version.map(str::to_owned),
+                yes: true,
+            };
+            let (err_rep, exit) = perform(
+                &catalogue,
+                &runner,
+                &fetch,
+                &MockPackageProbe(package),
+                &exe,
+                &data,
+                &etc,
+                true,
+                &args,
+            )
+            .unwrap_err();
+            assert_eq!(exit, 1);
+            assert_eq!(err_rep.code.as_deref(), Some("downgrade-refused"));
+            assert!(catalogue.asked.lock().unwrap().is_empty());
+            assert!(!*fetch.fetch_called.lock().unwrap());
+            assert!(runner.recorded_args.lock().unwrap().is_empty());
+            assert!(!data.join("update-auth").exists());
+        }
     }
 
     #[test]
-    fn perform_rollback_platform_tree_with_explicit_version_lists_metadata_and_verifies_admissibility()
-     {
-        let temp = tempfile::tempdir().unwrap();
-        let prefix = temp.path().join("local");
-        make_tree(&prefix, "2.0.48");
-
-        // Add retained version 2.0.47
-        let digest = "1111111111111111111111111111111111111111111111111111111111111111";
-        let entry = format!("2.0.47-{}", &digest[..12]);
-        let dir = prefix.join("versions").join(&entry);
-        fs::create_dir_all(dir.join("bin")).unwrap();
-        fs::write(dir.join(".archive-sha256"), digest).unwrap();
-        fs::write(prefix.join("install-receipt"), String::from("schema_version=1\norigin=https://updates.solstone.app\nroute=tree\njournal_version=2.0.48\nlane=release\nrole=journal\nservice_policy=start\njournal_state=present\nsignature_verification=verified\n")).unwrap();
-        let release = "product=solstone-journal\nversion=2.0.47\nupgrade_epoch=journal-v2\nretention_window=3\nstate_reader_min=1.0.0\nstate_reader_max=2.0.47\n";
-        fs::write(dir.join(".release"), release).unwrap();
-
-        let data = temp.path().join("data");
-        fs::create_dir_all(&data).unwrap();
-        let ini = format!(
-            "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nstatus=installed\nno_start=0\n",
-            prefix.display()
-        );
-        fs::write(data.join("install.conf"), ini).unwrap();
-        let etc = temp.path().join("etc");
-
+    fn perform_refuses_older_explicit_version_and_altered_manual_installer_bytes() {
+        let (dir, prefix, data, etc) = fixture();
         let exe = prefix.join("current/bin/solstone");
-        let probe = MockPackageProbe(false);
-
-        let catalogue = listing("2.0.47-r1", "2.0.47");
-        let mutation_json = r#"{"status":"success","root_code":"upgrade","components":[{"role":"journal","status":"installed","route":"tree","phase":"complete","target_version":"2.0.47"}]}"#;
-        let runner = ScriptedRunner {
-            responses: Mutex::new(vec![InstallerOutput {
-                success: true,
-                exit_code: Some(0),
-                stdout: mutation_json.as_bytes().to_vec(),
-                stderr: Vec::new(),
-            }]),
-            recorded_args: Mutex::new(Vec::new()),
-        };
-        let fetch = ScriptedFetch {
-            script_path: temp.path().join("install.sh"),
-            fetch_called: Mutex::new(false),
-        };
-
-        let args = UpdateArgs {
-            mode: CommandMode::Rollback,
-            json: false,
-            lane: None,
-            version: Some("2.0.47-r1".to_owned()),
-            yes: true,
-        };
-
-        let res = perform(
-            &catalogue, &runner, &fetch, &probe, &exe, &data, &etc, true, &args,
-        );
-        let rep = res.expect("rollback succeeded");
-        assert_eq!(rep.current.as_deref(), Some("2.0.47"));
-        assert_eq!(rep.platform_version.as_deref(), Some("2.0.47-r1"));
-
-        assert_eq!(
-            *catalogue.asked.lock().unwrap(),
-            [("release".to_owned(), Some("2.0.47-r1".to_owned()))]
-        );
-        let recorded = runner.recorded_args.lock().unwrap();
-        assert_eq!(recorded.len(), 1);
-        assert!(recorded[0].contains(&OsString::from("--upgrade")));
-        assert!(recorded[0].contains(&OsString::from("2.0.47-r1")));
-    }
-
-    #[test]
-    fn perform_rollback_platform_tree_without_version_refuses_when_latest_catalogue_mismatches_retained()
-     {
-        let temp = tempfile::tempdir().unwrap();
-        let prefix = temp.path().join("local");
-        make_tree(&prefix, "2.0.48");
-
-        // Retained version is 2.0.47
-        let digest = "1111111111111111111111111111111111111111111111111111111111111111";
-        let entry = format!("2.0.47-{}", &digest[..12]);
-        let dir = prefix.join("versions").join(&entry);
-        fs::create_dir_all(dir.join("bin")).unwrap();
-        fs::write(dir.join(".archive-sha256"), digest).unwrap();
-        fs::write(prefix.join("install-receipt"), String::from("schema_version=1\norigin=https://updates.solstone.app\nroute=tree\njournal_version=2.0.48\nlane=release\nrole=journal\nservice_policy=start\njournal_state=present\nsignature_verification=verified\n")).unwrap();
-        let release = "product=solstone-journal\nversion=2.0.47\nupgrade_epoch=journal-v2\nretention_window=3\nstate_reader_min=1.0.0\nstate_reader_max=2.0.47\n";
-        fs::write(dir.join(".release"), release).unwrap();
-
-        let data = temp.path().join("data");
-        fs::create_dir_all(&data).unwrap();
-        let ini = format!(
-            "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nstatus=installed\nno_start=0\n",
-            prefix.display()
-        );
+        // Lower platform coordinate refuses without touching the catalogue.
+        let ini = fs::read_to_string(data.join("install.conf"))
+            .unwrap()
+            .replace("platform_version=2.0.48-r1", "platform_version=2.0.48-r2");
         fs::write(data.join("install.conf"), ini).unwrap();
-        let etc = temp.path().join("etc");
+        for older in ["2.0.47", "2.0.47-r9", "2.0.48-r1"] {
+            let catalogue = listing("2.0.49-r1", "2.0.49");
+            let runner = ScriptedRunner {
+                responses: Mutex::new(vec![]),
+                recorded_args: Mutex::new(vec![]),
+            };
+            let fetch = ScriptedFetch {
+                script_path: dir.path().join("installer.sh"),
+                fetch_called: Mutex::new(false),
+            };
+            let args = parse_args(&["--version", older, "--yes"].map(OsString::from)).unwrap();
+            let (rep, exit) = perform(
+                &catalogue,
+                &runner,
+                &fetch,
+                &MockPackageProbe(false),
+                &exe,
+                &data,
+                &etc,
+                true,
+                &args,
+            )
+            .unwrap_err();
+            assert_eq!(exit, 1, "{older}");
+            assert_eq!(rep.code.as_deref(), Some("downgrade-refused"), "{older}");
+            assert!(catalogue.asked.lock().unwrap().is_empty(), "{older}");
+            assert!(runner.recorded_args.lock().unwrap().is_empty(), "{older}");
+        }
 
-        let exe = prefix.join("current/bin/solstone");
-        let probe = MockPackageProbe(false);
-
-        // Catalogue latest in lane is 2.0.48-r2 (not 2.0.47)
-        let catalogue = listing("2.0.48-r2", "2.0.48");
+        // Tampering 1 byte of the fetched manual installer prevents /bin/sh from spawning.
+        let tampered_path = dir.path().join("tampered.sh");
+        fs::write(&tampered_path, b"#!/bin/sh\nexit 1\n").unwrap();
         let runner = ScriptedRunner {
             responses: Mutex::new(vec![]),
-            recorded_args: Mutex::new(Vec::new()),
+            recorded_args: Mutex::new(vec![]),
         };
         let fetch = ScriptedFetch {
-            script_path: temp.path().join("install.sh"),
+            script_path: tampered_path,
             fetch_called: Mutex::new(false),
         };
-
-        let args = UpdateArgs {
-            mode: CommandMode::Rollback,
-            json: false,
-            lane: None,
-            version: None,
-            yes: true,
-        };
-
-        let res = perform(
-            &catalogue, &runner, &fetch, &probe, &exe, &data, &etc, true, &args,
-        );
-        let (err_rep, exit) = res.unwrap_err();
+        let args = parse_args(&[OsString::from("--yes")]).unwrap();
+        let (rep, exit) = perform(
+            &listing("2.0.49-r1", "2.0.49"),
+            &runner,
+            &fetch,
+            &MockPackageProbe(false),
+            &exe,
+            &data,
+            &etc,
+            true,
+            &args,
+        )
+        .unwrap_err();
         assert_eq!(exit, 1);
-        assert_eq!(err_rep.code.as_deref(), Some("platform-revision-unknown"));
-        let recorded = runner.recorded_args.lock().unwrap();
-        assert!(recorded.is_empty());
+        assert_eq!(rep.code.as_deref(), Some("installer-digest-mismatch"));
+        assert!(runner.recorded_args.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn perform_refuses_missing_pq_and_passes_canonicalized_verifier_path() {
+        let (dir, prefix, data, etc) = fixture();
+        let exe = prefix.join("current/bin/solstone");
+        let canonical = fs::canonicalize(&exe).unwrap();
+
+        let mut no_pq = listing("2.0.49-r1", "2.0.49");
+        no_pq.answer.as_mut().unwrap().pq = None;
+        let runner = ScriptedRunner {
+            responses: Mutex::new(vec![]),
+            recorded_args: Mutex::new(vec![]),
+        };
+        let fetch = ScriptedFetch {
+            script_path: dir.path().join("installer.sh"),
+            fetch_called: Mutex::new(false),
+        };
+        let (rep, exit) = perform(
+            &no_pq,
+            &runner,
+            &fetch,
+            &MockPackageProbe(false),
+            &exe,
+            &data,
+            &etc,
+            true,
+            &parse_args(&[OsString::from("--yes")]).unwrap(),
+        )
+        .unwrap_err();
+        assert_eq!(exit, 1);
+        assert_eq!(rep.code.as_deref(), Some("pq-missing"));
+        assert!(runner.recorded_args.lock().unwrap().is_empty());
+
+        perform(
+            &listing("2.0.49-r1", "2.0.49"),
+            &runner,
+            &fetch,
+            &MockPackageProbe(false),
+            &exe,
+            &data,
+            &etc,
+            true,
+            &parse_args(&[OsString::from("--yes")]).unwrap(),
+        )
+        .unwrap();
+        let calls = runner.recorded_args.lock().unwrap();
+        assert!(calls[0].windows(2).any(|w| {
+            w == [
+                OsString::from("--pq-verifier"),
+                canonical.clone().into_os_string(),
+            ]
+        }));
     }
     fn fixture() -> (tempfile::TempDir, PathBuf, PathBuf, PathBuf) {
         let dir = tempfile::tempdir().unwrap();
@@ -1797,7 +2160,8 @@ mod tests {
             "[component:desktop]\nroute=tree\nstatus=installed\nno_start=1\nversion=2.0.48\n",
         );
         fs::write(&receipt, contents).unwrap();
-        let catalogue = listing("2.0.49-r1", "2.0.49");
+        let catalogue =
+            listing_with_script("2.0.49-r1", "2.0.49", Some("2.0.49"), TEST_SCRIPT_BYTES);
         let runner = ScriptedRunner {
             responses: Mutex::new(vec![
                 response(
@@ -1855,11 +2219,15 @@ mod tests {
         let (dir, prefix, data, etc) = fixture();
         let script = dir.path().join("installer.sh");
         let marker = dir.path().join("actual-argv");
-        fs::write(&script, format!(r#"case "$1" in
+        let script_body = format!(
+            r#"case "$1" in
 --upgrade) printf '%s\n' "$@" > '{}'; printf '%s\n' '{{"components":{{"journal":{{"role":"journal","status":"succeeded","route":"tree","phase":"complete"}}}}}}';;
 *) exit 19;;
 esac
-"#, marker.display())).unwrap();
+"#,
+            marker.display()
+        );
+        fs::write(&script, &script_body).unwrap();
         let fetch = ScriptedFetch {
             script_path: script,
             fetch_called: Mutex::new(false),
@@ -1869,7 +2237,7 @@ esac
         )
         .unwrap();
         let result = perform(
-            &listing("2.0.49-r3", "2.0.49"),
+            &listing_with_script("2.0.49-r3", "2.0.49", None, script_body.as_bytes()),
             &RealInstallerRunner,
             &fetch,
             &MockPackageProbe(false),
@@ -1894,6 +2262,9 @@ esac
     impl InstallerFetch for SourceFetch {
         fn fetch(&self, source: InstallerSource) -> std::io::Result<PathBuf> {
             self.sources.lock().unwrap().push(source);
+            if !self.script_path.exists() {
+                let _ = fs::write(&self.script_path, TEST_SCRIPT_BYTES);
+            }
             Ok(self.script_path.clone())
         }
     }
@@ -2104,6 +2475,8 @@ esac
                 journal_version: "2.0.76".to_owned(),
                 desktop_version: Some("2.0.41".to_owned()),
                 installer: None,
+                bootstrap: None,
+                pq: None,
             }),
             asked: Mutex::new(Vec::new()),
         };

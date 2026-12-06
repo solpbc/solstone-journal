@@ -50,6 +50,10 @@
 #   runtime-library-missing
 #   libc-undetermined
 #   standalone-retired
+#   downgrade-refused
+#   pq-invalid-args
+#   pq-verifier-missing
+#   pq-verification-failed
 
 set -eu
 
@@ -71,7 +75,7 @@ SUPPORTED_STATE_READER_MIN=1.0.0
 # BOOTSTRAP_REVISION of the installer live at https://solstone.app/install.sh
 # at promotion time (solstone-core-distribution's inspect.rs::MIN_BOOTSTRAP_REVISION
 # mirrors this floor).
-BOOTSTRAP_REVISION=4
+BOOTSTRAP_REVISION=5
 BOOTSTRAP_CONTRACT_VERSION=2
 # Read by the platform installer before delegating a skipped tree recovery.
 # shellcheck disable=SC2034
@@ -121,12 +125,21 @@ NO_PATH=0
 ROLE=journal
 ROLE_EXPLICIT=0
 NO_START=0
+PQ_VERIFIER=
+PQ_TRUST=
+PQ_OFFER=
+PQ_STATE_DIR=
+PQ_REQUIRED=0
+MINISIGN_MODE=cli
 INSTALLED_LANE=
+INSTALLED_ORIGIN=
+INSTALLED_BOOTSTRAP_REV=0
 INSTALLED_ROLE=journal
 INSTALLED_JOURNAL_STATE=unknown
 INSTALLED_SERVICE_POLICY=start
 INSTALLED_SETUP_STATUS=pending
 INSTALLED_SIGNATURE=unknown
+INSTALLED_PQ_VERIFIED=unknown
 INSTALLED_STATE_READER_MIN=
 INSTALLED_STATE_READER_MAX=
 RELEASE_STATE_READER_MIN=
@@ -310,6 +323,46 @@ parse_args() {
 			NO_START=1
 			shift
 			;;
+		--pq-verifier)
+			[ "$#" -ge 2 ] || refuse pq-invalid-args "--pq-verifier requires a value"
+			PQ_VERIFIER=$2
+			shift 2
+			;;
+		--pq-verifier=*)
+			PQ_VERIFIER=${1#--pq-verifier=}
+			[ -n "$PQ_VERIFIER" ] || refuse pq-invalid-args "--pq-verifier requires a value"
+			shift
+			;;
+		--pq-trust)
+			[ "$#" -ge 2 ] || refuse pq-invalid-args "--pq-trust requires a value"
+			PQ_TRUST=$2
+			shift 2
+			;;
+		--pq-trust=*)
+			PQ_TRUST=${1#--pq-trust=}
+			[ -n "$PQ_TRUST" ] || refuse pq-invalid-args "--pq-trust requires a value"
+			shift
+			;;
+		--pq-offer)
+			[ "$#" -ge 2 ] || refuse pq-invalid-args "--pq-offer requires a value"
+			PQ_OFFER=$2
+			shift 2
+			;;
+		--pq-offer=*)
+			PQ_OFFER=${1#--pq-offer=}
+			[ -n "$PQ_OFFER" ] || refuse pq-invalid-args "--pq-offer requires a value"
+			shift
+			;;
+		--pq-state-dir)
+			[ "$#" -ge 2 ] || refuse pq-invalid-args "--pq-state-dir requires a value"
+			PQ_STATE_DIR=$2
+			shift 2
+			;;
+		--pq-state-dir=*)
+			PQ_STATE_DIR=${1#--pq-state-dir=}
+			[ -n "$PQ_STATE_DIR" ] || refuse pq-invalid-args "--pq-state-dir requires a value"
+			shift
+			;;
 		--help | -h)
 			usage
 			exit 0
@@ -343,6 +396,11 @@ parse_args() {
 	fi
 	if [ -z "$ORIGIN" ]; then
 		ORIGIN=https://${ORIGIN_HOST}
+	fi
+	if [ -n "$PQ_VERIFIER" ] || [ -n "$PQ_TRUST" ] || [ -n "$PQ_OFFER" ] || [ -n "$PQ_STATE_DIR" ]; then
+		[ -n "$PQ_VERIFIER" ] && [ -n "$PQ_TRUST" ] && [ -n "$PQ_OFFER" ] \
+			|| refuse pq-invalid-args "--pq-verifier, --pq-trust, and --pq-offer must all be supplied together"
+		PQ_REQUIRED=1
 	fi
 }
 
@@ -433,12 +491,16 @@ route_lock_owner_is_stale() {
 	return 0
 }
 
-origin_host() {
+origin_authority() {
 	_url=$1
 	_rest=${_url#*://}
-	_host=${_rest%%/*}
-	_host=${_host%%@*}
-	printf '%s' "${_host%%:*}"
+	_auth=${_rest%%/*}
+	printf '%s' "${_auth%%@*}"
+}
+
+origin_host() {
+	_auth=$(origin_authority "$1")
+	printf '%s' "${_auth%%:*}"
 }
 
 origin_scheme() {
@@ -449,6 +511,7 @@ origin_scheme() {
 check_origin_url() {
 	_url=$1
 	case $_url in
+	*\?*) refuse origin-refused "query string" ;;
 	*://*@*) refuse origin-refused "userinfo" ;;
 	esac
 	_scheme=$(origin_scheme "$_url")
@@ -458,6 +521,220 @@ check_origin_url() {
 	http://127.0.0.1 | https://127.0.0.1) return 0 ;;
 	*) refuse origin-refused "${_scheme}://${_host}" ;;
 	esac
+}
+
+canonicalize_path() {
+	_target=$1
+	if command -v readlink >/dev/null 2>&1 && _resolved=$(readlink -f -- "$_target" 2>/dev/null) && [ -n "$_resolved" ]; then
+		printf '%s' "$_resolved"
+		return 0
+	fi
+	if command -v realpath >/dev/null 2>&1 && _resolved=$(realpath -- "$_target" 2>/dev/null) && [ -n "$_resolved" ]; then
+		printf '%s' "$_resolved"
+		return 0
+	fi
+	_cp_dir=$(dirname -- "$_target")
+	_cp_base=$(basename -- "$_target")
+	_cp_pdir=$(CDPATH='' cd -P -- "$_cp_dir" 2>/dev/null && pwd -P) || return 1
+	printf '%s/%s' "$_cp_pdir" "$_cp_base"
+}
+
+owner_auth_data_dir() {
+	case ${XDG_DATA_HOME:-} in
+	/) printf '/solstone' ;;
+	/*) printf '%s/solstone' "${XDG_DATA_HOME%/}" ;;
+	*)
+		case ${HOME:-} in
+		/) printf '/.local/share/solstone' ;;
+		/*) printf '%s/.local/share/solstone' "${HOME%/}" ;;
+		*) printf '' ;;
+		esac
+		;;
+	esac
+}
+
+# Return 0 if binary supports --verify-target (bridge), 1 if it emits the exact
+# pre-bridge unrecognized-flag usage error (exit 64), or 2 for any other outcome
+# (unreadable, crashed, wrong exit code, unexpected output -> fail closed).
+pq_probe_verifier_capability() {
+	_pv_bin=$1
+	_pv_rc=0
+	_pv_out=$(LC_ALL=C LANG=C SOL_SUPERVISOR_SPAWNED=1 "$_pv_bin" update --verify-target 2>&1) || _pv_rc=$?
+	if [ "$_pv_rc" -eq 2 ]; then
+		case $_pv_out in
+		*"--verify-target --trust"*) return 0 ;;
+		esac
+	fi
+	if [ "$_pv_rc" -eq 64 ]; then
+		case $_pv_out in
+		*"unrecognized flag: --verify-target"*) return 1 ;;
+		esac
+	fi
+	return 2
+}
+
+prepare_pq_context() {
+	_data_dir=$(owner_auth_data_dir)
+	if [ "$PQ_REQUIRED" -eq 0 ] && [ "$ROUTE" = tree ]; then
+		_pq_hard=0
+		_pq_soft=0
+		if [ "$INSTALLED_PQ_VERIFIED" = verified ]; then
+			_pq_hard=1
+		elif [ -n "$_data_dir" ] && { [ -e "$_data_dir/update-auth/state.json" ] || [ -L "$_data_dir/update-auth/state.json" ]; }; then
+			_pq_hard=1
+		fi
+		case $INSTALLED_BOOTSTRAP_REV in
+		'' | *[!0-9]*) _boot_num=0 ;;
+		*) _boot_num=$INSTALLED_BOOTSTRAP_REV ;;
+		esac
+		if [ "$_boot_num" -ge 5 ]; then
+			_pq_soft=1
+		fi
+		if [ "$_pq_hard" -eq 1 ]; then
+			PQ_REQUIRED=1
+		elif [ "$_pq_soft" -eq 1 ]; then
+			# A pre-deployed revision-5 script can install a pre-bridge binary
+			# that lacks --verify-target. Only engage PQ on a soft receipt
+			# signal when the installed binary supports it; hard triggers
+			# (pq_verification=verified or update-auth/state.json) never degrade.
+			_candidate="$PREFIX/current/bin/solstone"
+			_canon_verifier=$(canonicalize_path "$_candidate") \
+				|| refuse pq-verifier-missing "installed verifier missing at $_candidate"
+			[ -f "$_canon_verifier" ] && [ -x "$_canon_verifier" ] \
+				|| refuse pq-verifier-missing "installed verifier is not executable: $_candidate"
+			_pv_cap=0
+			pq_probe_verifier_capability "$_canon_verifier" || _pv_cap=$?
+			case $_pv_cap in
+			0) PQ_REQUIRED=1 ;;
+			1) return 0 ;;
+			*) refuse pq-verification-failed "installed verifier failed capability probe at $_candidate" ;;
+			esac
+		fi
+	fi
+	if [ "$PQ_REQUIRED" -eq 0 ]; then
+		return 0
+	fi
+	_real_arch=$(uname -m | tr '[:upper:]' '[:lower:]')
+	case $_real_arch in
+	x86_64 | amd64) _real_arch=x86_64 ;;
+	aarch64 | arm64) _real_arch=aarch64 ;;
+	*) refuse unsupported-platform "arch=${_real_arch}" ;;
+	esac
+	if [ "${TARGET#linux-}" != "$_real_arch" ]; then
+		refuse pq-invalid-args "target arch ${TARGET#linux-} does not match host ${_real_arch}"
+	fi
+	case ${INSTALLED_ORIGIN:-} in
+	"https://${ORIGIN_HOST}" | "https://${ORIGIN_HOST}"/*)
+		case $ORIGIN in
+		"https://${ORIGIN_HOST}" | "https://${ORIGIN_HOST}"/*) ;;
+		*) refuse origin-refused "cannot switch an existing ${ORIGIN_HOST} installation to ${ORIGIN}" ;;
+		esac
+		;;
+	esac
+	if [ -n "$PQ_VERIFIER" ]; then
+		_canon_verifier=$(canonicalize_path "$PQ_VERIFIER") \
+			|| refuse pq-verifier-missing "cannot resolve --pq-verifier"
+		[ -f "$_canon_verifier" ] && [ -x "$_canon_verifier" ] \
+			|| refuse pq-verifier-missing "verifier is not an executable file: $PQ_VERIFIER"
+		PQ_VERIFIER=$_canon_verifier
+		[ -f "$PQ_TRUST" ] && [ ! -L "$PQ_TRUST" ] \
+			|| refuse pq-verification-failed "trust bundle is not a regular file"
+		[ -f "$PQ_OFFER" ] && [ ! -L "$PQ_OFFER" ] \
+			|| refuse pq-verification-failed "offer is not a regular file"
+		PQ_TRUST=$(canonicalize_path "$PQ_TRUST") \
+			|| refuse pq-verification-failed "cannot resolve --pq-trust"
+		PQ_OFFER=$(canonicalize_path "$PQ_OFFER") \
+			|| refuse pq-verification-failed "cannot resolve --pq-offer"
+		if [ -n "$PQ_STATE_DIR" ]; then
+			[ -d "$PQ_STATE_DIR" ] && [ ! -L "$PQ_STATE_DIR" ] \
+				|| refuse pq-verification-failed "invalid --pq-state-dir"
+			PQ_STATE_DIR=$(canonicalize_path "$PQ_STATE_DIR") \
+				|| refuse pq-verification-failed "cannot resolve --pq-state-dir"
+		fi
+		return 0
+	fi
+	_candidate="$PREFIX/current/bin/solstone"
+	_canon_verifier=$(canonicalize_path "$_candidate") \
+		|| refuse pq-verifier-missing "installed verifier missing at $_candidate"
+	[ -f "$_canon_verifier" ] && [ -x "$_canon_verifier" ] \
+		|| refuse pq-verifier-missing "installed verifier is not executable: $_candidate"
+	PQ_VERIFIER=$_canon_verifier
+	if [ -n "$ARCHIVE" ]; then
+		refuse pq-verification-failed "offline --archive over an installation with ML-DSA-65 verification enabled requires --pq-verifier, --pq-trust, and --pq-offer"
+	fi
+	[ -n "$_data_dir" ] && [ ! -L "$_data_dir" ] \
+		|| refuse pq-verification-failed "invalid owner data directory for trust state"
+	if [ ! -e "$_data_dir" ]; then
+		(umask 077 && mkdir -p -- "$_data_dir") \
+			|| refuse pq-verification-failed "cannot create owner data directory for trust state"
+	fi
+	[ -d "$_data_dir" ] && [ ! -L "$_data_dir" ] && [ ! -L "$_data_dir/update-auth" ] \
+		|| refuse pq-verification-failed "invalid owner data directory for trust state"
+	PQ_STATE_DIR=$(canonicalize_path "$_data_dir") \
+		|| refuse pq-verification-failed "cannot resolve owner data directory for trust state"
+	_pq_origin=${ORIGIN%/}
+	fetch_url "${_pq_origin}/solstone/update-auth/v1/trust.cbor" "$WORK/pq-trust.cbor" pq-verification-failed
+	_trust_size=$(wc -c <"$WORK/pq-trust.cbor" | tr -d ' ')
+	[ "$_trust_size" -le 1048576 ] || refuse pq-verification-failed "trust bundle exceeds 1 MiB"
+	chmod 0600 "$WORK/pq-trust.cbor" 2>/dev/null || true
+	_pq_err="$WORK/pq-verify.err"
+	if ! "$PQ_VERIFIER" update --verify-trust \
+		--trust "$WORK/pq-trust.cbor" \
+		--state-dir "$PQ_STATE_DIR" >/dev/null 2>"$_pq_err"; then
+		_pq_msg=$(tr '\n' ' ' <"$_pq_err" 2>/dev/null || true)
+		refuse pq-verification-failed "trust.cbor: ${_pq_msg}"
+	fi
+	fetch_url "${_pq_origin}/solstone/update-auth/v1/solstone-linux-tree/${LANE}/offer.cose" "$WORK/pq-offer.cose" pq-verification-failed
+	_offer_size=$(wc -c <"$WORK/pq-offer.cose" | tr -d ' ')
+	[ "$_offer_size" -le 131072 ] || refuse pq-verification-failed "offer exceeds 128 KiB"
+	chmod 0600 "$WORK/pq-offer.cose" 2>/dev/null || true
+	PQ_TRUST=$WORK/pq-trust.cbor
+	PQ_OFFER=$WORK/pq-offer.cose
+}
+
+verify_pq_target() {
+	_rel_path=$1
+	_local_file=$2
+	_pq_arch=${TARGET#linux-}
+	_pq_err="$WORK/pq-verify.err"
+	if [ -n "$PQ_STATE_DIR" ]; then
+		if ! "$PQ_VERIFIER" update --verify-target \
+			--trust "$PQ_TRUST" --offer "$PQ_OFFER" \
+			--lane "$LANE" --arch "$_pq_arch" \
+			--path "$_rel_path" --file "$_local_file" \
+			--state-dir "$PQ_STATE_DIR" >/dev/null 2>"$_pq_err"; then
+			_pq_msg=$(tr '\n' ' ' <"$_pq_err" 2>/dev/null || true)
+			refuse pq-verification-failed "${_rel_path}: ${_pq_msg}"
+		fi
+	else
+		if ! "$PQ_VERIFIER" update --verify-target \
+			--trust "$PQ_TRUST" --offer "$PQ_OFFER" \
+			--lane "$LANE" --arch "$_pq_arch" \
+			--path "$_rel_path" --file "$_local_file" \
+			>/dev/null 2>"$_pq_err"; then
+			_pq_msg=$(tr '\n' ' ' <"$_pq_err" 2>/dev/null || true)
+			refuse pq-verification-failed "${_rel_path}: ${_pq_msg}"
+		fi
+	fi
+}
+
+verify_pq_release_set() {
+	[ "$PQ_REQUIRED" -eq 1 ] || return 0
+	_pq_ver=$VERSION
+	if [ -z "$_pq_ver" ]; then
+		_pq_ver=$(awk -F= '$1=="version"{print $2; exit}' "$WORK/tree.release" 2>/dev/null || true)
+	fi
+	case $_pq_ver in
+	'' | *[!0-9.]* | *..* | .* | *.)
+		refuse pq-verification-failed "cannot determine canonical release version for verification"
+		;;
+	esac
+	_pq_prefix="solstone-journal/${LANE}/${_pq_ver}/${PRODUCT}-${_pq_ver}-${TARGET}"
+	verify_pq_target "${_pq_prefix}.manifest.json" "$WORK/tree.manifest.json"
+	verify_pq_target "${_pq_prefix}.manifest.json.minisig" "$WORK/tree.manifest.json.minisig"
+	verify_pq_target "${_pq_prefix}.release" "$WORK/tree.release"
+	verify_pq_target "${_pq_prefix}.sha256" "$WORK/tree.sha256"
+	verify_pq_target "${_pq_prefix}.tar.gz" "$WORK/tree.tar.gz"
 }
 
 hex_len() {
@@ -621,10 +898,19 @@ verify_signed_release_set() {
 	if [ ! -f "$_signature" ] || [ -L "$_signature" ]; then
 		refuse signature-invalid "signature missing or not a regular file"
 	fi
-	_pin=$WORK/solstone-journal-release.pub
-	printf '%s\n%s\n' "untrusted comment: minisign public key ${MINISIGN_KEY_ID}" "$MINISIGN_PUBLIC_KEY" >"$_pin"
-	if ! "$MINISIGN" -Vm "$_manifest" -x "$_signature" -p "$_pin" >/dev/null 2>&1; then
-		refuse signature-invalid "manifest signature"
+	if [ "$MINISIGN_MODE" = builtin ]; then
+		if ! "$PQ_VERIFIER" update --verify-minisig \
+			--pubkey "$MINISIGN_PUBLIC_KEY" \
+			--file "$_manifest" \
+			--sig "$_signature" >/dev/null 2>&1; then
+			refuse signature-invalid "manifest signature"
+		fi
+	else
+		_pin=$WORK/solstone-journal-release.pub
+		printf '%s\n%s\n' "untrusted comment: minisign public key ${MINISIGN_KEY_ID}" "$MINISIGN_PUBLIC_KEY" >"$_pin"
+		if ! "$MINISIGN" -Vm "$_manifest" -x "$_signature" -p "$_pin" >/dev/null 2>&1; then
+			refuse signature-invalid "manifest signature"
+		fi
 	fi
 	for _member in "$_archive_name:$WORK/tree.tar.gz" "$_sha_name:$WORK/tree.sha256" "$_release_name:$WORK/tree.release"; do
 		_name=${_member%%:*}
@@ -676,14 +962,21 @@ fetch_url() {
 			_hops=$((_hops + 1))
 			[ "$_hops" -le "$MAX_HOPS" ] || refuse "$_on_fail" "too many redirects"
 			case $_location in
-			http://* | https://*) _current=$_location ;;
+			*\?*) refuse origin-refused "redirect with query string" ;;
+			http://* | https://*) _next=$_location ;;
 			/*)
 				_scheme=$(origin_scheme "$_current")
-				_host=$(origin_host "$_current")
-				_current=${_scheme}://${_host}${_location}
+				_auth=$(origin_authority "$_current")
+				_next=${_scheme}://${_auth}${_location}
 				;;
 			*) refuse "$_on_fail" "relative redirect" ;;
 			esac
+			check_origin_url "$_next"
+			[ "$(origin_scheme "$_next")" = "$(origin_scheme "$_current")" ] \
+				|| refuse origin-refused "redirect scheme change"
+			[ "$(origin_authority "$_next")" = "$(origin_authority "$_current")" ] \
+				|| refuse origin-refused "redirect authority change"
+			_current=$_next
 			;;
 		*)
 			refuse "$_on_fail" "http ${_code}"
@@ -1117,7 +1410,9 @@ positive_tree_release() {
 	INSTALLED_DEST=$_dest
 	INSTALLED_EPOCH=$RELEASE_EPOCH
 	INSTALLED_RETENTION_WINDOW=$RELEASE_RETENTION_WINDOW
+	# shellcheck disable=SC2034
 	INSTALLED_STATE_READER_MIN=$RELEASE_STATE_READER_MIN
+	# shellcheck disable=SC2034
 	INSTALLED_STATE_READER_MAX=$RELEASE_STATE_READER_MAX
 	return 0
 }
@@ -1168,32 +1463,6 @@ validate_installed_destination() {
 		|| refuse digest-mismatch "installed destination provenance"
 	[ "$(cat "$_dest/.release")" = "$_release_text" ] \
 		|| refuse release-invalid "installed destination provenance"
-}
-
-within_retention_window() {
-	_target=$1
-	_current=$2
-	_window=$3
-	[ "$_target" = "$_current" ] && return 0
-	_kept=1
-	_oldifs=$IFS
-	IFS='
-'
-	# shellcheck disable=SC2045
-	for _candidate in $(ls -1dt -- "$PREFIX"/versions/* 2>/dev/null); do
-		[ "$_candidate" = "$_current" ] && continue
-		_kept=$((_kept + 1))
-		if [ "$_candidate" = "$_target" ] && [ "$_kept" -le "$_window" ]; then
-			IFS=$_oldifs
-			return 0
-		fi
-		if [ "$_kept" -ge "$_window" ]; then
-			IFS=$_oldifs
-			return 1
-		fi
-	done
-	IFS=$_oldifs
-	return 1
 }
 
 validate_prunable_version_dir() {
@@ -1387,6 +1656,8 @@ read_receipt() {
 	[ "$_size" -le 4096 ] || refuse receipt-invalid "exceeds 4096 bytes"
 	RECEIPT_SCHEMA=
 	RECEIPT_LANE=
+	RECEIPT_ORIGIN=
+	RECEIPT_BOOTSTRAP_REV=0
 	RECEIPT_ROUTE=
 	RECEIPT_ROLE=
 	RECEIPT_JOURNAL_STATE=
@@ -1394,6 +1665,7 @@ read_receipt() {
 	RECEIPT_SETUP_STATUS=
 	RECEIPT_HAS_ROLE=0
 	RECEIPT_SIGNATURE=unknown
+	RECEIPT_PQ_VERIFIED=unknown
 
 	_seen_schema=0
 	_seen_version=0
@@ -1404,6 +1676,7 @@ read_receipt() {
 	_seen_bootstrap_rev=0
 	_seen_route=0
 	_seen_sig=0
+	_seen_pq_verif=0
 	_seen_role=0
 	_seen_journal_state=0
 	_seen_service_policy=0
@@ -1433,6 +1706,7 @@ read_receipt() {
 			;;
 		origin)
 			[ "$_seen_origin" -eq 0 ] || refuse receipt-invalid "duplicate origin"
+			RECEIPT_ORIGIN=$_value
 			_seen_origin=1
 			;;
 		architecture)
@@ -1445,6 +1719,7 @@ read_receipt() {
 			;;
 		bootstrap_revision)
 			[ "$_seen_bootstrap_rev" -eq 0 ] || refuse receipt-invalid "duplicate bootstrap_revision"
+			RECEIPT_BOOTSTRAP_REV=$_value
 			_seen_bootstrap_rev=1
 			;;
 		route)
@@ -1456,6 +1731,11 @@ read_receipt() {
 			[ "$_seen_sig" -eq 0 ] || refuse receipt-invalid "duplicate signature_verification"
 			RECEIPT_SIGNATURE=$_value
 			_seen_sig=1
+			;;
+		pq_verification)
+			[ "$_seen_pq_verif" -eq 0 ] || refuse receipt-invalid "duplicate pq_verification"
+			RECEIPT_PQ_VERIFIED=$_value
+			_seen_pq_verif=1
 			;;
 		role)
 			[ "$_seen_role" -eq 0 ] || refuse receipt-invalid "duplicate role"
@@ -1536,12 +1816,19 @@ read_receipt() {
 		;;
 	esac
 
+	if [ "$_seen_pq_verif" -eq 1 ] && [ "$RECEIPT_PQ_VERIFIED" != verified ]; then
+		refuse receipt-invalid "pq_verification=${RECEIPT_PQ_VERIFIED}"
+	fi
+
 	INSTALLED_LANE=$RECEIPT_LANE
+	INSTALLED_ORIGIN=$RECEIPT_ORIGIN
+	INSTALLED_BOOTSTRAP_REV=$RECEIPT_BOOTSTRAP_REV
 	INSTALLED_ROLE=$RECEIPT_ROLE
 	INSTALLED_JOURNAL_STATE=$RECEIPT_JOURNAL_STATE
 	INSTALLED_SERVICE_POLICY=$RECEIPT_SERVICE_POLICY
 	INSTALLED_SETUP_STATUS=$RECEIPT_SETUP_STATUS
 	INSTALLED_SIGNATURE=$RECEIPT_SIGNATURE
+	INSTALLED_PQ_VERIFIED=$RECEIPT_PQ_VERIFIED
 }
 
 # A first install that stops before it publishes `current` (Ctrl-C, a closed
@@ -1679,6 +1966,9 @@ stage_receipt() {
 		printf 'bootstrap_revision=%s\n' "$BOOTSTRAP_REVISION"
 		printf 'route=tree\n'
 		printf 'signature_verification=verified\n'
+		if [ "$PQ_REQUIRED" -eq 1 ]; then
+			printf 'pq_verification=verified\n'
+		fi
 		printf 'role=%s\n' "$_role"
 		printf 'journal_state=%s\n' "$_journal_state"
 		printf 'service_policy=%s\n' "$_service_policy"
@@ -1713,6 +2003,10 @@ record_reverified_install() {
 		"$PREFIX/install-receipt" >"$RECEIPT_PARTIAL" \
 		&& grep -Fqx 'signature_verification=verified' "$RECEIPT_PARTIAL" \
 		|| refuse receipt-invalid "could not stage reverified receipt"
+	if [ "$PQ_REQUIRED" -eq 1 ] && ! grep -Fqx 'pq_verification=verified' "$RECEIPT_PARTIAL"; then
+		printf 'pq_verification=verified\n' >>"$RECEIPT_PARTIAL" \
+			|| refuse receipt-invalid "could not stage reverified receipt"
+	fi
 	publish_receipt "$PREFIX"
 }
 
@@ -1910,6 +2204,7 @@ main() {
 			&& [ "$ORIGIN_EXPLICIT" -eq 0 ] \
 			&& [ "$NO_PATH" -eq 0 ] && [ "$ROLE_EXPLICIT" -eq 0 ] \
 			&& [ "$NO_START" -eq 0 ] \
+			&& [ "$PQ_REQUIRED" -eq 0 ] \
 			|| refuse prune-unsafe "--prune must be used by itself (plus --prefix if needed)"
 		prune_versions
 		exit 0
@@ -1928,8 +2223,21 @@ if [ -z "$ARCHIVE" ]; then
 	fi
 	_verifier_mode=online
 fi
-select_minisign "${TARGET#linux-}" "$WORK" "$_verifier_mode" \
-	|| refuse verifier-missing "minisign is required to verify this release. To fix: $(install_hint minisign "${SOLSTONE_OS_RELEASE:-/etc/os-release}"), then retry."
+prepare_pq_context
+if [ "$PQ_REQUIRED" -eq 1 ]; then
+	# When minisign is absent on PATH during a bridge update, delegate native
+	# signature verification to the already-installed static verifier instead of
+	# downloading a helper from solstone.app/install-tools.
+	if MINISIGN=$(command -v minisign 2>/dev/null) && [ -x "$MINISIGN" ]; then
+		MINISIGN_MODE=cli
+	else
+		MINISIGN_MODE=builtin
+	fi
+else
+	MINISIGN_MODE=cli
+	select_minisign "${TARGET#linux-}" "$WORK" "$_verifier_mode" \
+		|| refuse verifier-missing "minisign is required to verify this release. To fix: $(install_hint minisign "${SOLSTONE_OS_RELEASE:-/etc/os-release}"), then retry."
+fi
 
 if [ -n "$ARCHIVE" ]; then
 	[ -f "$ARCHIVE" ] || refuse digest-mismatch "archive missing"
@@ -1976,6 +2284,8 @@ else
 	fetch_url "${_object_base}/${_base}.manifest.json.minisig" "$WORK/tree.manifest.json.minisig"
 fi
 
+verify_pq_release_set
+
 verify_signed_release_set \
 	"$WORK/tree.manifest.json" \
 	"$WORK/tree.manifest.json.minisig" \
@@ -2009,7 +2319,7 @@ CURRENT=$PREFIX/current
 if [ -e "$DEST" ] || [ -L "$DEST" ]; then
 	validate_installed_destination "$DEST" "$ACTUAL" "$RELEASE_TEXT"
 	check_existing_destination_marker "$DEST"
-	if [ "$INSTALLED_SIGNATURE" = skipped ] || [ "$DEST" != "${INSTALLED_DEST:-}" ]; then
+	if [ "$PQ_REQUIRED" -eq 1 ] || [ "$INSTALLED_SIGNATURE" = skipped ] || [ "$DEST" != "${INSTALLED_DEST:-}" ]; then
 		# Authenticate a retained tree before its launchers can run.
 		_checked_tree="$WORK/reverify"
 		mkdir "$_checked_tree"
@@ -2038,23 +2348,7 @@ if [ "$ROUTE" = tree ] && [ "$VERSION" != "$INSTALLED_VERSION" ]; then
 	fi
 fi
 if [ "$DOWNGRADE" -eq 1 ]; then
-	[ "$INSTALLED_JOURNAL_STATE" = present ] \
-		|| refuse compatibility-unknown "cannot downgrade when journal state is unknown"
-	if [ -n "$INSTALLED_STATE_READER_MIN" ] && [ -n "$INSTALLED_STATE_READER_MAX" ]; then
-		if version_is_older "$VERSION" "$INSTALLED_STATE_READER_MIN" || version_is_older "$INSTALLED_STATE_READER_MAX" "$VERSION"; then
-			refuse compatibility-unknown "target version ${VERSION} is outside state reader range [${INSTALLED_STATE_READER_MIN}, ${INSTALLED_STATE_READER_MAX}]"
-		fi
-	fi
-	[ "$INSTALLED_EPOCH" = "$SUPPORTED_UPGRADE_EPOCH" ] \
-		&& [ "$RELEASE_EPOCH" = "$INSTALLED_EPOCH" ] \
-		|| refuse downgrade-epoch "install the current version or another ${SUPPORTED_UPGRADE_EPOCH} release"
-	[ "$INSTALLED_RETENTION_WINDOW" = "$SUPPORTED_RETENTION_WINDOW" ] \
-		&& [ "$RELEASE_RETENTION_WINDOW" = "$SUPPORTED_RETENTION_WINDOW" ] \
-		|| refuse retention-policy-unsupported "install the current version"
-	[ -d "$DEST" ] && [ ! -L "$DEST" ] \
-		|| refuse downgrade-window "that build is not retained; reinstall the current version"
-	within_retention_window "$DEST" "$INSTALLED_DEST" "$SUPPORTED_RETENTION_WINDOW" \
-		|| refuse downgrade-window "that build is outside the three-directory window; reinstall the current version"
+	refuse downgrade-refused "downgrades and rollbacks are not supported; updates move forward only (${VERSION} < ${INSTALLED_VERSION})"
 fi
 
 # A version directory is named `${VERSION}-${DIGEST12}`, so it is already

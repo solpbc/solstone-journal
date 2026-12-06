@@ -19,6 +19,7 @@ full-tests = []
 update-test-origin = []
 
 [dependencies]
+aws-lc-rs.workspace = true
 solstone-core-https.workspace = true
 solstone-core-cli-copy.workspace = true
 solstone-core-window-catalog.workspace = true

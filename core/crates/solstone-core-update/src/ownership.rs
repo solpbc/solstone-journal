@@ -1328,7 +1328,7 @@ fn classify_native_tree(
         });
     }
 
-    if receipt.get("origin").map(String::as_str) != Some(crate::fetch::UPDATE_ORIGIN) {
+    if receipt.get("origin").map(String::as_str) != Some(crate::fetch::update_origin().0.as_str()) {
         return None;
     }
     let lane = receipt.get("lane")?.clone();

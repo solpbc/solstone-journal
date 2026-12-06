@@ -363,6 +363,10 @@ fancy-regex = "0.19.0"
 # always passes Some(password) into rust-minisign, so that prompt path is
 # unreachable.
 minisign = "0.9.1"
+# Exact lock pin already in the workspace graph via rustls (aws_lc_rs feature).
+# Exposes FIPS 204 ML-DSA-65 verification for signed update authorization without
+# adding any crate to Cargo.lock.
+aws-lc-rs = { version = "=1.19.0", default-features = false, features = ["alloc", "aws-lc-sys"] }
 # Native `journal top` terminal adapter. Exact pin so the lock cannot drift onto a
 # newer command/event surface. `events` is poll/read; `windows` is cfg(windows)
 # graph resolution only — solstone-core-top adds no Windows backend. Default

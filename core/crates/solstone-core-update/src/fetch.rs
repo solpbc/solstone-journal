@@ -64,9 +64,65 @@ impl InstallerSource {
     }
 }
 
+/// Structured failure from an update origin GET so callers can distinguish
+/// genuine transport outage (`Offline`) from HTTP status refusals (`HttpStatus`,
+/// such as HTTP 404 when a required authorization artifact is absent) and
+/// confinement/size violations (`Invalid`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum FetchError {
+    /// Transport could not connect, resolve, or finish reading the response.
+    Offline(String),
+    /// The origin answered with a non-200 HTTP status.
+    HttpStatus(u16),
+    /// The URL, redirect, or response violated confinement or size limits.
+    Invalid(String),
+}
+
+impl FetchError {
+    fn into_io(self) -> std::io::Error {
+        match self {
+            Self::Offline(msg) => std::io::Error::new(std::io::ErrorKind::ConnectionRefused, msg),
+            Self::HttpStatus(code) => {
+                std::io::Error::other(format!("download failed with status {code}"))
+            }
+            Self::Invalid(msg) => std::io::Error::new(std::io::ErrorKind::InvalidData, msg),
+        }
+    }
+}
+
 pub trait InstallerFetch: Send + Sync {
     fn fetch(&self, source: InstallerSource) -> std::io::Result<PathBuf>;
     fn cleanup(&self, _path: &std::path::Path) {}
+    /// Fetch exact bytes for a coordinate-scoped installer copy at `origin_path`
+    /// (relative to the update origin, no leading slash), accepting only bytes
+    /// matching `(expected_length, expected_sha256)`.
+    fn fetch_verified_bytes(
+        &self,
+        source: InstallerSource,
+        _origin_path: &str,
+        expected_length: u64,
+        expected_sha256: &str,
+    ) -> Result<Vec<u8>, CopyFetchError> {
+        if expected_length > MAX_SCRIPT_SIZE {
+            return Err(CopyFetchError::DigestMismatch);
+        }
+        let path = self.fetch(source).map_err(|err| {
+            if err.kind() == std::io::ErrorKind::ConnectionRefused {
+                CopyFetchError::Offline
+            } else {
+                CopyFetchError::Unavailable
+            }
+        })?;
+        let read_res = fs::read(&path);
+        self.cleanup(&path);
+        let bytes = read_res.map_err(|_| CopyFetchError::Unavailable)?;
+        if bytes.len() as u64 != expected_length
+            || crate::auth::hex(&crate::auth::sha256(&bytes)) != expected_sha256
+        {
+            return Err(CopyFetchError::DigestMismatch);
+        }
+        Ok(bytes)
+    }
 }
 
 pub struct RealInstallerFetch;
@@ -77,6 +133,24 @@ impl InstallerFetch for RealInstallerFetch {
     }
     fn fetch(&self, source: InstallerSource) -> std::io::Result<PathBuf> {
         download_installer(source.url(), source.host())
+    }
+    fn fetch_verified_bytes(
+        &self,
+        _source: InstallerSource,
+        origin_path: &str,
+        expected_length: u64,
+        expected_sha256: &str,
+    ) -> Result<Vec<u8>, CopyFetchError> {
+        if origin_path.starts_with('/') || origin_path.contains('?') {
+            return Err(CopyFetchError::Unavailable);
+        }
+        let (origin, host) = update_origin();
+        download_verified_target_bytes(
+            &format!("{origin}/{origin_path}"),
+            host,
+            expected_length,
+            expected_sha256,
+        )
     }
 }
 
@@ -97,11 +171,16 @@ impl AbsoluteUrl {
     }
 }
 
-fn parse_absolute_url(url: &str) -> std::io::Result<AbsoluteUrl> {
+fn parse_absolute_url(url: &str) -> Result<AbsoluteUrl, FetchError> {
     let url = url.split('#').next().unwrap_or_default();
-    let (scheme, rest) = url.split_once("://").ok_or_else(|| {
-        std::io::Error::new(std::io::ErrorKind::InvalidInput, "URL must be absolute")
-    })?;
+    if url.contains('?') {
+        return Err(FetchError::Invalid(
+            "query strings are not permitted in update URLs".to_owned(),
+        ));
+    }
+    let (scheme, rest) = url
+        .split_once("://")
+        .ok_or_else(|| FetchError::Invalid("URL must be absolute".to_owned()))?;
 
     let scheme = scheme.to_ascii_lowercase();
     #[cfg(feature = "update-test-origin")]
@@ -110,18 +189,14 @@ fn parse_absolute_url(url: &str) -> std::io::Result<AbsoluteUrl> {
     #[cfg(not(feature = "update-test-origin"))]
     let scheme_allowed = scheme == "https";
     if !scheme_allowed {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "URL scheme must be https",
-        ));
+        return Err(FetchError::Invalid("URL scheme must be https".to_owned()));
     }
 
-    let authority_end = rest.find(['/', '?']).unwrap_or(rest.len());
+    let authority_end = rest.find('/').unwrap_or(rest.len());
     let authority = &rest[..authority_end];
     if authority.contains('@') {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "userinfo is not permitted in URL",
+        return Err(FetchError::Invalid(
+            "userinfo is not permitted in URL".to_owned(),
         ));
     }
 
@@ -132,15 +207,11 @@ fn parse_absolute_url(url: &str) -> std::io::Result<AbsoluteUrl> {
     };
 
     if host.is_empty() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "URL host cannot be empty",
-        ));
+        return Err(FetchError::Invalid("URL host cannot be empty".to_owned()));
     }
 
     let path_and_query = match &rest[authority_end..] {
         "" => "/".to_owned(),
-        query if query.starts_with('?') => format!("/{query}"),
         path => path.to_owned(),
     };
 
@@ -156,24 +227,41 @@ fn resolve_redirect(
     current: &AbsoluteUrl,
     location: &str,
     expected_host: &str,
-) -> std::io::Result<AbsoluteUrl> {
+) -> Result<AbsoluteUrl, FetchError> {
     let location = location.split('#').next().unwrap_or_default();
     if location.is_empty() {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            "redirect Location header is empty",
+        return Err(FetchError::Invalid(
+            "redirect Location header is empty".to_owned(),
+        ));
+    }
+    if location.contains('?') {
+        return Err(FetchError::Invalid(
+            "redirect with query string is refused".to_owned(),
         ));
     }
 
-    let resolved = if location.starts_with("https://") {
+    let lower = location.to_ascii_lowercase();
+    let resolved = if lower.starts_with("https://") {
         parse_absolute_url(location)?
-    } else if location.starts_with("http://") {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidInput,
-            "redirect to insecure http is refused",
-        ));
+    } else if lower.starts_with("http://") {
+        #[cfg(feature = "update-test-origin")]
+        {
+            if current.scheme == "http" && current.host == "127.0.0.1" {
+                parse_absolute_url(location)?
+            } else {
+                return Err(FetchError::Invalid(
+                    "redirect to insecure http is refused".to_owned(),
+                ));
+            }
+        }
+        #[cfg(not(feature = "update-test-origin"))]
+        {
+            return Err(FetchError::Invalid(
+                "redirect to insecure http is refused".to_owned(),
+            ));
+        }
     } else if location.starts_with("//") {
-        parse_absolute_url(&format!("https:{location}"))?
+        parse_absolute_url(&format!("{}:{location}", current.scheme))?
     } else if location.starts_with('/') {
         AbsoluteUrl {
             scheme: current.scheme.clone(),
@@ -182,7 +270,7 @@ fn resolve_redirect(
             path_and_query: location.to_owned(),
         }
     } else {
-        let base_path = current.path_and_query.split('?').next().unwrap_or("/");
+        let base_path = current.path_and_query.as_str();
         let dir = match base_path.rfind('/') {
             Some(idx) => &base_path[..=idx],
             None => "/",
@@ -195,28 +283,39 @@ fn resolve_redirect(
         }
     };
 
-    if !resolved.host.eq_ignore_ascii_case(expected_host) {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::PermissionDenied,
-            format!("redirect to different host '{}' refused", resolved.host),
+    if resolved.scheme != current.scheme {
+        return Err(FetchError::Invalid(
+            "redirect scheme change is refused".to_owned(),
         ));
+    }
+
+    if !resolved.host.eq_ignore_ascii_case(expected_host) {
+        return Err(FetchError::Invalid(format!(
+            "redirect to different host '{}' refused",
+            resolved.host
+        )));
+    }
+
+    if !resolved.authority.eq_ignore_ascii_case(&current.authority) {
+        return Err(FetchError::Invalid(format!(
+            "redirect to different authority '{}' refused",
+            resolved.authority
+        )));
     }
 
     Ok(resolved)
 }
 
-/// Follow at most [`MAX_REDIRECT_HOPS`] https redirects confined to
-/// `expected_host`, and return the body of the final 200 response.
-fn open_confined(initial_url: &str, expected_host: &str) -> std::io::Result<ureq::Body> {
+/// Follow at most [`MAX_REDIRECT_HOPS`] bare same-origin redirects confined to
+/// `expected_host` and the initial authority (host + port), returning the body
+/// of the final HTTP 200 response or a typed [`FetchError`].
+fn open_confined_checked(initial_url: &str, expected_host: &str) -> Result<ureq::Body, FetchError> {
     let mut current = parse_absolute_url(initial_url)?;
     if !current.host.eq_ignore_ascii_case(expected_host) {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::PermissionDenied,
-            format!(
-                "initial host '{}' does not match expected '{}'",
-                current.host, expected_host
-            ),
-        ));
+        return Err(FetchError::Invalid(format!(
+            "initial host '{}' does not match expected '{}'",
+            current.host, expected_host
+        )));
     }
 
     let agent = solstone_core_https::agent_config()
@@ -230,15 +329,16 @@ fn open_confined(initial_url: &str, expected_host: &str) -> std::io::Result<ureq
     let mut followed_hops = 0_u8;
 
     let response = loop {
-        let resp = agent.get(current.as_str()).call().map_err(|e| {
-            std::io::Error::new(std::io::ErrorKind::ConnectionRefused, e.to_string())
-        })?;
+        let resp = agent
+            .get(current.as_str())
+            .call()
+            .map_err(|e| FetchError::Offline(e.to_string()))?;
 
         let status = resp.status().as_u16();
         if (300..400).contains(&status) {
             if followed_hops >= MAX_REDIRECT_HOPS {
-                return Err(std::io::Error::other(
-                    "download redirect hop limit exceeded",
+                return Err(FetchError::Invalid(
+                    "download redirect hop limit exceeded".to_owned(),
                 ));
             }
 
@@ -247,10 +347,7 @@ fn open_confined(initial_url: &str, expected_host: &str) -> std::io::Result<ureq
                 .get("location")
                 .and_then(|v| v.to_str().ok())
                 .ok_or_else(|| {
-                    std::io::Error::new(
-                        std::io::ErrorKind::InvalidData,
-                        "missing Location header on redirect",
-                    )
+                    FetchError::Invalid("missing Location header on redirect".to_owned())
                 })?;
 
             current = resolve_redirect(&current, loc, expected_host)?;
@@ -259,14 +356,16 @@ fn open_confined(initial_url: &str, expected_host: &str) -> std::io::Result<ureq
         }
 
         if status != 200 {
-            return Err(std::io::Error::other(format!(
-                "download failed with status {status}"
-            )));
+            return Err(FetchError::HttpStatus(status));
         }
 
         break resp;
     };
     Ok(response.into_body())
+}
+
+fn open_confined(initial_url: &str, expected_host: &str) -> std::io::Result<ureq::Body> {
+    open_confined_checked(initial_url, expected_host).map_err(FetchError::into_io)
 }
 
 pub fn download_installer(initial_url: &str, expected_host: &str) -> std::io::Result<PathBuf> {
@@ -359,22 +458,111 @@ pub fn download_installer_copy(
     Ok(path)
 }
 
+/// Download a small document whole, refusing a body over `max_bytes` and
+/// preserving the distinction between transport errors and HTTP statuses.
+pub fn download_bytes_checked(
+    initial_url: &str,
+    expected_host: &str,
+    max_bytes: u64,
+) -> Result<Vec<u8>, FetchError> {
+    let mut bytes = Vec::new();
+    open_confined_checked(initial_url, expected_host)?
+        .into_reader()
+        .take(max_bytes.saturating_add(1))
+        .read_to_end(&mut bytes)
+        .map_err(|e| FetchError::Offline(e.to_string()))?;
+    if bytes.len() as u64 > max_bytes {
+        return Err(FetchError::Invalid(format!(
+            "response exceeds {max_bytes} bytes"
+        )));
+    }
+    Ok(bytes)
+}
+
+/// Download a bounded script target and accept it only when both exact byte
+/// length and SHA-256 match the authenticated metadata.
+pub fn download_verified_target_bytes(
+    url: &str,
+    expected_host: &str,
+    expected_length: u64,
+    expected_sha256: &str,
+) -> Result<Vec<u8>, CopyFetchError> {
+    if expected_length > MAX_SCRIPT_SIZE {
+        return Err(CopyFetchError::DigestMismatch);
+    }
+    let bytes =
+        download_bytes_checked(url, expected_host, expected_length).map_err(|err| match err {
+            FetchError::Offline(_) => CopyFetchError::Offline,
+            FetchError::HttpStatus(_) => CopyFetchError::Unavailable,
+            FetchError::Invalid(msg) if msg.contains("exceeds") => CopyFetchError::DigestMismatch,
+            FetchError::Invalid(_) => CopyFetchError::Unavailable,
+        })?;
+    if bytes.len() as u64 != expected_length
+        || crate::auth::hex(&crate::auth::sha256(&bytes)) != expected_sha256
+    {
+        return Err(CopyFetchError::DigestMismatch);
+    }
+    Ok(bytes)
+}
+
 /// Download a small document whole, refusing a body over `max_bytes`.
 pub fn download_bytes(
     initial_url: &str,
     expected_host: &str,
     max_bytes: u64,
 ) -> std::io::Result<Vec<u8>> {
-    let mut bytes = Vec::new();
-    open_confined(initial_url, expected_host)?
-        .into_reader()
-        .take(max_bytes + 1)
-        .read_to_end(&mut bytes)?;
-    if bytes.len() as u64 > max_bytes {
-        return Err(std::io::Error::new(
-            std::io::ErrorKind::InvalidData,
-            format!("response exceeds {max_bytes} bytes"),
-        ));
+    download_bytes_checked(initial_url, expected_host, max_bytes).map_err(FetchError::into_io)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn redirects_refuse_query_strings_port_changes_cross_host_and_http_downgrade() {
+        let base = parse_absolute_url("https://updates.example.test/solstone/release/latest")
+            .expect("valid https url");
+        // Bare same-origin redirects are permitted.
+        let ok = resolve_redirect(&base, "/solstone/release/other", "updates.example.test")
+            .expect("relative bare redirect allowed");
+        assert_eq!(ok.authority, "updates.example.test");
+        assert_eq!(ok.path_and_query, "/solstone/release/other");
+
+        let ok_abs = resolve_redirect(
+            &base,
+            "https://updates.example.test/solstone/release/other",
+            "updates.example.test",
+        )
+        .expect("absolute same-authority redirect allowed");
+        assert_eq!(ok_abs.path_and_query, "/solstone/release/other");
+
+        for bad in [
+            "/solstone/release/latest?id=1",
+            "https://updates.example.test/solstone/release/latest?v=2",
+            "https://updates.example.test:8443/solstone/release/latest",
+            "https://evil.example.test/solstone/release/latest",
+            "http://updates.example.test/solstone/release/latest",
+            "//updates.example.test:8443/solstone/release/latest",
+            "https://user@updates.example.test/solstone/release/latest",
+            "",
+        ] {
+            assert!(
+                resolve_redirect(&base, bad, "updates.example.test").is_err(),
+                "expected refusal for redirect {bad:?}"
+            );
+        }
+        assert!(
+            parse_absolute_url("https://updates.example.test/solstone/release/latest?token=1")
+                .is_err()
+        );
     }
-    Ok(bytes)
+
+    #[cfg(not(feature = "update-test-origin"))]
+    #[test]
+    fn default_build_ignores_test_origin_and_platform_key_env() {
+        let (origin, host) = update_origin();
+        assert_eq!(origin, UPDATE_ORIGIN);
+        assert_eq!(host, NATIVE_HOST);
+        assert!(update_platform_key().is_some());
+    }
 }

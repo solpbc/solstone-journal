@@ -71,7 +71,7 @@ make_release() {
 		"lock_sha256=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" \
 		"upgrade_epoch=journal-v2" \
 		"retention_window=3" \
-		"min_bootstrap_revision=4" \
+		"min_bootstrap_revision=5" \
 		"bootstrap_contract_version=2" \
 		"bootstrap_filename=solstone-journal-${_version}-install.sh" \
 		"state_reader_min=${_min}" \
@@ -248,15 +248,25 @@ TEST_BOOTSTRAP='$TEST_BOOTSTRAP'
 TEST_MINISIGN='$(command -v minisign)'
 EOF
 cat >>"$INSTALL" <<'EOF'
-archive= sha= release= prev=
+archive= sha= release= prefix= lane= opt_ver= has_pq=0 prev=
 for arg do
 	case $prev in
 	--archive) archive=$arg ;;
 	--sha256) sha=$arg ;;
 	--release) release=$arg ;;
+	--prefix) prefix=$arg ;;
+	--lane) lane=$arg ;;
+	--version) opt_ver=$arg ;;
+	--pq-verifier|--pq-trust|--pq-offer|--pq-state-dir) has_pq=1 ;;
+	esac
+	case $arg in
+	--pq-verifier=*|--pq-trust=*|--pq-offer=*|--pq-state-dir=*) has_pq=1 ;;
 	esac
 	prev=$arg
 done
+if [ -z "$prefix" ] && [ -n "${HOME:-}" ]; then
+	prefix="$HOME/.local/solstone-journal"
+fi
 if [ -f "$archive" ] && [ -f "$sha" ] && [ -f "$release" ]; then
 	fixture=$(/usr/bin/mktemp -d "$TEST_BASE/signed-fixture-XXXXXX")
 	archive_digest=$(/usr/bin/sha256sum "$archive")
@@ -267,6 +277,56 @@ if [ -f "$archive" ] && [ -f "$sha" ] && [ -f "$release" ]; then
 		"${release##*/}" "${release_digest%% *}" >"$fixture/manifest"
 	"$TEST_MINISIGN" -S -s "$TEST_SECRET" -m "$fixture/manifest" >/dev/null
 	set -- "$@" --manifest "$fixture/manifest" --minisig "$fixture/manifest.minisig"
+	if [ "$has_pq" -eq 0 ] && [ -n "$prefix" ] && [ -f "$prefix/install-receipt" ] && [ ! -L "$prefix/install-receipt" ]; then
+		_brev=$(/usr/bin/awk -F= '$1=="bootstrap_revision"{print $2; exit}' "$prefix/install-receipt" 2>/dev/null || true)
+		case $_brev in
+		[5-9]|[1-9][0-9]*)
+			_rlane=$lane
+			if [ -z "$_rlane" ]; then
+				_rlane=$(/usr/bin/awk -F= '$1=="lane"{print $2; exit}' "$prefix/install-receipt" 2>/dev/null || true)
+			fi
+			[ -n "$_rlane" ] || _rlane=release
+			_rver=$opt_ver
+			if [ -z "$_rver" ]; then
+				_rver=$(/usr/bin/awk -F= '$1=="version"{print $2; exit}' "$release" 2>/dev/null || true)
+			fi
+			_rtgt=$(/usr/bin/awk -F= '$1=="target"{print $2; exit}' "$release" 2>/dev/null || true)
+			_m_digest=$(/usr/bin/sha256sum "$fixture/manifest")
+			_ms_digest=$(/usr/bin/sha256sum "$fixture/manifest.minisig")
+			_pfx="solstone-journal/${_rlane}/${_rver}/solstone-journal-${_rver}-${_rtgt}"
+			printf '%s %s\n%s %s\n%s %s\n%s %s\n%s %s\n' \
+				"${_pfx}.manifest.json" "${_m_digest%% *}" \
+				"${_pfx}.manifest.json.minisig" "${_ms_digest%% *}" \
+				"${_pfx}.release" "${release_digest%% *}" \
+				"${_pfx}.sha256" "${sha_digest%% *}" \
+				"${_pfx}.tar.gz" "${archive_digest%% *}" >"$fixture/offer"
+			printf 'trust-fixture\n' >"$fixture/trust"
+			cat >"$fixture/pq-verify" <<'PVEOF'
+#!/bin/sh
+set -eu
+[ "${1:-}" = update ] && [ "${2:-}" = --verify-target ] || exit 2
+shift 2
+offer= path= file= prev=
+for a do
+	case $prev in
+	--offer) offer=$a ;;
+	--path) path=$a ;;
+	--file) file=$a ;;
+	esac
+	prev=$a
+done
+[ -f "$offer" ] && [ -f "$file" ] && [ ! -L "$file" ] || { printf 'refused: target-missing\n' >&2; exit 1; }
+want=$(/usr/bin/awk -v p="$path" '$1==p{print $2; exit}' "$offer")
+[ -n "$want" ] || { printf 'refused: target-missing: %s\n' "$path" >&2; exit 1; }
+got=$(/usr/bin/sha256sum "$file")
+[ "${got%% *}" = "$want" ] || { printf 'refused: target-mismatch: %s\n' "$path" >&2; exit 1; }
+exit 0
+PVEOF
+			/bin/chmod 755 "$fixture/pq-verify"
+			set -- "$@" --pq-verifier "$fixture/pq-verify" --pq-trust "$fixture/trust" --pq-offer "$fixture/offer"
+			;;
+		esac
+	fi
 fi
 exec "$TEST_BOOTSTRAP" "$@"
 EOF
@@ -585,7 +645,7 @@ if grep -F 'schema_version=1' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'origin=local' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F "architecture=$TARGET" "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'installer_revision=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' "$PREFIX/install-receipt" >/dev/null \
-	&& grep -F 'bootstrap_revision=4' "$PREFIX/install-receipt" >/dev/null \
+	&& grep -F 'bootstrap_revision=5' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'route=tree' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'signature_verification=verified' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'role=journal' "$PREFIX/install-receipt" >/dev/null \
@@ -1088,7 +1148,7 @@ OUTDATED_DIGEST=0000000000000000000000000000000000000000000000000000000000000000
 mkdir -p "$OUTDATED_PREFIX/versions/1.0.22-000000000000/bin"
 printf '%s\n' "$OUTDATED_DIGEST" >"$OUTDATED_PREFIX/versions/1.0.22-000000000000/.archive-sha256"
 make_release "$BASE/outdated-owned-base.release" 1.0.22 "$TARGET"
-sed 's/^min_bootstrap_revision=4$/min_bootstrap_revision=99/' "$BASE/outdated-owned-base.release" >"$OUTDATED_PREFIX/versions/1.0.22-000000000000/.release"
+sed 's/^min_bootstrap_revision=5$/min_bootstrap_revision=99/' "$BASE/outdated-owned-base.release" >"$OUTDATED_PREFIX/versions/1.0.22-000000000000/.release"
 printf '%s\n' '#!/bin/sh' 'exit 0' >"$OUTDATED_PREFIX/versions/1.0.22-000000000000/bin/journal"
 chmod 755 "$OUTDATED_PREFIX/versions/1.0.22-000000000000/bin/journal"
 ln -s versions/1.0.22-000000000000 "$OUTDATED_PREFIX/current"
@@ -1508,7 +1568,7 @@ expect_refuse version-mismatch version-other \
 
 # installer-outdated (fresh-fetch route)
 make_release "$BASE/outdated-fetch-base.release" 1.0.22 "$TARGET"
-sed 's/^min_bootstrap_revision=4$/min_bootstrap_revision=99/' "$BASE/outdated-fetch-base.release" >"$BASE/outdated-fetch.release"
+sed 's/^min_bootstrap_revision=5$/min_bootstrap_revision=99/' "$BASE/outdated-fetch-base.release" >"$BASE/outdated-fetch.release"
 expect_refuse installer-outdated installer-outdated-fresh-fetch \
 	env HOME="$HOME" \
 	"$INSTALL" --prefix "$BASE/other" --archive "$ARCHIVE" --sha256 "$SHA" --release "$BASE/outdated-fetch.release"
@@ -1666,7 +1726,7 @@ env HOME="$HUGE_HOME" "$INSTALL" --prefix "$HUGE_PREFIX" \
 	--sha256 "$BASE/huge-2.0.9007199254740993.sha256" \
 	--release "$BASE/huge-2.0.9007199254740993.release" >/dev/null
 _huge_current=$(readlink "$HUGE_PREFIX/current")
-expect_refuse downgrade-window huge-semver-downgrade-is-exact \
+expect_refuse downgrade-refused huge-semver-downgrade-is-exact \
 	env HOME="$HUGE_HOME" "$INSTALL" --prefix "$HUGE_PREFIX" \
 	--archive "$BASE/huge-2.0.9007199254740992.tar.gz" \
 	--sha256 "$BASE/huge-2.0.9007199254740992.sha256" \
@@ -1694,17 +1754,20 @@ while [ "$_patch" -le 3 ]; do
 	_patch=$((_patch + 1))
 done
 
-if env HOME="$DOWNGRADE_HOME" "$INSTALL" --prefix "$DOWNGRADE_PREFIX" \
+_before_downgrade=$(readlink "$DOWNGRADE_PREFIX/current")
+expect_refuse downgrade-refused downgrade-inside-window-refused \
+	env HOME="$DOWNGRADE_HOME" "$INSTALL" --prefix "$DOWNGRADE_PREFIX" \
 	--archive "$BASE/downgrade-2.tar.gz" --sha256 "$BASE/downgrade-2.sha256" \
-	--release "$BASE/downgrade-2.release" >/dev/null \
-	&& grep -F '# fixture-version: 2.0.2' "$DOWNGRADE_PREFIX/current/bin/journal" >/dev/null; then
-	pass "downgrade inside epoch and three-directory window"
+	--release "$BASE/downgrade-2.release"
+if [ "$(readlink "$DOWNGRADE_PREFIX/current")" = "$_before_downgrade" ] \
+	&& grep -F '# fixture-version: 2.0.3' "$DOWNGRADE_PREFIX/current/bin/journal" >/dev/null; then
+	pass "forward-only refuses downgrade even inside three-directory window"
 else
-	fail "downgrade inside epoch and window"
+	fail "downgrade inside window mutated current"
 fi
 
 _before_outside_window=$(readlink "$DOWNGRADE_PREFIX/current")
-expect_refuse downgrade-window downgrade-outside-window \
+expect_refuse downgrade-refused downgrade-outside-window \
 	env HOME="$DOWNGRADE_HOME" "$INSTALL" --prefix "$DOWNGRADE_PREFIX" \
 	--archive "$BASE/downgrade-0.tar.gz" --sha256 "$BASE/downgrade-0.sha256" \
 	--release "$BASE/downgrade-0.release"
@@ -1722,7 +1785,7 @@ make_tree_tar "$EPOCH_ARCHIVE" "$EPOCH_STAGE" 'exit 0'
 sha_sidecar "$EPOCH_ARCHIVE" "$EPOCH_SHA"
 make_release "$EPOCH_REL" 1.9.9 "$TARGET"
 sed 's/^upgrade_epoch=journal-v2$/upgrade_epoch=journal-v3/' "$EPOCH_REL" >"$BASE/downgrade-epoch-other.release"
-expect_refuse downgrade-epoch downgrade-crosses-epoch \
+expect_refuse downgrade-refused downgrade-crosses-epoch \
 	env HOME="$DOWNGRADE_HOME" "$INSTALL" --prefix "$DOWNGRADE_PREFIX" \
 	--archive "$EPOCH_ARCHIVE" --sha256 "$EPOCH_SHA" \
 	--release "$BASE/downgrade-epoch-other.release"
@@ -1800,14 +1863,10 @@ if env HOME="$AUTO_HOME" "$INSTALL" --prefix "$AUTO_PREFIX" \
 else
 	fail "an update did not prune to the window: $(cat "$BASE/autoprune.out")"
 fi
-if env HOME="$AUTO_HOME" "$INSTALL" --prefix "$AUTO_PREFIX" \
+expect_refuse downgrade-refused rollback-after-prune-refused \
+	env HOME="$AUTO_HOME" "$INSTALL" --prefix "$AUTO_PREFIX" \
 	--archive "$BASE/downgrade-3.tar.gz" --sha256 "$BASE/downgrade-3.sha256" \
-	--release "$BASE/downgrade-3.release" >/dev/null 2>&1 \
-	&& grep -F '# fixture-version: 2.0.3' "$AUTO_PREFIX/current/bin/journal" >/dev/null; then
-	pass "rollback to the previous version works after a prune"
-else
-	fail "rollback after a prune failed"
-fi
+	--release "$BASE/downgrade-3.release"
 mkdir -p "$AUTO_PREFIX/versions/not-ours"
 _auto_count=$(find "$AUTO_PREFIX/versions" -mindepth 1 -maxdepth 1 -type d | wc -l | tr -d ' ')
 make_tree_tar "$BASE/autoprune-5.tar.gz" "$BASE/autoprune-5-stage" "echo '# fixture-version: 2.0.5' >/dev/null; exit 0"
@@ -2359,7 +2418,7 @@ make_tree_tar "$BASE/compat-2.0.1.tar.gz" "$BASE/compat-2.0.1-stage"
 sha_sidecar "$BASE/compat-2.0.1.tar.gz" "$BASE/compat-2.0.1.sha256"
 make_release "$BASE/compat-2.0.1.release" 2.0.1 "$TARGET" 1.0.0 2.0.1
 # Downgrade with journal_state=unknown must refuse compatibility-unknown
-expect_refuse compatibility-unknown downgrade-with-unknown-state-refused \
+expect_refuse downgrade-refused downgrade-with-unknown-state-refused \
 	env HOME="$COMPAT_HOME" "$INSTALL" --prefix "$COMPAT_PREFIX" \
 	--archive "$BASE/compat-2.0.1.tar.gz" --sha256 "$BASE/compat-2.0.1.sha256" \
 	--release "$BASE/compat-2.0.1.release"
@@ -2605,6 +2664,355 @@ case $_text_9 in
 	fail "floor passing glibc 2.34 without 3.4.30 missing warning: $_text_9"
 	;;
 esac
+
+# Post-quantum verification bridge contracts (bootstrap revision 5).
+PQ_HOME=$BASE/pq-home
+PQ_PREFIX=$BASE/pq-prefix
+mkdir -p "$PQ_HOME"
+make_tree_tar "$BASE/pq-2.0.10.tar.gz" "$BASE/pq-2.0.10-stage" "exit 0" 2.0.10
+sha_sidecar "$BASE/pq-2.0.10.tar.gz" "$BASE/pq-2.0.10.sha256"
+make_release "$BASE/pq-2.0.10.release" 2.0.10 "$TARGET"
+make_manifest "$BASE/pq-2.0.10.manifest.json" "$BASE/pq-2.0.10.tar.gz" "$BASE/pq-2.0.10.sha256" "$BASE/pq-2.0.10.release"
+minisign -S -s "$TEST_SECRET" -m "$BASE/pq-2.0.10.manifest.json" >/dev/null
+
+# Partial --pq-* flag set fails closed.
+expect_refuse pq-invalid-args pq-partial-flags \
+	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
+	--pq-verifier /bin/true \
+	--archive "$BASE/pq-2.0.10.tar.gz" --sha256 "$BASE/pq-2.0.10.sha256" \
+	--release "$BASE/pq-2.0.10.release" \
+	--manifest "$BASE/pq-2.0.10.manifest.json" --minisig "$BASE/pq-2.0.10.manifest.json.minisig"
+
+# Fresh install writes bootstrap_revision=5 without pq_verification when PQ_REQUIRED=0.
+env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
+	--archive "$BASE/pq-2.0.10.tar.gz" --sha256 "$BASE/pq-2.0.10.sha256" \
+	--release "$BASE/pq-2.0.10.release" \
+	--manifest "$BASE/pq-2.0.10.manifest.json" --minisig "$BASE/pq-2.0.10.manifest.json.minisig" >/dev/null
+if grep -Fqx 'bootstrap_revision=5' "$PQ_PREFIX/install-receipt" \
+	&& ! grep -Fq 'pq_verification=' "$PQ_PREFIX/install-receipt"; then
+	pass "fresh non-PQ install writes bootstrap_revision=5 without pq_verification"
+else
+	fail "unexpected receipt after fresh non-PQ install: $(cat "$PQ_PREFIX/install-receipt")"
+fi
+
+# F11/F17: Pre-deployed rev-5 script installing an authentic pre-bridge binary
+# (exact exit 64 + "unrecognized flag: --verify-target") must NOT strand the owner
+# when no hard PQ trigger is present, whereas a broken/crashing binary fails closed!
+make_tree_tar "$BASE/pq-2.0.11.tar.gz" "$BASE/pq-2.0.11-stage" "exit 0" 2.0.11
+sha_sidecar "$BASE/pq-2.0.11.tar.gz" "$BASE/pq-2.0.11.sha256"
+make_release "$BASE/pq-2.0.11.release" 2.0.11 "$TARGET"
+make_manifest "$BASE/pq-2.0.11.manifest.json" "$BASE/pq-2.0.11.tar.gz" "$BASE/pq-2.0.11.sha256" "$BASE/pq-2.0.11.release"
+minisign -S -s "$TEST_SECRET" -m "$BASE/pq-2.0.11.manifest.json" >/dev/null
+PQ_PREDEPLOY_PREFIX=$BASE/pq-predeploy-prefix
+env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREDEPLOY_PREFIX" \
+	--archive "$BASE/pq-2.0.10.tar.gz" --sha256 "$BASE/pq-2.0.10.sha256" \
+	--release "$BASE/pq-2.0.10.release" \
+	--manifest "$BASE/pq-2.0.10.manifest.json" --minisig "$BASE/pq-2.0.10.manifest.json.minisig" >/dev/null
+_pq_pre_dest="$PQ_PREDEPLOY_PREFIX/$(readlink "$PQ_PREDEPLOY_PREFIX/current")"
+# First: broken/unreadable/crashing stub (exit 126 / unexpected output) MUST fail closed!
+cat >"$_pq_pre_dest/bin/solstone" <<'BROKENEOF'
+#!/bin/sh
+echo "exec failure" >&2
+exit 126
+BROKENEOF
+chmod 755 "$_pq_pre_dest/bin/solstone"
+expect_refuse pq-verification-failed pq-broken-verifier-fails-closed-on-soft-receipt \
+	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREDEPLOY_PREFIX" --upgrade \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+# Also exit 0 stub (not authentic pre-bridge exit 64 + unrecognized flag) MUST fail closed!
+printf '#!/bin/sh\nexit 0\n' >"$_pq_pre_dest/bin/solstone"
+chmod 755 "$_pq_pre_dest/bin/solstone"
+expect_refuse pq-verification-failed pq-exit0-verifier-fails-closed-on-soft-receipt \
+	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREDEPLOY_PREFIX" --upgrade \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+# Authentic pre-bridge response (exit 64 + "unrecognized flag: --verify-target") succeeds!
+cat >"$_pq_pre_dest/bin/solstone" <<'PREEOF'
+#!/bin/sh
+if [ "${1:-}" = update ] && [ "${2:-}" = --verify-target ]; then
+	printf 'unrecognized flag: --verify-target\n' >&2
+	exit 64
+fi
+exit 0
+PREEOF
+chmod 755 "$_pq_pre_dest/bin/solstone"
+if env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREDEPLOY_PREFIX" --upgrade \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig" >/dev/null 2>&1; then
+	pass "pre-deployed rev-5 over authentic pre-bridge binary (exit 64) is not stranded"
+else
+	fail "pre-deployed rev-5 over authentic pre-bridge binary stranded owner"
+fi
+_pq_pre_dest11="$PQ_PREDEPLOY_PREFIX/$(readlink "$PQ_PREDEPLOY_PREFIX/current")"
+cat >"$_pq_pre_dest11/bin/solstone" <<'PREEOF2'
+#!/bin/sh
+if [ "${1:-}" = update ] && [ "${2:-}" = --verify-target ]; then
+	printf 'unrecognized flag: --verify-target\n' >&2
+	exit 64
+fi
+exit 0
+PREEOF2
+chmod 755 "$_pq_pre_dest11/bin/solstone"
+
+# F11 hard triggers: pq_verification=verified and update-auth/state.json NEVER degrade
+# even when the installed binary lacks --verify-target.
+cp "$PQ_PREDEPLOY_PREFIX/install-receipt" "$BASE/pq-predeploy.receipt.orig"
+printf 'pq_verification=verified\n' >>"$PQ_PREDEPLOY_PREFIX/install-receipt"
+expect_refuse pq-verification-failed pq-hard-receipt-never-degrades \
+	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREDEPLOY_PREFIX" --upgrade \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+cp "$BASE/pq-predeploy.receipt.orig" "$PQ_PREDEPLOY_PREFIX/install-receipt"
+PQ_HARD_XDG=$BASE/pq-hard-xdg
+mkdir -p "$PQ_HARD_XDG/solstone/update-auth"
+printf '{"v":1}\n' >"$PQ_HARD_XDG/solstone/update-auth/state.json"
+expect_refuse pq-verification-failed pq-hard-state-never-degrades \
+	env HOME="$PQ_HOME" XDG_DATA_HOME="$PQ_HARD_XDG" "$TEST_BOOTSTRAP" --prefix "$PQ_PREDEPLOY_PREFIX" --upgrade \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+
+# Malformed pq_verification receipt value refused.
+printf 'pq_verification=bogus\n' >>"$PQ_PREDEPLOY_PREFIX/install-receipt"
+expect_refuse receipt-invalid pq-receipt-invalid-value \
+	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREDEPLOY_PREFIX" --upgrade \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+cp "$BASE/pq-predeploy.receipt.orig" "$PQ_PREDEPLOY_PREFIX/install-receipt"
+
+# Offline --archive over a revision-5 bridge tree (binary supports --verify-target) without --pq-* self-detects and refuses.
+_pq_dest_10="$PQ_PREFIX/$(readlink "$PQ_PREFIX/current")"
+cp "$_pq_dest_10/bin/solstone" "$BASE/pq-2.0.10-solstone.orig"
+cat >"$_pq_dest_10/bin/solstone" <<'BEOF'
+#!/bin/sh
+if [ "${1:-}" = update ] && [ "${2:-}" = --verify-target ] && [ "$#" -eq 2 ]; then
+	printf 'usage: solstone update --verify-target --trust FILE --offer FILE\n' >&2
+	exit 2
+fi
+exit 0
+BEOF
+chmod 755 "$_pq_dest_10/bin/solstone"
+expect_refuse pq-verification-failed pq-self-detect-offline-archive-refused \
+	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+
+# Origin downgrade from https://updates.solstone.app to http://127.0.0.1 refused.
+cp "$PQ_PREFIX/install-receipt" "$BASE/pq-receipt.orig"
+sed 's|^origin=.*|origin=https://updates.solstone.app|' "$BASE/pq-receipt.orig" >"$PQ_PREFIX/install-receipt"
+expect_refuse origin-refused pq-origin-switch-refused \
+	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
+	--origin http://127.0.0.1:9 \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+cp "$BASE/pq-receipt.orig" "$PQ_PREFIX/install-receipt"
+
+# Verifier rejecting an unoffered target aborts before mutating current.
+cat >"$BASE/pq-reject.sh" <<'EOF'
+#!/bin/sh
+printf 'refused: target-missing: unoffered\n' >&2
+exit 1
+EOF
+chmod 755 "$BASE/pq-reject.sh"
+printf 't\n' >"$BASE/pq.trust"
+printf 'o\n' >"$BASE/pq.offer"
+expect_refuse pq-verification-failed pq-unoffered-archive-refused \
+	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
+	--pq-verifier "$BASE/pq-reject.sh" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+
+# Spoofed SOLSTONE_UNAME_M refused in PQ mode.
+_other_arch=aarch64
+[ "$HOST_ARCH" = x86_64 ] || _other_arch=x86_64
+expect_refuse pq-invalid-args pq-spoofed-arch-refused \
+	env HOME="$PQ_HOME" SOLSTONE_UNAME_M="$_other_arch" "$TEST_BOOTSTRAP" --prefix "$BASE/pq-spoof-prefix" \
+	--pq-verifier "$BASE/pq-reject.sh" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+
+# Existing DEST with 1 modified byte is unconditionally reverified and refused under PQ mode.
+_pq_dest="$PQ_PREFIX/$(readlink "$PQ_PREFIX/current")"
+printf '# tampered\n' >>"$_pq_dest/bin/solstone"
+expect_refuse candidate-invalid pq-tampered-dest-refused \
+	env HOME="$PQ_HOME" "$INSTALL" --prefix "$PQ_PREFIX" \
+	--archive "$BASE/pq-2.0.10.tar.gz" --sha256 "$BASE/pq-2.0.10.sha256" \
+	--release "$BASE/pq-2.0.10.release"
+
+# Without minisign on PATH in PQ mode, bootstrap delegates native signature
+# verification to "$PQ_VERIFIER" update --verify-minisig (never solstone.app/install-tools).
+PQ_NOMS_BIN=$BASE/pq-no-minisign-bin
+mkdir -p "$PQ_NOMS_BIN"
+for _tool in sh awk basename cat chmod cp cut date dd diff dirname env false find grep gzip head id kill ln ls mkdir mktemp mv od printf ps readlink realpath rm rmdir sed sha256sum sleep sort stat tail tar tee test touch tr true uname wc; do
+	_found=$(command -v "$_tool" 2>/dev/null || true)
+	[ -n "$_found" ] && ln -sf "$_found" "$PQ_NOMS_BIN/$_tool"
+done
+_real_minisign=$(command -v minisign)
+PQ_BUILTIN_LOG=$BASE/pq-builtin-minisig.log
+cat >"$BASE/pq-builtin-verifier.sh" <<EOF
+#!/bin/sh
+set -eu
+[ "\${1:-}" = update ] || exit 2
+case "\${2:-}" in
+--verify-target) exit 0 ;;
+--verify-minisig)
+	shift 2
+	pk= f= s= prev=
+	for a do
+		case \$prev in
+		--pubkey) pk=\$a ;;
+		--file) f=\$a ;;
+		--sig) s=\$a ;;
+		esac
+		prev=\$a
+	done
+	printf 'minisig:%s\n' "\$f" >>"$PQ_BUILTIN_LOG"
+	exec "$_real_minisign" -V -P "\$pk" -m "\$f" -x "\$s"
+	;;
+*) exit 2 ;;
+esac
+EOF
+chmod 755 "$BASE/pq-builtin-verifier.sh"
+if env -i HOME="$PQ_HOME" PATH="$PQ_NOMS_BIN" \
+	SOLSTONE_UNAME_S=Linux \
+	SOLSTONE_LIBC_VERSION="$SOLSTONE_LIBC_VERSION" \
+	SOLSTONE_LIBSTDCXX_GLIBCXX="$SOLSTONE_LIBSTDCXX_GLIBCXX" \
+	SOLSTONE_LIBGOMP="$SOLSTONE_LIBGOMP" \
+	SOLSTONE_LIBGCC_S="$SOLSTONE_LIBGCC_S" \
+	SOLSTONE_LIBZ="$SOLSTONE_LIBZ" \
+	"$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
+	--pq-verifier "$BASE/pq-builtin-verifier.sh" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig" \
+	>"$BASE/pq-builtin.out" 2>&1 \
+	&& grep -Fq 'minisig:' "$PQ_BUILTIN_LOG" \
+	&& grep -Fqx 'pq_verification=verified' "$PQ_PREFIX/install-receipt"; then
+	pass "PQ mode without minisign on PATH delegates to --verify-minisig and records pq_verification=verified"
+else
+	fail "PQ mode without minisign on PATH failed: $(cat "$BASE/pq-builtin.out")"
+fi
+printf 'bad\n' >"$BASE/pq-2.0.11.bad.minisig"
+expect_refuse signature-invalid pq-builtin-minisig-rejects-bad-sig \
+	env -i HOME="$PQ_HOME" PATH="$PQ_NOMS_BIN" \
+	SOLSTONE_UNAME_S=Linux \
+	SOLSTONE_LIBC_VERSION="$SOLSTONE_LIBC_VERSION" \
+	SOLSTONE_LIBSTDCXX_GLIBCXX="$SOLSTONE_LIBSTDCXX_GLIBCXX" \
+	SOLSTONE_LIBGOMP="$SOLSTONE_LIBGOMP" \
+	SOLSTONE_LIBGCC_S="$SOLSTONE_LIBGCC_S" \
+	SOLSTONE_LIBZ="$SOLSTONE_LIBZ" \
+	"$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
+	--pq-verifier "$BASE/pq-builtin-verifier.sh" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
+	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
+	--release "$BASE/pq-2.0.11.release" \
+	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.bad.minisig"
+
+# F12: Self-detected bootstrap commits trust.cbor via --verify-trust BEFORE fetching
+# offer.cose, including on first use with no existing XDG_DATA_HOME/solstone dir.
+PQ_TF_XDG=$BASE/pq-trust-first-xdg
+PQ_TF_BIN=$BASE/pq-trust-first-bin
+PQ_TF_LOG=$BASE/pq-trust-first.log
+mkdir -p "$PQ_TF_BIN"
+_pq_dest_11="$PQ_PREFIX/$(readlink "$PQ_PREFIX/current")"
+cat >"$_pq_dest_11/bin/solstone" <<EOF
+#!/bin/sh
+set -eu
+[ "\${1:-}" = update ] || exit 2
+case "\${2:-}" in
+--verify-target)
+	printf 'usage: solstone update --verify-target --trust FILE --offer FILE\\n' >&2
+	exit 2
+	;;
+--verify-trust)
+	shift 2
+	tf= sd= prev=
+	for a do
+		case \$prev in
+		--trust) tf=\$a ;;
+		--state-dir) sd=\$a ;;
+		esac
+		prev=\$a
+	done
+	gen=\$(cat "\$tf")
+	printf 'verify-trust:gen=%s:sd=%s\\n' "\$gen" "\$sd" >>"$PQ_TF_LOG"
+	st="\$sd/update-auth/state.json"
+	old=0
+	[ -f "\$st" ] && old=\$(cat "\$st")
+	if [ "\$gen" -lt "\$old" ]; then
+		printf 'refused: policy-rollback: %s < %s\\n' "\$gen" "\$old" >&2
+		exit 1
+	fi
+	mkdir -p "\$sd/update-auth"
+	printf '%s\\n' "\$gen" >"\$st"
+	exit 0
+	;;
+*) exit 2 ;;
+esac
+EOF
+chmod 755 "$_pq_dest_11/bin/solstone"
+cat >"$PQ_TF_BIN/curl" <<EOF
+#!/bin/sh
+headers= dest= url=
+while [ "\$#" -gt 0 ]; do
+	case \$1 in
+	-D) headers=\$2; shift 2 ;;
+	-o) dest=\$2; shift 2 ;;
+	-w) shift 2 ;;
+	-sS|--http1.1) shift ;;
+	http://*|https://*) url=\$1; shift ;;
+	*) shift ;;
+	esac
+done
+printf 'curl:%s\\n' "\$url" >>"$PQ_TF_LOG"
+case \$url in
+*/trust.cbor)
+	printf 'HTTP/1.1 200 OK\\r\\n' >"\$headers"
+	printf '%s\\n' "\${SOLSTONE_TEST_TRUST_GEN:-2}" >"\$dest"
+	printf '200'
+	;;
+*/offer.cose)
+	printf 'HTTP/1.1 404 Not Found\\r\\n' >"\$headers"
+	: >"\$dest"
+	printf '404'
+	;;
+*)
+	printf 'HTTP/1.1 500 Err\\r\\n' >"\$headers"
+	: >"\$dest"
+	printf '500'
+	;;
+esac
+EOF
+chmod 755 "$PQ_TF_BIN/curl"
+expect_refuse pq-verification-failed pq-self-detect-commits-trust-before-missing-offer \
+	env PATH="$PQ_TF_BIN:$PATH" HOME="$PQ_HOME" XDG_DATA_HOME="$PQ_TF_XDG" SOLSTONE_TEST_TRUST_GEN=2 \
+	"$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" --upgrade --origin http://127.0.0.1:19999
+if [ -f "$PQ_TF_XDG/solstone/update-auth/state.json" ] \
+	&& [ "$(cat "$PQ_TF_XDG/solstone/update-auth/state.json")" = "2" ] \
+	&& [ ! -e "$PQ_TF_XDG/solstone/update-auth/update-auth/state.json" ] \
+	&& awk '/verify-trust:gen=2:/{vt=NR} /offer\.cose/{of=NR} END{exit !(vt>0 && of>0 && vt<of)}' "$PQ_TF_LOG"; then
+	pass "self-detected bootstrap persists gen-2 trust before 404 offer.cose on first use"
+else
+	fail "self-detected bootstrap trust-first ordering failed: $(cat "$PQ_TF_LOG" 2>/dev/null || true)"
+fi
+: >"$PQ_TF_LOG"
+expect_refuse pq-verification-failed pq-self-detect-refuses-gen1-after-gen2-committed \
+	env PATH="$PQ_TF_BIN:$PATH" HOME="$PQ_HOME" XDG_DATA_HOME="$PQ_TF_XDG" SOLSTONE_TEST_TRUST_GEN=1 \
+	"$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" --upgrade --origin http://127.0.0.1:19999
+if ! grep -Fq 'offer.cose' "$PQ_TF_LOG"; then
+	pass "replayed gen-1 trust refused before fetching offer.cose"
+else
+	fail "replayed gen-1 trust still fetched offer.cose: $(cat "$PQ_TF_LOG")"
+fi
 
 say "passed=$PASSES failed=$FAILS"
 [ "$FAILS" -eq 0 ]

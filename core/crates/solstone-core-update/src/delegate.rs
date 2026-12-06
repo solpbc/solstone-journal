@@ -149,6 +149,34 @@ pub struct PlatformInvocation {
     pub components: Vec<String>,
 }
 
+pub fn append_pq_flags(
+    argv: &mut Vec<OsString>,
+    pq: &crate::auth::DelegatedPqContext,
+) -> Result<(), String> {
+    fn check_path<'a>(path: &'a Path, label: &str) -> Result<&'a str, String> {
+        let s = path
+            .to_str()
+            .ok_or_else(|| format!("{label} path is not valid utf-8"))?;
+        validate_safe_arg(s)?;
+        Ok(s)
+    }
+    let verifier = check_path(&pq.verifier, "pq verifier")?;
+    let trust = check_path(&pq.trust, "pq trust")?;
+    let offer = check_path(&pq.offer, "pq offer")?;
+    argv.push(OsString::from("--pq-verifier"));
+    argv.push(OsString::from(verifier));
+    argv.push(OsString::from("--pq-trust"));
+    argv.push(OsString::from(trust));
+    argv.push(OsString::from("--pq-offer"));
+    argv.push(OsString::from(offer));
+    if let Some(ref state_dir) = pq.state_dir {
+        let dir = check_path(state_dir, "pq state dir")?;
+        argv.push(OsString::from("--pq-state-dir"));
+        argv.push(OsString::from(dir));
+    }
+    Ok(())
+}
+
 pub fn build_platform_mutation_invocations(
     script: &Path,
     components: &[RecordedComponent],
@@ -156,6 +184,26 @@ pub fn build_platform_mutation_invocations(
     verified_platform_version: Option<&str>,
     lane: &str,
     yes: bool,
+) -> Result<Vec<PlatformInvocation>, String> {
+    build_platform_mutation_invocations_with_pq(
+        script,
+        components,
+        prefix,
+        verified_platform_version,
+        lane,
+        yes,
+        None,
+    )
+}
+
+pub fn build_platform_mutation_invocations_with_pq(
+    script: &Path,
+    components: &[RecordedComponent],
+    prefix: Option<&Path>,
+    verified_platform_version: Option<&str>,
+    lane: &str,
+    yes: bool,
+    pq: Option<&crate::auth::DelegatedPqContext>,
 ) -> Result<Vec<PlatformInvocation>, String> {
     validate_safe_arg(lane)?;
     if let Some(ver) = verified_platform_version {
@@ -223,6 +271,20 @@ pub fn build_platform_mutation_invocations(
             argv.push(OsString::from("--no-start"));
         }
 
+        if let Some(pq_ctx) = pq {
+            append_pq_flags(&mut argv, pq_ctx)?;
+        }
+
+        #[cfg(feature = "update-test-origin")]
+        {
+            let (origin, host) = crate::fetch::update_origin();
+            if host == "127.0.0.1" {
+                validate_safe_arg(&origin)?;
+                argv.push(OsString::from("--origin"));
+                argv.push(OsString::from(origin));
+            }
+        }
+
         let stdin_mode = if yes {
             argv.push(OsString::from("--yes"));
             StdinMode::Closed
@@ -247,6 +309,18 @@ pub fn build_native_mutation_argv(
     lane: &str,
     role: &str,
     policy: ServicePolicy,
+) -> Result<Vec<OsString>, String> {
+    build_native_mutation_argv_with_pq(script, prefix, version, lane, role, policy, None)
+}
+
+pub fn build_native_mutation_argv_with_pq(
+    script: &Path,
+    prefix: &Path,
+    version: &str,
+    lane: &str,
+    role: &str,
+    policy: ServicePolicy,
+    pq: Option<&crate::auth::DelegatedPqContext>,
 ) -> Result<Vec<OsString>, String> {
     validate_safe_arg(lane)?;
     validate_safe_arg(role)?;
@@ -285,6 +359,20 @@ pub fn build_native_mutation_argv(
 
     if policy == ServicePolicy::NoStart {
         argv.push(OsString::from("--no-start"));
+    }
+
+    if let Some(pq_ctx) = pq {
+        append_pq_flags(&mut argv, pq_ctx)?;
+    }
+
+    #[cfg(feature = "update-test-origin")]
+    {
+        let (origin, host) = crate::fetch::update_origin();
+        if host == "127.0.0.1" {
+            validate_safe_arg(&origin)?;
+            argv.push(OsString::from("--origin"));
+            argv.push(OsString::from(origin));
+        }
     }
 
     Ok(argv)

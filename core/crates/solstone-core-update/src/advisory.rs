@@ -154,6 +154,417 @@ pub fn fetch() -> Result<(Vec<u8>, Vec<u8>), AdvisoryRefusal> {
     ))
 }
 
+/// A security advisory authenticated by both the ML-DSA-65 update offer and
+/// the compiled minisign platform release key.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct VerifiedPqAdvisory {
+    pub document: Vec<u8>,
+    pub signature: Vec<u8>,
+    pub advisory: Advisory,
+    pub lane: String,
+    pub advisory_path: String,
+    pub offer_sha256: String,
+    pub offer_sequence: u64,
+    pub offer_bytes: Vec<u8>,
+}
+
+/// Persisted Linux security-advisory record to be re-authenticated against the
+/// current trusted `update-auth/` policy, revocation state, watermarks, and
+/// `now_unix` before treating it as `confirmed`.
+#[derive(Clone, Copy, Debug)]
+pub struct CachedPqAdvisoryInput<'a> {
+    pub lane: &'a str,
+    pub document: &'a [u8],
+    pub signature: &'a [u8],
+    pub advisory_path: &'a str,
+    pub offer_sha256: &'a str,
+    pub offer_sequence: u64,
+    pub offer_bytes: &'a [u8],
+}
+
+/// Fetch and dual-verify the Linux security advisory bound by the active
+/// `solstone-linux-tree` ML-DSA-65 offer for `lane`, updating stage-1 trust
+/// watermarks (and checking advisory monotonicity against `accepted_sequence`
+/// and `update-auth/state.json`).
+pub fn fetch_and_verify_pq_for_linux(
+    lane: &str,
+    data_dir: Option<&Path>,
+    key: &PublicKey,
+    now_unix: u64,
+    accepted_sequence: Option<u64>,
+) -> Result<VerifiedPqAdvisory, (&'static str, String)> {
+    let get = |path: &str, max: u64| -> Result<Vec<u8>, (&'static str, String)> {
+        let (origin, host) = update_origin();
+        crate::fetch::download_bytes_checked(&format!("{origin}{path}"), host, max).map_err(|err| {
+            match err {
+                crate::fetch::FetchError::Offline(msg) => ("fetch-failed", msg),
+                crate::fetch::FetchError::HttpStatus(404) => {
+                    ("pq-missing", format!("{path} returned HTTP 404"))
+                }
+                crate::fetch::FetchError::HttpStatus(code) => {
+                    ("pq-unavailable", format!("{path} returned HTTP {code}"))
+                }
+                crate::fetch::FetchError::Invalid(msg) => ("pq-unavailable", msg),
+            }
+        })
+    };
+    verify_pq_advisory_from_getter(lane, data_dir, key, now_unix, accepted_sequence, &get)
+}
+
+/// Byte fetcher seam used by [`verify_pq_advisory_from_getter`] and tests.
+pub type PqAdvisoryGetter<'a> = dyn Fn(&str, u64) -> Result<Vec<u8>, (&'static str, String)> + 'a;
+
+/// Testable implementation of dual-verified Linux advisory admission.
+pub fn verify_pq_advisory_from_getter(
+    lane: &str,
+    data_dir: Option<&Path>,
+    key: &PublicKey,
+    now_unix: u64,
+    accepted_sequence: Option<u64>,
+    get: &PqAdvisoryGetter<'_>,
+) -> Result<VerifiedPqAdvisory, (&'static str, String)> {
+    let pin = crate::auth::active_root_pin().map_err(|e| (e.code, e.detail))?;
+    verify_pq_advisory_with_pin(lane, data_dir, &pin, key, now_unix, accepted_sequence, get)
+}
+
+pub fn verify_pq_advisory_with_pin(
+    lane: &str,
+    data_dir: Option<&Path>,
+    pin: &crate::auth::Root,
+    key: &PublicKey,
+    now_unix: u64,
+    accepted_sequence: Option<u64>,
+    get: &PqAdvisoryGetter<'_>,
+) -> Result<VerifiedPqAdvisory, (&'static str, String)> {
+    if !matches!(lane, "release" | "staging" | "dev") {
+        return Err(("lane-invalid", format!("invalid lane {lane:?}")));
+    }
+    let trust_bytes = get(
+        crate::auth::TRUST_BUNDLE_PATH,
+        crate::auth::MAX_BUNDLE_BYTES as u64,
+    )?;
+    let trusted_root = match data_dir {
+        Some(dir) => crate::auth::load_trusted_root(dir, pin).map_err(|e| (e.code, e.detail))?,
+        None => pin.clone(),
+    };
+    let (verified_root, policy, policy_bytes) =
+        crate::auth::verify_bundle_with_policy_bytes(&trust_bytes, &trusted_root, now_unix)
+            .map_err(|e| (e.code, e.detail))?;
+    // Persist the authenticated trust bundle BEFORE fetching offer.cose so a
+    // missing/unavailable offer during stopped promotion never drops a newer
+    // policy revocation or root transition.
+    if let Some(dir) = data_dir {
+        crate::auth::commit_verified_trust(
+            dir,
+            pin,
+            &trust_bytes,
+            &verified_root,
+            &policy,
+            &policy_bytes,
+        )
+        .map_err(|e| (e.code, e.detail))?;
+    }
+    let offer_path = crate::auth::offer_origin_path(lane);
+    let offer_bytes = get(&offer_path, crate::auth::MAX_OFFER_BYTES as u64)?;
+    let offer = crate::auth::verify_offer(
+        &offer_bytes,
+        &policy,
+        crate::auth::PRODUCT_LINUX_TREE,
+        lane,
+        now_unix,
+    )
+    .map_err(|e| (e.code, e.detail))?;
+    if lane == "release" && offer.advisories.len() != 1 {
+        return Err((
+            "advisory-missing",
+            "release offer must bind exactly one security advisory".to_owned(),
+        ));
+    }
+    let Some(adv_ref) = offer.advisories.first() else {
+        return Err((
+            "advisory-missing",
+            "active offer does not bind a security advisory".to_owned(),
+        ));
+    };
+    crate::auth::check_advisory_ref_canonical(adv_ref).map_err(|e| (e.code, e.detail))?;
+    if let Some(dir) = data_dir {
+        crate::auth::check_watermarks_for_target(
+            dir,
+            pin,
+            lane,
+            &policy,
+            &policy_bytes,
+            &offer,
+            &offer_bytes,
+        )
+        .map_err(|e| (e.code, e.detail))?;
+        if let Some(state) = crate::auth::read_state(dir, pin).map_err(|e| (e.code, e.detail))?
+            && let Some(entry) = state.lane_state(crate::auth::PRODUCT_LINUX_TREE, lane)
+            && let Some(prev_seq) = entry.highest_advisory_sequence
+        {
+            if adv_ref.sequence < prev_seq {
+                return Err((
+                    "advisory-rollback",
+                    "advisory sequence is lower than persisted sequence".to_owned(),
+                ));
+            }
+            if adv_ref.sequence == prev_seq
+                && entry.highest_advisory_sha256.as_deref()
+                    != Some(crate::auth::hex(&adv_ref.sha256).as_str())
+            {
+                return Err((
+                    "advisory-conflict",
+                    "advisory digest conflicts with persisted sequence".to_owned(),
+                ));
+            }
+        }
+    }
+    if adv_ref.length > ADVISORY_MAX_BYTES {
+        return Err((
+            "advisory-too-large",
+            "bound advisory exceeds maximum size".to_owned(),
+        ));
+    }
+    let document = get(&format!("/{}", adv_ref.path), ADVISORY_MAX_BYTES)?;
+    if document.len() as u64 != adv_ref.length || crate::auth::sha256(&document) != adv_ref.sha256 {
+        return Err((
+            "advisory-mismatch",
+            "fetched advisory bytes do not match offer reference".to_owned(),
+        ));
+    }
+    let signature = get(&format!("/{}.minisig", adv_ref.path), SIGNATURE_MAX_BYTES)?;
+    let advisory =
+        verify(&document, &signature, key, now_unix, accepted_sequence).map_err(|e| {
+            (
+                e.code(),
+                format!("advisory verification failed: {}", e.code()),
+            )
+        })?;
+    if advisory.sequence != adv_ref.sequence {
+        return Err((
+            "advisory-sequence-mismatch",
+            format!(
+                "advisory sequence {} does not match offer sequence {}",
+                advisory.sequence, adv_ref.sequence
+            ),
+        ));
+    }
+    let offer_sha256 = crate::auth::hex(&crate::auth::sha256(&offer_bytes));
+    Ok(VerifiedPqAdvisory {
+        document,
+        signature,
+        advisory,
+        lane: lane.to_owned(),
+        advisory_path: adv_ref.path.clone(),
+        offer_sha256,
+        offer_sequence: offer.sequence,
+        offer_bytes,
+    })
+}
+
+/// Re-authenticate a cached Linux security advisory using the active root pin
+/// and the persisted `update-auth/` trust bundle and monotone watermarks.
+pub fn verify_cached_pq_advisory(
+    data_dir: &Path,
+    key: &PublicKey,
+    now_unix: u64,
+    input: &CachedPqAdvisoryInput<'_>,
+) -> Result<Advisory, (&'static str, String)> {
+    let pin = crate::auth::active_root_pin().map_err(|e| (e.code, e.detail))?;
+    verify_cached_pq_advisory_with_pin(data_dir, &pin, key, now_unix, input)
+}
+
+/// Testable re-authentication of a cached Linux security advisory against an
+/// explicit root pin and `data_dir/update-auth/`. Checks offer digest, offer
+/// signature under the current persisted policy (catching leaf revocation and
+/// policy/offer expiry), offer sequence and lane watermarks, exact advisory
+/// path/length/SHA-256 binding, and the detached minisign signature.
+pub fn verify_cached_pq_advisory_with_pin(
+    data_dir: &Path,
+    pin: &crate::auth::Root,
+    key: &PublicKey,
+    now_unix: u64,
+    input: &CachedPqAdvisoryInput<'_>,
+) -> Result<Advisory, (&'static str, String)> {
+    if !matches!(input.lane, "release" | "staging" | "dev") {
+        return Err(("lane-invalid", format!("invalid lane {:?}", input.lane)));
+    }
+    if input.offer_bytes.is_empty() || input.offer_bytes.len() > crate::auth::MAX_OFFER_BYTES {
+        return Err(("pq-invalid", "cached offer size out of bounds".to_owned()));
+    }
+    let actual_offer_sha = crate::auth::hex(&crate::auth::sha256(input.offer_bytes));
+    if actual_offer_sha != input.offer_sha256 {
+        return Err((
+            "pq-offer-mismatch",
+            "cached offer digest does not match stored provenance".to_owned(),
+        ));
+    }
+    let Some(state) = crate::auth::read_state(data_dir, pin).map_err(|e| (e.code, e.detail))?
+    else {
+        return Err((
+            "pq-missing",
+            "no authenticated trust state persisted under update-auth/".to_owned(),
+        ));
+    };
+    if state.policy_generation == 0 || state.policy_sha256.is_empty() {
+        return Err((
+            "pq-missing",
+            "persisted trust state has no authenticated policy".to_owned(),
+        ));
+    }
+    let trust_path = crate::auth::cached_trust_path(data_dir);
+    let trust_bytes = crate::auth::profile::read_bounded_regular_file(
+        &trust_path,
+        crate::auth::MAX_BUNDLE_BYTES,
+        "cached trust bundle",
+    )
+    .map_err(|e| (e.code, e.detail))?;
+    let trusted_root = state.trusted_root(pin).map_err(|e| (e.code, e.detail))?;
+    let (_verified_root, policy, policy_bytes) =
+        crate::auth::verify_bundle_with_policy_bytes(&trust_bytes, &trusted_root, now_unix)
+            .map_err(|e| (e.code, e.detail))?;
+    if policy.generation < state.policy_generation {
+        return Err((
+            "policy-rollback",
+            "cached trust bundle policy is older than persisted state".to_owned(),
+        ));
+    }
+    if policy.generation == state.policy_generation
+        && crate::auth::hex(&crate::auth::sha256(&policy_bytes)) != state.policy_sha256
+    {
+        return Err((
+            "policy-conflict",
+            "cached trust bundle policy digest conflicts with persisted state".to_owned(),
+        ));
+    }
+
+    let offer = crate::auth::verify_offer(
+        input.offer_bytes,
+        &policy,
+        crate::auth::PRODUCT_LINUX_TREE,
+        input.lane,
+        now_unix,
+    )
+    .map_err(|e| (e.code, e.detail))?;
+    if offer.sequence != input.offer_sequence {
+        return Err((
+            "pq-offer-mismatch",
+            "cached offer sequence does not match stored provenance".to_owned(),
+        ));
+    }
+    if input.lane == "release" && offer.advisories.len() != 1 {
+        return Err((
+            "advisory-missing",
+            "cached release offer must bind a security advisory".to_owned(),
+        ));
+    }
+    let Some(adv_ref) = offer.advisories.first() else {
+        return Err((
+            "advisory-missing",
+            "cached offer does not bind a security advisory".to_owned(),
+        ));
+    };
+    crate::auth::check_advisory_ref_canonical(adv_ref).map_err(|e| (e.code, e.detail))?;
+    if adv_ref.path != input.advisory_path {
+        return Err((
+            "advisory-mismatch",
+            "cached advisory path does not match authenticated offer".to_owned(),
+        ));
+    }
+    let doc_sha = crate::auth::sha256(input.document);
+    if input.document.len() as u64 != adv_ref.length || doc_sha != adv_ref.sha256 {
+        return Err((
+            "advisory-mismatch",
+            "cached advisory bytes do not match authenticated offer".to_owned(),
+        ));
+    }
+    let advisory = verify(input.document, input.signature, key, now_unix, None)
+        .map_err(|e| (e.code(), format!("cached advisory invalid: {}", e.code())))?;
+    if advisory.sequence != adv_ref.sequence {
+        return Err((
+            "advisory-sequence-mismatch",
+            "cached advisory sequence does not match authenticated offer".to_owned(),
+        ));
+    }
+
+    if let Some(entry) = state.lane_state(crate::auth::PRODUCT_LINUX_TREE, input.lane) {
+        if offer.sequence == entry.highest_offer_sequence
+            && entry.highest_offer_sha256 != actual_offer_sha
+        {
+            return Err((
+                "offer-conflict",
+                "cached offer digest conflicts with persisted offer sequence".to_owned(),
+            ));
+        }
+        if offer.sequence < entry.highest_offer_sequence {
+            // Confirm the newer persisted lane offer still authorizes this exact
+            // advisory document; otherwise treat the cached advisory as unconfirmed.
+            let newer_path = crate::auth::cached_offer_path(
+                data_dir,
+                crate::auth::PRODUCT_LINUX_TREE,
+                input.lane,
+            );
+            let newer_bytes = crate::auth::profile::read_bounded_regular_file(
+                &newer_path,
+                crate::auth::MAX_OFFER_BYTES,
+                "cached lane offer",
+            )
+            .map_err(|e| (e.code, e.detail))?;
+            if crate::auth::hex(&crate::auth::sha256(&newer_bytes)) != entry.highest_offer_sha256 {
+                return Err((
+                    "offer-superseded",
+                    "cached advisory offer was superseded and latest offer cache does not match state"
+                        .to_owned(),
+                ));
+            }
+            let newer_offer = crate::auth::verify_offer(
+                &newer_bytes,
+                &policy,
+                crate::auth::PRODUCT_LINUX_TREE,
+                input.lane,
+                now_unix,
+            )
+            .map_err(|e| (e.code, e.detail))?;
+            let Some(newer_adv) = newer_offer.advisories.first() else {
+                return Err((
+                    "offer-superseded",
+                    "superseded offer's replacement does not bind an advisory".to_owned(),
+                ));
+            };
+            if newer_offer.sequence != entry.highest_offer_sequence
+                || newer_adv.path != input.advisory_path
+                || newer_adv.sequence != advisory.sequence
+                || newer_adv.length != input.document.len() as u64
+                || newer_adv.sha256 != doc_sha
+            {
+                return Err((
+                    "offer-superseded",
+                    "cached advisory was superseded by a newer offer".to_owned(),
+                ));
+            }
+        }
+        if let Some(prev_seq) = entry.highest_advisory_sequence {
+            if advisory.sequence < prev_seq {
+                return Err((
+                    "advisory-rollback",
+                    "cached advisory sequence is older than persisted watermark".to_owned(),
+                ));
+            }
+            if advisory.sequence == prev_seq
+                && entry.highest_advisory_sha256.as_deref()
+                    != Some(crate::auth::hex(&doc_sha).as_str())
+            {
+                return Err((
+                    "advisory-conflict",
+                    "cached advisory digest conflicts with persisted watermark".to_owned(),
+                ));
+            }
+        }
+    }
+
+    Ok(advisory)
+}
+
 /// The compiled platform release key, which signs the advisory.
 pub fn platform_key() -> Result<PublicKey, AdvisoryRefusal> {
     crate::fetch::update_platform_key().ok_or(AdvisoryRefusal::PinInvalid)
@@ -317,5 +728,203 @@ mod tests {
         assert!(!is_below("unknown", "2.0.66"));
         assert!(!is_below("", "2.0.66"));
         assert!(!is_below("2.0", "2.0.66"));
+    }
+
+    #[test]
+    fn pq_advisory_commits_trust_before_missing_offer_and_revalidates_cached_revocation() {
+        use crate::auth::profile::{
+            AdvisoryRef, Bundle, Offer, PRODUCT_LINUX_TREE, Policy, PolicySigner, Release, Root,
+            Scope, SigningKey, TRUST_BUNDLE_PATH, TYP_POLICY, Target, offer_origin_path, sha256,
+            sign_offer, sign1,
+        };
+        let keys = keys();
+        let dir = tempfile::tempdir().unwrap();
+        let root_sk = SigningKey::from_label("adv-test-root");
+        let leaf1_sk = SigningKey::from_label("adv-test-leaf1");
+        let leaf2_sk = SigningKey::from_label("adv-test-leaf2");
+        let pin = Root::new(1, root_sk.public_key.clone()).unwrap();
+        let scope = vec![Scope {
+            product: PRODUCT_LINUX_TREE.to_owned(),
+            lanes: vec!["release".to_owned()],
+            arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+        }];
+        let mk_bundle = |generation: u64, revoke_leaf1: bool| -> Vec<u8> {
+            let signers = if revoke_leaf1 {
+                vec![PolicySigner {
+                    kid: leaf2_sk.kid,
+                    public_key: leaf2_sk.public_key.clone(),
+                    role: "release".to_owned(),
+                    scopes: scope.clone(),
+                }]
+            } else {
+                vec![PolicySigner {
+                    kid: leaf1_sk.kid,
+                    public_key: leaf1_sk.public_key.clone(),
+                    role: "release".to_owned(),
+                    scopes: scope.clone(),
+                }]
+            };
+            let revoked = if revoke_leaf1 {
+                vec![leaf1_sk.kid]
+            } else {
+                vec![]
+            };
+            let pol = Policy {
+                root_generation: 1,
+                root_kid: root_sk.kid,
+                generation,
+                issued: NOW - 60,
+                expires: NOW + 30 * 86_400,
+                signers,
+                revoked,
+            };
+            Bundle {
+                transitions: vec![],
+                policy: sign1(&root_sk, TYP_POLICY, &pol.to_payload()).unwrap(),
+            }
+            .encode()
+        };
+
+        let doc = document(5, NOW + 10 * 86_400);
+        let sig = sign(&keys, &doc, &trusted_comment(5));
+        let doc_sha = sha256(&doc);
+        let adv_path = format!("security/advisories/{}.json", crate::auth::hex(&doc_sha));
+        let offer = Offer {
+            product: PRODUCT_LINUX_TREE.to_owned(),
+            lane: "release".to_owned(),
+            policy_generation: 1,
+            sequence: 10,
+            issued: NOW - 30,
+            expires: NOW + 7 * 86_400,
+            release: Release::new([2, 0, 101], 1),
+            targets: vec![Target {
+                path: "solstone/release/2.0.101-r1/platform.json".to_owned(),
+                kind: "catalogue".to_owned(),
+                arch: "any".to_owned(),
+                length: 2,
+                sha256: sha256(b"{}"),
+            }],
+            advisories: vec![AdvisoryRef {
+                path: adv_path.clone(),
+                sequence: 5,
+                length: doc.len() as u64,
+                sha256: doc_sha,
+            }],
+        };
+        let offer_bytes = sign_offer(&leaf1_sk, &offer).unwrap();
+
+        let b1 = mk_bundle(1, false);
+        let offer_url = offer_origin_path("release");
+        let get_ok = |path: &str, _max: u64| -> Result<Vec<u8>, (&'static str, String)> {
+            if path == TRUST_BUNDLE_PATH {
+                Ok(b1.clone())
+            } else if path == offer_url {
+                Ok(offer_bytes.clone())
+            } else if path == format!("/{adv_path}") {
+                Ok(doc.clone())
+            } else if path == format!("/{adv_path}.minisig") {
+                Ok(sig.clone())
+            } else {
+                Err(("pq-missing", format!("missing {path}")))
+            }
+        };
+        let verified = verify_pq_advisory_with_pin(
+            "release",
+            Some(dir.path()),
+            &pin,
+            &keys.pk,
+            NOW,
+            None,
+            &get_ok,
+        )
+        .unwrap();
+        let cached_input = CachedPqAdvisoryInput {
+            lane: &verified.lane,
+            document: &verified.document,
+            signature: &verified.signature,
+            advisory_path: &verified.advisory_path,
+            offer_sha256: &verified.offer_sha256,
+            offer_sequence: verified.offer_sequence,
+            offer_bytes: &verified.offer_bytes,
+        };
+        // Valid cached advisory verifies while gen-1 trust is current and offer is unexpired.
+        assert_eq!(
+            verify_cached_pq_advisory_with_pin(dir.path(), &pin, &keys.pk, NOW, &cached_input)
+                .unwrap()
+                .sequence,
+            5
+        );
+        // Expired offer (even before advisory's own expires_unix at +10d) fails closed.
+        assert_eq!(
+            verify_cached_pq_advisory_with_pin(
+                dir.path(),
+                &pin,
+                &keys.pk,
+                NOW + 8 * 86_400,
+                &cached_input
+            )
+            .unwrap_err()
+            .0,
+            "offer-expired"
+        );
+        // Forged offer digest fails closed.
+        let bad_sha = "0".repeat(64);
+        let mut forged = cached_input;
+        forged.offer_sha256 = &bad_sha;
+        assert_eq!(
+            verify_cached_pq_advisory_with_pin(dir.path(), &pin, &keys.pk, NOW, &forged)
+                .unwrap_err()
+                .0,
+            "pq-offer-mismatch"
+        );
+        // Wrong sequence fails closed.
+        let mut wrong_seq = cached_input;
+        wrong_seq.offer_sequence = 99;
+        assert_eq!(
+            verify_cached_pq_advisory_with_pin(dir.path(), &pin, &keys.pk, NOW, &wrong_seq)
+                .unwrap_err()
+                .0,
+            "pq-offer-mismatch"
+        );
+
+        // Stopped promotion: gen-2 trust revoking leaf1 arrives while offer.cose is 404.
+        let b2 = mk_bundle(2, true);
+        let get_missing_offer =
+            |path: &str, _max: u64| -> Result<Vec<u8>, (&'static str, String)> {
+                if path == TRUST_BUNDLE_PATH {
+                    Ok(b2.clone())
+                } else {
+                    Err(("pq-missing", format!("{path} returned HTTP 404")))
+                }
+            };
+        assert_eq!(
+            verify_pq_advisory_with_pin(
+                "release",
+                Some(dir.path()),
+                &pin,
+                &keys.pk,
+                NOW,
+                Some(5),
+                &get_missing_offer,
+            )
+            .unwrap_err()
+            .0,
+            "pq-missing"
+        );
+        // Restart: gen-2 revocation persisted despite missing offer.
+        assert_eq!(
+            crate::auth::read_state(dir.path(), &pin)
+                .unwrap()
+                .unwrap()
+                .policy_generation,
+            2
+        );
+        // Cached advisory signed by revoked leaf1 is now unconfirmed!
+        assert_eq!(
+            verify_cached_pq_advisory_with_pin(dir.path(), &pin, &keys.pk, NOW, &cached_input)
+                .unwrap_err()
+                .0,
+            "signer-revoked"
+        );
     }
 }

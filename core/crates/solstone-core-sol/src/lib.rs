@@ -124,7 +124,7 @@ fn run_with_stdin_provider(
             let fetch = solstone_core_update::RealInstallerFetch;
             let runner = solstone_core_update::RealInstallerRunner;
             let probe = solstone_core_update::RealPackageProbe;
-            render_output(run_with_update_seams(
+            render_output(run_with_update_seams_and_floor(
                 rest,
                 cfg!(target_os = "linux"),
                 &exe,
@@ -134,6 +134,7 @@ fn run_with_stdin_provider(
                 &fetch,
                 &runner,
                 &probe,
+                Some(env!("CARGO_PKG_VERSION")),
             ))
         }
         // The journal family acts on this computer only; it never reaches a
@@ -423,6 +424,7 @@ fn run_top_level_native(
     run_dispatched(all_args, command_args, stdin_provider)
 }
 
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn run_with_update_seams(
     args: &[OsString],
@@ -435,6 +437,59 @@ pub(crate) fn run_with_update_seams(
     runner: &dyn solstone_core_update::InstallerRunner,
     probe: &dyn solstone_core_update::PackageProbe,
 ) -> CommandOutput {
+    run_with_update_seams_and_floor(
+        args, os_linux, executable, data_dir, etc_dir, catalogue, fetch, runner, probe, None,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_with_update_seams_and_floor(
+    args: &[OsString],
+    os_linux: bool,
+    executable: &Path,
+    data_dir: Option<&Path>,
+    etc_dir: &Path,
+    catalogue: &dyn solstone_core_update::PlatformCatalogue,
+    fetch: &dyn solstone_core_update::InstallerFetch,
+    runner: &dyn solstone_core_update::InstallerRunner,
+    probe: &dyn solstone_core_update::PackageProbe,
+    compiled_version: Option<&str>,
+) -> CommandOutput {
+    // Hidden internal verifiers invoked by delegated installers; dispatch before
+    // top-level --help interception so they stay isolated from public CLI copy.
+    if args
+        .first()
+        .is_some_and(|arg| arg == OsStr::new("--verify-trust"))
+    {
+        let (exit, stdout, stderr) = solstone_core_update::auth::run_verify_trust_cli(args);
+        return CommandOutput {
+            stdout,
+            stderr,
+            exit,
+        };
+    }
+    if args
+        .first()
+        .is_some_and(|arg| arg == OsStr::new("--verify-target"))
+    {
+        let (exit, stdout, stderr) = solstone_core_update::auth::run_verify_target_cli(args);
+        return CommandOutput {
+            stdout,
+            stderr,
+            exit,
+        };
+    }
+    if args
+        .first()
+        .is_some_and(|arg| arg == OsStr::new("--verify-minisig"))
+    {
+        let (exit, stdout, stderr) = solstone_core_update::auth::run_verify_minisig_cli(args);
+        return CommandOutput {
+            stdout,
+            stderr,
+            exit,
+        };
+    }
     let locale = if args.iter().any(|arg| arg == "--json") {
         solstone_core_cli_copy::ENGLISH
     } else {
@@ -470,11 +525,12 @@ pub(crate) fn run_with_update_seams(
             etc_dir,
             catalogue,
             probe,
+            compiled_version,
         );
     }
 
     let result = if let Some(data_dir) = data_dir {
-        solstone_core_update::perform_in(
+        solstone_core_update::perform_with_compiled_version(
             locale,
             catalogue,
             runner,
@@ -485,6 +541,7 @@ pub(crate) fn run_with_update_seams(
             etc_dir,
             os_linux,
             &update_args,
+            compiled_version,
         )
     } else {
         Err((
@@ -526,6 +583,7 @@ fn run_automatic_mode(
     etc_dir: &Path,
     catalogue: &dyn solstone_core_update::PlatformCatalogue,
     probe: &dyn solstone_core_update::PackageProbe,
+    compiled_version: Option<&str>,
 ) -> CommandOutput {
     use solstone_core_update::CommandMode;
     use solstone_core_update::automatic;
@@ -615,11 +673,11 @@ fn run_automatic_mode(
             render(json!(status), human, 0)
         }
         _ => {
-            let now_unix = SystemTime::now()
-                .duration_since(UNIX_EPOCH)
-                .map_or(0, |d| d.as_secs());
+            let now_unix = solstone_core_update::auth::current_now_unix();
             let floor = automatic::StoredAdvisoryFloor {
                 journal: automatic_journal_path(&home),
+                data_dir: data_dir.to_path_buf(),
+                lane: positive.map(|p| p.lane.clone()).unwrap_or_default(),
                 now_unix,
             };
             let outcome = automatic::UnattendedRun {
@@ -634,7 +692,7 @@ fn run_automatic_mode(
                 etc_dir,
                 now_unix,
             }
-            .run();
+            .run_with_compiled_version(compiled_version);
             let human = automatic_run_line(locale, &outcome.result);
             render(json!(outcome), human, 0)
         }
@@ -2481,12 +2539,17 @@ mod tests {
         fetch_called: std::sync::Mutex<bool>,
     }
 
+    const MOCK_INSTALLER_BYTES: &[u8] = b"#!/bin/sh\nexit 0\n";
+
     impl solstone_core_update::InstallerFetch for MockUpdateFetch {
         fn fetch(
             &self,
             _source: solstone_core_update::InstallerSource,
         ) -> std::io::Result<PathBuf> {
             *self.fetch_called.lock().unwrap() = true;
+            if !self.script_path.exists() {
+                let _ = fs::write(&self.script_path, MOCK_INSTALLER_BYTES);
+            }
             Ok(self.script_path.clone())
         }
     }
@@ -2526,11 +2589,37 @@ mod tests {
             _version: Option<&str>,
         ) -> Result<solstone_core_update::CatalogueListing, solstone_core_update::CatalogueRefusal>
         {
+            let sha = solstone_core_update::auth::hex(&solstone_core_update::auth::sha256(
+                MOCK_INSTALLER_BYTES,
+            ));
             Ok(solstone_core_update::CatalogueListing {
                 platform_version: "2.0.49-r1".to_owned(),
                 journal_version: "2.0.49".to_owned(),
                 desktop_version: None,
-                installer: None,
+                installer: Some(solstone_core_update::InstallerCopy {
+                    filename: "install.sh".to_owned(),
+                    sha256: sha,
+                    revision: 24,
+                }),
+                bootstrap: None,
+                pq: Some(solstone_core_update::auth::VerifiedPqAuthorization {
+                    trust_bytes: b"fixture-trust".to_vec(),
+                    offer_bytes: b"fixture-offer".to_vec(),
+                    offer_sha256: solstone_core_update::auth::hex(
+                        &solstone_core_update::auth::sha256(b"fixture-offer"),
+                    ),
+                    offer_sequence: 1,
+                    policy_generation: 1,
+                    cached_trust_path: None,
+                    cached_offer_path: None,
+                    installer_length: Some(MOCK_INSTALLER_BYTES.len() as u64),
+                    bootstrap_length: None,
+                    advisory_sequence: Some(1),
+                    advisory_path: Some(format!("security/advisories/{}.json", "a".repeat(64))),
+                    advisory_linux_floor: None,
+                    advisory_document: None,
+                    advisory_signature: None,
+                }),
             })
         }
     }
@@ -2756,8 +2845,52 @@ mod tests {
         assert_eq!(out.exit, 0);
         assert!(out.stdout.contains("--check"));
         assert!(out.stdout.contains("--hold"));
+        assert!(!out.stdout.contains("--rollback"));
+        assert!(!out.stdout.contains("--verify-target"));
+        assert!(!out.stdout.contains("--verify-minisig"));
         assert!(!*fetch.fetch_called.lock().unwrap());
         assert_eq!(runner.recorded_args.lock().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn update_verify_target_dispatches_before_help_interception() {
+        let runner = MockUpdateRunner {
+            responses: std::sync::Mutex::new(vec![]),
+            recorded_args: std::sync::Mutex::new(vec![]),
+        };
+        let fetch = MockUpdateFetch {
+            script_path: PathBuf::from("unused"),
+            fetch_called: std::sync::Mutex::new(false),
+        };
+        let out = run_with_update_seams(
+            &[OsString::from("--verify-target"), OsString::from("--help")],
+            true,
+            Path::new("/usr/bin/solstone"),
+            None,
+            Path::new("/etc"),
+            &MockUpdateCatalogue,
+            &fetch,
+            &runner,
+            &MockUpdatePackageProbe(false),
+        );
+        assert_eq!(out.exit, 2);
+        assert!(out.stderr.contains("--verify-target"));
+        assert!(out.stdout.is_empty());
+
+        let out_ms = run_with_update_seams(
+            &[OsString::from("--verify-minisig"), OsString::from("--help")],
+            true,
+            Path::new("/usr/bin/solstone"),
+            None,
+            Path::new("/etc"),
+            &MockUpdateCatalogue,
+            &fetch,
+            &runner,
+            &MockUpdatePackageProbe(false),
+        );
+        assert_eq!(out_ms.exit, 2);
+        assert!(out_ms.stderr.contains("--verify-minisig"));
+        assert!(out_ms.stdout.is_empty());
     }
     #[test]
     fn update_without_an_owner_directory_refuses_before_fetch_or_mutation() {
