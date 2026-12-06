@@ -97,6 +97,7 @@ fn populate_all_classes(journal: &Journal) {
     journal.file("config/actions/20260101.jsonl", b"old action\n");
     journal.file("facets/work/logs/20260101.jsonl", b"old facet\n");
     journal.file("health/pruning-runs/20260101.jsonl", b"old pruning run\n");
+    journal.file("health/incomplete-answers/20260101.jsonl", b"old answer\n");
     journal.file(
         "task_log.txt",
         b"1767225600\told task\n1786492800\trecent task\nnot a dated task\n",
@@ -178,6 +179,10 @@ fn prune_logs_removes_every_existing_class_compacts_retention_log_and_keeps_nega
     let journal = Journal::new("all-classes");
     populate_all_classes(&journal);
     journal.file("tokens/20260804.jsonl", b"recent token\n");
+    journal.file(
+        "health/incomplete-answers/20260804.jsonl",
+        b"recent answer\n",
+    );
     journal.file("talents/scribe/1767225600000_active.jsonl", b"live run\n");
     journal.file("talents/not-a-date.jsonl", b"undateable\n");
     journal.file("talents/20260102.jsonl", b"{\"ts\":1786492800000}\n");
@@ -195,10 +200,8 @@ fn prune_logs_removes_every_existing_class_compacts_retention_log_and_keeps_nega
     assert!(output.status.success(), "{output:?}");
     let receipt: serde_json::Value = serde_json::from_slice(&output.stdout).expect("JSON receipt");
     assert_eq!(
-        receipt["detail"]["plan"]["by_class"]
-            .as_object()
-            .map(|map| map.len()),
-        Some(14)
+        receipt["detail"]["plan"]["by_class"]["incomplete_answers"]["removed_files"],
+        1
     );
     assert_eq!(
         receipt["detail"]["plan"]["compactions"]["retention_log"]["rewritten"],
@@ -224,6 +227,7 @@ fn prune_logs_removes_every_existing_class_compacts_retention_log_and_keeps_nega
         "config/actions/20260101.jsonl",
         "facets/work/logs/20260101.jsonl",
         "health/pruning-runs/20260101.jsonl",
+        "health/incomplete-answers/20260101.jsonl",
     ] {
         assert!(!journal.root.join(rel).exists(), "{rel} was not removed");
     }
@@ -232,6 +236,7 @@ fn prune_logs_removes_every_existing_class_compacts_retention_log_and_keeps_nega
         "talents/scribe/1767225600000_active.jsonl",
         "talents/not-a-date.jsonl",
         "talents/20260102.jsonl",
+        "health/incomplete-answers/20260804.jsonl",
     ] {
         assert!(journal.root.join(rel).exists(), "{rel} was removed");
     }
