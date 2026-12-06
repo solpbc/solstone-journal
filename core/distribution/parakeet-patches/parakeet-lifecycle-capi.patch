@@ -1,0 +1,50 @@
+--- a/include/parakeet_capi.h
++++ b/include/parakeet_capi.h
+@@ -602,6 +602,15 @@
+ int parakeet_capi_set_threads(int n_threads);
+ int parakeet_capi_get_threads(void);
+ 
++// Release the process-global compute backend after all contexts are freed so
++// GPU backends tear down device buffers while the driver is still alive.
++void parakeet_capi_shutdown_backend(void);
++
++// Return the active global backend device name ("cpu" or GPU device name)
++// stored in a thread-local NUL-terminated buffer, or NULL on error (details via
++// parakeet_capi_load_error()).
++const char* parakeet_capi_backend_device(void);
++
+ // ---------------------------------------------------------------------------
+ // Speaker diarization (nvidia/Nemotron-3-Diarization and compatible Sortformer
+ // models), ABI v7.
+--- a/src/parakeet_capi.cpp
++++ b/src/parakeet_capi.cpp
+@@ -1491,6 +1491,29 @@
+     }
+ }
+ 
++extern "C" void parakeet_capi_shutdown_backend(void) {
++    try {
++        pk::shutdown_backend();
++    } catch (...) {
++    }
++}
++
++extern "C" const char* parakeet_capi_backend_device(void) {
++    static thread_local std::string t_device_name;
++    g_load_error.clear();
++    try {
++        const char* name = pk::global_backend().device_name();
++        t_device_name = name ? name : "";
++        return t_device_name.c_str();
++    } catch (const std::exception& e) {
++        g_load_error = e.what();
++        return nullptr;
++    } catch (...) {
++        g_load_error = "unknown backend-device error";
++        return nullptr;
++    }
++}
++
+ // ---------------------------------------------------------------------------
+ // Speaker diarization + speaker-attributed ASR (ABI v7)
+ // ---------------------------------------------------------------------------

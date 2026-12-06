@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+#
+# AlmaLinux 9 (glibc 2.34, GCC 11.5) toolchain image for controlled offline
+# Linux libparakeet.so builds. Pass a digest-pinned BASE_IMAGE for the host
+# architecture, then run build.py with --network=none.
+
+ARG BASE_IMAGE=docker.io/library/almalinux@sha256:1a53e1f464e0c45e33fa151792506425d07daed052ede38b106a3926f1a73019
+FROM ${BASE_IMAGE}
+
+RUN dnf install --enablerepo=crb -y --setopt=install_weak_deps=False \
+      binutils \
+      cmake \
+      gcc-c++ \
+      glslc \
+      make \
+      ninja-build \
+      patch \
+      python3 \
+      spirv-headers-devel \
+      vulkan-headers \
+      vulkan-loader-devel \
+ && dnf clean all \
+ && rm -rf /var/cache/dnf
+
+WORKDIR /work

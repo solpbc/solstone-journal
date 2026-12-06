@@ -21,7 +21,7 @@ serde_json = { workspace = true }
 sha2 = { workspace = true }
 solstone-core-parakeet-sys = { workspace = true }
 solstone-core-parakeet-wire = { workspace = true }
-tokio = { workspace = true, features = ["io-util", "net", "rt", "signal", "sync", "time"] }
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "signal", "sync", "time"] }
 
 [target.'cfg(windows)'.dependencies]
 solstone-core-callosum = { workspace = true, features = ["wire"] }
@@ -30,7 +30,6 @@ solstone-core-win-dll-load = { workspace = true }
 
 [dev-dependencies]
 tempfile = "3.24.0"
-tokio = { workspace = true, features = ["macros"] }
 
 [lints]
 workspace = true
