@@ -50,6 +50,17 @@ fn read_asks(journal: &Path) -> Result<BTreeMap<String, OwnerAsk>, String> {
     owner_ask::read(journal)
 }
 
+/// Whether spend on a day's own band is permitted now, the band a relabel's
+/// correction spends on whatever place it takes.
+fn spend_permitted(journal: &Path, day: &str, now_ms: i64, policy: WorkPolicy) -> bool {
+    let today = jiff::Timestamp::from_millisecond(now_ms)
+        .unwrap_or_else(|_| jiff::Timestamp::now())
+        .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
+        .date();
+    let command = ["journal", "think", "--day", day].map(str::to_owned);
+    policy.permits(solstone_core_system::priority::classify(&command, today).band)
+}
+
 /// What an ask on one day does to that day's work in this pass.
 #[derive(Debug, Clone, Copy, Default)]
 pub(crate) struct DayAsk {
@@ -158,6 +169,7 @@ impl AskPass {
         journal: &Path,
         intents: &BTreeMap<String, OwnerIntent>,
         roots: Option<(&Path, &Path)>,
+        policy: WorkPolicy,
         now_ms: i64,
         checkpoint: &dyn Fn() -> Result<(), String>,
     ) -> Result<Self, String> {
@@ -189,17 +201,19 @@ impl AskPass {
                     }
                 }
                 let context = &contexts[&ask.day];
-                // A relabel that left what the talents read as it was runs nothing.
+                // A relabel runs only what it changed, on spend the day's own
+                // band is permitted; anything else would hold the day unrun.
                 let seeded = if ask.cause.as_deref() == Some(owner_ask::RELABEL_CAUSE)
-                    && crate::activity::speech_view_unchanged(context, &name.activity, &name.facet)
+                    && !(spend_permitted(journal, &ask.day, now_ms, policy)
+                        && crate::activity::relabel_changed(context, &name.activity, &name.facet))
                 {
-                    Ok(Seeded::Current)
+                    Ok(Seeded::Retired)
                 } else {
                     crate::activity::seed_refresh(context, &name.activity, &name.facet)
                 };
                 let dropped = match seeded {
                     Ok(Seeded::Busy) => continue,
-                    Ok(Seeded::Recorded | Seeded::Current) => None,
+                    Ok(Seeded::Recorded | Seeded::Retired) => None,
                     Ok(Seeded::Dropped(reason)) => Some(reason),
                     Err(error) => {
                         pass.errors.push(format!("{}: {error}", ask.day));
@@ -287,7 +301,10 @@ impl AskPass {
             let correction = ask.cause.as_deref() == Some(owner_ask::RELABEL_CAUSE);
             day.correction_only = correction && (day.correction_only || !day.asked);
             day.asked = true;
-            day.asked_at_ms = Some(day.asked_at_ms.unwrap_or(i64::MIN).max(ask.created_at_ms));
+            // Only the owner's own ask waives the day's retry wait.
+            if !correction {
+                day.asked_at_ms = Some(day.asked_at_ms.unwrap_or(i64::MIN).max(ask.created_at_ms));
+            }
             day.holds |= !ask.to_seed.is_empty()
                 || ask.seeded.iter().any(|name| {
                     unfinished.contains(&ActivityRetry {

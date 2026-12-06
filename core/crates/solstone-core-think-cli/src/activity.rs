@@ -54,29 +54,25 @@ pub(crate) fn enqueue(
     .map(|work| Some(work.into_claim()))
 }
 
-/// Whether the speech view an activity's talents last read is the one it has
-/// now, so a relabel over it changed nothing they are told. Not when either
-/// side is unknown: an activity whose talents ran before views were kept, or
-/// one whose view can't be read now.
-pub(crate) fn speech_view_unchanged(
-    context: &ThinkContext,
-    activity_id: &str,
-    facet: &str,
-) -> bool {
+/// Whether a relabel has anything to correct in an activity: its talents
+/// ran before, and the speech view they read may not be the one it has now.
+/// An activity whose talents never ran is not one a relabel starts. One that
+/// ran before views were kept, or whose view can't be read now, may have
+/// changed, so it runs.
+pub(crate) fn relabel_changed(context: &ThinkContext, activity_id: &str, facet: &str) -> bool {
+    let Some(provenance) =
+        crate::segment::read_activity_provenance(context, &context.day, facet, activity_id)
+    else {
+        return false;
+    };
+    let Some(stored) = provenance.get("speech_view").and_then(Value::as_str) else {
+        return true;
+    };
     let Ok(Some(record)) = get_activity_record(&context.journal, facet, &context.day, activity_id)
     else {
-        return false;
+        return true;
     };
-    let provenance =
-        crate::segment::read_activity_provenance(context, &context.day, facet, activity_id);
-    let Some(stored) = provenance
-        .as_ref()
-        .and_then(|value| value.get("speech_view"))
-        .and_then(Value::as_str)
-    else {
-        return false;
-    };
-    matches!(
+    !matches!(
         crate::segment::current_speech_view(context, &context.day, &record),
         Ok(Some(current)) if current == stored
     )
@@ -89,8 +85,9 @@ pub(crate) enum Seeded {
     Recorded,
     /// Another run holds it or its earlier work is still running; ask again later.
     Busy,
-    /// Its talents already read what it would run them on; nothing is recorded.
-    Current,
+    /// A relabel's correction has nothing to run, or no spend permitted to
+    /// run it on; nothing is recorded. A later relabel asks again.
+    Retired,
     /// It cannot run again, for this reason.
     Dropped(&'static str),
 }
@@ -177,8 +174,11 @@ fn owner_asked_activity(journal: &std::path::Path, day: &str, facet: &str, id: &
         activity: id.to_owned(),
     };
     solstone_core_system::owner_ask::read(journal).is_ok_and(|asks| {
+        // The journal's own corrections never start an activity's talents.
         asks.values().any(|ask| {
-            ask.day == day && (ask.to_seed.contains(&target) || ask.seeded.contains(&target))
+            ask.day == day
+                && ask.cause.as_deref() != Some(solstone_core_system::owner_ask::RELABEL_CAUSE)
+                && (ask.to_seed.contains(&target) || ask.seeded.contains(&target))
         })
     })
 }
@@ -1434,5 +1434,44 @@ fn failed(name: crate::dispatch::RunFailure) -> ModeResult {
         failed: 1,
         failed_names: vec![name],
         ..ModeResult::default()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use solstone_core_system::owner_ask::{self, AskedActivity, RelabelledSegment};
+
+    #[test]
+    fn only_the_owners_own_ask_starts_an_activitys_talents() {
+        let root = tempfile::tempdir().unwrap();
+        let (day, id) = ("20261001", "reading_090000_300");
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        let _ = solstone_core_facets::append_activity_record(
+            root.path(),
+            "work",
+            day,
+            serde_json::json!({"id": id, "activity": "reading", "stream": "notes", "segments": ["090000_300"]})
+                .as_object()
+                .unwrap()
+                .clone(),
+        )
+        .unwrap();
+        owner_ask::ask_after_relabel(
+            root.path(),
+            &[RelabelledSegment {
+                day: day.into(),
+                stream: "notes".into(),
+                segment_key: "090000_300".into(),
+            }],
+            Some(owner_ask::RELABEL_CAUSE),
+        );
+        assert_eq!(owner_ask::read(root.path()).unwrap().len(), 1);
+        assert!(!super::owner_asked_activity(root.path(), day, "work", id));
+        let asked = AskedActivity {
+            facet: "work".into(),
+            activity: id.into(),
+        };
+        owner_ask::record(root.path(), day, &[asked], false, 1).unwrap();
+        assert!(super::owner_asked_activity(root.path(), day, "work", id));
     }
 }

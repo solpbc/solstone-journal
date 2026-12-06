@@ -213,7 +213,7 @@ pub struct ThinkContext {
     pub(crate) phase_runner:
         Option<Arc<dyn crate::phase_process::PhaseProcessRunner + Send + Sync>>,
     /// Who activity talents name by voice, read once per pass.
-    voices: Arc<std::sync::OnceLock<solstone_core_transcripts::VoiceNames>>,
+    voices: Arc<std::sync::OnceLock<Result<solstone_core_transcripts::VoiceNames, String>>>,
 }
 
 impl ThinkContext {
@@ -400,11 +400,21 @@ impl ThinkContext {
     }
 
     /// Who an activity's talents name by voice, read once for this pass.
-    /// Without an admitted owner they name no one.
-    pub(crate) fn voice_names(&self) -> &solstone_core_transcripts::VoiceNames {
-        self.voices.get_or_init(|| {
-            solstone_core_talent_runtime::voice_names(&self.journal).unwrap_or_default()
-        })
+    /// Without an admitted owner they name no one; an error when the names
+    /// can't be read.
+    pub(crate) fn voice_names(&self) -> Result<&solstone_core_transcripts::VoiceNames, &str> {
+        self.voices
+            .get_or_init(|| solstone_core_talent_runtime::voice_names_checked(&self.journal))
+            .as_ref()
+            .map_err(String::as_str)
+    }
+
+    /// The same context as a new pass sees it, reading voice names again.
+    #[cfg(test)]
+    pub(crate) fn next_pass(&self) -> Self {
+        let mut next = self.clone();
+        next.voices = Arc::default();
+        next
     }
 
     pub(crate) fn checkpoint(&self) -> Result<(), String> {

@@ -1333,8 +1333,9 @@ fn day_context(root: &Path, day: &str) -> crate::context::ThinkContext {
     .unwrap()
 }
 
-/// The activity's talents ran on what it reads now, the speech view included.
-fn ran(root: &Path, day: &str, asked: &AskedActivity) {
+/// The activity's talents ran on what it reads now, with the speech view
+/// they read kept, or before views were kept.
+fn ran(root: &Path, day: &str, asked: &AskedActivity, keep_view: bool) {
     let context = day_context(root, day);
     let record =
         solstone_core_facets::get_activity_record(root, &asked.facet, day, &asked.activity)
@@ -1349,7 +1350,7 @@ fn ran(root: &Path, day: &str, asked: &AskedActivity) {
         &asked.facet,
         &asked.activity,
         &hash,
-        view.as_deref(),
+        view.as_deref().filter(|_| keep_view),
     )
     .unwrap();
 }
@@ -1374,11 +1375,12 @@ fn position(plan: &[(String, WorkBand)], reference: &str) -> usize {
 }
 
 #[test]
-fn a_relabel_seeds_an_old_activity_and_retires_one_whose_speech_view_stands() {
+fn a_relabel_seeds_what_it_changed_and_retires_the_rest_unrun() {
     let root = journal();
-    let (old_day, current_day) = (days_ago(30), days_ago(40));
-    // Never run with a view kept: a real relabel runs it, however old.
+    let (old_day, current_day, never_day) = (days_ago(30), days_ago(40), days_ago(50));
+    // Ran before views were kept: a relabel runs it, however old.
     let old = activity(root.path(), &old_day, "reading_090000_300", "090000_300");
+    ran(root.path(), &old_day, &old, false);
     // Ran on the speech it reads now: a relabel that names the same people
     // runs nothing.
     let current = activity(
@@ -1387,14 +1389,18 @@ fn a_relabel_seeds_an_old_activity_and_retires_one_whose_speech_view_stands() {
         "reading_090000_300",
         "090000_300",
     );
-    ran(root.path(), &current_day, &current);
-    relabel(root.path(), &old_day, "090000_300");
-    relabel(root.path(), &current_day, "090000_300");
-    assert_eq!(asks(root.path()).len(), 2);
+    ran(root.path(), &current_day, &current, true);
+    // Never ran: a relabel never starts its talents.
+    let never = activity(root.path(), &never_day, "reading_090000_300", "090000_300");
+    for day in [&old_day, &current_day, &never_day] {
+        relabel(root.path(), day, "090000_300");
+    }
+    assert_eq!(asks(root.path()).len(), 3);
     let queue = queue(root.path());
     plan(root.path(), &queue);
     assert!(work_record(root.path(), &old_day, &old).exists());
     assert!(!work_record(root.path(), &current_day, &current).exists());
+    assert!(!work_record(root.path(), &never_day, &never).exists());
     let left = asks(root.path());
     assert_eq!(left.len(), 1, "{left:?}");
     assert_eq!(left[0].day, old_day);
@@ -1419,6 +1425,8 @@ fn a_correction_runs_below_the_owners_work_and_above_backlog_newest_day_first() 
     let older = activity(root.path(), &older_day, "reading_090000_300", "090000_300");
     let owned = activity(root.path(), &owner_day, "reading_090000_300", "090000_300");
     let recent = activity(root.path(), &recent_day, "reading_090000_300", "090000_300");
+    ran(root.path(), &newer_day, &newer, false);
+    ran(root.path(), &older_day, &older, false);
     relabel(root.path(), &newer_day, "090000_300");
     relabel(root.path(), &older_day, "090000_300");
     owner_ask::record(
@@ -1472,13 +1480,7 @@ fn a_correction_runs_below_the_owners_work_and_above_backlog_newest_day_first() 
 }
 
 #[test]
-fn a_correction_on_an_old_day_spends_only_where_its_own_band_may() {
-    let root = journal();
-    let day = days_ago(30);
-    let asked = activity(root.path(), &day, "reading_090000_300", "090000_300");
-    relabel(root.path(), &day, "090000_300");
-    let reference = activity_reference(&day, &asked);
-    let queue = queue(root.path());
+fn a_correction_on_an_old_day_runs_only_where_its_own_band_may_spend_and_never_holds_it() {
     for (provider, processing, runs) in [
         ("openai", serde_json::json!({}), false),
         (
@@ -1489,12 +1491,58 @@ fn a_correction_on_an_old_day_spends_only_where_its_own_band_may() {
         ("local", serde_json::json!({"backfill_paused": true}), false),
         ("local", serde_json::json!({}), true),
     ] {
+        let root = journal();
+        let day = days_ago(30);
+        let asked = activity(root.path(), &day, "reading_090000_300", "090000_300");
+        ran(root.path(), &day, &asked, false);
         configure(root.path(), provider, processing.clone());
-        let planned = plan(root.path(), &queue);
+        relabel(root.path(), &day, "090000_300");
+        let planned = plan(root.path(), &queue(root.path()));
+        let case = format!("{provider} {processing}: {planned:?}");
         assert_eq!(
-            planned.iter().any(|(r, _)| r == &reference),
+            planned
+                .iter()
+                .any(|(r, _)| r == &activity_reference(&day, &asked)),
             runs,
-            "{provider} {processing}: {planned:?}"
+            "{case}"
+        );
+        // Spend that isn't permitted retires the ask, so nothing waits on it.
+        assert_eq!(asks(root.path()).is_empty(), !runs, "{case}");
+        assert_eq!(
+            work_record(root.path(), &day, &asked).exists(),
+            runs,
+            "{case}"
         );
     }
+}
+
+#[test]
+fn a_correction_never_waives_the_days_retry_wait() {
+    let root = journal();
+    let day = days_ago(90);
+    let asked = activity(root.path(), &day, "reading_090000_300", "090000_300");
+    thought(root.path(), &day, &["090000_300"]);
+    let fingerprint =
+        solstone_core_system::catchup::read_raw_input_fingerprint(root.path(), &day).unwrap();
+    std::fs::create_dir_all(root.path().join("health")).unwrap();
+    std::fs::write(
+        root.path().join("health/catchup-state.json"),
+        serde_json::json!({"version": 1, "entries": {format!("{day}:daily-catchup"): {
+            "day": day, "command_kind": "daily-catchup", "last_attempt_at": 1000.0,
+            "next_retry_at": 1e12, "fingerprint": fingerprint, "reason_code": "daily_failed"
+        }}})
+        .to_string(),
+    )
+    .unwrap();
+    // The relabelled activity has finished its work, so nothing holds the day.
+    ran(root.path(), &day, &asked, false);
+    relabel(root.path(), &day, "090000_300");
+    let queue = queue(root.path());
+    plan(root.path(), &queue);
+    std::fs::remove_file(work_record(root.path(), &day, &asked)).unwrap();
+    assert_eq!(asks(root.path()).len(), 1);
+    assert!(!daily_for(&plan(root.path(), &queue), &day));
+    // The owner's own ask does waive it.
+    owner_ask::record(root.path(), &day, &[], true, 1_000_001).unwrap();
+    assert!(daily_for(&plan(root.path(), &queue), &day));
 }

@@ -2259,6 +2259,7 @@ fn reconcile_pass_with_roots(
         journal,
         &work_intent::read(journal)?,
         roots.map(|roots| (roots.talent.as_path(), roots.apps.as_path())),
+        policy,
         jiff::Timestamp::now().as_millisecond(),
         checkpoint,
     )?;

@@ -386,18 +386,29 @@ impl ActivityWork {
         }
         let refreshing = refresh || old.as_ref().is_some_and(|record| record.refresh);
         let mut names = names;
-        // The view these talents will read; none when it can't be read.
-        let mut begun_view = speech_view.as_ref().ok().cloned().flatten();
+        let stored =
+            crate::segment::read_activity_provenance(context, &context.day, facet, activity);
+        let stored_view = || {
+            stored
+                .as_ref()
+                .and_then(|value| value["speech_view"].as_str())
+                .map(str::to_owned)
+        };
+        // The view these talents will read; the stored one when it can't be
+        // read, so a transient error never erases it.
+        let mut begun_view = match &speech_view {
+            Ok(view) => view.clone(),
+            Err(_) => stored_view(),
+        };
         if old.is_none()
             && !refresh
-            && let Some(value) =
-                crate::segment::read_activity_provenance(context, &context.day, facet, activity)
+            && let Some(value) = stored.as_ref()
             && value["input_hash"].as_str() == Some(input_hash.as_str())
             && !view_changed(value["speech_view"].as_str())
         {
             // Nothing runs, so the provenance keeps the view it holds, as it holds it.
             names.clear();
-            begun_view = value["speech_view"].as_str().map(str::to_owned);
+            begun_view = stored_view();
         }
         let record = match old {
             Some(mut record)

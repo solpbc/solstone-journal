@@ -57,6 +57,28 @@ pub fn voice_names_in(journal: &Path, diagnostic_locale: &str) -> Option<VoiceNa
     voice_names_from_entities(journal, &owner, &entities)
 }
 
+/// [`voice_names`] for a reading that must tell names it could not read from
+/// names that are not there: an error when the entities or the owner's saved
+/// voice can't be read. Without a single admitted principal it names no one.
+pub fn voice_names_checked(journal: &Path) -> Result<VoiceNames, String> {
+    let entities = solstone_core_entity::load_all_journal_entities_in(
+        journal,
+        solstone_core_cli_copy::ENGLISH,
+    )
+    .map_err(|error| error.to_string())?;
+    let owner = crate::JournalOwner::from_entities(journal, &entities);
+    if let Some(principal) = owner.id.as_deref()
+        && let Err(
+            error @ solstone_core_speaker_resolve::owner_centroid::OwnerCentroidError::Io { .. },
+        ) = solstone_core_speaker_resolve::owner_centroid::load_centroid_of_admitted_owner(
+            journal, principal,
+        )
+    {
+        return Err(error.to_string());
+    }
+    Ok(voice_names_from_entities(journal, &owner, &entities).unwrap_or_default())
+}
+
 pub(crate) fn voice_names_from_entities(
     journal: &Path,
     owner: &crate::JournalOwner,

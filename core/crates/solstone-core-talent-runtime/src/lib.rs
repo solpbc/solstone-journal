@@ -64,7 +64,9 @@ mod test_support;
 
 use contract::{CommitDisposition, GateDecision, PrePostState, resolve_hook};
 pub use terminal_reading::{ShownLines, terminal_shown_lines};
-pub use transcript::{activity_span_transcript, agent_speakers, voice_names, voice_names_in};
+pub use transcript::{
+    activity_span_transcript, agent_speakers, voice_names, voice_names_checked, voice_names_in,
+};
 
 /// Config key honored by the speaker_attribution and possible-names pre-steps,
 /// which then write nothing. Not a general per-stage dry-run flag.

@@ -5246,7 +5246,11 @@ pub(crate) fn current_speech_view(
     day: &str,
     record: &Map<String, Value>,
 ) -> SpeechView {
-    solstone_core_transcripts::speech_view(&context.journal, day, record, context.voice_names())
+    // Names that can't be read leave the view unknown, never empty.
+    let voices = context
+        .voice_names()
+        .map_err(|error| std::io::Error::other(error.to_owned()))?;
+    solstone_core_transcripts::speech_view(&context.journal, day, record, voices)
 }
 
 /// Whether the speech view talents last read differs from the current one.

@@ -122,12 +122,21 @@ impl Meeting {
             .unwrap()
     }
 
+    /// The context a new pass thinks with: it reads voice names again.
+    fn pass(&self) -> context::ThinkContext {
+        self.context.next_pass()
+    }
+
+    fn current(&self) -> segment::SpeechView {
+        segment::current_speech_view(&self.pass(), DAY, &self.record())
+    }
+
     fn view(&self) -> Option<String> {
-        segment::current_speech_view(&self.context, DAY, &self.record()).unwrap()
+        self.current().unwrap()
     }
 
     fn changed(&self) -> bool {
-        segment::activity_input_changed(&self.context, DAY, "work", ID, &self.record()).0
+        segment::activity_input_changed(&self.pass(), DAY, "work", ID, &self.record()).0
     }
 
     fn provenance(&self) -> std::path::PathBuf {
@@ -145,8 +154,13 @@ impl Meeting {
     /// Think the activity as `think --activity` does, without a refresh, and
     /// return how many talents were asked for since the fixture began.
     fn think(&self) -> usize {
-        let mut log = test_log(&self.context, "activity");
-        let result = activity::run(&self.context, &mut log, ID, "work", false, false, 1).unwrap();
+        self.think_with(false)
+    }
+
+    fn think_with(&self, refresh: bool) -> usize {
+        let context = self.pass();
+        let mut log = test_log(&context, "activity");
+        let result = activity::run(&context, &mut log, ID, "work", refresh, false, 1).unwrap();
         assert_eq!(result.failed, 0, "{result:?}");
         self.recorder.requests.lock().unwrap().len()
     }
@@ -224,7 +238,7 @@ fn a_view_that_cannot_be_read_is_unchanged_and_the_stored_view_survives() {
     meeting.demote();
     let answers = meeting.segment().join("talents/owner_line_labels.json");
     fs::create_dir_all(&answers).unwrap();
-    assert!(segment::current_speech_view(&meeting.context, DAY, &meeting.record()).is_err());
+    assert!(meeting.current().is_err());
     assert!(!meeting.changed());
     assert_eq!(meeting.think(), 1);
     assert_eq!(fs::read(meeting.provenance()).unwrap(), stored);
@@ -232,6 +246,42 @@ fn a_view_that_cannot_be_read_is_unchanged_and_the_stored_view_survives() {
     fs::remove_dir(&answers).unwrap();
     assert!(meeting.changed());
     assert_eq!(meeting.think(), 2);
+}
+
+#[cfg(unix)]
+#[test]
+fn names_that_cannot_be_read_leave_the_view_unknown_and_run_nothing() {
+    let meeting = Meeting::new();
+    assert_eq!(meeting.think(), 1);
+    let stored = fs::read(meeting.provenance()).unwrap();
+    // The people can't be read: their folder leads out of the journal.
+    let entities = meeting.context.journal.join("entities");
+    let aside = meeting.context.journal.join("entities-aside");
+    fs::rename(&entities, &aside).unwrap();
+    std::os::unix::fs::symlink(meeting._roots.path(), &entities).unwrap();
+    assert!(meeting.current().is_err());
+    assert!(!meeting.changed());
+    assert_eq!(meeting.think(), 1);
+    assert_eq!(fs::read(meeting.provenance()).unwrap(), stored);
+    // Read again, they name who they named.
+    fs::remove_file(&entities).unwrap();
+    fs::rename(&aside, &entities).unwrap();
+    assert!(!meeting.changed());
+    assert_eq!(meeting.think(), 1);
+}
+
+#[test]
+fn talents_that_run_while_the_view_cannot_be_read_keep_the_stored_view() {
+    let meeting = Meeting::new();
+    assert_eq!(meeting.think(), 1);
+    let stored = meeting.stored_view();
+    assert!(stored.is_some());
+    let answers = meeting.segment().join("talents/owner_line_labels.json");
+    fs::create_dir_all(&answers).unwrap();
+    assert!(meeting.current().is_err());
+    // A refresh runs the talents whatever the view.
+    assert_eq!(meeting.think_with(true), 2);
+    assert_eq!(meeting.stored_view(), stored);
 }
 
 #[test]
@@ -256,6 +306,11 @@ fn a_backfill_relabel_regenerates_the_activity_with_the_new_names() {
         &meeting.context.journal,
         &std::collections::BTreeMap::new(),
         Some((&meeting.talents.0, &meeting.talents.1)),
+        solstone_core_system::work_policy::WorkPolicy {
+            lane: solstone_core_system::work_policy::ThinkingLane::Bundled,
+            history_confirmed: false,
+            backfill_paused: false,
+        },
         meeting.context.now_ms,
         &|| Ok(()),
     )
