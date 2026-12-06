@@ -2187,6 +2187,207 @@ features = ["full-tests"]
     fn write_coverage_report_is_a_noop_without_a_runner_path() {
         assert_eq!(write_coverage_report_to_path(None, &[]), Ok(()));
     }
+
+    #[test]
+    fn rustup_toolchain_parser_accepts_only_direct_toolchain_cargo_paths() {
+        let direct = if cfg!(windows) {
+            PathBuf::from(
+                r"C:\Users\builder\.rustup\toolchains\1.97.1-x86_64-pc-windows-msvc\bin\cargo.exe",
+            )
+        } else {
+            PathBuf::from(
+                "/home/builder/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/bin/cargo",
+            )
+        };
+        let (bin_dir, toolchain) =
+            cargo_environment::rustup_toolchain_from_program(&direct).expect("direct toolchain");
+        assert_eq!(bin_dir, direct.parent().expect("bin dir"));
+        assert_eq!(
+            toolchain,
+            if cfg!(windows) {
+                "1.97.1-x86_64-pc-windows-msvc"
+            } else {
+                "1.97.1-x86_64-unknown-linux-gnu"
+            }
+        );
+
+        let rejected = if cfg!(windows) {
+            vec![
+                PathBuf::from(r"C:\Users\builder\.cargo\bin\cargo.exe"),
+                PathBuf::from("cargo"),
+                PathBuf::from(r"toolchains\1.97.1-x86_64-pc-windows-msvc\bin\cargo.exe"),
+                PathBuf::from(
+                    r"C:\Users\builder\.rustup\toolchains\1.97.1-x86_64-pc-windows-msvc\bin\rustc.exe",
+                ),
+                PathBuf::from(
+                    r"C:\Users\builder\.rustup\toolchains\1.97.1-x86_64-pc-windows-msvc\libexec\cargo.exe",
+                ),
+                PathBuf::from(
+                    r"C:\Users\builder\.rustup\other\1.97.1-x86_64-pc-windows-msvc\bin\cargo.exe",
+                ),
+                PathBuf::from(r"C:\toolchains\bin\cargo.exe"),
+            ]
+        } else {
+            vec![
+                PathBuf::from("/home/builder/.cargo/bin/cargo"),
+                PathBuf::from("cargo"),
+                PathBuf::from("toolchains/1.97.1-x86_64-unknown-linux-gnu/bin/cargo"),
+                PathBuf::from(
+                    "/home/builder/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/bin/rustc",
+                ),
+                PathBuf::from(
+                    "/home/builder/.rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/libexec/cargo",
+                ),
+                PathBuf::from(
+                    "/home/builder/.rustup/other/1.97.1-x86_64-unknown-linux-gnu/bin/cargo",
+                ),
+                PathBuf::from("/toolchains/bin/cargo"),
+            ]
+        };
+        for path in rejected {
+            assert_eq!(
+                cargo_environment::rustup_toolchain_from_program(&path),
+                None,
+                "expected rejection for {}",
+                path.display()
+            );
+        }
+    }
+
+    #[test]
+    fn prepend_path_dir_handles_unset_empty_leading_and_non_leading_entries() {
+        let bin = if cfg!(windows) {
+            PathBuf::from(r"C:\Users\builder\.rustup\toolchains\1.97.1\bin")
+        } else {
+            PathBuf::from("/opt/rustup/toolchains/1.97.1/bin")
+        };
+        let other = if cfg!(windows) {
+            PathBuf::from(r"C:\Users\builder\.cargo\bin")
+        } else {
+            PathBuf::from("/home/builder/.cargo/bin")
+        };
+
+        assert_eq!(
+            cargo_environment::prepend_path_dir(None, &bin).expect("join none"),
+            Some(bin.as_os_str().to_os_string())
+        );
+        let from_empty = cargo_environment::prepend_path_dir(Some(std::ffi::OsStr::new("")), &bin)
+            .expect("join empty")
+            .expect("returns bare bin");
+        assert_eq!(from_empty, bin.as_os_str());
+        assert_eq!(
+            std::env::split_paths(&from_empty).collect::<Vec<_>>(),
+            vec![bin.clone()]
+        );
+
+        let bin_with_slash = if cfg!(windows) {
+            PathBuf::from(r"c:\users\builder\.rustup\toolchains\1.97.1\bin\")
+        } else {
+            PathBuf::from("/opt/rustup/toolchains/1.97.1/bin/")
+        };
+        let already_first = std::env::join_paths([&bin_with_slash, &other]).expect("join first");
+        assert_eq!(
+            cargo_environment::prepend_path_dir(Some(already_first.as_os_str()), &bin)
+                .expect("check first"),
+            None
+        );
+
+        let second = std::env::join_paths([&other, &bin]).expect("join second");
+        let prepended = cargo_environment::prepend_path_dir(Some(second.as_os_str()), &bin)
+            .expect("prepend second")
+            .expect("prepends ahead of earlier entry");
+        assert_eq!(
+            std::env::split_paths(&prepended).collect::<Vec<_>>(),
+            vec![
+                bin,
+                other.clone(),
+                PathBuf::from(if cfg!(windows) {
+                    r"C:\Users\builder\.rustup\toolchains\1.97.1\bin"
+                } else {
+                    "/opt/rustup/toolchains/1.97.1/bin"
+                })
+            ]
+        );
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod cargo_env_full_tests {
+    use super::*;
+
+    #[test]
+    fn apply_rustup_toolchain_pin_covers_positive_and_negative_branches() {
+        let program = if cfg!(windows) {
+            PathBuf::from(
+                r"C:\Users\builder\.rustup\toolchains\1.97.1-x86_64-pc-windows-msvc\bin\cargo.exe",
+            )
+        } else {
+            PathBuf::from("/opt/rustup/toolchains/1.97.1-x86_64-unknown-linux-gnu/bin/cargo")
+        };
+        let expected_tc = if cfg!(windows) {
+            "1.97.1-x86_64-pc-windows-msvc"
+        } else {
+            "1.97.1-x86_64-unknown-linux-gnu"
+        };
+        let bin = program.parent().expect("bin dir").to_path_buf();
+        let shim_dir = if cfg!(windows) {
+            PathBuf::from(r"C:\Users\builder\.cargo\bin")
+        } else {
+            PathBuf::from("/home/builder/.cargo/bin")
+        };
+        let base_path = std::env::join_paths([&shim_dir]).expect("base path");
+
+        // Positive: unset and empty RUSTUP_TOOLCHAIN with sibling rustc present.
+        for current_tc in [None, Some(std::ffi::OsStr::new(""))] {
+            let mut cmd = std::process::Command::new(&program);
+            cargo_environment::apply_rustup_toolchain_pin(
+                &mut cmd,
+                &program,
+                current_tc,
+                Some(base_path.as_os_str()),
+                |dir| dir == bin,
+            );
+            let envs: BTreeMap<_, _> = cmd
+                .get_envs()
+                .map(|(k, v)| (k.to_os_string(), v.map(std::ffi::OsStr::to_os_string)))
+                .collect();
+            assert_eq!(
+                envs.get(std::ffi::OsStr::new("RUSTUP_TOOLCHAIN")),
+                Some(&Some(std::ffi::OsString::from(expected_tc)))
+            );
+            let path_val = envs
+                .get(std::ffi::OsStr::new("PATH"))
+                .and_then(|v| v.as_ref())
+                .expect("PATH prepended");
+            assert_eq!(
+                std::env::split_paths(path_val).collect::<Vec<_>>(),
+                vec![bin.clone(), shim_dir.clone()]
+            );
+            assert!(!envs.contains_key(std::ffi::OsStr::new("RUSTC")));
+        }
+
+        // Negative twin 1: sibling rustc missing on disk.
+        let mut missing_rustc = std::process::Command::new(&program);
+        cargo_environment::apply_rustup_toolchain_pin(
+            &mut missing_rustc,
+            &program,
+            None,
+            Some(base_path.as_os_str()),
+            |_| false,
+        );
+        assert_eq!(missing_rustc.get_envs().count(), 0);
+
+        // Negative twin 2: caller supplied non-empty RUSTUP_TOOLCHAIN.
+        let mut caller_pinned = std::process::Command::new(&program);
+        cargo_environment::apply_rustup_toolchain_pin(
+            &mut caller_pinned,
+            &program,
+            Some(std::ffi::OsStr::new("stable")),
+            Some(base_path.as_os_str()),
+            |_| true,
+        );
+        assert_eq!(caller_pinned.get_envs().count(), 0);
+    }
 }
 
 #[cfg(all(test, feature = "full-tests"))]

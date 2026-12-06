@@ -113,11 +113,104 @@ function Parse-WinCiTargets {
     return ,$rows.ToArray()
 }
 
+function Invoke-RustupLine {
+    param(
+        [Parameter(Mandatory = $true)][string]$RustupExe,
+        [Parameter(Mandatory = $true)][string[]]$ArgList,
+        [Parameter(Mandatory = $true)][string]$WorkingDir,
+        [int]$TimeoutMs = 30000
+    )
+    $psi = [Diagnostics.ProcessStartInfo]::new()
+    $psi.FileName = $RustupExe
+    $psi.Arguments = Join-WinArgs $ArgList
+    $psi.WorkingDirectory = $WorkingDir
+    $psi.UseShellExecute = $false
+    $psi.RedirectStandardOutput = $true
+    $psi.RedirectStandardError = $false
+    $psi.StandardOutputEncoding = [Text.Encoding]::UTF8
+    $proc = [Diagnostics.Process]::Start($psi)
+    try {
+        $outTask = $proc.StandardOutput.ReadToEndAsync()
+        if (-not $proc.WaitForExit($TimeoutMs)) {
+            try { $proc.Kill() } catch { }
+            throw ('rustup ' + ($ArgList -join ' ') + ' timed out after ' + $TimeoutMs + ' ms')
+        }
+        $proc.WaitForExit()
+        $text = $outTask.GetAwaiter().GetResult().Trim()
+        $rc = $proc.ExitCode
+    } finally {
+        $proc.Dispose()
+    }
+    if ($rc -ne 0) {
+        throw ('rustup ' + ($ArgList -join ' ') + ' failed with exit ' + $rc)
+    }
+    if ([string]::IsNullOrWhiteSpace($text) -or $text -match '[\r\n]') {
+        throw ('rustup ' + ($ArgList -join ' ') + ' returned empty or multiline stdout')
+    }
+    return $text
+}
+
+function Resolve-ActiveRustToolchain {
+    param([Parameter(Mandatory = $true)][string]$RepoRoot)
+    $toolchainFile = Join-Path $RepoRoot 'rust-toolchain.toml'
+    $hasPin = Test-Path -LiteralPath $toolchainFile -PathType Leaf
+    $rustupCmd = Get-Command rustup -CommandType Application -ErrorAction SilentlyContinue
+    if ($null -eq $rustupCmd) {
+        if ($hasPin) {
+            throw ('rust-toolchain.toml is present at ' + $toolchainFile + ' but rustup was not found on PATH')
+        }
+        return $null
+    }
+    $activeLine = Invoke-RustupLine -RustupExe $rustupCmd.Source -ArgList @('show', 'active-toolchain') -WorkingDir $RepoRoot
+    $toolchain = ($activeLine -split '\s+', 2)[0]
+    if ($toolchain -notmatch '^[A-Za-z0-9._+-]+$') {
+        throw ('unexpected active toolchain name from rustup: ' + $activeLine)
+    }
+    $cargoPath = Invoke-RustupLine -RustupExe $rustupCmd.Source -ArgList @('which', 'cargo') -WorkingDir $RepoRoot
+    $pinnedCargoPath = Invoke-RustupLine -RustupExe $rustupCmd.Source -ArgList @('which', '--toolchain', $toolchain, 'cargo') -WorkingDir $RepoRoot
+    if (-not [IO.Path]::IsPathRooted($cargoPath) -or
+        -not $cargoPath.Equals($pinnedCargoPath, [StringComparison]::OrdinalIgnoreCase) -or
+        -not [IO.Path]::GetFileName($cargoPath).Equals('cargo.exe', [StringComparison]::OrdinalIgnoreCase) -or
+        -not (Test-Path -LiteralPath $cargoPath -PathType Leaf)) {
+        throw ('rustup active cargo path mismatch for toolchain ' + $toolchain + ': ' + $cargoPath)
+    }
+    $binDir = Split-Path -Parent $cargoPath
+    $rustcPath = Join-Path $binDir 'rustc.exe'
+    if (-not (Test-Path -LiteralPath $rustcPath -PathType Leaf)) {
+        throw ('rustup toolchain bin directory missing rustc.exe: ' + $binDir)
+    }
+    return [ordered]@{
+        toolchain       = $toolchain
+        toolchain_cargo = $cargoPath
+        toolchain_bin   = $binDir
+    }
+}
+
+function Get-OptionalDocString {
+    param($Document, [string]$Name)
+    $prop = $Document.PSObject.Properties[$Name]
+    if ($null -eq $prop -or $null -eq $prop.Value) { return '' }
+    return ([string]$prop.Value).Trim()
+}
+
+function Trim-TrailingDirSeparators {
+    param([string]$PathValue)
+    $trimmed = $PathValue.Trim()
+    if ($trimmed.Length -le 3 -and $trimmed -match '^[A-Za-z]:[\\/]$') {
+        return $trimmed
+    }
+    return $trimmed.TrimEnd('\', '/')
+}
+
 $repoRoot = Split-Path -Parent $PSScriptRoot
 
 if ($Mode -ceq 'build') {
     if ([string]::IsNullOrWhiteSpace($CmdPath)) { throw '-CmdPath is required for -Mode build' }
     $cmdFull = if ([IO.Path]::IsPathRooted($CmdPath)) { $CmdPath } else { Join-Path $repoRoot $CmdPath }
+    $resolvedToolchain = Resolve-ActiveRustToolchain -RepoRoot $repoRoot
+    if ($null -ne $resolvedToolchain) {
+        Write-Output ('JOURNAL_WIN_CI_BATCH_TOOLCHAIN toolchain=' + $resolvedToolchain.toolchain + ' cargo=' + $resolvedToolchain.toolchain_cargo)
+    }
     $rows = Parse-WinCiTargets -Path $cmdFull
 
     # Load package metadata once for manifest_path -> (name, version, manifest_dir).
@@ -273,6 +366,11 @@ if ($Mode -ceq 'build') {
         buckets = $prebuiltBuckets.ToArray()
         entries = $entries
     }
+    if ($null -ne $resolvedToolchain) {
+        $doc['toolchain'] = $resolvedToolchain.toolchain
+        $doc['toolchain_cargo'] = $resolvedToolchain.toolchain_cargo
+        $doc['toolchain_bin'] = $resolvedToolchain.toolchain_bin
+    }
     [IO.File]::WriteAllText($indexFull, ($doc | ConvertTo-Json -Depth 6), [Text.UTF8Encoding]::new($false))
     exit 0
 }
@@ -322,8 +420,35 @@ $psi.EnvironmentVariables['CARGO_MANIFEST_DIR'] = [string]$entry.manifest_dir
 $psi.EnvironmentVariables['CARGO_PKG_NAME'] = [string]$entry.pkg_name
 $psi.EnvironmentVariables['CARGO_PKG_VERSION'] = [string]$entry.pkg_version
 $psi.EnvironmentVariables['CARGO_TARGET_TMPDIR'] = $tmpDir
-$cargoCmd = Get-Command cargo -CommandType Application -ErrorAction SilentlyContinue
-if ($null -ne $cargoCmd) { $psi.EnvironmentVariables['CARGO'] = $cargoCmd.Source }
+$recordedToolchain = Get-OptionalDocString -Document $doc -Name 'toolchain'
+$recordedCargo = Get-OptionalDocString -Document $doc -Name 'toolchain_cargo'
+$recordedBin = Get-OptionalDocString -Document $doc -Name 'toolchain_bin'
+$presentToolchainFields = @($recordedToolchain, $recordedCargo, $recordedBin | Where-Object { $_.Length -gt 0 }).Count
+if ($presentToolchainFields -gt 0 -and $presentToolchainFields -lt 3) {
+    throw 'win-ci-batch index contains partial toolchain fields; rebuild the batch index'
+}
+$callerPinnedToolchain = $psi.EnvironmentVariables.ContainsKey('RUSTUP_TOOLCHAIN') -and
+    -not [string]::IsNullOrWhiteSpace([string]$psi.EnvironmentVariables['RUSTUP_TOOLCHAIN'])
+if ($presentToolchainFields -eq 3 -and -not $callerPinnedToolchain) {
+    if (-not (Test-Path -LiteralPath $recordedCargo -PathType Leaf)) {
+        throw ('win-ci-batch recorded toolchain cargo missing on disk: ' + $recordedCargo)
+    }
+    if (-not (Test-Path -LiteralPath (Join-Path $recordedBin 'rustc.exe') -PathType Leaf)) {
+        throw ('win-ci-batch recorded toolchain bin missing rustc.exe: ' + $recordedBin)
+    }
+    $psi.EnvironmentVariables['RUSTUP_TOOLCHAIN'] = $recordedToolchain
+    $curPath = if ($psi.EnvironmentVariables.ContainsKey('PATH')) { [string]$psi.EnvironmentVariables['PATH'] } else { '' }
+    $firstPath = if ($curPath.Length -gt 0) { Trim-TrailingDirSeparators (($curPath -split ';', 2)[0]) } else { '' }
+    $normBin = Trim-TrailingDirSeparators $recordedBin
+    if (-not $firstPath.Equals($normBin, [StringComparison]::OrdinalIgnoreCase)) {
+        $psi.EnvironmentVariables['PATH'] = if ($curPath.Length -eq 0) { $recordedBin } else { $recordedBin + ';' + $curPath }
+    }
+    $psi.EnvironmentVariables['CARGO'] = $recordedCargo
+} elseif (-not $psi.EnvironmentVariables.ContainsKey('CARGO') -or
+    [string]::IsNullOrWhiteSpace([string]$psi.EnvironmentVariables['CARGO'])) {
+    $cargoCmd = Get-Command cargo -CommandType Application -ErrorAction SilentlyContinue
+    if ($null -ne $cargoCmd) { $psi.EnvironmentVariables['CARGO'] = $cargoCmd.Source }
+}
 
 if ($LogPath.Length -gt 0) {
     $logFull = if ([IO.Path]::IsPathRooted($LogPath)) { $LogPath } else { Join-Path $repoRoot $LogPath }
