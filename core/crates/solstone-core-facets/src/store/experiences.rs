@@ -1778,31 +1778,54 @@ pub fn set_experience_hidden(
     })
 }
 
+/// The stream the Experience composer writes into `segment_refs`/`media_refs`
+/// for an activity that names no stream.
+pub const STREAMLESS_REF_STREAM: &str = "audio";
+
 /// Cascade trashed segments and/or retired activities across all facets' Experiences.
 ///
 /// - Prunes dead `segment_refs`, `media_refs`, and trashed/missing `activities`.
 /// - If `>= 1` constituent activity remains live, strips unheld derived prose/moments
 ///   touching the removed span and returns coordinates for `OwnerAsk` re-composition.
 /// - If `0` constituent activities remain live, retires the Experience row cleanly.
+///
+/// `touched_activities` names `(day, facet, id)` for every activity row that sat
+/// over the removed span, whether it was narrowed or removed. An Experience over
+/// one of them is touched even when no moment ref names a removed segment: moment
+/// refs are a sample, and a streamless row's refs carry the `audio` placeholder.
 pub fn cascade_experiences_for_removed_segments(
     root: &Path,
     removed_segments: &[(String, String, String)],
     removed_activities: &[(String, String, String, String)],
+    touched_activities: &[(String, String, String)],
     now_iso: &str,
 ) -> Result<ExperienceCascadeResult, ExperienceStoreError> {
     let mut result = ExperienceCascadeResult::default();
-    if removed_segments.is_empty() && removed_activities.is_empty() {
+    if removed_segments.is_empty() && removed_activities.is_empty() && touched_activities.is_empty()
+    {
         return Ok(result);
     }
 
-    let seg_keys: BTreeSet<String> = removed_segments
+    let mut seg_keys: BTreeSet<String> = removed_segments
         .iter()
         .map(|(day, stream, seg)| format!("{day}/{stream}/{seg}"))
         .collect();
+    // The composer writes `{day}/audio/{seg}` for an activity that names no
+    // stream. It stands for the removed segment unless a live `audio` stream
+    // segment holds the same key that day.
+    for (day, stream, seg) in removed_segments {
+        if stream != STREAMLESS_REF_STREAM
+            && !solstone_core_segment::segment_live(root, day, STREAMLESS_REF_STREAM, seg)
+        {
+            seg_keys.insert(format!("{day}/{STREAMLESS_REF_STREAM}/{seg}"));
+        }
+    }
+    let touched: BTreeSet<(String, String, String)> = touched_activities.iter().cloned().collect();
     let seg_days: BTreeSet<String> = removed_segments
         .iter()
         .map(|(day, _, _)| day.clone())
         .chain(removed_activities.iter().map(|(day, _, _, _)| day.clone()))
+        .chain(touched_activities.iter().map(|(day, _, _)| day.clone()))
         .collect();
     let mut candidate_anchor_days = seg_days.clone();
     for day in &seg_days {
@@ -1825,9 +1848,9 @@ pub fn cascade_experiences_for_removed_segments(
                 continue;
             }
             // Check quickly whether any row touches the removed segments/activities.
-            let touches = current
-                .iter()
-                .any(|exp| experience_touches_removed(root, exp, &seg_keys, &removed_act_set));
+            let touches = current.iter().any(|exp| {
+                experience_touches_removed(root, exp, &seg_keys, &removed_act_set, &touched)
+            });
             if !touches {
                 continue;
             }
@@ -1847,7 +1870,13 @@ pub fn cascade_experiences_for_removed_segments(
                     let mut any_changed = false;
 
                     for mut exp in rows {
-                        if !experience_touches_removed(root, &exp, &seg_keys, &removed_act_set) {
+                        if !experience_touches_removed(
+                            root,
+                            &exp,
+                            &seg_keys,
+                            &removed_act_set,
+                            &touched,
+                        ) {
                             next.push(exp);
                             continue;
                         }
@@ -1881,7 +1910,11 @@ pub fn cascade_experiences_for_removed_segments(
                                 .segment_refs
                                 .iter()
                                 .any(|sref| seg_keys.contains(sref))
-                                || moment.media_refs.iter().any(|mref| seg_keys.contains(mref));
+                                || moment.media_refs.iter().any(|mref| seg_keys.contains(mref))
+                                || moment
+                                    .activity_refs
+                                    .iter()
+                                    .any(|act| touched.contains(&touched_key(&pfacet, act)));
                             moment.segment_refs.retain(|sref| !seg_keys.contains(sref));
                             moment.media_refs.retain(|mref| !seg_keys.contains(mref));
                             let had_act_refs = !moment.activity_refs.is_empty();
@@ -1917,7 +1950,10 @@ pub fn cascade_experiences_for_removed_segments(
                                         || moment
                                             .media_refs
                                             .iter()
-                                            .any(|mref| seg_keys.contains(mref));
+                                            .any(|mref| seg_keys.contains(mref))
+                                        || moment.activity_refs.iter().any(|act| {
+                                            touched.contains(&touched_key(&pfacet, act))
+                                        });
                                     moment.segment_refs.retain(|sref| !seg_keys.contains(sref));
                                     moment.media_refs.retain(|mref| !seg_keys.contains(mref));
                                     let had_act_refs = !moment.activity_refs.is_empty();
@@ -2050,9 +2086,11 @@ fn experience_touches_removed(
     exp: &ExperienceRecord,
     seg_keys: &BTreeSet<String>,
     removed_act_set: &BTreeSet<(String, String, String, String)>,
+    touched: &BTreeSet<(String, String, String)>,
 ) -> bool {
     if exp.activities.iter().any(|act| {
         removed_act_set.contains(&owned_key(&exp.primary_facet, act))
+            || touched.contains(&touched_key(&exp.primary_facet, act))
             || !activity_still_live(root, &exp.primary_facet, act)
     }) {
         return true;
@@ -2088,6 +2126,16 @@ fn activity_still_live(root: &Path, primary_facet: &str, act: &ActivityRef) -> b
             .unwrap_or(0);
         segs > 0
     })
+}
+
+/// Activity ids are unique within one facet's day file, so a touched activity
+/// is matched without its stream: a streamless row's ref carries `stream: ""`.
+fn touched_key(primary_facet: &str, act: &ActivityRef) -> (String, String, String) {
+    (
+        act.day.clone(),
+        act.effective_facet(primary_facet).to_owned(),
+        act.id.clone(),
+    )
 }
 
 fn owned_key(primary_facet: &str, act: &ActivityRef) -> (String, String, String, String) {

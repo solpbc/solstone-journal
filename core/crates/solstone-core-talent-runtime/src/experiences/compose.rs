@@ -415,7 +415,7 @@ pub fn build_composer_packet(
         topics.truncate(8);
 
         let seg_stream = if stream.is_empty() {
-            "audio"
+            solstone_core_facets::STREAMLESS_REF_STREAM
         } else {
             stream.as_str()
         };
@@ -851,7 +851,7 @@ fn render_composer_packet_fitted(
                 }
             } else {
                 let seg_stream = if ae.stream.is_empty() {
-                    "audio"
+                    solstone_core_facets::STREAMLESS_REF_STREAM
                 } else {
                     ae.stream.as_str()
                 };
@@ -1170,7 +1170,7 @@ pub fn postprocess_compose_output(
                     {
                         for ae in &packet.act_entries {
                             let eff_stream = if ae.stream.is_empty() {
-                                "audio"
+                                solstone_core_facets::STREAMLESS_REF_STREAM
                             } else {
                                 ae.stream.as_str()
                             };

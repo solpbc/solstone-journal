@@ -778,10 +778,18 @@ impl MadeFromIt {
                 (target.day.clone(), target.stream.clone(), seg_key)
             })
             .collect();
+        let touched_activities: Vec<(String, String, String)> = by_place
+            .iter()
+            .flat_map(|((day, facet), ids)| {
+                ids.iter()
+                    .map(move |id| (day.clone(), facet.clone(), id.clone()))
+            })
+            .collect();
         match solstone_core_facets::cascade_experiences_for_removed_segments(
             journal,
             &seg_triples,
             &removed_activities,
+            &touched_activities,
             &now_iso,
         ) {
             Ok(cascade) => {
@@ -1219,10 +1227,33 @@ impl MadeFrom for MadeFromIt {
                     jiff::Timestamp::now(),
                     solstone_core_time::Precision::Secs,
                 );
+                // Every row over the removed span, from the copy kept before
+                // anything was re-made: a re-run after a stop finds those rows
+                // already narrowed, so `records_over` alone would miss them.
+                let mut touched: BTreeSet<(String, String, String)> = by_place
+                    .iter()
+                    .flat_map(|((day, facet), (ids, _))| {
+                        ids.iter()
+                            .map(move |id| (day.clone(), facet.clone(), id.clone()))
+                    })
+                    .collect();
+                if let Ok(Some(bytes)) = solstone_core_trash::kept(journal, &item.id, KEPT)
+                    && let Ok(kept) = serde_json::from_slice::<Kept>(&bytes)
+                {
+                    touched.extend(kept.records.iter().map(|record| {
+                        (
+                            record.day.clone(),
+                            record.facet.clone(),
+                            record_id(&record.record).to_owned(),
+                        )
+                    }));
+                }
+                let touched: Vec<(String, String, String)> = touched.into_iter().collect();
                 match solstone_core_facets::cascade_experiences_for_removed_segments(
                     journal,
                     &removed_segments,
                     &[],
+                    &touched,
                     &now_iso,
                 ) {
                     Ok(cascade) => {

@@ -1799,3 +1799,519 @@ fn streamless_named_stream_multi_target_error_and_fifo() {
         "must not freeze partial made-from.json when any target fails inspection"
     );
 }
+
+fn exp_ref(stream: &str, id: &str) -> solstone_core_facets::ActivityRef {
+    solstone_core_facets::ActivityRef {
+        day: DAY.to_owned(),
+        stream: stream.to_owned(),
+        id: id.to_owned(),
+        facet: None,
+    }
+}
+
+fn exp_moment(
+    id: &str,
+    summary: &str,
+    activity_refs: Vec<solstone_core_facets::ActivityRef>,
+    segment_refs: &[String],
+) -> solstone_core_facets::ExperienceMoment {
+    solstone_core_facets::ExperienceMoment {
+        id: id.to_owned(),
+        started_at: "2026-11-10 09:00".to_owned(),
+        ended_at: "2026-11-10 09:10".to_owned(),
+        summary: summary.to_owned(),
+        activity_refs,
+        segment_refs: segment_refs.to_vec(),
+        media_refs: vec![],
+    }
+}
+
+/// An owner-made Experience over `activities`, rewritten so its summary is
+/// unheld (composed words) and it carries `moments`, holding `held` moments.
+fn seed_experience(
+    root: &Path,
+    activities: Vec<solstone_core_facets::ActivityRef>,
+    summary: &str,
+    moments: Vec<solstone_core_facets::ExperienceMoment>,
+    held: &[&str],
+    shape: impl FnOnce(&mut solstone_core_facets::ExperienceRecord),
+) -> solstone_core_facets::ExperienceRecord {
+    let created = solstone_core_facets::create_owner_experience(
+        root,
+        "work",
+        activities,
+        Some("Seeded".to_owned()),
+        None,
+        "owner",
+        "2026-11-10T12:00:00Z",
+    )
+    .unwrap();
+    let mut rows = solstone_core_facets::load_experiences(root, "work", DAY, true).unwrap();
+    let row = rows.iter_mut().find(|row| row.id == created.id).unwrap();
+    row.summary = summary.to_owned();
+    row.owner_holds.summary = false;
+    row.owner_holds.moment_ids = held.iter().map(|id| (*id).to_owned()).collect();
+    row.moments = moments;
+    shape(row);
+    let text: String = rows
+        .iter()
+        .map(|row| format!("{}\n", serde_json::to_string(row).unwrap()))
+        .collect();
+    write(
+        root,
+        &format!("facets/work/experiences/{DAY}.jsonl"),
+        text.as_bytes(),
+    );
+    solstone_core_facets::load_experiences(root, "work", DAY, true)
+        .unwrap()
+        .into_iter()
+        .find(|row| row.id == created.id)
+        .unwrap()
+}
+
+fn experience(root: &Path, id: &str) -> Option<solstone_core_facets::ExperienceRecord> {
+    solstone_core_facets::load_experiences(root, "work", DAY, true)
+        .unwrap()
+        .into_iter()
+        .find(|row| row.id == id)
+}
+
+fn kept_experience_ids(root: &Path, item: &solstone_core_trash::Item) -> Vec<String> {
+    solstone_core_trash::kept(root, &item.id, super::KEPT_EXPERIENCES)
+        .unwrap()
+        .map(|bytes| {
+            serde_json::from_slice::<super::KeptExperiences>(&bytes)
+                .unwrap()
+                .records
+                .into_iter()
+                .map(|row| row.id)
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn asked_to_compose(root: &Path, id: &str) -> bool {
+    solstone_core_system::owner_ask::read(root)
+        .unwrap()
+        .values()
+        .any(|ask| ask.experiences.iter().any(|e| e.experience_id == id))
+}
+
+/// Every file under `root`, the trash included, that holds `marker`. The
+/// search index is left out: it is rebuilt from the touched files, which this
+/// test does not run.
+fn files_holding(root: &Path, marker: &str) -> Vec<String> {
+    let mut found = Vec::new();
+    let mut stack = vec![root.to_path_buf()];
+    while let Some(dir) = stack.pop() {
+        for entry in fs::read_dir(&dir).unwrap().flatten() {
+            let path = entry.path();
+            if path == root.join("indexer") {
+                continue;
+            }
+            if path.is_dir() {
+                stack.push(path);
+            } else if fs::read(&path)
+                .is_ok_and(|bytes| String::from_utf8_lossy(&bytes).contains(marker))
+            {
+                found.push(path.display().to_string());
+            }
+        }
+    }
+    found
+}
+
+/// A legacy row naming no stream over `phone/A` and `watch/B`, a single-segment
+/// one over `phone/A`, and a `laptop` row over D. "osprey" marks words only the
+/// Experience holds.
+fn streamless_journal() -> TempDir {
+    let root = TempDir::new().unwrap();
+    let rp = root.path();
+    write(
+        rp,
+        "config/journal.json",
+        br#"{"setup":{"completed_at":1700000000000}}"#,
+    );
+    write(
+        rp,
+        "facets/work/facet.json",
+        json!({"id": FACET_ID, "title": "work"})
+            .to_string()
+            .as_bytes(),
+    );
+    for (stream, key, said, who) in [
+        ("phone", A, "phone talk", "Bob"),
+        ("watch", B, "watch surviving talk", "Cat"),
+        ("laptop", D, "laptop planning", "Dee"),
+    ] {
+        write(
+            rp,
+            &format!("chronicle/{DAY}/{stream}/{key}/audio.flac"),
+            b"sound",
+        );
+        write(
+            rp,
+            &format!("chronicle/{DAY}/{stream}/{key}/talents/sense.json"),
+            sense(said, who).to_string().as_bytes(),
+        );
+    }
+    let streamless = json!({"id": "meeting_multi", "activity": "meeting", "segments": [A, B],
+        "title": "phone talk", "description": "phone talk",
+        "level_avg": 3.0, "active_entities": ["Bob"], "destination_id": FACET_ID, "created_at": 1});
+    let single = json!({"id": "meeting_single", "activity": "meeting", "segments": [A],
+        "title": "phone talk", "description": "phone talk",
+        "level_avg": 3.0, "active_entities": ["Bob"], "destination_id": FACET_ID, "created_at": 2});
+    let laptop = activity("meeting_laptop", &[D], "laptop planning");
+    write(
+        rp,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        format!("{streamless}\n{single}\n{laptop}\n").as_bytes(),
+    );
+    root
+}
+
+/// An Experience over the three rows of `streamless_journal`. m1 cites the
+/// trashed recording by placeholder; m2 cites only watch/B and D, so only the
+/// narrowed row it names can drop it; m5 is backed by the removed single row
+/// and the live laptop row; m3 is held; m4 touches nothing removed.
+fn seed_streamless_experience(rp: &Path) -> solstone_core_facets::ExperienceRecord {
+    let multi = || exp_ref("", "meeting_multi");
+    let single = || exp_ref("", "meeting_single");
+    let other = || exp_ref("laptop", "meeting_laptop");
+    let audio_a = format!("{DAY}/audio/{A}");
+    let audio_b = format!("{DAY}/audio/{B}");
+    let laptop_d = format!("{DAY}/laptop/{D}");
+    seed_experience(
+        rp,
+        vec![multi(), single(), other()],
+        "osprey summary",
+        vec![
+            exp_moment(
+                "m1",
+                "osprey moment",
+                vec![multi()],
+                std::slice::from_ref(&audio_a),
+            ),
+            exp_moment(
+                "m2",
+                "osprey shared",
+                vec![multi(), other()],
+                &[audio_b.clone(), laptop_d.clone()],
+            ),
+            exp_moment(
+                "m3",
+                "Owner held moment",
+                vec![other()],
+                &[audio_a.clone(), laptop_d.clone()],
+            ),
+            exp_moment(
+                "m4",
+                "laptop only moment",
+                vec![other()],
+                std::slice::from_ref(&laptop_d),
+            ),
+            exp_moment(
+                "m5",
+                "osprey single",
+                vec![single(), other()],
+                std::slice::from_ref(&laptop_d),
+            ),
+        ],
+        &["m3"],
+        |row| {
+            row.edits
+                .push(json!({"actor": "owner:web", "fields": ["title"],
+                "timestamp": "2026-11-10T11:30:00Z", "before": {"title": "osprey before"}}));
+            let mut prior = solstone_core_facets::ExperienceWordsSnapshot::from_record(row);
+            prior.summary = "osprey prior".to_owned();
+            row.journal_additions
+                .push(solstone_core_facets::JournalAddition {
+                    revision: 1,
+                    timestamp: "2026-11-10T11:00:00Z".to_owned(),
+                    activities: vec![multi()],
+                    moment_ids: vec!["m1".to_owned()],
+                    media_refs: vec![],
+                    rewrote_words: true,
+                    prior: Some(prior),
+                });
+        },
+    )
+}
+
+fn assert_streamless_experience_cleared(rp: &Path, id: &str) {
+    let after = experience(rp, id).expect("the laptop row keeps the experience");
+    assert_eq!(after.summary, "", "unheld summary clears");
+    let ids: Vec<&str> = after.moments.iter().map(|m| m.id.as_str()).collect();
+    assert_eq!(
+        ids,
+        ["m3", "m4"],
+        "moments over the narrowed or removed rows go"
+    );
+    assert_eq!(
+        after.moments[0].segment_refs,
+        vec![format!("{DAY}/laptop/{D}")],
+        "the held moment loses its placeholder ref to the trashed recording"
+    );
+    let prior = after.journal_additions[0].prior.as_ref().unwrap();
+    assert_eq!(prior.summary, "");
+    let prior_ids: Vec<&str> = prior.moments.iter().map(|m| m.id.as_str()).collect();
+    assert_eq!(prior_ids, ["m3", "m4"]);
+    assert!(asked_to_compose(rp, id));
+}
+
+#[test]
+fn a_narrowed_streamless_activity_clears_its_experience_words_and_recovers_exactly() {
+    let root = streamless_journal();
+    let rp = root.path();
+    let seeded = seed_streamless_experience(rp);
+    let untouched_m4 = seeded.moments[3].clone();
+
+    let made = MadeFromIt::new();
+    let item = delete_in(rp, "phone", A, &made);
+    assert!(made.skipped().is_empty(), "{:?}", made.skipped());
+    assert_streamless_experience_cleared(rp, &seeded.id);
+    assert_eq!(experience(rp, &seeded.id).unwrap().moments[1], untouched_m4);
+    assert_eq!(kept_experience_ids(rp, &item), vec![seeded.id.clone()]);
+
+    crate::trash_kinds::with_kinds(rp, |kinds| {
+        solstone_core_trash::attach(rp, kinds, &item.id, Action::Recover, surface())
+    })
+    .unwrap();
+    assert_eq!(
+        experience(rp, &seeded.id).unwrap(),
+        seeded,
+        "recover restores it exactly"
+    );
+
+    let again = delete_in(rp, "phone", A, &made);
+    crate::trash_kinds::with_kinds(rp, |kinds| {
+        solstone_core_trash::erase(rp, kinds, &again.id, Action::Erase, surface())
+    })
+    .unwrap();
+    assert_eq!(files_holding(rp, "osprey"), Vec::<String>::new());
+}
+
+#[test]
+fn a_detach_run_again_after_a_stop_still_clears_the_experience() {
+    let root = streamless_journal();
+    let rp = root.path();
+    let seeded = seed_streamless_experience(rp);
+    let made = MadeFromIt::new();
+    let item = delete_in(rp, "phone", A, &made);
+    // A stop after the activity re-make, before the Experience cascade: the
+    // rows are already narrowed and the Experience still holds its words.
+    let pre = format!("{}\n", serde_json::to_string(&seeded).unwrap());
+    write(
+        rp,
+        &format!("facets/work/experiences/{DAY}.jsonl"),
+        pre.as_bytes(),
+    );
+    made.recordings_changed(
+        rp,
+        &item,
+        Change::Detached,
+        &[solstone_core_retention::receipt::Target {
+            day: DAY.into(),
+            stream: "phone".into(),
+            dir: A.into(),
+        }],
+    )
+    .unwrap();
+    assert_streamless_experience_cleared(rp, &seeded.id);
+}
+
+#[test]
+fn a_narrowed_activity_clears_moments_that_cite_only_its_surviving_recordings() {
+    let root = journal();
+    let rp = root.path();
+    let meeting = || exp_ref("laptop", "meeting_090000_300");
+    let solo = || exp_ref("laptop", "meeting_100000_300");
+    // The composer sampled C for the moment; B, which said the secret, is not cited.
+    let seeded = seed_experience(
+        rp,
+        vec![meeting()],
+        "the kestrel secret summary",
+        vec![exp_moment(
+            "m1",
+            "the kestrel secret moment",
+            vec![meeting()],
+            &[format!("{DAY}/laptop/{C}")],
+        )],
+        &[],
+        |_| {},
+    );
+    let untouched = seed_experience(
+        rp,
+        vec![solo()],
+        "the D summary",
+        vec![exp_moment(
+            "m1",
+            "the D moment",
+            vec![solo()],
+            &[format!("{DAY}/laptop/{D}")],
+        )],
+        &[],
+        |_| {},
+    );
+
+    let made = MadeFromIt::new();
+    let item = delete(rp, B, &made);
+    assert!(made.skipped().is_empty(), "{:?}", made.skipped());
+
+    let after = experience(rp, &seeded.id).unwrap();
+    assert_eq!(after.summary, "");
+    assert!(after.moments.is_empty(), "{:?}", after.moments);
+    assert!(asked_to_compose(rp, &seeded.id));
+    assert_eq!(
+        experience(rp, &untouched.id).unwrap(),
+        untouched,
+        "an experience over no trashed recording is left alone"
+    );
+    assert!(!asked_to_compose(rp, &untouched.id));
+    assert_eq!(kept_experience_ids(rp, &item), vec![seeded.id.clone()]);
+
+    crate::trash_kinds::with_kinds(rp, |kinds| {
+        solstone_core_trash::attach(rp, kinds, &item.id, Action::Recover, surface())
+    })
+    .unwrap();
+    assert_eq!(experience(rp, &seeded.id).unwrap(), seeded);
+}
+
+#[test]
+fn a_real_audio_stream_ref_survives_trashing_the_same_key_elsewhere() {
+    let root = TempDir::new().unwrap();
+    let rp = root.path();
+    write(
+        rp,
+        "config/journal.json",
+        br#"{"setup":{"completed_at":1700000000000}}"#,
+    );
+    write(
+        rp,
+        "facets/work/facet.json",
+        json!({"id": FACET_ID, "title": "work"})
+            .to_string()
+            .as_bytes(),
+    );
+    // The live `audio` segment's folder carries more than its key.
+    for (stream, key) in [
+        ("phone", A),
+        ("phone", B),
+        ("audio", &*format!("{A}_summary")),
+    ] {
+        write(
+            rp,
+            &format!("chronicle/{DAY}/{stream}/{key}/audio.flac"),
+            b"sound",
+        );
+        write(
+            rp,
+            &format!("chronicle/{DAY}/{stream}/{key}/talents/sense.json"),
+            sense("talk", "Ann").to_string().as_bytes(),
+        );
+    }
+    let mut phone = activity("meeting_phone", &[A, B], "phone talk");
+    phone["stream"] = json!("phone");
+    let mut audio = activity("meeting_audio", &[A], "audio talk");
+    audio["stream"] = json!("audio");
+    write(
+        rp,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        format!("{phone}\n{audio}\n").as_bytes(),
+    );
+    let audio_a = format!("{DAY}/audio/{A}");
+    let seeded = seed_experience(
+        rp,
+        vec![
+            exp_ref("phone", "meeting_phone"),
+            exp_ref("audio", "meeting_audio"),
+        ],
+        "summary",
+        vec![exp_moment(
+            "m1",
+            "Owner held moment",
+            vec![exp_ref("audio", "meeting_audio")],
+            std::slice::from_ref(&audio_a),
+        )],
+        &["m1"],
+        |_| {},
+    );
+
+    let made = MadeFromIt::new();
+    let _item = delete_in(rp, "phone", A, &made);
+
+    let after = experience(rp, &seeded.id).unwrap();
+    assert_eq!(after.summary, "", "the narrowed phone row touched it");
+    assert_eq!(after.moments.len(), 1);
+    assert_eq!(after.moments[0].segment_refs, vec![audio_a]);
+}
+
+#[test]
+fn purging_an_email_narrows_its_activity_and_clears_the_experience_over_it() {
+    let root = TempDir::new().unwrap();
+    let rp = root.path();
+    write(
+        rp,
+        "config/journal.json",
+        br#"{"setup":{"completed_at":1700000000000}}"#,
+    );
+    write(
+        rp,
+        "facets/work/facet.json",
+        json!({"id": FACET_ID, "title": "work"})
+            .to_string()
+            .as_bytes(),
+    );
+    for key in [A, B] {
+        write(
+            rp,
+            &format!("chronicle/{DAY}/import.email/{key}/email.md"),
+            b"mail",
+        );
+        write(
+            rp,
+            &format!("chronicle/{DAY}/import.email/{key}/talents/sense.json"),
+            sense("mail talk", "Ann").to_string().as_bytes(),
+        );
+    }
+    let mut thread = activity("email_thread", &[A, B], "mail talk");
+    thread["stream"] = json!("import.email");
+    write(
+        rp,
+        &format!("facets/work/activities/{DAY}.jsonl"),
+        format!("{thread}\n").as_bytes(),
+    );
+    let mail = || exp_ref("import.email", "email_thread");
+    // The moment cites only B; the purged A is not among its refs.
+    let seeded = seed_experience(
+        rp,
+        vec![mail()],
+        "osprey summary",
+        vec![exp_moment(
+            "m1",
+            "osprey moment",
+            vec![mail()],
+            &[format!("{DAY}/import.email/{B}")],
+        )],
+        &[],
+        |_| {},
+    );
+    fs::remove_dir_all(rp.join(format!("chronicle/{DAY}/import.email/{A}"))).unwrap();
+    MadeFromIt::new()
+        .purge_email_segments(
+            rp,
+            "email_sync_1",
+            &[solstone_core_retention::receipt::Target {
+                day: DAY.into(),
+                stream: "import.email".into(),
+                dir: A.into(),
+            }],
+            &[],
+            &[],
+        )
+        .unwrap();
+    let after = experience(rp, &seeded.id).expect("B keeps the thread live");
+    assert_eq!(after.summary, "");
+    assert!(after.moments.is_empty(), "{:?}", after.moments);
+    assert!(asked_to_compose(rp, &seeded.id));
+}
