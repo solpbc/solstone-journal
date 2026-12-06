@@ -68934,6 +68934,20 @@
       ]
     },
     {
+      "id": "journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid",
+      "source": "daf079388ab510824494b7c164d7bcd78cd00b87538ab65c88936ec515b28d89",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous",
+      "source": "5e14737b7629ff58d211131c15fef55ac7f53518b19d842a15c71d3f9ebc330e",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.backup.copy.operation.reason.labels.storage.unreached",
       "source": "a9c9d258c4825dc7a5eac9a723b030816c4464dd53b7156d053c2010d109f679",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

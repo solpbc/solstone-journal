@@ -426,7 +426,7 @@
     function showRecovery(state) {
       recoveryShown = true;
       recoveryState = state;
-      for (const id of ['setup-heading', 'welcome-beats', 'section-machine-card', 'setup-mark', 'setup-thinking', 'downloads', 'setup-footer']) {
+      for (const id of ['setup-heading', 'welcome-beats', 'section-machine-card', 'setup-mark', 'setup-thinking', 'downloads', 'setup-footer', 'setup-restore']) {
         document.getElementById(id).hidden = true;
       }
       document.getElementById('setup-recovery').hidden = false;
@@ -1294,9 +1294,49 @@
       box.hidden = !error;
     }
 
+    const RESTORE_CATALOG_REASONS = {
+      "broker_error": "journal.window.backup.copy.operation.reason.labels.broker.error",
+    };
+    const RESTORE_PICKER_CATALOG_REASONS = {
+      "snapshot_catalog_invalid": "journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid",
+      "snapshot_selection_ambiguous": "journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous",
+    };
+    const HOSTED_CHOOSE_REPICK_REASONS = new Set([
+      "snapshot_catalog_invalid",
+      "snapshot_selection_ambiguous",
+    ]);
+    const HOSTED_CHOOSE_PRESTART_REASONS = new Set([
+      "snapshot_catalog_invalid",
+      "snapshot_selection_ambiguous",
+      "restore_source_mismatch",
+      "invalid_operation_for_state",
+      "missing_required_field",
+      "broker_error",
+      "binding_invalid",
+      "binding_superseded",
+    ]);
+
+    function renderWindowCopy(id) {
+      if (typeof id !== 'string' || !id || !window.JournalI18n || typeof window.JournalI18n.render !== 'function') return null;
+      try {
+        return window.JournalI18n.render(id);
+      } catch (_) {
+        return null;
+      }
+    }
+
     // "stopped partway" is only true once a restore has started.
-    function restoreReason(reason, started) {
-      return RESTORE_REASONS[reason] || (started ? RESTORE_REASONS.restore_failed : RESTORE_GENERIC);
+    function restoreReason(reason, started, allowPickerCopy = !recoveryShown) {
+      if (allowPickerCopy && Object.prototype.hasOwnProperty.call(RESTORE_PICKER_CATALOG_REASONS, reason)) {
+        const rendered = renderWindowCopy(RESTORE_PICKER_CATALOG_REASONS[reason]);
+        if (rendered) return rendered;
+      }
+      if (Object.prototype.hasOwnProperty.call(RESTORE_CATALOG_REASONS, reason)) {
+        const rendered = renderWindowCopy(RESTORE_CATALOG_REASONS[reason]);
+        if (rendered) return rendered;
+      }
+      return (Object.prototype.hasOwnProperty.call(RESTORE_REASONS, reason) && RESTORE_REASONS[reason])
+        || (started ? RESTORE_REASONS.restore_failed : RESTORE_GENERIC);
     }
 
     async function restorePost(op, body) {
@@ -1388,7 +1428,8 @@
     }
 
     // The restore answers when it ends, so the page follows setup's own state.
-    function watchRestore(request) {
+    function watchRestore(request, options = {}) {
+      const hostedChoose = options.hostedChoose === true;
       setRestoreMessage('starting restore...', '');
       restoreEl('restore-choose').hidden = true;
       restoreEl('restore-back').hidden = true;
@@ -1407,9 +1448,20 @@
         window.location.reload();
       }, error => {
         clearInterval(watcher);
+        const code = error && error.reason_code;
+        if (hostedChoose && !recoveryShown && HOSTED_CHOOSE_REPICK_REASONS.has(code)) {
+          restoreEl('setup-restore').hidden = false;
+          restoreEl('restore-find').hidden = true;
+          restoreEl('restore-choose').hidden = false;
+          restoreEl('restore-back').hidden = false;
+          setRestoreMessage('', restoreReason(code, false, true));
+          restoreEl('restore-error').focus();
+          return;
+        }
+        const started = !(hostedChoose && HOSTED_CHOOSE_PRESTART_REASONS.has(code));
         restoreEl('setup-restore').hidden = true;
         runInitialStateRead();
-        restoreFailed(restoreReason(error.reason_code, true));
+        restoreFailed(restoreReason(code, started, !recoveryShown));
       });
     }
 
@@ -1509,9 +1561,11 @@
       const chosen = restoreBackups.find(backup => backup.id === (document.querySelector('input[name="restore-backup"]:checked') || {}).value);
       if (!chosen) return;
       restoreTouched = true;
-      watchRestore(restoreLane === 'operated'
+      const hostedChoose = restoreLane === 'operated';
+      watchRestore(hostedChoose
         ? restorePost('hosted/choose', { snapshot_id: chosen.id })
-        : restorePost('start', { ...ownStorageBody(), snapshot_id: chosen.id, subtree: chosen.subtree }));
+        : restorePost('start', { ...ownStorageBody(), snapshot_id: chosen.id, subtree: chosen.subtree }),
+      { hostedChoose });
     }
 
     async function abandonRestore() {

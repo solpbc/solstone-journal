@@ -1,0 +1,16 @@
+{
+  "description": "More than one backup snapshot matched, so no restore ran.",
+  "context": "Journal setup, backup restore UI, and hosted restore CLI error when more than one backup matches a choice or selection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5e14737b7629ff58d211131c15fef55ac7f53518b19d842a15c71d3f9ebc330e",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

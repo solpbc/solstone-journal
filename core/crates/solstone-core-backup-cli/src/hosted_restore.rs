@@ -24,6 +24,7 @@ use solstone_core_sol_client::secret_input::{
     redact_secrets,
 };
 use solstone_core_sol_client::transport::{ApiRequest, HttpMethod, TimeoutPolicy, locale_headers};
+use solstone_core_window_catalog as window;
 
 use crate::CliRun;
 
@@ -1096,6 +1097,153 @@ fn request_json(
     decode_response(&response)
 }
 
+/// Zero-argument window-catalog copy mapped from hosted restore `reason_code` values.
+///
+/// `no_hosted_backup` and `hosted_backup_expired` inline their brand slot via `protected_slots`
+/// (`arguments: []`), so every entry here renders via zero-arg `window::text`.
+/// `integrity_failed`, `integrity_unverified`, and `body_rebuild_failed` are intentionally omitted
+/// because the backup-view labels state the journal was restored, which overstates an unready setup
+/// restore.
+const HOSTED_REASON_HINTS: &[(&str, &str)] = &[
+    (
+        "snapshot_catalog_invalid",
+        "journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid",
+    ),
+    (
+        "snapshot_selection_ambiguous",
+        "journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous",
+    ),
+    (
+        "invalid_key",
+        "journal.window.backup.copy.operation.reason.labels.invalid.key",
+    ),
+    (
+        "auth_failed",
+        "journal.window.backup.copy.restore.hosted.errors.auth.failed",
+    ),
+    (
+        "recovery_key_mismatch",
+        "journal.window.backup.copy.operation.reason.labels.recovery.key.mismatch",
+    ),
+    (
+        "hosted_entitlement_inactive",
+        "journal.window.backup.copy.operation.reason.labels.hosted.entitlement.inactive",
+    ),
+    (
+        "broker_unreachable",
+        "journal.window.backup.copy.operation.reason.labels.broker.unreachable",
+    ),
+    (
+        "broker_error",
+        "journal.window.backup.copy.operation.reason.labels.broker.error",
+    ),
+    (
+        "network_error",
+        "journal.window.backup.copy.operation.reason.labels.network.error",
+    ),
+    (
+        "restore_prepare_expired",
+        "journal.window.backup.copy.operation.reason.labels.restore.prepare.expired",
+    ),
+    (
+        "expired",
+        "journal.window.backup.copy.operation.reason.labels.restore.prepare.expired",
+    ),
+    (
+        "locked",
+        "journal.window.backup.copy.operation.reason.labels.locked",
+    ),
+    (
+        "timeout",
+        "journal.window.backup.copy.operation.reason.labels.timeout",
+    ),
+    (
+        "repo_missing",
+        "journal.window.backup.copy.operation.reason.labels.repo.missing",
+    ),
+    (
+        "backup_busy",
+        "journal.window.backup.copy.operation.reason.labels.backup.busy",
+    ),
+    (
+        "cancelled",
+        "journal.window.backup.copy.restore.hosted.errors.cancelled",
+    ),
+    (
+        "no_hosted_backup",
+        "journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup",
+    ),
+    (
+        "hosted_backup_expired",
+        "journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired",
+    ),
+    (
+        "missing_required_field",
+        "journal.window.backup.copy.operation.reason.labels.missing.required.field",
+    ),
+];
+
+fn hosted_reason_hint(locale: &str, code: &str) -> Option<String> {
+    HOSTED_REASON_HINTS
+        .iter()
+        .find(|(candidate, _)| *candidate == code)
+        .map(|(_, copy_id)| window::text(locale, copy_id))
+}
+
+#[derive(Clone, Copy)]
+enum DetailStyle {
+    Colon,
+    Parens,
+}
+
+fn format_reason_message(
+    locale: &str,
+    json_out: bool,
+    base: &str,
+    reason_code: Option<&str>,
+    detail: Option<&str>,
+    detail_style: DetailStyle,
+    secrets: &[&str],
+) -> String {
+    let clean_base = redact_secrets(base, secrets);
+    if let Some(trimmed_detail) = detail.map(str::trim).filter(|s| !s.is_empty()) {
+        let clean_detail = redact_secrets(trimmed_detail, secrets);
+        if clean_detail != clean_base.trim() {
+            return match detail_style {
+                DetailStyle::Colon => format!("{clean_base}: {clean_detail}"),
+                DetailStyle::Parens => {
+                    if json_out {
+                        clean_base
+                    } else {
+                        format!("{clean_base} ({clean_detail})")
+                    }
+                }
+            };
+        }
+    }
+    if let Some(trimmed_code) = reason_code.map(str::trim).filter(|s| !s.is_empty()) {
+        if let Some(hint) = hosted_reason_hint(locale, trimmed_code) {
+            let clean_hint = redact_secrets(&hint, secrets);
+            if !clean_hint.trim().is_empty() && clean_hint.trim() != clean_base.trim() {
+                return clean_hint;
+            }
+            return clean_base;
+        }
+        if !json_out {
+            // Redact secrets before bounded terminal sanitization so a secret straddling the
+            // 2036-scalar truncation cut cannot leak a leading prefix.
+            let redacted_code = redact_secrets(trimmed_code, secrets);
+            let safe_code =
+                solstone_core_system_health::sanitize_str_for_terminal_bounded(&redacted_code);
+            let trimmed_safe = safe_code.trim();
+            if !trimmed_safe.is_empty() && clean_base.trim() != trimmed_safe {
+                return format!("{clean_base} ({safe_code})");
+            }
+        }
+    }
+    clean_base
+}
+
 fn operation_failure_run(
     locale: &str,
     json_out: bool,
@@ -1105,16 +1253,23 @@ fn operation_failure_run(
     secrets: &[&str],
 ) -> CliRun {
     let base = render_for(locale, copy_id, &[]);
-    let reason = operation
-        .get("reason_code")
-        .and_then(Value::as_str)
-        .map(|s| redact_secrets(s, secrets));
-    let detail = operation
+    let raw_reason = operation.get("reason_code").and_then(Value::as_str);
+    let reason = raw_reason.map(|s| redact_secrets(s, secrets));
+    let raw_detail = operation
         .get("detail")
         .and_then(Value::as_str)
         .map(str::trim)
-        .filter(|s| !s.is_empty())
-        .map(|s| redact_secrets(s, secrets));
+        .filter(|s| !s.is_empty());
+    let detail = raw_detail.map(|s| redact_secrets(s, secrets));
+    let message = format_reason_message(
+        locale,
+        json_out,
+        &base,
+        raw_reason,
+        raw_detail,
+        DetailStyle::Parens,
+        secrets,
+    );
     if json_out {
         return CliRun {
             stdout: format!(
@@ -1123,7 +1278,7 @@ fn operation_failure_run(
                     "status": "error",
                     "phase": phase,
                     "reason": reason.unwrap_or_else(|| phase.to_owned()),
-                    "error": base,
+                    "error": message,
                     "detail": detail,
                 })
             ),
@@ -1131,11 +1286,7 @@ fn operation_failure_run(
             exit_code: EXIT_FAILED,
         };
     }
-    let msg = match detail {
-        Some(detail) => format!("{base} ({detail})"),
-        None => base,
-    };
-    err_run(msg, EXIT_FAILED)
+    err_run(message, EXIT_FAILED)
 }
 
 fn key_error_run(locale: &str, json_out: bool, err: SecretInputError) -> CliRun {
@@ -1183,18 +1334,26 @@ fn client_error_run(locale: &str, json_out: bool, error: ClientError, secrets: &
         .reason_code()
         .map(|s| redact_secrets(s, secrets))
         .unwrap_or_else(|| "request_failed".to_owned());
-    let raw = match &error {
-        ClientError::Unreachable { .. } => service_down_for(locale),
-        ClientError::ReasonRejected { detail, .. } => {
+    let message = match &error {
+        ClientError::Unreachable { .. } => redact_secrets(&service_down_for(locale), secrets),
+        ClientError::ReasonRejected {
+            reason_code,
+            detail,
+            ..
+        } => {
             let base = error.message_for(locale);
-            match detail.as_deref().filter(|s| !s.trim().is_empty()) {
-                Some(detail) if detail != base => format!("{base}: {detail}"),
-                _ => base,
-            }
+            format_reason_message(
+                locale,
+                json_out,
+                &base,
+                reason_code.as_deref(),
+                detail.as_deref(),
+                DetailStyle::Colon,
+                secrets,
+            )
         }
-        _ => error.message_for(locale),
+        _ => redact_secrets(&error.message_for(locale), secrets),
     };
-    let message = redact_secrets(&raw, secrets);
     failure_run(json_out, &reason, message)
 }
 
@@ -2070,5 +2229,264 @@ mod tests {
         let offline_json: Vec<String> = vec!["restore".into(), "--json".into()];
         assert!(!is_hosted_restore_invocation(&offline_json));
         assert_eq!(crate::classify_tool_resolution(&offline_json), Some(false));
+    }
+
+    fn reason_rejected(
+        error: &str,
+        reason_code: Option<&str>,
+        detail: Option<&str>,
+    ) -> ClientError {
+        ClientError::ReasonRejected {
+            status: 409,
+            error: error.to_owned(),
+            reason_code: reason_code.map(str::to_owned),
+            detail: detail.map(str::to_owned),
+            payload: Box::new(json!({})),
+        }
+    }
+
+    #[test]
+    fn client_error_run_renders_every_mapped_hosted_reason_hint_without_panicking() {
+        let generic = "the restore didn't complete";
+        for (code, copy_id) in HOSTED_REASON_HINTS {
+            let expected = window::text(ENGLISH, copy_id);
+            assert!(!expected.trim().is_empty(), "empty catalog copy for {code}");
+            let human = client_error_run(
+                ENGLISH,
+                false,
+                reason_rejected(generic, Some(code), Some("")),
+                &[],
+            );
+            assert_eq!(human.exit_code, EXIT_FAILED);
+            let line = human.stderr.trim();
+            assert_eq!(line, expected, "code={code}");
+            assert_ne!(line, generic, "code={code} fell back to generic");
+            assert_ne!(line, *code, "code={code} printed raw code");
+
+            let json_run = client_error_run(
+                ENGLISH,
+                true,
+                reason_rejected(generic, Some(code), Some("")),
+                &[],
+            );
+            let parsed: Value = serde_json::from_str(&json_run.stdout).expect("valid json");
+            assert_eq!(parsed["reason"], *code);
+            assert_eq!(parsed["error"], expected, "json error mismatch for {code}");
+        }
+    }
+
+    #[test]
+    fn operation_failure_run_surfaces_reason_hints_and_keeps_json_free_of_code_suffix() {
+        for (code, copy_id) in [
+            (
+                "no_hosted_backup",
+                "journal.window.backup.copy.restore.hosted.state.b.refused.no.hosted.backup",
+            ),
+            (
+                "hosted_backup_expired",
+                "journal.window.backup.copy.restore.hosted.state.b.refused.hosted.backup.expired",
+            ),
+        ] {
+            let expected = window::text(ENGLISH, copy_id);
+            let op = json!({
+                "kind": "restore_hosted",
+                "phase": "refused",
+                "reason_code": code,
+                "detail": null,
+            })
+            .as_object()
+            .expect("object")
+            .clone();
+            let human = operation_failure_run(
+                ENGLISH,
+                false,
+                "refused",
+                "journal.cli.backup.restore.hosted.error.refused",
+                &op,
+                &[],
+            );
+            assert_eq!(human.stderr.trim(), expected, "code={code}");
+
+            let json_run = operation_failure_run(
+                ENGLISH,
+                true,
+                "refused",
+                "journal.cli.backup.restore.hosted.error.refused",
+                &op,
+                &[],
+            );
+            let parsed: Value = serde_json::from_str(&json_run.stdout).expect("valid json");
+            assert_eq!(parsed["reason"], code);
+            assert_eq!(parsed["error"], expected, "json code={code}");
+            assert!(parsed["detail"].is_null());
+        }
+
+        let base_refused = render_for(
+            ENGLISH,
+            "journal.cli.backup.restore.hosted.error.refused",
+            &[],
+        );
+        let unmapped_op = json!({
+            "kind": "restore_hosted",
+            "phase": "refused",
+            "reason_code": "custom_refusal",
+            "detail": null,
+        })
+        .as_object()
+        .expect("object")
+        .clone();
+        let human = operation_failure_run(
+            ENGLISH,
+            false,
+            "refused",
+            "journal.cli.backup.restore.hosted.error.refused",
+            &unmapped_op,
+            &[],
+        );
+        assert_eq!(
+            human.stderr.trim(),
+            format!("{base_refused} (custom_refusal)")
+        );
+
+        let json_run = operation_failure_run(
+            ENGLISH,
+            true,
+            "refused",
+            "journal.cli.backup.restore.hosted.error.refused",
+            &unmapped_op,
+            &[],
+        );
+        let parsed: Value = serde_json::from_str(&json_run.stdout).expect("valid json");
+        assert_eq!(parsed["reason"], "custom_refusal");
+        assert_eq!(parsed["error"], base_refused);
+    }
+
+    #[test]
+    fn unmapped_codes_and_integrity_codes_append_suffix_in_human_mode_only() {
+        let generic = "the restore didn't complete";
+        for code in [
+            "restore_source_mismatch",
+            "insufficient_free_space",
+            "integrity_failed",
+            "integrity_unverified",
+            "body_rebuild_failed",
+        ] {
+            let human = client_error_run(
+                ENGLISH,
+                false,
+                reason_rejected(generic, Some(code), Some("")),
+                &[],
+            );
+            let line = human.stderr.trim();
+            assert_eq!(line, format!("{generic} ({code})"));
+            assert!(
+                !line.contains("was restored"),
+                "{code} must not claim journal was restored: {line}"
+            );
+
+            let json_run = client_error_run(
+                ENGLISH,
+                true,
+                reason_rejected(generic, Some(code), Some("")),
+                &[],
+            );
+            let parsed: Value = serde_json::from_str(&json_run.stdout).expect("valid json");
+            assert_eq!(parsed["reason"], code);
+            assert_eq!(parsed["error"], generic);
+        }
+    }
+
+    #[test]
+    fn client_error_run_redacts_secret_across_truncation_cut_and_escapes_ansi() {
+        let generic = "the restore didn't complete";
+        let straddling = format!("{}{SECRET_KEY}{}", "a".repeat(2030), "b".repeat(50));
+        let human = client_error_run(
+            ENGLISH,
+            false,
+            reason_rejected(generic, Some(&straddling), None),
+            &[SECRET_KEY],
+        );
+        assert!(!human.stderr.contains(SECRET_KEY));
+        assert!(
+            !human.stderr.contains(&SECRET_KEY[..6]),
+            "secret prefix leaked across 2036-scalar truncation boundary: {}",
+            human.stderr
+        );
+
+        let ansi = client_error_run(
+            ENGLISH,
+            false,
+            reason_rejected(generic, Some("\x1b[31mbad\n"), None),
+            &[],
+        );
+        assert!(
+            !ansi.stderr.contains('\x1b'),
+            "raw ESC leaked: {:?}",
+            ansi.stderr
+        );
+        assert_eq!(
+            ansi.stderr.trim_end_matches('\n').matches('\n').count(),
+            0,
+            "raw newline leaked: {:?}",
+            ansi.stderr
+        );
+        assert!(ansi.stderr.contains("bad"), "{:?}", ansi.stderr);
+    }
+
+    #[test]
+    fn client_error_run_handles_whitespace_detail_precedence_and_exact_compare() {
+        let generic = "the restore didn't complete";
+        let invalid_key_copy = window::text(
+            ENGLISH,
+            "journal.window.backup.copy.operation.reason.labels.invalid.key",
+        );
+
+        // Whitespace-padded reason code resolves mapped hint.
+        let padded = client_error_run(
+            ENGLISH,
+            false,
+            reason_rejected(generic, Some(" invalid_key "), None),
+            &[],
+        );
+        assert_eq!(padded.stderr.trim(), invalid_key_copy);
+
+        // Whitespace-only reason code leaves bare base (no empty parens).
+        let blank = client_error_run(
+            ENGLISH,
+            false,
+            reason_rejected(generic, Some("   "), None),
+            &[],
+        );
+        assert_eq!(blank.stderr.trim(), generic);
+        assert!(!blank.stderr.contains("()"));
+
+        // Whitespace-only detail and detail == base both fall through to reason_code.
+        for redundant_detail in ["   ", generic] {
+            let run = client_error_run(
+                ENGLISH,
+                false,
+                reason_rejected(generic, Some("invalid_key"), Some(redundant_detail)),
+                &[],
+            );
+            assert_eq!(run.stderr.trim(), invalid_key_copy);
+        }
+
+        // Distinct non-empty detail wins over reason_code.
+        let distinct = client_error_run(
+            ENGLISH,
+            false,
+            reason_rejected(generic, Some("invalid_key"), Some("specific cause")),
+            &[],
+        );
+        assert_eq!(distinct.stderr.trim(), format!("{generic}: specific cause"));
+
+        // Exact trimmed compare keeps `(failed)` against `"restore failed"`.
+        let substr = client_error_run(
+            ENGLISH,
+            false,
+            reason_rejected("restore failed", Some("failed"), None),
+            &[],
+        );
+        assert_eq!(substr.stderr.trim(), "restore failed (failed)");
     }
 }

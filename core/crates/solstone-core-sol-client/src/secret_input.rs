@@ -313,6 +313,7 @@ enum HiddenKeyStep {
     Continue,
     Submit,
     Cancel,
+    TooLarge,
 }
 
 #[cfg(any(windows, test))]
@@ -326,23 +327,54 @@ enum HiddenKey {
 }
 
 #[cfg(any(windows, test))]
-fn apply_hidden_key(buffer: &mut Zeroizing<String>, key: HiddenKey) -> HiddenKeyStep {
+fn map_hidden_char_key(ch: char, ctrl: bool, alt: bool) -> HiddenKey {
+    if ctrl && !alt {
+        match ch {
+            'c' | 'C' | 'd' | 'D' => HiddenKey::Cancel,
+            _ => HiddenKey::Ignore,
+        }
+    } else {
+        HiddenKey::Char(ch)
+    }
+}
+
+#[cfg(any(windows, test))]
+fn apply_hidden_key(
+    buffer: &mut Zeroizing<String>,
+    overflowed: &mut bool,
+    key: HiddenKey,
+) -> HiddenKeyStep {
     match key {
         HiddenKey::Char(ch) => {
-            if !ch.is_control()
-                && (buffer.len().saturating_add(ch.len_utf8()) as u64) <= MAX_SECRET_BYTES
-            {
-                buffer.push(ch);
+            if !ch.is_control() {
+                if *overflowed {
+                    return HiddenKeyStep::Continue;
+                }
+                if (buffer.len().saturating_add(ch.len_utf8()) as u64) > MAX_SECRET_BYTES {
+                    buffer.zeroize();
+                    *overflowed = true;
+                } else {
+                    buffer.push(ch);
+                }
             }
             HiddenKeyStep::Continue
         }
         HiddenKey::Backspace => {
-            buffer.pop();
+            if !*overflowed {
+                buffer.pop();
+            }
             HiddenKeyStep::Continue
         }
-        HiddenKey::Enter => HiddenKeyStep::Submit,
+        HiddenKey::Enter => {
+            if *overflowed {
+                HiddenKeyStep::TooLarge
+            } else {
+                HiddenKeyStep::Submit
+            }
+        }
         HiddenKey::Cancel => {
             buffer.zeroize();
+            *overflowed = false;
             HiddenKeyStep::Cancel
         }
         HiddenKey::Ignore => HiddenKeyStep::Continue,
@@ -439,6 +471,7 @@ fn read_hidden_tty(prompt: &str) -> Result<String, SecretInputError> {
     enable_raw_mode().map_err(|err| SecretInputError::ReadFailed(err.kind().to_string()))?;
     let _guard = RawModeGuard;
     let mut buffer = Zeroizing::new(String::new());
+    let mut overflowed = false;
     loop {
         let ev =
             event::read().map_err(|err| SecretInputError::ReadFailed(err.kind().to_string()))?;
@@ -448,17 +481,16 @@ fn read_hidden_tty(prompt: &str) -> Result<String, SecretInputError> {
         if key_event.kind == KeyEventKind::Release {
             continue;
         }
+        let ctrl = key_event.modifiers.contains(KeyModifiers::CONTROL);
+        let alt = key_event.modifiers.contains(KeyModifiers::ALT);
         let mapped = match key_event.code {
-            KeyCode::Char('c' | 'd') if key_event.modifiers.contains(KeyModifiers::CONTROL) => {
-                HiddenKey::Cancel
-            }
             KeyCode::Esc => HiddenKey::Cancel,
             KeyCode::Enter => HiddenKey::Enter,
             KeyCode::Backspace => HiddenKey::Backspace,
-            KeyCode::Char(ch) => HiddenKey::Char(ch),
+            KeyCode::Char(ch) => map_hidden_char_key(ch, ctrl, alt),
             _ => HiddenKey::Ignore,
         };
-        match apply_hidden_key(&mut buffer, mapped) {
+        match apply_hidden_key(&mut buffer, &mut overflowed, mapped) {
             HiddenKeyStep::Continue => {}
             HiddenKeyStep::Submit => {
                 let _ = writeln!(stderr, "\r");
@@ -469,6 +501,11 @@ fn read_hidden_tty(prompt: &str) -> Result<String, SecretInputError> {
                 let _ = writeln!(stderr, "\r");
                 let _ = stderr.flush();
                 return Err(SecretInputError::Cancelled);
+            }
+            HiddenKeyStep::TooLarge => {
+                let _ = writeln!(stderr, "\r");
+                let _ = stderr.flush();
+                return Err(SecretInputError::TooLarge);
             }
         }
     }
@@ -584,35 +621,117 @@ mod tests {
     #[test]
     fn hidden_key_state_machine_handles_typing_backspace_submit_and_cancel() {
         let mut buf = Zeroizing::new(String::new());
+        let mut overflowed = false;
         assert_eq!(
-            apply_hidden_key(&mut buf, HiddenKey::Char('a')),
+            apply_hidden_key(&mut buf, &mut overflowed, HiddenKey::Char('a')),
             HiddenKeyStep::Continue
         );
         assert_eq!(
-            apply_hidden_key(&mut buf, HiddenKey::Char('b')),
+            apply_hidden_key(&mut buf, &mut overflowed, HiddenKey::Char('b')),
             HiddenKeyStep::Continue
         );
         assert_eq!(
-            apply_hidden_key(&mut buf, HiddenKey::Backspace),
+            apply_hidden_key(&mut buf, &mut overflowed, HiddenKey::Backspace),
             HiddenKeyStep::Continue
         );
         assert_eq!(
-            apply_hidden_key(&mut buf, HiddenKey::Ignore),
+            apply_hidden_key(&mut buf, &mut overflowed, HiddenKey::Ignore),
             HiddenKeyStep::Continue
         );
         assert_eq!(
-            apply_hidden_key(&mut buf, HiddenKey::Char('c')),
+            apply_hidden_key(&mut buf, &mut overflowed, HiddenKey::Char('c')),
             HiddenKeyStep::Continue
         );
         assert_eq!(
-            apply_hidden_key(&mut buf, HiddenKey::Enter),
+            apply_hidden_key(&mut buf, &mut overflowed, HiddenKey::Enter),
             HiddenKeyStep::Submit
         );
         assert_eq!(buf.as_str(), "ac");
+        assert!(!overflowed);
         assert_eq!(
-            apply_hidden_key(&mut buf, HiddenKey::Cancel),
+            apply_hidden_key(&mut buf, &mut overflowed, HiddenKey::Cancel),
             HiddenKeyStep::Cancel
         );
         assert!(buf.is_empty());
+        assert!(!overflowed);
+    }
+
+    #[test]
+    fn hidden_key_state_machine_enforces_max_secret_bytes_without_truncating() {
+        let cap = usize::try_from(MAX_SECRET_BYTES).expect("MAX_SECRET_BYTES fits usize");
+
+        // Exact cap including a 2-byte UTF-8 character submits cleanly.
+        let mut exact = Zeroizing::new("x".repeat(cap - 2));
+        let mut overflowed = false;
+        assert_eq!(
+            apply_hidden_key(&mut exact, &mut overflowed, HiddenKey::Char('é')),
+            HiddenKeyStep::Continue
+        );
+        assert!(!overflowed);
+        assert_eq!(exact.len(), cap);
+        assert_eq!(
+            apply_hidden_key(&mut exact, &mut overflowed, HiddenKey::Enter),
+            HiddenKeyStep::Submit
+        );
+
+        // Crossing cap from cap - 1 with a 2-byte UTF-8 char latches overflow, clears buffer,
+        // ignores trailing 1-byte chars and backspace, and fails with TooLarge on Enter.
+        let mut buf = Zeroizing::new("x".repeat(cap - 1));
+        let mut over = false;
+        assert_eq!(
+            apply_hidden_key(&mut buf, &mut over, HiddenKey::Char('é')),
+            HiddenKeyStep::Continue
+        );
+        assert!(over);
+        assert!(buf.is_empty());
+        assert_eq!(
+            apply_hidden_key(&mut buf, &mut over, HiddenKey::Char('a')),
+            HiddenKeyStep::Continue
+        );
+        assert!(buf.is_empty());
+        assert_eq!(
+            apply_hidden_key(&mut buf, &mut over, HiddenKey::Backspace),
+            HiddenKeyStep::Continue
+        );
+        assert!(over);
+        assert_eq!(
+            apply_hidden_key(&mut buf, &mut over, HiddenKey::Enter),
+            HiddenKeyStep::TooLarge
+        );
+        assert!(buf.is_empty());
+
+        // Cancel resets overflow so subsequent input submits normally.
+        assert_eq!(
+            apply_hidden_key(&mut buf, &mut over, HiddenKey::Cancel),
+            HiddenKeyStep::Cancel
+        );
+        assert!(!over);
+        assert_eq!(
+            apply_hidden_key(&mut buf, &mut over, HiddenKey::Char('o')),
+            HiddenKeyStep::Continue
+        );
+        assert_eq!(
+            apply_hidden_key(&mut buf, &mut over, HiddenKey::Char('k')),
+            HiddenKeyStep::Continue
+        );
+        assert_eq!(
+            apply_hidden_key(&mut buf, &mut over, HiddenKey::Enter),
+            HiddenKeyStep::Submit
+        );
+        assert_eq!(buf.as_str(), "ok");
+    }
+
+    #[test]
+    fn map_hidden_char_key_handles_ctrl_casing_and_preserves_altgr() {
+        for ch in ['c', 'C', 'd', 'D'] {
+            assert_eq!(map_hidden_char_key(ch, true, false), HiddenKey::Cancel);
+            // AltGr on Windows reports CONTROL | ALT together.
+            assert_eq!(map_hidden_char_key(ch, true, true), HiddenKey::Char(ch));
+            assert_eq!(map_hidden_char_key(ch, false, false), HiddenKey::Char(ch));
+        }
+        assert_eq!(map_hidden_char_key('a', true, false), HiddenKey::Ignore);
+        assert_eq!(map_hidden_char_key('v', true, false), HiddenKey::Ignore);
+        assert_eq!(map_hidden_char_key('@', true, true), HiddenKey::Char('@'));
+        assert_eq!(map_hidden_char_key('Z', false, false), HiddenKey::Char('Z'));
     }
 }

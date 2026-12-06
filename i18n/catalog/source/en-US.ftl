@@ -8062,6 +8062,10 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = the 
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = the approval took too long. try again.
 
+journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = the backup list couldn't be read, or that backup isn't in it anymore. try again.
+
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = more than one backup matched, so none was restored. try again.
+
 journal.window.backup.copy.operation.reason.labels.storage.unreached = turning off and deleting your backup stopped before anything was deleted, so it's safe to try again.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = the backup program that comes with your journal is missing, so no backup changes were made.

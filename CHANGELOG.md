@@ -66,6 +66,9 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - when you choose a large photo library range, including "all of it", the dashboard stays responsive and no longer stalls while bringing photos in.
 - your journal's background thinking no longer pauses when some saved screen images from an older day can't be read. your journal marks those images as unreadable and keeps going.
 - a day your journal regroups and finds no experiences in no longer shows as unfinished, and your journal no longer retries it on every pass.
+- during first-run restore from an encrypted backup operated by sol pbc, choosing a backup when the backup list can't be read, that backup isn't in it anymore, or it matches more than one copy now stays on the backup list with a specific message instead of hiding the list and saying the restore stopped partway. other refusals while checking that choice or fetching its backup access before restore runs also no longer say it stopped partway.
+- `solstone journal backup restore --hosted` now shows the reason a restore was refused or failed in plain terminal output, instead of printing only a generic failure line.
+- on windows, hidden recovery-key prompts in the terminal now reject keys over the size limit instead of silently dropping extra characters, cancel with Ctrl+C or Ctrl+D even when Caps Lock or Shift is on, and ignore other Ctrl key combinations instead of typing them into the key, while keeping AltGr characters.
 
 ### Removed
 

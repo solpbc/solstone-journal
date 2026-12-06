@@ -83,6 +83,11 @@ class Element {
   append(...children) {
     children.forEach(c => this.appendChild(c));
   }
+  replaceChildren(...children) {
+    this.children = [];
+    this._textContent = '';
+    children.forEach(c => this.appendChild(c));
+  }
   addEventListener(name, fn) {
     (this.listeners[name] ||= []).push(fn);
   }
@@ -163,7 +168,8 @@ class Element {
         else if (single === c.tag) match = true;
         else if (single === 'input[name="thinking-choice"]' && c.tag === 'input' && c.name === 'thinking-choice') match = true;
         else if (single === 'input[name="thinking-choice"]:checked' && c.tag === 'input' && c.name === 'thinking-choice' && c.checked) match = true;
-        else if (single.startsWith('input[name="') && c.tag === 'input' && c.name === single.slice(12, -2)) match = true;
+        else if (single.startsWith('input[name="') && single.endsWith('"]:checked') && c.tag === 'input' && c.name === single.slice(12, -10) && c.checked) match = true;
+        else if (single.startsWith('input[name="') && single.endsWith('"]') && c.tag === 'input' && c.name === single.slice(12, -2)) match = true;
         else if (single.startsWith('input[value="') && c.tag === 'input' && c.value === single.slice(13, -2)) match = true;
         if (match) res.push(c);
       }
@@ -2734,6 +2740,511 @@ async function runTests(manifestDir) {
     assert.ok(saveReq);
     assert.deepStrictEqual(JSON.parse(saveReq.opts.body), { action: 'save_thinking', choice: 'byo' });
     passedCases += 1;
+  }
+
+  // CASE: Real head scripts (window catalog + convey_copy) drive hosted/choose pre-start 409
+  // repick preservation, non-repickable pre-start refusal copy, BYO negative twins, and recovery
+  // mode suppression of picker-only copy + dual-panel hiding.
+  {
+    const scriptSources = [];
+    const scriptTagPattern = /<script\s+[^>]*src="([^"]+)"[^>]*>\s*<\/script>/g;
+    let tagMatch;
+    while ((tagMatch = scriptTagPattern.exec(markup)) !== null) {
+      scriptSources.push(tagMatch[1]);
+    }
+    assert.ok(scriptSources.includes('/static/journal-catalog.js'));
+    assert.ok(scriptSources.includes('/static/convey_copy.js'));
+
+    const resolveStaticScript = (src) => {
+      assert.ok(src.startsWith('/static/'), `unexpected init.html script src: ${src}`);
+      if (src === '/static/journal-catalog.js') {
+        return path.resolve(manifestDir, '../../../i18n/generated/window/classic/journal-window/api.js');
+      }
+      return path.resolve(manifestDir, '../solstone-core-convey-shell/assets/static', src.slice('/static/'.length));
+    };
+    const loadedScripts = scriptSources.map(src => ({
+      src,
+      code: fs.readFileSync(resolveStaticScript(src), 'utf8'),
+    }));
+
+    const makeResponse = (status, body, url = 'http://127.0.0.1:42791/init/api/restore') => {
+      const bodyText = typeof body === 'string' ? body : JSON.stringify(body);
+      return {
+        ok: status >= 200 && status < 300,
+        status,
+        statusText: status >= 200 && status < 300 ? 'OK' : 'Conflict',
+        url,
+        redirected: false,
+        headers: new globalThis.Headers({ 'Content-Type': 'application/json' }),
+        body: null,
+        async text() { return bodyText; },
+        async json() { return JSON.parse(bodyText); },
+      };
+    };
+
+    const readyState = () => ({
+      ...defaultState(),
+      mark: { state: 'locked', proposal_id: 'mark-r', render: makeMark() },
+      downloads: { speech: { state: 'complete' }, thinking: { state: 'idle' } },
+      remaining_required_steps: ['thinking'],
+    });
+
+    const pendingHostedRecoveryState = () => ({
+      ...readyState(),
+      recovery: 'pending',
+      in_progress: false,
+      init_restore: true,
+      snapshot_id: 'snap-1',
+      subtree: '/journal',
+      source: { kind: 'hosted' },
+    });
+
+    const sampleBackups = () => ([
+      { id: 'snap-1', time: '2026-12-05T10:00:00Z', subtree: '/journal' },
+      { id: 'snap-2', time: '2026-12-04T10:00:00Z', subtree: '/journal' },
+    ]);
+
+    const createRealHeadRestoreEnv = (fetchHandler) => {
+      const domListeners = {};
+      const timers = new Map();
+      let now = 0;
+      let nextTimerId = 1;
+      let reloadCount = 0;
+      const focusEvents = [];
+      const doc = {
+        title: '',
+        readyState: 'loading',
+        activeElement: null,
+        documentElement: { lang: 'en' },
+        body: new Element('', {}, 'body', null),
+        querySelectorAll(sel) { return root.querySelectorAll(sel); },
+        querySelector(sel) { return root.querySelector(sel); },
+        getElementById(id) { return root.querySelector('#' + id); },
+        createElement(tag) { return new Element('', {}, tag, doc); },
+        addEventListener(name, fn) { (domListeners[name] ||= []).push(fn); },
+      };
+      const root = parseHTML(markup, doc);
+      doc.body = root.querySelector('body') || doc.body;
+
+      const restoreErrorEl = doc.getElementById('restore-error');
+      const origFocus = restoreErrorEl.focus.bind(restoreErrorEl);
+      restoreErrorEl.focus = () => {
+        focusEvents.push({ hidden: restoreErrorEl.hidden });
+        origFocus();
+      };
+
+      const sandbox = {
+        document: doc,
+        location: {
+          href: 'http://127.0.0.1:42791/init',
+          origin: 'http://127.0.0.1:42791',
+          pathname: '/init',
+          hash: '',
+          assign(u) { this.href = u; },
+          reload() { reloadCount += 1; },
+        },
+        navigator: { userAgent: '' },
+        solstoneOutside: {
+          reserveBlank() { return { kind: 'window' }; },
+          navigateReserved() { return true; },
+        },
+        addEventListener() {},
+        removeEventListener() {},
+        Headers: globalThis.Headers,
+        URL: globalThis.URL,
+        AbortController: globalThis.AbortController,
+        DOMException: globalThis.DOMException,
+        setTimeout(fn, ms = 0) {
+          const id = nextTimerId++;
+          timers.set(id, { id, fn, at: now + Math.max(0, Number(ms) || 0), interval: null });
+          return id;
+        },
+        clearTimeout(id) { timers.delete(id); },
+        setInterval(fn, ms = 0) {
+          const id = nextTimerId++;
+          const period = Math.max(1, Number(ms) || 1);
+          timers.set(id, { id, fn, at: now + period, interval: period });
+          return id;
+        },
+        clearInterval(id) { timers.delete(id); },
+        console: { log() {}, info() {}, warn() {}, debug() {}, error() {} },
+        async fetch(url, opts = {}) {
+          return await fetchHandler(url, opts, makeResponse);
+        },
+      };
+      sandbox.window = sandbox;
+      sandbox.self = sandbox;
+      sandbox.top = sandbox;
+      const context = vm.createContext(sandbox);
+      for (const s of loadedScripts) {
+        vm.runInContext(s.code, context, { filename: s.src });
+      }
+      sandbox.solstoneOutside = {
+        reserveBlank() { return { kind: 'window' }; },
+        navigateReserved() { return true; },
+      };
+      vm.runInContext(scriptCode, context, { filename: '/init' });
+
+      const flush = async () => {
+        for (let i = 0; i < 32; i += 1) await settle();
+      };
+      const advance = async (ms) => {
+        const target = now + ms;
+        for (let guard = 0; guard < 100; guard += 1) {
+          let next = null;
+          for (const entry of timers.values()) {
+            if (entry.at <= target && (!next || entry.at < next.at || (entry.at === next.at && entry.id < next.id))) {
+              next = entry;
+            }
+          }
+          if (!next) break;
+          now = next.at;
+          if (next.interval === null) {
+            timers.delete(next.id);
+          } else {
+            next.at = now + next.interval;
+          }
+          next.fn();
+          await flush();
+        }
+        now = target;
+      };
+      const boot = async () => {
+        doc.readyState = 'interactive';
+        for (const fn of domListeners['DOMContentLoaded'] || []) fn();
+        await flush();
+      };
+      return {
+        doc,
+        sandbox,
+        flush,
+        advance,
+        boot,
+        focusEvents,
+        getReloadCount() { return reloadCount; },
+      };
+    };
+
+    const bootHostedPicker = async (env) => {
+      await env.boot();
+      env.doc.getElementById('restore-door').click();
+      env.doc.querySelector('input[value="operated"]').click();
+      env.doc.getElementById('restore-hosted-key').value = 'TEST-RECOVERY-KEY';
+      env.doc.getElementById('restore-sign-in').click();
+      await env.flush();
+      await env.advance(1000);
+      assert.strictEqual(
+        env.doc.getElementById('restore-choose').hidden,
+        false,
+        `expected restore-choose visible (error=${JSON.stringify(env.doc.getElementById('restore-error').textContent)}, status=${JSON.stringify(env.doc.getElementById('restore-status').textContent)})`
+      );
+      assert.strictEqual(env.doc.querySelectorAll('input[name="restore-backup"]').length, 2);
+    };
+
+    const bootByoPicker = async (env) => {
+      await env.boot();
+      env.doc.getElementById('restore-door').click();
+      env.doc.getElementById('restore-repository').value = 's3:example-bucket/journal';
+      env.doc.getElementById('restore-backend').value = 's3';
+      env.doc.getElementById('restore-access').value = 'access-id';
+      env.doc.getElementById('restore-secret').value = 'secret-key';
+      env.doc.getElementById('restore-key').value = 'TEST-RECOVERY-KEY';
+      env.doc.getElementById('restore-find-button').click();
+      await env.flush();
+      assert.strictEqual(
+        env.doc.getElementById('restore-choose').hidden,
+        false,
+        `expected restore-choose visible (error=${JSON.stringify(env.doc.getElementById('restore-error').textContent)}, status=${JSON.stringify(env.doc.getElementById('restore-status').textContent)})`
+      );
+      assert.strictEqual(env.doc.querySelectorAll('input[name="restore-backup"]').length, 2);
+    };
+
+    const pickerKeys = {
+      snapshot_catalog_invalid: 'journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid',
+      snapshot_selection_ambiguous: 'journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous',
+    };
+    const brokerErrorKey = 'journal.window.backup.copy.operation.reason.labels.broker.error';
+
+    // Capture rendered fallback strings from real execution (no hardcoded copy duplication).
+    let restoreFailedText = '';
+    let genericFallbackText = '';
+
+    // 1. Hosted choose returning 409 snapshot_catalog_invalid / snapshot_selection_ambiguous keeps
+    //    the backup picker open, focuses visible #restore-error, skips /init/api/state, stops the
+    //    watcher timer, and allows picking and submitting the second backup.
+    for (const [code, keyId] of Object.entries(pickerKeys)) {
+      let stateCalls = 0;
+      const chooseBodies = [];
+      const env = createRealHeadRestoreEnv(async (url, opts, resp) => {
+        if (url === '/init/api/state') { stateCalls += 1; return resp(200, readyState(), url); }
+        if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+        if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+        if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+        if (url === '/init/api/restore/hosted/arm') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+        if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/hosted/choose') {
+          const parsed = JSON.parse(opts.body);
+          chooseBodies.push(parsed);
+          if (chooseBodies.length === 1) {
+            return resp(409, { reason_code: code, error: "the restore didn't complete", detail: '' }, url);
+          }
+          return resp(200, { accepted: true }, url);
+        }
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      await bootHostedPicker(env);
+      const expectedCopy = env.sandbox.JournalI18n.render(keyId);
+      assert.strictEqual(typeof expectedCopy, 'string');
+      assert.ok(expectedCopy.length > 0 && expectedCopy !== keyId, `catalog copy missing for ${keyId}`);
+
+      const stateBefore = stateCalls;
+      env.doc.getElementById('restore-start').click();
+      await env.flush();
+
+      assert.strictEqual(env.doc.getElementById('setup-restore').hidden, false, `${code}: setup-restore stays visible`);
+      assert.strictEqual(env.doc.getElementById('restore-choose').hidden, false, `${code}: restore-choose stays visible`);
+      assert.strictEqual(env.doc.getElementById('restore-back').hidden, false, `${code}: restore-back visible`);
+      assert.strictEqual(env.doc.getElementById('restore-find').hidden, true, `${code}: restore-find stays hidden`);
+      assert.strictEqual(env.doc.getElementById('restore-status').textContent, '', `${code}: status cleared`);
+      const errEl = env.doc.getElementById('restore-error');
+      assert.strictEqual(errEl.hidden, false, `${code}: error visible`);
+      assert.strictEqual(env.doc.activeElement, errEl, `${code}: error focused`);
+      assert.ok(env.focusEvents.length >= 1 && env.focusEvents.at(-1).hidden === false, `${code}: error unhidden before focus`);
+      assert.strictEqual(errEl.textContent, expectedCopy, `${code}: rendered real catalog copy`);
+      assert.strictEqual(stateCalls - stateBefore, 0, `${code}: skipped runInitialStateRead`);
+
+      await env.advance(1000);
+      assert.strictEqual(stateCalls - stateBefore, 0, `${code}: watcher cleared after rejection`);
+
+      const radios = env.doc.querySelectorAll('input[name="restore-backup"]');
+      assert.strictEqual(radios[0].value, 'snap-1');
+      assert.strictEqual(radios[1].value, 'snap-2');
+      radios[1].click();
+      env.doc.getElementById('restore-start').click();
+      await env.flush();
+      assert.deepStrictEqual(chooseBodies, [{ snapshot_id: 'snap-1' }, { snapshot_id: 'snap-2' }]);
+      assert.strictEqual(env.getReloadCount(), 1, `${code}: second choice reloads on success`);
+    }
+
+    // 2. Negative twin: hosted choose and BYO start returning restore_failed both collapse the
+    //    picker, trigger /init/api/state (+1), and show restore_failed copy.
+    for (const lane of ['operated', 'byo']) {
+      let stateCalls = 0;
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/state') { stateCalls += 1; return resp(200, readyState(), url); }
+        if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+        if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+        if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+        if (url === '/init/api/restore/hosted/arm') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+        if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/find') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/hosted/choose' || url === '/init/api/restore/start') {
+          return resp(500, { reason_code: 'restore_failed' }, url);
+        }
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      if (lane === 'operated') await bootHostedPicker(env);
+      else await bootByoPicker(env);
+      const stateBefore = stateCalls;
+      env.doc.getElementById('restore-start').click();
+      await env.flush();
+      assert.strictEqual(env.doc.getElementById('restore-choose').hidden, true);
+      assert.strictEqual(env.doc.getElementById('restore-find').hidden, false);
+      assert.strictEqual(stateCalls - stateBefore, 1);
+      const text = env.doc.getElementById('restore-error').textContent;
+      assert.ok(text.length > 0);
+      if (!restoreFailedText) restoreFailedText = text;
+      else assert.strictEqual(text, restoreFailedText);
+    }
+
+    // 3. Hosted pre-start non-repickable refusals hide #restore-choose, show #restore-find,
+    //    increment /init/api/state by +1, and never display restore_failed copy.
+    for (const code of [
+      'restore_source_mismatch',
+      'invalid_operation_for_state',
+      'missing_required_field',
+      'broker_error',
+      'binding_invalid',
+      'binding_superseded',
+    ]) {
+      let stateCalls = 0;
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/state') { stateCalls += 1; return resp(200, readyState(), url); }
+        if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+        if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+        if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+        if (url === '/init/api/restore/hosted/arm') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+        if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/hosted/choose') {
+          return resp(409, { reason_code: code }, url);
+        }
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      await bootHostedPicker(env);
+      const stateBefore = stateCalls;
+      env.doc.getElementById('restore-start').click();
+      await env.flush();
+
+      assert.strictEqual(env.doc.getElementById('restore-choose').hidden, true, `${code}: hides picker`);
+      assert.strictEqual(env.doc.getElementById('restore-find').hidden, false, `${code}: shows restore-find`);
+      assert.strictEqual(stateCalls - stateBefore, 1, `${code}: refreshes state once`);
+      const text = env.doc.getElementById('restore-error').textContent;
+      assert.ok(text.length > 0, `${code}: non-empty error`);
+      assert.notStrictEqual(text, restoreFailedText, `${code}: must not show restore_failed`);
+      if (code === 'broker_error') {
+        const expectedBroker = env.sandbox.JournalI18n.render(brokerErrorKey);
+        assert.ok(expectedBroker.length > 0 && expectedBroker !== brokerErrorKey);
+        assert.strictEqual(text, expectedBroker);
+      } else if (code === 'missing_required_field') {
+        assert.notStrictEqual(text, genericFallbackText);
+      } else {
+        if (!genericFallbackText) genericFallbackText = text;
+        else assert.strictEqual(text, genericFallbackText, `${code}: uses generic pre-start fallback`);
+      }
+    }
+    assert.ok(genericFallbackText.length > 0 && genericFallbackText !== restoreFailedText);
+
+    // 4. Negative twin: BYO start returning 409 snapshot_catalog_invalid /
+    //    snapshot_selection_ambiguous collapses the picker, refreshes state (+1), and still
+    //    renders the real catalog text.
+    for (const [code, keyId] of Object.entries(pickerKeys)) {
+      let stateCalls = 0;
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/state') { stateCalls += 1; return resp(200, readyState(), url); }
+        if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+        if (url === '/init/api/restore/find') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/start') return resp(409, { reason_code: code }, url);
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      await bootByoPicker(env);
+      const expectedCopy = env.sandbox.JournalI18n.render(keyId);
+      const stateBefore = stateCalls;
+      env.doc.getElementById('restore-start').click();
+      await env.flush();
+
+      assert.strictEqual(env.doc.getElementById('restore-choose').hidden, true, `byo ${code}: hides picker`);
+      assert.strictEqual(env.doc.getElementById('restore-find').hidden, false, `byo ${code}: shows restore-find`);
+      assert.strictEqual(stateCalls - stateBefore, 1, `byo ${code}: refreshes state once`);
+      assert.strictEqual(env.doc.getElementById('restore-error').textContent, expectedCopy, `byo ${code}: catalog copy`);
+    }
+
+    // 5. Recovery mode via watcher before hosted/choose rejects suppresses picker-only copy and
+    //    keeps #setup-restore and #restore-choose hidden.
+    for (const [code, keyId] of Object.entries(pickerKeys)) {
+      let resolveChoose;
+      let serveRecovery = false;
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/state') {
+          return resp(200, serveRecovery ? pendingHostedRecoveryState() : readyState(), url);
+        }
+        if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+        if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+        if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+        if (url === '/init/api/restore/hosted/arm') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+        if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/hosted/choose') {
+          return await new Promise(resolve => {
+            resolveChoose = () => resolve(resp(409, { reason_code: code }, url));
+          });
+        }
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      await bootHostedPicker(env);
+      const pickerCopy = env.sandbox.JournalI18n.render(keyId);
+      serveRecovery = true;
+      env.doc.getElementById('restore-start').click();
+      await env.flush();
+      await env.advance(1000);
+      assert.strictEqual(env.doc.getElementById('setup-recovery').hidden, false);
+      assert.strictEqual(env.doc.getElementById('setup-restore').hidden, true);
+      resolveChoose();
+      await env.flush();
+
+      assert.strictEqual(env.doc.getElementById('setup-recovery').hidden, false);
+      assert.strictEqual(env.doc.getElementById('setup-restore').hidden, true);
+      assert.strictEqual(env.doc.getElementById('restore-choose').hidden, true);
+      const recErr = env.doc.getElementById('recovery-error');
+      assert.strictEqual(recErr.hidden, false);
+      assert.strictEqual(recErr.textContent, genericFallbackText);
+      assert.notStrictEqual(recErr.textContent, pickerCopy);
+    }
+
+    // 6. Recovery mode via pollHostedRestore() also suppresses picker-only copy.
+    for (const [code, keyId] of Object.entries(pickerKeys)) {
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/state') return resp(200, pendingHostedRecoveryState(), url);
+        if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+        if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+        if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+        if (url === '/init/api/restore/hosted/arm') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+        if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/hosted/choose') return resp(409, { reason_code: code }, url);
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      await env.boot();
+      const pickerCopy = env.sandbox.JournalI18n.render(keyId);
+      env.doc.getElementById('recovery-key').value = 'TEST-RECOVERY-KEY';
+      env.doc.getElementById('recovery-sign-in').click();
+      await env.flush();
+      await env.advance(1000);
+
+      assert.strictEqual(env.doc.getElementById('setup-recovery').hidden, false);
+      assert.strictEqual(env.doc.getElementById('setup-restore').hidden, true);
+      const recErr = env.doc.getElementById('recovery-error');
+      assert.strictEqual(recErr.hidden, false);
+      assert.strictEqual(recErr.textContent, genericFallbackText);
+      assert.notStrictEqual(recErr.textContent, pickerCopy);
+    }
+
+    // 7. showRecovery(state) hides #setup-restore if an async runInitialStateRead() resolves with
+    //    freshState.recovery after restoreFailed() leaves #setup-restore visible.
+    {
+      let deferNextState = false;
+      let resolveDeferredState;
+      const env = createRealHeadRestoreEnv(async (url, _opts, resp) => {
+        if (url === '/init/api/state') {
+          if (deferNextState) {
+            deferNextState = false;
+            return await new Promise(resolve => {
+              resolveDeferredState = () => resolve(resp(200, pendingHostedRecoveryState(), url));
+            });
+          }
+          return resp(200, readyState(), url);
+        }
+        if (url === '/init/api/local-capability') return resp(200, { overall: 'ok', checks: [] }, url);
+        if (url === '/init/api/restore/hosted/prepare') return resp(200, { capability: 'cap-1' }, url);
+        if (url === '/init/api/restore/hosted/key') return resp(200, { portal_url: 'https://services.solstone.app/enable/backup?n=1' }, url);
+        if (url === '/init/api/restore/hosted/arm') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/hosted/activate') return resp(200, { ok: true }, url);
+        if (url === '/init/api/restore/status') return resp(200, { operation: { kind: 'restore_hosted', phase: 'choose_backup' } }, url);
+        if (url === '/init/api/restore/hosted/backups') return resp(200, { backups: sampleBackups() }, url);
+        if (url === '/init/api/restore/hosted/choose') {
+          deferNextState = true;
+          return resp(409, { reason_code: 'restore_source_mismatch' }, url);
+        }
+        throw new Error(`unexpected fetch ${url}`);
+      });
+      await bootHostedPicker(env);
+      env.doc.getElementById('restore-start').click();
+      await env.flush();
+      assert.strictEqual(env.doc.getElementById('setup-restore').hidden, false);
+      assert.strictEqual(env.doc.getElementById('setup-recovery').hidden, true);
+      assert.strictEqual(typeof resolveDeferredState, 'function');
+      resolveDeferredState();
+      await env.flush();
+      assert.strictEqual(env.doc.getElementById('setup-recovery').hidden, false);
+      assert.strictEqual(env.doc.getElementById('setup-restore').hidden, true);
+    }
   }
 
   console.log(`DOM ASSERTIONS: ${passedCases}/${executedCases} passed`);

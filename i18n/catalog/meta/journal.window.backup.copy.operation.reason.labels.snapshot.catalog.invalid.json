@@ -1,0 +1,16 @@
+{
+  "description": "Backup snapshot catalog could not be read, or the selected backup is no longer present in the list.",
+  "context": "Journal setup, backup restore UI, and hosted restore CLI error when the backup list is invalid or a chosen snapshot ID is absent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "daf079388ab510824494b7c164d7bcd78cd00b87538ab65c88936ec515b28d89",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
