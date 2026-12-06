@@ -187,47 +187,14 @@ impl StoredAdvisoryFloor {
         pin: &crate::auth::profile::Root,
         key: &crate::advisory::PublicKey,
     ) -> Option<String> {
-        #[derive(Deserialize)]
-        struct Stored {
-            document: String,
-            signature: String,
-            #[serde(default)]
-            pq_verified: bool,
-            #[serde(default)]
-            lane: Option<String>,
-            #[serde(default)]
-            advisory_path: Option<String>,
-            #[serde(default)]
-            offer_sha256: Option<String>,
-            #[serde(default)]
-            offer_sequence: Option<u64>,
-            #[serde(default)]
-            offer_hex: Option<String>,
-        }
-        let bytes = fs::read(self.journal.join("health/security-advisory.json")).ok()?;
-        let stored: Stored = serde_json::from_slice(&bytes).ok()?;
-        if !stored.pq_verified {
-            return None;
-        }
-        let lane = stored.lane.as_deref().filter(|l| *l == self.lane)?;
-        let advisory_path = stored.advisory_path.as_deref()?;
-        let offer_sha256 = stored.offer_sha256.as_deref()?;
-        let offer_sequence = stored.offer_sequence?;
-        let offer_bytes = crate::auth::profile::unhex(stored.offer_hex.as_deref()?)?;
-        let advisory = crate::advisory::verify_cached_pq_advisory_with_pin(
+        let stored_bytes = fs::read(self.journal.join("health/security-advisory.json")).ok();
+        let advisory = crate::advisory::resolve_cached_pq_advisory_with_pin(
             &self.data_dir,
+            &self.lane,
             pin,
             key,
             self.now_unix,
-            &crate::advisory::CachedPqAdvisoryInput {
-                lane,
-                document: stored.document.as_bytes(),
-                signature: stored.signature.as_bytes(),
-                advisory_path,
-                offer_sha256,
-                offer_sequence,
-                offer_bytes: &offer_bytes,
-            },
+            stored_bytes.as_deref(),
         )
         .ok()?;
         advisory
@@ -2285,6 +2252,102 @@ mod run_tests {
             now_unix: now + 6 * DAY,
         };
         assert_eq!(expired_offer.linux_floor_with_pin(&pin, &kp.pk), None);
+
+        // Committing a renewed offer (unchanged release, advisory seq 8, floor 2.0.106) over the
+        // cached seq-7 journal record resolves the newer floor directly from the lane cache.
+        let doc8 = format!(
+            "{{\"schema_version\":1,\"sequence\":8,\"issued_unix\":{},\"expires_unix\":{},\"journal\":{{\"linux\":{{\"fixed_in\":\"2.0.106\",\"notes\":\"https://solstone.app/security\"}}}},\"clients\":{{}}}}",
+            now - 30,
+            now + 20 * DAY
+        );
+        let sig8 = minisign::sign(
+            Some(&kp.pk),
+            &kp.sk,
+            std::io::Cursor::new(doc8.as_bytes()),
+            Some("solstone security advisory 8"),
+            None,
+        )
+        .unwrap()
+        .into_string();
+        let doc8_sha = sha256(doc8.as_bytes());
+        let adv8_path = format!("security/advisories/{}.json", crate::auth::hex(&doc8_sha));
+        let offer8 = Offer {
+            sequence: 4,
+            advisories: vec![AdvisoryRef {
+                path: adv8_path.clone(),
+                sequence: 8,
+                length: doc8.len() as u64,
+                sha256: doc8_sha,
+            }],
+            ..offer
+        };
+        let offer8_bytes = sign_offer(&leaf1, &offer8).unwrap();
+        let offer8_sha = crate::auth::hex(&sha256(&offer8_bytes));
+        let vo8 =
+            crate::auth::verify_offer(&offer8_bytes, &vp1, PRODUCT_LINUX_TREE, "release", now)
+                .unwrap();
+        crate::auth::commit_verified_offer(
+            &data,
+            &pin,
+            "release",
+            &vp1,
+            &vp1_b,
+            &offer8_bytes,
+            &vo8,
+            Some(crate::auth::VerifiedAdvisoryCommit {
+                sequence: 8,
+                document: doc8.as_bytes(),
+                signature: sig8.as_bytes(),
+            }),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            floor.linux_floor_with_pin(&pin, &kp.pk).as_deref(),
+            Some("2.0.106")
+        );
+
+        // With a matching same-sequence journal record, tampering lane cache files fails closed
+        // without falling back; deleting only the advisory cache file falls back cleanly.
+        fs::write(
+            &stored_path,
+            serde_json::json!({
+                "document": doc8,
+                "signature": sig8,
+                "pq_verified": true,
+                "lane": "release",
+                "advisory_path": adv8_path,
+                "offer_sha256": offer8_sha,
+                "offer_sequence": 4,
+                "offer_hex": crate::auth::hex(&offer8_bytes),
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let adv_cache = crate::auth::cached_advisory_path(&data, PRODUCT_LINUX_TREE, "release");
+        let sig_cache = crate::auth::cached_advisory_sig_path(&data, PRODUCT_LINUX_TREE, "release");
+        let off_cache = crate::auth::cached_offer_path(&data, PRODUCT_LINUX_TREE, "release");
+        fs::write(&adv_cache, b"tampered").unwrap();
+        assert_eq!(floor.linux_floor_with_pin(&pin, &kp.pk), None);
+        fs::write(&adv_cache, doc8.as_bytes()).unwrap();
+        fs::write(&sig_cache, b"bad-sig").unwrap();
+        assert_eq!(floor.linux_floor_with_pin(&pin, &kp.pk), None);
+        fs::write(&sig_cache, sig8.as_bytes()).unwrap();
+        fs::write(&off_cache, b"bad-offer").unwrap();
+        assert_eq!(floor.linux_floor_with_pin(&pin, &kp.pk), None);
+        fs::write(&off_cache, &offer8_bytes).unwrap();
+        fs::remove_file(&adv_cache).unwrap();
+        assert_eq!(
+            floor.linux_floor_with_pin(&pin, &kp.pk).as_deref(),
+            Some("2.0.106")
+        );
+        fs::write(&adv_cache, doc8.as_bytes()).unwrap();
+        fs::remove_file(&sig_cache).unwrap();
+        assert_eq!(
+            floor.linux_floor_with_pin(&pin, &kp.pk).as_deref(),
+            Some("2.0.106")
+        );
+        fs::write(&sig_cache, sig8.as_bytes()).unwrap();
 
         // Gen-2 policy revoking leaf1 invalidates the cached floor immediately.
         let pol2 = Policy {

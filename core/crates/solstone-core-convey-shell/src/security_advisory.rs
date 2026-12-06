@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::{Duration, SystemTime};
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use serde_json::{Value, json};
 use solstone_core_callosum::CallosumOneShotSender;
 use solstone_core_sol_link::client_description::current_display_label;
@@ -26,7 +26,7 @@ use solstone_core_sol_link::client_description_store::read_descriptions;
 use solstone_core_sol_link::ledger::{
     AuthorizationLedger, AuthorizedClientsRead, read_authorized_clients,
 };
-use solstone_core_update::advisory::{self, Advisory};
+use solstone_core_update::advisory::{self, Advisory, StoredAdvisoryRecord};
 
 /// The owner-notice family, which is also the push kind.
 const FAMILY: &str = "security_update";
@@ -76,26 +76,6 @@ pub(crate) struct Device {
     pub(crate) app_version: String,
 }
 
-/// The advisory as fetched, kept so a restart or an offline day still knows
-/// the floors until the advisory expires.
-#[derive(Deserialize, Serialize)]
-struct Stored {
-    document: String,
-    signature: String,
-    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
-    pq_verified: bool,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    lane: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    advisory_path: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    offer_sha256: Option<String>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    offer_sequence: Option<u64>,
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    offer_hex: Option<String>,
-}
-
 fn stored_path(journal: &Path) -> PathBuf {
     journal.join("health/security-advisory.json")
 }
@@ -140,11 +120,15 @@ fn run(journal: &Path) {
     loop {
         let now = SystemTime::now();
         let now_unix = solstone_core_update::auth::current_now_unix();
+        let can_refetch_unconfirmed = can_cache_advisory();
         let current = key.as_ref().and_then(|key| {
-            if fetch_due(fetched_at, now) && refresh(journal, key, now_unix) {
-                fetched_at = Some(now);
-            }
-            current(journal, key, now_unix)
+            resolve_tick(
+                &mut fetched_at,
+                now,
+                can_refetch_unconfirmed,
+                || refresh(journal, key, now_unix),
+                || current(journal, key, now_unix),
+            )
         });
         let mut report = compare(
             current.as_ref(),
@@ -165,6 +149,45 @@ fn fetch_due(fetched_at: Option<SystemTime>, now: SystemTime) -> bool {
         now.duration_since(at)
             .map_or(true, |age| age >= FETCH_EVERY)
     })
+}
+
+fn can_cache_advisory() -> bool {
+    #[cfg(target_os = "linux")]
+    {
+        solstone_core_update::owner_data_dir().is_some()
+    }
+    #[cfg(not(target_os = "linux"))]
+    {
+        true
+    }
+}
+
+/// Resolve one comparison tick without double-fetching when the daily fetch is
+/// already due, keeping a valid unexpired cache when a due refresh fails, and
+/// attempting one immediate refresh when a non-due cache can no longer be
+/// confirmed (re-reading `current` afterward even if `refresh` returned `false`
+/// after persisting the shared lane cache).
+fn resolve_tick(
+    fetched_at: &mut Option<SystemTime>,
+    now: SystemTime,
+    can_refetch_unconfirmed: bool,
+    refresh: impl Fn() -> bool,
+    current: impl Fn() -> Option<Advisory>,
+) -> Option<Advisory> {
+    let due = fetch_due(*fetched_at, now);
+    if due && refresh() {
+        *fetched_at = Some(now);
+    }
+    match current() {
+        Some(advisory) => Some(advisory),
+        None if !due && can_refetch_unconfirmed => {
+            if refresh() {
+                *fetched_at = Some(now);
+            }
+            current()
+        }
+        None => None,
+    }
 }
 
 /// Fetch, verify and keep a newer advisory. Returns whether one verified.
@@ -196,7 +219,7 @@ fn refresh(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> bool {
     };
     write_stored(
         journal,
-        &Stored {
+        &StoredAdvisoryRecord {
             document,
             signature,
             pq_verified: true,
@@ -233,28 +256,13 @@ fn current_linux_in(
     key: &advisory::PublicKey,
     now_unix: u64,
 ) -> Option<Advisory> {
-    let stored = read_stored(journal)?;
-    if !stored.pq_verified {
-        return None;
-    }
-    let lane = stored.lane.as_deref().filter(|l| *l == expected_lane)?;
-    let advisory_path = stored.advisory_path.as_deref()?;
-    let offer_sha256 = stored.offer_sha256.as_deref()?;
-    let offer_sequence = stored.offer_sequence?;
-    let offer_bytes = solstone_core_update::auth::profile::unhex(stored.offer_hex.as_deref()?)?;
-    advisory::verify_cached_pq_advisory(
+    let stored_bytes = std::fs::read(stored_path(journal)).ok();
+    advisory::resolve_cached_pq_advisory(
         data_dir,
+        expected_lane,
         key,
         now_unix,
-        &advisory::CachedPqAdvisoryInput {
-            lane,
-            document: stored.document.as_bytes(),
-            signature: stored.signature.as_bytes(),
-            advisory_path,
-            offer_sha256,
-            offer_sequence,
-            offer_bytes: &offer_bytes,
-        },
+        stored_bytes.as_deref(),
     )
     .ok()
 }
@@ -280,7 +288,7 @@ fn refresh(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> bool {
     };
     write_stored(
         journal,
-        &Stored {
+        &StoredAdvisoryRecord {
             document,
             signature,
             pq_verified: false,
@@ -294,10 +302,11 @@ fn refresh(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> bool {
 }
 
 /// The kept advisory, while it is still current. On Linux, cached advisories
-/// are re-authenticated against the stored signed ML-DSA-65 offer digest and
-/// sequence, the current persisted `update-auth/` trust policy (catching expiry
-/// and leaf revocation), lane watermarks, and the minisign signature; anything
-/// less returns `None` (`unconfirmed`).
+/// resolve from the authenticated lane cache under `update-auth/cache/` first
+/// (falling back to the stored record only when the lane cache is absent) and
+/// are re-authenticated against the persisted `update-auth/` trust policy
+/// (catching expiry and leaf revocation), lane watermarks, and the minisign
+/// signature; anything less returns `None` (`unconfirmed`).
 #[cfg(target_os = "linux")]
 fn current(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> Option<Advisory> {
     let data_dir = solstone_core_update::owner_data_dir()?;
@@ -318,13 +327,14 @@ fn current(journal: &Path, key: &advisory::PublicKey, now_unix: u64) -> Option<A
     .ok()
 }
 
-fn read_stored(journal: &Path) -> Option<Stored> {
+#[cfg(not(target_os = "linux"))]
+fn read_stored(journal: &Path) -> Option<StoredAdvisoryRecord> {
     std::fs::read(stored_path(journal))
         .ok()
         .and_then(|bytes| serde_json::from_slice(&bytes).ok())
 }
 
-fn write_stored(journal: &Path, stored: &Stored) -> bool {
+fn write_stored(journal: &Path, stored: &StoredAdvisoryRecord) -> bool {
     let _ = std::fs::create_dir_all(journal.join("health"));
     solstone_core_journal_io::write_json(
         stored_path(journal),
@@ -772,6 +782,168 @@ mod tests {
         assert!(fetch_due(Some(at), at - Duration::from_secs(1)));
     }
 
+    #[test]
+    fn resolve_tick_preserves_offline_cache_and_refetches_when_unconfirmed() {
+        use std::cell::Cell;
+
+        let t0 = std::time::UNIX_EPOCH + Duration::from_secs(1_000_000);
+        let non_due = t0 + Duration::from_secs(60);
+        let due = t0 + FETCH_EVERY;
+        let old_adv = advisory();
+        let mut new_adv = advisory();
+        new_adv.sequence = 4;
+        new_adv.journal.insert(
+            "linux".to_owned(),
+            Floor {
+                fixed_in: "2.0.102".to_owned(),
+                notes: "https://solstone.app/notes/2.0.102".to_owned(),
+            },
+        );
+
+        // 1. due == true, refresh fails, valid unexpired cache stays confirmed offline.
+        let mut fetched_at = Some(t0);
+        let calls = Cell::new(0);
+        let got = resolve_tick(
+            &mut fetched_at,
+            due,
+            true,
+            || {
+                calls.set(calls.get() + 1);
+                false
+            },
+            || Some(old_adv.clone()),
+        );
+        assert_eq!(calls.get(), 1);
+        assert_eq!(fetched_at, Some(t0));
+        assert_eq!(got.as_ref().map(|a| a.sequence), Some(3));
+        assert_eq!(
+            compare(got.as_ref(), "linux", "2.0.102", &[]).state,
+            "confirmed"
+        );
+
+        // 2. due == true, refresh fails, no valid cache -> unconfirmed, single refresh (no double-fetch).
+        let mut fetched_at = Some(t0);
+        let calls = Cell::new(0);
+        let got = resolve_tick(
+            &mut fetched_at,
+            due,
+            true,
+            || {
+                calls.set(calls.get() + 1);
+                false
+            },
+            || None,
+        );
+        assert_eq!(calls.get(), 1);
+        assert_eq!(fetched_at, Some(t0));
+        assert!(got.is_none());
+        assert_eq!(
+            compare(got.as_ref(), "linux", "2.0.102", &[]).state,
+            "unconfirmed"
+        );
+
+        // 3. !due, cache present -> zero refreshes, fetched_at unchanged.
+        let mut fetched_at = Some(t0);
+        let calls = Cell::new(0);
+        let got = resolve_tick(
+            &mut fetched_at,
+            non_due,
+            true,
+            || {
+                calls.set(calls.get() + 1);
+                true
+            },
+            || Some(old_adv.clone()),
+        );
+        assert_eq!(calls.get(), 0);
+        assert_eq!(fetched_at, Some(t0));
+        assert_eq!(got.as_ref().map(|a| a.sequence), Some(3));
+
+        // 4. !due, cache unconfirmed (e.g. superseded), refresh succeeds -> immediate confirmed with new floor.
+        let mut fetched_at = Some(t0);
+        let calls = Cell::new(0);
+        let cached: RefCell<Option<Advisory>> = RefCell::new(None);
+        let got = resolve_tick(
+            &mut fetched_at,
+            non_due,
+            true,
+            || {
+                calls.set(calls.get() + 1);
+                *cached.borrow_mut() = Some(new_adv.clone());
+                true
+            },
+            || cached.borrow().clone(),
+        );
+        assert_eq!(calls.get(), 1);
+        assert_eq!(fetched_at, Some(non_due));
+        assert_eq!(got.as_ref().map(|a| a.sequence), Some(4));
+        let up_to_date = compare(got.as_ref(), "linux", "2.0.102", &[]);
+        assert_eq!(up_to_date.state, "confirmed");
+        assert!(up_to_date.flags.is_empty());
+        let behind = compare(got.as_ref(), "linux", "2.0.101", &[]);
+        assert_eq!(behind.state, "confirmed");
+        assert_eq!(behind.flags.len(), 1);
+        assert_eq!(behind.flags[0].fixed_in, "2.0.102");
+
+        // 5. !due, cache unconfirmed, refresh fails and cache stays None -> unconfirmed, single attempt.
+        let mut fetched_at = Some(t0);
+        let calls = Cell::new(0);
+        let got = resolve_tick(
+            &mut fetched_at,
+            non_due,
+            true,
+            || {
+                calls.set(calls.get() + 1);
+                false
+            },
+            || None,
+        );
+        assert_eq!(calls.get(), 1);
+        assert_eq!(fetched_at, Some(t0));
+        assert!(got.is_none());
+
+        // 6. !due, cache unconfirmed, refresh commits lane cache then returns false (legacy write failed)
+        // -> re-reads current() and stays confirmed without flashing unconfirmed.
+        let mut fetched_at = Some(t0);
+        let calls = Cell::new(0);
+        let cached: RefCell<Option<Advisory>> = RefCell::new(None);
+        let got = resolve_tick(
+            &mut fetched_at,
+            non_due,
+            true,
+            || {
+                calls.set(calls.get() + 1);
+                *cached.borrow_mut() = Some(new_adv.clone());
+                false
+            },
+            || cached.borrow().clone(),
+        );
+        assert_eq!(calls.get(), 1);
+        assert_eq!(fetched_at, Some(t0));
+        assert_eq!(got.as_ref().map(|a| a.sequence), Some(4));
+        assert_eq!(
+            compare(got.as_ref(), "linux", "2.0.102", &[]).state,
+            "confirmed"
+        );
+
+        // 7. !due, cache unconfirmed, can_refetch_unconfirmed == false -> zero refreshes.
+        let mut fetched_at = Some(t0);
+        let calls = Cell::new(0);
+        let got = resolve_tick(
+            &mut fetched_at,
+            non_due,
+            false,
+            || {
+                calls.set(calls.get() + 1);
+                true
+            },
+            || None,
+        );
+        assert_eq!(calls.get(), 0);
+        assert_eq!(fetched_at, Some(t0));
+        assert!(got.is_none());
+    }
+
     #[cfg(target_os = "linux")]
     #[test]
     fn linux_current_refuses_legacy_ed_only_or_forged_pq_provenance_flags() {
@@ -779,7 +951,7 @@ mod tests {
         let data = tempfile::tempdir().unwrap();
         let key = advisory::platform_key().unwrap();
         let now = 2_000_000_000_u64;
-        let legacy = Stored {
+        let legacy = StoredAdvisoryRecord {
             document: r#"{"schema_version":1,"sequence":4}"#.to_owned(),
             signature: "sig".to_owned(),
             pq_verified: false,
@@ -793,7 +965,7 @@ mod tests {
         assert!(current_linux_in(journal.path(), data.path(), "release", &key, now).is_none());
 
         // Mere bool/path/hash presence without a verifiable signed offer and trust state is unconfirmed.
-        let forged_flags = Stored {
+        let forged_flags = StoredAdvisoryRecord {
             document: legacy.document.clone(),
             signature: legacy.signature.clone(),
             pq_verified: true,

@@ -20,17 +20,18 @@ use std::sync::Mutex;
 use minisign::PublicKey;
 
 use crate::auth::{
-    MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, Root, TRUST_BUNDLE_PATH, VerifiedPqAuthorization,
-    active_root_pin, check_advisory_ref_canonical, check_target_bytes, commit_verified_offer,
-    commit_verified_trust, current_now_unix, hex, load_trusted_root, offer_origin_path,
-    parse_semver_tuple, sha256, verify_bundle_with_policy_bytes, verify_linux_tree_offer,
+    MAX_ADVISORY_BYTES, MAX_ADVISORY_SIG_BYTES, MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, Root,
+    TRUST_BUNDLE_PATH, VerifiedAdvisoryCommit, VerifiedPqAuthorization, active_root_pin,
+    check_advisory_ref_canonical, check_target_bytes, commit_verified_offer, commit_verified_trust,
+    current_now_unix, hex, load_trusted_root, offer_origin_path, parse_semver_tuple, sha256,
+    verify_bundle_with_policy_bytes, verify_linux_tree_offer,
 };
 use crate::fetch::{FetchError, download_bytes, download_bytes_checked, update_origin};
 
 const LATEST_MAX_BYTES: u64 = 86;
 const MANIFEST_MAX_BYTES: u64 = 4 * 1024 * 1024;
-const SIGNATURE_MAX_BYTES: u64 = 16 * 1024;
-const ADVISORY_MAX_BYTES: u64 = 64 * 1024;
+const SIGNATURE_MAX_BYTES: u64 = MAX_ADVISORY_SIG_BYTES as u64;
+const ADVISORY_MAX_BYTES: u64 = MAX_ADVISORY_BYTES as u64;
 const MAX_DIGITS: usize = 20;
 
 /// What a verified catalogue says is current on a lane.
@@ -565,7 +566,18 @@ fn verified_dual_listing_once(
     // cross-field digests, and mandatory advisory all pass.
     let cached_offer_path = match data_dir {
         Some(dir) => {
-            let adv_commit = advisory_sequence.zip(advisory_document.as_deref());
+            let adv_commit = match (
+                advisory_sequence,
+                advisory_document.as_deref(),
+                advisory_signature.as_deref(),
+            ) {
+                (Some(sequence), Some(document), Some(signature)) => Some(VerifiedAdvisoryCommit {
+                    sequence,
+                    document,
+                    signature,
+                }),
+                _ => None,
+            };
             Some(
                 commit_verified_offer(
                     dir,
@@ -1269,11 +1281,52 @@ mod tests {
         assert_eq!(pq.advisory_linux_floor.as_deref(), Some("2.0.101"));
         assert!(pq.cached_trust_path.unwrap().is_file());
         assert!(pq.cached_offer_path.unwrap().is_file());
+        let adv_cache =
+            crate::auth::cached_advisory_path(dir.path(), PRODUCT_LINUX_TREE, "release");
+        let adv_sig_cache =
+            crate::auth::cached_advisory_sig_path(dir.path(), PRODUCT_LINUX_TREE, "release");
+        assert_eq!(
+            std::fs::read(&adv_cache).unwrap(),
+            pq.advisory_document.as_deref().unwrap()
+        );
+        assert_eq!(
+            std::fs::read(&adv_sig_cache).unwrap(),
+            pq.advisory_signature.as_deref().unwrap()
+        );
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                std::fs::metadata(&adv_cache).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+            assert_eq!(
+                std::fs::metadata(&adv_sig_cache)
+                    .unwrap()
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o600
+            );
+        }
 
-        // Renewed offer with incremented advisory sequence and identical release succeeds.
+        // Renewed offer with incremented advisory sequence and identical release updates cached advisory bytes.
         let renewed = fx.build_served("release", [2, 0, 101], 1, 2, true, 2, NOW + 14 * DAY);
         let got2 = check(&fx, &renewed, Some(dir.path()), "release", None).unwrap();
-        assert_eq!(got2.pq.unwrap().advisory_sequence, Some(2));
+        let pq2 = got2.pq.unwrap();
+        assert_eq!(pq2.advisory_sequence, Some(2));
+        assert_eq!(
+            std::fs::read(&adv_cache).unwrap(),
+            pq2.advisory_document.as_deref().unwrap()
+        );
+        assert_eq!(
+            std::fs::read(&adv_sig_cache).unwrap(),
+            pq2.advisory_signature.as_deref().unwrap()
+        );
+        assert_ne!(
+            pq.advisory_document.as_deref().unwrap(),
+            pq2.advisory_document.as_deref().unwrap()
+        );
     }
 
     #[cfg(all(feature = "full-tests", target_os = "linux"))]
@@ -1363,6 +1416,17 @@ mod tests {
         };
         read_cached(&cached).unwrap();
         read_cached(&current).unwrap();
+        let resolve_lane = || {
+            crate::advisory::resolve_cached_pq_advisory_with_pin(
+                dir.path(),
+                lane,
+                &fx.pin,
+                &fx.ed.pk,
+                NOW,
+                None,
+            )
+        };
+        resolve_lane().unwrap();
         let previous = read_state(dir.path(), &fx.pin).unwrap().unwrap();
         // Only the replacement signer loses this host. The cached original still
         // authenticates, so confirming it requires checking the replacement too.
@@ -1395,6 +1459,7 @@ mod tests {
         assert_eq!(fresh_advisory(&site).unwrap_err().0, "signer-scope");
         assert_eq!(read_cached(&cached).unwrap_err().0, "signer-scope");
         assert_eq!(read_cached(&current).unwrap_err().0, "signer-scope");
+        assert_eq!(resolve_lane().unwrap_err().0, "signer-scope");
         assert_eq!(
             verify_target_with_pin(&request, &fx.pin, NOW)
                 .unwrap_err()

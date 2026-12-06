@@ -9,6 +9,10 @@
 //!   parent-directory `sync_all`.
 //! - `cache/trust.cbor`: last authenticated trust bundle (always re-verified on load).
 //! - `cache/<product>-<lane>-offer.cose`: last authenticated offer (always re-verified).
+//! - `cache/<product>-<lane>-advisory.json`: last authenticated bound security advisory
+//!   JSON when the offer binds one (always re-verified).
+//! - `cache/<product>-<lane>-advisory.json.minisig`: matching detached minisign signature
+//!   (always re-verified).
 //! - `staged/<file_name>.offer.cose`: per-staged-package authenticated offer.
 //! - `staging/`: private directory for hash-verified installer scripts.
 //!
@@ -40,6 +44,8 @@ pub const STAGED_DIR_NAME: &str = "staged";
 pub const STAGING_DIR_NAME: &str = "staging";
 pub const STATE_SCHEMA_VERSION: u64 = 1;
 const MAX_STATE_BYTES: u64 = 512 * 1024;
+pub const MAX_ADVISORY_BYTES: usize = 64 * 1024;
+pub const MAX_ADVISORY_SIG_BYTES: usize = 16 * 1024;
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ReleaseFloor {
@@ -225,6 +231,20 @@ pub fn cached_offer_path(data_dir: &Path, product: &str, lane: &str) -> PathBuf 
 }
 
 #[must_use]
+pub fn cached_advisory_path(data_dir: &Path, product: &str, lane: &str) -> PathBuf {
+    auth_dir(data_dir)
+        .join(CACHE_DIR_NAME)
+        .join(format!("{product}-{lane}-advisory.json"))
+}
+
+#[must_use]
+pub fn cached_advisory_sig_path(data_dir: &Path, product: &str, lane: &str) -> PathBuf {
+    auth_dir(data_dir)
+        .join(CACHE_DIR_NAME)
+        .join(format!("{product}-{lane}-advisory.json.minisig"))
+}
+
+#[must_use]
 pub fn staging_dir(data_dir: &Path) -> PathBuf {
     auth_dir(data_dir).join(STAGING_DIR_NAME)
 }
@@ -250,6 +270,28 @@ pub fn staged_offer_path(data_dir: &Path, file_name: &str) -> R<PathBuf> {
         );
     }
     Ok(staged_dir(data_dir).join(format!("{file_name}.offer.cose")))
+}
+
+/// Already-verified security advisory bytes bound by an offer, persisted
+/// verbatim beside the lane's cached offer during Stage-2 commit.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct VerifiedAdvisoryCommit<'a> {
+    pub sequence: u64,
+    pub document: &'a [u8],
+    pub signature: &'a [u8],
+}
+
+/// Persisted trust state, authenticated `cache/trust.cbor`, and optional lane
+/// cache files read together under a single shared `update-auth.lock`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CachedLaneSnapshot {
+    pub state: PersistedState,
+    pub root: Root,
+    pub policy: Policy,
+    pub policy_bytes: Vec<u8>,
+    pub offer_bytes: Option<Vec<u8>>,
+    pub advisory_document: Option<Vec<u8>>,
+    pub advisory_signature: Option<Vec<u8>>,
 }
 
 /// Persisted trust state paired with the authenticated `cache/trust.cbor`
@@ -695,6 +737,121 @@ pub fn load_verified_cached_trust(
     Ok(cached)
 }
 
+fn read_optional_cache_file(path: &Path, max_bytes: usize, what: &str) -> R<Option<Vec<u8>>> {
+    if !check_regular_if_exists(path)? {
+        return Ok(None);
+    }
+    read_bounded_regular_file(path, max_bytes, what).map(Some)
+}
+
+/// Under a single shared `update-auth.lock`, read `state.json`, authenticate
+/// `cache/trust.cbor` against `state.trusted_root(pin)`, verify exact root and
+/// policy equality against `state.json` before evaluating policy expiry, and
+/// inspect every optional lane cache file (`offer.cose`, `advisory.json`,
+/// `advisory.json.minisig`) so a symlinked, non-regular, or oversized sibling
+/// fails closed rather than being masked by an absent file.
+pub fn load_cached_lane_snapshot(
+    data_dir: &Path,
+    pin: &Root,
+    product: &str,
+    lane: &str,
+    now: u64,
+) -> R<CachedLaneSnapshot> {
+    if !check_existing_dir_not_symlink(data_dir)? {
+        return refuse(
+            "pq-missing",
+            "no authenticated trust state persisted under update-auth/",
+        );
+    }
+    let dir = auth_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return refuse(
+            "pq-missing",
+            "no authenticated trust state persisted under update-auth/",
+        );
+    }
+    let _guard = open_lock_file_for_read(&dir)?;
+    let Some(state) = read_state_unlocked(data_dir, pin)? else {
+        return refuse(
+            "pq-missing",
+            "no authenticated trust state persisted under update-auth/",
+        );
+    };
+    if state.policy_generation == 0 || state.policy_sha256.is_empty() {
+        return refuse(
+            "pq-missing",
+            "persisted trust state has no authenticated policy",
+        );
+    }
+    let cache_dir = dir.join(CACHE_DIR_NAME);
+    if !check_existing_dir_not_symlink(&cache_dir)? {
+        return refuse("pq-missing", "cached trust bundle directory is missing");
+    }
+    let trust_path = cached_trust_path(data_dir);
+    if !check_regular_if_exists(&trust_path)? {
+        return refuse("pq-missing", "cached trust bundle is missing");
+    }
+    let trust_bytes =
+        read_bounded_regular_file(&trust_path, MAX_BUNDLE_BYTES, "cached trust bundle")?;
+    let trusted_root = state.trusted_root(pin)?;
+    let (root, policy, policy_bytes) =
+        authenticate_bundle_with_policy_bytes(&trust_bytes, &trusted_root)?;
+    if root.generation != state.root_generation || hex(&root.kid) != state.root_kid {
+        return refuse(
+            "policy-root",
+            "cached trust bundle root disagrees with persisted state",
+        );
+    }
+    if policy.generation < state.policy_generation {
+        return refuse(
+            "policy-rollback",
+            "cached trust bundle policy is older than persisted state",
+        );
+    }
+    if policy.generation > state.policy_generation {
+        return refuse(
+            "policy-conflict",
+            "cached trust bundle policy generation exceeds persisted state",
+        );
+    }
+    if hex(&sha256(&policy_bytes)) != state.policy_sha256 {
+        return refuse(
+            "policy-conflict",
+            "cached trust bundle policy digest conflicts with persisted state",
+        );
+    }
+    if policy.issued > now.saturating_add(CLOCK_SKEW) {
+        return refuse("policy-future", "cached policy issued in the future");
+    }
+    if now >= policy.expires {
+        return refuse("policy-expired", "cached policy has expired");
+    }
+    let offer_bytes = read_optional_cache_file(
+        &cached_offer_path(data_dir, product, lane),
+        MAX_OFFER_BYTES,
+        "cached lane offer",
+    )?;
+    let advisory_document = read_optional_cache_file(
+        &cached_advisory_path(data_dir, product, lane),
+        MAX_ADVISORY_BYTES,
+        "cached lane advisory",
+    )?;
+    let advisory_signature = read_optional_cache_file(
+        &cached_advisory_sig_path(data_dir, product, lane),
+        MAX_ADVISORY_SIG_BYTES,
+        "cached lane advisory signature",
+    )?;
+    Ok(CachedLaneSnapshot {
+        state,
+        root,
+        policy,
+        policy_bytes,
+        offer_bytes,
+        advisory_document,
+        advisory_signature,
+    })
+}
+
 /// Advance `installed_release` monotonically for `(product, lane)` without
 /// clobbering higher watermarks. Fails closed if `state.json` is corrupt or symlinked.
 pub fn record_installed_floor_for_product(
@@ -1061,12 +1218,92 @@ fn check_persisted_policy_matches(
     Ok(())
 }
 
+fn validate_advisory_commit(
+    offer: &Offer,
+    advisory: Option<VerifiedAdvisoryCommit<'_>>,
+) -> R<Option<(u64, String)>> {
+    match (offer.advisories.first(), advisory) {
+        (None, None) => Ok(None),
+        (Some(_), None) => refuse(
+            "advisory-missing",
+            "offer binds a security advisory that was not provided for commit",
+        ),
+        (None, Some(_)) => refuse(
+            "advisory-mismatch",
+            "advisory provided for an offer that does not bind one",
+        ),
+        (Some(adv_ref), Some(adv)) => {
+            if adv.document.len() > MAX_ADVISORY_BYTES {
+                return refuse(
+                    "advisory-too-large",
+                    "bound security advisory exceeds maximum size",
+                );
+            }
+            if adv.signature.is_empty() || adv.signature.len() > MAX_ADVISORY_SIG_BYTES {
+                return refuse(
+                    "advisory-signature-invalid",
+                    "bound security advisory signature is empty or exceeds maximum size",
+                );
+            }
+            if adv.sequence == 0 || adv.sequence != adv_ref.sequence {
+                return refuse(
+                    "advisory-sequence-mismatch",
+                    "advisory sequence does not match bound offer reference",
+                );
+            }
+            let doc_sha = sha256(adv.document);
+            if adv.document.len() as u64 != adv_ref.length || doc_sha != adv_ref.sha256 {
+                return refuse(
+                    "advisory-mismatch",
+                    "advisory bytes do not match bound offer reference",
+                );
+            }
+            Ok(Some((adv.sequence, hex(&doc_sha))))
+        }
+    }
+}
+
+fn write_lane_cache_files(
+    data_dir: &Path,
+    product: &str,
+    lane: &str,
+    offer_bytes: &[u8],
+    advisory: Option<VerifiedAdvisoryCommit<'_>>,
+) -> R<PathBuf> {
+    let cache_dir = auth_dir(data_dir).join(CACHE_DIR_NAME);
+    let offer_path = cached_offer_path(data_dir, product, lane);
+    let adv_path = cached_advisory_path(data_dir, product, lane);
+    let adv_sig_path = cached_advisory_sig_path(data_dir, product, lane);
+    ensure_private_dir(&cache_dir)?;
+    // Pre-check every destination before renaming any file so a symlinked or
+    // non-regular advisory or state path fails closed without clobbering offer.cose.
+    let _ = check_regular_if_exists(&offer_path)?;
+    if advisory.is_some() {
+        let _ = check_regular_if_exists(&adv_path)?;
+        let _ = check_regular_if_exists(&adv_sig_path)?;
+    }
+    let _ = check_regular_if_exists(&state_path(data_dir))?;
+    write_private_atomic(&offer_path, offer_bytes)?;
+    if let Some(adv) = advisory {
+        write_private_atomic(&adv_path, adv.document)?;
+        write_private_atomic(&adv_sig_path, adv.signature)?;
+    }
+    Ok(offer_path)
+}
+
 /// Stage 2 watermark commit: called only AFTER `offer.cose`, `latest`,
 /// `platform.json{,.minisig}`, mandatory advisory, and forward-only checks all succeed.
 /// Verifies under exclusive lock that the persisted policy still matches the
 /// policy that authenticated `offer` (returning `policy-stale` if a concurrent
-/// refresh advanced policy/revocations so callers can retry cleanly).
-/// Advances `accepted_release` without modifying `installed_release`.
+/// refresh advanced policy/revocations so callers can retry cleanly), caches
+/// `offer.cose` and (when bound) the verified advisory document and detached
+/// minisign signature verbatim, and advances `accepted_release` without
+/// modifying `installed_release`.
+///
+/// The cache files and `state.json` are written as sequential atomic renames
+/// under exclusive `update-auth.lock` (not multi-file crash-atomic across power
+/// loss); any mid-rename tear fails closed on digest checks and self-heals on
+/// the next online refresh because same-sequence commits rewrite all cache files.
 #[allow(clippy::too_many_arguments)]
 pub fn commit_verified_offer(
     data_dir: &Path,
@@ -1076,12 +1313,12 @@ pub fn commit_verified_offer(
     verified_policy_bytes: &[u8],
     offer_bytes: &[u8],
     offer: &Offer,
-    advisory: Option<(u64, &[u8])>,
+    advisory: Option<VerifiedAdvisoryCommit<'_>>,
     desktop_version: Option<[u64; 3]>,
 ) -> R<PathBuf> {
+    let adv_pair = validate_advisory_commit(offer, advisory)?;
     let policy_digest = hex(&sha256(verified_policy_bytes));
     let offer_digest = hex(&sha256(offer_bytes));
-    let adv_pair = advisory.map(|(seq, bytes)| (seq, hex(&sha256(bytes))));
     let cache_path = cached_offer_path(data_dir, &offer.product, lane);
     mutate_state(data_dir, pin, |state| {
         check_persisted_policy_matches(state, verified_policy.generation, &policy_digest)?;
@@ -1150,9 +1387,10 @@ pub fn commit_verified_offer(
                 desktop_version,
             )?;
         }
-        let cache_dir = auth_dir(data_dir).join(CACHE_DIR_NAME);
-        ensure_private_dir(&cache_dir)?;
-        write_private_atomic(&cache_path, offer_bytes)?;
+        // Rewrite offer and bound advisory cache files unconditionally (outside
+        // the cand_seq > prev watermark guard) so same-sequence re-commits and
+        // unchanged-advisory offer renewals backfill missing or torn files.
+        write_lane_cache_files(data_dir, &offer.product, lane, offer_bytes, advisory)?;
         if offer.sequence > entry.highest_offer_sequence {
             entry.highest_offer_sequence = offer.sequence;
             entry.highest_offer_sha256 = offer_digest.clone();
@@ -1197,7 +1435,8 @@ pub fn commit_verified_offer(
 /// persisted policy still matches the policy that authenticated `offer`
 /// (returning `policy-stale` on concurrent policy advance so callers retry),
 /// enforces monotone offer and advisory watermarks without advancing
-/// `accepted_release` or `installed_release`, and durably caches `offer.cose`.
+/// `accepted_release` or `installed_release`, and durably caches `offer.cose`
+/// alongside the verified advisory document and detached minisign signature.
 #[allow(clippy::too_many_arguments)]
 pub fn commit_verified_advisory(
     data_dir: &Path,
@@ -1207,12 +1446,17 @@ pub fn commit_verified_advisory(
     verified_policy_bytes: &[u8],
     offer_bytes: &[u8],
     offer: &Offer,
-    advisory_sequence: u64,
-    advisory_bytes: &[u8],
+    advisory: VerifiedAdvisoryCommit<'_>,
 ) -> R<PathBuf> {
+    let Some((advisory_sequence, adv_digest)) = validate_advisory_commit(offer, Some(advisory))?
+    else {
+        return refuse(
+            "advisory-missing",
+            "offer does not bind a security advisory",
+        );
+    };
     let policy_digest = hex(&sha256(verified_policy_bytes));
     let offer_digest = hex(&sha256(offer_bytes));
-    let adv_digest = hex(&sha256(advisory_bytes));
     let cache_path = cached_offer_path(data_dir, &offer.product, lane);
     mutate_state(data_dir, pin, |state| {
         check_persisted_policy_matches(state, verified_policy.generation, &policy_digest)?;
@@ -1255,9 +1499,7 @@ pub fn commit_verified_advisory(
                 _ => {}
             }
         }
-        let cache_dir = auth_dir(data_dir).join(CACHE_DIR_NAME);
-        ensure_private_dir(&cache_dir)?;
-        write_private_atomic(&cache_path, offer_bytes)?;
+        write_lane_cache_files(data_dir, &offer.product, lane, offer_bytes, Some(advisory))?;
         if offer.sequence > entry.highest_offer_sequence {
             entry.highest_offer_sequence = offer.sequence;
             entry.highest_offer_sha256 = offer_digest;
@@ -1697,6 +1939,14 @@ mod tests {
         (bundle, offer_bytes)
     }
 
+    fn adv_commit(sequence: u64, document: &[u8]) -> VerifiedAdvisoryCommit<'_> {
+        VerifiedAdvisoryCommit {
+            sequence,
+            document,
+            signature: b"test-minisig",
+        }
+    }
+
     #[test]
     fn monotone_watermarks_conflict_refusal_and_distinct_floors() {
         let dir = tempfile::tempdir().unwrap();
@@ -1717,7 +1967,7 @@ mod tests {
             &vp_bytes,
             &o1,
             &vo,
-            Some((1, b"adv1")),
+            Some(adv_commit(1, b"adv1")),
             Some([2, 0, 64]),
         )
         .unwrap();
@@ -1766,7 +2016,7 @@ mod tests {
             &vp_bytes,
             &o1,
             &vo,
-            Some((1, b"adv1")),
+            Some(adv_commit(1, b"adv1")),
             Some([2, 0, 64]),
         )
         .unwrap();
@@ -1783,7 +2033,7 @@ mod tests {
                 &vp_bytes,
                 &o1_diff,
                 &vo_diff,
-                Some((1, b"adv1")),
+                Some(adv_commit(1, b"adv1")),
                 Some([2, 0, 64]),
             )
             .unwrap_err()
@@ -1805,7 +2055,7 @@ mod tests {
                 &vp_bytes,
                 &o_adv_diff,
                 &vo_adv_diff,
-                Some((1, b"adv1-tampered")),
+                Some(adv_commit(1, b"adv1-tampered")),
                 Some([2, 0, 64]),
             )
             .unwrap_err()
@@ -1825,7 +2075,7 @@ mod tests {
                 &vp_bytes,
                 &o_low,
                 &vo_low,
-                Some((2, b"adv2")),
+                Some(adv_commit(2, b"adv2")),
                 Some([2, 0, 64]),
             )
             .unwrap_err()
@@ -1942,7 +2192,7 @@ mod tests {
             &vp2_bytes,
             &o2,
             &vo2,
-            Some((2, b"adv2")),
+            Some(adv_commit(2, b"adv2")),
             Some([2, 0, 65]),
         )
         .unwrap();
@@ -1977,7 +2227,7 @@ mod tests {
                 &vp1_bytes,
                 &o1,
                 &vo1,
-                Some((1, b"adv1")),
+                Some(adv_commit(1, b"adv1")),
                 Some([2, 0, 64]),
             )
             .unwrap_err()
@@ -1993,8 +2243,7 @@ mod tests {
                 &vp1_bytes,
                 &o1,
                 &vo1,
-                1,
-                b"adv1",
+                adv_commit(1, b"adv1"),
             )
             .unwrap_err()
             .code,
@@ -2013,7 +2262,7 @@ mod tests {
                 b"different-policy-bytes",
                 &o1,
                 &vo1,
-                Some((1, b"adv1")),
+                Some(adv_commit(1, b"adv1")),
                 Some([2, 0, 64]),
             )
             .unwrap_err()
@@ -2029,8 +2278,7 @@ mod tests {
                 b"different-policy-bytes",
                 &o1,
                 &vo1,
-                1,
-                b"adv1",
+                adv_commit(1, b"adv1"),
             )
             .unwrap_err()
             .code,
@@ -2074,7 +2322,7 @@ mod tests {
                 &vp1_bytes,
                 &o1,
                 &vo1,
-                Some((1, b"adv1")),
+                Some(adv_commit(1, b"adv1")),
                 Some([2, 0, 64]),
             )
             .unwrap_err()
@@ -2090,8 +2338,7 @@ mod tests {
                 &vp1_bytes,
                 &o1,
                 &vo1,
-                1,
-                b"adv1",
+                adv_commit(1, b"adv1"),
             )
             .unwrap_err()
             .code,
@@ -2318,5 +2565,429 @@ mod tests {
             .code,
             "pq-state-corrupt"
         );
+    }
+
+    #[test]
+    fn advisory_cache_commit_backfills_empty_offer_and_refusal_guards() {
+        let root = SigningKey::from_label("advc-root");
+        let leaf = SigningKey::from_label("advc-leaf");
+        let pin = Root::new(1, root.public_key.clone()).unwrap();
+
+        let (b1, o1) = mk_bundle_and_offer(&root, &leaf, 1, 10, [2, 0, 102], 1, 30, b"adv-30");
+        let (vr1, vp1, vp1_bytes) = verify_bundle_with_policy_bytes(&b1, &pin, 1100).unwrap();
+        let vo1 = verify_offer(&o1, &vp1, PRODUCT_LINUX_TREE, "release", 1100).unwrap();
+
+        let empty_offer_struct = Offer {
+            product: PRODUCT_LINUX_TREE.to_owned(),
+            lane: "staging".to_owned(),
+            policy_generation: 1,
+            sequence: 1,
+            issued: 1000,
+            expires: 1000 + 10 * DAY,
+            release: Release::new([2, 0, 102], 1),
+            targets: vec![Target {
+                path: "solstone/staging/2.0.102-r1/install.sh".to_owned(),
+                kind: "installer".to_owned(),
+                arch: "any".to_owned(),
+                length: 4,
+                sha256: sha256(b"echo"),
+            }],
+            advisories: vec![],
+        };
+        let empty_pol = Policy {
+            root_generation: 1,
+            root_kid: root.kid,
+            generation: 1,
+            issued: 1000,
+            expires: 1000 + 30 * DAY,
+            signers: vec![PolicySigner {
+                kid: leaf.kid,
+                public_key: leaf.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: vec![Scope {
+                    product: PRODUCT_LINUX_TREE.to_owned(),
+                    lanes: vec!["release".to_owned(), "staging".to_owned()],
+                    arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                }],
+            }],
+            revoked: vec![],
+        };
+        let empty_bundle = Bundle {
+            policy: sign1(&root, TYP_POLICY, &empty_pol.to_payload()).unwrap(),
+            transitions: vec![],
+        }
+        .encode();
+        let (evr, evp, evp_bytes) =
+            verify_bundle_with_policy_bytes(&empty_bundle, &pin, 1100).unwrap();
+        let empty_offer_bytes = sign_offer(&leaf, &empty_offer_struct).unwrap();
+        let empty_offer = verify_offer(
+            &empty_offer_bytes,
+            &evp,
+            PRODUCT_LINUX_TREE,
+            "staging",
+            1100,
+        )
+        .unwrap();
+
+        // Pure input validation fails BEFORE touching the filesystem on a fresh directory.
+        let fresh = tempfile::tempdir().unwrap();
+        let big_doc = vec![b'x'; MAX_ADVISORY_BYTES + 1];
+        let big_sig = vec![b's'; MAX_ADVISORY_SIG_BYTES + 1];
+        assert_eq!(
+            commit_verified_offer(
+                fresh.path(),
+                &pin,
+                "release",
+                &vp1,
+                &vp1_bytes,
+                &o1,
+                &vo1,
+                None,
+                None,
+            )
+            .unwrap_err()
+            .code,
+            "advisory-missing"
+        );
+        assert_eq!(
+            commit_verified_offer(
+                fresh.path(),
+                &pin,
+                "staging",
+                &evp,
+                &evp_bytes,
+                &empty_offer_bytes,
+                &empty_offer,
+                Some(adv_commit(1, b"adv")),
+                None,
+            )
+            .unwrap_err()
+            .code,
+            "advisory-mismatch"
+        );
+        assert_eq!(
+            commit_verified_advisory(
+                fresh.path(),
+                &pin,
+                "staging",
+                &evp,
+                &evp_bytes,
+                &empty_offer_bytes,
+                &empty_offer,
+                adv_commit(1, b"adv"),
+            )
+            .unwrap_err()
+            .code,
+            "advisory-mismatch"
+        );
+        for (bad, expected) in [
+            (
+                VerifiedAdvisoryCommit {
+                    sequence: 30,
+                    document: b"wrong!",
+                    signature: b"sig-30",
+                },
+                "advisory-mismatch",
+            ),
+            (
+                VerifiedAdvisoryCommit {
+                    sequence: 31,
+                    document: b"adv-30",
+                    signature: b"sig-30",
+                },
+                "advisory-sequence-mismatch",
+            ),
+            (
+                VerifiedAdvisoryCommit {
+                    sequence: 0,
+                    document: b"adv-30",
+                    signature: b"sig-30",
+                },
+                "advisory-sequence-mismatch",
+            ),
+            (
+                VerifiedAdvisoryCommit {
+                    sequence: 30,
+                    document: b"adv-30",
+                    signature: b"",
+                },
+                "advisory-signature-invalid",
+            ),
+            (
+                VerifiedAdvisoryCommit {
+                    sequence: 30,
+                    document: b"adv-30",
+                    signature: &big_sig,
+                },
+                "advisory-signature-invalid",
+            ),
+            (
+                VerifiedAdvisoryCommit {
+                    sequence: 30,
+                    document: &big_doc,
+                    signature: b"sig-30",
+                },
+                "advisory-too-large",
+            ),
+        ] {
+            assert_eq!(
+                commit_verified_offer(
+                    fresh.path(),
+                    &pin,
+                    "release",
+                    &vp1,
+                    &vp1_bytes,
+                    &o1,
+                    &vo1,
+                    Some(bad),
+                    None,
+                )
+                .unwrap_err()
+                .code,
+                expected
+            );
+            assert_eq!(
+                commit_verified_advisory(
+                    fresh.path(),
+                    &pin,
+                    "release",
+                    &vp1,
+                    &vp1_bytes,
+                    &o1,
+                    &vo1,
+                    bad,
+                )
+                .unwrap_err()
+                .code,
+                expected
+            );
+        }
+        assert!(!auth_dir(fresh.path()).exists());
+
+        // Offer with empty advisories + None writes neither advisory cache file.
+        let staging_dir = tempfile::tempdir().unwrap();
+        commit_verified_trust(
+            staging_dir.path(),
+            &pin,
+            &empty_bundle,
+            &evr,
+            &evp,
+            &evp_bytes,
+        )
+        .unwrap();
+        commit_verified_offer(
+            staging_dir.path(),
+            &pin,
+            "staging",
+            &evp,
+            &evp_bytes,
+            &empty_offer_bytes,
+            &empty_offer,
+            None,
+            None,
+        )
+        .unwrap();
+        assert!(cached_offer_path(staging_dir.path(), PRODUCT_LINUX_TREE, "staging").is_file());
+        assert!(!cached_advisory_path(staging_dir.path(), PRODUCT_LINUX_TREE, "staging").exists());
+        assert!(
+            !cached_advisory_sig_path(staging_dir.path(), PRODUCT_LINUX_TREE, "staging").exists()
+        );
+
+        // Initial commit writes exact bytes and private mode 0600 on Unix.
+        let dir = tempfile::tempdir().unwrap();
+        commit_verified_trust(dir.path(), &pin, &b1, &vr1, &vp1, &vp1_bytes).unwrap();
+        let adv30 = VerifiedAdvisoryCommit {
+            sequence: 30,
+            document: b"adv-30",
+            signature: b"sig-30",
+        };
+        commit_verified_offer(
+            dir.path(),
+            &pin,
+            "release",
+            &vp1,
+            &vp1_bytes,
+            &o1,
+            &vo1,
+            Some(adv30),
+            None,
+        )
+        .unwrap();
+        let offer_p = cached_offer_path(dir.path(), PRODUCT_LINUX_TREE, "release");
+        let adv_p = cached_advisory_path(dir.path(), PRODUCT_LINUX_TREE, "release");
+        let sig_p = cached_advisory_sig_path(dir.path(), PRODUCT_LINUX_TREE, "release");
+        let assert_cached = |want_offer: &[u8], want_doc: &[u8], want_sig: &[u8]| {
+            assert_eq!(fs::read(&offer_p).unwrap(), want_offer);
+            assert_eq!(fs::read(&adv_p).unwrap(), want_doc);
+            assert_eq!(fs::read(&sig_p).unwrap(), want_sig);
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                for p in [&offer_p, &adv_p, &sig_p] {
+                    assert_eq!(fs::metadata(p).unwrap().permissions().mode() & 0o777, 0o600);
+                }
+            }
+        };
+        assert_cached(&o1, b"adv-30", b"sig-30");
+
+        // Deleting cache files and re-committing the SAME (offer_seq, adv_seq) backfills them.
+        fs::remove_file(&adv_p).unwrap();
+        fs::remove_file(&sig_p).unwrap();
+        commit_verified_offer(
+            dir.path(),
+            &pin,
+            "release",
+            &vp1,
+            &vp1_bytes,
+            &o1,
+            &vo1,
+            Some(adv30),
+            None,
+        )
+        .unwrap();
+        assert_cached(&o1, b"adv-30", b"sig-30");
+
+        // Mutating cache files and re-committing the SAME (offer_seq, adv_seq) via advisory commit overwrites stale bytes.
+        fs::write(&adv_p, b"stale-doc").unwrap();
+        fs::write(&sig_p, b"stale-sig").unwrap();
+        commit_verified_advisory(
+            dir.path(),
+            &pin,
+            "release",
+            &vp1,
+            &vp1_bytes,
+            &o1,
+            &vo1,
+            adv30,
+        )
+        .unwrap();
+        assert_cached(&o1, b"adv-30", b"sig-30");
+
+        // Offer bump (10 -> 11 -> 12) keeping the SAME adv_seq with missing cache files backfills on both commit paths.
+        let (_, o2) = mk_bundle_and_offer(&root, &leaf, 1, 11, [2, 0, 102], 1, 30, b"adv-30");
+        let vo2 = verify_offer(&o2, &vp1, PRODUCT_LINUX_TREE, "release", 1100).unwrap();
+        fs::remove_file(&adv_p).unwrap();
+        fs::remove_file(&sig_p).unwrap();
+        commit_verified_offer(
+            dir.path(),
+            &pin,
+            "release",
+            &vp1,
+            &vp1_bytes,
+            &o2,
+            &vo2,
+            Some(adv30),
+            None,
+        )
+        .unwrap();
+        assert_cached(&o2, b"adv-30", b"sig-30");
+
+        let (_, o3) = mk_bundle_and_offer(&root, &leaf, 1, 12, [2, 0, 102], 1, 30, b"adv-30");
+        let vo3 = verify_offer(&o3, &vp1, PRODUCT_LINUX_TREE, "release", 1100).unwrap();
+        fs::remove_file(&adv_p).unwrap();
+        fs::remove_file(&sig_p).unwrap();
+        commit_verified_advisory(
+            dir.path(),
+            &pin,
+            "release",
+            &vp1,
+            &vp1_bytes,
+            &o3,
+            &vo3,
+            adv30,
+        )
+        .unwrap();
+        assert_cached(&o3, b"adv-30", b"sig-30");
+
+        // Refused commits leave existing offer.cose, advisory files, and state.json byte-identical.
+        let state_before = fs::read(state_path(dir.path())).unwrap();
+        let (_, o4) = mk_bundle_and_offer(&root, &leaf, 1, 13, [2, 0, 102], 1, 31, b"adv-31");
+        let vo4 = verify_offer(&o4, &vp1, PRODUCT_LINUX_TREE, "release", 1100).unwrap();
+        let adv31 = VerifiedAdvisoryCommit {
+            sequence: 31,
+            document: b"adv-31",
+            signature: b"sig-31",
+        };
+        assert_eq!(
+            commit_verified_offer(
+                dir.path(),
+                &pin,
+                "release",
+                &vp1,
+                b"bad-policy",
+                &o4,
+                &vo4,
+                Some(adv31),
+                None,
+            )
+            .unwrap_err()
+            .code,
+            "policy-conflict"
+        );
+        assert_eq!(
+            commit_verified_advisory(
+                dir.path(),
+                &pin,
+                "release",
+                &vp1,
+                b"bad-policy",
+                &o4,
+                &vo4,
+                adv31,
+            )
+            .unwrap_err()
+            .code,
+            "policy-conflict"
+        );
+        assert_cached(&o3, b"adv-30", b"sig-30");
+        assert_eq!(fs::read(state_path(dir.path())).unwrap(), state_before);
+
+        // Symlinked advisory.json or .minisig refuses BEFORE overwriting offer.cose or state.json.
+        #[cfg(unix)]
+        {
+            let decoy = dir.path().join("decoy");
+            fs::write(&decoy, b"keep").unwrap();
+            for target_path in [&adv_p, &sig_p] {
+                let saved = fs::read(target_path).unwrap();
+                fs::remove_file(target_path).unwrap();
+                std::os::unix::fs::symlink(&decoy, target_path).unwrap();
+                assert_eq!(
+                    commit_verified_offer(
+                        dir.path(),
+                        &pin,
+                        "release",
+                        &vp1,
+                        &vp1_bytes,
+                        &o4,
+                        &vo4,
+                        Some(adv31),
+                        None,
+                    )
+                    .unwrap_err()
+                    .code,
+                    "pq-state-corrupt"
+                );
+                assert_eq!(
+                    commit_verified_advisory(
+                        dir.path(),
+                        &pin,
+                        "release",
+                        &vp1,
+                        &vp1_bytes,
+                        &o4,
+                        &vo4,
+                        adv31,
+                    )
+                    .unwrap_err()
+                    .code,
+                    "pq-state-corrupt"
+                );
+                assert_eq!(fs::read(&offer_p).unwrap(), o3);
+                assert_eq!(fs::read(state_path(dir.path())).unwrap(), state_before);
+                fs::remove_file(target_path).unwrap();
+                fs::write(target_path, saved).unwrap();
+                set_mode(target_path, 0o600).unwrap();
+            }
+        }
     }
 }

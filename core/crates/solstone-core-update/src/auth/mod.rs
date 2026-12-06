@@ -24,10 +24,12 @@ pub use profile::{
     verify_bundle_with_policy_bytes, verify_offer, verify_policy,
 };
 pub use state::{
-    AuthenticatedCachedTrust, LaneState, PendingInstall, PersistedState, ReleaseFloor,
-    cached_offer_path, cached_trust_path, check_floor_forward, check_installed_payload_digest,
-    check_watermarks_for_target, commit_verified_advisory, commit_verified_offer,
-    commit_verified_trust, load_authenticated_cached_trust, load_trusted_root,
+    AuthenticatedCachedTrust, CachedLaneSnapshot, LaneState, MAX_ADVISORY_BYTES,
+    MAX_ADVISORY_SIG_BYTES, PendingInstall, PersistedState, ReleaseFloor, VerifiedAdvisoryCommit,
+    cached_advisory_path, cached_advisory_sig_path, cached_offer_path, cached_trust_path,
+    check_floor_forward, check_installed_payload_digest, check_watermarks_for_target,
+    commit_verified_advisory, commit_verified_offer, commit_verified_trust,
+    load_authenticated_cached_trust, load_cached_lane_snapshot, load_trusted_root,
     load_verified_cached_trust, measure_installed_payload, parse_coordinate_tuple,
     parse_semver_tuple, prune_staged_offers_except, read_cached_offer, read_staged_offer,
     read_state, record_install_completed, record_installed_floor_for_product,
