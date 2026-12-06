@@ -1,0 +1,23 @@
+{
+  "description": "Network view copy, pairing modal body on paired views when local network access is closed.",
+  "context": "Network view copy, shown on paired views when starting pairing returns 409 local_network_closed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 440,
+  "source_revision": "d16c702c8c8cb0ee5f8ed1ad26fba30e38e8649444c231ab0c0fe987f735f3a6",
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "protected_slots": [
+    {
+      "name": "company",
+      "kind": "mark-word",
+      "value": "sol pbc"
+    }
+  ]
+}

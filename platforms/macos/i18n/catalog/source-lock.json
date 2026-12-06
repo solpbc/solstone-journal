@@ -1428,6 +1428,62 @@
       ]
     },
     {
+      "id": "journal.mac.devices.local.network.closed",
+      "source": "b1685b11d33508e1b15a0edac543d79ab627eb7f9c3b6b6ffd0f6d3df26314e1",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.devices.local.network.closed.note",
+      "source": "d425205b0754a48e855b26f32e3c83c3738c31181cc515b880d0f60c356490da",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.devices.local.network.closing.note",
+      "source": "2b9ee8f50671d043375b3e1b76f5c15ed0b4965d450d21a70afb67301b2e4c2f",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.devices.local.network.failed",
+      "source": "7389170ef6c04a2f686f63fab9392ef293a4bf21ad697bc1964782dcaad4d98d",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.devices.local.network.not.reachable",
+      "source": "6a512b71937b72f234f7f3c964d0c1f45eb183dc48e6bc3457a897e4a2b4d2c5",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.devices.local.network.open",
+      "source": "11b3ca0ab99e0077eb6b40b49660007ad5e08b3f537d70bb02fbb211bb8f86ec",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.devices.local.network.open.cta",
+      "source": "11b3ca0ab99e0077eb6b40b49660007ad5e08b3f537d70bb02fbb211bb8f86ec",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.devices.local.network.restart.needed",
+      "source": "6bdaa8472a336037944655509414909926a6514a5959d2c7c87c51d2f6441508",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.mac.devices.model.last.seen",
       "source": "5237a428011ce65a90c54c07680e92d1d89e790946d291cbb2deaff3c6798f02",
       "contract": "2d16102d08e2b249b186681a706dc45ccfbe2fb586e6c90258b722d5814b8535",
@@ -2790,6 +2846,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.mac.devices.pairing.local.network.closed.body",
+      "source": "642053f25dd96e2484086da040aeb12ae5758556f3823c64bfddd5c7799f61d0",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.mac.devices.pairing.local.network.closed.title",
+      "source": "b1685b11d33508e1b15a0edac543d79ab627eb7f9c3b6b6ffd0f6d3df26314e1",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.mac.devices.pairing.opening",

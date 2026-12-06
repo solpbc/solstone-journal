@@ -48,6 +48,22 @@
 	<string>link expired</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f6164696e67</key>
 	<string>loading devices...</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f736564</key>
+	<string>closed to devices on your network</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f7365642e6e6f7465</key>
+	<string>devices can still pair through your private network when it is on. to pair a phone or another computer over your own network, open your journal to it.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f73696e672e6e6f7465</key>
+	<string>your journal is closing to devices on your network. reopen it here if you want devices on the same network to pair directly.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6661696c6564</key>
+	<string>couldn't change whether your journal is open to devices on your network. try again.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6e6f742e726561636861626c65</key>
+	<string>devices can't reach your journal right now.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e</key>
+	<string>open to devices on your network</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e2e637461</key>
+	<string>open to devices on your network</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e726573746172742e6e6565646564</key>
+	<string>your choice was saved, but devices still can't reach your journal right now. restart your journal, then check again.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e</key>
 	<string>last seen %1$@</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e2e6a7573742e6e6f77</key>
@@ -92,6 +108,10 @@
 	<string>scan this code or open the link on the device you want to pair.</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c696e6b2e6c6162656c</key>
 	<string>pairing link</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c6f63616c2e6e6574776f726b2e636c6f7365642e626f6479</key>
+	<string>your journal is closed to devices on your network, so another device can't reach it directly yet. open your journal to devices on your network to continue pairing, or turn on your private network in your journal to pair from anywhere.</string>
+	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c6f63616c2e6e6574776f726b2e636c6f7365642e7469746c65</key>
+	<string>closed to devices on your network</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6f70656e696e67</key>
 	<string>opening pairing...</string>
 	<key>m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e7469746c65</key>

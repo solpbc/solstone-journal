@@ -151,6 +151,7 @@
       clearSubscription();
       ceremony.material = null;
       ceremony.pairedDevice = null;
+      ceremony.localNetworkClosedRecovery = false;
       return ceremony.generation;
     }
 
@@ -182,6 +183,9 @@
     function displayState(next, recovery = '') {
       const held = !dialog.hidden && dialog.contains(documentRef.activeElement);
       ceremony.state = next;
+      if (next !== 'unavailable' || recovery === 'window-closed') {
+        ceremony.localNetworkClosedRecovery = false;
+      }
       elements.starting.hidden = next !== 'starting';
       elements.material.hidden = next !== 'material';
       elements.expired.hidden = next !== 'expired';
@@ -342,6 +346,8 @@
       const status = response?.status;
       const detail = body?.detail;
       const reasonCode = body?.reason_code;
+      const isLocalNetworkClosed = status === 409 && reasonCode === 'local_network_closed';
+      ceremony.localNetworkClosedRecovery = isLocalNetworkClosed;
 
       let bodyCopyKey = 'PAIR_START_FAIL_BODY';
       let showRegen = true;
@@ -374,12 +380,15 @@
         showRegen = false;
         showRepair = true;
         showDisable = true;
-      } else if (status === 409 && reasonCode === 'local_network_closed') {
-        bodyCopyKey = options.canPairThisComputer?.() === true
-          ? 'PAIR_LOCAL_NETWORK_CLOSED_BODY'
-          : 'PAIR_LOCAL_NETWORK_CLOSED_WITHOUT_LOCAL_BODY';
+      } else if (isLocalNetworkClosed) {
+        const canChange = options.canChangeLocalNetwork?.() === true;
+        bodyCopyKey = !canChange
+          ? 'PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY'
+          : (options.canPairThisComputer?.() === true
+            ? 'PAIR_LOCAL_NETWORK_CLOSED_BODY'
+            : 'PAIR_LOCAL_NETWORK_CLOSED_WITHOUT_LOCAL_BODY');
         showRegen = false;
-        showLocalNetwork = options.canChangeLocalNetwork?.() === true;
+        showLocalNetwork = canChange;
         showRepair = true;
         repairCopyKey = 'MODE_HOSTED_SETUP_CTA';
       } else if (status === 504) {
@@ -422,16 +431,26 @@
         disableBtn.setAttribute('data-copy', 'PRIVATE_LINK_DISABLE_CTA');
         disableBtn.textContent = copy('PRIVATE_LINK_DISABLE_CTA');
       }
+      return isLocalNetworkClosed;
+    }
+
+    function refreshLocalNetworkRecovery() {
+      if (disposed || dialog.hidden || ceremony.state !== 'unavailable' || !ceremony.localNetworkClosedRecovery) return;
+      renderUnavailable({ status: 409 }, { reason_code: 'local_network_closed' });
     }
 
     function openRecovery(kind, response = null, body = null) {
       clearTimer();
       clearSubscription();
       ceremony.material = null;
+      let shouldRefreshLocalNetwork = false;
       if (kind === 'unavailable') {
-        renderUnavailable(response, body);
+        shouldRefreshLocalNetwork = renderUnavailable(response, body);
       }
       displayState('unavailable', kind);
+      if (shouldRefreshLocalNetwork) {
+        options.onLocalNetworkClosed?.();
+      }
     }
 
     async function responseBody(response) {
@@ -635,7 +654,7 @@
         close();
         options.onPrivateLinkRepair();
       } else if (action === 'this-computer') {
-        if (options.canPairThisComputer?.() !== true) return;
+        if (options.canChangeLocalNetwork?.() !== true || options.canPairThisComputer?.() !== true) return;
         if (!ceremony.sameMachine) {
           ceremony.previousDeviceType = ceremony.deviceType;
         }
@@ -648,6 +667,7 @@
           if (opened) {
             regenerate();
           } else {
+            ceremony.localNetworkClosedRecovery = false;
             const p = elements.unavailable.querySelector('p');
             if (p) {
               p.setAttribute('data-copy', 'LOCAL_NETWORK_FAILED');
@@ -679,7 +699,7 @@
     }
 
     selectType(ceremony.deviceType);
-    return { close, open, dispose };
+    return { close, open, dispose, refreshLocalNetworkRecovery };
   }
 
   // ── delivery vs connection ────────────────────────────────────────────────

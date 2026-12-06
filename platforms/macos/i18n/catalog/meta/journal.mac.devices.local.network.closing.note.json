@@ -1,0 +1,16 @@
+{
+  "description": "devices: localNetworkClosingNote",
+  "context": "devices: localNetworkClosingNote",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "2b9ee8f50671d043375b3e1b76f5c15ed0b4965d450d21a70afb67301b2e4c2f",
+  "risk": "routine",
+  "auto_merge": true
+}

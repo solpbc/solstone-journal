@@ -16,12 +16,19 @@ enum JournalDevicesLoadState: String, CaseIterable, Sendable {
     case notReady = "not_ready"
 }
 
+enum JournalDevicesLocalNetworkState: String, CaseIterable, Sendable {
+    case closed
+    case notListening = "not_listening"
+    case open
+}
+
 enum PairingState {
     case idle
     case opening
     case open(link: String, qr: NSImage, deadline: Duration, nonce: String)
     case paired(device: NonceStatusResponse.Device?, relay: Bool)
     case expired(previousLink: String)
+    case localNetworkClosed
     case openFailed(detail: String)
 }
 
@@ -30,7 +37,7 @@ extension PairingState: @unchecked Sendable {}
 extension PairingState: Equatable {
     static func == (lhs: PairingState, rhs: PairingState) -> Bool {
         switch (lhs, rhs) {
-        case (.idle, .idle), (.opening, .opening):
+        case (.idle, .idle), (.opening, .opening), (.localNetworkClosed, .localNetworkClosed):
             return true
         case let (.paired(lhsDevice, lhsRelay), .paired(rhsDevice, rhsRelay)):
             return lhsDevice == rhsDevice && lhsRelay == rhsRelay
@@ -62,10 +69,15 @@ final class JournalDevicesModel {
     @ObservationIgnored private let copyToClipboard: @MainActor @Sendable (String) -> Void
     @ObservationIgnored private var activeAttemptID: UUID?
     @ObservationIgnored private var pairingTask: Task<Void, Never>?
+    @ObservationIgnored private var localNetworkGeneration: UInt64 = 0
 
     var devices: [DeviceRow] = []
     var loadState: JournalDevicesLoadState = .loading
     var loadErrorDetail: String?
+    var localNetworkStatus: LocalNetworkStatus?
+    var localNetworkBusy = false
+    var localNetworkError: String?
+    var pairingLocalNetworkError: String?
     var revokeCandidate: DeviceRow?
     var revokeInFlightFingerprint: String?
     var revokeError: String?
@@ -117,8 +129,45 @@ final class JournalDevicesModel {
         pairingState.axToken
     }
 
+    var showsLocalNetworkSection: Bool {
+        guard let status = localNetworkStatus else { return false }
+        return !status.open || (localNetworkError != nil && status.listening != .localNetwork)
+    }
+
+    var canReopenLocalNetwork: Bool {
+        localNetworkStatus?.open == false
+    }
+
+    var localNetworkNeedsRestart: Bool {
+        guard let status = localNetworkStatus else { return false }
+        return !localNetworkBusy
+            && status.open
+            && status.listening != .localNetwork
+            && (localNetworkError != nil || pairingLocalNetworkError != nil)
+    }
+
+    var localNetworkDisplayState: JournalDevicesLocalNetworkState? {
+        guard let status = localNetworkStatus else { return nil }
+        switch status.listening {
+        case .thisPC:
+            return .closed
+        case .localNetwork:
+            return .open
+        case .notListening, .unknown:
+            return .notListening
+        }
+    }
+
+    func resetLocalNetworkState() {
+        localNetworkGeneration &+= 1
+        localNetworkStatus = nil
+        localNetworkError = nil
+        pairingLocalNetworkError = nil
+    }
+
     func resetTransientState() {
         closePairing()
+        resetLocalNetworkState()
         revokeCandidate = nil
         revokeInFlightFingerprint = nil
         revokeError = nil
@@ -126,9 +175,23 @@ final class JournalDevicesModel {
 
     func loadDevices() async {
         loadState = .loading
+        let startedWhileBusy = localNetworkBusy
+        let generation: UInt64
+        if startedWhileBusy {
+            generation = localNetworkGeneration
+        } else {
+            localNetworkGeneration &+= 1
+            generation = localNetworkGeneration
+        }
+        async let loadedDevices = client.listDevices()
+        async let loadedLocalNetwork = fetchLocalNetworkStatus()
         do {
-            let loaded = try await client.listDevices()
+            let loaded = try await loadedDevices
+            let localNetwork = try await loadedLocalNetwork
             applyDevices(loaded)
+            if !startedWhileBusy, !localNetworkBusy, generation == localNetworkGeneration, let localNetwork {
+                applyLocalNetworkStatus(localNetwork)
+            }
             loadErrorDetail = nil
             loadState = loaded.isEmpty ? .empty : .loaded
         } catch is CancellationError {
@@ -136,6 +199,78 @@ final class JournalDevicesModel {
         } catch {
             applyLoadError(error)
         }
+    }
+
+    @discardableResult
+    func openLocalNetwork(forPairingSheet: Bool = false) async -> Bool {
+        guard !localNetworkBusy else { return false }
+        localNetworkBusy = true
+        defer { localNetworkBusy = false }
+        localNetworkGeneration &+= 1
+        let postGeneration = localNetworkGeneration
+        if forPairingSheet {
+            pairingLocalNetworkError = nil
+        } else {
+            localNetworkError = nil
+        }
+
+        let postSucceeded: Bool
+        do {
+            let posted = try await client.openLocalNetwork()
+            guard postGeneration == localNetworkGeneration else { return false }
+            localNetworkGeneration &+= 1
+            applyLocalNetworkStatus(posted)
+            postSucceeded = true
+        } catch is CancellationError {
+            return false
+        } catch {
+            guard postGeneration == localNetworkGeneration else { return false }
+            localNetworkGeneration &+= 1
+            setLocalNetworkError(DevicesCopy.localNetworkFailed, forPairingSheet: forPairingSheet)
+            postSucceeded = false
+        }
+
+        let refreshGeneration = localNetworkGeneration
+        do {
+            let refreshed = try await fetchLocalNetworkStatus()
+            guard refreshGeneration == localNetworkGeneration else { return false }
+            if let refreshed {
+                applyLocalNetworkStatus(refreshed)
+            }
+        } catch is CancellationError {
+            return false
+        } catch {
+            // fetchLocalNetworkStatus rethrows CancellationError only.
+        }
+
+        guard let current = localNetworkStatus else {
+            if postSucceeded {
+                setLocalNetworkError(DevicesCopy.localNetworkFailed, forPairingSheet: forPairingSheet)
+            }
+            return false
+        }
+        if current.open && (postSucceeded || current.listening == .localNetwork) {
+            localNetworkError = nil
+            pairingLocalNetworkError = nil
+            return true
+        }
+        if !postSucceeded && current.open && current.listening != .localNetwork {
+            // The journal saved open=true, then failed to bind; keep the restart notice on both surfaces.
+            localNetworkError = DevicesCopy.localNetworkRestartNeeded
+            if forPairingSheet {
+                pairingLocalNetworkError = DevicesCopy.localNetworkRestartNeeded
+            }
+            return false
+        }
+        setLocalNetworkError(DevicesCopy.localNetworkFailed, forPairingSheet: forPairingSheet)
+        return false
+    }
+
+    func openLocalNetworkAndRetryPairing() async {
+        guard let attemptID = activeAttemptID else { return }
+        let opened = await openLocalNetwork(forPairingSheet: true)
+        guard opened, isActive(attemptID), isPairingPresented, case .localNetworkClosed = pairingState else { return }
+        openPairing()
     }
 
     func displayName(for row: DeviceRow) -> String {
@@ -208,6 +343,7 @@ final class JournalDevicesModel {
         pairingNow = clock.now()
         pairingState = .opening
         pairedUnpairState = .idle
+        pairingLocalNetworkError = nil
         isPairingPresented = true
 
         pairingTask = Task { @MainActor [weak self] in
@@ -222,6 +358,7 @@ final class JournalDevicesModel {
         isPairingPresented = false
         pairingState = .idle
         pairedUnpairState = .idle
+        pairingLocalNetworkError = nil
         pairingNow = clock.now()
     }
 
@@ -297,6 +434,17 @@ final class JournalDevicesModel {
             return
         } catch {
             guard isActive(attemptID) else { return }
+            if isLocalNetworkClosed(error) {
+                pairingState = .localNetworkClosed
+                if localNetworkStatus?.open == true {
+                    localNetworkStatus = nil
+                }
+                await refreshLocalNetworkIfIdle()
+                if isActive(attemptID) {
+                    pairingTask = nil
+                }
+                return
+            }
             pairingState = .openFailed(detail: detail(for: error) ?? DevicesCopy.pairingFailedTitle)
             pairingTask = nil
         }
@@ -348,11 +496,55 @@ final class JournalDevicesModel {
 
     private func applyLoadError(_ error: Error) {
         devices = []
+        resetLocalNetworkState()
         loadErrorDetail = detail(for: error)
         if isConnectionRefusedTransport(error) {
             loadState = .notRunning
         } else {
             loadState = .notReady
+        }
+    }
+
+    private func applyLocalNetworkStatus(_ status: LocalNetworkStatus) {
+        localNetworkStatus = status
+        if status.open && status.listening == .localNetwork {
+            localNetworkError = nil
+            pairingLocalNetworkError = nil
+        }
+    }
+
+    private func setLocalNetworkError(_ message: String, forPairingSheet: Bool) {
+        if forPairingSheet {
+            pairingLocalNetworkError = message
+        } else {
+            localNetworkError = message
+        }
+    }
+
+    private func fetchLocalNetworkStatus() async throws -> LocalNetworkStatus? {
+        do {
+            return try await client.localNetworkStatus()
+        } catch is CancellationError {
+            throw CancellationError()
+        } catch {
+            return nil
+        }
+    }
+
+    private func refreshLocalNetworkIfIdle() async {
+        guard !localNetworkBusy else { return }
+        localNetworkGeneration &+= 1
+        let generation = localNetworkGeneration
+        do {
+            if let status = try await fetchLocalNetworkStatus(),
+               !localNetworkBusy,
+               generation == localNetworkGeneration {
+                applyLocalNetworkStatus(status)
+            }
+        } catch is CancellationError {
+            return
+        } catch {
+            // fetchLocalNetworkStatus rethrows CancellationError only.
         }
     }
 
@@ -413,6 +605,13 @@ final class JournalDevicesModel {
             return false
         }
         return envelope.reasonCode == JournalDevicesErrorEnvelope.pairedDeviceNotFound
+    }
+
+    private func isLocalNetworkClosed(_ error: Error) -> Bool {
+        guard case .server(let envelope) = error as? JournalDevicesClientError else {
+            return false
+        }
+        return envelope.reasonCode == JournalDevicesErrorEnvelope.localNetworkClosed
     }
 
     private func isConnectionRefusedTransport(_ error: Error) -> Bool {

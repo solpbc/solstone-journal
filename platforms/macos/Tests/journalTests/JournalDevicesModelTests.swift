@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 import Foundation
+import JournalRuntime
 import SolstoneCore
 import Testing
 @testable import journal
@@ -380,6 +381,403 @@ struct JournalDevicesModelTests {
         )
     }
 
+    @Test func loadDevicesIgnoresLocalNetworkFailureWithoutBlankingEmptyOrLoadedList() async {
+        let emptyClient = FakeDevicesClient(
+            listResults: [.success([])],
+            localNetworkResults: [.failure(.transport("NSURLErrorDomain:-1004"))]
+        )
+        let emptyModel = JournalDevicesModel(client: emptyClient)
+        await emptyModel.loadDevices()
+        #expect(emptyModel.loadState == .empty)
+        #expect(emptyModel.localNetworkStatus == nil)
+        #expect(emptyModel.showsLocalNetworkSection == false)
+
+        let loadedClient = FakeDevicesClient(
+            listResults: [.success([device(label: "phone", fingerprint: "fp-1")])],
+            localNetworkResults: [.failure(.serverStatus(500))]
+        )
+        let loadedModel = JournalDevicesModel(client: loadedClient)
+        await loadedModel.loadDevices()
+        #expect(loadedModel.loadState == .loaded)
+        #expect(loadedModel.devices.count == 1)
+        #expect(loadedModel.localNetworkStatus == nil)
+        #expect(loadedModel.showsLocalNetworkSection == false)
+    }
+
+    @Test func localNetworkSectionVisibilityAndDisplayStatesFollowOpenAndListeningOn() async {
+        let cases: [(LocalNetworkStatus, Bool, JournalDevicesLocalNetworkState)] = [
+            (.init(open: true, listeningOn: "local_network"), false, .open),
+            (.init(open: true, listeningOn: "not_listening"), false, .notListening),
+            (.init(open: false, listeningOn: "this_pc"), true, .closed),
+            (.init(open: false, listeningOn: "not_listening"), true, .notListening),
+            (.init(open: false, listeningOn: "unexpected"), true, .notListening),
+            (.init(open: false, listeningOn: "local_network"), true, .open),
+        ]
+        for (status, expectedVisible, expectedState) in cases {
+            for devices in [[], [device(label: "phone", fingerprint: "fp-1")]] {
+                let client = FakeDevicesClient(
+                    listResults: [.success(devices)],
+                    localNetworkResults: [.success(status)]
+                )
+                let model = JournalDevicesModel(client: client)
+                await model.loadDevices()
+                #expect(model.loadState == (devices.isEmpty ? .empty : .loaded))
+                #expect(model.showsLocalNetworkSection == expectedVisible)
+                #expect(model.canReopenLocalNetwork == !status.open)
+                #expect(model.localNetworkDisplayState == expectedState)
+            }
+        }
+    }
+
+    @Test func openLocalNetworkRefreshesHidesSectionAndGuardsDoubleSubmit() async throws {
+        let client = FakeDevicesClient(
+            listResults: [.success([])],
+            localNetworkResults: [
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: true, listeningOn: "local_network")),
+            ],
+            openLocalNetworkResults: [
+                .success(.init(open: true, listeningOn: "local_network")),
+            ],
+            holdOpenLocalNetwork: true
+        )
+        let model = JournalDevicesModel(client: client)
+        await model.loadDevices()
+        #expect(model.showsLocalNetworkSection == true)
+
+        let first = Task { await model.openLocalNetwork() }
+        try await waitUntil { await client.hasHeldOpenLocalNetwork() }
+        #expect(model.localNetworkBusy == true)
+        let second = await model.openLocalNetwork()
+        #expect(second == false)
+        #expect(await client.openLocalNetworkCallCount() == 1)
+
+        await client.releaseNextOpenLocalNetwork()
+        let opened = await first.value
+        #expect(opened == true)
+        #expect(model.localNetworkBusy == false)
+        #expect(model.localNetworkError == nil)
+        #expect(model.localNetworkStatus == .init(open: true, listeningOn: "local_network"))
+        #expect(model.showsLocalNetworkSection == false)
+        #expect(await client.localNetworkCallCount() == 2)
+    }
+
+    @Test func openLocalNetworkFailurePreservesLastKnownStatusAndSurfacesInlineError() async {
+        let closed = LocalNetworkStatus(open: false, listeningOn: "this_pc")
+        let client = FakeDevicesClient(
+            listResults: [.success([])],
+            localNetworkResults: [
+                .success(closed),
+                .failure(.serverStatus(503)),
+            ],
+            openLocalNetworkResults: [.failure(.serverStatus(500))]
+        )
+        let model = JournalDevicesModel(client: client)
+        await model.loadDevices()
+
+        let opened = await model.openLocalNetwork()
+        #expect(opened == false)
+        #expect(model.localNetworkStatus == closed)
+        #expect(model.localNetworkError == DevicesCopy.localNetworkFailed)
+        #expect(model.showsLocalNetworkSection == true)
+        #expect(model.canReopenLocalNetwork == true)
+        #expect(await client.localNetworkCallCount() == 2)
+    }
+
+    @Test func openLocalNetworkFlagsConcurrentExternalCloseOnRefresh() async {
+        let client = FakeDevicesClient(
+            listResults: [.success([])],
+            localNetworkResults: [
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: false, listeningOn: "this_pc")),
+            ],
+            openLocalNetworkResults: [.success(.init(open: true, listeningOn: "local_network"))]
+        )
+        let model = JournalDevicesModel(client: client)
+        await model.loadDevices()
+
+        let opened = await model.openLocalNetwork()
+        #expect(opened == false)
+        #expect(model.localNetworkStatus == .init(open: false, listeningOn: "this_pc"))
+        #expect(model.localNetworkError == DevicesCopy.localNetworkFailed)
+        #expect(model.showsLocalNetworkSection == true)
+    }
+
+    @Test func openLocalNetworkBindFailedShowsRestartNoticeWithoutDeadRetryButton() async {
+        let client = FakeDevicesClient(
+            listResults: [.success([]), .success([])],
+            localNetworkResults: [
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: true, listeningOn: "not_listening")),
+                .success(.init(open: true, listeningOn: "local_network")),
+            ],
+            openLocalNetworkResults: [.failure(.serverStatus(500))]
+        )
+        let model = JournalDevicesModel(client: client)
+        await model.loadDevices()
+
+        let opened = await model.openLocalNetwork()
+        #expect(opened == false)
+        #expect(model.localNetworkStatus == .init(open: true, listeningOn: "not_listening"))
+        #expect(model.localNetworkDisplayState == .notListening)
+        #expect(model.localNetworkError == DevicesCopy.localNetworkRestartNeeded)
+        #expect(model.showsLocalNetworkSection == true)
+        #expect(model.canReopenLocalNetwork == false)
+        #expect(model.localNetworkNeedsRestart == true)
+
+        // After the journal restarts and binds, loadDevices clears the error and hides the section.
+        await model.loadDevices()
+        #expect(model.localNetworkError == nil)
+        #expect(model.showsLocalNetworkSection == false)
+        #expect(model.localNetworkNeedsRestart == false)
+    }
+
+    @Test func pairingClosedClearsStaleCachedOpenStatusWhenRefreshFails() async throws {
+        let closedEnvelope = JournalDevicesErrorEnvelope(
+            error: "closed",
+            reasonCode: JournalDevicesErrorEnvelope.localNetworkClosed,
+            detail: "closed"
+        )
+        let client = FakeDevicesClient(
+            listResults: [.success([])],
+            localNetworkResults: [
+                .success(.init(open: true, listeningOn: "local_network")),
+                .failure(.serverStatus(503)),
+            ],
+            pairResults: [.failure(.server(closedEnvelope))]
+        )
+        let model = JournalDevicesModel(client: client)
+        await model.loadDevices()
+        #expect(model.localNetworkStatus?.open == true)
+
+        model.openPairing()
+        try await waitUntil { model.pairingState != .opening }
+        try await waitUntil { await client.localNetworkCallCount() == 2 }
+        #expect(model.pairingState == .localNetworkClosed)
+        #expect(model.localNetworkStatus == nil)
+        #expect(model.localNetworkNeedsRestart == false)
+        model.closePairing()
+    }
+
+    @Test func openLocalNetworkCancellationResetsBusyWithoutError() async throws {
+        let client = FakeDevicesClient(
+            listResults: [.success([])],
+            localNetworkResults: [.success(.init(open: false, listeningOn: "this_pc"))],
+            openLocalNetworkResults: [.success(.init(open: true, listeningOn: "local_network"))],
+            holdOpenLocalNetwork: true
+        )
+        let model = JournalDevicesModel(client: client)
+        await model.loadDevices()
+
+        let task = Task { await model.openLocalNetwork() }
+        try await waitUntil { await client.hasHeldOpenLocalNetwork() }
+        task.cancel()
+        let opened = await task.value
+        #expect(opened == false)
+        #expect(model.localNetworkBusy == false)
+        #expect(model.localNetworkError == nil)
+        #expect(model.pairingLocalNetworkError == nil)
+    }
+
+    @Test func staleLoadDevicesStartedMidPostCannotOverwriteOpenLocalNetworkResult() async throws {
+        let client = FakeDevicesClient(
+            listResults: [.success([]), .success([])],
+            localNetworkResults: [
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: true, listeningOn: "local_network")),
+            ],
+            openLocalNetworkResults: [.success(.init(open: true, listeningOn: "local_network"))],
+            holdOpenLocalNetwork: true
+        )
+        let model = JournalDevicesModel(client: client)
+        await model.loadDevices()
+
+        let openTask = Task { await model.openLocalNetwork() }
+        try await waitUntil { await client.hasHeldOpenLocalNetwork() }
+
+        await client.setHoldLocalNetwork(true)
+        let staleLoad = Task { await model.loadDevices() }
+        try await waitUntil { await client.heldLocalNetworkCount() >= 1 }
+
+        await client.setHoldLocalNetwork(false)
+        await client.releaseNextOpenLocalNetwork()
+        #expect(await openTask.value == true)
+        #expect(model.localNetworkStatus == .init(open: true, listeningOn: "local_network"))
+
+        await client.releaseLocalNetwork(at: 0)
+        await staleLoad.value
+        #expect(model.localNetworkStatus == .init(open: true, listeningOn: "local_network"))
+        #expect(model.showsLocalNetworkSection == false)
+    }
+
+    @Test func overlappingLoadDevicesKeepsNewerRead() async throws {
+        let client = FakeDevicesClient(
+            listResults: [.success([]), .success([])],
+            localNetworkResults: [
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: true, listeningOn: "local_network")),
+            ],
+            holdLocalNetwork: true
+        )
+        let model = JournalDevicesModel(client: client)
+
+        let older = Task { await model.loadDevices() }
+        try await waitUntil { await client.heldLocalNetworkCount() >= 1 }
+        let newer = Task { await model.loadDevices() }
+        try await waitUntil { await client.heldLocalNetworkCount() >= 2 }
+
+        await client.releaseLocalNetwork(at: 1)
+        await newer.value
+        #expect(model.localNetworkStatus == .init(open: true, listeningOn: "local_network"))
+
+        await client.releaseLocalNetwork(at: 0)
+        await older.value
+        #expect(model.localNetworkStatus == .init(open: true, listeningOn: "local_network"))
+    }
+
+    @Test func resetLocalNetworkStatePreventsCrossJournalLeak() async {
+        let client = FakeDevicesClient(
+            listResults: [.success([]), .success([])],
+            localNetworkResults: [
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .failure(.serverStatus(503)),
+            ]
+        )
+        let model = JournalDevicesModel(client: client)
+        await model.loadDevices()
+        #expect(model.showsLocalNetworkSection == true)
+
+        model.resetLocalNetworkState()
+        #expect(model.localNetworkStatus == nil)
+        #expect(model.showsLocalNetworkSection == false)
+
+        await model.loadDevices()
+        #expect(model.localNetworkStatus == nil)
+        #expect(model.showsLocalNetworkSection == false)
+    }
+
+    @Test func pairingRoutesOnlyLocalNetworkClosedAndIsolatesPaneErrors() async throws {
+        let closedEnvelope = JournalDevicesErrorEnvelope(
+            error: "closed",
+            reasonCode: JournalDevicesErrorEnvelope.localNetworkClosed,
+            detail: "closed"
+        )
+        let otherEnvelope = JournalDevicesErrorEnvelope(
+            error: "conflict",
+            reasonCode: "same_computer_pairing_unavailable",
+            detail: "unsupported"
+        )
+        let client = FakeDevicesClient(
+            listResults: [.success([])],
+            localNetworkResults: [
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: false, listeningOn: "this_pc")),
+            ],
+            openLocalNetworkResults: [.failure(.serverStatus(500))],
+            pairResults: [
+                .failure(.server(closedEnvelope)),
+                .failure(.server(otherEnvelope)),
+                .failure(.serverStatus(409)),
+            ]
+        )
+        let model = JournalDevicesModel(client: client)
+        await model.loadDevices()
+        _ = await model.openLocalNetwork()
+        #expect(model.localNetworkError == DevicesCopy.localNetworkFailed)
+
+        model.openPairing()
+        try await waitUntil { model.pairingState != .opening }
+        #expect(model.pairingState == .localNetworkClosed)
+        #expect(model.pairingStatusToken == "local_network_closed")
+        #expect(model.pairingLocalNetworkError == nil)
+
+        model.openPairing()
+        try await waitUntil { model.pairingState != .opening }
+        #expect(model.pairingState == .openFailed(detail: "unsupported"))
+
+        model.openPairing()
+        try await waitUntil { model.pairingState != .opening }
+        #expect(model.pairingState == .openFailed(detail: JournalCopy.devicesModelStatus("409")))
+        model.closePairing()
+    }
+
+    @Test func openLocalNetworkAndRetryPairingRetriesOnSuccessAndSkipsOnDismissOrReopen() async throws {
+        let closedEnvelope = JournalDevicesErrorEnvelope(
+            error: "closed",
+            reasonCode: JournalDevicesErrorEnvelope.localNetworkClosed,
+            detail: "closed"
+        )
+
+        // Retry on success and keep inline error on failure
+        let clock = ManualDevicesClock()
+        let client = FakeDevicesClient(
+            localNetworkResults: [
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: true, listeningOn: "local_network")),
+            ],
+            openLocalNetworkResults: [
+                .failure(.serverStatus(500)),
+                .success(.init(open: true, listeningOn: "local_network")),
+            ],
+            pairResults: [
+                .failure(.server(closedEnvelope)),
+                .success(pair(nonce: "n2", link: "https://go.solstone.app/p#ok", expiresIn: 120)),
+            ]
+        )
+        let model = JournalDevicesModel(client: client, clock: clock)
+        model.openPairing()
+        try await waitUntil { model.pairingState != .opening }
+        #expect(model.pairingState == .localNetworkClosed)
+
+        await model.openLocalNetworkAndRetryPairing()
+        #expect(model.pairingState == .localNetworkClosed)
+        #expect(model.pairingLocalNetworkError == DevicesCopy.localNetworkFailed)
+        #expect(model.localNetworkError == nil)
+
+        await model.openLocalNetworkAndRetryPairing()
+        try await waitUntil { model.pairingState != .opening }
+        guard case .open(let link, _, _, _) = model.pairingState else {
+            Issue.record("expected .open after reopen-and-retry, got \(model.pairingState)")
+            return
+        }
+        #expect(link == "https://go.solstone.app/p#ok")
+        model.closePairing()
+        clock.advance(by: .seconds(10))
+
+        // Dismiss-and-reopen while POST is in flight does not cross-trigger a third pair-start.
+        let heldClock = ManualDevicesClock()
+        let heldClient = FakeDevicesClient(
+            localNetworkResults: [
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: false, listeningOn: "this_pc")),
+                .success(.init(open: true, listeningOn: "local_network")),
+            ],
+            openLocalNetworkResults: [.success(.init(open: true, listeningOn: "local_network"))],
+            pairResults: [
+                .failure(.server(closedEnvelope)),
+                .failure(.server(closedEnvelope)),
+            ],
+            holdOpenLocalNetwork: true
+        )
+        let heldModel = JournalDevicesModel(client: heldClient, clock: heldClock)
+        heldModel.openPairing()
+        try await waitUntil { heldModel.pairingState != .opening }
+        let retryTask = Task { await heldModel.openLocalNetworkAndRetryPairing() }
+        try await waitUntil { await heldClient.hasHeldOpenLocalNetwork() }
+        heldModel.closePairing()
+        heldModel.openPairing()
+        try await waitUntil { heldModel.pairingState != .opening }
+        let pairCallsBeforeRelease = await heldClient.pairCallCount()
+        await heldClient.releaseNextOpenLocalNetwork()
+        await retryTask.value
+        #expect(await heldClient.pairCallCount() == pairCallsBeforeRelease)
+        heldModel.closePairing()
+        heldClock.advance(by: .seconds(10))
+    }
+
     private func pair(nonce: String, link: String, expiresIn: Int) -> PairStartResponse {
         PairStartResponse(
             nonce: nonce,
@@ -411,29 +809,46 @@ private enum FakeOutcome<Value: Sendable>: Sendable {
 
 private actor FakeDevicesClient: JournalDevicesClientProtocol {
     private var listResults: [FakeOutcome<[DeviceRow]>]
+    private var localNetworkResults: [FakeOutcome<LocalNetworkStatus>]
+    private var openLocalNetworkResults: [FakeOutcome<LocalNetworkStatus>]
     private var pairResults: [FakeOutcome<PairStartResponse>]
     private var nonceResults: [FakeOutcome<NonceStatusResponse>]
     private var unpairResults: [FakeOutcome<UnpairResponse>]
     private var holdNonce: Bool
+    private var holdLocalNetwork: Bool
+    private var holdOpenLocalNetwork: Bool
     private var heldNonceContinuation: CheckedContinuation<Void, Never>?
+    private var heldLocalNetworkContinuations: [(UUID, CheckedContinuation<Void, Error>)] = []
+    private var heldOpenLocalNetworkContinuations: [(UUID, CheckedContinuation<Void, Error>)] = []
 
     private(set) var listCalls = 0
+    private(set) var localNetworkCalls = 0
+    private(set) var openLocalNetworkCalls = 0
+    private(set) var pairCalls = 0
     private(set) var nonceCalls = 0
     private var recordedUnpairRequests: [String] = []
     private var recordedNonceRequests: [String] = []
 
     init(
         listResults: [FakeOutcome<[DeviceRow]>] = [],
+        localNetworkResults: [FakeOutcome<LocalNetworkStatus>] = [],
+        openLocalNetworkResults: [FakeOutcome<LocalNetworkStatus>] = [],
         pairResults: [FakeOutcome<PairStartResponse>] = [],
         nonceResults: [FakeOutcome<NonceStatusResponse>] = [],
         unpairResults: [FakeOutcome<UnpairResponse>] = [],
-        holdNonce: Bool = false
+        holdNonce: Bool = false,
+        holdLocalNetwork: Bool = false,
+        holdOpenLocalNetwork: Bool = false
     ) {
         self.listResults = listResults
+        self.localNetworkResults = localNetworkResults
+        self.openLocalNetworkResults = openLocalNetworkResults
         self.pairResults = pairResults
         self.nonceResults = nonceResults
         self.unpairResults = unpairResults
         self.holdNonce = holdNonce
+        self.holdLocalNetwork = holdLocalNetwork
+        self.holdOpenLocalNetwork = holdOpenLocalNetwork
     }
 
     func listDevices() async throws -> [DeviceRow] {
@@ -441,8 +856,74 @@ private actor FakeDevicesClient: JournalDevicesClientProtocol {
         return try next(&listResults).get()
     }
 
+    func localNetworkStatus() async throws -> LocalNetworkStatus {
+        localNetworkCalls += 1
+        let outcome = localNetworkResults.isEmpty
+            ? FakeOutcome.success(LocalNetworkStatus(open: true, listeningOn: "local_network"))
+            : localNetworkResults.removeFirst()
+        if holdLocalNetwork {
+            let id = UUID()
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { continuation in
+                    heldLocalNetworkContinuations.append((id, continuation))
+                }
+            } onCancel: {
+                Task { await self.cancelHeldLocalNetwork(id: id) }
+            }
+        }
+        return try outcome.get()
+    }
+
+    func openLocalNetwork() async throws -> LocalNetworkStatus {
+        openLocalNetworkCalls += 1
+        let outcome = next(&openLocalNetworkResults)
+        if holdOpenLocalNetwork {
+            let id = UUID()
+            try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { continuation in
+                    heldOpenLocalNetworkContinuations.append((id, continuation))
+                }
+            } onCancel: {
+                Task { await self.cancelHeldOpenLocalNetwork(id: id) }
+            }
+        }
+        return try outcome.get()
+    }
+
     func startPairing() async throws -> PairStartResponse {
-        try next(&pairResults).get()
+        pairCalls += 1
+        return try next(&pairResults).get()
+    }
+
+    func setHoldLocalNetwork(_ value: Bool) { holdLocalNetwork = value }
+    func heldLocalNetworkCount() -> Int { heldLocalNetworkContinuations.count }
+    func hasHeldOpenLocalNetwork() -> Bool { !heldOpenLocalNetworkContinuations.isEmpty }
+    func localNetworkCallCount() -> Int { localNetworkCalls }
+    func openLocalNetworkCallCount() -> Int { openLocalNetworkCalls }
+    func pairCallCount() -> Int { pairCalls }
+
+    func releaseLocalNetwork(at index: Int) {
+        guard heldLocalNetworkContinuations.indices.contains(index) else { return }
+        let (_, continuation) = heldLocalNetworkContinuations.remove(at: index)
+        continuation.resume()
+    }
+
+    func releaseNextOpenLocalNetwork() {
+        guard !heldOpenLocalNetworkContinuations.isEmpty else { return }
+        let (_, continuation) = heldOpenLocalNetworkContinuations.removeFirst()
+        continuation.resume()
+    }
+
+    private func cancelHeldLocalNetwork(id: UUID) {
+        guard let idx = heldLocalNetworkContinuations.firstIndex(where: { $0.0 == id }) else { return }
+        let (_, continuation) = heldLocalNetworkContinuations.remove(at: idx)
+        continuation.resume(throwing: CancellationError())
+    }
+
+    private func cancelHeldOpenLocalNetwork(id: UUID) {
+        guard let idx = heldOpenLocalNetworkContinuations.firstIndex(where: { $0.0 == id }) else { return }
+        let (_, continuation) = heldOpenLocalNetworkContinuations.remove(at: idx)
+        continuation.resume(throwing: CancellationError())
     }
 
     func nonceStatus(nonce: String) async throws -> NonceStatusResponse {

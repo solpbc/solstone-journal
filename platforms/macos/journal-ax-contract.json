@@ -69,12 +69,18 @@
       "journal.backup.open",
       "journal.devices.addDevice",
       "journal.devices.load.state",
+      "journal.devices.localNetwork.error.state",
+      "journal.devices.localNetwork.open",
+      "journal.devices.localNetwork.section",
+      "journal.devices.localNetwork.status.state",
       "journal.devices.pairing.copyLink",
       "journal.devices.pairing.copyLink.copied.state",
       "journal.devices.pairing.countdown",
       "journal.devices.pairing.countdown.state",
       "journal.devices.pairing.link.field",
+      "journal.devices.pairing.localNetworkError.state",
       "journal.devices.pairing.markCard",
+      "journal.devices.pairing.openLocalNetwork",
       "journal.devices.pairing.qr",
       "journal.devices.pairing.reopen",
       "journal.devices.pairing.sheet",
@@ -207,12 +213,22 @@
       "kind" : "enum",
       "vocabulary" : "JournalDevicesLoadState"
     },
+    "journal.devices.localNetwork.error.state" : {
+      "kind" : "freeform"
+    },
+    "journal.devices.localNetwork.status.state" : {
+      "kind" : "enum",
+      "vocabulary" : "JournalDevicesLocalNetworkState"
+    },
     "journal.devices.pairing.copyLink.copied.state" : {
       "kind" : "enum",
       "vocabulary" : "JournalDevicesCopiedState"
     },
     "journal.devices.pairing.countdown.state" : {
       "kind" : "numeric"
+    },
+    "journal.devices.pairing.localNetworkError.state" : {
+      "kind" : "freeform"
     },
     "journal.devices.pairing.status.state" : {
       "kind" : "enum",
@@ -389,12 +405,18 @@
       "not_running",
       "not_ready"
     ],
+    "JournalDevicesLocalNetworkState" : [
+      "closed",
+      "not_listening",
+      "open"
+    ],
     "JournalDevicesPairingState" : [
       "idle",
       "opening",
       "open",
       "paired",
       "expired",
+      "local_network_closed",
       "open_failed"
     ],
     "JournalEnabledState" : [

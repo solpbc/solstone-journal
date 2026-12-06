@@ -361,8 +361,10 @@ systemctl --user start solstone-linux</code></div>
   .link-modebody[hidden] { display: none; }
   .link-mode-note { font-size: 0.84rem; color: var(--ink-faint); margin: 8px 0 0; line-height: 1.45; }
   .link-handoff { margin-top: 12px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .link-handoff[hidden] { display: none; }
   .link-handoff a { color: var(--orange-text-aa); font-weight: 600; text-decoration: none; font-size: 0.88rem; display: inline-flex; align-items: center; min-height: 44px; }
   .link-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--orange); border-radius: 8px; background: var(--orange); color: var(--ink-on-brand); padding: 10px 16px; font: inherit; font-size: 0.92rem; font-weight: 600; cursor: pointer; text-decoration: none; }
+  .link-btn-primary[hidden] { display: none; }
   .link-btn-primary:hover { filter: brightness(1.02); }
   .link-reach-detail { margin: 0.25em 0 0; color: var(--ink-soft); }
   .link-reach-details { margin: 1em 0 0; }
@@ -1852,24 +1854,31 @@ systemctl --user start solstone-linux</code></div>
       if (!block) return;
       const applies = !!data && (data.windows_asks === true || data.open === false);
       localNetworkCanChange = data?.can_change === true;
-      block.hidden = !applies || !localNetworkCanChange;
+      block.hidden = !applies;
       const wasClosed = localNetworkClosed;
       localNetworkClosed = applies && data.listening_on === 'this_pc';
       localNetworkWindowsAsks = !!data && data.windows_asks === true;
       sameComputerPairing = localNetworkCanChange && data?.host_capabilities?.same_computer_pairing === true;
       applyLocalNetworkToReach();
+      if (typeof pairing !== 'undefined') pairing?.refreshLocalNetworkRecovery?.();
       if (wasClosed !== localNetworkClosed) refreshStatus();
       if (!applies) return;
       localNetworkOpen = data.open === true;
       const copy = linkCopy || {};
       const windows = data.windows_asks === true;
       // The state line follows where the door is actually bound; the button
-      // follows the saved choice.
+      // follows the saved choice. Paired views render status read-only.
+      // When agents on your network holds it open, the local-network toggle is
+      // hidden even on the journal computer, so omit the paired change note.
+      const showPairedChangeNote = !localNetworkCanChange && data.agents_on_network !== true;
       let state = copy.LOCAL_NETWORK_NOT_REACHABLE;
-      let note = '';
+      let note = showPairedChangeNote ? (copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE || '') : '';
       if (data.listening_on === 'local_network' && data.windows_firewall_blocked === true) {
         state = copy.LOCAL_NETWORK_FIREWALL_BLOCKED;
-        note = copy.LOCAL_NETWORK_FIREWALL_BLOCKED_NOTE;
+        note = [
+          copy.LOCAL_NETWORK_FIREWALL_BLOCKED_NOTE,
+          showPairedChangeNote ? copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE : '',
+        ].filter(Boolean).join(' ');
       } else if (data.listening_on === 'local_network') {
         state = copy.LOCAL_NETWORK_OPEN;
         note = [
@@ -1878,20 +1887,27 @@ systemctl --user start solstone-linux</code></div>
             ? [copy.LOCAL_NETWORK_AGENTS_NOTE, data.source === 'agents_on_network' ? copy.LOCAL_NETWORK_AGENTS_CLOSES_NOTE : '']
             : [copy.LOCAL_NETWORK_OPEN_NOTE]),
           windows ? copy.LOCAL_NETWORK_FIREWALL_NOTE : '',
+          showPairedChangeNote ? copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE : '',
         ].filter(Boolean).join(' ');
       } else if (data.listening_on === 'this_pc') {
         state = copy.LOCAL_NETWORK_THIS_PC;
-        note = [sameComputerPairing ? copy.LOCAL_NETWORK_THIS_PC_NOTE : copy.LOCAL_NETWORK_OTHER_DEVICES_NOTE, windows ? copy.LOCAL_NETWORK_WINDOWS_ASKS_NOTE : ''].filter(Boolean).join(' ');
+        note = localNetworkCanChange
+          ? [sameComputerPairing ? copy.LOCAL_NETWORK_THIS_PC_NOTE : copy.LOCAL_NETWORK_OTHER_DEVICES_NOTE, windows ? copy.LOCAL_NETWORK_WINDOWS_ASKS_NOTE : ''].filter(Boolean).join(' ')
+          : (copy.LOCAL_NETWORK_PAIRED_CLOSED_NOTE || '');
       }
       document.getElementById('link-local-network-state').textContent = state;
       const noteEl = document.getElementById('link-local-network-note');
       noteEl.textContent = note;
       noteEl.hidden = !note;
-      document.getElementById('link-local-network-toggle').textContent =
-        localNetworkOpen ? copy.LOCAL_NETWORK_CLOSE_CTA : copy.LOCAL_NETWORK_OPEN_CTA;
+      const toggle = document.getElementById('link-local-network-toggle');
+      toggle.textContent = localNetworkOpen ? copy.LOCAL_NETWORK_CLOSE_CTA : copy.LOCAL_NETWORK_OPEN_CTA;
       // Agents on your network keeps the journal open; closing is turned off
-      // there, in agents, not here.
-      document.getElementById('link-local-network-toggle').hidden = data.agents_on_network === true;
+      // there, in agents, not here. Paired devices read status only.
+      const hideToggle = !localNetworkCanChange || data.agents_on_network === true;
+      toggle.hidden = hideToggle;
+      if (toggle.parentElement) toggle.parentElement.hidden = hideToggle;
+      const errorEl = document.getElementById('link-local-network-error');
+      if (errorEl && !localNetworkCanChange) errorEl.hidden = true;
     }
 
     async function refreshLocalNetwork() {
@@ -1903,7 +1919,7 @@ systemctl --user start solstone-linux</code></div>
     }
 
     async function setLocalNetwork(open) {
-      if (!localNetworkCanChange) return;
+      if (!localNetworkCanChange) return false;
       const toggle = document.getElementById('link-local-network-toggle');
       const error = document.getElementById('link-local-network-error');
       // An open can hide the whole block (where Windows doesn't ask): focus
@@ -1983,6 +1999,7 @@ systemctl --user start solstone-linux</code></div>
         showToast,
         onPrivateLinkRepair: startPrivateLinkSetup,
         onLocalNetworkOpen: () => setLocalNetwork(true),
+        onLocalNetworkClosed: () => refreshLocalNetwork(),
         windowsAsks: () => localNetworkWindowsAsks,
         canChangeLocalNetwork: () => localNetworkCanChange,
         canPairThisComputer: () => sameComputerPairing,

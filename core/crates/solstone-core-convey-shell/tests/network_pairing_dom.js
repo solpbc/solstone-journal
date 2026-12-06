@@ -27,7 +27,7 @@ const REQUIRED_COPY_KEYS = [
   'SUCCESS_HEADING_UNNAMED', 'SUCCESS_VERIFY_NOTE_ANYWHERE', 'SUCCESS_REMOVE_LABEL', 'SUCCESS_REMOVED',
   'SUCCESS_REMOVE_FAIL', 'LOCAL_NETWORK_WINDOWS_ASKS_NOTE', 'PAIR_LINK_ADDRESSES_LINE', 'REACH_DEVICE_ADDRESSES_LABEL',
   'REACH_DEVICE_ADDRESS_LOCAL', 'REACH_DEVICE_ADDRESS_VPN',
-  'PAIR_LOCAL_NETWORK_CLOSED_BODY', 'PAIR_LOCAL_NETWORK_CLOSED_WITHOUT_LOCAL_BODY', 'LOCAL_NETWORK_OPEN_CTA', 'LOCAL_NETWORK_FAILED', 'MODE_HOSTED_SETUP_CTA',
+  'PAIR_LOCAL_NETWORK_CLOSED_BODY', 'PAIR_LOCAL_NETWORK_CLOSED_WITHOUT_LOCAL_BODY', 'PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY', 'LOCAL_NETWORK_OPEN_CTA', 'LOCAL_NETWORK_FAILED', 'MODE_HOSTED_SETUP_CTA',
   'PAIR_THIS_COMPUTER_CTA',
 ];
 
@@ -37,7 +37,7 @@ const MARKUP_COPY_KEYS = REQUIRED_COPY_KEYS.filter((key) => ![
   'SUCCESS_REMOVE_FAIL', 'LOCAL_NETWORK_WINDOWS_ASKS_NOTE',
   'PAIR_START_PAIRED_DEVICE_BODY', 'PRIVATE_LINK_TIMEOUT_BODY', 'PAIR_ERROR_BODY', 'PRIVATE_LINK_NEEDS_REPAIR',
   'REACH_DEVICE_ADDRESS_LOCAL', 'REACH_DEVICE_ADDRESS_VPN',
-  'PAIR_LOCAL_NETWORK_CLOSED_BODY', 'PAIR_LOCAL_NETWORK_CLOSED_WITHOUT_LOCAL_BODY',
+  'PAIR_LOCAL_NETWORK_CLOSED_BODY', 'PAIR_LOCAL_NETWORK_CLOSED_WITHOUT_LOCAL_BODY', 'PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY',
 ].includes(key));
 
 function response(body, status = 200) {
@@ -622,6 +622,94 @@ async function main() {
     assert.strictEqual(env.nodes.get('link-local-network-state').textContent, copy.LOCAL_NETWORK_OPEN);
     env.render({ ...status, windows_firewall_blocked: null });
     assert.strictEqual(env.nodes.get('link-local-network-state').textContent, copy.LOCAL_NETWORK_OPEN);
+  });
+
+  await testCase('paired local-network status renders read-only across all five applies states and stays hidden otherwise', async () => {
+    const copy = networkCopy;
+    for (const key of ['LOCAL_NETWORK_PAIRED_CHANGE_NOTE', 'LOCAL_NETWORK_PAIRED_CLOSED_NOTE', 'PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY']) {
+      assert.ok(typeof copy[key] === 'string' && copy[key].length > 0, `${key} is non-empty in networkCopy`);
+    }
+    assert.notStrictEqual(copy.LOCAL_NETWORK_PAIRED_CLOSED_NOTE, copy.LOCAL_NETWORK_OTHER_DEVICES_NOTE);
+    assert.notStrictEqual(copy.PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY, copy.PAIR_LOCAL_NETWORK_CLOSED_WITHOUT_LOCAL_BODY);
+    assert.ok(!copy.PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY.includes('$company'), 'company slot is interpolated');
+
+    const env = localNetworkEnvironment(workspace, copy);
+    const parent = { hidden: false };
+    env.nodes.set('link-local-network-toggle', { hidden: false, textContent: '', parentElement: parent });
+    env.nodes.set('link-local-network-error', { hidden: false, textContent: '' });
+
+    // Ordinary open non-Windows journal stays hidden on paired view.
+    env.render({ open: true, can_change: false, windows_asks: false, listening_on: 'local_network' });
+    assert.strictEqual(env.nodes.get('link-local-network').hidden, true);
+
+    // 1. Open Windows journal
+    env.render({ open: true, can_change: false, windows_asks: true, listening_on: 'local_network' });
+    assert.strictEqual(env.nodes.get('link-local-network').hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-state').textContent, copy.LOCAL_NETWORK_OPEN);
+    assert.strictEqual(env.nodes.get('link-local-network-note').hidden, false);
+    assert.strictEqual(
+      env.nodes.get('link-local-network-note').textContent,
+      [copy.LOCAL_NETWORK_OPEN_NOTE, copy.LOCAL_NETWORK_FIREWALL_NOTE, copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE].join(' ')
+    );
+    assert.strictEqual(env.nodes.get('link-local-network-toggle').hidden, true);
+    assert.strictEqual(parent.hidden, true);
+    assert.strictEqual(env.nodes.get('link-local-network-error').hidden, true);
+
+    // 2. Windows firewall blocked
+    env.nodes.get('link-local-network-error').hidden = false;
+    env.render({ open: true, can_change: false, windows_asks: true, listening_on: 'local_network', windows_firewall_blocked: true });
+    assert.strictEqual(env.nodes.get('link-local-network').hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-state').textContent, copy.LOCAL_NETWORK_FIREWALL_BLOCKED);
+    assert.strictEqual(env.nodes.get('link-local-network-note').hidden, false);
+    assert.strictEqual(
+      env.nodes.get('link-local-network-note').textContent,
+      [copy.LOCAL_NETWORK_FIREWALL_BLOCKED_NOTE, copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE].join(' ')
+    );
+    assert.strictEqual(env.nodes.get('link-local-network-toggle').hidden, true);
+    assert.strictEqual(parent.hidden, true);
+    assert.strictEqual(env.nodes.get('link-local-network-error').hidden, true);
+
+    // 3. Agents on network (both source variants) — omits paired change note since the toggle is hidden on localhost too
+    env.render({ open: true, can_change: false, windows_asks: true, listening_on: 'local_network', agents_on_network: true, source: 'agents_on_network' });
+    assert.strictEqual(env.nodes.get('link-local-network').hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-state').textContent, copy.LOCAL_NETWORK_OPEN);
+    assert.strictEqual(
+      env.nodes.get('link-local-network-note').textContent,
+      [copy.LOCAL_NETWORK_AGENTS_NOTE, copy.LOCAL_NETWORK_AGENTS_CLOSES_NOTE, copy.LOCAL_NETWORK_FIREWALL_NOTE].join(' ')
+    );
+    assert.ok(!env.nodes.get('link-local-network-note').textContent.includes(copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE));
+    assert.strictEqual(env.nodes.get('link-local-network-toggle').hidden, true);
+    env.render({ open: false, can_change: false, windows_asks: false, listening_on: 'local_network', agents_on_network: true, source: 'config' });
+    assert.strictEqual(
+      env.nodes.get('link-local-network-note').textContent,
+      copy.LOCAL_NETWORK_AGENTS_NOTE
+    );
+    assert.ok(!env.nodes.get('link-local-network-note').textContent.includes(copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE));
+
+    // 4. Closed (this_pc) on Windows — omits LOCAL_NETWORK_WINDOWS_ASKS_NOTE
+    env.render({ open: false, can_change: false, windows_asks: true, listening_on: 'this_pc', host_capabilities: { same_computer_pairing: true } });
+    assert.strictEqual(env.nodes.get('link-local-network').hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-state').textContent, copy.LOCAL_NETWORK_THIS_PC);
+    assert.strictEqual(env.nodes.get('link-local-network-note').hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-note').textContent, copy.LOCAL_NETWORK_PAIRED_CLOSED_NOTE);
+    assert.ok(!env.nodes.get('link-local-network-note').textContent.includes(copy.LOCAL_NETWORK_WINDOWS_ASKS_NOTE));
+    assert.strictEqual(env.nodes.get('link-local-network-toggle').hidden, true);
+    assert.strictEqual(parent.hidden, true);
+
+    // 5. Not listening
+    env.render({ open: false, can_change: false, windows_asks: false, listening_on: 'not_listening' });
+    assert.strictEqual(env.nodes.get('link-local-network').hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-state').textContent, copy.LOCAL_NETWORK_NOT_REACHABLE);
+    assert.strictEqual(env.nodes.get('link-local-network-note').hidden, false);
+    assert.strictEqual(env.nodes.get('link-local-network-note').textContent, copy.LOCAL_NETWORK_PAIRED_CHANGE_NOTE);
+    assert.strictEqual(env.nodes.get('link-local-network-toggle').hidden, true);
+    assert.strictEqual(parent.hidden, true);
+
+    // Localhost without same-computer pairing keeps LOCAL_NETWORK_OTHER_DEVICES_NOTE and re-shows toggle + wrapper.
+    env.render({ open: false, can_change: true, windows_asks: false, listening_on: 'this_pc', host_capabilities: { same_computer_pairing: false } });
+    assert.strictEqual(env.nodes.get('link-local-network-note').textContent, copy.LOCAL_NETWORK_OTHER_DEVICES_NOTE);
+    assert.strictEqual(env.nodes.get('link-local-network-toggle').hidden, false);
+    assert.strictEqual(parent.hidden, false);
   });
   const activeAsset = path.join(manifestDir, 'assets/network/network.js');
   const retiredAsset = path.join(manifestDir, '../solstone-core-sol-link/assets/init.html');
@@ -1588,6 +1676,34 @@ async function main() {
     env.click(here);
     await settle();
     assert.strictEqual(env.requests.length, before);
+  });
+
+  await testCase('paired 409 local_network_closed uses paired copy, omits windows prompt, and blocks hidden actions', async () => {
+    for (const canPairThisComputer of [true, false]) {
+      const env = createEnvironment(manifestDir, {
+        canChangeLocalNetwork: false,
+        canPairThisComputer,
+        windowsAsks: true,
+      });
+      env.fetchQueue.push(response({ reason_code: 'local_network_closed' }, 409));
+      env.click(env.opener);
+      await settle();
+      const unavailable = env.nodes.get('link-pairing-unavailable');
+      const p = unavailable.querySelector('p');
+      assert.strictEqual(p.getAttribute('data-copy'), 'PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY');
+      assert.strictEqual(p.textContent, env.window.LinkCopy.PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY);
+      assert.ok(!p.textContent.includes(env.window.LinkCopy.LOCAL_NETWORK_WINDOWS_ASKS_NOTE));
+      assert.strictEqual(env.nodes.get('link-pairing-local-network').hidden, true);
+      assert.strictEqual(env.nodes.get('link-pairing-this-computer').hidden, true);
+      assert.strictEqual(env.nodes.get('link-pairing-repair').hidden, false);
+      assert.strictEqual(env.nodes.get('link-pairing-repair').getAttribute('data-copy'), 'MODE_HOSTED_SETUP_CTA');
+      const before = env.requests.length;
+      env.click(env.nodes.get('link-pairing-local-network'));
+      env.click(env.nodes.get('link-pairing-this-computer'));
+      await settle();
+      assert.strictEqual(env.localNetworkOpens.length, 0);
+      assert.strictEqual(env.requests.length, before);
+    }
   });
 
   await testCase('pairing the app on this computer asks for a same-computer link', async () => {

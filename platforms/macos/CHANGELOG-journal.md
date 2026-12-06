@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- when your journal is closed to devices on your network, devices in the journal app now lets you open it again, and the pairing window lets you open it and retry pairing directly.
+
 ## [2.0.102 (build 154)] - 2026-12-06
 
 ### Changed

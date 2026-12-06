@@ -94,6 +94,38 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e646576696365732e6c6f6164696e67", [])
     }
 
+    public static func devicesLocalNetworkClosed() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f736564", [])
+    }
+
+    public static func devicesLocalNetworkClosedNote() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f7365642e6e6f7465", [])
+    }
+
+    public static func devicesLocalNetworkClosingNote() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e636c6f73696e672e6e6f7465", [])
+    }
+
+    public static func devicesLocalNetworkFailed() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6661696c6564", [])
+    }
+
+    public static func devicesLocalNetworkNotReachable() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6e6f742e726561636861626c65", [])
+    }
+
+    public static func devicesLocalNetworkOpen() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e", [])
+    }
+
+    public static func devicesLocalNetworkOpenCta() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e6f70656e2e637461", [])
+    }
+
+    public static func devicesLocalNetworkRestartNeeded() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e6c6f63616c2e6e6574776f726b2e726573746172742e6e6565646564", [])
+    }
+
     public static func devicesModelLastSeen(_ time: String) -> String {
         render("m6a6f75726e616c2e6d61632e646576696365732e6d6f64656c2e6c6173742e7365656e", [time])
     }
@@ -180,6 +212,14 @@ extension JournalCopy {
 
     public static func devicesPairingLinkLabel() -> String {
         render("m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c696e6b2e6c6162656c", [])
+    }
+
+    public static func devicesPairingLocalNetworkClosedBody() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c6f63616c2e6e6574776f726b2e636c6f7365642e626f6479", [])
+    }
+
+    public static func devicesPairingLocalNetworkClosedTitle() -> String {
+        render("m6a6f75726e616c2e6d61632e646576696365732e70616972696e672e6c6f63616c2e6e6574776f726b2e636c6f7365642e7469746c65", [])
     }
 
     public static func devicesPairingOpening() -> String {

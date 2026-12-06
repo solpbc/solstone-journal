@@ -5,9 +5,45 @@ import Foundation
 
 protocol JournalDevicesClientProtocol: Sendable {
     func listDevices() async throws -> [DeviceRow]
+    func localNetworkStatus() async throws -> LocalNetworkStatus
+    func openLocalNetwork() async throws -> LocalNetworkStatus
     func startPairing() async throws -> PairStartResponse
     func nonceStatus(nonce: String) async throws -> NonceStatusResponse
     func unpairDevice(fingerprint: String) async throws -> UnpairResponse
+}
+
+enum LocalNetworkListeningOn: Equatable, Sendable {
+    case thisPC
+    case localNetwork
+    case notListening
+    case unknown(String)
+
+    init(wire: String) {
+        switch wire {
+        case "this_pc":
+            self = .thisPC
+        case "local_network":
+            self = .localNetwork
+        case "not_listening":
+            self = .notListening
+        default:
+            self = .unknown(wire)
+        }
+    }
+}
+
+struct LocalNetworkStatus: Decodable, Equatable, Sendable {
+    var open: Bool
+    var listeningOn: String
+
+    var listening: LocalNetworkListeningOn {
+        LocalNetworkListeningOn(wire: listeningOn)
+    }
+
+    enum CodingKeys: String, CodingKey {
+        case open
+        case listeningOn = "listening_on"
+    }
 }
 
 struct DeviceRow: Decodable, Equatable, Identifiable, Sendable {
@@ -116,6 +152,7 @@ struct UnpairResponse: Decodable, Equatable, Sendable {
 
 struct JournalDevicesErrorEnvelope: Decodable, Equatable, Sendable {
     static let pairedDeviceNotFound = "PAIRED_DEVICE_NOT_FOUND"
+    static let localNetworkClosed = "local_network_closed"
 
     var error: String?
     var reasonCode: String?
@@ -159,6 +196,8 @@ enum JournalDevicesClientError: Error, Equatable {
 struct JournalDevicesClient: Sendable, JournalDevicesClientProtocol {
     private enum Route {
         static let devices = "/app/network/api/devices"
+        static let localNetworkStatus = "/app/network/api/local-network"
+        static let localNetworkOpen = "/app/network/local-network/open"
         static let pairStart = "/app/network/pair-start"
         static let nonceStatus = "/app/network/api/pair/nonce-status"
         static let unpair = "/app/network/unpair"
@@ -188,6 +227,20 @@ struct JournalDevicesClient: Sendable, JournalDevicesClientProtocol {
         let request = try buildRequest(path: Route.devices, method: "GET", timeout: 5)
         let response = try await perform(request, expectedPath: Route.devices, as: DevicesListResponse.self)
         return response.devices
+    }
+
+    func localNetworkStatus() async throws -> LocalNetworkStatus {
+        let request = try buildRequest(path: Route.localNetworkStatus, method: "GET", timeout: 5)
+        return try await perform(request, expectedPath: Route.localNetworkStatus, as: LocalNetworkStatus.self)
+    }
+
+    func openLocalNetwork() async throws -> LocalNetworkStatus {
+        let request = try buildJSONRequest(
+            path: Route.localNetworkOpen,
+            body: EmptyRequest(),
+            timeout: 10
+        )
+        return try await perform(request, expectedPath: Route.localNetworkOpen, as: LocalNetworkStatus.self)
     }
 
     func startPairing() async throws -> PairStartResponse {

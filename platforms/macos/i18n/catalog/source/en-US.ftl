@@ -44,6 +44,22 @@ journal.mac.devices.link.expired.title = link expired
 
 journal.mac.devices.loading = loading devices...
 
+journal.mac.devices.local.network.closed = closed to devices on your network
+
+journal.mac.devices.local.network.closed.note = devices can still pair through your private network when it is on. to pair a phone or another computer over your own network, open your journal to it.
+
+journal.mac.devices.local.network.closing.note = your journal is closing to devices on your network. reopen it here if you want devices on the same network to pair directly.
+
+journal.mac.devices.local.network.failed = couldn't change whether your journal is open to devices on your network. try again.
+
+journal.mac.devices.local.network.not.reachable = devices can't reach your journal right now.
+
+journal.mac.devices.local.network.open = open to devices on your network
+
+journal.mac.devices.local.network.open.cta = open to devices on your network
+
+journal.mac.devices.local.network.restart.needed = your choice was saved, but devices still can't reach your journal right now. restart your journal, then check again.
+
 journal.mac.devices.model.last.seen = last seen { $time }
 
 journal.mac.devices.model.last.seen.just.now = last seen just now
@@ -87,6 +103,10 @@ journal.mac.devices.pairing.failed.title = couldn't open pairing
 journal.mac.devices.pairing.instructions = scan this code or open the link on the device you want to pair.
 
 journal.mac.devices.pairing.link.label = pairing link
+
+journal.mac.devices.pairing.local.network.closed.body = your journal is closed to devices on your network, so another device can't reach it directly yet. open your journal to devices on your network to continue pairing, or turn on your private network in your journal to pair from anywhere.
+
+journal.mac.devices.pairing.local.network.closed.title = closed to devices on your network
 
 journal.mac.devices.pairing.opening = opening pairing...
 

@@ -67,50 +67,99 @@ struct JournalDevicesSnapshotTests {
     }
 
     @Test func paneMatrix() async throws {
-        try await renderDevicesList()
-        try await renderDevicesEmpty()
+        let openListPNG = try await renderDevicesList()
+        let openEmptyPNG = try await renderDevicesEmpty()
+        try await renderDevicesListClosed(differingFrom: openListPNG)
+        try await renderDevicesEmptyClosed(differingFrom: openEmptyPNG)
+        try await renderDevicesListLocalNetworkStates()
         try await renderDevicesNotRunning()
         try await renderDevicesNotReady()
         try await renderPairingOpen()
+        try await renderPairingClosed()
         try await renderPairingPaired()
         try await renderPairingExpired()
     }
 
-    private func renderDevicesList() async throws {
+    @discardableResult
+    private func renderDevicesList() async throws -> Data {
         let model = paneModel(
             state: .loaded,
-            devices: [
-                DeviceRow(
-                    displayLabel: "iphone",
-                    deviceLabel: "iphone",
-                    role: "phone",
-                    network: "local",
-                    pairedAt: "2026-08-01T12:00:00Z",
-                    lastSeenAt: "2026-08-01T12:00:00Z",
-                    fingerprint: "phone-a"
-                ),
-                DeviceRow(
-                    displayLabel: "iphone (2)",
-                    deviceLabel: "iphone",
-                    role: "phone",
-                    network: "local",
-                    pairedAt: "2026-07-30T12:00:00Z",
-                    lastSeenAt: nil,
-                    fingerprint: "phone-b"
-                ),
-                DeviceRow(
-                    displayLabel: "kitchen journal",
-                    role: "peer",
-                    fingerprint: "peer-a"
-                ),
-            ]
+            devices: sampleDevices()
         )
-        try await renderPane(model, to: "journal-devices-list.png")
+        return try await renderPane(model, to: "journal-devices-list.png")
     }
 
-    private func renderDevicesEmpty() async throws {
+    @discardableResult
+    private func renderDevicesEmpty() async throws -> Data {
         let model = paneModel(state: .empty)
-        try await renderPane(model, to: "journal-devices-empty.png")
+        return try await renderPane(model, to: "journal-devices-empty.png")
+    }
+
+    private func renderDevicesListClosed(differingFrom openPNG: Data) async throws {
+        let model = paneModel(state: .loaded, devices: sampleDevices())
+        model.localNetworkStatus = LocalNetworkStatus(open: false, listeningOn: "this_pc")
+        let closedPNG = try await renderPane(model, to: "journal-devices-list-closed.png")
+        #expect(closedPNG != openPNG)
+    }
+
+    private func renderDevicesEmptyClosed(differingFrom openPNG: Data) async throws {
+        let model = paneModel(state: .empty)
+        model.localNetworkStatus = LocalNetworkStatus(open: false, listeningOn: "this_pc")
+        let closedPNG = try await renderPane(model, to: "journal-devices-empty-closed.png")
+        #expect(closedPNG != openPNG)
+    }
+
+    private func renderDevicesListLocalNetworkStates() async throws {
+        let transient = paneModel(state: .loaded, devices: sampleDevices())
+        transient.localNetworkStatus = LocalNetworkStatus(open: false, listeningOn: "local_network")
+        _ = try await renderPane(transient, to: "journal-devices-list-closing.png")
+
+        let bindFailed = paneModel(state: .loaded, devices: sampleDevices())
+        bindFailed.localNetworkStatus = LocalNetworkStatus(open: true, listeningOn: "not_listening")
+        bindFailed.localNetworkError = DevicesCopy.localNetworkRestartNeeded
+        _ = try await renderPane(bindFailed, to: "journal-devices-list-restart-needed.png")
+    }
+
+    private func renderPairingClosed() async throws {
+        let model = pairingModel()
+        model.localNetworkStatus = LocalNetworkStatus(open: false, listeningOn: "this_pc")
+        model.pairingState = .localNetworkClosed
+        let basePNG = try await renderSheet(model, to: "journal-devices-pairing-local-network-closed.png")
+        model.pairingLocalNetworkError = DevicesCopy.localNetworkFailed
+        let errPNG = try await renderSheet(model, to: "journal-devices-pairing-local-network-closed-error.png")
+        #expect(errPNG != basePNG)
+        model.localNetworkStatus = LocalNetworkStatus(open: true, listeningOn: "not_listening")
+        model.pairingLocalNetworkError = DevicesCopy.localNetworkRestartNeeded
+        let restartPNG = try await renderSheet(model, to: "journal-devices-pairing-local-network-restart-needed.png")
+        #expect(restartPNG != errPNG)
+    }
+
+    private func sampleDevices() -> [DeviceRow] {
+        [
+            DeviceRow(
+                displayLabel: "iphone",
+                deviceLabel: "iphone",
+                role: "phone",
+                network: "local",
+                pairedAt: "2026-08-01T12:00:00Z",
+                lastSeenAt: "2026-08-01T12:00:00Z",
+                fingerprint: "phone-a"
+            ),
+            DeviceRow(
+                displayLabel: "iphone (2)",
+                deviceLabel: "iphone",
+                role: "phone",
+                network: "local",
+                pairedAt: "2026-07-30T12:00:00Z",
+                lastSeenAt: nil,
+                fingerprint: "phone-b"
+            ),
+            DeviceRow(
+                displayLabel: "kitchen journal",
+                role: "peer",
+                fingerprint: "peer-a"
+            ),
+        ]
     }
 
     private func renderDevicesNotRunning() async throws {
@@ -173,7 +222,8 @@ struct JournalDevicesSnapshotTests {
         return model
     }
 
-    private func renderPane(_ model: JournalDevicesModel, to filename: String) async throws {
+    @discardableResult
+    private func renderPane(_ model: JournalDevicesModel, to filename: String) async throws -> Data {
         try await render(
             JournalDevicesPane(model: model)
                 .frame(width: paneSize.width, height: paneSize.height)
@@ -184,7 +234,8 @@ struct JournalDevicesSnapshotTests {
         )
     }
 
-    private func renderSheet(_ model: JournalDevicesModel, to filename: String) async throws {
+    @discardableResult
+    private func renderSheet(_ model: JournalDevicesModel, to filename: String) async throws -> Data {
         try await render(
             JournalPairingWindow(model: model)
                 .frame(width: sheetSize.width, height: sheetSize.height)
@@ -194,7 +245,8 @@ struct JournalDevicesSnapshotTests {
         )
     }
 
-    private func render<V: View>(_ view: V, size: CGSize, to filename: String) async throws {
+    @discardableResult
+    private func render<V: View>(_ view: V, size: CGSize, to filename: String) async throws -> Data {
         let hostingView = NSHostingView(rootView: view)
         hostingView.frame = NSRect(origin: .zero, size: size)
         hostingView.layoutSubtreeIfNeeded()
@@ -234,6 +286,7 @@ struct JournalDevicesSnapshotTests {
             bitmap: bitmap,
             emptyContent: RenderError.emptyContent
         )
+        return pngData
     }
 
     private enum RenderError: Error, Sendable, CustomStringConvertible {
@@ -257,6 +310,14 @@ private struct SnapshotDevicesClient: JournalDevicesClientProtocol {
 
     func listDevices() async throws -> [DeviceRow] {
         devices
+    }
+
+    func localNetworkStatus() async throws -> LocalNetworkStatus {
+        LocalNetworkStatus(open: true, listeningOn: "local_network")
+    }
+
+    func openLocalNetwork() async throws -> LocalNetworkStatus {
+        LocalNetworkStatus(open: true, listeningOn: "local_network")
     }
 
     func startPairing() async throws -> PairStartResponse {

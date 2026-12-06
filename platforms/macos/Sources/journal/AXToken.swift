@@ -103,8 +103,16 @@ extension JournalDevicesLoadState {
     }
 }
 
+extension JournalDevicesLocalNetworkState {
+    static let axTokens = allCases.map(\.rawValue)
+
+    var axToken: String {
+        rawValue
+    }
+}
+
 extension PairingState {
-    static let axTokens = ["idle", "opening", "open", "paired", "expired", "open_failed"]
+    static let axTokens = ["idle", "opening", "open", "paired", "expired", "local_network_closed", "open_failed"]
 
     var axToken: String {
         switch self {
@@ -113,6 +121,7 @@ extension PairingState {
         case .open: return "open"
         case .paired: return "paired"
         case .expired: return "expired"
+        case .localNetworkClosed: return "local_network_closed"
         case .openFailed: return "open_failed"
         }
     }

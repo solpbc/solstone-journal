@@ -389,6 +389,7 @@ final class JournalWindowModel {
         identityFetchCompleted = false
         identityRead = isConfigured ? nil : .uncommitted
         devicesModel.markPresentation = markPresentation
+        devicesModel.resetLocalNetworkState()
     }
 
     func handlePaneOpen(_ pane: JournalPane) {

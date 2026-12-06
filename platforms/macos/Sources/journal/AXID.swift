@@ -128,6 +128,13 @@ enum AXID {
             static let peerJournalsCountState = "journal.devices.peerJournals.count.state"
             static let addDevice = "journal.devices.addDevice"
 
+            enum LocalNetwork {
+                static let section = "journal.devices.localNetwork.section"
+                static let statusState = "journal.devices.localNetwork.status.state"
+                static let open = "journal.devices.localNetwork.open"
+                static let errorState = "journal.devices.localNetwork.error.state"
+            }
+
             enum Row {
                 static func container(_ fingerprint: String) -> String {
                     "\(prefix(fingerprint))"
@@ -178,6 +185,8 @@ enum AXID {
                 static let status = "journal.devices.pairing.status"
                 static let statusState = "journal.devices.pairing.status.state"
                 static let reopen = "journal.devices.pairing.reopen"
+                static let openLocalNetwork = "journal.devices.pairing.openLocalNetwork"
+                static let localNetworkErrorState = "journal.devices.pairing.localNetworkError.state"
                 static let unpair = "journal.devices.pairing.unpair"
                 static let unpairState = "journal.devices.pairing.unpair.state"
             }

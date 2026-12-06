@@ -56,6 +56,9 @@ struct JournalDevicesPane: View {
 
     private var loadedContent: some View {
         VStack(alignment: .leading, spacing: 18) {
+            if model.showsLocalNetworkSection {
+                localNetworkSection
+            }
             addDeviceButton
             ForEach(model.groups) { group in
                 groupView(group)
@@ -69,7 +72,71 @@ struct JournalDevicesPane: View {
                 .font(.headline)
             Text(DevicesCopy.emptyBody)
                 .foregroundStyle(.secondary)
+            if model.showsLocalNetworkSection {
+                localNetworkSection
+            }
             addDeviceButton
+        }
+    }
+
+    @ViewBuilder
+    private var localNetworkSection: some View {
+        if let displayState = model.localNetworkDisplayState {
+            VStack(alignment: .leading, spacing: 8) {
+                Text(localNetworkHeading(for: displayState))
+                    .font(.headline)
+                if let note = localNetworkNote(for: displayState) {
+                    Text(note)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if let error = model.localNetworkError {
+                    Text(error)
+                        .foregroundStyle(.red)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                AXStateCompanion(
+                    id: AXID.Journal.Devices.LocalNetwork.statusState,
+                    value: displayState.axToken
+                )
+                AXStateCompanion(
+                    id: AXID.Journal.Devices.LocalNetwork.errorState,
+                    value: model.localNetworkError ?? ""
+                )
+                if model.canReopenLocalNetwork {
+                    Button(DevicesCopy.localNetworkOpenCta) {
+                        Task { await model.openLocalNetwork() }
+                    }
+                    .disabled(model.localNetworkBusy)
+                    .accessibilityIdentifier(AXID.Journal.Devices.LocalNetwork.open)
+                }
+            }
+            .accessibilityElement(children: .contain)
+            .accessibilityIdentifier(AXID.Journal.Devices.LocalNetwork.section)
+            Divider()
+        }
+    }
+
+    private func localNetworkHeading(for state: JournalDevicesLocalNetworkState) -> String {
+        switch state {
+        case .closed:
+            return DevicesCopy.localNetworkClosed
+        case .open:
+            return DevicesCopy.localNetworkOpen
+        case .notListening:
+            return DevicesCopy.localNetworkNotReachable
+        }
+    }
+
+    private func localNetworkNote(for state: JournalDevicesLocalNetworkState) -> String? {
+        guard model.canReopenLocalNetwork else { return nil }
+        switch state {
+        case .closed:
+            return DevicesCopy.localNetworkClosedNote
+        case .open:
+            return DevicesCopy.localNetworkClosingNote
+        case .notListening:
+            return nil
         }
     }
 

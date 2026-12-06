@@ -133316,6 +133316,30 @@
       "selector": null
     },
     {
+      "id": "journal.window.network.local.network.paired.change.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e7061697265642e6368616e67652e6e6f7465",
+      "namespace": "journal.window.network.local.network.paired.change",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.local.network.paired.closed.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e7061697265642e636c6f7365642e6e6f7465",
+      "namespace": "journal.window.network.local.network.paired.closed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.network.local.network.this.pc",
       "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e746869732e7063",
       "namespace": "journal.window.network.local.network.this",
@@ -133619,6 +133643,24 @@
       "id": "journal.window.network.pair.local.network.closed.body",
       "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f726b2e636c6f7365642e626f6479",
       "namespace": "journal.window.network.pair.local.network.closed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "company",
+          "kind": "mark-word",
+          "value": "sol pbc"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.window.network.pair.local.network.closed.paired.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f726b2e636c6f7365642e7061697265642e626f6479",
+      "namespace": "journal.window.network.pair.local.network.closed.paired",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

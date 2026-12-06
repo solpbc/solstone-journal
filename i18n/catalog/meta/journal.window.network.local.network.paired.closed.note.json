@@ -1,0 +1,16 @@
+{
+  "description": "Network view copy, read-only paired note when local network access is closed.",
+  "context": "Network view copy, shown on paired views when local network status is closed (can_change is false).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 320,
+  "source_revision": "2178db4507b2b483ab6ba1fc70f3a81208958eb3cd00f881c19a16284bc0a26f",
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

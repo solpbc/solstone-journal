@@ -39,7 +39,10 @@ struct JournalDevicesAXIDTests {
     }
 
     @Test func devicesStateTokensMatchTokenPattern() {
-        let tokens = JournalDevicesLoadState.axTokens + PairingState.axTokens + JournalDevicesCopiedState.axTokens
+        let tokens = JournalDevicesLoadState.axTokens
+            + JournalDevicesLocalNetworkState.axTokens
+            + PairingState.axTokens
+            + JournalDevicesCopiedState.axTokens
 
         for token in tokens {
             #expect(token.range(of: AXContract.tokenPattern, options: .regularExpression) != nil)

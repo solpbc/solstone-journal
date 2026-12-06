@@ -1,0 +1,16 @@
+{
+  "description": "devices: pairingLocalNetworkClosedBody",
+  "context": "devices: pairingLocalNetworkClosedBody",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "642053f25dd96e2484086da040aeb12ae5758556f3823c64bfddd5c7799f61d0",
+  "risk": "routine",
+  "auto_merge": true
+}

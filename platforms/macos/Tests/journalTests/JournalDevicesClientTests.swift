@@ -109,6 +109,54 @@ struct JournalDevicesClientTests {
 
     @Test func pairedDeviceNotFoundLiteralIsCaptured() async throws {
         #expect(JournalDevicesErrorEnvelope.pairedDeviceNotFound == "PAIRED_DEVICE_NOT_FOUND")
+        #expect(JournalDevicesErrorEnvelope.localNetworkClosed == "local_network_closed")
+    }
+
+    @Test func localNetworkStatusGetsAndDecodesWireStates() async throws {
+        let store = ObserverURLProtocolStore()
+        store.enqueue(body: #"{"open":false,"can_change":true,"listening_on":"this_pc","windows_asks":false}"#)
+        let client = makeClient(store: store)
+
+        let status = try await client.localNetworkStatus()
+        let request = try #require(store.snapshotRequests().first)
+
+        #expect(request.url?.absoluteString == "http://127.0.0.1:5015/app/network/api/local-network")
+        #expect(request.httpMethod == "GET")
+        #expect(request.timeoutInterval == 5)
+        #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
+        #expect(status == LocalNetworkStatus(open: false, listeningOn: "this_pc"))
+        #expect(status.listening == .thisPC)
+        #expect(LocalNetworkStatus(open: true, listeningOn: "local_network").listening == .localNetwork)
+        #expect(LocalNetworkStatus(open: false, listeningOn: "not_listening").listening == .notListening)
+        #expect(LocalNetworkStatus(open: false, listeningOn: "future_mode").listening == .unknown("future_mode"))
+    }
+
+    @Test func openLocalNetworkPostsEmptyJSONAndHandlesBindFailedStatus() async throws {
+        let store = ObserverURLProtocolStore()
+        store.enqueue(body: #"{"open":true,"can_change":true,"listening_on":"local_network","changed":true}"#)
+        let client = makeClient(store: store)
+
+        let opened = try await client.openLocalNetwork()
+        let request = try #require(store.snapshotRequests().first)
+        let body = try #require(store.requestBodies.first ?? nil)
+
+        #expect(request.url?.absoluteString == "http://127.0.0.1:5015/app/network/local-network/open")
+        #expect(request.httpMethod == "POST")
+        #expect(request.timeoutInterval == 10)
+        #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
+        #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
+        #expect(body == "{}")
+        #expect(opened == LocalNetworkStatus(open: true, listeningOn: "local_network"))
+
+        let failStore = ObserverURLProtocolStore()
+        failStore.enqueue(statusCode: 500, body: #"{"open":true,"can_change":true,"listening_on":"not_listening","changed":true}"#)
+        let failClient = makeClient(store: failStore)
+        do {
+            _ = try await failClient.openLocalNetwork()
+            Issue.record("expected serverStatus(500) for non-envelope bind failure")
+        } catch let error as JournalDevicesClientError {
+            #expect(error == .serverStatus(500))
+        }
     }
 
     @Test func nonSuccessJSONWithoutEnvelopeThrowsServerStatus() async throws {

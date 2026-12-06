@@ -892,24 +892,132 @@ module.exports = async function networkContractCases(manifestDir, copy) {
     assert.ok(p.byId('link-pairing-link-value') === null, 'no pairing link is left in the page');
   });
 
-  await test('a paired view reads the closed network without offering local-only changes', async () => {
+  await test('a paired view shows read-only closed network status without offering local-only changes', async () => {
     const answers = journal(copy, {
       'GET /app/network/api/local-network': {
         open: false, can_change: false, windows_asks: true, listening_on: 'this_pc',
         host_capabilities: { same_computer_pairing: true },
       },
-      'POST /app/network/pair-start': () => { throw apiError(409, { reason_code: 'local_network_closed' }); },
+      'POST /app/network/pair-start': { reason_code: 'local_network_closed' },
     });
     const p = await boot(env, '/app/network/', { answers });
-    assert.ok(p.byId('link-local-network').hidden, 'local-only controls stay hidden');
-    assert.ok(p.errors.length === 0, 'the status read is not a diagnostic error');
-    p.press(p.byId('link-local-network-toggle'));
+    p.statuses.push([(call) => call.url === '/app/network/pair-start', 409]);
+    assert.strictEqual(p.byId('link-local-network').hidden, false, 'read-only status stays visible when applies');
+    assert.strictEqual(p.byId('link-local-network-state').textContent, copy.LOCAL_NETWORK_THIS_PC);
+    assert.strictEqual(p.byId('link-local-network-note').hidden, false);
+    assert.strictEqual(p.byId('link-local-network-note').textContent, copy.LOCAL_NETWORK_PAIRED_CLOSED_NOTE);
+    assert.ok(!p.byId('link-local-network-note').textContent.includes(copy.LOCAL_NETWORK_WINDOWS_ASKS_NOTE));
+    const toggle = p.byId('link-local-network-toggle');
+    assert.strictEqual(toggle.hidden, true, 'toggle is hidden on paired views');
+    assert.strictEqual(toggle.parentElement.hidden, true, 'toggle wrapper is hidden on paired views');
+    assert.strictEqual(p.errors.length, 0, 'the status read is not a diagnostic error');
+    p.press(toggle);
     await settle();
-    assert.ok(p.writes().length === 0, 'a hidden control cannot change the network');
+    assert.strictEqual(p.writes().length, 0, 'a hidden control cannot change the network');
     p.press(p.q('[data-pairing-action="open"]'));
     await settle();
-    assert.ok(p.q('[data-pairing-action="local-network-open"]').hidden, 'pairing offers no local-network write');
-    assert.ok(p.q('[data-pairing-action="this-computer"]').hidden, 'pairing offers no same-computer link remotely');
+    const writesAfterPairStart = p.writes().length;
+    const bodyEl = p.q('#link-pairing-unavailable p');
+    assert.strictEqual(bodyEl.getAttribute('data-copy'), 'PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY');
+    assert.strictEqual(bodyEl.textContent, copy.PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY);
+    assert.ok(typeof copy.PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY === 'string' && copy.PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY.length > 0);
+    assert.ok(!bodyEl.textContent.includes(copy.LOCAL_NETWORK_WINDOWS_ASKS_NOTE));
+    assert.strictEqual(p.q('[data-pairing-action="local-network-open"]').hidden, true, 'pairing offers no local-network write');
+    assert.strictEqual(p.q('[data-pairing-action="this-computer"]').hidden, true, 'pairing offers no same-computer link remotely');
+    assert.strictEqual(p.q('[data-pairing-action="private-link-repair"]').hidden, false, 'pairing offers relay setup');
+    assert.strictEqual(p.q('[data-pairing-action="private-link-repair"]').getAttribute('data-copy'), 'MODE_HOSTED_SETUP_CTA');
+    p.press(p.q('[data-pairing-action="local-network-open"]'));
+    p.press(p.q('[data-pairing-action="this-computer"]'));
+    await settle();
+    assert.strictEqual(p.writes().length, writesAfterPairStart, 'hidden pairing actions issue zero writes');
+    p.leave();
+  });
+
+  await test('paired open non-Windows hides local-network block; paired open Windows hides toggle with zero confirm dialog', async () => {
+    const hiddenAnswers = journal(copy, {
+      'GET /app/network/api/local-network': { open: true, can_change: false, windows_asks: false, listening_on: 'local_network' },
+    });
+    const pHidden = await boot(env, '/app/network/', { answers: hiddenAnswers });
+    assert.strictEqual(pHidden.byId('link-local-network').hidden, true);
+    pHidden.leave();
+
+    const winAnswers = journal(copy, {
+      'GET /app/network/api/local-network': { open: true, can_change: false, windows_asks: true, listening_on: 'local_network' },
+    });
+    const pWin = await boot(env, '/app/network/', { answers: winAnswers });
+    assert.strictEqual(pWin.byId('link-local-network').hidden, false);
+    assert.strictEqual(pWin.byId('link-local-network-toggle').hidden, true);
+    assert.strictEqual(pWin.byId('link-local-network-toggle').parentElement.hidden, true);
+    pWin.press(pWin.byId('link-local-network-toggle'));
+    await settle();
+    assert.strictEqual(pWin.writes().length, 0);
+    assert.strictEqual(pWin.q('.convey-question'), null, 'pressing hidden toggle opens no close confirmation');
+    pWin.leave();
+  });
+
+  await test('workspace stylesheet defines top-level [hidden] display:none overrides for local-network toggle and wrapper', async () => {
+    const html = fs.readFileSync(path.join(manifestDir, 'assets/network/workspace.html'), 'utf8');
+    const styleBlocks = [...html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]);
+    const stripped = styleBlocks.join('\n')
+      .replace(/\/\*[\s\S]*?\*\//g, '')
+      .replace(/@media[^{]*\{(?:[^{}]*|\{[^{}]*\})*\}/g, '');
+    assert.match(stripped, /\.link-handoff\[hidden\]\s*\{[^}]*\bdisplay\s*:\s*none\b/, '.link-handoff[hidden] hides flex wrapper');
+    assert.match(stripped, /\.link-btn-primary\[hidden\]\s*\{[^}]*\bdisplay\s*:\s*none\b/, '.link-btn-primary[hidden] hides inline-flex button');
+  });
+
+  await test('localhost 409 local_network_closed arriving before local-network read settles updates once can_change resolves', async () => {
+    const answers = journal(copy, {
+      'GET /app/network/api/local-network': {
+        open: false, can_change: true, windows_asks: false, listening_on: 'this_pc',
+        host_capabilities: { same_computer_pairing: true },
+      },
+      'POST /app/network/pair-start': { reason_code: 'local_network_closed' },
+    });
+    const p = makePage(env, '/app/network/', { answers });
+    p.holds.push((call) => call.url === '/app/network/api/local-network');
+    p.statuses.push([(call) => call.url === '/app/network/pair-start', 409]);
+    p.loadScript();
+    p.place();
+    await p.mount();
+    await settle();
+    p.press(p.q('[data-pairing-action="open"]'));
+    await settle();
+    const bodyEl = p.q('#link-pairing-unavailable p');
+    assert.strictEqual(bodyEl.getAttribute('data-copy'), 'PAIR_LOCAL_NETWORK_CLOSED_PAIRED_BODY', 'fail-closed before local-network resolves');
+    assert.strictEqual(p.q('[data-pairing-action="local-network-open"]').hidden, true);
+    for (const call of p.reads('/app/network/api/local-network')) {
+      if (!call.settled) {
+        call.answer({
+          open: false, can_change: true, windows_asks: false, listening_on: 'this_pc',
+          host_capabilities: { same_computer_pairing: true },
+        });
+      }
+    }
+    await settle();
+    assert.strictEqual(bodyEl.getAttribute('data-copy'), 'PAIR_LOCAL_NETWORK_CLOSED_BODY', 'updates to localhost copy on settle');
+    assert.strictEqual(p.q('[data-pairing-action="local-network-open"]').hidden, false);
+    assert.strictEqual(p.q('[data-pairing-action="this-computer"]').hidden, false);
+    p.leave();
+  });
+
+  await test('localhost agents_on_network flipping true to false re-shows toggle and wrapper', async () => {
+    let agents = true;
+    const answers = journal(copy, {
+      'GET /app/network/api/local-network': () => ({
+        open: true, can_change: true, windows_asks: true, listening_on: 'local_network', agents_on_network: agents,
+      }),
+      'POST /app/network/pair-start': { reason_code: 'local_network_closed' },
+    });
+    const p = await boot(env, '/app/network/', { answers });
+    const toggle = p.byId('link-local-network-toggle');
+    assert.strictEqual(toggle.hidden, true);
+    assert.strictEqual(toggle.parentElement.hidden, true);
+    agents = false;
+    p.statuses.push([(call) => call.url === '/app/network/pair-start', 409]);
+    p.press(p.q('[data-pairing-action="open"]'));
+    await settle();
+    assert.strictEqual(toggle.hidden, false, 'toggle re-shown when agents_on_network turns off');
+    assert.strictEqual(toggle.parentElement.hidden, false, 'toggle wrapper re-shown when agents_on_network turns off');
     p.leave();
   });
 

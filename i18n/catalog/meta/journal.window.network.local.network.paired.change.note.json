@@ -1,0 +1,16 @@
+{
+  "description": "Network view copy, read-only paired note directing changes to the computer running the journal.",
+  "context": "Network view copy, read-only paired note appended to local network status when can_change is false.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 200,
+  "source_revision": "73af6411a0aef0e10794f94e320c01725dbf1a70416719e3db6a4e0f43d41b2c",
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

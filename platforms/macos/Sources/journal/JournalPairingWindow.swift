@@ -38,6 +38,8 @@ struct JournalPairingWindow: View {
                     pairedContent(device: device, relay: relay)
                 case .expired:
                     expiredContent
+                case .localNetworkClosed:
+                    localNetworkClosedContent
                 case let .openFailed(detail):
                     failedContent(detail: detail)
                 }
@@ -186,6 +188,35 @@ struct JournalPairingWindow: View {
                 model.openPairing()
             }
             .accessibilityIdentifier(AXID.Journal.Devices.Pairing.reopen)
+        }
+    }
+
+    private var localNetworkClosedContent: some View {
+        let needsRestart = model.localNetworkNeedsRestart
+        return VStack(alignment: .leading, spacing: 10) {
+            Text(needsRestart ? DevicesCopy.localNetworkNotReachable : DevicesCopy.pairingLocalNetworkClosedTitle)
+                .font(.headline)
+            if !needsRestart {
+                Text(DevicesCopy.pairingLocalNetworkClosedBody)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if let error = model.pairingLocalNetworkError {
+                Text(error)
+                    .foregroundStyle(.red)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            AXStateCompanion(
+                id: AXID.Journal.Devices.Pairing.localNetworkErrorState,
+                value: model.pairingLocalNetworkError ?? ""
+            )
+            if !needsRestart {
+                Button(DevicesCopy.localNetworkOpenCta) {
+                    Task { await model.openLocalNetworkAndRetryPairing() }
+                }
+                .disabled(model.localNetworkBusy)
+                .accessibilityIdentifier(AXID.Journal.Devices.Pairing.openLocalNetwork)
+            }
         }
     }
 

@@ -15939,6 +15939,10 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6f706
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e6f746865722e646576696365732e6e6f7465 = devices can pair through your private network when it is on. open your journal to devices on your network to pair directly.
 
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e7061697265642e6368616e67652e6e6f7465 = you can change local network access on the computer running your journal.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e7061697265642e636c6f7365642e6e6f7465 = devices can pair through your private network when it is on. to pair directly, open local network access on the computer running your journal.
+
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e746869732e7063 = closed to devices on your network
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e6c6f63616c2e6e6574776f726b2e746869732e70632e6e6f7465 = the solstone app on this computer can still pair from "pair a device", and so can another device once your private network is on. to pair a phone or another computer over your own network, open your journal to it.
@@ -15986,6 +15990,8 @@ m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c696e6b2e636f70792e737
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c696e6b2e6669656c642e6c6162656c = pairing link
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f726b2e636c6f7365642e626f6479 = your journal is closed to devices on your network, so a phone or another computer can't reach it to pair yet. opening it lets devices on the same wifi or VPN pair with your journal directly. you can also pair the solstone app on this computer, or set up the relay { "sol pbc" } runs to pair from anywhere.
+
+m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f726b2e636c6f7365642e7061697265642e626f6479 = your journal is closed to devices on your network. open local network access on the computer running your journal to pair devices on the same wifi or VPN, or set up the relay { "sol pbc" } runs to pair from anywhere.
 
 m6a6f75726e616c2e77696e646f772e6e6574776f726b2e706169722e6c6f63616c2e6e6574776f726b2e636c6f7365642e776974686f75742e6c6f63616c2e626f6479 = your journal is closed to devices on your network. open it to pair devices on the same wifi or VPN, or set up the relay { "sol pbc" } runs to pair from anywhere.
 
