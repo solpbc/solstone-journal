@@ -1980,7 +1980,6 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } no puede ejecutarse en una mac. una mac transcribe con su modelo { $literal_2 } en su lugar.
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } descarga dos archivos de { $literal_2 } y los guarda en la caché de proveedores de este diario antes de ejecutarse: el binario del servidor { $literal_3 } ({ $literal_6 }) y el modelo de habla ({ $literal_5 }). consulta { $literal_1 }.
 
 journal.cli.host.install.provider.help = uso: { $syntax }{ $line_break }{ $line_break }Instala el entorno de ejecución de un proveedor o vuelve a intentar la instalación.{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Proveedor a instalar: '{ $literal }' o '{ $literal_7 }'.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
 

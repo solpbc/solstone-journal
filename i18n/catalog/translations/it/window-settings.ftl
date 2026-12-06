@@ -3938,7 +3938,6 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } non può girare su un mac. scegli "{ $slot2 } - elaborazione locale" per{ $slot3 }{ $slot4 }trascrivere su questo mac.
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } scarica due file nella cache del fornitore di questo diario prima di{ $slot2 }{ $slot3 }poter girare, entrambi da { $slot4 }: il binario del server { $slot5 } ({ $slot6 }){ $slot7 }{ $slot8 }e il modello del parlato ({ $slot9 }). vedi { $slot10 }. installa con
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } gira su questo dispositivo. il suo modello del parlato arriva con l'app.
 

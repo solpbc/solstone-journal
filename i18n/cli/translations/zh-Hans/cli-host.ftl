@@ -1632,7 +1632,6 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } 无法在 mac 上运行。mac 改用其 { $literal_2 } 模型进行转写。
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } 会先从 { $literal_2 } 获取两项产物，存入此 journal 的提供商缓存后才能运行：{ $literal_3 } 服务器二进制文件（{ $literal_6 }）和语音模型（{ $literal_5 }）。见 { $literal_1 }。
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }安装或重试一个提供商运行时。{ $line_break }{ $line_break }位置参数：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }要安装的提供商：'{ $literal }' 或 '{ $literal_7 }'。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }
 

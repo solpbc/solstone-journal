@@ -118,47 +118,27 @@ pub mod test_hooks {
         artifact_key: &str,
         cpu_executable: bool,
     ) -> ParakeetFixture {
+        let _ = artifact_key;
         let cache_root = pins::parakeet_cache_root(journal);
-        let (cpu_release, _, _, binary_name) =
-            pins::parakeet_backend_pin(artifact_key, "cpu").expect("CPU Parakeet pin");
-        let (vulkan_release, _, _, _) =
-            pins::parakeet_backend_pin(artifact_key, "vulkan").expect("Vulkan Parakeet pin");
-        let cpu_root = cache_root
-            .join("bin")
-            .join(artifact_key)
-            .join("cpu")
-            .join(cpu_release);
-        let vulkan_root = cache_root
-            .join("bin")
-            .join(artifact_key)
-            .join("vulkan")
-            .join(vulkan_release);
+        let install_root = journal.join(".test-install");
+        let bin_dir = install_root.join("bin");
+        let helper_path = pins::parakeet_bundled_helper_path(&bin_dir);
+        let cpu_path = pins::parakeet_bundled_library_path(&bin_dir, "cpu");
+        let vulkan_path = pins::parakeet_bundled_library_path(&bin_dir, "vulkan");
         let (repo, filename, revision, ..) = pins::PARAKEET_MODEL;
         let model_root = cache_root
             .join("models")
             .join(repo.replace('/', "__"))
             .join(revision);
-        fs::create_dir_all(&cpu_root).expect("create CPU fixture root");
-        fs::create_dir_all(&vulkan_root).expect("create Vulkan fixture root");
+        fs::create_dir_all(&bin_dir).expect("create helper bin dir");
+        fs::create_dir_all(cpu_path.parent().unwrap()).expect("create CPU lib dir");
+        fs::create_dir_all(vulkan_path.parent().unwrap()).expect("create Vulkan lib dir");
         fs::create_dir_all(&model_root).expect("create model fixture root");
-        let cpu_path = cpu_root.join(binary_name);
-        let vulkan_path = vulkan_root.join(binary_name);
         let model_path = model_root.join(filename);
-        write_parakeet_binary(&cpu_path, cpu_executable);
-        write_parakeet_binary(&vulkan_path, true);
+        write_parakeet_binary(&helper_path, cpu_executable);
+        fs::write(&cpu_path, b"cpu lib fixture").expect("write CPU lib fixture");
+        fs::write(&vulkan_path, b"vulkan lib fixture").expect("write Vulkan lib fixture");
         fs::write(&model_path, b"parakeet model").expect("write model fixture");
-        write_parakeet_manifest(
-            &cpu_root,
-            "parakeet-server",
-            pins::parakeet_backend_identity(artifact_key, "cpu").expect("CPU identity"),
-            manifest::runtime_inventory(&cpu_root, &[]).expect("CPU inventory"),
-        );
-        write_parakeet_manifest(
-            &vulkan_root,
-            "parakeet-server",
-            pins::parakeet_backend_identity(artifact_key, "vulkan").expect("Vulkan identity"),
-            manifest::runtime_inventory(&vulkan_root, &[]).expect("Vulkan inventory"),
-        );
         write_parakeet_manifest(
             &model_root,
             "parakeet-model",
@@ -175,7 +155,11 @@ pub mod test_hooks {
     pub fn inspect_parakeet(journal: &Path, artifact_key: &str) -> Value {
         dispatch(
             InstallVerb::InspectParakeet,
-            json!({"journal":journal,"artifact_key":artifact_key}),
+            json!({
+                "journal": journal,
+                "artifact_key": artifact_key,
+                "install_bin_dir": journal.join(".test-install/bin"),
+            }),
         )
         .expect("inspect Parakeet fixture")
         .result
@@ -1823,10 +1807,8 @@ pub fn parakeet_manifests_ready(journal: &Path, os: &str, arch: &str) -> bool {
     let Ok(artifact_key) = pins::parakeet_artifact_key(os, arch) else {
         return false;
     };
-    let (cpu, vulkan, model) = inspect_parakeet_manifests(journal, &artifact_key);
-    cpu.get("status").and_then(Value::as_str) == Some("ready")
-        && vulkan.get("status").and_then(Value::as_str) == Some("ready")
-        && model.get("status").and_then(Value::as_str) == Some("ready")
+    let (_cpu, _vulkan, model) = inspect_parakeet_manifests(journal, &artifact_key);
+    model.get("status").and_then(Value::as_str) == Some("ready")
 }
 
 fn local_backend_choice_with(
@@ -1948,18 +1930,10 @@ pub fn parakeet_target_for_platform(
             65,
         )
     })?;
-    let binary_pins: Vec<Value> = ["cpu", "vulkan"]
-        .into_iter()
-        .map(|backend| {
-            pins::parakeet_backend_identity(&key, backend)
-                .ok_or_else(|| failure("platform", "unsupported_platform", &key, 65))
-        })
-        .collect::<Result<_, _>>()?;
     Ok(json!({
         "provider": "parakeet",
         "runtime": "parakeet.cpp",
         "artifact_key": key,
-        "binary_pins": binary_pins,
         "model_pin": pins::parakeet_model_identity(),
         "cache_root": pins::parakeet_cache_root(journal),
     }))
@@ -1989,25 +1963,15 @@ fn local_model_download_bytes(model_id: &str) -> Result<u64, DispatchError> {
 }
 
 fn parakeet_download_bytes(key: &str) -> Result<u64, DispatchError> {
-    let mut total = select_artifact(
+    let _ = artifact_platform(key)?;
+    Ok(select_artifact(
         "parakeet-model",
         None,
         None,
         None,
         Some(pins::PARAKEET_MODEL.1),
     )?
-    .size_bytes;
-    for backend in [AssetBackend::Cpu, AssetBackend::Vulkan] {
-        total += select_artifact(
-            "parakeet-server",
-            Some(artifact_platform(key)?),
-            Some(backend),
-            Some(key),
-            None,
-        )?
-        .size_bytes;
-    }
-    Ok(total)
+    .size_bytes)
 }
 
 fn fetch_install_member(
@@ -2415,106 +2379,11 @@ fn run_parakeet_install(
         })?
         .to_owned();
     let total_bytes = parakeet_download_bytes(&key)?;
-    let mut completed_bytes = 0;
-    let mut binaries = Vec::new();
-    let mut completed_archives = Vec::new();
-    for backend in ["cpu", "vulkan"] {
-        let (release, filename, _digest, binary_name) =
-            pins::parakeet_backend_pin(&key, backend)
-                .ok_or_else(|| failure("platform", "unsupported_platform", &key, 65))?;
-        let artifact = select_artifact(
-            "parakeet-server",
-            Some(artifact_platform(&key)?),
-            Some(if backend == "cpu" {
-                AssetBackend::Cpu
-            } else {
-                AssetBackend::Vulkan
-            }),
-            Some(&key),
-            Some(filename),
-        )?;
-        let install_dir = pins::parakeet_cache_root(journal)
-            .join("bin")
-            .join(&key)
-            .join(backend)
-            .join(release);
-        let staging = install_dir.parent().unwrap().join(format!(
-            ".{}.staging",
-            install_dir.file_name().unwrap().to_string_lossy()
-        ));
-        let _ = fs::remove_dir_all(&staging);
-        fs::create_dir_all(&staging)
-            .map_err(|error| failure("io", "staging_create_failed", error, 74))?;
-        let archive_path = pins::parakeet_cache_root(journal)
-            .join(".fetch")
-            .join(artifact.sha256)
-            .join(filename);
-        *status_value = status::write_status(
-            journal,
-            status::transition(status_value.clone(), "downloading", None, None).map_err(
-                |error| failure_detail("state", "transition_failed", error.into_detail(), 74),
-            )?,
-        )
-        .map_err(|error| failure_detail("state", "status_write_failed", error.into_detail(), 74))?;
-        fetch_install_member(
-            journal,
-            status_value,
-            artifact,
-            &archive_path,
-            completed_bytes,
-            total_bytes,
-            "download_failed",
-        )?;
-        completed_bytes += artifact.size_bytes;
-        archive::verify_sha256(&archive_path, artifact.sha256)
-            .map_err(|e| failure_detail("archive", "digest_mismatch", archive_detail(e), 65))?;
-        archive::extract_tar_gz(&archive_path, &staging).map_err(|error| {
-            failure_detail("archive", "extract_failed", archive_detail(error), 65)
-        })?;
-        let binary = find_file(&staging, binary_name).ok_or_else(|| {
-            failure_detail(
-                "archive",
-                "binary_missing",
-                MessageDetail::message(
-                    "journal.cli.install.archive.binary",
-                    [("binary_name", &binary_name)],
-                ),
-                65,
-            )
-        })?;
-        let final_binary = staging.join(binary_name);
-        if binary != final_binary {
-            fs::rename(&binary, &final_binary)
-                .map_err(|error| failure("io", "binary_move_failed", error, 74))?;
-        }
-        archive::make_executable(&final_binary)
-            .map_err(|error| failure("io", "chmod_failed", error, 74))?;
-        archive::clear_macos_quarantine(&staging)
-            .map_err(|error| failure("io", "quarantine_clear_failed", error, 74))?;
-        let pin_identity = pins::parakeet_backend_identity(&key, backend).unwrap();
-        let manifest_value = manifest::build_manifest(
-            "parakeet",
-            "parakeet-server",
-            status_value.target_fingerprint_sha256.as_deref().unwrap(),
-            json!({"pin_identity": pin_identity}),
-            manifest::runtime_inventory(&staging, &[filename.to_owned()])
-                .map_err(|error| failure("io", "manifest_inventory_failed", error, 74))?,
-            None,
-            status_value.attempt_id.as_deref(),
-        )
-        .map_err(|error| failure("io", "manifest_build_failed", error, 74))?;
-        manifest::write_manifest(&manifest::artifact_manifest_path(&staging), &manifest_value)
-            .map_err(|error| failure("io", "manifest_write_failed", error, 74))?;
-        publish_staged_tree(&staging, &install_dir)
-            .map_err(|error| failure_detail("io", "publish_failed", io_detail(error), 74))?;
-        completed_archives.push(archive_path);
-        binaries.push(json!({"backend": backend, "binary_path": install_dir.join(binary_name)}));
-    }
-    let model_path = install_parakeet_model(journal, status_value, completed_bytes, total_bytes)?;
-    for archive in completed_archives {
-        let _ = fs::remove_file(archive);
-    }
-    Ok(json!({"artifact_key": key, "binaries": binaries, "model_path": model_path}))
+    // The helper executable and `libparakeet.so` ship with the journal; install
+    // only the pinned speech model and leave any prior `cache/providers/parakeet/bin/`
+    // directory untouched for clean rollback.
+    let model_path = install_parakeet_model(journal, status_value, 0, total_bytes)?;
+    Ok(json!({"artifact_key": key, "binaries": [], "model_path": model_path}))
 }
 
 fn install_parakeet_model(

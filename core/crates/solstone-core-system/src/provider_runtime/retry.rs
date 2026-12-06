@@ -5,9 +5,37 @@
 
 use super::events::{ProviderRuntimeEvent, ProviderRuntimeEventSink};
 use super::model::{
-    PROVIDER_CLEANUP_RETRY_SCHEDULE_SECONDS, PROVIDER_RETRY_SCHEDULE_SECONDS, ProviderRuntimeNow,
-    ProviderRuntimeState, RuntimePhase,
+    PROVIDER_CLEANUP_RETRY_SCHEDULE_SECONDS, PROVIDER_RETRY_SCHEDULE_SECONDS, ProviderName,
+    ProviderRuntimeNow, ProviderRuntimeState, RuntimePhase,
 };
+use super::seams::reset_retry;
+
+/// Minimum continuous healthy uptime in `{Ready, ReadyProofUnavailable}` before
+/// an unexpected Parakeet exit clears its accumulated launch retry attempts.
+pub const HEALTHY_UPTIME_RETRY_RESET_SECONDS: f64 = 300.0;
+
+/// Clear accumulated retry attempts for `ProviderName::Parakeet` when the
+/// exited process had stayed live for at least `HEALTHY_UPTIME_RETRY_RESET_SECONDS`.
+///
+/// Must be called strictly *after* `fence_matches` succeeds and `state.generation`
+/// advances inside `observe_process_exit`, never while a child is still `Ready`.
+pub fn reset_retry_if_healthy_uptime(
+    state: &mut ProviderRuntimeState,
+    now: ProviderRuntimeNow,
+) -> bool {
+    let since = state.ready_since_monotonic.take();
+    if state.provider != ProviderName::Parakeet {
+        return false;
+    }
+    let Some(since) = since else {
+        return false;
+    };
+    if now.monotonic_seconds - since >= HEALTHY_UPTIME_RETRY_RESET_SECONDS {
+        reset_retry(state);
+        return true;
+    }
+    false
+}
 
 pub fn schedule_launch_retry(
     state: &mut ProviderRuntimeState,

@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 use serde_json::{Map, Value, json};
 use solstone_core_journal_config::JournalConfigRead;
 use solstone_core_journal_io::LockOptions;
-use solstone_core_observe_audio::{AudioError, SAMPLE_RATE, audio_to_wav_bytes, decode_f32_mono};
+use solstone_core_observe_audio::{AudioError, SAMPLE_RATE, decode_f32_mono};
 use solstone_core_processing_record::{read_processing_record_header, record_attempts};
 use solstone_core_segment::output_attempt::{InputObservation, OutputClaims};
 use solstone_core_speaker_id::writer::WriteResponse;
@@ -987,11 +987,21 @@ pub(crate) fn process_one_with_in(
     let reduced_seconds = reduction.as_ref().map(|mapping| mapping.reduced_duration_s);
 
     let mut asr_at = None;
+    let mut parakeet_connection: Option<parakeet_cpp::ParakeetConnection> = None;
     let dispatch = |samples: &[f32]| {
         asr_at.get_or_insert_with(Instant::now);
         #[cfg(all(feature = "embedded", unix))]
         if let Some(runtime) = embedded.filter(|_| backend != "confidential") {
             return runtime.transcribe(samples);
+        }
+        if uses_parakeet_cpp(&backend) {
+            return dispatch_parakeet_cpp_with_connection(
+                config,
+                journal_path,
+                &backend,
+                samples,
+                &mut parakeet_connection,
+            );
         }
         dispatch_backend(
             locale,
@@ -1479,6 +1489,25 @@ where
     ))
 }
 
+fn dispatch_parakeet_cpp_with_connection(
+    config: &JournalConfigRead,
+    journal_path: &Path,
+    backend: &str,
+    statement_audio: &[f32],
+    connection: &mut Option<parakeet_cpp::ParakeetConnection>,
+) -> Result<(parakeet_cpp::TranscriptionResponse, parakeet_cpp::ModelInfo), TranscribeError> {
+    dispatch_after_egress_gate(config, backend, || {
+        let transcription = parakeet_cpp::transcribe_pcm_with_connection(
+            journal_path,
+            connection,
+            statement_audio,
+        )?;
+        let model_info =
+            parakeet_cpp::get_model_info(journal_path, parakeet_cpp_device(config).as_deref())?;
+        Ok((transcription, model_info))
+    })
+}
+
 pub(crate) fn dispatch_backend(
     locale: &str,
     config: &JournalConfigRead,
@@ -1489,19 +1518,14 @@ pub(crate) fn dispatch_backend(
     #[cfg(all(feature = "embedded", unix))] embedded: Option<&crate::embedded::EmbeddedContext<'_>>,
 ) -> Result<(parakeet_cpp::TranscriptionResponse, parakeet_cpp::ModelInfo), TranscribeError> {
     if uses_parakeet_cpp(backend) {
-        return dispatch_after_egress_gate(config, backend, || {
-            let wav = audio_to_wav_bytes(statement_audio, SAMPLE_RATE).map_err(|error| {
-                TranscribeError::ParakeetCppFailure {
-                    reason: "wav_encode_failed".to_owned(),
-                    detail: (&error).into(),
-                }
-            })?;
-            let server = parakeet_cpp::connect(journal_path)?;
-            let transcription = parakeet_cpp::transcribe(&server, &wav)?;
-            let model_info =
-                parakeet_cpp::get_model_info(journal_path, parakeet_cpp_device(config).as_deref())?;
-            Ok((transcription, model_info))
-        });
+        let mut connection = None;
+        return dispatch_parakeet_cpp_with_connection(
+            config,
+            journal_path,
+            backend,
+            statement_audio,
+            &mut connection,
+        );
     }
     {
         #[cfg(target_os = "macos")]

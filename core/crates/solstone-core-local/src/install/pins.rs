@@ -1361,6 +1361,72 @@ pub fn pins_json() -> Value {
     json!({"llama_server_pins": LLAMA_SERVER_PINS.iter().map(|p| json!({"artifact_key":p.0,"release_tag":p.1,"filename":p.2,"sha256":p.3,"binary_name":p.4})).collect::<Vec<_>>(), "cuda_server_pin":{"cuda_version":13,"embedded_arch_set":["sm_86","sm_89","sm_120a","sm_121a"],"binary_name":"llama-server","device_flag_value":"CUDA0","visible_devices_env":"CUDA_VISIBLE_DEVICES","shared_wanted_files":CUDA_SHARED_WANTED_FILES,"cpu_wanted_files_by_arch":{"amd64":CUDA_AMD64_WANTED_FILES,"arm64":CUDA_ARM64_WANTED_FILES},"artifacts":CUDA_ARTIFACTS.iter().map(|p| cuda_identity(p.0).unwrap()).collect::<Vec<_>>()}})
 }
 
+pub const PARAKEET_SERVE_HELPER_NAME: &str = "solstone-core-parakeet-serve";
+pub const PARAKEET_LIB_DIR_NAME: &str = "solstone-parakeet";
+
+/// Resolve the install `bin/` directory that holds sibling bundled helpers.
+pub fn parakeet_bundled_bin_dir(override_bin_dir: Option<&Path>) -> Option<PathBuf> {
+    if let Some(dir) = override_bin_dir {
+        return Some(dir.to_path_buf());
+    }
+    #[cfg(any(debug_assertions, test))]
+    if let Some(dir) = std::env::var_os("SOLSTONE_PARAKEET_HELPER_BIN_DIR")
+        && !dir.is_empty()
+    {
+        return Some(PathBuf::from(dir));
+    }
+    std::env::current_exe()
+        .ok()?
+        .parent()
+        .map(Path::to_path_buf)
+}
+
+/// Resolve `<bin_dir>/solstone-core-parakeet-serve`.
+pub fn parakeet_bundled_helper_path(bin_dir: &Path) -> PathBuf {
+    bin_dir.join(PARAKEET_SERVE_HELPER_NAME)
+}
+
+/// Resolve `<bin_dir>/../lib/solstone-parakeet/<backend>/libparakeet.{so,dylib}`
+/// (honoring `SOLSTONE_PARAKEET_LIB` only in debug/test builds to match the helper).
+pub fn parakeet_bundled_library_path(bin_dir: &Path, backend: &str) -> PathBuf {
+    #[cfg(any(debug_assertions, test))]
+    if let Some(override_lib) = std::env::var_os("SOLSTONE_PARAKEET_LIB")
+        && !override_lib.is_empty()
+    {
+        return PathBuf::from(override_lib);
+    }
+    let root = bin_dir.parent().unwrap_or(bin_dir);
+    let filename = if cfg!(target_os = "macos") {
+        "libparakeet.dylib"
+    } else {
+        "libparakeet.so"
+    };
+    root.join("lib")
+        .join(PARAKEET_LIB_DIR_NAME)
+        .join(backend)
+        .join(filename)
+}
+
+/// Parse a structured JSON error emitted on stdout by `solstone-core-parakeet-serve probe`.
+pub fn parse_parakeet_probe_error_stdout(stdout: &str) -> Option<(String, String)> {
+    let trimmed = stdout.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    let payload: Value = serde_json::from_str(trimmed).ok()?;
+    let object = payload.as_object()?;
+    if object.get("ok").and_then(Value::as_bool) != Some(false) {
+        return None;
+    }
+    let error_code = object.get("error_code").and_then(Value::as_str)?.to_owned();
+    let detail = object
+        .get("detail")
+        .and_then(Value::as_str)
+        .unwrap_or("")
+        .to_owned();
+    Some((error_code, detail))
+}
+
 /// Mirrors `paths()`, keyed the way Parakeet's own cache tree is laid out
 /// (`journal/cache/providers/parakeet/bin/<key>/<backend>/<release_tag>/parakeet-server`,
 /// `.../models/<repo>/<revision>/<filename>`), not Local's.

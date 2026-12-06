@@ -2931,16 +2931,7 @@ fn model_paths(context: &SetupContext<'_>) -> Vec<PathBuf> {
             "linux",
             std::env::consts::ARCH,
         )
-        .map_or_else(
-            |_| Vec::new(),
-            |artifacts| {
-                vec![
-                    artifacts.binary_cpu,
-                    artifacts.binary_vulkan,
-                    artifacts.model,
-                ]
-            },
-        );
+        .map_or_else(|_| Vec::new(), |artifacts| vec![artifacts.model]);
     }
     if cfg!(target_os = "macos") {
         return vec![

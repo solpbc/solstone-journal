@@ -1,12 +1,12 @@
 {
   "description": "Native install provider command, global. Preserve terminal syntax and supplied data.",
-  "context": "Native install provider command, global. Preserve terminal syntax and supplied data.",
+  "context": "Native install provider command, global. Explains that parakeet-cpp ships with the journal and only the speech model is downloaded on linux.",
   "bundles": [
     "journal-cli"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "9a976adf9f63a33ab57c728d4289b17689383f32baf35ce13e96692a18fed8ea",
+  "source_revision": "32bcb45eb1abbf2a1290da167423b23a7287b7e546a98c2e760112c2369fcc5b",
   "max_length": 657,
   "risk": "consent",
   "auto_merge": false,
@@ -27,22 +27,12 @@
     {
       "name": "literal_3",
       "kind": "accepted-input",
-      "value": "parakeet.cpp"
+      "value": "parakeet-cpp"
     },
     {
       "name": "literal_4",
       "kind": "accepted-input",
-      "value": "parakeet-cpp"
-    },
-    {
-      "name": "literal_5",
-      "kind": "accepted-input",
       "value": "CC-BY-4.0"
-    },
-    {
-      "name": "literal_6",
-      "kind": "accepted-input",
-      "value": "MIT"
     }
   ]
 }

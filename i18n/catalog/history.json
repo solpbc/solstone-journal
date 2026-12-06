@@ -164103,12 +164103,45 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c",
+      "namespace": "journal.window.settings.visible.text.parakeet.cpp.fetches.speech",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "slot1",
+          "kind": "accepted-input",
+          "value": "parakeet-cpp"
+        },
+        {
+          "name": "slot2",
+          "kind": "accepted-input",
+          "value": "CC-BY-4.0"
+        },
+        {
+          "name": "slot3",
+          "kind": "accepted-input",
+          "value": "updates.solstone.app"
+        },
+        {
+          "name": "slot4",
+          "kind": "accepted-input",
+          "value": "THIRD_PARTY_NOTICES.md"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e666574636865732e74776f2e6172746966616374732e696e746f",
       "namespace": "journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [

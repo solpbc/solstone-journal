@@ -13,7 +13,8 @@ use crate::backend::confidential::{hosted_transcribe_transport_error, send_multi
 #[cfg(unix)]
 use crate::backend::parakeet_coreml::{get_model_info_with_helper, transcribe_with_helper};
 use crate::backend::parakeet_cpp::{
-    HealthState, ParakeetServer, connect, probe_health, transcribe_transport_with_timeout,
+    HealthState, ParakeetConnection, ParakeetServer, connect, connect_ipc, probe_health,
+    transcribe_pcm_transport_with_connection, transcribe_transport_with_timeout,
 };
 use crate::speakers::{SpeakersAnalyzeBudget, invoke_speakers_analyze_helper};
 
@@ -103,6 +104,71 @@ pub enum ParakeetTranscribe {
     Failed {
         reason: String,
     },
+}
+
+#[doc(hidden)]
+pub fn parakeet_connect_ipc(journal_path: &Path) -> ParakeetConnect {
+    match connect_ipc(journal_path) {
+        Ok(_) => ParakeetConnect::Ready,
+        Err(TranscribeError::ParakeetCppDeferred { reason, .. }) => {
+            ParakeetConnect::Deferred { reason }
+        }
+        Err(error) => panic!("unexpected parakeet IPC connect outcome: {error}"),
+    }
+}
+
+#[doc(hidden)]
+pub struct ParakeetIpcSession {
+    slot: Option<ParakeetConnection>,
+}
+
+impl ParakeetIpcSession {
+    #[doc(hidden)]
+    pub fn new() -> Self {
+        Self { slot: None }
+    }
+
+    #[doc(hidden)]
+    pub fn transcribe_pcm(
+        &mut self,
+        journal_path: &Path,
+        samples: &[f32],
+        timeout: Duration,
+    ) -> ParakeetTranscribe {
+        match transcribe_pcm_transport_with_connection(
+            journal_path,
+            &mut self.slot,
+            samples,
+            timeout,
+        ) {
+            Ok(response) => ParakeetTranscribe::Ok {
+                words: response
+                    .words
+                    .into_iter()
+                    .map(|word| ParakeetWord {
+                        word: word.word,
+                        start: word.start,
+                        end: word.end,
+                        probability: word.probability,
+                    })
+                    .collect(),
+                text: response.text,
+            },
+            Err(TranscribeError::ParakeetCppDeferred { reason, .. }) => {
+                ParakeetTranscribe::Deferred { reason }
+            }
+            Err(TranscribeError::ParakeetCppFailure { reason, .. }) => {
+                ParakeetTranscribe::Failed { reason }
+            }
+            Err(error) => panic!("unexpected parakeet IPC transcribe outcome: {error}"),
+        }
+    }
+}
+
+impl Default for ParakeetIpcSession {
+    fn default() -> Self {
+        Self::new()
+    }
 }
 
 #[doc(hidden)]

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Supervised parakeet.cpp service client.
+//! Supervised parakeet.cpp service client over owner-scoped framed IPC.
 
 use std::fs;
 use std::io::{self, Read};
@@ -9,12 +9,21 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use serde_json::Value;
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+use solstone_core_parakeet_wire::{
+    FrameError, HealthStatus, NormalizedTranscript, NormalizedWord, merge_chunk_words,
+    plan_pcm_chunks,
+    transport::{ClientError, ParakeetClient, connect_journal},
+};
 use ureq::unversioned::multipart::{Form, Part};
 
 use crate::TranscribeError;
 
+#[allow(dead_code)]
 const HOST: &str = "127.0.0.1";
+#[allow(dead_code)]
 const SERVICE_NAME: &str = "parakeet-cpp";
+#[allow(dead_code)]
 const PORT_FILE: &str = "parakeet-cpp.port";
 const PLACEMENT_FILE: &str = "parakeet-cpp.placement";
 const MODEL_FILENAME: &str = "tdt-0.6b-v3-q8_0.gguf";
@@ -23,7 +32,349 @@ const DEFAULT_DEVICE: &str = "auto";
 const HEALTH_TIMEOUT: Duration = Duration::from_secs(1);
 const TRANSCRIBE_TIMEOUT: Duration = Duration::from_secs(300);
 
-/// A ready supervised parakeet.cpp service.
+/// Reusable single-recording IPC connection to `solstone-core-parakeet-serve`.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub(crate) struct ParakeetConnection {
+    runtime: tokio::runtime::Runtime,
+    client: ParakeetClient,
+    next_request_id: u64,
+    requests_sent: u64,
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+pub(crate) struct ParakeetConnection;
+
+/// Connect to the journal's Parakeet helper over owner-scoped framed IPC and
+/// require `HealthStatus::Ready`. Retryable failures use `reason = "server_not_ready"`
+/// so `solstone_core_processing_record::predicate::is_failure_exhausted` keeps
+/// deferrals exhaustion-exempt.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub(crate) fn connect_ipc(journal_path: &Path) -> Result<ParakeetConnection, TranscribeError> {
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_io()
+        .enable_time()
+        .build()
+        .map_err(|error| failure("local_protocol_error", error.to_string()))?;
+    let client = runtime
+        .block_on(async {
+            let mut client = connect_journal(journal_path, HEALTH_TIMEOUT).await?;
+            let health = client.health(HEALTH_TIMEOUT).await?;
+            if health.status != HealthStatus::Ready {
+                return Err(ClientError::Remote(
+                    solstone_core_parakeet_wire::ErrorResponse::new(
+                        None,
+                        solstone_core_parakeet_wire::ErrorCode::NotReady,
+                        "parakeet helper is still loading",
+                    ),
+                ));
+            }
+            Ok(client.with_limits(
+                health.max_audio_seconds,
+                health.max_request_bytes,
+                health.max_output_bytes,
+            ))
+        })
+        .map_err(map_client_error)?;
+    Ok(ParakeetConnection {
+        runtime,
+        client,
+        next_request_id: 1,
+        requests_sent: 0,
+    })
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+pub(crate) fn connect_ipc(_journal_path: &Path) -> Result<ParakeetConnection, TranscribeError> {
+    require_supported_platform()?;
+    Err(failure(
+        "unsupported_platform",
+        "parakeet helper IPC is unsupported on this platform",
+    ))
+}
+
+/// Transcribe raw 16 kHz mono PCM samples using a lazily opened, reused
+/// per-recording IPC connection (`slot`).
+pub(crate) fn transcribe_pcm_with_connection(
+    journal_path: &Path,
+    slot: &mut Option<ParakeetConnection>,
+    samples: &[f32],
+) -> Result<TranscriptionResponse, TranscribeError> {
+    require_supported_platform()?;
+    transcribe_pcm_transport_with_connection(journal_path, slot, samples, TRANSCRIBE_TIMEOUT)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+pub(crate) fn transcribe_pcm_transport_with_connection(
+    journal_path: &Path,
+    slot: &mut Option<ParakeetConnection>,
+    samples: &[f32],
+    timeout: Duration,
+) -> Result<TranscriptionResponse, TranscribeError> {
+    if samples.is_empty() {
+        return Ok(TranscriptionResponse {
+            words: Vec::new(),
+            text: String::new(),
+        });
+    }
+    let chunks = plan_pcm_chunks(samples.len());
+    if chunks.len() == 1 {
+        let chunk = chunks[0];
+        let transcript = send_chunk_with_reconnect(
+            journal_path,
+            slot,
+            &samples[chunk.slice_start..chunk.slice_end],
+            timeout,
+        )?;
+        return convert_normalized_transcript(transcript);
+    }
+    let mut chunk_results = Vec::with_capacity(chunks.len());
+    for chunk in chunks {
+        let transcript = send_chunk_with_reconnect(
+            journal_path,
+            slot,
+            &samples[chunk.slice_start..chunk.slice_end],
+            timeout,
+        )?;
+        let validated = validate_normalized_transcript(transcript)?;
+        chunk_results.push((chunk, validated.words));
+    }
+    let (text, words) = merge_chunk_words(samples.len(), &chunk_results);
+    let duration = samples.len() as f64 / f64::from(solstone_core_parakeet_wire::SAMPLE_RATE);
+    convert_normalized_transcript(NormalizedTranscript {
+        text,
+        frame_sec: 0.08,
+        duration,
+        words,
+    })
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+pub(crate) fn transcribe_pcm_transport_with_connection(
+    _journal_path: &Path,
+    _slot: &mut Option<ParakeetConnection>,
+    _samples: &[f32],
+    _timeout: Duration,
+) -> Result<TranscriptionResponse, TranscribeError> {
+    Err(failure(
+        "unsupported_platform",
+        "parakeet helper IPC is unsupported on this platform",
+    ))
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn send_chunk_with_reconnect(
+    journal_path: &Path,
+    slot: &mut Option<ParakeetConnection>,
+    samples: &[f32],
+    timeout: Duration,
+) -> Result<NormalizedTranscript, TranscribeError> {
+    if slot.is_none() {
+        *slot = Some(connect_ipc(journal_path)?);
+    }
+    let was_used = slot
+        .as_ref()
+        .is_some_and(|connection| connection.requests_sent > 0);
+    match send_single_chunk(slot.as_mut().expect("connection opened"), samples, timeout) {
+        Ok(transcript) => Ok(transcript),
+        Err(error) => {
+            let can_reconnect = was_used && is_clean_disconnect(&error);
+            if should_drop_connection(&error) {
+                *slot = None;
+            }
+            if !can_reconnect {
+                return Err(map_client_error(error));
+            }
+            *slot = Some(connect_ipc(journal_path)?);
+            match send_single_chunk(slot.as_mut().expect("reconnected"), samples, timeout) {
+                Ok(transcript) => Ok(transcript),
+                Err(retry_error) => {
+                    if should_drop_connection(&retry_error) {
+                        *slot = None;
+                    }
+                    Err(map_client_error(retry_error))
+                }
+            }
+        }
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn send_single_chunk(
+    connection: &mut ParakeetConnection,
+    samples: &[f32],
+    timeout: Duration,
+) -> Result<NormalizedTranscript, ClientError> {
+    let request_id = connection.next_request_id;
+    connection.next_request_id = connection.next_request_id.saturating_add(1);
+    let (_meta, transcript) = connection.runtime.block_on(
+        connection
+            .client
+            .transcribe_pcm(request_id, samples, timeout),
+    )?;
+    connection.requests_sent = connection.requests_sent.saturating_add(1);
+    Ok(transcript)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn is_clean_disconnect(error: &ClientError) -> bool {
+    let kind = match error {
+        ClientError::Io(io_err) | ClientError::Frame(FrameError::Io(io_err)) => io_err.kind(),
+        _ => return false,
+    };
+    matches!(
+        kind,
+        io::ErrorKind::UnexpectedEof | io::ErrorKind::ConnectionReset | io::ErrorKind::BrokenPipe
+    )
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn should_drop_connection(error: &ClientError) -> bool {
+    matches!(
+        error,
+        ClientError::Io(_)
+            | ClientError::Frame(_)
+            | ClientError::UnexpectedResponse(_)
+            | ClientError::PeerAuth
+    )
+}
+
+/// Validate a decoded wire transcript without ever placing transcript text in error details.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn validate_normalized_transcript(
+    transcript: NormalizedTranscript,
+) -> Result<NormalizedTranscript, TranscribeError> {
+    if !transcript.frame_sec.is_finite()
+        || transcript.frame_sec < 0.0
+        || !transcript.duration.is_finite()
+        || transcript.duration < 0.0
+    {
+        return Err(failure(
+            "contract_violation",
+            crate::TranscribeDetail::message(
+                "journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value",
+                [],
+            ),
+        ));
+    }
+    let text = transcript.text.trim().to_owned();
+    if transcript.words.is_empty() {
+        if text.is_empty() {
+            return Ok(NormalizedTranscript {
+                text,
+                frame_sec: transcript.frame_sec,
+                duration: transcript.duration,
+                words: Vec::new(),
+            });
+        }
+        return Err(failure(
+            "contract_violation",
+            crate::TranscribeDetail::message(
+                "journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings",
+                [],
+            ),
+        ));
+    }
+    let mut cleaned = Vec::with_capacity(transcript.words.len());
+    for word in transcript.words {
+        let token = word.word.trim();
+        if token.is_empty() {
+            return Err(failure(
+                "contract_violation",
+                crate::TranscribeDetail::message(
+                    "journal.cli.transcribe.error.cpp.word.timing.text.was.blank",
+                    [],
+                ),
+            ));
+        }
+        if !word.start.is_finite()
+            || !word.end.is_finite()
+            || word.start < 0.0
+            || word.end < word.start
+            || !word.conf.is_none_or(f64::is_finite)
+        {
+            return Err(failure(
+                "contract_violation",
+                crate::TranscribeDetail::message(
+                    "journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value",
+                    [],
+                ),
+            ));
+        }
+        cleaned.push(NormalizedWord {
+            word: token.to_owned(),
+            start: word.start,
+            end: word.end,
+            conf: word.conf,
+        });
+    }
+    Ok(NormalizedTranscript {
+        text,
+        frame_sec: transcript.frame_sec,
+        duration: transcript.duration,
+        words: cleaned,
+    })
+}
+
+/// Validate and convert wire words to `TranscriptionWord`, prepending the single
+/// leading space expected by `stage.rs` (`w.word` is concatenated without separator).
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn convert_normalized_transcript(
+    transcript: NormalizedTranscript,
+) -> Result<TranscriptionResponse, TranscribeError> {
+    let validated = validate_normalized_transcript(transcript)?;
+    let words = validated
+        .words
+        .into_iter()
+        .map(|w| TranscriptionWord {
+            word: format!(" {}", w.word),
+            start: w.start,
+            end: w.end,
+            probability: w.conf,
+        })
+        .collect();
+    Ok(TranscriptionResponse {
+        words,
+        text: validated.text,
+    })
+}
+
+/// Map `ClientError` to exhaustion-exempt `ParakeetCppDeferred` (`"server_not_ready"`,
+/// exit `69`) or hard `ParakeetCppFailure` (exit `1`), leaking zero transcript text.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn map_client_error(error: ClientError) -> TranscribeError {
+    if error.is_retryable() {
+        return deferred(
+            "server_not_ready",
+            crate::TranscribeDetail::message(
+                "journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet",
+                [],
+            ),
+        );
+    }
+    let reason = match &error {
+        ClientError::InvalidPayload => "invalid_json",
+        ClientError::DigestMismatch => "contract_violation",
+        ClientError::PeerAuth => "peer_auth_failed",
+        ClientError::UnsupportedPlatform => "unsupported_platform",
+        ClientError::Remote(err) => match err.code {
+            solstone_core_parakeet_wire::ErrorCode::BadRequest => "bad_request",
+            solstone_core_parakeet_wire::ErrorCode::TooLarge => "request_too_large",
+            solstone_core_parakeet_wire::ErrorCode::AudioTooLong => "audio_too_long",
+            solstone_core_parakeet_wire::ErrorCode::OutputTooLarge => "output_too_large",
+            solstone_core_parakeet_wire::ErrorCode::InferenceError => "inference_error",
+            solstone_core_parakeet_wire::ErrorCode::Busy
+            | solstone_core_parakeet_wire::ErrorCode::NotReady
+            | solstone_core_parakeet_wire::ErrorCode::DeadlineExceeded => "server_not_ready",
+        },
+        ClientError::UnexpectedResponse(_) | ClientError::Frame(_) | ClientError::Io(_) => {
+            "local_protocol_error"
+        }
+    };
+    failure(reason, format!("parakeet helper error ({reason})"))
+}
+
+/// Legacy HTTP loopback record retained until cleanup wave.
+#[allow(dead_code)]
 #[derive(Clone, PartialEq, Eq)]
 pub(crate) struct ParakeetServer {
     pub(crate) port: u16,
@@ -42,6 +393,7 @@ impl std::fmt::Debug for ParakeetServer {
 }
 
 /// The health outcome needed by connection setup.
+#[allow(dead_code)]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum HealthState {
     Ready,
@@ -93,7 +445,8 @@ pub(crate) struct ModelInfo {
     pub(crate) compute_type: String,
 }
 
-/// Read the supervisor-published parakeet.cpp port.
+/// Read the supervisor-published parakeet.cpp port (legacy HTTP; kept until cleanup).
+#[allow(dead_code)]
 pub(crate) fn read_port(journal_path: &Path) -> Option<u16> {
     fs::read_to_string(health_path(journal_path, PORT_FILE))
         .ok()
@@ -112,7 +465,8 @@ pub(crate) fn read_placement(journal_path: &Path) -> Option<&'static str> {
     }
 }
 
-/// Probe the health endpoint. Any response other than 200 is not ready.
+/// Probe the legacy HTTP health endpoint. Retained until cleanup wave.
+#[allow(dead_code)]
 pub(crate) fn probe_health(base_url: &str, timeout: Duration) -> HealthState {
     let agent = agent(timeout);
     let response = agent.get(&format!("{base_url}/health")).call();
@@ -122,7 +476,8 @@ pub(crate) fn probe_health(base_url: &str, timeout: Duration) -> HealthState {
     }
 }
 
-/// Connect to the service only after the supervisor has published a ready port.
+/// Connect to the legacy HTTP service. Retained until cleanup wave.
+#[allow(dead_code)]
 pub(crate) fn connect(journal_path: &Path) -> Result<ParakeetServer, TranscribeError> {
     let Some(port) = read_port(journal_path) else {
         return Err(deferred(
@@ -162,7 +517,8 @@ pub(crate) fn connect(journal_path: &Path) -> Result<ParakeetServer, TranscribeE
     })
 }
 
-/// Submit a WAV payload to parakeet.cpp's OpenAI-compatible endpoint.
+/// Submit a WAV payload to legacy HTTP endpoint. Retained until cleanup wave.
+#[allow(dead_code)]
 pub(crate) fn transcribe(
     server: &ParakeetServer,
     wav_bytes: &[u8],
@@ -186,6 +542,7 @@ pub(crate) fn get_model_info(
     })
 }
 
+#[allow(dead_code)]
 pub(crate) fn transcribe_with_timeout(
     server: &ParakeetServer,
     wav_bytes: &[u8],
@@ -195,6 +552,7 @@ pub(crate) fn transcribe_with_timeout(
     transcribe_transport_with_timeout(server, wav_bytes, timeout)
 }
 
+#[allow(dead_code)]
 pub(crate) fn transcribe_transport_with_timeout(
     server: &ParakeetServer,
     wav_bytes: &[u8],
@@ -230,6 +588,7 @@ pub(crate) fn transcribe_transport_with_timeout(
     parse_transcription_response(&text)
 }
 
+#[allow(dead_code)]
 fn parse_transcription_response(text: &str) -> Result<TranscriptionResponse, TranscribeError> {
     parse_verbose_json(text).map_err(|error| match error {
         WordContractError::InvalidJson(error) => failure(
@@ -415,6 +774,7 @@ fn require_supported_platform() -> Result<(), TranscribeError> {
         })
 }
 
+#[allow(dead_code)]
 fn probe_health_with_headers(
     base_url: &str,
     timeout: Duration,
@@ -428,6 +788,7 @@ fn probe_health_with_headers(
     }
 }
 
+#[allow(dead_code)]
 fn with_auth_get_headers(
     request: ureq::RequestBuilder<ureq::typestate::WithoutBody>,
     auth_headers: Option<&(String, String)>,
@@ -440,6 +801,7 @@ fn with_auth_get_headers(
         .header("X-Solstone-Nonce", nonce)
 }
 
+#[allow(dead_code)]
 fn with_auth_post_headers(
     request: ureq::RequestBuilder<ureq::typestate::WithBody>,
     auth_headers: Option<&(String, String)>,
@@ -471,10 +833,12 @@ fn health_path(journal_path: &Path, name: &str) -> PathBuf {
     journal_path.join("health").join(name)
 }
 
+#[allow(dead_code)]
 fn base_url(port: u16) -> String {
     format!("http://{HOST}:{port}")
 }
 
+#[allow(dead_code)]
 fn agent(timeout: Duration) -> ureq::Agent {
     let config = ureq::Agent::config_builder()
         .http_status_as_error(false)
@@ -486,6 +850,7 @@ fn agent(timeout: Duration) -> ureq::Agent {
     ureq::Agent::new_with_config(config)
 }
 
+#[allow(dead_code)]
 fn map_ureq_error(error: ureq::Error) -> TranscribeError {
     match error {
         ureq::Error::Timeout(_) => deferred(
@@ -521,10 +886,12 @@ fn map_ureq_error(error: ureq::Error) -> TranscribeError {
     }
 }
 
+#[allow(dead_code)]
 fn map_response_read_error(error: io::Error) -> TranscribeError {
     map_io_error(error)
 }
 
+#[allow(dead_code)]
 fn map_io_error(error: io::Error) -> TranscribeError {
     use io::ErrorKind;
 
@@ -797,5 +1164,168 @@ mod tests {
 
         assert_eq!(read_port(temporary.path()), Some(4321));
         assert_eq!(read_placement(temporary.path()), None);
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[test]
+    fn wire_validation_prepends_leading_space_and_rejects_bad_contracts_without_leaking_text() {
+        use solstone_core_parakeet_wire::{NormalizedTranscript, NormalizedWord};
+
+        let ok = super::convert_normalized_transcript(NormalizedTranscript {
+            text: "Hello world".to_owned(),
+            frame_sec: 0.08,
+            duration: 1.0,
+            words: vec![
+                NormalizedWord {
+                    word: "Hello".to_owned(),
+                    start: 0.0,
+                    end: 0.4,
+                    conf: Some(0.9),
+                },
+                NormalizedWord {
+                    word: "world".to_owned(),
+                    start: 0.5,
+                    end: 0.9,
+                    conf: None,
+                },
+            ],
+        })
+        .expect("valid transcript");
+        assert_eq!(ok.words[0].word, " Hello");
+        assert_eq!(ok.words[0].probability, Some(0.9));
+        assert_eq!(ok.words[1].word, " world");
+        assert_eq!(ok.words[1].probability, None);
+
+        let empty = super::convert_normalized_transcript(NormalizedTranscript {
+            text: "   ".to_owned(),
+            frame_sec: 0.08,
+            duration: 0.0,
+            words: Vec::new(),
+        })
+        .expect("empty transcript");
+        assert!(empty.words.is_empty());
+        assert_eq!(empty.text, "");
+
+        let secret = "PRIVATE_OWNER_SECRET_PHRASE";
+        for bad in [
+            NormalizedTranscript {
+                text: secret.to_owned(),
+                frame_sec: 0.08,
+                duration: 1.0,
+                words: Vec::new(),
+            },
+            NormalizedTranscript {
+                text: secret.to_owned(),
+                frame_sec: 0.08,
+                duration: 1.0,
+                words: vec![NormalizedWord {
+                    word: "   ".to_owned(),
+                    start: 0.0,
+                    end: 0.1,
+                    conf: None,
+                }],
+            },
+            NormalizedTranscript {
+                text: secret.to_owned(),
+                frame_sec: 0.08,
+                duration: 1.0,
+                words: vec![NormalizedWord {
+                    word: secret.to_owned(),
+                    start: -0.1,
+                    end: 0.5,
+                    conf: None,
+                }],
+            },
+            NormalizedTranscript {
+                text: secret.to_owned(),
+                frame_sec: 0.08,
+                duration: 1.0,
+                words: vec![NormalizedWord {
+                    word: secret.to_owned(),
+                    start: 0.6,
+                    end: 0.5,
+                    conf: None,
+                }],
+            },
+            NormalizedTranscript {
+                text: secret.to_owned(),
+                frame_sec: 0.08,
+                duration: 1.0,
+                words: vec![NormalizedWord {
+                    word: secret.to_owned(),
+                    start: f64::NAN,
+                    end: 0.5,
+                    conf: None,
+                }],
+            },
+            NormalizedTranscript {
+                text: secret.to_owned(),
+                frame_sec: 0.08,
+                duration: 1.0,
+                words: vec![NormalizedWord {
+                    word: secret.to_owned(),
+                    start: 0.0,
+                    end: 0.5,
+                    conf: Some(f64::INFINITY),
+                }],
+            },
+        ] {
+            let err = super::convert_normalized_transcript(bad).unwrap_err();
+            assert!(!err.to_string().contains(secret), "leaked speech text");
+            assert_failure_reason(err, "contract_violation");
+        }
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[test]
+    fn retryable_wire_errors_map_to_exhaustion_exempt_server_not_ready() {
+        use solstone_core_parakeet_wire::{ErrorCode, ErrorResponse, transport::ClientError};
+        use solstone_core_processing_record::predicate::is_failure_exhausted;
+
+        for err in [
+            ClientError::Io(std::io::Error::from(std::io::ErrorKind::NotFound)),
+            ClientError::Io(std::io::Error::from(std::io::ErrorKind::ConnectionRefused)),
+            ClientError::Io(std::io::Error::from(std::io::ErrorKind::TimedOut)),
+            ClientError::Remote(ErrorResponse::new(Some(1), ErrorCode::Busy, "busy")),
+            ClientError::Remote(ErrorResponse::new(Some(1), ErrorCode::NotReady, "loading")),
+            ClientError::Remote(ErrorResponse::new(
+                Some(1),
+                ErrorCode::DeadlineExceeded,
+                "deadline",
+            )),
+        ] {
+            let mapped = super::map_client_error(err);
+            assert_eq!(mapped.exit_code(), 69);
+            let TranscribeError::ParakeetCppDeferred { reason, .. } = mapped else {
+                panic!("expected ParakeetCppDeferred");
+            };
+            assert_eq!(reason, "server_not_ready");
+            assert!(
+                !is_failure_exhausted(&json!({
+                    "state": "failed",
+                    "handler": "transcribe",
+                    "attempts": 1000,
+                    "reason_code": reason,
+                })),
+                "transcribe deferral must stay exhaustion-exempt at attempts=1000"
+            );
+            assert!(
+                is_failure_exhausted(&json!({
+                    "state": "failed",
+                    "handler": "transcribe",
+                    "attempts": 1000,
+                    "reason_code": "inference_error",
+                })),
+                "positive control: hard inference_error exhausts retry bound"
+            );
+        }
+
+        let fatal = super::map_client_error(ClientError::Remote(ErrorResponse::new(
+            Some(1),
+            ErrorCode::InferenceError,
+            "PRIVATE_SECRET",
+        )));
+        assert!(!fatal.to_string().contains("PRIVATE_SECRET"));
+        assert_failure_reason(fatal, "inference_error");
     }
 }

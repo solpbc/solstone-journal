@@ -898,6 +898,20 @@ pub(crate) fn reconcile_providers(state: &mut SupervisorState) {
         in_flight.result = Some(result);
     }
     let mut parakeet_sink = SupervisorProviderSink(state.server.clone());
+    if let Some(exited) = state
+        .parakeet
+        .shared
+        .observe_exited_current_process(&state.parakeet.processes, Instant::now())
+    {
+        state.parakeet.coordinator.observe_process_exit(
+            now,
+            &mut state.parakeet.state,
+            &state.parakeet.processes,
+            &exited,
+            &mut state.parakeet.store,
+            &mut parakeet_sink,
+        );
+    }
     let mut parakeet_context = ReconcileContext {
         truth: &mut state.parakeet.truth,
         lifecycle: &mut state.parakeet.lifecycle,
@@ -957,61 +971,11 @@ fn local_ready_task(effect: LocalReadySideEffect) -> (Vec<String>, String) {
 /// capability at each installation-bound spawn through its bound runtime.
 /// The port/runtime record never becomes readable as a credential source.
 #[cfg(windows)]
-fn synchronize_parakeet_sense_credentials(state: &mut SupervisorState) -> bool {
-    // Shutdown reconciles provider cleanup while hosted apps are exiting.
-    // A credential revision at that point must not replace or restart Sense.
-    if state
-        .shutdown_started
-        .load(std::sync::atomic::Ordering::Acquire)
-    {
-        return true;
-    }
-    let Some((revision, credentials)) = state.parakeet.shared.sense_child_environment() else {
-        return true;
-    };
-    if revision == state.parakeet_sense_credentials_revision {
-        return true;
-    }
-
-    let sense = state
-        .app_processes
-        .iter_mut()
-        .find(|app| app.service == AppService::Sense)
-        .expect("app process inventory is complete");
-    if let Some(process) = sense.process.as_mut() {
-        if let Err(error) = process.terminate(Duration::from_secs(5)) {
-            log::warn!(
-                "supervisor: failed to replace Sense for Parakeet credential rotation: {error}"
-            );
-            return false;
-        }
-        process.cleanup();
-    }
-    sense.process = None;
-    sense.started_at = None;
-    sense.restart_at = Some(Instant::now());
-    sense.backoff = None;
-
-    state
-        .sense_child_environment
-        .environment
-        .remove(&std::ffi::OsString::from("SOLSTONE_PARAKEET_AUTH_TOKEN"));
-    state
-        .sense_child_environment
-        .environment
-        .remove(&std::ffi::OsString::from("SOLSTONE_PARAKEET_AUTH_NONCE"));
-    state
-        .sense_child_environment
-        .environment
-        .remove(&std::ffi::OsString::from("SOLSTONE_PARAKEET_AUTH_PORT"));
-    if let Some(credentials) = credentials {
-        state
-            .sense_child_environment
-            .environment
-            .extend(credentials);
-    }
-    state.parakeet_sense_credentials_revision = revision;
-    false
+fn synchronize_parakeet_sense_credentials(_state: &mut SupervisorState) -> bool {
+    // Parakeet now speaks over an owner-SID authenticated Callosum named pipe
+    // with zero loopback HTTP credentials, so Sense never restarts when Parakeet
+    // cycles. Legacy credential rotation helpers remain dormant until cleanup.
+    true
 }
 
 async fn drain_inbound(state: &mut SupervisorState) -> Option<SupervisorStopReason> {

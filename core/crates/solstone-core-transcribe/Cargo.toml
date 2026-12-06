@@ -86,3 +86,5 @@ solstone-core-journal.workspace = true
 
 [target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
 solstone-core-local-endpoint.workspace = true
+solstone-core-parakeet-wire.workspace = true
+tokio = { workspace = true, features = ["net", "rt", "time"] }

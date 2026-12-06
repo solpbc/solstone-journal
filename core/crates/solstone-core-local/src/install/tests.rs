@@ -1264,7 +1264,7 @@ fn fingerprint_parakeet_matches_host_support() {
             serde_json::from_str(ok["target_fingerprint_json"].as_str().unwrap()).unwrap();
         assert_eq!(target["provider"], "parakeet");
         assert_eq!(target["runtime"], "parakeet.cpp");
-        assert_eq!(target["binary_pins"].as_array().unwrap().len(), 2);
+        assert!(target.get("binary_pins").is_none());
         assert!(target["model_pin"].is_object());
     } else {
         let error = result.unwrap_err();
@@ -1460,21 +1460,24 @@ fn inspect_local_resolves_backend_and_exposes_supervisor_host_fields() {
 
 #[test]
 fn inspect_parakeet_isolates_each_corrupt_artifact_proof() {
-    for name in ["binary_cpu", "binary_vulkan", "model"] {
+    for (name, expected_reason) in [
+        ("binary_cpu", "bundled_helper_missing"),
+        ("binary_vulkan", "bundled_helper_missing"),
+        ("model", "sha256_mismatch"),
+    ] {
         let root = temp(&format!("inspect-parakeet-isolation-{name}"));
         let fixture = stage_ready_parakeet(&root, PARAKEET_TEST_KEY, true);
-        let corrupt = match name {
-            "binary_cpu" => fixture.cpu_path,
-            "binary_vulkan" => fixture.vulkan_path,
-            "model" => fixture.model_path,
+        match name {
+            "binary_cpu" => fs::remove_file(fixture.cpu_path).unwrap(),
+            "binary_vulkan" => fs::remove_file(fixture.vulkan_path).unwrap(),
+            "model" => fs::write(fixture.model_path, b"corrupt").unwrap(),
             _ => unreachable!(),
-        };
-        fs::write(corrupt, b"corrupt").unwrap();
+        }
 
         let result = inspect_parakeet(&root, PARAKEET_TEST_KEY);
         assert_eq!(result["status"], "missing-or-mismatched", "{name}");
         assert_eq!(
-            result["proof"][name]["reason_code"], "sha256_mismatch",
+            result["proof"][name]["reason_code"], expected_reason,
             "{name}"
         );
         for other in ["binary_cpu", "binary_vulkan", "model"] {
@@ -1491,14 +1494,11 @@ fn inspect_parakeet_distinguishes_missing_manifest_from_corrupt_artifact() {
     let missing_root = temp("inspect-parakeet-missing-manifest");
     let fixture = stage_ready_parakeet(&missing_root, PARAKEET_TEST_KEY, true);
     fs::remove_file(manifest::artifact_manifest_path(
-        fixture.cpu_path.parent().unwrap(),
+        fixture.model_path.parent().unwrap(),
     ))
     .unwrap();
     let missing = inspect_parakeet(&missing_root, PARAKEET_TEST_KEY);
-    assert_eq!(
-        missing["proof"]["binary_cpu"]["reason_code"],
-        "manifest_missing"
-    );
+    assert_eq!(missing["proof"]["model"]["reason_code"], "manifest_missing");
 
     let corrupt_root = temp("inspect-parakeet-corrupt-artifact");
     let fixture = stage_ready_parakeet(&corrupt_root, PARAKEET_TEST_KEY, true);
@@ -4217,15 +4217,14 @@ mod runtime_fetch_seam_tests {
     }
 
     #[test]
-    fn five_production_runtime_fetch_callers_are_accounted() {
+    fn four_production_runtime_fetch_callers_are_accounted() {
         let callers = [
-            "run_local_install engine (install.rs ~1299, llama-server-cuda or llama-server-vulkan)",
-            "install_model (~1689)",
-            "run_parakeet_install server loop (~1507, CPU and Vulkan)",
-            "install_parakeet_model (~1592)",
-            "Core ML row loop (coreml_install.rs ~189)",
+            "run_local_install engine (install.rs, llama-server-cuda or llama-server-vulkan)",
+            "install_model (install.rs)",
+            "install_parakeet_model (install.rs; helper binary and libparakeet.so ship bundled)",
+            "Core ML row loop (coreml_install.rs)",
         ];
-        assert_eq!(callers.len(), 5);
+        assert_eq!(callers.len(), 4);
     }
 
     #[test]

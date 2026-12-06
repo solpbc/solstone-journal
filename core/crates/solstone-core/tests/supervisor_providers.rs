@@ -36,16 +36,16 @@ impl TempJournal {
         let parakeet_artifact_key =
             pins::parakeet_artifact_key("linux", "x86_64").expect("fixture parakeet artifact key");
         let parakeet_paths = pins::parakeet_paths(&root, &parakeet_artifact_key);
-        let binary = PathBuf::from(
-            parakeet_paths["binary_path_cpu"]
-                .as_str()
-                .expect("cpu binary path"),
-        );
         let model = PathBuf::from(parakeet_paths["model_path"].as_str().expect("model path"));
-        fs::create_dir_all(binary.parent().expect("binary parent")).expect("binary directory");
-        symlink(fixture, &binary).expect("fixture parakeet binary");
         fs::create_dir_all(model.parent().expect("model parent")).expect("model directory");
         fs::write(model, b"test-ready").expect("fixture model");
+        let helper_bin = root.join(".fixture-install/bin");
+        let cpu_lib = root.join(".fixture-install/lib/solstone-parakeet/cpu/libparakeet.so");
+        fs::create_dir_all(&helper_bin).expect("helper bin dir");
+        fs::create_dir_all(cpu_lib.parent().expect("lib parent")).expect("helper lib dir");
+        symlink(fixture, helper_bin.join(pins::PARAKEET_SERVE_HELPER_NAME))
+            .expect("fixture parakeet helper");
+        fs::write(cpu_lib, b"fixture-cpu-lib").expect("fixture parakeet cpu lib");
         Self(root)
     }
 }
@@ -107,6 +107,10 @@ fn start(journal: &TempJournal, fixture: &str) -> SupervisorGuard {
         .env("SOLSTONE_SUPERVISOR_APP_FIXTURE", "1")
         .env("SOLSTONE_SUPERVISOR_APP_BINARY", fixture)
         .env("SOLSTONE_SUPERVISOR_PARAKEET_FIXTURE", "1")
+        .env(
+            "SOLSTONE_PARAKEET_HELPER_BIN_DIR",
+            journal.0.join(".fixture-install/bin"),
+        )
         .env("HOME", home)
         .stdin(Stdio::null())
         .stdout(Stdio::null())
@@ -185,8 +189,13 @@ fn supervisor_guard_reclaims_provider_tree_during_unwind() {
             .all(process_is_gone);
         let ports_free = providers
             .iter()
-            .all(|(_, port)| TcpListener::bind(("127.0.0.1", *port)).is_ok());
-        if pids_gone && ports_free {
+            .all(|(_, port)| *port == 0 || TcpListener::bind(("127.0.0.1", *port)).is_ok());
+        let parakeet_down = solstone_core_system::provider_runtime::probe_parakeet_cpp_server(
+            &journal.0,
+            Duration::from_millis(50),
+        )
+        .is_err();
+        if pids_gone && ports_free && parakeet_down {
             return;
         }
         thread::sleep(Duration::from_millis(10));
@@ -198,9 +207,7 @@ fn supervisor_guard_reclaims_provider_tree_during_unwind() {
     let held_ports = providers
         .iter()
         .filter_map(|(_, port)| {
-            TcpListener::bind(("127.0.0.1", *port))
-                .is_err()
-                .then_some(*port)
+            (*port != 0 && TcpListener::bind(("127.0.0.1", *port)).is_err()).then_some(*port)
         })
         .collect::<Vec<_>>();
     panic!(

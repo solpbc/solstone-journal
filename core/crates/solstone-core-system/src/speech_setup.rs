@@ -98,9 +98,9 @@ pub fn read_speech_setup(
         if let Ok(artifact_key) =
             solstone_core_local::install::pins::parakeet_artifact_key(os, arch)
         {
-            let (cpu_proof, vulkan_proof, model_proof) =
+            let (_cpu_proof, _vulkan_proof, model_proof) =
                 crate::provider_runtime::inspect_parakeet_manifests(journal, &artifact_key);
-            if proof_ready(&cpu_proof) && proof_ready(&vulkan_proof) && proof_ready(&model_proof) {
+            if proof_ready(&model_proof) {
                 return SpeechSetupPresentation::hidden(true);
             }
         }
@@ -421,26 +421,9 @@ mod tests {
     fn setup_linux_proofs_ready(journal: &Path) {
         let key = "x86_64-unknown-linux-gnu";
         let paths = pins::parakeet_paths(journal, key);
-        let cpu_path = PathBuf::from(paths["binary_path_cpu"].as_str().unwrap());
-        let vulkan_path = PathBuf::from(paths["binary_path_vulkan"].as_str().unwrap());
         let model_path = PathBuf::from(paths["model_path"].as_str().unwrap());
-
-        let (_, _, _, cpu_bin) = pins::parakeet_backend_pin(key, "cpu").unwrap();
-        let (_, _, _, vulkan_bin) = pins::parakeet_backend_pin(key, "vulkan").unwrap();
         let (_, model_filename, ..) = pins::PARAKEET_MODEL;
 
-        write_linux_proof(
-            cpu_path.parent().unwrap(),
-            "parakeet-server",
-            pins::parakeet_backend_identity(key, "cpu").unwrap(),
-            cpu_bin,
-        );
-        write_linux_proof(
-            vulkan_path.parent().unwrap(),
-            "parakeet-server",
-            pins::parakeet_backend_identity(key, "vulkan").unwrap(),
-            vulkan_bin,
-        );
         write_linux_proof(
             model_path.parent().unwrap(),
             "parakeet-model",

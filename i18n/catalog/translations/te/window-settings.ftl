@@ -3796,7 +3796,6 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } mac పై నడవదు. "{ $slot2 } - లోకల్ ప్రాసెసింగ్" ఎంచుకోండి, ఈ mac పై{ $slot3 }{ $slot4 }ట్రాన్స్క్రిప్ట్ చేయడానికి.
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } నడవడానికి ముందు{ $slot2 }{ $slot3 }ఈ జర్నల్ ప్రొవైడర్ కాష్‌లోకి రెండు ఫైళ్లను డౌన్‌లోడ్ చేస్తుంది. రెండూ { $slot4 } నుంచి వస్తాయి: { $slot5 } సర్వర్ బైనరీ ({ $slot6 }){ $slot7 }{ $slot8 }మరియు మాట మోడల్ ({ $slot9 }). { $slot10 } చూడండి. ఇన్‌స్టాల్ చేయడానికి
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } ఈ పరికరంలో నడుస్తుంది. దాని మాట మోడల్ యాప్‌తో వస్తుంది.
 

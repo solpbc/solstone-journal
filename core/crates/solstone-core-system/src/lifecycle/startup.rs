@@ -400,6 +400,8 @@ impl SupervisorBootAdmission {
         };
         let last_orphan_sweep =
             sweep::sweep_orphans(&self.journal, std::time::Duration::from_secs(1));
+        // Remove any legacy loopback port file left by an earlier release; Parakeet now uses IPC.
+        let _ = std::fs::remove_file(self.journal.join("health").join("parakeet-cpp.port"));
         Ok(PreReadySupervisorLifecycle {
             journal: self.journal,
             root: self.root,

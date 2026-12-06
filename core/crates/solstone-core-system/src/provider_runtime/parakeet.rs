@@ -1,19 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Parakeet-provider launch, port reservation, warmup, and lifecycle work.
+//! Parakeet-provider launch, warmup, and lifecycle work over owner-scoped IPC.
 //!
-//! Mirrors `launch.rs`'s Local seam shapes (spawn a subprocess, warmup-poll
-//! its `/health` endpoint, record readiness) but for parakeet-server's
-//! single-binary launch instead of Local's Cuda/Vulkan/Mlx backend
-//! selection. The truth seam runs the admission latch and the placement
-//! decision, then hands this module a plan. This module is the launch
-//! machinery.
+//! Launches `solstone-core-parakeet-serve serve` using a Unix domain socket on
+//! desktop Unix (`health/parakeet.sock` with deterministic short-path fallback)
+//! and an authenticated Callosum private named pipe on Windows — zero TCP
+//! listeners and zero loopback port files.
 
-#[cfg(any(unix, windows))]
-use std::io::{Read, Write};
-#[cfg(any(unix, windows))]
-use std::net::{SocketAddr, TcpStream};
 use std::path::PathBuf;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use std::process::{Child, Command};
@@ -26,6 +20,12 @@ use std::collections::BTreeMap;
 use std::collections::BTreeSet;
 #[cfg(windows)]
 use std::ffi::OsString;
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+use solstone_core_parakeet_wire::{
+    HealthResponse, HealthStatus,
+    transport::{ClientError, connect_journal},
+};
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 use crate::process::apply_parent_death_kill;
@@ -52,12 +52,12 @@ use super::seams::{LifecycleSeam, ProbeSeam};
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 use super::store::insert_ready_tuple;
 use super::store::{
-    CurrentProcessResolution, FenceKey, ReadyChild, ReadyChildIdentity, ReadyProcess,
-    ReadyProcessLookup, RuntimeClock, remove_ready_tuple, resolve_current_process,
+    ConfirmedProviderExit, CurrentProcessResolution, FenceKey, ReadyChild, ReadyChildIdentity,
+    ReadyProcess, ReadyProcessLookup, RuntimeClock, remove_ready_tuple, resolve_current_process,
 };
 
-pub const PARAKEET_SERVER_PROCESS_NAME: &str = "parakeet-server";
-#[cfg(any(unix, windows))]
+pub const PARAKEET_SERVER_PROCESS_NAME: &str = "solstone-core-parakeet-serve";
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 const HEALTH_PROBE_TIMEOUT: Duration = Duration::from_secs(1);
 
 /// The controlled Windows server accepts no unauthenticated loopback request.
@@ -213,6 +213,7 @@ impl ParakeetRuntimeShared {
     /// revision to replace the Sense process tree before the ready result is
     /// applied to the public provider record.
     #[cfg(windows)]
+    #[allow(dead_code)]
     fn activate_launch_credentials(&self, port: u16, credentials: ParakeetCredentials) {
         let mut current = self
             .launch_credentials
@@ -232,6 +233,7 @@ impl ParakeetRuntimeShared {
     /// same one that last published it. A late cleanup from an older launch
     /// must not revoke a newer provider's credential.
     #[cfg(windows)]
+    #[allow(dead_code)]
     fn revoke_launch_credentials(&self, port: u16) {
         let mut current = self
             .launch_credentials
@@ -308,8 +310,38 @@ impl ParakeetRuntimeShared {
     }
 
     #[cfg(windows)]
+    #[allow(dead_code)]
     fn ready_credentials_for_port(&self, port: u16) -> Option<ParakeetCredentials> {
         self.ready_credentials.lock().ok()?.get(&port).cloned()
+    }
+
+    pub fn observe_exited_current_process(
+        &self,
+        processes: &[ManagedProcess],
+        now: Instant,
+    ) -> Option<ConfirmedProviderExit> {
+        let mut current = processes.iter().filter(|process| process.running);
+        let managed = current.next()?;
+        if current.next().is_some()
+            || self.observe_current_process(processes, now) != ProcessObservation::ConfirmedAbsent
+        {
+            return None;
+        }
+        Some(ConfirmedProviderExit {
+            managed: managed.clone(),
+        })
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    fn expected_ready_pid(&self, fence: &ProviderFence) -> Option<u32> {
+        let ready = self.ready_processes.lock().ok()?;
+        if let Some(entry) = ready.get(&FenceKey::from(fence)) {
+            return Some(entry.pid);
+        }
+        if ready.len() == 1 {
+            return ready.values().next().map(|entry| entry.pid);
+        }
+        None
     }
 
     pub fn record_launch_request(
@@ -500,7 +532,6 @@ impl ParakeetRuntimeShared {
         authority: LaunchAuthority,
         process: ReadyProcess,
         started_at: Instant,
-        #[cfg(windows)] credentials: ParakeetCredentials,
     ) {
         let key = FenceKey::from(fence);
         let mut ready_processes = self
@@ -527,11 +558,6 @@ impl ParakeetRuntimeShared {
             &mut ready_children,
             &mut started,
         );
-        #[cfg(windows)]
-        self.ready_credentials
-            .lock()
-            .expect("parakeet ready-auth lock")
-            .insert(process.port, credentials);
     }
 
     #[cfg(any(unix, windows))]
@@ -594,22 +620,12 @@ impl ParakeetRuntimeShared {
             .started_at
             .lock()
             .expect("parakeet runtime shared lock");
-        #[cfg(windows)]
-        let port = ready_processes.get(&key).map(|process| process.port);
         remove_ready_tuple(
             &key,
             &mut ready_processes,
             &mut ready_children,
             &mut started,
         );
-        #[cfg(windows)]
-        if let Some(port) = port {
-            self.ready_credentials
-                .lock()
-                .expect("parakeet ready-auth lock")
-                .remove(&port);
-            self.revoke_launch_credentials(port);
-        }
     }
 
     #[cfg(not(any(unix, windows)))]
@@ -815,12 +831,14 @@ impl LifecycleSeam for ParakeetLifecycleSeam {
         let fence = fence.clone();
         let request = state.pending_stop_request.clone();
         let stop_cancelled = state.stop_cancelled;
+        let journal_path = self.journal_path.clone();
         let termination_timeout = self.termination_timeout;
         thread::spawn(move || {
             let outcome = stop_parakeet(
                 &shared,
                 request.as_ref(),
                 stop_cancelled,
+                journal_path.as_deref(),
                 termination_timeout,
             );
             shared.record_stop_cleanup_result(&fence, outcome);
@@ -850,10 +868,13 @@ impl ProbeSeam for ParakeetProbeSeam {
         let launch = shared.launch_request_for(&state.desired_fingerprint);
         thread::spawn(move || {
             let outcome = match launch {
-                #[cfg(any(unix, windows))]
-                Some(_) => probe_parakeet(&shared, &journal_path),
-                #[cfg(not(any(unix, windows)))]
-                Some(_) => probe_unavailable(),
+                #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+                Some(_) => probe_parakeet(&shared, &fence, &journal_path),
+                #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+                Some(_) => {
+                    let _ = journal_path;
+                    probe_unavailable()
+                }
                 None => probe_unavailable(),
             };
             shared.record_probe_result(&fence, outcome);
@@ -861,64 +882,68 @@ impl ProbeSeam for ParakeetProbeSeam {
     }
 }
 
-/// Mirrors `solstone_core_local::connect`'s pattern exactly: read the
-/// *durable* owned-port file the store already publishes
-/// (`health/parakeet-cpp.port`), not an in-memory fence-keyed lookup. A
-/// probe's own fence is not the launch's fence -- looking up
-/// `ready_process_for_fence(&probe_fence)` would only work by coincidence.
-#[cfg(any(unix, windows))]
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn run_parakeet_ipc<T, F>(future: F) -> Result<T, ClientError>
+where
+    F: std::future::Future<Output = Result<T, ClientError>>,
+{
+    let runtime = tokio::runtime::Builder::new_current_thread()
+        .enable_io()
+        .enable_time()
+        .build()?;
+    runtime.block_on(future)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn probe_health_ipc(
+    journal_path: &std::path::Path,
+    timeout: Duration,
+) -> Result<HealthResponse, ClientError> {
+    run_parakeet_ipc(async {
+        let mut client = connect_journal(journal_path, timeout).await?;
+        client.health(timeout).await
+    })
+}
+
+/// Lifecycle probe against the singleton Parakeet IPC endpoint. Requires both
+/// `HealthStatus::Ready` and `resp.pid == managed_pid` so a lingering process
+/// from another launch cannot masquerade as the currently managed helper.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
 fn probe_parakeet(
     shared: &ParakeetRuntimeShared,
+    fence: &ProviderFence,
     journal_path: &std::path::Path,
 ) -> ProviderProbeOutcome {
-    #[cfg(not(windows))]
-    let _ = shared;
-    let Some(port) = std::fs::read_to_string(journal_path.join("health/parakeet-cpp.port"))
-        .ok()
-        .and_then(|text| text.trim().parse::<u16>().ok())
-    else {
+    let Some(expected_pid) = shared.expected_ready_pid(fence) else {
         return probe_unavailable();
     };
-    #[cfg(windows)]
-    let credentials = shared.ready_credentials_for_port(port);
-    #[cfg(not(windows))]
-    let credentials: Option<ParakeetCredentials> = None;
-    if probe_health_with_timeout(port, HEALTH_PROBE_TIMEOUT, credentials.as_ref()) {
-        ProviderProbeOutcome {
-            status: super::model::ProbeStatus::Ready,
-            reason_code: ReasonCode::known("probe-ready"),
+    match probe_health_ipc(journal_path, HEALTH_PROBE_TIMEOUT) {
+        Ok(resp) if resp.status == HealthStatus::Ready && resp.pid == expected_pid => {
+            ProviderProbeOutcome {
+                status: super::model::ProbeStatus::Ready,
+                reason_code: ReasonCode::known("probe-ready"),
+            }
         }
-    } else {
-        probe_unavailable()
+        Ok(_) | Err(_) => probe_unavailable(),
     }
 }
 
-/// Read the durable Parakeet port and perform a bounded `/health` state read.
-/// This is the doctor-facing sibling of the lifecycle's one-second probe.
+/// Perform a bounded IPC health read against the journal's Parakeet helper.
+/// Doctor-facing and intentionally PID-agnostic because doctor runs outside the
+/// supervisor process.
 pub fn probe_parakeet_cpp_server(
     journal_path: &std::path::Path,
     timeout: Duration,
 ) -> Result<(), String> {
-    #[cfg(any(unix, windows))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     {
-        let port = std::fs::read_to_string(journal_path.join("health/parakeet-cpp.port"))
-            .map_err(|error| error.to_string())?
-            .trim()
-            .parse::<u16>()
-            .map_err(|error| error.to_string())?;
-        #[cfg(windows)]
-        let credentials =
-            parakeet_auth_headers(port).map(|(authorization, nonce)| ParakeetCredentials {
-                token: authorization.trim_start_matches("Bearer ").to_owned(),
-                nonce,
-            });
-        #[cfg(not(windows))]
-        let credentials: Option<ParakeetCredentials> = None;
-        probe_health_with_timeout(port, timeout, credentials.as_ref())
-            .then_some(())
-            .ok_or_else(|| "health endpoint did not return HTTP 200".to_owned())
+        match probe_health_ipc(journal_path, timeout) {
+            Ok(resp) if resp.status == HealthStatus::Ready => Ok(()),
+            Ok(resp) => Err(format!("parakeet helper status is {:?}", resp.status)),
+            Err(error) => Err(error.to_string()),
+        }
     }
-    #[cfg(not(any(unix, windows)))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
     {
         let _ = (journal_path, timeout);
         Err("parakeet-cpp health probe is unsupported on this platform".to_owned())
@@ -940,35 +965,32 @@ fn launch_failed() -> ProviderLaunchOutcome {
     }
 }
 
-/// Existing POSIX launch command. Windows deliberately uses the separate
-/// controlled-server protocol below, so no permissive upstream CLI reaches the
-/// signed package capability.
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn build_parakeet_cmd(
     binary_path: &std::path::Path,
+    journal_path: &std::path::Path,
     model_path: &std::path::Path,
-    port: u16,
+    backend: &str,
     threads: u32,
 ) -> Vec<String> {
     vec![
         binary_path.display().to_string(),
+        "serve".to_owned(),
+        "--journal".to_owned(),
+        journal_path.display().to_string(),
         "--model".to_owned(),
         model_path.display().to_string(),
-        "--host".to_owned(),
-        "127.0.0.1".to_owned(),
-        "--port".to_owned(),
-        port.to_string(),
+        "--backend".to_owned(),
+        backend.to_owned(),
         "--threads".to_owned(),
         threads.to_string(),
     ]
 }
 
 #[cfg(windows)]
-const MAX_REQUEST_BYTES: usize = 64 * 1024 * 1024;
+const MAX_REQUEST_BYTES: usize = solstone_core_parakeet_wire::DEFAULT_MAX_REQUEST_BODY_BYTES;
 #[cfg(windows)]
 const MAX_AUDIO_SECONDS: usize = 300;
-#[cfg(windows)]
-const MAX_QUEUE_DEPTH: usize = 1;
 #[cfg(windows)]
 const MAX_OUTPUT_BYTES: usize = 8 * 1024 * 1024;
 #[cfg(windows)]
@@ -979,6 +1001,7 @@ const PROVIDER_CPU_RATE_PER_10_000: u32 = 5_000;
 const PROVIDER_COMMITTED_MEMORY_BYTES: usize = 3 * 1024 * 1024 * 1024;
 
 #[cfg(windows)]
+#[allow(dead_code)]
 fn fresh_parakeet_credentials() -> Option<ParakeetCredentials> {
     let mut token = [0_u8; 32];
     let mut nonce = [0_u8; 32];
@@ -991,6 +1014,7 @@ fn fresh_parakeet_credentials() -> Option<ParakeetCredentials> {
 }
 
 #[cfg(windows)]
+#[allow(dead_code)]
 fn hex_encode(bytes: &[u8]) -> String {
     const HEX: &[u8; 16] = b"0123456789abcdef";
     let mut encoded = String::with_capacity(bytes.len() * 2);
@@ -1004,7 +1028,6 @@ fn hex_encode(bytes: &[u8]) -> String {
 #[cfg(windows)]
 fn controlled_windows_environment(
     launch: &ParakeetLaunchConfig,
-    credentials: &ParakeetCredentials,
 ) -> Option<BTreeMap<OsString, OsString>> {
     if launch.binary_backend != "cpu"
         || launch.gpu_index.is_some()
@@ -1021,48 +1044,43 @@ fn controlled_windows_environment(
         .into_iter()
         .map(|(key, value)| (OsString::from(key), OsString::from(value)))
         .collect::<BTreeMap<_, _>>();
-    environment.extend([
-        (OsString::from("SystemRoot"), system_root),
-        (
-            OsString::from("SOLSTONE_PARAKEET_AUTH_TOKEN"),
-            OsString::from(&credentials.token),
-        ),
-        (
-            OsString::from("SOLSTONE_PARAKEET_AUTH_NONCE"),
-            OsString::from(&credentials.nonce),
-        ),
-    ]);
+    environment.insert(OsString::from("SystemRoot"), system_root);
+    environment
+        .extend(solstone_core_distribution::manifest_verify::signed_package_pin_environment());
     Some(environment)
 }
 
 #[cfg(windows)]
 fn controlled_windows_arguments(
+    journal_path: &std::path::Path,
     model_path: &std::path::Path,
-    port: u16,
     threads: u32,
 ) -> Vec<String> {
     vec![
+        "serve".to_owned(),
+        "--journal".to_owned(),
+        journal_path.display().to_string(),
         "--model".to_owned(),
         model_path.display().to_string(),
-        "--host".to_owned(),
-        "127.0.0.1".to_owned(),
-        "--port".to_owned(),
-        port.to_string(),
+        "--backend".to_owned(),
+        "cpu".to_owned(),
         "--threads".to_owned(),
         threads.to_string(),
-        "--max-request-bytes".to_owned(),
-        MAX_REQUEST_BYTES.to_string(),
         "--max-audio-seconds".to_owned(),
         MAX_AUDIO_SECONDS.to_string(),
-        "--max-concurrency".to_owned(),
-        "1".to_owned(),
-        "--max-queue-depth".to_owned(),
-        MAX_QUEUE_DEPTH.to_string(),
+        "--max-request-bytes".to_owned(),
+        MAX_REQUEST_BYTES.to_string(),
         "--max-output-bytes".to_owned(),
         MAX_OUTPUT_BYTES.to_string(),
         "--deadline-ms".to_owned(),
         REQUEST_DEADLINE.as_millis().to_string(),
     ]
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn unlink_stale_port_file(journal_path: &std::path::Path) {
+    let path = journal_path.join("health").join("parakeet-cpp.port");
+    let _ = std::fs::remove_file(path);
 }
 
 /// Publish where this server runs, beside the port file the transcribe stage
@@ -1096,26 +1114,19 @@ fn start_parakeet(
     warmup_timeout: Duration,
     warmup_poll_interval: Duration,
 ) -> ProviderLaunchOutcome {
-    let mut reservation = match super::launch::ReservedPort::reserve() {
-        Ok(reservation) => reservation,
-        Err(_) => return launch_failed(),
+    let Some(journal_path) = journal_path else {
+        return launch_failed();
     };
-    // The reservation's listener must be dropped before spawn -- otherwise
-    // this process still holds the port and the child's own bind() to it
-    // fails with "Address already in use".
-    let port = reservation.release_for_spawn();
-    publish_placement(journal_path, launch.placement);
+    unlink_stale_port_file(journal_path);
+    publish_placement(Some(journal_path), launch.placement);
     let cmd = build_parakeet_cmd(
         &launch.binary_path,
+        journal_path,
         &launch.model_path,
-        port,
+        &launch.binary_backend,
         launch.threads,
     );
-    #[cfg(unix)]
     let authority_res = {
-        let Some(journal_path) = journal_path else {
-            return launch_failed();
-        };
         let Ok(launch_id) = crate::lifecycle::generate_helper_launch_id("parakeet-provider") else {
             return launch_failed();
         };
@@ -1123,7 +1134,7 @@ fn start_parakeet(
             Disposition::IndependentLongLived,
             journal_path,
             launch_id,
-            || spawn_parakeet(&cmd, &launch.env_updates),
+            || spawn_parakeet(&cmd, journal_path, &launch.env_updates),
             Box::new(|child, timeout| {
                 crate::process::terminate(child, timeout)
                     .map(|_| ())
@@ -1131,16 +1142,6 @@ fn start_parakeet(
             }),
         )
     };
-    #[cfg(not(unix))]
-    let authority_res = crate::process::launch(
-        Disposition::IndependentLongLived,
-        || spawn_parakeet(&cmd, &launch.env_updates),
-        Box::new(|child, timeout| {
-            crate::process::terminate(child, timeout)
-                .map(|_| ())
-                .map_err(|error| LaunchError::Terminate(std::io::Error::other(error)))
-        }),
-    );
     let mut authority = match authority_res {
         Ok(authority) => authority,
         Err(_) => return launch_failed(),
@@ -1157,7 +1158,10 @@ fn start_parakeet(
                 managed: None,
             };
         }
-        if probe_health(port) {
+        if matches!(
+            probe_health_ipc(journal_path, HEALTH_PROBE_TIMEOUT),
+            Ok(resp) if resp.status == HealthStatus::Ready && resp.pid == pid
+        ) {
             let managed = ManagedProcess {
                 id: process_id.clone(),
                 pid,
@@ -1172,7 +1176,8 @@ fn start_parakeet(
                     process_id,
                     process_name: PARAKEET_SERVER_PROCESS_NAME.into(),
                     pid,
-                    port,
+                    // Schema retains numeric `port` (0 = socket/pipe IPC, no TCP port) until cleanup.
+                    port: 0,
                 },
                 started_at,
             );
@@ -1216,19 +1221,14 @@ fn start_parakeet(
     let Some(current_directory) = launch.binary_path.parent() else {
         return launch_failed();
     };
-    publish_placement(journal_path, launch.placement);
-    let Some(credentials) = fresh_parakeet_credentials() else {
+    let effective_journal = journal_path.unwrap_or(&launch.journal_path);
+    unlink_stale_port_file(effective_journal);
+    publish_placement(Some(effective_journal), launch.placement);
+    let Some(environment) = controlled_windows_environment(launch) else {
         return launch_failed();
     };
-    let Some(environment) = controlled_windows_environment(launch, &credentials) else {
-        return launch_failed();
-    };
-    let mut reservation = match super::launch::ReservedPort::reserve() {
-        Ok(reservation) => reservation,
-        Err(_) => return launch_failed(),
-    };
-    let port = reservation.release_for_spawn();
-    let arguments = controlled_windows_arguments(&launch.model_path, port, launch.threads);
+    let arguments =
+        controlled_windows_arguments(effective_journal, &launch.model_path, launch.threads);
     let mut authority = match launch_independent_provider(IndependentProviderRequest {
         package_root: package_root.clone(),
         executable: launch.binary_path.clone(),
@@ -1241,7 +1241,7 @@ fn start_parakeet(
         }),
         resources: Default::default(),
         spawn_options: SpawnOptions {
-            journal_root: launch.journal_path.clone(),
+            journal_root: effective_journal.to_path_buf(),
             reference: format!("parakeet-provider:{}", fence.generation),
             day: None,
             sink: None,
@@ -1263,7 +1263,10 @@ fn start_parakeet(
                 managed: None,
             };
         }
-        if probe_health_with_timeout(port, HEALTH_PROBE_TIMEOUT, Some(&credentials)) {
+        if matches!(
+            probe_health_ipc(effective_journal, HEALTH_PROBE_TIMEOUT),
+            Ok(resp) if resp.status == HealthStatus::Ready && resp.pid == pid
+        ) {
             let managed = ManagedProcess {
                 id: process_id.clone(),
                 pid,
@@ -1271,7 +1274,6 @@ fn start_parakeet(
                 running: true,
                 fence: Some(fence.clone()),
             };
-            shared.activate_launch_credentials(port, credentials.clone());
             shared.register_ready_process(
                 fence,
                 authority,
@@ -1279,10 +1281,10 @@ fn start_parakeet(
                     process_id,
                     process_name: PARAKEET_SERVER_PROCESS_NAME.into(),
                     pid,
-                    port,
+                    // Schema retains numeric `port` (0 = private named pipe, no TCP port) until cleanup.
+                    port: 0,
                 },
                 started_at,
-                credentials,
             );
             return ProviderLaunchOutcome {
                 status: LaunchOutcomeStatus::Ready,
@@ -1324,6 +1326,7 @@ fn start_parakeet(
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 fn spawn_parakeet(
     cmd: &[String],
+    journal_path: &std::path::Path,
     env_updates: &BTreeMap<String, String>,
 ) -> std::io::Result<Child> {
     let (program, arguments) = cmd.split_first().ok_or_else(|| {
@@ -1334,63 +1337,39 @@ fn spawn_parakeet(
     })?;
     let mut command = Command::new(program);
     crate::process::remove_launch_only_environment(&mut command);
-    command.args(arguments).envs(env_updates);
+    command
+        .args(arguments)
+        .env("SOLSTONE_JOURNAL", journal_path)
+        .envs(env_updates);
     apply_parent_death_kill(&mut command);
     command.spawn()
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-fn probe_health(port: u16) -> bool {
-    let credentials: Option<ParakeetCredentials> = None;
-    probe_health_with_timeout(port, HEALTH_PROBE_TIMEOUT, credentials.as_ref())
-}
-
-#[cfg(any(unix, windows))]
-fn probe_health_with_timeout(
-    port: u16,
+/// Request a graceful IPC shutdown *only* when the singleton endpoint reports
+/// `health.pid == expected_pid`, so orphan cleanup never stops a live replacement.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn request_graceful_shutdown_if_pid_matches(
+    journal_path: &std::path::Path,
+    expected_pid: u32,
     timeout: Duration,
-    credentials: Option<&ParakeetCredentials>,
 ) -> bool {
-    #[cfg(not(windows))]
-    let _ = credentials;
-    let address = SocketAddr::from(([127, 0, 0, 1], port));
-    let mut stream = match TcpStream::connect_timeout(&address, timeout) {
-        Ok(stream) => stream,
-        Err(_) => return false,
-    };
-    if stream.set_read_timeout(Some(timeout)).is_err()
-        || stream.set_write_timeout(Some(timeout)).is_err()
-        || {
-            #[cfg(windows)]
-            let request = credentials.map_or_else(
-                || "GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n".to_owned(),
-                |credentials| format!(
-                    "GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: Bearer {}\r\nX-Solstone-Nonce: {}\r\nConnection: close\r\n\r\n",
-                    credentials.token, credentials.nonce
-                ),
-            );
-            #[cfg(not(windows))]
-            let request =
-                "GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n".to_owned();
-            stream.write_all(request.as_bytes()).is_err()
+    run_parakeet_ipc(async {
+        let mut client = connect_journal(journal_path, timeout).await?;
+        let health = client.health(timeout).await?;
+        if health.pid != expected_pid {
+            return Ok(false);
         }
-    {
-        return false;
-    }
-    let mut response = String::new();
-    if stream.read_to_string(&mut response).is_err() {
-        return false;
-    }
-    response
-        .split_once("\r\n")
-        .map(|(status_line, _)| status_line.split_whitespace().nth(1) == Some("200"))
-        .unwrap_or(false)
+        client.shutdown(timeout).await?;
+        Ok(true)
+    })
+    .unwrap_or(false)
 }
 
 fn stop_parakeet(
     shared: &ParakeetRuntimeShared,
     request: Option<&super::model::ProviderStopCleanupRequest>,
     stop_cancelled: bool,
+    journal_path: Option<&std::path::Path>,
     termination_timeout: Duration,
 ) -> ProviderStopCleanupOutcome {
     let reason_code = request
@@ -1423,6 +1402,26 @@ fn stop_parakeet(
                 managed: None,
             };
         };
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        if !request.orphaned_start_outcome
+            && let Some(journal_path) = journal_path
+            && request_graceful_shutdown_if_pid_matches(
+                journal_path,
+                request.managed.pid,
+                HEALTH_PROBE_TIMEOUT,
+            )
+        {
+            let grace = termination_timeout.min(Duration::from_secs(2));
+            let deadline = Instant::now() + grace;
+            while Instant::now() < deadline {
+                if matches!(authority.poll(), Ok(Some(_))) {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(20));
+            }
+        }
+        #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+        let _ = journal_path;
         match authority.terminate(termination_timeout) {
             Ok(()) => {
                 if let Some(fence) = fence {
@@ -1455,13 +1454,248 @@ fn stop_parakeet(
         {
             shared.remove_ready_process(fence);
         }
-        let _ = termination_timeout;
+        let _ = (journal_path, termination_timeout);
         ProviderStopCleanupOutcome {
             status: StopCleanupStatus::Stopped,
             reason_code,
             managed: None,
         }
     }
+}
+
+/// Framed IPC fixture server shared by `solstone-system-test-child` across
+/// `solstone-core-system` and `solstone-core` without giving `solstone-core`
+/// a direct `solstone-core-parakeet-wire` dependency.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[doc(hidden)]
+pub fn run_parakeet_test_child_ipc_server(
+    journal_dir: &std::path::Path,
+    model_path: &std::path::Path,
+    backend: &str,
+) -> Result<(), String> {
+    use solstone_core_parakeet_wire::{
+        DEFAULT_MAX_AUDIO_SECONDS, DEFAULT_MAX_OUTPUT_BYTES, DEFAULT_MAX_REQUEST_BODY_BYTES,
+        ErrorCode, ErrorResponse, Frame, MessageKind, NormalizedTranscript, NormalizedWord,
+        SAMPLE_RATE, ShutdownAck, TranscribePcmRequest, TranscribePcmResponse, read_frame,
+        sha256_hex, write_frame,
+    };
+    use std::sync::atomic::{AtomicBool, Ordering};
+
+    let marker = std::fs::read_to_string(model_path).unwrap_or_else(|_| {
+        model_path
+            .file_name()
+            .map(|n| n.to_string_lossy().into_owned())
+            .unwrap_or_default()
+    });
+    let mode = marker.trim().to_owned();
+    if mode == "exit-early" || mode == "test-exit" {
+        std::process::exit(1);
+    }
+    if mode == "test-hold" {
+        std::thread::sleep(Duration::from_secs(30));
+        return Ok(());
+    }
+    #[cfg(unix)]
+    if mode == "test-ready-block-term" {
+        // SAFETY: ignoring SIGTERM inside the standalone test child process fixture.
+        #[allow(unsafe_code)]
+        let _ = unsafe {
+            nix::sys::signal::signal(
+                nix::sys::signal::Signal::SIGTERM,
+                nix::sys::signal::SigHandler::SigIgn,
+            )
+        };
+    }
+    let backend = backend.to_owned();
+    let shutdown = Arc::new(AtomicBool::new(false));
+    let notify = Arc::new(tokio::sync::Notify::new());
+
+    let rt = tokio::runtime::Builder::new_current_thread()
+        .enable_io()
+        .enable_time()
+        .build()
+        .map_err(|error| error.to_string())?;
+
+    async fn serve_conn<S>(
+        mut stream: S,
+        mode: String,
+        backend: String,
+        shutdown: Arc<AtomicBool>,
+        notify: Arc<tokio::sync::Notify>,
+    ) where
+        S: tokio::io::AsyncRead + tokio::io::AsyncWrite + Unpin,
+    {
+        let status = if mode == "never-ready" {
+            HealthStatus::Loading
+        } else {
+            HealthStatus::Ready
+        };
+        let pid = std::process::id();
+        let device = if backend == "vulkan" { "gpu" } else { "cpu" }.to_owned();
+        loop {
+            let Ok(frame) = read_frame(&mut stream, DEFAULT_MAX_REQUEST_BODY_BYTES).await else {
+                break;
+            };
+            let reply = match frame.kind {
+                MessageKind::HealthRequest => Frame::encode_json(
+                    MessageKind::HealthResponse,
+                    &HealthResponse {
+                        status,
+                        abi_version: 10,
+                        lib_version: "0.6.1-fixture".to_owned(),
+                        backend: backend.clone(),
+                        device: device.clone(),
+                        threads: 1,
+                        pid,
+                        max_audio_seconds: DEFAULT_MAX_AUDIO_SECONDS,
+                        max_request_bytes: DEFAULT_MAX_REQUEST_BODY_BYTES,
+                        max_output_bytes: DEFAULT_MAX_OUTPUT_BYTES,
+                    },
+                    Vec::new(),
+                ),
+                MessageKind::TranscribePcmRequest => match frame
+                    .decode_header::<TranscribePcmRequest>()
+                {
+                    Ok(req) if status == HealthStatus::Ready => {
+                        let transcript = NormalizedTranscript {
+                            text: "fixture ready".to_owned(),
+                            frame_sec: 0.08,
+                            duration: f64::from(req.samples_len) / f64::from(SAMPLE_RATE),
+                            words: vec![
+                                NormalizedWord {
+                                    word: "fixture".to_owned(),
+                                    start: 0.0,
+                                    end: 0.25,
+                                    conf: Some(0.95),
+                                },
+                                NormalizedWord {
+                                    word: "ready".to_owned(),
+                                    start: 0.3,
+                                    end: 0.6,
+                                    conf: None,
+                                },
+                            ],
+                        };
+                        let body = serde_json::to_vec(&transcript).unwrap_or_default();
+                        let digest = sha256_hex(&frame.body);
+                        Frame::encode_json(
+                            MessageKind::TranscribePcmResponse,
+                            &TranscribePcmResponse {
+                                request_id: req.request_id,
+                                audio_sha256: digest,
+                                duration_sec: f64::from(req.samples_len) / f64::from(SAMPLE_RATE),
+                                elapsed_ms: 1,
+                            },
+                            body,
+                        )
+                    }
+                    Ok(req) => Frame::encode_json(
+                        MessageKind::ErrorResponse,
+                        &ErrorResponse::new(Some(req.request_id), ErrorCode::NotReady, "loading"),
+                        Vec::new(),
+                    ),
+                    Err(_) => Frame::encode_json(
+                        MessageKind::ErrorResponse,
+                        &ErrorResponse::new(None, ErrorCode::BadRequest, "bad header"),
+                        Vec::new(),
+                    ),
+                },
+                MessageKind::ShutdownRequest => {
+                    shutdown.store(true, Ordering::Release);
+                    notify.notify_waiters();
+                    let ack =
+                        Frame::encode_json(MessageKind::ShutdownAck, &ShutdownAck {}, Vec::new());
+                    if let Ok(ack) = ack {
+                        let _ = write_frame(&mut stream, &ack, DEFAULT_MAX_OUTPUT_BYTES).await;
+                    }
+                    break;
+                }
+                _ => Frame::encode_json(
+                    MessageKind::ErrorResponse,
+                    &ErrorResponse::new(None, ErrorCode::BadRequest, "unsupported frame"),
+                    Vec::new(),
+                ),
+            };
+            let Ok(reply) = reply else {
+                break;
+            };
+            if write_frame(&mut stream, &reply, DEFAULT_MAX_OUTPUT_BYTES)
+                .await
+                .is_err()
+            {
+                break;
+            }
+        }
+    }
+
+    rt.block_on(async {
+        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        {
+            use solstone_core_parakeet_wire::transport::unix::{
+                UnixSocketLease, peer_is_this_account, resolve_unix_socket_path,
+            };
+            let resolved = resolve_unix_socket_path(journal_dir).map_err(|e| e.to_string())?;
+            let lease = UnixSocketLease::bind(&resolved)
+                .await
+                .map_err(|e| e.to_string())?;
+            loop {
+                if shutdown.load(Ordering::Acquire) {
+                    break;
+                }
+                tokio::select! {
+                    _ = notify.notified() => break,
+                    accepted = lease.listener().accept() => {
+                        let Ok((stream, _)) = accepted else { continue };
+                        if !peer_is_this_account(&stream) {
+                            continue;
+                        }
+                        let mode = mode.clone();
+                        let backend = backend.clone();
+                        let shutdown = Arc::clone(&shutdown);
+                        let notify = Arc::clone(&notify);
+                        tokio::spawn(async move {
+                            serve_conn(stream, mode, backend, shutdown, notify).await;
+                        });
+                    }
+                }
+            }
+            drop(lease);
+            Ok(())
+        }
+        #[cfg(windows)]
+        {
+            use solstone_core_callosum::private_pipe::AsyncPrivatePipeListener;
+            use solstone_core_parakeet_wire::transport::logical_socket_path;
+            let logical = logical_socket_path(journal_dir);
+            if let Some(parent) = logical.parent() {
+                std::fs::create_dir_all(parent).map_err(|e| e.to_string())?;
+            }
+            let mut listener =
+                AsyncPrivatePipeListener::bind(&logical).map_err(|e| e.to_string())?;
+            loop {
+                if shutdown.load(Ordering::Acquire) {
+                    break;
+                }
+                tokio::select! {
+                    _ = notify.notified() => break,
+                    accepted = listener.accept() => {
+                        let Ok(pending) = accepted else { continue };
+                        let mode = mode.clone();
+                        let backend = backend.clone();
+                        let shutdown = Arc::clone(&shutdown);
+                        let notify = Arc::clone(&notify);
+                        tokio::spawn(async move {
+                            let Ok(stream) = pending.admit(Duration::from_secs(5)).await else {
+                                return;
+                            };
+                            serve_conn(stream, mode, backend, shutdown, notify).await;
+                        });
+                    }
+                }
+            }
+            Ok(())
+        }
+    })
 }
 
 // Stop against an already-gone ready process must drop the leftover
@@ -1641,7 +1875,7 @@ mod tests {
             ProcessObservation::Indeterminate,
         );
         assert_eq!(
-            stop_parakeet(&shared, Some(&request), false, Duration::ZERO).status,
+            stop_parakeet(&shared, Some(&request), false, None, Duration::ZERO).status,
             StopCleanupStatus::Stopped,
         );
         assert_eq!(
@@ -1659,5 +1893,112 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "gpu");
         publish_placement(Some(journal.path()), ParakeetPlacement::Cpu);
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "cpu");
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[test]
+    fn shutdown_and_probe_require_matching_managed_pid() {
+        let journal = tempfile::tempdir().unwrap();
+        let model = journal.path().join("model.gguf");
+        std::fs::write(&model, "test-ready").unwrap();
+        let j_server = journal.path().to_path_buf();
+        let m_server = model.clone();
+        let server = thread::spawn(move || {
+            let _ = run_parakeet_test_child_ipc_server(&j_server, &m_server, "cpu");
+        });
+
+        let deadline = Instant::now() + Duration::from_secs(5);
+        while probe_parakeet_cpp_server(journal.path(), Duration::from_millis(100)).is_err() {
+            assert!(
+                Instant::now() < deadline,
+                "IPC fixture server did not come ready"
+            );
+            thread::sleep(Duration::from_millis(20));
+        }
+
+        let real_pid = std::process::id();
+        let wrong_pid = real_pid.wrapping_add(1).max(1);
+        let shared = ParakeetRuntimeShared::default();
+        let fence = ProviderFence {
+            incarnation: "inc".to_owned(),
+            generation: 1,
+            fingerprint: Some("fp".to_owned()),
+            attempt: 1,
+        };
+        shared.record_ready_process(
+            &fence,
+            ReadyProcess {
+                process_id: format!("parakeet:{wrong_pid}"),
+                process_name: PARAKEET_SERVER_PROCESS_NAME.to_owned(),
+                pid: wrong_pid,
+                port: 0,
+            },
+        );
+        // Lifecycle probe rejects mismatched PID; doctor probe stays PID-agnostic.
+        assert_eq!(
+            probe_parakeet(&shared, &fence, journal.path()).status,
+            super::super::model::ProbeStatus::Unavailable
+        );
+        assert!(probe_parakeet_cpp_server(journal.path(), Duration::from_secs(1)).is_ok());
+        // Mismatched PID must NOT send ShutdownRequest.
+        assert!(!request_graceful_shutdown_if_pid_matches(
+            journal.path(),
+            wrong_pid,
+            Duration::from_secs(1),
+        ));
+        assert!(probe_parakeet_cpp_server(journal.path(), Duration::from_secs(1)).is_ok());
+
+        // Matching PID passes lifecycle probe and cleanly triggers ShutdownRequest.
+        shared.record_ready_process(
+            &fence,
+            ReadyProcess {
+                process_id: format!("parakeet:{real_pid}"),
+                process_name: PARAKEET_SERVER_PROCESS_NAME.to_owned(),
+                pid: real_pid,
+                port: 0,
+            },
+        );
+        assert_eq!(
+            probe_parakeet(&shared, &fence, journal.path()).status,
+            super::super::model::ProbeStatus::Ready
+        );
+        assert!(request_graceful_shutdown_if_pid_matches(
+            journal.path(),
+            real_pid,
+            Duration::from_secs(1),
+        ));
+        server.join().unwrap();
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_controlled_arguments_and_env_use_private_pipe_without_auth_tokens() {
+        let launch = ParakeetLaunchConfig {
+            binary_backend: "cpu".to_owned(),
+            env_updates: parakeet_cpu_environment(),
+            gpu_index: None,
+            binary_path: PathBuf::from(r"C:\pkg\bin\solstone-core-parakeet-serve.exe"),
+            model_path: PathBuf::from(r"C:\pkg\model.gguf"),
+            package_root: Some(PathBuf::from(r"C:\pkg")),
+            journal_path: PathBuf::from(r"C:\journal"),
+            threads: 4,
+            desired_fingerprint_json: "{}".to_owned(),
+            desired_fingerprint_sha256: "sha".to_owned(),
+            placement: ParakeetPlacement::Cpu,
+        };
+        let env = controlled_windows_environment(&launch).expect("windows env");
+        assert_eq!(
+            env.get(std::ffi::OsStr::new("PARAKEET_DEVICE")),
+            Some(&OsString::from("cpu"))
+        );
+        assert!(!env.contains_key(std::ffi::OsStr::new("SOLSTONE_PARAKEET_AUTH_TOKEN")));
+        assert!(!env.contains_key(std::ffi::OsStr::new("SOLSTONE_PARAKEET_AUTH_NONCE")));
+        let args = controlled_windows_arguments(&launch.journal_path, &launch.model_path, 4);
+        assert_eq!(args[0], "serve");
+        assert!(args.iter().any(|a| a == "--journal"));
+        assert!(args.iter().any(|a| a == "20971520"));
+        for removed in ["--host", "--port", "--max-concurrency", "--max-queue-depth"] {
+            assert!(!args.iter().any(|a| a == removed), "unexpected {removed}");
+        }
     }
 }

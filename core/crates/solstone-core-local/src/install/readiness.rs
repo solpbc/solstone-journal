@@ -363,31 +363,23 @@ pub fn inspect_parakeet(input: Map<String, Value>) -> Value {
         },
         _ => unreachable!(),
     };
-    let Some(cpu_identity) = pins::parakeet_backend_identity(&artifact_key, "cpu") else {
+    if !matches!(
+        artifact_key.as_str(),
+        "x86_64-unknown-linux-gnu" | "aarch64-unknown-linux-gnu"
+    ) {
         return parakeet_unavailable("unsupported_platform", Value::String(artifact_key));
+    }
+    let override_bin_dir = input
+        .get("install_bin_dir")
+        .and_then(Value::as_str)
+        .map(PathBuf::from);
+    let Some(bin_dir) = pins::parakeet_bundled_bin_dir(override_bin_dir.as_deref()) else {
+        return parakeet_unavailable("helper_unavailable", Value::String(artifact_key));
     };
-    let Some(vulkan_identity) = pins::parakeet_backend_identity(&artifact_key, "vulkan") else {
-        return parakeet_unavailable("unsupported_platform", Value::String(artifact_key));
-    };
-    let Some((cpu_release, _, _, binary_name)) = pins::parakeet_backend_pin(&artifact_key, "cpu")
-    else {
-        return parakeet_unavailable("unsupported_platform", Value::String(artifact_key));
-    };
-    let Some((vulkan_release, _, _, _)) = pins::parakeet_backend_pin(&artifact_key, "vulkan")
-    else {
-        return parakeet_unavailable("unsupported_platform", Value::String(artifact_key));
-    };
+    let helper_path = pins::parakeet_bundled_helper_path(&bin_dir);
+    let cpu_lib_path = pins::parakeet_bundled_library_path(&bin_dir, "cpu");
+    let vulkan_lib_path = pins::parakeet_bundled_library_path(&bin_dir, "vulkan");
     let cache_root = pins::parakeet_cache_root(&journal);
-    let cpu_root = cache_root
-        .join("bin")
-        .join(&artifact_key)
-        .join("cpu")
-        .join(cpu_release);
-    let vulkan_root = cache_root
-        .join("bin")
-        .join(&artifact_key)
-        .join("vulkan")
-        .join(vulkan_release);
     let (repo, filename, revision, ..) = pins::PARAKEET_MODEL;
     let model_root = cache_root
         .join("models")
@@ -403,30 +395,22 @@ pub fn inspect_parakeet(input: Map<String, Value>) -> Value {
         Ok(held) => held,
         Err(_) => return parakeet_unavailable("lease_unavailable", Value::String(artifact_key)),
     };
-    let cpu_proof =
-        manifest::prove_manifest(&manifest::artifact_manifest_path(&cpu_root), &cpu_identity);
-    let vulkan_proof = manifest::prove_manifest(
-        &manifest::artifact_manifest_path(&vulkan_root),
-        &vulkan_identity,
-    );
+    let helper_present = helper_path.is_file();
+    let cpu_installed = helper_present && cpu_lib_path.is_file();
+    let vulkan_installed = helper_present && vulkan_lib_path.is_file();
+    let cpu_proof = bundled_parakeet_proof(cpu_installed);
+    let vulkan_proof = bundled_parakeet_proof(vulkan_installed);
     let model_proof = manifest::prove_manifest(
         &manifest::artifact_manifest_path(&model_root),
         &pins::parakeet_model_identity(),
     );
     let (mut state, mut reason) = combined_proof(&[&cpu_proof, &vulkan_proof, &model_proof]);
     let (binary_state, binary_reason) = combined_proof(&[&cpu_proof, &vulkan_proof]);
-    let cpu_path = cpu_root.join(binary_name);
-    let vulkan_path = vulkan_root.join(binary_name);
     let model_path = model_root.join(filename);
     let mut runnable = false;
     let mut host = Map::new();
     if state == "ready" {
-        let mut probe_input = Map::new();
-        probe_input.insert(
-            "path".to_owned(),
-            Value::String(cpu_path.display().to_string()),
-        );
-        let probe = probe_binary(&probe_input);
+        let probe = probe_parakeet_helper(&helper_path, "cpu");
         runnable = probe["runnable"].as_bool().unwrap_or(false);
         let probe_reason = probe["reason_code"].as_str().unwrap_or("ready");
         let detail = probe.get("message").cloned().unwrap_or_else(|| {
@@ -457,13 +441,16 @@ pub fn inspect_parakeet(input: Map<String, Value>) -> Value {
         "install":install,
         "host":host,
         "artifacts":{
-            "binary_installed":cpu_proof["status"] == "ready" && vulkan_proof["status"] == "ready",
-            "binary_cpu_installed":cpu_proof["status"] == "ready",
-            "binary_vulkan_installed":vulkan_proof["status"] == "ready",
+            "binary_installed":cpu_installed && vulkan_installed,
+            "binary_cpu_installed":cpu_installed,
+            "binary_vulkan_installed":vulkan_installed,
             "binary_runnable":runnable,
             "model_installed":model_proof["status"] == "ready",
-            "binary_path_cpu":cpu_path,
-            "binary_path_vulkan":vulkan_path,
+            "helper_path":helper_path,
+            "library_path_cpu":cpu_lib_path,
+            "library_path_vulkan":vulkan_lib_path,
+            "binary_path_cpu":helper_path,
+            "binary_path_vulkan":helper_path,
             "model_path":model_path,
         },
         "proof":{
@@ -473,6 +460,57 @@ pub fn inspect_parakeet(input: Map<String, Value>) -> Value {
             "model":proof_payload_value(&model_proof),
         },
     })
+}
+
+fn bundled_parakeet_proof(present: bool) -> Value {
+    if present {
+        json!({"status":"ready","reason_code":"ready"})
+    } else {
+        json!({"status":"missing-or-mismatched","reason_code":"bundled_helper_missing"})
+    }
+}
+
+fn probe_parakeet_helper(path: &Path, backend: &str) -> Value {
+    match std::process::Command::new(path)
+        .args(["probe", "--backend", backend])
+        .output()
+    {
+        Ok(output) if output.status.success() => {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            if let Some((error_code, detail)) = pins::parse_parakeet_probe_error_stdout(&stdout) {
+                return json!({
+                    "runnable": false,
+                    "reason_code": error_code,
+                    "message": detail,
+                });
+            }
+            json!({"runnable":true,"reason_code":Value::Null})
+        }
+        Ok(output) => {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            if let Some((error_code, detail)) = pins::parse_parakeet_probe_error_stdout(&stdout) {
+                return json!({
+                    "runnable": false,
+                    "reason_code": error_code,
+                    "exit_code": output.status.code(),
+                    "message": detail,
+                });
+            }
+            let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
+            if stderr.contains("libgomp.so.1") {
+                return json!({
+                    "runnable": false,
+                    "reason_code": "openmp_runtime_unavailable",
+                    "exit_code": output.status.code(),
+                    "message": stderr,
+                });
+            }
+            json!({"runnable":false,"reason_code":"binary_exit","exit_code":output.status.code()})
+        }
+        Err(error) => {
+            json!({"runnable":false,"reason_code":"binary_unavailable","message":error.to_string()})
+        }
+    }
 }
 
 pub fn probe_binary(input: &Map<String, Value>) -> Value {

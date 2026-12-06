@@ -194,16 +194,6 @@ pub fn build_parakeet_fit_report_with_free_bytes_in(
         "journal.cli.install.fit.disk.item.parakeet.model",
         &[],
     );
-    let parakeet_cpu_label = solstone_core_cli_copy::render_for(
-        locale,
-        "journal.cli.install.fit.disk.item.parakeet.cpu",
-        &[],
-    );
-    let parakeet_vulkan_label = solstone_core_cli_copy::render_for(
-        locale,
-        "journal.cli.install.fit.disk.item.parakeet.vulkan",
-        &[],
-    );
     let requirement_label = solstone_core_cli_copy::render_for(
         locale,
         "journal.cli.install.fit.disk.requirement.downloads",
@@ -214,7 +204,7 @@ pub fn build_parakeet_fit_report_with_free_bytes_in(
         &cache,
         available,
         &[(parakeet_model_label.as_str(), remaining)],
-        &[parakeet_cpu_label.as_str(), parakeet_vulkan_label.as_str()],
+        &[],
         &requirement_label,
     );
     FitReport {
@@ -1225,7 +1215,7 @@ mod tests {
         assert_eq!(report.overall(), FitSeverity::Blocked);
         assert_eq!(
             render_fit_report(&report),
-            "parakeet.cpp artifacts fit check: blocked\n[ok] platform: pinned parakeet.cpp artifacts are available for aarch64-unknown-linux-gnu\n[blocked] disk: insufficient disk space for known downloads (need 0.9 GB, have 0 GB free): parakeet GGUF model; unknown download size for parakeet CPU server tarball, parakeet Vulkan server tarball"
+            "parakeet.cpp artifacts fit check: blocked\n[ok] platform: pinned parakeet.cpp artifacts are available for aarch64-unknown-linux-gnu\n[blocked] disk: insufficient disk space for known downloads (need 0.9 GB, have 0 GB free): parakeet GGUF model"
         );
     }
 

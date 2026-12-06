@@ -3610,7 +3610,6 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ใช้บน mac ไม่ได้ เลือก "{ $slot2 } - ประมวลผลบนเครื่อง" เพื่อ{ $slot3 }{ $slot4 }ถอดเสียงบน mac เครื่องนี้
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = ก่อน{ $slot2 }{ $slot3 }ทำงาน { $slot1 } จะดาวน์โหลดไฟล์สองรายการจาก { $slot4 } มาไว้ในแคชของผู้ให้บริการใน journal นี้ ได้แก่ ไบนารีเซิร์ฟเวอร์ { $slot5 } ({ $slot6 }){ $slot7 }{ $slot8 }และโมเดลคำพูด ({ $slot9 }) ดู { $slot10 } ติดตั้งด้วยคำสั่ง
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } ทำงานบนอุปกรณ์นี้ โมเดลคำพูดมาพร้อมแอป
 

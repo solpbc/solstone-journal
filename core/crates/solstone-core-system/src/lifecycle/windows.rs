@@ -829,6 +829,8 @@ mod platform {
             },
         )?;
         let last_orphan_sweep = sweep::sweep_orphans(&journal, Duration::from_secs(1));
+        // Remove any legacy loopback port file left by an earlier release; Parakeet now uses IPC.
+        let _ = std::fs::remove_file(journal.join("health").join("parakeet-cpp.port"));
         Ok(SupervisorLifecycle {
             journal,
             writer_id,

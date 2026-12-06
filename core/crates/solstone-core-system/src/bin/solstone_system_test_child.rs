@@ -46,9 +46,60 @@ fn main() {
         "parakeet-queue-driver" => parakeet_queue::run(args),
         #[cfg(windows)]
         "journal" if args.next().as_deref() == Some("think") => parakeet_queue::probe(args),
-        // "-m" is llama-server's model flag; "--model" is parakeet-server's.
-        // Both real binaries land here as this fixture's stand-in.
+        // "-m" is llama-server's model flag; "--model" is legacy parakeet-server's.
         "-m" | "--model" => launch_stub(args),
+        // Bundled `solstone-core-parakeet-serve` CLI surface.
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        "probe" => {
+            let mut backend = "cpu".to_owned();
+            let mut rest = args;
+            while let Some(arg) = rest.next() {
+                if arg == "--backend"
+                    && let Some(val) = rest.next()
+                {
+                    backend = val;
+                }
+            }
+            println!(
+                "{{\"ok\":true,\"abi_version\":10,\"lib_version\":\"0.6.1-fixture\",\"backend\":\"{backend}\"}}"
+            );
+        }
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        "serve" => {
+            let mut journal: Option<PathBuf> = None;
+            let mut model: Option<PathBuf> = None;
+            let mut backend = "cpu".to_owned();
+            let mut rest = args;
+            while let Some(arg) = rest.next() {
+                match arg.as_str() {
+                    "--journal" => journal = rest.next().map(PathBuf::from),
+                    "--model" => model = rest.next().map(PathBuf::from),
+                    "--backend" => {
+                        if let Some(val) = rest.next() {
+                            backend = val;
+                        }
+                    }
+                    "--threads"
+                    | "--max-audio-seconds"
+                    | "--max-request-bytes"
+                    | "--max-output-bytes"
+                    | "--deadline-ms" => {
+                        let _ = rest.next();
+                    }
+                    _ => {}
+                }
+            }
+            let journal = journal.expect("serve fixture requires --journal");
+            let model = model.expect("serve fixture requires --model");
+            if let Err(error) =
+                solstone_core_system::provider_runtime::run_parakeet_test_child_ipc_server(
+                    &journal, &model, &backend,
+                )
+            {
+                eprintln!("parakeet IPC fixture error: {error}");
+                std::process::exit(1);
+            }
+        }
         "lines" => {
             println!("stdout-line");
             let _ = std::io::stderr().write_all(b"stderr-line\n");

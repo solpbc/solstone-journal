@@ -51,7 +51,7 @@ completed health failures should compute `failed - errors`.
 | `service_running` | blocker | Service installed/running/crash-loop diagnosis. |
 | `journal_sync` | blocker | Concurrent-writer conflict check. |
 | `launchd_stale_plist` | advisory | macOS only; remove a positively identified legacy service with `solstone journal service uninstall`, then run the journal app. |
-| `default_stt_ready` / `parakeet_cpp_stt_ready` | advisory | Linux Parakeet artifacts, binary loader readiness, model, and running server. A missing `libgomp.so.1` is reported as “OpenMP runtime unavailable” with the distro install command, before the supervisor can collapse it to a generic process exit. |
+| `default_stt_ready` / `parakeet_cpp_stt_ready` | advisory | on linux (`x86_64` and `aarch64`), Parakeet bundled helper and library loader readiness, cached speech model, and running helper over local IPC; a missing `libgomp.so.1` is reported as "OpenMP runtime unavailable" with a prompt to install the runtime providing `libgomp.so.1`, before the supervisor can collapse it to a generic process exit. on windows, verifies the signed package and resident supervisor phase; on macos `arm64`, `default_stt_ready` checks the Core ML cache. |
 
 The backup row reports stored history only. A recorded failure or incomplete copy
 warns when it belongs to the selected backup setup. Unavailable observations warn;
@@ -68,11 +68,11 @@ identity mismatch, crash loops, systemd failed state, and journal-sync conflicts
 are blocker failures. An installed service with no supervisor socket is a
 warning when the OS unit is not failed.
 
-On Linux, Parakeet uses the host's GCC OpenMP runtime. Install it with
+on linux, Parakeet uses the host's GCC OpenMP runtime. install it with
 `sudo apt install libgomp1` on Ubuntu/Debian, `sudo dnf install libgomp` on
-Fedora/RHEL, or `sudo pacman -S libgomp` on Arch. The readiness check executes
-the pinned CPU binary, so file presence and executable bits alone cannot
-produce a false-ready result.
+Fedora/RHEL, or `sudo pacman -S libgomp` on Arch. the readiness check executes
+the bundled helper (`probe --backend cpu`) so `libparakeet.so` is loaded and
+file presence alone cannot produce a false-ready result.
 
 On macOS, `supervisor_conflict` fails when `journal.app` is running while the
 legacy `org.solpbc.solstone` LaunchAgent is installed or loaded, or when a

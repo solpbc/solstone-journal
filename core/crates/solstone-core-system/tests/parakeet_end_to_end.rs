@@ -12,10 +12,6 @@
 //! durable store reach `Ready` without driving a truth dispatch.
 
 use std::collections::BTreeMap;
-#[cfg(windows)]
-use std::io::{Read, Write};
-#[cfg(windows)]
-use std::net::TcpStream;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -67,16 +63,17 @@ fn fixture_launch_paths(
     let models = package.join("models");
     std::fs::create_dir_all(&bin).expect("fixture package bin");
     std::fs::create_dir_all(&models).expect("fixture package models");
-    let binary = bin.join("parakeet-server.exe");
+    let binary = bin.join("solstone-core-parakeet-serve.exe");
     std::fs::copy(crate::fixture_binary::path(), &binary).expect("copy fixture into package bin");
     let model = models.join("model.bin");
-    std::fs::write(&model, "test-ready-auth").expect("write fixture model marker");
+    std::fs::write(&model, "test-ready").expect("write fixture model marker");
     (
         binary,
         model,
         Some(package),
         BTreeMap::from([
             ("PARAKEET_ATT_CONTEXT".to_owned(), "128".to_owned()),
+            ("PARAKEET_DEVICE".to_owned(), "cpu".to_owned()),
             ("PARAKEET_SUBSAMPLING_TILE".to_owned(), "256".to_owned()),
         ]),
     )
@@ -92,20 +89,6 @@ fn fixture_launch_paths(
         None,
         BTreeMap::new(),
     )
-}
-
-#[cfg(windows)]
-fn unauthenticated_health_is_refused(port: u16) {
-    let mut stream =
-        TcpStream::connect(("127.0.0.1", port)).expect("connect unauthenticated health");
-    stream
-        .write_all(b"GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
-        .expect("send unauthenticated health");
-    let mut response = String::new();
-    stream
-        .read_to_string(&mut response)
-        .expect("read refused health");
-    assert!(response.starts_with("HTTP/1.1 401"));
 }
 
 fn pump(
@@ -187,6 +170,11 @@ fn parakeet_launches_through_the_real_lifecycle_seam_and_reaches_ready() {
         },
     );
 
+    // Seed a stale legacy port file to prove launch unlinks it and never writes one.
+    let port_path = journal.join("health/parakeet-cpp.port");
+    std::fs::create_dir_all(port_path.parent().unwrap()).unwrap();
+    std::fs::write(&port_path, "5015").unwrap();
+
     let mut processes = vec![];
     let now = ProviderRuntimeNow {
         monotonic_seconds: 0.0,
@@ -223,22 +211,20 @@ fn parakeet_launches_through_the_real_lifecycle_seam_and_reaches_ready() {
     assert_eq!(health["phase"], "ready");
     assert_eq!(health["provider"], "parakeet");
 
-    // Parakeet's owned-port file is a distinct service name from its
-    // provider name -- health/parakeet-cpp.port, not health/parakeet.port.
-    let port_path = journal.join("health/parakeet-cpp.port");
-    assert!(port_path.exists());
-    let published_port = std::fs::read_to_string(&port_path)
-        .expect("port file")
-        .trim()
-        .parse::<u16>()
-        .expect("port number");
-    assert_eq!(
-        health["process"]["port"].as_u64(),
-        Some(u64::from(published_port))
+    // Parakeet now runs over owner-scoped socket/pipe IPC with zero TCP port file.
+    assert!(
+        !port_path.exists(),
+        "stale health/parakeet-cpp.port must be removed and never written"
     );
-    assert_eq!(health["process"]["name"], "parakeet-server");
-    #[cfg(windows)]
-    unauthenticated_health_is_refused(published_port);
+    assert_eq!(health["process"]["port"].as_u64(), Some(0));
+    assert_eq!(health["process"]["name"], "solstone-core-parakeet-serve");
+    assert!(
+        solstone_core_system::provider_runtime::probe_parakeet_cpp_server(
+            &journal,
+            Duration::from_secs(1),
+        )
+        .is_ok()
+    );
 
     state.pending_stop_request = Some(ProviderStopCleanupRequest {
         managed: processes[0].clone(),
@@ -282,7 +268,11 @@ fn queued_analysis_authenticates_after_provider_readiness_and_rotation_without_l
  {
     let root = std::env::temp_dir().join(format!("pq-{}", std::process::id()));
     std::fs::create_dir_all(root.join("bin")).expect("fixture bin");
-    for name in ["queue-driver.exe", "solstone.exe", "parakeet-server.exe"] {
+    for name in [
+        "queue-driver.exe",
+        "solstone.exe",
+        "solstone-core-parakeet-serve.exe",
+    ] {
         std::fs::copy(crate::fixture_binary::path(), root.join("bin").join(name))
             .expect("fixture executable");
     }

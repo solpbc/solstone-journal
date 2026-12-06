@@ -3632,7 +3632,6 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ ဤ mac တွင်{ $slot3 }{ $slot4 }စာသားပြောင်းရန် "{ $slot2 } — စက်တွင်း စီမံလုပ်ဆောင်မှု" ရွေးပါ။
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } သည် မလည်ပတ်မီ{ $slot2 }{ $slot3 }ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ်ထဲသို့ { $slot4 } မှ ဖိုင်နှစ်ခု ရယူသည်။ { $slot5 } ဆာဗာ ပရိုဂရမ်ဖိုင် ({ $slot6 }){ $slot7 }{ $slot8 }နှင့် စကားသံမော်ဒယ် ({ $slot9 }) ဖြစ်သည်။ { $slot10 } ကို ကြည့်ပါ။ ထည့်သွင်းရန် သုံးရမည့် ကွန်မန်း
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } သည် ဤစက်တွင် လည်ပတ်သည်။ ၎င်း၏ စကားသံမော်ဒယ်က အက်ပ်နှင့်အတူ ပါလာသည်။
 

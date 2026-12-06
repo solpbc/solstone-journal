@@ -101,7 +101,7 @@ fn sweep_targets(journal: &Path) -> (Vec<ProcessInstance>, usize, usize) {
         let Ok(comm) = std::fs::read_to_string(format!("{base}/comm")) else {
             continue;
         };
-        if !sweepable_name(comm.trim_end()) {
+        if !linux_proc_is_sweepable(&base, comm.trim_end()) {
             continue;
         }
         let instance = match qualify_orphan_observation(SystemProcessInstanceSource.inspect(pid)) {
@@ -190,9 +190,55 @@ pub fn sweep_orphans(_journal: &Path, _grace: Duration) -> OrphanSweepOutcome {
 }
 
 #[cfg(any(target_os = "linux", target_os = "macos"))]
+const PARAKEET_SERVE_BIN_NAME: &str = "solstone-core-parakeet-serve";
+
+/// Linux truncates `/proc/{pid}/comm` to 15 bytes (`TASK_COMM_LEN - 1`), so
+/// `solstone-core-parakeet-serve` reads as `solstone-core-p` (colliding with
+/// `solstone-core-pdf`). Resolve the full executable basename from `cmdline`
+/// or `exe` (stripping Linux's `" (deleted)"` suffix after in-place upgrades)
+/// instead of matching the truncated `comm` prefix directly.
+#[cfg(target_os = "linux")]
+const PARAKEET_SERVE_LINUX_COMM_PREFIX: &str = "solstone-core-p";
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn sweepable_name(name: &str) -> bool {
     name.starts_with("journal:")
-        || matches!(name, "llama-server" | "parakeet-server" | "mlx-vlm-server")
+        || matches!(
+            name,
+            "llama-server" | "parakeet-server" | "mlx-vlm-server" | PARAKEET_SERVE_BIN_NAME
+        )
+}
+
+#[cfg(target_os = "linux")]
+fn linux_proc_is_sweepable(proc_base: &str, comm: &str) -> bool {
+    if sweepable_name(comm) {
+        return true;
+    }
+    if comm != PARAKEET_SERVE_LINUX_COMM_PREFIX {
+        return false;
+    }
+    let cmdline = std::fs::read(format!("{proc_base}/cmdline")).ok();
+    let exe_link = std::fs::read_link(format!("{proc_base}/exe")).ok();
+    match_truncated_parakeet_serve(cmdline.as_deref(), exe_link.as_deref())
+}
+
+#[cfg(any(target_os = "linux", all(test, target_os = "macos")))]
+fn match_truncated_parakeet_serve(cmdline: Option<&[u8]>, exe_link: Option<&Path>) -> bool {
+    if let Some(raw) = cmdline
+        && let Some(argv0) = raw.split(|b| *b == 0).next()
+        && !argv0.is_empty()
+        && let Ok(text) = std::str::from_utf8(argv0)
+        && let Some(base) = Path::new(text).file_name().and_then(|s| s.to_str())
+    {
+        return base == PARAKEET_SERVE_BIN_NAME;
+    }
+    if let Some(exe) = exe_link
+        && let Some(raw_name) = exe.file_name().and_then(|s| s.to_str())
+    {
+        let clean = raw_name.strip_suffix(" (deleted)").unwrap_or(raw_name);
+        return clean == PARAKEET_SERVE_BIN_NAME;
+    }
+    false
 }
 
 #[cfg(any(target_os = "linux", all(test, target_os = "macos")))]
@@ -404,5 +450,36 @@ mod tests {
             qualify_orphan_observation(InspectResult::Absent),
             OrphanQualification::NotEligible
         );
+    }
+
+    #[test]
+    fn truncated_linux_comm_matches_parakeet_serve_not_pdf_and_strips_deleted_suffix() {
+        use std::path::Path;
+
+        use super::{match_truncated_parakeet_serve, sweepable_name};
+
+        assert!(sweepable_name("parakeet-server"));
+        assert!(sweepable_name("solstone-core-parakeet-serve"));
+        assert!(!sweepable_name("solstone-core-p"));
+        assert!(!sweepable_name("solstone-core-pdf"));
+
+        assert!(match_truncated_parakeet_serve(
+            Some(b"/usr/bin/solstone-core-parakeet-serve\0serve\0--journal\0/tmp/j\0"),
+            None,
+        ));
+        assert!(!match_truncated_parakeet_serve(
+            Some(b"/usr/bin/solstone-core-pdf\0--version\0"),
+            Some(Path::new("/usr/bin/solstone-core-pdf")),
+        ));
+        // Empty cmdline falls back to /proc/<pid>/exe and handles in-place upgrade unlink.
+        assert!(match_truncated_parakeet_serve(
+            Some(b""),
+            Some(Path::new("/usr/bin/solstone-core-parakeet-serve (deleted)")),
+        ));
+        assert!(!match_truncated_parakeet_serve(
+            None,
+            Some(Path::new("/usr/bin/solstone-core-pdf (deleted)")),
+        ));
+        assert!(!match_truncated_parakeet_serve(None, None));
     }
 }

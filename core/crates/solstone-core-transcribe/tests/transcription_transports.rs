@@ -19,9 +19,10 @@ use socket2::{Domain, Protocol, Socket, Type};
 use solstone_core_spp_ratls::{AttestedIo, Trailing};
 use solstone_core_transcribe::test_hooks::{
     ConfidentialMultipart, CoremlModelInfo, CoremlTranscribe, ParakeetConnect, ParakeetHealth,
-    ParakeetTranscribe, SpeakerInvoke, confidential_multipart_exchange, coreml_get_model_info,
-    coreml_transcribe_with_helper, invoke_speakers_program, parakeet_connect,
-    parakeet_probe_health, parakeet_transcribe, recorded_convey_is_up,
+    ParakeetIpcSession, ParakeetTranscribe, SpeakerInvoke, confidential_multipart_exchange,
+    coreml_get_model_info, coreml_transcribe_with_helper, invoke_speakers_program,
+    parakeet_connect, parakeet_connect_ipc, parakeet_probe_health, parakeet_transcribe,
+    recorded_convey_is_up,
 };
 
 const VALID: &str =
@@ -1360,4 +1361,240 @@ fn coreml_large_valid_output_joins_before_deadline() {
         CoremlTranscribe::Ok { .. }
     ));
     assert!(started.elapsed() < IO_TIMEOUT);
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() {
+    use solstone_core_parakeet_wire::{
+        DEFAULT_MAX_AUDIO_SECONDS, DEFAULT_MAX_OUTPUT_BYTES, DEFAULT_MAX_REQUEST_BODY_BYTES,
+        ErrorCode, ErrorResponse, Frame, HealthResponse, HealthStatus, MessageKind,
+        NormalizedTranscript, NormalizedWord, SAMPLE_RATE, TranscribePcmRequest,
+        TranscribePcmResponse, read_frame, sha256_hex,
+        transport::unix::{UnixSocketLease, peer_is_this_account, resolve_unix_socket_path},
+        write_frame,
+    };
+
+    let journal = tempfile::tempdir().unwrap();
+    // Absent socket -> exhaustion-exempt server_not_ready.
+    assert!(matches!(
+        parakeet_connect_ipc(journal.path()),
+        ParakeetConnect::Deferred { ref reason } if reason == "server_not_ready"
+    ));
+
+    let j = journal.path().to_path_buf();
+    let (ready_tx, ready_rx) = mpsc::sync_channel::<()>(1);
+    let recorded_ids = Arc::new(Mutex::new(Vec::<(usize, u64)>::new()));
+    let ids_out = Arc::clone(&recorded_ids);
+    let server = thread::spawn(move || {
+        let rt = tokio::runtime::Builder::new_current_thread()
+            .enable_io()
+            .enable_time()
+            .build()
+            .unwrap();
+        rt.block_on(async move {
+            let resolved = resolve_unix_socket_path(&j).unwrap();
+            let lease = UnixSocketLease::bind(&resolved).await.unwrap();
+            ready_tx.send(()).unwrap();
+
+            let health_frame = |status: HealthStatus| {
+                Frame::encode_json(
+                    MessageKind::HealthResponse,
+                    &HealthResponse {
+                        status,
+                        abi_version: 10,
+                        lib_version: "0.6.1-stub".to_owned(),
+                        backend: "cpu".to_owned(),
+                        device: "cpu".to_owned(),
+                        threads: 1,
+                        pid: std::process::id(),
+                        max_audio_seconds: DEFAULT_MAX_AUDIO_SECONDS,
+                        max_request_bytes: DEFAULT_MAX_REQUEST_BODY_BYTES,
+                        max_output_bytes: DEFAULT_MAX_OUTPUT_BYTES,
+                    },
+                    Vec::new(),
+                )
+                .unwrap()
+            };
+
+            let ok_reply = |req: &TranscribePcmRequest, body: &[u8]| {
+                let transcript = NormalizedTranscript {
+                    text: "hello world".to_owned(),
+                    frame_sec: 0.08,
+                    duration: f64::from(req.samples_len) / f64::from(SAMPLE_RATE),
+                    words: vec![
+                        NormalizedWord {
+                            word: "hello".to_owned(),
+                            start: 0.0,
+                            end: 0.25,
+                            conf: Some(0.9),
+                        },
+                        NormalizedWord {
+                            word: "world".to_owned(),
+                            start: 0.3,
+                            end: 0.6,
+                            conf: None,
+                        },
+                    ],
+                };
+                Frame::encode_json(
+                    MessageKind::TranscribePcmResponse,
+                    &TranscribePcmResponse {
+                        request_id: req.request_id,
+                        audio_sha256: sha256_hex(body),
+                        duration_sec: f64::from(req.samples_len) / f64::from(SAMPLE_RATE),
+                        elapsed_ms: 1,
+                    },
+                    serde_json::to_vec(&transcript).unwrap(),
+                )
+                .unwrap()
+            };
+
+            // Conn 0: HealthStatus::Loading -> rejected as server_not_ready.
+            {
+                let (mut s, _) = lease.listener().accept().await.unwrap();
+                assert!(peer_is_this_account(&s));
+                let req = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
+                    .await
+                    .unwrap();
+                assert_eq!(req.kind, MessageKind::HealthRequest);
+                write_frame(
+                    &mut s,
+                    &health_frame(HealthStatus::Loading),
+                    DEFAULT_MAX_OUTPUT_BYTES,
+                )
+                .await
+                .unwrap();
+            }
+
+            // Conn 1: serves 2 requests on SAME reused connection (request_id 1, 2), then EOF on 3rd.
+            {
+                let (mut s, _) = lease.listener().accept().await.unwrap();
+                let h = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
+                    .await
+                    .unwrap();
+                assert_eq!(h.kind, MessageKind::HealthRequest);
+                write_frame(
+                    &mut s,
+                    &health_frame(HealthStatus::Ready),
+                    DEFAULT_MAX_OUTPUT_BYTES,
+                )
+                .await
+                .unwrap();
+                for _ in 0..2 {
+                    let f = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
+                        .await
+                        .unwrap();
+                    let hdr: TranscribePcmRequest = f.decode_header().unwrap();
+                    ids_out.lock().unwrap().push((1, hdr.request_id));
+                    write_frame(&mut s, &ok_reply(&hdr, &f.body), DEFAULT_MAX_OUTPUT_BYTES)
+                        .await
+                        .unwrap();
+                }
+                // Drop right after reading 3rd header/frame -> clean EOF triggers single reconnect!
+                let _ = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES).await;
+            }
+
+            // Conn 2: serves reconnected 3rd call (request_id 1), then sleeps on 4th (triggers timeout poison-drop).
+            {
+                let (mut s, _) = lease.listener().accept().await.unwrap();
+                let _ = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
+                    .await
+                    .unwrap();
+                write_frame(
+                    &mut s,
+                    &health_frame(HealthStatus::Ready),
+                    DEFAULT_MAX_OUTPUT_BYTES,
+                )
+                .await
+                .unwrap();
+                let f = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
+                    .await
+                    .unwrap();
+                let hdr: TranscribePcmRequest = f.decode_header().unwrap();
+                ids_out.lock().unwrap().push((2, hdr.request_id));
+                write_frame(&mut s, &ok_reply(&hdr, &f.body), DEFAULT_MAX_OUTPUT_BYTES)
+                    .await
+                    .unwrap();
+                let _slow = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
+                    .await
+                    .unwrap();
+                tokio::time::sleep(Duration::from_millis(350)).await;
+            }
+
+            // Conn 3: fresh connection after poison-drop; serves fatal InferenceError.
+            {
+                let (mut s, _) = lease.listener().accept().await.unwrap();
+                let _ = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
+                    .await
+                    .unwrap();
+                write_frame(
+                    &mut s,
+                    &health_frame(HealthStatus::Ready),
+                    DEFAULT_MAX_OUTPUT_BYTES,
+                )
+                .await
+                .unwrap();
+                let f = read_frame(&mut s, DEFAULT_MAX_REQUEST_BODY_BYTES)
+                    .await
+                    .unwrap();
+                let hdr: TranscribePcmRequest = f.decode_header().unwrap();
+                ids_out.lock().unwrap().push((3, hdr.request_id));
+                let err_frame = Frame::encode_json(
+                    MessageKind::ErrorResponse,
+                    &ErrorResponse::new(Some(hdr.request_id), ErrorCode::InferenceError, "boom"),
+                    Vec::new(),
+                )
+                .unwrap();
+                write_frame(&mut s, &err_frame, DEFAULT_MAX_OUTPUT_BYTES)
+                    .await
+                    .unwrap();
+            }
+        });
+    });
+    ready_rx.recv_timeout(IO_TIMEOUT).unwrap();
+
+    // Loading helper defers with server_not_ready.
+    assert!(matches!(
+        parakeet_connect_ipc(journal.path()),
+        ParakeetConnect::Deferred { ref reason } if reason == "server_not_ready"
+    ));
+
+    let pcm = vec![0.25_f32; 320];
+    let mut session = ParakeetIpcSession::new();
+    match session.transcribe_pcm(journal.path(), &pcm, IO_TIMEOUT) {
+        ParakeetTranscribe::Ok { words, text } => {
+            assert_eq!(text, "hello world");
+            assert_eq!(words[0].word, " hello");
+            assert_eq!(words[0].probability, Some(0.9));
+            assert_eq!(words[1].word, " world");
+            assert_eq!(words[1].probability, None);
+        }
+        _ => panic!("expected Ok on call 1"),
+    }
+    assert!(matches!(
+        session.transcribe_pcm(journal.path(), &pcm, IO_TIMEOUT),
+        ParakeetTranscribe::Ok { .. }
+    ));
+    // Call 3 hits EOF on reused Conn 1 -> transparently reconnects once onto Conn 2.
+    assert!(matches!(
+        session.transcribe_pcm(journal.path(), &pcm, IO_TIMEOUT),
+        ParakeetTranscribe::Ok { .. }
+    ));
+    // Call 4 times out -> defers with server_not_ready and drops poisoned Conn 2.
+    assert!(matches!(
+        session.transcribe_pcm(journal.path(), &pcm, Duration::from_millis(120)),
+        ParakeetTranscribe::Deferred { ref reason } if reason == "server_not_ready"
+    ));
+    // Call 5 opens fresh Conn 3 -> receives fatal inference_error.
+    assert!(matches!(
+        session.transcribe_pcm(journal.path(), &pcm, IO_TIMEOUT),
+        ParakeetTranscribe::Failed { ref reason } if reason == "inference_error"
+    ));
+
+    server.join().unwrap();
+    assert_eq!(
+        *recorded_ids.lock().unwrap(),
+        vec![(1, 1), (1, 2), (2, 1), (3, 1)]
+    );
 }

@@ -3926,7 +3926,6 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } Mac पर नहीं चल सकता। इस Mac पर बोली को टेक्स्ट में बदलने के लिए{ $slot3 }{ $slot4 }"{ $slot2 } - स्थानीय प्रोसेसिंग" चुनें।
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = चलने से पहले { $slot1 } इस जर्नल के प्रदाता कैश में दो फ़ाइलें लाता है,{ $slot2 }{ $slot3 }दोनों { $slot4 } से: { $slot5 } सर्वर बाइनरी ({ $slot6 }){ $slot7 }{ $slot8 }और बोली मॉडल ({ $slot9 })। { $slot10 } देखें। इस कमांड से इंस्टॉल करें:
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } इस डिवाइस पर चलता है। इसका बोली मॉडल ऐप के साथ आता है।
 

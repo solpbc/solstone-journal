@@ -437,12 +437,13 @@ source, in `share/licenses/fluidaudio/`.
 
 On linux, sol pbc ships its own source builds of `libparakeet.so` (CPU and
 Vulkan variants) inside the journal package and hosts the matching archives on
-`updates.solstone.app`. During transition, the legacy `parakeet-server` runtime
-downloads remain listed and are still fetched on demand alongside the GGUF
-speech model into the journal provider cache when an owner installs
-parakeet.cpp. On windows, the model and sol pbc's own source build of
-`parakeet.dll` ship inside the signed journal package. They are not bundled in
-this repository.
+`updates.solstone.app`. The journal runs its bundled helper
+(`bin/solstone-core-parakeet-serve`), which loads `libparakeet.so`, and
+downloads only the GGUF speech model into the journal provider cache when an
+owner installs parakeet.cpp; legacy `parakeet-server` entries remain listed
+below while they stay in the asset catalog. On windows, the model and sol pbc's
+own source build of `parakeet.dll` ship inside the signed journal package. They
+are not bundled in this repository.
 
 ### parakeet.cpp shared library (`v0.6.1-sol1` linux; `v0.6.1` windows)
 
@@ -450,9 +451,9 @@ Attribution: parakeet.cpp project (mudler).
 
 Source:
 
-- upstream release: https://github.com/mudler/parakeet.cpp/releases/tag/v0.6.1
+- Upstream release: https://github.com/mudler/parakeet.cpp/releases/tag/v0.6.1
   (commit `5c9b0fbbd8e611d88e47d7e1ebae9bca9b447e8f`)
-- linux and windows builds: sol pbc builds v0.6.1 from source with five shared
+- Builds for linux and windows: sol pbc builds v0.6.1 from source with five shared
   patches (`core/distribution/mobile/parakeet-{thread-budget,graph-failure,weight-failure}.patch`
   and `core/distribution/parakeet-patches/parakeet-{lifecycle-capi,mel-window-uaf}.patch`).
   Each build statically links ggml (MIT, https://github.com/ggml-org/ggml,

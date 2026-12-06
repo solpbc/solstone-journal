@@ -18045,7 +18045,7 @@ journal.window.settings.tooltip.show.token = show token
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = On-device speech recognition via { $slot1 }: a { $slot2 } helper on a mac, the { $slot3 } server on linux and windows.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = On-device speech recognition via the { $slot1 } server (mudler/{ $slot2 }), on linux and windows. `{ $slot3 }` downloads it and its speech model on linux; on windows they come with the journal.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = on-device speech recognition via the { $slot1 } helper (mudler/{ $slot2 }), bundled on linux and windows. `{ $slot3 }` downloads the speech model on linux; on windows the model comes with the journal.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } runs on this device with the speech model included in the app.
 
@@ -18355,7 +18355,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } can't run on a mac. choose "{ $slot2 } - local processing" to{ $slot3 }{ $slot4 }transcribe on this mac.
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } fetches two artifacts into this journal's provider cache before it{ $slot2 }{ $slot3 }can run, both from { $slot4 }: the { $slot5 } server binary ({ $slot6 }){ $slot7 }{ $slot8 }and the speech model ({ $slot9 }). see { $slot10 }. install with
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } ships with the journal. before it can run, your journal fetches the speech model ({ $slot2 }) from { $slot3 } into this journal's provider cache. see { $slot4 }. install with
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } runs on this device. its speech model comes with the app.
 

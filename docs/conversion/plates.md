@@ -899,7 +899,7 @@ Model and runtime **artifact management** — what an owner's machine downloads,
 
 ✅ **APPROVED 2026-08-12** by operator ruling.
 
-⚠ **The name under-reads the scope, deliberately, and a reader should know it.** The plate owns artifacts that are not models: the `llama-server` and `parakeet-server` binaries, the ced and rf-detr engines, and the Vulkan probe helper. "Models" is the established term for the thing and the family placement beside `P-system` / `P-system-health` is the point; ⛔ do not read the name as a boundary.
+⚠ **The name under-reads the scope, deliberately, and a reader should know it.** The plate owns artifacts that are not models: the `llama-server` binary (and, before bundling `solstone-core-parakeet-serve`, `parakeet-server`), the ced and rf-detr engines, and the Vulkan probe helper. "Models" is the established term for the thing and the family placement beside `P-system` / `P-system-health` is the point; ⛔ do not read the name as a boundary.
 
 🔴 **The covenant property lives here, and it is structural rather than conventional.** Every Rust-side download resolves through `Artifact::origin_key` to sol pbc's own origin, enforced by a **single-element allowlist** inside the one fetch primitive (`install/archive.rs:14`, `DOWNLOAD_ALLOWED_HOSTS = ["updates.solstone.app"]`; `PRODUCTION_DOWNLOAD_POLICY` sets `allow_http: false`). `validate_url` refuses any other host with `HostRefused` and any `http` scheme with `InsecureScheme`, **per redirect hop**, under `MAX_REDIRECT_HOPS = 5`. A caller cannot forget it and there is no upstream host to fall back to.
 

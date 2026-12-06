@@ -474225,7 +474225,7 @@
     },
     {
       "id": "journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet",
-      "source": "eefc8f1b43becdab25f0b6852e604af167081e7342b6f7bbe0c4a032705fd72c",
+      "source": "bce398dcfcd154e078ea9348fdfd463ecf065806d82c3528b1877956484f59bf",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "328d94d7aa8be7b7e5d453aa766ad066db685807329468886efdbc09313a0260",
       "locales": [
@@ -489786,66 +489786,11 @@
       ]
     },
     {
-      "id": "journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into",
-      "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
+      "id": "journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model",
+      "source": "e69a38d68b210f87e0114dd62a4240d050ca6a2cb425850e01273e28f1a6f7c9",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-      "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf",
-      "locales": [
-        {
-          "locale": "de",
-          "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
-          "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-          "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf"
-        },
-        {
-          "locale": "es-419",
-          "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
-          "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-          "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf"
-        },
-        {
-          "locale": "fr",
-          "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
-          "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-          "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf"
-        },
-        {
-          "locale": "hi",
-          "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
-          "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-          "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf"
-        },
-        {
-          "locale": "it",
-          "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
-          "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-          "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf"
-        },
-        {
-          "locale": "my",
-          "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
-          "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-          "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf"
-        },
-        {
-          "locale": "te",
-          "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
-          "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-          "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf"
-        },
-        {
-          "locale": "th",
-          "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
-          "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-          "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf"
-        },
-        {
-          "locale": "zh-Hans",
-          "source": "59a431d55b92b3dcd588964f3f8078407727c33d79576b24ead83eb9ecc7f599",
-          "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
-          "protected": "40326046c26a8958768e493d6d3aeec654e84c06e9b01af8c62e37cd268f69bf"
-        }
-      ]
+      "protected": "a7a8915947c6eb8ea9ecb19ea056dbf62d92545bfd697141d5436d054ae7d433",
+      "locales": []
     },
     {
       "id": "journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device",

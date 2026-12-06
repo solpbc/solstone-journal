@@ -38,6 +38,9 @@ pub use launch::{
 pub use local_follow::LocalInstallerLauncher;
 pub use local_standby::{IDLE_UNLOAD_SECONDS, LocalStandbyHandle};
 pub use model::*;
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[doc(hidden)]
+pub use parakeet::run_parakeet_test_child_ipc_server;
 pub use parakeet::{
     PARAKEET_SERVER_PROCESS_NAME, ParakeetLaunchConfig, ParakeetLifecycleSeam, ParakeetPlacement,
     ParakeetProbeSeam, ParakeetRuntimeShared, parakeet_auth_headers, probe_parakeet_cpp_server,
@@ -59,7 +62,8 @@ pub use readiness::{
     PARAKEET_CPP_PROBE_TIMEOUT, ParakeetCppArtifacts, ParakeetCppReadiness,
     check_parakeet_coreml_cache, check_parakeet_coreml_cache_in, check_parakeet_cpp_files,
     check_parakeet_cpp_files_in, classify_parakeet_cpp_probe_failure, parakeet_cpp_artifacts,
-    parakeet_cpp_artifacts_in, probe_parakeet_cpp_binary,
+    parakeet_cpp_artifacts_in, parakeet_cpp_artifacts_with_bin_dir_in, probe_parakeet_cpp_backend,
+    probe_parakeet_cpp_binary,
 };
 pub use reconcile::{ProviderRuntimeCoordinator, ReconcileContext};
 pub use retry::{schedule_cleanup_retry, schedule_launch_retry};

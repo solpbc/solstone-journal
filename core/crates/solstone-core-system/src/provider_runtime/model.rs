@@ -411,6 +411,11 @@ pub struct ProviderRuntimeState {
     pub startup_terminal: bool,
     pub next_truth_at: f64,
     pub next_probe_at: f64,
+    /// Monotonic timestamp when the currently running process first entered `Ready`.
+    /// Preserved across `Ready -> ReadyProofUnavailable` so a single failed probe
+    /// right before an unexpected exit does not erase healthy-uptime retry credit;
+    /// cleared only when leaving `{Ready, ReadyProofUnavailable}`.
+    pub ready_since_monotonic: Option<f64>,
 }
 
 impl ProviderRuntimeState {
@@ -443,6 +448,7 @@ impl ProviderRuntimeState {
             startup_terminal: false,
             next_truth_at: 0.0,
             next_probe_at: 0.0,
+            ready_since_monotonic: None,
         }
     }
 }

@@ -516,17 +516,24 @@ fn stage_raw_audio_pending(context: &CheckContext, modified: SystemTime) {
 #[cfg(unix)]
 fn stage_parakeet_ready(context: &mut CheckContext, backend: &str) {
     config_backend(context, backend);
-    let artifacts = solstone_core_system::provider_runtime::parakeet_cpp_artifacts(
+    let artifacts = solstone_core_system::provider_runtime::parakeet_cpp_artifacts_with_bin_dir_in(
         &context.journal_path,
         "linux",
-        "x86_64",
+        &context.host_arch,
+        Some(&context.install_bin_dir),
+        context.report_form.locale(),
     )
     .unwrap();
-    fs::create_dir_all(artifacts.binary_cpu.parent().unwrap()).unwrap();
-    fs::create_dir_all(artifacts.binary_vulkan.parent().unwrap()).unwrap();
+    fs::create_dir_all(artifacts.helper.parent().unwrap()).unwrap();
+    fs::create_dir_all(artifacts.library_cpu.parent().unwrap()).unwrap();
+    fs::create_dir_all(artifacts.library_vulkan.parent().unwrap()).unwrap();
     fs::create_dir_all(artifacts.model.parent().unwrap()).unwrap();
-    executable(&artifacts.binary_cpu, "#!/bin/sh\necho v\n");
-    executable(&artifacts.binary_vulkan, "#!/bin/sh\necho v\n");
+    executable(
+        &artifacts.helper,
+        "#!/bin/sh\nprintf '%s\\n' '{\"ok\":true,\"abi_version\":10,\"lib_version\":\"0.6.1\",\"backend\":\"cpu\"}'\n",
+    );
+    fs::write(&artifacts.library_cpu, "libcpu").unwrap();
+    fs::write(&artifacts.library_vulkan, "libvulkan").unwrap();
     fs::write(&artifacts.model, "model").unwrap();
     context.parakeet_server_probe_override = Some(parakeet_ready_probe);
 }
@@ -2067,17 +2074,21 @@ fn parakeet_cpp_fixture_states_are_distinct() {
 
     let generic = fixture();
     config_backend(&generic, "parakeet-cpp");
-    let artifacts = solstone_core_system::provider_runtime::parakeet_cpp_artifacts(
+    let artifacts = solstone_core_system::provider_runtime::parakeet_cpp_artifacts_with_bin_dir_in(
         &generic.journal_path,
         "linux",
         "x86_64",
+        Some(&generic.install_bin_dir),
+        generic.report_form.locale(),
     )
     .unwrap();
-    fs::create_dir_all(artifacts.binary_cpu.parent().unwrap()).unwrap();
-    fs::create_dir_all(artifacts.binary_vulkan.parent().unwrap()).unwrap();
+    fs::create_dir_all(artifacts.helper.parent().unwrap()).unwrap();
+    fs::create_dir_all(artifacts.library_cpu.parent().unwrap()).unwrap();
+    fs::create_dir_all(artifacts.library_vulkan.parent().unwrap()).unwrap();
     fs::create_dir_all(artifacts.model.parent().unwrap()).unwrap();
-    executable(&artifacts.binary_cpu, "#!/bin/sh\nexit 1\n");
-    executable(&artifacts.binary_vulkan, "#!/bin/sh\nexit 0\n");
+    executable(&artifacts.helper, "#!/bin/sh\nexit 1\n");
+    fs::write(&artifacts.library_cpu, "libcpu").unwrap();
+    fs::write(&artifacts.library_vulkan, "libvulkan").unwrap();
     fs::write(&artifacts.model, "model").unwrap();
     let generic_row = result("parakeet_cpp_stt_ready", &generic);
     assert_eq!(generic_row.status, Status::Warn);
@@ -2085,20 +2096,24 @@ fn parakeet_cpp_fixture_states_are_distinct() {
 
     let openmp = fixture();
     config_backend(&openmp, "parakeet-cpp");
-    let artifacts = solstone_core_system::provider_runtime::parakeet_cpp_artifacts(
+    let artifacts = solstone_core_system::provider_runtime::parakeet_cpp_artifacts_with_bin_dir_in(
         &openmp.journal_path,
         "linux",
         "x86_64",
+        Some(&openmp.install_bin_dir),
+        openmp.report_form.locale(),
     )
     .unwrap();
-    fs::create_dir_all(artifacts.binary_cpu.parent().unwrap()).unwrap();
-    fs::create_dir_all(artifacts.binary_vulkan.parent().unwrap()).unwrap();
+    fs::create_dir_all(artifacts.helper.parent().unwrap()).unwrap();
+    fs::create_dir_all(artifacts.library_cpu.parent().unwrap()).unwrap();
+    fs::create_dir_all(artifacts.library_vulkan.parent().unwrap()).unwrap();
     fs::create_dir_all(artifacts.model.parent().unwrap()).unwrap();
     executable(
-        &artifacts.binary_cpu,
-        "#!/bin/sh\necho libgomp.so.1 >&2\nexit 1\n",
+        &artifacts.helper,
+        "#!/bin/sh\necho 'stray stderr warning' >&2\nprintf '%s\\n' '{\"ok\":false,\"error_code\":\"openmp_runtime_unavailable\",\"backend\":\"cpu\",\"detail\":\"missing libgomp.so.1\"}'\nexit 69\n",
     );
-    executable(&artifacts.binary_vulkan, "#!/bin/sh\nexit 0\n");
+    fs::write(&artifacts.library_cpu, "libcpu").unwrap();
+    fs::write(&artifacts.library_vulkan, "libvulkan").unwrap();
     fs::write(&artifacts.model, "model").unwrap();
     let openmp_row = result("parakeet_cpp_stt_ready", &openmp);
     assert_eq!(openmp_row.status, Status::Warn);
@@ -2147,10 +2162,20 @@ fn default_stt_fixture_matrix_delegates_and_checks_coreml() {
 
     let mut unsupported = fixture();
     config_backend(&unsupported, "parakeet");
-    unsupported.host_arch = "aarch64".into();
+    unsupported.host_arch = "riscv64".into();
     let row = result("default_stt_ready", &unsupported);
     assert_eq!(row.status, Status::Skip);
     assert_eq!(row.detail, "parakeet not supported on this platform");
+
+    let mut linux_arm64 = fixture();
+    linux_arm64.host_arch = "aarch64".into();
+    stage_parakeet_ready(&mut linux_arm64, "parakeet");
+    let arm64_delegated = result("default_stt_ready", &linux_arm64);
+    let arm64_direct = linux_arm64.clone();
+    config_backend(&arm64_direct, "parakeet-cpp");
+    let arm64_direct_row = result("parakeet_cpp_stt_ready", &arm64_direct);
+    assert_eq!(arm64_delegated.status, arm64_direct_row.status);
+    assert_eq!(arm64_delegated.detail, arm64_direct_row.detail);
 
     let mut linux = fixture();
     config_backend(&linux, "parakeet");

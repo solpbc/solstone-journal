@@ -33,7 +33,7 @@ const OBSERVE_PROGRESS_INTERVAL: Duration = Duration::from_secs(10);
 // would name two parties the native path never contacts. Carried verbatim from
 // the reference's post-flip wording rather than re-authored.
 const PARAKEET_DOWNLOAD_DISCLOSURE: &str =
-    "journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts";
+    "journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model";
 const LOCAL_DOWNLOAD_DISCLOSURE: &str =
     "journal.cli.host.install.provider.global.local.model.assets.downloading.llama";
 const WINDOWS_PARAKEET_BUNDLED: &str =

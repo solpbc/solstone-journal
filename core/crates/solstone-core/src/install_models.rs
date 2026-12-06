@@ -907,40 +907,6 @@ fn parakeet_target_sha(journal: &Path, host: &HostPlatform) -> Result<String, St
 
 fn parakeet_ready(journal: &Path, key: &str) -> Result<PathBuf, String> {
     let paths = pins::parakeet_paths(journal, key);
-    for (name, path) in [
-        ("binary_cpu", &paths["binary_path_cpu"]),
-        ("binary_vulkan", &paths["binary_path_vulkan"]),
-    ] {
-        let path = PathBuf::from(path.as_str().ok_or(solstone_core_cli_copy::render_for(
-            crate::host_locale(),
-            "journal.cli.host.install.models.parakeet.ready.parakeet.path.missing",
-            &[],
-        ))?);
-        if !path.is_file() {
-            return Err(solstone_core_cli_copy::display_for(
-                crate::host_locale(),
-                "journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name",
-                [("name", &name), ("path", &path.display())],
-            ));
-        }
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            if std::fs::metadata(&path)
-                .map_err(|error| error.to_string())?
-                .permissions()
-                .mode()
-                & 0o111
-                == 0
-            {
-                return Err(solstone_core_cli_copy::display_for(
-                    crate::host_locale(),
-                    "journal.cli.host.install.models.parakeet.ready.parakeet.cpp.check.failed.name.not.executable.at.path",
-                    [("name", &name), ("path", &path.display())],
-                ));
-            }
-        }
-    }
     let model = PathBuf::from(paths["model_path"].as_str().ok_or(
         solstone_core_cli_copy::render_for(
             crate::host_locale(),
@@ -1548,12 +1514,18 @@ mod tests {
     #[test]
     fn warning_fit_report_is_stderr_and_allows_install() {
         let journal = tempfile::tempdir().unwrap();
-        let report = fit_report::build_parakeet_fit_report_with_free_bytes(
+        let mut report = fit_report::build_parakeet_fit_report_with_free_bytes(
             journal.path(),
             "linux",
             "x86_64",
             Ok(u64::MAX),
         );
+        assert_eq!(report.overall(), fit_report::FitSeverity::Ok);
+        report.checks.push(fit_report::FitCheck {
+            name: "disk",
+            severity: fit_report::FitSeverity::Warning,
+            detail: "low headroom".to_owned(),
+        });
         let rendered = fit_report::render_fit_report(&report);
         let model = journal.path().join("model.gguf");
         let mut installer_entered = false;

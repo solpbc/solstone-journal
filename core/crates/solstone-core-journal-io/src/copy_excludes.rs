@@ -73,6 +73,9 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "health/speakers-analyze",
     "health/callosum.pipe-*",
     "health/parakeet-cpp.placement",
+    // Transient Unix-socket staging directory used during atomic rename of
+    // health/parakeet.sock if the helper dies mid-bind.
+    "health/.p-*",
     // Ephemeral host free-memory deferral marker for local speech-to-text.
     "health/stt-memory-hold.json",
     "health/scheduler.json",
@@ -313,6 +316,9 @@ mod tests {
             "health/whole-journal-restore.json",
             "health/callosum.sock",
             "health/generate.sock",
+            "health/parakeet.sock",
+            "health/parakeet.bind.lock",
+            "health/.p-deadbeef/s",
             "health/model-calls/wait-1-00000000000000000001-00000000000000000001-a.ticket",
             "health/incomplete-answers/20261205.jsonl",
             "health/incomplete-answers/20261205.wedged-1764932100-line-2.jsonl",
@@ -373,6 +379,14 @@ mod tests {
         ] {
             assert!(copy_excluded(path), "operational path included: {path}");
         }
+        assert!(
+            !copy_excluded("chronicle/20261205/.p-deadbeef/s"),
+            "staging dir exclusion must stay rooted under health/"
+        );
+        assert!(
+            !copy_excluded("health/parakeet-notes.json"),
+            "non-staging health files must survive"
+        );
         for path in [
             "entities/cache/entity.json",
             "config/journal.json",

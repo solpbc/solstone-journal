@@ -2015,26 +2015,12 @@ pub fn speech_catalog_members(
         }],
         Some(
             solstone_core_assets::Platform::LinuxX64 | solstone_core_assets::Platform::LinuxArm64,
-        ) => vec![
-            DownloadMember::Catalog {
-                unit: "parakeet-server",
-                platform,
-                backend: Some(solstone_core_assets::Backend::Cpu),
-                filename: None,
-            },
-            DownloadMember::Catalog {
-                unit: "parakeet-server",
-                platform,
-                backend: Some(solstone_core_assets::Backend::Vulkan),
-                filename: None,
-            },
-            DownloadMember::Catalog {
-                unit: "parakeet-model",
-                platform: None,
-                backend: None,
-                filename: Some("tdt-0.6b-v3-q8_0.gguf"),
-            },
-        ],
+        ) => vec![DownloadMember::Catalog {
+            unit: "parakeet-model",
+            platform: None,
+            backend: None,
+            filename: Some("tdt-0.6b-v3-q8_0.gguf"),
+        }],
         _ => Vec::new(),
     }
 }
@@ -2283,16 +2269,15 @@ mod tests {
 #[cfg(test)]
 mod speech_catalog_tests {
     use super::*;
-    use solstone_core_assets::{Backend, Platform, resolve};
+    use solstone_core_assets::{Platform, resolve};
 
     #[test]
-    fn linux_speech_total_includes_both_selected_runtimes_and_the_model() {
+    fn linux_speech_total_includes_only_the_model_with_bundled_helper() {
         for platform in [Platform::LinuxX64, Platform::LinuxArm64] {
-            let selected = [Backend::Cpu, Backend::Vulkan]
+            let expected = resolve("parakeet-model", None, None)
                 .into_iter()
-                .flat_map(|backend| resolve("parakeet-server", Some(platform), Some(backend)))
-                .chain(resolve("parakeet-model", None, None));
-            let expected = selected.map(|row| row.size_bytes).sum::<u64>();
+                .map(|row| row.size_bytes)
+                .sum::<u64>();
             assert_eq!(
                 sum_download_bytes(&speech_catalog_members(Some(platform))),
                 Some(expected)

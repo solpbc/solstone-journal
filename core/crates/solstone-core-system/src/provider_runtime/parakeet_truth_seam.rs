@@ -64,8 +64,16 @@ pub(super) fn parakeet_cpu_environment() -> BTreeMap<String, String> {
             PARAKEET_ATT_CONTEXT_ENV.to_owned(),
             PARAKEET_ATT_CONTEXT.to_owned(),
         ),
+        ("PARAKEET_DEVICE".to_owned(), "cpu".to_owned()),
         ("PARAKEET_SUBSAMPLING_TILE".to_owned(), "256".to_owned()),
     ])
+}
+
+#[allow(dead_code)]
+pub(super) fn windows_artifact_key(
+    arch: solstone_core_installed_payload::WindowsArchitecture,
+) -> &'static str {
+    arch.rust_triple()
 }
 
 #[derive(Clone)]
@@ -83,10 +91,14 @@ pub struct ParakeetTruthSeam {
     shared: Arc<ParakeetRuntimeShared>,
     config: ParakeetTruthConfig,
     follow: Option<Arc<ParakeetFollow>>,
+    #[cfg(not(windows))]
+    helper_bin_dir: Option<PathBuf>,
 }
 
 struct ResolvedParakeetPaths {
     binary_path: PathBuf,
+    #[cfg(not(windows))]
+    library_path: PathBuf,
     model_path: PathBuf,
     package_root: Option<PathBuf>,
 }
@@ -142,7 +154,16 @@ impl ParakeetTruthSeam {
             shared,
             config,
             follow: None,
+            #[cfg(not(windows))]
+            helper_bin_dir: None,
         }
+    }
+
+    #[cfg(not(windows))]
+    #[must_use]
+    pub fn with_helper_bin_dir(mut self, dir: impl Into<PathBuf>) -> Self {
+        self.helper_bin_dir = Some(dir.into());
+        self
     }
 
     #[must_use]
@@ -162,9 +183,18 @@ impl TruthObservationSeam for ParakeetTruthSeam {
         let shared = Arc::clone(&self.shared);
         let config = self.config.clone();
         let follow = self.follow.clone();
+        #[cfg(not(windows))]
+        let helper_bin_dir = self.helper_bin_dir.clone();
+        #[cfg(windows)]
+        let helper_bin_dir: Option<PathBuf> = None;
         let fence = fence.clone();
         thread::spawn(move || {
-            let outcome = observe_parakeet_truth(&shared, &config, follow.as_deref());
+            let outcome = observe_parakeet_truth_in(
+                &shared,
+                &config,
+                follow.as_deref(),
+                helper_bin_dir.as_deref(),
+            );
             shared.record_truth_result(&fence, outcome);
         });
     }
@@ -243,10 +273,11 @@ fn physical_core_count_from_cpuinfo(cpuinfo: &str) -> Option<u32> {
     u32::try_from(pairs.len()).ok().filter(|count| *count > 0)
 }
 
-fn observe_parakeet_truth(
+fn observe_parakeet_truth_in(
     shared: &ParakeetRuntimeShared,
     config: &ParakeetTruthConfig,
     follow: Option<&ParakeetFollow>,
+    helper_bin_dir: Option<&Path>,
 ) -> ProviderTruthObservation {
     if !parakeet_platform_can_host(&config.platform, &config.machine) {
         return platform_cannot_host_not_desired(&config.platform);
@@ -297,7 +328,7 @@ fn observe_parakeet_truth(
 
     #[cfg(windows)]
     {
-        let _ = follow;
+        let _ = (follow, helper_bin_dir);
         observe_windows_parakeet_truth(shared, config, &latch)
     }
 
@@ -332,7 +363,7 @@ fn observe_parakeet_truth(
         };
 
         let Some((fingerprint_json, fingerprint_sha256)) =
-            parakeet_target_fingerprint(&config.journal_path, &artifact_key)
+            parakeet_target_fingerprint_in(&config.journal_path, &artifact_key, helper_bin_dir)
         else {
             return attach_pin_follow(unavailable_observation("truth-observation-failed"));
         };
@@ -419,34 +450,63 @@ fn observe_parakeet_truth(
 
         let (mut backend, mut env_updates, mut gpu_index) =
             parakeet_backend_plan(&config_device, selected_gpu, decision.as_ref());
-        let mut paths = resolved_parakeet_paths(&config.journal_path, &artifact_key, &backend);
+        let mut paths = resolved_parakeet_paths_in(
+            &config.journal_path,
+            &artifact_key,
+            &backend,
+            helper_bin_dir,
+        );
         if backend == "vulkan" {
             let vulkan_ready = paths.as_ref().is_some_and(|candidate| {
-                regular_files_exist(&candidate.binary_path, &candidate.model_path).unwrap_or(false)
+                executable_file_exists(&candidate.binary_path).unwrap_or(false)
+                    && regular_file_exists(&candidate.library_path).unwrap_or(false)
+                    && cached_vulkan_probe_ok(&candidate.binary_path, &candidate.library_path)
             });
             if !vulkan_ready {
-                // A GPU is present, but the Vulkan binary is not installed. Stay
-                // on CPU rather than reporting artifact-missing for transcription.
+                if override_index.is_some() {
+                    return attach_pin_follow(ProviderTruthObservation {
+                        provider: ProviderName::Parakeet,
+                        phase: RuntimePhase::HostBlocked,
+                        reason_code: Some(ReasonCode::known("gpu-unavailable")),
+                        desired_fingerprint: None,
+                        has_plan: false,
+                        boot_required: true,
+                        detail: None,
+                    });
+                }
+                // A GPU is present, but the bundled Vulkan library or loader is
+                // unavailable. Stay on CPU in `auto` mode without an explicit index.
                 let cpu = resolve_parakeet_backend("cpu", None);
                 backend = cpu.0;
                 env_updates = cpu.1;
                 gpu_index = cpu.2;
-                paths = resolved_parakeet_paths(&config.journal_path, &artifact_key, &backend);
+                paths = resolved_parakeet_paths_in(
+                    &config.journal_path,
+                    &artifact_key,
+                    &backend,
+                    helper_bin_dir,
+                );
             }
         }
         let Some(paths) = paths else {
             return attach_pin_follow(unavailable_observation("truth-observation-failed"));
         };
-        match regular_files_exist(&paths.binary_path, &paths.model_path) {
-            Ok(true) => {}
-            Ok(false) => {
+        match (
+            executable_file_exists(&paths.binary_path),
+            regular_file_exists(&paths.library_path),
+            regular_file_exists(&paths.model_path),
+        ) {
+            (Ok(true), Ok(true), Ok(true)) => {}
+            (Ok(false), _, _) | (_, Ok(false), _) | (_, _, Ok(false)) => {
                 return attach_pin_follow(artifact_missing_observation(
                     &fingerprint_json,
                     &fingerprint_sha256,
                     placement_decision_json.as_ref(),
                 ));
             }
-            Err(_) => return attach_pin_follow(unavailable_observation("record-unavailable")),
+            (Err(_), _, _) | (_, Err(_), _) | (_, _, Err(_)) => {
+                return attach_pin_follow(unavailable_observation("record-unavailable"));
+            }
         }
 
         let Ok(launch_fingerprint_json) = canonical_json(&CanonicalInput::Json(json!({
@@ -473,7 +533,7 @@ fn observe_parakeet_truth(
         );
         shared.record_launch_request(Some(launch_fingerprint_sha256.clone()), launch);
         let Some((after_json, after_sha256)) =
-            parakeet_target_fingerprint(&config.journal_path, &artifact_key)
+            parakeet_target_fingerprint_in(&config.journal_path, &artifact_key, helper_bin_dir)
         else {
             return attach_pin_follow(unavailable_observation("truth-observation-failed"));
         };
@@ -600,17 +660,23 @@ fn build_parakeet_launch_config(
 }
 
 #[cfg(not(windows))]
-fn parakeet_target_fingerprint(
+fn parakeet_target_fingerprint_in(
     journal_path: &Path,
     artifact_key: &str,
+    helper_bin_dir: Option<&Path>,
 ) -> Option<(String, String)> {
-    let cpu = pins::parakeet_backend_identity(artifact_key, "cpu")?;
-    let vulkan = pins::parakeet_backend_identity(artifact_key, "vulkan")?;
+    let bin_dir = pins::parakeet_bundled_bin_dir(helper_bin_dir)?;
+    let helper_path = pins::parakeet_bundled_helper_path(&bin_dir);
+    let cpu_lib = pins::parakeet_bundled_library_path(&bin_dir, "cpu");
+    let vulkan_lib = pins::parakeet_bundled_library_path(&bin_dir, "vulkan");
     let target = json!({
         "provider": "parakeet",
         "runtime": "parakeet.cpp",
+        "package_version": env!("CARGO_PKG_VERSION"),
         "artifact_key": artifact_key,
-        "binary_pins": [cpu, vulkan],
+        "helper_path": helper_path.display().to_string(),
+        "library_cpu_present": cpu_lib.is_file(),
+        "library_vulkan_present": vulkan_lib.is_file(),
         "model_pin": pins::parakeet_model_identity(),
         "cache_root": pins::parakeet_cache_root(journal_path).display().to_string(),
         "launch_env": {PARAKEET_ATT_CONTEXT_ENV: PARAKEET_ATT_CONTEXT},
@@ -621,28 +687,119 @@ fn parakeet_target_fingerprint(
     Some((input_json, input_sha256))
 }
 
+#[cfg(all(test, not(windows)))]
+fn parakeet_target_fingerprint(
+    journal_path: &Path,
+    artifact_key: &str,
+) -> Option<(String, String)> {
+    parakeet_target_fingerprint_in(journal_path, artifact_key, None)
+}
+
 #[cfg(not(windows))]
 fn path_from_value(paths: &Value, key: &str) -> Option<PathBuf> {
     paths.get(key)?.as_str().map(PathBuf::from)
 }
 
 #[cfg(not(windows))]
+fn resolved_parakeet_paths_in(
+    journal_path: &Path,
+    artifact_key: &str,
+    backend: &str,
+    helper_bin_dir: Option<&Path>,
+) -> Option<ResolvedParakeetPaths> {
+    let bin_dir = pins::parakeet_bundled_bin_dir(helper_bin_dir)?;
+    let paths = pins::parakeet_paths(journal_path, artifact_key);
+    Some(ResolvedParakeetPaths {
+        binary_path: pins::parakeet_bundled_helper_path(&bin_dir),
+        library_path: pins::parakeet_bundled_library_path(&bin_dir, backend),
+        model_path: path_from_value(&paths, "model_path")?,
+        package_root: None,
+    })
+}
+
+#[cfg(all(test, not(windows)))]
 fn resolved_parakeet_paths(
     journal_path: &Path,
     artifact_key: &str,
     backend: &str,
 ) -> Option<ResolvedParakeetPaths> {
-    let paths = pins::parakeet_paths(journal_path, artifact_key);
-    let binary_key = if backend == "vulkan" {
-        "binary_path_vulkan"
-    } else {
-        "binary_path_cpu"
-    };
-    Some(ResolvedParakeetPaths {
-        binary_path: path_from_value(&paths, binary_key)?,
-        model_path: path_from_value(&paths, "model_path")?,
-        package_root: None,
-    })
+    resolved_parakeet_paths_in(journal_path, artifact_key, backend, None)
+}
+
+#[cfg(not(windows))]
+fn file_stamp(path: &Path) -> Option<(u64, u128)> {
+    let meta = fs::metadata(path).ok()?;
+    let modified = meta
+        .modified()
+        .ok()
+        .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
+        .map_or(0, |d| d.as_nanos());
+    Some((meta.len(), modified))
+}
+
+#[cfg(not(windows))]
+fn cached_vulkan_probe_ok(helper_path: &Path, library_path: &Path) -> bool {
+    use std::sync::{Mutex, OnceLock};
+
+    type CacheKey = (PathBuf, PathBuf, Option<(u64, u128)>, Option<(u64, u128)>);
+    static CACHE: OnceLock<Mutex<BTreeMap<CacheKey, bool>>> = OnceLock::new();
+
+    let key = (
+        helper_path.to_path_buf(),
+        library_path.to_path_buf(),
+        file_stamp(helper_path),
+        file_stamp(library_path),
+    );
+    let cache = CACHE.get_or_init(|| Mutex::new(BTreeMap::new()));
+    if let Ok(guard) = cache.lock()
+        && let Some(&cached) = guard.get(&key)
+    {
+        return cached;
+    }
+    let ok = matches!(
+        super::readiness::probe_parakeet_cpp_backend(
+            helper_path,
+            "vulkan",
+            super::readiness::PARAKEET_CPP_PROBE_TIMEOUT,
+        ),
+        super::readiness::ParakeetCppReadiness::Ready
+    );
+    if let Ok(mut guard) = cache.lock() {
+        if guard.len() > 64 {
+            guard.clear();
+        }
+        guard.insert(key, ok);
+    }
+    ok
+}
+
+#[cfg(not(windows))]
+fn regular_file_exists(path: &Path) -> Result<bool, std::io::Error> {
+    match fs::metadata(path) {
+        Ok(metadata) => Ok(metadata.is_file()),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    }
+}
+
+#[cfg(not(windows))]
+fn executable_file_exists(path: &Path) -> Result<bool, std::io::Error> {
+    match fs::metadata(path) {
+        Ok(metadata) if metadata.is_file() => {
+            #[cfg(unix)]
+            {
+                use std::os::unix::fs::PermissionsExt;
+                Ok(metadata.permissions().mode() & 0o111 != 0)
+            }
+            #[cfg(not(unix))]
+            {
+                Ok(true)
+            }
+        }
+        Ok(_) => Ok(false),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(false),
+        Err(error) => Err(error),
+    }
 }
 
 #[cfg(windows)]
@@ -671,9 +828,12 @@ fn observe_windows_parakeet_truth(
     let target = json!({
         "provider": "parakeet",
         "runtime": "parakeet.cpp",
-        "artifact_key": "x86_64-pc-windows-msvc",
+        "artifact_key": windows_artifact_key(
+            solstone_core_installed_payload::compiled_windows_architecture()
+        ),
         "package_root": paths.package_root.as_ref().map(|path| path.display().to_string()),
         "server": paths.binary_path.display().to_string(),
+        "library": package.library.display().to_string(),
         "model": paths.model_path.display().to_string(),
         "launch_env": parakeet_cpu_environment(),
     });
@@ -717,6 +877,7 @@ fn observe_windows_parakeet_truth(
     }
 }
 
+#[cfg(windows)]
 fn regular_files_exist(binary_path: &Path, model_path: &Path) -> Result<bool, std::io::Error> {
     for path in [binary_path, model_path] {
         match fs::metadata(path) {
@@ -874,6 +1035,94 @@ mod windows_stt_selection_tests {
             }
         }
     }
+    #[test]
+    fn windows_artifact_key_matches_target_architecture() {
+        use solstone_core_installed_payload::WindowsArchitecture;
+        assert_eq!(
+            windows_artifact_key(WindowsArchitecture::X86_64),
+            "x86_64-pc-windows-msvc"
+        );
+        assert_eq!(
+            windows_artifact_key(WindowsArchitecture::Aarch64),
+            "aarch64-pc-windows-msvc"
+        );
+    }
+}
+
+#[cfg(all(test, not(windows)))]
+#[allow(dead_code)]
+fn test_bundled_bin_dir(journal: &Path) -> PathBuf {
+    journal.join(".test-install").join("bin")
+}
+
+#[cfg(all(test, not(windows)))]
+#[allow(dead_code)]
+fn stage_bundled_helper_with_script(
+    journal: &Path,
+    write_cpu: bool,
+    write_vulkan: bool,
+    script: &str,
+) -> PathBuf {
+    let bin_dir = test_bundled_bin_dir(journal);
+    let root = bin_dir.parent().unwrap();
+    std::fs::create_dir_all(&bin_dir).unwrap();
+    let helper = bin_dir.join(pins::PARAKEET_SERVE_HELPER_NAME);
+    std::fs::write(&helper, script).unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&helper, std::fs::Permissions::from_mode(0o755)).unwrap();
+    }
+    if write_cpu {
+        let cpu_lib = root
+            .join("lib")
+            .join(pins::PARAKEET_LIB_DIR_NAME)
+            .join("cpu")
+            .join(if cfg!(target_os = "macos") {
+                "libparakeet.dylib"
+            } else {
+                "libparakeet.so"
+            });
+        std::fs::create_dir_all(cpu_lib.parent().unwrap()).unwrap();
+        std::fs::write(&cpu_lib, b"cpu lib fixture").unwrap();
+    }
+    if write_vulkan {
+        let vk_lib = root
+            .join("lib")
+            .join(pins::PARAKEET_LIB_DIR_NAME)
+            .join("vulkan")
+            .join(if cfg!(target_os = "macos") {
+                "libparakeet.dylib"
+            } else {
+                "libparakeet.so"
+            });
+        std::fs::create_dir_all(vk_lib.parent().unwrap()).unwrap();
+        std::fs::write(&vk_lib, b"vulkan lib fixture").unwrap();
+    }
+    bin_dir
+}
+
+#[cfg(all(test, not(windows)))]
+#[allow(dead_code)]
+fn stage_bundled_helper(journal: &Path, write_cpu: bool, write_vulkan: bool) -> PathBuf {
+    stage_bundled_helper_with_script(
+        journal,
+        write_cpu,
+        write_vulkan,
+        "#!/bin/sh\nprintf '%s\\n' '{\"ok\":true,\"abi_version\":10,\"lib_version\":\"0.6.1\",\"backend\":\"vulkan\"}'\n",
+    )
+}
+
+#[cfg(all(test, not(windows)))]
+#[allow(dead_code)]
+fn observe_parakeet_truth(
+    shared: &ParakeetRuntimeShared,
+    config: &ParakeetTruthConfig,
+    follow: Option<&ParakeetFollow>,
+) -> ProviderTruthObservation {
+    let candidate = test_bundled_bin_dir(&config.journal_path);
+    let override_dir = candidate.is_dir().then_some(candidate.as_path());
+    observe_parakeet_truth_in(shared, config, follow, override_dir)
 }
 
 #[cfg(all(test, not(windows)))]
@@ -897,6 +1146,7 @@ mod tests {
             env,
             BTreeMap::from([
                 ("PARAKEET_ATT_CONTEXT".to_owned(), "128".to_owned()),
+                ("PARAKEET_DEVICE".to_owned(), "cpu".to_owned()),
                 ("PARAKEET_SUBSAMPLING_TILE".to_owned(), "256".to_owned()),
             ])
         );
@@ -1042,6 +1292,7 @@ mod tests {
             env,
             BTreeMap::from([
                 ("PARAKEET_ATT_CONTEXT".to_owned(), "128".to_owned()),
+                ("PARAKEET_DEVICE".to_owned(), "cpu".to_owned()),
                 ("PARAKEET_SUBSAMPLING_TILE".to_owned(), "256".to_owned()),
             ])
         );
@@ -1054,6 +1305,11 @@ mod tests {
             parakeet_target_fingerprint(Path::new("/fixture-journal"), "x86_64-unknown-linux-gnu")
                 .expect("fingerprint");
         let fingerprint: Value = serde_json::from_str(&fingerprint_json).expect("json");
+        assert_eq!(
+            fingerprint["package_version"].as_str(),
+            Some(env!("CARGO_PKG_VERSION"))
+        );
+        assert_eq!(fingerprint["cpu_launch_env"]["PARAKEET_DEVICE"], "cpu");
         assert_eq!(
             fingerprint["launch_env"][PARAKEET_ATT_CONTEXT_ENV].as_str(),
             Some(PARAKEET_ATT_CONTEXT)
@@ -1252,11 +1508,11 @@ mod tests {
         assert_eq!(launch.threads, 37);
         assert_eq!(launch.binary_path, binary_path);
         assert_eq!(launch.model_path, model_path);
-        assert!(
-            launch
-                .binary_path
-                .starts_with(journal.join("cache/providers/parakeet"))
+        assert_eq!(
+            launch.binary_path.file_name().and_then(|n| n.to_str()),
+            Some(pins::PARAKEET_SERVE_HELPER_NAME)
         );
+        assert!(launch.binary_path.is_absolute());
         assert!(
             launch
                 .model_path
@@ -1576,29 +1832,10 @@ mod composition_tests {
         let journal = dir.path();
         write_old_revision_opt_in(journal);
 
+        let bin_dir = stage_bundled_helper(journal, true, true);
         let key = "x86_64-unknown-linux-gnu";
         let paths = pins::parakeet_paths(journal, key);
-        let cpu_binary_path = PathBuf::from(paths["binary_path_cpu"].as_str().unwrap());
-        let vulkan_binary_path = PathBuf::from(paths["binary_path_vulkan"].as_str().unwrap());
         let model_path = PathBuf::from(paths["model_path"].as_str().unwrap());
-
-        let (_, _, _, cpu_bin_name) = pins::parakeet_backend_pin(key, "cpu").unwrap();
-        let (_, _, _, vulkan_bin_name) = pins::parakeet_backend_pin(key, "vulkan").unwrap();
-
-        write_manifest_and_member(
-            cpu_binary_path.parent().unwrap(),
-            "parakeet-server",
-            pins::parakeet_backend_identity(key, "cpu").unwrap(),
-            cpu_bin_name,
-            b"cpu binary bytes",
-        );
-        write_manifest_and_member(
-            vulkan_binary_path.parent().unwrap(),
-            "parakeet-server",
-            pins::parakeet_backend_identity(key, "vulkan").unwrap(),
-            vulkan_bin_name,
-            b"vulkan binary bytes",
-        );
 
         let shared = Arc::new(ParakeetRuntimeShared::default());
         let called = Arc::new(AtomicU32::new(0));
@@ -1614,6 +1851,7 @@ mod composition_tests {
                 nvidia_probe: None,
             },
         )
+        .with_helper_bin_dir(bin_dir)
         .with_installer(Arc::new(move |_| {
             called_clone.fetch_add(1, Ordering::SeqCst);
             Ok(())
@@ -1683,20 +1921,8 @@ mod composition_tests {
         let journal = dir.path();
         write_old_revision_opt_in(journal);
 
-        let key = "x86_64-unknown-linux-gnu";
-        let paths = pins::parakeet_paths(journal, key);
-        let cpu_binary_path = PathBuf::from(paths["binary_path_cpu"].as_str().unwrap());
-
-        let (_, _, _, cpu_bin_name) = pins::parakeet_backend_pin(key, "cpu").unwrap();
+        let bin_dir = stage_bundled_helper(journal, true, false);
         let (repo, filename, revision, ..) = pins::PARAKEET_MODEL;
-
-        write_manifest_and_member(
-            cpu_binary_path.parent().unwrap(),
-            "parakeet-server",
-            pins::parakeet_backend_identity(key, "cpu").unwrap(),
-            cpu_bin_name,
-            b"cpu binary bytes",
-        );
 
         let model_dir = pins::parakeet_cache_root(journal)
             .join("models")
@@ -1724,6 +1950,7 @@ mod composition_tests {
                 nvidia_probe: None,
             },
         )
+        .with_helper_bin_dir(bin_dir)
         .with_installer(Arc::new(move |_| {
             called_clone.fetch_add(1, Ordering::SeqCst);
             Ok(())
@@ -1757,23 +1984,23 @@ mod composition_tests {
                 .as_ref()
                 .and_then(|d| d.get("pin_follow"))
                 .and_then(Value::as_str),
-            Some("launch")
+            Some("ready")
         );
-        assert_eq!(called.load(Ordering::SeqCst), 1);
+        assert_eq!(called.load(Ordering::SeqCst), 0);
     }
 
     #[test]
     fn case_d_malformed_and_size_mismatched_manifests() {
         let key = "x86_64-unknown-linux-gnu";
-        let (_, _, _, cpu_bin_name) = pins::parakeet_backend_pin(key, "cpu").unwrap();
+        let (_, model_filename, ..) = pins::PARAKEET_MODEL;
 
-        // Subcase 1: manifest is "{"
+        // Subcase 1: model manifest is "{"
         let dir1 = setup_journal_with_config(false);
         let j1 = dir1.path();
         write_old_revision_opt_in(j1);
         let paths1 = pins::parakeet_paths(j1, key);
-        let cpu_path1 = PathBuf::from(paths1["binary_path_cpu"].as_str().unwrap());
-        let manifest_dir1 = cpu_path1.parent().unwrap();
+        let model_path1 = PathBuf::from(paths1["model_path"].as_str().unwrap());
+        let manifest_dir1 = model_path1.parent().unwrap();
         std::fs::create_dir_all(manifest_dir1).expect("create dir");
         std::fs::write(artifact_manifest_path(manifest_dir1), b"{").expect("write malformed");
 
@@ -1820,27 +2047,28 @@ mod composition_tests {
         assert!(!j1.join("health/providers/parakeet.json").exists());
         assert!(!j1.join("health/providers/parakeet.lease").exists());
 
-        // Subcase 2: size mismatch
+        // Subcase 2: model size mismatch
         let dir2 = setup_journal_with_config(false);
         let j2 = dir2.path();
         write_old_revision_opt_in(j2);
         let paths2 = pins::parakeet_paths(j2, key);
-        let cpu_path2 = PathBuf::from(paths2["binary_path_cpu"].as_str().unwrap());
-        let manifest_dir2 = cpu_path2.parent().unwrap();
+        let model_path2 = PathBuf::from(paths2["model_path"].as_str().unwrap());
+        let manifest_dir2 = model_path2.parent().unwrap();
         std::fs::create_dir_all(manifest_dir2).expect("create dir");
-        std::fs::write(manifest_dir2.join(cpu_bin_name), b"actual bytes 12").expect("write binary");
+        std::fs::write(manifest_dir2.join(model_filename), b"actual bytes 12")
+            .expect("write model");
 
         let inventory = vec![json!({
-            "relative_path": cpu_bin_name,
-            "role": "binary",
+            "relative_path": model_filename,
+            "role": "model",
             "size": 99999u64, // mismatched size
             "sha256": "fakehash",
         })];
         let manifest_val2 = build_manifest(
             "parakeet",
-            "parakeet-server",
+            "parakeet-model",
             "test-fingerprint",
-            json!({"pin_identity": pins::parakeet_backend_identity(key, "cpu").unwrap()}),
+            json!({"pin_identity": pins::parakeet_model_identity()}),
             inventory,
             None,
             None,
@@ -1992,8 +2220,6 @@ mod composition_tests {
     }
 
     fn write_parakeet_model_and_binaries(journal: &Path, write_cpu: bool, write_vulkan: bool) {
-        let key = "x86_64-unknown-linux-gnu";
-        let paths = pins::parakeet_paths(journal, key);
         let (repo, filename, revision, ..) = pins::PARAKEET_MODEL;
 
         let model_dir = pins::parakeet_cache_root(journal)
@@ -2008,29 +2234,73 @@ mod composition_tests {
             b"model bytes",
         );
 
-        if write_cpu {
-            let cpu_binary_path = PathBuf::from(paths["binary_path_cpu"].as_str().unwrap());
-            let (_, _, _, cpu_bin_name) = pins::parakeet_backend_pin(key, "cpu").unwrap();
-            write_manifest_and_member(
-                cpu_binary_path.parent().unwrap(),
-                "parakeet-server",
-                pins::parakeet_backend_identity(key, "cpu").unwrap(),
-                cpu_bin_name,
-                b"cpu binary bytes",
-            );
-        }
+        let _ = stage_bundled_helper(journal, write_cpu, write_vulkan);
+    }
 
-        if write_vulkan {
-            let vulkan_binary_path = PathBuf::from(paths["binary_path_vulkan"].as_str().unwrap());
-            let (_, _, _, vulkan_bin_name) = pins::parakeet_backend_pin(key, "vulkan").unwrap();
-            write_manifest_and_member(
-                vulkan_binary_path.parent().unwrap(),
-                "parakeet-server",
-                pins::parakeet_backend_identity(key, "vulkan").unwrap(),
-                vulkan_bin_name,
-                b"vulkan binary bytes",
-            );
-        }
+    #[test]
+    fn explicit_vulkan_device_index_fails_closed_when_vulkan_loader_is_unavailable() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        let (repo, filename, revision, ..) = pins::PARAKEET_MODEL;
+        let model_dir = pins::parakeet_cache_root(journal)
+            .join("models")
+            .join(repo.replace('/', "__"))
+            .join(revision);
+        write_manifest_and_member(
+            &model_dir,
+            "parakeet-model",
+            pins::parakeet_model_identity(),
+            filename,
+            b"model bytes",
+        );
+        let _ = stage_bundled_helper_with_script(
+            journal,
+            true,
+            true,
+            "#!/bin/sh\nif [ \"$3\" = \"vulkan\" ]; then printf '%s\\n' '{\"ok\":false,\"error_code\":\"vulkan_loader_unavailable\",\"backend\":\"vulkan\",\"detail\":\"libvulkan.so.1 missing\"}'; exit 69; fi\nprintf '%s\\n' '{\"ok\":true,\"abi_version\":10,\"lib_version\":\"0.6.1\",\"backend\":\"cpu\"}'\n",
+        );
+        let devices = vec![VulkanDevice {
+            index: 0,
+            name: "RTX 4090".into(),
+            device_type: Some(2),
+            vram_mib: 24576,
+        }];
+        let shared = Arc::new(ParakeetRuntimeShared::default());
+
+        // Explicit vulkan_device_index must fail closed (HostBlocked / gpu-unavailable).
+        std::fs::write(
+            journal.join("config/journal.json"),
+            br#"{"transcribe": {"backend": "parakeet", "parakeet-cpp": {"device": "auto"}}, "providers": {"active": {"provider": "google"}, "local": {"vulkan_device_index": 0}}}"#,
+        )
+        .unwrap();
+        let config = ParakeetTruthConfig {
+            journal_path: journal.to_path_buf(),
+            platform: "linux".into(),
+            machine: "x86_64".into(),
+            vulkan_devices: devices.clone(),
+            nvidia_probe: None,
+        };
+        let blocked = observe_parakeet_truth(&shared, &config, None);
+        assert_eq!(blocked.phase, RuntimePhase::HostBlocked);
+        assert_eq!(
+            blocked.reason_code.as_ref().map(ReasonCode::as_str),
+            Some("gpu-unavailable")
+        );
+
+        // Auto without explicit vulkan_device_index falls back cleanly to cpu.
+        std::fs::write(
+            journal.join("config/journal.json"),
+            br#"{"transcribe": {"backend": "parakeet", "parakeet-cpp": {"device": "auto"}}, "providers": {"active": {"provider": "google"}}}"#,
+        )
+        .unwrap();
+        let fallback = observe_parakeet_truth(&shared, &config, None);
+        assert_eq!(fallback.phase, RuntimePhase::Starting);
+        let launch = shared
+            .launch_request_for(&fallback.desired_fingerprint)
+            .expect("cpu fallback launch");
+        assert_eq!(launch.binary_backend, "cpu");
+        assert_eq!(launch.placement, ParakeetPlacement::Cpu);
     }
 
     #[test]
@@ -2256,9 +2526,8 @@ mod composition_tests {
             .expect("launch recorded");
         assert_eq!(launch.placement, ParakeetPlacement::Cpu);
         assert_eq!(launch.gpu_index, None);
-        let paths = pins::parakeet_paths(journal, "x86_64-unknown-linux-gnu");
-        let cpu_bin = PathBuf::from(paths["binary_path_cpu"].as_str().unwrap());
-        assert_eq!(launch.binary_path, cpu_bin);
+        let expected_helper = test_bundled_bin_dir(journal).join(pins::PARAKEET_SERVE_HELPER_NAME);
+        assert_eq!(launch.binary_path, expected_helper);
         let detail = obs.detail.expect("detail");
         assert_eq!(detail["placement"], "cpu");
         assert_eq!(

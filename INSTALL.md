@@ -176,7 +176,7 @@ This runs the setup readiness doctor battery and sets up your selected journal (
 
 Let your human know: **run `solstone journal open /init` on the journal's computer**. It opens the setup page in the browser with a one-time link. The first-run wizard walks them through setting their identity and choosing a provider. If the computer has no browser, use the SSH command the installer or `solstone journal open` prints. It forwards the journal and the port an agent on the journal's computer uses to finish connecting. Then run `solstone journal open /init --print-url` and open the link it prints on the other computer within a minute.
 
-⚠ **The tree carries the binaries the journal needs to run, not the transcription stack.** The Parakeet transcription helper and its model are fetched during setup, by `solstone journal install-models`. `solstone journal doctor --readiness` runs the actual binary before reporting it ready, and on linux it gives the exact package-manager command when the system OpenMP runtime is missing.
+⚠ **the linux release carries the Parakeet transcription helper, not the speech model.** the speech model is fetched during setup by `solstone journal install-models` (or later, while your journal is running, with `solstone journal install-provider parakeet`). `solstone journal doctor --readiness` probes the bundled helper against its CPU library before reporting it ready, and on linux it reports when the system OpenMP runtime (`libgomp.so.1`) is missing (see [prerequisites](#prerequisites)).
 
 `solstone journal doctor` reports whether the transcription runtime, the native speaker-analysis helper, and the models they need are ready.
 

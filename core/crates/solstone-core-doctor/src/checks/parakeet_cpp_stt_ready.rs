@@ -143,22 +143,24 @@ pub fn ready(context: &CheckContext, check: Check) -> RunnerResult {
             None::<String>,
         ));
     }
-    let artifacts = match solstone_core_system::provider_runtime::parakeet_cpp_artifacts_in(
-        &context.journal_path,
-        "linux",
-        &context.host_arch,
-        context.report_form.locale(),
-    ) {
-        Ok(value) => value,
-        Err(error) => {
-            return Ok(make_result(
-                check,
-                Status::Warn,
-                error,
-                Some(copy::text(INSTALL)),
-            ));
-        }
-    };
+    let artifacts =
+        match solstone_core_system::provider_runtime::parakeet_cpp_artifacts_with_bin_dir_in(
+            &context.journal_path,
+            "linux",
+            &context.host_arch,
+            Some(&context.install_bin_dir),
+            context.report_form.locale(),
+        ) {
+            Ok(value) => value,
+            Err(error) => {
+                return Ok(make_result(
+                    check,
+                    Status::Warn,
+                    error,
+                    Some(copy::text(INSTALL)),
+                ));
+            }
+        };
     if let Err(error) = solstone_core_system::provider_runtime::check_parakeet_cpp_files_in(
         &artifacts,
         context.report_form.locale(),
@@ -171,7 +173,7 @@ pub fn ready(context: &CheckContext, check: Check) -> RunnerResult {
         ));
     }
     match solstone_core_system::provider_runtime::probe_parakeet_cpp_binary(
-        &artifacts.binary_cpu,
+        &artifacts.helper,
         solstone_core_system::provider_runtime::PARAKEET_CPP_PROBE_TIMEOUT,
     ) {
         solstone_core_system::provider_runtime::ParakeetCppReadiness::Ready => {}

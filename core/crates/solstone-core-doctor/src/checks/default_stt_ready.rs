@@ -37,7 +37,9 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
         ));
     }
     // Windows runs parakeet through parakeet-cpp, from the signed package.
-    if (context.platform == crate::vocabulary::Platform::Linux && context.host_arch == "x86_64")
+    // Linux runs bundled parakeet-cpp on both x86_64 and aarch64.
+    if (context.platform == crate::vocabulary::Platform::Linux
+        && matches!(context.host_arch.as_str(), "x86_64" | "aarch64"))
         || context.platform == crate::vocabulary::Platform::Windows
     {
         return parakeet_cpp_stt_ready::ready(context, check);

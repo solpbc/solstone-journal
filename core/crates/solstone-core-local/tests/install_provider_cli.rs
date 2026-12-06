@@ -75,6 +75,10 @@ fn native(binary: &Path, journal: &Path, name: &str) -> Output {
         .args(["install-provider", name])
         .current_dir(repository_root())
         .env("SOLSTONE_JOURNAL", journal)
+        .env(
+            "SOLSTONE_PARAKEET_HELPER_BIN_DIR",
+            journal.join(".test-install/bin"),
+        )
         .env("SOL_SKIP_SUPERVISOR_CHECK", "1")
         .output()
         .expect("run native install-provider")
@@ -85,65 +89,46 @@ fn stage_parakeet(journal: &Path, cpu_executable: bool) {
     let key = pins::parakeet_artifact_key(std::env::consts::OS, std::env::consts::ARCH)
         .expect("host supports Parakeet");
     let paths = pins::parakeet_paths(journal, &key);
-    let cpu_path = PathBuf::from(paths["binary_path_cpu"].as_str().unwrap());
-    let vulkan_path = PathBuf::from(paths["binary_path_vulkan"].as_str().unwrap());
+    let bin_dir = journal.join(".test-install/bin");
+    let helper_path = pins::parakeet_bundled_helper_path(&bin_dir);
+    let cpu_lib = pins::parakeet_bundled_library_path(&bin_dir, "cpu");
+    let vulkan_lib = pins::parakeet_bundled_library_path(&bin_dir, "vulkan");
     let model_path = PathBuf::from(paths["model_path"].as_str().unwrap());
-    for path in [&cpu_path, &vulkan_path, &model_path] {
+    for path in [&helper_path, &cpu_lib, &vulkan_lib, &model_path] {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     }
-    for path in [&cpu_path, &vulkan_path] {
-        std::fs::write(path, b"#!/bin/sh\nexit 0\n").unwrap();
-    }
+    std::fs::write(&helper_path, b"#!/bin/sh\nprintf '{\"ok\":true,\"abi_version\":10,\"lib_version\":\"0.6.1\",\"backend\":\"cpu\"}\\n'\n").unwrap();
+    std::fs::write(&cpu_lib, b"cpu lib fixture").unwrap();
+    std::fs::write(&vulkan_lib, b"vulkan lib fixture").unwrap();
     std::fs::write(&model_path, b"parakeet model").unwrap();
     #[cfg(unix)]
     {
         use std::os::unix::fs::PermissionsExt;
 
         std::fs::set_permissions(
-            &cpu_path,
+            &helper_path,
             std::fs::Permissions::from_mode(if cpu_executable { 0o755 } else { 0o644 }),
         )
         .unwrap();
-        std::fs::set_permissions(&vulkan_path, std::fs::Permissions::from_mode(0o755)).unwrap();
     }
-    for (root, unit, identity, inventory) in [
-        (
-            cpu_path.parent().unwrap(),
-            "parakeet-server",
-            pins::parakeet_backend_identity(&key, "cpu").unwrap(),
-            manifest::runtime_inventory(cpu_path.parent().unwrap(), &[]).unwrap(),
-        ),
-        (
-            vulkan_path.parent().unwrap(),
-            "parakeet-server",
-            pins::parakeet_backend_identity(&key, "vulkan").unwrap(),
-            manifest::runtime_inventory(vulkan_path.parent().unwrap(), &[]).unwrap(),
-        ),
-        (
-            model_path.parent().unwrap(),
-            "parakeet-model",
-            pins::parakeet_model_identity(),
-            manifest::inventory_for_tree(model_path.parent().unwrap(), "model").unwrap(),
-        ),
-    ] {
-        let manifest = manifest::build_manifest(
-            "parakeet",
-            unit,
-            "target",
-            json!({"pin_identity": identity}),
-            inventory,
-            None,
-            None,
-        )
-        .unwrap();
-        manifest::write_manifest(&manifest::artifact_manifest_path(root), &manifest).unwrap();
-    }
+    let root = model_path.parent().unwrap();
+    let built = manifest::build_manifest(
+        "parakeet",
+        "parakeet-model",
+        "target",
+        json!({"pin_identity": pins::parakeet_model_identity()}),
+        manifest::inventory_for_tree(root, "model").unwrap(),
+        None,
+        None,
+    )
+    .unwrap();
+    manifest::write_manifest(&manifest::artifact_manifest_path(root), &built).unwrap();
 }
 
 // Expected CLI text from install_provider.rs::PARAKEET_DOWNLOAD_DISCLOSURE and
 // the ready / held-mismatch arms (2026-08-16).
 #[cfg(target_os = "linux")]
-const PARAKEET_DOWNLOAD_DISCLOSURE: &str = "parakeet-cpp fetches two artifacts into this journal's provider cache before it can run, both from updates.solstone.app: the parakeet.cpp server binary (MIT) and the speech model (CC-BY-4.0). see THIRD_PARTY_NOTICES.md.";
+const PARAKEET_DOWNLOAD_DISCLOSURE: &str = "parakeet-cpp ships with the journal. before it can run, your journal fetches the speech model (CC-BY-4.0) from updates.solstone.app into this journal's provider cache. see THIRD_PARTY_NOTICES.md.";
 
 #[cfg(target_os = "linux")]
 #[test]

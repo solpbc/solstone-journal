@@ -15,7 +15,9 @@ use super::model::{
     PROVIDER_TRUTH_PRESERVED_PHASES, ProbeStatus, ProviderFence, ProviderRuntimeNow,
     ProviderRuntimeState, RuntimePhase, StopCleanupStatus, phase_in,
 };
-use super::retry::{retry_token_phase, schedule_cleanup_retry, schedule_launch_retry};
+use super::retry::{
+    reset_retry_if_healthy_uptime, retry_token_phase, schedule_cleanup_retry, schedule_launch_retry,
+};
 use super::seams::{
     LifecycleSeam, ProbeSeam, RuntimeStore, RuntimeStoreError, TruthObservationSeam, reset_retry,
     store_error_phase,
@@ -66,7 +68,10 @@ impl ProviderRuntimeCoordinator {
             return;
         };
         if state.shutdown_requested
-            || state.provider != super::model::ProviderName::Local
+            || !matches!(
+                state.provider,
+                super::model::ProviderName::Local | super::model::ProviderName::Parakeet
+            )
             || !matches!(
                 state.latest_phase,
                 RuntimePhase::Ready | RuntimePhase::ReadyProofUnavailable
@@ -84,6 +89,9 @@ impl ProviderRuntimeCoordinator {
         state.generation += 1;
         state.has_plan = false;
         state.next_truth_at = 0.0;
+        // Fence check already succeeded and generation advanced; reset Parakeet's
+        // launch-retry budget only when the exited process cleared healthy uptime.
+        reset_retry_if_healthy_uptime(state, now);
         schedule_launch_retry(state, now, sink);
         let reason = super::model::ReasonCode::known("process-exited");
         state.latest_reason_code = Some(reason.clone());
@@ -588,6 +596,7 @@ impl ProviderRuntimeCoordinator {
                 if let Some(managed) = managed.take() {
                     processes.push(managed);
                     state.latest_phase = RuntimePhase::Ready;
+                    state.ready_since_monotonic = Some(now.monotonic_seconds);
                     state.latest_reason_code = Some(result_reason_code.clone());
                     self.note_terminal(state, gate);
                 } else {
@@ -734,7 +743,14 @@ impl ProviderRuntimeCoordinator {
             return;
         }
         state.latest_phase = match result.status {
-            ProbeStatus::Ready => RuntimePhase::Ready,
+            ProbeStatus::Ready => {
+                state
+                    .ready_since_monotonic
+                    .get_or_insert(now.monotonic_seconds);
+                RuntimePhase::Ready
+            }
+            // Preserve ready_since_monotonic across transient ReadyProofUnavailable
+            // so a probe timeout right before exit keeps healthy-uptime credit.
             ProbeStatus::NotReady | ProbeStatus::Unavailable => RuntimePhase::ReadyProofUnavailable,
         };
         state.latest_reason_code = Some(result.reason_code);
@@ -941,9 +957,16 @@ impl ProviderRuntimeCoordinator {
     }
 
     fn persist(&self, state: &mut ProviderRuntimeState, store: &mut dyn RuntimeStore) -> bool {
+        if !matches!(
+            state.latest_phase,
+            RuntimePhase::Ready | RuntimePhase::ReadyProofUnavailable
+        ) {
+            state.ready_since_monotonic = None;
+        }
         if let Err(error) = store.publish_state(state) {
             store.revoke_ready();
             state.latest_phase = store_error_phase(error);
+            state.ready_since_monotonic = None;
             return false;
         }
         true
@@ -3757,5 +3780,203 @@ mod tests {
                 .iter()
                 .all(|(_, phase)| *phase != RuntimePhase::Ready)
         );
+    }
+
+    #[test]
+    fn parakeet_healthy_uptime_retry_reset_boundaries_and_fence_coherence() {
+        use super::super::retry::HEALTHY_UPTIME_RETRY_RESET_SECONDS;
+        use super::super::store::ConfirmedProviderExit;
+
+        let setup_ready = |provider: ProviderName, attempt: u32, ready_at: f64| {
+            let coordinator = ProviderRuntimeCoordinator::new();
+            let mut state = ProviderRuntimeState::new(provider);
+            state.desired_fingerprint = Some("fp-1".to_owned());
+            state.has_plan = true;
+            state.generation = 1;
+            state.retry.attempt_count = attempt;
+            let fence = coordinator.fence(&state, attempt);
+            let managed = ManagedProcess {
+                id: format!("{}:101", provider.as_str()),
+                pid: 101,
+                name: "solstone-core-parakeet-serve".to_owned(),
+                running: true,
+                fence: Some(fence.clone()),
+            };
+            state.start = Some(InFlight {
+                fence: fence.clone(),
+                result: Some(ProviderLaunchOutcome {
+                    status: LaunchOutcomeStatus::Ready,
+                    reason_code: ReasonCode::known("probe-ready"),
+                    managed: Some(managed.clone()),
+                }),
+            });
+            let mut processes = Vec::new();
+            let mut store = InMemoryRuntimeStore::default();
+            let mut sink = VecEventSink::default();
+            coordinator.handle_start_result(
+                now(ready_at),
+                &mut state,
+                &mut processes,
+                &mut store,
+                &mut sink,
+                None,
+            );
+            assert_eq!(state.latest_phase, RuntimePhase::Ready);
+            assert_eq!(state.ready_since_monotonic, Some(ready_at));
+            (coordinator, state, processes, managed, fence, store, sink)
+        };
+
+        // 299.9 s does NOT reset Parakeet attempt_count.
+        let (coord, mut state, processes, managed, _fence, mut store, mut sink) =
+            setup_ready(ProviderName::Parakeet, 3, 100.0);
+        coord.observe_process_exit(
+            now(100.0 + HEALTHY_UPTIME_RETRY_RESET_SECONDS - 0.1),
+            &mut state,
+            &processes,
+            &ConfirmedProviderExit { managed },
+            &mut store,
+            &mut sink,
+        );
+        assert_eq!(state.retry.attempt_count, 3);
+        assert_eq!(state.latest_phase, RuntimePhase::Backoff);
+        assert_eq!(state.ready_since_monotonic, None);
+
+        // Live Ready at 350 s keeps attempt_count untouched so fence_matches holds.
+        let (coord, mut state, processes, managed, fence, mut store, mut sink) =
+            setup_ready(ProviderName::Parakeet, 4, 100.0);
+        state.probe = Some(InFlight {
+            fence: fence.clone(),
+            result: Some(ProviderProbeOutcome {
+                status: ProbeStatus::Ready,
+                reason_code: ReasonCode::known("probe-ready"),
+            }),
+        });
+        coord.handle_probe_result(now(450.0), &mut state, &mut store, &mut sink, None);
+        assert_eq!(state.retry.attempt_count, 4);
+        assert_eq!(state.ready_since_monotonic, Some(100.0));
+        assert!(coord.fence_matches(&state, &fence, state.retry.attempt_count));
+
+        // Exact 300.0 s resets Parakeet attempt_count and stays in Backoff (delay 0.0).
+        coord.observe_process_exit(
+            now(100.0 + HEALTHY_UPTIME_RETRY_RESET_SECONDS),
+            &mut state,
+            &processes,
+            &ConfirmedProviderExit { managed },
+            &mut store,
+            &mut sink,
+        );
+        assert_eq!(state.retry.attempt_count, 0);
+        assert_eq!(state.latest_phase, RuntimePhase::Backoff);
+        assert_eq!(state.retry.next_at, 400.0);
+
+        // Ready >= 300 s -> ReadyProofUnavailable -> observe_process_exit keeps credit.
+        let (coord, mut state, processes, managed, fence, mut store, mut sink) =
+            setup_ready(ProviderName::Parakeet, 5, 10.0);
+        state.probe = Some(InFlight {
+            fence,
+            result: Some(ProviderProbeOutcome {
+                status: ProbeStatus::Unavailable,
+                reason_code: ReasonCode::known("proof-observation-unavailable"),
+            }),
+        });
+        coord.handle_probe_result(now(305.0), &mut state, &mut store, &mut sink, None);
+        assert_eq!(state.latest_phase, RuntimePhase::ReadyProofUnavailable);
+        assert_eq!(state.ready_since_monotonic, Some(10.0));
+        coord.observe_process_exit(
+            now(310.0),
+            &mut state,
+            &processes,
+            &ConfirmedProviderExit { managed },
+            &mut store,
+            &mut sink,
+        );
+        assert_eq!(state.retry.attempt_count, 0);
+        assert_eq!(state.latest_phase, RuntimePhase::Backoff);
+
+        // ProviderName::Local is NOT reset by healthy uptime (scoped to Parakeet).
+        let (coord, mut state, processes, managed, _fence, mut store, mut sink) =
+            setup_ready(ProviderName::Local, 4, 10.0);
+        coord.observe_process_exit(
+            now(500.0),
+            &mut state,
+            &processes,
+            &ConfirmedProviderExit { managed },
+            &mut store,
+            &mut sink,
+        );
+        assert_eq!(state.retry.attempt_count, 4);
+        assert_eq!(state.ready_since_monotonic, None);
+
+        // 7 separated exits after >= 300 s never reach Failed.
+        let coord = ProviderRuntimeCoordinator::new();
+        let mut state = ProviderRuntimeState::new(ProviderName::Parakeet);
+        state.desired_fingerprint = Some("fp-loop".to_owned());
+        let mut store = InMemoryRuntimeStore::default();
+        let mut sink = VecEventSink::default();
+        let mut t = 0.0;
+        for cycle in 0..7_u32 {
+            state.has_plan = true;
+            state.retry.attempt_count += 1;
+            let fence = coord.fence(&state, state.retry.attempt_count);
+            let managed = ManagedProcess {
+                id: format!("parakeet:{}", 200 + cycle),
+                pid: 200 + cycle,
+                name: "solstone-core-parakeet-serve".to_owned(),
+                running: true,
+                fence: Some(fence.clone()),
+            };
+            let mut processes = vec![managed.clone()];
+            state.latest_phase = RuntimePhase::Ready;
+            state.ready_since_monotonic = Some(t);
+            t += HEALTHY_UPTIME_RETRY_RESET_SECONDS;
+            coord.observe_process_exit(
+                now(t),
+                &mut state,
+                &processes,
+                &ConfirmedProviderExit { managed },
+                &mut store,
+                &mut sink,
+            );
+            assert_eq!(state.latest_phase, RuntimePhase::Backoff, "cycle {cycle}");
+            assert_eq!(state.retry.attempt_count, 0, "cycle {cycle}");
+            state.pending_stop_request = None;
+            processes.clear();
+            let _ = processes;
+        }
+
+        // 6 rapid exits (< 300 s) exhaust PROVIDER_RETRY_SCHEDULE_SECONDS and enter Failed.
+        let mut rapid = ProviderRuntimeState::new(ProviderName::Parakeet);
+        rapid.desired_fingerprint = Some("fp-rapid".to_owned());
+        let mut t = 0.0;
+        for cycle in 0..PROVIDER_RETRY_SCHEDULE_SECONDS.len() as u32 {
+            rapid.has_plan = true;
+            rapid.retry.attempt_count += 1;
+            let fence = coord.fence(&rapid, rapid.retry.attempt_count);
+            let managed = ManagedProcess {
+                id: format!("parakeet:{}", 300 + cycle),
+                pid: 300 + cycle,
+                name: "solstone-core-parakeet-serve".to_owned(),
+                running: true,
+                fence: Some(fence),
+            };
+            let processes = vec![managed.clone()];
+            rapid.latest_phase = RuntimePhase::Ready;
+            rapid.ready_since_monotonic = Some(t);
+            t += 10.0;
+            coord.observe_process_exit(
+                now(t),
+                &mut rapid,
+                &processes,
+                &ConfirmedProviderExit { managed },
+                &mut store,
+                &mut sink,
+            );
+            rapid.pending_stop_request = None;
+            if cycle + 1 < PROVIDER_RETRY_SCHEDULE_SECONDS.len() as u32 {
+                assert_eq!(rapid.latest_phase, RuntimePhase::Backoff, "rapid {cycle}");
+            } else {
+                assert_eq!(rapid.latest_phase, RuntimePhase::Failed, "rapid exhausted");
+            }
+        }
     }
 }

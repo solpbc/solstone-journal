@@ -1713,7 +1713,6 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = Windows �
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } Mac पर नहीं चल सकता। Mac अपने { $literal_2 } मॉडल से बोली को टेक्स्ट में बदलता है।
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = चलने से पहले { $literal_4 }, { $literal_2 } से दो फ़ाइलें इस जर्नल के प्रदाता कैश में डाउनलोड करता है: { $literal_3 } सर्वर बाइनरी ({ $literal_6 }) और वाक् मॉडल ({ $literal_5 })। { $literal_1 } देखें।
 
 journal.cli.host.install.provider.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }प्रदाता का रनटाइम इंस्टॉल करें या फिर कोशिश करें।{ $line_break }{ $line_break }स्थान के हिसाब से आर्ग्युमेंट:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }इंस्टॉल करने का प्रदाता: '{ $literal }' या '{ $literal_7 }'।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }
 

@@ -3610,7 +3610,6 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } 无法在 mac 上运行。选择“{ $slot2 } - 本地处理”以在这台{ $slot3 }{ $slot4 }mac 上转写。
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = { $slot1 } 运行前{ $slot2 }{ $slot3 }会从 { $slot4 } 下载两项产物到 journal 的提供商缓存中：{ $slot5 } 服务器二进制文件（{ $slot6 }）{ $slot7 }{ $slot8 }和语音模型（{ $slot9 }）。见 { $slot10 }。安装命令：
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } 在这台设备上运行。其语音模型随应用一同附带。
 

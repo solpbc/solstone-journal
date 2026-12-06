@@ -10267,7 +10267,7 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } can't run on a mac. a mac transcribes with its { $literal_2 } model instead.
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } fetches two artifacts into this journal's provider cache before it can run, both from { $literal_2 }: the { $literal_3 } server binary ({ $literal_6 }) and the speech model ({ $literal_5 }). see { $literal_1 }.
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } ships with the journal. before it can run, your journal fetches the speech model ({ $literal_4 }) from { $literal_2 } into this journal's provider cache. see { $literal_1 }.
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }Install or retry a provider runtime.{ $line_break }{ $line_break }positional arguments:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Provider to install: '{ $literal }' or '{ $literal_7 }'.{ $line_break }{ $line_break }options:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }show this help message and exit{ $line_break }
 

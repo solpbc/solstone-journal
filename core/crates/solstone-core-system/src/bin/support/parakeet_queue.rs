@@ -5,7 +5,7 @@
 
 use std::collections::BTreeMap;
 use std::ffi::OsString;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -24,12 +24,23 @@ pub fn probe(mut args: impl Iterator<Item = String>) {
     let tag = args.next().expect("proof tag");
     let expected = args.next().expect("capability expectation");
     assert_eq!(std::env::var("KEEP_QUEUE_ENV").as_deref(), Ok("preserved"));
+    for key in ["TOKEN", "NONCE", "PORT"] {
+        assert!(
+            std::env::var(format!("SOLSTONE_PARAKEET_AUTH_{key}"))
+                .unwrap_or_default()
+                .is_empty(),
+            "legacy per-launch auth env vars must never be injected under private-pipe IPC"
+        );
+    }
+    assert!(
+        !root.join("health/parakeet-cpp.port").exists(),
+        "private-pipe IPC must not publish a loopback port file"
+    );
     let result = if expected == "none" {
-        for key in ["TOKEN", "NONCE", "PORT"] {
+        if tag == "revoked" {
             assert!(
-                std::env::var(format!("SOLSTONE_PARAKEET_AUTH_{key}"))
-                    .unwrap_or_default()
-                    .is_empty()
+                probe_parakeet_cpp_server(&root, Duration::from_millis(500)).is_err(),
+                "stopped Parakeet pipe must not answer health"
             );
         }
         serde_json::json!({"capability":"unavailable"})
@@ -38,42 +49,9 @@ pub fn probe(mut args: impl Iterator<Item = String>) {
             std::env::var_os(solstone_core_journal_config::work_priority::WORK_PRIORITY_ENV)
                 .is_some()
         );
-        let port = std::fs::read_to_string(root.join("health/parakeet-cpp.port"))
-            .expect("published port")
-            .trim()
-            .parse::<u16>()
-            .expect("port");
-        let (authorization, nonce) = parakeet_auth_headers(port).expect("queued capability");
-        let mut stream = std::net::TcpStream::connect(("127.0.0.1", port)).expect("provider");
-        stream
-            .set_read_timeout(Some(Duration::from_secs(120)))
-            .expect("read deadline");
-        let (method, path, body, content_type) = match args.next() {
-            Some(wav) => {
-                let mut body = b"--queue-proof\r\nContent-Disposition: form-data; name=\"response_format\"\r\n\r\nverbose_json\r\n--queue-proof\r\nContent-Disposition: form-data; name=\"timestamp_granularities[]\"\r\n\r\nword\r\n--queue-proof\r\nContent-Disposition: form-data; name=\"file\"; filename=\"audio.wav\"\r\nContent-Type: audio/wav\r\n\r\n".to_vec();
-                body.extend(std::fs::read(wav).expect("public WAV"));
-                body.extend(b"\r\n--queue-proof--\r\n");
-                (
-                    "POST",
-                    "/v1/audio/transcriptions",
-                    body,
-                    "multipart/form-data; boundary=queue-proof",
-                )
-            }
-            None => ("GET", "/health", Vec::new(), "application/json"),
-        };
-        write!(stream, "{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nAuthorization: {authorization}\r\nX-Solstone-Nonce: {nonce}\r\nConnection: close\r\nContent-Type: {content_type}\r\nContent-Length: {}\r\n\r\n", body.len()).expect("request headers");
-        stream.write_all(&body).expect("request body");
-        let mut response = String::new();
-        stream
-            .read_to_string(&mut response)
-            .expect("provider response");
-        assert!(
-            response.starts_with("HTTP/1.1 200") || response.starts_with("HTTP/1.0 200"),
-            "queued request was refused"
-        );
-        let (_, body) = response.split_once("\r\n\r\n").expect("HTTP body");
-        serde_json::from_str::<serde_json::Value>(body).expect("provider JSON")
+        probe_parakeet_cpp_server(&root, Duration::from_secs(5))
+            .expect("authenticated private-pipe health probe");
+        serde_json::json!({"status":"ready"})
     };
     let output = root.join(format!("{tag}.json"));
     let mut file = std::fs::File::create_new(output).expect("new proof artifact");
@@ -170,19 +148,18 @@ pub fn run(mut args: impl Iterator<Item = String>) {
             ("KEEP_QUEUE_ENV".into(), "preserved".into()),
         ]),
     };
-    // Construct before any provider is ready: no credential snapshot can pass.
     let queue = TaskQueue::with_parakeet_runtime(options(), Arc::clone(&shared));
     let unbound = TaskQueue::new(options());
     let package = real_package.unwrap_or_else(|| root.to_path_buf());
     let (binary, model) = if wav.is_some() {
         (
-            package.join("lib/solstone-native/parakeet-server.exe"),
+            package.join("bin/solstone-core-parakeet-serve.exe"),
             package.join("lib/solstone_journal_models/assets/parakeet/tdt-0.6b-v3-q8_0.gguf"),
         )
     } else {
         let model = root.join("model.bin");
-        std::fs::write(&model, "test-ready-auth").expect("fixture model");
-        (bin.join("parakeet-server.exe"), model)
+        std::fs::write(&model, "test-ready").expect("fixture model");
+        (bin.join("solstone-core-parakeet-serve.exe"), model)
     };
     let mut lifecycle = ParakeetLifecycleSeam::with_timeouts(
         Arc::clone(&shared),
@@ -193,8 +170,25 @@ pub fn run(mut args: impl Iterator<Item = String>) {
     )
     .with_journal(&root);
     let mut state = ProviderRuntimeState::new(ProviderName::Parakeet);
-    let mut launches = Vec::new();
+    // Stop generation 1 before starting generation 2: the private named pipe is a
+    // singleton owner-scoped endpoint bound to the journal installation.
+    let mut active_launch: Option<(ProviderFence, ManagedProcess)> = None;
     for generation in 1..=2 {
+        if let Some((prev_fence, prev_managed)) = active_launch.take() {
+            state.pending_stop_request = Some(ProviderStopCleanupRequest {
+                managed: prev_managed,
+                reason_code: ReasonCode::known("intent-removed"),
+                target_phase: RuntimePhase::Stopped,
+                target_reason_code: None,
+                admission_exclusive: false,
+                orphaned_start_outcome: false,
+            });
+            lifecycle.dispatch_stop(&state, &prev_fence);
+            assert_eq!(
+                shared.wait_for_stop_cleanup_result(&prev_fence).status,
+                StopCleanupStatus::Stopped
+            );
+        }
         let fingerprint = format!("queue-proof-{generation}");
         state.desired_fingerprint = Some(fingerprint.clone());
         shared.record_launch_request(
@@ -203,6 +197,7 @@ pub fn run(mut args: impl Iterator<Item = String>) {
                 binary_backend: "cpu".into(),
                 env_updates: BTreeMap::from([
                     ("PARAKEET_ATT_CONTEXT".into(), "128".into()),
+                    ("PARAKEET_DEVICE".into(), "cpu".into()),
                     ("PARAKEET_SUBSAMPLING_TILE".into(), "256".into()),
                 ]),
                 gpu_index: None,
@@ -227,17 +222,10 @@ pub fn run(mut args: impl Iterator<Item = String>) {
             .wait_for_launch_result(&fence)
             .managed
             .expect("ready native provider");
-        let (_, environment) = shared
-            .sense_child_environment()
-            .expect("provider capability revision");
-        let environment = environment.expect("live provider capability");
-        std::fs::write(
-            root.join("health/parakeet-cpp.port"),
-            environment[std::ffi::OsStr::new("SOLSTONE_PARAKEET_AUTH_PORT")]
-                .to_string_lossy()
-                .as_bytes(),
-        )
-        .expect("publish port");
+        assert!(
+            shared.sense_child_environment().is_none(),
+            "private-pipe IPC must not rotate Sense credentials"
+        );
         queue.set_ready();
         submit(
             &queue,
@@ -247,7 +235,7 @@ pub fn run(mut args: impl Iterator<Item = String>) {
             "ready",
             wav.as_deref(),
         );
-        launches.push((fence, managed));
+        active_launch = Some((fence, managed));
     }
     let outside = root.join("outside/solstone.exe");
     std::fs::create_dir_all(outside.parent().expect("outside directory"))
@@ -263,7 +251,7 @@ pub fn run(mut args: impl Iterator<Item = String>) {
         "none",
         None,
     );
-    for (fence, managed) in launches {
+    if let Some((fence, managed)) = active_launch.take() {
         state.pending_stop_request = Some(ProviderStopCleanupRequest {
             managed,
             reason_code: ReasonCode::known("intent-removed"),

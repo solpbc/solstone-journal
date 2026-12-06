@@ -1713,7 +1713,6 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } kann auf einem Mac nicht laufen. ein Mac transkribiert stattdessen mit seinem { $literal_2 }-Modell.
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } holt zwei Artefakte in den Anbieter-Zwischenspeicher dieses Journals, bevor der Lauf möglich ist, beide von { $literal_2 }: die { $literal_3 }-Server-Binärdatei ({ $literal_6 }) und das Sprachmodell ({ $literal_5 }). siehe { $literal_1 }.
 
 journal.cli.host.install.provider.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Installiere eine Anbieter-Laufzeitumgebung oder versuche es erneut.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Zu installierender Anbieter: '{ $literal }' oder '{ $literal_7 }'.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }
 

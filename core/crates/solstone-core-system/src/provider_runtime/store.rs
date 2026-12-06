@@ -1453,6 +1453,7 @@ impl RuntimeStore for FileRuntimeStore {
                 self.cleanup_owner_for(fence.as_ref())
             };
             if completed_cleanup
+                && self.provider != ProviderName::Parakeet
                 && let Some(owner) = cleanup_owner.as_ref()
                 && let Err(error) = self.clear_port_if_owned(&current, owner)
             {
@@ -1472,12 +1473,14 @@ impl RuntimeStore for FileRuntimeStore {
             if state.latest_phase == RuntimePhase::Ready
                 && let (Some(fence), Some(process)) = (fence.as_ref(), ready_process)
             {
-                write_text(
-                    self.port_path(),
-                    &process.port.to_string(),
-                    AtomicWriteOptions::default(),
-                )
-                .map_err(|_| RuntimeStoreError::Unavailable)?;
+                if self.provider != ProviderName::Parakeet {
+                    write_text(
+                        self.port_path(),
+                        &process.port.to_string(),
+                        AtomicWriteOptions::default(),
+                    )
+                    .map_err(|_| RuntimeStoreError::Unavailable)?;
+                }
                 let key = FenceKey::from(fence);
                 if self.provider == ProviderName::Local
                     && self.ready_effect_fences.insert(key)

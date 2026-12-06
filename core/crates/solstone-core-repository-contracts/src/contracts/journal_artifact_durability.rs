@@ -37,11 +37,12 @@ const OWNER_MANAGED_PATHS: [&str; 5] = [
     "health/stt-memory-hold.json",
 ];
 
-const NO_SEMANTIC_VARIANTS: [ArtifactId; 12] = [
+const NO_SEMANTIC_VARIANTS: [ArtifactId; 13] = [
     ArtifactId::DirectDoor,
     ArtifactId::DirectDoorGeneration,
     ArtifactId::CallosumSock,
     ArtifactId::GenerateSock,
+    ArtifactId::ParakeetSock,
     ArtifactId::SpeakersInstallGeneration,
     ArtifactId::SpeakersInstallOwner,
     ArtifactId::AwarenessCurrent,
@@ -234,6 +235,7 @@ fn every_artifact_has_owning_production_mention_outside_durability() {
             }
             ArtifactId::CallosumSock => combined_source.contains("callosum.sock"),
             ArtifactId::GenerateSock => combined_source.contains("generate.sock"),
+            ArtifactId::ParakeetSock => combined_source.contains("parakeet.sock"),
             ArtifactId::SyncHeartbeat => {
                 combined_source.contains("fn classify_heartbeat")
                     || combined_source.contains("classify_heartbeat(")

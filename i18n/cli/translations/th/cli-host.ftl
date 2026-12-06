@@ -1612,7 +1612,6 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } ทำงานบน mac ไม่ได้ mac ใช้โมเดล { $literal_2 } ถอดเสียงแทน
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = ก่อนเริ่มทำงาน { $literal_4 } ดาวน์โหลดไฟล์ 2 รายการจาก { $literal_2 } ไปยังแคชผู้ให้บริการของ journal นี้ ได้แก่ ไฟล์ไบนารีเซิร์ฟเวอร์ { $literal_3 } ({ $literal_6 }) และโมเดลเสียงพูด ({ $literal_5 }) ดู { $literal_1 }
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }ติดตั้งรันไทม์ของผู้ให้บริการหรือลองติดตั้งอีกครั้ง{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ผู้ให้บริการที่จะติดตั้ง: "{ $literal }" หรือ "{ $literal_7 }"{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }
 

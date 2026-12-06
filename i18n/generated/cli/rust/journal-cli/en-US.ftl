@@ -3607,7 +3607,7 @@ m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e676c6f62616
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e676c6f62616c2e706172616b6565742e6370702e63616e2e742e72756e = { "parakeet.cpp" } can't run on a mac. a mac transcribes with its { "Core ML" } model instead.
 
-m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e676c6f62616c2e706172616b6565742e6370702e666574636865732e74776f2e617274696661637473 = { "parakeet-cpp" } fetches two artifacts into this journal's provider cache before it can run, both from { "updates.solstone.app" }: the { "parakeet.cpp" } server binary ({ "MIT" }) and the speech model ({ "CC-BY-4.0" }). see { "THIRD_PARTY_NOTICES.md" }.
+m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e676c6f62616c2e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c = { "parakeet-cpp" } ships with the journal. before it can run, your journal fetches the speech model ({ "CC-BY-4.0" }) from { "updates.solstone.app" } into this journal's provider cache. see { "THIRD_PARTY_NOTICES.md" }.
 
 m6a6f75726e616c2e636c692e686f73742e696e7374616c6c2e70726f76696465722e68656c70 = usage: { "solstone journal install-provider [-h] name" }{ "\u000a" }{ "\u000a" }Install or retry a provider runtime.{ "\u000a" }{ "\u000a" }positional arguments:{ "\u000a" }{ "  " }{ "name" }{ "        " }Provider to install: '{ "local" }' or '{ "parakeet" }'.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  " }{ "-h, --help" }{ "  " }show this help message and exit{ "\u000a" }
 

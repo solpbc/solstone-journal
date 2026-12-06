@@ -2736,6 +2736,20 @@ dependencies = [
 ]
 
 [[package]]
+name = "solstone-core-parakeet-wire"
+version = "2.0.100"
+dependencies = [
+ "getrandom 0.3.4",
+ "nix 0.30.1",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solstone-core-callosum",
+ "solstone-core-local-endpoint",
+ "tokio",
+]
+
+[[package]]
 name = "solstone-core-processing-record"
 version = "2.0.100"
 dependencies = [
@@ -2975,6 +2989,7 @@ dependencies = [
  "solstone-core-journal-io",
  "solstone-core-local",
  "solstone-core-local-endpoint",
+ "solstone-core-parakeet-wire",
  "solstone-core-processing-record",
  "solstone-core-segment",
  "solstone-core-talent-config",
@@ -3064,6 +3079,7 @@ dependencies = [
  "solstone-core-local",
  "solstone-core-local-endpoint",
  "solstone-core-observe-audio",
+ "solstone-core-parakeet-wire",
  "solstone-core-processing-record",
  "solstone-core-retention",
  "solstone-core-segment",
@@ -3080,6 +3096,7 @@ dependencies = [
  "solstone-core-vad-analyze",
  "tempfile",
  "thiserror 2.0.21",
+ "tokio",
  "ureq",
  "windows-sys 0.61.2",
 ]

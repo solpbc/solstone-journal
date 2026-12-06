@@ -1612,7 +1612,6 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = windows �
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = mac ပေါ်တွင် { $literal_1 } ကို လုပ်ဆောင်၍မရပါ။ mac က { $literal_2 } မော်ဒယ်ဖြင့် အသံကို စာသားပြောင်းသည်။
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } လည်ပတ်နိုင်ရန် ဤဂျာနယ်၏ ပံ့ပိုးသူဖိုင်များ ယာယီသိမ်းရာသို့ အစိတ်အပိုင်း နှစ်ခုလုံးကို { $literal_2 } မှ ရယူသည်။ { $literal_3 } ဆာဗာ၏ လုပ်ဆောင်နိုင်သည့်ဖိုင် ({ $literal_6 }) နှင့် စကားသံ မော်ဒယ် ({ $literal_5 })။ { $literal_1 } ကို ကြည့်ပါ။
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }ပံ့ပိုးသူ လည်ပတ်ပတ်ဝန်းကျင်ကို ထည့်သွင်းပါ သို့မဟုတ် ထပ်စမ်းပါ။{ $line_break }{ $line_break }အစဉ်လိုက် ပေးရမည့် ပေးသွင်းတန်ဖိုးများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ထည့်သွင်းမည့် ပံ့ပိုးသူ။ '{ $literal }' သို့မဟုတ် '{ $literal_7 }'။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
 

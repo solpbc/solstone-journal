@@ -3970,7 +3970,6 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ne fonctionne pas sur mac. choisis "{ $slot2 } - traitement local" pour{ $slot3 }{ $slot4 }transcrire sur ce mac.
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.two.artifacts.into = avant de s’exécuter, { $slot1 } télécharge deux éléments dans le cache des fournisseurs de{ $slot2 }{ $slot3 }ce journal, tous deux depuis { $slot4 } : le serveur exécutable { $slot5 } ({ $slot6 }){ $slot7 }{ $slot8 }et le modèle vocal ({ $slot9 }). consulte { $slot10 }. installe avec
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } s’exécute sur cet appareil. son modèle vocal est fourni avec l’app.
 

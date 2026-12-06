@@ -49,7 +49,7 @@ Backend-specific policy:
 
 | Backend | Failure surface |
 |---------|-----------------|
-| `parakeet` / `parakeet-cpp` | Local STT. Supervised-server unavailability defers; live-server bad responses and contract failures fail loudly. |
+| `parakeet` / `parakeet-cpp` | On linux and windows, local STT over owner-scoped framed IPC (Unix domain socket on linux, authenticated named pipe on windows; no TCP listener). Long continuous intervals over 290 s are chunked client-side (`240 s` windows, `2 s` overlap). Unavailability defers (`server_not_ready`, exit `69`); live-helper contract, inference, or auth errors fail loudly (`1`). On macos `arm64`, `parakeet` routes to the bundled Core ML helper instead (no 290 s IPC chunking; uses `coreml_*` reasons). |
 | `confidential` | Hosted STT over the verified loopback forwarder. Lane, attestation, backpressure, transport, rejected-request, unexpected-status, and bad-200 contract failures defer with hosted reason codes. |
 
 | Condition | Classified as | Why |
@@ -62,22 +62,21 @@ Backend-specific policy:
 | Confidential hosted STT 400/413 or bad 200 contract | Defer (`69`) | Hosted STT is operated infrastructure. A 400 can be an engine-side regression, and owner audio is irreplaceable; preserving it for a post-fix drain is safer than failing permanently. |
 | Confidential hosted STT unreachable, backpressured, or unexpected status | Defer (`69`) | These are service-side or lane-side conditions. The deferred event carries the reason so health surfaces can show the condition without leaking content. |
 | Native speakers-analyze helper exits non-zero, times out, exceeds stream bounds, emits malformed JSON, or violates the response schema | Fail (`1`) | Speaker analysis is now the only speaker plane. A failed helper leaves the input audio on disk and writes no transcript or embedding archive. |
-| HTTP 5xx from a live server, malformed JSON, contract violation | Fail (`1`) | The server answered — it is broken, not absent. Retrying the same request reproduces it. |
+| Helper inference/request error, malformed JSON, or contract violation (legacy HTTP 5xx) | Fail (`1`) | The helper answered, so it is broken rather than absent. Retrying the same request reproduces it. |
 | Malformed request or bad URL scheme (`LocalProtocolError`, `UnsupportedProtocol`) | Fail (`1`) | These are transport errors, but the bug is on *our* side of the wire. A retry cannot fix them, and deferring would hide the bug behind a daily retry forever. |
 | Anything else unexpected | Fail (`1`) | Surface it. |
 
-Server-death-mid-request is the subtle one. When the parakeet.cpp server is OOM-killed
-partway through a request (measured: a clip longer than roughly 320–340 s exhausts the
-6 GiB Vulkan backend, and the server exits 139 with no HTTP body), the connection drops
-without a response and `httpx` raises `RemoteProtocolError`. That is a `TransportError`
-but **not** a `NetworkError` — so the old explicit catch tuple missed it and the crash
-surfaced as a hard failure. `_parakeet_cpp.transcribe()` now catches `httpx.TransportError`,
-which covers connect, timeout, network *and* protocol failures in one class, while
-deliberately leaving `DecodingError` / `TooManyRedirects` / `HTTPStatusError` uncaught.
-
-Note that this makes the failure *honest*, not *rare*. A long clip will still OOM the
-server; it will now defer, be re-picked the next day, and OOM again. Chunking long audio
-so it stops OOMing is separate work.
+Server-death-mid-request is the subtle one. In the current native IPC client
+(`solstone-core-transcribe/src/backend/parakeet_cpp.rs`), intervals longer than
+290 s are chunked client-side (`240 s` windows with `2 s` overlap), a clean
+disconnect on a reused connection reconnects once, a timed-out or malformed
+stream is dropped instead of reused, and all retryable transport or readiness
+errors collapse to `server_not_ready` (exit `69`, exhaustion-exempt).
+Historically, the retired Python HTTP client (`_parakeet_cpp.py`, removed)
+called `parakeet-server` over loopback without chunking and mapped `httpx`
+errors (`TimeoutException`, `ProtocolError` / `RemoteProtocolError`,
+`ConnectError`, `NetworkError`, and `TransportError`) into five separate
+HTTP transport reason strings.
 
 The confidential hosted lane deliberately deviates from the local-backend fail-loud
 rule for 400/413 and bad-200 contract failures. For the hosted lane only, those
@@ -91,13 +90,13 @@ Every deferred and failed event carries a machine-readable `reason`.
 
 | Reason | Raised by | Means |
 |--------|-----------|-------|
-| `no_port` | `parakeet_server.connect()` | The supervisor has published no port for the service. |
-| `server_not_ready` | `parakeet_server.connect()` | Port exists; the health probe did not report ready (usually still loading the model). |
-| `read_timeout` | transport classifier | Any `httpx.TimeoutException`, including `ConnectTimeout` (which is a timeout, not a connect error, in the httpx hierarchy). |
-| `server_disconnected` | transport classifier | `httpx.ProtocolError` / `RemoteProtocolError` — **the server died mid-response.** |
-| `connect_error` | transport classifier | `httpx.ConnectError` — nothing listening. |
-| `network_error` | transport classifier | Other `httpx.NetworkError` (read/write errors on an established connection). |
-| `transport_error` | transport classifier | Any other `TransportError` (proxy, unsupported protocol). |
+| `no_port` | legacy `parakeet_server.connect()` | Historical HTTP reason retained as exhaustion-exempt in retry predicates. |
+| `server_not_ready` | native `parakeet_cpp` IPC client | Helper socket/pipe absent, still loading, busy, timed out, or disconnected mid-request (exit `69`, exhaustion-exempt). |
+| `read_timeout` | historical HTTP transport | Legacy `parakeet-cpp` HTTP timeout reason (retired; native IPC emits `server_not_ready`). |
+| `server_disconnected` | historical HTTP transport | Legacy `parakeet-cpp` mid-response disconnect reason (retired; native IPC emits `server_not_ready`). |
+| `connect_error` | historical HTTP transport | Legacy `parakeet-cpp` loopback connect error (retired; native IPC emits `server_not_ready`). |
+| `network_error` | historical HTTP transport | Legacy `parakeet-cpp` network I/O error (retired; native IPC emits `server_not_ready`). |
+| `transport_error` | historical HTTP transport | Legacy `parakeet-cpp` fallback transport error (retired; native IPC emits `server_not_ready`). |
 | `confidential_egress_blocked` | `process_audio` | The confidential lane refused to send audio to a cloud backend. |
 | `confidential_lane_inactive` | confidential STT gate or backend | Confidential STT was selected, but the confidential lane was no longer active. |
 | `confidential_audio_disabled` | confidential STT gate | Confidential STT was selected under the lane, but `transcribe.confidential_audio` was off. |
@@ -120,9 +119,9 @@ Every deferred and failed event carries a machine-readable `reason`.
 | *(provider reason code)* | failed path | On a hard failure from a provider error — e.g. `transcription_http_error`, `invalid_json`, `contract_violation`. |
 | *(exception type name)* | failed path | On any other hard failure. |
 
-The transport classifier (`_transport_retry_reason` in `_parakeet_cpp.py`) is the single
-source of truth for the five transport reasons. Its checks run subclass-before-base
-because the httpx exception tree overlaps.
+In the native IPC client (`solstone-core-transcribe/src/backend/parakeet_cpp.rs`),
+`map_client_error` maps every retryable transport, timeout, busy, and loading
+error to `server_not_ready` (historical HTTP builds used five separate reasons).
 
 The confidential backend reuses `confidential_probe_status()` for attestation reasons
 instead of inventing audio-specific attestation names. `AttestationFailedError` and

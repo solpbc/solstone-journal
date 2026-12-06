@@ -45,7 +45,9 @@ pub(crate) enum ParakeetFollowDecision {
 
 #[cfg(any(not(windows), test))]
 pub(crate) struct ParakeetFollowInput<'a> {
+    #[allow(dead_code)]
     pub cpu_proof: &'a Value,
+    #[allow(dead_code)]
     pub vulkan_proof: &'a Value,
     pub model_proof: &'a Value,
     pub desired: bool,
@@ -111,10 +113,7 @@ impl ParakeetFollow {
             return ParakeetFollowDecision::Hold("follow-state-unavailable".to_owned());
         };
 
-        if proof_is_ready(input.cpu_proof)
-            && proof_is_ready(input.vulkan_proof)
-            && proof_is_ready(input.model_proof)
-        {
+        if proof_is_ready(input.model_proof) {
             memory.reset();
             return ParakeetFollowDecision::Hold("ready".to_owned());
         }
@@ -156,7 +155,7 @@ fn decide(
         return ParakeetFollowDecision::Hold("provider-not-needed".to_owned());
     }
     let mut moved = false;
-    for proof in [input.cpu_proof, input.vulkan_proof, input.model_proof] {
+    for proof in [input.model_proof] {
         match proof.get("status").and_then(Value::as_str) {
             Some("ready") => {}
             Some("missing-or-mismatched") => {
@@ -240,6 +239,7 @@ mod tests {
         json!({"status": "missing-or-mismatched", "reason_code": "manifest_missing"})
     }
 
+    #[allow(dead_code)]
     fn proof_mismatch() -> Value {
         json!({"status": "missing-or-mismatched", "reason_code": "manifest_pin_mismatch"})
     }
@@ -295,9 +295,9 @@ mod tests {
             Ok(())
         }));
 
-        let cpu = proof_missing();
+        let cpu = proof_ready();
         let vulkan = proof_ready();
-        let model = proof_ready();
+        let model = proof_missing();
         let record = record_installed("2026-09-01T12:00:00Z");
         let input = ParakeetFollowInput {
             cpu_proof: &cpu,
@@ -314,6 +314,26 @@ mod tests {
 
         assert_eq!(decision, ParakeetFollowDecision::Launch);
         assert_eq!(called.load(Ordering::SeqCst), 1);
+
+        // Bundled helper means missing legacy cached server binaries do not trigger follow
+        // once the pinned speech model is ready.
+        let missing_bin = proof_missing();
+        let ready_model = proof_ready();
+        let bundled_input = ParakeetFollowInput {
+            cpu_proof: &missing_bin,
+            vulkan_proof: &missing_bin,
+            model_proof: &ready_model,
+            desired: true,
+            blocked: false,
+            model_installed_before: true,
+            record: Some(&record),
+            now: dummy_now(),
+        };
+        assert_eq!(
+            follow.observe_at(Path::new("/"), &bundled_input, || Ok(false), Instant::now()),
+            ParakeetFollowDecision::Hold("ready".to_owned())
+        );
+        assert_eq!(called.load(Ordering::SeqCst), 1);
     }
 
     #[test]
@@ -325,9 +345,9 @@ mod tests {
             Ok(())
         }));
 
-        let cpu = proof_missing();
+        let cpu = proof_ready();
         let vulkan = proof_ready();
-        let model = proof_ready();
+        let model = proof_missing();
         let record = record_installed("2026-09-01T12:00:00Z");
         let moved_input = ParakeetFollowInput {
             cpu_proof: &cpu,
@@ -455,9 +475,9 @@ mod tests {
     #[test]
     fn blocked_and_not_desired_hold_admission_reasons() {
         let follow = ParakeetFollow::new(Arc::new(|_| Ok(())));
-        let cpu = proof_missing();
+        let cpu = proof_ready();
         let vulkan = proof_ready();
-        let model = proof_ready();
+        let model = proof_missing();
         let record = record_installed("2026-09-01T12:00:00Z");
 
         let mut input = ParakeetFollowInput {
@@ -487,8 +507,8 @@ mod tests {
     #[test]
     fn non_followable_proof_reasons_hold_with_proof_reason_code() {
         let follow = ParakeetFollow::new(Arc::new(|_| Ok(())));
+        let cpu = proof_missing();
         let vulkan = proof_missing();
-        let model = proof_mismatch();
         let record = record_installed("2026-09-01T12:00:00Z");
 
         let reasons = [
@@ -501,7 +521,7 @@ mod tests {
         ];
 
         for reason in reasons {
-            let cpu = proof_with_reason(reason);
+            let model = proof_with_reason(reason);
             let input = ParakeetFollowInput {
                 cpu_proof: &cpu,
                 vulkan_proof: &vulkan,
@@ -522,9 +542,9 @@ mod tests {
     #[test]
     fn status_record_and_lease_preconditions() {
         let follow = ParakeetFollow::new(Arc::new(|_| Ok(())));
-        let cpu = proof_missing();
+        let cpu = proof_ready();
         let vulkan = proof_ready();
-        let model = proof_ready();
+        let model = proof_missing();
         let now = dummy_now();
 
         // Owner cancelled
@@ -659,9 +679,9 @@ mod tests {
             Err("launcher failed".to_owned())
         }));
 
-        let cpu = proof_missing();
+        let cpu = proof_ready();
         let vulkan = proof_ready();
-        let model = proof_ready();
+        let model = proof_missing();
         let record = record_installed("2026-09-01T12:00:00Z");
         let input = ParakeetFollowInput {
             cpu_proof: &cpu,
@@ -693,9 +713,9 @@ mod tests {
             Ok(())
         }));
 
-        let cpu = proof_missing();
+        let cpu = proof_ready();
         let vulkan = proof_ready();
-        let model = proof_ready();
+        let model = proof_missing();
         let record = record_installed("2026-09-01T12:00:00Z");
         let input = ParakeetFollowInput {
             cpu_proof: &cpu,
@@ -774,9 +794,9 @@ mod tests {
         let follow1 = ParakeetFollow::new(Arc::new(|_| Ok(())));
         let follow2 = ParakeetFollow::new(Arc::new(|_| Ok(())));
 
-        let cpu = proof_missing();
+        let cpu = proof_ready();
         let vulkan = proof_ready();
-        let model = proof_ready();
+        let model = proof_missing();
         let record = record_installed("2026-09-01T12:00:00Z");
         let input = ParakeetFollowInput {
             cpu_proof: &cpu,
@@ -829,9 +849,9 @@ mod tests {
         let follow_a = follow.clone();
         let follow_b = follow.clone();
 
-        let cpu = proof_missing();
+        let cpu = proof_ready();
         let vulkan = proof_ready();
-        let model = proof_ready();
+        let model = proof_missing();
         let record = record_installed("2026-09-01T12:00:00Z");
         let now_instant = Instant::now();
 
@@ -853,9 +873,9 @@ mod tests {
         entered_rx.recv().unwrap();
 
         // Now start thread B on same instant
-        let cpu_b = proof_missing();
+        let cpu_b = proof_ready();
         let vulkan_b = proof_ready();
-        let model_b = proof_ready();
+        let model_b = proof_missing();
         let record_b = record_installed("2026-09-01T12:00:00Z");
         let handle_b = std::thread::spawn(move || {
             let input = ParakeetFollowInput {
@@ -896,9 +916,9 @@ mod tests {
             Ok(())
         });
 
-        let cpu = proof_missing();
+        let cpu = proof_ready();
         let vulkan = proof_ready();
-        let model = proof_ready();
+        let model = proof_missing();
         let record = record_installed("2026-09-01T12:00:00Z");
         let moved_input = ParakeetFollowInput {
             cpu_proof: &cpu,

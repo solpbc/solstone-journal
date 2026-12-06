@@ -38,5 +38,9 @@ solstone-core-journal = { workspace = true }
 [dev-dependencies]
 tempfile = "3.24.0"
 
+[target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dev-dependencies]
+solstone-core-parakeet-wire.workspace = true
+tokio = { workspace = true, features = ["net", "rt", "time"] }
+
 [lints]
 workspace = true

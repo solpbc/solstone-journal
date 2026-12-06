@@ -14,10 +14,10 @@ use tempfile::tempdir;
 #[test]
 fn binary_probe_classifies_openmp_loader_failure() {
     let root = tempdir().unwrap();
-    let binary = root.path().join("parakeet-server");
+    let binary = root.path().join("solstone-core-parakeet-serve");
     fs::write(
         &binary,
-        "#!/bin/sh\necho 'libgomp.so.1 missing' >&2\nexit 1\n",
+        "#!/bin/sh\necho 'MESA: warning: stray stderr' >&2\nprintf '%s\\n' '{\"ok\":false,\"error_code\":\"openmp_runtime_unavailable\",\"backend\":\"cpu\",\"detail\":\"libgomp.so.1 missing\"}'\nexit 69\n",
     )
     .unwrap();
     let mut permissions = fs::metadata(&binary).unwrap().permissions();

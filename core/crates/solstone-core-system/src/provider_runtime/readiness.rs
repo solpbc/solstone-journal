@@ -20,8 +20,9 @@ pub const PARAKEET_CPP_PROBE_TIMEOUT: Duration = Duration::from_secs(10);
 pub struct ParakeetCppArtifacts {
     pub cache_root: PathBuf,
     pub artifact_key: String,
-    pub binary_cpu: PathBuf,
-    pub binary_vulkan: PathBuf,
+    pub helper: PathBuf,
+    pub library_cpu: PathBuf,
+    pub library_vulkan: PathBuf,
     pub model: PathBuf,
 }
 
@@ -47,6 +48,18 @@ pub fn parakeet_cpp_artifacts_in(
     arch: &str,
     locale: &str,
 ) -> Result<ParakeetCppArtifacts, String> {
+    parakeet_cpp_artifacts_with_bin_dir_in(journal_path, os_name, arch, None, locale)
+}
+
+/// Resolve the bundled Linux Parakeet helper/libraries relative to `install_bin_dir`
+/// (falling back to `current_exe().parent()`) plus the journal's pinned model path.
+pub fn parakeet_cpp_artifacts_with_bin_dir_in(
+    journal_path: &Path,
+    os_name: &str,
+    arch: &str,
+    install_bin_dir: Option<&Path>,
+    locale: &str,
+) -> Result<ParakeetCppArtifacts, String> {
     let artifact_key = pins::parakeet_artifact_key(os_name, arch).map_err(|error| {
         solstone_core_cli_copy::display_for(
             locale,
@@ -55,25 +68,31 @@ pub fn parakeet_cpp_artifacts_in(
         )
     })?;
     let paths = pins::parakeet_paths(journal_path, &artifact_key);
-    let path = |key: &str| {
-        paths
-            .get(key)
-            .and_then(Value::as_str)
-            .map(PathBuf::from)
-            .ok_or_else(|| {
-                solstone_core_cli_copy::display_for(
-                    locale,
-                    "journal.cli.doctor.parakeet.cpp.pin",
-                    [("key", &key)],
-                )
-            })
-    };
+    let model = paths
+        .get("model_path")
+        .and_then(Value::as_str)
+        .map(PathBuf::from)
+        .ok_or_else(|| {
+            solstone_core_cli_copy::display_for(
+                locale,
+                "journal.cli.doctor.parakeet.cpp.pin",
+                [("key", &"model_path")],
+            )
+        })?;
+    let bin_dir = pins::parakeet_bundled_bin_dir(install_bin_dir).ok_or_else(|| {
+        solstone_core_cli_copy::display_for(
+            locale,
+            "journal.cli.doctor.parakeet.cpp.pin",
+            [("key", &"helper")],
+        )
+    })?;
     Ok(ParakeetCppArtifacts {
         cache_root: pins::parakeet_cache_root(journal_path),
         artifact_key,
-        binary_cpu: path("binary_path_cpu")?,
-        binary_vulkan: path("binary_path_vulkan")?,
-        model: path("model_path")?,
+        helper: pins::parakeet_bundled_helper_path(&bin_dir),
+        library_cpu: pins::parakeet_bundled_library_path(&bin_dir, "cpu"),
+        library_vulkan: pins::parakeet_bundled_library_path(&bin_dir, "vulkan"),
+        model,
     })
 }
 
@@ -86,9 +105,29 @@ pub fn check_parakeet_cpp_files_in(
     artifacts: &ParakeetCppArtifacts,
     locale: &str,
 ) -> Result<(), String> {
+    if !artifacts.helper.is_file() {
+        return Err(solstone_core_cli_copy::display_for(
+            locale,
+            "journal.cli.doctor.parakeet.cpp.missing",
+            [("name", &"helper"), ("path", &artifacts.helper.display())],
+        ));
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        if fs::metadata(&artifacts.helper)
+            .is_ok_and(|metadata| metadata.permissions().mode() & 0o111 == 0)
+        {
+            return Err(solstone_core_cli_copy::display_for(
+                locale,
+                "journal.cli.doctor.parakeet.cpp.executable",
+                [("name", &"helper"), ("path", &artifacts.helper.display())],
+            ));
+        }
+    }
     for (name, path) in [
-        ("binary_cpu", &artifacts.binary_cpu),
-        ("binary_vulkan", &artifacts.binary_vulkan),
+        ("library_cpu", &artifacts.library_cpu),
+        ("library_vulkan", &artifacts.library_vulkan),
     ] {
         if !path.is_file() {
             return Err(solstone_core_cli_copy::display_for(
@@ -96,17 +135,6 @@ pub fn check_parakeet_cpp_files_in(
                 "journal.cli.doctor.parakeet.cpp.missing",
                 [("name", &name), ("path", &path.display())],
             ));
-        }
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-            if fs::metadata(path).is_ok_and(|metadata| metadata.permissions().mode() & 0o111 == 0) {
-                return Err(solstone_core_cli_copy::display_for(
-                    locale,
-                    "journal.cli.doctor.parakeet.cpp.executable",
-                    [("name", &name), ("path", &path.display())],
-                ));
-            }
         }
     }
     if !artifacts.model.is_file() {
@@ -119,8 +147,20 @@ pub fn check_parakeet_cpp_files_in(
     Ok(())
 }
 
-/// Run the pinned binary only to surface dynamic-loader failures.
+/// Run the bundled helper's `probe --backend cpu` check so `libparakeet.so` is
+/// actually opened and missing OpenMP / loader failures surface cleanly.
 pub fn probe_parakeet_cpp_binary(binary: &Path, timeout: Duration) -> ParakeetCppReadiness {
+    probe_parakeet_cpp_backend(binary, "cpu", timeout)
+}
+
+/// Run `solstone-core-parakeet-serve probe --backend <backend>` and classify
+/// structured stdout JSON *before* stderr so stray loader warnings never hide
+/// `openmp_runtime_unavailable` or `vulkan_loader_unavailable`.
+pub fn probe_parakeet_cpp_backend(
+    binary: &Path,
+    backend: &str,
+    timeout: Duration,
+) -> ParakeetCppReadiness {
     let mut authority = match launch(
         Disposition::IndependentBoundedHelper { timeout },
         || {
@@ -128,7 +168,7 @@ pub fn probe_parakeet_cpp_binary(binary: &Path, timeout: Duration) -> ParakeetCp
             #[cfg(unix)]
             crate::process::remove_launch_only_environment(&mut command);
             command
-                .arg("--version")
+                .args(["probe", "--backend", backend])
                 .stdout(Stdio::piped())
                 .stderr(Stdio::piped())
                 .spawn()
@@ -162,15 +202,25 @@ pub fn probe_parakeet_cpp_binary(binary: &Path, timeout: Duration) -> ParakeetCp
     }
     let output = authority.wait_with_output().ok();
     match output {
-        Some(output) if output.status.success() => ParakeetCppReadiness::Ready,
+        Some(output) if output.status.success() => {
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            if let Some((error_code, detail)) = pins::parse_parakeet_probe_error_stdout(&stdout) {
+                return classify_structured_probe_error(&error_code, detail);
+            }
+            ParakeetCppReadiness::Ready
+        }
         Some(output) => {
-            let detail = String::from_utf8_lossy(&output.stderr).trim().to_owned();
-            let detail = if !detail.is_empty() {
-                detail
+            let stdout = String::from_utf8_lossy(&output.stdout);
+            if let Some((error_code, detail)) = pins::parse_parakeet_probe_error_stdout(&stdout) {
+                return classify_structured_probe_error(&error_code, detail);
+            }
+            let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
+            let detail = if !stderr.is_empty() {
+                stderr
             } else {
-                let stdout = String::from_utf8_lossy(&output.stdout).trim().to_owned();
-                if !stdout.is_empty() {
-                    stdout
+                let trimmed = stdout.trim().to_owned();
+                if !trimmed.is_empty() {
+                    trimmed
                 } else {
                     format!("exited with status {}", output.status)
                 }
@@ -178,6 +228,19 @@ pub fn probe_parakeet_cpp_binary(binary: &Path, timeout: Duration) -> ParakeetCp
             classify_parakeet_cpp_probe_failure(detail)
         }
         None => classify_parakeet_cpp_probe_failure("exited without collected output".to_owned()),
+    }
+}
+
+fn classify_structured_probe_error(error_code: &str, detail: String) -> ParakeetCppReadiness {
+    let summary = if detail.is_empty() {
+        error_code.to_owned()
+    } else {
+        format!("{error_code}: {detail}")
+    };
+    if error_code == "openmp_runtime_unavailable" || detail.contains("libgomp.so.1") {
+        ParakeetCppReadiness::OpenMpRuntimeUnavailable { detail: summary }
+    } else {
+        ParakeetCppReadiness::BinaryUnstartable { detail: summary }
     }
 }
 
@@ -233,9 +296,41 @@ mod tests {
     #[test]
     fn resolves_and_reports_missing_pinned_artifacts() {
         let journal = tempdir().unwrap();
-        let artifacts = parakeet_cpp_artifacts(journal.path(), "linux", "x86_64").unwrap();
+        let prefix = tempdir().unwrap();
+        let bin_dir = prefix.path().join("bin");
+        let artifacts = parakeet_cpp_artifacts_with_bin_dir_in(
+            journal.path(),
+            "linux",
+            "x86_64",
+            Some(&bin_dir),
+            solstone_core_cli_copy::ENGLISH,
+        )
+        .unwrap();
         assert_eq!(artifacts.artifact_key, "x86_64-unknown-linux-gnu");
+        assert_eq!(
+            artifacts.helper,
+            bin_dir.join("solstone-core-parakeet-serve")
+        );
         assert!(check_parakeet_cpp_files(&artifacts).is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn probe_parses_stdout_json_before_stray_stderr_warnings() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let dir = tempdir().unwrap();
+        let script = dir.path().join("solstone-core-parakeet-serve");
+        fs::write(
+            &script,
+            "#!/bin/sh\n[ \"$1\" = \"probe\" ] && [ \"$2\" = \"--backend\" ] && [ \"$3\" = \"cpu\" ] || exit 2\necho 'MESA: warning: stray loader noise' >&2\nprintf '%s\\n' '{\"ok\":false,\"error_code\":\"openmp_runtime_unavailable\",\"backend\":\"cpu\",\"detail\":\"cannot open shared object\"}'\nexit 69\n",
+        )
+        .unwrap();
+        fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
+        assert!(matches!(
+            probe_parakeet_cpp_binary(&script, Duration::from_secs(5)),
+            ParakeetCppReadiness::OpenMpRuntimeUnavailable { .. }
+        ));
     }
 
     #[test]

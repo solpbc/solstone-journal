@@ -20559,7 +20559,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e746f6f6c7469702e73686f772e746f6
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e706172616b6565742e746474 = On-device speech recognition via { "Parakeet TDT" }: a { "Core ML" } helper on a mac, the { "parakeet.cpp" } server on linux and windows.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e7468652e706172616b656574 = On-device speech recognition via the { "parakeet.cpp" } server (mudler/{ "parakeet.cpp" }), on linux and windows. `{ "solstone journal install-provider parakeet" }` downloads it and its speech model on linux; on windows they come with the journal.
+m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e6f6e2e6465766963652e7370656563682e7265636f676e6974696f6e2e7669612e7468652e706172616b656574 = on-device speech recognition via the { "parakeet.cpp" } helper (mudler/{ "parakeet.cpp" }), bundled on linux and windows. `{ "solstone journal install-provider parakeet" }` downloads the speech model on linux; on windows the model comes with the journal.
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e7472616e7363726962652e6261636b656e642e6465736372697074696f6e2e706172616b6565742e7464742e72756e732e6f6e2e746869732e6465766963652e77697468 = { "Parakeet TDT" } runs on this device with the speech model included in the app.
 
@@ -21262,7 +21262,7 @@ m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e70617
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e63616e2e742e72756e2e6f6e = { "parakeet.cpp" } can't run on a mac. choose "{ "Parakeet" } - local processing" to{ "\u000a" }{ "          " }transcribe on this mac.
 
-m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e666574636865732e74776f2e6172746966616374732e696e746f = { "parakeet-cpp" } fetches two artifacts into this journal's provider cache before it{ "\u000a" }{ "            " }can run, both from { "updates.solstone.app" }: the { "parakeet.cpp" } server binary ({ "MIT" }){ "\u000a" }{ "            " }and the speech model ({ "CC-BY-4.0" }). see { "THIRD_PARTY_NOTICES.md" }. install with
+m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e6370702e666574636865732e7370656563682e6d6f64656c = { "parakeet-cpp" } ships with the journal. before it can run, your journal fetches the speech model ({ "CC-BY-4.0" }) from { "updates.solstone.app" } into this journal's provider cache. see { "THIRD_PARTY_NOTICES.md" }. install with
 
 m6a6f75726e616c2e77696e646f772e73657474696e67732e76697369626c652e746578742e706172616b6565742e7464742e72756e732e6f6e2e746869732e646576696365 = { "Parakeet TDT" } runs on this device. its speech model comes with the app.
 

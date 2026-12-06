@@ -1852,7 +1852,6 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } macపై నడవలేదు. mac బదులుగా తన { $literal_2 } మోడల్‌తో లిప్యంతరం చేస్తుంది.
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.two.artifacts = { $literal_4 } నడిచే ముందు ఈ జర్నల్ ప్రొవైడర్ కాష్‌లోకి రెండు ఆర్టిఫ్యాక్ట్‌లను తెస్తుంది, రెండూ { $literal_2 } నుండి: { $literal_3 } సర్వర్ బైనరీ ({ $literal_6 }) మరియు మాట మోడల్ ({ $literal_5 }). { $literal_1 } చూడండి.
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }ప్రొవైడర్ రన్‌టైమ్‌ను ఇన్‌స్టాల్ చేయండి లేదా మళ్ళీ ప్రయత్నించండి.{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ఇన్‌స్టాల్ చేయాల్సిన ప్రొవైడర్: '{ $literal }' లేదా '{ $literal_7 }'.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 

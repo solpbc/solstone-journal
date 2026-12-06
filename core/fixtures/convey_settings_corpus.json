@@ -11292,7 +11292,7 @@
               ]
             },
             {
-              "description": "On-device speech recognition via the parakeet.cpp server (mudler/parakeet.cpp), on linux and windows. `solstone journal install-provider parakeet` downloads it and its speech model on linux; on windows they come with the journal.",
+              "description": "on-device speech recognition via the parakeet.cpp helper (mudler/parakeet.cpp), bundled on linux and windows. `solstone journal install-provider parakeet` downloads the speech model on linux; on windows the model comes with the journal.",
               "env_key": null,
               "label": "parakeet.cpp - local processing (linux and windows)",
               "name": "parakeet-cpp",
@@ -12458,7 +12458,7 @@
               ]
             },
             {
-              "description": "On-device speech recognition via the parakeet.cpp server (mudler/parakeet.cpp), on linux and windows. `solstone journal install-provider parakeet` downloads it and its speech model on linux; on windows they come with the journal.",
+              "description": "on-device speech recognition via the parakeet.cpp helper (mudler/parakeet.cpp), bundled on linux and windows. `solstone journal install-provider parakeet` downloads the speech model on linux; on windows the model comes with the journal.",
               "env_key": null,
               "label": "parakeet.cpp - local processing (linux and windows)",
               "name": "parakeet-cpp",
@@ -15505,7 +15505,7 @@
               ]
             },
             {
-              "description": "On-device speech recognition via the parakeet.cpp server (mudler/parakeet.cpp), on linux and windows. `solstone journal install-provider parakeet` downloads it and its speech model on linux; on windows they come with the journal.",
+              "description": "on-device speech recognition via the parakeet.cpp helper (mudler/parakeet.cpp), bundled on linux and windows. `solstone journal install-provider parakeet` downloads the speech model on linux; on windows the model comes with the journal.",
               "env_key": null,
               "label": "parakeet.cpp - local processing (linux and windows)",
               "name": "parakeet-cpp",
@@ -16764,7 +16764,7 @@
               ]
             },
             {
-              "description": "On-device speech recognition via the parakeet.cpp server (mudler/parakeet.cpp), on linux and windows. `solstone journal install-provider parakeet` downloads it and its speech model on linux; on windows they come with the journal.",
+              "description": "on-device speech recognition via the parakeet.cpp helper (mudler/parakeet.cpp), bundled on linux and windows. `solstone journal install-provider parakeet` downloads the speech model on linux; on windows the model comes with the journal.",
               "env_key": null,
               "label": "parakeet.cpp - local processing (linux and windows)",
               "name": "parakeet-cpp",
@@ -17943,7 +17943,7 @@
               ]
             },
             {
-              "description": "On-device speech recognition via the parakeet.cpp server (mudler/parakeet.cpp), on linux and windows. `solstone journal install-provider parakeet` downloads it and its speech model on linux; on windows they come with the journal.",
+              "description": "on-device speech recognition via the parakeet.cpp helper (mudler/parakeet.cpp), bundled on linux and windows. `solstone journal install-provider parakeet` downloads the speech model on linux; on windows the model comes with the journal.",
               "env_key": null,
               "label": "parakeet.cpp - local processing (linux and windows)",
               "name": "parakeet-cpp",
