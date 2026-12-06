@@ -109,6 +109,7 @@ impl AcceptedDailyResult {
             return false;
         }
         let mut actions = 0usize;
+        let mut artifacts = 0usize;
         for receipt in &self.receipts {
             match receipt.get("kind").and_then(serde_json::Value::as_str) {
                 Some("owner_action") => {
@@ -126,13 +127,16 @@ impl AcceptedDailyResult {
                         return false;
                     }
                 }
-                Some("required_artifact") => {}
+                Some("required_artifact") => artifacts += 1,
                 _ => return false,
             }
         }
         match self.status {
             DailyUnitStatus::Committed => actions > 0,
-            DailyUnitStatus::CommittedNoOutput => self.receipts.is_empty(),
+            // An Experience detection that found nothing still retires the
+            // untouched automatic Experiences it replaces, and receipts that
+            // write. It makes no output, so it never carries an artifact.
+            DailyUnitStatus::CommittedNoOutput => artifacts == 0,
             _ => false,
         }
     }
@@ -794,6 +798,50 @@ mod tests {
         record.packet_digest = Some("b".repeat(64));
         assert!(record.is_reusable_for("E", "C"));
         assert!(!record.is_reusable_for("E2", "C"));
+    }
+
+    #[test]
+    fn a_no_output_result_proves_itself_with_its_committed_owner_writes() {
+        let identity = DailyUnitIdentity::new("20260108", "experiences_detect", None);
+        let owner_write = serde_json::json!({
+            "kind": "owner_action", "action_id": "0:abc", "token": "t", "state": "committed",
+        });
+        let reusable = |status, receipts: Vec<serde_json::Value>| {
+            let mut record = DailyUnitRecord::new(identity.clone(), "E", "C");
+            record.accepted = Some(AcceptedDailyResult {
+                evidence_revision: "E".into(),
+                contract_digest: "C".into(),
+                status,
+                packet_digest: Some("a".repeat(64)),
+                generated_result: Some(serde_json::json!({"response": "", "output": ""})),
+                receipts,
+                committed_at_ms: 1,
+            });
+            record.is_reusable_for("E", "C")
+        };
+        let without = |key: &str| {
+            let mut receipt = owner_write.clone();
+            receipt.as_object_mut().unwrap().remove(key);
+            receipt
+        };
+        let artifact =
+            serde_json::json!({"kind": "required_artifact", "path": "a.md", "sha256": "0"});
+        let no_output = DailyUnitStatus::CommittedNoOutput;
+
+        // Found nothing, retired what earlier detections made.
+        assert!(reusable(no_output, vec![owner_write.clone()]));
+        assert!(reusable(no_output, Vec::new()));
+        // A write that may not have landed, or carries no identity, proves nothing.
+        let mut started = owner_write.clone();
+        started["state"] = serde_json::json!("started");
+        assert!(!reusable(no_output, vec![started]));
+        assert!(!reusable(no_output, vec![without("action_id")]));
+        assert!(!reusable(no_output, vec![without("token")]));
+        // No output means no artifact.
+        assert!(!reusable(no_output, vec![owner_write.clone(), artifact]));
+        // A written result still needs an owner write.
+        assert!(!reusable(DailyUnitStatus::Committed, Vec::new()));
+        assert!(reusable(DailyUnitStatus::Committed, vec![owner_write]));
     }
 
     #[test]

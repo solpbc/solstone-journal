@@ -531,6 +531,20 @@ async fn batch_success_requires_an_output_and_accepts_each_modality() {
 }
 
 #[tokio::test]
+async fn batch_handler_failure_that_settles_its_file_is_not_a_failure() {
+    // A final failure record written by this run: the file is done.
+    for name in ["corrupt.png", "corrupt-zero.png", "corrupt.flac"] {
+        run_fixture_batch(&[name]).await.expect(name);
+    }
+    // A failure the scanner retries still fails the batch.
+    let result = run_fixture_batch(&["retryable.png"]).await;
+    assert!(
+        matches!(result, Err(BatchError::Failed { failed: 1, ran: 1 })),
+        "{result:?}"
+    );
+}
+
+#[tokio::test]
 async fn batch_provider_blocked_exit_is_not_a_failure() {
     run_fixture_batch(&["blocked.flac"])
         .await

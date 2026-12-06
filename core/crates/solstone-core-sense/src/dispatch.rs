@@ -1458,6 +1458,7 @@ fn run_job(
             }
         }
         let job = job_slot.expect("job was not preempted");
+        let before = record_before(&file);
         let cancel =
             std::sync::atomic::AtomicBool::new(state.lock().expect("sense state").stopping);
         let result = if executor.cancelled() {
@@ -1504,7 +1505,11 @@ fn run_job(
                         .health
                         .failure(&format!("{} exit {code}", job.item.handler));
                 }
-                worker_context.tally.failure();
+                if settled_by_final_failure(&file, &job.item.handler, before.as_ref()) {
+                    worker_context.tally.success();
+                } else {
+                    worker_context.tally.failure();
+                }
                 let outcome = Diagnostic::new(
                     "journal.cli.think.sense.worker.exit",
                     [("handler", &(job.item.handler)), ("code", &(code))],
@@ -1629,6 +1634,7 @@ fn run_job(
         }
     }
     let job = job_slot.expect("job was not preempted");
+    let before = record_before(&file);
     let mut companions = PhotoCompanions::reserve(queue, &job);
     // The child only reads the grant. Unlinking it asks the child to return at
     // the next revision boundary while preserving a reading already in flight.
@@ -1859,7 +1865,11 @@ fn run_job(
     if exit == Some(0)
         && let Some(reason) = unfinished_output_detail(&file, &job.item.handler)
     {
-        worker_context.tally.failure();
+        if settled_by_final_failure(&file, &job.item.handler, before.as_ref()) {
+            worker_context.tally.success();
+        } else {
+            worker_context.tally.failure();
+        }
         state
             .lock()
             .expect("sense state")
@@ -1962,7 +1972,11 @@ fn run_job(
                     .health
                     .failure(&format!("{} exit {code}", job.item.handler));
             }
-            worker_context.tally.failure();
+            if settled_by_final_failure(&file, &job.item.handler, before.as_ref()) {
+                worker_context.tally.success();
+            } else {
+                worker_context.tally.failure();
+            }
             JobFailure::from(Diagnostic::new(
                 "journal.cli.think.sense.worker.exit",
                 [("handler", &(job.item.handler)), ("code", &(code))],
@@ -2001,6 +2015,24 @@ fn run_job(
         worker_context.batch.marker_policy,
     );
     cleanup_async(locale, process, &worker_context.cleanups, true);
+}
+
+/// The file's processing record as it stood before its handler ran.
+fn record_before(file: &Path) -> Option<Value> {
+    solstone_core_processing_record::read_processing_record_header(&file.with_extension("jsonl"))
+}
+
+/// A handler run that failed on its file and, in this run, left the file a
+/// final failure record has settled it: the scanner never admits the file
+/// again and thinking reads it as sensed, so the batch does not fail for it.
+/// An unchanged record says nothing about this run.
+fn settled_by_final_failure(file: &Path, handler: &str, before: Option<&Value>) -> bool {
+    solstone_core_processing_record::read_processing_record_header(&file.with_extension("jsonl"))
+        .is_some_and(|record| {
+            record.get("handler").and_then(Value::as_str) == Some(handler)
+                && solstone_core_processing_record::is_failure_exhausted(&record)
+                && before != Some(&record)
+        })
 }
 
 /// Exit zero cannot finish a file that the ordinary scanner would admit again.
@@ -4209,6 +4241,106 @@ mod tests {
         assert_eq!(failed, 0);
         assert_eq!(ran, 1);
         assert_eq!(tally.deferred(), 0);
+    }
+
+    /// A failed handler run is a batch failure unless, in this run, it left
+    /// its file a final failure record of its own.
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn executor_failure_that_settles_its_file_is_not_a_batch_failure() {
+        struct Writes(Option<Value>);
+        impl SenseExecutor for Writes {
+            fn execute(
+                &self,
+                _handler: &str,
+                path: &Path,
+                _context: &SegmentContext,
+                _attempt: Option<&solstone_core_system::work_retry::Attempt>,
+                _cancel: &AtomicBool,
+            ) -> SenseJobResult {
+                if let Some(record) = &self.0 {
+                    let header =
+                        serde_json::json!({"raw": "frame.png", "_solstone_processing": record});
+                    std::fs::write(path.with_extension("jsonl"), format!("{header}\n")).unwrap();
+                }
+                SenseJobResult::Finished(1)
+            }
+        }
+        let failed = |handler: &str, reason: &str, attempts: i64| {
+            serde_json::json!({
+                "schema": "solstone.processing.v1", "state": "failed", "reason_code": reason,
+                "handler": handler, "attempted_at": "2026-12-06T11:55:14Z", "input_size": 5,
+                "attempts": attempts,
+            })
+        };
+        let run = |written: Option<Value>, already: Option<Value>| {
+            let temp = tempfile::tempdir().expect("temp journal");
+            let file = temp.path().join("frame.png");
+            if let Some(record) = &already {
+                let header =
+                    serde_json::json!({"raw": "frame.png", "_solstone_processing": record});
+                std::fs::write(file.with_extension("jsonl"), format!("{header}\n")).unwrap();
+            }
+            let (outbound, _receiver) = mpsc::channel();
+            let tally = Arc::new(JobTally::new());
+            let worker_context = WorkerContext {
+                journal: temp.path().to_path_buf(),
+                admission: Admission::new(Arc::new(SystemMemoryProbe)),
+                verbose: false,
+                debug: false,
+                batch: BatchContext::default(),
+                program: Err(DispatcherResolveError::Missing {
+                    path: PathBuf::from("/bin/nonexistent"),
+                }),
+                tally: Arc::clone(&tally),
+                cleanups: Arc::new(Mutex::new(Vec::new())),
+                hosted_parent: None,
+                executor: Some(Arc::new(Writes(written))),
+            };
+            let job = test_job("depict", &file, "1:20261016120000".parse().unwrap());
+            let key = job.item.context.key.clone();
+            let queue = Arc::new(Mutex::new(HandlerQueue::new(1)));
+            let mut segment_state = SegmentState::new(job.item.context.clone());
+            segment_state.pending.insert(file.clone());
+            let state = Arc::new(Mutex::new(State {
+                locale: ENGLISH,
+                segments: HashMap::from([(key, segment_state)]),
+                pending_files: HashSet::from([("depict".to_string(), file.clone())]),
+                health: Health::default(),
+                stopping: false,
+                day_leases: HashMap::new(),
+                lease_deferred: Vec::new(),
+            }));
+            run_job(job, &queue, &state, &outbound, &worker_context, None);
+            tally.snapshot()
+        };
+
+        // An unreadable image is final: the run goes on to think the segment.
+        assert_eq!(
+            run(Some(failed("depict", "corrupt_input", 1)), None),
+            (0, 1)
+        );
+        // So is a retryable failure on its last allowed attempt.
+        assert_eq!(
+            run(Some(failed("depict", "analysis_failed", 3)), None),
+            (0, 1)
+        );
+        // A failure the scanner retries is still a batch failure.
+        assert_eq!(
+            run(Some(failed("depict", "analysis_failed", 1)), None),
+            (1, 1)
+        );
+        // So is another handler's record, no record at all, or a final record
+        // this run did not write.
+        assert_eq!(
+            run(Some(failed("describe", "corrupt_input", 1)), None),
+            (1, 1)
+        );
+        assert_eq!(run(None, None), (1, 1));
+        assert_eq!(
+            run(None, Some(failed("depict", "corrupt_input", 1))),
+            (1, 1)
+        );
     }
 
     #[test]

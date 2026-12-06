@@ -52,6 +52,28 @@ fn main() {
         eprintln!("speech server not ready");
         std::process::exit(69);
     }
+    // A handler that records its own failure in the file's processing record.
+    for (name, reason, attempts, code) in [
+        ("corrupt-zero", "corrupt_input", 1, 0),
+        ("corrupt", "corrupt_input", 1, 1),
+        ("retryable", "analysis_failed", 1, 1),
+    ] {
+        if file.contains(name) {
+            let handler = if file.ends_with(".png") {
+                "depict"
+            } else if file.ends_with(".webm") {
+                "describe"
+            } else {
+                "transcribe"
+            };
+            let header = format!(
+                "{{\"_solstone_processing\":{{\"schema\":\"solstone.processing.v1\",\"state\":\"failed\",\"reason_code\":\"{reason}\",\"handler\":\"{handler}\",\"attempts\":{attempts},\"input_size\":5}}}}\n"
+            );
+            let output = std::path::Path::new(file).with_extension("jsonl");
+            std::fs::write(output, header).expect("handler record");
+            std::process::exit(code);
+        }
+    }
     if file.contains("fail") {
         std::process::exit(7);
     }

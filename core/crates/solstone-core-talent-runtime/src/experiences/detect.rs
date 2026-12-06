@@ -2729,6 +2729,74 @@ mod tests {
         assert_eq!(row_ids(dir.path(), "work"), BTreeSet::from([work]));
     }
 
+    /// The day's unit publishes the empty result itself, with no Generate
+    /// call, and the result it accepts is one coverage keeps.
+    #[cfg(unix)]
+    #[test]
+    fn an_all_empty_day_published_by_its_unit_is_kept_without_a_model_call() {
+        use solstone_core_journal_io::{
+            DailyUnitIdentity, DailyUnitRecord, DailyUnitStatus, load_daily_unit_record,
+            save_daily_unit_record,
+        };
+        let (dir, blob, ..) = empty_day_journal();
+        write_stage1a_file(dir.path(), "personal", Vec::new());
+        let context = ExecutionContext {
+            journal: dir.path().to_path_buf(),
+        };
+        let prepared = PreparedTalent::new(
+            "experiences_detect".into(),
+            json!({
+                "day": EMPTY_DAY, "type": "generate", "max_output_tokens": 1024,
+                "prompt": "detect", "model": "test-model", "provider": "test",
+                "hook": {"pre": "experiences_detect", "post": "experiences_detect"},
+            })
+            .as_object()
+            .unwrap()
+            .clone(),
+        );
+        let packet = crate::daily_prepare::freeze(prepared, &context).unwrap();
+        let identity = DailyUnitIdentity::new(EMPTY_DAY, "experiences_detect", None);
+        let mut record = DailyUnitRecord::new(identity.clone(), "E", "C");
+        record.lock_token = Some("attempt".into());
+        record.packet_digest = Some(crate::daily_prepare::packet_digest(&packet));
+        record.frozen_packet = Some(packet);
+        save_daily_unit_record(dir.path(), &record).unwrap();
+
+        let outcome = crate::daily_execution::execute(
+            json!({"name": "experiences_detect", "day": EMPTY_DAY, "lock_token": "attempt"})
+                .as_object()
+                .unwrap()
+                .clone(),
+            &context,
+            &solstone_core_generate::OneShotClient::at_path(dir.path().join("no-model")),
+            &mut Vec::new(),
+        );
+        assert!(
+            matches!(
+                outcome,
+                RuntimeOutcome::Finished {
+                    disposition: crate::contract::CommitDisposition::CommittedNoOutput,
+                    ..
+                }
+            ),
+            "{outcome:?}"
+        );
+        assert!(!row_ids(dir.path(), "personal").contains(&blob));
+
+        let saved = load_daily_unit_record(dir.path(), &identity)
+            .unwrap()
+            .unwrap();
+        assert_eq!(saved.status, DailyUnitStatus::CommittedNoOutput);
+        assert!(
+            saved
+                .receipts
+                .iter()
+                .any(|receipt| receipt["kind"] == "owner_action")
+        );
+        // Coverage and the unit's own skip both keep a result through this.
+        assert!(saved.is_reusable_for("E", "C"));
+    }
+
     #[test]
     fn with_no_stage1a_result_the_day_stage_still_skips() {
         let (dir, ..) = empty_day_journal();

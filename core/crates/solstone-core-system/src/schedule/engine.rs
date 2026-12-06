@@ -183,11 +183,18 @@ impl ScheduleEngine {
                 continue;
             };
             if !is_due(&entry, state_entry(&self.state, &name), &self.config, &now) {
+                // A refused submission whose earlier run finished after the
+                // mark skips that mark: say so, or the skip leaves no trace.
+                log::warn!(
+                    "schedule: {name} not run at its {} mark: no longer due on retry; state {}",
+                    entry.every,
+                    state_line(state_entry(&self.state, &name))
+                );
                 self.pending_retry.remove(&name);
                 continue;
             }
             attempted.insert(name.clone());
-            if self.submit(&name, &entry, &now, sink) {
+            if self.submit(&name, &entry, &now, sink, false) {
                 self.pending_retry.remove(&name);
                 self.note_failure_retry(&name);
                 report.retried.push(name);
@@ -207,7 +214,7 @@ impl ScheduleEngine {
             ) {
                 if minute_changed && self.failure_retry_due(&name, &entry, &now) {
                     attempted.insert(name.clone());
-                    if self.submit(&name, &entry, &now, sink) {
+                    if self.submit(&name, &entry, &now, sink, false) {
                         self.note_failure_retry(&name);
                         report.retried.push(name);
                     }
@@ -215,9 +222,16 @@ impl ScheduleEngine {
                 continue;
             }
             if !is_due(&entry, state_entry(&self.state, &name), &self.config, &now) {
+                if minute_interval(&entry.every).is_none() {
+                    log::info!(
+                        "schedule: {name} not due at its {} mark; state {}",
+                        entry.every,
+                        state_line(state_entry(&self.state, &name))
+                    );
+                }
                 continue;
             }
-            if self.submit(&name, &entry, &now, sink) {
+            if self.submit(&name, &entry, &now, sink, true) {
                 report.submitted.push(name);
             } else if minute_interval(&entry.every).is_none() {
                 self.pending_retry.insert(name);
@@ -271,7 +285,7 @@ impl ScheduleEngine {
                 continue;
             }
             if is_due(&entry, state_entry(&self.state, &name), &self.config, &now) {
-                if self.submit(&name, &entry, &now, sink) {
+                if self.submit(&name, &entry, &now, sink, true) {
                     self.note_failure_retry(&name);
                     report.submitted.push(name);
                 } else {
@@ -387,8 +401,18 @@ impl ScheduleEngine {
         entry: &super::ScheduleEntry,
         now: &ScheduleNow,
         sink: &dyn ScheduleSubmissionSink,
+        mark: bool,
     ) -> bool {
+        // Say once, at its mark, why a calendar entry did not go: retries
+        // repeat every minute, and minute-interval entries recur within minutes.
+        let calendar = minute_interval(&entry.every).is_none();
+        let first_refusal = calendar && mark;
         if sink.has_active_schedule(name) {
+            if first_refusal {
+                log::warn!(
+                    "schedule: {name} not submitted: its earlier run is still queued, running or held"
+                );
+            }
             return false;
         }
         // Carry the admitted period through queued work, host restarts and clock edits.
@@ -399,9 +423,16 @@ impl ScheduleEngine {
         }
         let command =
             ScheduledArgv::from_wire(entry.cmd.clone()).expect("validated non-empty command");
+        let reference_for_log = reference.clone();
         let mut request = ScheduledRequest::new(command, reference, name);
         request.max_runtime = entry.max_runtime;
-        sink.submit(request)
+        let accepted = sink.submit(request);
+        if accepted && calendar {
+            log::debug!("schedule: {name} submitted as {reference_for_log}");
+        } else if !accepted && first_refusal {
+            log::warn!("schedule: {name} not submitted: the task queue refused it");
+        }
+        accepted
     }
 
     fn completion_period(&self, name: &str, ended_at: f64, reference: &str) -> Option<String> {
@@ -416,6 +447,11 @@ impl ScheduleEngine {
         let now = now_from_epoch(ended_at, &self.zone)?;
         period_key(entry, &self.config, &now)
     }
+}
+
+/// One schedule state row, compact, for a log line.
+fn state_line(state: Option<&Value>) -> String {
+    state.map_or_else(|| "none".to_owned(), Value::to_string)
 }
 
 fn failed_run_key(state: Option<&Value>) -> Option<u64> {
