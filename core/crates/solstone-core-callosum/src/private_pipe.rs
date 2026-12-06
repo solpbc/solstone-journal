@@ -44,6 +44,17 @@ fn server_proof(
     mac.finalize().into_bytes().into()
 }
 
+fn verify_server_proof(
+    secret: &[u8; PIPE_CHALLENGE_LEN],
+    challenge: &[u8; PIPE_CHALLENGE_LEN],
+    answer: &[u8; 32],
+) -> bool {
+    let mut mac = Hmac::<Sha256>::new_from_slice(secret).expect("HMAC takes any key length");
+    mac.update(SERVER_PROOF_DOMAIN);
+    mac.update(challenge);
+    mac.verify_slice(answer).is_ok()
+}
+
 /// Accepts callers of one private pipe. Accepting never blocks.
 pub struct PrivatePipeListener {
     listener: Listener,
@@ -154,7 +165,7 @@ pub fn connect_private_pipe(
                 stream.flush()?;
                 let mut answer = [0_u8; 32];
                 stream.read_exact(&mut answer)?;
-                if answer != server_proof(&secret, &ours) {
+                if !verify_server_proof(&secret, &ours, &answer) {
                     return Err(io::Error::new(
                         io::ErrorKind::PermissionDenied,
                         "private pipe server failed the challenge",
@@ -172,6 +183,157 @@ pub fn split_private_pipe(
     stream: PrivatePipeStream,
 ) -> (impl Read + Send + 'static, impl Write + Send + 'static) {
     stream.split()
+}
+
+/// Async overlapped named-pipe listener with owner-only SDDL (`O:{sid}D:P(A;;GA;;;{sid})`),
+/// remote-client rejection, and timeout-bounded mutual HMAC admission.
+#[cfg(feature = "wire")]
+pub struct AsyncPrivatePipeListener {
+    name: String,
+    secret: [u8; PIPE_CHALLENGE_LEN],
+    next: Option<tokio::net::windows::named_pipe::NamedPipeServer>,
+}
+
+/// A connected overlapped named-pipe caller awaiting mutual HMAC admission.
+#[cfg(feature = "wire")]
+pub struct AsyncPendingCaller {
+    stream: tokio::net::windows::named_pipe::NamedPipeServer,
+    secret: [u8; PIPE_CHALLENGE_LEN],
+}
+
+#[cfg(feature = "wire")]
+impl AsyncPrivatePipeListener {
+    /// Claim the named pipe derived from `socket_path` (`first_pipe_instance = true`).
+    ///
+    /// # Errors
+    /// Returns the naming, secret, or pipe-creation error.
+    pub fn bind(socket_path: &Path) -> io::Result<Self> {
+        let name = pipe_name(socket_path)?;
+        let secret = create_or_read_secret(socket_path)?;
+        let next = crate::windows::overlapped::create_pipe_instance(&name, true)?;
+        Ok(Self {
+            name,
+            secret,
+            next: Some(next),
+        })
+    }
+
+    /// Wait for the next caller and install a replacement listener instance so one
+    /// failed connection never stops accepting subsequent clients.
+    ///
+    /// # Errors
+    /// Returns the connect or replacement pipe-creation error.
+    pub async fn accept(&mut self) -> io::Result<AsyncPendingCaller> {
+        let current = match self.next.take() {
+            Some(instance) => instance,
+            None => crate::windows::overlapped::create_pipe_instance(&self.name, false)?,
+        };
+        let connected = current.connect().await;
+        match crate::windows::overlapped::create_pipe_instance(&self.name, false) {
+            Ok(fresh) => self.next = Some(fresh),
+            Err(error) => {
+                // Keep `self.next` as `None` so a future `accept()` never re-awaits a
+                // connected handle; surface creation error only if connect also failed.
+                if connected.is_err() {
+                    return Err(error);
+                }
+            }
+        }
+        connected?;
+        Ok(AsyncPendingCaller {
+            stream: current,
+            secret: self.secret,
+        })
+    }
+}
+
+#[cfg(feature = "wire")]
+impl AsyncPendingCaller {
+    /// Perform the mutual HMAC-SHA256 handshake within `timeout`.
+    ///
+    /// # Errors
+    /// Returns `TimedOut` if the caller stalls, `PermissionDenied` on bad proof, or the I/O error.
+    pub async fn admit(
+        mut self,
+        timeout: Duration,
+    ) -> io::Result<tokio::net::windows::named_pipe::NamedPipeServer> {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let secret = self.secret;
+        tokio::time::timeout(timeout, async move {
+            let mut challenge = [0_u8; PIPE_CHALLENGE_LEN];
+            getrandom::fill(&mut challenge).map_err(|error| io::Error::other(error.to_string()))?;
+            let greeting = server_greeting(challenge);
+            self.stream.write_all(&greeting).await?;
+            self.stream.flush().await?;
+            let mut proof = [0_u8; PIPE_HANDSHAKE_LEN];
+            self.stream.read_exact(&mut proof).await?;
+            if !verify_client_proof(&secret, &greeting, &proof) {
+                return Err(io::Error::new(
+                    io::ErrorKind::PermissionDenied,
+                    "private pipe caller failed the challenge",
+                ));
+            }
+            let mut theirs = [0_u8; PIPE_CHALLENGE_LEN];
+            self.stream.read_exact(&mut theirs).await?;
+            self.stream
+                .write_all(&server_proof(&secret, &theirs))
+                .await?;
+            self.stream.flush().await?;
+            Ok(self.stream)
+        })
+        .await
+        .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "private pipe admission timed out"))?
+    }
+}
+
+/// Connect to the private pipe derived from `socket_path` using overlapped async I/O and
+/// verify mutual HMAC proof within one overall `timeout` (spawning no detached threads).
+///
+/// # Errors
+/// Preserves `NotFound` when no listener serves the pipe, `TimedOut` when busy/stalled,
+/// `PermissionDenied` on server proof failure, and `InvalidData` on malformed handshake/secret.
+#[cfg(feature = "wire")]
+pub async fn connect_private_pipe_async(
+    socket_path: &Path,
+    timeout: Duration,
+) -> io::Result<tokio::net::windows::named_pipe::NamedPipeClient> {
+    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::net::windows::named_pipe::ClientOptions;
+
+    const ERROR_PIPE_BUSY: i32 = 231;
+
+    let name = pipe_name(socket_path)?;
+    let secret = read_secret(socket_path)?;
+    tokio::time::timeout(timeout, async move {
+        let mut stream = loop {
+            match ClientOptions::new().open(&name) {
+                Ok(client) => break client,
+                Err(error) if error.raw_os_error() == Some(ERROR_PIPE_BUSY) => {
+                    tokio::time::sleep(Duration::from_millis(10)).await;
+                }
+                Err(error) => return Err(error),
+            }
+        };
+        let mut greeting = [0_u8; PIPE_HANDSHAKE_LEN];
+        stream.read_exact(&mut greeting).await?;
+        stream.write_all(&client_proof(&secret, &greeting)?).await?;
+        let mut ours = [0_u8; PIPE_CHALLENGE_LEN];
+        getrandom::fill(&mut ours).map_err(|error| io::Error::other(error.to_string()))?;
+        stream.write_all(&ours).await?;
+        stream.flush().await?;
+        let mut answer = [0_u8; 32];
+        stream.read_exact(&mut answer).await?;
+        if !verify_server_proof(&secret, &ours, &answer) {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "private pipe server failed the challenge",
+            ));
+        }
+        Ok(stream)
+    })
+    .await
+    .map_err(|_| io::Error::new(io::ErrorKind::TimedOut, "private pipe connect timed out"))?
 }
 
 /// Name a test's private pipe without an installation binding, as
@@ -258,5 +420,68 @@ mod tests {
                 .unwrap()
                 .is_none()
         );
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn async_private_pipe_round_trip_rejects_bad_secret_and_times_out_silent_peer() {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let journal = tempfile::tempdir().unwrap();
+        let health = journal.path().join("health");
+        std::fs::create_dir_all(&health).unwrap();
+        let socket = health.join("async-private.sock");
+        let _namespace = crate::windows::namespace_fixture::Guard::register(&socket);
+
+        // Absent listener -> NotFound immediately (after secret exists).
+        create_or_read_secret(&socket).unwrap();
+        let absent = connect_private_pipe_async(&socket, Duration::from_secs(2))
+            .await
+            .unwrap_err();
+        assert_eq!(absent.kind(), io::ErrorKind::NotFound);
+
+        let mut listener = AsyncPrivatePipeListener::bind(&socket).unwrap();
+
+        // Happy round trip.
+        let client_socket = socket.clone();
+        let client = tokio::spawn(async move {
+            let mut stream = connect_private_pipe_async(&client_socket, Duration::from_secs(2))
+                .await
+                .unwrap();
+            stream.write_all(b"ping").await.unwrap();
+            let mut buf = [0_u8; 4];
+            stream.read_exact(&mut buf).await.unwrap();
+            buf
+        });
+        let pending = listener.accept().await.unwrap();
+        let mut server = pending.admit(Duration::from_secs(2)).await.unwrap();
+        let mut asked = [0_u8; 4];
+        server.read_exact(&mut asked).await.unwrap();
+        assert_eq!(&asked, b"ping");
+        server.write_all(b"pong").await.unwrap();
+        assert_eq!(&client.await.unwrap(), b"pong");
+
+        // Stalled silent client times out inside admit without hanging.
+        let raw_name = pipe_name(&socket).unwrap();
+        let silent = tokio::spawn(async move {
+            let _hold = tokio::net::windows::named_pipe::ClientOptions::new()
+                .open(&raw_name)
+                .unwrap();
+            tokio::time::sleep(Duration::from_millis(400)).await;
+        });
+        let pending = listener.accept().await.unwrap();
+        let err = pending.admit(Duration::from_millis(80)).await.unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::TimedOut);
+        silent.await.unwrap();
+
+        // Wrong secret rejected with PermissionDenied.
+        std::fs::write(crate::windows::secret_path(&socket).unwrap(), [9_u8; 32]).unwrap();
+        let bad_socket = socket.clone();
+        let bad_client = tokio::spawn(async move {
+            connect_private_pipe_async(&bad_socket, Duration::from_secs(2)).await
+        });
+        let pending = listener.accept().await.unwrap();
+        let server_err = pending.admit(Duration::from_secs(2)).await.unwrap_err();
+        assert_eq!(server_err.kind(), io::ErrorKind::PermissionDenied);
+        assert!(bad_client.await.unwrap().is_err());
     }
 }

@@ -1102,6 +1102,10 @@ bin = "solstone-brain"
 reason = "product-ish helper; not in the admitted eleven"
 
 [[deny]]
+bin = "solstone-core-parakeet-serve"
+reason = "dormant parakeet library helper; not yet packaged or enabled"
+
+[[deny]]
 bin = "setup-fixture-journal"
 reason = "test fixture; default release build emits it; never ship"
 

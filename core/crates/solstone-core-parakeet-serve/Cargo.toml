@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+
+[package]
+name = "solstone-core-parakeet-serve"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+# Unit tests live in `src/lib.rs`; subprocess stub integration tests live in `tests/parakeet_oracles.rs`.
+[[bin]]
+name = "solstone-core-parakeet-serve"
+path = "src/main.rs"
+test = false
+
+[dependencies]
+serde = { workspace = true, features = ["derive"] }
+serde_json = { workspace = true }
+sha2 = { workspace = true }
+solstone-core-parakeet-sys = { workspace = true }
+solstone-core-parakeet-wire = { workspace = true }
+tokio = { workspace = true, features = ["io-util", "net", "rt", "signal", "sync", "time"] }
+
+[target.'cfg(windows)'.dependencies]
+solstone-core-callosum = { workspace = true, features = ["wire"] }
+solstone-core-installed-payload = { workspace = true }
+solstone-core-win-dll-load = { workspace = true }
+
+[dev-dependencies]
+tempfile = "3.24.0"
+tokio = { workspace = true, features = ["macros"] }
+
+[lints]
+workspace = true

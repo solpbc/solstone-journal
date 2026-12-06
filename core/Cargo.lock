@@ -6850,6 +6850,47 @@ dependencies = [
 ]
 
 [[package]]
+name = "solstone-core-parakeet-serve"
+version = "2.0.100"
+dependencies = [
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solstone-core-callosum",
+ "solstone-core-installed-payload",
+ "solstone-core-parakeet-sys",
+ "solstone-core-parakeet-wire",
+ "solstone-core-win-dll-load",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "solstone-core-parakeet-sys"
+version = "2.0.100"
+dependencies = [
+ "libc",
+ "libloading 0.8.9",
+ "solstone-core-win-dll-load",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "solstone-core-parakeet-wire"
+version = "2.0.100"
+dependencies = [
+ "getrandom 0.3.4",
+ "nix 0.30.1",
+ "serde",
+ "serde_json",
+ "sha2 0.10.9",
+ "solstone-core-callosum",
+ "solstone-core-local-endpoint",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "solstone-core-pdf"
 version = "2.0.100"
 dependencies = [

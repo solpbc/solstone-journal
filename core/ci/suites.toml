@@ -1258,6 +1258,39 @@ default_full = false
 runtime = "none"
 
 [[package_suites]]
+id = "package::solstone-core-parakeet-serve"
+package = "solstone-core-parakeet-serve"
+set = "native"
+areas = ["audio"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = false
+runtime = "none"
+
+[[package_suites]]
+id = "package::solstone-core-parakeet-sys"
+package = "solstone-core-parakeet-sys"
+set = "native"
+areas = ["audio"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = false
+runtime = "none"
+
+[[package_suites]]
+id = "package::solstone-core-parakeet-wire"
+package = "solstone-core-parakeet-wire"
+set = "component"
+areas = ["audio"]
+platforms = ["linux", "macos", "windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = false
+runtime = "none"
+
+[[package_suites]]
 id = "package::solstone-core-pdf"
 package = "solstone-core-pdf"
 set = "native"
@@ -5109,6 +5142,19 @@ runtime = "onnx"
 id = "solstone-core-ced-analyze::ced_oracles"
 package = "solstone-core-ced-analyze"
 target = "ced_oracles"
+set = "native"
+areas = ["audio"]
+platforms = ["linux", "macos"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+required_features = []
+runtime = "none"
+
+[[suites]]
+id = "solstone-core-parakeet-serve::parakeet_oracles"
+package = "solstone-core-parakeet-serve"
+target = "parakeet_oracles"
 set = "native"
 areas = ["audio"]
 platforms = ["linux", "macos"]

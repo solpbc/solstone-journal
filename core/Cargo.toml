@@ -63,6 +63,9 @@ members = [
     "crates/solstone-core-transcribe-cli",
     "crates/solstone-core-ced-sys",
     "crates/solstone-core-ced-analyze",
+    "crates/solstone-core-parakeet-wire",
+    "crates/solstone-core-parakeet-sys",
+    "crates/solstone-core-parakeet-serve",
     "crates/solstone-core-sound-tags",
     "crates/solstone-core-segment",
     "crates/solstone-core-sol",
@@ -238,6 +241,8 @@ solstone-core-trash = { path = "crates/solstone-core-trash" }
 solstone-core-transcribe = { path = "crates/solstone-core-transcribe" }
 solstone-core-transcribe-cli = { path = "crates/solstone-core-transcribe-cli" }
 solstone-core-ced-sys = { path = "crates/solstone-core-ced-sys" }
+solstone-core-parakeet-wire = { path = "crates/solstone-core-parakeet-wire" }
+solstone-core-parakeet-sys = { path = "crates/solstone-core-parakeet-sys" }
 solstone-core-distribution = { path = "crates/solstone-core-distribution" }
 solstone-core-sound-tags = { path = "crates/solstone-core-sound-tags" }
 solstone-core-segment = { path = "crates/solstone-core-segment" }

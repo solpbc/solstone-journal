@@ -317,9 +317,9 @@ pub(crate) fn pipe_name(socket_path: &Path) -> io::Result<String> {
     pipe_name_from_utf16(&units, &namespace)
 }
 
-#[cfg(windows)]
-pub(crate) fn read_secret(socket_path: &Path) -> io::Result<[u8; PIPE_CHALLENGE_LEN]> {
-    let bytes = std::fs::read(secret_path(socket_path)?)?;
+#[cfg(any(windows, test))]
+pub(crate) fn read_secret_at(path: &Path) -> io::Result<[u8; PIPE_CHALLENGE_LEN]> {
+    let bytes = std::fs::read(path)?;
     bytes.try_into().map_err(|_| {
         io::Error::new(
             io::ErrorKind::InvalidData,
@@ -329,23 +329,151 @@ pub(crate) fn read_secret(socket_path: &Path) -> io::Result<[u8; PIPE_CHALLENGE_
 }
 
 #[cfg(windows)]
-pub(crate) fn create_or_read_secret(socket_path: &Path) -> io::Result<[u8; PIPE_CHALLENGE_LEN]> {
+pub(crate) fn read_secret(socket_path: &Path) -> io::Result<[u8; PIPE_CHALLENGE_LEN]> {
+    read_secret_at(&secret_path(socket_path)?)
+}
+
+#[cfg(any(windows, test))]
+pub(crate) fn create_or_read_secret_at(path: &Path) -> io::Result<[u8; PIPE_CHALLENGE_LEN]> {
     use std::fs::OpenOptions;
     use std::io::Write;
 
-    let path = secret_path(socket_path)?;
-    match OpenOptions::new().create_new(true).write(true).open(&path) {
-        Ok(mut file) => {
-            let mut secret = [0_u8; PIPE_CHALLENGE_LEN];
-            getrandom::fill(&mut secret).map_err(|error| io::Error::other(error.to_string()))?;
-            // Intentional: the ordinary inherited file descriptor protects this secret. Round 21's
-            // custom DACL carve-out applies to the named-pipe endpoint only, never this file.
-            file.write_all(&secret)?;
-            file.sync_all()?;
-            Ok(secret)
+    let parent = path
+        .parent()
+        .filter(|parent| !parent.as_os_str().is_empty())
+        .ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::InvalidInput,
+                "Callosum pipe secret path has no parent",
+            )
+        })?;
+    let mut secret = [0_u8; PIPE_CHALLENGE_LEN];
+    getrandom::fill(&mut secret).map_err(|error| io::Error::other(error.to_string()))?;
+
+    let (tmp_path, mut tmp_file) = {
+        let mut created = None;
+        for _ in 0..8 {
+            let mut suffix = [0_u8; 8];
+            getrandom::fill(&mut suffix).map_err(|error| io::Error::other(error.to_string()))?;
+            let hex: String = suffix.iter().map(|byte| format!("{byte:02x}")).collect();
+            let candidate = parent.join(format!(
+                "{PIPE_SECRET_FILE}.{}.{hex}.tmp",
+                std::process::id()
+            ));
+            match OpenOptions::new()
+                .create_new(true)
+                .write(true)
+                .open(&candidate)
+            {
+                Ok(file) => {
+                    created = Some((candidate, file));
+                    break;
+                }
+                Err(error) if error.kind() == io::ErrorKind::AlreadyExists => continue,
+                Err(error) => return Err(error),
+            }
         }
-        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => read_secret(socket_path),
+        created.ok_or_else(|| io::Error::other("could not allocate temporary pipe secret file"))?
+    };
+
+    // Publish only after all 32 bytes are written and flushed so a concurrent
+    // creator never observes a zero-byte file on AlreadyExists.
+    // Intentional: the ordinary inherited file descriptor protects this secret.
+    let write_res = (|| {
+        tmp_file.write_all(&secret)?;
+        tmp_file.sync_all()
+    })();
+    drop(tmp_file);
+    if let Err(error) = write_res {
+        let _ = std::fs::remove_file(&tmp_path);
+        return Err(error);
+    }
+
+    let link_res = std::fs::hard_link(&tmp_path, path);
+    let _ = std::fs::remove_file(&tmp_path);
+    match link_res {
+        Ok(()) => Ok(secret),
+        Err(error) if error.kind() == io::ErrorKind::AlreadyExists => read_secret_at(path),
         Err(error) => Err(error),
+    }
+}
+
+#[cfg(windows)]
+pub(crate) fn create_or_read_secret(socket_path: &Path) -> io::Result<[u8; PIPE_CHALLENGE_LEN]> {
+    create_or_read_secret_at(&secret_path(socket_path)?)
+}
+
+#[cfg(all(windows, feature = "wire"))]
+pub(crate) mod overlapped {
+    #![allow(unsafe_code)]
+
+    use std::ffi::OsStr;
+    use std::io;
+    use std::mem::size_of;
+    use std::os::windows::ffi::OsStrExt;
+    use std::ptr::null_mut;
+
+    use tokio::net::windows::named_pipe::{NamedPipeServer, PipeMode, ServerOptions};
+    use windows_sys::Win32::Foundation::LocalFree;
+    use windows_sys::Win32::Security::Authorization::{
+        ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+    };
+    use windows_sys::Win32::Security::SECURITY_ATTRIBUTES;
+
+    struct OwnedSecurityDescriptor(*mut core::ffi::c_void);
+
+    impl OwnedSecurityDescriptor {
+        fn from_sddl(sddl: &str) -> io::Result<Self> {
+            let wide: Vec<u16> = OsStr::new(sddl)
+                .encode_wide()
+                .chain(std::iter::once(0))
+                .collect();
+            let mut raw = null_mut();
+            // SAFETY: `wide` is NUL-terminated UTF-16 and `raw` points to writable output storage.
+            if unsafe {
+                ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                    wide.as_ptr(),
+                    SDDL_REVISION_1,
+                    &mut raw,
+                    null_mut(),
+                )
+            } == 0
+                || raw.is_null()
+            {
+                return Err(io::Error::last_os_error());
+            }
+            Ok(Self(raw))
+        }
+    }
+
+    impl Drop for OwnedSecurityDescriptor {
+        fn drop(&mut self) {
+            // SAFETY: Allocated by ConvertStringSecurityDescriptorToSecurityDescriptorW with LocalAlloc.
+            unsafe {
+                LocalFree(self.0);
+            }
+        }
+    }
+
+    pub(crate) fn create_pipe_instance(name: &str, first: bool) -> io::Result<NamedPipeServer> {
+        let sddl = super::current_user_pipe_sddl()?;
+        let descriptor = OwnedSecurityDescriptor::from_sddl(&sddl)?;
+        let mut attributes = SECURITY_ATTRIBUTES {
+            nLength: size_of::<SECURITY_ATTRIBUTES>() as u32,
+            lpSecurityDescriptor: descriptor.0,
+            bInheritHandle: 0,
+        };
+        // SAFETY: `attributes` and `descriptor` stay live until CreateNamedPipeW returns.
+        unsafe {
+            ServerOptions::new()
+                .first_pipe_instance(first)
+                .reject_remote_clients(true)
+                .pipe_mode(PipeMode::Byte)
+                .create_with_security_attributes_raw(
+                    name,
+                    (&raw mut attributes).cast::<core::ffi::c_void>(),
+                )
+        }
     }
 }
 
@@ -473,8 +601,9 @@ pub mod sid {
 #[cfg(test)]
 mod tests {
     use super::{
-        FixedWindowsPipeNamespace, PIPE_CHALLENGE_LEN, PIPE_VERSION, WindowsPipeNamespace,
-        client_proof, pipe_name_from_utf16, secret_path, server_greeting, verify_client_proof,
+        FixedWindowsPipeNamespace, PIPE_CHALLENGE_LEN, PIPE_SECRET_FILE, PIPE_VERSION,
+        WindowsPipeNamespace, client_proof, create_or_read_secret_at, pipe_name_from_utf16,
+        read_secret_at, secret_path, server_greeting, verify_client_proof,
     };
     use std::path::Path;
 
@@ -624,6 +753,41 @@ mod tests {
         assert_eq!(
             secret_path(Path::new("journal/health/callosum.sock")).unwrap(),
             Path::new("journal/health/callosum.pipe-secret")
+        );
+    }
+
+    #[test]
+    fn concurrent_create_or_read_secret_publishes_one_complete_secret() {
+        use std::sync::{Arc, Barrier};
+
+        let dir = tempfile::tempdir().unwrap();
+        let path = Arc::new(dir.path().join(PIPE_SECRET_FILE));
+        let barrier = Arc::new(Barrier::new(8));
+        let handles: Vec<_> = (0..8)
+            .map(|_| {
+                let path = Arc::clone(&path);
+                let barrier = Arc::clone(&barrier);
+                std::thread::spawn(move || {
+                    barrier.wait();
+                    create_or_read_secret_at(&path).expect("atomic create or read")
+                })
+            })
+            .collect();
+        let results: Vec<_> = handles
+            .into_iter()
+            .map(|handle| handle.join().unwrap())
+            .collect();
+        let first = results[0];
+        assert!(results.iter().all(|secret| *secret == first));
+        assert_eq!(read_secret_at(&path).unwrap(), first);
+        let leftovers: Vec<_> = std::fs::read_dir(dir.path())
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().to_string_lossy().into_owned())
+            .filter(|name| name.ends_with(".tmp"))
+            .collect();
+        assert!(
+            leftovers.is_empty(),
+            "unexpected temp files left behind: {leftovers:?}"
         );
     }
 }
