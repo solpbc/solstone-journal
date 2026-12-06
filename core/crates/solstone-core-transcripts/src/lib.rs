@@ -1744,7 +1744,7 @@ fn process_segment(
             TalentSource::All => stem != "screen_text",
             TalentSource::Only(stems) => stems.contains(stem),
         };
-        match segment_talent_text(&segment.path, Some(&stem_filter), "en-US") {
+        match segment_talent_text(&segment.path, Some(&stem_filter)) {
             Ok(projections) => {
                 for projection in projections {
                     if !projection.text.trim().is_empty() {
@@ -1776,28 +1776,22 @@ fn process_segment(
     entries
 }
 
-/// Project recorded talent outputs for the transcript page and talent input,
-/// as stored. Bookkeeping keys earlier development builds wrote into Sense
-/// are dropped.
+/// Project a segment's Markdown talent companions (`activity.md`, `sense.md`,
+/// `topics.md`, `objects.md`, `screen_text.md`) for the transcript page and
+/// talent `load.talents` assembly, as stored.
+///
+/// JSON talent files (`sense.json`, `screen.json`, `documents.json`,
+/// `possible_names.json`) and any sibling `talents/shape.json` sidecar (valid
+/// or malformed) are ignored here: `sense.md` keeps `(role=..., source=...)`
+/// for Participation, the transcript page's `names` tab stays entity-scoped
+/// instead of duplicating `activity.md` or appearing on zero-entity segments,
+/// and unchecked `possible_names.json` never enters tabs or talent input.
+/// Search indexing still resolves JSON shapes via `resolve_content_shape`.
 pub fn segment_talent_text(
     segment: &Path,
     stems: Option<&dyn Fn(&str) -> bool>,
-    locale: &str,
 ) -> std::io::Result<Vec<solstone_core_format::content::TalentTextProjection>> {
-    solstone_core_format::content::project_talent_text(
-        &segment.join("talents"),
-        "",
-        stems,
-        locale,
-        |_stem, family, records| {
-            if matches!(family, Family::Sense) {
-                for row in records {
-                    row.retain(|key, _| !derived_speech::is_bookkeeping_key(key));
-                }
-            }
-            true
-        },
-    )
+    solstone_core_format::content::project_talent_markdown(&segment.join("talents"), stems)
 }
 
 /// Maximum characters kept for each embedded `reply_to` or `forwarded` block
@@ -4040,6 +4034,75 @@ mod tests {
         assert!(!markdown.contains("other summary"));
         assert!(!markdown.contains("Other output."));
         assert_eq!(counts.talents, 1);
+    }
+
+    #[test]
+    fn segment_talent_text_ignores_json_even_with_shape_sidecar() {
+        let root = TempDir::new().unwrap();
+        let segment = segment(&root);
+        let talents = segment.join("talents");
+        fs::create_dir_all(&talents).unwrap();
+        fs::write(talents.join("activity.md"), "Walked to the greenhouse.").unwrap();
+        fs::write(
+            talents.join("sense.md"),
+            "# Sense Entities\n\n- Person — Ada (role=attendee, source=transcript) — Checked the beds.\n",
+        )
+        .unwrap();
+        fs::write(
+            talents.join("screen_text.md"),
+            "## 00:01 · code\nVisible OCR.",
+        )
+        .unwrap();
+        fs::write(
+            talents.join("sense.json"),
+            r#"{"content_type":"meeting","activity_summary":"SENTINEL_SENSE_JSON","entities":[{"type":"Person","name":"SentinelJsonPerson","context":"from json","level":"high"}]}"#,
+        )
+        .unwrap();
+        fs::write(
+            talents.join("screen.json"),
+            r#"{"narrative":"SENTINEL_SCREEN_JSON","entities":[]}"#,
+        )
+        .unwrap();
+        fs::write(
+            talents.join("documents.json"),
+            r#"{"overview":"SENTINEL_DOCUMENTS_JSON"}"#,
+        )
+        .unwrap();
+        fs::write(
+            talents.join("possible_names.json"),
+            r#"{"schema":"solstone.possible_names/1","entries":[{"name":"SENTINEL_POSSIBLE_NAME"}]}"#,
+        )
+        .unwrap();
+
+        for sidecar in [
+            r#"{"sense.json":"Sense","screen.json":"Screen","documents.json":"Documents","possible_names.json":"Markdown"}"#,
+            "[]",
+        ] {
+            fs::write(talents.join("shape.json"), sidecar).unwrap();
+
+            let projections = segment_talent_text(&segment, None).unwrap();
+            let keys: Vec<&str> = projections.iter().map(|p| p.key.as_str()).collect();
+            assert_eq!(keys, ["activity", "screen_text", "sense"]);
+            assert!(projections.iter().all(|p| p.source_suffix == ".md"));
+            let sense = projections.iter().find(|p| p.key == "sense").unwrap();
+            assert!(sense.text.contains("(role=attendee, source=transcript)"));
+
+            let (markdown, counts) =
+                cluster(root.path(), DAY, &sources(false, false, TalentSource::All));
+            assert_eq!(counts.talents, 2);
+            assert!(markdown.contains("Walked to the greenhouse."));
+            assert!(markdown.contains("(role=attendee, source=transcript)"));
+            assert!(!markdown.contains("Visible OCR."));
+            for sentinel in [
+                "SENTINEL_SENSE_JSON",
+                "SentinelJsonPerson",
+                "SENTINEL_SCREEN_JSON",
+                "SENTINEL_DOCUMENTS_JSON",
+                "SENTINEL_POSSIBLE_NAME",
+            ] {
+                assert!(!markdown.contains(sentinel), "leaked {sentinel}");
+            }
+        }
     }
 
     #[test]

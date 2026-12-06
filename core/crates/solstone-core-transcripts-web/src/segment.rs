@@ -624,42 +624,24 @@ fn prepare_segment_localized(
     let talents_dir = dir.join("talents");
     let mut sense_display = None;
     let mut md_files: std::collections::BTreeMap<_, _> =
-        solstone_core_transcripts::segment_talent_text(&dir, None, locale)
+        solstone_core_transcripts::segment_talent_text(&dir, None)
             .unwrap_or_default()
             .into_iter()
             .map(|entry| {
-                if entry.key == "sense"
-                    && entry.source_suffix == ".json"
-                    && let Some((full, owner)) =
-                        solstone_core_format::stored_markdown::project_sense_record(
-                            root,
-                            &talents_dir.join(&entry.relative_path),
-                            &entry.text,
-                            locale,
-                        )
-                {
-                    sense_display = owner;
-                    return (entry.key, full);
-                }
                 if entry.key == "sense" {
-                    if entry.source_suffix == ".md" {
-                        sense_display = solstone_core_format::stored_markdown::project_sense_file(
-                            root,
-                            &talents_dir.join(&entry.relative_path),
-                            &entry.text,
-                            locale,
-                        );
-                    }
-                    if sense_display.is_none() {
-                        sense_display = solstone_core_format::content::owner_sense_text(&entry.text)
-                    }
+                    sense_display = solstone_core_format::stored_markdown::project_sense_file(
+                        root,
+                        &talents_dir.join(&entry.relative_path),
+                        &entry.text,
+                        locale,
+                    )
+                    .or_else(|| solstone_core_format::content::owner_sense_text(&entry.text));
                 }
                 let screen = entry.key == "screen_text";
-                let projected = if entry.source_suffix == ".md"
-                    && matches!(
-                        entry.key.as_str(),
-                        "objects" | "topics" | "activity" | "screen_text" | "sense"
-                    ) {
+                let projected = if matches!(
+                    entry.key.as_str(),
+                    "objects" | "topics" | "activity" | "screen_text" | "sense"
+                ) {
                     solstone_core_format::stored_markdown::project_file(
                         root,
                         &talents_dir.join(&entry.relative_path),
@@ -2848,6 +2830,148 @@ mod tests {
         // The group heading names its clock time: the segment's start plus 12 s.
         let screen_text = md_files["screen_text"].as_str().unwrap();
         assert!(screen_text.starts_with("## 10:00:12 · "), "{screen_text}");
+    }
+
+    #[test]
+    fn prepare_segment_projects_sense_markdown_and_ignores_json_sidecars() {
+        use solstone_core_format::stored_markdown::{Document, Message};
+
+        // Case 1: browser segment (no data_state.screen) with sense.md, screen.json,
+        // sense.json carrying distinct sentinels, tested both without and with shape.json.
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let seg_dir = root.join("chronicle/20260101/ios_browser/100000_60");
+        let talents = seg_dir.join("talents");
+        std::fs::create_dir_all(&talents).unwrap();
+        std::fs::write(
+            seg_dir.join("browser_events.jsonl"),
+            r#"{"t":"segment_start","ts":1,"title":"Docs","site":"example.com","blocks":[{"type":"text","text":"Page body"}]}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            talents.join("sense.json"),
+            r#"{"content_type":"meeting","activity_summary":"SENTINEL_JSON_SUMMARY","entities":[{"type":"Person","name":"SentinelJsonPerson","role":"attendee","source":"transcript","context":"from json","level":"high"}],"facets":[{"facet":"work","activity":"json facet","level":"high"}],"meeting_detected":true,"speakers":["SentinelSpeaker"]}"#,
+        )
+        .unwrap();
+        std::fs::write(
+            talents.join("screen.json"),
+            r#"{"narrative":"SENTINEL_SCREEN_TEXT","entities":[]}"#,
+        )
+        .unwrap();
+        std::fs::write(talents.join("activity.md"), "Read project docs.").unwrap();
+        std::fs::write(
+            talents.join("sense.md"),
+            "# Sense Entities\n\n- Person — Ada (role=attendee, source=transcript) — Confirmed the plan.\n",
+        )
+        .unwrap();
+        std::fs::write(
+            talents.join("topics.md"),
+            "## Topics\n- garden\n## Quotes\n",
+        )
+        .unwrap();
+
+        for write_sidecar in [false, true] {
+            if write_sidecar {
+                std::fs::write(
+                    talents.join("shape.json"),
+                    r#"{"sense.json":"Sense","screen.json":"Screen"}"#,
+                )
+                .unwrap();
+            }
+            let val = prepare_segment(
+                root,
+                "20260101",
+                "ios_browser",
+                "100000_60",
+                Timestamp::now(),
+            )
+            .unwrap();
+            assert_eq!(val["data_state"]["browser"], "analyzed");
+            assert!(val["data_state"].get("screen").is_none());
+            let md_files = val["md_files"].as_object().unwrap();
+            let keys: Vec<&str> = md_files.keys().map(String::as_str).collect();
+            assert_eq!(keys, ["activity", "sense", "topics"]);
+            let sense_md = md_files["sense"].as_str().unwrap();
+            assert!(sense_md.starts_with("# Sense Entities"), "{sense_md}");
+            let sense_display = val["sense_display"].as_str().unwrap();
+            assert!(sense_display.contains("Ada"), "{sense_display}");
+            assert!(
+                sense_display.contains("Confirmed the plan."),
+                "{sense_display}"
+            );
+            assert!(!sense_display.contains("role="), "{sense_display}");
+            assert!(!sense_display.contains("source="), "{sense_display}");
+            for sentinel in [
+                "SENTINEL_JSON_SUMMARY",
+                "SentinelJsonPerson",
+                "SentinelSpeaker",
+                "SENTINEL_SCREEN_TEXT",
+                "### Facets",
+                "**Speakers:**",
+                "## Sense:",
+            ] {
+                assert!(!sense_md.contains(sentinel), "md leaked {sentinel}");
+                assert!(
+                    !sense_display.contains(sentinel),
+                    "display leaked {sentinel}"
+                );
+            }
+        }
+
+        // Case 2: zero-entity segment with sense.json only (no sense.md) omits sense and sense_display.
+        let empty_seg = root.join("chronicle/20260101/default/110000_60/talents");
+        std::fs::create_dir_all(&empty_seg).unwrap();
+        std::fs::write(
+            empty_seg.join("sense.json"),
+            r#"{"content_type":"work","activity_summary":"SENTINEL_JSON_SUMMARY","entities":[],"facets":[{"facet":"work","activity":"solo","level":"high"}],"meeting_detected":true,"speakers":["SentinelSpeaker"]}"#,
+        )
+        .unwrap();
+        std::fs::write(empty_seg.join("activity.md"), "Solo focus.").unwrap();
+        std::fs::write(
+            empty_seg.join("topics.md"),
+            "## Topics\n- focus\n## Quotes\n",
+        )
+        .unwrap();
+        let empty_val =
+            prepare_segment(root, "20260101", "default", "110000_60", Timestamp::now()).unwrap();
+        let empty_keys: Vec<&str> = empty_val["md_files"]
+            .as_object()
+            .unwrap()
+            .keys()
+            .map(String::as_str)
+            .collect();
+        assert_eq!(empty_keys, ["activity", "topics"]);
+        assert!(empty_val.get("sense_display").is_none());
+
+        // Case 3: non-English locale keeps using project_sense_file's display receipt.
+        let i18n_talents = root.join("chronicle/20260101/default/120000_60/talents");
+        std::fs::create_dir_all(&i18n_talents).unwrap();
+        let mut doc = Document::plain("# ".into());
+        doc.push_message(Message::Entities);
+        doc.push_str("\n\n- ");
+        doc.push_message(Message::Entity {
+            kind: "Person".into(),
+            name: "Ada (role=reader, source=notes) — Sam".into(),
+            role: "mentioned".into(),
+            source: "transcript".into(),
+            context: "at lunch".into(),
+        });
+        let sense_path = i18n_talents.join("sense.md");
+        std::fs::write(&sense_path, doc.as_bytes()).unwrap();
+        doc.save_display_receipt(&sense_path).unwrap();
+        let localized = super::prepare_segment_localized(
+            "en-XA",
+            root,
+            "20260101",
+            "default",
+            "120000_60",
+            Timestamp::now(),
+        )
+        .unwrap();
+        assert_eq!(
+            localized["sense_display"].as_str().unwrap(),
+            "- Ada (role=reader, source=notes) — Sam — at lunch"
+        );
     }
 
     #[test]

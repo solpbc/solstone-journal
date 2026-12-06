@@ -61,6 +61,40 @@ pub fn iter_talent_text_projections_for_locale(
     )
 }
 
+/// Return one text projection per Markdown talent companion under `talents_dir`.
+///
+/// JSON talent artifacts and any sibling `shape.json` sidecar (valid or
+/// malformed) are ignored so segment tabs and talent `load.talents` assembly
+/// keep reading the Markdown companions (`activity.md`, `sense.md`, `topics.md`,
+/// `objects.md`, `screen_text.md`) verbatim, alongside their `.md.sources.json`
+/// provenance sidecars.
+pub fn project_talent_markdown(
+    talents_dir: &Path,
+    stem_filter: Option<&dyn Fn(&str) -> bool>,
+) -> io::Result<Vec<TalentTextProjection>> {
+    if !talents_dir.is_dir() {
+        return Ok(Vec::new());
+    }
+
+    let mut keys = BTreeSet::new();
+    collect_keys(talents_dir, talents_dir, false, &mut keys)?;
+
+    let mut projections = Vec::new();
+    for key in keys {
+        let stem = key
+            .rsplit('/')
+            .next()
+            .expect("nonempty talent projection key");
+        if stem_filter.is_some_and(|filter| !filter(stem)) {
+            continue;
+        }
+        if let Some(projection) = read_markdown_projection(talents_dir, &key, stem)? {
+            projections.push(projection);
+        }
+    }
+    Ok(projections)
+}
+
 /// Pass each original's records through the caller before rendering them; the
 /// caller may tidy them in place, or return `false` to leave the original out.
 /// A Markdown fallback has no records.
@@ -76,7 +110,7 @@ pub fn project_talent_text(
     }
 
     let mut keys = BTreeSet::new();
-    collect_keys(talents_dir, talents_dir, &mut keys)?;
+    collect_keys(talents_dir, talents_dir, true, &mut keys)?;
 
     let mut projections = Vec::new();
     for key in keys {
@@ -129,21 +163,37 @@ pub fn project_talent_text(
         }
 
         let md_path = talents_dir.join(format!("{key}.md"));
-        if md_path.is_file() && admit(stem, super::Family::Markdown, &mut []) {
-            let text = fs::read_to_string(&md_path)?.trim().to_string();
-            if !text.is_empty() {
-                projections.push(TalentTextProjection {
-                    key: key.clone(),
-                    stem: stem.to_string(),
-                    relative_path: format!("{key}.md"),
-                    source_suffix: ".md".to_string(),
-                    text,
-                    sources: read_sources(&md_path)?,
-                });
-            }
+        if md_path.is_file()
+            && admit(stem, super::Family::Markdown, &mut [])
+            && let Some(projection) = read_markdown_projection(talents_dir, &key, stem)?
+        {
+            projections.push(projection);
         }
     }
     Ok(projections)
+}
+
+fn read_markdown_projection(
+    talents_dir: &Path,
+    key: &str,
+    stem: &str,
+) -> io::Result<Option<TalentTextProjection>> {
+    let md_path = talents_dir.join(format!("{key}.md"));
+    if !md_path.is_file() {
+        return Ok(None);
+    }
+    let text = fs::read_to_string(&md_path)?.trim().to_string();
+    if text.is_empty() {
+        return Ok(None);
+    }
+    Ok(Some(TalentTextProjection {
+        key: key.to_string(),
+        stem: stem.to_string(),
+        relative_path: format!("{key}.md"),
+        source_suffix: ".md".to_string(),
+        text,
+        sources: read_sources(&md_path)?,
+    }))
 }
 
 fn read_sources(output_path: &Path) -> io::Result<Vec<ConsumedOriginal>> {
@@ -195,20 +245,27 @@ pub fn talent_projection_map(
     )
 }
 
-fn collect_keys(root: &Path, directory: &Path, keys: &mut BTreeSet<String>) -> io::Result<()> {
+fn collect_keys(
+    root: &Path,
+    directory: &Path,
+    include_json: bool,
+    keys: &mut BTreeSet<String>,
+) -> io::Result<()> {
     for entry in fs::read_dir(directory)? {
         let entry = entry?;
         let path = entry.path();
         let file_type = entry.file_type()?;
         if file_type.is_dir() {
-            collect_keys(root, &path, keys)?;
+            collect_keys(root, &path, include_json, keys)?;
             continue;
         }
+        let allowed_extension = match path.extension().and_then(|suffix| suffix.to_str()) {
+            Some("md") => true,
+            Some("json") => include_json,
+            _ => false,
+        };
         if !file_type.is_file()
-            || !matches!(
-                path.extension().and_then(|suffix| suffix.to_str()),
-                Some("json" | "md")
-            )
+            || !allowed_extension
             || path
                 .file_name()
                 .and_then(|name| name.to_str())
@@ -476,5 +533,74 @@ mod tests {
                 .all(|projection| projection.key != "screen"),
             "an empty dispatched JSON projection must suppress its Markdown sibling"
         );
+    }
+
+    #[test]
+    fn project_talent_markdown_reads_sources_filters_before_reading_and_ignores_json() {
+        use crate::agent_memory::OriginKind;
+
+        let temporary = TempDir::new("talent-markdown-only");
+        let talents_dir = temporary
+            .path
+            .join("chronicle/20260804/workstation/120000_60/talents");
+        assert!(
+            project_talent_markdown(&talents_dir, None)
+                .expect("missing talents dir returns empty")
+                .is_empty()
+        );
+
+        let source_key = SourceKey::from_verified_id("source-a");
+        let coordinate = Coordinate {
+            day: "20260804".to_owned(),
+            stream: format!("agent-memory-{}", source_key.component()),
+            segment: "120000_1".to_owned(),
+        };
+        let expected_source = ConsumedOriginal {
+            origin: Origin {
+                kind: OriginKind::AgentMemory,
+                source_key,
+                creation_label: "A".to_owned(),
+                created_at: "2026-08-04T12:00:00Z".parse().unwrap(),
+                stream: coordinate.stream.clone(),
+                segment: coordinate.segment.clone(),
+                key: None,
+            },
+            coordinate,
+        };
+        write(&talents_dir.join("sub/note.md"), "  Kept note.  \n");
+        write(
+            &talents_dir.join("sub/note.md.sources.json"),
+            serde_json::to_vec(std::slice::from_ref(&expected_source)).unwrap(),
+        );
+        write(&talents_dir.join("sub/note.json"), [0xff]);
+        write(&talents_dir.join("sub/note.json.sources.json"), "not-json");
+        write(&talents_dir.join("blank.md"), "   \n\t\n");
+        write(&talents_dir.join("excluded.md"), [0xff]);
+        write(&talents_dir.join("excluded.md.sources.json"), "not-json");
+        write(&talents_dir.join("sense.json"), SCREEN_SENSE_OBJECT);
+        write(
+            &talents_dir.join("shape.json"),
+            r#"{"sense.json":"Sense","sub/note.json":"Sense"}"#,
+        );
+
+        let keep = |stem: &str| stem != "excluded";
+        let projections = project_talent_markdown(&talents_dir, Some(&keep))
+            .expect("markdown projection ignores JSON, shape.json, and excluded stems");
+        assert_eq!(
+            projections,
+            vec![TalentTextProjection {
+                key: "sub/note".to_owned(),
+                stem: "note".to_owned(),
+                relative_path: "sub/note.md".to_owned(),
+                source_suffix: ".md".to_owned(),
+                text: "Kept note.".to_owned(),
+                sources: vec![expected_source],
+            }]
+        );
+
+        write(&talents_dir.join("sub/note.md.sources.json"), "not-json");
+        let err = project_talent_markdown(&talents_dir, Some(&keep))
+            .expect_err("malformed .md.sources.json on an included file must fail");
+        assert_eq!(err.kind(), io::ErrorKind::InvalidData);
     }
 }

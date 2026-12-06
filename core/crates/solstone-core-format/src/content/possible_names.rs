@@ -182,8 +182,8 @@ mod tests {
 
     #[test]
     fn talent_inputs_never_read_possible_names() {
-        // Talents and the owner's talent tabs read a segment's outputs by
-        // name within its own talents directory, as production does.
+        // Talents and the owner's talent tabs read only Markdown companions,
+        // ignoring JSON sidecars even when a shape.json sidecar names them.
         let talents = crate::test_support::reserve_temp_path("possible-names-projection");
         std::fs::create_dir(&talents).unwrap();
         std::fs::write(
@@ -191,8 +191,13 @@ mod tests {
             json!({"schema": POSSIBLE_NAMES_SCHEMA, "entries": [{"name": "Friar"}]}).to_string(),
         )
         .unwrap();
+        std::fs::write(
+            talents.join("shape.json"),
+            r#"{"possible_names.json":"Markdown"}"#,
+        )
+        .unwrap();
         std::fs::write(talents.join("brief.md"), "a brief").unwrap();
-        let projections = super::super::iter_talent_text_projections(&talents, "", None).unwrap();
+        let projections = super::super::project_talent_markdown(&talents, None).unwrap();
         assert_eq!(
             projections
                 .iter()

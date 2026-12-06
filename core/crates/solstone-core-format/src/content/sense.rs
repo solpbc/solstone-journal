@@ -404,15 +404,18 @@ mod tests {
     #[test]
     fn renders_full_sense_record_and_agent_override() {
         let produced = render_one(
-            r#"{"content_type":"meeting","emotional_register":"collaborative","activity_summary":"Reviewed the launch timeline with product leads.","entities":[{"type":"Person","name":"Alice Smith","context":"Owned the launch checklist.","level":"high"},{"type":"Tool","name":"Grafana","context":"Displayed dashboard latency."}],"facets":[{"facet":"work","activity":"launch planning","level":"high"}],"meeting_detected":true,"speakers":["Alice Smith","Bob Chen"]}"#,
+            r#"{"content_type":"meeting","emotional_register":"collaborative","activity_summary":"Reviewed the launch timeline with product leads.","entities":[{"type":"Person","name":"Alice Smith","context":"Owned the launch checklist.","level":"high"},{"type":"Tool","name":"Grafana","context":"Displayed dashboard latency."}],"facets":[{"facet":"work","activity":"launch planning","level":"high"}],"meeting_detected":true,"speakers":["Alice Smith","Bob Chen"],"topics":["budget review"],"quotes":[{"speaker":"Alice Smith","text":"exact budget numbers"}]}"#,
         );
         assert_eq!(produced.agent_override.as_deref(), Some("sense"));
         assert_eq!(produced.chunks.len(), 1);
         let rendered = &produced.chunks[0].content;
         // A record written by an older version still carries a mood label;
-        // the journal never shows one.
+        // the journal never shows one. Topics and quotes are published in
+        // talents/topics.md rather than the Sense record chunk.
         assert!(rendered.starts_with("## Sense: meeting\n"));
         assert!(!rendered.contains("collaborative"));
+        assert!(!rendered.contains("budget review"));
+        assert!(!rendered.contains("exact budget numbers"));
         assert!(rendered.contains("Reviewed the launch timeline with product leads."));
         assert!(rendered.contains("### Entities"));
         assert!(rendered.contains("- Person: Alice Smith — Owned the launch checklist. (high)"));

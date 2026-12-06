@@ -1492,23 +1492,6 @@ impl IndexedDisplay {
     }
 }
 
-pub fn project_sense_record(
-    root: &Path,
-    path: &Path,
-    displayed: &str,
-    locale: &str,
-) -> Option<(String, Option<String>)> {
-    if locale == ENGLISH {
-        return None;
-    }
-    let retained = directory(root, path)?;
-    let bytes = retained
-        .read_file_bounded(path.file_name()?, 32 * 1024 * 1024)
-        .ok()??;
-    let (english, full, owner) = crate::content::sense_presentations(&bytes.bytes, locale)?;
-    (english.trim() == displayed).then_some((full, owner))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;

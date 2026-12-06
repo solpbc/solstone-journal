@@ -16,7 +16,7 @@ const LEGACY_BOOKKEEPING: [&str; 2] = ["_speech_inputs", "_heard_owner"];
 
 /// Whether `key` is bookkeeping an earlier development build wrote beside
 /// generated words.
-pub fn is_bookkeeping_key(key: &str) -> bool {
+fn is_bookkeeping_key(key: &str) -> bool {
     LEGACY_BOOKKEEPING.contains(&key)
 }
 

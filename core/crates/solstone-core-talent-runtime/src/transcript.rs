@@ -745,13 +745,23 @@ mod tests {
     }
 
     #[test]
-    fn participation_transcript_assembly_ignores_topics_md_and_sense_topics_quotes() {
+    fn participation_transcript_assembly_reads_sense_markdown_and_ignores_siblings() {
         let journal = TempDir::new().unwrap();
         let segment = journal.path().join("chronicle/20260903/device/102159_300");
         let talents_dir = segment.join("talents");
         fs::create_dir_all(&talents_dir).unwrap();
 
-        fs::write(talents_dir.join("shape.json"), r#"{"sense.json":"Sense"}"#).unwrap();
+        let sense_md_path = talents_dir.join("sense.md");
+        fs::write(
+            &sense_md_path,
+            "# Sense Entities\n\n- Person — Alice (role=attendee, source=transcript) — Original discussion context.\n",
+        )
+        .unwrap();
+        fs::write(
+            talents_dir.join("activity.md"),
+            "Activity summary companion.",
+        )
+        .unwrap();
 
         let sense_base = json!({
             "density": "steady",
@@ -786,8 +796,21 @@ mod tests {
 
         let loaded_base = load_transcript(journal.path(), request.as_object().unwrap()).unwrap();
         assert!(
-            loaded_base.text.contains("Original discussion summary."),
-            "base transcript should contain activity summary: {}",
+            loaded_base.text.contains("Original discussion context.")
+                && loaded_base
+                    .text
+                    .contains("(role=attendee, source=transcript)"),
+            "base transcript should carry sense.md with role and source: {}",
+            loaded_base.text
+        );
+        assert!(
+            !loaded_base.text.contains("Activity summary companion."),
+            "sense-only filter must exclude activity.md: {}",
+            loaded_base.text
+        );
+        assert!(
+            !loaded_base.text.contains("Original discussion summary."),
+            "sense.json must not replace sense.md: {}",
             loaded_base.text
         );
 
@@ -804,8 +827,9 @@ mod tests {
             "topics.md must not affect participation transcript assembly"
         );
 
-        // 2. Adding topics and quotes to sense.json does not alter participation transcript text
+        // 2. Editing sense.json (topics, quotes, activity_summary) does not alter participation transcript text
         let mut sense_with_keys = sense_base.clone();
+        sense_with_keys["activity_summary"] = json!("Updated discussion summary.");
         sense_with_keys["topics"] = json!(["budget review"]);
         sense_with_keys["quotes"] = json!([{"speaker": "Alice", "text": "budget numbers"}]);
         fs::write(
@@ -817,25 +841,24 @@ mod tests {
             load_transcript(journal.path(), request.as_object().unwrap()).unwrap();
         assert_eq!(
             loaded_base.text, loaded_with_keys.text,
-            "sense.json topics and quotes must not affect participation transcript assembly"
+            "sense.json edits must not affect participation transcript assembly"
         );
 
-        // Positive control: changing activity_summary does alter transcript text
-        let mut sense_changed = sense_with_keys.clone();
-        sense_changed["activity_summary"] = json!("Updated discussion summary.");
+        // Positive control: updating talents/sense.md does alter transcript text
         fs::write(
-            talents_dir.join("sense.json"),
-            serde_json::to_string_pretty(&sense_changed).unwrap(),
+            &sense_md_path,
+            "# Sense Entities\n\n- Person — Alice (role=attendee, source=transcript) — Updated discussion context.\n",
         )
         .unwrap();
         let loaded_changed = load_transcript(journal.path(), request.as_object().unwrap()).unwrap();
         assert_ne!(
             loaded_base.text, loaded_changed.text,
-            "activity_summary modification should change transcript text"
+            "sense.md modification should change transcript text"
         );
         assert!(
-            loaded_changed.text.contains("Updated discussion summary."),
-            "changed transcript should reflect new activity summary"
+            loaded_changed.text.contains("Updated discussion context."),
+            "changed transcript should reflect updated sense.md: {}",
+            loaded_changed.text
         );
     }
 

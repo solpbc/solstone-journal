@@ -8,6 +8,7 @@
 use super::*;
 use crate::ExecutionContext;
 use serde_json::json;
+use std::collections::BTreeMap;
 use std::fs;
 use std::path::PathBuf;
 
@@ -74,14 +75,7 @@ fn fixture(stream: Option<&'static str>) -> Fixture {
         ),
     )
     .unwrap();
-    // The segment page and talent input show a Sense record that a shape
-    // sidecar names; the readers below read `sense.json` directly.
     fs::create_dir_all(segment.join("talents")).unwrap();
-    fs::write(
-        segment.join("talents/shape.json"),
-        r#"{"sense.json":"Sense"}"#,
-    )
-    .unwrap();
     // The voice archive transcription leaves beside the transcript.
     let mut zip = zip::ZipWriter::new(fs::File::create(segment.join("audio.npz")).unwrap());
     zip.start_file("encoder.npy", zip::write::SimpleFileOptions::default())
@@ -105,12 +99,19 @@ fn sense_output() -> Value {
         "density": "active",
         "content_type": "meeting",
         "activity_summary": "Planning when the garden beds go in",
-        "entities": [],
+        "entities": [{
+            "type": "Person",
+            "name": "Ada",
+            "role": "attendee",
+            "source": "transcript",
+            "context": "Walked through the garden plan.",
+            "level": "high"
+        }],
         "facets": [{"facet": "work", "activity": "Garden planning call", "level": "high"}],
         "speculative_facet": null,
         "meeting_detected": true,
         "speakers": [],
-        "recommend": {},
+        "recommend": {"screen_record": false, "speaker_attribution": false},
         "topics": ["garden"],
         "quotes": []
     })
@@ -143,6 +144,22 @@ impl Fixture {
             self.segment.join("talents/sense.json").is_file(),
             "Sense wrote {written:?}"
         );
+    }
+
+    /// Publish the Markdown companions that `write_sense_and_change` writes
+    /// beside `talents/sense.json` in production.
+    fn publish_markdown(&self) {
+        let talents = self.segment.join("talents");
+        fs::write(
+            talents.join("activity.md"),
+            "Planning when the garden beds go in",
+        )
+        .unwrap();
+        fs::write(
+            talents.join("sense.md"),
+            "# Sense Entities\n\n- Person — Ada (role=attendee, source=transcript) — Walked through the garden plan.\n",
+        )
+        .unwrap();
     }
 
     /// Speaker attribution as the scheduler runs it, after Sense.
@@ -192,15 +209,11 @@ impl Fixture {
     /// input, the Experiences prefilter, and Work stories.
     fn read(&self) -> Readers {
         let journal = &self.context.journal;
-        let projected = solstone_core_transcripts::segment_talent_text(
-            &self.segment,
-            Some(&|stem: &str| stem == "sense"),
-            "en-US",
-        )
-        .unwrap()
-        .into_iter()
-        .map(|p| p.text)
-        .collect::<String>();
+        let projected = solstone_core_transcripts::segment_talent_text(&self.segment, None)
+            .unwrap()
+            .into_iter()
+            .map(|p| (p.key, p.text))
+            .collect();
         let artifacts = crate::experiences::prefilter::read_segment_artifacts(
             journal,
             DAY,
@@ -224,15 +237,18 @@ impl Fixture {
 
 #[derive(Debug)]
 struct Readers {
-    projected: String,
+    projected: BTreeMap<String, String>,
     prefilter: String,
     story: Option<String>,
 }
 
 impl Readers {
     fn shows_everything(&self) -> bool {
-        self.projected
-            .contains("Planning when the garden beds go in")
+        let keys: Vec<&str> = self.projected.keys().map(String::as_str).collect();
+        keys == ["activity", "sense"]
+            && self.projected["activity"].contains("Planning when the garden beds go in")
+            && self.projected["sense"].contains("Ada")
+            && self.projected["sense"].contains("(role=attendee, source=transcript)")
             && self.prefilter == "Garden planning call"
             && self.story.as_deref() == Some("Garden planning call")
     }
@@ -252,6 +268,13 @@ fn sense_is_shown_as_stored_through_every_speaker_change() {
         let f = fixture(stream);
         // Written before attribution judged anyone in the recording.
         f.run_sense();
+        assert!(
+            solstone_core_transcripts::segment_talent_text(&f.segment, None)
+                .unwrap()
+                .is_empty(),
+            "{stream:?}: bare sense.json without Markdown companions does not project"
+        );
+        f.publish_markdown();
         assert!(
             !f.saved().contains_key("_speech_inputs") && !f.saved().contains_key("_heard_owner"),
             "{stream:?}: Sense saves no speaker bookkeeping: {:?}",
@@ -319,16 +342,51 @@ fn sense_is_shown_as_stored_through_every_speaker_change() {
 
 #[test]
 fn bookkeeping_an_earlier_build_left_in_sense_is_not_shown() {
+    use solstone_core_format::content::{Family, produce_chunks};
+
     let f = fixture(Some("phone"));
     let mut stored = sense_output();
     stored["_speech_inputs"] = json!({"v": "old", "activity_summary": "old"});
     stored["_heard_owner"] = json!(true);
-    fs::write(f.segment.join("talents/sense.json"), stored.to_string()).unwrap();
+    let stored_text = stored.to_string();
+    let sense_path = f.segment.join("talents/sense.json");
+    fs::write(&sense_path, &stored_text).unwrap();
+    f.publish_markdown();
+
     let shown = f.read();
     assert!(shown.shows_everything(), "{shown:?}");
-    assert!(
-        !shown.projected.contains("_speech_inputs") && !shown.projected.contains("_heard_owner"),
-        "{}",
-        shown.projected
+
+    for (facet, expected) in [
+        (Some("work"), "Garden planning call"),
+        (None, "Planning when the garden beds go in"),
+    ] {
+        let report = read_report(&sense_path, true, facet);
+        assert_eq!(
+            report
+                .fields
+                .get("activity_summary")
+                .and_then(Value::as_str),
+            Some(expected)
+        );
+        assert!(!report.fields.contains_key("_speech_inputs"));
+        assert!(!report.fields.contains_key("_heard_owner"));
+    }
+
+    let produced = produce_chunks(
+        Family::Sense,
+        &format!("{DAY}/phone/{KEY}/talents/sense.json"),
+        &stored_text,
     );
+    assert_eq!(produced.chunks.len(), 1);
+    let content = &produced.chunks[0].content;
+    assert!(
+        content.contains("Planning when the garden beds go in"),
+        "{content}"
+    );
+    for forbidden in ["_speech_inputs", "_heard_owner", "old"] {
+        assert!(
+            !content.contains(forbidden),
+            "leaked {forbidden}: {content}"
+        );
+    }
 }
