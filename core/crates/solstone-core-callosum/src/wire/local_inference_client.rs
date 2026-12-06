@@ -13,19 +13,19 @@ use crate::local_inference::{
 };
 
 /// Whether this platform hands local-inference credentials over Callosum.
-const HANDOFF_SUPPORTED: bool = cfg!(any(windows, target_os = "linux"));
+const HANDOFF_SUPPORTED: bool = cfg!(any(windows, target_os = "linux", target_os = "macos"));
 
 /// Asynchronously request an active local-inference snapshot from the Callosum supervisor.
 ///
-/// On platforms other than Windows and Linux, returns [`LocalInferenceReadError::Unsupported`]
-/// with no I/O. One deadline covers connection, handshake, request transmission, and response
-/// verification; no retry is performed.
+/// On platforms other than Windows, Linux, and macOS, returns
+/// [`LocalInferenceReadError::Unsupported`] with no I/O. One deadline covers connection,
+/// handshake, request transmission, and response verification; no retry is performed.
 ///
 /// On Windows the named-pipe endpoint DACL and remote-client rejection protect
-/// cross-user/cross-identity and remote-network access. On Linux each end checks the
-/// other's kernel peer credentials, so only this account is answered and only this
-/// account's server is believed. Neither protects against same-account malware, which
-/// is trusted once admitted.
+/// cross-user/cross-identity and remote-network access. On Linux and macOS each end
+/// checks the other's kernel peer credentials, so only this account is answered and only
+/// this account's server is believed. Neither protects against same-account malware,
+/// which is trusted once admitted.
 pub async fn request_local_inference_snapshot(
     socket_path: impl AsRef<Path>,
     deadline: Instant,
@@ -105,7 +105,7 @@ pub async fn request_local_inference_snapshot(
         })
         .await;
     }
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     {
         return before_deadline(deadline, async {
             let path = crate::endpoint_path(socket_path.as_ref())
@@ -122,7 +122,7 @@ pub async fn request_local_inference_snapshot(
         })
         .await;
     }
-    #[cfg(not(any(windows, target_os = "linux")))]
+    #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
     {
         let _ = deadline;
         Err(LocalInferenceReadError::Unsupported)
@@ -136,7 +136,7 @@ pub async fn request_local_inference_snapshot(
 /// immediately with no I/O. That refusal takes precedence over the platform result. Async hosts
 /// call `request_local_inference_snapshot` and pass the owned snapshot into blocking inference work.
 /// This function does not `block_on`, build a nested runtime, or join a worker. On a thread with
-/// no entered runtime, platforms other than Windows and Linux return `Unsupported` with no I/O.
+/// no entered runtime, platforms other than Windows, Linux, and macOS return `Unsupported` with no I/O.
 ///
 /// Admission is as for [`request_local_inference_snapshot`].
 pub fn request_local_inference_snapshot_sync(
@@ -201,7 +201,7 @@ pub fn request_local_inference_snapshot_sync(
         )
     }
     // No runtime is entered on this thread, so a private one here is not nested.
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
     {
         let _ = _nonce;
         let runtime = tokio::runtime::Builder::new_current_thread()
@@ -211,7 +211,7 @@ pub fn request_local_inference_snapshot_sync(
             .map_err(|_| LocalInferenceReadError::Transport)?;
         runtime.block_on(request_local_inference_snapshot(socket_path, deadline))
     }
-    #[cfg(not(any(windows, target_os = "linux")))]
+    #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
     {
         let _ = deadline;
         Err(LocalInferenceReadError::Unsupported)
@@ -222,11 +222,11 @@ pub fn request_local_inference_snapshot_sync(
 ///
 /// The kernel records the peer's effective uid when it connects or listens;
 /// nothing the peer sends can change it. Any error reads as another account.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub(crate) fn peer_is_this_account(socket: &tokio::net::UnixStream) -> bool {
     socket
         .peer_cred()
-        .is_ok_and(|credentials| credentials.uid() == nix::unistd::geteuid().as_raw())
+        .is_ok_and(|credentials| credentials.uid() == solstone_core_local_endpoint::owner_uid())
 }
 
 /// One local-inference credential read: `(generation, port, token)`.
@@ -368,13 +368,13 @@ impl std::io::Write for DeadlinePipe<'_> {
 }
 
 fn fill_nonce() -> Result<[u8; NONCE_LEN], ()> {
-    #[cfg(any(windows, target_os = "linux"))]
+    #[cfg(any(windows, target_os = "linux", target_os = "macos"))]
     {
         let mut nonce = [0_u8; NONCE_LEN];
         getrandom::fill(&mut nonce).map_err(|_| ())?;
         Ok(nonce)
     }
-    #[cfg(not(any(windows, target_os = "linux")))]
+    #[cfg(not(any(windows, target_os = "linux", target_os = "macos")))]
     {
         Ok([0_u8; NONCE_LEN])
     }

@@ -163,8 +163,13 @@ pub fn describe_per_proc_jobs(
 }
 
 /// The bundled engine's serving capacity. Linux reads it with the engine's
-/// per-launch key; Windows keeps its single-slot sizing.
+/// per-launch key; macOS runs single-slot MLX directly without waking an
+/// idle-unloaded helper or sending an unauthenticated probe; Windows keeps its
+/// single-slot sizing.
 fn bundled_slots(journal: &Path) -> u32 {
+    if cfg!(target_os = "macos") {
+        return 1;
+    }
     let mut authority = if cfg!(target_os = "linux") {
         solstone_core_callosum::local_inference_refresh(journal)
             .map(|refresh| LocalInferenceAuthority::new(0, 0, String::new(), Some(refresh)))

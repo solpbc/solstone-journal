@@ -23,15 +23,17 @@ struct Main {
             mlx-helper --model <local-directory> [--host 127.0.0.1|::1] [--port 8080]
                        [--alias local/qwen3.5-4b] [--ctx 16384] [--cache-limit-mb 512]
             Non-streaming, loopback-only MLX inference.
+            Requires LLAMA_API_KEY in the environment (Authorization: Bearer).
             The positive allocator cache limit is in MiB. Completion tokens are capped at
             the context space remaining after the prepared prompt.
             """)
             return
         }
         let options = try Options(arguments: arguments)
+        let authToken = try resolveAuthToken(environment: ProcessInfo.processInfo.environment)
         let state = ModelState()
         let started = AsyncStream<Void>.makeStream(bufferingPolicy: .bufferingNewest(1))
-        let app = makeApplication(options: options, state: state, onRunning: {
+        let app = makeApplication(options: options, state: state, authToken: authToken, onRunning: {
             started.continuation.yield(())
             started.continuation.finish()
         })

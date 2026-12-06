@@ -328,17 +328,19 @@ async fn selected_local_address_stays_local_after_drop_while_desktop_named_still
     desktop.stop().await;
 }
 
-// Linux hands the local-inference credential to a client running as this account,
-// over the ordinary journal socket, while that socket keeps serving envelopes.
-#[cfg(target_os = "linux")]
+// Linux and macOS hand the local-inference credential to a client running as
+// this account over the ordinary journal socket while serving envelopes, and
+// drop peer admission state on disconnect and eviction.
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 #[tokio::test(flavor = "current_thread")]
-async fn linux_private_snapshot_reaches_this_account_async_and_sync() {
+async fn unix_private_snapshot_reaches_this_account_async_sync_and_cleans_up() {
     use crate::{
         LocalInferenceReadError, LocalInferenceSnapshot, LocalInferenceSnapshotOffer,
-        request_local_inference_snapshot, request_local_inference_snapshot_sync,
+        local_inference_refresh, request_local_inference_snapshot,
+        request_local_inference_snapshot_sync,
     };
 
-    let directory = tempfile::tempdir().unwrap();
+    let directory = tempfile::tempdir_in("/var/tmp").unwrap();
     let socket = directory.path().join("health/callosum.sock");
     let server = CallosumSocketServer::bind(&socket).await.unwrap();
     let deadline = || std::time::Instant::now() + Duration::from_secs(2);
@@ -351,7 +353,7 @@ async fn linux_private_snapshot_reaches_this_account_async_and_sync() {
 
     server.set_local_inference_snapshot_source(|| {
         LocalInferenceSnapshotOffer::Ready(
-            LocalInferenceSnapshot::try_new(3, 8181, b"linux-private-token").unwrap(),
+            LocalInferenceSnapshot::try_new(3, 8181, b"unix-private-token").unwrap(),
         )
     });
     let snapshot = request_local_inference_snapshot(&socket, deadline())
@@ -359,7 +361,7 @@ async fn linux_private_snapshot_reaches_this_account_async_and_sync() {
         .unwrap();
     assert_eq!(
         (snapshot.generation(), snapshot.port(), snapshot.token()),
-        (3, 8181, &b"linux-private-token"[..])
+        (3, 8181, &b"unix-private-token"[..])
     );
 
     let sync_socket = socket.clone();
@@ -371,7 +373,55 @@ async fn linux_private_snapshot_reaches_this_account_async_and_sync() {
     .await
     .unwrap()
     .unwrap();
-    assert_eq!(synced.token(), b"linux-private-token");
+    assert_eq!(synced.token(), b"unix-private-token");
+
+    // local_inference_refresh works both inside an entered runtime (via a plain
+    // scoped thread) and directly from a thread with no entered runtime.
+    let journal_path = directory.path().to_path_buf();
+    let mut plain_refresh = local_inference_refresh(&journal_path).expect("desktop refresh");
+    let plain_result = tokio::task::spawn_blocking(move || {
+        std::thread::spawn(move || plain_refresh(deadline()))
+            .join()
+            .unwrap()
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(plain_result, (3, 8181, "unix-private-token".to_owned()));
+
+    let entered_journal = directory.path().to_path_buf();
+    let entered_result = tokio::task::spawn_blocking(move || {
+        let mut refresh = local_inference_refresh(&entered_journal).expect("desktop refresh");
+        refresh(deadline())
+    })
+    .await
+    .unwrap()
+    .unwrap();
+    assert_eq!(entered_result, (3, 8181, "unix-private-token".to_owned()));
+
+    // Transient client ids are removed from private_peers on disconnect.
+    timeout(Duration::from_secs(2), async {
+        while !lock(&server.inner.private_peers).is_empty() {
+            sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("private_peers cleared after disconnect");
+
+    // Eviction also removes the client id from private_peers.
+    let held = UnixStream::connect(&socket).await.unwrap();
+    timeout(Duration::from_secs(2), async {
+        while lock(&server.inner.private_peers).len() != 1 {
+            sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("connected peer admitted");
+    let client_id = *lock(&server.inner.private_peers).iter().next().unwrap();
+    evict_client(&server.inner, client_id, ClientStall::QueueFull);
+    assert!(lock(&server.inner.private_peers).is_empty());
+    drop(held);
+
     assert_eq!(server.unauthenticated_connection_drops(), 0);
     server.stop().await;
 }

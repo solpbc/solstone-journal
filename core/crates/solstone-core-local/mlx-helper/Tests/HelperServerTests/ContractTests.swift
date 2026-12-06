@@ -14,9 +14,20 @@ private let productionBody = #"""
 {"model":"local/qwen3.5-4b","messages":[{"role":"system","content":"Describe the screen."},{"role":"user","content":[{"type":"text","text":"Read it."},{"type":"image_url","image_url":{"url":"data:image/png;base64,AQID"}}]}],"temperature":0.2,"max_tokens":512,"top_p":0.8,"top_k":20,"min_p":0,"presence_penalty":1.5,"stream":false,"chat_template_kwargs":{"enable_thinking":false}}
 """#
 
+private let testAuthToken = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+private let testAuthHeaders: HTTPFields = [.authorization: "Bearer \(testAuthToken)"]
+private let testJsonAuthHeaders: HTTPFields = [
+    .authorization: "Bearer \(testAuthToken)",
+    .contentType: "application/json",
+]
+
 private actor StubBackend: InferenceBackend {
     var calls = 0
-    func tokenize(_ content: String) -> [Int] { [content.count, 17] }
+    var tokenizeCalls = 0
+    func tokenize(_ content: String) -> [Int] {
+        tokenizeCalls += 1
+        return [content.count, 17]
+    }
     func complete(_ request: ChatRequest) -> Completion {
         calls += 1
         return Completion(model: "local/qwen3.5-4b", text: "result", finish: .stop,
@@ -103,28 +114,33 @@ struct ContractTests {
         let options = try Options(arguments: ["--model", "/model", "--ctx", "4096"])
         let state = ModelState()
         let backend = StubBackend()
-        let app = makeApplication(options: options, state: state)
+        let app = makeApplication(options: options, state: state, authToken: testAuthToken)
         try await app.test(.router) { client in
-            try await client.execute(uri: "/health", method: .get) { response in
+            try await client.execute(uri: "/health", method: .get, headers: testAuthHeaders) { response in
+                #expect(response.status == .serviceUnavailable)
+                #expect(String(buffer: response.body).contains("loading model"))
+            }
+            try await client.execute(uri: "/props", method: .get, headers: testAuthHeaders) { response in
                 #expect(response.status == .serviceUnavailable)
                 #expect(String(buffer: response.body).contains("loading model"))
             }
             await state.ready(backend)
-            try await client.execute(uri: "/health", method: .get) { response in
+            try await client.execute(uri: "/health", method: .get, headers: testAuthHeaders) { response in
                 #expect(response.status == .ok)
             }
-            try await client.execute(uri: "/props", method: .get) { response in
+            try await client.execute(uri: "/props", method: .get, headers: testAuthHeaders) { response in
+                #expect(response.status == .ok)
                 let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: Any])
                 #expect(root["total_slots"] as? Int == 1)
                 #expect(root["n_ctx"] as? Int == 4096)
                 #expect((root["default_generation_settings"] as? [String: Int])?["n_ctx"] == 4096)
             }
-            try await client.execute(uri: "/tokenize", method: .post, headers: [.contentType: "application/json"], body: .init(string: #"{"content":"hello"}"#)) { response in
+            try await client.execute(uri: "/tokenize", method: .post, headers: testJsonAuthHeaders, body: .init(string: #"{"content":"hello"}"#)) { response in
                 #expect(response.status == .ok)
                 let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: [Int]])
                 #expect(root["tokens"] == [5, 17])
             }
-            try await client.execute(uri: "/v1/chat/completions", method: .post, headers: [.contentType: "application/json"], body: .init(string: productionBody)) { response in
+            try await client.execute(uri: "/v1/chat/completions", method: .post, headers: testJsonAuthHeaders, body: .init(string: productionBody)) { response in
                 #expect(response.status == .ok)
                 let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: Any])
                 #expect((root["usage"] as? [String: Int])?["total_tokens"] == 10)
@@ -136,11 +152,11 @@ struct ContractTests {
         let state = ModelState()
         let backend = StubBackend()
         await state.ready(backend)
-        let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state)
+        let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state, authToken: testAuthToken)
         try await app.test(.router) { client in
             for format in ["null", #"{"type":"text"}"#, #"{"type":"json_schema","json_schema":{"name":"example","schema":{"type":"object"}}}"#] {
                 let body = #"{"messages":[{"role":"user","content":"test"}],"response_format":\#(format)}"#
-                try await client.execute(uri: "/v1/chat/completions", method: .post, headers: [.contentType: "application/json"], body: .init(string: body)) { response in
+                try await client.execute(uri: "/v1/chat/completions", method: .post, headers: testJsonAuthHeaders, body: .init(string: body)) { response in
                     #expect(response.status == .badRequest)
                     let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: [String: String]])
                     #expect(root["error"]?["type"] == "invalid_request_error")
@@ -148,6 +164,173 @@ struct ContractTests {
             }
         }
         #expect(await backend.calls == 0)
+    }
+
+    @Test func resolveAuthTokenValidationAndNonEcho() throws {
+        #expect(try resolveAuthToken(environment: [authTokenEnvironmentName: testAuthToken]) == testAuthToken)
+        #expect(try resolveAuthToken(environment: [authTokenEnvironmentName: "!~dev_token-1.2"]) == "!~dev_token-1.2")
+
+        #expect(throws: RequestError.self) {
+            try resolveAuthToken(environment: [:])
+        }
+        let invalidTokens = [
+            "",
+            "   ",
+            "sentinel space",
+            "sentinel\ttab",
+            "sentinel\rcr",
+            "sentinel\nlf",
+            "sentinel\0nul",
+            "sentinel\u{01}ctrl",
+            "sentinel\u{7F}del",
+            "sentinelcaf\u{00E9}",
+        ]
+        for candidate in invalidTokens {
+            do {
+                _ = try resolveAuthToken(environment: [authTokenEnvironmentName: candidate])
+                Issue.record("expected invalid token rejection")
+            } catch let error as RequestError {
+                #expect(!String(describing: error).contains("sentinel"))
+                #expect(!error.localizedDescription.contains("sentinel"))
+            }
+        }
+    }
+
+    @Test func bearerAuthRejectsAllInvalidHeadersBeforeLoadingAndInference() async throws {
+        let state = ModelState()
+        let backend = StubBackend()
+        let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state, authToken: testAuthToken)
+        let sameLengthWrong = "f" + String(testAuthToken.dropFirst())
+        let truncated = String(testAuthToken.dropLast())
+        let extended = testAuthToken + "0"
+
+        var duplicateValid = HTTPFields()
+        duplicateValid.append(.init(name: .authorization, value: "Bearer \(testAuthToken)"))
+        duplicateValid.append(.init(name: .authorization, value: "Bearer \(testAuthToken)"))
+
+        var duplicateValidThenBad = HTTPFields()
+        duplicateValidThenBad.append(.init(name: .authorization, value: "Bearer \(testAuthToken)"))
+        duplicateValidThenBad.append(.init(name: .authorization, value: "Bearer wrong-sentinel"))
+
+        var duplicateBadThenValid = HTTPFields()
+        duplicateBadThenValid.append(.init(name: .authorization, value: "Bearer wrong-sentinel"))
+        duplicateBadThenValid.append(.init(name: .authorization, value: "Bearer \(testAuthToken)"))
+
+        var leadingSpace = HTTPFields()
+        leadingSpace.append(.init(name: .authorization, lenientValue: Array(" Bearer \(testAuthToken)".utf8)))
+        var trailingSpace = HTTPFields()
+        trailingSpace.append(.init(name: .authorization, lenientValue: Array("Bearer \(testAuthToken) ".utf8)))
+
+        let badHeaders: [(String, HTTPFields)] = [
+            ("missing", [:]),
+            ("empty", [.authorization: ""]),
+            ("empty-bearer", [.authorization: "Bearer "]),
+            ("basic-scheme", [.authorization: "Basic \(testAuthToken)"]),
+            ("lowercase-bearer", [.authorization: "bearer \(testAuthToken)"]),
+            ("leading-space-lenient", leadingSpace),
+            ("double-space", [.authorization: "Bearer  \(testAuthToken)"]),
+            ("tab-separator", [.authorization: "Bearer\t\(testAuthToken)"]),
+            ("trailing-space-lenient", trailingSpace),
+            ("trailing-extra", [.authorization: "Bearer \(testAuthToken) extra"]),
+            ("truncated", [.authorization: "Bearer \(truncated)"]),
+            ("extended", [.authorization: "Bearer \(extended)"]),
+            ("same-length-wrong", [.authorization: "Bearer \(sameLengthWrong)"]),
+            ("wrong-sentinel", [.authorization: "Bearer wrong-sentinel"]),
+            ("duplicate-valid", duplicateValid),
+            ("duplicate-valid-then-bad", duplicateValidThenBad),
+            ("duplicate-bad-then-valid", duplicateBadThenValid),
+        ]
+
+        let routes: [(String, HTTPRequest.Method, String?)] = [
+            ("/health", .get, nil),
+            ("/maintenance", .get, nil),
+            ("/props", .get, nil),
+            ("/tokenize", .post, #"{"content":"hello"}"#),
+            ("/v1/chat/completions", .post, productionBody),
+            ("/unknown", .get, nil),
+            ("/v1/chat/completions", .options, nil),
+        ]
+
+        @Sendable func assertUnauthorized(_ response: TestResponse, context: String) throws {
+            #expect(response.status == .unauthorized, "\(context)")
+            #expect(response.headers[.accessControlAllowOrigin] == nil, "\(context)")
+            #expect(response.headers[.accessControlAllowHeaders] == nil, "\(context)")
+            let bodyText = String(buffer: response.body)
+            #expect(!bodyText.contains(testAuthToken), "\(context)")
+            #expect(!bodyText.contains("wrong-sentinel"), "\(context)")
+            #expect(!bodyText.contains(sameLengthWrong), "\(context)")
+            let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: [String: String]], "\(context)")
+            #expect(root["error"]?["type"] == "authentication_error", "\(context)")
+            #expect(root["error"]?["code"] == "authentication_error", "\(context)")
+        }
+
+        try await app.test(.router) { client in
+            for loaded in [false, true] {
+                if loaded {
+                    await state.ready(backend)
+                }
+                for (uri, method, payload) in routes {
+                    for (label, candidate) in badHeaders {
+                        var headers = candidate
+                        if method == .post {
+                            headers[.contentType] = "text/plain"
+                        } else if method == .options {
+                            headers[.origin] = "https://example.invalid"
+                            headers[.accessControlRequestHeaders] = "authorization, content-type"
+                        }
+                        let body = payload.map { ByteBuffer(string: $0) }
+                        let ctx = "loaded=\(loaded) \(method) \(uri) case=\(label)"
+                        try await client.execute(uri: uri, method: method, headers: headers, body: body) { response in
+                            try assertUnauthorized(response, context: ctx)
+                        }
+                    }
+                }
+            }
+            try await client.execute(uri: "/maintenance", method: .get, headers: testAuthHeaders) { response in
+                #expect(response.status == .ok)
+                let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: Any])
+                #expect(root["activity_generation"] as? Int == 0)
+                #expect(root["idle"] as? Bool == true)
+            }
+        }
+        #expect(await backend.tokenizeCalls == 0)
+        #expect(await backend.calls == 0)
+    }
+
+    @Test func unauthenticatedMalformedAndOversizedBodiesRejectedBeforeDecode() async throws {
+        let state = ModelState()
+        let backend = StubBackend()
+        await state.ready(backend)
+        let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state, authToken: testAuthToken)
+        let oversized = ByteBuffer(repeating: UInt8(ascii: "x"), count: 33 * 1024 * 1024)
+        try await app.test(.router) { client in
+            for uri in ["/tokenize", "/v1/chat/completions"] {
+                try await client.execute(uri: uri, method: .post, headers: [.contentType: "application/json"], body: ByteBuffer(string: "{not-json")) { response in
+                    #expect(response.status == .unauthorized)
+                }
+                try await client.execute(uri: uri, method: .post, headers: [.contentType: "application/json"], body: oversized) { response in
+                    #expect(response.status == .unauthorized)
+                }
+            }
+        }
+        #expect(await backend.tokenizeCalls == 0)
+        #expect(await backend.calls == 0)
+    }
+
+    @Test func makeApplicationFailsClosedOnInvalidConfiguredToken() async throws {
+        let state = ModelState()
+        await state.ready(StubBackend())
+        for (configured, headerValue) in [("", "Bearer "), ("bad token", "Bearer bad token")] {
+            let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state, authToken: configured)
+            try await app.test(.router) { client in
+                for uri in ["/health", "/props"] {
+                    try await client.execute(uri: uri, method: .get, headers: [.authorization: headerValue]) { response in
+                        #expect(response.status == .unauthorized)
+                        #expect(response.headers[.accessControlAllowOrigin] == nil)
+                    }
+                }
+            }
+        }
     }
 
     @Test func exactSchemaBytesAndObjectFormat() throws {
@@ -226,9 +409,9 @@ struct MaintenanceContractTests {
         let state = ModelState()
         await state.ready(StubBackend())
         let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state,
-                                  footprint: { throw Failure.unavailable })
+                                  authToken: testAuthToken, footprint: { throw Failure.unavailable })
         try await app.test(.router) { client in
-            try await client.execute(uri: "/maintenance", method: .get) { response in
+            try await client.execute(uri: "/maintenance", method: .get, headers: testAuthHeaders) { response in
                 #expect(response.status == .ok)
                 let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: Any])
                 #expect(root["footprint_bytes"] == nil)
@@ -242,14 +425,14 @@ struct MaintenanceContractTests {
         let state = ModelState()
         let backend = StubBackend()
         let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state,
-                                  footprint: { 4242 })
+                                  authToken: testAuthToken, footprint: { 4242 })
         try await app.test(.router) { client in
-            try await client.execute(uri: "/maintenance", method: .get) { response in
+            try await client.execute(uri: "/maintenance", method: .get, headers: testAuthHeaders) { response in
                 #expect(response.status == .serviceUnavailable)
             }
             await state.ready(backend)
             for _ in 0..<2 {
-                try await client.execute(uri: "/maintenance", method: .get) { response in
+                try await client.execute(uri: "/maintenance", method: .get, headers: testAuthHeaders) { response in
                     #expect(response.status == .ok)
                     let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: Any])
                     #expect(root["footprint_bytes"] as? Int == 4242)
@@ -257,10 +440,10 @@ struct MaintenanceContractTests {
                     #expect(root["idle"] as? Bool == true)
                 }
             }
-            try await client.execute(uri: "/tokenize", method: .post, headers: [.contentType: "application/json"], body: .init(string: #"{"content":"hello"}"#)) { response in
+            try await client.execute(uri: "/tokenize", method: .post, headers: testJsonAuthHeaders, body: .init(string: #"{"content":"hello"}"#)) { response in
                 #expect(response.status == .ok)
             }
-            try await client.execute(uri: "/maintenance", method: .get) { response in
+            try await client.execute(uri: "/maintenance", method: .get, headers: testAuthHeaders) { response in
                 let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: Any])
                 #expect(root["activity_generation"] as? Int == 1)
                 #expect(root["idle"] as? Bool == true)

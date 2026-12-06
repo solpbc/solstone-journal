@@ -2,6 +2,21 @@
 // Copyright (c) 2026 sol pbc
 import Foundation
 
+public let authTokenEnvironmentName = "LLAMA_API_KEY"
+
+/// Accepts non-empty printable ASCII tokens without whitespace or control bytes.
+public func isValidAuthToken(_ token: String) -> Bool {
+    !token.isEmpty && token.utf8.allSatisfy { (0x21...0x7E).contains($0) }
+}
+
+/// Resolves the required bearer token from `environment` without echoing its value on failure.
+public func resolveAuthToken(environment: [String: String]) throws -> String {
+    guard let token = environment[authTokenEnvironmentName], isValidAuthToken(token) else {
+        throw RequestError("\(authTokenEnvironmentName) must be set to a non-empty token of printable ASCII characters without whitespace")
+    }
+    return token
+}
+
 public struct Options: Sendable {
     public var model = ""
     public var host = "127.0.0.1"

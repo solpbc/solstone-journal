@@ -236,9 +236,8 @@ struct LaunchCredentials {
     closed: bool,
 }
 
-// Coordinator Ready admission is also meaningful on Unix, where the helper
-// has no staged HTTP credentials. This observes the existing store callbacks;
-// it does not grant inference access or alter the credential contract.
+// Coordinator Ready admission observes the existing store callbacks; it does
+// not grant inference access or alter the credential contract.
 #[derive(Debug, Default)]
 struct ReadyAdmission {
     accepted: Option<FenceKey>,
@@ -774,6 +773,22 @@ impl LocalRuntimeShared {
         }
     }
 
+    // Internal maintenance probes read the staged credential for one exact fence
+    // without exposing it publicly. Fails closed once credentials are closed
+    // (close_launch_credentials keeps staged entries for retirement tracking).
+    pub(super) fn launch_token_for_fence(&self, fence: &ProviderFence) -> Option<String> {
+        let creds = self
+            .launch_credentials
+            .lock()
+            .expect("local runtime shared lock");
+        if creds.closed {
+            return None;
+        }
+        let (_, token) = creds.staged.get(&FenceKey::from(fence))?;
+        let token = std::str::from_utf8(token).ok()?;
+        (!token.is_empty()).then(|| token.to_owned())
+    }
+
     // Internal probes must work during a temporary public-admission suspension.
     pub(crate) fn probe_launch_credentials(&self) -> Option<(u64, u16, Vec<u8>)> {
         let creds = self
@@ -989,8 +1004,10 @@ impl ReadyProcessLookup for LocalRuntimeShared {
             self.launch_request_for(&fence.fingerprint),
             Some(LocalLaunchConfig::Mlx { .. })
         ) {
-            self.ready_process_for_fence(fence)
-                .and_then(|process| super::mlx_recycle::capture_ready_baseline(&process))
+            self.ready_process_for_fence(fence).and_then(|process| {
+                let token = self.launch_token_for_fence(fence);
+                super::mlx_recycle::capture_ready_baseline(&process, token.as_deref())
+            })
         } else {
             None
         };

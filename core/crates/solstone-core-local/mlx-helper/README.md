@@ -11,11 +11,18 @@ Metal toolchain and prints the executable and `mlx-swift_Cmlx.bundle` paths.
 Keep that resource bundle beside the executable. `swift build` does not compile
 the Metal shaders needed at runtime.
 
-Run the executable with `--model /absolute/path/to/local/model`; `--help` lists
-the options. All model and tokenizer files must already be in that directory.
+Run the executable with `LLAMA_API_KEY=<token>` in the environment and
+`--model /absolute/path/to/local/model`; `--help` lists the options without
+requiring a key. `LLAMA_API_KEY` must be a non-empty printable ASCII string
+without whitespace; every HTTP route requires an exact matching
+`Authorization: Bearer <token>` header and rejects missing, invalid, or
+duplicate authorization headers with `401` before loading checks or body
+collection. All model and tokenizer files must already be in that directory.
 The server accepts literal loopback addresses only and serializes inference
 requests in FIFO order. It supports `/health`, `/props`, `/maintenance`, `/tokenize`, and
 non-streaming `/v1/chat/completions` with text and base64 image data URLs.
+While the model is loading, authenticated `/health` and `/props` return `503`
+with `loading model` and `/maintenance` returns `503`.
 Structured output supports `response_format` with `json_object` or
 `json_schema` and `strict: true`. Schema text is compiled in its original field
 order. Compiled grammars are cached by exact schema text, with a new matcher
@@ -37,7 +44,8 @@ From this directory, run the weight-free contract tests with:
 ```sh
 xcodebuild -scheme mlx-helper -destination 'platform=macOS,arch=arm64' \
   -configuration Release -derivedDataPath DerivedData \
-  -skipPackagePluginValidation -skipMacroValidation ENABLE_TESTABILITY=YES test
+  -skipPackagePluginValidation -skipMacroValidation \
+  -onlyUsePackageVersionsFromResolvedFile ENABLE_TESTABILITY=YES test
 ```
 
 The tests exercise HTTP routes in memory and the guided loop on synthetic,

@@ -510,10 +510,27 @@ async fn unconfigured_source_and_secret_absent_behaviors() {
         ExchangeSession::verify_and_decode_response(&secret, &[1_u8; 32], 1, &reply).unwrap_err();
     assert_eq!(err, LocalInferenceReadError::Unavailable);
 
-    // If secret is None -> no reply at all
+    // If secret is None (unadmitted client ID) -> no reply, refusal counted on desktop Unix.
+    assert_eq!(server.unauthenticated_connection_drops(), 0);
     server.set_test_snapshot_secret(None);
     route_client_frame(&server.inner, 1, ReadFrame::PrivateRequest(req));
     assert!(rx.try_recv().is_err(), "no reply when secret is absent");
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    assert_eq!(server.unauthenticated_connection_drops(), 1);
+    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    assert_eq!(server.unauthenticated_connection_drops(), 0);
+    // Ordinary envelopes remain accepted on the same connection.
+    let envelope = crate::CallosumEnvelope {
+        tract: "observe".into(),
+        event: "after-refused-private".into(),
+        ts: None,
+        extra: Map::new(),
+    };
+    assert!(route_client_frame(
+        &server.inner,
+        1,
+        ReadFrame::Envelope(envelope)
+    ));
 }
 
 #[tokio::test(flavor = "current_thread")]
@@ -743,8 +760,8 @@ async fn sync_entry_from_entered_runtime_and_spawn_blocking_returns_runtime_ente
     );
 }
 
-// Linux connects for real; its round trip is a full-tests socket case.
-#[cfg(not(target_os = "linux"))]
+// Linux and macOS connect for real; their round trip is a full-tests socket case.
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
 #[test]
 fn sync_entry_from_plain_thread_on_host_returns_unsupported() {
     use super::local_inference_client::request_local_inference_snapshot_sync;

@@ -140,6 +140,21 @@ mod endpoint_tests {
                 .unwrap()
                 .unwrap();
             assert_eq!(message.event, "runtime");
+            server.set_local_inference_snapshot_source(|| {
+                super::LocalInferenceSnapshotOffer::Ready(
+                    super::LocalInferenceSnapshot::try_new(9, 8282, b"ns-token").unwrap(),
+                )
+            });
+            let snapshot = super::request_local_inference_snapshot(
+                &logical,
+                std::time::Instant::now() + Duration::from_secs(2),
+            )
+            .await
+            .unwrap();
+            assert_eq!(
+                (snapshot.generation(), snapshot.port(), snapshot.token()),
+                (9, 8282, &b"ns-token"[..])
+            );
             client.stop().await;
             server.stop().await;
             assert!(!physical.exists());

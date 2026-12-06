@@ -378,7 +378,8 @@ struct StructuredHTTPTests {
     @Test func schemaOrderAndFreshMatcherSurviveHTTP() async throws {
         let state = ModelState()
         await state.ready(OrderedBackend())
-        let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state)
+        let authToken = "test-guided-token"
+        let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state, authToken: authToken)
         let first = #"{"type":"object","properties":{"z":{"type":"boolean"},"a":{"type":"boolean"},"m":{"type":"object","properties":{"y":{"type":"boolean"},"b":{"type":"boolean"}},"required":["y","b"],"additionalProperties":false}},"required":["z","a","m"],"additionalProperties":false}"#
         let second = #"{"type":"object","properties":{"a":{"type":"boolean"},"z":{"type":"boolean"},"m":{"type":"object","properties":{"b":{"type":"boolean"},"y":{"type":"boolean"}},"required":["b","y"],"additionalProperties":false}},"required":["a","z","m"],"additionalProperties":false}"#
         try await app.test(.router) { client in
@@ -388,7 +389,7 @@ struct StructuredHTTPTests {
                                           (first, 128, ["z", "a", "m", "y", "b"])] {
                 let body = #"{"messages":[{"role":"user","content":"test"}],"max_tokens":\#(limit),"response_format":{"type":"json_schema","json_schema":{"strict":true,"schema":\#(schema)}}}"#
                 try await client.execute(uri: "/v1/chat/completions", method: .post,
-                                         headers: [.contentType: "application/json"], body: .init(string: body)) { response in
+                                         headers: [.authorization: "Bearer \(authToken)", .contentType: "application/json"], body: .init(string: body)) { response in
                     #expect(response.status == .ok)
                     let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: Any])
                     let choices = try #require(root["choices"] as? [[String: Any]])
@@ -423,13 +424,14 @@ struct StructuredHTTPTests {
         #expect(Data(composed.utf8) != Data(decomposed.utf8))
         let state = ModelState()
         await state.ready(OrderedBackend())
-        let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state)
+        let authToken = "test-guided-token"
+        let app = makeApplication(options: try Options(arguments: ["--model", "/model"]), state: state, authToken: authToken)
         try await app.test(.router) { client in
             for key in [composed, decomposed, composed] {
                 let schema = #"{"type":"object","properties":{"\#(key)":{"type":"boolean"}},"required":["\#(key)"],"additionalProperties":false}"#
                 let body = #"{"messages":[{"role":"user","content":"test"}],"response_format":{"type":"json_schema","json_schema":{"strict":true,"schema":\#(schema)}}}"#
                 try await client.execute(uri: "/v1/chat/completions", method: .post,
-                                         headers: [.contentType: "application/json"], body: .init(string: body)) { response in
+                                         headers: [.authorization: "Bearer \(authToken)", .contentType: "application/json"], body: .init(string: body)) { response in
                     #expect(response.status == .ok)
                     let root = try #require(JSONSerialization.jsonObject(with: Data(response.body.readableBytesView)) as? [String: Any])
                     let choices = try #require(root["choices"] as? [[String: Any]])

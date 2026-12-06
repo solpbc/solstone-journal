@@ -444,3 +444,170 @@ fn mlx_ready_follow_does_not_run_the_gguf_collector() {
         );
     }
 }
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn shell_quote(value: &str) -> String {
+    format!("'{}'", value.replace('\'', "'\\''"))
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[test]
+fn mlx_start_requires_env_token_and_authenticated_props_warmup() {
+    use std::io::{Read, Write};
+
+    if std::env::var_os("SOLSTONE_MLX_AUTH_STUB_MODE").is_some() {
+        let token = std::env::var("LLAMA_API_KEY").unwrap_or_default();
+        let valid_hex = token.len() == 64
+            && token
+                .bytes()
+                .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'));
+        if !valid_hex {
+            std::process::exit(71);
+        }
+        let argv = std::env::var("SOLSTONE_MLX_AUTH_STUB_ARGV").unwrap_or_default();
+        if argv.contains(&token) {
+            std::process::exit(72);
+        }
+        let port: u16 = std::env::var("SOLSTONE_MLX_AUTH_STUB_PORT")
+            .unwrap()
+            .parse()
+            .unwrap();
+        let token_out = PathBuf::from(std::env::var_os("SOLSTONE_MLX_AUTH_STUB_OUT").unwrap());
+        let log_out = PathBuf::from(std::env::var_os("SOLSTONE_MLX_AUTH_STUB_LOG").unwrap());
+        let listener = std::net::TcpListener::bind(("127.0.0.1", port)).unwrap();
+        let partial = token_out.with_extension("partial");
+        fs::write(&partial, &token).unwrap();
+        fs::rename(&partial, &token_out).unwrap();
+        let expected_header = format!("Authorization: Bearer {token}");
+        let mut props_authed = 0_usize;
+        for incoming in listener.incoming() {
+            let Ok(mut stream) = incoming else { break };
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(2)));
+            let mut buffer = Vec::new();
+            let mut chunk = [0_u8; 512];
+            while !buffer.windows(4).any(|w| w == b"\r\n\r\n") && buffer.len() < 8192 {
+                match stream.read(&mut chunk) {
+                    Ok(0) | Err(_) => break,
+                    Ok(count) => buffer.extend_from_slice(&chunk[..count]),
+                }
+            }
+            let raw = String::from_utf8_lossy(&buffer);
+            let request_line = raw.lines().next().unwrap_or("").trim_end_matches('\r');
+            let mut parts = request_line.split_whitespace();
+            let method = parts.next().unwrap_or("");
+            let path = parts.next().unwrap_or("");
+            let auth_ok = raw
+                .lines()
+                .any(|line| line.trim_end_matches('\r') == expected_header);
+            let mut log = fs::OpenOptions::new()
+                .create(true)
+                .append(true)
+                .open(&log_out)
+                .unwrap();
+            let _ = writeln!(log, "{method} {path} {auth_ok}");
+            let (status, body) = if path == "/health" {
+                ("200 OK", r#"{"status":"ok"}"#)
+            } else if path == "/props" {
+                if !auth_ok {
+                    ("401 Unauthorized", r#"{"error":"unauthorized"}"#)
+                } else {
+                    props_authed += 1;
+                    if props_authed == 1 {
+                        ("503 Service Unavailable", "loading model")
+                    } else {
+                        ("200 OK", r#"{"total_slots":1,"n_ctx":16384}"#)
+                    }
+                }
+            } else {
+                ("404 Not Found", "{}")
+            };
+            let response = format!(
+                "HTTP/1.1 {status}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            );
+            let _ = stream.write_all(response.as_bytes());
+        }
+        std::process::exit(0);
+    }
+
+    let (root, helper, model, pins) = fixture();
+    let token_out = root.path().join("observed.token");
+    let log_out = root.path().join("requests.log");
+    let exe = std::env::current_exe().unwrap();
+    let script = format!(
+        "#!/bin/sh\nport=''\nall=\"$*\"\nwhile [ $# -gt 0 ]; do\n  if [ \"$1\" = '--port' ] && [ $# -ge 2 ]; then\n    port=\"$2\"\n    shift 2\n  else\n    shift\n  fi\ndone\nexport SOLSTONE_MLX_AUTH_STUB_MODE=1\nexport SOLSTONE_MLX_AUTH_STUB_PORT=\"$port\"\nexport SOLSTONE_MLX_AUTH_STUB_ARGV=\"$all\"\nexport SOLSTONE_MLX_AUTH_STUB_OUT={}\nexport SOLSTONE_MLX_AUTH_STUB_LOG={}\nexec {} --exact provider_runtime::launch::tests::mlx_tests::mlx_start_requires_env_token_and_authenticated_props_warmup --nocapture\n",
+        shell_quote(&token_out.display().to_string()),
+        shell_quote(&log_out.display().to_string()),
+        shell_quote(&exe.display().to_string()),
+    );
+    fs::write(&helper, script.as_bytes()).unwrap();
+    make_file_executable(&helper);
+
+    use crate::lifecycle::{HostedServiceKind, ParentLossLedger};
+    use crate::process::{InspectResult, ProcessInstanceSource, SystemProcessInstanceSource};
+    let InspectResult::Present {
+        instance: owner, ..
+    } = SystemProcessInstanceSource.inspect(std::process::id())
+    else {
+        panic!("test process identity unavailable");
+    };
+    let ledger = ParentLossLedger::open(root.path()).unwrap();
+    let active = ledger
+        .reserve_generation(owner, [HostedServiceKind::Sense])
+        .unwrap();
+    ledger.initialize_record(&active).unwrap();
+    ledger
+        .persist_coordinator_identity(active.generation, owner)
+        .unwrap();
+    ledger.mark_admitting(active.generation, owner).unwrap();
+
+    let shared = LocalRuntimeShared::default();
+    let readiness = mlx_candidate::inspect_fixture(&helper, &model, pins, false);
+    let observed = observe_mlx_readiness(&shared, readiness);
+    assert!(observed.has_plan);
+    let mut launch = shared
+        .launch_request_for(&observed.desired_fingerprint)
+        .unwrap();
+    if let LocalLaunchConfig::Mlx { fixture_pins, .. } = &mut launch {
+        *fixture_pins = Some(pins);
+    } else {
+        panic!("MLX launch was not selected");
+    }
+    let mut state = ProviderRuntimeState::new(ProviderName::Local);
+    state.desired_fingerprint = observed.desired_fingerprint.clone();
+    let fence = ProviderFence {
+        incarnation: "fixture".into(),
+        generation: 1,
+        fingerprint: observed.desired_fingerprint,
+        attempt: 1,
+    };
+
+    let outcome = start_local_unix(
+        &shared,
+        &crate::provider_runtime::SystemRuntimeClock::default(),
+        &launch,
+        &state,
+        &fence,
+        Some(root.path()),
+        Duration::from_secs(10),
+        Duration::from_millis(25),
+    );
+    assert_eq!(outcome.status, LaunchOutcomeStatus::Ready);
+    let observed_token = fs::read_to_string(&token_out).expect("stub recorded LLAMA_API_KEY");
+    assert_eq!(shared.launch_token_for_fence(&fence), Some(observed_token));
+
+    let log = fs::read_to_string(&log_out).expect("stub request log");
+    let lines: Vec<&str> = log.lines().collect();
+    assert!(
+        lines.iter().all(|line| *line == "GET /props true"),
+        "expected only authenticated GET /props warmup probes, got {lines:?}"
+    );
+    assert!(
+        lines.len() >= 2,
+        "expected 503 loading retry followed by 200 Ready, got {lines:?}"
+    );
+
+    let (_, mut authority) = shared.take_ready_child(&fence).unwrap();
+    authority.terminate(Duration::from_secs(5)).unwrap();
+}

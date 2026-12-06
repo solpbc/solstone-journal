@@ -93,8 +93,51 @@ private func json<T: Encodable>(_ value: T, status: HTTPResponse.Status = .ok) t
 }
 
 private func failure(_ message: String, status: HTTPResponse.Status = .badRequest) throws -> Response {
-    let kind = status == .badRequest ? "invalid_request_error" : "server_error"
+    let kind = switch status {
+    case .badRequest: "invalid_request_error"
+    case .unauthorized: "authentication_error"
+    default: "server_error"
+    }
     return try json(ErrorEnvelope(error: .init(message: message, type: kind, code: kind)), status: status)
+}
+
+private func constantTimeEquals(_ lhs: [UInt8], _ rhs: [UInt8]) -> Bool {
+    var diff: UInt8 = lhs.count == rhs.count ? 0 : 1
+    let count = max(lhs.count, rhs.count)
+    for index in 0..<count {
+        let left = index < lhs.count ? lhs[index] : 0
+        let right = index < rhs.count ? rhs[index] : 0
+        diff |= left ^ right
+    }
+    return diff == 0
+}
+
+private struct BearerAuthMiddleware<Context: RequestContext>: RouterMiddleware {
+    private let expectedHeader: [UInt8]?
+
+    init(authToken: String) {
+        if isValidAuthToken(authToken) {
+            self.expectedHeader = Array("Bearer \(authToken)".utf8)
+        } else {
+            self.expectedHeader = nil
+        }
+    }
+
+    func handle(
+        _ request: Request,
+        context: Context,
+        next: (Request, Context) async throws -> Response
+    ) async throws -> Response {
+        guard let expectedHeader else {
+            return try failure("unauthorized", status: .unauthorized)
+        }
+        let values = request.headers[values: .authorization]
+        guard values.count == 1, let header = values.first,
+              constantTimeEquals(Array(header.utf8), expectedHeader) else {
+            return try failure("unauthorized", status: .unauthorized)
+        }
+        return try await next(request, context)
+    }
 }
 
 private func decodeBody<T: Decodable>(_ request: Request, as: T.Type) async throws -> T {
@@ -106,11 +149,12 @@ private func decodeBody<T: Decodable>(_ request: Request, as: T.Type) async thro
 }
 
 public func makeApplication(
-    options: Options, state: ModelState,
+    options: Options, state: ModelState, authToken: String,
     footprint: @escaping @Sendable () throws -> UInt64 = processFootprint,
     onRunning: @escaping @Sendable () async -> Void = {}
 ) -> some ApplicationProtocol {
     let router = Router()
+    router.middlewares.add(BearerAuthMiddleware(authToken: authToken))
     let slot = FIFOSlot()
     router.get("health") { _, _ -> Response in
         if await state.loaded() {
@@ -127,7 +171,10 @@ public func makeApplication(
             activity_generation: activity.generation, idle: activity.idle))
     }
     router.get("props") { _, _ -> Response in
-        try json(Props(n_ctx: options.context, default_generation_settings: .init(n_ctx: options.context)))
+        guard await state.loaded() else {
+            return Response(status: .serviceUnavailable, body: .init(byteBuffer: .init(string: "loading model")))
+        }
+        return try json(Props(n_ctx: options.context, default_generation_settings: .init(n_ctx: options.context)))
     }
     router.post("tokenize") { request, context -> Response in
         struct Input: Decodable { let content: String }

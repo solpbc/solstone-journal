@@ -1418,17 +1418,12 @@ fn start_local_unix(
             managed: None,
         };
     }
-    // Each llama-server launch gets a fresh key, in its environment only: every
-    // account on the computer can read its command line. Clients fetch it from
-    // the supervisor over Callosum. The macOS MLX helper takes no key.
-    #[cfg(target_os = "linux")]
-    let auth_token = match (plan.backend != PlanBackend::Mlx).then(fresh_launch_token) {
-        None => None,
-        Some(Ok(token)) => Some(token),
-        Some(Err(())) => return launch_failed(),
+    // Each desktop Unix local-engine launch gets a fresh key, in its environment
+    // only: other accounts on the computer can read its command line. Clients
+    // fetch it from the supervisor over Callosum.
+    let Ok(auth_token) = fresh_launch_token() else {
+        return launch_failed();
     };
-    #[cfg(not(target_os = "linux"))]
-    let auth_token: Option<String> = None;
     let port = reservation.release_for_spawn();
     #[cfg(unix)]
     let authority_res = {
@@ -1439,7 +1434,7 @@ fn start_local_unix(
             Disposition::IndependentLongLived,
             journal_path,
             launch_id,
-            || spawn_plan(&plan, auth_token.as_deref()),
+            || spawn_plan(&plan, Some(&auth_token)),
             Box::new(|child, timeout| {
                 crate::process::terminate(child, timeout)
                     .map(|_| ())
@@ -1450,7 +1445,7 @@ fn start_local_unix(
     #[cfg(not(unix))]
     let authority_res = crate::process::launch(
         Disposition::IndependentLongLived,
-        || spawn_plan(&plan, auth_token.as_deref()),
+        || spawn_plan(&plan, Some(&auth_token)),
         Box::new(|child, timeout| {
             crate::process::terminate(child, timeout)
                 .map(|_| ())
@@ -1474,10 +1469,7 @@ fn start_local_unix(
                 managed: None,
             };
         }
-        let warmup = match auth_token.as_deref() {
-            Some(token) => warmup_props_probe(port, token),
-            None => warmup_health_probe(port),
-        };
+        let warmup = warmup_props_probe(port, &auth_token);
         if warmup == WarmupHealth::Ready {
             let managed = ManagedProcess {
                 id: process_id.clone(),
@@ -1497,9 +1489,7 @@ fn start_local_unix(
                 },
                 started_at,
             );
-            if let Some(token) = auth_token {
-                shared.stage_launch_credentials(fence, port, token.into_bytes());
-            }
+            shared.stage_launch_credentials(fence, port, auth_token.into_bytes());
             return ProviderLaunchOutcome {
                 status: LaunchOutcomeStatus::Ready,
                 reason_code: ReasonCode::known("probe-ready"),
@@ -2135,7 +2125,7 @@ fn plan_command(
 }
 
 /// 32 bytes from the OS generator, hex-encoded, for one engine launch.
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "macos"))]
 fn fresh_launch_token() -> Result<String, ()> {
     let mut bytes = [0_u8; 32];
     getrandom::fill(&mut bytes).map_err(|_| ())?;
@@ -2295,40 +2285,6 @@ fn warmup_props_probe_until(port: u16, auth_token: &str, deadline: Instant) -> W
     WarmupHealth::Failed
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
-fn warmup_health_probe(port: u16) -> WarmupHealth {
-    let address = SocketAddr::from(([127, 0, 0, 1], port));
-    let mut stream = match TcpStream::connect_timeout(&address, WARMUP_PROBE_TIMEOUT) {
-        Ok(stream) => stream,
-        Err(_) => return WarmupHealth::Failed,
-    };
-    let req = "GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
-    if stream.set_read_timeout(Some(WARMUP_PROBE_TIMEOUT)).is_err()
-        || stream
-            .set_write_timeout(Some(WARMUP_PROBE_TIMEOUT))
-            .is_err()
-        || stream.write_all(req.as_bytes()).is_err()
-    {
-        return WarmupHealth::Failed;
-    }
-    let mut response = String::new();
-    if stream.read_to_string(&mut response).is_err() {
-        return WarmupHealth::Failed;
-    }
-    let Some((status_line, body)) = response.split_once("\r\n") else {
-        return WarmupHealth::Failed;
-    };
-    if status_line.split_whitespace().nth(1) == Some("200") {
-        return WarmupHealth::Ready;
-    }
-    if status_line.split_whitespace().nth(1) == Some("503")
-        && body.to_ascii_lowercase().contains("loading model")
-    {
-        return WarmupHealth::Loading;
-    }
-    WarmupHealth::Failed
-}
-
 #[cfg(all(test, target_os = "linux", feature = "full-tests"))]
 pub(crate) use tests::write_linux_runtime_tree_in_module;
 
@@ -2436,8 +2392,8 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
-    fn linux_engine_key_travels_in_the_environment_never_on_argv() {
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    fn unix_engine_key_travels_in_the_environment_never_on_argv() {
         let plan = solstone_core_local::plan::LaunchPlan {
             schema: "test",
             backend: PlanBackend::Vulkan,
@@ -2473,6 +2429,11 @@ mod tests {
         };
         let token = fresh_launch_token().unwrap();
         assert_eq!(token.len(), 64);
+        assert!(
+            token
+                .bytes()
+                .all(|byte| matches!(byte, b'0'..=b'9' | b'a'..=b'f'))
+        );
         assert_ne!(token, fresh_launch_token().unwrap());
         let command = plan_command(&plan, Some(&token)).unwrap();
         let key = command
