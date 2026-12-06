@@ -5,6 +5,7 @@
   'use strict';
   const api = '/app/settings/api/oura';
   const redirect = 'http://localhost:8765/callback';
+  const mobileRedirect = 'solstone://oauth/callback';
   const t = (key) => global.JournalI18n.render(key, []);
   const copy = (key) => t('journal.window.sources.oura.' + key);
 
@@ -65,6 +66,15 @@
     async function release(id) {
       if (id) await request('/sign-in/' + encodeURIComponent(id), 'DELETE').catch(() => {});
     }
+    function signInButtons(body, label, start) {
+      button(body, label, () => start(false));
+      const nav = global.navigator;
+      const phoneOrTablet = /Android|iPad|iPhone|iPod/i.test(nav.userAgent) ||
+        (nav.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+      if (phoneOrTablet && global.solstoneOAuthBroker?.supportsNativeBroker()) {
+        button(body, copy('manual'), () => start(true));
+      }
+    }
     async function load(notice, editApp = false) {
       try { status = await request(''); } catch (_) { status = null; }
       if (ctx.disposed) return;
@@ -80,7 +90,7 @@
         button(body, t('journal.window.settings.button.label.change'), () => load(null, true));
       }
       if (status.connected && !editApp) {
-        button(body, t('journal.window.settings.plaud.action.sign.in.again'), () => signIn(null));
+        signInButtons(body, t('journal.window.settings.plaud.action.sign.in.again'), (manual) => signIn(null, manual));
         button(body, t('journal.window.sources.selective.action.disconnect'), () => {
           body.replaceChildren(frame.text(doc, 'p', 'ss-note', copy('disconnect')));
           button(body, t('journal.window.sources.selective.action.cancel'), () => load());
@@ -99,6 +109,7 @@
         const registration = frame.el(doc, 'div', 'ss-field');
         body.appendChild(registration);
         registration.appendChild(frame.text(doc, 'code', 'ss-note', redirect));
+        registration.appendChild(frame.text(doc, 'code', 'ss-note', mobileRedirect));
         const portal = frame.text(doc, 'a', 'ss-btn', copy('portal'), {
           href: 'https://developer.ouraring.com/', target: '_blank', rel: 'noopener noreferrer',
         });
@@ -106,15 +117,15 @@
         client = field(body, copy('client'), 'text', 'oura-client');
         secret = field(body, copy('secret'), 'password', 'oura-secret');
       }
-      button(body, copy('connect'), () => {
+      signInButtons(body, copy('connect'), (manual) => {
         if (client && !client.value.trim()) { client.focus(); return; }
         if (secret && !secret.value.trim()) { secret.focus(); return; }
         const app = client ? { client_id: client.value.trim(), client_secret: secret.value.trim() } : null;
         if (secret) secret.value = '';
-        void signIn(app);
+        void signIn(app, manual);
       });
     }
-    async function signIn(app) {
+    async function signIn(app, manual) {
       if (active) return;
       const broker = global.solstoneOAuthBroker;
       if (!broker) { await load('failed'); return; }
@@ -129,12 +140,14 @@
       timer = global.setTimeout(() => { expired = true; controller.abort(); }, 300000);
       let notice;
       try {
+        const preferences = [{ mode: 'loopback', host: 'localhost', path: '/callback', port: 8765 }];
+        if (!manual) preferences.push({ mode: 'custom_scheme', uri: mobileRedirect });
         const result = await broker.run({
-          preferences: [{ mode: 'loopback', host: 'localhost', path: '/callback', port: 8765 }],
+          preferences,
           stopOnPortConflict: true, allowJournalLoopback: false, signal: controller.signal,
           start: async ({ redirectUri }) => {
-            if (redirectUri && redirectUri !== redirect) throw new Error('invalid_redirect');
-            const value = await request('/sign-in', 'POST', { redirect_uri: redirect, app });
+            if (redirectUri && redirectUri !== redirect && redirectUri !== mobileRedirect) throw new Error('invalid_redirect');
+            const value = await request('/sign-in', 'POST', { redirect_uri: redirectUri || redirect, app });
             app = null;
             attempt = value.attemptId;
             if (controller.signal.aborted) throw new Error('cancelled');

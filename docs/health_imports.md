@@ -69,11 +69,13 @@ New Apple Health and Oura entries use the import's chosen or remembered facet, e
 
 ### Connecting Oura
 
-Oura connects only through an app you register with Oura yourself. sol pbc registers no Oura app: your app's client ID and secret, its tokens and your Oura data stay in your journal, and the journal talks only to Oura.
+Oura connects only through an app you register with Oura yourself. Your app's client ID and secret, its tokens and your Oura data stay in your journal, and the journal talks only to Oura.
 
 1. Sign in at [developer.ouraring.com](https://developer.ouraring.com) with your Oura account and create an application.
-2. Give it the redirect URI `http://localhost:8765/callback`, exactly as written.
-3. Open **Sources → Oura** in the app paired with your journal. Enter the client ID and client secret from Oura and sign in. On a paired desktop, return to Sources after signing in. On a phone or in an ordinary browser, copy the final browser address back into Sources, even if the browser says it cannot open the page.
+2. Give it both redirect URIs, `http://localhost:8765/callback` and `solstone://oauth/callback`, exactly as written.
+3. Open **Sources → Oura** on a device paired with your journal. Enter your Oura app’s client ID and client secret. If your Oura registration has only the localhost address and you’re on a phone, choose **use the browser address instead**. Otherwise, choose sign in.
+
+   After you allow access, return to Sources if you’re using the paired desktop app. On a paired phone, if you’re asked to open the app, allow it. If you chose **use the browser address instead** or started in an ordinary browser, copy the final browser address and paste it into Sources, even if the page says it cannot open.
 4. To connect at the terminal instead, run `solstone journal importer --connect oura` in a terminal. The first time, it asks for the client ID and client secret shown on your app's page at Oura, then opens Oura's own sign-in in your browser. Allow the permissions Oura asks for there.
 5. Run `solstone journal importer --sync oura --save` to bring Oura in.
 

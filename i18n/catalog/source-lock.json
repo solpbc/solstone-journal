@@ -542103,6 +542103,13 @@
       "locales": []
     },
     {
+      "id": "journal.window.sources.oura.manual",
+      "source": "1636d437b9fdf095ee9661c2901e64086cbf0336508689755ba1bf0616ae2e10",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.sources.oura.name",
       "source": "beb7242f1a607a92442b8058b69d2df2852b80a57c58bdb1df7c80b5ca361e1c",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -542139,7 +542146,7 @@
     },
     {
       "id": "journal.window.sources.oura.register",
-      "source": "205691ed5183192b129b59dce9523d5e1a3c5fd8485c54e1ea6e0c076aa2995b",
+      "source": "af3e53780e581c797f2e629a0d1d99c3d611cbcd4db2a9cb291471b534507453",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": []

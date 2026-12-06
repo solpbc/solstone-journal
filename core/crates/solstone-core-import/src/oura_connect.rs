@@ -23,8 +23,9 @@ use crate::oura_http::{
 use crate::{BodyIngestError, BodyIngestErrorKind};
 
 pub const CALLBACK_URL: &str = "http://localhost:8765/callback";
+pub const MOBILE_CALLBACK_URL: &str = "solstone://oauth/callback";
 const AUTH_URL: &str = "https://cloud.ouraring.com/oauth/authorize";
-const OAUTH_SCOPES: [&str; 9] = [
+const OAUTH_SCOPES: [&str; 8] = [
     "daily",
     "heartrate",
     "workout",
@@ -33,7 +34,6 @@ const OAUTH_SCOPES: [&str; 9] = [
     "spo2",
     "stress",
     "heart_health",
-    "metabolic",
 ];
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -212,7 +212,7 @@ fn connect_with_platform(
     if options.timeout_seconds == 0 {
         return Err(source("authorization_timeout"));
     }
-    let attempt = OuraAuthorization::begin(journal, options.app.clone())?;
+    let attempt = OuraAuthorization::begin(journal, options.app.clone(), CALLBACK_URL)?;
     let code = platform.authorization_code(
         &attempt.authorize_url,
         &attempt.state,
@@ -229,11 +229,21 @@ pub struct OuraAuthorization {
     id: String,
     state: String,
     authorize_url: String,
+    redirect_uri: &'static str,
     verifier: String,
 }
 
 impl OuraAuthorization {
-    pub fn begin(journal: &Path, app: Option<OuraApp>) -> Result<Self, BodyIngestError> {
+    pub fn begin(
+        journal: &Path,
+        app: Option<OuraApp>,
+        redirect_uri: &str,
+    ) -> Result<Self, BodyIngestError> {
+        let redirect_uri = match redirect_uri {
+            CALLBACK_URL => CALLBACK_URL,
+            MOBILE_CALLBACK_URL => MOBILE_CALLBACK_URL,
+            _ => return Err(source("invalid_redirect")),
+        };
         let journal = pin_journal_target(journal)?;
         let client = match &app {
             Some(app)
@@ -249,8 +259,12 @@ impl OuraAuthorization {
         };
         let state = random_token(32).map_err(|_| source("authorization_random"))?;
         let verifier = random_token(64).map_err(|_| source("authorization_random"))?;
-        let authorize_url =
-            authorization_url(&client.client_id, &state, &code_challenge_s256(&verifier));
+        let authorize_url = authorization_url(
+            &client.client_id,
+            &state,
+            &code_challenge_s256(&verifier),
+            redirect_uri,
+        );
         let id = random_token(24).map_err(|_| source("authorization_random"))?;
         Ok(Self {
             journal,
@@ -259,6 +273,7 @@ impl OuraAuthorization {
             id,
             state,
             authorize_url,
+            redirect_uri,
             verifier,
         })
     }
@@ -276,7 +291,7 @@ impl OuraAuthorization {
     /// Ignore a stray browser return without consuming the attempt. A matching
     /// provider denial consumes it just as a valid code does.
     pub fn callback_code(&self, url: &str) -> Option<Result<String, BodyIngestError>> {
-        match parse_callback_url(url, &CallbackPolicy::new(&self.state, CALLBACK_URL)) {
+        match parse_callback_url(url, &CallbackPolicy::new(&self.state, self.redirect_uri)) {
             CallbackOutcome::Accepted(value) => Some(Ok(value.code)),
             CallbackOutcome::ProviderError { .. } => Some(Err(source("authorization_declined"))),
             CallbackOutcome::InvalidForAttempt(_) => Some(Err(source("authorization_callback"))),
@@ -300,7 +315,7 @@ impl OuraAuthorization {
         let mut form = BTreeMap::from([
             ("grant_type".to_owned(), "authorization_code".to_owned()),
             ("code".to_owned(), code),
-            ("redirect_uri".to_owned(), CALLBACK_URL.to_owned()),
+            ("redirect_uri".to_owned(), self.redirect_uri.to_owned()),
             ("client_id".to_owned(), self.client.client_id),
             ("code_verifier".to_owned(), self.verifier),
         ]);
@@ -403,12 +418,12 @@ pub fn disconnect_oura(journal: &Path) -> Result<(), BodyIngestError> {
     forget_connection(journal)
 }
 
-fn authorization_url(client_id: &str, state: &str, challenge: &str) -> String {
+fn authorization_url(client_id: &str, state: &str, challenge: &str, redirect_uri: &str) -> String {
     let values = BTreeMap::from([
         ("client_id", client_id.to_owned()),
         ("code_challenge", challenge.to_owned()),
         ("code_challenge_method", "S256".to_owned()),
-        ("redirect_uri", CALLBACK_URL.to_owned()),
+        ("redirect_uri", redirect_uri.to_owned()),
         ("response_type", "code".to_owned()),
         ("scope", OAUTH_SCOPES.join(" ")),
         ("state", state.to_owned()),
@@ -722,7 +737,8 @@ mod tests {
     #[test]
     fn brokered_return_requires_the_registered_address_and_current_state() {
         let journal = TempDir::new();
-        let attempt = OuraAuthorization::begin(&journal.0, app_options().app).expect("begin");
+        let attempt =
+            OuraAuthorization::begin(&journal.0, app_options().app, CALLBACK_URL).expect("begin");
         let state = attempt.expected_state();
         assert!(
             attempt
@@ -757,11 +773,45 @@ mod tests {
     }
 
     #[test]
+    fn mobile_attempt_pins_the_registered_return_through_exchange() {
+        let journal = TempDir::new();
+        fs::write(journal.0.join("config/journal.json"), b"{}").unwrap();
+        assert!(
+            OuraAuthorization::begin(&journal.0, app_options().app, "app.solstone:/callback")
+                .is_err()
+        );
+        let attempt =
+            OuraAuthorization::begin(&journal.0, app_options().app, MOBILE_CALLBACK_URL).unwrap();
+        assert!(
+            attempt
+                .authorize_url()
+                .contains(&percent_encode(MOBILE_CALLBACK_URL))
+        );
+        let query = format!("?state={}&code=sample", attempt.expected_state());
+        assert!(
+            attempt
+                .callback_code(&format!("{CALLBACK_URL}{query}"))
+                .is_none()
+        );
+        let code = attempt
+            .callback_code(&format!("{MOBILE_CALLBACK_URL}{query}"))
+            .unwrap()
+            .unwrap();
+        attempt
+            .exchange(code, |form| {
+                assert_eq!(form["redirect_uri"], MOBILE_CALLBACK_URL);
+                Ok(json!({"access_token":"sample","refresh_token":"refresh","expires_in":3600}))
+            })
+            .unwrap();
+    }
+
+    #[test]
     fn a_failed_replacement_preserves_the_original_journal_connection() {
         let journal = TempDir::new();
         fs::write(journal.0.join("config/journal.json"), b"{}").unwrap();
         for accepted in [true, false] {
-            let attempt = OuraAuthorization::begin(&journal.0, app_options().app).unwrap();
+            let attempt =
+                OuraAuthorization::begin(&journal.0, app_options().app, CALLBACK_URL).unwrap();
             let callback = format!(
                 "{CALLBACK_URL}?state={}&code=sample",
                 attempt.expected_state()

@@ -356,6 +356,7 @@ pub fn connection_status(journal: &Path) -> Result<(bool, bool), BodyIngestError
     let stored = match load_sign_in(journal) {
         Stored::Held(value) => value,
         Stored::Absent => SignIn::default(),
+        Stored::Unavailable if legacy.tokens.is_some() => SignIn::default(),
         Stored::Unavailable => {
             return Err(failure(BodyIngestErrorKind::Source, "sign_in_unavailable"));
         }

@@ -203,13 +203,15 @@ Never tokens, never client credentials, never raw values in the cursor. Catalog 
 
 **Backfill.** The API serves full history: page each endpoint in 30-day `start_date`/`end_date` chunks, following `next_token`, walking back from today until pages come back empty (or from the `personal_info` registration date if exposed). Resumable via `backfill.oldest_fetched_day`; runs inside the same gate + rate-limit budget (limit figure ⚠ verify at O2). Backfill is just repeated save-mode sync — no special write path.
 
-**OAuth (design only; phase O2, OWNER-PRESENT-ONLY).**
+**Current connection.** See [Connecting Oura](../health_imports.md#connecting-oura) for Sources, the paired-device return, and the terminal flow. The journal uses S256 PKCE. On December 5, the developer portal accepted the desktop localhost URI and the mobile app URI listed in the guide. New consent requests omit the partner-only metabolic scope. Existing sign-ins retain their grants.
+
+**Original OAuth design (phase O2).**
 
 - Authorization-code flow; **PKCE preferred if Oura supports it** (⚠ unverified — Oura's documented flow historically uses a client secret; if PKCE isn't supported, the confidential-client secret lives behind the same token boundary below, and nothing else changes).
 - Redirect: loopback `http://localhost:<ephemeral>/callback` on the journal host, opened in the owner's browser with the owner at the keyboard. No headless, no automated retry, no unattended re-auth ever; if tokens die, sync degrades to a factual "authorization needed" status until the owner runs the step again.
 - **Token boundary: journal configuration, never the repo.** Client id, (secret if applicable), access + refresh tokens live in the journal's config domain under the reserved key `oura` (`OAUTH_CONFIG_KEY` in the skeleton), written exclusively through the config owner `solstone/think/journal_config.py` (L2). Never in this repository, never in env vars, never in logs, never in `imports/oura.json`, never through Oracle/Claude prompts. Refresh-token rotation writes through the same owner.
 - **Dev-account cap noted:** Oura developer apps are limited to roughly 10 users before requiring Oura's partnership review — irrelevant for a single owner, but it means client credentials must never be shared or committed, and a future multi-owner story needs Oura's blessing first.
-- Scopes: future owner-present authorization requests ask for `daily`, `heartrate`, `workout`, `tag`, `session`, `spo2`, `stress`, `heart_health`, and `metabolic`. `email` and `personal` are no longer requested.
+- Scopes in the original design: owner-present authorization requests asked for `daily`, `heartrate`, `workout`, `tag`, `session`, `spo2`, `stress`, `heart_health`, and `metabolic`. `email` and `personal` are no longer requested.
 
 | Scope | Endpoint family authorized | Polled? | Notes |
 |---|---|---|---|
@@ -221,7 +223,7 @@ Never tokens, never client credentials, never raw values in the cursor. Catalog 
 | `spo2` | `daily_spo2` documents | Yes | Nightly oxygen summary documents. |
 | `stress` | `daily_resilience`, `daily_stress` | Yes | Live Oura scope system maps this to resilience/stress families. |
 | `heart_health` | `daily_cardiovascular_age`, `vO2_max` | Yes | Live Oura scope system maps this to cardiovascular age and VO2 max. |
-| `metabolic` | `blood_glucose` only | No | Kept deliberately, but `blood_glucose` remains partner-gated in `_PARTNER_GATED_ENDPOINTS` and is never in `SYNC_ENDPOINTS`. |
+| `metabolic` | `blood_glucose` only | No | Removed from new consent requests; `blood_glucose` remains partner-gated in `_PARTNER_GATED_ENDPOINTS` and is never in `SYNC_ENDPOINTS`. |
 
 Removing `email` and `personal` changes only what future authorization requests ask for. It does not retroactively revoke scopes already granted on an already-issued token. Narrowing an existing token's granted scopes requires owner-present re-consent and/or revoking the old token; this implementation does not perform that operator action.
 

@@ -16,7 +16,7 @@ use serde::Deserialize;
 use serde_json::{Value, json};
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_import::{
-    oura_connect::{CALLBACK_URL, OuraApp, OuraAuthorization, disconnect_oura},
+    oura_connect::{OuraApp, OuraAuthorization, disconnect_oura},
     oura_http::connection_status,
 };
 
@@ -130,9 +130,6 @@ async fn start(
 ) -> Response {
     run(move || {
         let owner = owner(basis)?;
-        if input.redirect_uri != CALLBACK_URL {
-            return Err((StatusCode::BAD_REQUEST, "invalid_redirect"));
-        }
         let mut slot = service.pending.lock().map_err(|_| storage())?;
         if slot
             .as_ref()
@@ -144,13 +141,13 @@ async fn start(
             client_id: app.client_id,
             client_secret: app.client_secret,
         });
-        let authorization = OuraAuthorization::begin(&service.root, app)
+        let authorization = OuraAuthorization::begin(&service.root, app, &input.redirect_uri)
             .map_err(|error| (StatusCode::BAD_REQUEST, error.stage()))?;
         let response = json!({
             "attemptId": authorization.id(),
             "authorizeUrl": authorization.authorize_url(),
             "expectedState": authorization.expected_state(),
-            "redirectUri": CALLBACK_URL,
+            "redirectUri": input.redirect_uri,
             "timeoutSeconds": TTL.as_secs(),
         });
         let cleanup = Arc::downgrade(&service.pending);
@@ -256,6 +253,7 @@ mod tests {
         http::{Method, Request},
     };
     use solstone_core_convey_http::identity::{Carrier, LinkedDeviceCid};
+    use solstone_core_import::oura_connect::CALLBACK_URL;
     use tower::ServiceExt;
 
     fn device(letter: &str) -> AccessBasis {

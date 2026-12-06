@@ -8,6 +8,8 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- you can now connect your Oura account from sources on a phone or computer paired with your journal. if you already connected Oura from the terminal, your connection keeps working.
+
 - when a thinking model doesn't finish an answer, your journal now keeps the start and end of what it wrote in `health/incomplete-answers/`, so you can see where it got stuck, such as a model on your own endpoint repeating itself until it runs out of room. these files hold what the model wrote about your day. they stay on your computer, backups leave them out, and log cleanup removes them after about a week, unless you've turned log retention off. deleting or erasing the segment they came from doesn't remove them sooner. thanks @dvanduzer for the report (#430).
 - the old blogs importer now reads a WordPress `.zip` archive holding one or more XML export files directly, including the multi-part `.zip` exports WordPress.com sends for large sites, keeping linked attachments tied to their posts across split files.
 - imports now opens with an area to drop files at the top, alongside importers you can search or filter by category. in a browser, drop a file to have your journal pick its importer, switch importers before starting if needed, or go straight to review before importing for exports like Day One and Google Takeout. dropping a calendar `.ics` file there also notes that you can bring calendar events in continuously from the solstone app on iphone, ipad, or android.

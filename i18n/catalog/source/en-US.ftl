@@ -28694,7 +28694,9 @@ journal.window.sources.oura.name = Oura
 
 journal.window.sources.oura.description = connect your Oura account to your journal.
 
-journal.window.sources.oura.register = register your own app with Oura. enter this exact address in its redirect URI field.
+journal.window.sources.oura.register = register your own app with Oura. add both addresses below as redirect URIs.
+
+journal.window.sources.oura.manual = use the browser address instead
 
 journal.window.sources.oura.portal = open the Oura developer portal
 

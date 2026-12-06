@@ -179074,6 +179074,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.oura.manual",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e6f7572612e6d616e75616c",
+      "namespace": "journal.window.sources.oura",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.oura.name",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e6f7572612e6e616d65",
       "namespace": "journal.window.sources.oura",

@@ -1,0 +1,16 @@
+{
+  "description": "Oura connection screen: use the browser address instead.",
+  "context": "Owner opens Sources, then Oura, on a paired device or in a browser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1636d437b9fdf095ee9661c2901e64086cbf0336508689755ba1bf0616ae2e10",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
