@@ -293,14 +293,8 @@ fn verify_pq_advisory_once(
     }
     let offer_path = crate::auth::offer_origin_path(lane);
     let offer_bytes = get(&offer_path, crate::auth::MAX_OFFER_BYTES as u64)?;
-    let offer = crate::auth::verify_offer(
-        &offer_bytes,
-        &policy,
-        crate::auth::PRODUCT_LINUX_TREE,
-        lane,
-        now_unix,
-    )
-    .map_err(|e| (e.code, e.detail))?;
+    let offer = crate::auth::verify_linux_tree_offer(&offer_bytes, &policy, lane, now_unix)
+        .map_err(|e| (e.code, e.detail))?;
     if lane == "release" && offer.advisories.len() != 1 {
         return Err((
             "advisory-missing",
@@ -479,14 +473,9 @@ pub fn verify_cached_pq_advisory_with_pin(
         ));
     }
 
-    let offer = crate::auth::verify_offer(
-        input.offer_bytes,
-        &policy,
-        crate::auth::PRODUCT_LINUX_TREE,
-        input.lane,
-        now_unix,
-    )
-    .map_err(|e| (e.code, e.detail))?;
+    let offer =
+        crate::auth::verify_linux_tree_offer(input.offer_bytes, &policy, input.lane, now_unix)
+            .map_err(|e| (e.code, e.detail))?;
     if offer.sequence != input.offer_sequence {
         return Err((
             "pq-offer-mismatch",
@@ -558,14 +547,9 @@ pub fn verify_cached_pq_advisory_with_pin(
                         .to_owned(),
                 ));
             }
-            let newer_offer = crate::auth::verify_offer(
-                &newer_bytes,
-                &policy,
-                crate::auth::PRODUCT_LINUX_TREE,
-                input.lane,
-                now_unix,
-            )
-            .map_err(|e| (e.code, e.detail))?;
+            let newer_offer =
+                crate::auth::verify_linux_tree_offer(&newer_bytes, &policy, input.lane, now_unix)
+                    .map_err(|e| (e.code, e.detail))?;
             let Some(newer_adv) = newer_offer.advisories.first() else {
                 return Err((
                     "offer-superseded",

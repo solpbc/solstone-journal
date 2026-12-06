@@ -1494,6 +1494,36 @@ pub fn verify_offer(
     Ok(o)
 }
 
+/// As [`verify_offer`], for a client on `host_arch`: the signer's grant for the
+/// product must include the host. A universal (`any`) target is otherwise exempt
+/// from the arch grant, so this is what keeps a grant narrowed to one arch from
+/// authorizing the universal file on the other.
+pub fn verify_offer_for_host(
+    bytes: &[u8],
+    policy: &Policy,
+    product: &str,
+    lane: &str,
+    now: u64,
+    host_arch: &str,
+) -> R<Offer> {
+    if !ARCHES.contains(&host_arch) {
+        return refuse("host-arch", format!("unknown host arch {host_arch}"));
+    }
+    let o = verify_offer(bytes, policy, product, lane, now)?;
+    let s = parse_sign1(bytes, MAX_OFFER_BYTES, TYP_OFFER)?;
+    let granted = policy
+        .signer(&s.kid)
+        .and_then(|sg| sg.scopes.iter().find(|sc| sc.product == product))
+        .is_some_and(|sc| sc.arches.iter().any(|a| a == host_arch));
+    if !granted {
+        return refuse(
+            "signer-scope",
+            format!("signer is not authorized for host arch {host_arch}"),
+        );
+    }
+    Ok(o)
+}
+
 /// Enforce canonical immutable advisory path: `security/advisories/<sha256>.json`.
 pub fn check_advisory_ref_canonical(a: &AdvisoryRef) -> R<()> {
     if a.sequence == 0 {
@@ -1842,6 +1872,34 @@ mod tests {
         let (cases, byte_cases) = replay_conformance_fixture(&windows_dir);
         assert_eq!(cases, 20);
         assert_eq!(byte_cases, 9);
+    }
+
+    #[test]
+    fn shared_linux_target_requires_the_signing_leaf_to_cover_the_host() {
+        let root = SigningKey::from_label("host-root");
+        let leaf = SigningKey::from_label("host-leaf");
+        let offer = sign_offer(&leaf, &test_offer(1, 1, 100, DAY)).unwrap();
+        let mut policy = test_policy(&root, &leaf, 1, 100, DAY);
+
+        for arches in [&ARCHES[..], &ARCHES[..1], &ARCHES[1..]] {
+            policy.signers[0].scopes[0].arches = arches.iter().map(|s| (*s).to_owned()).collect();
+            verify_offer(&offer, &policy, PRODUCT_LINUX_TREE, "release", 101).unwrap();
+            for host in ARCHES {
+                let result = verify_offer_for_host(
+                    &offer,
+                    &policy,
+                    PRODUCT_LINUX_TREE,
+                    "release",
+                    101,
+                    host,
+                );
+                if arches.contains(&host) {
+                    result.unwrap();
+                } else {
+                    assert_eq!(result.unwrap_err().code, "signer-scope");
+                }
+            }
+        }
     }
 
     #[test]

@@ -20,10 +20,10 @@ use std::sync::Mutex;
 use minisign::PublicKey;
 
 use crate::auth::{
-    MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, PRODUCT_LINUX_TREE, Root, TRUST_BUNDLE_PATH,
-    VerifiedPqAuthorization, active_root_pin, check_advisory_ref_canonical, check_target_bytes,
-    commit_verified_offer, commit_verified_trust, current_now_unix, hex, load_trusted_root,
-    offer_origin_path, parse_semver_tuple, sha256, verify_bundle_with_policy_bytes, verify_offer,
+    MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, Root, TRUST_BUNDLE_PATH, VerifiedPqAuthorization,
+    active_root_pin, check_advisory_ref_canonical, check_target_bytes, commit_verified_offer,
+    commit_verified_trust, current_now_unix, hex, load_trusted_root, offer_origin_path,
+    parse_semver_tuple, sha256, verify_bundle_with_policy_bytes, verify_linux_tree_offer,
 };
 use crate::fetch::{FetchError, download_bytes, download_bytes_checked, update_origin};
 
@@ -346,7 +346,7 @@ fn verified_dual_listing_once(
     let offer_path = offer_origin_path(lane);
     let offer_bytes = fetch_pq(locale, bytes, &offer_path, MAX_OFFER_BYTES as u64)?;
 
-    let offer = verify_offer(&offer_bytes, &policy, PRODUCT_LINUX_TREE, lane, now_unix)
+    let offer = verify_linux_tree_offer(&offer_bytes, &policy, lane, now_unix)
         .map_err(|e| CatalogueRefusal::new(e.code, e.detail))?;
     if offer.release.revision == 0 {
         return Err(CatalogueRefusal::new(
@@ -947,8 +947,8 @@ mod tests {
 
     use super::*;
     use crate::auth::profile::{
-        AdvisoryRef, Bundle, DAY, Offer, Policy, PolicySigner, Release, Scope, SigningKey,
-        TYP_POLICY, Target, sign_offer, sign1,
+        AdvisoryRef, Bundle, DAY, Offer, PRODUCT_LINUX_TREE, Policy, PolicySigner, Release, Scope,
+        SigningKey, TYP_POLICY, Target, sign_offer, sign1, verify_offer,
     };
 
     const NOW: u64 = 1_800_000_000;
@@ -1274,6 +1274,133 @@ mod tests {
         let renewed = fx.build_served("release", [2, 0, 101], 1, 2, true, 2, NOW + 14 * DAY);
         let got2 = check(&fx, &renewed, Some(dir.path()), "release", None).unwrap();
         assert_eq!(got2.pq.unwrap().advisory_sequence, Some(2));
+    }
+
+    #[cfg(all(feature = "full-tests", target_os = "linux"))]
+    #[test]
+    fn narrowed_host_grant_applies_to_listings_cached_advisories_and_the_shell_verifier() {
+        use crate::advisory::{
+            CachedPqAdvisoryInput, verify_cached_pq_advisory_with_pin, verify_pq_advisory_with_pin,
+        };
+        use crate::auth::{VerifyTargetRequest, read_state, verify_target_with_pin};
+
+        let fx = DualFixture::new();
+        let dir = tempfile::tempdir().unwrap();
+        let lane = "release";
+        let host = std::env::consts::ARCH;
+        let other = if host == "x86_64" {
+            "aarch64"
+        } else {
+            "x86_64"
+        };
+        let mut site = fx.build_served(lane, [2, 0, 101], 1, 1, true, 1, NOW + DAY);
+        let fresh_advisory = |site: &Served| {
+            verify_pq_advisory_with_pin(
+                lane,
+                Some(dir.path()),
+                &fx.pin,
+                &fx.ed.pk,
+                NOW,
+                None,
+                &|path, max| {
+                    site.get(path, max)
+                        .map_err(|err| ("fetch-failed", err.to_string()))
+                },
+            )
+        };
+        let original = fresh_advisory(&site).unwrap();
+        let cached = CachedPqAdvisoryInput {
+            lane,
+            document: &original.document,
+            signature: &original.signature,
+            advisory_path: &original.advisory_path,
+            offer_sha256: &original.offer_sha256,
+            offer_sequence: original.offer_sequence,
+            offer_bytes: &original.offer_bytes,
+        };
+        let read_cached = |input: &CachedPqAdvisoryInput<'_>| {
+            verify_cached_pq_advisory_with_pin(dir.path(), &fx.pin, &fx.ed.pk, NOW, input)
+        };
+        let (_, mut policy, _) =
+            verify_bundle_with_policy_bytes(&fx.bundle_g1, &fx.pin, NOW).unwrap();
+        let offer_path = offer_origin_path(lane);
+        let mut replacement = verify_offer(
+            &original.offer_bytes,
+            &policy,
+            PRODUCT_LINUX_TREE,
+            lane,
+            NOW,
+        )
+        .unwrap();
+        replacement.sequence += 1;
+        site.files.insert(
+            offer_path.clone(),
+            sign_offer(&fx.leaf2, &replacement).unwrap(),
+        );
+        let pq = check(&fx, &site, Some(dir.path()), lane, None)
+            .unwrap()
+            .pq
+            .unwrap();
+        let target = &replacement.targets[0];
+        let file = dir.path().join("target");
+        std::fs::write(&file, &site.files[&format!("/{}", target.path)]).unwrap();
+        let request = VerifyTargetRequest {
+            trust: pq.cached_trust_path.unwrap(),
+            offer: pq.cached_offer_path.unwrap(),
+            state_dir: Some(dir.path().to_owned()),
+            coordinate: Some(replacement.release.coordinate.clone()),
+            lane: lane.to_owned(),
+            arch: host.to_owned(),
+            path: target.path.clone(),
+            file,
+        };
+        verify_target_with_pin(&request, &fx.pin, NOW).unwrap();
+        let current = CachedPqAdvisoryInput {
+            offer_bytes: &pq.offer_bytes,
+            offer_sequence: pq.offer_sequence,
+            offer_sha256: &pq.offer_sha256,
+            ..cached
+        };
+        read_cached(&cached).unwrap();
+        read_cached(&current).unwrap();
+        let previous = read_state(dir.path(), &fx.pin).unwrap().unwrap();
+        // Only the replacement signer loses this host. The cached original still
+        // authenticates, so confirming it requires checking the replacement too.
+        let scope = &mut policy
+            .signers
+            .iter_mut()
+            .find(|s| s.kid == fx.leaf2.kid)
+            .unwrap()
+            .scopes[0];
+        scope.arches = vec![other.to_owned()];
+        policy.generation += 1;
+        let bundle = Bundle {
+            policy: sign1(&fx.root, TYP_POLICY, &policy.to_payload()).unwrap(),
+            transitions: vec![],
+        };
+        site.files
+            .insert(TRUST_BUNDLE_PATH.to_owned(), bundle.encode());
+        replacement.sequence += 1;
+        site.files
+            .insert(offer_path, sign_offer(&fx.leaf2, &replacement).unwrap());
+        assert_eq!(
+            check(&fx, &site, Some(dir.path()), lane, None)
+                .unwrap_err()
+                .code,
+            "signer-scope"
+        );
+        let after = read_state(dir.path(), &fx.pin).unwrap().unwrap();
+        assert_eq!(after.policy_generation, policy.generation);
+        assert_eq!(after.lanes, previous.lanes);
+        assert_eq!(fresh_advisory(&site).unwrap_err().0, "signer-scope");
+        assert_eq!(read_cached(&cached).unwrap_err().0, "signer-scope");
+        assert_eq!(read_cached(&current).unwrap_err().0, "signer-scope");
+        assert_eq!(
+            verify_target_with_pin(&request, &fx.pin, NOW)
+                .unwrap_err()
+                .code,
+            "signer-scope"
+        );
     }
 
     #[test]

@@ -267,6 +267,23 @@ pub fn verify_and_commit_trust_with_pin(req: &VerifyTrustRequest, pin: &Root, no
     Ok(())
 }
 
+/// Local Linux admission uses the architecture of the installed updater.
+pub(crate) fn verify_linux_tree_offer(
+    bytes: &[u8],
+    policy: &Policy,
+    lane: &str,
+    now: u64,
+) -> R<Offer> {
+    profile::verify_offer_for_host(
+        bytes,
+        policy,
+        PRODUCT_LINUX_TREE,
+        lane,
+        now,
+        std::env::consts::ARCH,
+    )
+}
+
 /// Internal entry point `solstone update --verify-target ...`, invoked by
 /// delegated shell installers against the already-installed trusted binary.
 ///
@@ -396,7 +413,7 @@ pub fn verify_target_with_pin(req: &VerifyTargetRequest, pin: &Root, now: u64) -
     let offer_bytes = profile::read_bounded_regular_file(&req.offer, MAX_OFFER_BYTES, "offer")?;
     let (_root, policy, policy_bytes) =
         verify_bundle_with_policy_bytes(&trust_bytes, &trusted_root, now)?;
-    let offer = verify_offer(&offer_bytes, &policy, PRODUCT_LINUX_TREE, &req.lane, now)?;
+    let offer = verify_linux_tree_offer(&offer_bytes, &policy, &req.lane, now)?;
     if req.lane == "release" {
         let Some(adv) = offer.advisories.first() else {
             return profile::refuse(
