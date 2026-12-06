@@ -2377,7 +2377,7 @@ class VendoredPathDependencyTree(unittest.TestCase):
             files["ORIGIN.toml"] = f'patched_tree_sha256 = "{refresh.vendored_tree_sha256(files)}"\n'.encode()
         return files
 
-    def fixture(self, root, checkout):
+    def fixture(self, root, checkout, *, prior_tree=None, index_tree=None, include_prior_tree=True, extra_rows=()):
         lock = (b'version=4\n[[package]]\nname="app"\nversion="1.0.0"\n[[package]]\nname="outside"\nversion="1.0.0"\n'
                 b'source="' + SOURCE.encode() + b'"\nchecksum="' + b"b" * 64 + b'"\n')
         outside = {**package("outside", source=SOURCE), "checksum": "b" * 64}
@@ -2397,28 +2397,47 @@ class VendoredPathDependencyTree(unittest.TestCase):
         digest = refresh.sha256_bytes(self.LICENCE)
         notices, spans = refresh.render_notices({digest: self.LICENCE})
         (root / refresh.NOTICES_RELATIVE_PATH).write_bytes(notices)
-        prior_tree = self.tree()
+        prior_tree = self.tree() if prior_tree is None else prior_tree
         members = {"Cargo.lock": lock, refresh.GRAPH_MEMBER_NAME: json.dumps({"graph": refresh.normalize_graph(meta)}).encode(),
                    "vendor/outside-1.0.0/Cargo.toml": b'[package]\nname="outside"\nversion="1.0.0"\n',
                    "vendor/outside-1.0.0/.cargo-checksum.json": json.dumps({"package": "b" * 64, "files": {
-                       "Cargo.toml": refresh.sha256_bytes(b'[package]\nname="outside"\nversion="1.0.0"\n')}}).encode(),
-                   **{f"path-dependencies/shim/{k}": v for k, v in prior_tree.items()}}
+                       "Cargo.toml": refresh.sha256_bytes(b'[package]\nname="outside"\nversion="1.0.0"\n')}}).encode()}
+        if include_prior_tree:
+            members.update({f"path-dependencies/shim/{k}": v for k, v in prior_tree.items()})
+        tree = refresh.vendored_tree_sha256(prior_tree) if index_tree is None else refresh.vendored_tree_sha256(index_tree)
+        path_rows = [{"identity": self.IDENTITY, "name": "shim", "version": "1.0.0",
+                      "source": "path+core/vendor/shim", "source_tree_member": "path-dependencies/shim/",
+                      "patched_tree_sha256": tree, "windows_notice_population": True,
+                      "notice_references": [{"bytes": len(self.LICENCE), "sha256": digest, "source": {
+                          "kind": "shipped-license", "member": "LICENSE",
+                          "path": "core/distribution/licenses/shim/LICENSE"}}]}]
+        path_trees = {self.IDENTITY: tree}
+        for pkg_name, pkg_checkout, pkg_prior, pkg_index in extra_rows:
+            pkg_id = f"{pkg_name}@1.0.0 (path+core/vendor/{pkg_name})"
+            for name, content in pkg_checkout.items():
+                path = root / "core/vendor" / pkg_name / name
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(content)
+            members.update({f"path-dependencies/{pkg_name}/{k}": v for k, v in pkg_prior.items()})
+            pkg_digest = refresh.vendored_tree_sha256(pkg_index)
+            path_rows.append({"identity": pkg_id, "name": pkg_name, "version": "1.0.0",
+                              "source": f"path+core/vendor/{pkg_name}",
+                              "source_tree_member": f"path-dependencies/{pkg_name}/",
+                              "patched_tree_sha256": pkg_digest, "windows_notice_population": True,
+                              "notice_references": [{"bytes": len(self.LICENCE), "sha256": digest, "source": {
+                                  "kind": "shipped-license", "member": "LICENSE",
+                                  "path": f"core/distribution/licenses/{pkg_name}/LICENSE"}}]})
+            path_trees[pkg_id] = pkg_digest
         archive = root / "prior.tar.gz"
         with tarfile.open(archive, "w:gz") as tar:
             for name, content in members.items():
                 info = tarfile.TarInfo(name)
                 info.size, info.mode = len(content), 0o644
                 tar.addfile(info, io.BytesIO(content))
-        tree = refresh.vendored_tree_sha256(prior_tree)
         index = {"packages": [{**outside, "identity": f"outside@1.0.0 ({SOURCE})", "windows_notice_population": False,
                                "notice_references": []}],
-                 "path_dependencies": [{"identity": self.IDENTITY, "name": "shim", "version": "1.0.0",
-                                        "source": "path+core/vendor/shim", "source_tree_member": "path-dependencies/shim/",
-                                        "patched_tree_sha256": tree, "windows_notice_population": True,
-                                        "notice_references": [{"bytes": len(self.LICENCE), "sha256": digest, "source": {
-                                            "kind": "shipped-license", "member": "LICENSE",
-                                            "path": "core/distribution/licenses/shim/LICENSE"}}]}],
-                 "path_dependency_trees": {self.IDENTITY: tree},
+                 "path_dependencies": path_rows,
+                 "path_dependency_trees": path_trees,
                  "notices_sha256": refresh.sha256_bytes(notices), "notice_texts": spans,
                  "cargo_lock_sha256": refresh.sha256_bytes(lock),
                  "population": {"source_sha256": refresh.external_population_sha256([outside]), "source_package_count": 1,
@@ -2488,6 +2507,150 @@ class VendoredPathDependencyTree(unittest.TestCase):
                 with self.assertRaisesRegex(refresh.RefreshError, message):
                     self.run_refresh(root, archive, meta, path_tree_admissions=admitted)
                 self.assertFalse((root / "out").exists())
+
+    def test_refuses_stale_prior_archive_even_when_checkout_matches_index(self):
+        old_tree = self.tree()
+        new_tree = self.tree(**{"src/lib.rs": b"fn new() {}\n"})
+        old_digest = refresh.vendored_tree_sha256(old_tree)
+        new_digest = refresh.vendored_tree_sha256(new_tree)
+        for label, admitted in (
+            ("unadmitted", frozenset()),
+            ("admitted", frozenset({("shim", "1.0.0")})),
+        ):
+            with self.subTest(label), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                archive, meta, _ = self.fixture(root, new_tree, prior_tree=old_tree, index_tree=new_tree)
+                with self.assertRaises(refresh.RefreshError) as ctx:
+                    self.run_refresh(root, archive, meta, path_tree_admissions=admitted)
+                msg = str(ctx.exception)
+                self.assertIn(self.IDENTITY, msg)
+                self.assertIn("path-dependencies/shim/", msg)
+                self.assertIn(old_digest, msg)
+                self.assertIn(new_digest, msg)
+                self.assertFalse((root / "out").exists())
+
+    def test_refuses_missing_prior_archive_tree_when_unmoved(self):
+        tree = self.tree()
+        digest = refresh.vendored_tree_sha256(tree)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, meta, _ = self.fixture(root, tree, prior_tree=tree, index_tree=tree, include_prior_tree=False)
+            with self.assertRaises(refresh.RefreshError) as ctx:
+                self.run_refresh(root, archive, meta)
+            msg = str(ctx.exception)
+            self.assertIn(self.IDENTITY, msg)
+            self.assertIn("path-dependencies/shim/", msg)
+            self.assertIn(digest, msg)
+            self.assertFalse((root / "out").exists())
+
+    def test_refuses_stale_prior_archive_on_moved_and_multi_row_indexes(self):
+        stale = self.tree(**{"src/lib.rs": b"fn stale() {}\n"})
+        indexed = self.tree()
+        checkout = self.tree(**{"src/lib.rs": b"fn new() {}\n"})
+        stale_digest = refresh.vendored_tree_sha256(stale)
+        indexed_digest = refresh.vendored_tree_sha256(indexed)
+        for label, admitted in (("unadmitted", frozenset()), ("admitted", frozenset({("shim", "1.0.0")}))):
+            with self.subTest(f"moved-{label}"), tempfile.TemporaryDirectory() as tmp:
+                root = Path(tmp)
+                archive, meta, _ = self.fixture(root, checkout, prior_tree=stale, index_tree=indexed)
+                with self.assertRaises(refresh.RefreshError) as ctx:
+                    self.run_refresh(root, archive, meta, path_tree_admissions=admitted)
+                msg = str(ctx.exception)
+                self.assertIn(self.IDENTITY, msg)
+                self.assertIn("path-dependencies/shim/", msg)
+                self.assertIn(stale_digest, msg)
+                self.assertIn(indexed_digest, msg)
+                self.assertFalse((root / "out").exists())
+
+        other_old = self.tree(**{"Cargo.toml": b'[package]\nname="other"\nversion="1.0.0"\n'})
+        other_new = self.tree(**{"Cargo.toml": b'[package]\nname="other"\nversion="1.0.0"\n',
+                                 "src/lib.rs": b"fn hand_edited() {}\n"})
+        with self.subTest("multi-row-unmoved-stale"), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, meta, _ = self.fixture(
+                root,
+                checkout,
+                prior_tree=indexed,
+                index_tree=indexed,
+                extra_rows=(("other", other_new, other_old, other_new),),
+            )
+            with self.assertRaises(refresh.RefreshError) as ctx:
+                self.run_refresh(root, archive, meta, path_tree_admissions=frozenset({("shim", "1.0.0")}))
+            msg = str(ctx.exception)
+            self.assertIn("other@1.0.0 (path+core/vendor/other)", msg)
+            self.assertIn("path-dependencies/other/", msg)
+            self.assertIn(refresh.vendored_tree_sha256(other_old), msg)
+            self.assertIn(refresh.vendored_tree_sha256(other_new), msg)
+            self.assertFalse((root / "out").exists())
+
+    def test_refuses_path_row_missing_digest_or_intra_index_drift(self):
+        with self.subTest("missing-patched-tree-sha256"), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, meta, _ = self.fixture(root, self.tree())
+            index_path = root / refresh.INDEX_RELATIVE_PATH
+            index = json.loads(index_path.read_text())
+            del index["path_dependencies"][0]["patched_tree_sha256"]
+            index_path.write_text(json.dumps(index))
+            with self.assertRaisesRegex(refresh.RefreshError, "missing patched_tree_sha256"):
+                self.run_refresh(root, archive, meta)
+            self.assertFalse((root / "out").exists())
+
+        with self.subTest("intra-index-drift"), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, meta, _ = self.fixture(root, self.tree())
+            index_path = root / refresh.INDEX_RELATIVE_PATH
+            index = json.loads(index_path.read_text())
+            index["path_dependency_trees"][self.IDENTITY] = "0" * 64
+            index_path.write_text(json.dumps(index))
+            with self.assertRaisesRegex(refresh.RefreshError, "path_dependency_trees"):
+                self.run_refresh(root, archive, meta)
+            self.assertFalse((root / "out").exists())
+
+        with self.subTest("orphan-path-dependency-tree"), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, meta, _ = self.fixture(root, self.tree())
+            index_path = root / refresh.INDEX_RELATIVE_PATH
+            index = json.loads(index_path.read_text())
+            index["path_dependency_trees"]["ghost@1.0.0 (path+core/vendor/ghost)"] = "0" * 64
+            index_path.write_text(json.dumps(index))
+            with self.assertRaisesRegex(refresh.RefreshError, "untracked identities"):
+                self.run_refresh(root, archive, meta)
+            self.assertFalse((root / "out").exists())
+
+        with self.subTest("bare-prefix-regular-file"), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            archive, meta, _ = self.fixture(root, self.tree())
+            members = self.members(archive)
+            members["path-dependencies/shim"] = b"not a dir"
+            with tarfile.open(archive, "w:gz") as tar:
+                for name, content in members.items():
+                    info = tarfile.TarInfo(name)
+                    info.size, info.mode = len(content), 0o644
+                    tar.addfile(info, io.BytesIO(content))
+            index_path = root / refresh.INDEX_RELATIVE_PATH
+            index = json.loads(index_path.read_text())
+            index["dependency_source_companion"]["bytes"] = archive.stat().st_size
+            index["dependency_source_companion"]["sha256"] = refresh.sha256_file(archive)
+            index_path.write_text(json.dumps(index))
+            with self.assertRaisesRegex(refresh.RefreshError, "is not a directory"):
+                self.run_refresh(root, archive, meta)
+            self.assertFalse((root / "out").exists())
+
+        with self.subTest("overlapping-prefixes"), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            sub_tree = self.tree(**{"Cargo.toml": b'[package]\nname="sub"\nversion="1.0.0"\n'})
+            archive, meta, _ = self.fixture(
+                root,
+                self.tree(),
+                extra_rows=(("sub", sub_tree, sub_tree, sub_tree),),
+            )
+            index_path = root / refresh.INDEX_RELATIVE_PATH
+            index = json.loads(index_path.read_text())
+            index["path_dependencies"][1]["source_tree_member"] = "path-dependencies/shim/sub/"
+            index_path.write_text(json.dumps(index))
+            with self.assertRaisesRegex(refresh.RefreshError, "overlapping source_tree_member"):
+                self.run_refresh(root, archive, meta)
+            self.assertFalse((root / "out").exists())
 
 
 if __name__ == "__main__":

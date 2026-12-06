@@ -212,7 +212,9 @@ characters. Its licence members must stay byte-identical, its manifest must
 keep its name and version, and its own `ORIGIN.toml` must record the new
 digest as `patched_tree_sha256`; nothing else in the archive, the index or NOTICES
 moves for it. An unnamed tree change refuses, and so does a named tree that
-did not change.
+did not change. Every tracked path dependency's tree in `--prior-archive` is
+also verified against its committed `patched_tree_sha256` even when the checkout
+is unchanged, so a hand-edited index cannot silently carry stale archive bytes.
 
 On success it writes the new archive plus a small report to `--out`, and
 rewrites `core/distribution/windows-rust-sources.json` in place (and
@@ -259,7 +261,7 @@ import tomllib
 import urllib.error
 import urllib.parse
 import urllib.request
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -2570,6 +2572,132 @@ def vendored_tree_sha256(files: dict[str, bytes]) -> str:
     return hasher.hexdigest()
 
 
+def tracked_path_dependency_rows(index: dict[str, Any]) -> list[dict[str, Any]]:
+    """Every `path_dependencies` row whose vendored tree digest is bound in the index."""
+    rows: list[dict[str, Any]] = []
+    seen_identities: set[str] = set()
+    trees = index.get("path_dependency_trees")
+    for row in index.get("path_dependencies", []):
+        source = row.get("source")
+        if "patched_tree_sha256" not in row:
+            if isinstance(source, str) and source.startswith("path+"):
+                label = row.get("identity") or row.get("name") or source
+                raise RefreshError(f"path dependency {label} is missing patched_tree_sha256")
+            continue
+        identity = row.get("identity")
+        name = row.get("name")
+        version = row.get("version")
+        if (
+            not isinstance(identity, str)
+            or not identity
+            or not isinstance(name, str)
+            or not name
+            or not isinstance(version, str)
+            or not version
+        ):
+            raise RefreshError(f"path dependency row has invalid identity metadata: {row!r}")
+        if identity in seen_identities:
+            raise RefreshError(f"duplicate path dependency identity in index: {identity}")
+        seen_identities.add(identity)
+        expected = row["patched_tree_sha256"]
+        prefix = row.get("source_tree_member")
+        if (
+            not isinstance(expected, str)
+            or not expected
+            or not isinstance(source, str)
+            or not source.startswith("path+")
+            or not isinstance(prefix, str)
+            or not prefix.endswith("/")
+            or prefix.startswith("/")
+            or ".." in PurePosixPath(prefix).parts
+        ):
+            raise RefreshError(f"path dependency {identity} has no vendored tree to compare")
+        if not isinstance(trees, dict) or trees.get(identity) != expected:
+            recorded = trees.get(identity) if isinstance(trees, dict) else None
+            raise RefreshError(
+                f"committed index path_dependency_trees for {identity} records {recorded!r}, "
+                f"not patched_tree_sha256 {expected}"
+            )
+        rows.append(row)
+    if trees is not None:
+        if not isinstance(trees, dict):
+            raise RefreshError("committed index path_dependency_trees is not an object")
+        orphans = sorted(set(trees) - seen_identities)
+        if orphans:
+            raise RefreshError(
+                f"committed index path_dependency_trees names untracked identities: {orphans}"
+            )
+    sorted_prefixes = sorted((row["source_tree_member"], row["identity"]) for row in rows)
+    for (prev_prefix, prev_id), (curr_prefix, curr_id) in zip(sorted_prefixes, sorted_prefixes[1:]):
+        if curr_prefix.startswith(prev_prefix):
+            raise RefreshError(
+                f"overlapping source_tree_member prefixes: {prev_prefix} ({prev_id}) "
+                f"and {curr_prefix} ({curr_id})"
+            )
+    return rows
+
+
+def verify_prior_path_dependency_trees(
+    prior_archive_path: Path, rows: list[dict[str, Any]]
+) -> dict[str, dict[str, bytes]]:
+    """Read and verify every tracked `path+` tree inside `--prior-archive` against the index."""
+    if not rows:
+        return {}
+    collected: dict[str, dict[str, bytes]] = {row["identity"]: {} for row in rows}
+    prefixes = [
+        (row["identity"], row["source_tree_member"], row["source_tree_member"].rstrip("/"))
+        for row in rows
+    ]
+    with tarfile.open(prior_archive_path, "r:gz") as tar:
+        for member in tar:
+            for identity, prefix, bare in prefixes:
+                if member.name == bare:
+                    if not member.isdir():
+                        raise RefreshError(
+                            f"prior archive member {member.name} at {prefix} for {identity} "
+                            "is not a directory"
+                        )
+                    continue
+                if not member.name.startswith(prefix):
+                    continue
+                if not (member.isfile() or member.isdir()):
+                    raise RefreshError(
+                        f"prior archive member {member.name} under {prefix} for {identity} "
+                        "is not a regular file or directory"
+                    )
+                if member.isfile():
+                    relative = member.name[len(prefix):]
+                    if not relative or relative in collected[identity]:
+                        raise RefreshError(
+                            f"prior archive carries duplicate or empty member {member.name} "
+                            f"under {prefix} for {identity}"
+                        )
+                    extracted = tar.extractfile(member)
+                    if extracted is None:
+                        raise RefreshError(
+                            f"cannot read prior archive member {member.name} "
+                            f"under {prefix} for {identity}"
+                        )
+                    collected[identity][relative] = extracted.read()
+    for row in rows:
+        identity = row["identity"]
+        prefix = row["source_tree_member"]
+        expected = row["patched_tree_sha256"]
+        old_files = collected[identity]
+        if not old_files:
+            raise RefreshError(
+                f"the prior archive carries no {prefix} tree for {identity} "
+                f"(committed index patched_tree_sha256 {expected})"
+            )
+        actual = vendored_tree_sha256(old_files)
+        if actual != expected:
+            raise RefreshError(
+                f"the prior archive's {prefix} tree for {identity} has digest {actual}, "
+                f"not the committed index's patched_tree_sha256 {expected}"
+            )
+    return collected
+
+
 def path_dependency_tree_moves(
     repo: Path, index: dict[str, Any], admitted: frozenset[tuple[str, str]]
 ) -> list[tuple[dict[str, Any], str, dict[str, bytes]]]:
@@ -2578,14 +2706,10 @@ def path_dependency_tree_moves(
     A move is carried only by name, and a named tree must actually have moved."""
     moves = []
     seen = set()
-    for row in index.get("path_dependencies", []):
-        if "patched_tree_sha256" not in row:
-            continue
+    for row in tracked_path_dependency_rows(index):
         key = (row["name"], row["version"])
         seen.add(key)
         source = row["source"]
-        if not source.startswith("path+") or not row["source_tree_member"].endswith("/"):
-            raise RefreshError(f"path dependency {row['identity']} has no vendored tree to compare")
         relative = Path(source[len("path+"):])
         if relative.is_absolute() or ".." in relative.parts:
             raise RefreshError(f"unsafe path dependency source: {source}")
@@ -2625,47 +2749,43 @@ def path_dependency_tree_moves(
 
 
 def path_dependency_tree_substitutions(
-    prior_archive_path: Path, moves: list[tuple[dict[str, Any], str, dict[str, bytes]]]
+    prior_archive_path: Path,
+    moves: list[tuple[dict[str, Any], str, dict[str, bytes]]],
+    *,
+    prior_trees: dict[str, dict[str, bytes]] | None = None,
 ) -> tuple[dict[str, bytes], set[str], list[dict[str, Any]]]:
     """Archive substitutions and member removals that make each moved tree the checkout's, and a report row each."""
+    if not moves:
+        return {}, set(), []
+    if prior_trees is None:
+        prior_trees = verify_prior_path_dependency_trees(
+            prior_archive_path, [row for row, _, _ in moves]
+        )
     substitutions: dict[str, bytes] = {}
     removed: set[str] = set()
     report = []
-    with tarfile.open(prior_archive_path, "r:gz") as tar:
-        prior = {m.name: m for m in tar.getmembers()}
-        for row, digest, files in moves:
-            prefix = row["source_tree_member"]
-            old = {
-                name[len(prefix):]: tar.extractfile(member).read()
-                for name, member in prior.items()
-                if name.startswith(prefix) and member.isfile()
-            }
-            if not old:
-                raise RefreshError(f"the prior archive carries no {prefix} tree")
-            if vendored_tree_sha256(old) != row["patched_tree_sha256"]:
+    for row, digest, files in moves:
+        prefix = row["source_tree_member"]
+        old = prior_trees[row["identity"]]
+        for reference in row["notice_references"]:
+            member = reference["source"].get("member")
+            if not member or member not in old or old.get(member) != files.get(member):
                 raise RefreshError(
-                    f"the prior archive's {prefix} tree is not the committed index's "
-                    f"{row['patched_tree_sha256'][:12]}"
+                    f"the moved {prefix} tree changes its licence member {member}; "
+                    "that needs a licence review and regenerated notices, not a tree move"
                 )
-            for reference in row["notice_references"]:
-                member = reference["source"].get("member")
-                if not member or member not in old or old.get(member) != files.get(member):
-                    raise RefreshError(
-                        f"the moved {prefix} tree changes its licence member {member}; "
-                        "that needs a licence review and regenerated notices, not a tree move"
-                    )
-            changed = sorted(r for r in files if old.get(r) != files[r])
-            gone = sorted(set(old) - set(files))
-            substitutions.update({prefix + r: files[r] for r in changed})
-            removed.update(prefix + r for r in gone)
-            report.append({
-                "identity": row["identity"],
-                "from_tree_sha256": row["patched_tree_sha256"],
-                "to_tree_sha256": digest,
-                "substituted_members": [r for r in changed if r in old],
-                "added_members": [r for r in changed if r not in old],
-                "removed_members": gone,
-            })
+        changed = sorted(r for r in files if old.get(r) != files[r])
+        gone = sorted(set(old) - set(files))
+        substitutions.update({prefix + r: files[r] for r in changed})
+        removed.update(prefix + r for r in gone)
+        report.append({
+            "identity": row["identity"],
+            "from_tree_sha256": row["patched_tree_sha256"],
+            "to_tree_sha256": digest,
+            "substituted_members": [r for r in changed if r in old],
+            "added_members": [r for r in changed if r not in old],
+            "removed_members": gone,
+        })
     return substitutions, removed, report
 
 
@@ -2697,7 +2817,7 @@ def refresh(
                 f"canonical licence text admission {name}@{version} is also named for the standard Apache text"
             )
     old = load_index(repo)
-    tree_moves = path_dependency_tree_moves(repo, old, path_tree_admissions)
+    tracked_path_rows = tracked_path_dependency_rows(old)
 
     notices = (repo / NOTICES_RELATIVE_PATH).read_bytes()
     if sha256_bytes(notices) != old["notices_sha256"]:
@@ -2728,9 +2848,13 @@ def refresh(
             "index's cargo_lock_sha256"
         )
 
-    # Proven against the verified prior archive before anything is written.
+    # Verify every tracked path dependency tree in the prior archive before
+    # classifying checkout moves or writing output, so a hand-edited index
+    # cannot silently carry stale archive bytes when the checkout looks unmoved.
+    prior_path_trees = verify_prior_path_dependency_trees(prior_archive_path, tracked_path_rows)
+    tree_moves = path_dependency_tree_moves(repo, old, path_tree_admissions)
     tree_substitutions, tree_removed, tree_report = path_dependency_tree_substitutions(
-        prior_archive_path, tree_moves
+        prior_archive_path, tree_moves, prior_trees=prior_path_trees
     )
 
     old_lock = tomllib.loads(prior_lock_bytes.decode())
