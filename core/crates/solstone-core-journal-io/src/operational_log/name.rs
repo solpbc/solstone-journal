@@ -21,6 +21,9 @@ const PREFIX: &str = "oplog--";
 const PREFIX_BYTES: &[u8] = b"oplog--";
 const MAX_NAME_BYTES: usize = 220;
 const MAX_SLUG_BYTES: usize = 40;
+// A maintenance .log has 138 bytes outside its two ASCII slugs. Leave 43
+// for the slugs so a 51-unit Windows root and 27-unit day path fit in 259.
+const MAX_MAINTENANCE_LOG_SLUG_BYTES: usize = 43;
 const TAG_HEX_LEN: usize = 32;
 const FILE_ID_HEX_LEN: usize = 32;
 const OPENED_FIELD_LEN: usize = 23;
@@ -295,7 +298,15 @@ pub(super) fn oplog_name_from_parts(
     format: OplogFormat,
 ) -> OplogName {
     let (source_slug, source_tag) = slug_and_tag(source_original, "source");
-    let (run_slug, run_tag) = slug_and_tag(run_original, "run");
+    let (mut run_slug, run_tag) = slug_and_tag(run_original, "run");
+    if format == OplogFormat::Log && source_original.starts_with("maintenance:") {
+        // Keep the job's source prefix and the tag of the full run reference.
+        let run_budget = MAX_MAINTENANCE_LOG_SLUG_BYTES - source_slug.len();
+        if run_slug.len() > run_budget {
+            let trimmed_len = run_slug[..run_budget].trim_end_matches('-').len();
+            run_slug.truncate(trimmed_len);
+        }
+    }
     OplogName {
         source: OplogIdentity::new(source_slug, source_tag),
         opened_utc,
@@ -524,6 +535,72 @@ mod tests {
         match classify_oplog_name(OsStr::new(leaf)) {
             OplogNameClassification::Candidate(Err(error)) => error,
             other => panic!("expected candidate err, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn maintenance_text_names_fit_ordinary_windows_roots() {
+        let longest_source = format!("maintenance:{}", "a".repeat(28));
+        let scheduled_ref = "sched:maintenance:faces:backfill:1796569200782";
+        let opened = "20261206T150000.782597Z";
+        let id = "c68d85cabf461a49dbf2e0672c642aea";
+        for (source, reference, expected_run_slug) in [
+            (
+                "maintenance:faces:backfill",
+                scheduled_ref,
+                "sched-maintenance",
+            ),
+            (longest_source.as_str(), scheduled_ref, "sch"),
+            (
+                longest_source.as_str(),
+                "ab:run-with-a-dash-at-the-cut",
+                "ab",
+            ),
+            (longest_source.as_str(), "one", "one"),
+        ] {
+            let name = oplog_name_from_parts(
+                source,
+                reference,
+                opened.to_owned(),
+                id.to_owned(),
+                OplogFormat::Log,
+            );
+            let leaf = format_oplog_name(&name);
+            for root in [
+                r"C:\Users\abcdefghijklmnopqrst\journal",
+                r"C:\Users\abcdefghijklmnopqrst\AppData\Local\journal",
+            ] {
+                let path = format!(r"{root}\chronicle\20261206\health\{leaf}");
+                assert!(path.encode_utf16().count() < 260, "{path}");
+            }
+            let parsed = classify_ok(&leaf);
+            let (source_slug, source_tag) = slug_and_tag(source, "source");
+            assert_eq!(parsed.source().display_slug(), source_slug);
+            assert_eq!(parsed.source().identity_tag(), source_tag);
+            assert_eq!(parsed.run().display_slug(), expected_run_slug);
+            assert_eq!(
+                parsed.run().identity_tag(),
+                slug_and_tag(reference, "run").1
+            );
+            assert_eq!(parsed.opened_utc(), opened);
+            assert_eq!(parsed.file_id(), id);
+        }
+
+        for (source, format) in [
+            ("maintenance-faces-backfill", OplogFormat::Log),
+            ("maintenance:faces:backfill", OplogFormat::Jsonl),
+        ] {
+            let name = oplog_name_from_parts(
+                source,
+                scheduled_ref,
+                opened.to_owned(),
+                id.to_owned(),
+                format,
+            );
+            assert_eq!(
+                name.run().display_slug(),
+                slug_and_tag(scheduled_ref, "run").0
+            );
         }
     }
 

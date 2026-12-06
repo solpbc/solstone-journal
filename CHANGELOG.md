@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- when you copy your journal folder on windows, shorter names for new maintenance logs reduce the chance that a path is too long for your copy tool.
 - security fix: on linux and windows, local speech-to-text now runs through a bundled helper with no local network port, using an owner-only Unix socket on linux and an owner-only authenticated named pipe on windows. before, on linux, local speech-to-text listened on a local port without a key, so another account on the same computer could send audio to transcribe, read back those replies, and check its status; a web page open in your browser could also send audio requests to that port, and in some browsers read back those replies and check its status. your journal keeps no record of who called local speech-to-text, so it can't tell whether this happened. on linux, the speech helper now ships with your journal, so setup downloads only the speech model.
 - photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
 - photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.
