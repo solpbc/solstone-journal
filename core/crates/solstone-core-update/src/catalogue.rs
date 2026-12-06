@@ -240,8 +240,15 @@ impl PlatformCatalogue for StoredCatalogue {
     }
 }
 
+const MAX_POLICY_RACE_RETRIES: usize = 3;
+
 /// Fetch and dual-verify the catalogue for `lane` under both ML-DSA-65
 /// (`solpbc-update-auth/1`) and native Ed25519 minisign.
+///
+/// If a concurrent process advances the persisted policy between Stage-1 trust
+/// commit and Stage-2 offer commit (`policy-stale`), retries from the start up
+/// to [`MAX_POLICY_RACE_RETRIES`] attempts so stale or revoked-leaf offers can
+/// never be committed.
 #[allow(clippy::too_many_arguments)]
 pub fn verified_dual_listing_in(
     locale: &str,
@@ -276,6 +283,35 @@ pub fn verified_dual_listing_in(
         ));
     }
 
+    let mut last_err = None;
+    for _ in 0..MAX_POLICY_RACE_RETRIES {
+        match verified_dual_listing_once(
+            locale, bytes, key, pq_pin, data_dir, now_unix, lane, version,
+        ) {
+            Ok(listing) => return Ok(listing),
+            Err(err) if err.code == "policy-stale" => last_err = Some(err),
+            Err(err) => return Err(err),
+        }
+    }
+    Err(last_err.unwrap_or_else(|| {
+        CatalogueRefusal::new(
+            "policy-stale",
+            "persisted policy changed repeatedly before offer commit",
+        )
+    }))
+}
+
+#[allow(clippy::too_many_arguments)]
+fn verified_dual_listing_once(
+    locale: &str,
+    bytes: &dyn CatalogueBytes,
+    key: &PublicKey,
+    pq_pin: &Root,
+    data_dir: Option<&Path>,
+    now_unix: u64,
+    lane: &str,
+    version: Option<&str>,
+) -> Result<CatalogueListing, CatalogueRefusal> {
     let trust_bytes = fetch_pq(locale, bytes, TRUST_BUNDLE_PATH, MAX_BUNDLE_BYTES as u64)?;
 
     let trusted_root = match data_dir {
@@ -535,6 +571,8 @@ pub fn verified_dual_listing_in(
                     dir,
                     pq_pin,
                     lane,
+                    &policy,
+                    &policy_bytes,
                     &offer_bytes,
                     &offer,
                     adv_commit,
@@ -1388,6 +1426,153 @@ mod tests {
                 .unwrap_err()
                 .code,
             "policy-rollback"
+        );
+    }
+
+    #[test]
+    fn dual_listing_retries_on_concurrent_policy_advance_and_rejects_or_rotates() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        let fx = DualFixture::new();
+        let b2 = fx.bundle(2, true);
+        let (vr2, vp2, vp2_bytes) = verify_bundle_with_policy_bytes(&b2, &fx.pin, NOW).unwrap();
+
+        struct RacingSite<'a> {
+            dir: &'a Path,
+            pin: &'a Root,
+            b2: &'a [u8],
+            vr2: &'a Root,
+            vp2: &'a Policy,
+            vp2_bytes: &'a [u8],
+            first: &'a Served,
+            second: &'a Served,
+            trust_fetches: AtomicUsize,
+            injected: AtomicUsize,
+        }
+        impl CatalogueBytes for RacingSite<'_> {
+            fn get(&self, path: &str, max_bytes: u64) -> std::io::Result<Vec<u8>> {
+                let attempt = if path == TRUST_BUNDLE_PATH {
+                    self.trust_fetches.fetch_add(1, Ordering::SeqCst) + 1
+                } else {
+                    self.trust_fetches.load(Ordering::SeqCst)
+                };
+                if attempt >= 2 {
+                    return self.second.get(path, max_bytes);
+                }
+                let out = self.first.get(path, max_bytes);
+                if path.starts_with("/security/advisories/")
+                    && path.ends_with(".minisig")
+                    && self
+                        .injected
+                        .compare_exchange(0, 1, Ordering::SeqCst, Ordering::SeqCst)
+                        .is_ok()
+                {
+                    // Simulate another process committing gen-2 policy (revoking leaf1)
+                    // after Stage-1 trust commit and all fetches, right before Stage-2 offer commit.
+                    commit_verified_trust(
+                        self.dir,
+                        self.pin,
+                        self.b2,
+                        self.vr2,
+                        self.vp2,
+                        self.vp2_bytes,
+                    )
+                    .unwrap();
+                }
+                out
+            }
+        }
+
+        // Case 1: retry observes gen-2 trust revoking leaf1 alongside stale leaf1 offer -> signer-revoked.
+        let dir_rev = tempfile::tempdir().unwrap();
+        let site_g1 = fx.build_served("release", [2, 0, 101], 1, 7, true, 1, NOW + DAY);
+        let mut site_g2_revoked = fx.build_served("release", [2, 0, 101], 1, 7, true, 1, NOW + DAY);
+        site_g2_revoked
+            .files
+            .insert(TRUST_BUNDLE_PATH.to_owned(), b2.clone());
+        let race_rev = RacingSite {
+            dir: dir_rev.path(),
+            pin: &fx.pin,
+            b2: &b2,
+            vr2: &vr2,
+            vp2: &vp2,
+            vp2_bytes: &vp2_bytes,
+            first: &site_g1,
+            second: &site_g2_revoked,
+            trust_fetches: AtomicUsize::new(0),
+            injected: AtomicUsize::new(0),
+        };
+        let err = verified_dual_listing_in(
+            solstone_core_cli_copy::ENGLISH,
+            &race_rev,
+            &fx.ed.pk,
+            &fx.pin,
+            Some(dir_rev.path()),
+            NOW,
+            "release",
+            None,
+        )
+        .unwrap_err();
+        assert_eq!(err.code, "signer-revoked");
+        assert_eq!(race_rev.trust_fetches.load(Ordering::SeqCst), 2);
+        let st_rev = crate::auth::read_state(dir_rev.path(), &fx.pin)
+            .unwrap()
+            .unwrap();
+        assert_eq!(st_rev.policy_generation, 2);
+        assert!(st_rev.lane_state(PRODUCT_LINUX_TREE, "release").is_none());
+
+        // Case 2: retry observes gen-2 trust + rotated leaf2 offer -> succeeds and commits leaf2!
+        let dir_ok = tempfile::tempdir().unwrap();
+        let mut site_g2_ok = fx.build_served("release", [2, 0, 101], 1, 8, true, 2, NOW + DAY);
+        let old_offer_bytes = site_g2_ok.files.get(&offer_origin_path("release")).unwrap();
+        let (_, vp1, _) = verify_bundle_with_policy_bytes(&fx.bundle_g1, &fx.pin, NOW).unwrap();
+        let mut offer2 =
+            verify_offer(old_offer_bytes, &vp1, PRODUCT_LINUX_TREE, "release", NOW).unwrap();
+        offer2.policy_generation = 2;
+        site_g2_ok
+            .files
+            .insert(TRUST_BUNDLE_PATH.to_owned(), b2.clone());
+        site_g2_ok.files.insert(
+            offer_origin_path("release"),
+            sign_offer(&fx.leaf2, &offer2).unwrap(),
+        );
+        let race_ok = RacingSite {
+            dir: dir_ok.path(),
+            pin: &fx.pin,
+            b2: &b2,
+            vr2: &vr2,
+            vp2: &vp2,
+            vp2_bytes: &vp2_bytes,
+            first: &site_g1,
+            second: &site_g2_ok,
+            trust_fetches: AtomicUsize::new(0),
+            injected: AtomicUsize::new(0),
+        };
+        let listing = verified_dual_listing_in(
+            solstone_core_cli_copy::ENGLISH,
+            &race_ok,
+            &fx.ed.pk,
+            &fx.pin,
+            Some(dir_ok.path()),
+            NOW,
+            "release",
+            None,
+        )
+        .unwrap();
+        assert_eq!(race_ok.trust_fetches.load(Ordering::SeqCst), 2);
+        let pq = listing.pq.unwrap();
+        assert_eq!(pq.policy_generation, 2);
+        assert_eq!(pq.offer_sequence, 8);
+        let st_ok = crate::auth::read_state(dir_ok.path(), &fx.pin)
+            .unwrap()
+            .unwrap();
+        assert_eq!(st_ok.policy_generation, 2);
+        assert_eq!(
+            st_ok
+                .lane_state(PRODUCT_LINUX_TREE, "release")
+                .unwrap()
+                .highest_offer_sequence,
+            8
         );
     }
 

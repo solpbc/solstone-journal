@@ -22,9 +22,10 @@ pub use profile::{
 pub use state::{
     LaneState, PendingInstall, PersistedState, ReleaseFloor, cached_offer_path, cached_trust_path,
     check_floor_forward, check_installed_payload_digest, check_watermarks_for_target,
-    commit_verified_offer, commit_verified_trust, load_trusted_root, measure_installed_payload,
-    parse_coordinate_tuple, parse_semver_tuple, read_state, record_install_completed,
-    record_pending_install, resolve_cached_auth_files, stage_verified_script, write_staged_bytes,
+    commit_verified_advisory, commit_verified_offer, commit_verified_trust, load_trusted_root,
+    measure_installed_payload, parse_coordinate_tuple, parse_semver_tuple, read_state,
+    record_install_completed, record_pending_install, resolve_cached_auth_files,
+    stage_verified_script, write_staged_bytes,
 };
 
 /// Authenticated post-quantum authorization metadata attached to a verified

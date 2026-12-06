@@ -227,6 +227,8 @@ pub fn verify_pq_advisory_from_getter(
     verify_pq_advisory_with_pin(lane, data_dir, &pin, key, now_unix, accepted_sequence, get)
 }
 
+const MAX_ADVISORY_POLICY_RACE_RETRIES: usize = 3;
+
 pub fn verify_pq_advisory_with_pin(
     lane: &str,
     data_dir: Option<&Path>,
@@ -239,6 +241,31 @@ pub fn verify_pq_advisory_with_pin(
     if !matches!(lane, "release" | "staging" | "dev") {
         return Err(("lane-invalid", format!("invalid lane {lane:?}")));
     }
+    let mut last_err = None;
+    for _ in 0..MAX_ADVISORY_POLICY_RACE_RETRIES {
+        match verify_pq_advisory_once(lane, data_dir, pin, key, now_unix, accepted_sequence, get) {
+            Ok(verified) => return Ok(verified),
+            Err(err) if err.0 == "policy-stale" => last_err = Some(err),
+            Err(err) => return Err(err),
+        }
+    }
+    Err(last_err.unwrap_or_else(|| {
+        (
+            "policy-stale",
+            "persisted policy changed repeatedly before advisory commit".to_owned(),
+        )
+    }))
+}
+
+fn verify_pq_advisory_once(
+    lane: &str,
+    data_dir: Option<&Path>,
+    pin: &crate::auth::Root,
+    key: &PublicKey,
+    now_unix: u64,
+    accepted_sequence: Option<u64>,
+    get: &PqAdvisoryGetter<'_>,
+) -> Result<VerifiedPqAdvisory, (&'static str, String)> {
     let trust_bytes = get(
         crate::auth::TRUST_BUNDLE_PATH,
         crate::auth::MAX_BUNDLE_BYTES as u64,
@@ -348,6 +375,20 @@ pub fn verify_pq_advisory_with_pin(
                 advisory.sequence, adv_ref.sequence
             ),
         ));
+    }
+    if let Some(dir) = data_dir {
+        crate::auth::commit_verified_advisory(
+            dir,
+            pin,
+            lane,
+            &policy,
+            &policy_bytes,
+            &offer_bytes,
+            &offer,
+            advisory.sequence,
+            &document,
+        )
+        .map_err(|e| (e.code, e.detail))?;
     }
     let offer_sha256 = crate::auth::hex(&crate::auth::sha256(&offer_bytes));
     Ok(VerifiedPqAdvisory {
@@ -926,5 +967,215 @@ mod tests {
                 .0,
             "signer-revoked"
         );
+    }
+
+    #[test]
+    fn pq_advisory_retries_on_concurrent_policy_advance_and_rejects_or_rotates() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        use crate::auth::profile::{
+            AdvisoryRef, Bundle, Offer, PRODUCT_LINUX_TREE, Policy, PolicySigner, Release, Root,
+            Scope, SigningKey, TYP_POLICY, Target, hex, offer_origin_path, sha256, sign_offer,
+            sign1, verify_bundle_with_policy_bytes,
+        };
+        let keys = KeyPair::generate_unencrypted_keypair().unwrap();
+        let root_sk = SigningKey::from_label("adv-race-root");
+        let leaf1_sk = SigningKey::from_label("adv-race-leaf1");
+        let leaf2_sk = SigningKey::from_label("adv-race-leaf2");
+        let pin = Root::new(1, root_sk.public_key.clone()).unwrap();
+
+        let mk_bundle = |generation: u64, revoke_leaf1: bool| -> Vec<u8> {
+            let mut signers = vec![PolicySigner {
+                kid: leaf2_sk.kid,
+                public_key: leaf2_sk.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: vec![Scope {
+                    product: PRODUCT_LINUX_TREE.to_owned(),
+                    lanes: vec!["release".to_owned()],
+                    arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                }],
+            }];
+            let mut revoked = Vec::new();
+            if revoke_leaf1 {
+                revoked.push(leaf1_sk.kid);
+            } else {
+                signers.push(PolicySigner {
+                    kid: leaf1_sk.kid,
+                    public_key: leaf1_sk.public_key.clone(),
+                    role: "release".to_owned(),
+                    scopes: vec![Scope {
+                        product: PRODUCT_LINUX_TREE.to_owned(),
+                        lanes: vec!["release".to_owned()],
+                        arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                    }],
+                });
+            }
+            signers.sort_by_key(|s| s.kid);
+            let pol = Policy {
+                root_generation: 1,
+                root_kid: root_sk.kid,
+                generation,
+                issued: NOW - 60,
+                expires: NOW + 30 * 86_400,
+                signers,
+                revoked,
+            };
+            Bundle {
+                policy: sign1(&root_sk, TYP_POLICY, &pol.to_payload()).unwrap(),
+                transitions: vec![],
+            }
+            .encode()
+        };
+
+        let doc = document(5, NOW + 10 * 86_400);
+        let sig = sign(&keys, &doc, &trusted_comment(5));
+        let doc_sha = sha256(&doc);
+        let adv_path = format!("security/advisories/{}.json", hex(&doc_sha));
+        let mk_offer = |sk: &SigningKey, pgen: u64, seq: u64| {
+            sign_offer(
+                sk,
+                &Offer {
+                    product: PRODUCT_LINUX_TREE.to_owned(),
+                    lane: "release".to_owned(),
+                    policy_generation: pgen,
+                    sequence: seq,
+                    issued: NOW - 30,
+                    expires: NOW + 7 * 86_400,
+                    release: Release::new([2, 0, 101], 1),
+                    targets: vec![Target {
+                        path: "solstone/release/2.0.101-r1/platform.json".to_owned(),
+                        kind: "catalogue".to_owned(),
+                        arch: "any".to_owned(),
+                        length: 2,
+                        sha256: sha256(b"{}"),
+                    }],
+                    advisories: vec![AdvisoryRef {
+                        path: adv_path.clone(),
+                        sequence: 5,
+                        length: doc.len() as u64,
+                        sha256: doc_sha,
+                    }],
+                },
+            )
+            .unwrap()
+        };
+        let b1 = mk_bundle(1, false);
+        let b2 = mk_bundle(2, true);
+        let (vr2, vp2, vp2_bytes) = verify_bundle_with_policy_bytes(&b2, &pin, NOW).unwrap();
+        let o1 = mk_offer(&leaf1_sk, 1, 10);
+        let o2 = mk_offer(&leaf2_sk, 2, 11);
+        let offer_url = offer_origin_path("release");
+
+        // Case 1: concurrent gen-2 revocation committed mid-fetch; retry rejects revoked leaf1.
+        let dir_rev = tempfile::tempdir().unwrap();
+        let switched_rev = AtomicUsize::new(0);
+        let get_rev = |path: &str, _max: u64| -> Result<Vec<u8>, (&'static str, String)> {
+            if path == crate::auth::TRUST_BUNDLE_PATH {
+                Ok(if switched_rev.load(Ordering::SeqCst) > 0 {
+                    b2.clone()
+                } else {
+                    b1.clone()
+                })
+            } else if path == offer_url {
+                Ok(o1.clone())
+            } else if path == format!("/{adv_path}") {
+                if switched_rev
+                    .compare_exchange(0, 1, Ordering::SeqCst, Ordering::SeqCst)
+                    .is_ok()
+                {
+                    crate::auth::commit_verified_trust(
+                        dir_rev.path(),
+                        &pin,
+                        &b2,
+                        &vr2,
+                        &vp2,
+                        &vp2_bytes,
+                    )
+                    .unwrap();
+                }
+                Ok(doc.clone())
+            } else if path == format!("/{adv_path}.minisig") {
+                Ok(sig.clone())
+            } else {
+                Err(("pq-missing", format!("missing {path}")))
+            }
+        };
+        assert_eq!(
+            verify_pq_advisory_with_pin(
+                "release",
+                Some(dir_rev.path()),
+                &pin,
+                &keys.pk,
+                NOW,
+                None,
+                &get_rev,
+            )
+            .unwrap_err()
+            .0,
+            "signer-revoked"
+        );
+        let st_rev = crate::auth::read_state(dir_rev.path(), &pin)
+            .unwrap()
+            .unwrap();
+        assert_eq!(st_rev.policy_generation, 2);
+        assert!(st_rev.lane_state(PRODUCT_LINUX_TREE, "release").is_none());
+
+        // Case 2: concurrent gen-2 rotation; retry accepts leaf2 offer and commits watermarks.
+        let dir_ok = tempfile::tempdir().unwrap();
+        let switched_ok = AtomicUsize::new(0);
+        let get_ok = |path: &str, _max: u64| -> Result<Vec<u8>, (&'static str, String)> {
+            if path == crate::auth::TRUST_BUNDLE_PATH {
+                Ok(if switched_ok.load(Ordering::SeqCst) > 0 {
+                    b2.clone()
+                } else {
+                    b1.clone()
+                })
+            } else if path == offer_url {
+                Ok(if switched_ok.load(Ordering::SeqCst) > 0 {
+                    o2.clone()
+                } else {
+                    o1.clone()
+                })
+            } else if path == format!("/{adv_path}") {
+                if switched_ok
+                    .compare_exchange(0, 1, Ordering::SeqCst, Ordering::SeqCst)
+                    .is_ok()
+                {
+                    crate::auth::commit_verified_trust(
+                        dir_ok.path(),
+                        &pin,
+                        &b2,
+                        &vr2,
+                        &vp2,
+                        &vp2_bytes,
+                    )
+                    .unwrap();
+                }
+                Ok(doc.clone())
+            } else if path == format!("/{adv_path}.minisig") {
+                Ok(sig.clone())
+            } else {
+                Err(("pq-missing", format!("missing {path}")))
+            }
+        };
+        let verified = verify_pq_advisory_with_pin(
+            "release",
+            Some(dir_ok.path()),
+            &pin,
+            &keys.pk,
+            NOW,
+            None,
+            &get_ok,
+        )
+        .unwrap();
+        assert_eq!(verified.offer_sequence, 11);
+        let st_ok = crate::auth::read_state(dir_ok.path(), &pin)
+            .unwrap()
+            .unwrap();
+        assert_eq!(st_ok.policy_generation, 2);
+        let ls_ok = st_ok.lane_state(PRODUCT_LINUX_TREE, "release").unwrap();
+        assert_eq!(ls_ok.highest_offer_sequence, 11);
+        assert_eq!(ls_ok.highest_advisory_sequence, Some(5));
+        assert!(ls_ok.accepted_release.is_none());
     }
 }

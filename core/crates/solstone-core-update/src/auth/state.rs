@@ -5,7 +5,8 @@
 //!
 //! Layout under `<data_dir>/update-auth/` (`0700` dirs, `0600` files):
 //! - `update-auth.lock`: persistent advisory lock file (never unlinked).
-//! - `state.json`: versioned state written via temp + `sync_all` + rename.
+//! - `state.json`: versioned state written via temp + `sync_all` + rename +
+//!   parent-directory `sync_all`.
 //! - `cache/trust.cbor`: last authenticated trust bundle (always re-verified on load).
 //! - `cache/<product>-<lane>-offer.cose`: last authenticated offer (always re-verified).
 //! - `staging/`: private directory for hash-verified installer scripts.
@@ -259,6 +260,23 @@ fn check_existing_dir_not_symlink(path: &Path) -> R<bool> {
     }
 }
 
+fn sync_dir_path(dir: &Path) -> R<()> {
+    #[cfg(unix)]
+    {
+        File::open(dir)
+            .and_then(|d| d.sync_all())
+            .map_err(|_| Refusal {
+                code: "pq-state-io",
+                detail: format!("cannot sync directory {}", dir.display()),
+            })?;
+    }
+    #[cfg(not(unix))]
+    {
+        let _ = dir;
+    }
+    Ok(())
+}
+
 fn ensure_private_dir(path: &Path) -> R<()> {
     if !check_existing_dir_not_symlink(path)? {
         fs::create_dir_all(path).map_err(|_| Refusal {
@@ -266,6 +284,11 @@ fn ensure_private_dir(path: &Path) -> R<()> {
             detail: format!("cannot create {}", path.display()),
         })?;
         check_existing_dir_not_symlink(path)?;
+        if let Some(parent) = path.parent()
+            && !parent.as_os_str().is_empty()
+        {
+            sync_dir_path(parent)?;
+        }
     }
     set_mode(path, 0o700).map_err(|_| Refusal {
         code: "pq-state-io",
@@ -406,6 +429,7 @@ fn write_private_atomic(dest: &Path, bytes: &[u8]) -> R<()> {
             format!("cannot atomically replace {}", dest.display()),
         );
     }
+    sync_dir_path(parent)?;
     Ok(())
 }
 
@@ -565,23 +589,59 @@ pub fn check_floor_forward(
     Ok(())
 }
 
+fn check_persisted_policy_matches(
+    state: &PersistedState,
+    verified_policy_generation: u64,
+    verified_policy_digest: &str,
+) -> R<()> {
+    if state.policy_generation == 0 || state.policy_sha256.is_empty() {
+        return refuse(
+            "policy-stale",
+            "persisted trust state has no committed policy matching this verification",
+        );
+    }
+    if state.policy_generation != verified_policy_generation {
+        return refuse(
+            "policy-stale",
+            format!(
+                "persisted policy generation {} changed from verifying generation {} before commit",
+                state.policy_generation, verified_policy_generation
+            ),
+        );
+    }
+    if state.policy_sha256 != verified_policy_digest {
+        return refuse(
+            "policy-conflict",
+            "persisted policy digest conflicts with verifying policy at the same generation",
+        );
+    }
+    Ok(())
+}
+
 /// Stage 2 watermark commit: called only AFTER `offer.cose`, `latest`,
 /// `platform.json{,.minisig}`, mandatory advisory, and forward-only checks all succeed.
+/// Verifies under exclusive lock that the persisted policy still matches the
+/// policy that authenticated `offer` (returning `policy-stale` if a concurrent
+/// refresh advanced policy/revocations so callers can retry cleanly).
 /// Advances `accepted_release` without modifying `installed_release`.
 #[allow(clippy::too_many_arguments)]
 pub fn commit_verified_offer(
     data_dir: &Path,
     pin: &Root,
     lane: &str,
+    verified_policy: &Policy,
+    verified_policy_bytes: &[u8],
     offer_bytes: &[u8],
     offer: &Offer,
     advisory: Option<(u64, &[u8])>,
     desktop_version: Option<[u64; 3]>,
 ) -> R<PathBuf> {
+    let policy_digest = hex(&sha256(verified_policy_bytes));
     let offer_digest = hex(&sha256(offer_bytes));
     let adv_pair = advisory.map(|(seq, bytes)| (seq, hex(&sha256(bytes))));
     let cache_path = cached_offer_path(data_dir, &offer.product, lane);
     mutate_state(data_dir, pin, |state| {
+        check_persisted_policy_matches(state, verified_policy.generation, &policy_digest)?;
         let entry = state
             .lanes
             .entry(lane_key(&offer.product, lane))
@@ -684,6 +744,87 @@ pub fn commit_verified_offer(
         });
         if replace_accepted {
             entry.accepted_release = Some(new_floor);
+        }
+        Ok(())
+    })?;
+    Ok(cache_path)
+}
+
+/// Stage 2 advisory watermark commit: verifies under exclusive lock that the
+/// persisted policy still matches the policy that authenticated `offer`
+/// (returning `policy-stale` on concurrent policy advance so callers retry),
+/// enforces monotone offer and advisory watermarks without advancing
+/// `accepted_release` or `installed_release`, and durably caches `offer.cose`.
+#[allow(clippy::too_many_arguments)]
+pub fn commit_verified_advisory(
+    data_dir: &Path,
+    pin: &Root,
+    lane: &str,
+    verified_policy: &Policy,
+    verified_policy_bytes: &[u8],
+    offer_bytes: &[u8],
+    offer: &Offer,
+    advisory_sequence: u64,
+    advisory_bytes: &[u8],
+) -> R<PathBuf> {
+    let policy_digest = hex(&sha256(verified_policy_bytes));
+    let offer_digest = hex(&sha256(offer_bytes));
+    let adv_digest = hex(&sha256(advisory_bytes));
+    let cache_path = cached_offer_path(data_dir, &offer.product, lane);
+    mutate_state(data_dir, pin, |state| {
+        check_persisted_policy_matches(state, verified_policy.generation, &policy_digest)?;
+        let entry = state
+            .lanes
+            .entry(lane_key(&offer.product, lane))
+            .or_default();
+        if offer.sequence < entry.highest_offer_sequence {
+            return refuse(
+                "offer-rollback",
+                "offer sequence is lower than the persisted sequence",
+            );
+        }
+        if offer.sequence == entry.highest_offer_sequence
+            && entry.highest_offer_sequence > 0
+            && entry.highest_offer_sha256 != offer_digest
+        {
+            return refuse(
+                "offer-conflict",
+                "offer bytes differ from the previously accepted offer at the same sequence",
+            );
+        }
+        if let (Some(prev_seq), Some(prev_sha)) = (
+            entry.highest_advisory_sequence,
+            entry.highest_advisory_sha256.as_deref(),
+        ) {
+            match advisory_sequence.cmp(&prev_seq) {
+                Ordering::Less => {
+                    return refuse(
+                        "advisory-rollback",
+                        "advisory sequence is lower than the persisted sequence",
+                    );
+                }
+                Ordering::Equal if adv_digest != prev_sha => {
+                    return refuse(
+                        "advisory-conflict",
+                        "advisory bytes differ from the previously accepted advisory at the same sequence",
+                    );
+                }
+                _ => {}
+            }
+        }
+        let cache_dir = auth_dir(data_dir).join(CACHE_DIR_NAME);
+        ensure_private_dir(&cache_dir)?;
+        write_private_atomic(&cache_path, offer_bytes)?;
+        if offer.sequence > entry.highest_offer_sequence {
+            entry.highest_offer_sequence = offer.sequence;
+            entry.highest_offer_sha256 = offer_digest;
+        }
+        if entry
+            .highest_advisory_sequence
+            .is_none_or(|prev| advisory_sequence > prev)
+        {
+            entry.highest_advisory_sequence = Some(advisory_sequence);
+            entry.highest_advisory_sha256 = Some(adv_digest);
         }
         Ok(())
     })?;
@@ -912,6 +1053,7 @@ pub fn write_staged_bytes(data_dir: &Path, prefix: &str, bytes: &[u8]) -> R<Path
                     return refuse("pq-state-io", "failed writing staged installer script");
                 }
                 let _ = set_mode(&path, 0o600);
+                sync_dir_path(&dir)?;
                 return Ok(path);
             }
             Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists && attempt < 32 => {
@@ -1103,6 +1245,8 @@ mod tests {
             dir.path(),
             &pin,
             "release",
+            &vp,
+            &vp_bytes,
             &o1,
             &vo,
             Some((1, b"adv1")),
@@ -1150,6 +1294,8 @@ mod tests {
             dir.path(),
             &pin,
             "release",
+            &vp,
+            &vp_bytes,
             &o1,
             &vo,
             Some((1, b"adv1")),
@@ -1165,6 +1311,8 @@ mod tests {
                 dir.path(),
                 &pin,
                 "release",
+                &vp,
+                &vp_bytes,
                 &o1_diff,
                 &vo_diff,
                 Some((1, b"adv1")),
@@ -1185,6 +1333,8 @@ mod tests {
                 dir.path(),
                 &pin,
                 "release",
+                &vp,
+                &vp_bytes,
                 &o_adv_diff,
                 &vo_adv_diff,
                 Some((1, b"adv1-tampered")),
@@ -1203,6 +1353,8 @@ mod tests {
                 dir.path(),
                 &pin,
                 "release",
+                &vp,
+                &vp_bytes,
                 &o_low,
                 &vo_low,
                 Some((2, b"adv2")),
@@ -1318,6 +1470,8 @@ mod tests {
             dir.path(),
             &pin,
             "release",
+            &vp2,
+            &vp2_bytes,
             &o2,
             &vo2,
             Some((2, b"adv2")),
@@ -1331,6 +1485,154 @@ mod tests {
             read_state(dir.path(), &pin).unwrap_err().code,
             "pq-state-corrupt"
         );
+    }
+
+    #[test]
+    fn commit_offer_and_advisory_reject_stale_missing_or_conflicting_policy() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = SigningKey::from_label("race-root");
+        let leaf1 = SigningKey::from_label("race-leaf1");
+        let leaf2 = SigningKey::from_label("race-leaf2");
+        let pin = Root::new(1, root.public_key.clone()).unwrap();
+
+        let (b1, o1) = mk_bundle_and_offer(&root, &leaf1, 1, 10, [2, 0, 101], 1, 1, b"adv1");
+        let (vr1, vp1, vp1_bytes) = verify_bundle_with_policy_bytes(&b1, &pin, 1100).unwrap();
+        let vo1 = verify_offer(&o1, &vp1, PRODUCT_LINUX_TREE, "release", 1100).unwrap();
+
+        // Empty state (no committed policy) refuses with policy-stale.
+        assert_eq!(
+            commit_verified_offer(
+                dir.path(),
+                &pin,
+                "release",
+                &vp1,
+                &vp1_bytes,
+                &o1,
+                &vo1,
+                Some((1, b"adv1")),
+                Some([2, 0, 64]),
+            )
+            .unwrap_err()
+            .code,
+            "policy-stale"
+        );
+        assert_eq!(
+            commit_verified_advisory(
+                dir.path(),
+                &pin,
+                "release",
+                &vp1,
+                &vp1_bytes,
+                &o1,
+                &vo1,
+                1,
+                b"adv1",
+            )
+            .unwrap_err()
+            .code,
+            "policy-stale"
+        );
+        assert!(!cached_offer_path(dir.path(), PRODUCT_LINUX_TREE, "release").exists());
+
+        // Commit gen-1 policy; conflicting same-gen policy digest refuses with policy-conflict.
+        commit_verified_trust(dir.path(), &pin, &b1, &vr1, &vp1, &vp1_bytes).unwrap();
+        assert_eq!(
+            commit_verified_offer(
+                dir.path(),
+                &pin,
+                "release",
+                &vp1,
+                b"different-policy-bytes",
+                &o1,
+                &vo1,
+                Some((1, b"adv1")),
+                Some([2, 0, 64]),
+            )
+            .unwrap_err()
+            .code,
+            "policy-conflict"
+        );
+        assert_eq!(
+            commit_verified_advisory(
+                dir.path(),
+                &pin,
+                "release",
+                &vp1,
+                b"different-policy-bytes",
+                &o1,
+                &vo1,
+                1,
+                b"adv1",
+            )
+            .unwrap_err()
+            .code,
+            "policy-conflict"
+        );
+
+        // Concurrent refresh commits gen-2 policy revoking leaf1 before Stage-2 commit.
+        let pol2 = Policy {
+            root_generation: 1,
+            root_kid: root.kid,
+            generation: 2,
+            issued: 1050,
+            expires: 1050 + 30 * DAY,
+            signers: vec![PolicySigner {
+                kid: leaf2.kid,
+                public_key: leaf2.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: vec![Scope {
+                    product: PRODUCT_LINUX_TREE.to_owned(),
+                    lanes: vec!["release".to_owned()],
+                    arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                }],
+            }],
+            revoked: vec![leaf1.kid],
+        };
+        let b2 = Bundle {
+            policy: sign1(&root, TYP_POLICY, &pol2.to_payload()).unwrap(),
+            transitions: vec![],
+        }
+        .encode();
+        let (vr2, vp2, vp2_bytes) = verify_bundle_with_policy_bytes(&b2, &pin, 1100).unwrap();
+        commit_verified_trust(dir.path(), &pin, &b2, &vr2, &vp2, &vp2_bytes).unwrap();
+
+        // Both Stage-2 commits citing gen-1 policy fail closed without writing offer or watermarks.
+        assert_eq!(
+            commit_verified_offer(
+                dir.path(),
+                &pin,
+                "release",
+                &vp1,
+                &vp1_bytes,
+                &o1,
+                &vo1,
+                Some((1, b"adv1")),
+                Some([2, 0, 64]),
+            )
+            .unwrap_err()
+            .code,
+            "policy-stale"
+        );
+        assert_eq!(
+            commit_verified_advisory(
+                dir.path(),
+                &pin,
+                "release",
+                &vp1,
+                &vp1_bytes,
+                &o1,
+                &vo1,
+                1,
+                b"adv1",
+            )
+            .unwrap_err()
+            .code,
+            "policy-stale"
+        );
+        let st = read_state(dir.path(), &pin).unwrap().unwrap();
+        assert_eq!(st.policy_generation, 2);
+        assert!(st.lane_state(PRODUCT_LINUX_TREE, "release").is_none());
+        assert!(!cached_offer_path(dir.path(), PRODUCT_LINUX_TREE, "release").exists());
     }
 
     #[cfg(unix)]
