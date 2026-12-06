@@ -34,6 +34,12 @@ JavaScript uses `//` for the same two lines.
   [environment.md](environment.md).
 - **Small focused commits.** Run git from the repo root, not `git -C`.
 
+## Local IPC
+
+Use a channel inside one process and an owner-checked Unix socket or Windows named pipe between processes.
+Use loopback TCP when a browser or external protocol needs it. Prefer an OS-assigned port.
+The `local_ipc` repository contract checks direct TCP binds, `convey.port` paths, and Unix socket path limits.
+
 ## Dependencies
 
 Workspace crates inherit from `core/Cargo.toml`. Do not add a Python

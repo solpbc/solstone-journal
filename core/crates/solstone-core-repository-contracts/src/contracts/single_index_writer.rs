@@ -44,7 +44,7 @@ fn without_test(meta: &syn::Meta) -> Option<bool> {
     }
 }
 
-fn test_only(attrs: &[syn::Attribute]) -> bool {
+pub(crate) fn test_only(attrs: &[syn::Attribute]) -> bool {
     attrs.iter().any(|attr| {
         if let syn::Meta::List(list) = &attr.meta
             && list.path.is_ident("cfg")

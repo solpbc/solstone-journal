@@ -163,15 +163,6 @@ fn mcp_endpoint_gate_is_single_pure_default_off_config_surface() {
     let capability_function = ["fn mcp_", "endpoint_capability"].concat();
     assert_eq!(count_occurrences(&sources, &capability_function), 1);
 
-    let port_literal = ["76", "58"].concat();
-    let port_assignment = format!("= {port_literal};");
-    assert_eq!(count_occurrences(&sources, &port_assignment), 1);
-    assert!(
-        fs::read_to_string(&expected_module)
-            .expect("MCP endpoint module reads")
-            .contains(&port_literal)
-    );
-
     let config_lib = root.join("core/crates/solstone-core-journal-config/src/lib.rs");
     assert_eq!(
         fs::read_to_string(config_lib)

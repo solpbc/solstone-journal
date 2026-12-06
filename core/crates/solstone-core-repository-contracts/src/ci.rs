@@ -2188,3 +2188,7 @@ features = ["full-tests"]
         assert_eq!(write_coverage_report_to_path(None, &[]), Ok(()));
     }
 }
+
+#[cfg(all(test, feature = "full-tests"))]
+#[path = "contracts/local_ipc.rs"]
+mod local_ipc;
