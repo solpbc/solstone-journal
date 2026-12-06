@@ -23,6 +23,7 @@
     const SHELL_BADGES_URL = '/api/shell/badges';
     const SYSTEM_RESTART_URL = '/api/system/restart';
     const SETUP_ACTION_URL = '/init/api/action';
+    const LANGUAGE_NOTE_URL = '/app/home/api/language-note';
     const ORIGINALS_PAGE = '/app/home/originals/';
     // The page's sections in the order they stand. A live refresh that brings a
     // section back inserts it after whichever of these is already there.
@@ -57,6 +58,8 @@
     let root = null;
     let surface = null;
     let lastPulse = null;
+    let languageNoteTag = null;
+    let languageNoteDismissed = false;
     let lastBackupIssue = null;
     let backupObservedAt = null;
     let shellBadges = isPlainObject(window.solShellBadges) ? window.solShellBadges : null;
@@ -456,6 +459,7 @@
       pulseObservedAt = Date.now();
       observeBackup(data);
       observeOriginalsTotal(data);
+      renderLanguageNote(data);
       briefingData = normalizeBriefingFromPulse(data);
       const welcome = data.home_state === 'welcome';
       paintedSide = welcome ? null : (dayHasMaterial(data) ? 'today' : 'yesterday');
@@ -2570,6 +2574,7 @@
           pulseObservedAt = Date.now();
           observeBackup(data);
           observeOriginalsTotal(data);
+          renderLanguageNote(data);
           renderPair(data);
           renderVitals(data);
           clearPulseRefreshError('pulse-vitals');
@@ -2615,6 +2620,7 @@
           pulseObservedAt = Date.now();
           observeBackup(data);
           observeOriginalsTotal(data);
+          renderLanguageNote(data);
           renderVitals(data);
           renderPair(data);
           clearPulseRefreshError('pulse-vitals');
@@ -2714,6 +2720,11 @@
       if (restartBtn) {
         event.preventDefault();
         handleSecurityRestart(restartBtn);
+        return;
+      }
+      if (closest(target, '[data-language-note-dismiss]')) {
+        event.preventDefault();
+        dismissLanguageNote();
         return;
       }
     }
@@ -2952,6 +2963,43 @@
           ? window.JournalI18n.render('journal.window.home.security.device', [['device', flag.device], ['version', fixedIn]])
           : window.JournalI18n.render('journal.window.home.security.unnamed.device', [['version', fixedIn]]);
       return '<p>' + esc(text) + link + '</p>';
+    }
+
+    // A one-time note for a journal whose language, or whose viewer's
+    // interface language, transcription can't read yet. The pulse names the
+    // language in its own script. Dismissing it is once per journal; a save
+    // that fails leaves it for the next visit.
+    function renderLanguageNote(data) {
+      const host = document.getElementById?.('language-note');
+      if (!host) return;
+      const note = isPlainObject(data?.language_note) ? data.language_note : null;
+      const tag = typeof note?.tag === 'string' ? note.tag : null;
+      const name = typeof note?.name === 'string' ? note.name : '';
+      if (!tag || !name || languageNoteDismissed) {
+        host.hidden = true;
+        host.innerHTML = '';
+        languageNoteTag = null;
+        return;
+      }
+      if (tag === languageNoteTag && !host.hidden) return;
+      languageNoteTag = tag;
+      const args = [['language', name]];
+      host.innerHTML = '<h2 id="language-note-heading">'
+        + window.JournalI18n.renderHtml('journal.window.home.languages.unsupported.heading', args) + '</h2>'
+        + '<p>' + window.JournalI18n.renderHtml('journal.window.home.languages.unsupported.body', args) + '</p>'
+        + '<p>' + window.JournalI18n.renderHtml('journal.window.home.languages.unsupported.tell') + '</p>'
+        + '<button type="button" class="language-note-dismiss" data-language-note-dismiss>'
+        + window.JournalI18n.renderHtml('journal.window.health.visible.text.dismiss') + '</button>';
+      host.hidden = false;
+    }
+
+    function dismissLanguageNote() {
+      languageNoteDismissed = true;
+      renderLanguageNote(null);
+      if (typeof ctx.read !== 'function') return;
+      ctx.read(LANGUAGE_NOTE_URL, { method: 'PUT', noAuthRedirect: true }).catch(function (error) {
+        logError(error, 'home: language note dismissal was not saved');
+      });
     }
 
     function renderSecurity(status) {

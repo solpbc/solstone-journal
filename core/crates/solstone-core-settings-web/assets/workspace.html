@@ -3205,6 +3205,14 @@ button:focus:not(:focus-visible) {
     <section class="settings-section" id="section-transcription" role="tabpanel" aria-labelledby="tab-transcription">
       <h2>{{journal.window.settings.section.heading.transcription}}</h2>
       <p class="settings-section-desc">{{journal.window.settings.visible.text.speech.to.text.backend.and.processing}}</p>
+      <div class="settings-languages" id="transcribeLanguages">
+        <p class="form-help">{{journal.window.settings.transcribe.languages.body}}</p>
+        <p class="form-help">{{journal.window.settings.transcribe.languages.tell}}</p>
+        <details class="settings-field-note" id="transcribeLanguagesList">
+          <summary>{{journal.window.settings.transcribe.languages.detail.summary}}</summary>
+          <p>{{journal.window.settings.transcribe.languages.detail.list}}</p>
+        </details>
+      </div>
       <div id="transcriptionLoadState" class="settings-load-state" aria-live="polite">{{journal.window.settings.visible.text.loading.settings}}</div>
 
       <form class="settings-form" onsubmit="return false;">

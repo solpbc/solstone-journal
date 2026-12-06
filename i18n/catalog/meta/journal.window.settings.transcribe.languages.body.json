@@ -1,0 +1,16 @@
+{
+  "description": "Standing line under the transcription heading in the journal's settings.",
+  "context": "Journal window, settings, transcription. Applies to every transcription backend: local and confidential processing use the same speech model. Warm and factual: what works, that more is being worked on (no date), and an honest limit. \"24 other European languages\" is a count, not a list: keep the number.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bb85131870c376e727040151c6d32d0a42d0db9de05674b32efed6b6e85b6dad",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

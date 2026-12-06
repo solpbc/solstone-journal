@@ -1,0 +1,21 @@
+{
+  "description": "Heading of a one-time welcome-style note on the today view.",
+  "context": "Journal window, today view. Shown once per journal when its language, or the interface language, is Chinese (Simplified), Hindi, Thai, Telugu or Burmese. language is that language's own name, written in its own script (ไทย, हिन्दी, తెలుగు, မြန်မာ, 中文). \"new in\" means now available in this language, not a country or a people. Keep solstone lowercase. Warm and plain, not a warning.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e578676eff7562474076d56b260814939b10efabef34244f53dab4580479d4ee",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

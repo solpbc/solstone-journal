@@ -1,0 +1,16 @@
+{
+  "description": "The languages transcription works in, inside the collapsed detail.",
+  "context": "Journal window, settings, transcription. The 25 languages the speech model is built for, in English alphabetical order. Translate each language name and sort the list by this language's own collation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c416d72c8d92f448486e8b2dcc916a66c04a18f7c58a2899633c64b555597a3a",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

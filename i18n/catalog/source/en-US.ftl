@@ -18078,6 +18078,14 @@ journal.window.settings.transcribe.runtime.unsupported = unsupported
 
 journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $slot2 }
 
+journal.window.settings.transcribe.languages.body = transcription works in English and 24 other European languages. we're working on full support for more, including Chinese, Hindi, Thai, Telugu and Burmese. until then, transcripts of speech in other languages won't be readable.
+
+journal.window.settings.transcribe.languages.tell = tell us how transcription works for your language, good or bad, with "make a report" in support.
+
+journal.window.settings.transcribe.languages.detail.summary = which languages
+
+journal.window.settings.transcribe.languages.detail.list = Bulgarian, Croatian, Czech, Danish, Dutch, English, Estonian, Finnish, French, German, Greek, Hungarian, Italian, Latvian, Lithuanian, Maltese, Polish, Portuguese, Romanian, Russian, Slovak, Slovenian, Spanish, Swedish and Ukrainian.
+
 journal.window.settings.trash.copy.empty.the.trash.is.empty = the trash is empty.
 
 journal.window.settings.trash.copy.loading.loading = loading…
@@ -25280,6 +25288,12 @@ journal.window.home.action.all.of.yesterdays.activities = all activities from ye
 journal.window.home.action.open.experiences = open experiences
 
 journal.window.home.today.experiences.note = experiences from today are grouped after the day wraps up.
+
+journal.window.home.languages.unsupported.heading = solstone is new in { $language }
+
+journal.window.home.languages.unsupported.body = we care about { $language }, and we're working on supporting it fully. the journal is in { $language } now. turning { $language } speech into text isn't ready yet, so transcripts of it won't be readable.
+
+journal.window.home.languages.unsupported.tell = we'd like to hear what's working for you and what isn't. tell us any time with "make a report" in support.
 
 journal.window.home.week.day.activities.summary = { $quantity ->
         [one] activities on this day (1)

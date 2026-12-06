@@ -1,0 +1,21 @@
+{
+  "description": "Body of the one-time language note on the today view.",
+  "context": "Journal window, today view. Says we care about this language and are working on full support (no date), that the interface is translated, and, honestly, that speech in this language isn't transcribed readably yet. language is the language's own name in its own script. Keep the warmth, and keep \"won't be readable\" as plain as the English: don't soften it to \"may not be accurate\", and don't turn it into an apology or an error.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "language",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e63b52e87bb47867e9869277ee98c1eeca26593dba0fa204d6de783640144565",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

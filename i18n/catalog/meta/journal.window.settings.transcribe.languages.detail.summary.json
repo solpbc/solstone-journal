@@ -1,0 +1,16 @@
+{
+  "description": "Label of a collapsed detail under the transcription languages line.",
+  "context": "Journal window, settings, transcription. Opens the list of languages transcription works in.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "14d136e20e6775a9dad22362370bfe243d744a10abc848a25e37a5863f570ca9",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

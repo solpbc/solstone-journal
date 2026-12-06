@@ -20,6 +20,7 @@ use solstone_core_home::first_minutes::SetupProgressReader;
 
 mod assets;
 mod clock;
+mod language_note;
 mod removals;
 mod week;
 
@@ -90,6 +91,7 @@ pub fn routes(journal_root: PathBuf, clock: Clock, is_moment: fn(&str) -> bool) 
                 },
             ),
         )
+        .route("/app/home/api/language-note", axum::routing::put(language_note::dismiss))
         .route("/app/home/api/removals", get(removals::list))
         .route("/app/home/api/approve", post(removals::approve))
         .route(
@@ -184,6 +186,7 @@ async fn pulse(
     spawn_blocking_response(OwnerReadRole::HomePulse, move || {
         let originals_total = removals::originals_total(&journal_root);
         let facets = home_facet_marks(&journal_root);
+        let language_note = language_note::pulse_value(&journal_root, locale);
         let context = HomeContext::new(journal_root, now).with_locale(locale);
         let account_time = requested_account_time(&context, query.as_deref());
         let mut payload = match search {
@@ -196,6 +199,7 @@ async fn pulse(
         };
         payload["originals_total"] = originals_total;
         payload["facets"] = facets;
+        payload["language_note"] = language_note;
         if let Some(deps) = backup {
             payload["backup"] = solstone_core_backup_web::home_backup_observation(&deps);
         }
@@ -484,6 +488,32 @@ mod tests {
         assert_eq!(response.1, "application/json");
         let body: Value = serde_json::from_slice(&response.3).expect("JSON");
         assert_eq!(body, json!({"window_open": false}));
+    }
+
+    #[tokio::test]
+    async fn dismissing_the_language_note_is_saved_once_for_the_journal() {
+        let established = established_root();
+        let router = shell_router(established.path());
+        let pulse = get(router.clone(), "/app/home/api/pulse").await;
+        let body: Value = serde_json::from_slice(&pulse.3).expect("JSON");
+        assert_eq!(body["language_note"], Value::Null);
+        for _ in 0..2 {
+            let response = router
+                .clone()
+                .oneshot(
+                    Request::put("/app/home/api/language-note")
+                        .body(Body::empty())
+                        .expect("request"),
+                )
+                .await
+                .expect("response");
+            assert_eq!(response.status(), StatusCode::OK);
+        }
+        let stored: Value = serde_json::from_slice(
+            &fs::read(established.path().join("config/journal.json")).expect("config"),
+        )
+        .expect("config JSON");
+        assert_eq!(stored["convey"]["language_note_seen"], json!(true));
     }
 
     #[tokio::test]
@@ -949,6 +979,7 @@ mod tests {
             "welcome_framing",
             "originals_total",
             "facets",
+            "language_note",
         ]
         .into_iter()
         .map(str::to_owned)

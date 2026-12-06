@@ -1,0 +1,16 @@
+{
+  "description": "Last line of the one-time language note on the today view.",
+  "context": "Journal window, today view. Invites feedback both ways, good and bad. \"make a report\" is the existing button on the journal's support view: the quoted label must match that button's translation exactly.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "511bcd041cfcfc2f48d46d14b7b7dadb22f8ccdc6121d4a246a17ce3d16a932c",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

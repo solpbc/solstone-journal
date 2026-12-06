@@ -1,0 +1,16 @@
+{
+  "description": "Invitation under the transcription languages line in the journal's settings.",
+  "context": "Journal window, settings, transcription. Points at the existing \"make a report\" button on the journal's support view: the quoted label must match that button's translation exactly.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9ce2c584c7f8ec16c9b2e4c48843d11b162878990222c7f76df10cec1776fbcf",
+  "max_length": 130,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
