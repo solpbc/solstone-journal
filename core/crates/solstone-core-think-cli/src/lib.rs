@@ -6342,6 +6342,59 @@ mod tests {
     }
 
     #[test]
+    fn a_segment_talent_waits_for_the_talent_whose_output_it_loads() {
+        // Speaker attribution reads screen's output; it must not share screen's batch.
+        let journal = tempdir().unwrap();
+        let roots = tempdir().unwrap();
+        let (talent_root, apps_root) = talent_roots(
+            roots.path(),
+            &[
+                (
+                    "sense",
+                    "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"segment\",\"priority\":1,\"output\":\"json\"\n}",
+                ),
+                (
+                    "screen",
+                    "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"segment\",\"priority\":2,\"output\":\"md\"\n}",
+                ),
+                (
+                    "speaker_attribution",
+                    "{\n\"type\":\"generate\",\"max_output_tokens\":1024,\"schedule\":\"segment\",\"priority\":2,\"output\":\"md\",\"load\":{\"talents\":{\"screen\":true}}\n}",
+                ),
+            ],
+        );
+        let (context, recorder) = recorder_context(journal.path(), "20260813", 9);
+        let context = context.with_talent_roots(talent_root, apps_root);
+        let dir = segment_dir(journal.path(), "20260813", "090000_300");
+        fs::write(dir.join("audio.npz"), []).unwrap();
+        write_sense_output(
+            &context,
+            "090000_300",
+            serde_json::json!({"density":"active","content_type":"work","recommend":{"screen_record":true}}),
+        );
+        run_segment(&context, journal.path(), "090000_300", false, false);
+        let requests = recorder.requests.lock().unwrap();
+        let id_of = |name: &str| {
+            let index = requests
+                .iter()
+                .position(|request| request.name == name)
+                .unwrap_or_else(|| panic!("{name} was not dispatched"));
+            format!("use-{}", index + 1)
+        };
+        let (screen, attribution) = (id_of("screen"), id_of("speaker_attribution"));
+        let waits = recorder.waits.lock().unwrap();
+        let batch_of = |id: &str| {
+            waits
+                .iter()
+                .position(|batch| batch.iter().any(|use_id| use_id == id))
+        };
+        assert!(
+            batch_of(&screen).unwrap() < batch_of(&attribution).unwrap(),
+            "screen must finish before speaker attribution starts: {waits:?}"
+        );
+    }
+
+    #[test]
     fn segment_recommendation_and_floor_cap_guards_keep_their_outcomes_distinct() {
         // Source-derived, not measured: thinking.py:1824-1838 caps floor
         // talents, while 1905-1930 requires audio embeddings for speakers.

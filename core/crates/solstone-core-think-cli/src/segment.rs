@@ -660,6 +660,26 @@ fn think(
     ));
     let mut pending = Vec::new();
     for config in agents.drain(..) {
+        // A talent that loads another talent's output waits for it to finish.
+        if pending
+            .iter()
+            .any(|item: &PendingUse| loads_talent_output(config, &item.name))
+        {
+            drain_selected(
+                context,
+                &runtime,
+                &mut pending,
+                timeout,
+                &mut total,
+                &by_name,
+                segment,
+                refresh,
+                stream,
+                live,
+                skip_talents,
+                log,
+            );
+        }
         match dispatch_agent(
             context,
             &runtime,
@@ -6330,6 +6350,17 @@ fn complete(
     );
     log.log("completed", context.now_ms, fields.clone());
     let _ = helpers::emit(&context.journal, context.now_ms, "completed", fields);
+}
+
+/// Whether `config` reads `talent`'s output, as its `load.talents` declares.
+fn loads_talent_output(config: &TalentConfig, talent: &str) -> bool {
+    config
+        .metadata
+        .get("load")
+        .and_then(|load| load.get("talents"))
+        .and_then(Value::as_object)
+        .and_then(|talents| talents.get(talent))
+        .is_some_and(python_truthy)
 }
 
 fn python_truthy(value: &Value) -> bool {
