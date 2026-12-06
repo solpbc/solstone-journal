@@ -497,6 +497,8 @@ pub fn resolve_and_verify_assets(
 ) -> Result<(PathBuf, Option<PathBuf>), PinError> {
     #[cfg(windows)]
     {
+        // Windows admits one library from the install manifest; placement is not a path input.
+        let _ = backend;
         solstone_core_win_dll_load::restrict_default_dll_directories().map_err(|error| {
             PinError::ManifestRejected {
                 detail: format!("could not restrict default DLL search directories: {error}"),
@@ -881,7 +883,9 @@ pub mod watchdog {
 pub mod server {
     use std::io;
     use std::path::PathBuf;
-    use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    use std::sync::atomic::AtomicU64;
+    use std::sync::atomic::{AtomicBool, Ordering};
     use std::sync::{Arc, RwLock, mpsc};
     use std::time::{Duration, Instant};
 
