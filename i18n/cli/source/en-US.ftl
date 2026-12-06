@@ -284,7 +284,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = configured back
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = install the system { $openmp } runtime that provides { $runtime_file }, then rerun { $doctor_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } artifacts are not installed — fetch them with: { $provider_command }
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } is not ready: download the speech model with { $provider_command }, or reinstall the journal if the bundled helper is missing
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name } binary cannot start
 
@@ -292,17 +292,17 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name 
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } is only supported on linux and windows
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } ready (binaries + model installed, server reachable)
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } ready (bundled helper present, model installed, helper reachable)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } ready (server + model match the signed package, server reachable)
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } ready (helper and model match the signed package, helper reachable)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.start = { $server } is not reachable — start the journal service: { $start_command }
+journal.cli.doctor.parakeet.helper.start = the { $parakeet } helper is not reachable; start your journal: { $start_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = { $server } not reachable: { $error }
+journal.cli.doctor.parakeet.helper.unreachable = { $parakeet } helper not reachable: { $error }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = { $server } not reachable: your journal is running, but not { $server }
+journal.cli.doctor.parakeet.helper.missing = { $parakeet } helper not reachable: your journal is running, but the helper is not
 
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } not reachable: your journal isn't running
+journal.cli.doctor.parakeet.helper.offline = { $parakeet } helper not reachable: your journal isn't running
 
 journal.cli.doctor.path.repair = fix ownership/permissions of { $path }
 
@@ -541,12 +541,12 @@ journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
    *[other] resolve the macOS supervisor conflict first: remove foreign launchers targeting { $app_path }: { $commands }; then rerun { $doctor_command }
 }
 
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-    [absent] { $server } not reachable: nothing is listening
-    [unknown] { $server } not reachable: can't tell whether anything is listening
-    [runtime] { $server } not reachable: nothing answered
-    [timeout] { $server } not reachable: took too long to answer
-   *[transport] { $server } not reachable: the connection dropped
+journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
+    [absent] { $parakeet } helper not reachable: nothing is listening
+    [unknown] { $parakeet } helper not reachable: can't tell whether anything is listening
+    [runtime] { $parakeet } helper not reachable: nothing answered
+    [timeout] { $parakeet } helper not reachable: took too long to answer
+   *[transport] { $parakeet } helper not reachable: the connection dropped
 }
 
 journal.cli.doctor.sense.dispatch.capped.reason = at least 99 Sense dispatch errors since the last successful handler sync; latest reason: { $reason }
@@ -931,9 +931,9 @@ journal.cli.doctor.devices.more = { $devices }{ $separator }+{ $extra } more
 
 journal.cli.doctor.executable.directory = could not determine executable directory: { $path }
 
-journal.cli.doctor.parakeet.phase = { $server } not reachable: your journal reports its state as { $phase }
+journal.cli.doctor.parakeet.helper.phase = { $parakeet } helper not reachable: your journal reports its state as { $phase }
 
-journal.cli.doctor.parakeet.phase.checking = { $server } not reachable: your journal reports its state as checking
+journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet } helper not reachable: your journal reports its state as checking
 
 journal.cli.doctor.parakeet.reinstall = reinstall the journal
 
@@ -4028,31 +4028,13 @@ journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = device must be
 
 journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: { $detail }
 
-journal.cli.transcribe.error.cpp.http.status = { $code_http } { $status }
-
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } is only supported on linux and windows
 
-journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this.process = { $code_parakeet } server credentials are unavailable in this process.
-
-journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } server is not ready yet.
+journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } helper is not ready yet.
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = response has text but no word timings
 
-journal.cli.transcribe.error.cpp.response.json.was.invalid.error = response { $code_json } was invalid: { $error }
-
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = response { $code_json } was not an object
-
-journal.cli.transcribe.error.cpp.response.missing.top.level.words = response missing top-level { $code_words }
-
-journal.cli.transcribe.error.cpp.tls.is.required = { $code_tls } is required
-
-journal.cli.transcribe.error.cpp.transcription.request.timed.out = transcription request timed out
-
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = word timing contains invalid numeric value
-
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = word timing item must be an object
-
-journal.cli.transcribe.error.cpp.word.timing.missing.key.key = word timing missing key: { $key }
 
 journal.cli.transcribe.error.cpp.word.timing.text.was.blank = word timing text was blank
 
@@ -12607,13 +12589,13 @@ journal.cli.install.fit.header = { $artifact } fit check: { $overall }
 
 journal.cli.install.fit.row = [{ $severity }] { $name }: { $detail }
 
-journal.cli.install.fit.artifact.parakeet = parakeet.cpp artifacts
+journal.cli.install.fit.artifact.parakeet = parakeet.cpp speech model
 
 journal.cli.install.fit.artifact.rfdetr = rf-detr.cpp artifacts
 
 journal.cli.install.fit.artifact.local = local provider artifacts
 
-journal.cli.install.fit.platform.parakeet.ok = pinned parakeet.cpp artifacts are available for { $key }
+journal.cli.install.fit.platform.parakeet.ok = pinned parakeet.cpp speech model is available for { $key }
 
 journal.cli.install.fit.platform.rfdetr.windows.ok = signed rf-detr.cpp package payload is supported for { $os }/{ $arch }
 
@@ -12674,10 +12656,6 @@ journal.cli.install.fit.disk.requirement.downloads = known downloads
 journal.cli.install.fit.disk.requirement.bundled = bundled asset installation
 
 journal.cli.install.fit.disk.item.parakeet.model = parakeet GGUF model
-
-journal.cli.install.fit.disk.item.parakeet.cpu = parakeet CPU server tarball
-
-journal.cli.install.fit.disk.item.parakeet.vulkan = parakeet Vulkan server tarball
 
 journal.cli.install.fit.disk.item.rfdetr.model = rf-detr GGUF model
 

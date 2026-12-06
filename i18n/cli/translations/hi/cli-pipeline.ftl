@@ -2621,31 +2621,13 @@ journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = डिवा�
 
 journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: { $detail }
 
-journal.cli.transcribe.error.cpp.http.status = { $code_http } { $status }
-
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } सिर्फ़ Linux और Windows पर समर्थित है
-
-journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this.process = { $code_parakeet } सर्वर के क्रेडेंशियल इस प्रोसेस में उपलब्ध नहीं हैं।
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } सर्वर अभी तैयार नहीं है।
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = जवाब में टेक्स्ट है, लेकिन शब्दों के समय नहीं हैं
 
-journal.cli.transcribe.error.cpp.response.json.was.invalid.error = जवाब का { $code_json } अमान्य था: { $error }
-
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = जवाब का { $code_json } ऑब्जेक्ट नहीं था
-
-journal.cli.transcribe.error.cpp.response.missing.top.level.words = जवाब में सबसे ऊपर का { $code_words } मौजूद नहीं है
-
-journal.cli.transcribe.error.cpp.tls.is.required = { $code_tls } ज़रूरी है
-
-journal.cli.transcribe.error.cpp.transcription.request.timed.out = बोली को टेक्स्ट में बदलने के अनुरोध की समय सीमा पार हुई
-
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = शब्द के समय में अमान्य संख्या है
-
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = शब्द के समय की प्रविष्टि ऑब्जेक्ट होनी चाहिए
-
-journal.cli.transcribe.error.cpp.word.timing.missing.key.key = शब्द के समय में यह कुंजी मौजूद नहीं है: { $key }
 
 journal.cli.transcribe.error.cpp.word.timing.text.was.blank = शब्द के समय का टेक्स्ट खाली था
 

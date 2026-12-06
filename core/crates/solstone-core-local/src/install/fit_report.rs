@@ -1215,7 +1215,7 @@ mod tests {
         assert_eq!(report.overall(), FitSeverity::Blocked);
         assert_eq!(
             render_fit_report(&report),
-            "parakeet.cpp artifacts fit check: blocked\n[ok] platform: pinned parakeet.cpp artifacts are available for aarch64-unknown-linux-gnu\n[blocked] disk: insufficient disk space for known downloads (need 0.9 GB, have 0 GB free): parakeet GGUF model"
+            "parakeet.cpp speech model fit check: blocked\n[ok] platform: pinned parakeet.cpp speech model is available for aarch64-unknown-linux-gnu\n[blocked] disk: insufficient disk space for known downloads (need 0.9 GB, have 0 GB free): parakeet GGUF model"
         );
     }
 

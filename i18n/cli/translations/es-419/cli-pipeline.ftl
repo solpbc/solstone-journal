@@ -1493,31 +1493,13 @@ journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = opciones de di
 
 journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: { $detail }
 
-journal.cli.transcribe.error.cpp.http.status = { $code_http } { $status }
-
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } solo se admite en linux y windows
-
-journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this.process = las credenciales del servidor { $code_parakeet } no están disponibles en este proceso.
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = el servidor { $code_parakeet } todavía no está listo.
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = la respuesta tiene texto, pero no marcas de tiempo por palabra
 
-journal.cli.transcribe.error.cpp.response.json.was.invalid.error = el { $code_json } de la respuesta no era válido: { $error }
-
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = el { $code_json } de la respuesta no era un objeto
-
-journal.cli.transcribe.error.cpp.response.missing.top.level.words = a la respuesta le falta { $code_words } de nivel superior
-
-journal.cli.transcribe.error.cpp.tls.is.required = { $code_tls } es obligatorio
-
-journal.cli.transcribe.error.cpp.transcription.request.timed.out = se agotó el tiempo de la solicitud de transcripción
-
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = la marca de tiempo de la palabra contiene un valor numérico no válido
-
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = la marca de tiempo de la palabra debe ser un objeto
-
-journal.cli.transcribe.error.cpp.word.timing.missing.key.key = falta una clave en la marca de tiempo de la palabra: { $key }
 
 journal.cli.transcribe.error.cpp.word.timing.text.was.blank = el texto de la marca de tiempo de la palabra estaba vacío
 

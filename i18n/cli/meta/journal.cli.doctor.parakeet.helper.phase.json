@@ -1,0 +1,28 @@
+{
+  "description": "Journal command-line text reporting a non-ready parakeet helper phase from journal status.",
+  "context": "Journal command-line text for parakeet helper phase.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "phase",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ef8915a5e8b5843f476bd8b0f8dd0c2614bfdc340b48f182acabfe96155cffba",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "parakeet",
+      "kind": "accepted-input",
+      "value": "Parakeet"
+    }
+  ]
+}

@@ -238,14 +238,6 @@ journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } సిద్
 
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } సిద్ధంగా ఉంది (సర్వర్ + మోడల్ సంతకం చేసిన ప్యాకేజీతో సరిపోతున్నాయి, సర్వర్ చేరుతోంది)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.start = { $server } చేరలేం — జర్నల్ సర్వీస్ స్టార్ట్ చేయండి: { $start_command }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = { $server } చేరలేం: { $error }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = { $server } చేరలేం: మీ జర్నల్ నడుస్తోంది, కానీ { $server } కాదు
-
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } చేరలేం: మీ జర్నల్ నడవడం లేదు
-
 journal.cli.doctor.path.repair = { $path } యొక్క ఓనర్‌షిప్/అనుమతులు సరిచేయండి
 
 journal.cli.doctor.sense.dispatch.clear = చివరి విజయవంతమైన హ్యాండ్లర్ సింక్ నుండి Sense డిస్పాచ్ లోపాలు లేవు
@@ -481,14 +473,6 @@ journal.cli.doctor.supervisor.conflict.report = { $quantity ->
 journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
     [one] ముందు macOS సూపర్‌వైజర్ సంఘర్షణను పరిష్కరించండి: బయటి లాంచర్‌ను తీసివేయండి, టార్గెట్ { $app_path }: { $commands }; తర్వాత { $doctor_command } మళ్ళీ నడపండి
    *[other] ముందు macOS సూపర్‌వైజర్ సంఘర్షణను పరిష్కరించండి: బయటి లాంచర్‌లను తీసివేయండి, టార్గెట్ { $app_path }: { $commands }; తర్వాత { $doctor_command } మళ్ళీ నడపండి
-}
-
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-    [absent] { $server } చేరలేం: ఏ లిజనర్ లేదు
-    [unknown] { $server } చేరలేం: ఏ లిజనర్ ఉందో చెప్పలేం
-    [runtime] { $server } చేరలేం: ఏదీ సమాధానం ఇవ్వలేదు
-    [timeout] { $server } చేరలేం: సమాధానం రావడానికి ఎక్కువ సేపు పట్టింది
-   *[transport] { $server } చేరలేం: కనెక్షన్ తెగిపోయింది
 }
 
 journal.cli.doctor.sense.dispatch.capped.reason = చివరి విజయవంతమైన హ్యాండ్లర్ సింక్ నుండి కనీసం 99 Sense డిస్పాచ్ లోపాలు; ఇటీవలి కారణం: { $reason }
@@ -872,10 +856,6 @@ journal.cli.doctor.delivery.rejected.sources = { $quantity ->
 journal.cli.doctor.devices.more = { $devices }{ $separator }+{ $extra } ఇంకా
 
 journal.cli.doctor.executable.directory = ఎగ్జిక్యూటబుల్ డైరెక్టరీ తేల్చలేకపోయింది: { $path }
-
-journal.cli.doctor.parakeet.phase = { $server } చేరలేం: మీ జర్నల్ తన స్థితి { $phase } అని నివేదిస్తోంది
-
-journal.cli.doctor.parakeet.phase.checking = { $server } చేరలేం: మీ జర్నల్ తన స్థితి సరిచూస్తోంది అని నివేదిస్తోంది
 
 journal.cli.doctor.parakeet.reinstall = జర్నల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి
 
@@ -3499,10 +3479,6 @@ journal.cli.install.fit.disk.requirement.downloads = తెలిసిన డ�
 journal.cli.install.fit.disk.requirement.bundled = ప్యాకేజీతో వచ్చిన అసెట్‌ల ఇన్‌స్టాలేషన్
 
 journal.cli.install.fit.disk.item.parakeet.model = parakeet GGUF మోడల్
-
-journal.cli.install.fit.disk.item.parakeet.cpu = parakeet CPU సర్వర్ టార్‌బాల్
-
-journal.cli.install.fit.disk.item.parakeet.vulkan = parakeet Vulkan సర్వర్ టార్‌బాల్
 
 journal.cli.install.fit.disk.item.rfdetr.model = rf-detr GGUF మోడల్
 

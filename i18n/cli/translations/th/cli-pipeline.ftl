@@ -2536,31 +2536,13 @@ journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = อุปก�
 
 journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: { $detail }
 
-journal.cli.transcribe.error.cpp.http.status = { $code_http } { $status }
-
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = รองรับ { $code_parakeet_cpp } เฉพาะบน linux และ windows
-
-journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this.process = ข้อมูลยืนยันตัวตนของเซิร์ฟเวอร์ { $code_parakeet } ใช้ในโปรเซสนี้ไม่ได้
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = เซิร์ฟเวอร์ { $code_parakeet } ยังไม่พร้อม
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = การตอบกลับมีข้อความแต่ไม่มีเวลาของแต่ละคำ
 
-journal.cli.transcribe.error.cpp.response.json.was.invalid.error = { $code_json } ในการตอบกลับไม่ถูกต้อง: { $error }
-
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = { $code_json } ในการตอบกลับไม่ใช่ออบเจ็กต์
-
-journal.cli.transcribe.error.cpp.response.missing.top.level.words = การตอบกลับขาด { $code_words } ที่ระดับบนสุด
-
-journal.cli.transcribe.error.cpp.tls.is.required = ต้องใช้ { $code_tls }
-
-journal.cli.transcribe.error.cpp.transcription.request.timed.out = คำขอถอดเสียงหมดเวลา
-
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = เวลาของคำมีค่าตัวเลขที่ไม่ถูกต้อง
-
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = รายการเวลาของคำต้องเป็นออบเจ็กต์
-
-journal.cli.transcribe.error.cpp.word.timing.missing.key.key = เวลาของคำขาดคีย์: { $key }
 
 journal.cli.transcribe.error.cpp.word.timing.text.was.blank = ข้อความของรายการเวลาคำว่างเปล่า
 

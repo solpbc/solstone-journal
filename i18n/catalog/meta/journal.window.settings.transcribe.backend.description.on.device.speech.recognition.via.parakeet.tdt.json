@@ -6,8 +6,8 @@
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "fca757575d348b09f522d9fd79cf9110ba112fd383934db8f1771eec891c0a81",
-  "max_length": 149,
+  "source_revision": "996b116ff8b2e949719be5a08c3119c6f71f2b6dfda5306622374f33c0d96230",
+  "max_length": 160,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [

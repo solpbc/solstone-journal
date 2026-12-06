@@ -1423,31 +1423,13 @@ journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = పరిక�
 
 journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: { $detail }
 
-journal.cli.transcribe.error.cpp.http.status = { $code_http } { $status }
-
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } కు linux మరియు windows లో మాత్రమే మద్దతు ఉంది
-
-journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this.process = { $code_parakeet } సర్వర్ క్రెడెన్షియల్స్ ఈ ప్రాసెస్‌లో అందుబాటులో లేవు.
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } సర్వర్ ఇంకా సిద్ధంగా లేదు.
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = జవాబులో వచనం ఉంది, కానీ ఒక్కో పదానికి టైమింగ్‌లు లేవు
 
-journal.cli.transcribe.error.cpp.response.json.was.invalid.error = రెస్పాన్స్ { $code_json } చెల్లదు: { $error }
-
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = రెస్పాన్స్ { $code_json } ఆబ్జెక్ట్ కాదు
-
-journal.cli.transcribe.error.cpp.response.missing.top.level.words = రెస్పాన్స్‌లో పై స్థాయి { $code_words } లేదు
-
-journal.cli.transcribe.error.cpp.tls.is.required = { $code_tls } అవసరం
-
-journal.cli.transcribe.error.cpp.transcription.request.timed.out = ట్రాన్స్క్రిప్ట్ అభ్యర్థన టైమ్‌అవుట్ అయింది
-
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = పదం టైమింగ్‌లో చెల్లని సంఖ్యా విలువ ఉంది
-
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = పదం టైమింగ్ అంశం ఆబ్జెక్ట్ అయి ఉండాలి
-
-journal.cli.transcribe.error.cpp.word.timing.missing.key.key = పదం టైమింగ్‌లో కీ లేదు: { $key }
 
 journal.cli.transcribe.error.cpp.word.timing.text.was.blank = పదం టైమింగ్ వచనం ఖాళీగా ఉంది
 

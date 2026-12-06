@@ -22815,8 +22815,8 @@
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6370702e7374742e72656164792e6f66666c696e65",
       "namespace": "journal.cli.doctor.parakeet.cpp.stt.ready",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.doctor.parakeet.helper.offline",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [
@@ -22925,8 +22925,8 @@
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6370702e7374742e72656164792e7365727665722e6d697373696e67",
       "namespace": "journal.cli.doctor.parakeet.cpp.stt.ready.server",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.doctor.parakeet.helper.missing",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [
@@ -22943,8 +22943,8 @@
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6370702e7374742e72656164792e7374617274",
       "namespace": "journal.cli.doctor.parakeet.cpp.stt.ready",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.doctor.parakeet.helper.start",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [
@@ -22966,8 +22966,8 @@
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e6370702e7374742e72656164792e756e726561636861626c65",
       "namespace": "journal.cli.doctor.parakeet.cpp.stt.ready",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.doctor.parakeet.helper.unreachable",
       "format_intent": "text",
       "arguments": [
         {
@@ -23006,12 +23006,178 @@
       "selector": null
     },
     {
+      "id": "journal.cli.doctor.parakeet.helper.missing",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e6d697373696e67",
+      "namespace": "journal.cli.doctor.parakeet.helper",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "parakeet",
+          "kind": "accepted-input",
+          "value": "Parakeet"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.parakeet.helper.offline",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e6f66666c696e65",
+      "namespace": "journal.cli.doctor.parakeet.helper",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "parakeet",
+          "kind": "accepted-input",
+          "value": "Parakeet"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.parakeet.helper.phase",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e7068617365",
+      "namespace": "journal.cli.doctor.parakeet.helper",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "phase",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "parakeet",
+          "kind": "accepted-input",
+          "value": "Parakeet"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.parakeet.helper.phase.checking",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e70686173652e636865636b696e67",
+      "namespace": "journal.cli.doctor.parakeet.helper.phase",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "parakeet",
+          "kind": "accepted-input",
+          "value": "Parakeet"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.parakeet.helper.start",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e7374617274",
+      "namespace": "journal.cli.doctor.parakeet.helper",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "start_command",
+          "kind": "command",
+          "value": "solstone journal up"
+        },
+        {
+          "name": "parakeet",
+          "kind": "accepted-input",
+          "value": "Parakeet"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.parakeet.helper.status.unreachable",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e7374617475732e756e726561636861626c65",
+      "namespace": "journal.cli.doctor.parakeet.helper.status",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "enum",
+      "arguments": [
+        {
+          "name": "cause",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "parakeet",
+          "kind": "accepted-input",
+          "value": "Parakeet"
+        }
+      ],
+      "selector": {
+        "name": "cause",
+        "type": "string",
+        "enum_values": [
+          "absent",
+          "unknown",
+          "runtime",
+          "timeout",
+          "transport"
+        ],
+        "enum_default": "transport"
+      }
+    },
+    {
+      "id": "journal.cli.doctor.parakeet.helper.unreachable",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e68656c7065722e756e726561636861626c65",
+      "namespace": "journal.cli.doctor.parakeet.helper",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "error",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "parakeet",
+          "kind": "accepted-input",
+          "value": "Parakeet"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.doctor.parakeet.phase",
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e7068617365",
       "namespace": "journal.cli.doctor.parakeet",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.doctor.parakeet.helper.phase",
       "format_intent": "text",
       "arguments": [
         {
@@ -23036,8 +23202,8 @@
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e70686173652e636865636b696e67",
       "namespace": "journal.cli.doctor.parakeet.phase",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.doctor.parakeet.helper.phase.checking",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [
@@ -23066,8 +23232,8 @@
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e706172616b6565742e756e726561636861626c65",
       "namespace": "journal.cli.doctor.parakeet",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.doctor.parakeet.helper.status.unreachable",
       "format_intent": "enum",
       "arguments": [
         {
@@ -57642,7 +57808,7 @@
       "resource": "m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e6469736b2e6974656d2e706172616b6565742e637075",
       "namespace": "journal.cli.install.fit.disk.item.parakeet",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -57666,7 +57832,7 @@
       "resource": "m6a6f75726e616c2e636c692e696e7374616c6c2e6669742e6469736b2e6974656d2e706172616b6565742e76756c6b616e",
       "namespace": "journal.cli.install.fit.disk.item.parakeet",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -130935,7 +131101,7 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6370702e687474702e737461747573",
       "namespace": "journal.cli.transcribe.error.cpp.http",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [
@@ -130979,7 +131145,7 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6370702e706172616b6565742e7365727665722e63726564656e7469616c732e6172652e756e617661696c61626c652e696e2e746869732e70726f63657373",
       "namespace": "journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -131027,7 +131193,7 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6370702e726573706f6e73652e6a736f6e2e7761732e696e76616c69642e6572726f72",
       "namespace": "journal.cli.transcribe.error.cpp.response.json.was.invalid",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [
@@ -131053,7 +131219,7 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6370702e726573706f6e73652e6a736f6e2e7761732e6e6f742e616e2e6f626a656374",
       "namespace": "journal.cli.transcribe.error.cpp.response.json.was.not.an",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -131071,7 +131237,7 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6370702e726573706f6e73652e6d697373696e672e746f702e6c6576656c2e776f726473",
       "namespace": "journal.cli.transcribe.error.cpp.response.missing.top.level",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -131089,7 +131255,7 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6370702e746c732e69732e7265717569726564",
       "namespace": "journal.cli.transcribe.error.cpp.tls.is",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -131107,7 +131273,7 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6370702e7472616e736372697074696f6e2e726571756573742e74696d65642e6f7574",
       "namespace": "journal.cli.transcribe.error.cpp.transcription.request.timed",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -131131,7 +131297,7 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6370702e776f72642e74696d696e672e6974656d2e6d7573742e62652e616e2e6f626a656374",
       "namespace": "journal.cli.transcribe.error.cpp.word.timing.item.must.be.an",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
@@ -131143,7 +131309,7 @@
       "resource": "m6a6f75726e616c2e636c692e7472616e7363726962652e6572726f722e6370702e776f72642e74696d696e672e6d697373696e672e6b65792e6b6579",
       "namespace": "journal.cli.transcribe.error.cpp.word.timing.missing.key",
       "owner": "journal",
-      "tombstone": false,
+      "tombstone": true,
       "replacement": null,
       "format_intent": "text",
       "arguments": [

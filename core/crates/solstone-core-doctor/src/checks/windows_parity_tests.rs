@@ -246,7 +246,7 @@ fn windows_parakeet_readiness_is_the_residents_report() {
         (row.status, row.detail.as_str()),
         (
             Status::Warn,
-            "parakeet-server not reachable: your journal reports its state as starting"
+            "Parakeet helper not reachable: your journal reports its state as starting"
         )
     );
     let row = parakeet_cpp_stt_ready::parakeet_phase_result(check, &status("observing"));
@@ -272,7 +272,7 @@ fn windows_parakeet_readiness_with_no_resident_names_the_start() {
         (row.status, row.detail.as_str()),
         (
             Status::Warn,
-            "parakeet-server not reachable: your journal isn't running"
+            "Parakeet helper not reachable: your journal isn't running"
         )
     );
     assert!(row.fix.is_some());

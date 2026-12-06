@@ -238,14 +238,6 @@ journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } pronto (bina
 
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } pronto (server e modello corrispondono al pacchetto firmato, server raggiungibile)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.start = { $server } non è raggiungibile — avvia il servizio del diario: { $start_command }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = { $server } non raggiungibile: { $error }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = { $server } non raggiungibile: il tuo diario è in esecuzione, ma non { $server }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } non raggiungibile: il tuo diario non è in esecuzione
-
 journal.cli.doctor.path.repair = correggi proprietà/permessi di { $path }
 
 journal.cli.doctor.sense.dispatch.clear = nessun errore di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita
@@ -510,14 +502,6 @@ journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
     [one] risolvi prima il conflitto del supervisore di macOS: rimuovi il programma di avvio estraneo che punta a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
     [many] risolvi prima il conflitto del supervisore di macOS: rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
    *[other] risolvi prima il conflitto del supervisore di macOS: rimuovi i programmi di avvio estranei che puntano a { $app_path }: { $commands }; poi esegui di nuovo { $doctor_command }
-}
-
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-    [absent] { $server } non raggiungibile: non c'è niente in ascolto
-    [unknown] { $server } non raggiungibile: non è possibile capire se qualcosa è in ascolto
-    [runtime] { $server } non raggiungibile: niente ha risposto
-    [timeout] { $server } non raggiungibile: ha impiegato troppo tempo a rispondere
-   *[transport] { $server } non raggiungibile: la connessione si è interrotta
 }
 
 journal.cli.doctor.sense.dispatch.capped.reason = almeno 99 errori di smistamento di Sense dall'ultima sincronizzazione degli handler riuscita; ultimo motivo: { $reason }
@@ -979,10 +963,6 @@ journal.cli.doctor.delivery.rejected.sources = { $quantity ->
 journal.cli.doctor.devices.more = { $devices }{ $separator }+{ $extra } in più
 
 journal.cli.doctor.executable.directory = non è stato possibile determinare la directory dell'eseguibile: { $path }
-
-journal.cli.doctor.parakeet.phase = { $server } non raggiungibile: il tuo diario riporta il suo stato come { $phase }
-
-journal.cli.doctor.parakeet.phase.checking = { $server } non raggiungibile: il tuo diario riporta il suo stato come controllo
 
 journal.cli.doctor.parakeet.reinstall = reinstalla il diario
 
@@ -3636,10 +3616,6 @@ journal.cli.install.fit.disk.requirement.downloads = scaricamenti noti
 journal.cli.install.fit.disk.requirement.bundled = installazione delle risorse incluse
 
 journal.cli.install.fit.disk.item.parakeet.model = modello GGUF di parakeet
-
-journal.cli.install.fit.disk.item.parakeet.cpu = tarball del server CPU di parakeet
-
-journal.cli.install.fit.disk.item.parakeet.vulkan = tarball del server parakeet per Vulkan
 
 journal.cli.install.fit.disk.item.rfdetr.model = modello GGUF di rf-detr
 

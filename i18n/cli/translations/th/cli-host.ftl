@@ -744,8 +744,6 @@ journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = เริ่ม�
 
 journal.cli.doctor.parakeet.cpp.stt.ready.install = ยังไม่ได้ติดตั้งไฟล์ประกอบของ { $backend_name } ใช้คำสั่งนี้เพื่อดาวน์โหลด: { $provider_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = เชื่อมต่อ { $server } ไม่ได้: journal ของคุณไม่ได้ทำงาน
-
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } พร้อมใช้งาน (เซิร์ฟเวอร์และโมเดลตรงกับแพ็กเกจที่ลงลายเซ็น และเชื่อมต่อเซิร์ฟเวอร์ได้)
 
 journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } พร้อมใช้งาน (ติดตั้งไฟล์ไบนารีและโมเดลแล้ว และเชื่อมต่อเซิร์ฟเวอร์ได้)
@@ -754,27 +752,9 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = ติดตั้�
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = เริ่ม { $backend_name } ไม่ได้: รันไทม์ { $openmp } ใช้งานไม่ได้ ({ $runtime_file })
 
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = เชื่อมต่อ { $server } ไม่ได้: journal ของคุณกำลังทำงาน แต่ { $server } ไม่ได้ทำงาน
-
-journal.cli.doctor.parakeet.cpp.stt.ready.start = เชื่อมต่อ { $server } ไม่ได้ ให้เริ่มบริการ journal: { $start_command }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = เชื่อมต่อ { $server } ไม่ได้: { $error }
-
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = รองรับ { $backend_name } บน linux และ windows เท่านั้น
 
-journal.cli.doctor.parakeet.phase = เชื่อมต่อ { $server } ไม่ได้: journal ของคุณรายงานสถานะว่า { $phase }
-
-journal.cli.doctor.parakeet.phase.checking = เชื่อมต่อ { $server } ไม่ได้: journal ของคุณรายงานว่ากำลังตรวจสอบ
-
 journal.cli.doctor.parakeet.reinstall = ติดตั้ง journal ใหม่
-
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-    [absent] เชื่อมต่อ { $server } ไม่ได้: ไม่มีโปรเซสรอรับการเชื่อมต่อ
-    [unknown] เชื่อมต่อ { $server } ไม่ได้: ระบุไม่ได้ว่ามีโปรเซสรอรับการเชื่อมต่อหรือไม่
-    [runtime] เชื่อมต่อ { $server } ไม่ได้: ไม่มีการตอบกลับ
-    [timeout] เชื่อมต่อ { $server } ไม่ได้: รอการตอบกลับนานเกินไป
-   *[transport] เชื่อมต่อ { $server } ไม่ได้: การเชื่อมต่อหลุด
-}
 
 journal.cli.doctor.path.repair = แก้ไขเจ้าของหรือสิทธิ์ของ { $path }
 
@@ -3073,11 +3053,7 @@ journal.cli.install.fit.disk.item.mlx.model = โมเดล MLX
 
 journal.cli.install.fit.disk.item.mmproj = mmproj
 
-journal.cli.install.fit.disk.item.parakeet.cpu = ไฟล์เก็บถาวรเซิร์ฟเวอร์ parakeet สำหรับ CPU
-
 journal.cli.install.fit.disk.item.parakeet.model = โมเดล GGUF ของ parakeet
-
-journal.cli.install.fit.disk.item.parakeet.vulkan = ไฟล์เก็บถาวรเซิร์ฟเวอร์ parakeet สำหรับ Vulkan
 
 journal.cli.install.fit.disk.item.rfdetr.cli = ไฟล์ไบนารี CLI ของ rf-detr
 

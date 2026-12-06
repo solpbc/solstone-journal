@@ -2623,31 +2623,13 @@ journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = zulässige Ger
 
 journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: { $detail }
 
-journal.cli.transcribe.error.cpp.http.status = { $code_http } { $status }
-
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } wird nur auf Linux und Windows unterstützt
-
-journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this.process = { $code_parakeet }-Server-Zugangsdaten sind in diesem Prozess nicht verfügbar.
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet }-Server ist noch nicht bereit.
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = Antwort hat Text, aber keine Wort-Zeitangaben
 
-journal.cli.transcribe.error.cpp.response.json.was.invalid.error = Antwort-{ $code_json } war ungültig: { $error }
-
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = Antwort-{ $code_json } war kein Objekt
-
-journal.cli.transcribe.error.cpp.response.missing.top.level.words = Antwort: { $code_words } auf oberster Ebene fehlt
-
-journal.cli.transcribe.error.cpp.tls.is.required = { $code_tls } ist erforderlich
-
-journal.cli.transcribe.error.cpp.transcription.request.timed.out = Transkriptionsanfrage hat die Zeit überschritten
-
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = Wort-Zeitangabe enthält einen ungültigen Zahlenwert
-
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = Element der Wort-Zeitangabe muss ein Objekt sein
-
-journal.cli.transcribe.error.cpp.word.timing.missing.key.key = Wort-Zeitangabe: Schlüssel { $key } fehlt
 
 journal.cli.transcribe.error.cpp.word.timing.text.was.blank = Text der Wort-Zeitangabe war unausgefüllt
 

@@ -2536,31 +2536,13 @@ journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = စက်သ�
 
 journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: { $detail }
 
-journal.cli.transcribe.error.cpp.http.status = { $code_http } { $status }
-
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } ကို linux နှင့် windows တွင်သာ ပံ့ပိုးသည်
-
-journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this.process = ဤပရိုဆက်စ်တွင် { $code_parakeet } ဆာဗာ အထောက်အထားများ မရနိုင်ပါ။
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } ဆာဗာ အသင့်မဖြစ်သေးပါ။
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = အဖြေတွင် စာသားပါသော်လည်း စကားလုံးအချိန်များ မပါပါ
 
-journal.cli.transcribe.error.cpp.response.json.was.invalid.error = အဖြေ၏ { $code_json } မမှန်ပါ: { $error }
-
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = အဖြေ၏ { $code_json } မှာ object မဟုတ်ပါ
-
-journal.cli.transcribe.error.cpp.response.missing.top.level.words = အဖြေတွင် အပေါ်ဆုံးအဆင့် { $code_words } မပါပါ
-
-journal.cli.transcribe.error.cpp.tls.is.required = { $code_tls } လိုသည်
-
-journal.cli.transcribe.error.cpp.transcription.request.timed.out = အသံကို စာသားပြောင်းရန် တောင်းဆိုမှု အချိန်ကျော်သွားသည်
-
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = စကားလုံးအချိန်တွင် မမှန်သည့် ကိန်းတန်ဖိုး ပါသည်
-
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = စကားလုံးအချိန် အချက်အလက်သည် object ဖြစ်ရမည်
-
-journal.cli.transcribe.error.cpp.word.timing.missing.key.key = စကားလုံးအချိန်တွင် ကီး မပါပါ: { $key }
 
 journal.cli.transcribe.error.cpp.word.timing.text.was.blank = စကားလုံးအချိန် စာသား အလွတ်ဖြစ်နေသည်
 

@@ -2536,31 +2536,13 @@ journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = 设备必须�
 
 journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: { $detail }
 
-journal.cli.transcribe.error.cpp.http.status = { $code_http } { $status }
-
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } 仅支持 linux 和 windows
-
-journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this.process = 此进程中的 { $code_parakeet } 服务器凭据不可用。
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } 服务器尚未就绪。
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = 响应有文本，但没有逐词时间
 
-journal.cli.transcribe.error.cpp.response.json.was.invalid.error = 响应 { $code_json } 无效：{ $error }
-
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = 响应 { $code_json } 不是对象
-
-journal.cli.transcribe.error.cpp.response.missing.top.level.words = 响应缺少顶层 { $code_words }
-
-journal.cli.transcribe.error.cpp.tls.is.required = { $code_tls } 是必需的
-
-journal.cli.transcribe.error.cpp.transcription.request.timed.out = 转写请求已超时
-
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = 逐词时间含有无效数值
-
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = 逐词时间项必须是对象
-
-journal.cli.transcribe.error.cpp.word.timing.missing.key.key = 逐词时间缺少键：{ $key }
 
 journal.cli.transcribe.error.cpp.word.timing.text.was.blank = 逐词时间的文本为空
 

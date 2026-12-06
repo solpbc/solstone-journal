@@ -809,8 +809,6 @@ journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name }
 
 journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name }-Artefakte sind nicht installiert — hol sie mit: { $provider_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } nicht erreichbar: dein Journal läuft nicht
-
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } bereit (Server und Modell stimmen mit dem signierten Paket überein, Server erreichbar)
 
 journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } bereit (Binärdateien und Modell installiert, Server erreichbar)
@@ -819,27 +817,9 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = installiere die { $o
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } kann nicht starten: { $openmp }-Laufzeitumgebung nicht verfügbar ({ $runtime_file })
 
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = { $server } nicht erreichbar: dein Journal läuft, aber nicht { $server }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.start = { $server } ist nicht erreichbar — starte den Journal-Dienst: { $start_command }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = { $server } nicht erreichbar: { $error }
-
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } wird nur auf Linux und Windows unterstützt
 
-journal.cli.doctor.parakeet.phase = { $server } nicht erreichbar: dein Journal meldet seinen Zustand als { $phase }
-
-journal.cli.doctor.parakeet.phase.checking = { $server } nicht erreichbar: dein Journal meldet den Zustand "wird geprüft"
-
 journal.cli.doctor.parakeet.reinstall = installiere das Journal neu
-
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-    [absent] { $server } nicht erreichbar: nichts lauscht
-    [unknown] { $server } nicht erreichbar: es lässt sich nicht feststellen, ob etwas lauscht
-    [runtime] { $server } nicht erreichbar: nichts hat geantwortet
-    [timeout] { $server } nicht erreichbar: die Antwort hat zu lange gedauert
-   *[transport] { $server } nicht erreichbar: die Verbindung ist abgebrochen
-}
 
 journal.cli.doctor.path.repair = korrigiere Eigentümer und Berechtigungen von { $path }
 
@@ -3183,11 +3163,7 @@ journal.cli.install.fit.disk.item.mlx.model = MLX-Modell
 
 journal.cli.install.fit.disk.item.mmproj = mmproj
 
-journal.cli.install.fit.disk.item.parakeet.cpu = parakeet-CPU-Server-Tarball
-
 journal.cli.install.fit.disk.item.parakeet.model = parakeet-GGUF-Modell
-
-journal.cli.install.fit.disk.item.parakeet.vulkan = parakeet-Vulkan-Server-Tarball
 
 journal.cli.install.fit.disk.item.rfdetr.cli = rf-detr-CLI-Programmdatei
 

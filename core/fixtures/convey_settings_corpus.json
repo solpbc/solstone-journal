@@ -11281,7 +11281,7 @@
           },
           "backends": [
             {
-              "description": "On-device speech recognition via Parakeet TDT: a Core ML helper on a mac, the parakeet.cpp server on linux and windows.",
+              "description": "on-device speech recognition via Parakeet TDT: a Core ML helper on mac, the bundled parakeet.cpp helper on linux and windows.",
               "env_key": null,
               "label": "Parakeet - local processing",
               "name": "parakeet",
@@ -12447,7 +12447,7 @@
           },
           "backends": [
             {
-              "description": "On-device speech recognition via Parakeet TDT: a Core ML helper on a mac, the parakeet.cpp server on linux and windows.",
+              "description": "on-device speech recognition via Parakeet TDT: a Core ML helper on mac, the bundled parakeet.cpp helper on linux and windows.",
               "env_key": null,
               "label": "Parakeet - local processing",
               "name": "parakeet",
@@ -15494,7 +15494,7 @@
           },
           "backends": [
             {
-              "description": "On-device speech recognition via Parakeet TDT: a Core ML helper on a mac, the parakeet.cpp server on linux and windows.",
+              "description": "on-device speech recognition via Parakeet TDT: a Core ML helper on mac, the bundled parakeet.cpp helper on linux and windows.",
               "env_key": null,
               "label": "Parakeet - local processing",
               "name": "parakeet",
@@ -16753,7 +16753,7 @@
           },
           "backends": [
             {
-              "description": "On-device speech recognition via Parakeet TDT: a Core ML helper on a mac, the parakeet.cpp server on linux and windows.",
+              "description": "on-device speech recognition via Parakeet TDT: a Core ML helper on mac, the bundled parakeet.cpp helper on linux and windows.",
               "env_key": null,
               "label": "Parakeet - local processing",
               "name": "parakeet",
@@ -17932,7 +17932,7 @@
           },
           "backends": [
             {
-              "description": "On-device speech recognition via Parakeet TDT: a Core ML helper on a mac, the parakeet.cpp server on linux and windows.",
+              "description": "on-device speech recognition via Parakeet TDT: a Core ML helper on mac, the bundled parakeet.cpp helper on linux and windows.",
               "env_key": null,
               "label": "Parakeet - local processing",
               "name": "parakeet",

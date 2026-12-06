@@ -1,0 +1,28 @@
+{
+  "description": "Journal command-line fix hint when the parakeet helper is not reachable: start the journal service with solstone journal up.",
+  "context": "Journal command-line text for parakeet helper readiness fix hint.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aeb81ba92052a279771c2220fca82eda5f681f93c65c04b4ad6b46441e4a67bd",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "start_command",
+      "kind": "command",
+      "value": "solstone journal up"
+    },
+    {
+      "name": "parakeet",
+      "kind": "accepted-input",
+      "value": "Parakeet"
+    }
+  ]
+}

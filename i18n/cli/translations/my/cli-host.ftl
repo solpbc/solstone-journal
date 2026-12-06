@@ -744,8 +744,6 @@ journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name }
 
 journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } အစိတ်အပိုင်းများကို မထည့်သွင်းရသေးပါ။ ဤကွန်မန်းဖြင့် ရယူပါ။ { $provider_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } ကို ချိတ်ဆက်၍မရပါ။ ဂျာနယ် မလည်ပတ်ပါ။
-
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } အသင့်ရှိသည် (ဆာဗာနှင့် မော်ဒယ်က လက်မှတ်ထိုးထားသော ပက်ကေ့ချ်နှင့် ကိုက်ညီပြီး ဆာဗာကို ချိတ်ဆက်နိုင်သည်)။
 
 journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } အသင့်ရှိသည် (လုပ်ဆောင်နိုင်သည့်ဖိုင်များနှင့် မော်ဒယ် ထည့်သွင်းပြီး၊ ဆာဗာကို ချိတ်ဆက်နိုင်သည်)။
@@ -754,27 +752,9 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = { $runtime_file } �
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } ကို စတင်၍ မရပါ။ { $openmp } လည်ပတ်ပတ်ဝန်းကျင် မရနိုင်ပါ ({ $runtime_file })။
 
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = { $server } ကို ချိတ်ဆက်၍မရပါ။ ဂျာနယ် လည်ပတ်နေသော်လည်း { $server } မလည်ပတ်ပါ။
-
-journal.cli.doctor.parakeet.cpp.stt.ready.start = { $server } ကို ချိတ်ဆက်၍မရပါ။ ဂျာနယ် ဝန်ဆောင်မှုကို စတင်ပါ။ { $start_command }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = { $server } ကို ချိတ်ဆက်၍မရပါ။ { $error }
-
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } ကို linux နှင့် windows ပေါ်တွင်သာ ပံ့ပိုးသည်။
 
-journal.cli.doctor.parakeet.phase = { $server } ကို ချိတ်ဆက်၍မရပါ။ ဂျာနယ်က ၎င်း၏ အခြေအနေကို { $phase } ဟု ပြသည်။
-
-journal.cli.doctor.parakeet.phase.checking = { $server } ကို ချိတ်ဆက်၍မရပါ။ ဂျာနယ်က စစ်ဆေးနေဆဲဟု ပြသည်။
-
 journal.cli.doctor.parakeet.reinstall = ဂျာနယ်ကို ပြန်ထည့်သွင်းပါ။
-
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-    [absent] { $server } ကို ချိတ်ဆက်၍မရပါ။ ဝင်လာသည်ကို စောင့်လက်ခံသည့် ပရိုဂရမ် မရှိပါ။
-    [unknown] { $server } ကို ချိတ်ဆက်၍မရပါ။ ဝင်လာသည်ကို စောင့်လက်ခံသည့် ပရိုဂရမ် ရှိမရှိ မသိရပါ။
-    [runtime] { $server } ကို ချိတ်ဆက်၍မရပါ။ တုံ့ပြန်မှု မရှိပါ။
-    [timeout] { $server } ကို ချိတ်ဆက်၍မရပါ။ တုံ့ပြန်ချိန် အလွန်ကြာသည်။
-   *[transport] { $server } ကို ချိတ်ဆက်၍မရပါ။ ချိတ်ဆက်မှု ပြတ်သွားသည်။
-}
 
 journal.cli.doctor.path.repair = { $path } ၏ ပိုင်ဆိုင်မှုနှင့် ခွင့်ပြုချက်များကို ပြင်ပါ။
 
@@ -3073,11 +3053,7 @@ journal.cli.install.fit.disk.item.mlx.model = MLX မော်ဒယ်
 
 journal.cli.install.fit.disk.item.mmproj = mmproj
 
-journal.cli.install.fit.disk.item.parakeet.cpu = parakeet CPU ဆာဗာ စုစည်းဖိုင်
-
 journal.cli.install.fit.disk.item.parakeet.model = parakeet GGUF မော်ဒယ်
-
-journal.cli.install.fit.disk.item.parakeet.vulkan = parakeet Vulkan ဆာဗာ စုစည်းဖိုင်
 
 journal.cli.install.fit.disk.item.rfdetr.cli = rf-detr CLI လုပ်ဆောင်နိုင်သည့်ဖိုင်
 

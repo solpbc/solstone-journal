@@ -1,0 +1,23 @@
+{
+  "description": "Journal command-line text when the journal reports the parakeet helper is checking.",
+  "context": "Journal command-line text for parakeet helper checking phase.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "784bf07b55731edc2d0a8e52bb2be9a4430c22770edcd7188b888d1f4834bdb1",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "parakeet",
+      "kind": "accepted-input",
+      "value": "Parakeet"
+    }
+  ]
+}

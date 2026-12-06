@@ -1,0 +1,28 @@
+{
+  "description": "Journal command-line text when probing the parakeet helper fails with an error.",
+  "context": "Journal command-line text for parakeet helper readiness probe failure.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "916da94292839d7f069ac2d2f2bb3b91c2f067be8d3ae76e40560a3b074ce23d",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "parakeet",
+      "kind": "accepted-input",
+      "value": "Parakeet"
+    }
+  ]
+}

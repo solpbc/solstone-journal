@@ -18043,7 +18043,7 @@ journal.window.settings.tooltip.remove = remove
 
 journal.window.settings.tooltip.show.token = show token
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = On-device speech recognition via { $slot1 }: a { $slot2 } helper on a mac, the { $slot3 } server on linux and windows.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = on-device speech recognition via { $slot1 }: a { $slot2 } helper on mac, the bundled { $slot3 } helper on linux and windows.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = on-device speech recognition via the { $slot1 } helper (mudler/{ $slot2 }), bundled on linux and windows. `{ $slot3 }` downloads the speech model on linux; on windows the model comes with the journal.
 
@@ -18383,7 +18383,7 @@ journal.window.settings.visible.text.retry = retry
 
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = runtime preference for { $slot1 } on this host
 
-journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = runtime preference for the { $slot1 } server on this host
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = runtime preference for the { $slot1 } helper on this computer
 
 journal.window.settings.visible.text.saved = saved
 

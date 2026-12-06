@@ -1189,7 +1189,7 @@ mod tests {
         assert_eq!(outcome.exit_code, 0);
         assert!(outcome.stderr.iter().any(|line| {
             line.contains(
-                "pinned parakeet.cpp artifacts are available for aarch64-unknown-linux-gnu",
+                "pinned parakeet.cpp speech model is available for aarch64-unknown-linux-gnu",
             )
         }));
     }

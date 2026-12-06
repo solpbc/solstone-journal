@@ -10,7 +10,7 @@ use solstone_core_cli_copy as copy;
 const INSTALL: &str = "journal.cli.doctor.parakeet.cpp.stt.ready.install";
 // ⛔ This named the service and then gave the FOREGROUND command, in one
 // sentence. `journal up` is the documented alias for `journal service start`.
-const START: &str = "journal.cli.doctor.parakeet.cpp.stt.ready.start";
+const START: &str = "journal.cli.doctor.parakeet.helper.start";
 // ⛔ A Windows install carries no per-journal parakeet cache to fetch into:
 // the server and model are members of the signed package, so a failed
 // verification means the package itself changed.
@@ -52,7 +52,7 @@ fn resident_server_ready(context: &CheckContext, check: Check) -> RunnerResult {
             return Ok(make_result(
                 check,
                 Status::Warn,
-                copy::text("journal.cli.doctor.parakeet.cpp.stt.ready.offline"),
+                copy::text("journal.cli.doctor.parakeet.helper.offline"),
                 Some(copy::text(START)),
             ));
         }
@@ -61,7 +61,7 @@ fn resident_server_ready(context: &CheckContext, check: Check) -> RunnerResult {
                 check,
                 Status::Warn,
                 copy::display(
-                    "journal.cli.doctor.parakeet.unreachable",
+                    "journal.cli.doctor.parakeet.helper.status.unreachable",
                     [("cause", &cause.key())],
                 ),
                 None::<String>,
@@ -95,16 +95,19 @@ pub(crate) fn parakeet_phase_result(check: Check, status: &serde_json::Value) ->
             check,
             Status::Warn,
             if phase == "observing" {
-                copy::text("journal.cli.doctor.parakeet.phase.checking")
+                copy::text("journal.cli.doctor.parakeet.helper.phase.checking")
             } else {
-                copy::display("journal.cli.doctor.parakeet.phase", [("phase", &phase)])
+                copy::display(
+                    "journal.cli.doctor.parakeet.helper.phase",
+                    [("phase", &phase)],
+                )
             },
             None::<String>,
         ),
         None => make_result(
             check,
             Status::Warn,
-            copy::text("journal.cli.doctor.parakeet.cpp.stt.ready.server.missing"),
+            copy::text("journal.cli.doctor.parakeet.helper.missing"),
             Some(copy::text(START)),
         ),
     }
@@ -122,7 +125,7 @@ fn server_ready(context: &CheckContext, check: Check, ready: &str) -> RunnerResu
             check,
             Status::Warn,
             copy::display(
-                "journal.cli.doctor.parakeet.cpp.stt.ready.unreachable",
+                "journal.cli.doctor.parakeet.helper.unreachable",
                 [("error", &error)],
             ),
             Some(copy::text(START)),

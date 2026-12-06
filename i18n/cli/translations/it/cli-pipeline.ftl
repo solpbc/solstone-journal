@@ -1476,31 +1476,13 @@ journal.cli.transcribe.error.cpp.device.must.be.one.of.auto.cpu = valori ammessi
 
 journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: { $detail }
 
-journal.cli.transcribe.error.cpp.http.status = { $code_http } { $status }
-
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } è supportato solo su linux e windows
-
-journal.cli.transcribe.error.cpp.parakeet.server.credentials.are.unavailable.in.this.process = le credenziali del server { $code_parakeet } non sono disponibili in questo processo.
 
 journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = il server { $code_parakeet } non è ancora pronto.
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = la risposta contiene testo, ma senza tempi per parola
 
-journal.cli.transcribe.error.cpp.response.json.was.invalid.error = la risposta { $code_json } non era valida: { $error }
-
-journal.cli.transcribe.error.cpp.response.json.was.not.an.object = la risposta { $code_json } non era un oggetto
-
-journal.cli.transcribe.error.cpp.response.missing.top.level.words = manca { $code_words } di primo livello nella risposta
-
-journal.cli.transcribe.error.cpp.tls.is.required = { $code_tls } è obbligatorio
-
-journal.cli.transcribe.error.cpp.transcription.request.timed.out = tempo scaduto per la richiesta di trascrizione
-
 journal.cli.transcribe.error.cpp.word.timing.contains.invalid.numeric.value = la temporizzazione della parola contiene un valore numerico non valido
-
-journal.cli.transcribe.error.cpp.word.timing.item.must.be.an.object = il tempo di una parola deve essere un oggetto
-
-journal.cli.transcribe.error.cpp.word.timing.missing.key.key = manca una chiave nel tempo della parola: { $key }
 
 journal.cli.transcribe.error.cpp.word.timing.text.was.blank = il testo associato al tempo della parola era vuoto
 

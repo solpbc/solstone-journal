@@ -892,8 +892,6 @@ journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = le binaire { $bac
 
 journal.cli.doctor.parakeet.cpp.stt.ready.install = ressources de { $backend_name } absentes. Récupère-les avec : { $provider_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } injoignable : ton journal est à l’arrêt
-
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } prêt (serveur et modèle conformes au paquet signé, serveur joignable)
 
 journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } prêt (binaires et modèle installés, serveur joignable)
@@ -902,27 +900,9 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = installe l’environ
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } ne démarre pas : environnement d’exécution { $openmp } indisponible ({ $runtime_file })
 
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = { $server } injoignable : ton journal est en cours d’exécution, mais { $server } ne l’est pas
-
-journal.cli.doctor.parakeet.cpp.stt.ready.start = { $server } est injoignable. Démarre le service du journal : { $start_command }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = { $server } injoignable : { $error }
-
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } est pris en charge uniquement sous linux et windows
 
-journal.cli.doctor.parakeet.phase = { $server } injoignable : ton journal indique l’état { $phase }
-
-journal.cli.doctor.parakeet.phase.checking = { $server } injoignable : ton journal indique qu’une vérification est en cours
-
 journal.cli.doctor.parakeet.reinstall = réinstalle le journal
-
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-    [absent] { $server } injoignable : rien n’est à l’écoute
-    [unknown] { $server } injoignable : impossible de savoir si quelque chose est à l’écoute
-    [runtime] { $server } injoignable : aucune réponse
-    [timeout] { $server } injoignable : délai de réponse dépassé
-   *[transport] { $server } injoignable : la connexion a été interrompue
-}
 
 journal.cli.doctor.path.repair = corrige le propriétaire et les droits d’accès de { $path }
 
@@ -3319,11 +3299,7 @@ journal.cli.install.fit.disk.item.mlx.model = modèle MLX
 
 journal.cli.install.fit.disk.item.mmproj = mmproj
 
-journal.cli.install.fit.disk.item.parakeet.cpu = archive tar du serveur parakeet pour CPU
-
 journal.cli.install.fit.disk.item.parakeet.model = modèle GGUF de parakeet
-
-journal.cli.install.fit.disk.item.parakeet.vulkan = archive tar du serveur parakeet pour Vulkan
 
 journal.cli.install.fit.disk.item.rfdetr.cli = binaire CLI de rf-detr
 

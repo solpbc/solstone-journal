@@ -2068,7 +2068,7 @@ fn parakeet_cpp_fixture_states_are_distinct() {
     assert_eq!(
         missing_row.fix.as_deref(),
         Some(
-            "parakeet-cpp artifacts are not installed — fetch them with: solstone journal install-provider parakeet"
+            "parakeet-cpp is not ready: download the speech model with solstone journal install-provider parakeet, or reinstall the journal if the bundled helper is missing"
         )
     );
 
@@ -2135,7 +2135,7 @@ fn parakeet_cpp_fixture_states_are_distinct() {
     assert_eq!(unreachable_row.status, Status::Warn);
     assert_eq!(
         unreachable_row.detail,
-        "parakeet-server not reachable: fixture unreachable"
+        "Parakeet helper not reachable: fixture unreachable"
     );
 
     unreachable.parakeet_server_probe_override = Some(parakeet_ready_probe);
@@ -2143,7 +2143,7 @@ fn parakeet_cpp_fixture_states_are_distinct() {
     assert_eq!(ready.status, Status::Ok);
     assert_eq!(
         ready.detail,
-        "parakeet-cpp ready (binaries + model installed, server reachable)"
+        "parakeet-cpp ready (bundled helper present, model installed, helper reachable)"
     );
 }
 

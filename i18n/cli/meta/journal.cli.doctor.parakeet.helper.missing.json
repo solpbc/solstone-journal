@@ -1,0 +1,23 @@
+{
+  "description": "Journal command-line text when the journal service is running but the parakeet helper is not.",
+  "context": "Journal command-line text for parakeet helper readiness when absent from running services.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2911022ae449dd5c0bd00cf3bea1bcd817314dfa60fe7fdd6193af564a422ac0",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "parakeet",
+      "kind": "accepted-input",
+      "value": "Parakeet"
+    }
+  ]
+}

@@ -809,8 +809,6 @@ journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name }
 
 journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } की ज़रूरी फ़ाइलें इंस्टॉल नहीं हैं। इन्हें इससे डाउनलोड करें: { $provider_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } तक कनेक्शन नहीं बन सका: आपका जर्नल नहीं चल रहा है।
-
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } तैयार है (सर्वर और मॉडल हस्ताक्षर वाले पैकेज से मेल खाते हैं, सर्वर से कनेक्शन बन सकता है)।
 
 journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } तैयार है (बाइनरी और मॉडल इंस्टॉल हैं, सर्वर से कनेक्शन बन सकता है)।
@@ -819,27 +817,9 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = { $runtime_file } �
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } शुरू नहीं हो सकता: { $openmp } रनटाइम उपलब्ध नहीं है ({ $runtime_file })।
 
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = { $server } तक कनेक्शन नहीं बन सका: आपका जर्नल चल रहा है, पर { $server } नहीं चल रहा।
-
-journal.cli.doctor.parakeet.cpp.stt.ready.start = { $server } तक कनेक्शन नहीं बन सका। जर्नल सेवा शुरू करें: { $start_command }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = { $server } तक कनेक्शन नहीं बन सका: { $error }
-
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } सिर्फ़ Linux और Windows पर समर्थित है।
 
-journal.cli.doctor.parakeet.phase = { $server } तक कनेक्शन नहीं बन सका: आपके जर्नल के मुताबिक इसकी स्थिति { $phase } है।
-
-journal.cli.doctor.parakeet.phase.checking = { $server } तक कनेक्शन नहीं बन सका: आपके जर्नल के मुताबिक जाँच जारी है।
-
 journal.cli.doctor.parakeet.reinstall = जर्नल फिर से इंस्टॉल करें।
-
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-    [absent] { $server } तक कनेक्शन नहीं बन सका: कोई प्रोसेस कनेक्शन स्वीकार नहीं कर रहा।
-    [unknown] { $server } तक कनेक्शन नहीं बन सका: पता नहीं कि कोई प्रोसेस कनेक्शन स्वीकार कर रहा है या नहीं।
-    [runtime] { $server } तक कनेक्शन नहीं बन सका: कोई जवाब नहीं मिला।
-    [timeout] { $server } तक कनेक्शन नहीं बन सका: जवाब के लिए तय समय पूरा हो गया।
-   *[transport] { $server } तक कनेक्शन नहीं बन सका: कनेक्शन टूट गया।
-}
 
 journal.cli.doctor.path.repair = { $path } का स्वामित्व या अनुमतियाँ ठीक करें।
 
@@ -3183,11 +3163,7 @@ journal.cli.install.fit.disk.item.mlx.model = MLX मॉडल
 
 journal.cli.install.fit.disk.item.mmproj = mmproj
 
-journal.cli.install.fit.disk.item.parakeet.cpu = parakeet CPU सर्वर का tar आर्काइव
-
 journal.cli.install.fit.disk.item.parakeet.model = parakeet GGUF मॉडल
-
-journal.cli.install.fit.disk.item.parakeet.vulkan = parakeet Vulkan सर्वर का tar आर्काइव
 
 journal.cli.install.fit.disk.item.rfdetr.cli = rf-detr CLI बाइनरी
 

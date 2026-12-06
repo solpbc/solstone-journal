@@ -753,8 +753,6 @@ journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name }
 
 journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } 产物尚未安装——用以下命令获取：{ $provider_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.offline = { $server } 无法连接：你的 journal 没有在运行
-
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } 就绪（服务器和模型与已签名软件包一致，服务器可以连接）
 
 journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } 就绪（二进制文件和模型已安装，服务器可以连接）
@@ -763,27 +761,9 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = 安装提供 { $runt
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } 无法启动：{ $openmp } 运行时不可用（{ $runtime_file }）
 
-journal.cli.doctor.parakeet.cpp.stt.ready.server.missing = 无法连接 { $server }：你的 journal 正在运行，但 { $server } 未运行
-
-journal.cli.doctor.parakeet.cpp.stt.ready.start = 无法连接 { $server }——启动 journal 服务：{ $start_command }
-
-journal.cli.doctor.parakeet.cpp.stt.ready.unreachable = 无法连接 { $server }：{ $error }
-
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } 只支持 linux 和 windows
 
-journal.cli.doctor.parakeet.phase = 无法连接 { $server }：你的 journal 报告其状态为 { $phase }
-
-journal.cli.doctor.parakeet.phase.checking = 无法连接 { $server }：你的 journal 报告其状态为正在检查
-
 journal.cli.doctor.parakeet.reinstall = 重新安装 journal
-
-journal.cli.doctor.parakeet.unreachable = { $cause ->
-   [absent] 无法连接 { $server }：没有套接字在等待连接
-   [unknown] 无法连接 { $server }：无法判断是否有套接字在等待连接
-   [runtime] 无法连接 { $server }：没有任何回应
-   [timeout] 无法连接 { $server }：等待回应的时间过长
-   *[transport] 无法连接 { $server }：连接已断开
-}
 
 journal.cli.doctor.path.repair = 修复 { $path } 的所有权和权限
 
@@ -3114,11 +3094,7 @@ journal.cli.install.fit.disk.item.mlx.model = MLX 模型
 
 journal.cli.install.fit.disk.item.mmproj = mmproj
 
-journal.cli.install.fit.disk.item.parakeet.cpu = parakeet CPU 服务器压缩包
-
 journal.cli.install.fit.disk.item.parakeet.model = parakeet GGUF 模型
-
-journal.cli.install.fit.disk.item.parakeet.vulkan = parakeet Vulkan 服务器压缩包
 
 journal.cli.install.fit.disk.item.rfdetr.cli = rf-detr 命令行二进制文件
 

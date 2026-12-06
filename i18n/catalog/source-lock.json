@@ -474163,7 +474163,7 @@
     },
     {
       "id": "journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt",
-      "source": "fca757575d348b09f522d9fd79cf9110ba112fd383934db8f1771eec891c0a81",
+      "source": "996b116ff8b2e949719be5a08c3119c6f71f2b6dfda5306622374f33c0d96230",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "854e765acb5f9a3e1092a9a2f8227dfc7c1bd5482ec3afcb83277aaef3b7c0ca",
       "locales": [
@@ -490600,7 +490600,7 @@
     },
     {
       "id": "journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp",
-      "source": "c43d30cb94dc3272b1ed64b68b016b59073c9a189e6fd63ca1d1434951fe434f",
+      "source": "3db01190d3724838ba2869b9f6ef75d7c2916f3e7f4e523d6815422df6a93ea8",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "ad5816ba4b5d2b4524125416be36670fc17817fe01fb79c89c1ba6d60467ecd3",
       "locales": [
