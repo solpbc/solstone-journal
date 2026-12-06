@@ -1302,6 +1302,7 @@ mod tests {
             lane: "release".to_owned(),
             current_journal_version: "2.0.80".to_owned(),
             current_platform_version: Some("2.0.80-r1".to_owned()),
+            pending_package_coordinate: None,
             components: components
                 .iter()
                 .map(|(name, policy)| crate::RecordedComponent {
@@ -1539,7 +1540,11 @@ mod run_tests {
         InstallerOutput {
             success,
             exit_code: Some(i32::from(!success)),
-            stdout: serde_json::to_vec(&serde_json::json!({"root_code": code})).unwrap(),
+            stdout: serde_json::to_vec(&serde_json::json!({
+                "status": if success { "success" } else { "refusal" },
+                "root_code": code,
+            }))
+            .unwrap(),
             stderr: Vec::new(),
         }
     }
@@ -2384,6 +2389,7 @@ mod run_tests {
             platform_prefix: Some(PathBuf::from("/home/u/.local")),
             current_journal_version: "2.0.100".to_owned(),
             current_platform_version: Some("2.0.100-r3".to_owned()),
+            pending_package_coordinate: None,
             components: vec![
                 crate::ownership::RecordedComponent {
                     name: "journal".to_owned(),

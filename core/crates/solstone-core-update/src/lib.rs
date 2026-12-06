@@ -595,8 +595,18 @@ fn check_selected_with_listing(
             );
         }
         // Platform routes compare the recorded platform version and each
-        // installed component's version.
-        let is_newer = automatic::platform_update_available(&pos, &listing);
+        // installed component's version, and treat a pending package receipt as
+        // retryable once the listing reaches or supersedes its intended coordinate.
+        let is_newer = automatic::platform_update_available(&pos, &listing)
+            || pos
+                .pending_package_coordinate
+                .as_deref()
+                .is_some_and(|intended| {
+                    matches!(
+                        compare_platform_versions(&latest_platform, intended),
+                        Some(Ordering::Greater | Ordering::Equal)
+                    )
+                });
 
         let (avail, target) = if is_newer {
             (
@@ -2556,8 +2566,82 @@ esac
     }
 
     #[test]
+    fn pending_package_adoption_reports_available_at_same_coordinate() {
+        struct PendingAdoptProbe;
+        impl PackageProbe for PendingAdoptProbe {
+            fn owns_journal(&self, _: &Path) -> bool {
+                true
+            }
+            fn journal_version(&self, _: &Path) -> Option<String> {
+                Some("2.0.103".to_owned())
+            }
+            fn package_route(&self, _: &Path) -> Option<String> {
+                Some("deb".to_owned())
+            }
+            fn package_db_state(
+                &self,
+                route: &str,
+                package_name: &str,
+            ) -> Option<ownership::PackageDbState> {
+                if route == "deb" && package_name == "solstone-journal" {
+                    Some(ownership::PackageDbState::Installed {
+                        version: "2.0.103".to_owned(),
+                        arch: "amd64".to_owned(),
+                    })
+                } else {
+                    None
+                }
+            }
+        }
+        let temp = tempfile::tempdir().unwrap();
+        let data = temp.path().join("data");
+        let etc = temp.path().join("etc");
+        fs::create_dir_all(&data).unwrap();
+        fs::create_dir_all(etc.join("solstone")).unwrap();
+        let sha = "a".repeat(64);
+        let build = "b".repeat(64);
+        fs::write(
+            etc.join("solstone/install.conf"),
+            format!(
+                "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nlane=release\narch=x86_64\nplatform_version=2.0.103-r1\nphase=pending\nintended_platform_version=2.0.103-r1\n\n\
+                 [component:journal]\nphase=payload\nstatus=payload\nrole=journal\nroute=deb\nservice_policy=start\npackage_name=solstone-journal\npackage_version=2.0.103\npackage_arch=amd64\nartifact_sha256={sha}\npayload_build_id={build}\n\
+                 adopt_prior_role=journal\nadopt_prior_route=deb\nadopt_prior_package_name=solstone-journal\nadopt_prior_package_version=2.0.102\nadopt_prior_package_arch=amd64\n"
+            ),
+        )
+        .unwrap();
+        let catalogue = Catalogue {
+            answer: Ok(CatalogueListing {
+                platform_version: "2.0.103-r1".to_owned(),
+                journal_version: "2.0.103".to_owned(),
+                desktop_version: None,
+                installer: None,
+                bootstrap: None,
+                pq: None,
+            }),
+            asked: Mutex::new(Vec::new()),
+        };
+        let rep = check(
+            &catalogue,
+            &PendingAdoptProbe,
+            Path::new("/usr/bin/solstone"),
+            &data,
+            &etc,
+            true,
+            None,
+        );
+        assert_eq!(rep.availability, Availability::Available);
+        assert_eq!(
+            rep.target
+                .as_ref()
+                .and_then(|t| t.platform_version.as_deref()),
+            Some("2.0.103-r1")
+        );
+    }
+
+    #[test]
     fn is_preactivation_refusal_clears_only_zero_mutation_refusals() {
         let pre = serde_json::json!({
+            "status": "refusal",
             "root_code": "signature-invalid",
             "components": {
                 "journal": {"status": "failed", "phase": "failed"},
@@ -2566,7 +2650,66 @@ esac
         });
         assert!(is_preactivation_refusal(&pre));
 
+        // Extended package-handoff refusal codes require explicit mutation_state == "none".
+        let declined_no_state = serde_json::json!({
+            "status": "refusal",
+            "root_code": "consent-declined",
+            "components": {
+                "journal": {"status": "failed", "phase": "failed"}
+            }
+        });
+        assert!(!is_preactivation_refusal(&declined_no_state));
+
+        let declined_clean = serde_json::json!({
+            "status": "refusal",
+            "root_code": "consent-declined",
+            "mutation_state": "none",
+            "components": {
+                "journal": {"status": "unchanged", "phase": "complete"},
+                "desktop": {"status": "failed", "phase": "failed"}
+            }
+        });
+        assert!(is_preactivation_refusal(&declined_clean));
+
+        let declined_started = serde_json::json!({
+            "status": "refusal",
+            "root_code": "consent-declined",
+            "mutation_state": "started",
+            "components": {
+                "journal": {"status": "succeeded", "phase": "complete"},
+                "desktop": {"status": "failed", "phase": "failed"}
+            }
+        });
+        assert!(!is_preactivation_refusal(&declined_started));
+
+        let locked_clean = serde_json::json!({
+            "status": "refusal",
+            "root_code": "package-locked",
+            "mutation_state": "none",
+            "components": {}
+        });
+        assert!(is_preactivation_refusal(&locked_clean));
+
+        let ambiguous = serde_json::json!({
+            "status": "refusal",
+            "root_code": "signature-invalid",
+            "mutation_state": "ambiguous",
+            "components": {
+                "journal": {"status": "failed", "phase": "failed"}
+            }
+        });
+        assert!(!is_preactivation_refusal(&ambiguous));
+
+        let bad_components = serde_json::json!({
+            "status": "refusal",
+            "root_code": "signature-invalid",
+            "mutation_state": "none",
+            "components": []
+        });
+        assert!(!is_preactivation_refusal(&bad_components));
+
         let partial = serde_json::json!({
+            "status": "refusal",
             "root_code": "downgrade-refused",
             "components": {
                 "journal": {"status": "succeeded", "phase": "complete"},
@@ -2576,12 +2719,21 @@ esac
         assert!(!is_preactivation_refusal(&partial));
 
         let interrupted = serde_json::json!({
+            "status": "refusal",
             "root_code": "setup-failed",
+            "mutation_state": "none",
             "components": {
                 "journal": {"status": "failed", "phase": "failed"}
             }
         });
         assert!(!is_preactivation_refusal(&interrupted));
+
+        let missing_status = serde_json::json!({
+            "root_code": "signature-invalid",
+            "mutation_state": "none",
+            "components": {}
+        });
+        assert!(!is_preactivation_refusal(&missing_status));
     }
 
     #[test]
@@ -2668,7 +2820,9 @@ esac
             responses: Mutex::new(vec![response(
                 false,
                 serde_json::json!({
+                    "status": "refusal",
                     "root_code": "signature-invalid",
+                    "mutation_state": "none",
                     "components": {"journal": {"role": "journal", "status": "failed", "route": "tree", "phase": "failed"}}
                 }),
             )]),
@@ -2700,27 +2854,76 @@ esac
 /// any component, so `pending_install` should not be left behind as if an
 /// interruption occurred.
 pub(crate) fn is_preactivation_refusal(value: &serde_json::Value) -> bool {
+    if value["status"].as_str() != Some("refusal") {
+        return false;
+    }
     let Some(code) = value["root_code"].as_str() else {
         return false;
     };
-    if !matches!(
+    let legacy_pre_mutation_code = matches!(
         code,
         "signature-invalid"
             | "digest-mismatch"
             | "downgrade-refused"
+            | "downgrade-route-unsupported"
             | "pq-missing"
             | "pq-offer-mismatch"
             | "ownership-unknown"
             | "route-busy"
-    ) {
+    );
+    let extended_pre_activation_code = matches!(
+        code,
+        "consent-required"
+            | "consent-declined"
+            | "privilege-required"
+            | "plan-invalid"
+            | "stale-plan"
+            | "package-unconfigured"
+            | "missing-package-tool"
+            | "user-session-required"
+            | "helper-missing"
+            | "archive-missing"
+            | "archive-unparseable"
+            | "verifier-missing"
+            | "package-locked"
+            | "lock-dir-symlink"
+            | "lock-file-symlink"
+            | "stage-owner-invalid"
+            | "stage-dir-invalid"
+            | "test-flags-forbidden"
+    );
+    let mutation_state_ok = match value.get("mutation_state") {
+        Some(raw) => {
+            raw.as_str() == Some("none")
+                && (legacy_pre_mutation_code || extended_pre_activation_code)
+        }
+        None => legacy_pre_mutation_code,
+    };
+    if !mutation_state_ok {
         return false;
     }
-    match value["components"].as_object() {
-        Some(map) if !map.is_empty() => map.values().all(|c| {
-            !matches!(c["status"].as_str(), Some("succeeded" | "installed"))
-                && c["phase"].as_str() != Some("complete")
+    match value.get("components") {
+        None | Some(serde_json::Value::Null) => true,
+        Some(serde_json::Value::Object(map)) => map.values().all(|c| {
+            let status = c["status"].as_str();
+            let phase = c["phase"].as_str();
+            if matches!(
+                status,
+                Some("succeeded" | "installed" | "removed" | "unknown")
+            ) {
+                return false;
+            }
+            if status != Some("unchanged")
+                && matches!(
+                    phase,
+                    Some("complete" | "intended" | "payload" | "removed" | "unknown")
+                )
+            {
+                return false;
+            }
+            true
         }),
-        _ => true,
+        Some(_) => false,
     }
 }
 
