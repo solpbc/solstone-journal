@@ -601,7 +601,7 @@ fn scan_reachable_crates(repo_root: &Path) -> Vec<Hit> {
                 .strip_prefix(repo_root)
                 .unwrap_or(&file)
                 .to_string_lossy()
-                .to_string();
+                .replace('\\', "/");
             hits.extend(scan_source(&relative_path, &content));
         }
     }

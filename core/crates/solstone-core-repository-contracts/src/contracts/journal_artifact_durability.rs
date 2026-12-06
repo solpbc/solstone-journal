@@ -416,7 +416,7 @@ fn production_sources_contain_no_undeclared_journal_literals_or_raw_bypasses() {
 
     for file in &files {
         // Skip files that intentionally define or test the durability infrastructure or raw IO primitives
-        let file_str = file.to_string_lossy();
+        let file_str = file.to_string_lossy().replace('\\', "/");
         if file_str.contains("solstone-core-journal-io/src/reader.rs")
             || file_str.contains("solstone-core-journal-io/src/atomic.rs")
             || file_str.contains("solstone-core-journal-config/src/config.rs")

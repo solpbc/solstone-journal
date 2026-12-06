@@ -827,7 +827,7 @@ fn outside_sites(root: &Path, crates: &Path) -> (Counted, Vec<String>) {
             .strip_prefix(&root)
             .unwrap_or(&file)
             .to_string_lossy()
-            .into_owned();
+            .replace('\\', "/");
         for site in found {
             if owner_of(site.name)
                 .iter()
@@ -1052,7 +1052,7 @@ fn the_walk_follows_the_module_tree_and_leaves_out_test_modules() {
                 path.strip_prefix(&canonical)
                     .unwrap()
                     .to_string_lossy()
-                    .into_owned()
+                    .replace('\\', "/")
             })
             .collect();
         files.sort();

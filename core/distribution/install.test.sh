@@ -11,6 +11,10 @@ DISPLAY=
 WAYLAND_DISPLAY=
 export DISPLAY WAYLAND_DISPLAY
 
+# Isolate XDG directories so per-test HOME overrides never read host state
+# (for example, a live XDG_DATA_HOME/solstone/update-auth/state.json PQ trigger).
+unset XDG_DATA_HOME XDG_CONFIG_HOME XDG_CACHE_HOME XDG_STATE_HOME
+
 SOLSTONE_LIBC_VERSION=2.34
 SOLSTONE_LIBSTDCXX_GLIBCXX="GLIBCXX_3.4.29 GLIBCXX_3.4.30"
 SOLSTONE_LIBGOMP=present
@@ -2713,7 +2717,7 @@ echo "exec failure" >&2
 exit 126
 BROKENEOF
 chmod 755 "$_pq_pre_dest/bin/solstone"
-expect_refuse pq-verification-failed pq-broken-verifier-fails-closed-on-soft-receipt \
+expect_refuse "pq-verification-failed: installed verifier failed capability probe" pq-broken-verifier-fails-closed-on-soft-receipt \
 	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREDEPLOY_PREFIX" --upgrade \
 	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
 	--release "$BASE/pq-2.0.11.release" \
@@ -2721,7 +2725,7 @@ expect_refuse pq-verification-failed pq-broken-verifier-fails-closed-on-soft-rec
 # Also exit 0 stub (not authentic pre-bridge exit 64 + unrecognized flag) MUST fail closed!
 printf '#!/bin/sh\nexit 0\n' >"$_pq_pre_dest/bin/solstone"
 chmod 755 "$_pq_pre_dest/bin/solstone"
-expect_refuse pq-verification-failed pq-exit0-verifier-fails-closed-on-soft-receipt \
+expect_refuse "pq-verification-failed: installed verifier failed capability probe" pq-exit0-verifier-fails-closed-on-soft-receipt \
 	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREDEPLOY_PREFIX" --upgrade \
 	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
 	--release "$BASE/pq-2.0.11.release" \
