@@ -300,7 +300,7 @@ fn google_generate_with_lookup<T: GoogleTransport>(
 /// thinking control, level or budget. Sampling controls are never sent. The ceiling is
 /// the talent's own visible budget plus the thinking room, which Gemini's total
 /// cap may clamp but never below the visible part.
-fn request_body(
+pub(crate) fn request_body(
     request: &GenerateRequest,
     _model: &str,
     thinking: Thinking,

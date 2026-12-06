@@ -159,17 +159,35 @@ enum Turn {
 /// Serve a confidential call handed over by a process that already holds its
 /// turn in the call line, on this process's one channel.
 #[cfg(any(unix, windows))]
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn respond_in_held_turn(
     request: &solstone_core_generate::GenerateRequest,
     endpoint_runtime: &crate::EndpointRuntime,
     journal: &Path,
     context: &GenerateCallContext<'_>,
 ) -> Result<solstone_core_generate::GenerateResponse, String> {
+    respond_in_held_turn_with_packaged(
+        request,
+        endpoint_runtime,
+        journal,
+        context,
+        solstone_core_journal_config::packaged_locales(),
+    )
+}
+
+#[cfg(any(unix, windows))]
+pub(crate) fn respond_in_held_turn_with_packaged(
+    request: &solstone_core_generate::GenerateRequest,
+    endpoint_runtime: &crate::EndpointRuntime,
+    journal: &Path,
+    context: &GenerateCallContext<'_>,
+    packaged: &[&'static str],
+) -> Result<solstone_core_generate::GenerateResponse, String> {
     let config = read_journal_config(journal)
         .map_err(|error| format!("could not read journal config: {error}"))?
         .config
         .unwrap_or_default();
-    respond_config(
+    respond_config_with_packaged(
         request,
         endpoint_runtime,
         journal,
@@ -180,6 +198,7 @@ pub(crate) fn respond_in_held_turn(
         None,
         context,
         Turn::Held,
+        packaged,
     )
 }
 
@@ -237,6 +256,56 @@ fn respond_config(
     mobile_local_timeout: Option<std::time::Duration>,
     context: &GenerateCallContext<'_>,
     turn: Turn,
+) -> Result<solstone_core_generate::GenerateResponse, String> {
+    respond_config_with_packaged(
+        request,
+        endpoint_runtime,
+        journal,
+        config,
+        acquire_local_inference_authority,
+        process_overrides,
+        admit_content,
+        mobile_local_timeout,
+        context,
+        turn,
+        solstone_core_journal_config::packaged_locales(),
+    )
+}
+
+#[cfg(test)]
+type DispatchCapture = (
+    &'static str,
+    Vec<(&'static str, solstone_core_generate::GenerateRequest)>,
+);
+
+#[cfg(test)]
+static DISPATCH_CAPTURE: std::sync::Mutex<Option<DispatchCapture>> = std::sync::Mutex::new(None);
+
+#[cfg(test)]
+fn capture_dispatched(lane: &'static str, request: &solstone_core_generate::GenerateRequest) {
+    let mut slot = DISPATCH_CAPTURE
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if let Some((expected_id, entries)) = slot.as_mut()
+        && request.id.as_deref() == Some(*expected_id)
+    {
+        entries.push((lane, request.clone()));
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn respond_config_with_packaged(
+    request: &solstone_core_generate::GenerateRequest,
+    endpoint_runtime: &crate::EndpointRuntime,
+    journal: &Path,
+    config: &serde_json::Map<String, Value>,
+    acquire_local_inference_authority: impl FnOnce(&Path) -> Option<LocalInferenceAuthority>,
+    process_overrides: bool,
+    admit_content: bool,
+    mobile_local_timeout: Option<std::time::Duration>,
+    context: &GenerateCallContext<'_>,
+    turn: Turn,
+    packaged: &[&'static str],
 ) -> Result<solstone_core_generate::GenerateResponse, String> {
     let cancellation = context.cancellation;
     if cancellation.is_cancelled() {
@@ -299,6 +368,10 @@ fn respond_config(
     };
     let response = match outcome {
         crate::LaneOutcome::BundledLocal => {
+            let outbound = crate::output_language::apply_for(request, config, packaged);
+            let request = outbound.as_ref();
+            #[cfg(test)]
+            capture_dispatched("bundled", request);
             let mut authority = acquire_local_inference_authority(journal);
             match crate::bundled::bundled_generate_with_context(
                 request,
@@ -361,21 +434,27 @@ fn respond_config(
                 }
             }
         }
-        crate::LaneOutcome::ByoEndpoint(endpoint) => endpoint_result_response(
-            crate::endpoint::endpoint_generate_with_context(
+        crate::LaneOutcome::ByoEndpoint(endpoint) => {
+            let outbound = crate::output_language::apply_for(request, config, packaged);
+            let request = outbound.as_ref();
+            #[cfg(test)]
+            capture_dispatched("byo", request);
+            endpoint_result_response(
+                crate::endpoint::endpoint_generate_with_context(
+                    request,
+                    &endpoint,
+                    config,
+                    endpoint_runtime,
+                    context,
+                    Some(&gate),
+                )?,
                 request,
-                &endpoint,
-                config,
-                endpoint_runtime,
-                context,
-                Some(&gate),
-            )?,
-            request,
-            journal,
-            &provider,
-            request_id.clone(),
-            cancellation,
-        )?,
+                journal,
+                &provider,
+                request_id.clone(),
+                cancellation,
+            )?
+        }
         crate::LaneOutcome::ConfidentialEndpoint(endpoint) => {
             // A Generate process hands its call to the journal's supervisor,
             // which keeps the journal's one confidential connection.
@@ -387,6 +466,10 @@ fn respond_config(
             if let Some(response) = forwarded {
                 response?
             } else {
+                let outbound = crate::output_language::apply_for(request, config, packaged);
+                let request = outbound.as_ref();
+                #[cfg(test)]
+                capture_dispatched("confidential", request);
                 match crate::confidential::confidential_generate_with_context(
                     request,
                     journal,
@@ -428,53 +511,65 @@ fn respond_config(
                 }
             }
         }
-        crate::LaneOutcome::Anthropic => match crate::anthropic::anthropic_generate_admitted(
-            request,
-            config,
-            process_overrides,
-            &gate,
-        )? {
-            crate::AnthropicResult::Generated(mut success) => {
-                if cancellation.is_cancelled() {
-                    return Ok(solstone_core_generate::GenerateResponse::Cancelled);
+        crate::LaneOutcome::Anthropic => {
+            let outbound = crate::output_language::apply_for(request, config, packaged);
+            let request = outbound.as_ref();
+            #[cfg(test)]
+            capture_dispatched("anthropic", request);
+            match crate::anthropic::anthropic_generate_admitted(
+                request,
+                config,
+                process_overrides,
+                &gate,
+            )? {
+                crate::AnthropicResult::Generated(mut success) => {
+                    if cancellation.is_cancelled() {
+                        return Ok(solstone_core_generate::GenerateResponse::Cancelled);
+                    }
+                    let assessment = crate::assess_provider_result(crate::ProviderResultView {
+                        journal_path: journal,
+                        context: &request.context,
+                        model: &success.model,
+                        text: &success.text,
+                        finish_reason: &success.finish_reason,
+                        usage: &success.usage,
+                        json_output: request.json_output,
+                        raw_response_snippet: success.raw_response_snippet.as_deref(),
+                        thinking_seen: success.thinking.is_some(),
+                    });
+                    if let Some(error) = assessment.token_log_error {
+                        eprintln!("generate token usage log failed: {error}");
+                    }
+                    if let Some(failure) = assessment.failure {
+                        solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
+                            &crate::LaneOutcome::ValidationFailure(failure),
+                            &provider,
+                            request_id.clone(),
+                        ))
+                    } else {
+                        let schema_validation = apply_schema_validation(
+                            &mut success.text,
+                            request.json_schema.as_ref(),
+                        );
+                        let response =
+                            anthropic_generated_response(request, success, schema_validation)?;
+                        solstone_core_generate::GenerateResponse::Generated(Box::new(response))
+                    }
                 }
-                let assessment = crate::assess_provider_result(crate::ProviderResultView {
-                    journal_path: journal,
-                    context: &request.context,
-                    model: &success.model,
-                    text: &success.text,
-                    finish_reason: &success.finish_reason,
-                    usage: &success.usage,
-                    json_output: request.json_output,
-                    raw_response_snippet: success.raw_response_snippet.as_deref(),
-                    thinking_seen: success.thinking.is_some(),
-                });
-                if let Some(error) = assessment.token_log_error {
-                    eprintln!("generate token usage log failed: {error}");
-                }
-                if let Some(failure) = assessment.failure {
+                crate::AnthropicResult::Failed(failure) => {
                     solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                        &crate::LaneOutcome::ValidationFailure(failure),
+                        &crate::LaneOutcome::AnthropicFailure(failure),
                         &provider,
                         request_id.clone(),
                     ))
-                } else {
-                    let schema_validation =
-                        apply_schema_validation(&mut success.text, request.json_schema.as_ref());
-                    let response =
-                        anthropic_generated_response(request, success, schema_validation)?;
-                    solstone_core_generate::GenerateResponse::Generated(Box::new(response))
                 }
             }
-            crate::AnthropicResult::Failed(failure) => {
-                solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                    &crate::LaneOutcome::AnthropicFailure(failure),
-                    &provider,
-                    request_id.clone(),
-                ))
-            }
-        },
+        }
         crate::LaneOutcome::OpenAi => {
+            let outbound = crate::output_language::apply_for(request, config, packaged);
+            let request = outbound.as_ref();
+            #[cfg(test)]
+            capture_dispatched("openai", request);
             match crate::openai::openai_generate_admitted(
                 request,
                 config,
@@ -525,6 +620,10 @@ fn respond_config(
             }
         }
         crate::LaneOutcome::Google => {
+            let outbound = crate::output_language::apply_for(request, config, packaged);
+            let request = outbound.as_ref();
+            #[cfg(test)]
+            capture_dispatched("google", request);
             match crate::google::google_generate_admitted(
                 request,
                 config,
@@ -574,50 +673,62 @@ fn respond_config(
                 }
             }
         }
-        crate::LaneOutcome::ChatGpt => match if process_overrides {
-            crate::chatgpt_generate(request, config, journal)
-        } else {
-            crate::chatgpt::chatgpt_generate_from_config(request, config, journal)
-        } {
-            crate::ChatGptResult::Generated(mut success) => {
-                if cancellation.is_cancelled() {
-                    return Ok(solstone_core_generate::GenerateResponse::Cancelled);
+        crate::LaneOutcome::ChatGpt => {
+            let outbound = crate::output_language::apply_for(request, config, packaged);
+            let request = outbound.as_ref();
+            let result = if process_overrides {
+                #[cfg(test)]
+                capture_dispatched("chatgpt_overrides", request);
+                crate::chatgpt_generate(request, config, journal)
+            } else {
+                #[cfg(test)]
+                capture_dispatched("chatgpt_config", request);
+                crate::chatgpt::chatgpt_generate_from_config(request, config, journal)
+            };
+            match result {
+                crate::ChatGptResult::Generated(mut success) => {
+                    if cancellation.is_cancelled() {
+                        return Ok(solstone_core_generate::GenerateResponse::Cancelled);
+                    }
+                    let assessment = crate::assess_provider_result(crate::ProviderResultView {
+                        journal_path: journal,
+                        context: &request.context,
+                        model: &success.model,
+                        text: &success.text,
+                        finish_reason: &success.finish_reason,
+                        usage: &success.usage,
+                        json_output: request.json_output,
+                        raw_response_snippet: success.raw_response_snippet.as_deref(),
+                        thinking_seen: false,
+                    });
+                    if let Some(error) = assessment.token_log_error {
+                        eprintln!("generate token usage log failed: {error}");
+                    }
+                    if let Some(failure) = assessment.failure {
+                        solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
+                            &crate::LaneOutcome::ValidationFailure(failure),
+                            &provider,
+                            request_id.clone(),
+                        ))
+                    } else {
+                        let schema_validation = apply_schema_validation(
+                            &mut success.text,
+                            request.json_schema.as_ref(),
+                        );
+                        let response =
+                            openai_generated_response(request, success, schema_validation)?;
+                        solstone_core_generate::GenerateResponse::Generated(Box::new(response))
+                    }
                 }
-                let assessment = crate::assess_provider_result(crate::ProviderResultView {
-                    journal_path: journal,
-                    context: &request.context,
-                    model: &success.model,
-                    text: &success.text,
-                    finish_reason: &success.finish_reason,
-                    usage: &success.usage,
-                    json_output: request.json_output,
-                    raw_response_snippet: success.raw_response_snippet.as_deref(),
-                    thinking_seen: false,
-                });
-                if let Some(error) = assessment.token_log_error {
-                    eprintln!("generate token usage log failed: {error}");
-                }
-                if let Some(failure) = assessment.failure {
+                crate::ChatGptResult::Failed(failure) => {
                     solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                        &crate::LaneOutcome::ValidationFailure(failure),
+                        &crate::LaneOutcome::ChatGptFailure(failure),
                         &provider,
                         request_id.clone(),
                     ))
-                } else {
-                    let schema_validation =
-                        apply_schema_validation(&mut success.text, request.json_schema.as_ref());
-                    let response = openai_generated_response(request, success, schema_validation)?;
-                    solstone_core_generate::GenerateResponse::Generated(Box::new(response))
                 }
             }
-            crate::ChatGptResult::Failed(failure) => {
-                solstone_core_generate::GenerateResponse::Refused(crate::refusal_for(
-                    &crate::LaneOutcome::ChatGptFailure(failure),
-                    &provider,
-                    request_id.clone(),
-                ))
-            }
-        },
+        }
         crate::LaneOutcome::NoEngine
         | crate::LaneOutcome::AttestationNotVerified(_)
         | crate::LaneOutcome::AttestationFailed(_)
@@ -1415,5 +1526,549 @@ mod tests {
 
         server_thread.join().unwrap();
         let _ = std::fs::remove_dir_all(&temp_journal);
+    }
+
+    fn assert_output_language_clauses(text: &str, label: &str, existing: Option<&str>) {
+        assert_eq!(
+            text.matches("# output_language").count(),
+            1,
+            "expected single # output_language block, got: {text:?}"
+        );
+        assert!(text.contains(label), "missing {label} in {text:?}");
+        assert!(
+            text.contains(
+                "Keep verbatim quotes, source excerpts, visible text transcriptions, and proper names in their original language and script."
+            ),
+            "missing verbatim-preservation clause in {text:?}"
+        );
+        assert!(
+            text.contains(
+                "Keep JSON keys, field names, enum values, and machine-parsed syntax in English."
+            ),
+            "missing English-syntax clause in {text:?}"
+        );
+        if let Some(prefix) = existing {
+            assert!(
+                text.starts_with(&format!("{prefix}\n\n# output_language\n")),
+                "existing system instruction not preserved ahead of block: {text:?}"
+            );
+        } else {
+            assert!(
+                text.starts_with("# output_language\n"),
+                "unexpected leading text: {text:?}"
+            );
+        }
+    }
+
+    #[test]
+    #[cfg(all(test, feature = "full-tests"))]
+    fn byo_endpoint_loopback_http_carries_output_language_and_preserves_english_bytes() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+        use std::sync::{Arc, Mutex};
+
+        const ALL_TEN: &[&str] = &[
+            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+        ];
+        let assert_clauses = assert_output_language_clauses;
+
+        // 1. Live loopback HTTP server for ByoEndpoint verifying real wire JSON for
+        //    en-US (byte-identical to baseline without identity.language), th, and hi.
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let captured_http: Arc<Mutex<Vec<String>>> = Arc::new(Mutex::new(Vec::new()));
+        let captured_http_srv = Arc::clone(&captured_http);
+        let server = std::thread::spawn(move || {
+            let mut posts_seen = 0usize;
+            while posts_seen < 4 {
+                let (mut stream, _) = listener.accept().unwrap();
+                let mut raw = Vec::new();
+                let mut buf = [0u8; 4096];
+                let mut header_end = None;
+                let mut content_len = 0usize;
+                let mut is_post = false;
+                loop {
+                    let n = stream.read(&mut buf).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    raw.extend_from_slice(&buf[..n]);
+                    if header_end.is_none()
+                        && let Some(pos) = raw.windows(4).position(|w| w == b"\r\n\r\n")
+                    {
+                        header_end = Some(pos + 4);
+                        let hdr = String::from_utf8_lossy(&raw[..pos]);
+                        is_post = hdr.starts_with("POST ");
+                        for line in hdr.lines() {
+                            if let Some((k, v)) = line.split_once(':')
+                                && k.trim().eq_ignore_ascii_case("content-length")
+                            {
+                                content_len = v.trim().parse().unwrap_or(0);
+                            }
+                        }
+                    }
+                    if let Some(end) = header_end
+                        && raw.len() >= end + content_len
+                    {
+                        if is_post {
+                            let body =
+                                String::from_utf8(raw[end..end + content_len].to_vec()).unwrap();
+                            captured_http_srv.lock().unwrap().push(body);
+                            posts_seen += 1;
+                        }
+                        break;
+                    }
+                }
+                let resp_body = if is_post {
+                    json!({
+                        "id": "chatcmpl-1",
+                        "model": "test-model",
+                        "choices": [{"index": 0, "message": {"role": "assistant", "content": "ok"}, "finish_reason": "stop"}],
+                        "usage": {"prompt_tokens": 1, "completion_tokens": 1, "total_tokens": 2}
+                    })
+                } else {
+                    json!({"object": "list", "data": [{"id": "test-model"}]})
+                }
+                .to_string();
+                let resp = format!(
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                    resp_body.len(),
+                    resp_body
+                );
+                let _ = stream.write_all(resp.as_bytes());
+            }
+        });
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        let runtime = crate::EndpointRuntime::new(1);
+        let cancel = solstone_core_generate::Cancellation::never();
+        let call_ctx = GenerateCallContext {
+            priority: solstone_core_journal_config::work_priority::WorkPriority::default(),
+            cancellation: &cancel,
+        };
+        let make_prose_req = |system: Option<&str>| {
+            let mut r = request();
+            r.context = "morning_briefing".into();
+            r.system_instruction = system.map(str::to_owned);
+            r.contents = vec![solstone_core_generate::ContentPart::Text {
+                text: "Mina said hello at 09:05.".into(),
+            }];
+            r
+        };
+        let byo_cfg = |lang: Option<&str>| {
+            let mut obj = json!({
+                "providers": {
+                    "active": {"provider": "local", "model": "test-model"},
+                    "local": {
+                        "endpoint_url": format!("http://127.0.0.1:{port}/v1"),
+                        "served_model_id": "test-model"
+                    }
+                }
+            });
+            if let Some(tag) = lang {
+                obj["identity"] = json!({"language": tag});
+            }
+            obj.as_object().unwrap().clone()
+        };
+
+        for (lang, sys) in [
+            (None, Some("base")),
+            (Some("en-US"), Some("base")),
+            (Some("th"), None),
+            (Some("hi"), Some("base")),
+        ] {
+            let cfg = byo_cfg(lang);
+            std::fs::write(
+                journal.join("config/journal.json"),
+                Value::Object(cfg.clone()).to_string(),
+            )
+            .unwrap();
+            let res = respond_config_with_packaged(
+                &make_prose_req(sys),
+                &runtime,
+                journal,
+                &cfg,
+                |_| None,
+                false,
+                true,
+                None,
+                &call_ctx,
+                Turn::Wait { may_forward: false },
+                ALL_TEN,
+            )
+            .expect("byo dispatch");
+            assert!(
+                matches!(res, solstone_core_generate::GenerateResponse::Generated(_)),
+                "{lang:?}: {res:?}"
+            );
+        }
+        server.join().unwrap();
+
+        let http_bodies = captured_http.lock().unwrap();
+        assert_eq!(http_bodies.len(), 4);
+        assert_eq!(
+            http_bodies[0], http_bodies[1],
+            "en-US wire JSON must be byte-identical to absent language"
+        );
+        let th_json: Value = serde_json::from_str(&http_bodies[2]).unwrap();
+        assert_eq!(th_json["messages"][0]["role"], "system");
+        assert_clauses(
+            th_json["messages"][0]["content"].as_str().unwrap(),
+            "Thai (th)",
+            None,
+        );
+        let hi_json: Value = serde_json::from_str(&http_bodies[3]).unwrap();
+        assert_eq!(hi_json["messages"][0]["role"], "system");
+        assert_clauses(
+            hi_json["messages"][0]["content"].as_str().unwrap(),
+            "Hindi (hi)",
+            Some("base"),
+        );
+    }
+
+    #[test]
+    fn output_language_reaches_all_seven_lanes_and_single_injects_over_broker() {
+        use std::sync::Mutex;
+
+        const ALL_TEN: &[&str] = &[
+            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+        ];
+
+        const CAPTURE_ID: &str = "output-language-capture";
+
+        struct CaptureGuard;
+        impl CaptureGuard {
+            fn start() -> Self {
+                *DISPATCH_CAPTURE
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner) =
+                    Some((CAPTURE_ID, Vec::new()));
+                Self
+            }
+            fn take() -> Vec<(&'static str, solstone_core_generate::GenerateRequest)> {
+                DISPATCH_CAPTURE
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner)
+                    .as_mut()
+                    .map(|(_, entries)| std::mem::take(entries))
+                    .unwrap_or_default()
+            }
+        }
+        impl Drop for CaptureGuard {
+            fn drop(&mut self) {
+                *DISPATCH_CAPTURE
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+            }
+        }
+
+        static SERIAL: Mutex<()> = Mutex::new(());
+        let _serial = SERIAL
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner);
+        let _guard = CaptureGuard::start();
+        let assert_clauses = assert_output_language_clauses;
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        std::fs::create_dir_all(journal.join("config")).unwrap();
+        let runtime = crate::EndpointRuntime::new(1);
+        let cancel = solstone_core_generate::Cancellation::never();
+        let call_ctx = GenerateCallContext {
+            priority: solstone_core_journal_config::work_priority::WorkPriority::default(),
+            cancellation: &cancel,
+        };
+        let make_prose_req = |system: Option<&str>| {
+            let mut r = request();
+            r.id = Some(CAPTURE_ID.into());
+            r.context = "morning_briefing".into();
+            r.system_instruction = system.map(str::to_owned);
+            r.contents = vec![solstone_core_generate::ContentPart::Text {
+                text: "Mina said hello at 09:05.".into(),
+            }];
+            r
+        };
+
+        // Drive all 7 lanes through respond_config_with_packaged (ByoEndpoint,
+        // BundledLocal, ConfidentialEndpoint direct, Anthropic, OpenAi, Google,
+        // and ChatGpt with both process_overrides=true and false) for synthetic
+        // `th` & `hi` journals, then feed each exact dispatched request into its
+        // real wire payload builder.
+        let confidential_cfg = |lang: &str| {
+            json!({
+                "identity": {"language": lang},
+                "providers": {"active": {"provider": "local"}, "local": {
+                    "endpoint_url": "https://127.0.0.1:9",
+                    "served_model_id": "model",
+                    "credential": "test"
+                }},
+                "services": {"confidential": {
+                    "endpoint_url": "https://127.0.0.1:9",
+                    "served_model_id": "model",
+                    "credential_fingerprint_sha256":
+                        "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+                }}
+            })
+            .as_object()
+            .unwrap()
+            .clone()
+        };
+
+        for (tag, label, existing) in [
+            ("th", "Thai (th)", None),
+            ("hi", "Hindi (hi)", Some("Keep it brief.")),
+        ] {
+            let prose = make_prose_req(existing);
+            let english_prose = make_prose_req(existing);
+            let cases: Vec<(&'static str, serde_json::Map<String, Value>, bool)> = vec![
+                ("byo", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "local", "model": "test-model"}, "local": {"endpoint_url": "http://127.0.0.1:9/v1", "served_model_id": "test-model"}}}).as_object().unwrap().clone(), false),
+                ("bundled", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "local"}}}).as_object().unwrap().clone(), false),
+                ("confidential", confidential_cfg(tag), false),
+                ("anthropic", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "anthropic"}}}).as_object().unwrap().clone(), false),
+                ("openai", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "openai"}}}).as_object().unwrap().clone(), false),
+                ("google", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "google"}}}).as_object().unwrap().clone(), false),
+                ("chatgpt_overrides", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "chatgpt"}}}).as_object().unwrap().clone(), true),
+                ("chatgpt_config", json!({"identity": {"language": tag}, "providers": {"active": {"provider": "chatgpt"}}}).as_object().unwrap().clone(), false),
+            ];
+            for (expected_lane, cfg, process_overrides) in cases {
+                let _ = respond_config_with_packaged(
+                    &prose,
+                    &runtime,
+                    journal,
+                    &cfg,
+                    |_| None,
+                    process_overrides,
+                    true,
+                    None,
+                    &call_ctx,
+                    Turn::Wait { may_forward: false },
+                    ALL_TEN,
+                );
+                let entries = CaptureGuard::take();
+                assert_eq!(entries.len(), 1, "lane {expected_lane} ({tag})");
+                assert_eq!(entries[0].0, expected_lane);
+                let dispatched = &entries[0].1;
+                match expected_lane {
+                    "bundled" => {
+                        let input = crate::bundled::bundled_input(dispatched, journal).unwrap();
+                        assert_clauses(
+                            input.system_instruction.as_deref().unwrap(),
+                            label,
+                            existing,
+                        );
+                        let en_input =
+                            crate::bundled::bundled_input(&english_prose, journal).unwrap();
+                        assert_eq!(en_input.system_instruction.as_deref(), existing);
+                    }
+                    "byo" | "confidential" => {
+                        assert_clauses(
+                            dispatched.system_instruction.as_deref().unwrap(),
+                            label,
+                            existing,
+                        );
+                    }
+                    "anthropic" => {
+                        let cands =
+                            crate::thinking::anthropic_candidates(crate::thinking::Thinking::Off);
+                        let body = crate::anthropic::request_body(
+                            dispatched,
+                            "claude-test",
+                            crate::thinking::Thinking::Off,
+                            &cands[0],
+                        );
+                        assert_clauses(body["system"].as_str().unwrap(), label, existing);
+                        let en_body = crate::anthropic::request_body(
+                            &english_prose,
+                            "claude-test",
+                            crate::thinking::Thinking::Off,
+                            &cands[0],
+                        );
+                        let en_disp = crate::output_language::apply_for(
+                            &english_prose,
+                            json!({"identity":{"language":"en-US"}})
+                                .as_object()
+                                .unwrap(),
+                            ALL_TEN,
+                        );
+                        assert_eq!(
+                            en_body,
+                            crate::anthropic::request_body(
+                                en_disp.as_ref(),
+                                "claude-test",
+                                crate::thinking::Thinking::Off,
+                                &cands[0]
+                            )
+                        );
+                    }
+                    "openai" => {
+                        let body = crate::openai::request_body(
+                            dispatched,
+                            "gpt-test",
+                            crate::thinking::Thinking::Off,
+                            None,
+                            crate::openai::RequestBodyMode::OpenAi,
+                        );
+                        assert_eq!(body["input"][0]["role"], "system");
+                        assert_clauses(
+                            body["input"][0]["content"][0]["text"].as_str().unwrap(),
+                            label,
+                            existing,
+                        );
+                        let en_body = crate::openai::request_body(
+                            &english_prose,
+                            "gpt-test",
+                            crate::thinking::Thinking::Off,
+                            None,
+                            crate::openai::RequestBodyMode::OpenAi,
+                        );
+                        let en_disp = crate::output_language::apply_for(
+                            &english_prose,
+                            json!({"identity":{"language":"en-US"}})
+                                .as_object()
+                                .unwrap(),
+                            ALL_TEN,
+                        );
+                        assert_eq!(
+                            en_body,
+                            crate::openai::request_body(
+                                en_disp.as_ref(),
+                                "gpt-test",
+                                crate::thinking::Thinking::Off,
+                                None,
+                                crate::openai::RequestBodyMode::OpenAi
+                            )
+                        );
+                    }
+                    "chatgpt_overrides" | "chatgpt_config" => {
+                        let body = crate::openai::request_body(
+                            dispatched,
+                            "gpt-test",
+                            crate::thinking::Thinking::Off,
+                            None,
+                            crate::openai::RequestBodyMode::ChatGptPlan,
+                        );
+                        assert_clauses(body["instructions"].as_str().unwrap(), label, existing);
+                        let en_body = crate::openai::request_body(
+                            &english_prose,
+                            "gpt-test",
+                            crate::thinking::Thinking::Off,
+                            None,
+                            crate::openai::RequestBodyMode::ChatGptPlan,
+                        );
+                        let en_disp = crate::output_language::apply_for(
+                            &english_prose,
+                            json!({"identity":{"language":"en-US"}})
+                                .as_object()
+                                .unwrap(),
+                            ALL_TEN,
+                        );
+                        assert_eq!(
+                            en_body,
+                            crate::openai::request_body(
+                                en_disp.as_ref(),
+                                "gpt-test",
+                                crate::thinking::Thinking::Off,
+                                None,
+                                crate::openai::RequestBodyMode::ChatGptPlan
+                            )
+                        );
+                    }
+                    "google" => {
+                        let body = crate::google::request_body(
+                            dispatched,
+                            "gemini-test",
+                            crate::thinking::Thinking::Off,
+                            crate::thinking::GoogleThinkingControl::Budget(0),
+                        );
+                        assert_clauses(
+                            body["systemInstruction"]["parts"][0]["text"]
+                                .as_str()
+                                .unwrap(),
+                            label,
+                            existing,
+                        );
+                        let en_body = crate::google::request_body(
+                            &english_prose,
+                            "gemini-test",
+                            crate::thinking::Thinking::Off,
+                            crate::thinking::GoogleThinkingControl::Budget(0),
+                        );
+                        let en_disp = crate::output_language::apply_for(
+                            &english_prose,
+                            json!({"identity":{"language":"en-US"}})
+                                .as_object()
+                                .unwrap(),
+                            ALL_TEN,
+                        );
+                        assert_eq!(
+                            en_body,
+                            crate::google::request_body(
+                                en_disp.as_ref(),
+                                "gemini-test",
+                                crate::thinking::Thinking::Off,
+                                crate::thinking::GoogleThinkingControl::Budget(0)
+                            )
+                        );
+                    }
+                    other => panic!("unexpected lane {other}"),
+                }
+            }
+        }
+
+        // 3. ConfidentialBroker forwarding injects `# output_language` EXACTLY ONCE
+        //    (caller forwards unmodified request; supervisor applies it in respond_in_held_turn).
+        #[cfg(any(unix, windows))]
+        {
+            let broker_journal = tempfile::tempdir().unwrap();
+            std::fs::create_dir_all(broker_journal.path().join("config")).unwrap();
+            let cfg = confidential_cfg("th");
+            std::fs::write(
+                broker_journal.path().join("config/journal.json"),
+                Value::Object(cfg.clone()).to_string(),
+            )
+            .unwrap();
+            #[cfg(windows)]
+            let _namespace = {
+                std::fs::create_dir_all(broker_journal.path().join("health")).unwrap();
+                solstone_core_callosum::private_pipe::test_pipe_namespace(
+                    &crate::broker_socket_path(broker_journal.path()),
+                )
+            };
+            let _broker = crate::broker::ConfidentialBroker::start_with_packaged(
+                broker_journal.path(),
+                ALL_TEN,
+            )
+            .unwrap();
+            // Simulate a separate caller process in this single-process test.
+            crate::broker::set_serving_for_test(false);
+            let _ = respond_config_with_packaged(
+                &make_prose_req(Some("Supervisor test.")),
+                &runtime,
+                broker_journal.path(),
+                &cfg,
+                |_| None,
+                false,
+                true,
+                None,
+                &call_ctx,
+                Turn::Wait { may_forward: true },
+                ALL_TEN,
+            );
+            crate::broker::set_serving_for_test(true);
+            let entries = CaptureGuard::take();
+            assert_eq!(
+                entries.len(),
+                1,
+                "expected exactly one confidential backend execution via broker"
+            );
+            assert_eq!(entries[0].0, "confidential");
+            assert_clauses(
+                entries[0].1.system_instruction.as_deref().unwrap(),
+                "Thai (th)",
+                Some("Supervisor test."),
+            );
+        }
     }
 }

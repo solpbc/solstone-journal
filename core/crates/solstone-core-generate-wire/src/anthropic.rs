@@ -267,7 +267,7 @@ fn anthropic_generate_with_lookup<T: AnthropicTransport>(
 /// A JSON schema goes in `output_config.format`, reduced to what structured output
 /// accepts, beside whatever effort the thinking step set. Every step of the thinking
 /// ladder carries it, so a model that refuses effort still gets the schema.
-fn request_body(
+pub(crate) fn request_body(
     request: &GenerateRequest,
     model: &str,
     thinking: Thinking,

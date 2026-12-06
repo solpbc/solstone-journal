@@ -12,6 +12,7 @@ mod capture_zone;
 pub mod dashboard_lock;
 mod defaults;
 mod direct_port;
+mod language;
 mod mcp_endpoint;
 mod name;
 mod notification_labels;
@@ -34,6 +35,11 @@ pub use defaults::{materialized_defaults, plain_defaults};
 pub use direct_port::{
     DEFAULT_DIRECT_DOOR_PORT, DirectDoorPortError, DirectDoorPortValueError,
     direct_door_port_from_config, read_direct_door_port,
+};
+pub use language::{
+    IDENTITY_LANGUAGE_KEY, format_language_label, language_display_name,
+    output_language_from_config, output_language_from_config_for, read_output_language,
+    read_output_language_for,
 };
 pub use mcp_endpoint::{
     ByoHostnameConfig, ByoHostnameConfigStatus, ByoHostnameError, ByoHostnameOp,
@@ -62,6 +68,7 @@ pub use read::{
 };
 #[cfg(any(unix, windows))]
 pub use read::{read_journal_config_in_directory, read_journal_config_observed_in_directory};
+pub use solstone_core_window_catalog::packaged_locales;
 pub use zone::{
     TimeZone, host_zone, owner_day, owner_zone, parse_zone, placed_zone, zone_label, zone_name,
 };

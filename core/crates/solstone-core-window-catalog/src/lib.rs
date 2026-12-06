@@ -18,9 +18,13 @@ pub const ENGLISH: &str = "en-US";
 
 pub use compiled::Value;
 
-pub fn packaged_locale(requested: Option<&str>) -> &'static str {
+pub fn packaged_locales() -> &'static [&'static str] {
     const LOCALES: &[&str] = include!(concat!(env!("OUT_DIR"), "/locales.rs"));
-    negotiate_locale(requested, LOCALES)
+    LOCALES
+}
+
+pub fn packaged_locale(requested: Option<&str>) -> &'static str {
+    negotiate_locale(requested, packaged_locales())
 }
 
 pub fn cli_locale() -> &'static str {

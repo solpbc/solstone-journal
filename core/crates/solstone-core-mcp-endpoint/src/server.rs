@@ -21,7 +21,7 @@ use tokio_rustls::TlsAcceptor;
 use crate::dispatch::{DispatchError, DispatchPrincipal, dispatch_authenticated_tool_call};
 use crate::http1::{Http1Connection, Http1Error, HttpMethod, HttpRequest, HttpResponse};
 use crate::jsonrpc::{
-    JsonRpcResponse, McpMethod, ProtocolVersion, classify_method, initialize_result_for,
+    JsonRpcResponse, McpMethod, ProtocolVersion, classify_method, initialize_result_with_language,
     media_tool_result_with_links, negotiate_protocol_version, parse_request, tool_arguments,
 };
 use crate::oauth::OAuthRuntime;
@@ -727,7 +727,11 @@ fn post_json_rpc(
             match sessions.create_with_protocol(&verified.id, negotiated) {
                 Ok(session_id) => {
                     json_rpc_response(JsonRpcResponse::success(json_request.id.as_ref(), {
-                        let result = initialize_result_for(negotiated);
+                        let result = initialize_result_for_journal(
+                            negotiated,
+                            journal_root,
+                            solstone_core_journal_config::packaged_locales(),
+                        );
                         #[cfg(feature = "social-memory-dev")]
                         let result = crate::shared::initialize(
                             result,
@@ -1215,6 +1219,16 @@ fn session_error_response(id: Option<&serde_json::Value>, error: SessionError) -
             JsonRpcResponse::internal_error(id, "MCP session state is unavailable")
         }
     }
+}
+
+fn initialize_result_for_journal(
+    version: ProtocolVersion,
+    journal_root: &Path,
+    packaged: &[&'static str],
+) -> serde_json::Value {
+    let output_language =
+        solstone_core_journal_config::read_output_language_for(journal_root, packaged);
+    initialize_result_with_language(version, output_language)
 }
 
 fn json_rpc_response(response: JsonRpcResponse) -> HttpResponse {
@@ -5179,6 +5193,32 @@ mod tests {
         wait_for_permits(&server.permits, CONNECTION_PERMITS).await;
         server.stop().await;
     }
+
+    #[tokio::test]
+    async fn tls_initialize_stays_inert_when_only_english_is_packaged() {
+        let base = crate::jsonrpc::initialize_result_for(super::ProtocolVersion::LATEST);
+        let (server_config, client_config) = tls_configs();
+        let server = ServerHarness::start(server_config).await;
+        std::fs::create_dir_all(server.journal.path().join("config")).unwrap();
+        std::fs::write(
+            server.journal.path().join("config/journal.json"),
+            r#"{"identity":{"language":"th"}}"#,
+        )
+        .unwrap();
+        let token = server.create_token("lang-init-agent");
+        let mut client = connect_tls(server.address, client_config).await;
+        let (resp, _) = post_json_with_headers(
+            &mut client,
+            &token.token,
+            json!({"jsonrpc": "2.0", "id": 1, "method": "initialize"}),
+            &[],
+        )
+        .await;
+        assert_eq!(resp["result"]["instructions"], base["instructions"]);
+        drop(client);
+        wait_for_permits(&server.permits, CONNECTION_PERMITS).await;
+        server.stop().await;
+    }
 }
 
 #[cfg(all(test, not(feature = "full-tests")))]
@@ -6576,6 +6616,56 @@ mod unit_tests {
         assert_eq!(
             names,
             vec!["journal_entry_picture", "transcript_audio_clip"]
+        );
+    }
+}
+
+#[cfg(test)]
+mod output_language_tests {
+    use super::ProtocolVersion;
+
+    #[test]
+    fn initialize_result_for_journal_reads_identity_language_and_respects_packaged_gate() {
+        let dir = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(dir.path().join("config")).unwrap();
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            r#"{"identity":{"language":"th"}}"#,
+        )
+        .unwrap();
+        let all_ten = &[
+            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+        ];
+        let base = crate::jsonrpc::initialize_result_for(ProtocolVersion::LATEST);
+        let prod = super::initialize_result_for_journal(
+            ProtocolVersion::LATEST,
+            dir.path(),
+            solstone_core_journal_config::packaged_locales(),
+        );
+        assert_eq!(prod, base);
+        let active =
+            super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten);
+        let instructions = active["instructions"].as_str().unwrap();
+        assert!(instructions.contains("Thai (th)"));
+        assert!(instructions.starts_with(base["instructions"].as_str().unwrap()));
+
+        // Hindi and absent/English controls.
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            r#"{"identity":{"language":"hi"}}"#,
+        )
+        .unwrap();
+        let hi = super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten);
+        assert!(hi["instructions"].as_str().unwrap().contains("Hindi (hi)"));
+
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            r#"{"identity":{"language":"en-US"}}"#,
+        )
+        .unwrap();
+        assert_eq!(
+            super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten),
+            base
         );
     }
 }

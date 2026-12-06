@@ -12,6 +12,7 @@ solstone-core-window-catalog.workspace = true
 solstone-core-cli-copy.workspace = true
 iana-time-zone.workspace = true
 jiff.workspace = true
+log.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true

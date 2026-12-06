@@ -199,10 +199,11 @@ fn admit(method: &str, uri: &str, headers: &[(String, String)]) -> Result<Admitt
                 | "if-none-match"
                 | "if-modified-since"
                 | "last-event-id"
-                // Owner intent and chunk integrity are checked by the destination
-                // route. Authority still comes from this private embedding boundary,
-                // not a header.
+                // Owner intent, requested UI locale, and chunk integrity are checked
+                // by the destination route. Authority still comes from this private
+                // embedding boundary, not a header.
                 | "x-solstone-actor"
+                | "x-solstone-locale"
                 | "x-chunk-sha256"
         ) {
             return Err("owner request header not admitted".into());
@@ -654,11 +655,13 @@ mod tests {
             &[
                 ("Content-Type".into(), "application/json".into()),
                 ("X-Solstone-Actor".into(), "owner".into()),
+                ("X-Solstone-Locale".into(), "th".into()),
             ],
             body.clone(),
         )
         .unwrap();
         assert_eq!(correction.headers()["x-solstone-actor"], "owner");
+        assert_eq!(correction.headers()["x-solstone-locale"], "th");
         assert_eq!(
             correction.into_body().collect().await.unwrap().to_bytes(),
             body

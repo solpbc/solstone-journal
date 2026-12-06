@@ -337,12 +337,25 @@ pub(crate) fn initialize_result() -> Value {
 }
 
 pub(crate) fn initialize_result_for(version: ProtocolVersion) -> Value {
+    initialize_result_with_language(version, None)
+}
+
+pub(crate) fn initialize_result_with_language(
+    version: ProtocolVersion,
+    output_language: Option<&str>,
+) -> Value {
     let mut instructions = SERVER_INSTRUCTIONS.to_owned();
     if crate::suggestions::suggestions_ready() {
         instructions.push_str(SUGGESTION_INSTRUCTIONS);
         if crate::suggestions::same_person_ready() {
             instructions.push_str(" you can suggest that two people in the journal are the same person. give both person references and let the owner decide.");
         }
+    }
+    if let Some(tag) = output_language {
+        let label = solstone_core_journal_config::format_language_label(tag);
+        instructions.push_str(&format!(
+            "\n- this journal's language is {label}. write prose for the owner in that language unless they write to you in another; keep verbatim quotes, names, and tool arguments unchanged."
+        ));
     }
     json!({
         "protocolVersion": version.as_str(),
@@ -848,5 +861,29 @@ mod image_tests {
                 "size": 4,
             })
         );
+    }
+
+    #[test]
+    fn initialize_result_with_language_appends_only_when_active() {
+        let base = super::initialize_result_for(super::ProtocolVersion::LATEST);
+        let none = super::initialize_result_with_language(super::ProtocolVersion::LATEST, None);
+        assert_eq!(none, base);
+
+        let base_instructions = base["instructions"].as_str().unwrap();
+        for (tag, label) in [("th", "Thai (th)"), ("hi", "Hindi (hi)")] {
+            let localized =
+                super::initialize_result_with_language(super::ProtocolVersion::LATEST, Some(tag));
+            let text = localized["instructions"].as_str().unwrap();
+            assert!(text.starts_with(base_instructions), "{tag}");
+            assert_eq!(
+                &text[base_instructions.len()..],
+                format!(
+                    "\n- this journal's language is {label}. write prose for the owner in that language unless they write to you in another; keep verbatim quotes, names, and tool arguments unchanged."
+                )
+            );
+            assert_eq!(localized["capabilities"], base["capabilities"]);
+            assert_eq!(localized["serverInfo"], base["serverInfo"]);
+            assert_eq!(localized["protocolVersion"], base["protocolVersion"]);
+        }
     }
 }

@@ -129,11 +129,40 @@ pub(crate) const FACES_AVAILABLE: bool = !cfg!(any(target_os = "android", target
 /// Off, then the three budgets an owner can choose on the "your own model" lane.
 const BYO_THINKING_BUDGETS: [u64; 4] = [0, 8192, 16384, 32768];
 
+fn normalize_identity_language(value: &Value, packaged: &[&'static str]) -> Option<Value> {
+    let raw = value.as_str()?.trim();
+    if raw.is_empty() {
+        return Some(Value::String(String::new()));
+    }
+    packaged
+        .iter()
+        .copied()
+        .find(|tag| tag.eq_ignore_ascii_case(raw))
+        .map(|tag| Value::String(tag.to_owned()))
+}
+
 pub async fn update(
     locale: &str,
     journal_root: PathBuf,
     lock_options: LockOptions,
     body: Bytes,
+) -> Response {
+    update_with_packaged(
+        locale,
+        journal_root,
+        lock_options,
+        body,
+        solstone_core_journal_config::packaged_locales(),
+    )
+    .await
+}
+
+async fn update_with_packaged(
+    locale: &str,
+    journal_root: PathBuf,
+    lock_options: LockOptions,
+    body: Bytes,
+    packaged: &[&'static str],
 ) -> Response {
     let JsonBody::Value(request) = json_body(body) else {
         return missing_request_body(locale);
@@ -194,6 +223,7 @@ pub async fn update(
             "aliases",
             "email_addresses",
             "timezone",
+            solstone_core_journal_config::IDENTITY_LANGUAGE_KEY,
         ],
         "transcribe" => &[
             "backend",
@@ -323,6 +353,22 @@ pub async fn update(
             ),
         );
     }
+    let normalized_language = if section == "identity"
+        && let Some(language) = data.get(solstone_core_journal_config::IDENTITY_LANGUAGE_KEY)
+    {
+        let Some(canonical) = normalize_identity_language(language, packaged) else {
+            return invalid_config_value(
+                locale,
+                text(
+                    locale,
+                    "journal.window.settings.http.invalid.config.value.that.setting.couldn.t.be.saved",
+                ),
+            );
+        };
+        Some(canonical)
+    } else {
+        None
+    };
     if section == "processing"
         && let Err(error) = solstone_core_journal_config::processing::validate_processing_typed(
             Some(&Value::Object(data.clone())),
@@ -369,7 +415,13 @@ pub async fn update(
             ),
         );
     }
-    let data_for_write = data.clone();
+    let mut data_for_write = data.clone();
+    if let Some(canonical) = normalized_language {
+        data_for_write.insert(
+            solstone_core_journal_config::IDENTITY_LANGUAGE_KEY.to_owned(),
+            canonical,
+        );
+    }
     let section_for_write = section.clone();
     let result = mutate_journal_config(&journal_root, lock_options, move |config| {
         let target = config
@@ -1498,6 +1550,153 @@ mod tests {
                 .len(),
             1
         );
+    }
+
+    #[tokio::test]
+    async fn identity_write_preserves_existing_language_on_disk_and_in_projection() {
+        let root = crate::test_support::established_root();
+        let config_path = root.path().join("config/journal.json");
+        let mut raw: serde_json::Value =
+            serde_json::from_str(&std::fs::read_to_string(&config_path).unwrap()).unwrap();
+        raw.as_object_mut()
+            .unwrap()
+            .entry("identity")
+            .or_insert_with(|| json!({}))
+            .as_object_mut()
+            .unwrap()
+            .insert("language".into(), json!("th"));
+        std::fs::write(&config_path, serde_json::to_string_pretty(&raw).unwrap()).unwrap();
+
+        let (status, _) = post_identity(
+            root.path(),
+            json!({"section":"identity","data":{"preferred":"Mina","timezone":"Asia/Bangkok"}}),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        assert_eq!(
+            identity_field(root.path(), "language").as_deref(),
+            Some("th")
+        );
+        assert_eq!(
+            identity_field(root.path(), "preferred").as_deref(),
+            Some("Mina")
+        );
+
+        let saved: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_str(&std::fs::read_to_string(&config_path).unwrap()).unwrap();
+        let projected = super::project_public_config(saved).expect("public projection succeeds");
+        assert_eq!(projected["identity"]["language"], json!("th"));
+    }
+
+    #[tokio::test]
+    async fn identity_language_validates_against_packaged_locales_and_allows_clearing() {
+        use super::{LockOptions, update_with_packaged};
+        use axum::body::Bytes;
+        use serde_json::Value;
+        let root = crate::test_support::established_root();
+        let all_ten = &[
+            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+        ];
+        // Under production English-only packaging: `en-US` (canonicalized) and `""` succeed;
+        // un-packaged draft locales and non-strings are refused with 400 invalid_config_value.
+        for (input, expected) in [("en-us", "en-US"), ("en-US", "en-US"), ("  ", "")] {
+            let resp = update_with_packaged(
+                "en-US",
+                root.path().to_path_buf(),
+                LockOptions::default(),
+                Bytes::from(json!({"section":"identity","data":{"language":input}}).to_string()),
+                solstone_core_journal_config::packaged_locales(),
+            )
+            .await;
+            assert_eq!(resp.status(), axum::http::StatusCode::OK, "{input}");
+            assert_eq!(
+                identity_field(root.path(), "language").as_deref(),
+                Some(expected)
+            );
+        }
+        for rejected in [
+            json!("th"),
+            json!("zh-Hans"),
+            json!("xx-NOPE"),
+            json!(null),
+            json!(true),
+            json!(42),
+            json!([]),
+            json!({}),
+        ] {
+            let resp = update_with_packaged(
+                "en-US",
+                root.path().to_path_buf(),
+                LockOptions::default(),
+                Bytes::from(json!({"section":"identity","data":{"language":rejected}}).to_string()),
+                solstone_core_journal_config::packaged_locales(),
+            )
+            .await;
+            assert_eq!(
+                resp.status(),
+                axum::http::StatusCode::BAD_REQUEST,
+                "{rejected:?}"
+            );
+            let body = axum::body::to_bytes(resp.into_body(), 1024 * 1024)
+                .await
+                .unwrap();
+            let parsed: Value = serde_json::from_slice(&body).unwrap();
+            assert_eq!(parsed["reason_code"], "invalid_config_value");
+        }
+
+        // Once all 10 locales are packaged, PUT/POST accepts canonicalized packaged tags
+        // and still rejects un-packaged or non-canonical regional tags.
+        for (input, expected) in [
+            ("th", "th"),
+            ("zh-hans", "zh-Hans"),
+            ("ES-419", "es-419"),
+            ("hi", "hi"),
+            ("", ""),
+        ] {
+            let resp = update_with_packaged(
+                "en-US",
+                root.path().to_path_buf(),
+                LockOptions::default(),
+                Bytes::from(json!({"section":"identity","data":{"language":input}}).to_string()),
+                all_ten,
+            )
+            .await;
+            assert_eq!(resp.status(), axum::http::StatusCode::OK, "{input}");
+            assert_eq!(
+                identity_field(root.path(), "language").as_deref(),
+                Some(expected)
+            );
+        }
+        for rejected in [json!("ja"), json!("zh-TW"), json!("en-GB"), json!("xx")] {
+            let resp = update_with_packaged(
+                "en-US",
+                root.path().to_path_buf(),
+                LockOptions::default(),
+                Bytes::from(json!({"section":"identity","data":{"language":rejected}}).to_string()),
+                all_ten,
+            )
+            .await;
+            assert_eq!(
+                resp.status(),
+                axum::http::StatusCode::BAD_REQUEST,
+                "{rejected:?}"
+            );
+        }
+
+        // Also exercise real PUT /app/settings/api/config route end-to-end.
+        let (status, _) = post_identity(
+            root.path(),
+            json!({"section":"identity","data":{"language":"en-US"}}),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::OK);
+        let (status, body) = post_identity(
+            root.path(),
+            json!({"section":"identity","data":{"language":"th"}}),
+        )
+        .await;
+        assert_eq!(status, axum::http::StatusCode::BAD_REQUEST);
+        assert_eq!(body["reason_code"], "invalid_config_value");
     }
 
     #[tokio::test]

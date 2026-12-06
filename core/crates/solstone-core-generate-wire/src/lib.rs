@@ -15,6 +15,7 @@ mod google;
 mod incomplete_answer;
 mod lane;
 mod openai;
+mod output_language;
 pub mod overrides;
 mod pool;
 mod refusal;

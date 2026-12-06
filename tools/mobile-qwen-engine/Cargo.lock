@@ -1388,6 +1388,7 @@ dependencies = [
  "base64",
  "iana-time-zone",
  "jiff",
+ "log",
  "serde",
  "serde_json",
  "sha2 0.10.9",

@@ -42,6 +42,15 @@ pub fn negotiate_locale(requested: Option<&str>, packaged: &[&'static str]) -> &
         {
             return parent;
         }
+        // icu_locale_fallback clears the default `Hans` script on Chinese tags
+        // (so `zh-Hans-CN`, `zh-Hans-US`, `zh-CN`, `zh-SG`, and `zh` visit bare
+        // `zh` without ever visiting `zh-Hans`). Traditional Chinese (`zh-TW`,
+        // `zh-HK`, `zh-MO`, `zh-Hant*`) and `zh-Latn` never visit bare `zh`.
+        if parents.get().strict_cmp(b"zh").is_eq()
+            && let Some(simplified) = find("zh-Hans")
+        {
+            return simplified;
+        }
         parents.step();
     }
     sibling
@@ -126,5 +135,57 @@ mod tests {
         vars.push(("SOLSTONE_LOCALE", "de-AT"));
         assert_eq!(resolve(&vars), "de");
         assert_eq!(resolve(&[("LC_ALL", ""), ("LANG", "it_CH.UTF-8")]), "it");
+    }
+
+    #[test]
+    fn negotiates_all_prepared_locales_and_keeps_traditional_chinese_separate() {
+        let supported = &[
+            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+        ];
+        for (tag, expected) in [
+            ("zh", "zh-Hans"),
+            ("zh-CN", "zh-Hans"),
+            ("zh-SG", "zh-Hans"),
+            ("zh-MY", "zh-Hans"),
+            ("zh-Hans", "zh-Hans"),
+            ("zh-Hans-CN", "zh-Hans"),
+            ("zh-Hans-SG", "zh-Hans"),
+            ("zh-Hans-US", "zh-Hans"),
+            ("zh-Hans-MY", "zh-Hans"),
+            ("zh-Hans-HK", "zh-Hans"),
+            ("zh-Hans-TW", "zh-Hans"),
+            ("zh-TW", ENGLISH),
+            ("zh-HK", ENGLISH),
+            ("zh-MO", ENGLISH),
+            ("zh-Hant", ENGLISH),
+            ("zh-Hant-TW", ENGLISH),
+            ("zh-Hant-CN", ENGLISH),
+            ("zh-Latn", ENGLISH),
+            ("es-MX", "es-419"),
+            ("es-AR", "es-419"),
+            ("es-US", "es-419"),
+            ("es", "es-419"),
+            ("es-ES", "es-419"),
+            ("de-AT", "de"),
+            ("de-CH", "de"),
+            ("it-CH", "it"),
+            ("fr-CA", "fr"),
+            ("fr-FR", "fr"),
+            ("fr-CH", "fr"),
+            ("hi-IN", "hi"),
+            ("te-IN", "te"),
+            ("th-TH", "th"),
+            ("my-MM", "my"),
+            ("en-GB", ENGLISH),
+            ("en-US", ENGLISH),
+        ] {
+            assert_eq!(negotiate_locale(Some(tag), supported), expected, "{tag}");
+            assert_eq!(negotiate_locale(Some(tag), &[ENGLISH]), ENGLISH, "{tag}");
+        }
+        // When both bare `zh` and `zh-Hans` are packaged, exact parent `zh` still wins.
+        assert_eq!(
+            negotiate_locale(Some("zh-CN"), &["en-US", "zh", "zh-Hans"]),
+            "zh"
+        );
     }
 }

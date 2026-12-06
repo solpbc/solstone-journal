@@ -24,7 +24,7 @@ use solstone_core_convey_http::envelope::{error_envelope, not_found_fallback};
 use solstone_core_convey_http::gate::require_access;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_convey_http::window_catalog::{ENGLISH, response_locale, strings, text};
-use solstone_core_journal_config::load_mutation_base;
+use solstone_core_journal_config::{IDENTITY_LANGUAGE_KEY, load_mutation_base};
 use solstone_core_journal_config_write::{
     ConfigMutationError, JournalConfigMutation, mutate_journal_config,
 };
@@ -1716,6 +1716,7 @@ async fn init_action(
                     if let Some(tz) = valid_tz.as_ref() {
                         object_mut(config, "identity").insert("timezone".into(), json!(tz));
                     }
+                    record_setup_language(config, locale);
                     JournalConfigMutation {
                         changed: true,
                         value: Ok(true),
@@ -1918,6 +1919,7 @@ async fn init_finalize(
                     changed = true;
                 }
             }
+            changed |= record_setup_language(config, locale);
             let setup = object_mut(config, "setup");
             let completed_at = now_ms();
             if setup.get("completed_at") != Some(&json!(completed_at)) {
@@ -2269,6 +2271,29 @@ fn materialize_config(journal_root: &Path) -> Result<Map<String, Value>, ConfigM
         },
     )
     .map(|transaction| transaction.value)
+}
+
+fn record_setup_language(config: &mut Map<String, Value>, locale: &str) -> bool {
+    if locale == ENGLISH {
+        return false;
+    }
+    let existing = config
+        .get("identity")
+        .and_then(Value::as_object)
+        .and_then(|identity| identity.get(IDENTITY_LANGUAGE_KEY));
+    let unset = match existing {
+        None | Some(Value::Null) => true,
+        Some(Value::String(value)) => value.trim().is_empty(),
+        Some(_) => false,
+    };
+    if !unset {
+        return false;
+    }
+    object_mut(config, "identity").insert(
+        IDENTITY_LANGUAGE_KEY.to_owned(),
+        Value::String(locale.to_owned()),
+    );
+    true
 }
 
 fn invalid_finalize_config_sections(locale: &str, config: &Map<String, Value>) -> Option<Response> {
@@ -3194,5 +3219,177 @@ mod recovery_route_tests {
         assert_eq!(cap_win_unknown.fit_band, "unknown");
         assert!(!cap_win_unknown.local_admitted);
         assert_eq!(cap_win_unknown.recommended_choice, "byo");
+    }
+
+    #[tokio::test]
+    async fn setup_finalize_records_non_english_language_and_keeps_english_config_unchanged() {
+        use solstone_core_convey_http::coalesce::ResponseLocale;
+
+        let lock_mark = |journal: std::path::PathBuf| async move {
+            let host: Arc<dyn SetupHost> = Arc::new(NoopSetupHost);
+            let (st, mark_body, _) = call(
+                &journal,
+                host.clone(),
+                AccessBasis::Localhost,
+                Method::GET,
+                "/init/mark",
+                None,
+            )
+            .await;
+            assert_eq!(st, StatusCode::OK, "{mark_body}");
+            let proposal_id = mark_body["proposal_id"].as_str().unwrap().to_owned();
+            let (st, locked, _) = call(
+                &journal,
+                host,
+                AccessBasis::Localhost,
+                Method::POST,
+                "/init/api/action",
+                Some(json!({"action": "commit_mark", "proposal_id": proposal_id})),
+            )
+            .await;
+            assert_eq!(st, StatusCode::OK, "{locked}");
+        };
+
+        let post = |journal: std::path::PathBuf,
+                    uri: &'static str,
+                    body: Value,
+                    locale: Option<&'static str>| async move {
+            let mut router = super::init_router_with_host(&journal, Arc::new(super::NoopSetupHost))
+                .layer(Extension(AccessBasis::Localhost));
+            if let Some(tag) = locale {
+                router = router.layer(Extension(ResponseLocale(tag)));
+            }
+            let req = Request::builder()
+                .method(Method::POST)
+                .uri(uri)
+                .header("content-type", "application/json")
+                .body(Body::from(body.to_string()))
+                .unwrap();
+            let resp = router.oneshot(req).await.unwrap();
+            let status = resp.status();
+            let bytes = to_bytes(resp.into_body(), 64 * 1024).await.unwrap();
+            (status, String::from_utf8_lossy(&bytes).into_owned())
+        };
+
+        // 1. /init/api/action finalize under non-English locales records identity.language.
+        for tag in ["th", "hi"] {
+            let dir = tempfile::tempdir().unwrap();
+            lock_mark(dir.path().to_path_buf()).await;
+            std::fs::create_dir_all(dir.path().join("config")).unwrap();
+            std::fs::write(
+                dir.path().join("config/journal.json"),
+                json!({"setup": {"thinking_choice": "later"}}).to_string(),
+            )
+            .unwrap();
+            let (status, body) = post(
+                dir.path().to_path_buf(),
+                "/init/api/action",
+                json!({"action": "finalize"}),
+                Some(tag),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "action finalize {tag}: {body}");
+            let saved: Value = serde_json::from_str(
+                &std::fs::read_to_string(dir.path().join("config/journal.json")).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(saved["identity"]["language"], json!(tag));
+        }
+
+        // 2. /init/api/action finalize under en-US or absent ResponseLocale does NOT
+        // synthesize an empty identity object when none existed.
+        for locale in [Some("en-US"), None] {
+            let dir = tempfile::tempdir().unwrap();
+            lock_mark(dir.path().to_path_buf()).await;
+            std::fs::create_dir_all(dir.path().join("config")).unwrap();
+            std::fs::write(
+                dir.path().join("config/journal.json"),
+                json!({"setup": {"thinking_choice": "later"}}).to_string(),
+            )
+            .unwrap();
+            let (status, body) = post(
+                dir.path().to_path_buf(),
+                "/init/api/action",
+                json!({"action": "finalize"}),
+                locale,
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "action finalize {locale:?}: {body}");
+            let saved: Value = serde_json::from_str(
+                &std::fs::read_to_string(dir.path().join("config/journal.json")).unwrap(),
+            )
+            .unwrap();
+            assert!(saved.get("identity").is_none(), "{saved}");
+        }
+
+        // 3. Existing non-empty identity.language is preserved; null/blank is replaced.
+        for (initial, expected) in [
+            (json!("hi"), "hi"),
+            (json!(null), "th"),
+            (json!("   "), "th"),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            lock_mark(dir.path().to_path_buf()).await;
+            std::fs::create_dir_all(dir.path().join("config")).unwrap();
+            std::fs::write(
+                dir.path().join("config/journal.json"),
+                json!({
+                    "setup": {"thinking_choice": "later"},
+                    "identity": {"language": initial}
+                })
+                .to_string(),
+            )
+            .unwrap();
+            let (status, body) = post(
+                dir.path().to_path_buf(),
+                "/init/api/action",
+                json!({"action": "finalize"}),
+                Some("th"),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            let saved: Value = serde_json::from_str(
+                &std::fs::read_to_string(dir.path().join("config/journal.json")).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(saved["identity"]["language"], json!(expected));
+        }
+
+        // 4. /init/finalize records non-English, omits en-US, preserves existing.
+        for (locale, initial, expected) in [
+            (Some("th"), None, Some("th")),
+            (Some("hi"), None, Some("hi")),
+            (Some("en-US"), None, None),
+            (None, None, None),
+            (Some("th"), Some("hi"), Some("hi")),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            lock_mark(dir.path().to_path_buf()).await;
+            std::fs::create_dir_all(dir.path().join("config")).unwrap();
+            let mut seed = json!({});
+            if let Some(lang) = initial {
+                seed["identity"] = json!({"language": lang});
+            }
+            std::fs::write(dir.path().join("config/journal.json"), seed.to_string()).unwrap();
+            let (status, body) = post(
+                dir.path().to_path_buf(),
+                "/init/finalize",
+                json!({"lane": "later"}),
+                locale,
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "init_finalize {locale:?}: {body}");
+            let saved: Value = serde_json::from_str(
+                &std::fs::read_to_string(dir.path().join("config/journal.json")).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(
+                saved
+                    .get("identity")
+                    .and_then(|id| id.get("language"))
+                    .and_then(Value::as_str),
+                expected
+            );
+        }
     }
 }

@@ -35,6 +35,11 @@ static SERVING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::n
 #[cfg(all(test, any(unix, windows)))]
 static SERVED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
+#[cfg(all(test, any(unix, windows)))]
+pub(crate) fn set_serving_for_test(value: bool) {
+    SERVING.store(value, std::sync::atomic::Ordering::Release);
+}
+
 /// Whether this process serves confidential calls itself, so its own calls
 /// use its channel directly instead of reaching it through the socket.
 #[cfg(any(unix, windows))]
@@ -221,6 +226,13 @@ impl ConfidentialBroker {
     /// Returns the bind error when the channel cannot be created; callers then
     /// keep connecting directly.
     pub fn start(journal: &Path) -> std::io::Result<Self> {
+        Self::start_with_packaged(journal, solstone_core_journal_config::packaged_locales())
+    }
+
+    pub(crate) fn start_with_packaged(
+        journal: &Path,
+        packaged: &'static [&'static str],
+    ) -> std::io::Result<Self> {
         let listener = channel::Listener::bind(&broker_socket_path(journal))?;
         let journal = journal.to_path_buf();
         let stop = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(false));
@@ -228,7 +240,7 @@ impl ConfidentialBroker {
             let stop = std::sync::Arc::clone(&stop);
             std::thread::Builder::new()
                 .name("confidential-broker".into())
-                .spawn(move || accept_calls(&listener, &journal, &stop))?
+                .spawn(move || accept_calls(&listener, &journal, &stop, packaged))?
         };
         SERVING.store(true, std::sync::atomic::Ordering::Release);
         log::info!("confidential calls: one connection, served by this process");
@@ -263,6 +275,7 @@ fn accept_calls(
     listener: &channel::Listener,
     journal: &Path,
     stop: &std::sync::atomic::AtomicBool,
+    packaged: &'static [&'static str],
 ) {
     while !stop.load(std::sync::atomic::Ordering::Acquire) {
         let pending = match listener.accept() {
@@ -279,7 +292,7 @@ fn accept_calls(
             .name("confidential-call".into())
             .spawn(move || {
                 if let Ok((reader, writer)) = pending.open() {
-                    serve_call(reader, writer, &journal);
+                    serve_call(reader, writer, &journal, packaged);
                 }
             });
         if let Err(error) = spawned {
@@ -289,7 +302,12 @@ fn accept_calls(
 }
 
 #[cfg(any(unix, windows))]
-fn serve_call(mut reader: channel::Reader, mut writer: channel::Writer, journal: &Path) {
+fn serve_call(
+    mut reader: channel::Reader,
+    mut writer: channel::Writer,
+    journal: &Path,
+    packaged: &'static [&'static str],
+) {
     let (priority, request) = match read_frame(&mut reader).and_then(|frame| decode_call(&frame)) {
         Ok(call) => call,
         Err(error) => {
@@ -335,7 +353,7 @@ fn serve_call(mut reader: channel::Reader, mut writer: channel::Writer, journal:
     SERVED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     let cancelled = || gone.load(std::sync::atomic::Ordering::Acquire);
     let cancellation = solstone_core_generate::Cancellation::from_fn(&cancelled);
-    let response = crate::dispatch::respond_in_held_turn(
+    let response = crate::dispatch::respond_in_held_turn_with_packaged(
         &request,
         &crate::EndpointRuntime::default(),
         journal,
@@ -343,6 +361,7 @@ fn serve_call(mut reader: channel::Reader, mut writer: channel::Writer, journal:
             priority,
             cancellation: &cancellation,
         },
+        packaged,
     );
     let encoded = match response {
         Ok(response) => solstone_core_generate::encode_one_shot_response(&response),
