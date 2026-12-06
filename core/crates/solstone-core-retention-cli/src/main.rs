@@ -1522,7 +1522,13 @@ Always prints one JSON object. Exit 0 all removed, 2 usage, 3 something refused,
 Name the default stream `_default`; it contributes no path component.
 ";
 
+fn install_logger() {
+    let _ = env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("warn"))
+        .try_init();
+}
+
 fn main() -> ExitCode {
+    install_logger();
     let raw: Vec<String> = std::env::args().skip(1).collect();
     let Some(verb) = raw.first() else {
         eprint!("{USAGE}");

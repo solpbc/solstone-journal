@@ -35,7 +35,206 @@ pub struct MediaRead {
     pub complete: bool,
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(crate) enum CensusClass {
+    Evidence,
+    Entered,
+    Ordinary,
+}
+
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub(crate) enum CensusEntry {
+    Evidence(MediaEntry),
+    Entered(MediaEntry),
+    Ordinary {
+        name: OsString,
+        kind: JournalEntryKind,
+        identity: MediaIdentity,
+    },
+}
+
+impl CensusEntry {
+    pub(crate) fn name(&self) -> &OsStr {
+        match self {
+            Self::Evidence(entry) | Self::Entered(entry) => entry.name.as_os_str(),
+            Self::Ordinary { name, .. } => name.as_os_str(),
+        }
+    }
+
+    pub(crate) fn kind(&self) -> JournalEntryKind {
+        match self {
+            Self::Evidence(entry) | Self::Entered(entry) => entry.kind,
+            Self::Ordinary { kind, .. } => *kind,
+        }
+    }
+
+    pub(crate) fn identity(&self) -> MediaIdentity {
+        match self {
+            Self::Evidence(entry) | Self::Entered(entry) => entry.identity,
+            Self::Ordinary { identity, .. } => *identity,
+        }
+    }
+
+    fn same_pass_entry(&self, other: &Self) -> bool {
+        match (self, other) {
+            (Self::Evidence(left), Self::Evidence(right)) => left == right,
+            (Self::Evidence(_), _) | (_, Self::Evidence(_)) => false,
+            _ => {
+                self.name() == other.name()
+                    && self.kind() == other.kind()
+                    && self.identity() == other.identity()
+            }
+        }
+    }
+}
+
+pub(crate) fn same_census_pass(first: &[CensusEntry], second: &[CensusEntry]) -> bool {
+    first.len() == second.len()
+        && first
+            .iter()
+            .zip(second)
+            .all(|(left, right)| left.same_pass_entry(right))
+}
+
+pub(crate) fn census_after_first_enumeration() -> io::Result<()> {
+    step(MediaPrimitive::AfterFirstEnumeration)
+}
+
+/// Thread-local counters recorded while tracing read-only census walks.
+#[cfg(any(test, feature = "test-hooks"))]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub struct CensusTrace {
+    pub walks: usize,
+    pub root_revalidations: usize,
+    pub directory_passes: usize,
+    pub entry_stats: usize,
+}
+
+#[cfg(any(test, feature = "test-hooks"))]
+thread_local! {
+    static CENSUS_TRACE: std::cell::RefCell<Option<CensusTrace>> = const { std::cell::RefCell::new(None) };
+}
+
+/// Run `operation` while counting census walks, canonical root checks,
+/// directory enumeration passes, and per-entry stat/open calls on this thread.
+#[cfg(any(test, feature = "test-hooks"))]
+pub fn run_with_census_trace<T>(operation: impl FnOnce() -> T) -> (T, CensusTrace) {
+    CENSUS_TRACE.with(|slot| {
+        assert!(slot.borrow().is_none(), "nested census trace");
+        *slot.borrow_mut() = Some(CensusTrace::default());
+    });
+    struct Guard;
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            CENSUS_TRACE.with(|slot| {
+                slot.borrow_mut().take();
+            });
+        }
+    }
+    let _guard = Guard;
+    let result = operation();
+    let trace = CENSUS_TRACE.with(|slot| slot.borrow_mut().take().unwrap_or_default());
+    (result, trace)
+}
+
+#[inline]
+pub(crate) fn record_census_walk() {
+    #[cfg(any(test, feature = "test-hooks"))]
+    CENSUS_TRACE.with(|slot| {
+        if let Some(trace) = slot.borrow_mut().as_mut() {
+            trace.walks = trace.walks.saturating_add(1);
+        }
+    });
+}
+
+#[inline]
+pub(crate) fn record_root_revalidation() {
+    #[cfg(any(test, feature = "test-hooks"))]
+    CENSUS_TRACE.with(|slot| {
+        if let Some(trace) = slot.borrow_mut().as_mut() {
+            trace.root_revalidations = trace.root_revalidations.saturating_add(1);
+        }
+    });
+}
+
+#[inline]
+pub(crate) fn record_census_pass() {
+    #[cfg(any(test, feature = "test-hooks"))]
+    CENSUS_TRACE.with(|slot| {
+        if let Some(trace) = slot.borrow_mut().as_mut() {
+            trace.directory_passes = trace.directory_passes.saturating_add(1);
+        }
+    });
+}
+
+#[inline]
+pub(crate) fn record_census_stat() {
+    #[cfg(any(test, feature = "test-hooks"))]
+    CENSUS_TRACE.with(|slot| {
+        if let Some(trace) = slot.borrow_mut().as_mut() {
+            trace.entry_stats = trace.entry_stats.saturating_add(1);
+        }
+    });
+}
+
 impl MediaDirectory {
+    /// Validate only the retained relative ancestor chain below the journal root.
+    /// Callers must bracket the overall read-only walk with canonical root revalidation.
+    pub(crate) fn revalidate_chain(&self) -> io::Result<()> {
+        self.inner.revalidate_chain()
+    }
+
+    pub(crate) fn stamp(&self) -> io::Result<platform::Stamp> {
+        self.inner.stamp()
+    }
+
+    /// Existing-only child open for the read-only census walk. Preserves portable
+    /// name admission and relative chain checks without re-walking ancestors above root.
+    pub(crate) fn open_child_in_census(&self, name: &OsStr) -> io::Result<Option<Arc<Self>>> {
+        plain_name(name)?;
+        Ok(self
+            .inner
+            .open_child_in_census(name)?
+            .map(|inner| Arc::new(Self { inner })))
+    }
+
+    pub(crate) fn census_pass(
+        &self,
+        maximum: usize,
+        classify: &dyn Fn(&OsStr, JournalEntryKind) -> CensusClass,
+    ) -> io::Result<Option<Vec<CensusEntry>>> {
+        record_census_pass();
+        platform::census_entries(&self.inner, maximum, classify)
+    }
+
+    /// Two guarded census enumeration passes using relative chain checks and
+    /// skipping stat/open calls on ordinary entries.
+    pub(crate) fn census_entries_in_walk(
+        &self,
+        maximum: usize,
+        classify: &dyn Fn(&OsStr, JournalEntryKind) -> CensusClass,
+    ) -> io::Result<Option<Vec<CensusEntry>>> {
+        self.revalidate_chain()?;
+        let before = self.inner.stamp()?;
+        let Some(first) = self.census_pass(maximum, classify)? else {
+            self.revalidate_chain()?;
+            return Ok(None);
+        };
+        step(MediaPrimitive::AfterFirstEnumeration)?;
+        self.revalidate_chain()?;
+        if self.inner.stamp()? != before {
+            return Err(changed());
+        }
+        let Some(second) = self.census_pass(maximum, classify)? else {
+            return Err(changed());
+        };
+        self.revalidate_chain()?;
+        if !same_census_pass(&first, &second) || self.inner.stamp()? != before {
+            return Err(changed());
+        }
+        Ok(Some(second))
+    }
+
     /// Existing-only child admission retaining the entire actual parent chain.
     pub fn open_child(&self, name: &OsStr) -> io::Result<Option<Arc<Self>>> {
         plain_name(name)?;

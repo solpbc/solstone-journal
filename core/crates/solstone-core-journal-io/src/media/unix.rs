@@ -38,8 +38,8 @@ struct Node {
 
 pub(super) struct Directory {
     root: Arc<JournalRoot>,
-    nodes: Vec<Node>,
-    root_file: File,
+    nodes: Vec<Arc<Node>>,
+    root_file: Arc<File>,
     root_identity: MediaIdentity,
     path: PathBuf,
 }
@@ -60,7 +60,7 @@ impl Directory {
     pub(super) fn open(root: Arc<JournalRoot>, names: &[OsString]) -> io::Result<Self> {
         root.revalidate_canonical_binding()
             .map_err(io::Error::other)?;
-        let root_file = File::from(root.as_fd().try_clone_to_owned()?);
+        let root_file = Arc::new(File::from(root.as_fd().try_clone_to_owned()?));
         let root_identity = identity(&root_file)?;
         let mut directory = Self {
             path: root.canonical_path().to_path_buf(),
@@ -78,11 +78,11 @@ impl Directory {
             )?);
             let id = identity(&file)?;
             check_leaf(&directory, name, id)?;
-            directory.nodes.push(Node {
+            directory.nodes.push(Arc::new(Node {
                 name: name.clone(),
                 file,
                 identity: id,
-            });
+            }));
             directory.path.push(name);
         }
         directory.revalidate()?;
@@ -90,14 +90,18 @@ impl Directory {
     }
 
     pub(super) fn open_child(&self, name: &OsStr) -> io::Result<Option<Self>> {
-        self.revalidate()?;
-        let mut nodes = Vec::with_capacity(self.nodes.len() + 1);
-        for node in &self.nodes {
-            nodes.push(Node {
-                name: node.name.clone(),
-                file: node.file.try_clone()?,
-                identity: node.identity,
-            });
+        self.open_child_inner(name, true)
+    }
+
+    pub(super) fn open_child_in_census(&self, name: &OsStr) -> io::Result<Option<Self>> {
+        self.open_child_inner(name, false)
+    }
+
+    fn open_child_inner(&self, name: &OsStr, check_root: bool) -> io::Result<Option<Self>> {
+        if check_root {
+            self.revalidate()?;
+        } else {
+            self.revalidate_chain()?;
         }
         let file = match openat(self, name, DIRECTORY, Mode::empty()) {
             Ok(file) => File::from(file),
@@ -108,19 +112,25 @@ impl Directory {
         let id = identity(&file)?;
         check_leaf(self, name, id)?;
         step(MediaPrimitive::AfterChildObservation)?;
-        nodes.push(Node {
+        let mut nodes = Vec::with_capacity(self.nodes.len() + 1);
+        nodes.extend(self.nodes.iter().cloned());
+        nodes.push(Arc::new(Node {
             name: name.to_os_string(),
             file,
             identity: id,
-        });
+        }));
         let directory = Self {
             root: self.root.clone(),
-            root_file: self.root_file.try_clone()?,
+            root_file: Arc::clone(&self.root_file),
             root_identity: self.root_identity,
             nodes,
             path: self.path.join(name),
         };
-        directory.revalidate()?;
+        if check_root {
+            directory.revalidate()?;
+        } else {
+            directory.revalidate_chain()?;
+        }
         Ok(Some(directory))
     }
 
@@ -135,14 +145,22 @@ impl Directory {
     }
 
     pub(super) fn stamp(&self) -> io::Result<Stamp> {
-        stamp(self.nodes.last().map_or(&self.root_file, |node| &node.file))
+        stamp(
+            self.nodes
+                .last()
+                .map_or(self.root_file.as_ref(), |node| &node.file),
+        )
     }
 
     pub(super) fn revalidate(&self) -> io::Result<()> {
         self.root
             .revalidate_canonical_binding()
             .map_err(io::Error::other)?;
-        let mut parent = &self.root_file;
+        self.revalidate_chain()
+    }
+
+    pub(super) fn revalidate_chain(&self) -> io::Result<()> {
+        let mut parent = self.root_file.as_ref();
         for node in &self.nodes {
             let stat = fstatat(parent, node.name.as_os_str(), AtFlags::AT_SYMLINK_NOFOLLOW)?;
             let id = MediaIdentity::Unix {
@@ -175,7 +193,7 @@ impl Directory {
     pub(super) fn sync(&self) -> io::Result<()> {
         self.nodes
             .last()
-            .map_or(&self.root_file, |node| &node.file)
+            .map_or(self.root_file.as_ref(), |node| &node.file)
             .sync_all()
     }
 }
@@ -196,6 +214,97 @@ pub(super) fn entries_keeping_any_name(
     maximum: usize,
 ) -> io::Result<Option<Vec<MediaEntry>>> {
     list(directory, maximum, false)
+}
+
+pub(super) fn census_entries(
+    directory: &Directory,
+    maximum: usize,
+    classify: &dyn Fn(&OsStr, JournalEntryKind) -> super::CensusClass,
+) -> io::Result<Option<Vec<super::CensusEntry>>> {
+    let MediaIdentity::Unix {
+        device: parent_device,
+        ..
+    } = directory.identity()
+    else {
+        return Err(changed());
+    };
+    let mut cursor = nix::dir::Dir::openat(directory, ".", DIRECTORY, Mode::empty())?;
+    let mut result = Vec::new();
+    for record in cursor.iter() {
+        let record = record?;
+        let bytes = record.file_name().to_bytes();
+        if matches!(bytes, b"." | b"..") {
+            continue;
+        }
+        if result.len() == maximum {
+            return Ok(None);
+        }
+        let name = OsString::from_vec(bytes.to_vec());
+        super::utf8_name(&name)?;
+        let observed = resolve_unix_census_entry(
+            name,
+            record.ino(),
+            parent_device,
+            entry_kind_from_dir_type(record.file_type()),
+            classify,
+            |leaf| {
+                super::record_census_stat();
+                step(MediaPrimitive::BeforeEntryObservation)?;
+                entry(directory, leaf)?.ok_or_else(changed)
+            },
+        )?;
+        result.push(observed);
+    }
+    result.sort_by(|left, right| left.name().cmp(right.name()));
+    Ok(Some(result))
+}
+
+fn entry_kind_from_dir_type(file_type: Option<nix::dir::Type>) -> Option<JournalEntryKind> {
+    match file_type {
+        Some(nix::dir::Type::File) => Some(JournalEntryKind::RegularFile),
+        Some(nix::dir::Type::Directory) => Some(JournalEntryKind::Directory),
+        Some(nix::dir::Type::Symlink) => Some(JournalEntryKind::Symlink),
+        _ => None,
+    }
+}
+
+fn resolve_unix_census_entry(
+    name: OsString,
+    enumerated_ino: u64,
+    parent_device: u64,
+    record_kind: Option<JournalEntryKind>,
+    classify: &dyn Fn(&OsStr, JournalEntryKind) -> super::CensusClass,
+    stat_entry: impl FnOnce(&OsStr) -> io::Result<MediaEntry>,
+) -> io::Result<super::CensusEntry> {
+    if enumerated_ino == 0 {
+        return Err(changed());
+    }
+    if let Some(kind) = record_kind
+        && classify(&name, kind) == super::CensusClass::Ordinary
+    {
+        return Ok(super::CensusEntry::Ordinary {
+            name,
+            kind,
+            identity: MediaIdentity::Unix {
+                device: parent_device,
+                inode: enumerated_ino,
+            },
+        });
+    }
+    let observed = stat_entry(&name)?;
+    let MediaIdentity::Unix { inode, device } = observed.identity else {
+        return Err(changed());
+    };
+    verify_enumerated_inode(enumerated_ino, inode, device, parent_device)?;
+    Ok(match classify(&observed.name, observed.kind) {
+        super::CensusClass::Evidence => super::CensusEntry::Evidence(observed),
+        super::CensusClass::Entered => super::CensusEntry::Entered(observed),
+        super::CensusClass::Ordinary => super::CensusEntry::Ordinary {
+            name: observed.name,
+            kind: observed.kind,
+            identity: observed.identity,
+        },
+    })
 }
 
 fn list(
@@ -675,6 +784,22 @@ pub(super) fn remove_directory(
 
 #[cfg(test)]
 mod enumeration_tests {
+    use std::ffi::{OsStr, OsString};
+
+    use super::super::{CensusClass, CensusEntry, is_changed};
+    use super::{MediaEntry, MediaIdentity, entry_kind_from_dir_type, resolve_unix_census_entry};
+    use crate::journal_root::JournalEntryKind;
+
+    fn sample_entry(name: &str, kind: JournalEntryKind, device: u64, inode: u64) -> MediaEntry {
+        MediaEntry {
+            name: OsString::from(name),
+            kind,
+            identity: MediaIdentity::Unix { device, inode },
+            size: 12,
+            stamp: (12, 1, 0, 1, 0),
+        }
+    }
+
     #[test]
     fn unavailable_or_truncated_enumeration_identity_never_matches() {
         assert!(super::verify_enumerated_inode(0, 0, 1, 1).is_err());
@@ -682,5 +807,146 @@ mod enumeration_tests {
         assert!(super::verify_enumerated_inode(7, 8, 1, 1).is_err());
         assert!(super::verify_enumerated_inode(7, 7, 2, 1).is_err());
         assert!(super::verify_enumerated_inode((1u64 << 32) | 7, (1u64 << 32) | 7, 1, 1).is_ok());
+    }
+
+    #[test]
+    fn unix_census_classifier_handles_zero_inode_unknown_and_special_types_uniformly() {
+        let health_classify = |name: &OsStr, _kind: JournalEntryKind| {
+            if name == OsStr::new("offload") {
+                CensusClass::Entered
+            } else if name
+                .to_str()
+                .is_some_and(|text| text.starts_with(".tmp-offload-"))
+            {
+                CensusClass::Evidence
+            } else {
+                CensusClass::Ordinary
+            }
+        };
+        let day_classify = |name: &OsStr, kind: JournalEntryKind| {
+            if name
+                .to_str()
+                .is_some_and(|text| text.starts_with(".tmp-offload-"))
+            {
+                CensusClass::Evidence
+            } else if kind != JournalEntryKind::RegularFile {
+                CensusClass::Entered
+            } else {
+                CensusClass::Ordinary
+            }
+        };
+
+        // Zero inode always refuses as media-changed without statting.
+        let err = resolve_unix_census_entry(
+            OsString::from("plain.log"),
+            0,
+            1,
+            Some(JournalEntryKind::RegularFile),
+            &health_classify,
+            |_| panic!("must not stat zero inode"),
+        )
+        .unwrap_err();
+        assert!(is_changed(&err));
+
+        // Known ordinary entries skip stat.
+        let ordinary = resolve_unix_census_entry(
+            OsString::from("plain.log"),
+            42,
+            7,
+            Some(JournalEntryKind::RegularFile),
+            &health_classify,
+            |_| panic!("must not stat ordinary entry"),
+        )
+        .unwrap();
+        assert_eq!(
+            ordinary,
+            CensusEntry::Ordinary {
+                name: OsString::from("plain.log"),
+                kind: JournalEntryKind::RegularFile,
+                identity: MediaIdentity::Unix {
+                    device: 7,
+                    inode: 42
+                },
+            }
+        );
+
+        // Special d_type (socket/FIFO) maps to None so it stats, then classifies
+        // uniformly: Ordinary under health/, Entered under chronicle/<day>/.
+        assert_eq!(entry_kind_from_dir_type(Some(nix::dir::Type::Socket)), None);
+        assert_eq!(entry_kind_from_dir_type(Some(nix::dir::Type::Fifo)), None);
+        assert_eq!(entry_kind_from_dir_type(None), None);
+
+        let mut statted = false;
+        let sock = resolve_unix_census_entry(
+            OsString::from("callosum.sock"),
+            99,
+            7,
+            None,
+            &health_classify,
+            |_| {
+                statted = true;
+                Ok(sample_entry(
+                    "callosum.sock",
+                    JournalEntryKind::Socket,
+                    7,
+                    99,
+                ))
+            },
+        )
+        .unwrap();
+        assert!(statted);
+        assert_eq!(
+            sock,
+            CensusEntry::Ordinary {
+                name: OsString::from("callosum.sock"),
+                kind: JournalEntryKind::Socket,
+                identity: MediaIdentity::Unix {
+                    device: 7,
+                    inode: 99
+                },
+            }
+        );
+
+        // DT_UNKNOWN regular file in chronicle/<day> stats and stays Ordinary.
+        let day_file = resolve_unix_census_entry(
+            OsString::from("day.json"),
+            100,
+            7,
+            None,
+            &day_classify,
+            |_| {
+                Ok(sample_entry(
+                    "day.json",
+                    JournalEntryKind::RegularFile,
+                    7,
+                    100,
+                ))
+            },
+        )
+        .unwrap();
+        assert!(matches!(day_file, CensusEntry::Ordinary { .. }));
+
+        // DT_UNKNOWN FIFO in chronicle/<day> stats and becomes Entered (refused as NotDirectory by walk).
+        let day_fifo =
+            resolve_unix_census_entry(OsString::from("pipe"), 101, 7, None, &day_classify, |_| {
+                Ok(sample_entry("pipe", JournalEntryKind::Fifo, 7, 101))
+            })
+            .unwrap();
+        assert!(matches!(
+            day_fifo,
+            CensusEntry::Entered(entry) if entry.kind == JournalEntryKind::Fifo
+        ));
+
+        // Cross-device mount on a statted entry still refuses.
+        let mount_err = resolve_unix_census_entry(
+            OsString::from("stream"),
+            102,
+            7,
+            Some(JournalEntryKind::Directory),
+            &day_classify,
+            |_| Ok(sample_entry("stream", JournalEntryKind::Directory, 8, 102)),
+        )
+        .unwrap_err();
+        assert!(is_changed(&mount_err));
     }
 }

@@ -321,6 +321,7 @@ fn run(args: Vec<String>) -> Result<Value, ClientError> {
     let path = binary()?;
     let mut child = Command::new(path)
         .args(args)
+        .env("RUST_LOG", "warn")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -381,7 +382,14 @@ fn run(args: Vec<String>) -> Result<Value, ClientError> {
         let receipt = parse_receipt(&stdout)?;
         return match status.code() {
             Some(0) => Ok(receipt),
-            Some(3 | 4) => Err(ClientError::Refused(Refused::receipt(receipt))),
+            Some(code @ (3 | 4)) => {
+                let text = String::from_utf8_lossy(&stderr);
+                let trimmed = text.trim();
+                if !trimmed.is_empty() {
+                    log::warn!("solstone-retention exited {code}: {trimmed}");
+                }
+                Err(ClientError::Refused(Refused::receipt(receipt)))
+            }
             code => Err(ClientError::OutcomeUnknown(format!(
                 "the retention tool exited {}: {}",
                 code.unwrap_or(-1),

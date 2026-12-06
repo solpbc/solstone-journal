@@ -15,6 +15,7 @@ path = "src/main.rs"
 test = false
 
 [dependencies]
+env_logger.workspace = true
 solstone-core-removals.workspace = true
 jiff.workspace = true
 serde = { workspace = true, features = ["derive"] }

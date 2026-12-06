@@ -1095,15 +1095,31 @@ struct AdmittedActivity {
     census_clear: bool,
 }
 
+enum ExclusiveAdmissionCensus {
+    NotExclusive,
+    Clear,
+    HasObligations,
+}
+
 /// Whether one census can answer for the whole of this operation. Holding a fresh
 /// lease on exclusive storage keeps every cooperating owner out until it is
 /// released, so nothing can create a stage or an intent after a census under it
 /// finds none. Each recovery acts only on what its own census finds, so a clear
-/// answer leaves them nothing to do.
-fn census_clear_for_exclusive_lease(activity: &Arc<ActivityLease>) -> bool {
-    matches!(exclusive_local_activity(activity), Ok(true))
-        && settled_census(|| observe_obligations(activity.journal_root()))
-            .is_ok_and(|census| census.entries().is_empty())
+/// answer leaves them nothing to do, and a failed census cannot be repaired by
+/// running the same observation again inside each recovery.
+fn check_exclusive_lease_census(
+    activity: &Arc<ActivityLease>,
+) -> Result<ExclusiveAdmissionCensus, String> {
+    if !matches!(exclusive_local_activity(activity), Ok(true)) {
+        return Ok(ExclusiveAdmissionCensus::NotExclusive);
+    }
+    let census = settled_census(|| observe_obligations(activity.journal_root()))
+        .map_err(|error| binding_hold("census", error))?;
+    if census.entries().is_empty() {
+        Ok(ExclusiveAdmissionCensus::Clear)
+    } else {
+        Ok(ExclusiveAdmissionCensus::HasObligations)
+    }
 }
 
 fn admit_whole_segment_activity(journal: &Path) -> Result<AdmittedActivity, String> {
@@ -1114,7 +1130,10 @@ fn admit_whole_segment_activity(journal: &Path) -> Result<AdmittedActivity, Stri
         }
         error @ ActivityAdmissionError::Unavailable(_) => binding_hold("admission", error),
     })?;
-    if census_clear_for_exclusive_lease(&activity) {
+    if matches!(
+        check_exclusive_lease_census(&activity)?,
+        ExclusiveAdmissionCensus::Clear
+    ) {
         return Ok(AdmittedActivity {
             activity,
             census_clear: true,
@@ -1738,7 +1757,12 @@ fn finish_staged(
 /// definition must keep its derived output.
 pub fn recover(journal: &Path, deleted_at: &str, reason: RemovalReason, cid: &str) -> Outcome {
     match admit_whole_segment_activity(journal) {
-        Ok(admitted) => recover_with_activity(&admitted.activity, None, deleted_at, reason, cid),
+        Ok(admitted) => recover_guarded(
+            &WholeSegmentActivity::admitted(&admitted),
+            deleted_at,
+            reason,
+            cid,
+        ),
         Err(reason) => Outcome {
             targets: Vec::new(),
             halted: Some(RunHalt { reason }),
@@ -1755,7 +1779,20 @@ pub fn recover_with_activity(
     reason: RemovalReason,
     cid: &str,
 ) -> Outcome {
-    let guard = WholeSegmentActivity::borrowed(activity, carrier);
+    recover_guarded(
+        &WholeSegmentActivity::borrowed(activity, carrier),
+        deleted_at,
+        reason,
+        cid,
+    )
+}
+
+fn recover_guarded(
+    guard: &WholeSegmentActivity<'_>,
+    deleted_at: &str,
+    reason: RemovalReason,
+    cid: &str,
+) -> Outcome {
     let journal = guard.journal();
     let mut outcome = Outcome {
         targets: Vec::new(),
@@ -1809,8 +1846,8 @@ pub fn recover_with_activity(
                 let Ok(_lock) = hold_lock(journal.join(&live), LockOptions::default()) else {
                     continue;
                 };
-                let mut row = finish_staged(&guard, &target, &staged, deleted_at, reason, cid);
-                dirty_whole_segment_day(&guard, &mut row);
+                let mut row = finish_staged(guard, &target, &staged, deleted_at, reason, cid);
+                dirty_whole_segment_day(guard, &mut row);
                 outcome.targets.push(row);
             }
         }
@@ -2148,6 +2185,15 @@ mod tests {
             RecoveryObservationFailure::Changed,
             RecoveryObservationFailure::Io,
             RecoveryObservationFailure::NotDirectory,
+            RecoveryObservationFailure::Budget(
+                solstone_core_journal_io::activity_obligations::RecoveryBudget::TotalEntries,
+            ),
+            RecoveryObservationFailure::Budget(
+                solstone_core_journal_io::activity_obligations::RecoveryBudget::Directories,
+            ),
+            RecoveryObservationFailure::Budget(
+                solstone_core_journal_io::activity_obligations::RecoveryBudget::DirectoryEntries,
+            ),
         ] {
             let mut calls = 0;
             let refused = settled_census_with::<()>(
@@ -2234,6 +2280,83 @@ mod tests {
         );
         assert!(outcome2.targets[0].not_removed.is_empty(), "{outcome2:?}");
         assert!(!audio2.exists());
+    }
+
+    #[test]
+    fn exclusive_admission_fails_fast_in_one_census_and_recovers_when_obligations_exist() {
+        use solstone_core_journal_io::media::run_with_census_trace;
+
+        let bed = Bed::new();
+        fs::write(bed.root.join("health"), b"not a directory").unwrap();
+        let (result, trace) = run_with_census_trace(|| admit_whole_segment_activity(&bed.root));
+        assert_eq!(result.err().as_deref(), Some(WHOLE_BINDING_HOLD));
+        assert_eq!(
+            trace.walks, 1,
+            "permanent census failure must not fall through to recovery passes"
+        );
+
+        #[cfg(target_os = "linux")]
+        {
+            let bed = Bed::new();
+            let orphan = {
+                let root = Arc::new(JournalRoot::open(&bed.root).unwrap());
+                let lease = ActivityLease::try_acquire(root).unwrap();
+                let carrier = RootActivityCarrier::prepare(lease)
+                    .unwrap_or_else(|_| panic!("carrier preparation failed"));
+                carrier.diagnostic_path()
+            };
+            let admitted = admit_whole_segment_activity(&bed.root).unwrap();
+            assert!(!admitted.census_clear);
+            assert!(!orphan.exists());
+        }
+    }
+
+    #[test]
+    fn recover_reuses_admitted_census_while_borrowed_recover_runs_fresh_census() {
+        use solstone_core_journal_io::media::run_with_census_trace;
+
+        let bed = Bed::new();
+        let seg = bed.segment("20260805", "field.audio", "070000_17");
+        fs::write(seg.join("a.flac"), b"bytes").unwrap();
+        let stream = bed.root.join("chronicle/20260805/field.audio");
+        let staged = stream.join(staged_name("070000_17"));
+        fs::rename(&seg, &staged).unwrap();
+
+        let (outcome, trace) = run_with_census_trace(|| {
+            recover(
+                &bed.root,
+                "2026-08-05T00:00:00Z",
+                RemovalReason::OwnerSegmentDelete,
+                "cid",
+            )
+        });
+        assert!(outcome.halted.is_none(), "{outcome:?}");
+        assert_eq!(outcome.targets.len(), 1);
+        assert!(!outcome.targets[0].removed.is_empty());
+        assert!(outcome.targets[0].not_removed.is_empty(), "{outcome:?}");
+        assert!(seg.join(TOMBSTONE_NAME).exists());
+        assert!(!staged.exists());
+        assert_eq!(trace.walks, 1, "recover must reuse admitted clear census");
+
+        // Negative twin: borrowed activity still performs a fresh census.
+        let bed2 = Bed::new();
+        let seg2 = bed2.segment("20260805", "field.audio", "080000_17");
+        fs::write(seg2.join("b.flac"), b"bytes").unwrap();
+        let stream2 = bed2.root.join("chronicle/20260805/field.audio");
+        fs::rename(&seg2, stream2.join(staged_name("080000_17"))).unwrap();
+        let root2 = Arc::new(JournalRoot::open(&bed2.root).unwrap());
+        let lease2 = ActivityLease::try_acquire(root2).unwrap();
+        let (outcome2, trace2) = run_with_census_trace(|| {
+            recover_with_activity(
+                &lease2,
+                None,
+                "2026-08-05T00:00:00Z",
+                RemovalReason::OwnerSegmentDelete,
+                "cid",
+            )
+        });
+        assert!(outcome2.halted.is_none(), "{outcome2:?}");
+        assert!(trace2.walks >= 1);
     }
 
     #[test]

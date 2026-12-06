@@ -7433,6 +7433,7 @@ dependencies = [
 name = "solstone-core-retention-client"
 version = "2.0.102"
 dependencies = [
+ "log",
  "serde",
  "serde_json",
  "solstone-core-retention",

@@ -11,7 +11,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use crate::journal_root::{JournalEntryKind, JournalRoot};
-use crate::media::{MediaDirectory, MediaEntry, MediaIdentity, RootCarrierObservation};
+use crate::media::{
+    CensusClass, CensusEntry, MediaDirectory, MediaEntry, MediaIdentity, RootCarrierObservation,
+    census_after_first_enumeration, changed, record_census_walk, same_census_pass,
+};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum RecoveryBudget {
@@ -201,9 +204,9 @@ struct Limits {
 impl Default for Limits {
     fn default() -> Self {
         Self {
-            entries: 65_536,
-            directories: 131_072,
-            total_entries: 4_194_304,
+            entries: 262_144,
+            directories: 1_048_576,
+            total_entries: 67_108_864,
             intent_bytes: 16_777_216,
             obligations: 4_096,
         }
@@ -298,37 +301,49 @@ impl<'a> Relisted<'a> {
 }
 
 /// Stages, and every entry under restore-intents, are the census's evidence.
+#[cfg(all(test, feature = "full-tests"))]
 fn is_evidence(entry: &MediaEntry, role: Role) -> bool {
-    matches!(role, Role::Intents) || is_stage_namespace_name(&entry.name)
+    matches!(
+        classify_entry(&entry.name, entry.kind, role),
+        CensusClass::Evidence
+    )
 }
 
-fn relisted(entries: &[MediaEntry], role: Role) -> Vec<Relisted<'_>> {
+/// Uniform classification rule shared by initial enumeration, post-stat
+/// resolution of `DT_UNKNOWN` / special types, and final relisting comparison.
+fn classify_entry(name: &OsStr, kind: JournalEntryKind, role: Role) -> CensusClass {
+    if matches!(role, Role::Intents) || is_stage_namespace_name(name) {
+        CensusClass::Evidence
+    } else if (matches!(role, Role::Chronicle(0..=1)) && kind != JournalEntryKind::RegularFile)
+        || frontiers(role)
+            .iter()
+            .any(|(frontier, _)| name == OsStr::new(frontier))
+    {
+        CensusClass::Entered
+    } else {
+        CensusClass::Ordinary
+    }
+}
+
+fn relisted(entries: &[CensusEntry]) -> Vec<Relisted<'_>> {
     entries
         .iter()
-        .filter_map(|entry| {
-            if is_evidence(entry, role) {
-                Some(Relisted::Evidence(entry))
-            } else if (matches!(role, Role::Chronicle(0..=1))
-                && entry.kind != JournalEntryKind::RegularFile)
-                || frontiers(role)
-                    .iter()
-                    .any(|(name, _)| entry.name == OsStr::new(name))
-            {
+        .filter_map(|entry| match entry {
+            CensusEntry::Evidence(entry) => Some(Relisted::Evidence(entry)),
+            CensusEntry::Entered(entry) => {
                 Some(Relisted::Entered(&entry.name, entry.kind, entry.identity))
-            } else {
-                None
             }
+            CensusEntry::Ordinary { .. } => None,
         })
         .collect()
 }
 
 fn listing_failure(
-    before: &[MediaEntry],
-    after: &[MediaEntry],
-    role: Role,
+    before: &[CensusEntry],
+    after: &[CensusEntry],
 ) -> Option<RecoveryObservationFailure> {
-    let before = relisted(before, role);
-    let after = relisted(after, role);
+    let before = relisted(before);
+    let after = relisted(after);
     if before == after {
         return None;
     }
@@ -516,6 +531,7 @@ fn observe_retained_with(
     limits: Limits,
     checkpoint: impl FnMut(Checkpoint, &Path),
 ) -> Result<NativeObligations, Box<IncompleteRecoveryObservation>> {
+    record_census_walk();
     let early = |error| {
         Box::new(IncompleteRecoveryObservation {
             root: Arc::clone(root),
@@ -555,21 +571,16 @@ fn observe_retained_with(
 }
 
 impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
-    fn entries(
-        &mut self,
+    fn census_pass(
+        &self,
         directory: &MediaDirectory,
         relative: &Path,
         role: Role,
-    ) -> Result<Vec<MediaEntry>, RecoveryObservationError> {
-        // The census classifies every name itself, so a UTF-8 name the portable
-        // rules refuse (old logs named with a colon) is not a refusal here. Only
-        // stages and intents are evidence, as in `Relisted`, so an ordinary
-        // entry's size and times moving between the listing's walks is not a
-        // refusal either.
-        let entries = directory
-            .census_entries(
+    ) -> Result<Vec<CensusEntry>, RecoveryObservationError> {
+        directory
+            .census_pass(
                 self.limits.maximum(RecoveryBudget::DirectoryEntries),
-                |entry| is_evidence(entry, role),
+                &|name, kind| classify_entry(name, kind, role),
             )
             .map_err(|source| io_error(relative, source))?
             .ok_or_else(|| {
@@ -577,15 +588,31 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
                     RecoveryObservationFailure::Budget(RecoveryBudget::DirectoryEntries),
                     relative,
                 )
-            })?;
-        charge(
-            &mut self.budget.entries,
-            entries.len(),
-            self.limits.maximum(RecoveryBudget::TotalEntries),
-            RecoveryBudget::TotalEntries,
-            relative,
-        )?;
-        Ok(entries)
+            })
+    }
+
+    fn entries_in_walk(
+        &self,
+        directory: &MediaDirectory,
+        relative: &Path,
+        role: Role,
+    ) -> Result<Vec<CensusEntry>, RecoveryObservationError> {
+        // The census classifies every name itself, so a UTF-8 name the portable
+        // rules refuse (old logs named with a colon) is not a refusal here. Only
+        // stages and intents are evidence, as in `Relisted`, so ordinary entries
+        // stay un-statted and their size and times may move on a live journal.
+        directory
+            .census_entries_in_walk(
+                self.limits.maximum(RecoveryBudget::DirectoryEntries),
+                &|name, kind| classify_entry(name, kind, role),
+            )
+            .map_err(|source| io_error(relative, source))?
+            .ok_or_else(|| {
+                error(
+                    RecoveryObservationFailure::Budget(RecoveryBudget::DirectoryEntries),
+                    relative,
+                )
+            })
     }
 
     fn add(
@@ -617,7 +644,7 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
             return Err(error(RecoveryObservationFailure::NotDirectory, &relative));
         }
         let child = directory
-            .open_child(&entry.name)
+            .open_child_in_census(&entry.name)
             .map_err(|source| io_error(&relative, source))?
             .ok_or_else(|| error(RecoveryObservationFailure::Changed, &relative))?;
         if child.identity() != entry.identity {
@@ -631,18 +658,30 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
     fn frontier(
         &mut self,
         directory: &MediaDirectory,
-        entries: &[MediaEntry],
+        entries: &[CensusEntry],
         relative: &Path,
         name: &str,
         role: Role,
         missing: &mut Vec<String>,
     ) -> Result<(), RecoveryObservationError> {
-        if let Some(entry) = entries.iter().find(|entry| entry.name == OsStr::new(name)) {
+        if let Some(found) = entries
+            .iter()
+            .find(|entry| entry.name() == OsStr::new(name))
+        {
+            let entry = match found {
+                CensusEntry::Entered(entry) | CensusEntry::Evidence(entry) => entry,
+                CensusEntry::Ordinary { .. } => {
+                    return Err(error(
+                        RecoveryObservationFailure::Changed,
+                        &relative.join(name),
+                    ));
+                }
+            };
             return self.child(directory, entry, relative, role);
         }
         let child_relative = relative.join(name);
         if directory
-            .open_child(OsStr::new(name))
+            .open_child_in_census(OsStr::new(name))
             .map_err(|source| io_error(&child_relative, source))?
             .is_some()
         {
@@ -715,36 +754,107 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
             RecoveryBudget::Directories,
             relative,
         )?;
-        let entries = self.entries(directory, relative, role)?;
+        // Leaf chronicle directories enter no children, have no frontiers, and
+        // read no intent files: bracket stage collection with two guarded
+        // passes instead of four, charging TotalEntries once on pass 1.
+        if matches!(role, Role::Chronicle(2)) {
+            directory
+                .revalidate_chain()
+                .map_err(|source| io_error(relative, source))?;
+            let before = directory
+                .stamp()
+                .map_err(|source| io_error(relative, source))?;
+            let first = self.census_pass(directory, relative, role)?;
+            charge(
+                &mut self.budget.entries,
+                first.len(),
+                self.limits.maximum(RecoveryBudget::TotalEntries),
+                RecoveryBudget::TotalEntries,
+                relative,
+            )?;
+            census_after_first_enumeration().map_err(|source| io_error(relative, source))?;
+            (self.checkpoint)(Checkpoint::Listed, relative);
+            for entry in &first {
+                if let CensusEntry::Evidence(entry) = entry {
+                    let stage_relative = relative.join(&entry.name);
+                    self.encountered = Some((stage_relative.clone(), entry.clone()));
+                    self.add(
+                        NativeObligation::Stage {
+                            relative: stage_relative.clone(),
+                            entry: entry.clone(),
+                        },
+                        &stage_relative,
+                    )?;
+                    self.encountered = None;
+                }
+            }
+            (self.checkpoint)(Checkpoint::BeforeFinalList, relative);
+            directory
+                .revalidate_chain()
+                .map_err(|source| io_error(relative, source))?;
+            let second = self.census_pass(directory, relative, role)?;
+            // Compare evidence before stamp/ordinary checks so a stage created,
+            // removed, replaced, or modified between passes is non-retryable Changed.
+            if let Some(failure) = listing_failure(&first, &second) {
+                return Err(error(failure, relative));
+            }
+            directory
+                .revalidate_chain()
+                .map_err(|source| io_error(relative, source))?;
+            let after = directory
+                .stamp()
+                .map_err(|source| io_error(relative, source))?;
+            if !same_census_pass(&first, &second) || after != before {
+                return Err(io_error(relative, changed()));
+            }
+            (self.checkpoint)(Checkpoint::FinishedDirectory, relative);
+            return Ok(());
+        }
+        let entries = self.entries_in_walk(directory, relative, role)?;
+        charge(
+            &mut self.budget.entries,
+            entries.len(),
+            self.limits.maximum(RecoveryBudget::TotalEntries),
+            RecoveryBudget::TotalEntries,
+            relative,
+        )?;
         (self.checkpoint)(Checkpoint::Listed, relative);
         let mut missing = Vec::new();
         for entry in &entries {
-            if matches!(role, Role::Intents) {
-                self.intent(directory, entry, relative)?;
-            } else if is_stage_namespace_name(&entry.name) {
-                let stage_relative = relative.join(&entry.name);
-                self.encountered = Some((stage_relative.clone(), entry.clone()));
-                self.add(
-                    NativeObligation::Stage {
-                        relative: stage_relative.clone(),
-                        entry: entry.clone(),
-                    },
-                    &stage_relative,
-                )?;
-                self.encountered = None;
-            } else if let Role::Chronicle(depth @ 0..=1) = role {
-                match entry.kind {
-                    JournalEntryKind::Directory => {
-                        self.child(directory, entry, relative, Role::Chronicle(depth + 1))?
-                    }
-                    JournalEntryKind::RegularFile => {}
-                    _ => {
-                        return Err(error(
-                            RecoveryObservationFailure::NotDirectory,
-                            &relative.join(&entry.name),
-                        ));
+            match entry {
+                CensusEntry::Evidence(entry) if matches!(role, Role::Intents) => {
+                    self.intent(directory, entry, relative)?;
+                }
+                CensusEntry::Evidence(entry) => {
+                    let stage_relative = relative.join(&entry.name);
+                    self.encountered = Some((stage_relative.clone(), entry.clone()));
+                    self.add(
+                        NativeObligation::Stage {
+                            relative: stage_relative.clone(),
+                            entry: entry.clone(),
+                        },
+                        &stage_relative,
+                    )?;
+                    self.encountered = None;
+                }
+                CensusEntry::Entered(entry) if matches!(role, Role::Chronicle(0..=1)) => {
+                    let Role::Chronicle(depth) = role else {
+                        unreachable!()
+                    };
+                    match entry.kind {
+                        JournalEntryKind::Directory => {
+                            self.child(directory, entry, relative, Role::Chronicle(depth + 1))?
+                        }
+                        JournalEntryKind::RegularFile => {}
+                        _ => {
+                            return Err(error(
+                                RecoveryObservationFailure::NotDirectory,
+                                &relative.join(&entry.name),
+                            ));
+                        }
                     }
                 }
+                CensusEntry::Entered(_) | CensusEntry::Ordinary { .. } => {}
             }
         }
         for &(name, child_role) in frontiers(role) {
@@ -758,15 +868,24 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
             )?;
         }
         (self.checkpoint)(Checkpoint::BeforeFinalList, relative);
-        if let Some(failure) =
-            listing_failure(&entries, &self.entries(directory, relative, role)?, role)
-        {
+        let after = self.entries_in_walk(directory, relative, role)?;
+        if let Some(failure) = listing_failure(&entries, &after) {
             return Err(error(failure, relative));
+        }
+        let growth = after.len().saturating_sub(entries.len());
+        if growth > 0 {
+            charge(
+                &mut self.budget.entries,
+                growth,
+                self.limits.maximum(RecoveryBudget::TotalEntries),
+                RecoveryBudget::TotalEntries,
+                relative,
+            )?;
         }
         for name in missing {
             let child_relative = relative.join(&name);
             if directory
-                .open_child(OsStr::new(&name))
+                .open_child_in_census(OsStr::new(&name))
                 .map_err(|source| io_error(&child_relative, source))?
                 .is_some()
             {
@@ -776,9 +895,15 @@ impl<F: FnMut(Checkpoint, &Path)> Reader<F> {
                 ));
             }
         }
-        directory
-            .revalidate()
-            .map_err(|source| io_error(relative, source))?;
+        if matches!(role, Role::Root) {
+            directory
+                .revalidate()
+                .map_err(|source| io_error(relative, source))?;
+        } else {
+            directory
+                .revalidate_chain()
+                .map_err(|source| io_error(relative, source))?;
+        }
         (self.checkpoint)(Checkpoint::FinishedDirectory, relative);
         Ok(())
     }
@@ -791,9 +916,9 @@ mod budget_tests {
     #[test]
     fn production_limits_and_storage_grammar_match_the_native_contract() {
         let limits = Limits::default();
-        assert_eq!(limits.entries, 65_536);
-        assert_eq!(limits.directories, 131_072);
-        assert_eq!(limits.total_entries, 4_194_304);
+        assert_eq!(limits.entries, 262_144);
+        assert_eq!(limits.directories, 1_048_576);
+        assert_eq!(limits.total_entries, 67_108_864);
         assert_eq!(limits.intent_bytes, 16_777_216);
         assert_eq!(limits.obligations, 4_096);
         assert_eq!(MAX_INTENT_BYTES, 1_048_576);
@@ -1564,7 +1689,10 @@ mod tests {
         .unwrap();
         assert_eq!(f.observed().unwrap().entries().len(), 1);
         std::os::unix::fs::symlink(outside.path(), f.path("chronicle/20260101/stream")).unwrap();
-        assert!(f.observed().is_err());
+        assert_eq!(
+            f.observed().unwrap_err().failure,
+            RecoveryObservationFailure::NotDirectory
+        );
         assert_eq!(
             fs::read(outside.path().join("sentinel")).unwrap(),
             b"outside"
@@ -1640,6 +1768,365 @@ mod tests {
         assert_eq!(
             perm.to_string(),
             "recovery observation Io at health: denied"
+        );
+    }
+
+    #[test]
+    fn entry_budget_is_charged_once_per_directory_and_tracks_growth_without_refund() {
+        let f = Fixture::new();
+        f.directory("chronicle/20260101/stream");
+        fs::write(f.path("root.log"), b"r").unwrap();
+        fs::write(f.path("chronicle/note.txt"), b"c").unwrap();
+        fs::write(f.path("chronicle/20260101/day.json"), b"d").unwrap();
+        fs::write(f.path("chronicle/20260101/stream/seg.json"), b"s").unwrap();
+        fs::write(f.path("chronicle/20260101/stream/other.json"), b"o").unwrap();
+        let intents = f.intents();
+        fs::write(f.path("health/status.json"), b"h").unwrap();
+        fs::write(f.path("health/offload/history.jsonl"), b"o").unwrap();
+        fs::write(intents.join(format!("{}.json", "a".repeat(32))), b"i").unwrap();
+        // Exact entry counts per walked directory (every directory non-empty):
+        // root: chronicle, health, root.log (3)
+        // chronicle: 20260101, note.txt (2)
+        // chronicle/20260101: day.json, stream (2)
+        // chronicle/20260101/stream: other.json, seg.json (2)
+        // health: offload, status.json (2)
+        // health/offload: history.jsonl, restore-intents (2)
+        // health/offload/restore-intents: aaa...json (1)
+        let exact = 3 + 2 + 2 + 2 + 2 + 2 + 1;
+
+        let ok = observe_with(
+            &f.root,
+            Limits {
+                total_entries: exact,
+                ..Limits::default()
+            },
+            |_, _| {},
+        )
+        .unwrap();
+        assert_eq!(ok.entries().len(), 1);
+        assert_eq!(
+            observe_with(
+                &f.root,
+                Limits {
+                    total_entries: exact - 1,
+                    ..Limits::default()
+                },
+                |_, _| {},
+            )
+            .unwrap_err()
+            .failure,
+            RecoveryObservationFailure::Budget(RecoveryBudget::TotalEntries)
+        );
+
+        // Concurrent non-leaf growth by +2 ordinary files at BeforeFinalList charges +2.
+        for (limit, expect_ok) in [(exact + 2, true), (exact + 1, false)] {
+            let added = [
+                f.path("chronicle/20260101/extra-1.json"),
+                f.path("chronicle/20260101/extra-2.json"),
+            ];
+            let mut fired = false;
+            let result = observe_with(
+                &f.root,
+                Limits {
+                    total_entries: limit,
+                    ..Limits::default()
+                },
+                |point, relative| {
+                    if !fired
+                        && point == Checkpoint::BeforeFinalList
+                        && relative == Path::new("chronicle/20260101")
+                    {
+                        for path in &added {
+                            fs::write(path, b"new").unwrap();
+                        }
+                        fired = true;
+                    }
+                },
+            );
+            assert!(fired);
+            for path in &added {
+                let _ = fs::remove_file(path);
+            }
+            if expect_ok {
+                assert!(result.is_ok(), "limit={limit} err={result:?}");
+            } else {
+                assert_eq!(
+                    result.unwrap_err().failure,
+                    RecoveryObservationFailure::Budget(RecoveryBudget::TotalEntries)
+                );
+            }
+        }
+
+        // Concurrent non-leaf shrink neither underflows nor refunds budget to a later sibling.
+        let shrink_file = f.path("chronicle/20260101/day.json");
+        let later_file = f.path("health/later.json");
+        let result = observe_with(
+            &f.root,
+            Limits {
+                total_entries: exact,
+                ..Limits::default()
+            },
+            |point, relative| {
+                if point == Checkpoint::BeforeFinalList
+                    && relative == Path::new("chronicle/20260101")
+                {
+                    fs::remove_file(&shrink_file).unwrap();
+                    fs::write(&later_file, b"extra").unwrap();
+                }
+            },
+        );
+        assert_eq!(
+            result.unwrap_err().failure,
+            RecoveryObservationFailure::Budget(RecoveryBudget::TotalEntries)
+        );
+        fs::remove_file(&later_file).unwrap();
+        fs::write(&shrink_file, b"d").unwrap();
+    }
+
+    #[test]
+    fn leaf_two_pass_semantics_classify_stages_ordinary_changes_and_pass_two_overflow() {
+        let leaf_rel = Path::new("chronicle/20260101/stream");
+
+        // Stage created, removed, replaced, or modified in place -> non-retryable Changed.
+        for case in ["create", "remove", "replace", "modify"] {
+            let f = Fixture::new();
+            f.directory("chronicle/20260101/stream");
+            let stage = f.path("chronicle/20260101/stream/.tmp-offload-item");
+            if case != "create" {
+                fs::write(&stage, b"v1").unwrap();
+            }
+            let mut fired = false;
+            let err = observe_with(&f.root, Limits::default(), |point, relative| {
+                if !fired && point == Checkpoint::BeforeFinalList && relative == leaf_rel {
+                    match case {
+                        "create" => fs::write(&stage, b"new").unwrap(),
+                        "remove" => fs::remove_file(&stage).unwrap(),
+                        "replace" => {
+                            let tmp = f.path("chronicle/20260101/stream/swap");
+                            fs::write(&tmp, b"v2").unwrap();
+                            fs::rename(&tmp, &stage).unwrap();
+                        }
+                        _ => fs::write(&stage, b"v1-grown").unwrap(),
+                    }
+                    fired = true;
+                }
+            })
+            .unwrap_err();
+            assert!(fired, "{case}");
+            assert_eq!(err.failure, RecoveryObservationFailure::Changed, "{case}");
+            assert!(!err.is_media_changed(), "{case}");
+        }
+
+        // Ordinary add, remove, atomic replace, and add+remove -> retryable Io(MediaChanged).
+        for case in ["add", "remove", "replace", "add_remove"] {
+            let f = Fixture::new();
+            f.directory("chronicle/20260101/stream");
+            let ordinary = f.path("chronicle/20260101/stream/log.txt");
+            fs::write(&ordinary, b"old").unwrap();
+            let mut fired = false;
+            let err = observe_with(&f.root, Limits::default(), |point, relative| {
+                if !fired && point == Checkpoint::BeforeFinalList && relative == leaf_rel {
+                    match case {
+                        "add" => {
+                            fs::write(f.path("chronicle/20260101/stream/extra.txt"), b"x").unwrap()
+                        }
+                        "remove" => fs::remove_file(&ordinary).unwrap(),
+                        "replace" => {
+                            let tmp = f.path("chronicle/20260101/stream/.log.tmp");
+                            fs::write(&tmp, b"new").unwrap();
+                            fs::rename(&tmp, &ordinary).unwrap();
+                        }
+                        _ => {
+                            let tmp = f.path("chronicle/20260101/stream/blink.txt");
+                            std::thread::sleep(std::time::Duration::from_millis(25));
+                            fs::write(&tmp, b"x").unwrap();
+                            fs::remove_file(&tmp).unwrap();
+                        }
+                    }
+                    fired = true;
+                }
+            })
+            .unwrap_err();
+            assert!(fired, "{case}");
+            assert_eq!(err.failure, RecoveryObservationFailure::Io, "{case}");
+            assert!(err.is_media_changed(), "{case}: {err}");
+        }
+
+        // In-place write to an existing ordinary file (changing size) succeeds.
+        let f = Fixture::new();
+        f.directory("chronicle/20260101/stream");
+        let ordinary = f.path("chronicle/20260101/stream/log.txt");
+        fs::write(&ordinary, b"short").unwrap();
+        let mut fired = false;
+        let ok = observe_with(&f.root, Limits::default(), |point, relative| {
+            if !fired && point == Checkpoint::BeforeFinalList && relative == leaf_rel {
+                fs::write(&ordinary, b"much-longer-content").unwrap();
+                fired = true;
+            }
+        });
+        assert!(fired);
+        assert!(ok.is_ok(), "{ok:?}");
+
+        // Pass 2 exceeding DirectoryEntries -> Budget(DirectoryEntries).
+        let f = Fixture::new();
+        f.directory("chronicle/20260101/stream");
+        fs::write(f.path("chronicle/20260101/stream/a.txt"), b"1").unwrap();
+        fs::write(f.path("chronicle/20260101/stream/b.txt"), b"2").unwrap();
+        let err = observe_with(
+            &f.root,
+            Limits {
+                entries: 2,
+                ..Limits::default()
+            },
+            |point, relative| {
+                if point == Checkpoint::BeforeFinalList && relative == leaf_rel {
+                    fs::write(f.path("chronicle/20260101/stream/c.txt"), b"3").unwrap();
+                }
+            },
+        )
+        .unwrap_err();
+        assert_eq!(
+            err.failure,
+            RecoveryObservationFailure::Budget(RecoveryBudget::DirectoryEntries)
+        );
+
+        // At exact TotalEntries = N, an ordinary file added at leaf BeforeFinalList
+        // refuses as retryable Io(MediaChanged), not Budget(TotalEntries).
+        let f = Fixture::new();
+        f.directory("chronicle/20260101/stream");
+        fs::write(f.path("chronicle/20260101/stream/a.txt"), b"1").unwrap();
+        // root: chronicle (1), chronicle: 20260101 (1), 20260101: stream (1), stream: a.txt (1)
+        let err = observe_with(
+            &f.root,
+            Limits {
+                total_entries: 4,
+                ..Limits::default()
+            },
+            |point, relative| {
+                if point == Checkpoint::BeforeFinalList && relative == leaf_rel {
+                    fs::write(f.path("chronicle/20260101/stream/b.txt"), b"2").unwrap();
+                }
+            },
+        )
+        .unwrap_err();
+        assert!(err.is_media_changed(), "{err}");
+    }
+
+    #[test]
+    fn census_trace_confirms_two_pass_leaves_constant_root_checks_and_skipped_ordinary_stats() {
+        use crate::media::run_with_census_trace;
+
+        let f1 = Fixture::new();
+        f1.directory("chronicle/20260101/s0");
+        let (res1, trace1) = run_with_census_trace(|| f1.observed());
+        assert!(res1.is_ok());
+
+        let f10 = Fixture::new();
+        for index in 0..10 {
+            f10.directory(&format!("chronicle/20260101/s{index}"));
+        }
+        let (res10, trace10) = run_with_census_trace(|| f10.observed());
+        assert!(res10.is_ok());
+
+        // Adding 9 leaf directories adds 0 canonical root revalidations and
+        // exactly 2 enumeration passes per leaf (not 4).
+        assert_eq!(trace1.walks, 1);
+        assert_eq!(trace10.walks, 1);
+        assert_eq!(trace10.root_revalidations, trace1.root_revalidations);
+        assert_eq!(trace10.directory_passes - trace1.directory_passes, 9 * 2);
+
+        // Adding 25 ordinary files and 1 stage to a leaf stats only the stage
+        // (once per pass = +2 stats), never the 25 ordinary files.
+        for index in 0..25 {
+            fs::write(
+                f1.path(&format!("chronicle/20260101/s0/file-{index:02}.log")),
+                b"x",
+            )
+            .unwrap();
+        }
+        let (res_ord, trace_ord) = run_with_census_trace(|| f1.observed());
+        assert!(res_ord.is_ok());
+        assert_eq!(trace_ord.entry_stats, trace1.entry_stats);
+
+        fs::write(f1.path("chronicle/20260101/s0/.tmp-offload-one"), b"s").unwrap();
+        let (res_stage, trace_stage) = run_with_census_trace(|| f1.observed());
+        assert_eq!(res_stage.unwrap().entries().len(), 1);
+        assert_eq!(trace_stage.entry_stats - trace_ord.entry_stats, 2);
+    }
+
+    #[test]
+    fn non_leaf_atomic_replace_during_production_walk_marks_media_changed() {
+        use crate::media::{MediaPrimitive, run_with_media_hook};
+
+        let f = Fixture::new();
+        f.directory("health");
+        let root_status = f.path("processing-display.json");
+        let root_staged = f.path(".processing-display.json.tmp");
+        fs::write(&root_status, b"{\"v\":1}").unwrap();
+        let (root_res, root_fired) = run_with_media_hook(
+            MediaPrimitive::AfterFirstEnumeration,
+            move || {
+                fs::write(&root_staged, b"{\"v\":2}")?;
+                fs::rename(&root_staged, &root_status)?;
+                Ok(())
+            },
+            || observe_obligations(&f.root),
+        );
+        assert!(root_fired);
+        let root_err = root_res.unwrap_err();
+        assert!(root_err.is_media_changed(), "{root_err}");
+
+        let status = f.path("health/processing-display.json");
+        let staged = f.path("health/.processing-display.json.tmp");
+        fs::write(&status, b"{\"v\":1}").unwrap();
+        let (result, hook_fired) = run_with_media_hook(
+            MediaPrimitive::AfterFirstEnumeration,
+            move || {
+                fs::write(&staged, b"{\"v\":2}")?;
+                fs::rename(&staged, &status)?;
+                Ok(())
+            },
+            || {
+                let dir = MediaDirectory::open(Arc::clone(&f.root), Path::new("health")).unwrap();
+                dir.census_entries_in_walk(64, &|name, kind| {
+                    classify_entry(name, kind, Role::Health)
+                })
+            },
+        );
+        assert!(hook_fired);
+        let err = io_error(Path::new("health"), result.unwrap_err());
+        assert!(err.is_media_changed(), "{err}");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn unix_socket_is_ordinary_in_health_and_refused_in_chronicle_day() {
+        use std::os::unix::net::UnixListener;
+
+        let f = Fixture::new();
+        f.directory("health");
+        let sock = f.path("health/c.sock");
+        let listener = UnixListener::bind(&sock).unwrap();
+        let mut listener = Some(listener);
+        let sock_clone = sock.clone();
+        // Recreating a live socket under health/ before its final relist must not
+        // trigger a false Changed hold because non-frontier sockets are Ordinary.
+        let observed = observe_with(&f.root, Limits::default(), |point, relative| {
+            if point == Checkpoint::BeforeFinalList && relative == Path::new("health") {
+                drop(listener.take());
+                fs::remove_file(&sock_clone).unwrap();
+                listener = Some(UnixListener::bind(&sock_clone).unwrap());
+            }
+        });
+        assert!(observed.is_ok(), "{observed:?}");
+        drop(listener);
+
+        f.directory("chronicle/20260101");
+        let day_sock = f.path("chronicle/20260101/d.sock");
+        let _day_listener = UnixListener::bind(&day_sock).unwrap();
+        assert_eq!(
+            f.observed().unwrap_err().failure,
+            RecoveryObservationFailure::NotDirectory
         );
     }
 }

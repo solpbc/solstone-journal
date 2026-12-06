@@ -402,6 +402,7 @@ impl JournalRoot {
     /// Prove the recorded canonical pathname still resolves, no-follow,
     /// component-by-component, to the retained root identity.
     pub fn revalidate_canonical_binding(&self) -> Result<(), JournalRootError> {
+        crate::media::record_root_revalidation();
         self.inner.revalidate_canonical_binding()
     }
 }

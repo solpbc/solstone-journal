@@ -112,11 +112,28 @@ impl Directory {
     }
 
     pub(super) fn open_child(&self, name: &OsStr) -> io::Result<Option<Self>> {
-        self.open_child_with_access(name, DIRECTORY_ACCESS)
+        self.open_child_with_access_checked(name, DIRECTORY_ACCESS, true)
+    }
+
+    pub(super) fn open_child_in_census(&self, name: &OsStr) -> io::Result<Option<Self>> {
+        self.open_child_with_access_checked(name, DIRECTORY_ACCESS, false)
     }
 
     fn open_child_with_access(&self, name: &OsStr, access: u32) -> io::Result<Option<Self>> {
-        self.revalidate()?;
+        self.open_child_with_access_checked(name, access, true)
+    }
+
+    fn open_child_with_access_checked(
+        &self,
+        name: &OsStr,
+        access: u32,
+        check_root: bool,
+    ) -> io::Result<Option<Self>> {
+        if check_root {
+            self.revalidate()?;
+        } else {
+            self.revalidate_chain()?;
+        }
         let file = match nt_create_relative_deny_delete_sharing(
             self.handle(),
             name,
@@ -144,7 +161,11 @@ impl Directory {
             nodes,
             path: self.path.join(name),
         };
-        child.revalidate()?;
+        if check_root {
+            child.revalidate()?;
+        } else {
+            child.revalidate_chain()?;
+        }
         Ok(Some(child))
     }
 
@@ -161,6 +182,10 @@ impl Directory {
             .revalidate_canonical_binding()
             .map_err(io::Error::other)?;
         self.anchor.revalidate().map_err(io::Error::other)?;
+        self.revalidate_chain()
+    }
+
+    pub(super) fn revalidate_chain(&self) -> io::Result<()> {
         let mut parent = self.anchor.terminal_parent().as_raw_handle();
         for node in &self.nodes {
             let expected = node.identity.ok_or_else(changed)?;
@@ -299,6 +324,179 @@ pub(super) fn entries_keeping_any_name(
     entries(directory, maximum)
 }
 
+fn entry_kind_from_windows_attributes(attributes: u32) -> JournalEntryKind {
+    if attributes & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+        JournalEntryKind::Symlink
+    } else if attributes & FILE_ATTRIBUTE_DIRECTORY != 0 {
+        JournalEntryKind::Directory
+    } else {
+        JournalEntryKind::RegularFile
+    }
+}
+
+fn resolve_windows_census_entry(
+    record: crate::windows_sync_dir::ListedEntry,
+    parent_volume: u64,
+    classify: &dyn Fn(&OsStr, JournalEntryKind) -> super::CensusClass,
+    stat_entry: impl FnOnce(&OsStr) -> io::Result<MediaEntry>,
+) -> io::Result<super::CensusEntry> {
+    super::plain_name(&record.name)?;
+    let record_kind = entry_kind_from_windows_attributes(record.file_attributes);
+    if classify(&record.name, record_kind) == super::CensusClass::Ordinary {
+        return Ok(super::CensusEntry::Ordinary {
+            name: record.name,
+            kind: record_kind,
+            identity: MediaIdentity::Windows {
+                volume: parent_volume,
+                file_id: record.file_id,
+            },
+        });
+    }
+    let observed = stat_entry(&record.name)?;
+    let MediaIdentity::Windows { file_id, .. } = observed.identity else {
+        return Err(changed());
+    };
+    if file_id != record.file_id {
+        return Err(changed());
+    }
+    Ok(match classify(&observed.name, observed.kind) {
+        super::CensusClass::Evidence => super::CensusEntry::Evidence(observed),
+        super::CensusClass::Entered => super::CensusEntry::Entered(observed),
+        super::CensusClass::Ordinary => super::CensusEntry::Ordinary {
+            name: observed.name,
+            kind: observed.kind,
+            identity: observed.identity,
+        },
+    })
+}
+
+pub(super) fn census_entries(
+    directory: &Directory,
+    maximum: usize,
+    classify: &dyn Fn(&OsStr, JournalEntryKind) -> super::CensusClass,
+) -> io::Result<Option<Vec<super::CensusEntry>>> {
+    let MediaIdentity::Windows {
+        volume: parent_volume,
+        ..
+    } = directory.identity()
+    else {
+        return Err(changed());
+    };
+    let cursor = nt_create_relative_exact(
+        directory.handle(),
+        OsStr::new(""),
+        FILE_LIST_DIRECTORY | FILE_READ_ATTRIBUTES | SYNCHRONIZE,
+        FILE_OPEN,
+        OPTIONS | FILE_DIRECTORY_FILE,
+    )
+    .map_err(|error| {
+        io::Error::new(
+            error.kind(),
+            format!("open independent directory cursor: {error}"),
+        )
+    })?;
+    require_kind(cursor.as_raw_handle(), true)?;
+    if witness(file_identity(cursor.as_raw_handle())?) != directory.identity() {
+        return Err(changed());
+    }
+    let Some(listed) = crate::windows_sync_dir::list_directory_bounded(
+        cursor.as_raw_handle(),
+        directory.path(),
+        maximum,
+    )
+    .map_err(io::Error::other)?
+    else {
+        return Ok(None);
+    };
+    let mut result = Vec::with_capacity(listed.len());
+    for record in listed {
+        let observed = resolve_windows_census_entry(record, parent_volume, classify, |leaf| {
+            super::record_census_stat();
+            step(MediaPrimitive::BeforeEntryObservation)?;
+            entry(directory, leaf)?.ok_or_else(changed)
+        })?;
+        result.push(observed);
+    }
+    result.sort_by(|left, right| left.name().cmp(right.name()));
+    Ok(Some(result))
+}
+
+#[cfg(test)]
+mod windows_census_tests {
+    use std::ffi::{OsStr, OsString};
+    use std::io;
+    use std::os::windows::ffi::OsStringExt;
+
+    use super::super::{CensusClass, CensusEntry, is_changed};
+    use super::{
+        FILE_ATTRIBUTE_DIRECTORY, FILE_ATTRIBUTE_REPARSE_POINT, MediaIdentity,
+        entry_kind_from_windows_attributes, resolve_windows_census_entry,
+    };
+    use crate::journal_root::JournalEntryKind;
+    use crate::windows_sync_dir::ListedEntry;
+
+    #[test]
+    fn reparse_point_takes_precedence_over_directory_attribute() {
+        assert_eq!(
+            entry_kind_from_windows_attributes(
+                FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY
+            ),
+            JournalEntryKind::Symlink
+        );
+        assert_eq!(
+            entry_kind_from_windows_attributes(FILE_ATTRIBUTE_DIRECTORY),
+            JournalEntryKind::Directory
+        );
+        assert_eq!(
+            entry_kind_from_windows_attributes(0),
+            JournalEntryKind::RegularFile
+        );
+    }
+
+    #[test]
+    fn ordinary_windows_entries_skip_open_and_enforce_plain_name() {
+        let always_ordinary = |_name: &OsStr, _kind: JournalEntryKind| CensusClass::Ordinary;
+        let ok = resolve_windows_census_entry(
+            ListedEntry {
+                name: OsString::from("plain.log"),
+                file_id: [9; 16],
+                file_attributes: 0,
+            },
+            77,
+            &always_ordinary,
+            |_| panic!("must not open ordinary entry"),
+        )
+        .unwrap();
+        assert_eq!(
+            ok,
+            CensusEntry::Ordinary {
+                name: OsString::from("plain.log"),
+                kind: JournalEntryKind::RegularFile,
+                identity: MediaIdentity::Windows {
+                    volume: 77,
+                    file_id: [9; 16],
+                },
+            }
+        );
+
+        for bad in [OsString::from_wide(&[0xD800]), OsString::from("bad:name")] {
+            let err = resolve_windows_census_entry(
+                ListedEntry {
+                    name: bad,
+                    file_id: [1; 16],
+                    file_attributes: 0,
+                },
+                77,
+                &always_ordinary,
+                |_| panic!("must reject invalid name before opening"),
+            )
+            .unwrap_err();
+            assert_eq!(err.kind(), io::ErrorKind::InvalidData);
+            assert!(!is_changed(&err));
+        }
+    }
+}
+
 pub(super) fn entry(directory: &Directory, name: &OsStr) -> io::Result<Option<MediaEntry>> {
     super::plain_name(name)?;
     let handle = match nt_create_relative_exact(
@@ -315,13 +513,7 @@ pub(super) fn entry(directory: &Directory, name: &OsStr) -> io::Result<Option<Me
     let file = File::from(handle);
     let metadata = file.metadata()?;
     use std::os::windows::fs::MetadataExt;
-    let kind = if metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
-        JournalEntryKind::Symlink
-    } else if metadata.is_dir() {
-        JournalEntryKind::Directory
-    } else {
-        JournalEntryKind::RegularFile
-    };
+    let kind = entry_kind_from_windows_attributes(metadata.file_attributes());
     let stamp = stamp(&file)?;
     Ok(Some(MediaEntry {
         name: name.to_owned(),

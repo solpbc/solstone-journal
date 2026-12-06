@@ -231,6 +231,7 @@ fn run(locale: &str, args: Vec<String>) -> Result<Value, ExecutorError> {
     let path = binary(locale)?;
     let mut child = Command::new(path)
         .args(&args)
+        .env("RUST_LOG", "warn")
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
         .spawn()
@@ -321,7 +322,14 @@ fn run(locale: &str, args: Vec<String>) -> Result<Value, ExecutorError> {
             }
             return match status.code() {
                 Some(0) => Ok(receipt),
-                Some(3 | 4) => Err(ExecutorError::Refused(Refused(receipt))),
+                Some(code @ (3 | 4)) => {
+                    let text = String::from_utf8_lossy(&stderr);
+                    let trimmed = text.trim();
+                    if !trimmed.is_empty() {
+                        log::warn!("solstone-retention exited {code}: {trimmed}");
+                    }
+                    Err(ExecutorError::Refused(Refused(receipt)))
+                }
                 code => Err(ExecutorError::Unavailable(strings(
                     locale,
                     "journal.window.settings.retention.executor.receipt.rejected",

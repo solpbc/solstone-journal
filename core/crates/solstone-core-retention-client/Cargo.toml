@@ -10,6 +10,7 @@ license.workspace = true
 publish = false
 
 [dependencies]
+log.workspace = true
 serde = { workspace = true, features = ["derive"] }
 serde_json = { workspace = true }
 solstone-core-retention = { workspace = true }

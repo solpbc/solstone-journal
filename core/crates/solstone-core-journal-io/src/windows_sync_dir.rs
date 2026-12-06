@@ -757,6 +757,7 @@ fn open_relative_exact(
 pub(crate) struct ListedEntry {
     pub name: OsString,
     pub file_id: [u8; 16],
+    pub file_attributes: u32,
 }
 
 /// Caller supplies a private enumeration file object, never a shared cursor.
@@ -939,11 +940,20 @@ fn parse_directory_buffer_bounded(
             .ok_or_else(|| invalid_listing(path))?
             .try_into()
             .map_err(|_| invalid_listing(path))?;
+        let file_attributes = directory_u32(
+            header,
+            offset_of!(FILE_ID_EXTD_DIR_INFO, FileAttributes),
+            path,
+        )?;
         if name != "." && name != ".." {
             if entries.len() == maximum {
                 return Ok(false);
             }
-            entries.push(ListedEntry { name, file_id });
+            entries.push(ListedEntry {
+                name,
+                file_id,
+                file_attributes,
+            });
         }
         let next = directory_u32(
             header,
@@ -1169,6 +1179,45 @@ mod bounded_listing_tests {
             );
         }
         assert!(decoded.is_empty());
+    }
+
+    fn record_with_attributes(name: &str, identity: [u8; 16], attributes: u32) -> Vec<u8> {
+        let mut bytes = record(name, identity);
+        let attr_offset = offset_of!(FILE_ID_EXTD_DIR_INFO, FileAttributes);
+        bytes[attr_offset..attr_offset + 4].copy_from_slice(&attributes.to_le_bytes());
+        bytes
+    }
+
+    #[test]
+    fn bounded_decoder_preserves_file_attributes() {
+        let path = Path::new("diagnostic-only");
+        let mut decoded = Vec::new();
+        for (name, attributes) in [
+            ("plain", 0u32),
+            ("folder", FILE_ATTRIBUTE_DIRECTORY),
+            (
+                "junction",
+                FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY,
+            ),
+        ] {
+            assert!(
+                parse_directory_buffer_bounded(
+                    &record_with_attributes(name, [3; 16], attributes),
+                    path,
+                    &mut decoded,
+                    true,
+                    4,
+                )
+                .unwrap()
+            );
+        }
+        assert_eq!(decoded.len(), 3);
+        assert_eq!(decoded[0].file_attributes, 0);
+        assert_eq!(decoded[1].file_attributes, FILE_ATTRIBUTE_DIRECTORY);
+        assert_eq!(
+            decoded[2].file_attributes,
+            FILE_ATTRIBUTE_REPARSE_POINT | FILE_ATTRIBUTE_DIRECTORY
+        );
     }
 
     #[test]

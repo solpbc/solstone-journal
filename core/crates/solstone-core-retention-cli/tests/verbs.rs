@@ -2417,3 +2417,35 @@ fn remove_segments_of_an_imports_last_segment_takes_the_import_and_its_upload() 
         solstone_core_removals::Action::RetentionTool
     );
 }
+
+#[test]
+fn remove_segments_logs_census_hold_cause_to_stderr_with_default_filter() {
+    let bed = Bed::new("logs-census-hold");
+    bed.proven_segment("20260701", "field.audio", "090000_1", "first");
+    fs::write(bed.journal().join("health"), b"not a directory").unwrap();
+    let journal = bed.journal().to_str().unwrap().to_owned();
+
+    let mut command = Command::new(env!("CARGO_BIN_EXE_solstone-retention"));
+    command.env_remove("RUST_LOG").arg("remove-segments").args([
+        "--journal",
+        &journal,
+        "--segment",
+        "20260701/field.audio/090000_1",
+    ]);
+    let output = command.output().unwrap();
+
+    assert_eq!(output.status.code(), Some(3));
+    let parsed: Value = serde_json::from_slice(&output.stdout)
+        .expect("stdout must contain a single valid JSON object");
+    assert_eq!(parsed["ok"], false);
+    assert_eq!(parsed["verb"], "remove-segments");
+    assert_eq!(
+        parsed["refused"][0]["reason"],
+        solstone_core_retention::door::WHOLE_BINDING_HOLD
+    );
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("NotDirectory") && stderr.contains("health"),
+        "expected stderr to include failure kind and path, got: {stderr:?}"
+    );
+}

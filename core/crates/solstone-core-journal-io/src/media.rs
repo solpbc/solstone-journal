@@ -39,6 +39,12 @@ pub use activity_carrier::{
     retire_recorded_stage, retire_unrecorded_stage, retire_unrecorded_stage_where,
 };
 mod observation;
+pub(crate) use observation::{
+    CensusClass, CensusEntry, census_after_first_enumeration, record_census_stat,
+    record_census_walk, record_root_revalidation, same_census_pass,
+};
+#[cfg(any(test, feature = "test-hooks"))]
+pub use observation::{CensusTrace, run_with_census_trace};
 pub use observation::{MediaEntry, MediaRead};
 mod retained_read;
 pub use retained_read::RetainedMediaFile;
@@ -1196,7 +1202,7 @@ impl std::error::Error for MediaChanged {}
 fn invalid(message: &'static str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
-fn changed() -> io::Error {
+pub(crate) fn changed() -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, MediaChanged)
 }
 pub(crate) fn is_changed(error: &io::Error) -> bool {
