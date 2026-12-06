@@ -112,7 +112,10 @@ pub fn mint_link(_path: &str) -> Option<String> {
 
 pub struct Convey {
     base: String,
+    request_base: String,
     agent: Agent,
+    #[cfg(windows)]
+    init_error: Option<String>,
 }
 
 /// A journal answer that wasn't a success. The page reads `reason_code` to
@@ -145,17 +148,85 @@ impl Convey {
     pub fn new(port: Option<u16>) -> Self {
         let locale = crate::i18n::locale();
         #[cfg(windows)]
-        let locale = if locale != "en-US"
-            && own_runtime().is_none_or(|record| record.tcp_port != port.unwrap_or(DEFAULT_PORT))
         {
-            "en-US"
-        } else {
-            locale
-        };
-        Self::with_locale(port, locale)
+            Self::from_socket_result(port, locale, solstone_core_local_endpoint::socket_path())
+        }
+        #[cfg(not(windows))]
+        {
+            Self::with_tcp_locale(port, locale)
+        }
     }
 
-    fn with_locale(port: Option<u16>, locale: &'static str) -> Self {
+    #[cfg(windows)]
+    fn from_socket_result(
+        port: Option<u16>,
+        locale: &'static str,
+        socket: std::io::Result<Option<std::path::PathBuf>>,
+    ) -> Self {
+        match socket {
+            Ok(Some(pipe)) => Self::with_pipe_and_locale(port, pipe, locale),
+            Ok(None) => {
+                // Explicit SOLSTONE_JOURNAL_SOCKET="" opt-out: keep loopback TCP
+                // and verify own_runtime() before sending a translated locale.
+                let locale = if locale != "en-US"
+                    && own_runtime()
+                        .is_none_or(|record| record.tcp_port != port.unwrap_or(DEFAULT_PORT))
+                {
+                    "en-US"
+                } else {
+                    locale
+                };
+                Self::with_tcp_locale(port, locale)
+            }
+            Err(error) => {
+                // Fail closed on owner_sid() / socket-path errors; never silently
+                // downgrade to unverified loopback TCP.
+                let mut client = Self::with_tcp_locale(port, "en-US");
+                client.init_error = Some(error.to_string());
+                client
+            }
+        }
+    }
+
+    #[cfg(windows)]
+    fn with_pipe_and_locale(
+        port: Option<u16>,
+        pipe: std::path::PathBuf,
+        locale: &'static str,
+    ) -> Self {
+        let mut config = Agent::config_builder().proxy(None);
+        if locale != "en-US" {
+            config = config.middleware(
+                move |mut request: ureq::http::Request<ureq::SendBody>,
+                      next: ureq::middleware::MiddlewareNext| {
+                    request.headers_mut().insert(
+                        "x-solstone-locale",
+                        ureq::http::HeaderValue::from_static(locale),
+                    );
+                    next.handle(request)
+                },
+            );
+        }
+        let config = config
+            .timeout_global(Some(ANSWER_BOUND))
+            .http_status_as_error(false)
+            .max_redirects(0)
+            .max_redirects_will_error(false)
+            .build();
+        let agent = Agent::with_parts(
+            config,
+            solstone_core_local_endpoint::transport::NamedPipeConnector(pipe),
+            ureq::unversioned::resolver::DefaultResolver::default(),
+        );
+        Self {
+            base: format!("http://127.0.0.1:{}", port.unwrap_or(DEFAULT_PORT)),
+            request_base: "http://localhost".to_owned(),
+            agent,
+            init_error: None,
+        }
+    }
+
+    fn with_tcp_locale(port: Option<u16>, locale: &'static str) -> Self {
         let mut config = Agent::config_builder();
         if locale != "en-US" {
             // A translated request belongs on the private loopback connection,
@@ -178,10 +249,22 @@ impl Convey {
             .max_redirects_will_error(false)
             .build()
             .into();
+        let base = format!("http://127.0.0.1:{}", port.unwrap_or(DEFAULT_PORT));
         Self {
-            base: format!("http://127.0.0.1:{}", port.unwrap_or(DEFAULT_PORT)),
+            request_base: base.clone(),
+            base,
             agent,
+            #[cfg(windows)]
+            init_error: None,
         }
+    }
+
+    fn check_ready(&self) -> Result<(), String> {
+        #[cfg(windows)]
+        if let Some(ref error) = self.init_error {
+            return Err(error.clone());
+        }
+        Ok(())
     }
 
     pub fn base(&self) -> &str {
@@ -206,9 +289,10 @@ impl Convey {
     }
 
     pub fn get(&self, path: &str) -> Result<Value, Refusal> {
+        self.check_ready()?;
         self.json(
             self.agent
-                .get(format!("{}{path}", self.base))
+                .get(format!("{}{path}", self.request_base))
                 .config()
                 .timeout_global(Some(answer_bound(path)))
                 .build()
@@ -218,9 +302,10 @@ impl Convey {
     }
 
     pub fn post(&self, path: &str, body: Option<&Value>) -> Result<Value, Refusal> {
+        self.check_ready()?;
         let request = self
             .agent
-            .post(format!("{}{path}", self.base))
+            .post(format!("{}{path}", self.request_base))
             .config()
             .timeout_global(Some(answer_bound(path)))
             .build()
@@ -234,9 +319,10 @@ impl Convey {
     }
 
     pub fn put(&self, path: &str, body: &Value) -> Result<Value, Refusal> {
+        self.check_ready()?;
         self.json(
             self.agent
-                .put(format!("{}{path}", self.base))
+                .put(format!("{}{path}", self.request_base))
                 .config()
                 .timeout_global(Some(answer_bound(path)))
                 .build()
@@ -274,9 +360,12 @@ impl Convey {
     /// still in its first run answers every page with that first run, so an
     /// answer of any kind counts; only a finished journal states its version.
     pub fn answer(&self) -> (bool, Option<String>) {
+        if self.check_ready().is_err() {
+            return (false, None);
+        }
         let Ok(mut response) = self
             .agent
-            .get(format!("{}/api/system/status", self.base))
+            .get(format!("{}/api/system/status", self.request_base))
             .header("Accept", "application/json")
             .call()
         else {
@@ -297,9 +386,10 @@ impl Convey {
     }
     /// `/init` redirects once the first run is finished, as the Mac app reads it.
     pub fn init_probe(&self) -> Result<InitProbe, String> {
+        self.check_ready()?;
         let response = self
             .agent
-            .get(format!("{}/init", self.base))
+            .get(format!("{}/init", self.request_base))
             .header("Accept", "text/html")
             .call()
             .map_err(|error| error.to_string())?;
@@ -431,7 +521,7 @@ mod tests {
                 }
             });
             for tag in ["en-XA", "en-US"] {
-                let client = Convey::with_locale(Some(port), tag);
+                let client = Convey::with_tcp_locale(Some(port), tag);
                 client.setup_state().unwrap();
                 client.post("/init/api/action", Some(&json!({}))).unwrap();
                 client.put("/app/settings/api/config", &json!({})).unwrap();
@@ -439,6 +529,127 @@ mod tests {
                 client.init_probe().unwrap();
             }
             server.join().unwrap();
+        }
+
+        #[cfg(windows)]
+        #[test]
+        fn windows_pipe_routes_all_verbs_keeps_tcp_base_and_fails_closed() {
+            use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
+
+            use solstone_core_local_endpoint::BlockingPipeServer;
+
+            use super::super::InitProbe;
+
+            static PIPE_SEQ: AtomicU64 = AtomicU64::new(0);
+            let pipe = PathBuf::from(format!(
+                r"\\.\pipe\solstone-journal-app-test-{}-{}",
+                std::process::id(),
+                PIPE_SEQ.fetch_add(1, Ordering::Relaxed)
+            ));
+            let mut server = BlockingPipeServer::bind(&pipe).unwrap();
+            let server_thread = std::thread::spawn(move || {
+                for (expected_locale, init_status) in [(Some("en-XA"), 200u16), (None, 302u16)] {
+                    for (method, path) in [
+                        ("GET", "/init/api/state"),
+                        ("POST", "/init/api/action"),
+                        ("PUT", "/app/settings/api/config"),
+                        ("GET", "/api/system/status"),
+                        ("GET", "/init"),
+                    ] {
+                        let mut stream = server.accept().unwrap();
+                        let mut reader = BufReader::new(stream.try_clone().unwrap());
+                        let mut line = String::new();
+                        reader.read_line(&mut line).unwrap();
+                        assert_eq!(line, format!("{method} {path} HTTP/1.1\r\n"));
+                        let mut tags = Vec::new();
+                        let mut length = 0usize;
+                        loop {
+                            line.clear();
+                            assert_ne!(reader.read_line(&mut line).unwrap(), 0);
+                            if line == "\r\n" {
+                                break;
+                            }
+                            let (name, value) = line.split_once(':').unwrap();
+                            if name.eq_ignore_ascii_case("x-solstone-locale") {
+                                tags.push(value.trim().to_owned());
+                            } else if name.eq_ignore_ascii_case("content-length") {
+                                length = value.trim().parse().unwrap();
+                            }
+                        }
+                        assert_eq!(tags, expected_locale.into_iter().collect::<Vec<_>>());
+                        reader.read_exact(&mut vec![0; length]).unwrap();
+                        if path == "/init" {
+                            let body = if init_status == 200 {
+                                "<html>init</html>"
+                            } else {
+                                ""
+                            };
+                            let loc = if init_status == 302 {
+                                "Location: /app/\r\n"
+                            } else {
+                                ""
+                            };
+                            write!(
+                                stream,
+                                "HTTP/1.1 {init_status} X\r\n{loc}Content-Type: text/html\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                                body.len()
+                            )
+                            .unwrap();
+                        } else if path == "/api/system/status" {
+                            let body = r#"{"version":{"current":"2.0.100"}}"#;
+                            write!(
+                                stream,
+                                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                                body.len()
+                            )
+                            .unwrap();
+                        } else {
+                            stream
+                                .write_all(
+                                    b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}",
+                                )
+                                .unwrap();
+                        }
+                        BlockingPipeServer::flush_file(&stream);
+                    }
+                }
+            });
+
+            for (tag, expected_probe) in [
+                ("en-XA", InitProbe::Incomplete),
+                ("en-US", InitProbe::Complete),
+            ] {
+                let client = Convey::with_pipe_and_locale(Some(5099), pipe.clone(), tag);
+                assert_eq!(client.base(), "http://127.0.0.1:5099");
+                client.setup_state().unwrap();
+                client.post("/init/api/action", Some(&json!({}))).unwrap();
+                client.put("/app/settings/api/config", &json!({})).unwrap();
+                assert_eq!(client.answer(), (true, Some("2.0.100".to_owned())));
+                assert_eq!(client.init_probe().unwrap(), expected_probe);
+            }
+            server_thread.join().unwrap();
+
+            // Neither an absent pipe nor Err(_) from socket_path() may fall back to TCP.
+            let tcp_listener = TcpListener::bind(("127.0.0.1", 0)).unwrap();
+            let tcp_port = tcp_listener.local_addr().unwrap().port();
+            tcp_listener.set_nonblocking(true).unwrap();
+            let tcp_hit = Arc::new(AtomicBool::new(false));
+            let absent = PathBuf::from(format!("{}-absent", pipe.display()));
+            let absent_client =
+                Convey::from_socket_result(Some(tcp_port), "en-US", Ok(Some(absent)));
+            assert!(absent_client.get("/api/system/status").is_err());
+            let err_client = Convey::from_socket_result(
+                Some(tcp_port),
+                "en-US",
+                Err(std::io::Error::other("owner sid unavailable")),
+            );
+            assert!(err_client.get("/api/system/status").is_err());
+            assert_eq!(err_client.answer(), (false, None));
+            assert!(err_client.init_probe().is_err());
+            if tcp_listener.accept().is_ok() {
+                tcp_hit.store(true, Ordering::SeqCst);
+            }
+            assert!(!tcp_hit.load(Ordering::SeqCst));
         }
 
         /// Longer than a quick read is allowed, as the journal answered setup
@@ -574,11 +785,11 @@ mod tests {
                 let event = match effect {
                     Effect::FetchState => Event::StateLoaded {
                         generation,
-                        result: Convey::new(Some(port)).setup_state(),
+                        result: Convey::with_tcp_locale(Some(port), "en-US").setup_state(),
                     },
                     Effect::PostAction(action) => Event::ActionCompleted {
                         generation,
-                        result: Convey::new(Some(port)).setup_action(&action),
+                        result: Convey::with_tcp_locale(Some(port), "en-US").setup_action(&action),
                     },
                     Effect::RecordPending {
                         generation,

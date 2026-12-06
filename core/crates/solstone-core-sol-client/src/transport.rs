@@ -258,8 +258,115 @@ impl UreqHttpTransport {
                 return Self::new(own_port);
             }
         }
+        #[cfg(windows)]
+        if !explicit_port {
+            use solstone_core_local_endpoint as endpoint;
+            return Self::for_environment_windows_with(
+                port,
+                |name| std::env::var_os(name),
+                endpoint::socket_path,
+                endpoint::pipe_exists,
+                |path| endpoint::read_runtime(path, Duration::from_millis(500)),
+            );
+        }
         let _ = explicit_port;
         Self::new(port)
+    }
+
+    #[cfg(windows)]
+    fn for_environment_windows_with<E, S, P, R>(
+        port: i64,
+        lookup_env: E,
+        socket_path: S,
+        pipe_exists: P,
+        read_runtime: R,
+    ) -> Self
+    where
+        E: Fn(&str) -> Option<std::ffi::OsString>,
+        S: FnOnce() -> std::io::Result<Option<std::path::PathBuf>>,
+        P: FnOnce(&std::path::Path) -> bool,
+        R: FnOnce(&std::path::Path) -> std::io::Result<solstone_core_local_endpoint::RuntimeRecord>,
+    {
+        use solstone_core_local_endpoint as endpoint;
+
+        let internal_root = lookup_env(endpoint::INTERNAL_ROOT_ENV);
+        let fallback_port = || {
+            if internal_root.is_some()
+                && let Some(raw) = lookup_env(endpoint::INTERNAL_PORT_ENV)
+                && let Some(text) = raw.to_str()
+                && let Ok(own_port) = text.parse::<i64>()
+            {
+                return own_port;
+            }
+            port
+        };
+
+        let path = match socket_path() {
+            Ok(Some(path)) => path,
+            Ok(None) => return Self::new(fallback_port()),
+            // Fail closed on owner_sid() / invalid socket path errors; never
+            // silently downgrade to unverified loopback TCP.
+            Err(_) => return Self::with_named_pipe(std::path::Path::new("")),
+        };
+
+        let Some(expected_root) = internal_root.as_ref() else {
+            if pipe_exists(&path) {
+                // Keep busy and wrong-SID/access-denied pipes on the verified
+                // named-pipe connector so requests either use full timeouts or
+                // fail closed with PermissionDenied.
+                return Self::with_named_pipe(&path);
+            }
+            return Self::new(port);
+        };
+
+        let expected = std::fs::canonicalize(expected_root)
+            .unwrap_or_else(|_| std::path::PathBuf::from(expected_root));
+        match read_runtime(&path) {
+            Ok(record) => {
+                let actual =
+                    std::fs::canonicalize(&record.journal_root).unwrap_or(record.journal_root);
+                if actual == expected {
+                    Self::with_named_pipe(&path)
+                } else {
+                    Self::new(fallback_port())
+                }
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
+                // Never downgrade a squatted / wrong-SID pipe to unverified TCP.
+                Self::with_named_pipe(&path)
+            }
+            Err(_) => Self::new(fallback_port()),
+        }
+    }
+
+    #[cfg(windows)]
+    #[must_use]
+    pub fn with_named_pipe(path: &std::path::Path) -> Self {
+        let make_agent = |policy: TimeoutPolicy| {
+            let spec = policy.spec();
+            let config = ureq::Agent::config_builder()
+                .user_agent(concat!("solstone/", env!("CARGO_PKG_VERSION")))
+                .http_status_as_error(false)
+                .proxy(None)
+                .max_redirects(0)
+                .timeout_connect(Some(spec.connect))
+                .timeout_recv_response(spec.read)
+                .timeout_recv_body(spec.read)
+                .timeout_global(spec.total)
+                .build();
+            ureq::Agent::with_parts(
+                config,
+                solstone_core_local_endpoint::transport::NamedPipeConnector(path.to_owned()),
+                ureq::unversioned::resolver::DefaultResolver::default(),
+            )
+        };
+        Self {
+            base_url: "http://localhost".into(),
+            api_agent: make_agent(TimeoutPolicy::Api),
+            upload_agent: make_agent(TimeoutPolicy::Upload),
+            sse_agent: make_agent(TimeoutPolicy::SseOpen),
+            boundary_generator: Arc::new(SystemBoundaryGenerator),
+        }
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -1045,5 +1152,250 @@ mod delete_body_tests {
             super::locale_headers("en-XA"),
             vec![("X-Solstone-Locale".to_owned(), "en-XA".to_owned())]
         );
+    }
+
+    #[cfg(all(windows, feature = "full-tests"))]
+    #[test]
+    fn windows_named_pipe_transport_handles_streaming_routing_and_fail_closed() {
+        use std::ffi::OsString;
+        use std::io::{Read, Write};
+        use std::path::PathBuf;
+        use std::sync::atomic::{AtomicU64, Ordering};
+
+        use solstone_core_local_endpoint::{
+            BlockingPipeServer, INTERNAL_PORT_ENV, INTERNAL_ROOT_ENV, RuntimeRecord,
+        };
+
+        static CLIENT_SEQ: AtomicU64 = AtomicU64::new(0);
+        let pipe = PathBuf::from(format!(
+            r"\\.\pipe\solstone-cli-client-test-{}-{}",
+            std::process::id(),
+            CLIENT_SEQ.fetch_add(1, Ordering::Relaxed)
+        ));
+        let mut server = BlockingPipeServer::bind(&pipe).unwrap();
+        let large_len: usize = 17 * 1024 * 1024;
+        let server_thread = std::thread::spawn(move || {
+            let read_req = |conn: &mut std::fs::File| {
+                let mut req = Vec::new();
+                let mut buf = [0u8; 4096];
+                while !req.windows(4).any(|w| w == b"\r\n\r\n") {
+                    let n = conn.read(&mut buf).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    req.extend_from_slice(&buf[..n]);
+                }
+                let head_end = req.windows(4).position(|w| w == b"\r\n\r\n").unwrap();
+                let head = String::from_utf8_lossy(&req[..head_end]).into_owned();
+                let content_len = head
+                    .lines()
+                    .find_map(|line| {
+                        let (k, v) = line.split_once(':')?;
+                        k.eq_ignore_ascii_case("content-length")
+                            .then(|| v.trim().parse::<usize>().ok())?
+                    })
+                    .unwrap_or(0);
+                while req.len() < head_end + 4 + content_len {
+                    let n = conn.read(&mut buf).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    req.extend_from_slice(&buf[..n]);
+                }
+                head
+            };
+
+            // 1. > 16 MiB body
+            let mut c = server.accept().unwrap();
+            let head = read_req(&mut c);
+            assert!(head.starts_with("GET /api/big HTTP/1.1"));
+            write!(
+                c,
+                "HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: {large_len}\r\nConnection: close\r\n\r\n"
+            )
+            .unwrap();
+            let block: Vec<u8> = (0..65536).map(|i| (i % 241) as u8).collect();
+            let mut left = large_len;
+            while left > 0 {
+                let take = left.min(block.len());
+                c.write_all(&block[..take]).unwrap();
+                left -= take;
+            }
+            BlockingPipeServer::flush_file(&c);
+            drop(c);
+
+            // 2. Chunked JSON response
+            let mut c = server.accept().unwrap();
+            let _ = read_req(&mut c);
+            c.write_all(
+                b"HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nTransfer-Encoding: chunked\r\n\r\n7\r\n{\"ok\":t\r\n4\r\nrue}\r\n0\r\n\r\n",
+            )
+            .unwrap();
+            BlockingPipeServer::flush_file(&c);
+            drop(c);
+
+            // 3. Multipart upload (non-JSON Content-Type)
+            let mut c = server.accept().unwrap();
+            let head = read_req(&mut c);
+            assert!(
+                head.to_ascii_lowercase()
+                    .contains("content-type: multipart/form-data; boundary=test-bound")
+            );
+            c.write_all(
+                b"HTTP/1.1 201 Created\r\nContent-Type: application/json\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{\"saved\":1}",
+            )
+            .unwrap();
+            BlockingPipeServer::flush_file(&c);
+            drop(c);
+
+            // 4. Streaming SSE
+            let mut c = server.accept().unwrap();
+            let _ = read_req(&mut c);
+            c.write_all(
+                b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\ndata: first\n\n",
+            )
+            .unwrap();
+            BlockingPipeServer::flush_file(&c);
+            std::thread::sleep(Duration::from_millis(60));
+            c.write_all(b"data: second\n\n").unwrap();
+            BlockingPipeServer::flush_file(&c);
+        });
+
+        let selected = UreqHttpTransport::for_environment_windows_with(
+            5015,
+            |_| None,
+            || Ok(Some(pipe.clone())),
+            solstone_core_local_endpoint::pipe_exists,
+            |_| unreachable!("no runtime probe when INTERNAL_ROOT_ENV is unset"),
+        );
+        assert_eq!(selected.base_url, "http://localhost");
+
+        let big = selected
+            .request(ApiRequest {
+                method: HttpMethod::Get,
+                path: "/api/big".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Upload,
+            })
+            .unwrap();
+        assert_eq!(big.body.len(), large_len);
+
+        let chunked = selected
+            .request(ApiRequest {
+                method: HttpMethod::Get,
+                path: "/api/chunked".to_owned(),
+                params: vec![],
+                json: None,
+                headers: vec![],
+                policy: TimeoutPolicy::Api,
+            })
+            .unwrap();
+        assert_eq!(chunked.body, br#"{"ok":true}"#);
+
+        let uploaded = selected
+            .upload(UploadRequest {
+                path: "/api/upload".to_owned(),
+                files: vec![MultipartFile {
+                    field_name: "file".to_owned(),
+                    filename: "note.txt".to_owned(),
+                    content_type: Some("text/plain".to_owned()),
+                    body: b"hello".to_vec(),
+                }],
+                data: vec![],
+                headers: vec![],
+                boundary: Some("test-bound".to_owned()),
+                policy: TimeoutPolicy::Upload,
+            })
+            .unwrap();
+        assert_eq!(uploaded.status, 201);
+
+        let mut sse = selected
+            .open_sse(SseRequest {
+                path: "/api/events".to_owned(),
+                policy: TimeoutPolicy::SseOpen,
+            })
+            .unwrap();
+        let mut sse_text = String::new();
+        sse.body.read_to_string(&mut sse_text).unwrap();
+        assert!(sse_text.contains("data: first") && sse_text.contains("data: second"));
+        server_thread.join().unwrap();
+
+        // Explicit --port stays on TCP 127.0.0.1:<port>.
+        let explicit = UreqHttpTransport::for_environment(5123, true);
+        assert_eq!(explicit.base_url, "http://127.0.0.1:5123");
+
+        // SOLSTONE_JOURNAL_SOCKET="" and absent pipe (NotFound) fall back to TCP.
+        let disabled = UreqHttpTransport::for_environment_windows_with(
+            5124,
+            |_| None,
+            || Ok(None),
+            |_| unreachable!(),
+            |_| unreachable!(),
+        );
+        assert_eq!(disabled.base_url, "http://127.0.0.1:5124");
+
+        let absent = PathBuf::from(format!("{}-absent", pipe.display()));
+        let not_found = UreqHttpTransport::for_environment_windows_with(
+            5125,
+            |_| None,
+            || Ok(Some(absent)),
+            solstone_core_local_endpoint::pipe_exists,
+            |_| unreachable!(),
+        );
+        assert_eq!(not_found.base_url, "http://127.0.0.1:5125");
+
+        // PermissionDenied under INTERNAL_ROOT_ENV fails closed (stays on pipe, never TCP).
+        let denied = UreqHttpTransport::for_environment_windows_with(
+            5126,
+            |key| match key {
+                k if k == INTERNAL_ROOT_ENV => Some(OsString::from(r"C:\journal-a")),
+                k if k == INTERNAL_PORT_ENV => Some(OsString::from("5199")),
+                _ => None,
+            },
+            || Ok(Some(pipe.clone())),
+            |_| true,
+            |_| {
+                Err(std::io::Error::new(
+                    std::io::ErrorKind::PermissionDenied,
+                    "wrong SID",
+                ))
+            },
+        );
+        assert_eq!(denied.base_url, "http://localhost");
+
+        // socket_path Err(_) fails closed (never TCP).
+        let sid_err = UreqHttpTransport::for_environment_windows_with(
+            5127,
+            |_| None,
+            || Err(std::io::Error::other("sid error")),
+            |_| unreachable!(),
+            |_| unreachable!(),
+        );
+        assert_eq!(sid_err.base_url, "http://localhost");
+
+        // INTERNAL_ROOT_ENV mismatch routes to INTERNAL_PORT_ENV instead of foreign pipe.
+        let mismatch = UreqHttpTransport::for_environment_windows_with(
+            5015,
+            |key| match key {
+                k if k == INTERNAL_ROOT_ENV => Some(OsString::from(r"C:\journal-a")),
+                k if k == INTERNAL_PORT_ENV => Some(OsString::from("5188")),
+                _ => None,
+            },
+            || Ok(Some(pipe)),
+            |_| true,
+            |p| {
+                Ok(RuntimeRecord {
+                    generation: "g".to_owned(),
+                    pid: 1,
+                    process_start_time: serde_json::json!(1),
+                    journal_root: PathBuf::from(r"C:\journal-b"),
+                    tcp_port: 5015,
+                    socket_path: p.to_path_buf(),
+                })
+            },
+        );
+        assert_eq!(mismatch.base_url, "http://127.0.0.1:5188");
     }
 }

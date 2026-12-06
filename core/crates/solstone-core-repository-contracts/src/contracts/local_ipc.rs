@@ -26,6 +26,7 @@ const PORT_FILES: &[&str] = &[
     "solstone-core/src/supervisor/runtime.rs",
     "solstone-core-convey-shell/src/lib.rs", // publishes and removes the file
     "solstone-core-local-endpoint/src/unix.rs",
+    "solstone-core-local-endpoint/src/windows.rs",
     "solstone-core-segment/src/supervisor.rs",
     "solstone-core-settings-web/src/convey.rs",
     "solstone-core-setup/src/steps.rs",

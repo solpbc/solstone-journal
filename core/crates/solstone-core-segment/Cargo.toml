@@ -39,5 +39,5 @@ test-hooks = []
 # Shared test fixtures, such as a capture beside a body window. No hooks.
 test-fixtures = []
 
-[target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
+[target.'cfg(any(target_os = "linux", target_os = "macos", windows))'.dependencies]
 solstone-core-local-endpoint.workspace = true

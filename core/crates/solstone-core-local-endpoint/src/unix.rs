@@ -10,11 +10,10 @@ use std::os::unix::fs::{FileTypeExt, MetadataExt, OpenOptionsExt, PermissionsExt
 use std::path::{Path, PathBuf};
 use std::time::Duration;
 
-use crate::{RUNTIME_ROUTE, RuntimeRecord, SOCKET_ENV, transport};
+use crate::{
+    INTERNAL_PORT_ENV, INTERNAL_ROOT_ENV, RUNTIME_ROUTE, RuntimeRecord, SOCKET_ENV, transport,
+};
 use nix::unistd::{Uid, User};
-
-pub const INTERNAL_ROOT_ENV: &str = "SOLSTONE_LOCAL_JOURNAL_ROOT";
-pub const INTERNAL_PORT_ENV: &str = "SOLSTONE_LOCAL_CONVEY_PORT";
 
 pub fn owner_uid() -> u32 {
     Uid::effective().as_raw()

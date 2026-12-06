@@ -4,11 +4,11 @@
 #[cfg(all(unix, any(test, feature = "test-hooks")))]
 use std::cell::{Cell, RefCell};
 use std::collections::{BTreeMap, BTreeSet};
-#[cfg(unix)]
+#[cfg(any(unix, windows))]
 use std::ffi::OsString;
 #[cfg(unix)]
 use std::io::Write;
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 use std::net::{SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::sync::Arc;
@@ -76,7 +76,7 @@ const APP_FIXTURE_CONVEY_ARGV_ENV: &str = "SOLSTONE_SUPERVISOR_APP_CONVEY_ARGV";
 const SENSE_GENERATION_HOLDER_ENV: &str = "SOLSTONE_SUPERVISOR_SENSE_GENERATION_HOLDER";
 const CONVEY_READY_WINDOW: Duration = Duration::from_secs(60);
 const CONVEY_READY_INTERVAL: Duration = Duration::from_millis(100);
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 const CONVEY_READY_CONNECT_TIMEOUT: Duration = Duration::from_millis(100);
 const FIXTURE_CONVEY_READY_WINDOW: Duration = Duration::from_secs(3);
 const FIXTURE_CONVEY_READY_INTERVAL: Duration = Duration::from_millis(20);
@@ -1352,32 +1352,45 @@ trait ConveyReadinessProbe: Send + Sync {
 
 struct TcpConveyReadinessProbe;
 
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn desktop_convey_is_ready(
+    journal: &Path,
+    argv: &[String],
+    generation: Option<&str>,
+    socket: Option<&Path>,
+) -> bool {
+    let Some(port) = argv.last().and_then(|arg| arg.parse::<u16>().ok()) else {
+        return false;
+    };
+    let Some(generation) = generation else {
+        return false;
+    };
+    let root = std::fs::canonicalize(journal).unwrap_or_else(|_| journal.to_owned());
+    if let Some(socket) = socket
+        && solstone_core_local_endpoint::ping(Some(socket), port, &root, Some(generation))
+    {
+        return true;
+    }
+    // TCP-only children still use this file. Do not release them until
+    // Convey has replaced any previous start's port, then prove the
+    // responding process is the generation we launched.
+    let recorded_port = std::fs::read_to_string(journal.join("health/convey.port"))
+        .ok()
+        .and_then(|text| text.trim().parse::<u16>().ok());
+    recorded_port == Some(port)
+        && solstone_core_local_endpoint::ping(None, port, &root, Some(generation))
+}
+
 impl ConveyReadinessProbe for TcpConveyReadinessProbe {
     fn is_ready(&self, journal: &Path, argv: &[String], generation: Option<&str>) -> bool {
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
         {
-            let Some(port) = argv.last().and_then(|arg| arg.parse::<u16>().ok()) else {
-                return false;
-            };
-            let Some(generation) = generation else {
-                return false;
-            };
-            let root = std::fs::canonicalize(journal).unwrap_or_else(|_| journal.to_owned());
-            if let Ok(Some(socket)) = solstone_core_local_endpoint::socket_for_journal(journal)
-                && solstone_core_local_endpoint::ping(Some(&socket), port, &root, Some(generation))
-            {
-                return true;
-            }
-            // TCP-only children still use this file. Do not release them until
-            // Convey has replaced any previous start's port, then prove the
-            // responding process is the generation we launched.
-            let recorded_port = std::fs::read_to_string(journal.join("health/convey.port"))
+            let socket = solstone_core_local_endpoint::socket_for_journal(journal)
                 .ok()
-                .and_then(|text| text.trim().parse::<u16>().ok());
-            recorded_port == Some(port)
-                && solstone_core_local_endpoint::ping(None, port, &root, Some(generation))
+                .flatten();
+            desktop_convey_is_ready(journal, argv, generation, socket.as_deref())
         }
-        #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+        #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
         {
             let _ = (argv, generation);
             let Some(port) = std::fs::read_to_string(journal.join("health/convey.port"))
@@ -1690,7 +1703,7 @@ pub(crate) fn spawn_app_process(
     )]);
     #[cfg(windows)]
     let mut environment = BTreeMap::new();
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     {
         let socket =
             solstone_core_local_endpoint::socket_for_journal(journal).unwrap_or_else(|error| {
@@ -1717,7 +1730,7 @@ pub(crate) fn spawn_app_process(
         environment.extend(sense_child_environment.environment.clone());
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     if app.service != AppService::Convey {
         environment.remove(std::ffi::OsStr::new("SOLSTONE_CONVEY_PORT"));
         environment.extend(solstone_core_local_endpoint::internal_environment(journal));
@@ -2227,7 +2240,7 @@ pub(crate) async fn boot_and_tick(
             }
         }
     };
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let sense_child_environment = {
         let mut context = sense_child_environment;
         let socket =
@@ -3417,5 +3430,155 @@ mod tests {
         );
         let _ = err;
         drop(handle);
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[cfg(windows)]
+    #[test]
+    fn windows_convey_readiness_verifies_root_generation_verbatim_prefix_and_tcp_fallback() {
+        use std::io::{Read, Write};
+        use std::net::TcpListener;
+        use std::path::PathBuf;
+        use std::sync::atomic::{AtomicU64, Ordering};
+
+        use solstone_core_local_endpoint::BlockingPipeServer;
+
+        static READY_SEQ: AtomicU64 = AtomicU64::new(0);
+        let dir = tempfile::tempdir().unwrap();
+        let canonical = std::fs::canonicalize(dir.path()).unwrap();
+        let stripped = PathBuf::from(
+            canonical
+                .to_string_lossy()
+                .trim_start_matches(r"\\?\")
+                .to_owned(),
+        );
+        let other_dir = tempfile::tempdir().unwrap();
+        let argv = vec!["convey".to_owned(), "5015".to_owned()];
+
+        let pipe = PathBuf::from(format!(
+            r"\\.\pipe\solstone-journal-ready-test-{}-{}",
+            std::process::id(),
+            READY_SEQ.fetch_add(1, Ordering::Relaxed)
+        ));
+        let mut server = BlockingPipeServer::bind(&pipe).unwrap();
+        let responses = vec![
+            (stripped.clone(), "gen-1"),
+            (canonical.clone(), "gen-1"),
+            (other_dir.path().to_path_buf(), "gen-1"),
+        ];
+        let pipe_for_body = pipe.clone();
+        let server_thread = std::thread::spawn(move || {
+            for (root, generation) in responses {
+                let mut conn = server.accept().unwrap();
+                let mut req = Vec::new();
+                let mut buf = [0u8; 1024];
+                while !req.windows(4).any(|w| w == b"\r\n\r\n") {
+                    let n = conn.read(&mut buf).unwrap();
+                    if n == 0 {
+                        break;
+                    }
+                    req.extend_from_slice(&buf[..n]);
+                }
+                let body = serde_json::json!({
+                    "generation": generation,
+                    "pid": std::process::id(),
+                    "process_start_time": 1,
+                    "journal_root": root,
+                    "tcp_port": 5015,
+                    "socket_path": pipe_for_body,
+                })
+                .to_string();
+                write!(
+                    conn,
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                    body.len()
+                )
+                .unwrap();
+                BlockingPipeServer::flush_file(&conn);
+            }
+        });
+
+        // generation: None is rejected immediately without contacting the pipe.
+        assert!(!super::desktop_convey_is_ready(
+            &canonical,
+            &argv,
+            None,
+            Some(&pipe)
+        ));
+        // Non-verbatim journal_root in response matches canonicalized \\?\ journal path.
+        assert!(super::desktop_convey_is_ready(
+            &canonical,
+            &argv,
+            Some("gen-1"),
+            Some(&pipe)
+        ));
+        // Wrong generation is rejected.
+        assert!(!super::desktop_convey_is_ready(
+            &canonical,
+            &argv,
+            Some("gen-wrong"),
+            Some(&pipe)
+        ));
+        // Wrong journal_root is rejected.
+        assert!(!super::desktop_convey_is_ready(
+            &canonical,
+            &argv,
+            Some("gen-1"),
+            Some(&pipe)
+        ));
+        server_thread.join().unwrap();
+
+        // Explicit TCP fallback (socket == None) requires recorded_port == Some(port).
+        let tcp = TcpListener::bind("127.0.0.1:0").unwrap();
+        let port = tcp.local_addr().unwrap().port();
+        let tcp_argv = vec!["convey".to_owned(), port.to_string()];
+        std::fs::create_dir_all(dir.path().join("health")).unwrap();
+        std::fs::write(
+            dir.path().join("health/convey.port"),
+            port.wrapping_add(1).to_string(),
+        )
+        .unwrap();
+        assert!(!super::desktop_convey_is_ready(
+            dir.path(),
+            &tcp_argv,
+            Some("gen-2"),
+            None
+        ));
+        std::fs::write(dir.path().join("health/convey.port"), port.to_string()).unwrap();
+        let tcp_root = canonical.clone();
+        let tcp_thread = std::thread::spawn(move || {
+            let (mut conn, _) = tcp.accept().unwrap();
+            let mut req = Vec::new();
+            let mut buf = [0u8; 1024];
+            while !req.windows(4).any(|w| w == b"\r\n\r\n") {
+                let n = conn.read(&mut buf).unwrap();
+                if n == 0 {
+                    break;
+                }
+                req.extend_from_slice(&buf[..n]);
+            }
+            let body = serde_json::json!({
+                "generation": "gen-2",
+                "pid": std::process::id(),
+                "process_start_time": 1,
+                "journal_root": tcp_root,
+                "tcp_port": port,
+                "socket_path": "",
+            })
+            .to_string();
+            write!(
+                conn,
+                "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{body}",
+                body.len()
+            )
+            .unwrap();
+        });
+        assert!(super::desktop_convey_is_ready(
+            dir.path(),
+            &tcp_argv,
+            Some("gen-2"),
+            None
+        ));
+        tcp_thread.join().unwrap();
     }
 }

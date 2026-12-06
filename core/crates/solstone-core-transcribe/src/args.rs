@@ -5,8 +5,9 @@
 
 use solstone_core_cli_copy::ENGLISH;
 use std::env;
+#[cfg(not(windows))]
 use std::fs;
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream};
 use std::path::{Path, PathBuf};
 use std::time::Duration;
@@ -16,7 +17,7 @@ use crate::{TranscribeError, backend::KNOWN_BACKENDS};
 static SUPERVISOR_MESSAGE: std::sync::LazyLock<String> = std::sync::LazyLock::new(|| {
     solstone_core_cli_copy::render_for(ENGLISH, "journal.cli.streams.supervisor", &[])
 });
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 const SUPERVISOR_TIMEOUT: Duration = Duration::from_millis(200);
 const SUPPORTED_AUDIO_FORMATS: [&str; 6] = [".flac", ".m4a", ".mp3", ".ogg", ".opus", ".wav"];
 
@@ -197,11 +198,11 @@ where
 
 /// Check this journal over its desktop endpoint, or the recorded TCP port elsewhere.
 pub(crate) fn is_solstone_up(journal_path: &Path) -> bool {
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     {
         solstone_core_local_endpoint::journal_is_up(journal_path)
     }
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
     {
         let Some(port) = read_convey_port(journal_path) else {
             return false;
@@ -214,7 +215,7 @@ pub(crate) fn is_solstone_up(journal_path: &Path) -> bool {
     }
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 fn read_convey_port(journal_path: &Path) -> Option<u16> {
     fs::read_to_string(journal_path.join("health/convey.port"))
         .ok()?

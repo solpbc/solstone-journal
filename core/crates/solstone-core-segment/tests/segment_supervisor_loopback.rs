@@ -60,7 +60,7 @@ fn recorded_convey_listener_marks_solstone_up() {
         temporary.path(),
         &listener.local_addr().unwrap().port().to_string(),
     );
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     let server = {
         let listener = listener.try_clone().unwrap();
         let root = fs::canonicalize(temporary.path()).unwrap();
@@ -93,7 +93,7 @@ fn recorded_convey_listener_marks_solstone_up() {
         })
     };
     assert!(is_solstone_up(temporary.path()));
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     server.join().unwrap();
 }
 

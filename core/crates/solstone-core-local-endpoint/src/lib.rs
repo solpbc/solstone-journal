@@ -9,7 +9,6 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde::{Deserialize, Serialize};
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
 pub mod transport;
 #[cfg(any(target_os = "linux", target_os = "macos"))]
 mod unix;
@@ -22,6 +21,8 @@ pub use windows::*;
 
 pub const SOCKET_ENV: &str = "SOLSTONE_JOURNAL_SOCKET";
 pub const GENERATION_ENV: &str = "SOLSTONE_CONVEY_GENERATION";
+pub const INTERNAL_ROOT_ENV: &str = "SOLSTONE_LOCAL_JOURNAL_ROOT";
+pub const INTERNAL_PORT_ENV: &str = "SOLSTONE_LOCAL_CONVEY_PORT";
 pub const RUNTIME_ROUTE: &str = "/_solstone/local-runtime";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

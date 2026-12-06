@@ -5192,7 +5192,7 @@ fn run_worker(inner: Arc<QueueInner>, dispatch: Dispatch) {
             sink: inner.options.process_sink.clone(),
             environment: {
                 let mut environment = inner.options.child_environment.clone();
-                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                #[cfg(any(target_os = "linux", target_os = "macos", windows))]
                 {
                     environment.remove(std::ffi::OsStr::new("SOLSTONE_CONVEY_PORT"));
                     environment.extend(solstone_core_local_endpoint::internal_environment(

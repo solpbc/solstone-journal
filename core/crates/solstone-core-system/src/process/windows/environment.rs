@@ -124,9 +124,20 @@ pub(super) fn prepare_environment(
     inherited: &dyn InheritedWindowsEnvironment,
     encoder: &dyn WindowsWideEncoder,
 ) -> Result<WindowsEnvironmentPlan, WindowsEnvironmentError> {
+    let strip_inherited_convey_port = overrides.keys().any(|key| {
+        key.to_str()
+            .is_some_and(|name| name.eq_ignore_ascii_case("SOLSTONE_JOURNAL_SOCKET"))
+    });
     let mut merged = Vec::new();
     for (key, value) in inherited.snapshot()? {
         if is_launch_only(&key) {
+            continue;
+        }
+        if strip_inherited_convey_port
+            && key
+                .to_str()
+                .is_some_and(|name| name.eq_ignore_ascii_case("SOLSTONE_CONVEY_PORT"))
+        {
             continue;
         }
         let entry = encode_entry(&key, &value, false, encoder)?;
@@ -621,6 +632,53 @@ mod tests {
         assert_eq!(
             block_entries(&plan.block),
             vec!["PATH=child".encode_utf16().collect::<Vec<_>>()]
+        );
+    }
+
+    #[test]
+    fn socket_override_strips_inherited_convey_port_unless_explicitly_overridden() {
+        let (ordinal, mut inherited, encoder) = setup();
+        inherited.entries = vec![
+            (
+                OsString::from("SOLSTONE_CONVEY_PORT"),
+                OsString::from("5099"),
+            ),
+            (OsString::from("KEEP"), OsString::from("yes")),
+        ];
+        let mut overrides = BTreeMap::new();
+        overrides.insert(
+            OsString::from("SOLSTONE_JOURNAL_SOCKET"),
+            OsString::from(r"\\.\pipe\solstone-journal-S-1-5-21-1"),
+        );
+        let plan = prepare_environment(&overrides, &ordinal, &inherited, &encoder).unwrap();
+        let entries = block_entries(&plan.block);
+        assert!(entries.contains(&"KEEP=yes".encode_utf16().collect::<Vec<_>>()));
+        assert!(
+            entries.contains(
+                &r"SOLSTONE_JOURNAL_SOCKET=\\.\pipe\solstone-journal-S-1-5-21-1"
+                    .encode_utf16()
+                    .collect::<Vec<_>>()
+            )
+        );
+        assert!(
+            !entries
+                .iter()
+                .any(|e| String::from_utf16_lossy(e).starts_with("SOLSTONE_CONVEY_PORT="))
+        );
+
+        // Explicit caller override still wins (matching Unix prepare_child + envs).
+        overrides.insert(OsString::from("SOLSTONE_JOURNAL_SOCKET"), OsString::new());
+        overrides.insert(
+            OsString::from("SOLSTONE_CONVEY_PORT"),
+            OsString::from("5016"),
+        );
+        let plan = prepare_environment(&overrides, &ordinal, &inherited, &encoder).unwrap();
+        assert!(
+            block_entries(&plan.block).contains(
+                &"SOLSTONE_CONVEY_PORT=5016"
+                    .encode_utf16()
+                    .collect::<Vec<_>>()
+            )
         );
     }
 }

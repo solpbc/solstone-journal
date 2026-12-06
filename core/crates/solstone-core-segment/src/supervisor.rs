@@ -5,16 +5,16 @@
 
 use std::env;
 use std::fs;
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream};
 use std::path::Path;
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 use std::time::Duration;
 
 /// Interactive refusal text shared with the Python command contract.
 pub const SUPERVISOR_MESSAGE: &str =
     "journal isn't running. start it with 'solstone journal up' and retry.";
-#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
 const SUPERVISOR_TIMEOUT: Duration = Duration::from_millis(200);
 
 /// The two unavailable-supervisor outcomes the CLI boundary distinguishes.
@@ -56,11 +56,11 @@ where
 
 /// Check this journal over its desktop endpoint, or the recorded TCP port elsewhere.
 pub fn is_solstone_up(journal: &Path) -> bool {
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
     {
         solstone_core_local_endpoint::journal_is_up(journal)
     }
-    #[cfg(not(any(target_os = "linux", target_os = "macos")))]
+    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
     {
         let Some(port) = read_convey_port(journal) else {
             return false;
