@@ -2654,14 +2654,11 @@ env HOME="$HOME" SOLSTONE_UNAME_S=Linux SOLSTONE_LIBC_VERSION=2.34 SOLSTONE_LIBS
 _text_9=$(cat "$_out_9")
 rm -f "$_out_9"
 case $_text_9 in
-*glibc-too-old* | *cxx-runtime-missing* | *cxx-runtime-too-old*)
-	fail "floor passing glibc 2.34 without 3.4.30 had floor refusal: $_text_9"
-	;;
-*"warning: this system does not have the GCC 12 C++ runtime, which local transcription needs (Ubuntu 22.04, Debian 12, Fedora 36 and newer include it). The rest of the journal installs as usual."*)
-	pass "floor passing glibc 2.34 without 3.4.30 prints transcription warning"
+*glibc-too-old* | *cxx-runtime-missing* | *cxx-runtime-too-old* | *"GCC 12"*)
+	fail "floor passing glibc 2.34 without 3.4.30 had unexpected warning or refusal: $_text_9"
 	;;
 *)
-	fail "floor passing glibc 2.34 without 3.4.30 missing warning: $_text_9"
+	pass "floor passing glibc 2.34 without 3.4.30 passes with no GCC 12 warning"
 	;;
 esac
 

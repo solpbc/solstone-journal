@@ -44,7 +44,9 @@ pub fn run(context: &CheckContext, check: Check) -> RunnerResult {
     {
         return parakeet_cpp_stt_ready::ready(context, check);
     }
-    if context.platform == crate::vocabulary::Platform::Darwin && context.host_arch == "arm64" {
+    if context.platform == crate::vocabulary::Platform::Darwin
+        && matches!(context.host_arch.as_str(), "aarch64" | "arm64")
+    {
         return match solstone_core_system::provider_runtime::check_parakeet_coreml_cache_in(
             &context.home_dir,
             &config,
@@ -133,5 +135,18 @@ mod tests {
         )
         .unwrap();
         assert_eq!(check().status, Status::Warn);
+    }
+
+    #[test]
+    fn darwin_aarch64_checks_coreml_cache_instead_of_skipping() {
+        let mut staged = test_support::context();
+        staged.context.platform = Platform::Darwin;
+        staged.context.host_arch = "aarch64".to_owned();
+        let row = run(
+            &staged,
+            test_support::check("default_stt_ready", Severity::Advisory),
+        )
+        .unwrap();
+        assert_eq!(row.status, Status::Warn);
     }
 }

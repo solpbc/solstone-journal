@@ -27,7 +27,7 @@ Built binary:
 
 ```text
 parakeet-helper --version
-parakeet-helper [--cache-dir PATH] [--model v2|v3] <audio.wav>
+parakeet-helper [--cache-dir PATH] [--model v3] <audio.wav>
 ```
 
 Rules:
@@ -35,7 +35,7 @@ Rules:
 - `--version` is standalone.
 - `--cache-dir` defaults to `~/Library/Application Support/solstone/parakeet/models`.
 - `--model` defaults to `v3`.
-- accepted `--model` values: `v2`, `v3`.
+- accepted `--model` value: `v3`.
 
 ## Stdout Schema
 

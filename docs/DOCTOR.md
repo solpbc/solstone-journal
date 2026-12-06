@@ -2,7 +2,7 @@
 
 Quick reference for debugging and diagnosing issues. For detailed specifications, see linked documentation.
 
-## Quick Health Check
+## Quick Status Check
 
 ```bash
 # Check the supervisor's services are running (names, pids, uptime, crashes, heartbeat)
@@ -15,7 +15,7 @@ ls -la journal/health/callosum.sock
 ls journal/talents/*/*_active.jsonl 2>/dev/null
 ```
 
-**Healthy state:**
+**Ready state:**
 - `solstone journal health` lists `sense` under `Services:` and shows no `Crashed:` section
 - `callosum.sock` exists
 - `supervisor.status` events show no stale heartbeats
@@ -27,18 +27,18 @@ ls journal/talents/*/*_active.jsonl 2>/dev/null
 
 Use the diagnostic command that matches the question:
 
-- `solstone journal doctor` — is this journal host healthy, and what should be fixed?
-  This is the health diagnosis view.
-- `solstone journal health` — what live supervisor status is being reported right now?
+- `solstone journal doctor`: is this journal host working properly, and what should be fixed?
+  This is the diagnostic check view.
+- `solstone journal health`: what live supervisor status is being reported right now?
 
 Each doctor check is an independent observation. If a check raises
 an ordinary execution exception, the row is reported as `ERROR`, the check result
 uses status `fail`, and the aggregate fails independently of that check's
 severity. The public result includes the exception type and a truncated message,
 not a traceback. Summary `errors` are a subset of `failed`; consumers that want
-completed health failures should compute `failed - errors`.
+completed check failures should compute `failed - errors`.
 
-`solstone journal doctor` dispatches to the native `solstone-core doctor` implementation and runs the journal-host battery:
+`solstone journal doctor` dispatches to the native `solstone-core doctor` implementation and runs the journal-host battery (key checks below; run `solstone journal doctor --json` for the complete list):
 
 | Check | Severity | Notes |
 |-------|----------|-------|
@@ -46,12 +46,12 @@ completed health failures should compute `failed - errors`.
 | `backup_status` | advisory | Recorded backup attempt and last successful snapshot, date and age. Optional; excluded from setup readiness. |
 | `config_dir_readable` | blocker | Home and service config directory permissions. |
 | `journal_dir_writable` | blocker | Journal directory writability when the local journal exists. |
-| `supervisor_conflict` | blocker | macOS only; detects journal.app with the legacy LaunchAgent, or foreign persistent LaunchAgents that relaunch `/Applications/solstone.app`. |
+| `supervisor_conflict` | blocker | macOS only; detects foreign persistent (`KeepAlive`) LaunchAgents in `~/Library/LaunchAgents` outside `org.solpbc.solstone` and `org.solpbc.solstone.*` that relaunch `/Applications/solstone.app`. |
 | `service_identity` | blocker | Installed service points at this install. |
 | `service_running` | blocker | Service installed/running/crash-loop diagnosis. |
 | `journal_sync` | blocker | Concurrent-writer conflict check. |
-| `launchd_stale_plist` | advisory | macOS only; remove a positively identified legacy service with `solstone journal service uninstall`, then run the journal app. |
-| `default_stt_ready` / `parakeet_cpp_stt_ready` | advisory | on linux (`x86_64` and `aarch64`), Parakeet bundled helper and library loader readiness, cached speech model, and running helper over local IPC; a missing `libgomp.so.1` is reported as "OpenMP runtime unavailable" with a prompt to install the runtime providing `libgomp.so.1`, before the supervisor can collapse it to a generic process exit. on windows, verifies the signed package and resident supervisor phase; on macos `arm64`, `default_stt_ready` checks the Core ML cache. |
+| `launchd_stale_plist` | advisory | macOS only; flags `org.solpbc.solstone.plist` when it cannot be parsed, lacks `ProgramArguments`, or points to a missing executable (remove a valid managed plist with `solstone journal service uninstall`; remove corrupted or unmanaged files manually). |
+| `default_stt_ready` / `parakeet_cpp_stt_ready` | advisory | On Linux (`x86_64` and `aarch64`), checks Parakeet bundled helper and library loader readiness, cached speech model, and running helper over local IPC; a missing `libgomp.so.1` is reported as "OpenMP runtime unavailable" with a prompt to install the runtime providing `libgomp.so.1`, before the supervisor can collapse it to a generic process exit. On Windows, verifies the signed package and resident supervisor phase; on macOS `arm64`, `default_stt_ready` checks the Core ML cache. |
 
 The backup row reports stored history only. A recorded failure or incomplete copy
 warns when it belongs to the selected backup setup. Unavailable observations warn;
@@ -59,7 +59,7 @@ off, no-attempt, unbound and superseded history stay quiet unless `--verbose`,
 `--json` or `--jsonl` is requested. Past success does not establish present coverage
 or verification, and age alone never warns. The check reads local settings and,
 when needed, the existing backup binding. It does not contact the destination, run
-a backup tool or change settings. For details, open backup or health in your journal.
+a backup tool or change settings. For details, open backup or status in your journal.
 
 `solstone journal doctor` is role-aware. If there is no local journal directory or no
 installed service, folder and service checks emit `skip` (`no local journal` or
@@ -68,23 +68,22 @@ identity mismatch, crash loops, systemd failed state, and journal-sync conflicts
 are blocker failures. An installed service with no supervisor socket is a
 warning when the OS unit is not failed.
 
-on linux, Parakeet uses the host's GCC OpenMP runtime. install it with
+On Linux, Parakeet uses the host's GCC OpenMP runtime. Install it with
 `sudo apt install libgomp1` on Ubuntu/Debian, `sudo dnf install libgomp` on
-Fedora/RHEL, or `sudo pacman -S libgomp` on Arch. the readiness check executes
+Fedora/RHEL, or `sudo pacman -S gcc-libs` on Arch. The readiness check executes
 the bundled helper (`probe --backend cpu`) so `libparakeet.so` is loaded and
 file presence alone cannot produce a false-ready result.
 
-On macOS, `supervisor_conflict` fails when `journal.app` is running while the
-legacy `org.solpbc.solstone` LaunchAgent is installed or loaded, or when a
-foreign persistent LaunchAgent targets `/Applications/solstone.app`. The proven
-legacy remediation is `solstone journal service uninstall`; foreign launcher findings
-include one-line `remove foreign launchers targeting /Applications/solstone.app`
-commands for the matching plists. In a proven conflict, other diagnoses stay
-visible but their action strings point back to resolving the supervisor conflict
-first, so the report does not mix service creation, restart, setup, upgrade, or
-deletion advice with the conflict fix. If the topology or foreign-launcher scan
-is incomplete rather than proven, only service lifecycle actions are withheld
-until it can be determined.
+On macOS, `supervisor_conflict` fails when a foreign persistent (`KeepAlive`)
+LaunchAgent in `~/Library/LaunchAgents` outside `org.solpbc.solstone` and
+`org.solpbc.solstone.*` targets `/Applications/solstone.app`.
+Foreign launcher findings include one-line removal commands for the matching
+plists. In a proven conflict, other diagnoses stay visible but their action
+strings point back to resolving the supervisor conflict first, so the report
+does not mix service creation, restart, setup, upgrade, or deletion advice with
+the conflict fix. If the check warns or hits an execution error instead of a
+proven conflict failure, only service-changing actions are withheld until it can
+be determined.
 
 `solstone journal setup` step 1 runs `solstone journal doctor --readiness`: `local_bin_solstone_reachable`,
 `disk_space`, `journal_dir_writable`, `default_stt_ready`,
@@ -98,7 +97,7 @@ stops setup early, even when that check is advisory.
 
 `make preflight` checks a source checkout's build environment: required tools, the pinned Rust
 toolchain and platform build libraries. It is read-only and does not require a journal or provider
-key. It does not replace `solstone journal doctor`, which checks an installed journal's operational health.
+key. It does not replace `solstone journal doctor`, which checks an installed journal's operational status.
 The former Python readiness battery and `solstone/think/probe.py` were retired.
 
 ---
@@ -126,7 +125,6 @@ See [CALLOSUM.md](CALLOSUM.md) for message protocol and [CORTEX.md](CORTEX.md) f
 | Operational logs | `journal/chronicle/{YYYYMMDD}/health/oplog--*.log`, one file per process run per local day; a run that crosses midnight continues in a new file under the new day. Read them with `solstone journal health logs`. |
 | Supervisor's own output | The `service` source in the same directory. When the supervisor runs as an installed service or under the macOS app, it writes its own stdout and stderr there; a manual `solstone journal start` leaves them on the terminal. `solstone journal health logs` includes those lines; `solstone journal service logs` shows the raw tail. |
 | Agent execution | `journal/talents/<name>/*.jsonl` |
-| Journal task log | `journal/task_log.txt` |
 
 ```bash
 # Follow every operational log
@@ -141,9 +139,9 @@ ls -la journal/chronicle/$(date +%Y%m%d)/health/
 
 ---
 
-## Health Signals
+## Status Signals
 
-Health uses linked-device evidence: whether the journal is accepting what a paired
+Status uses linked-device evidence: whether the journal is accepting what a paired
 client sends, not whether a retired local observer process recently checked in.
 
 `solstone journal doctor` also runs the `client_ingest_health` advisory check. It warns
@@ -175,16 +173,18 @@ Their JSON and JSONL payloads also include registry completeness, delivery state
 
 Services emit periodic status to Callosum. Most emit every 5 seconds when active:
 
-- `observe.status` - Capture state (screencast, audio, activity)
+- `observe.status` - Sense processor status (queue depth, errors, last sync, memory throttle)
 - `cortex.status` - Running agents list
-- `supervisor.status` - Service health, stale heartbeats
+- `supervisor.status` - Service status, stale heartbeats
 
-The native `observe.status` event also carries a diagnostics-only health beacon
+The native `observe.status` event also carries a diagnostics-only status beacon
 with the allowlisted fields `name`, `stream_type`, `version`, `uptime`,
-`last_successful_sync`, `pending_queue_depth`, `recent_error_count`, and
-`last_error_reason`. It is emitted at startup and every 5 seconds, including
-when healthy-idle, contains no captured content or file paths, and is distinct
-from linked-device uploads and journal-detected ingest rejections.
+`last_successful_sync`, `pending_queue_depth`, `archive_pending_queue_depth`,
+`recent_error_count`, `last_error_reason`, `memory_throttled`,
+`memory_throttle_count`, `memory_floor_mib`, and `memory_available_mib`. It is
+emitted at startup and every 5 seconds, including when idle with no errors,
+contains no journal content or file paths, and is distinct from linked-device
+uploads and journal-detected ingest rejections.
 
 In journal versions with this check, `solstone journal doctor` reports the
 `sense_dispatch` advisory. It reads Sense's latest status update and counts
@@ -192,10 +192,10 @@ dispatch errors since any Sense handler last completed successfully. The count
 remains during idle periods and stops at 99; the reason is the most recent
 error, not a summary of all errors. If Doctor receives no new Sense status
 within its 10-second wait ([Doctor's default timeout](../core/crates/solstone-core-doctor/src/context.rs)),
-it warns that it could not confirm dispatch health. See [Sense health fields](../core/crates/solstone-core-sense/src/beacon.rs)
+it warns that it could not confirm Sense dispatch status. See [Sense status fields](../core/crates/solstone-core-sense/src/beacon.rs)
 and [Sense status updates](../core/crates/solstone-core-sense/src/dispatch.rs).
 
-`stale_heartbeats` in the supervisor's own status does **not** come from `observe.status` — it comes from the supervisor's own peer-heartbeat sync files (`SyncCheckResult.peer_observations`, staleness derived via `sync::native_mtime_seconds`/`HeartbeatClassification`; see `core/crates/solstone-core-system/src/lifecycle/mod.rs`'s `StaleHeartbeatGc`). `observe.status` freshness is a separate, capture-side signal.
+`stale_heartbeats` in the supervisor's own status does **not** come from `observe.status`: it comes from the supervisor's own peer-heartbeat sync files (`SyncCheckResult.peer_observations`, staleness derived via `sync::native_mtime_seconds`/`HeartbeatClassification`; see `core/crates/solstone-core-system/src/lifecycle/mod.rs`'s `StaleHeartbeatGc`). `observe.status` freshness is a separate, Sense-emitted signal.
 
 See [CALLOSUM.md](CALLOSUM.md) Tract Registry for event schemas.
 
@@ -223,7 +223,7 @@ jq -r 'select(.event=="finish") | .result' journal/talents/default/1234567890123
 
 # List agents in today's journal-day index with their prompts
 for id in $(jq -r '.use_id' journal/talents/$(date +%Y%m%d).jsonl 2>/dev/null); do
-  f=$(find journal/agents -maxdepth 2 -path "*/${id}.jsonl" -print -quit)
+  f=$(find journal/talents -maxdepth 2 -path "*/${id}.jsonl" -print -quit)
   [ -n "$f" ] || continue
   echo "=== $(basename "$f") ==="
   head -1 "$f" | jq -r '.prompt[:80]'
@@ -236,7 +236,7 @@ See [CORTEX.md](CORTEX.md) for complete event schemas and agent configuration.
 
 ## Common Issues
 
-### Capture not reaching the journal
+### Uploads not reaching the journal
 
 ```bash
 # Check sense log for errors
@@ -246,7 +246,7 @@ solstone journal health logs --service sense --grep 'ERROR|error' -c 50
 # Note: supervisor.status's stale_heartbeats reflects peer heartbeat sync files, not observe.status
 ```
 
-Causes: DBus issues, screencast permissions, audio device unavailable.
+Causes: paired device offline or rejected upload, Sense service stopped, or dispatch errors.
 
 ### Agent appears stuck
 
@@ -285,15 +285,15 @@ solstone journal health logs --service sense --grep queue -c 10
 
 After midnight the daily run of the day that just ended waits at least ten minutes, and while a segment, flush or activity task of that day or any activity settle check is still running, or an activity of that day is still being written, so it reads that day's final inputs once. An hour after the day ends it runs whatever is still pending.
 
-Today's work goes first, followed by owner requests and yesterday, recent days, imports, older recordings, and older day updates. Health shows the inspected date range and whether inspection is complete. With your own keys, older recordings and day updates wait for one Health confirmation. Confidential processing and local thinking run every priority automatically. Every engine works the same way: thinking runs one task at a time, the best waiting task starts next, and every model call takes its turn in one line per journal, best priority first, so a question you ask goes next. New work starts ahead of older work that is waiting, but not ahead of a task already running. After three failed thinking tasks in a row, older work waits five minutes and then tries one task.
+Today's work goes first, followed by owner requests and yesterday, recent days, imports, older segments, and older day updates. Status shows the inspected date range and whether inspection is complete. With your own keys, older segments and day updates wait for one Status confirmation. Confidential processing and local thinking run every priority automatically. Every engine works the same way: thinking runs one task at a time, the best waiting task starts next, and every model call takes its turn in one line per journal, best priority first, so a question you ask goes next. New work starts ahead of older work that is waiting, but not ahead of a task already running. After three failed thinking tasks in a row, older work waits five minutes and then tries one task.
 
-Health brings set-aside work into one list with a reason and a try-again. Trying again saves a request for that step; it does not erase previous results or override owner edits. Doctor includes held work when reporting what remains across the journal.
+Status brings set-aside work into one list with a reason and a try-again. Trying again saves a request for that step; it does not erase previous results or override owner edits. Doctor includes held work when reporting what remains across the journal.
 
 ### SPL relay / scheduled backup never run on a convey-only setup
 
-**Symptoms:** SPL private link is enabled but the relay never dials; cloud backup shows "enabled" but has never recorded a completed run. This is expected on a **convey-only** setup — a supervisor deliberately started with only the convey component (Cortex and full-think processing excluded from the automatic loop).
+**Symptoms:** SPL private link is enabled but the relay never dials; cloud backup shows "enabled" but has never recorded a completed run. This is expected on a **convey-only** setup: a supervisor deliberately started with only the convey component (Cortex and full-think processing excluded from the automatic loop).
 
-`solstone journal spl` and `solstone journal backup run` are both standalone CLI subcommands with no supervisor or IPC dependency — they run correctly when invoked directly, but nothing invokes them on a convey-only setup, because both normally ride the full supervisor's own tick loop, which convey-only skips by design.
+`solstone journal spl` and `solstone journal backup run` are both standalone CLI subcommands with no supervisor or IPC dependency. They run correctly when invoked directly, but nothing invokes them on a convey-only setup, because both normally ride the full supervisor's own tick loop, which convey-only skips by design.
 
 ```bash
 # Confirm both are runnable manually today
@@ -301,11 +301,11 @@ solstone journal spl --help
 solstone journal backup run
 ```
 
-**Fix — schedule them yourself, alongside the convey-only service.** The supervisor's own generated launchd plist (`core/crates/solstone-core-service-unit/src/plist.rs`) only launches `solstone journal start <port>`; it does not cover `spl` or `backup run`, so a convey-only setup needs its own separate `launchd` agents. Adjust the `solstone` path and journal-path env value to match your install:
+**Fix: schedule them yourself, alongside the convey-only service.** On macOS, installed journals run only through `journal.app` (there is no `solstone` binary on `PATH`), so the `launchd` examples below apply only to source-checkout convey-only setups. The supervisor's own generated launchd plist (`core/crates/solstone-core-service-unit/src/plist.rs`) only launches `solstone journal start <port>`; it does not cover `spl` or `backup run`, so a convey-only setup needs its own separate `launchd` agents. Adjust the `solstone` path, log path, and journal-path env value to match your checkout:
 
 ```xml
-<!-- ~/Library/LaunchAgents/org.solpbc.solstone.spl.plist — keep SPL dialed continuously -->
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- ~/Library/LaunchAgents/org.solpbc.solstone.spl.plist: keep SPL dialed continuously -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -330,8 +330,8 @@ solstone journal backup run
 ```
 
 ```xml
-<!-- ~/Library/LaunchAgents/org.solpbc.solstone.backup.plist — run backup on a schedule (StartInterval, not KeepAlive) -->
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- ~/Library/LaunchAgents/org.solpbc.solstone.backup.plist: run backup on a schedule (StartInterval, not KeepAlive) -->
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
@@ -361,7 +361,7 @@ launchctl load ~/Library/LaunchAgents/org.solpbc.solstone.backup.plist
 
 On Linux (systemd user, not covered by the example above), the equivalent is a `.timer`/`.service` pair invoking `solstone journal backup run` and a `.service` with `Restart=always` invoking `solstone journal spl`, following the same env-var convention as `solstone-core-service-unit`'s generated unit.
 
-Causes: convey-only is an intentional, documented configuration (not a code defect) that skips the supervisor triggers SPL and backup normally ride. This shape is architecturally generic — any source-checkout running convey-only hits it, not just one machine.
+Causes: convey-only is an intentional configuration that skips the supervisor tick loop SPL and scheduled backup normally ride.
 
 ---
 
@@ -398,6 +398,6 @@ socat - UNIX-CONNECT:journal/health/callosum.sock
 
 ## See Also
 
-- [logs.md](../talent/journal/references/logs.md) - Journal logs, health files, and event formats
+- [logs.md](../core/payload/solstone/talent/journal/references/logs.md) - Journal logs, `health/` files, and event formats
 - [CORTEX.md](CORTEX.md) - Agent system, events, configuration
 - [CALLOSUM.md](CALLOSUM.md) - Message bus protocol

@@ -2178,13 +2178,6 @@ require_linux_floor() {
 	if [ "$_has_libz" -ne 1 ]; then
 		refuse_floor runtime-library-missing "libz.so.1 is missing; install that library"
 	fi
-
-	case $_libstdcxx_symbols in
-	*" GLIBCXX_3.4.30 "*) ;;
-	*)
-		printf 'warning: this system does not have the GCC 12 C++ runtime, which local transcription needs (Ubuntu 22.04, Debian 12, Fedora 36 and newer include it). The rest of the journal installs as usual.\n' >&2
-		;;
-	esac
 }
 
 main() {

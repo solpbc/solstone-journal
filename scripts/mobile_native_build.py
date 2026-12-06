@@ -21,7 +21,7 @@ from android_cross_build import acquire, sha256
 
 ROOT = Path(__file__).resolve().parents[1]
 INPUTS = ROOT / "core/distribution/mobile/inputs.json"
-COMPONENTS = ("rust", "llama", "parakeet", "ced", "rfdetr", "sound-ced", "restic", "rclone", "nvattest", "pdfium", "swift")
+COMPONENTS = ("rust", "llama", "parakeet", "ced", "rfdetr", "sound-ced", "restic", "rclone", "nvattest", "pdfium")
 MEDIA_GGML_COMPONENTS = ("parakeet", "rfdetr")
 MEDIA_GGML_SCHEMA = "solstone.mobile-media-ggml.v1"
 QWEN_EXPORTS = frozenset({
@@ -765,21 +765,6 @@ class Build:
         self.summary["artifacts"].append({"component": "nvattest-ca-bundle", "path": str(destination),
                                           "sha256": sha256(destination), "size_bytes": destination.stat().st_size})
 
-    def swift(self):
-        if self.args.platform != "ios":
-            raise ValueError("FluidAudio is an Apple CoreML component; use Parakeet C++ on Android")
-        source = ROOT / "core/crates/solstone-core-transcribe/parakeet-helper"
-        staged = self.work / "parakeet-helper"
-        shutil.copytree(source, staged, ignore=shutil.ignore_patterns(".build", ".swiftpm", "_bin"))
-        self.run("swift-helper-resolve", ["xcodebuild", "-resolvePackageDependencies", "-scheme", "parakeet-helper", "-clonedSourcePackagesDirPath", self.work / "spm", "-onlyUsePackageVersionsFromResolvedFile"], staged)
-        self.run("swift-helper-build", ["xcodebuild", "-scheme", "parakeet-helper", "-destination", "generic/platform=iOS", "-sdk", "iphoneos", "-configuration", "Release", "-clonedSourcePackagesDirPath", self.work / "spm", "-derivedDataPath", self.work / "swift-derived", "-onlyUsePackageVersionsFromResolvedFile", "CODE_SIGNING_ALLOWED=NO", "-jobs", str(self.args.jobs), "build"], staged)
-        output = self.work / "swift-derived/Build/Products/Release-iphoneos/parakeet-helper"
-        self.inspect("swift-helper", output)
-        resolved = json.loads((staged / "Package.resolved").read_text())
-        if len(resolved["pins"]) != 1 or resolved["pins"][0]["state"]["revision"] != "03e48b07ab136062987f157b6ed84ebc8f5eb204":
-            raise ValueError("FluidAudio resolution differs from pin")
-        self.summary["inputs"]["swift-lock"] = {"sha256": sha256(staged / "Package.resolved")}
-
     def rust(self):
         if self.args.platform == "android":
             self.run("rust-workspace", [sys.executable, ROOT / "scripts/android_cross_build.py", "--work-dir", self.native, "--cache-dir", self.cache, "--jobs", str(self.args.jobs)])
@@ -826,7 +811,7 @@ def main():
         parser.error("--jobs must be positive")
     args.full_run = args.components is None
     if args.full_run:
-        args.components = list(COMPONENTS if args.platform == "ios" else COMPONENTS[:-1])
+        args.components = list(COMPONENTS)
     build = None
     try:
         build = Build(args)

@@ -5776,15 +5776,19 @@ fn runtime_installer_retries_keep_transfers_outside_discarded_staging() {
                             )
                         };
                         assert!(result.is_err());
-                        let root = if parakeet {
+                        let destination = if parakeet {
+                            let (repo, filename, revision, ..) = pins::PARAKEET_MODEL;
                             pins::parakeet_cache_root(journal.path())
+                                .join("models")
+                                .join(repo.replace('/', "__"))
+                                .join(revision)
+                                .join(filename)
                         } else {
                             pins::cache_root(journal.path())
+                                .join(".fetch")
+                                .join(artifact.sha256)
+                                .join(artifact.filename)
                         };
-                        let destination = root
-                            .join(".fetch")
-                            .join(artifact.sha256)
-                            .join(artifact.filename);
                         assert_eq!(
                             solstone_core_artifact_download::retained_prefix_bytes(
                                 &destination,

@@ -2266,12 +2266,12 @@ mod tests {
         // hatch for that, only explicitly distinct target payloads belong in
         // them.
         //
-        // bin/parakeet-helper is that exception: it is the CoreML subprocess
-        // helper the macOS parakeet backend spawns (parakeet_coreml.rs).
-        // Linux's parakeet backend (parakeet_cpp.rs) connects over HTTP to a
-        // separately-managed parakeet-cpp server that this inventory does not
-        // admit at all — there is no Linux binary for this to match, by
-        // design, not by drift. The RF-DETR engine archives are likewise
+        // bin/parakeet-helper is the Core ML subprocess helper the macOS
+        // parakeet backend spawns (parakeet_coreml.rs). Linux's parakeet
+        // backend (parakeet_cpp.rs) talks over owner-scoped framed IPC to the
+        // bundled Rust helper (`bin/solstone-core-parakeet-serve`) and its
+        // paired `lib/solstone-parakeet/{cpu,vulkan}/libparakeet.so` libraries,
+        // which are listed in LINUX_ONLY. The RF-DETR engine archives are likewise
         // target-specific payloads: each target receives its own archive.
         // `libced.so` / `libced.dylib` are the same engine with a platform
         // library filename, same reason as the RF-DETR archives.

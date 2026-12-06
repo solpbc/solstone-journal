@@ -1008,12 +1008,12 @@ fn coreml_version_probe_succeeds_only_with_a_valid_version_envelope() {
         &format!(
             "if [ \"$1\" = \"--version\" ]; then printf '%s\\n' '{COREML_VERSION}'; else printf '%s\\n' '{COREML_SUCCESS}'; fi"
         ),
-        "v2",
+        "v3",
     )
     else {
         panic!("expected version envelope");
     };
-    assert_eq!(model, "parakeet-tdt-0.6b-v2");
+    assert_eq!(model, "parakeet-tdt-0.6b-v3");
     assert_eq!(device, "ane");
     assert_eq!(compute_type, "coreml_fp16");
 }
@@ -1041,14 +1041,14 @@ fn coreml_helper_receives_direct_coreml_argv() {
     );
     let cache_dir = temporary.path().join("cache");
     assert!(matches!(
-        transcribe_helper(&helper, &cache_dir, "v2", Duration::from_secs(1)),
+        transcribe_helper(&helper, &cache_dir, "v3", Duration::from_secs(1)),
         CoremlTranscribe::Ok { .. }
     ));
     let recorded = fs::read_to_string(arguments).unwrap();
     let recorded: Vec<_> = recorded.lines().collect();
     assert_eq!(
         recorded[..4],
-        ["--cache-dir", cache_dir.to_str().unwrap(), "--model", "v2"]
+        ["--cache-dir", cache_dir.to_str().unwrap(), "--model", "v3"]
     );
     assert!(recorded[4].ends_with(".wav"));
 }

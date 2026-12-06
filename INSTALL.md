@@ -21,7 +21,7 @@ For a curl installation, the prefix is `~/.local`, with binary `~/.local/current
 
 ### Prerequisites
 
-The journal needs glibc 2.34 or newer and the GCC 11 C++ runtime. Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 and newer releases of each include both. Local transcription also needs the GCC 12 C++ runtime, which Ubuntu 22.04, Debian 12 and Fedora 36 or newer include and RHEL 9 does not.
+The journal needs glibc 2.34 or newer and the GCC 11 C++ runtime. Ubuntu 22.04, Debian 12, RHEL 9, Fedora 35 and newer releases of each include both.
 
 The journal also needs the OpenMP runtime (`libgomp.so.1`). Install it if it is missing.
 
@@ -61,7 +61,7 @@ That follows the `release` lane's `latest` pointer, fetches the archive and sign
 . ~/.profile
 ```
 
-Every release names its files the same way: `solstone-journal-<version>-linux-<arch>`, where `<arch>` is `x86_64` or `aarch64`. The three archives are `.tar.gz`, `.deb` and `.rpm`. Each release also carries a `.sha256`, a `.manifest.json`, a `.manifest.json.minisig` and a `.release` record.
+Every release names its files the same way: `solstone-journal-<version>-linux-<arch>`, where `<arch>` is `x86_64` or `aarch64`. The three archives are `.tar.gz`, `.deb` and `.rpm`. Each release also carries a `.sha256`, a `.manifest.json`, a `.manifest.json.minisig`, a `.release` record, and the versioned bootstrap script `solstone-journal-<version>-install.sh`.
 
 ### Verify independently
 

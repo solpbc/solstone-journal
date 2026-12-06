@@ -91,7 +91,7 @@ pub(crate) fn parakeet_cpp_device(config: &JournalConfigRead) -> Option<String> 
 /// CoreML Parakeet model version, falling back to the helper's v3 default.
 pub(crate) fn parakeet_coreml_model_version(config: &JournalConfigRead) -> String {
     parakeet_coreml_value(config, "model_version")
-        .filter(|value| matches!(*value, "v2" | "v3"))
+        .filter(|value| *value == "v3")
         .unwrap_or("v3")
         .to_owned()
 }
@@ -201,11 +201,14 @@ mod tests {
     #[test]
     fn parakeet_coreml_values_read_only_their_keys_and_validate_defaults() {
         let config = read_config(
-            r#"{"parakeet":{"model_version":"v2","cache_dir":"/tmp/coreml-cache","timeout_sec":2.5},"parakeet-cpp":{"device":"cpu"}}"#,
+            r#"{"parakeet":{"model_version":"v3","cache_dir":"/tmp/coreml-cache","timeout_sec":2.5},"parakeet-cpp":{"device":"cpu"}}"#,
         );
 
-        assert_eq!(parakeet_coreml_model_version(&config), "v2");
+        assert_eq!(parakeet_coreml_model_version(&config), "v3");
         assert_eq!(parakeet_coreml_timeout(&config).as_millis(), 2_500);
+
+        let legacy_v2 = read_config(r#"{"parakeet":{"model_version":"v2"}}"#);
+        assert_eq!(parakeet_coreml_model_version(&legacy_v2), "v3");
 
         let invalid = read_config(
             r#"{"parakeet":{"model_version":"v1","cache_dir":"","timeout_sec":"zero"}}"#,

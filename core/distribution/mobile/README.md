@@ -20,9 +20,8 @@ filesystem. The driver refuses an existing work directory.
 
 The build includes all workspace libraries and binaries with default features,
 the `journal-mcp-endpoint` feature, Cargo's source-built FFmpeg, ONNX Runtime,
-llama.cpp, Parakeet, CED, RF-DETR, restic, rclone, nvattest and PDFium. The iOS
-build also includes the Swift Parakeet helper and FluidAudio. FluidAudio uses
-Apple CoreML; Android uses the C++ Parakeet engine.
+llama.cpp, Parakeet, CED, RF-DETR, restic, rclone, nvattest and PDFium. Both
+Android and iOS use the embedded C++ Parakeet engine.
 
 Android uses NDK r30, arm64-v8a and API 31. ONNX Runtime is source-built. iOS
 uses device arm64 and minimum iOS 26, with the pinned upstream ONNX Runtime
@@ -61,8 +60,7 @@ records the source archive hashes, patches and shared tree hash. A process
 using both engines must link one matching GGML library set. The iOS rclone recipe
 adds a build constraint to the pinned Storj dependency's macOS-only CPU
 detection file, retaining its portable implementation and the Storj backend.
-Cargo locks, Go module checksums and the Swift resolved input retain their
-respective dependency graphs.
+Cargo locks and Go module checksums retain their respective dependency graphs.
 
 The `sound-ced` component compiles the maintained standalone CED engine with
 isolated C and C++ symbols and the same `media-shared-ggml` binding. For an

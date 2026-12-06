@@ -7,22 +7,81 @@ use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use solstone_core_system::cap::DefaultCapResolver;
-use solstone_core_system::process::{ReadFileGrant, ReadFileGrantKind};
+use solstone_core_system::process::{
+    ProcessEvent, ProcessEventSink, ReadFileGrant, ReadFileGrantKind,
+};
 use solstone_core_system::provider_runtime::*;
-use solstone_core_system::queue::{SystemProcessStateProbe, TaskQueue, TaskQueueOptions};
+use solstone_core_system::queue::{
+    SystemProcessStateProbe, TaskQueue, TaskQueueEvent, TaskQueueEventSink, TaskQueueOptions,
+};
 use solstone_core_system::request::{BusTaskRequest, ExecutionRequest, WireTaskRequest};
 
+#[derive(Default)]
+struct DiagnosticSink(Mutex<Vec<String>>);
+
+impl DiagnosticSink {
+    fn push(&self, line: String) {
+        if let Ok(mut guard) = self.0.lock()
+            && guard.len() < 128
+        {
+            guard.push(line);
+        }
+    }
+
+    fn clear(&self) {
+        if let Ok(mut guard) = self.0.lock() {
+            guard.clear();
+        }
+    }
+
+    fn dump(&self) -> String {
+        self.0
+            .lock()
+            .map(|guard| guard.join("\n"))
+            .unwrap_or_else(|_| "<poisoned>".into())
+    }
+}
+
+impl TaskQueueEventSink for DiagnosticSink {
+    fn emit(&self, event: TaskQueueEvent) {
+        self.push(format!("queue: {event:?}"));
+    }
+}
+
+impl ProcessEventSink for DiagnosticSink {
+    fn emit(&self, event: ProcessEvent) {
+        self.push(format!("process: {event:?}"));
+    }
+}
+
 pub fn probe(mut args: impl Iterator<Item = String>) {
-    let _admission = solstone_core_system::process::receive_windows_launch()
-        .expect("native queued child admission");
     assert_eq!(args.next().as_deref(), Some("--queue-auth-probe"));
     let root = PathBuf::from(args.next().expect("proof root"));
     let tag = args.next().expect("proof tag");
     let expected = args.next().expect("capability expectation");
+    let err_path = root.join(format!("{tag}.err"));
+    let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        let _admission = solstone_core_system::process::receive_windows_launch()
+            .expect("native queued child admission");
+        probe_inner(&root, &tag, &expected);
+    }));
+    if let Err(payload) = outcome {
+        let message = payload
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| payload.downcast_ref::<&str>().copied())
+            .unwrap_or("<non-string panic>");
+        let _ = std::fs::write(&err_path, format!("probe panic: {message}\n"));
+        eprintln!("probe panic ({tag}): {message}");
+        std::process::exit(1);
+    }
+}
+
+fn probe_inner(root: &Path, tag: &str, expected: &str) {
     assert_eq!(std::env::var("KEEP_QUEUE_ENV").as_deref(), Ok("preserved"));
     assert!(
         !std::env::vars_os().any(|(key, _)| key
@@ -38,7 +97,7 @@ pub fn probe(mut args: impl Iterator<Item = String>) {
     let result = if expected == "none" {
         if tag == "revoked" {
             assert!(
-                probe_parakeet_cpp_server(&root, Duration::from_millis(500)).is_err(),
+                probe_parakeet_cpp_server(root, Duration::from_millis(500)).is_err(),
                 "stopped Parakeet pipe must not answer health"
             );
         }
@@ -48,7 +107,7 @@ pub fn probe(mut args: impl Iterator<Item = String>) {
             std::env::var_os(solstone_core_journal_config::work_priority::WORK_PRIORITY_ENV)
                 .is_some()
         );
-        probe_parakeet_cpp_server(&root, Duration::from_secs(5))
+        probe_parakeet_cpp_server(root, Duration::from_secs(5))
             .expect("authenticated private-pipe health probe");
         serde_json::json!({"status":"ready"})
     };
@@ -64,6 +123,7 @@ pub fn probe(mut args: impl Iterator<Item = String>) {
 
 fn submit(
     queue: &TaskQueue,
+    diagnostics: &DiagnosticSink,
     root: &Path,
     program: &Path,
     tag: &str,
@@ -91,6 +151,7 @@ fn submit(
         tag,
     )
     .expect("queue request");
+    diagnostics.clear();
     queue.submit(ExecutionRequest::Bus(request));
     let deadline = Instant::now() + Duration::from_secs(150);
     while !queue.history().iter().any(|entry| entry.reference == tag) {
@@ -100,11 +161,16 @@ fn submit(
         queue.enforce_deadlines(Instant::now());
         std::thread::sleep(Duration::from_millis(10));
     }
-    assert!(
-        root.join(format!("{tag}.json")).is_file(),
-        "queued child did not produce its proof artifact: {:?}",
-        queue.history().iter().find(|entry| entry.reference == tag)
-    );
+    if !root.join(format!("{tag}.json")).is_file() {
+        let probe_err = std::fs::read_to_string(root.join(format!("{tag}.err")))
+            .unwrap_or_else(|_| "<no probe .err file>".into());
+        panic!(
+            "queued child did not produce its proof artifact: {:?}\nprobe_err:\n{}\nevents:\n{}",
+            queue.history().iter().find(|entry| entry.reference == tag),
+            probe_err,
+            diagnostics.dump(),
+        );
+    }
 }
 
 fn bind_fixture_installation(prefix: &Path, journal: &Path) {
@@ -313,6 +379,7 @@ pub fn run(mut args: impl Iterator<Item = String>) {
     std::fs::write(root.join("config/journal.json"), br#"{"providers":{"active":{"provider":"local"}},"processing":{"gate":{"time_window":{"enabled":false}}}}"#).expect("local work permission");
     let grant_file = std::fs::File::open(root.join("config/journal.json")).expect("retained file");
     let shared = Arc::new(ParakeetRuntimeShared::default());
+    let diagnostics = Arc::new(DiagnosticSink::default());
     let options = || TaskQueueOptions {
         read_file_grants: vec![
             ReadFileGrant::try_clone_read_only(
@@ -324,8 +391,8 @@ pub fn run(mut args: impl Iterator<Item = String>) {
         journal_root: root.clone(),
         cap_resolver: Arc::new(DefaultCapResolver::new(Duration::from_secs(180))),
         process_state_probe: Arc::new(SystemProcessStateProbe),
-        queue_sink: None,
-        process_sink: None,
+        queue_sink: Some(Arc::clone(&diagnostics) as Arc<dyn TaskQueueEventSink>),
+        process_sink: Some(Arc::clone(&diagnostics) as Arc<dyn ProcessEventSink>),
         ready: false,
         before_deadline_commit: None,
         task_binary: Some(bin.join("solstone.exe")),
@@ -412,6 +479,7 @@ pub fn run(mut args: impl Iterator<Item = String>) {
         queue.set_ready();
         submit(
             &queue,
+            &diagnostics,
             &root,
             &bin.join("solstone.exe"),
             &format!("authenticated-{generation}"),
@@ -424,10 +492,19 @@ pub fn run(mut args: impl Iterator<Item = String>) {
     std::fs::create_dir_all(outside.parent().expect("outside directory"))
         .expect("outside directory");
     std::fs::copy(bin.join("solstone.exe"), &outside).expect("unrelated same-basename executable");
-    submit(&queue, &root, &outside, "unrelated", "none", None);
+    submit(
+        &queue,
+        &diagnostics,
+        &root,
+        &outside,
+        "unrelated",
+        "none",
+        None,
+    );
     unbound.set_ready();
     submit(
         &unbound,
+        &diagnostics,
         &root,
         &bin.join("solstone.exe"),
         "unbound",
@@ -451,6 +528,7 @@ pub fn run(mut args: impl Iterator<Item = String>) {
     }
     submit(
         &queue,
+        &diagnostics,
         &root,
         &bin.join("solstone.exe"),
         "revoked",

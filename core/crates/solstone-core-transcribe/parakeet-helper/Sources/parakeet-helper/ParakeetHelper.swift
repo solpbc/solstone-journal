@@ -49,13 +49,10 @@ private struct ErrorOutput: Encodable {
 }
 
 private enum HelperModel: String {
-    case v2
     case v3
 
     var asrModelVersion: AsrModelVersion {
         switch self {
-        case .v2:
-            return .v2
         case .v3:
             return .v3
         }
@@ -168,14 +165,14 @@ private func parseCommand() -> ParsedCommand {
                 fail(
                     code: 2,
                     category: "argv",
-                    message: "--model requires one of: v2, v3"
+                    message: "--model requires value: v3"
                 )
             }
             guard let parsedModel = HelperModel(rawValue: args[index + 1]) else {
                 fail(
                     code: 2,
                     category: "argv",
-                    message: "unknown --model value '\(args[index + 1])'; valid values: v2, v3"
+                    message: "unknown --model value '\(args[index + 1])'; valid value: v3"
                 )
             }
             model = parsedModel

@@ -1054,7 +1054,7 @@ mod tests {
     fn transcribe_helper_argv_is_cache_model_wav() {
         let arguments = transcribe_helper_arguments(
             Path::new("/var/tmp/cache"),
-            "v2",
+            "v3",
             Path::new("/var/tmp/clip.wav"),
         );
         assert_eq!(
@@ -1063,7 +1063,7 @@ mod tests {
                 "--cache-dir",
                 "/var/tmp/cache",
                 "--model",
-                "v2",
+                "v3",
                 "/var/tmp/clip.wav"
             ]
         );
