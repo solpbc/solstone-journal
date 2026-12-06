@@ -9,7 +9,7 @@
 //! listeners and zero loopback port files.
 
 use std::path::PathBuf;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 use std::process::{Child, Command};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
@@ -21,15 +21,15 @@ use std::collections::BTreeSet;
 #[cfg(windows)]
 use std::ffi::OsString;
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 use solstone_core_parakeet_wire::{
     HealthResponse, HealthStatus,
     transport::{ClientError, connect_journal},
 };
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 use crate::process::apply_parent_death_kill;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 use crate::process::{Disposition, LaunchError};
 #[cfg(windows)]
 use crate::process::{
@@ -49,7 +49,7 @@ use super::model::{
 #[cfg(windows)]
 use super::parakeet_truth_seam::parakeet_cpu_environment;
 use super::seams::{LifecycleSeam, ProbeSeam};
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 use super::store::insert_ready_tuple;
 use super::store::{
     ConfirmedProviderExit, CurrentProcessResolution, FenceKey, ReadyChild, ReadyChildIdentity,
@@ -57,86 +57,8 @@ use super::store::{
 };
 
 pub const PARAKEET_SERVER_PROCESS_NAME: &str = "solstone-core-parakeet-serve";
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 const HEALTH_PROBE_TIMEOUT: Duration = Duration::from_secs(1);
-
-/// The controlled Windows server accepts no unauthenticated loopback request.
-/// Credentials stay in this process only: the public readiness record carries
-/// a port, never a replayable token or nonce.
-#[cfg_attr(not(windows), allow(dead_code))]
-#[derive(Clone)]
-struct ParakeetCredentials {
-    token: String,
-    nonce: String,
-}
-
-impl std::fmt::Debug for ParakeetCredentials {
-    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        formatter
-            .debug_struct("ParakeetCredentials")
-            .field("token", &"<redacted>")
-            .field("nonce", &"<redacted>")
-            .finish()
-    }
-}
-
-/// The current per-launch credential is held only by the supervisor and the
-/// inherited Sense process tree. The durable runtime record names a port but
-/// never serializes either secret.
-#[cfg(windows)]
-#[derive(Clone, Debug)]
-struct ParakeetLaunchCredentials {
-    revision: u64,
-    port: u16,
-    credentials: ParakeetCredentials,
-}
-
-/// Return the two exact headers for an authorized Windows Parakeet client.
-///
-/// The trusted Sense child receives the launch capability in its inherited
-/// environment, so the native `journal transcribe` grandchild can authenticate
-/// without a credential ever entering the mutable journal or public readiness
-/// record. The inherited port must also match, so a tampered mutable port file
-/// cannot make the child disclose the capability to another loopback listener.
-/// The supervisor retains a separate private capability for lifecycle probes.
-#[cfg(windows)]
-pub fn parakeet_auth_headers(port: u16) -> Option<(String, String)> {
-    process_auth_headers(port)
-}
-
-#[cfg(windows)]
-fn process_auth_headers(port: u16) -> Option<(String, String)> {
-    auth_headers_for_port(
-        port,
-        std::env::var("SOLSTONE_PARAKEET_AUTH_PORT").ok().as_deref(),
-        std::env::var("SOLSTONE_PARAKEET_AUTH_TOKEN").ok(),
-        std::env::var("SOLSTONE_PARAKEET_AUTH_NONCE").ok(),
-    )
-}
-
-#[cfg(windows)]
-fn auth_headers_for_port(
-    port: u16,
-    expected_port: Option<&str>,
-    token: Option<String>,
-    nonce: Option<String>,
-) -> Option<(String, String)> {
-    let expected_port = expected_port?.parse::<u16>().ok()?;
-    if expected_port != port {
-        return None;
-    }
-    let token = token?;
-    let nonce = nonce?;
-    if token.is_empty() || nonce.is_empty() {
-        return None;
-    }
-    Some((format!("Bearer {token}"), nonce))
-}
-
-#[cfg(not(windows))]
-pub fn parakeet_auth_headers(_: u16) -> Option<(String, String)> {
-    None
-}
 
 /// Mirrors Python's `ParakeetServerLaunchPlan` field-for-field. `env_updates`
 /// and `gpu_index` are what the truth seam's placement decision already chose;
@@ -201,120 +123,9 @@ pub struct ParakeetRuntimeShared {
     ready_children: Mutex<BTreeMap<FenceKey, ReadyChild>>,
     #[cfg(any(unix, windows))]
     children: Mutex<BTreeMap<String, LaunchAuthority>>,
-    #[cfg(windows)]
-    launch_credentials: Mutex<Option<ParakeetLaunchCredentials>>,
-    #[cfg(windows)]
-    ready_credentials: Mutex<BTreeMap<u16, ParakeetCredentials>>,
 }
 
 impl ParakeetRuntimeShared {
-    /// Publish credentials only after the independent provider passed its
-    /// authenticated health probe. Callers use the monotonically increasing
-    /// revision to replace the Sense process tree before the ready result is
-    /// applied to the public provider record.
-    #[cfg(windows)]
-    #[allow(dead_code)]
-    fn activate_launch_credentials(&self, port: u16, credentials: ParakeetCredentials) {
-        let mut current = self
-            .launch_credentials
-            .lock()
-            .expect("parakeet launch-credentials lock");
-        let revision = current
-            .as_ref()
-            .map_or(1, |previous| previous.revision.saturating_add(1));
-        *current = Some(ParakeetLaunchCredentials {
-            revision,
-            port,
-            credentials,
-        });
-    }
-
-    /// Revoke the inherited capability only when the stopped provider is the
-    /// same one that last published it. A late cleanup from an older launch
-    /// must not revoke a newer provider's credential.
-    #[cfg(windows)]
-    #[allow(dead_code)]
-    fn revoke_launch_credentials(&self, port: u16) {
-        let mut current = self
-            .launch_credentials
-            .lock()
-            .expect("parakeet launch-credentials lock");
-        if current
-            .as_ref()
-            .is_some_and(|credentials| credentials.port == port)
-        {
-            let revision = current
-                .as_ref()
-                .expect("checked parakeet launch credentials")
-                .revision
-                .saturating_add(1);
-            *current = Some(ParakeetLaunchCredentials {
-                revision,
-                port: 0,
-                credentials: ParakeetCredentials {
-                    token: String::new(),
-                    nonce: String::new(),
-                },
-            });
-        }
-    }
-
-    /// Return the secret environment for Sense and installation-bound analysis,
-    /// paired with its rotation revision. Neither the public provider record
-    /// nor the port file carries these values.
-    #[cfg(windows)]
-    pub fn sense_child_environment(&self) -> Option<(u64, Option<BTreeMap<OsString, OsString>>)> {
-        let current = self.launch_credentials.lock().ok()?.as_ref().cloned()?;
-        let environment = (!current.credentials.token.is_empty()
-            && !current.credentials.nonce.is_empty())
-        .then(|| {
-            BTreeMap::from([
-                (
-                    OsString::from("SOLSTONE_PARAKEET_AUTH_TOKEN"),
-                    OsString::from(current.credentials.token),
-                ),
-                (
-                    OsString::from("SOLSTONE_PARAKEET_AUTH_NONCE"),
-                    OsString::from(current.credentials.nonce),
-                ),
-                (
-                    OsString::from("SOLSTONE_PARAKEET_AUTH_PORT"),
-                    OsString::from(current.port.to_string()),
-                ),
-            ])
-        });
-        Some((current.revision, environment))
-    }
-
-    /// Only the queue's installation-bound analysis launch may supply a runtime.
-    /// Empty canonical overrides also suppress inherited, case-insensitive keys.
-    #[cfg(windows)]
-    pub(crate) fn prepare_queued_child_environment(
-        runtime: Option<&Self>,
-        environment: &mut BTreeMap<OsString, OsString>,
-    ) {
-        const KEYS: [&str; 3] = [
-            "SOLSTONE_PARAKEET_AUTH_TOKEN",
-            "SOLSTONE_PARAKEET_AUTH_NONCE",
-            "SOLSTONE_PARAKEET_AUTH_PORT",
-        ];
-        environment.retain(|key, _| {
-            !KEYS
-                .iter()
-                .any(|name| key.to_string_lossy().eq_ignore_ascii_case(name))
-        });
-        environment.extend(KEYS.map(|name| (name.into(), OsString::new())));
-        if let Some((_, Some(credentials))) = runtime.and_then(Self::sense_child_environment) {
-            environment.extend(credentials);
-        }
-    }
-
-    #[cfg(windows)]
-    #[allow(dead_code)]
-    fn ready_credentials_for_port(&self, port: u16) -> Option<ParakeetCredentials> {
-        self.ready_credentials.lock().ok()?.get(&port).cloned()
-    }
-
     pub fn observe_exited_current_process(
         &self,
         processes: &[ManagedProcess],
@@ -332,7 +143,7 @@ impl ParakeetRuntimeShared {
         })
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[cfg(any(target_os = "linux", windows))]
     fn expected_ready_pid(&self, fence: &ProviderFence) -> Option<u32> {
         let ready = self.ready_processes.lock().ok()?;
         if let Some(entry) = ready.get(&FenceKey::from(fence)) {
@@ -525,7 +336,7 @@ impl ParakeetRuntimeShared {
             .insert(key, started_at);
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[cfg(any(target_os = "linux", windows))]
     fn register_ready_process(
         &self,
         fence: &ProviderFence,
@@ -868,9 +679,9 @@ impl ProbeSeam for ParakeetProbeSeam {
         let launch = shared.launch_request_for(&state.desired_fingerprint);
         thread::spawn(move || {
             let outcome = match launch {
-                #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+                #[cfg(any(target_os = "linux", windows))]
                 Some(_) => probe_parakeet(&shared, &fence, &journal_path),
-                #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+                #[cfg(not(any(target_os = "linux", windows)))]
                 Some(_) => {
                     let _ = journal_path;
                     probe_unavailable()
@@ -882,7 +693,7 @@ impl ProbeSeam for ParakeetProbeSeam {
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 fn run_parakeet_ipc<T, F>(future: F) -> Result<T, ClientError>
 where
     F: std::future::Future<Output = Result<T, ClientError>>,
@@ -894,7 +705,7 @@ where
     runtime.block_on(future)
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 fn probe_health_ipc(
     journal_path: &std::path::Path,
     timeout: Duration,
@@ -908,7 +719,7 @@ fn probe_health_ipc(
 /// Lifecycle probe against the singleton Parakeet IPC endpoint. Requires both
 /// `HealthStatus::Ready` and `resp.pid == managed_pid` so a lingering process
 /// from another launch cannot masquerade as the currently managed helper.
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 fn probe_parakeet(
     shared: &ParakeetRuntimeShared,
     fence: &ProviderFence,
@@ -935,7 +746,7 @@ pub fn probe_parakeet_cpp_server(
     journal_path: &std::path::Path,
     timeout: Duration,
 ) -> Result<(), String> {
-    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[cfg(any(target_os = "linux", windows))]
     {
         match probe_health_ipc(journal_path, timeout) {
             Ok(resp) if resp.status == HealthStatus::Ready => Ok(()),
@@ -943,7 +754,7 @@ pub fn probe_parakeet_cpp_server(
             Err(error) => Err(error.to_string()),
         }
     }
-    #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+    #[cfg(not(any(target_os = "linux", windows)))]
     {
         let _ = (journal_path, timeout);
         Err("parakeet-cpp health probe is unsupported on this platform".to_owned())
@@ -965,7 +776,7 @@ fn launch_failed() -> ProviderLaunchOutcome {
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 fn build_parakeet_cmd(
     binary_path: &std::path::Path,
     journal_path: &std::path::Path,
@@ -999,31 +810,6 @@ const REQUEST_DEADLINE: Duration = Duration::from_secs(300);
 const PROVIDER_CPU_RATE_PER_10_000: u32 = 5_000;
 #[cfg(windows)]
 const PROVIDER_COMMITTED_MEMORY_BYTES: usize = 3 * 1024 * 1024 * 1024;
-
-#[cfg(windows)]
-#[allow(dead_code)]
-fn fresh_parakeet_credentials() -> Option<ParakeetCredentials> {
-    let mut token = [0_u8; 32];
-    let mut nonce = [0_u8; 32];
-    getrandom::fill(&mut token).ok()?;
-    getrandom::fill(&mut nonce).ok()?;
-    Some(ParakeetCredentials {
-        token: hex_encode(&token),
-        nonce: hex_encode(&nonce),
-    })
-}
-
-#[cfg(windows)]
-#[allow(dead_code)]
-fn hex_encode(bytes: &[u8]) -> String {
-    const HEX: &[u8; 16] = b"0123456789abcdef";
-    let mut encoded = String::with_capacity(bytes.len() * 2);
-    for byte in bytes {
-        encoded.push(char::from(HEX[usize::from(byte >> 4)]));
-        encoded.push(char::from(HEX[usize::from(byte & 0x0f)]));
-    }
-    encoded
-}
 
 #[cfg(windows)]
 fn controlled_windows_environment(
@@ -1077,7 +863,7 @@ fn controlled_windows_arguments(
     ]
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 fn unlink_stale_port_file(journal_path: &std::path::Path) {
     let path = journal_path.join("health").join("parakeet-cpp.port");
     let _ = std::fs::remove_file(path);
@@ -1088,7 +874,7 @@ fn unlink_stale_port_file(journal_path: &std::path::Path) {
 /// port only after warmup, so a published port never pairs with an older
 /// placement. If the write fails the old file is removed, and transcripts fall
 /// back to the configured device.
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 fn publish_placement(journal_path: Option<&std::path::Path>, placement: ParakeetPlacement) {
     let Some(journal_path) = journal_path else {
         return;
@@ -1105,7 +891,7 @@ fn publish_placement(journal_path: Option<&std::path::Path>, placement: Parakeet
     }
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 fn start_parakeet(
     shared: &ParakeetRuntimeShared,
     launch: &ParakeetLaunchConfig,
@@ -1257,6 +1043,7 @@ fn start_parakeet(
     let deadline = Instant::now() + warmup_timeout;
     loop {
         if let Ok(Some(_)) = authority.poll() {
+            let _ = authority.cleanup_until(Instant::now() + crate::process::DRAIN_JOIN_TIMEOUT);
             return ProviderLaunchOutcome {
                 status: LaunchOutcomeStatus::Exited,
                 reason_code: ReasonCode::known("process-exited"),
@@ -1311,7 +1098,7 @@ fn start_parakeet(
     }
 }
 
-#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+#[cfg(not(any(target_os = "linux", windows)))]
 fn start_parakeet(
     _: &ParakeetRuntimeShared,
     _: &ParakeetLaunchConfig,
@@ -1323,7 +1110,7 @@ fn start_parakeet(
     launch_failed()
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 fn spawn_parakeet(
     cmd: &[String],
     journal_path: &std::path::Path,
@@ -1347,7 +1134,7 @@ fn spawn_parakeet(
 
 /// Request a graceful IPC shutdown *only* when the singleton endpoint reports
 /// `health.pid == expected_pid`, so orphan cleanup never stops a live replacement.
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 fn request_graceful_shutdown_if_pid_matches(
     journal_path: &std::path::Path,
     expected_pid: u32,
@@ -1402,7 +1189,7 @@ fn stop_parakeet(
                 managed: None,
             };
         };
-        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        #[cfg(any(target_os = "linux", windows))]
         if !request.orphaned_start_outcome
             && let Some(journal_path) = journal_path
             && request_graceful_shutdown_if_pid_matches(
@@ -1420,7 +1207,7 @@ fn stop_parakeet(
                 thread::sleep(Duration::from_millis(20));
             }
         }
-        #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+        #[cfg(not(any(target_os = "linux", windows)))]
         let _ = journal_path;
         match authority.terminate(termination_timeout) {
             Ok(()) => {
@@ -1466,7 +1253,7 @@ fn stop_parakeet(
 /// Framed IPC fixture server shared by `solstone-system-test-child` across
 /// `solstone-core-system` and `solstone-core` without giving `solstone-core`
 /// a direct `solstone-core-parakeet-wire` dependency.
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 #[doc(hidden)]
 pub fn run_parakeet_test_child_ipc_server(
     journal_dir: &std::path::Path,
@@ -1629,7 +1416,7 @@ pub fn run_parakeet_test_child_ipc_server(
     }
 
     rt.block_on(async {
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
+        #[cfg(target_os = "linux")]
         {
             use solstone_core_parakeet_wire::transport::unix::{
                 UnixSocketLease, peer_is_this_account, resolve_unix_socket_path,
@@ -1706,136 +1493,6 @@ mod tests {
     use crate::process::ProcessObservation;
     use crate::provider_runtime::model::{ProviderStopCleanupRequest, RuntimePhase};
 
-    #[cfg(windows)]
-    #[test]
-    fn queued_credentials_resolve_current_rotation_and_shadow_stale_keys() {
-        let runtime = ParakeetRuntimeShared::default();
-        let mut environment = BTreeMap::from([
-            ("solstone_parakeet_auth_token".into(), "stale".into()),
-            ("SOLSTONE_PARAKEET_AUTH_NONCE".into(), "stale".into()),
-            ("SOLSTONE_PARAKEET_AUTH_PORT".into(), "5015".into()),
-            ("KEEP".into(), "value".into()),
-        ]);
-        for (port, token) in [(5016, "first"), (5017, "second")] {
-            runtime.activate_launch_credentials(
-                port,
-                ParakeetCredentials {
-                    token: token.into(),
-                    nonce: format!("{token}-nonce"),
-                },
-            );
-            ParakeetRuntimeShared::prepare_queued_child_environment(
-                Some(&runtime),
-                &mut environment,
-            );
-            assert_eq!(environment.len(), 4);
-            assert_eq!(environment[std::ffi::OsStr::new("KEEP")], "value");
-            assert_eq!(
-                environment[std::ffi::OsStr::new("SOLSTONE_PARAKEET_AUTH_TOKEN")],
-                token
-            );
-            assert_eq!(
-                environment[std::ffi::OsStr::new("SOLSTONE_PARAKEET_AUTH_NONCE")],
-                std::ffi::OsString::from(format!("{token}-nonce"))
-            );
-            assert_eq!(
-                environment[std::ffi::OsStr::new("SOLSTONE_PARAKEET_AUTH_PORT")],
-                std::ffi::OsString::from(port.to_string())
-            );
-        }
-        runtime.revoke_launch_credentials(5017);
-        ParakeetRuntimeShared::prepare_queued_child_environment(Some(&runtime), &mut environment);
-        assert!(
-            environment
-                .iter()
-                .filter(|(key, _)| key.to_string_lossy().starts_with("SOLSTONE_PARAKEET_AUTH_"))
-                .all(|(_, value)| value.is_empty())
-        );
-        environment.insert("Solstone_Parakeet_Auth_Token".into(), "stale".into());
-        ParakeetRuntimeShared::prepare_queued_child_environment(None, &mut environment);
-        assert_eq!(environment.len(), 4);
-        assert_eq!(
-            environment[std::ffi::OsStr::new("SOLSTONE_PARAKEET_AUTH_TOKEN")],
-            ""
-        );
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn windows_sense_credentials_rotate_and_only_the_current_provider_can_revoke_them() {
-        let shared = ParakeetRuntimeShared::default();
-        shared.activate_launch_credentials(
-            5016,
-            ParakeetCredentials {
-                token: "first-token".to_owned(),
-                nonce: "first-nonce".to_owned(),
-            },
-        );
-        let (first_revision, first_environment) = shared
-            .sense_child_environment()
-            .expect("first credential revision");
-        assert_eq!(first_revision, 1);
-        let first_environment = first_environment.expect("first credential environment");
-        assert_eq!(
-            first_environment.get(&OsString::from("SOLSTONE_PARAKEET_AUTH_TOKEN")),
-            Some(&OsString::from("first-token"))
-        );
-        assert_eq!(
-            first_environment.get(&OsString::from("SOLSTONE_PARAKEET_AUTH_PORT")),
-            Some(&OsString::from("5016"))
-        );
-
-        shared.activate_launch_credentials(
-            5017,
-            ParakeetCredentials {
-                token: "second-token".to_owned(),
-                nonce: "second-nonce".to_owned(),
-            },
-        );
-        shared.revoke_launch_credentials(5016);
-        let (second_revision, second_environment) = shared
-            .sense_child_environment()
-            .expect("second credential revision");
-        assert_eq!(second_revision, 2);
-        assert_eq!(
-            second_environment
-                .expect("second credential environment")
-                .get(&OsString::from("SOLSTONE_PARAKEET_AUTH_TOKEN")),
-            Some(&OsString::from("second-token"))
-        );
-
-        shared.revoke_launch_credentials(5017);
-        assert_eq!(
-            shared.sense_child_environment(),
-            Some((3, None)),
-            "stopping the current provider revokes Sense's inherited capability"
-        );
-    }
-
-    #[cfg(windows)]
-    #[test]
-    fn windows_client_capability_is_bound_to_its_provider_port() {
-        assert_eq!(
-            auth_headers_for_port(
-                5016,
-                Some("5016"),
-                Some("token".to_owned()),
-                Some("nonce".to_owned()),
-            ),
-            Some(("Bearer token".to_owned(), "nonce".to_owned()))
-        );
-        assert_eq!(
-            auth_headers_for_port(
-                5017,
-                Some("5016"),
-                Some("token".to_owned()),
-                Some("nonce".to_owned()),
-            ),
-            None,
-            "a mutable port record must not redirect the capability"
-        );
-    }
-
     #[test]
     fn already_gone_ready_cleanup_removes_parakeet_observation_residue() {
         let shared = ParakeetRuntimeShared::default();
@@ -1884,7 +1541,7 @@ mod tests {
         );
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    #[cfg(any(target_os = "linux", windows))]
     #[test]
     fn launch_publishes_the_placement_transcripts_record() {
         let journal = tempfile::tempdir().unwrap();
@@ -1895,7 +1552,7 @@ mod tests {
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "cpu");
     }
 
-    #[cfg(any(target_os = "linux", target_os = "macos"))]
+    #[cfg(target_os = "linux")]
     #[test]
     fn shutdown_and_probe_require_matching_managed_pid() {
         let journal = tempfile::tempdir().unwrap();
@@ -1991,8 +1648,11 @@ mod tests {
             env.get(std::ffi::OsStr::new("PARAKEET_DEVICE")),
             Some(&OsString::from("cpu"))
         );
-        assert!(!env.contains_key(std::ffi::OsStr::new("SOLSTONE_PARAKEET_AUTH_TOKEN")));
-        assert!(!env.contains_key(std::ffi::OsStr::new("SOLSTONE_PARAKEET_AUTH_NONCE")));
+        assert!(!env.keys().any(|key| {
+            key.to_string_lossy()
+                .to_ascii_uppercase()
+                .contains("PARAKEET_AUTH")
+        }));
         let args = controlled_windows_arguments(&launch.journal_path, &launch.model_path, 4);
         assert_eq!(args[0], "serve");
         assert!(args.iter().any(|a| a == "--journal"));

@@ -1071,57 +1071,23 @@ mod tests {
 
         let key = pins::parakeet_artifact_key("linux", "x86_64").unwrap();
         let paths = pins::parakeet_paths(journal, &key);
-        let cpu_path = PathBuf::from(paths["binary_path_cpu"].as_str().unwrap());
-        let vulkan_path = PathBuf::from(paths["binary_path_vulkan"].as_str().unwrap());
         let model_path = PathBuf::from(paths["model_path"].as_str().unwrap());
-        for path in [&cpu_path, &vulkan_path, &model_path] {
-            fs::create_dir_all(path.parent().unwrap()).unwrap();
-        }
-        fs::write(&cpu_path, b"#!/bin/sh\nexit 0\n").unwrap();
-        fs::write(&vulkan_path, b"#!/bin/sh\nexit 0\n").unwrap();
+        let model_root = model_path.parent().unwrap();
+        fs::create_dir_all(model_root).unwrap();
         fs::write(&model_path, b"parakeet model").unwrap();
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::PermissionsExt;
-
-            for path in [&cpu_path, &vulkan_path] {
-                fs::set_permissions(path, fs::Permissions::from_mode(0o755)).unwrap();
-            }
-        }
-        for (root, unit, identity, inventory) in [
-            (
-                cpu_path.parent().unwrap(),
-                "parakeet-server",
-                pins::parakeet_backend_identity(&key, "cpu").unwrap(),
-                manifest::runtime_inventory(cpu_path.parent().unwrap(), &[]).unwrap(),
-            ),
-            (
-                vulkan_path.parent().unwrap(),
-                "parakeet-server",
-                pins::parakeet_backend_identity(&key, "vulkan").unwrap(),
-                manifest::runtime_inventory(vulkan_path.parent().unwrap(), &[]).unwrap(),
-            ),
-            (
-                model_path.parent().unwrap(),
-                "parakeet-model",
-                pins::parakeet_model_identity(),
-                manifest::inventory_for_tree(model_path.parent().unwrap(), "model").unwrap(),
-            ),
-        ] {
-            let manifest = manifest::build_manifest(
-                "parakeet",
-                unit,
-                "target",
-                json!({"pin_identity": identity}),
-                inventory,
-                None,
-                None,
-            )
-            .unwrap();
-            manifest::write_manifest(&manifest::artifact_manifest_path(root), &manifest).unwrap();
-        }
-        let cpu_manifest = manifest::artifact_manifest_path(cpu_path.parent().unwrap());
-        (cpu_path, cpu_manifest)
+        let built = manifest::build_manifest(
+            "parakeet",
+            "parakeet-model",
+            "target",
+            json!({"pin_identity": pins::parakeet_model_identity()}),
+            manifest::inventory_for_tree(model_root, "model").unwrap(),
+            None,
+            None,
+        )
+        .unwrap();
+        let model_manifest = manifest::artifact_manifest_path(model_root);
+        manifest::write_manifest(&model_manifest, &built).unwrap();
+        (model_path, model_manifest)
     }
 
     fn report(severity: fit_report::FitSeverity) -> fit_report::FitReport {
@@ -1435,9 +1401,9 @@ mod tests {
     #[test]
     fn ac4_ready_short_circuits_and_unsound_readiness_does_not() {
         let journal = tempfile::tempdir().unwrap();
-        let (cpu_path, cpu_manifest) = stage_ready_parakeet(journal.path());
-        let binary_before = fs::metadata(&cpu_path).unwrap();
-        let manifest_before = fs::metadata(&cpu_manifest).unwrap();
+        let (model_path, model_manifest) = stage_ready_parakeet(journal.path());
+        let model_before = fs::metadata(&model_path).unwrap();
+        let manifest_before = fs::metadata(&model_manifest).unwrap();
         let outcome = run_inner_with(
             options("parakeet"),
             || Ok(journal.path().to_path_buf()),
@@ -1449,12 +1415,12 @@ mod tests {
             "linux",
             "x86_64",
         );
-        let binary_after = fs::metadata(&cpu_path).unwrap();
-        let manifest_after = fs::metadata(&cpu_manifest).unwrap();
+        let model_after = fs::metadata(&model_path).unwrap();
+        let manifest_after = fs::metadata(&model_manifest).unwrap();
         assert_eq!(outcome.exit_code, 0);
         assert_eq!(
-            binary_before.modified().unwrap(),
-            binary_after.modified().unwrap()
+            model_before.modified().unwrap(),
+            model_after.modified().unwrap()
         );
         assert_eq!(
             manifest_before.modified().unwrap(),
@@ -1464,7 +1430,7 @@ mod tests {
         {
             use std::os::unix::fs::MetadataExt;
 
-            assert_eq!(binary_before.ino(), binary_after.ino());
+            assert_eq!(model_before.ino(), model_after.ino());
             assert_eq!(manifest_before.ino(), manifest_after.ino());
         }
         assert_no_temporary_files(&solstone_core_local::install::pins::parakeet_cache_root(

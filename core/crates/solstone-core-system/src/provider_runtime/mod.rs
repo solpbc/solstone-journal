@@ -38,12 +38,12 @@ pub use launch::{
 pub use local_follow::LocalInstallerLauncher;
 pub use local_standby::{IDLE_UNLOAD_SECONDS, LocalStandbyHandle};
 pub use model::*;
-#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[cfg(any(target_os = "linux", windows))]
 #[doc(hidden)]
 pub use parakeet::run_parakeet_test_child_ipc_server;
 pub use parakeet::{
     PARAKEET_SERVER_PROCESS_NAME, ParakeetLaunchConfig, ParakeetLifecycleSeam, ParakeetPlacement,
-    ParakeetProbeSeam, ParakeetRuntimeShared, parakeet_auth_headers, probe_parakeet_cpp_server,
+    ParakeetProbeSeam, ParakeetRuntimeShared, probe_parakeet_cpp_server,
 };
 pub(crate) use parakeet_follow::inspect_parakeet_manifests;
 pub use parakeet_truth::{

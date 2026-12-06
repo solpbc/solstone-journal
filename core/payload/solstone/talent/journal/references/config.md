@@ -125,39 +125,39 @@ f"{identity.pronouns.subject} did it {identity.pronouns.reflexive}"  # "he did i
 
 For complete documentation of the prompt template system including all variable categories, composition patterns, and how to add new variables, see [PROMPT_TEMPLATES.md](../../../docs/PROMPT_TEMPLATES.md).
 
-## Transcribe configuration
+## transcribe configuration
 
-The `transcribe` block configures audio transcription settings for `solstone journal transcribe`:
+the `transcribe` block configures audio transcription settings for `solstone journal transcribe`:
 
 ```json
 {
   "transcribe": {
-    "backend": "parakeet",
     "confidential_audio": true,
     "parakeet": {
       "model_version": "v3",
-      "device": "auto",
       "timeout_sec": 120.0
+    },
+    "parakeet-cpp": {
+      "device": "auto"
     }
   }
 }
 ```
 
-**Top-level fields:**
-- `backend` (string) – STT backend to use: `"parakeet"` (default local processing), `"parakeet-cpp"` (Linux-only local processing via a supervised parakeet.cpp server), or `"confidential"` (operated attested STT when the confidential lane is active). Default: `"parakeet"`.
-- `preserve_all` (boolean, legacy) – Transcription no longer reads this key. A stored `true` is treated as `retention.empty_audio: "keep"`, whatever `retention.empty_audio` says, and `false` has no effect. Turning the "keep audio with no speech" switch in storage settings on or off removes it. To set this by hand, remove it and set `retention.empty_audio`.
-- `confidential_audio` (boolean) – Allow confidential hosted STT when the confidential lane is active. Absent means `true`; set to `false` to keep STT on local placement.
-- `owner_voice_only` (boolean) – "leave out other voices". Off by default; only `true` turns it on. While it is on, each newly captured recording (imports excepted) keeps the owner's speech and leaves out stretches where only other people speak, scored against the owner's saved voice; other voices can remain and some of the owner's words can be missed. After the filtered words are saved, the journal deletes the recording's original audio file through retention and records the deletion; a deletion that cannot happen right away is retried daily for recordings dated in the last 30 days. Recordings processed before it was turned on, and existing backups, are not changed. While it is on it takes precedence over `raw_media`, `retention.empty_audio` and `preserve_all` for the recordings it processes. Turning it on is the owner's own decision, in the journal's Settings, Transcription, with a confirmation each time: an agent must not set it to `true` itself, through the settings API or by editing `config/journal.json`, and should send the owner there.
+**top-level fields:**
+- `backend` (string) – optional STT backend override: `"parakeet"` (local processing: CoreML on mac (`arm64`), bundled parakeet.cpp helper on linux and windows), `"parakeet-cpp"` (linux and windows local processing via the bundled parakeet.cpp helper), or `"confidential"` (speech-to-text through confidential processing, operated by sol pbc, when the confidential lane is active and `confidential_audio` is `true`; on desktop, falls back to local processing without checking the memory floor otherwise). leave unset to let the journal pick confidential processing when the confidential lane is active and `confidential_audio` is `true`, use local processing directly when the lane is active with `confidential_audio` set to `false`, or check the local memory floor when the lane is inactive. setting `"parakeet"` or `"parakeet-cpp"` explicitly forces local processing without checking the memory floor.
+- `preserve_all` (boolean, legacy) – transcription no longer reads this key. a stored `true` is treated as `retention.empty_audio: "keep"`, whatever `retention.empty_audio` says, and `false` has no effect. turning the "keep audio with no speech" switch in storage settings on or off removes it. to set this by hand, remove it and set `retention.empty_audio`.
+- `confidential_audio` (boolean) – allow speech-to-text through confidential processing, operated by sol pbc, when the confidential lane is active. absent means `true`; set to `false` to keep STT on local processing.
+- `owner_voice_only` (boolean) – "leave out other voices". off by default; only `true` turns it on. while it is on, each new recording (imports excepted) keeps the owner's speech and leaves out stretches where only other people speak, scored against the owner's saved voice; other voices can remain and some of the owner's words can be missed. after the filtered words are saved, the journal deletes the recording's original audio file through retention and records the deletion; a deletion that cannot happen right away is retried daily for recordings dated in the last 30 days. recordings processed before it was turned on, and existing backups, are not changed. while it is on it takes precedence over `raw_media`, `retention.empty_audio` and `preserve_all` for the recordings it processes. turning it on is the owner's own decision, in the journal's settings, transcription, with a confirmation each time: an agent must not set it to `true` itself, through the settings API or by editing `config/journal.json`, and should send the owner there.
 
-**Parakeet backend settings** (`transcribe.parakeet`):
-- `model_version` (string) – Parakeet model version: `"v3"`. Default: `"v3"`.
-- `device` (string) – Runtime preference for Parakeet: `"auto"`, `"cpu"`, or `"cuda"`. Default: `"auto"`.
-- `timeout_sec` (number) – Helper/runtime timeout in seconds. Default: `120.0`.
+**parakeet backend settings (`transcribe.parakeet`, mac CoreML only):**
+- `model_version` (string) – CoreML parakeet model version: `"v3"`. default: `"v3"`.
+- `timeout_sec` (number) – CoreML helper timeout in seconds. default: `120.0`.
 
-**Parakeet.cpp backend settings** (`transcribe.parakeet-cpp`):
-- `device` (string) – Runtime preference for the parakeet.cpp server: `"auto"` (use GPU if available, else CPU) or `"cpu"`. Default: `"auto"`.
+**parakeet.cpp backend settings (`transcribe.parakeet-cpp`, linux and windows):**
+- `device` (string) – runtime preference for the parakeet.cpp helper: `"auto"` (use a Vulkan GPU on linux when usable and VRAM headroom allows alongside a bundled local model, else CPU; blocks without falling back to CPU if an explicit `providers.local.vulkan_device_index` is unusable; windows always uses CPU) or `"cpu"`. default: `"auto"`. the per-chunk helper IPC transcription timeout is fixed at `300` seconds.
 
-Voice embeddings (wespeaker-resnet34) use CoreML with CPU fallback on Darwin and CPU-only elsewhere.
+voice embeddings (wespeaker-resnet34) use CoreML with CPU fallback on mac and ios, and CPU-only elsewhere.
 
 CLI flags can override settings: `--backend` selects the backend.
 

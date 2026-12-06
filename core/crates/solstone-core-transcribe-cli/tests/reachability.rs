@@ -3,6 +3,8 @@
 
 //! AC16: prove the standalone native transcribe binary composes its helper seams.
 
+#![cfg(target_os = "linux")]
+
 use std::fs;
 use std::io::{BufRead, BufReader};
 use std::path::{Path, PathBuf};
@@ -11,7 +13,7 @@ use std::sync::mpsc;
 use std::thread;
 
 use serde_json::Value;
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 use solstone_core_parakeet_wire::{
     DEFAULT_MAX_AUDIO_SECONDS, DEFAULT_MAX_OUTPUT_BYTES, DEFAULT_MAX_REQUEST_BODY_BYTES, Frame,
     HealthResponse, HealthStatus, MessageKind, NormalizedTranscript, NormalizedWord, SAMPLE_RATE,

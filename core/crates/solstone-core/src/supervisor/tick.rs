@@ -866,10 +866,6 @@ pub(crate) fn reconcile_providers(state: &mut SupervisorState) {
     for effect in state.local.store.take_ready_side_effects() {
         submit_local_ready_side_effect(&state.queue, effect);
     }
-    #[cfg(windows)]
-    if !synchronize_parakeet_sense_credentials(state) {
-        return;
-    }
     if let Some(in_flight) = state.parakeet.state.truth.as_mut()
         && in_flight.result.is_none()
         && let Some(result) = state.parakeet.shared.take_truth_result(&in_flight.fence)
@@ -963,19 +959,6 @@ fn local_ready_task(effect: LocalReadySideEffect) -> (Vec<String>, String) {
             format!("brain-refresh:local-ready:{expected_fingerprint_sha256}"),
         ),
     }
-}
-
-/// A Windows Parakeet launch rotates its in-memory loopback credential. Sense
-/// can spawn native transcription children, so replace its process tree before
-/// reconciling a ready provider result. Queued analysis resolves the same private
-/// capability at each installation-bound spawn through its bound runtime.
-/// The port/runtime record never becomes readable as a credential source.
-#[cfg(windows)]
-fn synchronize_parakeet_sense_credentials(_state: &mut SupervisorState) -> bool {
-    // Parakeet now speaks over an owner-SID authenticated Callosum named pipe
-    // with zero loopback HTTP credentials, so Sense never restarts when Parakeet
-    // cycles. Legacy credential rotation helpers remain dormant until cleanup.
-    true
 }
 
 async fn drain_inbound(state: &mut SupervisorState) -> Option<SupervisorStopReason> {

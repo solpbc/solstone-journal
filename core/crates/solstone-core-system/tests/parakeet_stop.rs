@@ -89,7 +89,7 @@ fn stop_state(managed: ManagedProcess) -> ProviderRuntimeState {
     state
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 #[test]
 fn stopping_the_same_managed_process_twice_is_idempotent() {
     let shared = Arc::new(ParakeetRuntimeShared::default());
@@ -116,7 +116,7 @@ fn stopping_the_same_managed_process_twice_is_idempotent() {
     assert_eq!(second.managed, None);
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 #[test]
 fn dispatch_stop_reports_cleanup_failed_for_a_term_resistant_child() {
     let shared = Arc::new(ParakeetRuntimeShared::default());

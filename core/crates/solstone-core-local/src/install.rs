@@ -1728,54 +1728,9 @@ fn local_thinking_present_for_key(journal: &Path, key: &str) -> bool {
         && readiness["artifacts"]["model_installed"] == true
 }
 
-pub fn inspect_parakeet_manifests(journal: &Path, artifact_key: &str) -> (Value, Value, Value) {
+pub fn inspect_parakeet_manifests(journal: &Path, artifact_key: &str) -> Value {
     let paths = pins::parakeet_paths(journal, artifact_key);
-
-    let cpu_proof = inspect_server_manifest(&paths, "binary_path_cpu", artifact_key, "cpu");
-    let vulkan_proof =
-        inspect_server_manifest(&paths, "binary_path_vulkan", artifact_key, "vulkan");
-    let model_proof = inspect_model_manifest(&paths);
-
-    (cpu_proof, vulkan_proof, model_proof)
-}
-
-pub fn inspect_server_manifest(
-    paths: &Value,
-    binary_path_key: &str,
-    artifact_key: &str,
-    backend: &str,
-) -> Value {
-    let Some(binary_path_str) = paths.get(binary_path_key).and_then(Value::as_str) else {
-        return serde_json::json!({
-            "status": "missing-or-mismatched",
-            "reason_code": "manifest_missing",
-            "cache_hit": false
-        });
-    };
-    let binary_path = Path::new(binary_path_str);
-    let Some(manifest_dir) = binary_path.parent() else {
-        return serde_json::json!({
-            "status": "missing-or-mismatched",
-            "reason_code": "manifest_missing",
-            "cache_hit": false
-        });
-    };
-    let Some(identity) = pins::parakeet_backend_identity(artifact_key, backend) else {
-        return serde_json::json!({
-            "status": "missing-or-mismatched",
-            "reason_code": "manifest_missing",
-            "cache_hit": false
-        });
-    };
-    let Some((_, _, _, binary_name)) = pins::parakeet_backend_pin(artifact_key, backend) else {
-        return serde_json::json!({
-            "status": "missing-or-mismatched",
-            "reason_code": "manifest_missing",
-            "cache_hit": false
-        });
-    };
-    let manifest_path = manifest::artifact_manifest_path(manifest_dir);
-    manifest::inspect_manifest_required(&manifest_path, &identity, &[binary_name])
+    inspect_model_manifest(&paths)
 }
 
 pub fn inspect_model_manifest(paths: &Value) -> Value {
@@ -1807,7 +1762,7 @@ pub fn parakeet_manifests_ready(journal: &Path, os: &str, arch: &str) -> bool {
     let Ok(artifact_key) = pins::parakeet_artifact_key(os, arch) else {
         return false;
     };
-    let (_cpu, _vulkan, model) = inspect_parakeet_manifests(journal, &artifact_key);
+    let model = inspect_parakeet_manifests(journal, &artifact_key);
     model.get("status").and_then(Value::as_str) == Some("ready")
 }
 
@@ -2345,10 +2300,10 @@ pub fn commit_staged_local_runtime(
     Ok(())
 }
 
-/// Mirrors `run_local_install`'s download-extract-chmod-manifest-publish
-/// shape, but for both parakeet-server backends (cpu, vulkan) plus the
-/// model -- `install_parakeet` (Python) installs both backends
-/// unconditionally rather than picking one, so this does too.
+/// Installs and manifest-verifies the runtime-downloaded Parakeet GGUF model
+/// on Linux. The helper executable and `libparakeet.so` shared libraries ship
+/// inside the package; existing `cache/providers/parakeet/bin/` contents are
+/// left untouched for downgrade rollback.
 fn run_parakeet_install(
     journal: &Path,
     status_value: &mut status::InstallStatus,

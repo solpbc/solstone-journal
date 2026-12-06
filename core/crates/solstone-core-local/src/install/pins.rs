@@ -789,43 +789,6 @@ pub fn required_members_for(
         _ => None,
     }
 }
-// Parakeet pins mirror LLAMA_SERVER_PINS's (artifact_key, release_tag,
-// filename, sha256, binary_name) shape, split by backend the same way
-// LLAMA_SERVER_PINS (vulkan) and CUDA_ARTIFACTS (cuda) are split -- one
-// array per backend, keyed by arch -- rather than adding a backend column
-// to a single array.
-pub const PARAKEET_VULKAN_PINS: &[(&str, &str, &str, &str, &str)] = &[
-    (
-        "x86_64-unknown-linux-gnu",
-        "v0.6.1",
-        "parakeet-v0.6.1-bin-linux-vulkan-x64.tar.gz",
-        "881fd99d531a4dcfc26119a4969aec61b8390ba84e9d641716411d4c1db2de3a",
-        "parakeet-server",
-    ),
-    (
-        "aarch64-unknown-linux-gnu",
-        "v0.6.1",
-        "parakeet-v0.6.1-bin-linux-vulkan-arm64.tar.gz",
-        "96bc0a9ac524ea875f7260fbaed65632d55cd249e251d0f8a69d9df13dc30c9c",
-        "parakeet-server",
-    ),
-];
-pub const PARAKEET_CPU_PINS: &[(&str, &str, &str, &str, &str)] = &[
-    (
-        "x86_64-unknown-linux-gnu",
-        "v0.6.1",
-        "parakeet-v0.6.1-bin-linux-cpu-x64.tar.gz",
-        "cce60d122ab72e1068cd0d164e54a21655a0b83f1b9c21befc20124f5a972c10",
-        "parakeet-server",
-    ),
-    (
-        "aarch64-unknown-linux-gnu",
-        "v0.6.1",
-        "parakeet-v0.6.1-bin-linux-cpu-arm64.tar.gz",
-        "85b6dafce8a984d0971d94865da5e2e50e111604fb6e7030f5b599dc2616c8db",
-        "parakeet-server",
-    ),
-];
 /// One model, shared by every arch/backend: (repo, filename, revision, sha256, size_bytes).
 pub const PARAKEET_MODEL: (&str, &str, &str, &str, u64) = (
     "mudler/parakeet-cpp-gguf",
@@ -1042,32 +1005,6 @@ pub fn mlx_model_directory(journal: &Path) -> PathBuf {
     mlx_model_generation().directory(&cache_root(journal).join("models"))
 }
 
-pub fn parakeet_vulkan_pin(
-    key: &str,
-) -> Option<(&'static str, &'static str, &'static str, &'static str)> {
-    PARAKEET_VULKAN_PINS
-        .iter()
-        .find(|pin| pin.0 == key)
-        .map(|pin| (pin.1, pin.2, pin.3, pin.4))
-}
-pub fn parakeet_cpu_pin(
-    key: &str,
-) -> Option<(&'static str, &'static str, &'static str, &'static str)> {
-    PARAKEET_CPU_PINS
-        .iter()
-        .find(|pin| pin.0 == key)
-        .map(|pin| (pin.1, pin.2, pin.3, pin.4))
-}
-pub fn parakeet_backend_pin(
-    key: &str,
-    backend: &str,
-) -> Option<(&'static str, &'static str, &'static str, &'static str)> {
-    match backend {
-        "vulkan" => parakeet_vulkan_pin(key),
-        "cpu" => parakeet_cpu_pin(key),
-        _ => None,
-    }
-}
 /// The RECORDED identity of the parakeet model, which is not the same thing as
 /// what gets FETCHED.
 ///
@@ -1084,12 +1021,6 @@ pub fn parakeet_backend_pin(
 pub fn parakeet_model_identity() -> Value {
     let (repo, filename, revision, sha256, _size_bytes) = PARAKEET_MODEL;
     json!({"unit":"parakeet-model","repo":repo,"filename":filename,"revision":revision,"sha256":sha256})
-}
-pub fn parakeet_backend_identity(key: &str, backend: &str) -> Option<Value> {
-    let (release_tag, filename, sha256, binary_name) = parakeet_backend_pin(key, backend)?;
-    Some(
-        json!({"unit":"parakeet-server","artifact_key":key,"backend":backend,"release_tag":release_tag,"filename":filename,"sha256":sha256,"binary_name":binary_name}),
-    )
 }
 
 #[cfg(test)]
@@ -1427,9 +1358,9 @@ pub fn parse_parakeet_probe_error_stdout(stdout: &str) -> Option<(String, String
     Some((error_code, detail))
 }
 
-/// Mirrors `paths()`, keyed the way Parakeet's own cache tree is laid out
-/// (`journal/cache/providers/parakeet/bin/<key>/<backend>/<release_tag>/parakeet-server`,
-/// `.../models/<repo>/<revision>/<filename>`), not Local's.
+/// Mirrors `paths()`, keyed for Parakeet's runtime-downloaded model cache
+/// (`journal/cache/providers/parakeet/models/<repo>/<revision>/<filename>`).
+/// The helper executable and `libparakeet` shared libraries are bundled in the package.
 pub fn parakeet_paths(journal: &Path, key: &str) -> Value {
     let root = parakeet_cache_root(journal);
     let (repo, filename, revision, ..) = PARAKEET_MODEL;
@@ -1441,19 +1372,11 @@ pub fn parakeet_paths(journal: &Path, key: &str) -> Value {
     json!({
         "artifact_key": key,
         "cache_root": root,
-        "binary_path_vulkan": parakeet_vulkan_pin(key).map(|(release_tag, _, _, binary_name)| {
-            root.join("bin").join(key).join("vulkan").join(release_tag).join(binary_name)
-        }),
-        "binary_path_cpu": parakeet_cpu_pin(key).map(|(release_tag, _, _, binary_name)| {
-            root.join("bin").join(key).join("cpu").join(release_tag).join(binary_name)
-        }),
         "model_path": model_path,
     })
 }
 pub fn parakeet_pins_json() -> Value {
     json!({
-        "parakeet_vulkan_pins": PARAKEET_VULKAN_PINS.iter().map(|p| json!({"artifact_key":p.0,"release_tag":p.1,"filename":p.2,"sha256":p.3,"binary_name":p.4})).collect::<Vec<_>>(),
-        "parakeet_cpu_pins": PARAKEET_CPU_PINS.iter().map(|p| json!({"artifact_key":p.0,"release_tag":p.1,"filename":p.2,"sha256":p.3,"binary_name":p.4})).collect::<Vec<_>>(),
         "parakeet_model": parakeet_model_identity(),
     })
 }

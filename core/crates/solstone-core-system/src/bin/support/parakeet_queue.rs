@@ -24,14 +24,13 @@ pub fn probe(mut args: impl Iterator<Item = String>) {
     let tag = args.next().expect("proof tag");
     let expected = args.next().expect("capability expectation");
     assert_eq!(std::env::var("KEEP_QUEUE_ENV").as_deref(), Ok("preserved"));
-    for key in ["TOKEN", "NONCE", "PORT"] {
-        assert!(
-            std::env::var(format!("SOLSTONE_PARAKEET_AUTH_{key}"))
-                .unwrap_or_default()
-                .is_empty(),
-            "legacy per-launch auth env vars must never be injected under private-pipe IPC"
-        );
-    }
+    assert!(
+        !std::env::vars_os().any(|(key, _)| key
+            .to_string_lossy()
+            .to_ascii_uppercase()
+            .contains("PARAKEET_AUTH")),
+        "legacy per-launch auth env vars must never be injected under private-pipe IPC"
+    );
     assert!(
         !root.join("health/parakeet-cpp.port").exists(),
         "private-pipe IPC must not publish a loopback port file"
@@ -108,6 +107,198 @@ fn submit(
     );
 }
 
+fn bind_fixture_installation(prefix: &Path, journal: &Path) {
+    let share = prefix.join("share");
+    for rel in [
+        "solstone/talent/journal/contract/bundle.json",
+        "solstone/think/contract/layout.json",
+        "solstone/think/templates/segment_preamble.md",
+    ] {
+        let path = share.join(rel);
+        std::fs::create_dir_all(path.parent().expect("anchor parent"))
+            .expect("create anchor parent");
+        if !path.exists() {
+            std::fs::write(&path, b"{}\n").expect("write layout anchor");
+        }
+    }
+    let owner = solstone_core_installation_identity::owner_base().expect("owner base");
+    let root_token =
+        solstone_core_installation_identity::root_token_from_path(&share).expect("root token");
+    let journal_token = solstone_core_installation_identity::journal_token_from_path(journal)
+        .expect("journal token");
+    let _admission = solstone_core_installation_identity::admit_setup(
+        solstone_core_installation_identity::SetupAdmissionRequest {
+            owner,
+            root_token,
+            journal_token,
+            journal_is_explicit: true,
+            accept_prepared_retarget: false,
+            legacy_manifest: solstone_core_installation_identity::LegacyManifestEvidence::Absent,
+            artifacts: solstone_core_installation_identity::ArtifactBindingEvidence::Fresh,
+        },
+    )
+    .expect("admit fixture installation binding");
+}
+
+pub fn run_e2e(mut args: impl Iterator<Item = String>) {
+    use std::sync::atomic::{AtomicU64, Ordering};
+
+    struct TestClock {
+        millis: AtomicU64,
+    }
+    impl RuntimeClock for TestClock {
+        fn now_utc_rfc3339(&self) -> String {
+            "2026-08-09T12:00:00+00:00".into()
+        }
+        fn monotonic_seconds(&self) -> f64 {
+            self.millis.load(Ordering::Relaxed) as f64 / 1_000.0
+        }
+        fn sleep(&self, duration: Duration) {
+            self.millis.fetch_add(
+                u64::try_from(duration.as_millis()).unwrap_or(1).max(1),
+                Ordering::Relaxed,
+            );
+            std::thread::yield_now();
+        }
+    }
+
+    let journal = PathBuf::from(args.next().expect("e2e journal"));
+    let package = PathBuf::from(args.next().expect("e2e package"));
+    let binary_path = package.join("bin/solstone-core-parakeet-serve.exe");
+    let model_path = package.join("models/model.bin");
+    std::fs::create_dir_all(model_path.parent().expect("models dir")).expect("models dir");
+    std::fs::write(&model_path, "test-ready").expect("write fixture model marker");
+    let port_path = journal.join("health/parakeet-cpp.port");
+    std::fs::create_dir_all(port_path.parent().expect("health dir")).expect("health dir");
+    std::fs::write(&port_path, "5015").expect("seed stale port file");
+    bind_fixture_installation(&package, &journal);
+
+    let shared = Arc::new(ParakeetRuntimeShared::default());
+    let clock: Arc<dyn RuntimeClock> = Arc::new(TestClock {
+        millis: AtomicU64::new(0),
+    });
+    let mut truth = NoopWorkers;
+    let mut lifecycle = ParakeetLifecycleSeam::with_timeouts(
+        shared.clone(),
+        clock.clone(),
+        Duration::from_secs(10),
+        Duration::from_millis(10),
+        Duration::from_secs(5),
+    )
+    .with_journal(&journal);
+    let mut probe = ParakeetProbeSeam::new(shared.clone(), journal.clone());
+    let mut store = FileRuntimeStore::new(
+        journal.clone(),
+        ProviderName::Parakeet,
+        shared.clone(),
+        clock,
+    );
+    let mut sink = VecEventSink::default();
+    let coordinator = ProviderRuntimeCoordinator::new();
+    let mut state = ProviderRuntimeState::new(ProviderName::Parakeet);
+    state.desired_fingerprint = Some("desired-a".to_owned());
+    state.has_plan = true;
+    state.latest_phase = RuntimePhase::Starting;
+    state.next_truth_at = 100.0;
+    state.next_probe_at = 100.0;
+    shared.record_launch_request(
+        Some("desired-a".to_owned()),
+        ParakeetLaunchConfig {
+            binary_backend: "cpu".to_owned(),
+            env_updates: BTreeMap::from([
+                ("PARAKEET_ATT_CONTEXT".to_owned(), "128".to_owned()),
+                ("PARAKEET_DEVICE".to_owned(), "cpu".to_owned()),
+                ("PARAKEET_SUBSAMPLING_TILE".to_owned(), "256".to_owned()),
+            ]),
+            gpu_index: None,
+            binary_path,
+            model_path,
+            package_root: Some(package),
+            journal_path: journal.clone(),
+            threads: 4,
+            desired_fingerprint_json: "{}".to_owned(),
+            desired_fingerprint_sha256: "desired-a".to_owned(),
+            placement: ParakeetPlacement::Cpu,
+        },
+    );
+    let mut processes = vec![];
+    let now = ProviderRuntimeNow {
+        monotonic_seconds: 0.0,
+    };
+    let pump_once = |state: &mut ProviderRuntimeState,
+                     processes: &mut Vec<ManagedProcess>,
+                     context: &mut ReconcileContext<'_>| {
+        if let Some(in_flight) = state.start.as_mut()
+            && in_flight.result.is_none()
+        {
+            in_flight.result = Some(shared.wait_for_launch_result(&in_flight.fence));
+        }
+        if let Some(in_flight) = state.stop_cleanup.as_mut()
+            && in_flight.result.is_none()
+        {
+            in_flight.result = Some(shared.wait_for_stop_cleanup_result(&in_flight.fence));
+        }
+        if let Some(in_flight) = state.probe.as_mut()
+            && in_flight.result.is_none()
+        {
+            in_flight.result = Some(shared.wait_for_probe_result(&in_flight.fence));
+        }
+        coordinator.reconcile(now, state, processes, context);
+    };
+    for _ in 0..6 {
+        let mut context = ReconcileContext {
+            truth: &mut truth,
+            lifecycle: &mut lifecycle,
+            probe: &mut probe,
+            store: &mut store,
+            sink: &mut sink,
+            gate: None,
+        };
+        pump_once(&mut state, &mut processes, &mut context);
+        if state.latest_phase == RuntimePhase::Ready {
+            break;
+        }
+    }
+    assert_eq!(state.latest_phase, RuntimePhase::Ready);
+    assert_eq!(processes.len(), 1);
+    let health: serde_json::Value = serde_json::from_slice(
+        &std::fs::read(journal.join("health/providers/runtime/parakeet.json")).unwrap(),
+    )
+    .unwrap();
+    assert_eq!(health["phase"], "ready");
+    assert_eq!(health["provider"], "parakeet");
+    assert!(!port_path.exists());
+    assert_eq!(health["process"]["port"].as_u64(), Some(0));
+    assert_eq!(health["process"]["name"], "solstone-core-parakeet-serve");
+    assert!(probe_parakeet_cpp_server(&journal, Duration::from_secs(2)).is_ok());
+    state.pending_stop_request = Some(ProviderStopCleanupRequest {
+        managed: processes[0].clone(),
+        reason_code: ReasonCode::known("intent-removed"),
+        target_phase: RuntimePhase::Stopped,
+        target_reason_code: Some(ReasonCode::known("cleanup-succeeded")),
+        admission_exclusive: false,
+        orphaned_start_outcome: false,
+    });
+    for _ in 0..4 {
+        let mut context = ReconcileContext {
+            truth: &mut truth,
+            lifecycle: &mut lifecycle,
+            probe: &mut probe,
+            store: &mut store,
+            sink: &mut sink,
+            gate: None,
+        };
+        pump_once(&mut state, &mut processes, &mut context);
+        if state.latest_phase == RuntimePhase::Stopped {
+            break;
+        }
+    }
+    assert_eq!(state.latest_phase, RuntimePhase::Stopped);
+    assert!(processes.is_empty());
+    assert!(!port_path.exists());
+    println!("PARAKEET_E2E_WINDOWS_PROOF=pass");
+}
+
 pub fn run(mut args: impl Iterator<Item = String>) {
     let root = PathBuf::from(args.next().expect("proof root"));
     let real_package = args.next().map(PathBuf::from);
@@ -138,19 +329,15 @@ pub fn run(mut args: impl Iterator<Item = String>) {
         ready: false,
         before_deadline_commit: None,
         task_binary: Some(bin.join("solstone.exe")),
-        child_environment: BTreeMap::from([
-            (
-                OsString::from("Solstone_Parakeet_Auth_Token"),
-                "stale-token".into(),
-            ),
-            ("solstone_parakeet_auth_nonce".into(), "stale-nonce".into()),
-            ("SOLSTONE_PARAKEET_AUTH_PORT".into(), "1".into()),
-            ("KEEP_QUEUE_ENV".into(), "preserved".into()),
-        ]),
+        child_environment: BTreeMap::from([(OsString::from("KEEP_QUEUE_ENV"), "preserved".into())]),
     };
-    let queue = TaskQueue::with_parakeet_runtime(options(), Arc::clone(&shared));
+    let queue = TaskQueue::new(options());
     let unbound = TaskQueue::new(options());
+    let is_fixture_package = real_package.is_none();
     let package = real_package.unwrap_or_else(|| root.to_path_buf());
+    if is_fixture_package {
+        bind_fixture_installation(&package, &root);
+    }
     let (binary, model) = if wav.is_some() {
         (
             package.join("bin/solstone-core-parakeet-serve.exe"),
@@ -222,10 +409,6 @@ pub fn run(mut args: impl Iterator<Item = String>) {
             .wait_for_launch_result(&fence)
             .managed
             .expect("ready native provider");
-        assert!(
-            shared.sense_child_environment().is_none(),
-            "private-pipe IPC must not rotate Sense credentials"
-        );
         queue.set_ready();
         submit(
             &queue,

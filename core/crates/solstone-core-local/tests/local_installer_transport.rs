@@ -17,9 +17,7 @@ use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use socket2::{Domain, Protocol, Socket, Type};
 use solstone_core_artifact_download::{ArchiveError, download_runtime_fetch, ensure_verified_url};
-use solstone_core_assets::{
-    Artifact, Backend, Platform, catalog, resolve, runtime_fetch_handle_fixture,
-};
+use solstone_core_assets::{Artifact, Platform, catalog, resolve, runtime_fetch_handle_fixture};
 use solstone_core_journal_config::{
     JournalConfigRead,
     parakeet_coreml::{
@@ -247,11 +245,6 @@ fn flipped_origin_artifacts() -> Vec<&'static Artifact> {
         ("llama-server-vulkan", Some(Platform::LinuxX64), None),
         ("llama-server-cuda", Some(Platform::LinuxX64), None),
         ("local-model", None, None),
-        (
-            "parakeet-server",
-            Some(Platform::LinuxX64),
-            Some(Backend::Cpu),
-        ),
         ("parakeet-model", None, None),
     ]
     .into_iter()

@@ -11,13 +11,19 @@
 //! directly and uses `NoopWorkers` so it can prove lifecycle, probe, and the
 //! durable store reach `Ready` without driving a truth dispatch.
 
+#[cfg(target_os = "linux")]
 use std::collections::BTreeMap;
 use std::path::PathBuf;
+#[cfg(target_os = "linux")]
 use std::sync::Arc;
+#[cfg(target_os = "linux")]
 use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(target_os = "linux")]
 use std::thread;
+#[cfg(target_os = "linux")]
 use std::time::Duration;
 
+#[cfg(target_os = "linux")]
 use solstone_core_system::provider_runtime::{
     FileRuntimeStore, NoopWorkers, ParakeetLaunchConfig, ParakeetLifecycleSeam, ParakeetPlacement,
     ParakeetProbeSeam, ParakeetRuntimeShared, ProviderName, ProviderRuntimeCoordinator,
@@ -25,9 +31,11 @@ use solstone_core_system::provider_runtime::{
     ReconcileContext, RuntimeClock, RuntimePhase, VecEventSink,
 };
 
+#[cfg(target_os = "linux")]
 struct TestClock {
     millis: AtomicU64,
 }
+#[cfg(target_os = "linux")]
 impl RuntimeClock for TestClock {
     fn now_utc_rfc3339(&self) -> String {
         "2026-08-09T12:00:00+00:00".into()
@@ -51,35 +59,7 @@ fn journal() -> PathBuf {
     root
 }
 
-/// The production Windows path requires an executable and model under the
-/// signed package root. This fixture creates the same containment shape and
-/// only returns 200 after the native provider sends its launch capability.
-#[cfg(windows)]
-fn fixture_launch_paths(
-    journal: &std::path::Path,
-) -> (PathBuf, PathBuf, Option<PathBuf>, BTreeMap<String, String>) {
-    let package = journal.join("signed-fixture-package");
-    let bin = package.join("bin");
-    let models = package.join("models");
-    std::fs::create_dir_all(&bin).expect("fixture package bin");
-    std::fs::create_dir_all(&models).expect("fixture package models");
-    let binary = bin.join("solstone-core-parakeet-serve.exe");
-    std::fs::copy(crate::fixture_binary::path(), &binary).expect("copy fixture into package bin");
-    let model = models.join("model.bin");
-    std::fs::write(&model, "test-ready").expect("write fixture model marker");
-    (
-        binary,
-        model,
-        Some(package),
-        BTreeMap::from([
-            ("PARAKEET_ATT_CONTEXT".to_owned(), "128".to_owned()),
-            ("PARAKEET_DEVICE".to_owned(), "cpu".to_owned()),
-            ("PARAKEET_SUBSAMPLING_TILE".to_owned(), "256".to_owned()),
-        ]),
-    )
-}
-
-#[cfg(not(windows))]
+#[cfg(target_os = "linux")]
 fn fixture_launch_paths(
     _: &std::path::Path,
 ) -> (PathBuf, PathBuf, Option<PathBuf>, BTreeMap<String, String>) {
@@ -91,6 +71,7 @@ fn fixture_launch_paths(
     )
 }
 
+#[cfg(target_os = "linux")]
 fn pump(
     coordinator: &ProviderRuntimeCoordinator,
     now: ProviderRuntimeNow,
@@ -117,6 +98,35 @@ fn pump(
     coordinator.reconcile(now, state, processes, context);
 }
 
+#[cfg(windows)]
+#[test]
+fn parakeet_launches_through_the_real_lifecycle_seam_and_reaches_ready() {
+    let journal = journal();
+    let package = journal.join("signed-fixture-package");
+    let bin = package.join("bin");
+    std::fs::create_dir_all(&bin).expect("fixture package bin");
+    for name in ["e2e-driver.exe", "solstone-core-parakeet-serve.exe"] {
+        std::fs::copy(crate::fixture_binary::path(), bin.join(name))
+            .expect("copy fixture into package bin");
+    }
+    let output = std::process::Command::new(bin.join("e2e-driver.exe"))
+        .args([
+            "parakeet-e2e-driver",
+            journal.to_str().expect("journal path"),
+            package.to_str().expect("package path"),
+        ])
+        .output()
+        .expect("run windows parakeet e2e driver");
+    assert!(
+        output.status.success(),
+        "windows parakeet e2e driver failed: {}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert!(String::from_utf8_lossy(&output.stdout).contains("PARAKEET_E2E_WINDOWS_PROOF=pass"));
+    let _ = std::fs::remove_dir_all(journal);
+}
+
+#[cfg(target_os = "linux")]
 #[test]
 fn parakeet_launches_through_the_real_lifecycle_seam_and_reaches_ready() {
     let journal = journal();
@@ -281,9 +291,6 @@ fn queued_analysis_authenticates_after_provider_readiness_and_rotation_without_l
             "parakeet-queue-driver",
             root.to_str().expect("fixture root"),
         ])
-        .env("solstone_parakeet_auth_token", "ambient-token")
-        .env("Solstone_Parakeet_Auth_Nonce", "ambient-nonce")
-        .env("SOLSTONE_PARAKEET_AUTH_PORT", "1")
         .output()
         .expect("native queue proof");
     assert!(

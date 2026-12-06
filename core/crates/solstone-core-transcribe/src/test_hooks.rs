@@ -13,8 +13,7 @@ use crate::backend::confidential::{hosted_transcribe_transport_error, send_multi
 #[cfg(unix)]
 use crate::backend::parakeet_coreml::{get_model_info_with_helper, transcribe_with_helper};
 use crate::backend::parakeet_cpp::{
-    HealthState, ParakeetConnection, ParakeetServer, connect, connect_ipc, probe_health,
-    transcribe_pcm_transport_with_connection, transcribe_transport_with_timeout,
+    ParakeetConnection, connect_ipc, transcribe_pcm_transport_with_connection,
 };
 use crate::speakers::{SpeakersAnalyzeBudget, invoke_speakers_analyze_helper};
 
@@ -54,34 +53,9 @@ pub fn confidential_multipart_exchange(
 }
 
 #[doc(hidden)]
-pub enum ParakeetHealth {
-    Ready,
-    NotReady,
-}
-
-#[doc(hidden)]
-pub fn parakeet_probe_health(base_url: &str, timeout: Duration) -> ParakeetHealth {
-    match probe_health(base_url, timeout) {
-        HealthState::Ready => ParakeetHealth::Ready,
-        HealthState::NotReady => ParakeetHealth::NotReady,
-    }
-}
-
-#[doc(hidden)]
 pub enum ParakeetConnect {
     Ready,
     Deferred { reason: String },
-}
-
-#[doc(hidden)]
-pub fn parakeet_connect(journal_path: &Path) -> ParakeetConnect {
-    match connect(journal_path) {
-        Ok(_) => ParakeetConnect::Ready,
-        Err(TranscribeError::ParakeetCppDeferred { reason, .. }) => {
-            ParakeetConnect::Deferred { reason }
-        }
-        Err(error) => panic!("unexpected parakeet connect outcome: {error}"),
-    }
 }
 
 #[doc(hidden)]
@@ -168,37 +142,6 @@ impl ParakeetIpcSession {
 impl Default for ParakeetIpcSession {
     fn default() -> Self {
         Self::new()
-    }
-}
-
-#[doc(hidden)]
-pub fn parakeet_transcribe(base_url: &str, wav: &[u8], timeout: Duration) -> ParakeetTranscribe {
-    let server = ParakeetServer {
-        port: 0,
-        base_url: base_url.to_owned(),
-        auth_headers: None,
-    };
-    match transcribe_transport_with_timeout(&server, wav, timeout) {
-        Ok(response) => ParakeetTranscribe::Ok {
-            words: response
-                .words
-                .into_iter()
-                .map(|word| ParakeetWord {
-                    word: word.word,
-                    start: word.start,
-                    end: word.end,
-                    probability: word.probability,
-                })
-                .collect(),
-            text: response.text,
-        },
-        Err(TranscribeError::ParakeetCppDeferred { reason, .. }) => {
-            ParakeetTranscribe::Deferred { reason }
-        }
-        Err(TranscribeError::ParakeetCppFailure { reason, .. }) => {
-            ParakeetTranscribe::Failed { reason }
-        }
-        Err(error) => panic!("unexpected parakeet transcribe outcome: {error}"),
     }
 }
 

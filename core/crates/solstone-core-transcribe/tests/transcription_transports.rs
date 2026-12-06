@@ -11,6 +11,7 @@ use std::net::{Ipv4Addr, SocketAddr, TcpListener, TcpStream};
 use std::os::unix::fs::PermissionsExt;
 use std::path::Path;
 use std::sync::mpsc;
+#[cfg(target_os = "linux")]
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
@@ -18,76 +19,22 @@ use std::time::{Duration, Instant};
 use socket2::{Domain, Protocol, Socket, Type};
 use solstone_core_spp_ratls::{AttestedIo, Trailing};
 use solstone_core_transcribe::test_hooks::{
-    ConfidentialMultipart, CoremlModelInfo, CoremlTranscribe, ParakeetConnect, ParakeetHealth,
-    ParakeetIpcSession, ParakeetTranscribe, SpeakerInvoke, confidential_multipart_exchange,
-    coreml_get_model_info, coreml_transcribe_with_helper, invoke_speakers_program,
-    parakeet_connect, parakeet_connect_ipc, parakeet_probe_health, parakeet_transcribe,
-    recorded_convey_is_up,
+    ConfidentialMultipart, CoremlModelInfo, CoremlTranscribe, SpeakerInvoke,
+    confidential_multipart_exchange, coreml_get_model_info, coreml_transcribe_with_helper,
+    invoke_speakers_program, recorded_convey_is_up,
+};
+#[cfg(target_os = "linux")]
+use solstone_core_transcribe::test_hooks::{
+    ParakeetConnect, ParakeetIpcSession, ParakeetTranscribe, parakeet_connect_ipc,
 };
 
 const VALID: &str =
     r#"{"words":[{"word":"hello","start":0.0,"end":1.0,"conf":0.9}],"text":"hello"}"#;
 const IO_TIMEOUT: Duration = Duration::from_secs(2);
 
-enum Reply {
-    Http { status: u16, body: &'static str },
-    Close,
-    Sleep(Duration),
-}
-
 #[derive(Debug)]
 struct CapturedRequest {
-    method: String,
     path: String,
-    body: String,
-}
-
-struct StubServer {
-    base_url: String,
-    requests: Arc<Mutex<Vec<CapturedRequest>>>,
-    handle: thread::JoinHandle<()>,
-}
-
-impl StubServer {
-    fn start(replies: Vec<Reply>) -> Self {
-        let (ready_tx, ready_rx) = mpsc::sync_channel(1);
-        let requests = Arc::new(Mutex::new(Vec::new()));
-        let recorded = Arc::clone(&requests);
-        let handle = thread::spawn(move || {
-            let listener = TcpListener::bind("127.0.0.1:0").unwrap();
-            let address = listener.local_addr().unwrap();
-            ready_tx.send(address).unwrap();
-            for reply in replies {
-                let stream = accept_with_deadline(&listener);
-                let request = read_parakeet_request(stream.try_clone().unwrap());
-                recorded.lock().unwrap().push(request);
-                match reply {
-                    Reply::Http { status, body } => {
-                        let mut stream = stream;
-                        write_response(&mut stream, status, body);
-                    }
-                    Reply::Close => drop(stream),
-                    Reply::Sleep(duration) => thread::sleep(duration),
-                }
-            }
-        });
-        let address = ready_rx
-            .recv_timeout(IO_TIMEOUT)
-            .expect("stub listener becomes ready before the deadline");
-        Self {
-            base_url: format!("http://{address}"),
-            requests,
-            handle,
-        }
-    }
-
-    fn finish(self) -> Vec<CapturedRequest> {
-        let Self {
-            requests, handle, ..
-        } = self;
-        handle.join().unwrap();
-        Arc::try_unwrap(requests).unwrap().into_inner().unwrap()
-    }
 }
 
 fn accept_with_deadline(listener: &TcpListener) -> TcpStream {
@@ -178,10 +125,9 @@ fn read_parakeet_request(mut stream: TcpStream) -> CapturedRequest {
     }
     let request_line = headers.lines().next().unwrap();
     let mut request_line = request_line.split_whitespace();
+    let _ = request_line.next().unwrap();
     CapturedRequest {
-        method: request_line.next().unwrap().to_owned(),
         path: request_line.next().unwrap().to_owned(),
-        body: String::from_utf8_lossy(&bytes[header_end..]).into_owned(),
     }
 }
 
@@ -200,10 +146,6 @@ fn write_port(journal_path: &Path, name: &str, port: u16) {
     fs::write(health.join(name), port.to_string()).unwrap();
 }
 
-fn stub_port(base_url: &str) -> u16 {
-    base_url.rsplit(':').next().unwrap().parse().unwrap()
-}
-
 fn reserve_unlistening_loopback() -> (Socket, u16) {
     let socket = Socket::new(Domain::IPV4, Type::STREAM, Some(Protocol::TCP)).unwrap();
     socket
@@ -216,13 +158,6 @@ fn reserve_unlistening_loopback() -> (Socket, u16) {
         .expect("ipv4 socket")
         .port();
     (socket, port)
-}
-
-fn closed_loopback_port() -> u16 {
-    let listener = TcpListener::bind("127.0.0.1:0").expect("bind loopback port");
-    let port = listener.local_addr().expect("listener address").port();
-    drop(listener);
-    port
 }
 
 struct InterruptWriteStream {
@@ -508,196 +443,6 @@ fn recorded_convey_is_down_when_port_is_bound_but_not_listening() {
     let (_reserved, port) = reserve_unlistening_loopback();
     write_port(temporary.path(), "convey.port", port);
     assert!(!recorded_convey_is_up(temporary.path()));
-}
-
-#[test]
-fn health_and_transcription_use_the_expected_wire_paths_and_form_fields() {
-    let temporary = tempfile::tempdir().unwrap();
-    let stub = StubServer::start(vec![
-        Reply::Http {
-            status: 200,
-            body: "{}",
-        },
-        Reply::Http {
-            status: 200,
-            body: r#"{"words":[],"text":""}"#,
-        },
-    ]);
-    write_port(
-        temporary.path(),
-        "parakeet-cpp.port",
-        stub_port(&stub.base_url),
-    );
-
-    assert!(matches!(
-        parakeet_connect(temporary.path()),
-        ParakeetConnect::Ready
-    ));
-    let ParakeetTranscribe::Ok { words, .. } =
-        parakeet_transcribe(&stub.base_url, b"wav", Duration::from_secs(1))
-    else {
-        panic!("expected empty transcription");
-    };
-    assert!(words.is_empty());
-    let requests = stub.finish();
-
-    assert_eq!(requests[0].method, "GET");
-    assert_eq!(requests[0].path, "/health");
-    assert_eq!(requests[1].method, "POST");
-    assert_eq!(requests[1].path, "/v1/audio/transcriptions");
-    assert!(requests[1].body.contains("response_format"));
-    assert!(requests[1].body.contains("verbose_json"));
-    assert!(requests[1].body.contains("timestamp_granularities[]"));
-    assert!(requests[1].body.contains("word"));
-}
-
-#[test]
-fn non_200_health_defers_with_server_not_ready() {
-    let temporary = tempfile::tempdir().unwrap();
-    let stub = StubServer::start(vec![Reply::Http {
-        status: 503,
-        body: "loading",
-    }]);
-    write_port(
-        temporary.path(),
-        "parakeet-cpp.port",
-        stub_port(&stub.base_url),
-    );
-
-    let ParakeetConnect::Deferred { reason } = parakeet_connect(temporary.path()) else {
-        panic!("expected deferred connect");
-    };
-    stub.finish();
-    assert_eq!(reason, "server_not_ready");
-}
-
-#[test]
-fn refused_health_defers_with_server_not_ready() {
-    let temporary = tempfile::tempdir().unwrap();
-    let (_reserved, port) = reserve_unlistening_loopback();
-    write_port(temporary.path(), "parakeet-cpp.port", port);
-
-    let ParakeetConnect::Deferred { reason } = parakeet_connect(temporary.path()) else {
-        panic!("expected deferred connect");
-    };
-    assert_eq!(reason, "server_not_ready");
-}
-
-#[test]
-fn disconnected_transcription_defers_with_server_disconnected() {
-    let stub = StubServer::start(vec![Reply::Close]);
-
-    let ParakeetTranscribe::Deferred { reason } =
-        parakeet_transcribe(&stub.base_url, b"wav", Duration::from_secs(1))
-    else {
-        panic!("expected deferred transcription");
-    };
-    stub.finish();
-    assert_eq!(reason, "server_disconnected");
-}
-
-#[test]
-fn timed_out_transcription_defers_with_read_timeout() {
-    let stub = StubServer::start(vec![Reply::Sleep(Duration::from_millis(150))]);
-
-    let ParakeetTranscribe::Deferred { reason } =
-        parakeet_transcribe(&stub.base_url, b"wav", Duration::from_millis(25))
-    else {
-        panic!("expected deferred transcription");
-    };
-    stub.finish();
-    assert_eq!(reason, "read_timeout");
-}
-
-#[test]
-fn refused_transcription_defers_with_connect_error() {
-    let port = closed_loopback_port();
-    let base_url = format!("http://127.0.0.1:{port}");
-
-    let ParakeetTranscribe::Deferred { reason } =
-        parakeet_transcribe(&base_url, b"wav", Duration::from_millis(50))
-    else {
-        panic!("expected deferred transcription");
-    };
-    assert_eq!(reason, "connect_error");
-}
-
-#[test]
-fn live_http_500_is_a_hard_transcription_error() {
-    let stub = StubServer::start(vec![Reply::Http {
-        status: 500,
-        body: "broken",
-    }]);
-
-    let ParakeetTranscribe::Failed { reason } =
-        parakeet_transcribe(&stub.base_url, b"wav", Duration::from_secs(1))
-    else {
-        panic!("expected hard transcription failure");
-    };
-    stub.finish();
-    assert_eq!(reason, "transcription_http_error");
-}
-
-#[test]
-fn malformed_live_json_is_a_hard_error() {
-    let stub = StubServer::start(vec![Reply::Http {
-        status: 200,
-        body: "not-json",
-    }]);
-
-    let ParakeetTranscribe::Failed { reason } =
-        parakeet_transcribe(&stub.base_url, b"wav", Duration::from_secs(1))
-    else {
-        panic!("expected hard transcription failure");
-    };
-    stub.finish();
-    assert_eq!(reason, "invalid_json");
-}
-
-#[test]
-fn text_without_word_timings_is_a_hard_contract_error() {
-    let stub = StubServer::start(vec![Reply::Http {
-        status: 200,
-        body: r#"{"words":[],"text":"hello"}"#,
-    }]);
-
-    let ParakeetTranscribe::Failed { reason } =
-        parakeet_transcribe(&stub.base_url, b"wav", Duration::from_secs(1))
-    else {
-        panic!("expected hard transcription failure");
-    };
-    stub.finish();
-    assert_eq!(reason, "contract_violation");
-}
-
-#[test]
-fn blank_word_timing_is_a_hard_contract_error() {
-    let stub = StubServer::start(vec![Reply::Http {
-        status: 200,
-        body: r#"{"words":[{"word":"","start":0.0,"end":1.0}],"text":"hello"}"#,
-    }]);
-
-    let ParakeetTranscribe::Failed { reason } =
-        parakeet_transcribe(&stub.base_url, b"wav", Duration::from_secs(1))
-    else {
-        panic!("expected hard transcription failure");
-    };
-    stub.finish();
-    assert_eq!(reason, "contract_violation");
-}
-
-#[test]
-fn health_probe_accepts_only_http_200() {
-    let stub = StubServer::start(vec![Reply::Http {
-        status: 204,
-        body: "",
-    }]);
-
-    assert!(matches!(
-        parakeet_probe_health(&stub.base_url, Duration::from_secs(1)),
-        ParakeetHealth::NotReady
-    ));
-    stub.finish();
 }
 
 fn write_speaker_helper(directory: &Path, body: &str) -> std::path::PathBuf {
@@ -1363,7 +1108,7 @@ fn coreml_large_valid_output_joins_before_deadline() {
     assert!(started.elapsed() < IO_TIMEOUT);
 }
 
-#[cfg(any(target_os = "linux", target_os = "macos"))]
+#[cfg(target_os = "linux")]
 #[test]
 fn parakeet_ipc_reuses_connection_reconnects_once_on_eof_and_drops_on_timeout() {
     use solstone_core_parakeet_wire::{

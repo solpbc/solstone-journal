@@ -440,8 +440,7 @@ Vulkan variants) inside the journal package and hosts the matching archives on
 `updates.solstone.app`. The journal runs its bundled helper
 (`bin/solstone-core-parakeet-serve`), which loads `libparakeet.so`, and
 downloads only the GGUF speech model into the journal provider cache when an
-owner installs parakeet.cpp; legacy `parakeet-server` entries remain listed
-below while they stay in the asset catalog. On windows, the model and sol pbc's
+owner installs parakeet.cpp. On windows, the model and sol pbc's
 own source build of `parakeet.dll` ship inside the signed journal package. They
 are not bundled in this repository.
 
@@ -484,29 +483,18 @@ On windows, packages built from this source place `YaRN-LICENSE.txt` at
 license files (`cpp-httplib` is no longer staged because `parakeet.dll` builds
 with `PARAKEET_BUILD_SERVER=OFF`).
 
-### parakeet.cpp server binary (legacy linux runtime download)
-
-Attribution: parakeet.cpp project (mudler).
-
-Source:
-
-- linux release binaries: https://github.com/mudler/parakeet.cpp/releases/tag/v0.6.1
-- Project: https://github.com/mudler/parakeet.cpp
-
-License notice: MIT.
-
-The MIT license permits sol pbc's redistribution of this server binary.
-
-The linux v0.6.1 archives have notice sidecars beside the downloads:
-
-- [parakeet-v0.6.1-bin-linux-cpu-arm64.tar.gz](https://updates.solstone.app/assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-cpu-arm64.tar.gz) · [full notices](https://updates.solstone.app/assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-cpu-arm64.tar.gz.THIRD_PARTY_NOTICES.md)
-- [parakeet-v0.6.1-bin-linux-cpu-x64.tar.gz](https://updates.solstone.app/assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-cpu-x64.tar.gz) · [full notices](https://updates.solstone.app/assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-cpu-x64.tar.gz.THIRD_PARTY_NOTICES.md)
-- [parakeet-v0.6.1-bin-linux-vulkan-arm64.tar.gz](https://updates.solstone.app/assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-vulkan-arm64.tar.gz) · [full notices](https://updates.solstone.app/assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-vulkan-arm64.tar.gz.THIRD_PARTY_NOTICES.md)
-- [parakeet-v0.6.1-bin-linux-vulkan-x64.tar.gz](https://updates.solstone.app/assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-vulkan-x64.tar.gz) · [full notices](https://updates.solstone.app/assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-vulkan-x64.tar.gz.THIRD_PARTY_NOTICES.md)
+For android and ios, `scripts/mobile_native_build.py` also runs unshipped
+native qualification builds from `parakeet.cpp` commit
+`5c9b0fbbd8e611d88e47d7e1ebae9bca9b447e8f` and `ggml` commit
+`e705c5fed490514458bdd2eaddc43bd098fcce9b` using its mobile patch set under
+`core/distribution/mobile/` with `-DGGML_LLAMAFILE=OFF`, `-DPARAKEET_SHARED=OFF`,
+`-DPARAKEET_BUILD_CLI=ON`, `-DPARAKEET_WITH_CED=ON`, and
+`-DPARAKEET_WITH_VOICEDETECT=ON` (plus `-DPARAKEET_BUILD_SERVER=ON` on android).
+Those mobile qualification artifacts are not shipped in owner releases.
 
 The full text for each component follows.
 
-## parakeet.cpp (linux library, legacy CLI and server; windows library)
+## parakeet.cpp (linux and windows library; unshipped mobile qualification build)
 
 Source: https://github.com/mudler/parakeet.cpp/blob/5c9b0fbbd8e611d88e47d7e1ebae9bca9b447e8f/LICENSE
 
@@ -534,7 +522,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## ggml (linux library, legacy CLI and server; windows library)
+## ggml (linux and windows library; unshipped mobile qualification build)
 
 Source: https://github.com/ggml-org/ggml/blob/e705c5fed490514458bdd2eaddc43bd098fcce9b/LICENSE
 
@@ -562,7 +550,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Mozilla Foundation sgemm.cpp (linux library, legacy CLI and server)
+## Mozilla Foundation sgemm.cpp (linux library)
 
 Source: https://github.com/ggml-org/ggml/blob/e705c5fed490514458bdd2eaddc43bd098fcce9b/src/ggml-cpu/llamafile/sgemm.cpp
 
@@ -590,7 +578,7 @@ CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## YaRN (linux library, legacy CLI and server; windows library)
+## YaRN (linux and windows library; unshipped mobile qualification build)
 
 Source: https://github.com/jquesnelle/yarn/blob/995db5b575e75230b3384d658f8b944c9662f775/LICENSE
 
@@ -618,7 +606,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## cpp-httplib v0.18.3 (legacy linux server only)
+## cpp-httplib v0.18.3 (unshipped android parakeet.cpp qualification server build)
 
 Source: https://github.com/yhirose/cpp-httplib/blob/v0.18.3/LICENSE
 
@@ -647,7 +635,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## ced.cpp (legacy linux CLI and server)
+## ced.cpp (unshipped mobile parakeet.cpp qualification build)
 
 Source: https://github.com/localai-org/ced.cpp/blob/736a4ee46a31d4ff38b41add65ce0f2cf1aaa05f/LICENSE
 
@@ -675,7 +663,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## voice-detect.cpp (legacy linux CLI)
+## voice-detect.cpp (unshipped mobile parakeet.cpp qualification build)
 
 Source: https://github.com/localai-org/voice-detect.cpp/blob/bca46bcbc2fe68169c2d7c414e9b290a7cb89911/LICENSE
 
@@ -703,7 +691,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## dr_wav v0.14.6 (linux and windows library; MIT-0 elected)
+## dr_wav v0.14.6 (linux and windows library; unshipped mobile qualification build; MIT-0 elected)
 
 Source: https://github.com/mudler/parakeet.cpp/blob/5c9b0fbbd8e611d88e47d7e1ebae9bca9b447e8f/third_party/dr_wav.h (dual-licensed under the Unlicense public-domain dedication or MIT No Attribution; this distribution elects MIT-0).
 

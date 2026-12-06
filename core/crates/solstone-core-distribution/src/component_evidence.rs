@@ -3160,25 +3160,25 @@ mod tests {
         let _ = fs::remove_dir_all(&root);
 
         // restic and rclone ship in the package, so they are not in the runtime
-        // fetch set. parakeet-server still is, and a bundled copy of it collides.
+        // fetch set. parakeet-model still is, and a bundled copy of it collides.
         let mut inv = test_inventory();
         inv.entry.push(crate::inventory::Entry::WindowsNative {
             class: Some(crate::inventory::DeliveryClass::Component),
             component: crate::inventory::WindowsNativeComponent::Parakeet,
-            member: "bin/parakeet.dll".to_string(),
-            dest: "lib/solstone-native/parakeet.dll".to_string(),
+            member: "models/tdt-0.6b-v3-q8_0.gguf".to_string(),
+            dest: "lib/solstone_journal_models/assets/parakeet/tdt-0.6b-v3-q8_0.gguf".to_string(),
             mode: 0o644,
             targets: vec!["linux-x86_64".to_string()],
         });
 
         set_bundled_identity_override(
             "linux-x86_64",
-            "parakeet-server",
-            "0.6.1",
-            "https://github.com/mudler/parakeet.cpp",
+            "parakeet-model",
+            "bf0af9f425fa01809cadec671b3cb672709d13e9",
+            "https://huggingface.co/mudler/parakeet-cpp-gguf",
             vec![InputRef {
-                name: "parakeet.dll".to_string(),
-                sha256: crate::digest::sha256_hex(b"parakeet"),
+                name: "tdt-0.6b-v3-q8_0.gguf".to_string(),
+                sha256: crate::digest::sha256_hex(b"parakeet-model"),
             }],
         );
 
@@ -3188,8 +3188,8 @@ mod tests {
             tree: vec![
                 ("bin/solstone-core".into(), b"core".to_vec(), 0o755),
                 (
-                    "lib/solstone-native/parakeet.dll".into(),
-                    b"parakeet".to_vec(),
+                    "lib/solstone_journal_models/assets/parakeet/tdt-0.6b-v3-q8_0.gguf".into(),
+                    b"parakeet-model".to_vec(),
                     0o644,
                 ),
             ],
@@ -3220,8 +3220,8 @@ mod tests {
         clear_bundled_identity_override();
         let err = res.unwrap_err();
         assert!(
-            err.message.contains("mixed-delivery: parakeet-server"),
-            "expected mixed-delivery: parakeet-server, got {}",
+            err.message.contains("mixed-delivery: parakeet-model"),
+            "expected mixed-delivery: parakeet-model, got {}",
             err.message
         );
 

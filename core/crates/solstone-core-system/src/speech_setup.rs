@@ -98,7 +98,7 @@ pub fn read_speech_setup(
         if let Ok(artifact_key) =
             solstone_core_local::install::pins::parakeet_artifact_key(os, arch)
         {
-            let (_cpu_proof, _vulkan_proof, model_proof) =
+            let model_proof =
                 crate::provider_runtime::inspect_parakeet_manifests(journal, &artifact_key);
             if proof_ready(&model_proof) {
                 return SpeechSetupPresentation::hidden(true);

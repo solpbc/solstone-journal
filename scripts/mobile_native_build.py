@@ -174,12 +174,12 @@ def require_current_pins(pins, components=None):
             raise ValueError(f"mobile input must follow {filename}:{constant}: {matches}")
     catalog = (ROOT / "core/crates/solstone-core-assets/src/lib.rs").read_text()
     records = re.findall(r"Artifact\s*\{(.*?)\n\s*\},", catalog, re.DOTALL)
-    for name, expected in (("restic", "0.19.0"), ("rclone", "1.74.4"), ("parakeet-server", "v0.6.1")):
+    for name, expected in (("restic", "0.19.0"), ("rclone", "1.74.4"), ("parakeet-lib", "v0.6.1-sol1")):
         versions = set()
         for record in records:
             if f'unit: "{name}"' not in record:
                 continue
-            if name == "parakeet-server" and "-linux-" not in record:
+            if name == "parakeet-lib" and "-linux-" not in record:
                 continue
             versions.update(re.findall(r'version: "([^\"]+)"', record))
         if versions != {expected}:

@@ -19,7 +19,7 @@ use super::{
 use flate2::Compression;
 use flate2::write::GzEncoder;
 use serde_json::{Value, json};
-use solstone_core_assets::{Artifact, Backend, Platform, catalog, resolve};
+use solstone_core_assets::{Artifact, Platform, catalog, resolve};
 
 use crate::nvidia::NVIDIA_PROBE_SCHEMA;
 use crate::test_support::lock_released;
@@ -54,11 +54,6 @@ fn flipped_origin_artifacts() -> Vec<&'static Artifact> {
         ("llama-server-vulkan", Some(Platform::LinuxX64), None),
         ("llama-server-cuda", Some(Platform::LinuxX64), None),
         ("local-model", None, None),
-        (
-            "parakeet-server",
-            Some(Platform::LinuxX64),
-            Some(Backend::Cpu),
-        ),
         ("parakeet-model", None, None),
     ]
     .into_iter()
@@ -502,24 +497,6 @@ fn preflip_origin_readiness_fixture_preserves_all_pin_identities_and_proofs() {
         local_identity,
     );
 
-    for row in fixture["parakeet_server"].as_array().unwrap() {
-        let identity = pins::parakeet_backend_identity(
-            row["arch_key"].as_str().unwrap(),
-            row["backend"].as_str().unwrap(),
-        )
-        .unwrap();
-        assert_ne!(identity, row["pin_identity"]);
-        assert_manifest_proves_preflip_identity(
-            &root.join(format!(
-                "parakeet-{}-{}",
-                row["arch_key"].as_str().unwrap(),
-                row["backend"].as_str().unwrap()
-            )),
-            "parakeet-server",
-            identity,
-        );
-    }
-
     let parakeet_identity = pins::parakeet_model_identity();
     assert_eq!(parakeet_identity, fixture["parakeet_model"]["pin_identity"]);
     assert_manifest_proves_preflip_identity(
@@ -626,24 +603,6 @@ fn preflip_fixture_preserves_paths_and_native_pins_json_fields() {
             .to_string_lossy()
             .starts_with("g-")
     );
-    for row in fixture["parakeet_server"].as_array().unwrap() {
-        let identity = pins::parakeet_backend_identity(
-            row["arch_key"].as_str().unwrap(),
-            row["backend"].as_str().unwrap(),
-        )
-        .unwrap();
-        assert_ne!(identity, row["pin_identity"]);
-        let paths = pins::parakeet_paths(journal, identity["artifact_key"].as_str().unwrap());
-        assert_eq!(
-            path_value(&paths[format!("binary_path_{}", identity["backend"].as_str().unwrap())]),
-            pins::parakeet_cache_root(journal)
-                .join("bin")
-                .join(identity["artifact_key"].as_str().unwrap())
-                .join(identity["backend"].as_str().unwrap())
-                .join(identity["release_tag"].as_str().unwrap())
-                .join(identity["binary_name"].as_str().unwrap()),
-        );
-    }
     assert_eq!(
         path_value(&pins::parakeet_paths(journal, PARAKEET_TEST_KEY)["model_path"]),
         PathBuf::from(fixture["paths"]["parakeet_model_path"].as_str().unwrap())
@@ -658,12 +617,6 @@ fn origin_urls_follow_the_catalog_for_every_rust_download_unit() {
             None,
             None,
             "https://updates.solstone.app/assets/local-model/e87f176479d0855a907a41277aca2f8ee7a09523/Qwen3.5-4B-Q4_K_M.gguf",
-        ),
-        (
-            "parakeet-server",
-            Some(Platform::LinuxX64),
-            Some(Backend::Cpu),
-            "https://updates.solstone.app/assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-cpu-x64.tar.gz",
         ),
         (
             "parakeet-model",
@@ -1203,14 +1156,8 @@ fn fingerprint_transport_refuses_an_unverified_windows_package_without_writing_s
 fn dispatch_pins_parakeet_matches_the_pins_table() {
     let result = dispatch(InstallVerb::PinsParakeet, json!({})).unwrap();
     let pins = result.result.unwrap();
-    assert_eq!(
-        pins["parakeet_vulkan_pins"].as_array().unwrap().len(),
-        pins::PARAKEET_VULKAN_PINS.len()
-    );
-    assert_eq!(
-        pins["parakeet_cpu_pins"].as_array().unwrap().len(),
-        pins::PARAKEET_CPU_PINS.len()
-    );
+    assert!(pins.get("parakeet_vulkan_pins").is_none());
+    assert!(pins.get("parakeet_cpu_pins").is_none());
     assert_eq!(pins["parakeet_model"]["repo"], pins::PARAKEET_MODEL.0);
 }
 
@@ -1225,23 +1172,16 @@ fn dispatch_paths_parakeet_with_explicit_artifact_key_is_host_independent() {
     )
     .unwrap();
     let paths = result.result.unwrap();
+    assert_eq!(paths["artifact_key"], "aarch64-unknown-linux-gnu");
+    assert!(paths.get("binary_path_cpu").is_none());
+    assert!(paths.get("binary_path_vulkan").is_none());
     assert_eq!(
-        path_value(&paths["binary_path_cpu"]),
+        path_value(&paths["model_path"]),
         pins::parakeet_cache_root(&root)
-            .join("bin")
-            .join("aarch64-unknown-linux-gnu")
-            .join("cpu")
-            .join("v0.6.1")
-            .join("parakeet-server"),
-    );
-    assert_eq!(
-        path_value(&paths["binary_path_vulkan"]),
-        pins::parakeet_cache_root(&root)
-            .join("bin")
-            .join("aarch64-unknown-linux-gnu")
-            .join("vulkan")
-            .join("v0.6.1")
-            .join("parakeet-server"),
+            .join("models")
+            .join("mudler__parakeet-cpp-gguf")
+            .join(pins::PARAKEET_MODEL.2)
+            .join(pins::PARAKEET_MODEL.1),
     );
     let _ = fs::remove_dir_all(root);
 }
@@ -2388,31 +2328,8 @@ fn pin_tables_cover_every_pinned_platform() {
 }
 
 #[test]
-fn parakeet_pin_tables_cover_every_pinned_platform_and_backend() {
-    assert_eq!(pins::PARAKEET_VULKAN_PINS.len(), 2);
-    assert_eq!(pins::PARAKEET_CPU_PINS.len(), 2);
+fn parakeet_pin_tables_cover_the_pinned_model() {
     let root = Path::new("/journal");
-    for (backend, table) in [
-        ("vulkan", pins::PARAKEET_VULKAN_PINS),
-        ("cpu", pins::PARAKEET_CPU_PINS),
-    ] {
-        for (key, release, _filename, digest, binary) in table {
-            let paths = pins::parakeet_paths(root, key);
-            assert_eq!(
-                path_value(&paths[format!("binary_path_{backend}")]),
-                pins::parakeet_cache_root(root)
-                    .join("bin")
-                    .join(key)
-                    .join(backend)
-                    .join(release)
-                    .join(binary)
-            );
-            assert_eq!(
-                pins::parakeet_backend_identity(key, backend).unwrap()["sha256"],
-                *digest
-            );
-        }
-    }
     let (repo, filename, revision, sha256, size_bytes) = pins::PARAKEET_MODEL;
     assert_eq!(
         path_value(&pins::parakeet_paths(root, "x86_64-unknown-linux-gnu")["model_path"]),
@@ -2430,13 +2347,6 @@ fn parakeet_pin_tables_cover_every_pinned_platform_and_backend() {
     // the reference's manifests do not carry it.
     assert_eq!(size_bytes, 940_663_680);
     assert!(model.get("size_bytes").is_none());
-}
-
-#[test]
-fn parakeet_backend_pin_is_none_for_an_unknown_backend_or_key() {
-    assert!(pins::parakeet_backend_pin("x86_64-unknown-linux-gnu", "cuda").is_none());
-    assert!(pins::parakeet_backend_pin("aarch64-apple-darwin", "vulkan").is_none());
-    assert!(pins::parakeet_backend_identity("x86_64-unknown-linux-gnu", "cuda").is_none());
 }
 
 #[test]
@@ -2474,25 +2384,6 @@ fn registry_binds_existing_pins_and_the_parakeet_model_pin() {
         assert_eq!(row[0].sha256, *sha256);
         assert_eq!(row[0].size_bytes, *size_bytes);
     }
-    for (backend, table) in [
-        (Backend::Vulkan, pins::PARAKEET_VULKAN_PINS),
-        (Backend::Cpu, pins::PARAKEET_CPU_PINS),
-    ] {
-        for (key, release, filename, sha256, _) in table {
-            let platform = if key.starts_with("x86_64") {
-                Platform::LinuxX64
-            } else {
-                Platform::LinuxArm64
-            };
-            let row = resolve("parakeet-server", Some(platform), Some(backend));
-            assert_eq!(row.len(), 1);
-            assert_eq!(row[0].artifact_key, Some(*key));
-            assert_eq!(row[0].version, *release);
-            assert_eq!(row[0].filename, *filename);
-            assert_eq!(row[0].sha256, *sha256);
-        }
-    }
-
     // ⛔ No copy of the digest: asserting `pins::PARAKEET_MODEL.3` equals a
     // literal only restates the pin. What the resolver owes is that it returns
     // exactly that pin's row.
@@ -2527,25 +2418,6 @@ fn registry_binds_existing_pins_and_the_parakeet_model_pin() {
             .artifact_key,
             Some(*key)
         );
-    }
-    for (backend, table) in [
-        (Backend::Vulkan, pins::PARAKEET_VULKAN_PINS),
-        (Backend::Cpu, pins::PARAKEET_CPU_PINS),
-    ] {
-        for (key, _, filename, _, _) in table {
-            assert_eq!(
-                super::select_artifact(
-                    "parakeet-server",
-                    Some(super::artifact_platform(key).unwrap()),
-                    Some(backend),
-                    Some(key),
-                    Some(filename),
-                )
-                .unwrap()
-                .filename,
-                *filename
-            );
-        }
     }
     assert_eq!(
         super::select_artifact(
@@ -2616,13 +2488,6 @@ fn registry_preserves_prechange_identity_literals() {
         (
             fingerprint::canonical(pins::model_identity("local/qwen3.5-4b").unwrap()).unwrap(),
             "{\"filename\":\"Qwen3.5-4B-Q4_K_M.gguf\",\"mmproj_filename\":\"mmproj-F16.gguf\",\"mmproj_sha256\":\"cd88edcf8d031894960bb0c9c5b9b7e1fea6ebee02b9f7ce925a00d12891f864\",\"model_id\":\"local/qwen3.5-4b\",\"repo\":\"unsloth/Qwen3.5-4B-GGUF\",\"revision\":\"main\",\"sha256\":\"00fe7986ff5f6b463e62455821146049db6f9313603938a70800d1fb69ef11a4\",\"unit\":\"local-model\"}",
-        ),
-        (
-            fingerprint::canonical(
-                pins::parakeet_backend_identity("x86_64-unknown-linux-gnu", "cpu").unwrap(),
-            )
-            .unwrap(),
-            "{\"artifact_key\":\"x86_64-unknown-linux-gnu\",\"backend\":\"cpu\",\"binary_name\":\"parakeet-server\",\"filename\":\"parakeet-v0.6.1-bin-linux-cpu-x64.tar.gz\",\"release_tag\":\"v0.6.1\",\"sha256\":\"cce60d122ab72e1068cd0d164e54a21655a0b83f1b9c21befc20124f5a972c10\",\"unit\":\"parakeet-server\"}",
         ),
         (
             fingerprint::canonical(pins::parakeet_model_identity()).unwrap(),
@@ -2732,15 +2597,6 @@ fn registry_path_fixtures_keep_directory_and_manifest_filename_distinct() {
         path_value(&local_readiness["artifacts"]["projector_path"])
     );
     let parakeet = pins::parakeet_paths(journal, key);
-    assert_eq!(
-        path_value(&parakeet["binary_path_cpu"]),
-        pins::parakeet_cache_root(journal)
-            .join("bin")
-            .join(key)
-            .join("cpu")
-            .join("v0.6.1")
-            .join("parakeet-server")
-    );
     assert_eq!(
         path_value(&parakeet["model_path"]),
         pins::parakeet_cache_root(journal)
@@ -3937,7 +3793,6 @@ pub fn fetch_set_selectors_request_only_that_targets_local_units() {
         "llama-server-cuda",
         "local-model",
         "local-model-mlx",
-        "parakeet-server",
         "parakeet-model",
         "parakeet-coreml",
     ];
@@ -3991,26 +3846,6 @@ pub fn fetch_set_selectors_request_only_that_targets_local_units() {
                 let art =
                     super::select_artifact("local-model", None, None, None, Some(row.filename))
                         .expect("local-model");
-                collected.insert(art.origin_key);
-            }
-        }
-
-        // parakeet-server: linux only, both Backend::Cpu and Backend::Vulkan, artifact key the linux triple, filename None
-        if target.starts_with("linux-") {
-            let (platform, key) = match target {
-                "linux-x86_64" => (Platform::LinuxX64, "x86_64-unknown-linux-gnu"),
-                "linux-aarch64" => (Platform::LinuxArm64, "aarch64-unknown-linux-gnu"),
-                _ => unreachable!(),
-            };
-            for backend in [Backend::Cpu, Backend::Vulkan] {
-                let art = super::select_artifact(
-                    "parakeet-server",
-                    Some(platform),
-                    Some(backend),
-                    Some(key),
-                    None,
-                )
-                .expect("parakeet-server");
                 collected.insert(art.origin_key);
             }
         }
@@ -4073,7 +3908,7 @@ mod runtime_fetch_seam_tests {
         ArchiveError, FakeRuntimeFetch, with_fake_runtime_fetch,
     };
     use solstone_core_assets::{
-        Artifact, Backend, Platform, RuntimeFetchQuery, catalog, resolve, runtime_fetch_set,
+        Artifact, Platform, RuntimeFetchQuery, catalog, resolve, runtime_fetch_set,
         with_runtime_fetch_target, without_runtime_fetch_unit,
     };
     use solstone_core_journal_config::JournalConfigRead;
@@ -4326,9 +4161,9 @@ mod runtime_fetch_seam_tests {
                     );
                 });
 
-                without_runtime_fetch_unit("parakeet-server", || {
+                without_runtime_fetch_unit("parakeet-model", || {
                     let query = RuntimeFetchQuery {
-                        unit: Some("parakeet-server"),
+                        unit: Some("parakeet-model"),
                         ..Default::default()
                     };
                     let err = fetch_runtime_member(&query, &dest, |_, _| {}, "download_failed")
@@ -4447,39 +4282,20 @@ mod runtime_fetch_seam_tests {
             let fake = Rc::new(MockFake::default());
             with_fake_runtime_fetch(&fake, || {
                 let root = temp("pos-twin-parakeet-linux");
-                let cpu_art = resolve(
-                    "parakeet-server",
-                    Some(Platform::LinuxX64),
-                    Some(Backend::Cpu),
-                )
-                .into_iter()
-                .next()
-                .unwrap();
-                let vulkan_art = resolve(
-                    "parakeet-server",
-                    Some(Platform::LinuxX64),
-                    Some(Backend::Vulkan),
-                )
-                .into_iter()
-                .next()
-                .unwrap();
                 let model_art = resolve("parakeet-model", None, None)
                     .into_iter()
                     .next()
                     .unwrap();
-
-                for art in [cpu_art, vulkan_art, model_art] {
-                    let dest = root.join(art.filename);
-                    let query = RuntimeFetchQuery {
-                        unit: Some(art.unit),
-                        origin_key: Some(art.origin_key),
-                        ..Default::default()
-                    };
-                    let _ = fetch_runtime_member(&query, &dest, |_, _| {}, "download_failed");
-                }
+                let dest = root.join(model_art.filename);
+                let query = RuntimeFetchQuery {
+                    unit: Some(model_art.unit),
+                    origin_key: Some(model_art.origin_key),
+                    ..Default::default()
+                };
+                let _ = fetch_runtime_member(&query, &dest, |_, _| {}, "download_failed");
             });
             let calls = fake.calls.lock().unwrap();
-            assert_eq!(calls.len(), 3);
+            assert_eq!(calls.len(), 1);
         });
 
         with_runtime_fetch_target("macos-arm64", || {
@@ -5587,7 +5403,7 @@ fn shared_install_progress_uses_real_cumulative_fetch_bytes() {
             let mut completed = 0;
             for (filename, bytes) in [("one", b"first".as_slice()), ("two", b"second".as_slice())] {
                 let artifact = Artifact {
-                    unit: "parakeet-server",
+                    unit: "parakeet-model",
                     version: "test",
                     filename,
                     sha256: Box::leak(
@@ -5928,18 +5744,18 @@ fn runtime_installer_retries_keep_transfers_outside_discarded_staging() {
             None,
         )
         .unwrap();
-        let artifact = super::select_artifact(
-            if parakeet {
-                "parakeet-server"
-            } else {
-                "llama-server-vulkan"
-            },
-            Some(solstone_core_assets::Platform::LinuxX64),
-            parakeet.then_some(solstone_core_assets::Backend::Cpu),
-            Some(key),
-            None,
-        )
-        .unwrap();
+        let artifact = if parakeet {
+            super::select_artifact("parakeet-model", None, None, None, None).unwrap()
+        } else {
+            super::select_artifact(
+                "llama-server-vulkan",
+                Some(solstone_core_assets::Platform::LinuxX64),
+                None,
+                Some(key),
+                None,
+            )
+            .unwrap()
+        };
         let (base, server) = interrupted_installer_server(artifact.size_bytes, 2);
         with_runtime_fetch_target("linux-x86_64", || {
             with_runtime_fetch_loopback(

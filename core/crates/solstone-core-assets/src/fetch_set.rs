@@ -329,30 +329,6 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
                 size_bytes: a.size_bytes,
             });
 
-            // parakeet-server CPU & Vulkan x64
-            let a1 = find_catalog_row(
-                "parakeet-server",
-                "parakeet-v0.6.1-bin-linux-cpu-x64.tar.gz",
-                Some("x86_64-unknown-linux-gnu"),
-            );
-            rows.push(RuntimeFetch {
-                unit: a1.unit,
-                origin_key: a1.origin_key,
-                sha256: a1.sha256,
-                size_bytes: a1.size_bytes,
-            });
-            let a2 = find_catalog_row(
-                "parakeet-server",
-                "parakeet-v0.6.1-bin-linux-vulkan-x64.tar.gz",
-                Some("x86_64-unknown-linux-gnu"),
-            );
-            rows.push(RuntimeFetch {
-                unit: a2.unit,
-                origin_key: a2.origin_key,
-                sha256: a2.sha256,
-                size_bytes: a2.size_bytes,
-            });
-
             // rclone linux-amd64
             let a = find_catalog_row(
                 "rclone",
@@ -446,30 +422,6 @@ pub(crate) fn candidates(target: &str) -> Result<Vec<RuntimeFetch>, FetchSetErro
                 origin_key: a.origin_key,
                 sha256: a.sha256,
                 size_bytes: a.size_bytes,
-            });
-
-            // parakeet-server CPU & Vulkan arm64
-            let a1 = find_catalog_row(
-                "parakeet-server",
-                "parakeet-v0.6.1-bin-linux-cpu-arm64.tar.gz",
-                Some("aarch64-unknown-linux-gnu"),
-            );
-            rows.push(RuntimeFetch {
-                unit: a1.unit,
-                origin_key: a1.origin_key,
-                sha256: a1.sha256,
-                size_bytes: a1.size_bytes,
-            });
-            let a2 = find_catalog_row(
-                "parakeet-server",
-                "parakeet-v0.6.1-bin-linux-vulkan-arm64.tar.gz",
-                Some("aarch64-unknown-linux-gnu"),
-            );
-            rows.push(RuntimeFetch {
-                unit: a2.unit,
-                origin_key: a2.origin_key,
-                sha256: a2.sha256,
-                size_bytes: a2.size_bytes,
             });
 
             // rclone linux-arm64
@@ -667,8 +619,6 @@ mod tests {
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
-        "assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-cpu-x64.tar.gz",
-        "assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-vulkan-x64.tar.gz",
     ];
 
     const ORACLE_LINUX_AARCH64: &[&str] = &[
@@ -677,8 +627,6 @@ mod tests {
         "assets/location-accuracy/overture-2026-11-18.0-r1/containment.slpk",
         "assets/location-accuracy/overture-2026-11-18.0-r1/venues.slpk",
         "assets/parakeet-model/bf0af9f425fa01809cadec671b3cb672709d13e9/tdt-0.6b-v3-q8_0.gguf",
-        "assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-cpu-arm64.tar.gz",
-        "assets/parakeet-server/v0.6.1/parakeet-v0.6.1-bin-linux-vulkan-arm64.tar.gz",
     ];
 
     const ORACLE_MACOS_ARM64: &[&str] = &[
@@ -830,7 +778,6 @@ mod tests {
             "llama-server-cuda",
             "local-model",
             "local-model-mlx",
-            "parakeet-server",
             "parakeet-model",
             "parakeet-coreml",
         ];

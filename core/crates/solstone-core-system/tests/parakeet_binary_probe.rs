@@ -36,7 +36,7 @@ fn binary_probe_classifies_openmp_loader_failure() {
 #[test]
 fn binary_probe_reaps_a_timed_out_child() {
     let root = tempdir().unwrap();
-    let binary = root.path().join("parakeet-server");
+    let binary = root.path().join("solstone-core-parakeet-serve");
     let pid = root.path().join("pid");
     fs::write(
         &binary,

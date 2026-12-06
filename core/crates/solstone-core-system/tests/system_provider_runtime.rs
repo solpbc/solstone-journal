@@ -21,9 +21,9 @@ mod local_truth;
 #[cfg(unix)]
 #[path = "parakeet_binary_probe.rs"]
 mod parakeet_binary_probe;
-#[cfg(any(unix, windows))]
+#[cfg(any(target_os = "linux", windows))]
 #[path = "parakeet_end_to_end.rs"]
 mod parakeet_end_to_end;
-#[cfg(unix)]
+#[cfg(target_os = "linux")]
 #[path = "parakeet_stop.rs"]
 mod parakeet_stop;

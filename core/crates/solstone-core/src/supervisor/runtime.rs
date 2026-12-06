@@ -241,10 +241,6 @@ pub(crate) struct SupervisorState {
     /// think tasks so native transcribe children borrow this supervisor's
     /// generation instead of each attempting their own acquisition.
     pub sense_child_environment: solstone_core_system::process::ChildLaunchContext,
-    /// Windows Parakeet credentials rotate for every provider launch. This is
-    /// the revision already inherited by the current Sense process tree.
-    #[cfg(windows)]
-    pub parakeet_sense_credentials_revision: u64,
     pub retained_sense: Option<RetainedSenseStatus>,
 }
 
@@ -2027,9 +2023,6 @@ pub(crate) async fn boot_and_tick(
         child_environment: sense_child_environment.environment.clone(),
         task_binary: journal_binary.clone(),
     };
-    #[cfg(windows)]
-    let queue = TaskQueue::with_parakeet_runtime(queue_options, Arc::clone(&parakeet_shared));
-    #[cfg(not(windows))]
     let queue = TaskQueue::new(queue_options);
     let admission_root = match solstone_core_journal_io::JournalRoot::open(&journal) {
         Ok(root) => Arc::new(root),
@@ -2324,8 +2317,6 @@ pub(crate) async fn boot_and_tick(
         timing: SupervisorTiming::for_app_fixture(fast_fixture_timing),
         parent_loss_coordinator,
         sense_child_environment,
-        #[cfg(windows)]
-        parakeet_sense_credentials_revision: 0,
         retained_sense: None,
     };
     let startup_journal = state.journal.clone();
