@@ -258,6 +258,11 @@ pub fn installed_pdf_worker(timeout: Duration) -> Result<Box<dyn PdfWorker>, Str
     Ok(Box::new(worker))
 }
 
+/// Whether the bounded PDF worker binary/package is installed and ready on this host.
+pub fn pdf_worker_available() -> bool {
+    installed_pdf_worker(Duration::from_secs(30)).is_ok()
+}
+
 /// Default per-document cap on locally OCRed scanned pages.
 pub const LOCAL_PDF_OCR_DEFAULT_MAX_PAGES: usize = 32;
 /// Default render DPI for local OCR of scanned PDF pages.

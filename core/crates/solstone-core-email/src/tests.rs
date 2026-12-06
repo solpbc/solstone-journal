@@ -2116,11 +2116,13 @@ fn upgrading_recovers_selected_mixed_calendar_mail_and_legacy_opaque_filenames_w
 
 #[test]
 fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
-    use crate::attachment_prepare::{PrepareFailure, PreparedAttachment};
+    use std::collections::HashSet;
+
     use crate::choice::AttachmentScope;
     use crate::error::Result;
     use crate::imap::{MailboxInfo, WireAudit};
     use crate::model::{Addr, Header, Location, Part};
+    use solstone_core_format::content::segment_items::{self, AttachmentStateRecord};
 
     struct Mail {
         headers: Vec<Header>,
@@ -2129,10 +2131,16 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
     }
     impl ImapSource for Mail {
         fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
+            let max_uid = self
+                .headers
+                .iter()
+                .map(|h| h.location.uid)
+                .max()
+                .unwrap_or(0);
             Ok(vec![MailboxInfo {
                 name: "All Mail".into(),
                 uid_validity: 1,
-                uid_next: self.headers.len() as u32 + 1,
+                uid_next: max_uid + 1,
                 exists: self.headers.len() as u32,
                 role: crate::folders::FolderRole::All,
                 is_gmail_all_mail: true,
@@ -2143,10 +2151,16 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
             name: &str,
             role: crate::folders::FolderRole,
         ) -> Result<MailboxInfo> {
+            let max_uid = self
+                .headers
+                .iter()
+                .map(|h| h.location.uid)
+                .max()
+                .unwrap_or(0);
             Ok(MailboxInfo {
                 name: name.to_owned(),
                 uid_validity: 1,
-                uid_next: self.headers.len() as u32 + 1,
+                uid_next: max_uid + 1,
                 exists: self.headers.len() as u32,
                 role,
                 is_gmail_all_mail: true,
@@ -2269,19 +2283,6 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         damaged: true,
         downloads: vec![],
     };
-    let prepare = |_: &str,
-                   mime: &str,
-                   bytes: &[u8]|
-     -> std::result::Result<PreparedAttachment, PrepareFailure> {
-        let image = mime == "image/png";
-        Ok(PreparedAttachment {
-            kind: if image { "photos" } else { "documents" },
-            text: String::from_utf8(bytes.to_vec()).unwrap(),
-            partial: false,
-            thoughts: usize::from(image),
-            preview_jpeg: image.then(|| vec![1, 2, 3]),
-        })
-    };
     let temp = TempDir::new().unwrap();
     let root = temp.path();
     sync::connect_and_verify(
@@ -2306,20 +2307,24 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         .unwrap()
     };
     let run = |mail: &mut Mail| {
-        sync::run_sync_with_attachments(
-            root,
-            mail,
-            base,
-            &zone,
-            Default::default(),
-            None,
-            Some(&prepare),
-        )
-        .unwrap()
+        sync::run_sync_with_hooks(root, mail, base, &zone, Default::default(), None, None).unwrap()
     };
     set(AttachmentScope::Names, false);
     assert_eq!(run(&mut mail).landed_messages, 2);
     assert!(mail.downloads.is_empty());
+
+    let landed_initial = store::read_landed(root).unwrap();
+    let rec = landed_initial
+        .iter()
+        .find(|r| r.key == "gm:2")
+        .unwrap()
+        .clone();
+    let segment = root.join("chronicle").join(&rec.segment_rel);
+    let transcript_path = segment.join("conversation_transcript.jsonl");
+    let transcript_before = std::fs::read(&transcript_path).unwrap();
+
+    // Sync never waits on Sense: backfill_paused and higher-priority WorkInventory
+    // do NOT hold back raw attachment landing.
     let journal_config = root.join("config/journal.json");
     let set_paused = |paused: bool| {
         let mut config: Value =
@@ -2329,19 +2334,24 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         std::fs::write(&journal_config, serde_json::to_vec(&config).unwrap()).unwrap();
     };
     set_paused(true);
+    let mut inventory = solstone_core_system::work_inventory::WorkInventory::default();
+    inventory.bands[0].eligible = 1;
+    inventory.publish(root).unwrap();
     set(AttachmentScope::Both, false);
+
     let preview = crate::attachment_sync::preview(
         root,
         &store::read_choice(root).unwrap().unwrap(),
         &store::read_decisions(root).unwrap(),
-        false,
     )
     .unwrap();
     assert_eq!(preview.sent.remaining_images, 2);
+    assert_eq!(preview.sent.pdfs, 3);
     assert_eq!(
-        preview.sent.remaining_files, 2,
-        "inline images count before the message context is available"
+        preview.sent.remaining_files, 5,
+        "PDFs and inline images are all counted without checking reader availability"
     );
+
     let mut live = message(
         4,
         true,
@@ -2353,14 +2363,116 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
     );
     live.date_ms = Some(base.as_millisecond());
     mail.headers.push(live);
-    assert_eq!(run(&mut mail).landed_messages, 1);
-    assert_eq!(mail.downloads, vec![("gm:4".into(), vec![2])]);
-    let history = || store::read_state(root).unwrap();
-    assert_eq!(
-        (history().file_history_done, history().file_history_total),
-        (0, 2)
+
+    let noticed = std::cell::RefCell::new(Vec::<(String, String, Vec<String>, bool)>::new());
+    {
+        let on_batch = |_run_id: &str, batch: &[sync::CreatedEmailSegment]| {
+            for seg in batch {
+                noticed.borrow_mut().push((
+                    seg.day.clone(),
+                    seg.segment.clone(),
+                    seg.attachment_files
+                        .iter()
+                        .filter_map(|p| p.file_name().and_then(|n| n.to_str()).map(str::to_owned))
+                        .collect(),
+                    seg.transcript_created,
+                ));
+            }
+        };
+        let report = sync::run_sync_with_hooks(
+            root,
+            &mut mail,
+            base,
+            &zone,
+            Default::default(),
+            Some(&on_batch),
+            None,
+        )
+        .unwrap();
+        assert_eq!(report.landed_messages, 1);
+    }
+    let noticed = noticed.into_inner();
+    // Live exchange announced its attachment in the initial batch (transcript_created = true),
+    // and historical exchanges landed despite backfill_paused + live inventory work
+    // with transcript_created = false (late landing).
+    assert!(
+        noticed
+            .iter()
+            .any(|(_, _, files, created)| *created && files.len() == 1),
+        "live batch should include its raw att_* before on_batch"
     );
-    set_paused(false);
+    assert!(
+        noticed
+            .iter()
+            .any(|(_, _, files, created)| !*created && !files.is_empty()),
+        "historical late-landing emits transcript_created = false"
+    );
+
+    // conversation_transcript.jsonl is immutable across attachment enrichment.
+    assert_eq!(std::fs::read(&transcript_path).unwrap(), transcript_before);
+
+    let history = || store::read_state(root).unwrap();
+    let row: Value = serde_json::from_str(
+        std::str::from_utf8(&transcript_before)
+            .unwrap()
+            .lines()
+            .nth(1)
+            .unwrap(),
+    )
+    .unwrap();
+    let list = row["attachments"].as_array().unwrap();
+    let derive =
+        |v: &Value| segment_items::derive_attachment_state(root, &rec.day, &rec.segment, v, None);
+    let id0 = list[0]["attachment_id"].as_str().unwrap();
+    let id1 = list[1]["attachment_id"].as_str().unwrap();
+    let id2 = list[2]["attachment_id"].as_str().unwrap();
+    let id4 = list[4]["attachment_id"].as_str().unwrap();
+    let id6 = list[6]["attachment_id"].as_str().unwrap();
+    let id7 = list[7]["attachment_id"].as_str().unwrap();
+    assert_eq!(list[0]["name"], list[1]["name"]);
+    assert_ne!(id0, id1);
+    for (id, section) in [(id0, 2), (id1, 3)] {
+        let raw = segment_items::find_raw_attachment(&segment, id).unwrap();
+        assert_eq!(
+            std::fs::read(&raw).unwrap(),
+            format!("contents for gm:2 [{section}]").into_bytes()
+        );
+        let input = segment_items::read_input(&segment, id).unwrap();
+        assert_eq!(input.mime, "application/pdf");
+        assert!(!input.keep_original);
+    }
+    assert_eq!(derive(&list[0])["state"], "pending");
+    assert_eq!(derive(&list[1])["state"], "pending");
+    assert_eq!(derive(&list[2])["state"], "pending");
+    assert!(segment_items::find_raw_attachment(&segment, id2).is_some());
+    assert_eq!(derive(&list[3])["state"], "decorative");
+    // retry.pdf hit transient Unreachable -> no raw file, no state.json, exchange left unchecked.
+    assert!(segment_items::find_raw_attachment(&segment, id4).is_none());
+    assert!(segment_items::read_state(&segment, id4).is_none());
+    assert_eq!(derive(&list[5])["state"], "unsupported");
+    assert_eq!(derive(&list[6])["state"], "too_large");
+    assert_eq!(derive(&list[7])["state"], "over_limit");
+    assert!(crate::attachment_sync::queue_item(root, &rec.day, &rec.segment, id7).is_err());
+    assert!(!mail.downloads.iter().any(|(_, p)| p == &[8] || p == &[9]));
+    assert_eq!(
+        row["reply_to"]["attachments"][0]["sender"],
+        "casey@example.com"
+    );
+    assert_eq!(
+        mail.downloads.iter().filter(|(k, _)| k == "gm:1").count(),
+        1,
+        "shared parent attachment downloaded once"
+    );
+    assert!(!mail.downloads.iter().any(|(_, p)| p == &[5] || p == &[7]));
+
+    // Fresh-account reports upsert produces Some(FileProgress) without record_estimate.
+    let progress = sync::status_snapshot(root, &zone)
+        .unwrap()
+        .file_progress
+        .unwrap();
+    assert!(progress.exchanges_total >= 2);
+
+    // Auth vs offline attention helper checks remain accurate while history has unchecked items.
     sync::record_sync_failure(root, &crate::error::EmailError::AuthFailed).unwrap();
     assert!(sync::file_history_needs_owner(root, &history()));
     sync::update_password(root, "abcd1234efgh5678", &mut mail).unwrap();
@@ -2373,167 +2485,113 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
     }
     assert!(sync::needs_attention(root));
     assert!(!sync::file_history_needs_owner(root, &history()));
-    let mut inventory = solstone_core_system::work_inventory::WorkInventory::default();
-    inventory.bands[0].eligible = 1;
-    inventory.publish(root).unwrap();
-    run(&mut mail);
-    assert_eq!(
-        mail.downloads.len(),
-        1,
-        "higher-priority live work waits ahead of historical attachments"
-    );
-    inventory.bands[0].eligible = 0;
-    inventory.publish(root).unwrap();
-    let limited = sync::run_sync_with_attachments(
-        root,
-        &mut mail,
-        base,
-        &zone,
-        SyncOptions {
-            attachment_pdf_unavailable: true,
+
+    // Simulate Sense settling id0 and id1 (with !keep_original unlinking raw), then simulate
+    // crash recovery for `installing = 1` AFTER Sense already unlinked id0's raw file.
+    let settle_doc = |id: &str, keep: bool| {
+        let dir = segment.join("items").join(id);
+        std::fs::create_dir_all(&dir).unwrap();
+        let st = AttachmentStateRecord {
+            state: "ready".into(),
+            settled: true,
+            kind: Some("documents".into()),
+            partial: Some(false),
+            keep_original: Some(keep),
             ..Default::default()
-        },
-        None,
-        Some(&prepare),
-    )
-    .unwrap();
-    assert_eq!(limited.landed_messages, 0);
-    assert!(
-        mail.downloads
-            .iter()
-            .all(|(k, p)| k == "gm:4" || (k == "gm:2" && p == &[4]))
-    );
-    let landed = store::read_landed(root).unwrap();
-    let rec = landed.iter().find(|r| r.key == "gm:2").unwrap();
-    let segment = root.join("chronicle").join(&rec.segment_rel);
-    let read_turn = || {
-        let lines = std::fs::read_to_string(segment.join("conversation_transcript.jsonl")).unwrap();
-        serde_json::from_str::<Value>(lines.lines().nth(1).unwrap()).unwrap()
+        };
+        std::fs::write(dir.join("state.json"), serde_json::to_vec(&st).unwrap()).unwrap();
+        std::fs::write(dir.join("document_transcript.md"), format!("# doc {id}\n")).unwrap();
+        if !keep && let Some(raw) = segment_items::find_raw_attachment(&segment, id) {
+            std::fs::remove_file(raw).unwrap();
+        }
+        let _ = std::fs::remove_file(dir.join("input.json"));
     };
-    let limited_turn = read_turn();
-    assert_eq!(
-        limited_turn["attachments"][0]["state"],
-        "reader_unavailable"
-    );
-    assert_eq!(limited_turn["attachments"][2]["state"], "ready");
-    assert_eq!(run(&mut mail).landed_messages, 0);
-    let row = read_turn();
-    let list = row["attachments"].as_array().unwrap();
-    assert_eq!(list[0]["name"], list[1]["name"]);
-    assert_ne!(list[0]["item_ref"], list[1]["item_ref"]);
-    for (index, section) in [(0, 2), (1, 3)] {
-        let dir = segment
-            .join("items")
-            .join(list[index]["item_ref"].as_str().unwrap());
-        assert!(
-            std::fs::read_to_string(dir.join("document_transcript.md"))
-                .unwrap()
-                .contains(&format!("gm:2 [{section}]"))
-        );
-        assert!(!dir.join("original.bin").exists());
+    settle_doc(id0, false);
+    settle_doc(id1, false);
+    {
+        let db =
+            rusqlite::Connection::open(store::config_dir(root).join("attachment-state.sqlite"))
+                .unwrap();
+        db.execute("UPDATE items SET installing=1 WHERE id=?1", [id0])
+            .unwrap();
     }
-    assert_eq!(list[2]["state"], "ready");
-    assert_eq!(list[3]["state"], "decorative");
-    assert_eq!(list[4]["state"], "failed");
-    assert_eq!(list[5]["state"], "unsupported");
-    assert_eq!(list[6]["state"], "too_large");
-    assert_eq!(list[7]["state"], "over_limit");
+    let downloads_before_retry = mail.downloads.len();
+    mail.damaged = false;
+    set(AttachmentScope::Both, true);
+    run(&mut mail);
+    // Only retry.pdf ([6]) was downloaded — zero re-fetches for id0 (settled while installing=1)!
+    assert_eq!(
+        &mail.downloads[downloads_before_retry..],
+        &[("gm:2".to_owned(), vec![6])]
+    );
+    assert_eq!(derive(&list[4])["state"], "pending");
     assert!(
-        crate::attachment_sync::queue_item(
-            root,
-            &rec.day,
-            &rec.segment,
-            list[7]["attachment_id"].as_str().unwrap()
-        )
-        .is_err()
+        segment_items::read_input(&segment, id4)
+            .unwrap()
+            .keep_original
     );
-    assert!(!mail.downloads.iter().any(|(_, p)| p == &[8] || p == &[9]));
-    assert_eq!(
-        row["reply_to"]["attachments"][0]["sender"],
-        "casey@example.com"
-    );
-    assert_eq!(
-        mail.downloads.iter().filter(|(k, _)| k == "gm:1").count(),
-        1
-    );
-    assert!(!mail.downloads.iter().any(|(_, p)| p == &[5] || p == &[7]));
-    let progress = sync::status_snapshot(root, &zone)
+    let progress_done = sync::status_snapshot(root, &zone)
         .unwrap()
         .file_progress
         .unwrap();
+    assert_eq!(progress_done.exchanges_done, progress_done.exchanges_total);
+
+    // Manual pick for too_large attachment works even while paused.
+    let before_pick = mail.downloads.len();
+    crate::attachment_sync::queue_item(root, &rec.day, &rec.segment, id6).unwrap();
+    run(&mut mail);
     assert_eq!(
-        (progress.estimated_thoughts, progress.actual_thoughts),
-        (2, 1),
-        "the live photograph arrived after the estimate and belongs outside its comparison"
+        &mail.downloads[before_pick..],
+        &[("gm:2".to_owned(), vec![8])]
     );
-    assert_eq!(progress.exchanges_done, progress.exchanges_total);
-    // Power loss after recording a staged item but before publishing the directory and turn.
-    let staged_id = list[0]["item_ref"].as_str().unwrap();
-    let item_dir = segment.join("items").join(staged_id);
-    std::fs::rename(
-        &item_dir,
-        segment.join("items").join(format!(".{staged_id}.tmp")),
-    )
-    .unwrap();
-    let recovery_db =
-        rusqlite::Connection::open(store::config_dir(root).join("attachment-state.sqlite"))
+    assert_eq!(derive(&list[6])["state"], "pending");
+
+    // Simulate power loss after writing staged .att_<id>.pdf.tmp before rename.
+    let raw6 = segment_items::find_raw_attachment(&segment, id6).unwrap();
+    let raw6_name = raw6.file_name().unwrap().to_str().unwrap().to_owned();
+    let staged_tmp = segment.join(format!(".{raw6_name}.tmp"));
+    std::fs::rename(&raw6, &staged_tmp).unwrap();
+    {
+        let db =
+            rusqlite::Connection::open(store::config_dir(root).join("attachment-state.sqlite"))
+                .unwrap();
+        db.execute("UPDATE items SET installing=1 WHERE id=?1", [id6])
             .unwrap();
-    recovery_db
-        .execute("UPDATE items SET installing=1 WHERE id=?1", [staged_id])
-        .unwrap();
-    recovery_db
-        .execute("DELETE FROM checked WHERE key=?1", [&rec.key])
-        .unwrap();
-    drop(recovery_db);
-    let before = mail.downloads.len();
+        db.execute("DELETE FROM checked WHERE key=?1", [&rec.key])
+            .unwrap();
+    }
+    let before_recover = mail.downloads.len();
     run(&mut mail);
-    assert_eq!(mail.downloads.len(), before);
-    assert!(item_dir.join("document_transcript.md").is_file());
-    set_paused(true);
-    crate::attachment_sync::queue_item(
-        root,
-        &rec.day,
-        &rec.segment,
-        list[6]["attachment_id"].as_str().unwrap(),
-    )
-    .unwrap();
-    run(&mut mail);
-    assert_eq!(mail.downloads.last().unwrap(), &("gm:2".into(), vec![8]));
-    assert_eq!(read_turn()["attachments"][6]["state"], "ready");
-    assert_eq!(mail.downloads.len(), before + 1);
-    set_paused(false);
-    set(AttachmentScope::Both, true);
-    mail.damaged = false;
-    crate::attachment_sync::queue_item(
-        root,
-        &rec.day,
-        &rec.segment,
-        list[4]["attachment_id"].as_str().unwrap(),
-    )
-    .unwrap();
-    run(&mut mail);
-    assert_eq!(mail.downloads.len(), before + 2);
-    assert_eq!(read_turn()["attachments"][4]["state"], "ready");
-    let file_dir = segment
-        .join("items")
-        .join(list[1]["item_ref"].as_str().unwrap());
+    assert_eq!(mail.downloads.len(), before_recover);
+    assert!(segment_items::find_raw_attachment(&segment, id6).is_some());
+
+    // Removing a settled item dir stays absent and is never re-fetched on re-sync.
+    let file_dir = segment.join("items").join(id1);
     std::fs::remove_dir_all(&file_dir).unwrap();
     set(AttachmentScope::Sent, false);
+    let before_narrow = mail.downloads.len();
     run(&mut mail);
+    assert_eq!(mail.downloads.len(), before_narrow);
     assert!(!file_dir.exists());
-    assert_eq!(read_turn()["attachments"][1]["state"], "removed");
     assert_eq!(store::read_landed(root).unwrap().len(), 3);
-    let retrieved = segment
-        .join("items")
-        .join(list[4]["attachment_id"].as_str().unwrap());
+
+    // Settled item with keep_original = true keeps its raw att_* byte-identical across disconnect.
+    settle_doc(id4, true);
     mail.headers.clear();
     sync::disconnect(root, base).unwrap();
-    assert_eq!(
-        std::fs::read(retrieved.join("original.bin")).unwrap(),
-        b"contents for gm:2 [6]"
+    let orig = segment_items::original_path(&segment, id4).unwrap();
+    assert_eq!(std::fs::read(orig).unwrap(), b"contents for gm:2 [6]");
+    assert!(
+        segment
+            .join("items")
+            .join(id4)
+            .join("document_transcript.md")
+            .is_file()
     );
-    assert!(retrieved.join("document_transcript.md").is_file());
+    assert_eq!(std::fs::read(&transcript_path).unwrap(), transcript_before);
+
     // A mailbox deletion can remove the last landed exchange.
+    let mut attempted = HashSet::new();
     crate::attachment_sync::enrich(
         root,
         &mut mail,
@@ -2541,9 +2599,8 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
         &store::read_choice(root).unwrap().unwrap(),
         &[],
         &[],
-        &prepare,
-        false,
         None,
+        &mut attempted,
     )
     .unwrap();
     assert_eq!(
@@ -2553,12 +2610,12 @@ fn attachment_choice_enriches_existing_exchanges_and_retries_one_occurrence() {
 }
 
 #[test]
-fn document_attachments_publish_on_mobile_without_pdf_and_upgrade_cleanly_from_v1_policy() {
-    use crate::attachment_prepare::{PrepareFailure, PreparedAttachment};
+fn document_attachments_land_raw_without_pdf_check_and_upgrade_cleanly_from_v1_policy() {
     use crate::choice::AttachmentScope;
     use crate::error::Result;
     use crate::imap::{MailboxInfo, WireAudit};
     use crate::model::{Addr, Header, Location, Part};
+    use solstone_core_format::content::segment_items::{self, AttachmentStateRecord};
 
     struct DocMail {
         headers: Vec<Header>,
@@ -2566,10 +2623,16 @@ fn document_attachments_publish_on_mobile_without_pdf_and_upgrade_cleanly_from_v
     }
     impl ImapSource for DocMail {
         fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
+            let max_uid = self
+                .headers
+                .iter()
+                .map(|h| h.location.uid)
+                .max()
+                .unwrap_or(0);
             Ok(vec![MailboxInfo {
                 name: "All Mail".into(),
                 uid_validity: 1,
-                uid_next: self.headers.len() as u32 + 1,
+                uid_next: max_uid + 1,
                 exists: self.headers.len() as u32,
                 role: crate::folders::FolderRole::All,
                 is_gmail_all_mail: true,
@@ -2580,10 +2643,16 @@ fn document_attachments_publish_on_mobile_without_pdf_and_upgrade_cleanly_from_v
             name: &str,
             role: crate::folders::FolderRole,
         ) -> Result<MailboxInfo> {
+            let max_uid = self
+                .headers
+                .iter()
+                .map(|h| h.location.uid)
+                .max()
+                .unwrap_or(0);
             Ok(MailboxInfo {
                 name: name.to_owned(),
                 uid_validity: 1,
-                uid_next: self.headers.len() as u32 + 1,
+                uid_next: max_uid + 1,
                 exists: self.headers.len() as u32,
                 role,
                 is_gmail_all_mail: true,
@@ -2668,27 +2737,6 @@ fn document_attachments_publish_on_mobile_without_pdf_and_upgrade_cleanly_from_v
         headers: vec![sent],
         downloads: vec![],
     };
-    let prepare = |name: &str,
-                   mime: &str,
-                   bytes: &[u8]|
-     -> std::result::Result<PreparedAttachment, PrepareFailure> {
-        if mime == "application/pdf" {
-            panic!("PDF reader must not be invoked when pdf_unavailable is true");
-        }
-        let kind = if name.ends_with(".txt") {
-            "notes"
-        } else {
-            "documents"
-        };
-        Ok(PreparedAttachment {
-            kind,
-            text: String::from_utf8(bytes.to_vec()).unwrap(),
-            partial: false,
-            thoughts: 0,
-            preview_jpeg: None,
-        })
-    };
-
     let temp = TempDir::new().unwrap();
     let root = temp.path();
     sync::connect_and_verify(
@@ -2711,40 +2759,30 @@ fn document_attachments_publish_on_mobile_without_pdf_and_upgrade_cleanly_from_v
     )
     .unwrap();
 
-    // 1. Preview with pdf_reader_available = false still counts brief.docx + text files
-    //    as remaining_files (3) while keeping pdfs = 1 and remaining_images = 0.
+    // 1. Preview counts all 4 eligible files (including scan.pdf) without PDF reader gating.
     let preview = crate::attachment_sync::preview(
         root,
         &store::read_choice(root).unwrap().unwrap(),
         &store::read_decisions(root).unwrap(),
-        false,
     )
     .unwrap();
     assert_eq!(preview.sent.pdfs, 1);
     assert_eq!(preview.sent.remaining_images, 0);
-    assert_eq!(preview.sent.remaining_files, 3);
+    assert_eq!(preview.sent.remaining_files, 4);
 
-    // 2. Mobile sync (attachment_pdf_unavailable = true) skips scan.pdf as reader_unavailable
-    //    while publishing brief.docx as ready (kind == "documents", thoughts == 0).
-    let res = sync::run_sync_with_attachments(
+    // 2. Sync lands all 4 eligible attachments as raw files (no reader check at landing).
+    let res = sync::run_sync_with_hooks(
         root,
         &mut mail,
         base,
         &zone,
-        SyncOptions {
-            attachment_pdf_unavailable: true,
-            ..Default::default()
-        },
+        SyncOptions::default(),
         None,
-        Some(&prepare),
+        None,
     )
     .unwrap();
     assert_eq!(res.landed_messages, 1);
-    assert!(
-        !mail.downloads.iter().any(|(_, p)| p == &[2]),
-        "PDF part must not be fetched when pdf_unavailable = true"
-    );
-    assert!(mail.downloads.iter().any(|(_, p)| p == &[3]));
+    assert_eq!(mail.downloads.len(), 4);
 
     let landed = store::read_landed(root).unwrap();
     let rec = landed.iter().find(|r| r.key == "gm:1").unwrap();
@@ -2754,89 +2792,110 @@ fn document_attachments_publish_on_mobile_without_pdf_and_upgrade_cleanly_from_v
         let raw = std::fs::read_to_string(&transcript_path).unwrap();
         serde_json::from_str::<Value>(raw.lines().nth(1).unwrap()).unwrap()
     };
-
-    let mobile_turn = read_turn();
-    let atts = mobile_turn["attachments"].as_array().unwrap();
-    assert_eq!(atts[0]["state"], "reader_unavailable");
-    assert_eq!(atts[1]["state"], "ready");
-    assert_eq!(atts[1]["kind"], "documents");
-    assert_eq!(atts[1]["thoughts"], 0);
-    assert_eq!(atts[2]["state"], "ready");
-    assert_eq!(atts[3]["state"], "ready");
-
-    // 3. Simulate a pre-upgrade v1 journal state:
-    //    - Erase deleted.txt on disk so it becomes a tombstoned "removed" item.
-    //    - Remove brief.docx from items table + disk and rewrite its turn row to real v1 shape
-    //      ("state": "unsupported", NO "attempted" key).
-    //    - Rewrite checked.policy from "v2-..." to "v1-...".
+    let turn = read_turn();
+    let atts = turn["attachments"].as_array().unwrap();
+    let pdf_id = atts[0]["attachment_id"].as_str().unwrap().to_owned();
     let docx_id = atts[1]["attachment_id"].as_str().unwrap().to_owned();
+    let note_id = atts[2]["attachment_id"].as_str().unwrap().to_owned();
     let deleted_id = atts[3]["attachment_id"].as_str().unwrap().to_owned();
-    std::fs::remove_dir_all(segment.join("items").join(&docx_id)).unwrap();
-    std::fs::remove_dir_all(segment.join("items").join(&deleted_id)).unwrap();
+    for id in [&pdf_id, &docx_id, &note_id, &deleted_id] {
+        assert!(segment_items::find_raw_attachment(&segment, id).is_some());
+    }
+
+    // 3. Simulate a pre-upgrade v1/v2 journal state:
+    //    - note.txt already published as ready (raw removed).
+    //    - deleted.txt erased on disk with legacy item_ref (tombstoned "removed").
+    //    - scan.pdf legacy "reader_unavailable" without items row.
+    //    - brief.docx legacy v1 "unsupported" (NO "attempted" key) without items row.
+    //    - checked.policy rewritten from "v3-..." to "v1-...".
+    for id in [&pdf_id, &docx_id, &note_id, &deleted_id] {
+        if let Some(raw) = segment_items::find_raw_attachment(&segment, id) {
+            std::fs::remove_file(raw).unwrap();
+        }
+        let item_dir = segment.join("items").join(id);
+        if item_dir.exists() {
+            std::fs::remove_dir_all(&item_dir).unwrap();
+        }
+    }
+    let note_dir = segment.join("items").join(&note_id);
+    std::fs::create_dir_all(&note_dir).unwrap();
+    std::fs::write(note_dir.join("note_transcript.md"), "# note\n").unwrap();
+    std::fs::write(
+        note_dir.join("state.json"),
+        serde_json::to_vec(&AttachmentStateRecord {
+            state: "ready".into(),
+            settled: true,
+            kind: Some("notes".into()),
+            partial: Some(false),
+            keep_original: Some(false),
+            ..Default::default()
+        })
+        .unwrap(),
+    )
+    .unwrap();
     {
         let raw = std::fs::read_to_string(&transcript_path).unwrap();
         let mut lines: Vec<String> = raw.lines().map(str::to_owned).collect();
-        let mut turn: Value = serde_json::from_str(&lines[1]).unwrap();
-        let docx_row = turn["attachments"][1].as_object_mut().unwrap();
+        let mut t: Value = serde_json::from_str(&lines[1]).unwrap();
+        t["attachments"][0]["state"] = Value::String("reader_unavailable".into());
+        let docx_row = t["attachments"][1].as_object_mut().unwrap();
         docx_row.insert("state".into(), Value::String("unsupported".into()));
         docx_row.remove("attempted");
-        docx_row.remove("item_ref");
-        docx_row.remove("item_day");
-        docx_row.remove("item_segment");
-        docx_row.remove("kind");
-        docx_row.remove("partial");
-        docx_row.remove("thoughts");
-        lines[1] = turn.to_string();
+        t["attachments"][2]["state"] = Value::String("ready".into());
+        t["attachments"][2]["item_ref"] = Value::String(note_id.clone());
+        t["attachments"][3]["state"] = Value::String("ready".into());
+        t["attachments"][3]["item_ref"] = Value::String(deleted_id.clone());
+        lines[1] = t.to_string();
         std::fs::write(&transcript_path, format!("{}\n", lines.join("\n"))).unwrap();
     }
     {
         let db =
             rusqlite::Connection::open(store::config_dir(root).join("attachment-state.sqlite"))
                 .unwrap();
-        db.execute("DELETE FROM items WHERE id=?1", [&docx_id])
-            .unwrap();
         db.execute(
-            "UPDATE checked SET policy = REPLACE(policy, 'v2-', 'v1-')",
+            "DELETE FROM items WHERE id IN (?1, ?2)",
+            [&pdf_id, &docx_id],
+        )
+        .unwrap();
+        db.execute(
+            "UPDATE checked SET policy = REPLACE(policy, 'v3-', 'v1-')",
             [],
         )
         .unwrap();
     }
 
-    // 4. Re-running sync upgrades under v2 policy:
-    //    - Extracts newly-supported brief.docx (single IMAP fetch for part [3]).
-    //    - Performs ZERO IMAP downloads for already-ready note.txt ([4]) or removed deleted.txt ([5]).
-    //    - Preserves deleted.txt as "removed" (never resurrects erased items).
+    // 4. Re-running sync upgrades under v3 policy:
+    //    - Re-lands scan.pdf ([2], legacy reader_unavailable) and brief.docx ([3], legacy v1 unsupported).
+    //    - Performs ZERO downloads for already-ready note.txt ([4]) or erased deleted.txt ([5]).
     mail.downloads.clear();
-    sync::run_sync_with_attachments(
+    sync::run_sync_with_hooks(
         root,
         &mut mail,
         base,
         &zone,
-        SyncOptions {
-            attachment_pdf_unavailable: true,
-            ..Default::default()
-        },
+        SyncOptions::default(),
         None,
-        Some(&prepare),
+        None,
     )
     .unwrap();
-    assert_eq!(mail.downloads, vec![("gm:1".to_owned(), vec![3])]);
+    assert_eq!(
+        mail.downloads,
+        vec![("gm:1".to_owned(), vec![2]), ("gm:1".to_owned(), vec![3])]
+    );
 
     let upgraded_turn = read_turn();
     let upgraded_atts = upgraded_turn["attachments"].as_array().unwrap();
-    assert_eq!(upgraded_atts[0]["state"], "reader_unavailable");
-    assert_eq!(upgraded_atts[1]["state"], "ready");
-    assert_eq!(upgraded_atts[1]["kind"], "documents");
-    assert_eq!(upgraded_atts[1]["thoughts"], 0);
-    assert_eq!(upgraded_atts[2]["state"], "ready");
-    assert_eq!(upgraded_atts[3]["state"], "removed");
-    assert!(
-        segment
-            .join("items")
-            .join(&docx_id)
-            .join("document_transcript.md")
-            .is_file()
-    );
+    let derive =
+        |v: &Value| segment_items::derive_attachment_state(root, &rec.day, &rec.segment, v, None);
+    assert_eq!(derive(&upgraded_atts[0])["state"], "pending");
+    assert_eq!(derive(&upgraded_atts[1])["state"], "pending");
+    assert_eq!(derive(&upgraded_atts[2])["state"], "ready");
+    assert_eq!(derive(&upgraded_atts[2])["kind"], "notes");
+    let deleted_derived = derive(&upgraded_atts[3]);
+    assert_eq!(deleted_derived["state"], "removed");
+    assert!(deleted_derived.get("item_ref").is_none());
+    assert!(segment_items::find_raw_attachment(&segment, &pdf_id).is_some());
+    assert!(segment_items::find_raw_attachment(&segment, &docx_id).is_some());
     assert!(!segment.join("items").join(&deleted_id).exists());
 }
 
@@ -4484,7 +4543,21 @@ fn gmail_api_reader_matches_imap_reader_on_synthetic_mail() {
     let imap_row = landed_reply(imap_dir.path());
     let api_row = landed_reply(api_dir.path());
     assert_eq!(imap_row["text"], api_row["text"]);
-    assert_eq!(imap_row["attachments"], api_row["attachments"]);
+    // Mirror the decision parity check above: the API reader assigns synthetic UIDs.
+    let normalize_uid = |mut atts: Value| {
+        for att in atts.as_array_mut().unwrap() {
+            let mref = att["mailbox_reference"].as_object_mut().unwrap();
+            assert!(mref.get("uid").and_then(Value::as_u64).is_some());
+            assert!(mref.get("uid_validity").and_then(Value::as_u64).is_some());
+            mref.insert("uid".into(), serde_json::json!(0));
+            mref.insert("uid_validity".into(), serde_json::json!(0));
+        }
+        atts
+    };
+    assert_eq!(
+        normalize_uid(imap_row["attachments"].clone()),
+        normalize_uid(api_row["attachments"].clone())
+    );
     assert_eq!(api_row["attachments"][0]["name"], "agenda.pdf");
     assert!(
         api_row["text"]
@@ -4764,4 +4837,820 @@ fn gmail_api_verify_matches_imap_on_live_trash_spam_and_gone() {
         .unwrap();
     assert_eq!(imap_status.get("gm:2001"), Some(&RemoteMessageStatus::Live));
     assert_eq!(api_status, imap_status);
+}
+
+#[test]
+fn scope_e_fetch_outcomes_manual_retry_shared_host_tombstone_and_phase1_upgrade() {
+    use crate::choice::AttachmentScope;
+    use crate::error::{EmailError, Result};
+    use crate::imap::{MailboxInfo, WireAudit};
+    use crate::model::{Addr, Header, Location, Part};
+    use solstone_core_format::content::segment_items::{self, AttachmentStateRecord};
+
+    struct OutcomeMail {
+        headers: Vec<Header>,
+        downloads: Vec<(String, Vec<u32>)>,
+        mode: String,
+    }
+    impl ImapSource for OutcomeMail {
+        fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
+            let max_uid = self
+                .headers
+                .iter()
+                .map(|h| h.location.uid)
+                .max()
+                .unwrap_or(0);
+            Ok(vec![MailboxInfo {
+                name: "All Mail".into(),
+                uid_validity: 1,
+                uid_next: max_uid + 1,
+                exists: self.headers.len() as u32,
+                role: crate::folders::FolderRole::All,
+                is_gmail_all_mail: true,
+            }])
+        }
+        fn examine_mailbox(
+            &mut self,
+            name: &str,
+            role: crate::folders::FolderRole,
+        ) -> Result<MailboxInfo> {
+            let max_uid = self
+                .headers
+                .iter()
+                .map(|h| h.location.uid)
+                .max()
+                .unwrap_or(0);
+            Ok(MailboxInfo {
+                name: name.to_owned(),
+                uid_validity: 1,
+                uid_next: max_uid + 1,
+                exists: self.headers.len() as u32,
+                role,
+                is_gmail_all_mail: true,
+            })
+        }
+        fn scan_page(&mut self, _: &MailboxInfo, lo: u32, hi: u32) -> Result<Vec<Header>> {
+            Ok(self
+                .headers
+                .iter()
+                .filter(|h| (lo..=hi).contains(&h.location.uid))
+                .cloned()
+                .collect())
+        }
+        fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>> {
+            Ok(reqs
+                .iter()
+                .map(|_| Some("<p>body text</p>".into()))
+                .collect())
+        }
+        fn fetch_attachment(
+            &mut self,
+            h: &Header,
+            p: &Part,
+            _: usize,
+            _: usize,
+        ) -> Result<Option<Vec<u8>>> {
+            self.downloads.push((h.key.clone(), p.path.clone()));
+            if self.mode == "auth_fail" {
+                return Err(EmailError::AuthFailed);
+            }
+            match p.filename.as_deref() {
+                Some("gone.pdf") if self.mode == "initial" => Ok(None),
+                Some("bad_enc.pdf") => Err(EmailError::InvalidInput(
+                    "unsupported attachment transfer encoding".into(),
+                )),
+                Some("malformed.pdf") if self.mode == "initial" => {
+                    Err(EmailError::InvalidInput("corrupt base64 padding".into()))
+                }
+                Some("over_auto.pdf") if self.mode == "initial" => Err(EmailError::InvalidInput(
+                    "attachment exceeds decoded budget".into(),
+                )),
+                Some("huge_bytes.pdf") => {
+                    Ok(Some(vec![0u8; crate::attachment_parts::HARD_LIMIT + 1]))
+                }
+                Some("parent.pdf") if self.mode == "initial" => Ok(None),
+                _ => Ok(Some(format!("ok:{}:{:?}", h.key, p.path).into_bytes())),
+            }
+        }
+        fn wire_audit(&self) -> WireAudit {
+            WireAudit::default()
+        }
+        fn logout(&mut self) -> Result<()> {
+            Ok(())
+        }
+    }
+
+    let base = Timestamp::now();
+    let zone = TimeZone::UTC;
+    let part = |n, mime: &str, name: Option<&str>| Part {
+        path: vec![n],
+        mime: mime.into(),
+        size: 64,
+        filename: name.map(str::to_owned),
+        disposition: name.map(|_| "attachment".into()),
+        ..Default::default()
+    };
+    let mk_hdr = |uid: u32, owner: bool, parent: Option<&str>, offset_min: i64, children| Header {
+        key: format!("gm:{uid}"),
+        gm_msgid: Some(uid.to_string()),
+        message_id: Some(format!("msg{uid}@example.com")),
+        from: vec![Addr {
+            address: Some(
+                if owner {
+                    "maya@example.com"
+                } else {
+                    "alex@example.com"
+                }
+                .into(),
+            ),
+            name: None,
+        }],
+        labels: if owner { vec!["\\Sent".into()] } else { vec![] },
+        in_reply_to: parent.into_iter().map(str::to_owned).collect(),
+        date_ms: Some(base.as_millisecond() - 2 * 86_400_000 + offset_min * 60_000),
+        tree: Part {
+            mime: "multipart/mixed".into(),
+            children,
+            ..Default::default()
+        },
+        attachment_names_checked: true,
+        location: Location {
+            mailbox: "All Mail".into(),
+            uid_validity: 1,
+            uid,
+        },
+        ..Default::default()
+    };
+    let html = part(1, "text/html", None);
+    let parent = mk_hdr(
+        1,
+        false,
+        None,
+        0,
+        vec![html.clone(), part(2, "application/pdf", Some("parent.pdf"))],
+    );
+    let s1 = mk_hdr(
+        2,
+        true,
+        Some("msg1@example.com"),
+        10,
+        vec![
+            html.clone(),
+            part(2, "application/pdf", Some("gone.pdf")),
+            part(3, "application/pdf", Some("bad_enc.pdf")),
+            part(4, "application/pdf", Some("malformed.pdf")),
+            part(5, "application/pdf", Some("over_auto.pdf")),
+            part(6, "application/pdf", Some("huge_bytes.pdf")),
+        ],
+    );
+    let s2 = mk_hdr(3, true, Some("msg1@example.com"), 30, vec![html.clone()]);
+    let s3 = mk_hdr(4, true, Some("msg1@example.com"), 50, vec![html]);
+
+    let mut mail = OutcomeMail {
+        headers: vec![parent, s1, s2, s3],
+        downloads: vec![],
+        mode: "initial".into(),
+    };
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path();
+    sync::connect_and_verify(
+        root,
+        "maya@example.com",
+        "abcd1234efgh5678",
+        &mut mail,
+        base,
+    )
+    .unwrap();
+    sync::run_header_scan(root, &mut mail, base, &zone, false).unwrap();
+    // Start with Sent-only so parent.pdf is initially names_only, exercising Sent -> Both upgrade too!
+    sync::save_choice_with_files(
+        root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        base,
+        &zone,
+        Some(AttachmentScope::Sent),
+        Some(false),
+    )
+    .unwrap();
+    sync::run_sync_with_hooks(root, &mut mail, base, &zone, Default::default(), None, None)
+        .unwrap();
+    assert!(!mail.downloads.iter().any(|(k, _)| k == "gm:1"));
+
+    let landed = store::read_landed(root).unwrap();
+    let rec1 = landed.iter().find(|r| r.key == "gm:2").unwrap().clone();
+    let rec2 = landed.iter().find(|r| r.key == "gm:3").unwrap().clone();
+    let rec3 = landed.iter().find(|r| r.key == "gm:4").unwrap().clone();
+    let seg1 = root.join("chronicle").join(&rec1.segment_rel);
+    let seg2 = root.join("chronicle").join(&rec2.segment_rel);
+    let seg3 = root.join("chronicle").join(&rec3.segment_rel);
+    let row1: Value = serde_json::from_str(
+        std::fs::read_to_string(seg1.join("conversation_transcript.jsonl"))
+            .unwrap()
+            .lines()
+            .nth(1)
+            .unwrap(),
+    )
+    .unwrap();
+    let atts1 = row1["attachments"].as_array().unwrap();
+    let d1 = |i: usize| {
+        segment_items::derive_attachment_state(root, &rec1.day, &rec1.segment, &atts1[i], None)
+    };
+    assert_eq!(d1(0)["state"], "unavailable");
+    assert_eq!(d1(1)["state"], "unsupported");
+    assert_eq!(d1(2)["state"], "failed");
+    assert_eq!(d1(3)["state"], "too_large");
+    assert_eq!(d1(4)["state"], "over_limit");
+
+    // Re-running sync performs ZERO re-download loops for settled Ok(None) / InvalidInput / over_limit!
+    mail.downloads.clear();
+    sync::run_sync_with_hooks(root, &mut mail, base, &zone, Default::default(), None, None)
+        .unwrap();
+    assert!(
+        mail.downloads.is_empty(),
+        "settled fetch outcomes must not loop"
+    );
+
+    // Sent -> Both upgrade downloads parent.pdf once and settles "unavailable".
+    sync::save_choice_with_files(
+        root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        base,
+        &zone,
+        Some(AttachmentScope::Both),
+        Some(false),
+    )
+    .unwrap();
+    sync::run_sync_with_hooks(root, &mut mail, base, &zone, Default::default(), None, None)
+        .unwrap();
+    assert_eq!(mail.downloads, vec![("gm:1".to_owned(), vec![2])]);
+
+    // Determine authoritative host of parent.pdf among s1/s2/s3 and trigger retry from a SECONDARY!
+    let parent_id = row1["reply_to"]["attachments"][0]["attachment_id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let host_rec = [&rec1, &rec2, &rec3]
+        .into_iter()
+        .find(|r| {
+            segment_items::read_state(&root.join("chronicle").join(&r.segment_rel), &parent_id)
+                .is_some()
+        })
+        .unwrap()
+        .clone();
+    let sec_rec = [&rec1, &rec2, &rec3]
+        .into_iter()
+        .find(|r| r.segment != host_rec.segment)
+        .unwrap()
+        .clone();
+
+    mail.mode = "ok".into();
+    mail.downloads.clear();
+    crate::attachment_sync::queue_item(root, &sec_rec.day, &sec_rec.segment, &parent_id).unwrap();
+    sync::run_sync_with_hooks(root, &mut mail, base, &zone, Default::default(), None, None)
+        .unwrap();
+    assert_eq!(mail.downloads, vec![("gm:1".to_owned(), vec![2])]);
+    let host_dir = root.join("chronicle").join(&host_rec.segment_rel);
+    assert!(
+        segment_items::find_raw_attachment(&host_dir, &parent_id).is_some(),
+        "secondary retry must install into authoritative live host"
+    );
+    for (r, s) in [(&rec1, &seg1), (&rec2, &seg2), (&rec3, &seg3)] {
+        if r.segment != host_rec.segment {
+            assert!(segment_items::find_raw_attachment(s, &parent_id).is_none());
+            assert_eq!(
+                segment_items::read_ref(s, &parent_id).unwrap().segment,
+                host_rec.segment
+            );
+        }
+        let d = segment_items::derive_attachment_state(
+            root,
+            &r.day,
+            &r.segment,
+            &row1["reply_to"]["attachments"][0],
+            None,
+        );
+        assert_eq!(d["state"], "pending");
+    }
+
+    // Tombstone host_dir -> queuing retry on secondary must trigger 0 fetches (anti-resurrection).
+    std::fs::remove_file(segment_items::find_raw_attachment(&host_dir, &parent_id).unwrap())
+        .unwrap();
+    std::fs::write(host_dir.join("tombstone.json"), b"{}").unwrap();
+    mail.downloads.clear();
+    let _ = crate::attachment_sync::queue_item(root, &sec_rec.day, &sec_rec.segment, &parent_id);
+    sync::run_sync_with_hooks(root, &mut mail, base, &zone, Default::default(), None, None)
+        .unwrap();
+    assert!(
+        mail.downloads.is_empty(),
+        "tombstoned host must never resurrect"
+    );
+    assert_eq!(
+        segment_items::derive_attachment_state(
+            root,
+            &sec_rec.day,
+            &sec_rec.segment,
+            &row1["reply_to"]["attachments"][0],
+            None,
+        )["state"],
+        "removed"
+    );
+
+    // Single-segment retry marks exchange checked, and auth failure records attention & stops.
+    let gone_id = atts1[0]["attachment_id"].as_str().unwrap().to_owned();
+    let malformed_id = atts1[2]["attachment_id"].as_str().unwrap().to_owned();
+    crate::attachment_sync::queue_item(root, &rec1.day, &rec1.segment, &gone_id).unwrap();
+    mail.mode = "auth_fail".into();
+    let err =
+        sync::run_sync_with_hooks(root, &mut mail, base, &zone, Default::default(), None, None)
+            .unwrap_err();
+    assert!(err.attention_reason().is_some());
+    assert!(sync::needs_attention(root));
+
+    mail.mode = "ok".into();
+    sync::update_password(root, "abcd1234efgh5678", &mut mail).unwrap();
+    mail.downloads.clear();
+    sync::run_sync_with_hooks(root, &mut mail, base, &zone, Default::default(), None, None)
+        .unwrap();
+    assert_eq!(mail.downloads, vec![("gm:2".to_owned(), vec![2])]);
+    assert!(segment_items::find_raw_attachment(&seg1, &gone_id).is_some());
+    // Request removed and gm:2 marked checked (next sync does 0 downloads).
+    mail.downloads.clear();
+    sync::run_sync_with_hooks(root, &mut mail, base, &zone, Default::default(), None, None)
+        .unwrap();
+    assert!(mail.downloads.is_empty());
+
+    // Simulate legacy Phase 1 segment lacking attachment_id, preceded by a blank-named row,
+    // and ensure upgrading writes items/index.json mapping the raw array index (1, not 0).
+    let p1_tmp = TempDir::new().unwrap();
+    let p1_root = p1_tmp.path();
+    let mut p1_hdr = mk_hdr(
+        10,
+        true,
+        None,
+        5,
+        vec![
+            part(1, "text/html", None),
+            Part {
+                size: crate::attachment_parts::AUTO_ENCODED_LIMIT as u64 + 1,
+                ..part(2, "application/pdf", Some("big_phase1.pdf"))
+            },
+        ],
+    );
+    p1_hdr.to = vec![Addr {
+        address: Some("alex@example.com".into()),
+        name: None,
+    }];
+    let mut p1_mail = OutcomeMail {
+        headers: vec![p1_hdr],
+        downloads: vec![],
+        mode: "ok".into(),
+    };
+    sync::connect_and_verify(
+        p1_root,
+        "maya@example.com",
+        "abcd1234efgh5678",
+        &mut p1_mail,
+        base,
+    )
+    .unwrap();
+    sync::run_header_scan(p1_root, &mut p1_mail, base, &zone, false).unwrap();
+    sync::save_choice_with_files(
+        p1_root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        base,
+        &zone,
+        Some(AttachmentScope::Names),
+        Some(false),
+    )
+    .unwrap();
+    sync::run_sync_with_hooks(
+        p1_root,
+        &mut p1_mail,
+        base,
+        &zone,
+        Default::default(),
+        None,
+        None,
+    )
+    .unwrap();
+    let p1_rec = store::read_landed(p1_root).unwrap().pop().unwrap();
+    let p1_seg = p1_root.join("chronicle").join(&p1_rec.segment_rel);
+    let p1_tpath = p1_seg.join("conversation_transcript.jsonl");
+    {
+        let raw = std::fs::read_to_string(&p1_tpath).unwrap();
+        let mut lines: Vec<String> = raw.lines().map(str::to_owned).collect();
+        let mut t: Value = serde_json::from_str(&lines[1]).unwrap();
+        // Raw index 0 is blank-named; raw index 1 is legacy Phase 1 {name, inline} without attachment_id!
+        t["attachments"] = serde_json::json!([
+            {"name": "   ", "inline": false},
+            {"name": "big_phase1.pdf", "inline": false}
+        ]);
+        lines[1] = t.to_string();
+        std::fs::write(&p1_tpath, format!("{}\n", lines.join("\n"))).unwrap();
+    }
+    let p1_before = std::fs::read(&p1_tpath).unwrap();
+    sync::save_choice_with_files(
+        p1_root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        base,
+        &zone,
+        Some(AttachmentScope::Both),
+        Some(false),
+    )
+    .unwrap();
+    sync::run_sync_with_hooks(
+        p1_root,
+        &mut p1_mail,
+        base,
+        &zone,
+        Default::default(),
+        None,
+        None,
+    )
+    .unwrap();
+    assert_eq!(std::fs::read(&p1_tpath).unwrap(), p1_before);
+    let idx = segment_items::read_phase1_index(&p1_seg);
+    let key = segment_items::phase1_index_key("gm:10", false, 1);
+    let mapped_id = idx.get(&key).expect("Phase 1 index must map raw_idx 1");
+    let st = segment_items::read_state(&p1_seg, mapped_id).unwrap();
+    assert_eq!(st.state, "too_large");
+    assert!(!st.settled);
+    let derived = segment_items::derive_attachment_state(
+        p1_root,
+        &p1_rec.day,
+        &p1_rec.segment,
+        &serde_json::json!({"name": "big_phase1.pdf", "inline": false}),
+        Some(mapped_id),
+    );
+    assert_eq!(derived["attachment_id"], *mapped_id);
+    assert_eq!(derived["state"], "too_large");
+    let _ = (malformed_id, AttachmentStateRecord::default());
+}
+
+#[cfg(feature = "full-tests")]
+#[test]
+fn scope_e_concurrent_choice_widen_queue_item_and_status_during_inflight_sync() {
+    use std::sync::{Arc, Barrier, Mutex};
+
+    use crate::choice::AttachmentScope;
+    use crate::error::{EmailError, Result};
+    use crate::imap::{MailboxInfo, WireAudit};
+    use crate::model::{Addr, Header, Location, Part};
+    use solstone_core_format::content::segment_items;
+
+    type DownloadLog = Arc<Mutex<Vec<(String, Vec<u32>)>>>;
+
+    struct BarrierMail {
+        headers: Vec<Header>,
+        enter_att: Arc<Barrier>,
+        release_att: Arc<Barrier>,
+        hit_once: Arc<Mutex<bool>>,
+        downloads: DownloadLog,
+    }
+    impl ImapSource for BarrierMail {
+        fn list_mailboxes(&mut self) -> Result<Vec<MailboxInfo>> {
+            let max_uid = self
+                .headers
+                .iter()
+                .map(|h| h.location.uid)
+                .max()
+                .unwrap_or(0);
+            Ok(vec![MailboxInfo {
+                name: "All Mail".into(),
+                uid_validity: 1,
+                uid_next: max_uid + 1,
+                exists: self.headers.len() as u32,
+                role: crate::folders::FolderRole::All,
+                is_gmail_all_mail: true,
+            }])
+        }
+        fn examine_mailbox(
+            &mut self,
+            name: &str,
+            role: crate::folders::FolderRole,
+        ) -> Result<MailboxInfo> {
+            let max_uid = self
+                .headers
+                .iter()
+                .map(|h| h.location.uid)
+                .max()
+                .unwrap_or(0);
+            Ok(MailboxInfo {
+                name: name.to_owned(),
+                uid_validity: 1,
+                uid_next: max_uid + 1,
+                exists: self.headers.len() as u32,
+                role,
+                is_gmail_all_mail: true,
+            })
+        }
+        fn scan_page(&mut self, _: &MailboxInfo, lo: u32, hi: u32) -> Result<Vec<Header>> {
+            Ok(self
+                .headers
+                .iter()
+                .filter(|h| (lo..=hi).contains(&h.location.uid))
+                .cloned()
+                .collect())
+        }
+        fn fetch_texts(&mut self, reqs: &[(&Header, &Part)]) -> Result<Vec<Option<String>>> {
+            Ok(reqs.iter().map(|_| Some("<p>hello</p>".into())).collect())
+        }
+        fn fetch_attachment(
+            &mut self,
+            h: &Header,
+            p: &Part,
+            _: usize,
+            _: usize,
+        ) -> Result<Option<Vec<u8>>> {
+            self.downloads
+                .lock()
+                .unwrap()
+                .push((h.key.clone(), p.path.clone()));
+            let should_wait = {
+                let mut g = self.hit_once.lock().unwrap();
+                if !*g && h.key == "gm:1" {
+                    *g = true;
+                    true
+                } else {
+                    false
+                }
+            };
+            if should_wait {
+                self.enter_att.wait();
+                self.release_att.wait();
+            }
+            Ok(Some(b"%PDF-1.7 concurrent".to_vec()))
+        }
+        fn wire_audit(&self) -> WireAudit {
+            WireAudit::default()
+        }
+        fn logout(&mut self) -> Result<()> {
+            Ok(())
+        }
+    }
+
+    let base = Timestamp::now();
+    let zone = TimeZone::UTC;
+    let html = Part {
+        path: vec![1],
+        mime: "text/html".into(),
+        size: 16,
+        ..Default::default()
+    };
+    let h_recent = Header {
+        key: "gm:1".into(),
+        gm_msgid: Some("1".into()),
+        message_id: Some("m1@example.com".into()),
+        from: vec![Addr {
+            address: Some("maya@example.com".into()),
+            name: None,
+        }],
+        to: vec![Addr {
+            address: Some("alex@example.com".into()),
+            name: None,
+        }],
+        labels: vec!["\\Sent".into()],
+        date_ms: Some(base.as_millisecond() - 2 * 86_400_000),
+        tree: Part {
+            mime: "multipart/mixed".into(),
+            children: vec![
+                html.clone(),
+                Part {
+                    path: vec![2],
+                    mime: "application/pdf".into(),
+                    size: 64,
+                    filename: Some("recent.pdf".into()),
+                    disposition: Some("attachment".into()),
+                    ..Default::default()
+                },
+                Part {
+                    path: vec![3],
+                    mime: "application/pdf".into(),
+                    size: crate::attachment_parts::AUTO_ENCODED_LIMIT as u64 + 1,
+                    filename: Some("sibling_large.pdf".into()),
+                    disposition: Some("attachment".into()),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        },
+        attachment_names_checked: true,
+        location: Location {
+            mailbox: "All Mail".into(),
+            uid_validity: 1,
+            uid: 1,
+        },
+        ..Default::default()
+    };
+    let h_older = Header {
+        key: "gm:2".into(),
+        gm_msgid: Some("2".into()),
+        message_id: Some("m2@example.com".into()),
+        from: vec![Addr {
+            address: Some("maya@example.com".into()),
+            name: None,
+        }],
+        to: vec![Addr {
+            address: Some("alex@example.com".into()),
+            name: None,
+        }],
+        labels: vec!["\\Sent".into()],
+        date_ms: Some(base.as_millisecond() - 90 * 86_400_000),
+        tree: Part {
+            mime: "multipart/mixed".into(),
+            children: vec![html],
+            ..Default::default()
+        },
+        attachment_names_checked: true,
+        location: Location {
+            mailbox: "All Mail".into(),
+            uid_validity: 1,
+            uid: 2,
+        },
+        ..Default::default()
+    };
+
+    let tmp = TempDir::new().unwrap();
+    let root = tmp.path().to_path_buf();
+    let enter = Arc::new(Barrier::new(2));
+    let release = Arc::new(Barrier::new(2));
+    let hit_once = Arc::new(Mutex::new(false));
+    let downloads = Arc::new(Mutex::new(Vec::new()));
+    let mut setup_mail = BarrierMail {
+        headers: vec![h_recent.clone(), h_older.clone()],
+        enter_att: enter.clone(),
+        release_att: release.clone(),
+        hit_once: Arc::new(Mutex::new(true)),
+        downloads: downloads.clone(),
+    };
+    sync::connect_and_verify(
+        &root,
+        "maya@example.com",
+        "abcd1234efgh5678",
+        &mut setup_mail,
+        base,
+    )
+    .unwrap();
+    sync::run_header_scan(&root, &mut setup_mail, base, &zone, false).unwrap();
+
+    // Save initial 30d + Sent choice while state.phase is still "awaiting_choice":
+    // save_choice_with_files writes ONLY choice.json (no write_state), yet status/catalog
+    // immediately project "steady"/Connected instead of sticking in SettingUp!
+    sync::save_choice_with_files(
+        &root,
+        RangePreset::Last30d,
+        MessageType::ALL.to_vec(),
+        base,
+        &zone,
+        Some(AttachmentScope::Sent),
+        Some(false),
+    )
+    .unwrap();
+    let snap_before = sync::status_snapshot(&root, &zone).unwrap();
+    assert_eq!(snap_before.phase, "steady");
+
+    // Pre-land gm:1 with Names so the next sync enters enrich() with pending.is_empty().
+    sync::save_choice_with_files(
+        &root,
+        RangePreset::Last30d,
+        MessageType::ALL.to_vec(),
+        base,
+        &zone,
+        Some(AttachmentScope::Names),
+        Some(false),
+    )
+    .unwrap();
+    sync::run_sync_with_hooks(
+        &root,
+        &mut setup_mail,
+        base,
+        &zone,
+        Default::default(),
+        None,
+        None,
+    )
+    .unwrap();
+    let rec1 = store::read_landed(&root).unwrap().pop().unwrap();
+    let row1: Value = serde_json::from_str(
+        std::fs::read_to_string(
+            root.join("chronicle")
+                .join(&rec1.segment_rel)
+                .join("conversation_transcript.jsonl"),
+        )
+        .unwrap()
+        .lines()
+        .nth(1)
+        .unwrap(),
+    )
+    .unwrap();
+    let sib_id = row1["attachments"][1]["attachment_id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    // Now enable Sent attachments and start sync in background thread (pending is empty!).
+    sync::save_choice_with_files(
+        &root,
+        RangePreset::Last30d,
+        MessageType::ALL.to_vec(),
+        base,
+        &zone,
+        Some(AttachmentScope::Sent),
+        Some(false),
+    )
+    .unwrap();
+
+    let root_bg = root.clone();
+    let zone_bg = zone.clone();
+    let mut bg_mail = BarrierMail {
+        headers: vec![h_recent.clone(), h_older.clone()],
+        enter_att: enter.clone(),
+        release_att: release.clone(),
+        hit_once,
+        downloads: downloads.clone(),
+    };
+    let handle = std::thread::spawn(move || {
+        sync::run_sync_with_hooks(
+            &root_bg,
+            &mut bg_mail,
+            base,
+            &zone_bg,
+            Default::default(),
+            None,
+            None,
+        )
+    });
+
+    // Wait until background sync is blocked mid-fetch inside enrich().
+    enter.wait();
+
+    // 1. fetching_active stays true through enrich() even when pending.is_empty().
+    assert!(store::read_state(&root).unwrap().fetching_active);
+    let mid_snap = sync::status_snapshot(&root, &zone).unwrap();
+    assert!(mid_snap.sync.active);
+
+    // 2. Concurrent second sync returns EmailError::Busy (sync.lock held for full sync).
+    let mut second_mail = BarrierMail {
+        headers: vec![h_recent, h_older],
+        enter_att: enter,
+        release_att: release.clone(),
+        hit_once: Arc::new(Mutex::new(true)),
+        downloads: downloads.clone(),
+    };
+    assert!(matches!(
+        sync::run_sync_with_hooks(
+            &root,
+            &mut second_mail,
+            base,
+            &zone,
+            Default::default(),
+            None,
+            None,
+        ),
+        Err(EmailError::Busy)
+    ));
+
+    // 3. Concurrent save_choice_with_files widening range to All at the SAME timestamp succeeds!
+    sync::save_choice_with_files(
+        &root,
+        RangePreset::All,
+        MessageType::ALL.to_vec(),
+        base,
+        &zone,
+        Some(AttachmentScope::Sent),
+        Some(false),
+    )
+    .unwrap();
+
+    // 4. Concurrent queue_item on sibling_large.pdf succeeds with 0 SQLite errors and must
+    //    NOT be cleared by the in-flight pass's DELETE FROM requests / checked insert!
+    crate::attachment_sync::queue_item(&root, &rec1.day, &rec1.segment, &sib_id).unwrap();
+
+    release.wait();
+    let report = handle.join().unwrap().unwrap();
+    // Outer loop detected the widened range at the same timestamp AND picked up the queued sibling!
+    assert_eq!(
+        report.landed_messages, 1,
+        "older 90d message must land in same sync"
+    );
+    assert_eq!(store::read_landed(&root).unwrap().len(), 2);
+    assert!(
+        segment_items::find_raw_attachment(
+            &root.join("chronicle").join(&rec1.segment_rel),
+            &sib_id
+        )
+        .is_some(),
+        "concurrently queued sibling must be preserved and fetched"
+    );
+    let final_state = store::read_state(&root).unwrap();
+    assert!(!final_state.fetching_active);
+    assert!(final_state.file_history_total >= 2);
+    assert_eq!(
+        final_state.file_history_done,
+        final_state.file_history_total
+    );
 }

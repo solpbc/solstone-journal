@@ -1577,7 +1577,7 @@ fn imported_conversation_turns<'a>(
             };
             let mut message = message_fields(context.stream, file, index, row, untimed)?;
             if context.stream == "import.email" {
-                enrich_owner_attachments(&mut message, row);
+                enrich_owner_attachments(&mut message, row, context);
             }
             message["blocks"] = json!(message_blocks_for_row(text, row));
             chunk["message"] = message;
@@ -1587,22 +1587,56 @@ fn imported_conversation_turns<'a>(
 }
 
 // Fields for the owner's controls stay out of general message projections.
-fn enrich_owner_attachments(message: &mut Value, row: &Map<String, Value>) {
-    fn enrich(target: &mut Value, raw: Option<&Value>) {
+fn enrich_owner_attachments(
+    message: &mut Value,
+    row: &Map<String, Value>,
+    context: &SegmentContext<'_>,
+) {
+    let phase1_index = solstone_core_format::content::segment_items::read_phase1_index(context.dir);
+    let sent_key = row
+        .get("email")
+        .and_then(|email| email.get("key"))
+        .and_then(Value::as_str)
+        .unwrap_or_default();
+    let enrich = |target: &mut Value, raw: Option<&Value>, is_reply_to: bool| {
         let Some(projected) = target.get_mut("attachments").and_then(Value::as_array_mut) else {
             return;
         };
         let Some(source) = raw.and_then(Value::as_array) else {
             return;
         };
+        // Preserve raw array index before filtering blank names so Phase 1 index.json matches.
         let source = source
             .iter()
-            .filter(|item| item["name"].as_str().is_some_and(|n| !n.trim().is_empty()));
-        for (item, stored) in projected.iter_mut().zip(source) {
+            .enumerate()
+            .filter(|(_, item)| item["name"].as_str().is_some_and(|n| !n.trim().is_empty()));
+        for (item, (raw_idx, stored)) in projected.iter_mut().zip(source) {
+            let fallback_id = (!sent_key.is_empty())
+                .then(|| {
+                    phase1_index.get(
+                        &solstone_core_format::content::segment_items::phase1_index_key(
+                            sent_key,
+                            is_reply_to,
+                            raw_idx,
+                        ),
+                    )
+                })
+                .flatten()
+                .map(String::as_str);
+            let derived = solstone_core_format::content::segment_items::derive_attachment_state(
+                context.root,
+                context.day,
+                context.key,
+                stored,
+                fallback_id,
+            );
             for key in [
                 "inline",
                 "item_ref",
                 "state",
+                "wait",
+                "thinking_off",
+                "pdf_worker_missing",
                 "attachment_id",
                 "item_day",
                 "item_segment",
@@ -1614,18 +1648,21 @@ fn enrich_owner_attachments(message: &mut Value, row: &Map<String, Value>) {
                 "mime",
                 "part_path",
             ] {
-                if let Some(field) = stored.get(key) {
+                if let Some(field) = derived.get(key) {
                     item[key] = field.clone();
+                } else if let Some(obj) = item.as_object_mut() {
+                    obj.remove(key);
                 }
             }
         }
-    }
-    enrich(message, row.get("attachments"));
+    };
+    enrich(message, row.get("attachments"), false);
     if let Some(reply) = message.get_mut("reply_to") {
         enrich(
             reply,
             row.get("reply_to")
                 .and_then(|reply| reply.get("attachments")),
+            true,
         );
     }
 }

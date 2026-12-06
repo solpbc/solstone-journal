@@ -5244,12 +5244,6 @@ journal.window.sources.email.files.estimate.gloss = pro Bild kann ein Gedanke n�
 
 journal.window.sources.email.files.estimate.heading = was durch die Dateien hinzukommt
 
-journal.window.sources.email.files.estimate.thoughts =
-    { $quantity ->
-        [one] bis zu 1 Gedanke
-       *[other] bis zu { $count } Gedanken
-    }
-
 journal.window.sources.email.files.estimate.zero = keine neuen Dateien zu lesen
 
 journal.window.sources.email.files.found =
@@ -5293,8 +5287,6 @@ journal.window.sources.email.files.originals.desc = dein Journal beh채lt immer, 
 journal.window.sources.email.files.originals.label = auch die Originaldateien behalten
 
 journal.window.sources.email.files.originals.later = bei Dateien, die schon in deinem Journal sind, bleibt nur erhalten, was daraus gelesen wurde.
-
-journal.window.sources.email.files.pdfs.deferred = nur der Name: PDFs, bis dein Journal sie lesen kann
 
 journal.window.sources.email.gmail.disconnect.modal.body = dadurch wird deine gespeicherte Google-Anmeldung entfernt und der Abgleich neuer E-Mails gestoppt. Nachrichten, die schon in deinem Journal sind, bleiben dort.
 
@@ -5659,24 +5651,6 @@ journal.window.sources.email.steady.fact.files.history.value = { $done } von { $
 journal.window.sources.email.steady.fact.files.originals.kept = Originaldateien behalten
 
 journal.window.sources.email.steady.fact.files.originals.not.kept = Originaldateien nicht behalten
-
-journal.window.sources.email.steady.fact.files.thoughts = Gedanken f체r Dateien
-
-journal.window.sources.email.steady.fact.files.thoughts.fewer =
-    { $quantity ->
-        [one] 1 weniger als gesch채tzt
-       *[other] { $count } weniger als gesch채tzt
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.more =
-    { $quantity ->
-        [one] 1 mehr als gesch채tzt
-       *[other] { $count } mehr als gesch채tzt
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.same = wie gesch채tzt
-
-journal.window.sources.email.steady.fact.files.thoughts.value = { $actual } verbraucht 쨌 { $estimated } gesch채tzt
 
 journal.window.sources.email.steady.fact.in.journal = in deinem Journal
 

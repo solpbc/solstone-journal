@@ -553,6 +553,43 @@ pub fn scan_unprocessed(
                 segment: identity.key.to_owned(),
             });
         }
+        if identity.stream == "import.email"
+            && matches!(
+                modality_filter,
+                None | Some(ReprocessKind::All | ReprocessKind::Image)
+            )
+        {
+            let pending = solstone_core_format::content::segment_items::pending_raw_attachments(
+                segment.path(),
+            );
+            // Explicit batch repair includes `waiting` files so newly configured engines
+            // or newly installed local readers pick up parked email attachments.
+            for item in pending
+                .unread
+                .into_iter()
+                .chain(pending.waiting)
+                .chain(pending.needs_cleanup)
+            {
+                if modality_filter == Some(ReprocessKind::Image)
+                    && !matches!(
+                        item.path
+                            .extension()
+                            .and_then(|e| e.to_str())
+                            .map(str::to_ascii_lowercase)
+                            .as_deref(),
+                        Some("jpg" | "jpeg" | "png" | "webp" | "gif")
+                    )
+                {
+                    continue;
+                }
+                work.push(BatchWork {
+                    path: item.path,
+                    handler: "depict",
+                    stream: identity.stream.to_owned(),
+                    segment: identity.key.to_owned(),
+                });
+            }
+        }
         let entries = fs::read_dir(segment.path()).map_err(|source| BatchError::Scan {
             path: segment.path().to_path_buf(),
             source,
@@ -573,7 +610,9 @@ pub fn scan_unprocessed(
             {
                 continue;
             }
-            if crate::registry::is_library_photo_raw(&path) {
+            if crate::registry::is_library_photo_raw(&path)
+                || crate::registry::is_email_attachment_raw(&path)
+            {
                 continue;
             }
             let Some(handler) = handler_for_path(&path) else {
@@ -2317,5 +2356,93 @@ mod tests {
         );
         assert_eq!(resolve_concurrency(config, "transcribe"), 7);
         assert_eq!(resolve_concurrency(config, "depict"), 5);
+    }
+
+    #[test]
+    fn scan_unprocessed_emits_email_attachments_unread_waiting_cleanup_and_skips_symlinks() {
+        use solstone_core_format::content::segment_items::{
+            AttachmentStateRecord, ITEMS_DIR, STATE_FILE,
+        };
+
+        let temp = tempfile::tempdir().expect("journal");
+        let day = temp.path().join("chronicle/20261206");
+        let seg = day.join("import.email/101600_0");
+        fs::create_dir_all(&seg).unwrap();
+        fs::write(seg.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+
+        let mk_state = |id: &str, rec: AttachmentStateRecord| {
+            let d = seg.join(ITEMS_DIR).join(id);
+            fs::create_dir_all(&d).unwrap();
+            fs::write(d.join(STATE_FILE), serde_json::to_vec(&rec).unwrap()).unwrap();
+        };
+
+        let id_unread = "01".repeat(32);
+        let f_unread = format!("att_{id_unread}.pdf");
+        fs::write(seg.join(&f_unread), b"pdf").unwrap();
+
+        let id_wait = "02".repeat(32);
+        let f_wait = format!("att_{id_wait}.jpg");
+        fs::write(seg.join(&f_wait), b"jpg").unwrap();
+        mk_state(
+            &id_wait,
+            AttachmentStateRecord {
+                state: "pending".into(),
+                settled: false,
+                wait: Some("blocked".into()),
+                ..Default::default()
+            },
+        );
+
+        let id_clean = "03".repeat(32);
+        let f_clean = format!("att_{id_clean}.pdf");
+        fs::write(seg.join(&f_clean), b"pdf").unwrap();
+        mk_state(
+            &id_clean,
+            AttachmentStateRecord {
+                state: "encrypted".into(),
+                settled: true,
+                keep_original: Some(false),
+                ..Default::default()
+            },
+        );
+
+        // Settled with keep_original: true must NOT be emitted.
+        let id_kept = "04".repeat(32);
+        fs::write(seg.join(format!("att_{id_kept}.pdf")), b"pdf").unwrap();
+        mk_state(
+            &id_kept,
+            AttachmentStateRecord {
+                state: "ready".into(),
+                settled: true,
+                keep_original: Some(true),
+                ..Default::default()
+            },
+        );
+        fs::write(
+            seg.join(ITEMS_DIR)
+                .join(&id_kept)
+                .join("document_transcript.md"),
+            "# kept\n",
+        )
+        .unwrap();
+
+        #[cfg(unix)]
+        {
+            let target = temp.path().join("outside.pdf");
+            fs::write(&target, b"x").unwrap();
+            let id_sym = "05".repeat(32);
+            std::os::unix::fs::symlink(&target, seg.join(format!("att_{id_sym}.pdf"))).unwrap();
+        }
+
+        let work = scan_unprocessed(temp.path(), &day, None, None, None).unwrap();
+        let mut names: Vec<String> = work
+            .iter()
+            .map(|w| {
+                assert_eq!(w.handler, "depict");
+                w.path.file_name().unwrap().to_str().unwrap().to_owned()
+            })
+            .collect();
+        names.sort();
+        assert_eq!(names, vec![f_unread, f_wait, f_clean]);
     }
 }

@@ -1150,6 +1150,7 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         Ok(Command::SenseLibraryPhoto(files)) => run_library_photos(&files),
+        Ok(Command::SenseEmailAttachment(file)) => run_email_attachment(&file),
         Ok(Command::Sense(options)) => run_sense(
             options,
             #[cfg(windows)]
@@ -7321,6 +7322,43 @@ fn run_library_photos(files: &[PathBuf]) -> ExitCode {
         Some(Ok(true)) => ExitCode::SUCCESS,
         Some(Ok(false)) => ExitCode::from(69),
         _ => ExitCode::FAILURE,
+    }
+}
+
+fn run_email_attachment(file: &Path) -> ExitCode {
+    let journal = match resolve_process_journal_path() {
+        Ok(journal) => journal,
+        Err(error) => {
+            eprint_journal_path_error(error);
+            return ExitCode::from(EXIT_TEMPFAIL);
+        }
+    };
+    #[cfg(unix)]
+    if let Err(error) = acknowledge_hosted_child_admission(&journal.path) {
+        eprintln!("{error}");
+        return ExitCode::from(EXIT_TEMPFAIL);
+    }
+    if !solstone_core_sense::registry::is_journal_email_attachment(&journal.path, file) {
+        return ExitCode::from(2);
+    }
+    if let Ok(meta) = std::fs::symlink_metadata(file)
+        && !meta.is_file()
+    {
+        return ExitCode::from(2);
+    }
+    if solstone_core_sense::registry::email_attachment_held(&journal.path, file) {
+        return ExitCode::from(69);
+    }
+    match solstone_core_import_sources::email_attachment::process_raw_email_attachment(
+        &journal.path,
+        file,
+    ) {
+        Ok(true) => ExitCode::SUCCESS,
+        Ok(false) => ExitCode::from(69),
+        Err(error) => {
+            eprintln!("{error}");
+            ExitCode::FAILURE
+        }
     }
 }
 

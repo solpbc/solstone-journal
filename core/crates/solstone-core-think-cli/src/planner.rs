@@ -497,6 +497,7 @@ struct Backlog {
 
 struct DayWork {
     pending_library_stills: Vec<String>,
+    pending_email_attachments: Vec<(String, Vec<String>)>,
     candidates: Vec<DiscoveredTask>,
     completed_segments: BTreeSet<Coordinate>,
     daily_current: bool,
@@ -1071,6 +1072,34 @@ struct DaySources<'a> {
     ask: crate::owner_asks::DayAsk,
 }
 
+#[derive(Default)]
+struct EmailAttachmentCapabilities {
+    thinking_engine: std::cell::Cell<Option<bool>>,
+    pdf_worker: std::cell::Cell<Option<bool>>,
+}
+
+impl EmailAttachmentCapabilities {
+    fn has_thinking_engine(&self, journal: &Path) -> bool {
+        if let Some(cached) = self.thinking_engine.get() {
+            return cached;
+        }
+        let config = solstone_core_sense::config::read_config(journal);
+        let ready = !solstone_core_sense::config::no_thinking_engine(&config);
+        self.thinking_engine.set(Some(ready));
+        ready
+    }
+
+    fn has_pdf_worker(&self) -> bool {
+        if let Some(cached) = self.pdf_worker.get() {
+            return cached;
+        }
+        let ready = solstone_core_import_sources::document::pdf_worker_available();
+        self.pdf_worker.set(Some(ready));
+        ready
+    }
+}
+
+#[cfg(test)]
 #[allow(
     clippy::too_many_arguments,
     reason = "The discovery inputs and bound publication checkpoint remain explicit."
@@ -1085,12 +1114,41 @@ fn inspect_day(
     report: &mut WorkInventory,
     checkpoint: &dyn Fn() -> Result<(), String>,
 ) -> Result<DayWork, String> {
+    inspect_day_with_capabilities(
+        journal,
+        day,
+        queue,
+        intent,
+        sources,
+        policy,
+        report,
+        checkpoint,
+        &EmailAttachmentCapabilities::default(),
+    )
+}
+
+#[allow(
+    clippy::too_many_arguments,
+    reason = "The discovery inputs, pass-memoized capabilities, and bound checkpoint remain explicit."
+)]
+fn inspect_day_with_capabilities(
+    journal: &Path,
+    day: &str,
+    queue: &TaskQueue,
+    intent: Option<&OwnerIntent>,
+    sources: DaySources<'_>,
+    policy: WorkPolicy,
+    report: &mut WorkInventory,
+    checkpoint: &dyn Fn() -> Result<(), String>,
+    email_caps: &EmailAttachmentCapabilities,
+) -> Result<DayWork, String> {
     let now = jiff::Timestamp::now();
     let today = now
         .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
         .date();
     let mut work = DayWork {
         pending_library_stills: Vec::new(),
+        pending_email_attachments: Vec::new(),
         candidates: Vec::new(),
         completed_segments: BTreeSet::new(),
         daily_current: false,
@@ -1300,6 +1358,68 @@ fn inspect_day(
                     recorded_seconds -= seconds;
                     continue;
                 }
+            }
+        }
+        if segment.stream == "import.email" {
+            let dir = journal
+                .join("chronicle")
+                .join(day)
+                .join(&segment.stream)
+                .join(&segment.key);
+            let pending =
+                solstone_core_format::content::segment_items::pending_raw_attachments(&dir);
+            let now_secs = now.as_second();
+            let mut due_files = Vec::new();
+            for item in &pending.needs_cleanup {
+                if !solstone_core_sense::registry::email_attachment_held(journal, &item.path) {
+                    due_files.push(item.file_name.clone());
+                }
+            }
+            for item in pending.unread.iter().chain(&pending.waiting) {
+                if solstone_core_sense::registry::email_attachment_held(journal, &item.path) {
+                    continue;
+                }
+                let wake_engine = item.wait.as_deref() == Some("blocked")
+                    && item.thinking_off
+                    && email_caps.has_thinking_engine(journal);
+                let wake_pdf = item.wait.as_deref() == Some("reader")
+                    && item.pdf_worker_missing
+                    && email_caps.has_pdf_worker();
+                let due = item.retry_after.is_none_or(|at| at <= now_secs);
+                if due || wake_engine || wake_pdf {
+                    due_files.push(item.file_name.clone());
+                }
+            }
+            due_files.sort();
+            due_files.dedup();
+            if !due_files.is_empty() {
+                work.pending_email_attachments
+                    .push((segment.key.clone(), due_files));
+            }
+            if !pending.unread.is_empty() {
+                let band = if day < solstone_core_time::day_key(today).as_str() {
+                    WorkBand::Import
+                } else {
+                    p.band
+                };
+                let any_held = pending.unread.iter().any(|item| {
+                    solstone_core_sense::registry::email_attachment_held(journal, &item.path)
+                });
+                let reason = if policy.backfill_paused && band >= WorkBand::Import {
+                    "backfill_paused"
+                } else {
+                    "email_attachment"
+                };
+                report.band(band).count_owed_segment(reason);
+                if any_held {
+                    report.band(band).permission_held += 1;
+                } else {
+                    report.band(band).eligible += 1;
+                }
+                work.history.owed += 1;
+                prerequisites_ready = false;
+                segments_thought = false;
+                continue;
             }
         }
         let readiness =
@@ -2360,6 +2480,7 @@ fn reconcile_pass_with_roots(
     // Check owner requests before the history pass and between days. Source
     // reads run only here, never on the supervisor's event loop.
     let mut ordered = days.keys().rev().cloned().collect::<VecDeque<_>>();
+    let email_caps = EmailAttachmentCapabilities::default();
     loop {
         if stopped.load(Ordering::Acquire) || checkpoint().is_err() {
             return Ok(Backlog::default());
@@ -2418,7 +2539,7 @@ fn reconcile_pass_with_roots(
         };
         let mut history_day = HistoryDay::default();
         let mut observed_talent_retries = Vec::new();
-        match inspect_day(
+        match inspect_day_with_capabilities(
             journal,
             &day,
             queue,
@@ -2434,6 +2555,7 @@ fn reconcile_pass_with_roots(
             policy,
             &mut day_report,
             checkpoint,
+            &email_caps,
         ) {
             Ok(mut work) => {
                 // The pass already visits newest days first. Re-announce a
@@ -2451,6 +2573,30 @@ fn reconcile_pass_with_roots(
                         solstone_core_segment::PHOTOS_SOURCE,
                         segment,
                         &[solstone_core_format::content::LIBRARY_PHOTO_RAW.to_owned()],
+                    )
+                    .is_err()
+                    {
+                        media_notices_left = 0;
+                        break;
+                    }
+                    media_notices_left -= 1;
+                }
+                work.pending_email_attachments
+                    .sort_unstable_by(|a, b| b.0.cmp(&a.0));
+                for (segment, files) in work
+                    .pending_email_attachments
+                    .iter()
+                    .take(media_notices_left)
+                {
+                    checkpoint()?;
+                    if solstone_core_ingest::notify_ingested_files(
+                        journal,
+                        "",
+                        "email",
+                        &day,
+                        "import.email",
+                        segment,
+                        files,
                     )
                     .is_err()
                     {
@@ -7281,5 +7427,146 @@ mod tests {
             "backfill_paused must pause historical import.email segments"
         );
         q_paused.shutdown();
+    }
+
+    #[test]
+    fn planner_holds_thinking_for_unread_email_attachments_and_wakes_blocked_on_engine_change() {
+        use solstone_core_format::content::segment_items::{
+            AttachmentStateRecord, ITEMS_DIR, STATE_FILE,
+        };
+
+        let root = fixture("local");
+        let journal = root.path();
+        let old_day = "20200615";
+        let seg_dir = journal.join(format!("chronicle/{old_day}/import.email/101600_300"));
+        std::fs::create_dir_all(&seg_dir).unwrap();
+        std::fs::write(
+            seg_dir.join("conversation_transcript.jsonl"),
+            concat!(
+                "{\"source\":\"email\",\"provider\":\"gmail\",\"run_id\":\"email-1\",\"email\":{\"account\":\"maya@example.com\"}}\n",
+                "{\"start\":\"00:00:00\",\"sent_at\":\"2020-06-15T16:16:00Z\",\"speaker\":\"You\",\"is_owner\":true,\"to\":[\"Casey\"],\"subject\":\"Kickoff\",\"text\":\"Attached is the kickoff deck for next week.\"}\n"
+            ),
+        )
+        .unwrap();
+
+        let id = "1a".repeat(32);
+        let fname = format!("att_{id}.pdf");
+        std::fs::write(seg_dir.join(&fname), b"%PDF-1.7").unwrap();
+
+        let now = jiff::Timestamp::now();
+        let q = queue(journal);
+        let run_inspect = || {
+            let mut report = WorkInventory::default();
+            let caps = EmailAttachmentCapabilities::default();
+            let policy = WorkPolicy::read(journal).unwrap();
+            let work = inspect_day_with_capabilities(
+                journal,
+                old_day,
+                &q,
+                None,
+                DaySources {
+                    imports: &[],
+                    archive_coordinates: &BTreeSet::new(),
+                    roots: None,
+                    coverage_pass: None,
+                    day_health: None,
+                    ask: Default::default(),
+                },
+                policy,
+                &mut report,
+                &|| Ok(()),
+                &caps,
+            )
+            .unwrap();
+            (work, report)
+        };
+
+        // Unread attachment: holds segment/daily think candidates and queues notice.
+        let (work, _report) = run_inspect();
+        assert!(
+            work.candidates.is_empty(),
+            "unread email attachment must hold thinking candidates"
+        );
+        assert_eq!(
+            work.pending_email_attachments,
+            vec![("101600_300".to_owned(), vec![fname.clone()])]
+        );
+
+        // Waiting with thinking_off: true and future retry_after unblocks thinking,
+        // and wakes early because fixture("local") has a thinking engine configured!
+        let item_dir = seg_dir.join(ITEMS_DIR).join(&id);
+        std::fs::create_dir_all(&item_dir).unwrap();
+        std::fs::write(
+            item_dir.join(STATE_FILE),
+            serde_json::to_vec(&AttachmentStateRecord {
+                state: "pending".into(),
+                settled: false,
+                wait: Some("blocked".into()),
+                thinking_off: Some(true),
+                retry_after: Some(now.as_second() + 3600),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        let (work2, _) = run_inspect();
+        assert!(
+            work2
+                .candidates
+                .iter()
+                .any(|c| c.request.reference.contains("101600_300")),
+            "waiting attachment must unblock segment thinking"
+        );
+        assert_eq!(
+            work2.pending_email_attachments,
+            vec![("101600_300".to_owned(), vec![fname.clone()])],
+            "thinking_off attachment must wake early once an engine is configured"
+        );
+
+        // Waiting with thinking_off: false and future retry_after stays calm (no premature notice).
+        std::fs::write(
+            item_dir.join(STATE_FILE),
+            serde_json::to_vec(&AttachmentStateRecord {
+                state: "pending".into(),
+                settled: false,
+                wait: Some("blocked".into()),
+                thinking_off: Some(false),
+                retry_after: Some(now.as_second() + 3600),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        let (work3, _) = run_inspect();
+        assert!(!work3.candidates.is_empty());
+        assert!(work3.pending_email_attachments.is_empty());
+
+        // Closed deferred processing gate suppresses notice emission and keeps thinking blocked while unread.
+        std::fs::remove_file(item_dir.join(STATE_FILE)).unwrap();
+        solstone_core_journal_config_write::mutate_journal_config(
+            journal,
+            solstone_core_journal_io::LockOptions::default(),
+            |cfg| {
+                cfg.insert(
+                    "processing".to_owned(),
+                    serde_json::json!({
+                        "mode": "deferred",
+                        "gate": {
+                            "time_window": {"enabled": false, "start": "01:00", "end": "02:00"},
+                            "display_powersave": {"enabled": false}
+                        }
+                    }),
+                );
+                solstone_core_journal_config_write::JournalConfigMutation {
+                    changed: true,
+                    value: (),
+                }
+            },
+        )
+        .unwrap();
+        let (work4, _) = run_inspect();
+        assert!(work4.candidates.is_empty());
+        assert!(work4.pending_email_attachments.is_empty());
+        q.shutdown();
     }
 }

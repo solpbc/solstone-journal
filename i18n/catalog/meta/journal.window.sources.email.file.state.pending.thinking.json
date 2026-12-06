@@ -1,0 +1,16 @@
+{
+  "description": "Email image attachment saved locally while thinking is turned off.",
+  "context": "Journal window, transcripts reader: short contextual state shown beside a saved email image attachment waiting until the owner enables thinking.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c1b7d13b8fdc2143d9bdbd1b79992a840b7c052e2e7f7fc143480af0d63f3c9c",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

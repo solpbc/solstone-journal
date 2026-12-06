@@ -125,6 +125,16 @@ pub fn match_handler(journal: &Path, path: &Path, registry: &[HandlerSpec]) -> O
         spec.command = vec!["sense".into(), "--library-photo".into(), "{file}".into()];
         return Some(spec);
     }
+    if is_email_attachment_raw(path) {
+        if !is_journal_email_attachment(journal, path) {
+            return None;
+        }
+        // Bounded email attachment reads (PDF 30s, OCR <= 8 pages, single vision call)
+        // share the depict still-item pool without inventing a fourth pool.
+        let mut spec = registry.iter().find(|spec| spec.name == "depict")?.clone();
+        spec.command = vec!["sense".into(), "--email-attachment".into(), "{file}".into()];
+        return Some(spec);
+    }
     // A screenshot is read the way a screen is, not depicted as a photo.
     if path
         .file_name()
@@ -205,6 +215,70 @@ pub fn is_historical_library_photo(journal: &Path, file: &Path) -> bool {
 pub fn library_photo_held(journal: &Path, file: &Path) -> bool {
     !solstone_core_system::processing::processing_allowed(journal)
         || (is_historical_library_photo(journal, file)
+            && !solstone_core_system::work_policy::WorkPolicy::read(journal)
+                .is_ok_and(|p| !p.backfill_paused))
+}
+
+/// The reserved `att_<64hex>.<ext>` input name has meaning only in `import.email`.
+pub fn is_email_attachment_raw(path: &Path) -> bool {
+    path.file_name().and_then(|n| n.to_str()).is_some_and(|n| {
+        solstone_core_format::content::segment_items::parse_raw_attachment_name(n).is_some()
+    }) && path
+        .parent()
+        .and_then(Path::parent)
+        .and_then(Path::file_name)
+        .is_some_and(|n| n == "import.email")
+}
+
+/// Resolve an email-attachment handler invocation to the exact raw media path under this journal.
+pub fn is_journal_email_attachment(journal: &Path, file: &Path) -> bool {
+    let Ok(relative) = file.strip_prefix(journal.join("chronicle")) else {
+        return false;
+    };
+    let mut parts = relative.components();
+    let Some(std::path::Component::Normal(day)) = parts.next() else {
+        return false;
+    };
+    let Some(std::path::Component::Normal(stream)) = parts.next() else {
+        return false;
+    };
+    let Some(std::path::Component::Normal(segment)) = parts.next() else {
+        return false;
+    };
+    let Some(std::path::Component::Normal(name)) = parts.next() else {
+        return false;
+    };
+    parts.next().is_none()
+        && day
+            .to_str()
+            .is_some_and(|s| s.len() == 8 && s.bytes().all(|b| b.is_ascii_digit()))
+        && stream == "import.email"
+        && segment
+            .to_str()
+            .is_some_and(|s| segment_key(s).as_deref() == Some(s))
+        && name.to_str().is_some_and(|n| {
+            solstone_core_format::content::segment_items::parse_raw_attachment_name(n).is_some()
+        })
+}
+
+pub fn is_historical_email_attachment(journal: &Path, file: &Path) -> bool {
+    is_email_attachment_raw(file)
+        && file
+            .parent()
+            .and_then(Path::parent)
+            .and_then(Path::parent)
+            .and_then(Path::file_name)
+            .and_then(|s| s.to_str())
+            .is_some_and(|d| {
+                d < solstone_core_system::daily_coverage::local_day(journal, jiff::Timestamp::now())
+                    .as_str()
+            })
+}
+
+/// Recheck processing policy when a queued email attachment read actually starts.
+pub fn email_attachment_held(journal: &Path, file: &Path) -> bool {
+    !solstone_core_system::processing::processing_allowed(journal)
+        || (is_historical_email_attachment(journal, file)
             && !solstone_core_system::work_policy::WorkPolicy::read(journal)
                 .is_ok_and(|p| !p.backfill_paused))
 }
@@ -449,5 +523,81 @@ mod tests {
             resolve_dispatcher_in(temp.path()).expect_err("non-executable"),
             DispatcherResolveError::NonExecutable { path: candidate }
         );
+    }
+
+    #[test]
+    fn match_handler_routes_email_attachment_raw_only_in_import_email() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let id = "ab".repeat(32);
+        let reg = default_registry(1);
+        for ext in ["jpg", "pdf", "docx", "png"] {
+            let p = root.join(format!(
+                "chronicle/20261206/import.email/101600_0/att_{id}.{ext}"
+            ));
+            let spec = match_handler(root, &p, &reg)
+                .unwrap_or_else(|| panic!("expected handler for {ext}"));
+            assert_eq!(spec.name, "depict");
+            assert_eq!(spec.command, vec!["sense", "--email-attachment", "{file}"]);
+        }
+
+        // Twin: same filename in another stream does NOT route to --email-attachment.
+        let other = root.join(format!("chronicle/20261206/photos/101600_0/att_{id}.jpg"));
+        let other_spec =
+            match_handler(root, &other, &reg).expect("ordinary jpg still routes to depict");
+        assert_eq!(other_spec.name, "depict");
+        assert_ne!(
+            other_spec.command,
+            vec!["sense", "--email-attachment", "{file}"]
+        );
+
+        let other_pdf = root.join(format!("chronicle/20261206/photos/101600_0/att_{id}.pdf"));
+        assert!(match_handler(root, &other_pdf, &reg).is_none());
+
+        // Twin: ordinary jpg elsewhere still matches depict.
+        let plain = root.join("chronicle/20261206/photos/101600_0/photo.jpg");
+        let plain_spec = match_handler(root, &plain, &reg).expect("plain photo routes");
+        assert_eq!(plain_spec.name, "depict");
+    }
+
+    #[test]
+    fn email_attachment_held_honors_global_and_backfill_pause() {
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        fs::create_dir_all(root.join("config")).unwrap();
+        let id = "cd".repeat(32);
+        let today = solstone_core_system::daily_coverage::local_day(root, jiff::Timestamp::now());
+        let today_file = root.join(format!(
+            "chronicle/{today}/import.email/101600_0/att_{id}.pdf"
+        ));
+        let hist_file = root.join(format!(
+            "chronicle/20200101/import.email/101600_0/att_{id}.pdf"
+        ));
+
+        fs::write(
+            root.join("config/journal.json"),
+            r#"{"timezone":"UTC","processing":{"backfill_paused":false}}"#,
+        )
+        .unwrap();
+        assert!(!email_attachment_held(root, &today_file));
+        assert!(!email_attachment_held(root, &hist_file));
+
+        // backfill_paused holds historical while admitting today.
+        fs::write(
+            root.join("config/journal.json"),
+            r#"{"timezone":"UTC","processing":{"backfill_paused":true}}"#,
+        )
+        .unwrap();
+        assert!(!email_attachment_held(root, &today_file));
+        assert!(email_attachment_held(root, &hist_file));
+
+        // Closed deferred processing gate holds both today and historical.
+        fs::write(
+            root.join("config/journal.json"),
+            r#"{"timezone":"UTC","processing":{"mode":"deferred","gate":{"time_window":{"enabled":false,"start":"01:00","end":"02:00"},"display_powersave":{"enabled":false}},"backfill_paused":false}}"#,
+        )
+        .unwrap();
+        assert!(email_attachment_held(root, &today_file));
+        assert!(email_attachment_held(root, &hist_file));
     }
 }

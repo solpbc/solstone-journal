@@ -746,7 +746,7 @@ fn run_sync(
     backend: &str,
     options: &Options,
     journal_path: &Path,
-    seams: Option<&crate::call::ImportSeams>,
+    _seams: Option<&crate::call::ImportSeams>,
 ) -> CliRun {
     match backend {
         "oura" => crate::body_commands::sync_oura(&body_command(options), journal_path),
@@ -769,7 +769,6 @@ fn run_sync(
             options.save,
             options.dry_run,
             options.scheduled,
-            seams.and_then(|seams| seams.email_attachment.as_ref()),
         ),
         _ => {
             let locale = solstone_core_cli_copy::cli_locale();

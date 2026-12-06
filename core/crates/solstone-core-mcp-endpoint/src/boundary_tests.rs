@@ -25121,6 +25121,160 @@ fn email_items_follow_their_own_kinds_and_each_ends_facets() {
 }
 
 #[test]
+fn email_attachment_links_resolve_immutable_id_ref_json_promoted_secondary_and_phase1_index() {
+    use solstone_core_format::content::segment_items::{
+        AttachmentRef, INDEX_FILE, ITEMS_DIR, REF_FILE, phase1_index_key,
+    };
+
+    let journal = fixture();
+    let root = journal.path();
+    let s1_key = "111500_0";
+    let s2_key = "112500_0";
+    let s1 = root
+        .join("chronicle")
+        .join(DAY)
+        .join("import.email")
+        .join(s1_key);
+    let s2 = root
+        .join("chronicle")
+        .join(DAY)
+        .join("import.email")
+        .join(s2_key);
+    fs::create_dir_all(s1.join("talents")).unwrap();
+    fs::create_dir_all(s2.join("talents")).unwrap();
+    fs::write(s1.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+    fs::write(s2.join("talents/facets.json"), r#"[{"facet":"alpha"}]"#).unwrap();
+
+    let id_imm = "11".repeat(32);
+    let id_phase1 = "22".repeat(32);
+    let id_promoted = "33".repeat(32);
+
+    fs::create_dir_all(s1.join(ITEMS_DIR).join(&id_imm)).unwrap();
+    fs::write(
+        s1.join(ITEMS_DIR)
+            .join(&id_imm)
+            .join("document_transcript.md"),
+        "immutabledocneedle",
+    )
+    .unwrap();
+    fs::create_dir_all(s1.join(ITEMS_DIR).join(&id_phase1)).unwrap();
+    fs::write(
+        s1.join(ITEMS_DIR)
+            .join(&id_phase1)
+            .join("note_transcript.md"),
+        "phaseonenoteneedle",
+    )
+    .unwrap();
+    let mut p1_idx = std::collections::BTreeMap::new();
+    p1_idx.insert(phase1_index_key("gm:10", false, 2), id_phase1.clone());
+    fs::write(
+        s1.join(ITEMS_DIR).join(INDEX_FILE),
+        serde_json::to_vec(&p1_idx).unwrap(),
+    )
+    .unwrap();
+
+    // s1 row: immutable attachment_id at 0, blank-named entry at 1, legacy Phase 1 entry at 2.
+    let s1_row = json!({
+        "start": "11:15:00",
+        "speaker": "Owner",
+        "text": "s1hostmsgneedle",
+        "email": {"key": "gm:10"},
+        "attachments": [
+            {"name": "imm.pdf", "attachment_id": id_imm, "state": "pending"},
+            {"name": "   ", "inline": false},
+            {"name": "p1.txt", "inline": false}
+        ]
+    });
+    fs::write(
+        s1.join("conversation_transcript.jsonl"),
+        format!("{}\n{s1_row}\n", json!({"source":"email","email_schema":1})),
+    )
+    .unwrap();
+
+    // s2 holds ref.json -> s1 for id_imm, plus a locally promoted legacy secondary item whose
+    // transcript still carries stale item_day/item_segment pointing to a deleted former host!
+    fs::create_dir_all(s2.join(ITEMS_DIR).join(&id_imm)).unwrap();
+    fs::write(
+        s2.join(ITEMS_DIR).join(&id_imm).join(REF_FILE),
+        serde_json::to_vec(&AttachmentRef {
+            day: DAY.to_owned(),
+            segment: s1_key.to_owned(),
+        })
+        .unwrap(),
+    )
+    .unwrap();
+    fs::create_dir_all(s2.join(ITEMS_DIR).join(&id_promoted)).unwrap();
+    fs::write(
+        s2.join(ITEMS_DIR)
+            .join(&id_promoted)
+            .join("document_transcript.md"),
+        "promotedsecneedle",
+    )
+    .unwrap();
+    let s2_row = json!({
+        "start": "11:25:00",
+        "speaker": "Owner",
+        "text": "s2replymsgneedle",
+        "email": {"key": "gm:11"},
+        "reply_to": {
+            "text": "earlier",
+            "attachments": [
+                {"name": "imm.pdf", "attachment_id": id_imm, "state": "pending"},
+                {"name": "moved.pdf", "item_ref": id_promoted, "item_day": "20200101", "item_segment": "000000_0", "state": "ready"}
+            ]
+        }
+    });
+    fs::write(
+        s2.join("conversation_transcript.jsonl"),
+        format!("{}\n{s2_row}\n", json!({"source":"email","email_schema":1})),
+    )
+    .unwrap();
+
+    let scan = solstone_core_indexer_store::scan::scan_journal(root, true).unwrap();
+    assert_eq!(scan.failed, 0, "{:?}", scan.warnings);
+    PermissionStore::open(root)
+        .set_permission(
+            CONNECTION,
+            ReadPermission {
+                categories: vec!["messages".into(), "documents".into(), "notes".into()],
+                scope: ReadScope::WholeJournal,
+            },
+        )
+        .unwrap();
+    let hits = |q: &str| {
+        probe(&journal, "search", json!({"query": q})).unwrap()["results"]
+            .as_array()
+            .unwrap()
+            .clone()
+    };
+    let fetch = |r: &Value| probe(&journal, "fetch", json!({"reference": r})).unwrap();
+
+    // Forward links on s1 include both immutable attachment_id and Phase 1 raw index 2.
+    let m1 = fetch(&hits("s1hostmsgneedle")[0]["reference"]);
+    let links1 = m1["attachment_references"].as_array().expect("s1 links");
+    assert_eq!(links1.len(), 2, "{m1:?}");
+    let p1_doc = fetch(&hits("phaseonenoteneedle")[0]["reference"]);
+    assert!(
+        fetch(&p1_doc["message_reference"])["text"]
+            .as_str()
+            .unwrap()
+            .contains("s1hostmsgneedle")
+    );
+
+    // Forward links on s2 include shared-parent ref.json -> s1 AND promoted local secondary!
+    let m2 = fetch(&hits("s2replymsgneedle")[0]["reference"]);
+    let links2 = m2["attachment_references"].as_array().expect("s2 links");
+    assert_eq!(links2.len(), 2, "{m2:?}");
+    let prom_doc = fetch(&hits("promotedsecneedle")[0]["reference"]);
+    assert!(
+        fetch(&prom_doc["message_reference"])["text"]
+            .as_str()
+            .unwrap()
+            .contains("s2replymsgneedle")
+    );
+}
+
+#[test]
 fn get_entity_day_to_filters_notes_before_cap_guards_last_seen_and_preserves_default() {
     let journal = tempfile::Builder::new()
         .prefix("entity-day-to-e1-")

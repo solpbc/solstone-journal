@@ -4913,7 +4913,17 @@
           encrypted: 'journal.window.sources.email.file.state.encrypted',
           names_only: 'journal.window.sources.email.file.state.names.only',
         };
-        if (Object.hasOwn(stateLabels, att.state)) {
+        if (att.state === 'pending') {
+          let pendingKey = 'journal.window.sources.email.file.state.pending';
+          if (att.wait === 'reader' && att.pdf_worker_missing === true) {
+            pendingKey = 'journal.window.sources.email.file.state.pending.pdf';
+          } else if (att.wait === 'reader') {
+            pendingKey = 'journal.window.sources.email.file.state.pending.reader';
+          } else if (att.wait === 'blocked' && att.thinking_off === true) {
+            pendingKey = 'journal.window.sources.email.file.state.pending.thinking';
+          }
+          html += ` <small>${window.JournalI18n.renderHtml(pendingKey)}</small>`;
+        } else if (Object.hasOwn(stateLabels, att.state)) {
           html += ` <small>${window.JournalI18n.renderHtml(stateLabels[att.state])}</small>`;
         }
         if (att.partial === true) {

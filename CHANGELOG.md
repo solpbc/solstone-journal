@@ -18,6 +18,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- email attachments you choose now save to your journal during email sync, and your journal reads them afterward in the background without holding up sync. when keeping original files is off, your journal removes each saved copy once it finishes reading that file or finds it can't be read. files waiting on a local reader or a thinking model stay in your journal with a waiting status, including PDFs on devices where your journal can't read PDFs yet. the email page in sources no longer shows separate thought estimates or totals for attached files, and saving an email choice that is already open no longer waits or fails if a sync is running.
 - on a paired device, the network page now shows read-only local network status on windows or when your journal is closed to your network, and starting pairing from a paired device while it is closed tells you to open it on the computer running your journal.
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
 - with an updated solstone app, photos from your Photos library now show as that device's recent activity on home, as screenshots do. if one can't come in, home marks that device.

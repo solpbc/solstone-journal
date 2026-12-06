@@ -485,6 +485,22 @@ pub(crate) fn detect_data_state_in(
             DataState::Analyzed.as_str().to_owned(),
         );
     }
+    if stream_parent_name == "import.email" {
+        let pending =
+            solstone_core_format::content::segment_items::pending_raw_attachments(segment_path);
+        if !pending.unread.is_empty() {
+            let unread_paths: Vec<PathBuf> =
+                pending.unread.into_iter().map(|item| item.path).collect();
+            states.insert(
+                "attachments".to_owned(),
+                DataState::Pending.as_str().to_owned(),
+            );
+            modality_input_mtime_ms.insert(
+                "attachments".to_owned(),
+                newest_input_mtime_ms(&unread_paths.iter().collect::<Vec<_>>()),
+            );
+        }
+    }
     Ok((DataStateMap(states), modality_input_mtime_ms))
 }
 
@@ -852,12 +868,20 @@ pub fn newest_segment_input_ms(segment_path: &Path) -> Result<Option<i64>, Healt
                         && name != solstone_core_format::content::PHOTO_OBSERVATION_FILENAME
                         && name != solstone_core_format::content::IMAGE_META_FILENAME
                         && name != solstone_core_format::content::IMPORT_KIND_FILENAME
+                        && solstone_core_format::content::segment_items::parse_raw_attachment_name(
+                            name,
+                        )
+                        .is_none()
                         && !name.ends_with(".lock")
                         && !name.starts_with('.')
                 })
         })
         .collect::<Vec<_>>();
-    Ok(newest_input_mtime_ms(&inputs))
+    let published_items =
+        solstone_core_format::content::segment_items::list(segment_path).unwrap_or_default();
+    let mut all_inputs = inputs;
+    all_inputs.extend(published_items.iter());
+    Ok(newest_input_mtime_ms(&all_inputs))
 }
 
 fn newest_input_mtime_ms(paths: &[&PathBuf]) -> Option<i64> {
@@ -2294,5 +2318,80 @@ mod multi_file_tests {
                 1
             );
         }
+    }
+
+    #[test]
+    fn email_attachments_mark_pending_only_when_unread_and_ignore_raw_in_newest_mtime() {
+        use crate::{newest_segment_input_ms, scan::detect_data_state_in};
+        use solstone_core_format::content::segment_items::{
+            AttachmentStateRecord, ITEMS_DIR, STATE_FILE,
+        };
+
+        let root = TempDir::new().unwrap();
+        let seg = root
+            .path()
+            .join("chronicle")
+            .join(DAY)
+            .join("import.email/101600_0");
+        fs::create_dir_all(&seg).unwrap();
+        let transcript = seg.join("conversation_transcript.jsonl");
+        fs::write(&transcript, "{\"source\":\"email\"}\n").unwrap();
+        let baseline_mtime = newest_segment_input_ms(&seg).unwrap().unwrap();
+
+        let id = "33".repeat(32);
+        let raw = seg.join(format!("att_{id}.pdf"));
+        fs::write(&raw, b"raw pdf").unwrap();
+        let future = std::time::SystemTime::now() + std::time::Duration::from_secs(600);
+        fs::File::options()
+            .write(true)
+            .open(&raw)
+            .unwrap()
+            .set_modified(future)
+            .unwrap();
+
+        // Raw att_* does not perturb newest_segment_input_ms, and marks attachments: pending.
+        assert_eq!(newest_segment_input_ms(&seg).unwrap(), Some(baseline_mtime));
+        let now = Timestamp::now();
+        let (state_unread, _) =
+            detect_data_state_in(Some(root.path()), &seg, "import.email", now).unwrap();
+        assert_eq!(
+            state_unread.0.get("attachments").map(String::as_str),
+            Some("pending")
+        );
+        assert!(!segment_fully_sensed(&state_unread));
+
+        // Waiting (blocked) does NOT block thinking.
+        let item_dir = seg.join(ITEMS_DIR).join(&id);
+        fs::create_dir_all(&item_dir).unwrap();
+        fs::write(
+            item_dir.join(STATE_FILE),
+            serde_json::to_vec(&AttachmentStateRecord {
+                state: "pending".into(),
+                settled: false,
+                wait: Some("blocked".into()),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        let (state_wait, _) =
+            detect_data_state_in(Some(root.path()), &seg, "import.email", now).unwrap();
+        assert!(!state_wait.0.contains_key("attachments"));
+        assert!(segment_fully_sensed(&state_wait));
+
+        // Published item transcript IS included in newest_segment_input_ms (and survives raw unlink).
+        let doc = item_dir.join("document_transcript.md");
+        fs::write(&doc, "# doc\n").unwrap();
+        let later = std::time::SystemTime::now() + std::time::Duration::from_secs(1200);
+        fs::File::options()
+            .write(true)
+            .open(&doc)
+            .unwrap()
+            .set_modified(later)
+            .unwrap();
+        let with_doc = newest_segment_input_ms(&seg).unwrap().unwrap();
+        assert!(with_doc > baseline_mtime);
+        fs::remove_file(&raw).unwrap();
+        assert_eq!(newest_segment_input_ms(&seg).unwrap(), Some(with_doc));
     }
 }

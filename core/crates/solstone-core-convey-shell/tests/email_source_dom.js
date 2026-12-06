@@ -634,12 +634,14 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.strictEqual(filesRow(h, 'names').querySelector('.ss-choice-row-r'), null, 'names only carries no file count');
     const band = h.root.querySelector('[data-files-estimate]');
     assert.notStrictEqual(band, null, 'file work shown in its own band');
-    assert.ok(band.textContent.includes(k('journal.window.sources.email.files.estimate.thoughts', [['quantity', 5], ['count', '5']])), 'image thoughts for the sent side');
+    assert.ok(band.textContent.includes(k('journal.window.sources.email.files.estimate.files', [['quantity', 8], ['count', '8']])), 'readable files for the sent side');
+    assert.strictEqual(band.querySelectorAll('.ss-est-unit').length, 1, 'file estimate carries single file-count unit');
     assert.notStrictEqual(h.root.querySelector('[data-files-breakdown]'), null, 'candidate breakdown fold');
 
     filesRow(h, 'both').querySelector('input').change();
     await settle();
-    assert.ok(h.root.querySelector('[data-files-estimate]').textContent.includes(k('journal.window.sources.email.files.estimate.thoughts', [['quantity', 9], ['count', '9']])), 'both sides adds answered images');
+    assert.ok(h.root.querySelector('[data-files-estimate]').textContent.includes(k('journal.window.sources.email.files.estimate.files', [['quantity', 14], ['count', '14']])), 'both sides adds answered files');
+    assert.strictEqual(h.root.querySelector('[data-files-estimate]').querySelectorAll('.ss-est-unit').length, 1, 'single file-count unit only');
 
     filesRow(h, 'names').querySelector('input').change();
     await settle();
@@ -725,31 +727,30 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     h.handle.dispose();
   });
 
-  await test('remaining counts from the preview drive the file estimate, and PDFs wait when this journal has no PDF reader', async () => {
+  await test('remaining counts from the preview drive the file estimate without PDF deferral or thought totals', async () => {
     const remaining = {
       sent: Object.assign({}, SYNCED_FILES.sent, { remaining_files: 3, remaining_images: 2 }),
       answered: Object.assign({}, SYNCED_FILES.answered, { remaining_files: 4, remaining_images: 4 }),
       automatic_limit: FILES.automatic_limit,
       hard_limit: FILES.hard_limit,
-      pdf_reader_available: false,
     };
     const saved = { range: '30d', types: ['replies', 'new_messages', 'forwards'], attachments: 'sent', keep_originals: false, covered_ranges: ['30d'], updated_at: iso(NOW - 60 * MIN) };
     const h = await widenCase(saved, remaining, 0, () => {});
     let band = h.root.querySelector('[data-files-estimate]');
     assert.ok(band.textContent.includes(k('journal.window.sources.email.files.estimate.files', [['quantity', 3], ['count', '3']])), 'remaining sent files, not a proration');
-    assert.ok(band.textContent.includes(k('journal.window.sources.email.files.estimate.thoughts', [['quantity', 2], ['count', '2']])), 'remaining sent images');
+    assert.ok(!band.textContent.includes('journal.window.sources.email.files.estimate.thoughts'), 'no attachment thought estimate');
     assert.strictEqual(confirmText(h), k('journal.window.sources.email.files.confirm'));
-    assert.ok(h.root.querySelector('[data-files-breakdown]').textContent.includes(k('journal.window.sources.email.files.pdfs.deferred')), 'PDFs shown as waiting for a reader');
+    assert.ok(!h.root.querySelector('[data-files-breakdown]').textContent.includes('journal.window.sources.email.files.pdfs.deferred'), 'no PDF deferral line');
 
     filesRow(h, 'both').querySelector('input').change();
     await settle();
     band = h.root.querySelector('[data-files-estimate]');
-    assert.ok(band.textContent.includes(k('journal.window.sources.email.files.estimate.thoughts', [['quantity', 6], ['count', '6']])), 'both sides add their remaining images');
+    assert.ok(band.textContent.includes(k('journal.window.sources.email.files.estimate.files', [['quantity', 7], ['count', '7']])), 'both sides add their remaining files');
     h.handle.dispose();
   });
 
-  await test('steady state shows the file choice, history progress, and estimate against actual thoughts', async () => {
-    let progress = { estimated_thoughts: 9, actual_thoughts: 4, exchanges_done: 120, exchanges_total: 400 };
+  await test('steady state shows the file choice and history progress without thought-accounting row', async () => {
+    let progress = { exchanges_done: 120, exchanges_total: 400 };
     const choice = { range: '30d', types: ['replies', 'new_messages', 'forwards'], attachments: 'both', keep_originals: false, covered_ranges: ['30d'], updated_at: iso(NOW - 60 * MIN) };
     const mk = () => harness(manifestDir, async ({ url, method }) => {
       if (url === '/app/sources/api/email' && method === 'GET') {
@@ -763,15 +764,13 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     assert.ok(files.textContent.includes(k('journal.window.sources.email.files.option.both')));
     assert.ok(files.textContent.includes(k('journal.window.sources.email.steady.fact.files.originals.not.kept')));
     assert.ok(h.root.querySelector('[data-fact="files_history"]').textContent.includes(k('journal.window.sources.email.steady.fact.files.history.value', [['done', '120'], ['total', '400']])));
-    const thoughts = h.root.querySelector('[data-fact="files_thoughts"]');
-    assert.ok(thoughts.textContent.includes(k('journal.window.sources.email.steady.fact.files.thoughts.value', [['actual', '4'], ['estimated', '9']])));
-    assert.strictEqual(thoughts.querySelector('.ss-fact-sub'), null, 'no difference reported while history is still running');
+    assert.strictEqual(h.root.querySelector('[data-fact="files_thoughts"]'), null, 'no attachment thought-accounting row in steady state');
     h.handle.dispose();
 
-    progress = { estimated_thoughts: 9, actual_thoughts: 6, exchanges_done: 400, exchanges_total: 400 };
+    progress = { exchanges_done: 400, exchanges_total: 400 };
     h = mk();
     await settle();
-    assert.strictEqual(h.root.querySelector('[data-fact="files_thoughts"]').querySelector('.ss-fact-sub').textContent, k('journal.window.sources.email.steady.fact.files.thoughts.fewer', [['quantity', 3], ['count', '3']]), 'difference reported once done');
+    assert.strictEqual(h.root.querySelector('[data-fact="files_thoughts"]'), null, 'no attachment thought-accounting row once done');
     h.handle.dispose();
 
     choice.attachments = 'names';

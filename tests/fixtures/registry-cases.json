@@ -853,5 +853,10 @@
     "path": "20260107/folder_witness/120000_300/screenshot_01_screen.png",
     "pattern": "*/*/*/screenshot_*_screen.*",
     "condition": "Path"
+  },
+  {
+    "path": "20260107/import.email/120000_60/att_0000000000000000000000000000000000000000000000000000000000000005.pdf",
+    "pattern": "*/import.email/*/att_*",
+    "condition": "Path"
   }
 ]

@@ -4377,10 +4377,6 @@ journal.window.sources.email.files.estimate.gloss = ပုံတစ်ပုံ�
 
 journal.window.sources.email.files.estimate.heading = ဖိုင်များ ထည့်လျှင် တိုးလာမည့် အလုပ်
 
-journal.window.sources.email.files.estimate.thoughts = { $quantity ->
-       *[other] စဉ်းစားချက် { $count } ခုအထိ
-    }
-
 journal.window.sources.email.files.estimate.zero = ဖတ်ရန် ဖိုင်အသစ် မရှိပါ
 
 journal.window.sources.email.files.found = { $quantity ->
@@ -4420,8 +4416,6 @@ journal.window.sources.email.files.originals.desc = ဂျာနယ်က ဖိ
 journal.window.sources.email.files.originals.label = မူရင်းဖိုင်များကိုလည်း သိမ်းထား
 
 journal.window.sources.email.files.originals.later = ဂျာနယ်ထဲ ရှိပြီးသား ဖိုင်များအတွက် ဖိုင်မှ ဖတ်ခဲ့သည်ကိုသာ သိမ်းထားသည်။
-
-journal.window.sources.email.files.pdfs.deferred = အမည်သာ၊ ဂျာနယ်က PDF များကို ဖတ်နိုင်သည်အထိ
 
 journal.window.sources.email.gmail.disconnect.modal.body = ၎င်းက သိမ်းထားသည့် Google ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဖယ်ရှားပြီး အီးမေးလ်အသစ် ထပ်တူညှိမှုကို ရပ်သည်။ ဂျာနယ်ထဲ ရှိပြီးသား စာများ ဆက်ရှိမည်။
 
@@ -4772,20 +4766,6 @@ journal.window.sources.email.steady.fact.files.history.value = စာ { $total }
 journal.window.sources.email.steady.fact.files.originals.kept = မူရင်းဖိုင်များ သိမ်းထားသည်
 
 journal.window.sources.email.steady.fact.files.originals.not.kept = မူရင်းဖိုင်များ မသိမ်းထားပါ
-
-journal.window.sources.email.steady.fact.files.thoughts = ဖိုင်များအတွက် စဉ်းစားချက်များ
-
-journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
-       *[other] ခန့်မှန်းထားသည်ထက် { $count } ခု ပိုနည်း
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
-       *[other] ခန့်မှန်းထားသည်ထက် { $count } ခု ပိုများ
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.same = ခန့်မှန်းထားသည့်အတိုင်း
-
-journal.window.sources.email.steady.fact.files.thoughts.value = { $actual } ခု သုံးပြီး · { $estimated } ခု ခန့်မှန်းထား
 
 journal.window.sources.email.steady.fact.in.journal = ဂျာနယ်ထဲတွင် ရှိသည်
 

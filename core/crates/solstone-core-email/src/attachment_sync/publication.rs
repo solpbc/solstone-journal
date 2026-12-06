@@ -1,341 +1,576 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Prepare one occurrence and install its typed files before linking the exchange.
-use super::{Worker, live, occurrence_id, occurrence_metadata, segment_dir, storage};
+//! Fetch one selected email attachment occurrence and land it as a raw segment
+//! input (`att_<64hex>.<ext>`) beside `items/<id>/input.json`.
+use std::collections::BTreeMap;
+use std::fs;
+use std::io;
+use std::path::{Path, PathBuf};
+
+use rusqlite::{OptionalExtension, TransactionBehavior, params};
+use serde_json::{Value, json};
+use solstone_core_format::content::segment_items::{
+    self, AttachmentInput, AttachmentRef, AttachmentStateRecord, INPUT_FILE, ITEMS_DIR, REF_FILE,
+    STATE_FILE, published_item,
+};
+use solstone_core_journal_io::{AtomicWriteOptions, LockOptions, atomic_replace, hold_lock};
+
+use super::{Worker, live, segment_dir, storage, sync_directory};
 use crate::attachment_parts::{
     AUTO_ENCODED_LIMIT, AttachmentCandidate, CandidateDisposition, HARD_LIMIT,
 };
-use crate::attachment_prepare::{PrepareFailure, PreparedAttachment};
-use crate::error::Result;
+use crate::error::{EmailError, Result};
 use crate::model::Header;
 use crate::store::LandedRecord;
-use rusqlite::{OptionalExtension, params};
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use sha2::{Digest, Sha256};
-use solstone_core_format::content::segment_items::published_item;
-use solstone_core_journal_io::{AtomicWriteOptions, LockOptions, atomic_replace, hold_lock};
-use std::fs;
-use std::path::{Path, PathBuf};
 
-#[derive(Deserialize, Serialize)]
-struct Published {
-    kind: String,
-    partial: bool,
-    thoughts: usize,
+pub(super) enum ItemOutcome {
+    Done,
+    TransientRetry,
+}
+
+fn ensure_item_dir(dir: &Path, id: &str) -> Result<PathBuf> {
+    let items = dir.join(ITEMS_DIR);
+    match fs::symlink_metadata(&items) {
+        Ok(meta) if meta.is_dir() => {}
+        Ok(_) => return Err(storage("items path is not a regular directory")),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {
+            fs::create_dir(&items).map_err(storage)?;
+        }
+        Err(err) => return Err(storage(err)),
+    }
+    let target = items.join(id);
+    match fs::symlink_metadata(&target) {
+        Ok(meta) if meta.is_dir() => {}
+        Ok(_) => return Err(storage("item path is not a regular directory")),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {
+            fs::create_dir(&target).map_err(storage)?;
+        }
+        Err(err) => return Err(storage(err)),
+    }
+    Ok(target)
+}
+
+pub(super) fn write_state_file(dir: &Path, id: &str, record: &AttachmentStateRecord) -> Result<()> {
+    let item_dir = ensure_item_dir(dir, id)?;
+    let bytes = serde_json::to_vec(record).map_err(storage)?;
+    atomic_replace(
+        item_dir.join(STATE_FILE),
+        &bytes,
+        AtomicWriteOptions::default(),
+    )
+    .map_err(storage)?;
+    sync_directory(&item_dir)
+}
+
+pub(super) fn write_ref_file(dir: &Path, id: &str, host_day: &str, host_seg: &str) -> Result<()> {
+    let item_dir = ensure_item_dir(dir, id)?;
+    let pointer = AttachmentRef {
+        day: host_day.to_owned(),
+        segment: host_seg.to_owned(),
+    };
+    let bytes = serde_json::to_vec(&pointer).map_err(storage)?;
+    atomic_replace(
+        item_dir.join(REF_FILE),
+        &bytes,
+        AtomicWriteOptions::default(),
+    )
+    .map_err(storage)?;
+    sync_directory(&item_dir)
+}
+
+fn ensure_secondary_ref(
+    root: &Path,
+    rec: &LandedRecord,
+    id: &str,
+    host_day: &str,
+    host_seg: &str,
+) -> Result<()> {
+    if rec.day == host_day && rec.segment == host_seg {
+        return Ok(());
+    }
+    let Some(sec_dir) = segment_dir(root, &rec.day, &rec.segment).filter(|d| live(d)) else {
+        return Ok(());
+    };
+    if segment_items::read_ref(&sec_dir, id)
+        .is_some_and(|r| r.day == host_day && r.segment == host_seg)
+    {
+        return Ok(());
+    }
+    let _lock = hold_lock(&sec_dir, LockOptions::default()).map_err(storage)?;
+    if live(&sec_dir) {
+        write_ref_file(&sec_dir, id, host_day, host_seg)?;
+    }
+    Ok(())
+}
+
+fn find_staged_raw_temp(dir: &Path, id: &str) -> Option<(PathBuf, String)> {
+    let prefix = format!(".{}{id}.", segment_items::RAW_PREFIX);
+    let entries = fs::read_dir(dir).ok()?;
+    for entry in entries.flatten() {
+        let name = entry.file_name();
+        let Some(name_str) = name.to_str() else {
+            continue;
+        };
+        if name_str.starts_with(&prefix)
+            && let Some(stripped) = name_str
+                .strip_prefix('.')
+                .and_then(|s| s.strip_suffix(".tmp"))
+            && segment_items::parse_raw_attachment_name(stripped).is_some_and(|(pid, _)| pid == id)
+        {
+            let path = entry.path();
+            if fs::symlink_metadata(&path).is_ok_and(|m| m.is_file()) {
+                return Some((path, stripped.to_owned()));
+            }
+        }
+    }
+    None
+}
+
+fn push_added(
+    added_by_host: &mut BTreeMap<(String, String), Vec<PathBuf>>,
+    day: &str,
+    seg: &str,
+    path: PathBuf,
+) {
+    let list = added_by_host
+        .entry((day.to_owned(), seg.to_owned()))
+        .or_default();
+    if !list.contains(&path) {
+        list.push(path);
+    }
+}
+
+fn classify_invalid_input(msg: &str, manual: bool) -> (&'static str, bool, Option<&'static str>) {
+    let lower = msg.to_ascii_lowercase();
+    if lower.contains("larger than the allowed size")
+        || lower.contains("exceeds decoded budget")
+        || lower.contains("exceeds encoded budget")
+    {
+        if manual {
+            ("over_limit", true, None)
+        } else {
+            ("too_large", false, None)
+        }
+    } else if lower.contains("unsupported attachment transfer encoding") {
+        ("unsupported", true, None)
+    } else {
+        ("failed", true, Some("malformed"))
+    }
 }
 
 impl Worker<'_> {
-    pub(super) fn item(
+    #[allow(clippy::too_many_arguments)]
+    pub(super) fn land_item(
         &mut self,
         rec: &LandedRecord,
         header: &Header,
         candidate: &AttachmentCandidate<'_>,
+        id: &str,
         allowed: bool,
         previous: Option<&Value>,
-        added: &mut Vec<PathBuf>,
-    ) -> Result<Value> {
-        let id = occurrence_id(self.account, header, candidate);
+        added_by_host: &mut BTreeMap<(String, String), Vec<PathBuf>>,
+        completed_requested: &mut Vec<String>,
+    ) -> Result<ItemOutcome> {
         let p = candidate.part;
-        let mut row = occurrence_metadata(self.account, header, candidate, &id);
-        let prior: Option<(String, String, String, bool)> = self
+        let manual = self.requested.contains(id);
+
+        let mut prior: Option<(String, String, bool)> = self
             .db
             .query_row(
-                "SELECT day,segment,info,installing FROM items WHERE id=?1",
-                [&id],
-                |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?)),
+                "SELECT day, segment, installing FROM items WHERE id=?1",
+                [id],
+                |r| Ok((r.get(0)?, r.get(1)?, r.get::<_, i64>(2)? != 0)),
             )
             .optional()?;
-        if let Some((day, seg, info, installing)) = prior {
-            if installing
-                && let Some(dir) = segment_dir(self.root, &day, &seg).filter(|dir| live(dir))
-            {
-                let _guard = hold_lock(&dir, LockOptions::default()).map_err(storage)?;
-                let items = dir.join("items");
-                let stage = items.join(format!(".{id}.tmp"));
-                if live(&dir)
-                    && fs::symlink_metadata(&items).is_ok_and(|m| m.is_dir())
-                    && fs::symlink_metadata(&stage).is_ok_and(|m| m.is_dir())
-                    && !items.join(&id).exists()
+
+        // Crash recovery for an interrupted `installing = 1` landing.
+        if let Some((ref host_day, ref host_seg, true)) = prior
+            && let Some(hd) = segment_dir(self.root, host_day, host_seg).filter(|d| live(d))
+        {
+            let _lock = hold_lock(&hd, LockOptions::default()).map_err(storage)?;
+            if live(&hd) {
+                // Legacy directory-stage compatibility from earlier journal versions.
+                let legacy_stage = hd.join(ITEMS_DIR).join(format!(".{id}.tmp"));
+                let legacy_target = hd.join(ITEMS_DIR).join(id);
+                if fs::symlink_metadata(&legacy_stage).is_ok_and(|m| m.is_dir())
+                    && fs::symlink_metadata(&legacy_target).is_err()
                 {
-                    fs::rename(stage, items.join(&id)).map_err(storage)?;
+                    fs::rename(&legacy_stage, &legacy_target).map_err(storage)?;
+                    sync_directory(&hd.join(ITEMS_DIR))?;
                 }
-                self.db
-                    .execute("UPDATE items SET installing=0 WHERE id=?1", [&id])?;
+
+                if let Some(raw_path) = segment_items::find_raw_attachment(&hd, id) {
+                    self.db
+                        .execute("UPDATE items SET installing=0 WHERE id=?1", [id])?;
+                    if !segment_items::is_settled(&hd, id) {
+                        push_added(added_by_host, host_day, host_seg, raw_path);
+                    }
+                    prior = Some((host_day.clone(), host_seg.clone(), false));
+                } else if segment_items::is_settled(&hd, id) {
+                    // Sense already processed and unlinked the raw file before sync
+                    // wrote `installing = 0`: commit the ledger, never re-fetch.
+                    self.db
+                        .execute("UPDATE items SET installing=0 WHERE id=?1", [id])?;
+                    prior = Some((host_day.clone(), host_seg.clone(), false));
+                } else if let Some((tmp_path, final_name)) = find_staged_raw_temp(&hd, id) {
+                    let final_path = hd.join(final_name);
+                    let state_path = hd.join(ITEMS_DIR).join(id).join(STATE_FILE);
+                    let _ = fs::remove_file(&state_path);
+                    fs::rename(&tmp_path, &final_path).map_err(storage)?;
+                    sync_directory(&hd)?;
+                    self.db
+                        .execute("UPDATE items SET installing=0 WHERE id=?1", [id])?;
+                    push_added(added_by_host, host_day, host_seg, final_path);
+                    prior = Some((host_day.clone(), host_seg.clone(), false));
+                } else {
+                    // Crash occurred before the temp file was persisted: remove the
+                    // incomplete row so this pass fetches cleanly.
+                    self.db.execute("DELETE FROM items WHERE id=?1", [id])?;
+                    prior = None;
+                }
             }
-            if let Some(path) = segment_dir(self.root, &day, &seg)
-                .filter(|dir| live(dir))
-                .and_then(|dir| published_item(&dir, &id))
-            {
-                if day == rec.day && seg == rec.segment && !added.contains(&path) {
-                    added.push(path);
+        }
+
+        // Already recorded in the per-occurrence ledger.
+        let mut target_host: Option<(String, String, bool)> = None;
+        if let Some((host_day, host_seg, _)) = prior {
+            let Some(hd) = segment_dir(self.root, &host_day, &host_seg).filter(|d| live(d)) else {
+                // Host segment was deleted/tombstoned by the owner: never resurrect.
+                if manual {
+                    completed_requested.push(id.to_owned());
                 }
-                let info = serde_json::from_str(&info).map_err(storage)?;
-                ready(&mut row, &id, &day, &seg, &info);
+                return Ok(ItemOutcome::Done);
+            };
+            ensure_secondary_ref(self.root, rec, id, &host_day, &host_seg)?;
+            if published_item(&hd, id).is_some() {
+                if manual {
+                    completed_requested.push(id.to_owned());
+                }
+                return Ok(ItemOutcome::Done);
+            }
+            if let Some(raw_path) = segment_items::find_raw_attachment(&hd, id) {
+                if manual {
+                    push_added(added_by_host, &host_day, &host_seg, raw_path);
+                    completed_requested.push(id.to_owned());
+                }
+                return Ok(ItemOutcome::Done);
+            }
+            if manual {
+                // Retry into the authoritative live host segment so secondary `ref.json`
+                // pointers remain consistent with zero shadowing.
+                let st = segment_items::read_state(&hd, id);
+                let retryable_settled = st.as_ref().is_some_and(|s| {
+                    matches!(
+                        s.state.as_str(),
+                        "failed" | "unavailable" | "too_large" | "ambiguous" | "names_only"
+                    )
+                });
+                if !retryable_settled {
+                    // Ready/encrypted/unsupported/over_limit or manually removed item dir.
+                    completed_requested.push(id.to_owned());
+                    return Ok(ItemOutcome::Done);
+                }
+                target_host = Some((host_day, host_seg, true));
             } else {
-                row["state"] = "removed".into();
+                // Already landed/settled earlier (raw deleted when `!keep_original`):
+                // never re-fetch on subsequent syncs.
+                return Ok(ItemOutcome::Done);
             }
-            return Ok(row);
         }
-        if let Some(previous) = self.failed_this_pass.get(&id) {
-            return Ok(previous.clone());
-        }
-        // A journal restore can retain the turn but lack the latest bookkeeping.
-        // Its published reference still identifies the occurrence and its deletion.
-        if let Some(old) = previous
-            && (old["state"] == "removed" || old["item_ref"] == id)
-        {
-            let day = old["item_day"].as_str().unwrap_or(&rec.day);
-            let segment = old["item_segment"].as_str().unwrap_or(&rec.segment);
-            if let Some(path) = segment_dir(self.root, day, segment)
-                .filter(|dir| live(dir))
-                .and_then(|dir| published_item(&dir, &id))
-            {
-                let info = Published {
-                    kind: old["kind"].as_str().unwrap_or("").to_owned(),
-                    partial: old["partial"].as_bool().unwrap_or(false),
-                    thoughts: 0,
-                };
-                self.db.execute(
-                    "INSERT OR IGNORE INTO items VALUES (?1,?2,?3,?4,0)",
-                    params![
-                        id,
-                        day,
-                        segment,
-                        serde_json::to_string(&info).map_err(storage)?
-                    ],
-                )?;
-                if day == rec.day && segment == rec.segment {
-                    added.push(path);
-                }
-                ready(&mut row, &id, day, segment, &info);
-            } else {
-                row["state"] = "removed".into();
-            }
-            return Ok(row);
-        }
-        let manual = self.requested.contains(&id);
-        if !manual
+
+        // Legacy transcript rows without an `items` row (e.g. journal restored from backup
+        // or upgrading from earlier synchronous attachment landing under `v3-`).
+        if target_host.is_none()
             && let Some(old) = previous
-            && old["attempted"] == true
-            && old["state"] != "ready"
         {
-            return Ok(old.clone());
+            let old_state = old.get("state").and_then(Value::as_str);
+            if old_state == Some("removed")
+                || old.get("item_ref").and_then(Value::as_str) == Some(id)
+            {
+                let h_day = old
+                    .get("item_day")
+                    .and_then(Value::as_str)
+                    .unwrap_or(&rec.day);
+                let h_seg = old
+                    .get("item_segment")
+                    .and_then(Value::as_str)
+                    .unwrap_or(&rec.segment);
+                if let Some(hd) = segment_dir(self.root, h_day, h_seg).filter(|d| live(d))
+                    && published_item(&hd, id).is_some()
+                {
+                    let info = json!({"legacy": true}).to_string();
+                    self.db.execute(
+                        "INSERT OR IGNORE INTO items(id, day, segment, info, installing) VALUES (?1, ?2, ?3, ?4, 0)",
+                        params![id, h_day, h_seg, info],
+                    )?;
+                    ensure_secondary_ref(self.root, rec, id, h_day, h_seg)?;
+                }
+                if manual {
+                    completed_requested.push(id.to_owned());
+                }
+                return Ok(ItemOutcome::Done);
+            }
+            // On `v3-`, skip settled legacy states; re-land `failed`, `pending`, and
+            // `reader_unavailable` once when inside the owner's current choice.
+            // Pre-v2 `"unsupported"` rows without `"attempted": true` can upgrade
+            // when a newly supported format (e.g. Office documents) is now eligible.
+            let legacy_unsupported_settled = old_state == Some("unsupported")
+                && (old.get("attempted").and_then(Value::as_bool) == Some(true)
+                    || candidate.disposition == CandidateDisposition::Unsupported);
+            if !manual
+                && (legacy_unsupported_settled
+                    || matches!(
+                        old_state,
+                        Some("ready" | "encrypted" | "over_limit" | "removed" | "decorative")
+                    ))
+            {
+                return Ok(ItemOutcome::Done);
+            }
         }
+
+        // If local disk already settled this occurrence or measured it as too_large/ambiguous
+        // (outside `items`), skip auto fetch; manual `queue_item` still retries retryable states.
+        if !manual
+            && let Some(dir) = segment_dir(self.root, &rec.day, &rec.segment).filter(|d| live(d))
+            && (segment_items::is_settled(&dir, id)
+                || segment_items::read_state(&dir, id)
+                    .is_some_and(|s| matches!(s.state.as_str(), "too_large" | "ambiguous"))
+                || segment_items::find_raw_attachment(&dir, id).is_some())
+        {
+            return Ok(ItemOutcome::Done);
+        }
+
         let auto = allowed && candidate.disposition == CandidateDisposition::Eligible;
         let blocked = match candidate.disposition {
-            CandidateDisposition::Unsupported => Some("unsupported"),
-            CandidateDisposition::InlineDecorative => Some("decorative"),
-            _ if p.size > HARD_LIMIT as u64 => Some("over_limit"),
-            CandidateDisposition::TooLarge if !manual => Some("too_large"),
-            CandidateDisposition::InlineUncertain if !manual => Some("ambiguous"),
-            _ if !auto && !manual => Some("names_only"),
-            _ if self.pdf_unavailable
-                && candidate.kind == Some(crate::attachment_parts::AttachmentKind::Pdf) =>
-            {
-                Some("reader_unavailable")
-            }
+            CandidateDisposition::Unsupported => Some(("unsupported", true)),
+            CandidateDisposition::InlineDecorative => Some(("decorative", true)),
+            _ if p.size > HARD_LIMIT as u64 => Some(("over_limit", true)),
+            CandidateDisposition::TooLarge if !manual => Some(("too_large", false)),
+            CandidateDisposition::InlineUncertain if !manual => Some(("ambiguous", false)),
+            _ if !auto && !manual => Some(("names_only", false)),
             _ => None,
         };
-        if let Some(state) = blocked {
-            row["state"] = state.into();
-            return Ok(row);
+        if let Some((state_name, settled)) = blocked {
+            // On `NamesOnly` -> `Sent`/`Both`, `Sent` -> `Both`, or Phase 1 upgrades,
+            // persist actionable/disposition states in `state.json` without rewriting
+            // `conversation_transcript.jsonl` (so "Bring in" renders on `ambiguous`/`too_large`).
+            let stored_state = previous
+                .and_then(|v| v.get("state"))
+                .and_then(Value::as_str);
+            let should_write_state = state_name != "names_only"
+                && stored_state != Some(state_name)
+                && (allowed || settled);
+            if should_write_state
+                && let Some(dir) =
+                    segment_dir(self.root, &rec.day, &rec.segment).filter(|d| live(d))
+            {
+                let _lock = hold_lock(&dir, LockOptions::default()).map_err(storage)?;
+                if live(&dir) && !segment_items::is_settled(&dir, id) {
+                    write_state_file(
+                        &dir,
+                        id,
+                        &AttachmentStateRecord {
+                            state: state_name.to_owned(),
+                            settled,
+                            ..Default::default()
+                        },
+                    )?;
+                }
+            }
+            if manual {
+                completed_requested.push(id.to_owned());
+            }
+            return Ok(ItemOutcome::Done);
         }
-        if !manual && self.history_waits() {
-            row["state"] = "pending".into();
-            return Ok(row);
-        }
+
+        let (host_day, host_seg, is_retry_on_host) =
+            target_host.unwrap_or_else(|| (rec.day.clone(), rec.segment.clone(), false));
         let ceiling = if manual {
             HARD_LIMIT
         } else {
             AUTO_ENCODED_LIMIT
         };
-        row["attempted"] = true.into();
+
         let bytes = match self.source.fetch_attachment(header, p, ceiling, ceiling) {
-            Ok(Some(bytes)) => bytes,
+            Ok(Some(bytes)) => {
+                if bytes.len() > ceiling {
+                    let (state_name, settled) = if manual || bytes.len() > HARD_LIMIT {
+                        ("over_limit", true)
+                    } else {
+                        ("too_large", false)
+                    };
+                    self.record_fetch_settlement(
+                        &host_day, &host_seg, rec, id, state_name, settled, None,
+                    )?;
+                    if manual {
+                        completed_requested.push(id.to_owned());
+                    }
+                    return Ok(ItemOutcome::Done);
+                }
+                bytes
+            }
             Ok(None) => {
-                row["state"] = "unavailable".into();
-                return Ok(row);
-            }
-            Err(_) => {
-                row["state"] = "failed".into();
-                return Ok(row);
-            }
-        };
-        // Keep extraction memoization within this pass so its reader, model and settings match.
-        // Only the decoded result is reused; occurrence, attribution and grants stay independent.
-        let mut key = Sha256::new();
-        for b in [
-            candidate.name.as_bytes(),
-            p.mime.as_bytes(),
-            bytes.as_slice(),
-        ] {
-            key.update((b.len() as u64).to_be_bytes());
-            key.update(b);
-        }
-        let key: [u8; 32] = key.finalize().into();
-        let prepared = if let Some(item) = self.prepared.get(&key) {
-            let mut copy = item.clone();
-            copy.thoughts = 0;
-            Ok(copy)
-        } else {
-            let result = (self.prepare)(&candidate.name, &p.mime, &bytes);
-            if let Ok(item) = &result {
-                let size = item.text.len() + item.preview_jpeg.as_ref().map_or(0, Vec::len);
-                if self.cached_bytes + size <= 8 * 1024 * 1024
-                    && !item.partial
-                    && self.prepared.len() < 1024
-                {
-                    self.prepared.insert(key, item.clone());
-                    self.cached_bytes += size;
-                }
-            }
-            result
-        };
-        match prepared {
-            Ok(item) => {
-                let Some(dir) = segment_dir(self.root, &rec.day, &rec.segment) else {
-                    return Err(storage("invalid email segment"));
-                };
-                let _lock = hold_lock(&dir, LockOptions::default()).map_err(storage)?;
-                if !live(&dir) {
-                    row["state"] = "removed".into();
-                    return Ok(row);
-                }
-                let info = Published {
-                    kind: item.kind.to_owned(),
-                    partial: item.partial,
-                    thoughts: item.thoughts,
-                };
-                let record = || -> Result<()> {
-                    let tx = self.db.transaction()?;
-                    tx.execute(
-                        "INSERT INTO items VALUES (?1,?2,?3,?4,1)",
-                        params![
-                            id,
-                            rec.day,
-                            rec.segment,
-                            serde_json::to_string(&info).map_err(storage)?
-                        ],
-                    )?;
-                    tx.execute(
-                        "UPDATE reports SET actual=actual+?1 WHERE account=?2 AND EXISTS (SELECT 1 FROM forecast_images WHERE account=?2 AND id=?3)",
-                        params![item.thoughts as i64, self.account, id],
-                    )?;
-                    tx.commit()?;
-                    Ok(())
-                };
-                let file = write_item(
-                    &dir,
-                    &id,
-                    &candidate.name,
-                    &item,
-                    self.choice.keep_originals.then_some(bytes.as_slice()),
-                    record,
+                self.record_fetch_settlement(
+                    &host_day,
+                    &host_seg,
+                    rec,
+                    id,
+                    "unavailable",
+                    true,
+                    None,
                 )?;
-                self.db
-                    .execute("UPDATE items SET installing=0 WHERE id=?1", [&id])?;
-                added.push(file);
-                ready(&mut row, &id, &rec.day, &rec.segment, &info);
+                if manual {
+                    completed_requested.push(id.to_owned());
+                }
+                return Ok(ItemOutcome::Done);
             }
             Err(err) => {
-                row["state"] = match err {
-                    PrepareFailure::Encrypted => "encrypted",
-                    PrepareFailure::Unsupported => "unsupported",
-                    PrepareFailure::Unreadable => "failed",
-                    PrepareFailure::OverBudget => "over_limit",
-                    PrepareFailure::DescriptionUnavailable => {
-                        self.db.execute(
-                            "UPDATE reports SET actual=actual+1 WHERE account=?1 AND EXISTS (SELECT 1 FROM forecast_images WHERE account=?1 AND id=?2)",
-                            params![self.account,id],
-                        )?;
-                        "failed"
-                    }
-                    PrepareFailure::Unavailable => "failed",
+                if let Some(reason) = err.attention_reason() {
+                    let _ = crate::sync::record_attention(self.root, reason);
+                    return Err(err);
                 }
-                .into()
+                if let EmailError::InvalidInput(msg) = &err {
+                    let (state_name, settled, reason) = classify_invalid_input(msg, manual);
+                    self.record_fetch_settlement(
+                        &host_day, &host_seg, rec, id, state_name, settled, reason,
+                    )?;
+                    if manual {
+                        completed_requested.push(id.to_owned());
+                    }
+                    return Ok(ItemOutcome::Done);
+                }
+                if err.is_transient() || matches!(err, EmailError::Storage(_)) {
+                    log::warn!("email attachment fetch deferred for {id}: {err}");
+                    return Ok(ItemOutcome::TransientRetry);
+                }
+                return Err(err);
             }
-        }
-        Ok(row)
-    }
-}
-fn ready(row: &mut Value, id: &str, day: &str, segment: &str, info: &Published) {
-    row["state"] = "ready".into();
-    row["item_ref"] = id.into();
-    row["item_day"] = day.into();
-    row["item_segment"] = segment.into();
-    row["kind"] = info.kind.clone().into();
-    row["partial"] = info.partial.into();
-    row["thoughts"] = info.thoughts.into();
-}
+        };
 
-fn write_item(
-    dir: &Path,
-    id: &str,
-    name: &str,
-    item: &PreparedAttachment,
-    original: Option<&[u8]>,
-    record: impl FnOnce() -> Result<()>,
-) -> Result<PathBuf> {
-    let file = match item.kind {
-        "documents" => "document_transcript.md",
-        "notes" => "note_transcript.md",
-        "photos" => "image_transcript.md",
-        "screenshots" => "screenshot_transcript.md",
-        _ => return Err(storage("unknown attachment kind")),
-    };
-    let items = dir.join("items");
-    if !items.exists() {
-        fs::create_dir(&items).map_err(storage)?;
-    }
-    if !fs::symlink_metadata(&items).map_err(storage)?.is_dir() {
-        return Err(storage("invalid items directory"));
-    }
-    let target = items.join(id);
-    if let Some(path) = published_item(dir, id) {
-        record()?;
-        return Ok(path);
-    }
-    let stage = items.join(format!(".{id}.tmp"));
-    if stage.exists() {
-        fs::remove_dir_all(&stage).map_err(storage)?;
-    }
-    fs::create_dir(&stage).map_err(storage)?;
-    let result = (|| {
-        let title: String = name
-            .chars()
-            .map(|c| if c.is_control() { ' ' } else { c })
-            .collect();
-        atomic_replace(
-            stage.join(file),
-            format!("# {title}\n\n{}\n", item.text).as_bytes(),
-            AtomicWriteOptions::default(),
-        )
-        .map_err(storage)?;
-        if let Some(jpeg) = &item.preview_jpeg {
+        let Some(host_dir) = segment_dir(self.root, &host_day, &host_seg) else {
+            return Err(storage("invalid email segment"));
+        };
+        let raw_name = segment_items::raw_attachment_filename(id, &candidate.name, &p.mime)
+            .ok_or_else(|| storage("invalid attachment occurrence id"))?;
+        let final_path = {
+            let _lock = hold_lock(&host_dir, LockOptions::default()).map_err(storage)?;
+            if !live(&host_dir) {
+                if manual {
+                    completed_requested.push(id.to_owned());
+                }
+                return Ok(ItemOutcome::Done);
+            }
+            let item_dir = ensure_item_dir(&host_dir, id)?;
+            // 1. Write transient input.json metadata atomically before exposing raw file.
+            let input = AttachmentInput {
+                name: candidate.name.clone(),
+                mime: p.mime.clone(),
+                keep_original: self.choice.keep_originals,
+            };
+            let input_bytes = serde_json::to_vec(&input).map_err(storage)?;
             atomic_replace(
-                stage.join("preview.jpg"),
-                jpeg,
+                item_dir.join(INPUT_FILE),
+                &input_bytes,
                 AtomicWriteOptions::default(),
             )
             .map_err(storage)?;
+            sync_directory(&item_dir)?;
+
+            // 2. Stage raw bytes to a dot-prefixed temporary file inside `host_dir`.
+            let tmp_path = host_dir.join(format!(".{raw_name}.tmp"));
+            atomic_replace(&tmp_path, &bytes, AtomicWriteOptions::default()).map_err(storage)?;
+
+            // 3. Record `installing = 1` BEFORE unlinking any prior `state.json` or renaming
+            //    the raw file into place so crashes recover without losing the retry.
+            let info = json!({
+                "keep_original": self.choice.keep_originals,
+                "raw_name": raw_name,
+            })
+            .to_string();
+            let tx = self
+                .db
+                .transaction_with_behavior(TransactionBehavior::Immediate)?;
+            tx.execute(
+                "INSERT INTO items(id, day, segment, info, installing) VALUES (?1, ?2, ?3, ?4, 1)
+                 ON CONFLICT(id) DO UPDATE SET day=excluded.day, segment=excluded.segment, info=excluded.info, installing=1",
+                params![id, host_day, host_seg, info],
+            )?;
+            tx.commit()?;
+
+            // 4. Clear stale `state.json` (on manual retry or upgraded `ambiguous`/`too_large`).
+            let state_path = item_dir.join(STATE_FILE);
+            if is_retry_on_host || state_path.exists() {
+                match fs::remove_file(&state_path) {
+                    Ok(()) => sync_directory(&item_dir)?,
+                    Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+                    Err(err) => return Err(storage(err)),
+                }
+            }
+
+            // 5. Rename dot-temp -> `att_<64hex>.<ext>` and sync segment dir.
+            let final_path = host_dir.join(&raw_name);
+            fs::rename(&tmp_path, &final_path).map_err(storage)?;
+            sync_directory(&host_dir)?;
+
+            // 6. Mark installation complete in the ledger.
+            self.db
+                .execute("UPDATE items SET installing=0 WHERE id=?1", [id])?;
+            final_path
+        };
+
+        ensure_secondary_ref(self.root, rec, id, &host_day, &host_seg)?;
+        push_added(added_by_host, &host_day, &host_seg, final_path);
+        if manual {
+            completed_requested.push(id.to_owned());
         }
-        if let Some(bytes) = original {
-            atomic_replace(
-                stage.join("original.bin"),
-                bytes,
-                AtomicWriteOptions::default(),
-            )
-            .map_err(storage)?;
+        Ok(ItemOutcome::Done)
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn record_fetch_settlement(
+        &mut self,
+        host_day: &str,
+        host_seg: &str,
+        rec: &LandedRecord,
+        id: &str,
+        state_name: &str,
+        settled: bool,
+        reason: Option<&str>,
+    ) -> Result<()> {
+        let Some(host_dir) = segment_dir(self.root, host_day, host_seg) else {
+            return Ok(());
+        };
+        {
+            let _lock = hold_lock(&host_dir, LockOptions::default()).map_err(storage)?;
+            if !live(&host_dir) {
+                return Ok(());
+            }
+            write_state_file(
+                &host_dir,
+                id,
+                &AttachmentStateRecord {
+                    state: state_name.to_owned(),
+                    settled,
+                    reason: reason.map(str::to_owned),
+                    keep_original: Some(self.choice.keep_originals),
+                    ..Default::default()
+                },
+            )?;
         }
-        record()?;
+        if settled || state_name == "too_large" {
+            let info = json!({"state": state_name}).to_string();
+            let tx = self
+                .db
+                .transaction_with_behavior(TransactionBehavior::Immediate)?;
+            tx.execute(
+                "INSERT INTO items(id, day, segment, info, installing) VALUES (?1, ?2, ?3, ?4, 0)
+                 ON CONFLICT(id) DO UPDATE SET day=excluded.day, segment=excluded.segment, info=excluded.info, installing=0",
+                params![id, host_day, host_seg, info],
+            )?;
+            tx.commit()?;
+            ensure_secondary_ref(self.root, rec, id, host_day, host_seg)?;
+        }
         Ok(())
-    })();
-    if let Err(err) = result {
-        let _ = fs::remove_dir_all(stage);
-        return Err(err);
     }
-    fs::rename(&stage, &target).map_err(storage)?;
-    Ok(target.join(file))
 }

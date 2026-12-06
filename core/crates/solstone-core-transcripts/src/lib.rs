@@ -1436,6 +1436,79 @@ fn process_segment(
                 }
             }
         }
+        // Include published nested email attachments in thinking with explicit in-memory
+        // sender attribution (leaving `items/<id>/*_transcript.md` sender-free on disk so
+        // single-kind agent grants keep message isolation intact).
+        if stream.as_deref() == Some("import.email") {
+            let published_items = solstone_core_format::content::segment_items::list(&segment.path)
+                .unwrap_or_default();
+            if !published_items.is_empty() {
+                let attribution = email_attachment_attribution(&segment.path);
+                for path in published_items {
+                    let Some(file_name) = path.file_name().and_then(|n| n.to_str()) else {
+                        continue;
+                    };
+                    let Some(id) = path
+                        .parent()
+                        .and_then(Path::file_name)
+                        .and_then(|n| n.to_str())
+                    else {
+                        continue;
+                    };
+                    match fs::read_to_string(&path) {
+                        Ok(content) if !content.trim().is_empty() => {
+                            let body = solstone_core_format::content::format_file(
+                                solstone_core_format::content::FileFormat::Content(
+                                    Family::Markdown,
+                                ),
+                                &path.to_string_lossy(),
+                                &content,
+                                solstone_core_format::content::FormatterView::LiteralMarkdown,
+                            )
+                            .chunks
+                            .into_iter()
+                            .map(|chunk| chunk.content)
+                            .collect::<Vec<_>>()
+                            .join("");
+                            let info = attribution.get(id);
+                            let partial = solstone_core_format::content::segment_items::read_state(
+                                &segment.path,
+                                id,
+                            )
+                            .and_then(|st| st.partial)
+                            .unwrap_or_else(|| info.is_some_and(|meta| meta.partial));
+                            let header = format_email_attachment_header(info, partial);
+                            let mut item = entry(
+                                start,
+                                end,
+                                segment,
+                                "transcript",
+                                format!("{header}\n{body}"),
+                                stream.clone(),
+                                None,
+                            );
+                            let relative = format!(
+                                "{day}/import.email/{}/items/{id}/{file_name}",
+                                segment.key
+                            );
+                            item.input_kind = Some(
+                                solstone_core_format::content::kinds::segment_file_permission(
+                                    &relative,
+                                ),
+                            );
+                            entries.push(item);
+                        }
+                        Ok(_) => {}
+                        Err(error) => {
+                            log::warn!(
+                                "unable to read email attachment transcript {}: {error}",
+                                path.display()
+                            );
+                        }
+                    }
+                }
+            }
+        }
         // A Strava workout piece: only the workout's first piece renders, so a
         // workout reads once, on the day it started.
         for path in files.iter().filter(|path| {
@@ -2810,6 +2883,119 @@ fn find_segment(root: &Path, day: &str, key: &str, stream: Option<&str>) -> Opti
                 None => !segment.is_body_window(),
             }
     })
+}
+
+struct EmailAttachmentMeta {
+    sender: Option<String>,
+    is_reply_to: bool,
+    partial: bool,
+}
+
+fn email_attachment_attribution(segment_dir: &Path) -> BTreeMap<String, EmailAttachmentMeta> {
+    let mut map = BTreeMap::new();
+    let Ok(raw) = fs::read_to_string(segment_dir.join("conversation_transcript.jsonl")) else {
+        return map;
+    };
+    let phase1_index = solstone_core_format::content::segment_items::read_phase1_index(segment_dir);
+    let non_empty = |v: Option<&Value>| {
+        v.and_then(Value::as_str)
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+    };
+    for line in raw.lines().skip(1) {
+        let Ok(row) = serde_json::from_str::<Value>(line) else {
+            continue;
+        };
+        let sent_key = row
+            .pointer("/email/key")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let owner_fallback =
+            non_empty(row.get("author")).or_else(|| non_empty(row.pointer("/email/from")));
+        let reply_fallback = non_empty(row.pointer("/reply_to/author"))
+            .or_else(|| non_empty(row.pointer("/reply_to/from")));
+        for (is_reply_to, arr, turn_sender) in [
+            (false, row.get("attachments"), owner_fallback.as_ref()),
+            (
+                true,
+                row.pointer("/reply_to/attachments"),
+                reply_fallback.as_ref(),
+            ),
+        ] {
+            let Some(items) = arr.and_then(Value::as_array) else {
+                continue;
+            };
+            for (raw_idx, att) in items.iter().enumerate() {
+                let fallback_id = (!sent_key.is_empty())
+                    .then(|| {
+                        phase1_index.get(
+                            &solstone_core_format::content::segment_items::phase1_index_key(
+                                sent_key,
+                                is_reply_to,
+                                raw_idx,
+                            ),
+                        )
+                    })
+                    .flatten()
+                    .map(String::as_str);
+                let Some(id) = solstone_core_format::content::segment_items::attachment_id_from_row(
+                    att,
+                    fallback_id,
+                ) else {
+                    continue;
+                };
+                // Never default an answered or unmapped file to the owner.
+                let sender = non_empty(att.get("sender")).or_else(|| turn_sender.cloned());
+                let partial = att.get("partial").and_then(Value::as_bool).unwrap_or(false);
+                map.entry(id.to_owned()).or_insert(EmailAttachmentMeta {
+                    sender,
+                    is_reply_to,
+                    partial,
+                });
+            }
+        }
+    }
+    map
+}
+
+fn format_email_attachment_header(meta: Option<&EmailAttachmentMeta>, partial: bool) -> String {
+    let suffix = if partial {
+        " · partial extraction"
+    } else {
+        ""
+    };
+    match meta {
+        Some(EmailAttachmentMeta {
+            sender: Some(sender),
+            is_reply_to: true,
+            ..
+        }) => {
+            format!(
+                "[Attached file · sent by {sender} in answered message, not authored by owner{suffix}]"
+            )
+        }
+        Some(EmailAttachmentMeta {
+            sender: Some(sender),
+            is_reply_to: false,
+            ..
+        }) => format!("[Attached file · sent by {sender}{suffix}]"),
+        Some(EmailAttachmentMeta {
+            sender: None,
+            is_reply_to: true,
+            ..
+        }) => {
+            format!(
+                "[Attached file · sender unknown, in answered message, not authored by owner{suffix}]"
+            )
+        }
+        Some(EmailAttachmentMeta {
+            sender: None,
+            is_reply_to: false,
+            ..
+        })
+        | None => format!("[Attached file · sender unknown{suffix}]"),
+    }
 }
 
 fn sorted_files(dir: &Path) -> Vec<PathBuf> {
@@ -4729,5 +4915,157 @@ mod tests {
             plain,
             "[2026-11-18T17:16:00Z] Journal owner: Explain Rust lifetimes."
         );
+    }
+
+    #[test]
+    fn email_attachments_enter_thinking_with_sender_attribution_partial_and_mixed_input_kinds() {
+        use solstone_core_format::content::segment_items::{
+            AttachmentStateRecord, INDEX_FILE, ITEMS_DIR, STATE_FILE, phase1_index_key,
+        };
+
+        let tmp = tempfile::tempdir().unwrap();
+        let root = tmp.path();
+        let seg = root.join("chronicle/20261206/import.email/101600_0");
+        fs::create_dir_all(&seg).unwrap();
+
+        let id_owner_doc = "01".repeat(32);
+        let id_reply_screen = "02".repeat(32);
+        let id_phase1_reply = "03".repeat(32);
+        let id_unmapped = "04".repeat(32);
+
+        let lines = [
+            serde_json::json!({
+                "source": "email",
+                "provider": "gmail",
+                "email": {"account": "maya@example.com"}
+            })
+            .to_string(),
+            serde_json::json!({
+                "start": "00:00:00",
+                "sent_at": "2026-12-06T10:16:00Z",
+                "speaker": "You",
+                "is_owner": true,
+                "author": "maya@example.com",
+                "email": {"key": "gm:1"},
+                "subject": "Review",
+                "text": "See my attachment and your screenshot.",
+                "attachments": [
+                    {"name": "proposal.pdf", "attachment_id": id_owner_doc, "sender": "maya@example.com", "state": "pending"}
+                ],
+                "reply_to": {
+                    "author": "casey@example.com",
+                    "text": "Here is the receipt and a legacy Phase 1 image.",
+                    "attachments": [
+                        {"name": "   ", "inline": false},
+                        {"name": "receipt.png", "attachment_id": id_reply_screen, "state": "pending"},
+                        {"name": "legacy_note.txt", "inline": false}
+                    ]
+                }
+            })
+            .to_string(),
+        ];
+        fs::write(
+            seg.join("conversation_transcript.jsonl"),
+            format!("{}\n", lines.join("\n")),
+        )
+        .unwrap();
+
+        let items = seg.join(ITEMS_DIR);
+        fs::create_dir_all(&items).unwrap();
+        let mut idx = BTreeMap::new();
+        idx.insert(phase1_index_key("gm:1", true, 2), id_phase1_reply.clone());
+        fs::write(items.join(INDEX_FILE), serde_json::to_vec(&idx).unwrap()).unwrap();
+
+        let mk_item = |id: &str, file: &str, body: &str, partial: bool| {
+            let d = items.join(id);
+            fs::create_dir_all(&d).unwrap();
+            fs::write(d.join(file), body).unwrap();
+            fs::write(
+                d.join(STATE_FILE),
+                serde_json::to_vec(&AttachmentStateRecord {
+                    state: "ready".into(),
+                    settled: true,
+                    partial: Some(partial),
+                    ..Default::default()
+                })
+                .unwrap(),
+            )
+            .unwrap();
+        };
+        mk_item(
+            &id_owner_doc,
+            "document_transcript.md",
+            "# proposal.pdf\n\nOwner proposal text.\n",
+            true,
+        );
+        mk_item(
+            &id_reply_screen,
+            "screenshot_transcript.md",
+            "# receipt.png\n\nAnswered screenshot OCR.\n",
+            false,
+        );
+        mk_item(
+            &id_phase1_reply,
+            "note_transcript.md",
+            "# legacy_note.txt\n\nPhase 1 note.\n",
+            false,
+        );
+        mk_item(
+            &id_unmapped,
+            "image_transcript.md",
+            "# orphan.jpg\n\nOrphan image.\n",
+            false,
+        );
+
+        let (screen, _counts) = cluster_for_screen_talent(
+            root,
+            "20261206",
+            &Sources {
+                transcripts: true,
+                percepts: false,
+                talents: TalentSource::Disabled,
+                voices: None,
+                candidate_labels: None,
+                heard_owner: None,
+                strava_tiles: false,
+            },
+        );
+        assert!(
+            screen
+                .text
+                .contains("[Attached file · sent by maya@example.com · partial extraction]"),
+            "{}",
+            screen.text
+        );
+        assert!(
+            screen.text.contains(
+                "[Attached file · sent by casey@example.com in answered message, not authored by owner]"
+            ),
+            "{}",
+            screen.text
+        );
+        assert!(screen.text.contains("Phase 1 note."), "{}", screen.text);
+        assert!(
+            screen.text.contains("[Attached file · sender unknown]"),
+            "{}",
+            screen.text
+        );
+        // Disk files remain pure and sender-free.
+        assert!(
+            !fs::read_to_string(
+                items
+                    .join(&id_reply_screen)
+                    .join("screenshot_transcript.md")
+            )
+            .unwrap()
+            .contains("casey@example.com")
+        );
+        // Mixed input_kinds includes Messages + Documents + ScreenText + Notes + Photos!
+        let kinds = screen.input_kinds.expect("input_kinds populated");
+        assert!(kinds.contains(&AdmittedCategory::Messages), "{kinds:?}");
+        assert!(kinds.contains(&AdmittedCategory::Documents), "{kinds:?}");
+        assert!(kinds.contains(&AdmittedCategory::ScreenText), "{kinds:?}");
+        assert!(kinds.contains(&AdmittedCategory::Notes), "{kinds:?}");
+        assert!(kinds.contains(&AdmittedCategory::Photos), "{kinds:?}");
     }
 }

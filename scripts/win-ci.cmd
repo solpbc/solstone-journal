@@ -323,6 +323,23 @@ call :run_suite "solstone-core-import-sources" "lib" "" "" "shared::windows_set_
 call :run_suite "solstone-core-import-sources" "lib" "" "" "image::tests::an_imported_image_keeps_its_bytes_and_source_time" || exit /b 1
 call :run_suite "solstone-core-import-sources" "test" "source_document_contracts" "" "document::ac8_document_preserves_owner_source_and_installs_private_mtime_copy --exact" || exit /b 1
 call :run_exact_integration "solstone-core-import-sources" "source_document_contracts" "document::attached_note_import_keeps_drawings_with_one_document_across_replay_and_collision" || exit /b 1
+echo === cargo test --locked (raw email attachment landing, Sense reads, web serving, deletion/relocation) ===
+call :run_exact_library "solstone-core-format" "content::segment_items::scope_e_tests::raw_attachment_names_extensions_kinds_and_content_classification" || exit /b 1
+call :run_exact_library "solstone-core-format" "content::segment_items::scope_e_tests::pending_raw_attachments_partitions_exhaustively_and_ignores_symlinks" || exit /b 1
+call :run_exact_library "solstone-core-format" "content::segment_items::scope_e_tests::raw_attachment_is_complete_guards_silent_loss_and_allows_concurrent_deletion" || exit /b 1
+call :run_exact_library "solstone-core-format" "content::segment_items::scope_e_tests::derive_attachment_state_and_origin_handle_all_kinds_legacy_removal_promoted_secondary_and_phase1" || exit /b 1
+call :run_exact_library "solstone-core-import-sources" "email_attachment::tests::email_attachment_success_all_four_kinds_enqueues_and_handles_originals" || exit /b 1
+call :run_exact_library "solstone-core-import-sources" "email_attachment::tests::email_attachment_settled_refusals_unlink_when_not_kept_and_skip_reentry" || exit /b 1
+call :run_exact_library "solstone-core-import-sources" "email_attachment::tests::email_attachment_unavailable_and_vision_refused_backoff_preserve_counts_and_settle_on_seventh" || exit /b 1
+call :run_exact_library "solstone-core-import-sources" "email_attachment::tests::email_attachment_crash_recovery_concurrent_deletion_lock_contention_and_symlink" || exit /b 1
+call :run_exact_library "solstone-core-email" "tests::document_attachments_land_raw_without_pdf_check_and_upgrade_cleanly_from_v1_policy" || exit /b 1
+call :run_exact_library "solstone-core-email" "tests::scope_e_fetch_outcomes_manual_retry_shared_host_tombstone_and_phase1_upgrade" || exit /b 1
+call :run_exact_library "solstone-core-email" "tests::scope_e_concurrent_choice_widen_queue_item_and_status_during_inflight_sync" "full-tests" || exit /b 1
+call :run_exact_library "solstone-core-transcripts-web" "serve_file::scope_e_tests::serve_file_rejects_raw_email_attachments_and_items_case_insensitively" || exit /b 1
+call :run_exact_library "solstone-core-transcripts-web" "segment_item::tests::owner_reads_raw_att_original_and_rejects_symlink" || exit /b 1
+call :run_exact_integration "solstone-core-import-host" "import_host" "email_deletions::partial_edit_deletes_unread_raw_attachment_with_one_unit_and_relocation_moves_unread_with_third_reply" || exit /b 1
+call :run_exact_integration "solstone-core-import-host" "import_host" "email_deletions::publish_email_batch_excludes_raw_att_from_thinking_count_and_late_landing_skips_publish" || exit /b 1
+call :run_exact_library "solstone-core-settings-web" "email::tests::scope_e_per_run_trash_relocates_unread_att_and_resync_requested_drains_cleanly" || exit /b 1
 
 :: The agent connector: the journal binary with it compiled in, its audit
 :: record, and both its routine and boundary suites. The boundary suite is

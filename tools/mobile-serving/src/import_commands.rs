@@ -44,7 +44,6 @@ type StopCheckpoint = Arc<dyn Fn() -> Result<(), String> + Send + Sync>;
 /// }
 /// ```
 pub struct ImportRequest {
-    attachment_reader: SharedAttachmentReader,
     context: ImportContext,
     factory: Arc<ImportSeamFactory>,
     lease: Arc<TargetUse>,
@@ -110,7 +109,7 @@ impl ImportPreparation {
     ) -> Result<ImportRequest, String> {
         self.checkpoint()?;
         let Self {
-            attachment_reader,
+            attachment_reader: _,
             root,
             generator,
             factory,
@@ -118,7 +117,6 @@ impl ImportPreparation {
             lease,
         } = self;
         Ok(ImportRequest {
-            attachment_reader,
             context: ImportContext {
                 root,
                 args,
@@ -152,7 +150,6 @@ impl ImportRequest {
     /// its target use, including time spent waiting in that worker's queue.
     pub fn prepare(self) -> Result<PreparedImport, String> {
         let Self {
-            attachment_reader,
             context,
             factory,
             lease,
@@ -165,7 +162,6 @@ impl ImportRequest {
         let class = context.class.clone();
         let _work = WorkStopGuard::install(&stop);
         let mut prepared = factory(context)?;
-        prepared.seams.email_attachment = Some(attachment_reader);
         if stop.is_requested() {
             return Err("import stopped".into());
         }
@@ -213,7 +209,6 @@ impl ImportContext {
             stop: self.stop.clone(),
         };
         ImportSeams {
-            email_attachment: None,
             text: Box::new(generate.clone()),
             image: Box::new(generate.clone()),
             model: Box::new(generate),

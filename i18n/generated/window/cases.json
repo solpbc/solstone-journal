@@ -302278,6 +302278,96 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.email.file.state.pending.pdf\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e706466",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e706466_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.email.file.state.pending.pdf",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e706466",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "saved, waiting until your journal can read PDFs",
+      "message_id": "journal.window.sources.email.file.state.pending.pdf",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.file.state.pending.pdf\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e706466",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.email.file.state.pending.reader\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e726561646572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e726561646572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.email.file.state.pending.reader",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e726561646572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "saved, waiting until your journal can read this kind of file",
+      "message_id": "journal.window.sources.email.file.state.pending.reader",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.file.state.pending.reader\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e726561646572",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.email.file.state.pending.thinking\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e7468696e6b696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e7468696e6b696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.email.file.state.pending.thinking",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e7468696e6b696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "saved, waiting until thinking is turned on",
+      "message_id": "journal.window.sources.email.file.state.pending.thinking",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.file.state.pending.thinking\", [])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e7468696e6b696e67",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.sources.email.file.state.reader.unavailable\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e7265616465722e756e617661696c61626c65",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e7265616465722e756e617661696c61626c65_plural",
         "gettext_unsigned_quantity": null,
@@ -302546,7 +302636,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "images can take one thought each. screenshots and scanned PDF pages are read by your journal itself, without thoughts. once they're in, this page shows what it actually took.",
+      "logical_expected": "files are saved during sync and read in the background. photos and other images can take one thought each, separate from the messages above. text in screenshots and scanned PDF pages is made searchable by your journal without thoughts.",
       "message_id": "journal.window.sources.email.files.estimate.gloss",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.estimate.gloss\", [])",
@@ -302582,50 +302672,6 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.estimate.heading\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e68656164696e67",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "quantity",
-            "type": "cardinal",
-            "value": 0
-          },
-          {
-            "name": "count",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.files.estimate.thoughts\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e74686f7567687473",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e74686f7567687473_plural",
-        "gettext_unsigned_quantity": 0,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.files.estimate.thoughts",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e74686f7567687473",
-        "signed_quantity": 0
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {
-        "count": "sample",
-        "quantity": 0
-      },
-      "locale": "en-US",
-      "logical_expected": "up to ⁨sample⁩ thoughts",
-      "message_id": "journal.window.sources.email.files.estimate.thoughts",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.estimate.thoughts\", [[\"count\", \"sample\"], [\"quantity\", 0]])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e74686f7567687473",
       "target": "classic"
     },
     {
@@ -302880,7 +302926,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "files already in your journal stay. files not read yet follow your new choice.",
+      "logical_expected": "files already in your journal stay. files not brought in yet follow your new choice.",
       "message_id": "journal.window.sources.email.files.narrow.note",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.narrow.note\", [])",
@@ -303134,7 +303180,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "your journal always keeps what it read from each file. this also keeps the file itself.",
+      "logical_expected": "your journal always keeps what it read from each file. this also keeps the file itself, rather than removing each saved copy once your journal finishes with it.",
       "message_id": "journal.window.sources.email.files.originals.desc",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.originals.desc\", [])",
@@ -303200,36 +303246,6 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.originals.later\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.files.pdfs.deferred\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.files.pdfs.deferred",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {},
-      "locale": "en-US",
-      "logical_expected": "name only: PDFs, until your journal can read them",
-      "message_id": "journal.window.sources.email.files.pdfs.deferred",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.pdfs.deferred\", [])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564",
       "target": "classic"
     },
     {
@@ -308416,7 +308432,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "newest first, behind today's activity",
+      "logical_expected": "newest first",
       "message_id": "journal.window.sources.email.steady.fact.files.history.sub",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.history.sub\", [])",
@@ -308526,198 +308542,6 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.originals.not.kept\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e6f726967696e616c732e6e6f742e6b657074",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f7567687473",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f7567687473_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f7567687473",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {},
-      "locale": "en-US",
-      "logical_expected": "thoughts for files",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts\", [])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f7567687473",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "quantity",
-            "type": "cardinal",
-            "value": 0
-          },
-          {
-            "name": "count",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts.fewer\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6665776572",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6665776572_plural",
-        "gettext_unsigned_quantity": 0,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts.fewer",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6665776572",
-        "signed_quantity": 0
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {
-        "count": "sample",
-        "quantity": 0
-      },
-      "locale": "en-US",
-      "logical_expected": "⁨sample⁩ fewer than estimated",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts.fewer",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts.fewer\", [[\"count\", \"sample\"], [\"quantity\", 0]])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6665776572",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "quantity",
-            "type": "cardinal",
-            "value": 0
-          },
-          {
-            "name": "count",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts.more\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6d6f7265",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6d6f7265_plural",
-        "gettext_unsigned_quantity": 0,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts.more",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6d6f7265",
-        "signed_quantity": 0
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {
-        "count": "sample",
-        "quantity": 0
-      },
-      "locale": "en-US",
-      "logical_expected": "⁨sample⁩ more than estimated",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts.more",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts.more\", [[\"count\", \"sample\"], [\"quantity\", 0]])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6d6f7265",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts.same\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e73616d65",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e73616d65_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts.same",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e73616d65",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {},
-      "locale": "en-US",
-      "logical_expected": "as estimated",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts.same",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts.same\", [])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e73616d65",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "actual",
-            "type": "string",
-            "value": "sample"
-          },
-          {
-            "name": "estimated",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts.value\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e76616c7565",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e76616c7565_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts.value",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e76616c7565",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {
-        "actual": "sample",
-        "estimated": "sample"
-      },
-      "locale": "en-US",
-      "logical_expected": "⁨sample⁩ used · ⁨sample⁩ estimated",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts.value",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts.value\", [[\"actual\", \"sample\"], [\"estimated\", \"sample\"]])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e76616c7565",
       "target": "classic"
     },
     {
@@ -707364,6 +707188,96 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.email.file.state.pending.pdf\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e706466",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e706466_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.email.file.state.pending.pdf",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e706466",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "saved, waiting until your journal can read PDFs",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "saved, waiting until your journal can read PDFs",
+      "message_id": "journal.window.sources.email.file.state.pending.pdf",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.file.state.pending.pdf\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e706466",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.email.file.state.pending.reader\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e726561646572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e726561646572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.email.file.state.pending.reader",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e726561646572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "saved, waiting until your journal can read this kind of file",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "saved, waiting until your journal can read this kind of file",
+      "message_id": "journal.window.sources.email.file.state.pending.reader",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.file.state.pending.reader\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e726561646572",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.email.file.state.pending.thinking\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e7468696e6b696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e7468696e6b696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.email.file.state.pending.thinking",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e7468696e6b696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "saved, waiting until thinking is turned on",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "saved, waiting until thinking is turned on",
+      "message_id": "journal.window.sources.email.file.state.pending.thinking",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.file.state.pending.thinking\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e70656e64696e672e7468696e6b696e67",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.window.sources.email.file.state.reader.unavailable\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e7265616465722e756e617661696c61626c65",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c652e73746174652e7265616465722e756e617661696c61626c65_plural",
         "gettext_unsigned_quantity": null,
@@ -707628,11 +707542,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "images can take one thought each. screenshots and scanned PDF pages are read by your journal itself, without thoughts. once they're in, this page shows what it actually took.",
+      "expected": "files are saved during sync and read in the background. photos and other images can take one thought each, separate from the messages above. text in screenshots and scanned PDF pages is made searchable by your journal without thoughts.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "images can take one thought each. screenshots and scanned PDF pages are read by your journal itself, without thoughts. once they're in, this page shows what it actually took.",
+      "logical_expected": "files are saved during sync and read in the background. photos and other images can take one thought each, separate from the messages above. text in screenshots and scanned PDF pages is made searchable by your journal without thoughts.",
       "message_id": "journal.window.sources.email.files.estimate.gloss",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.estimate.gloss\", &[])",
@@ -707668,50 +707582,6 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.estimate.heading\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e68656164696e67",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "quantity",
-            "type": "cardinal",
-            "value": 0
-          },
-          {
-            "name": "count",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.files.estimate.thoughts\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e74686f7567687473",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e74686f7567687473_plural",
-        "gettext_unsigned_quantity": 0,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.files.estimate.thoughts",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e74686f7567687473",
-        "signed_quantity": 0
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "up to ⁨sample⁩ thoughts",
-      "folder": null,
-      "inputs": {
-        "count": "sample",
-        "quantity": 0
-      },
-      "locale": "en-US",
-      "logical_expected": "up to ⁨sample⁩ thoughts",
-      "message_id": "journal.window.sources.email.files.estimate.thoughts",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.estimate.thoughts\", &[(\"count\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0))])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e657374696d6174652e74686f7567687473",
       "target": "rust"
     },
     {
@@ -707962,11 +707832,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "files already in your journal stay. files not read yet follow your new choice.",
+      "expected": "files already in your journal stay. files not brought in yet follow your new choice.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "files already in your journal stay. files not read yet follow your new choice.",
+      "logical_expected": "files already in your journal stay. files not brought in yet follow your new choice.",
       "message_id": "journal.window.sources.email.files.narrow.note",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.narrow.note\", &[])",
@@ -708216,11 +708086,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "your journal always keeps what it read from each file. this also keeps the file itself.",
+      "expected": "your journal always keeps what it read from each file. this also keeps the file itself, rather than removing each saved copy once your journal finishes with it.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "your journal always keeps what it read from each file. this also keeps the file itself.",
+      "logical_expected": "your journal always keeps what it read from each file. this also keeps the file itself, rather than removing each saved copy once your journal finishes with it.",
       "message_id": "journal.window.sources.email.files.originals.desc",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.originals.desc\", &[])",
@@ -708286,36 +708156,6 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.originals.later\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e6f726967696e616c732e6c61746572",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.files.pdfs.deferred\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.files.pdfs.deferred",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "name only: PDFs, until your journal can read them",
-      "folder": null,
-      "inputs": {},
-      "locale": "en-US",
-      "logical_expected": "name only: PDFs, until your journal can read them",
-      "message_id": "journal.window.sources.email.files.pdfs.deferred",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.files.pdfs.deferred\", &[])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e66696c65732e706466732e6465666572726564",
       "target": "rust"
     },
     {
@@ -713498,11 +713338,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "newest first, behind today's activity",
+      "expected": "newest first",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "newest first, behind today's activity",
+      "logical_expected": "newest first",
       "message_id": "journal.window.sources.email.steady.fact.files.history.sub",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.history.sub\", &[])",
@@ -713612,198 +713452,6 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.originals.not.kept\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e6f726967696e616c732e6e6f742e6b657074",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f7567687473",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f7567687473_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f7567687473",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "thoughts for files",
-      "folder": null,
-      "inputs": {},
-      "locale": "en-US",
-      "logical_expected": "thoughts for files",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts\", &[])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f7567687473",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "quantity",
-            "type": "cardinal",
-            "value": 0
-          },
-          {
-            "name": "count",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts.fewer\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6665776572",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6665776572_plural",
-        "gettext_unsigned_quantity": 0,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts.fewer",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6665776572",
-        "signed_quantity": 0
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "⁨sample⁩ fewer than estimated",
-      "folder": null,
-      "inputs": {
-        "count": "sample",
-        "quantity": 0
-      },
-      "locale": "en-US",
-      "logical_expected": "⁨sample⁩ fewer than estimated",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts.fewer",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts.fewer\", &[(\"count\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0))])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6665776572",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "quantity",
-            "type": "cardinal",
-            "value": 0
-          },
-          {
-            "name": "count",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts.more\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6d6f7265",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6d6f7265_plural",
-        "gettext_unsigned_quantity": 0,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts.more",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6d6f7265",
-        "signed_quantity": 0
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "⁨sample⁩ more than estimated",
-      "folder": null,
-      "inputs": {
-        "count": "sample",
-        "quantity": 0
-      },
-      "locale": "en-US",
-      "logical_expected": "⁨sample⁩ more than estimated",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts.more",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts.more\", &[(\"count\", Value::String(\"sample\")), (\"quantity\", Value::Cardinal(0))])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e6d6f7265",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts.same\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e73616d65",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e73616d65_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts.same",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e73616d65",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "as estimated",
-      "folder": null,
-      "inputs": {},
-      "locale": "en-US",
-      "logical_expected": "as estimated",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts.same",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts.same\", &[])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e73616d65",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "actual",
-            "type": "string",
-            "value": "sample"
-          },
-          {
-            "name": "estimated",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.email.steady.fact.files.thoughts.value\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e76616c7565",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e76616c7565_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.email.steady.fact.files.thoughts.value",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e76616c7565",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "⁨sample⁩ used · ⁨sample⁩ estimated",
-      "folder": null,
-      "inputs": {
-        "actual": "sample",
-        "estimated": "sample"
-      },
-      "locale": "en-US",
-      "logical_expected": "⁨sample⁩ used · ⁨sample⁩ estimated",
-      "message_id": "journal.window.sources.email.steady.fact.files.thoughts.value",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.email.steady.fact.files.thoughts.value\", &[(\"actual\", Value::String(\"sample\")), (\"estimated\", Value::String(\"sample\"))])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e656d61696c2e7374656164792e666163742e66696c65732e74686f75676874732e76616c7565",
       "target": "rust"
     },
     {

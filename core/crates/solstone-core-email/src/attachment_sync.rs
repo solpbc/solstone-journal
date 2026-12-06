@@ -1,22 +1,28 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Publish independently readable files inside their selected email exchange.
+//! Fetch and land selected email attachments as raw segment inputs (`att_<id>.<ext>`)
+//! for Sense to read asynchronously.
+//!
+//! Landed `conversation_transcript.jsonl` files are never rewritten here; live
+//! per-item state is derived from `items/<id>/` and `att_<id>.<ext>`.
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
-use rusqlite::{Connection, params};
+use rusqlite::{Connection, TransactionBehavior, params};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use solstone_core_format::content::segment_items::live_parent as live;
+use solstone_core_format::content::segment_items::{
+    self, INDEX_FILE, ITEMS_DIR, REF_FILE, live_parent as live,
+};
 use solstone_core_journal_io::{AtomicWriteOptions, LockOptions, atomic_replace, hold_lock};
 
 use crate::attachment_parts::{
-    AUTO_ENCODED_LIMIT, AttachmentCandidate, CandidateDisposition, candidates,
+    AUTO_ENCODED_LIMIT, AttachmentCandidate, CandidateDisposition, HARD_LIMIT, candidates,
 };
-use crate::attachment_prepare::{AttachmentPreparer, PreparedAttachment};
 use crate::cache::HeaderCache;
 use crate::choice::{AttachmentScope, Choice};
 use crate::error::{EmailError, Result};
@@ -28,15 +34,36 @@ use crate::sync::{BatchPublishHook, CreatedEmailSegment};
 
 mod choices;
 mod publication;
+pub(crate) use choices::progress;
 pub use choices::{CandidateCounts, FilePreview, FileProgress, preview, queue_item};
-pub(crate) use choices::{progress, record_estimate};
+
+pub(crate) const SQLITE_BUSY_TIMEOUT: Duration = Duration::from_secs(5);
 
 fn storage(e: impl std::fmt::Display) -> EmailError {
     EmailError::Storage(e.to_string())
 }
 
+pub(super) fn sync_directory(dir: &Path) -> Result<()> {
+    #[cfg(unix)]
+    {
+        solstone_core_journal_io::entry::sync_root(dir).map_err(storage)
+    }
+    #[cfg(not(unix))]
+    {
+        if fs::symlink_metadata(dir).map_err(storage)?.is_dir() {
+            Ok(())
+        } else {
+            Err(storage("expected email attachment directory"))
+        }
+    }
+}
+
 fn open_db(root: &Path) -> Result<Connection> {
-    let db = Connection::open(store::config_dir(root).join("attachment-state.sqlite"))?;
+    store::ensure_private_dir(&store::config_dir(root))?;
+    let db = Connection::open(db_path(root))?;
+    // Set busy_timeout BEFORE any DDL so concurrent queue_item / sync opens wait cleanly.
+    // Standard rollback journal (DELETE) avoids -wal/-shm hazards on read-only opens.
+    db.busy_timeout(SQLITE_BUSY_TIMEOUT)?;
     db.execute_batch(
         "CREATE TABLE IF NOT EXISTS items (
         id TEXT PRIMARY KEY, day TEXT NOT NULL, segment TEXT NOT NULL, info TEXT NOT NULL, installing INTEGER NOT NULL);
@@ -46,7 +73,7 @@ fn open_db(root: &Path) -> Result<Connection> {
         CREATE TABLE IF NOT EXISTS requests (id TEXT PRIMARY KEY, source_key TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS forecast_images (account TEXT NOT NULL, id TEXT NOT NULL, PRIMARY KEY(account,id));
         CREATE TABLE IF NOT EXISTS reports (
-        account TEXT PRIMARY KEY, estimated INTEGER NOT NULL, actual INTEGER NOT NULL DEFAULT 0,
+        account TEXT PRIMARY KEY, estimated INTEGER NOT NULL DEFAULT 0, actual INTEGER NOT NULL DEFAULT 0,
         done INTEGER NOT NULL DEFAULT 0, total INTEGER NOT NULL DEFAULT 0);",
     )?;
     Ok(db)
@@ -63,7 +90,7 @@ fn segment_dir(root: &Path, day: &str, segment: &str) -> Option<PathBuf> {
         .flatten()
 }
 
-fn occurrence_id(account: &str, h: &Header, c: &AttachmentCandidate<'_>) -> String {
+pub(crate) fn occurrence_id(account: &str, h: &Header, c: &AttachmentCandidate<'_>) -> String {
     let mut hash = Sha256::new();
     for input in [account, h.key.as_str()] {
         hash.update((input.len() as u64).to_be_bytes());
@@ -73,22 +100,6 @@ fn occurrence_id(account: &str, h: &Header, c: &AttachmentCandidate<'_>) -> Stri
         hash.update(n.to_be_bytes());
     }
     format!("{:x}", hash.finalize())
-}
-
-/// Preserve just the local CID role while the selected body is in memory.
-pub(crate) fn remember_inline(side: &mut Value, account: &str, h: &Header, html: Option<&str>) {
-    let Some(html) = html else {
-        return;
-    };
-    let Some(rows) = side.get_mut("attachments").and_then(Value::as_array_mut) else {
-        return;
-    };
-    for (row, c) in rows.iter_mut().zip(candidates(h, Some(html))) {
-        if c.inline {
-            row["attachment_id"] = occurrence_id(account, h, &c).into();
-            row["inline_context"] = context(c.disposition).into();
-        }
-    }
 }
 
 fn context(role: CandidateDisposition) -> &'static str {
@@ -108,9 +119,13 @@ fn occurrence_metadata(
 ) -> Value {
     let part = candidate.part;
     let mut row = json!({
-        "name":candidate.name, "attachment_id":id, "encoded_bytes":part.size,
-        "sender":header.from.first().map(crate::model::Addr::label),
-        "mime":part.mime, "part_path":part.path, "mailbox_reference":crate::model::Reference::of(account,header)
+        "name": candidate.name,
+        "attachment_id": id,
+        "encoded_bytes": part.size,
+        "sender": header.from.first().map(crate::model::Addr::label),
+        "mime": part.mime,
+        "part_path": part.path,
+        "mailbox_reference": crate::model::Reference::of(account, header),
     });
     if candidate.inline {
         row["inline_context"] = context(candidate.disposition).into();
@@ -119,96 +134,192 @@ fn occurrence_metadata(
     row
 }
 
-struct Worker<'a> {
-    root: &'a Path,
-    account: &'a str,
-    requested: HashSet<String>,
-    failed_this_pass: HashMap<String, Value>,
-    source: &'a mut dyn ImapSource,
-    prepared: HashMap<[u8; 32], PreparedAttachment>,
-    cached_bytes: usize,
-    pdf_unavailable: bool,
-    history: bool,
-    started: Instant,
-    gate_checked: Option<Instant>,
-    yield_history: bool,
-    choice: &'a Choice,
-    db: Connection,
-    headers: HeaderCache,
-    prepare: &'a AttachmentPreparer<'a>,
+fn initial_state(candidate: &AttachmentCandidate<'_>, allowed: bool) -> &'static str {
+    match candidate.disposition {
+        CandidateDisposition::Unsupported => "unsupported",
+        CandidateDisposition::InlineDecorative => "decorative",
+        _ if candidate.part.size > HARD_LIMIT as u64 => "over_limit",
+        _ if !allowed => "names_only",
+        CandidateDisposition::TooLarge => "too_large",
+        CandidateDisposition::InlineUncertain => "ambiguous",
+        CandidateDisposition::Eligible => "pending",
+    }
+}
+
+/// Populate full immutable attachment occurrence metadata + initial `state` on a
+/// freshly built exchange turn (or its `reply_to` parent) at landing time.
+pub(crate) fn populate_initial_attachments(
+    side: &mut Value,
+    account: &str,
+    header: &Header,
+    html: Option<&str>,
+    allowed: bool,
+) {
+    let list = candidates(header, html);
+    if list.is_empty() {
+        return;
+    }
+    let rows: Vec<Value> = list
+        .into_iter()
+        .map(|c| {
+            let id = occurrence_id(account, header, &c);
+            let mut row = occurrence_metadata(account, header, &c, &id);
+            row["state"] = initial_state(&c, allowed).into();
+            row
+        })
+        .collect();
+    side["attachments"] = Value::Array(rows);
+}
+
+pub(super) struct Worker<'a> {
+    pub(super) root: &'a Path,
+    pub(super) account: &'a str,
+    pub(super) requested: HashSet<String>,
+    pub(super) source: &'a mut dyn ImapSource,
+    pub(super) choice: &'a Choice,
+    pub(super) db: Connection,
+    pub(super) headers: HeaderCache,
 }
 
 impl Worker<'_> {
-    fn history_waits(&mut self) -> bool {
-        if !self.history {
-            return false;
-        }
-        if self.started.elapsed() >= Duration::from_secs(60) {
-            return true;
-        }
-        if self
-            .gate_checked
-            .is_none_or(|seen| seen.elapsed() >= Duration::from_secs(1))
-        {
-            self.gate_checked = Some(Instant::now());
-            self.yield_history = solstone_core_system::work_policy::WorkPolicy::read(self.root)
-                .map_or(true, |p| p.backfill_paused)
-                || solstone_core_system::work_inventory::newer_work_pending(self.root)
-                    .unwrap_or(true);
-        }
-        self.yield_history
-    }
-
+    #[allow(clippy::too_many_arguments)]
     fn side(
         &mut self,
-        side: &mut Value,
-        key: &str,
+        side: &Value,
+        sent_key: &str,
+        is_reply_to: bool,
+        header_key: &str,
         allowed: bool,
         rec: &LandedRecord,
-        added: &mut Vec<PathBuf>,
-    ) -> Result<()> {
-        let Some(h) = self.headers.get(key)? else {
-            return Ok(());
+        prefetched_html: Option<&str>,
+        phase1_index: &mut BTreeMap<String, String>,
+        phase1_dirty: &mut bool,
+        added_by_host: &mut BTreeMap<(String, String), Vec<PathBuf>>,
+        completed_requested: &mut Vec<String>,
+    ) -> Result<bool> {
+        let Some(h) = self.headers.get(header_key)? else {
+            return Ok(false);
         };
-        let list = candidates(&h, None);
+        let list = candidates(&h, prefetched_html);
         if list.is_empty() {
-            return Ok(());
+            return Ok(false);
         }
-        let known: HashMap<_, _> = side
-            .get("attachments")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(|r| Some((r.get("attachment_id")?.as_str()?, r)))
-            .collect();
-        let auto_allowed = allowed && !self.history_waits();
-        let needs_context = list.iter().any(|c| {
-            let id = occurrence_id(self.account, &h, c);
-            c.inline
-                && (auto_allowed || self.requested.contains(&id))
-                && known
+        let stored_arr = side.get("attachments").and_then(Value::as_array);
+        let mut known_by_id: HashMap<String, &Value> = HashMap::new();
+        if let Some(arr) = stored_arr {
+            for (raw_idx, r) in arr.iter().enumerate() {
+                let fallback = phase1_index
+                    .get(&segment_items::phase1_index_key(
+                        sent_key,
+                        is_reply_to,
+                        raw_idx,
+                    ))
+                    .map(String::as_str);
+                if let Some(id) = segment_items::attachment_id_from_row(r, fallback) {
+                    known_by_id.insert(id.to_owned(), r);
+                }
+            }
+        }
+
+        // Legacy Phase 1 rows only stored `{name, inline}` without `attachment_id`.
+        // Record `(sent_key, side, raw_array_index) -> occurrence_id` in `items/index.json`
+        // so readers can link upgraded items without rewriting `conversation_transcript.jsonl`.
+        let mut matched_by_pos: HashMap<String, &Value> = HashMap::new();
+        if let Some(arr) = stored_arr {
+            let has_missing_id = arr.iter().any(|r| {
+                r.get("attachment_id").and_then(Value::as_str).is_none()
+                    && r.get("item_ref").and_then(Value::as_str).is_none()
+            });
+            if has_missing_id {
+                let mut used_indices = HashSet::new();
+                for (cand_idx, c) in list.iter().enumerate() {
+                    let id = occurrence_id(self.account, &h, c);
+                    if known_by_id.contains_key(id.as_str()) {
+                        continue;
+                    }
+                    let pos = arr
+                        .get(cand_idx)
+                        .filter(|r| {
+                            !used_indices.contains(&cand_idx)
+                                && r.get("attachment_id").is_none()
+                                && r.get("name").and_then(Value::as_str) == Some(c.name.as_str())
+                        })
+                        .map(|_| cand_idx)
+                        .or_else(|| {
+                            arr.iter().enumerate().find_map(|(raw_idx, r)| {
+                                (!used_indices.contains(&raw_idx)
+                                    && r.get("attachment_id").is_none()
+                                    && r.get("item_ref").is_none()
+                                    && r.get("name").and_then(Value::as_str)
+                                        == Some(c.name.as_str())
+                                    && r.get("inline").and_then(Value::as_bool).unwrap_or(false)
+                                        == c.inline)
+                                    .then_some(raw_idx)
+                            })
+                        });
+                    if let Some(raw_idx) = pos {
+                        used_indices.insert(raw_idx);
+                        let key = segment_items::phase1_index_key(sent_key, is_reply_to, raw_idx);
+                        if phase1_index.get(&key).map(String::as_str) != Some(id.as_str()) {
+                            phase1_index.insert(key, id.clone());
+                            *phase1_dirty = true;
+                        }
+                        matched_by_pos.insert(id, &arr[raw_idx]);
+                    }
+                }
+            }
+        }
+
+        let needs_context = prefetched_html.is_none()
+            && list.iter().any(|c| {
+                let id = occurrence_id(self.account, &h, c);
+                let prev = known_by_id
                     .get(id.as_str())
-                    .and_then(|v| v.get("inline_context"))
-                    .is_none()
-        });
-        let html = if needs_context {
-            choose_body(&h.tree).html.and_then(|part| {
-                self.source
-                    .fetch_texts(&[(&h, &part)])
-                    .ok()?
-                    .pop()
-                    .flatten()
-            })
+                    .copied()
+                    .or_else(|| matched_by_pos.get(&id).copied());
+                c.inline
+                    && (allowed || self.requested.contains(&id))
+                    && prev.and_then(|v| v.get("inline_context")).is_none()
+            });
+        let fetched_html = if needs_context {
+            match choose_body(&h.tree).html {
+                Some(part) => match self.source.fetch_texts(&[(&h, &part)]) {
+                    Ok(mut v) => v.pop().flatten(),
+                    Err(err) => {
+                        if let Some(reason) = err.attention_reason() {
+                            let _ = crate::sync::record_attention(self.root, reason);
+                            return Err(err);
+                        }
+                        if err.is_transient() {
+                            return Ok(true);
+                        }
+                        None
+                    }
+                },
+                None => None,
+            }
         } else {
             None
         };
-        let mut rows = Vec::new();
-        for mut c in candidates(&h, html.as_deref()) {
+        let html = prefetched_html.or(fetched_html.as_deref());
+        let final_list = if fetched_html.is_some() {
+            candidates(&h, html)
+        } else {
+            list
+        };
+
+        let mut had_transient = false;
+        for mut c in final_list {
             let id = occurrence_id(self.account, &h, &c);
-            let previous = known.get(id.as_str()).copied();
-            let prior = previous.and_then(|v| v["inline_context"].as_str());
+            let previous = known_by_id
+                .get(id.as_str())
+                .copied()
+                .or_else(|| matched_by_pos.get(&id).copied());
+            let prior_ctx = previous
+                .and_then(|v| v.get("inline_context"))
+                .and_then(Value::as_str);
             if c.inline && c.disposition == CandidateDisposition::InlineUncertain {
-                c.disposition = match prior {
+                c.disposition = match prior_ctx {
                     Some("decoration") => CandidateDisposition::InlineDecorative,
                     Some("authored") if c.part.size > AUTO_ENCODED_LIMIT as u64 => {
                         CandidateDisposition::TooLarge
@@ -217,37 +328,62 @@ impl Worker<'_> {
                     _ => c.disposition,
                 };
             }
-            let mut row = match self.item(rec, &h, &c, allowed, previous, added) {
-                Ok(row) => row,
-                Err(EmailError::Storage(err)) => {
-                    log::warn!("email attachment publication failed: {err}");
-                    let mut row = occurrence_metadata(self.account, &h, &c, &id);
-                    row["state"] = "failed".into();
-                    row["attempted"] = true.into();
-                    row
+            match self.land_item(
+                rec,
+                &h,
+                &c,
+                &id,
+                allowed,
+                previous,
+                added_by_host,
+                completed_requested,
+            )? {
+                publication::ItemOutcome::Done => {}
+                publication::ItemOutcome::TransientRetry => {
+                    had_transient = true;
                 }
-                Err(err) => return Err(err),
-            };
-            if c.inline
-                && html.is_none()
-                && prior.is_none()
-                && let Some(fields) = row.as_object_mut()
-            {
-                fields.remove("inline_context");
             }
-            if row["attempted"] == true
-                && matches!(
-                    row["state"].as_str(),
-                    Some("unavailable" | "failed" | "encrypted" | "over_limit" | "unsupported")
-                )
-            {
-                self.failed_this_pass.insert(id, row.clone());
-            }
-            rows.push(row);
         }
-        side["attachments"] = Value::Array(rows);
-        Ok(())
+        Ok(had_transient)
     }
+}
+
+fn policy_key(choice: &Choice) -> String {
+    format!("v3-{:?}-{}", choice.attachments, choice.keep_originals)
+}
+
+fn upsert_reports(db: &Connection, account: &str, done: usize, total: usize) -> Result<()> {
+    db.execute(
+        "INSERT INTO reports(account, estimated, actual, done, total) VALUES (?3, 0, 0, ?1, ?2)
+         ON CONFLICT(account) DO UPDATE SET done=excluded.done, total=excluded.total",
+        params![done as i64, total as i64, account],
+    )?;
+    Ok(())
+}
+
+fn write_phase1_index(dir: &Path, index: &BTreeMap<String, String>) -> Result<()> {
+    let _lock = hold_lock(dir, LockOptions::default()).map_err(storage)?;
+    if !live(dir) {
+        return Ok(());
+    }
+    let items = dir.join(ITEMS_DIR);
+    match fs::symlink_metadata(&items) {
+        Ok(meta) if meta.is_dir() => {}
+        Ok(_) => return Err(storage("items path is not a regular directory")),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {
+            fs::create_dir(&items).map_err(storage)?;
+        }
+        Err(err) => return Err(storage(err)),
+    }
+    let bytes = serde_json::to_vec(index).map_err(storage)?;
+    atomic_replace(
+        items.join(INDEX_FILE),
+        &bytes,
+        AtomicWriteOptions::default(),
+    )
+    .map_err(storage)?;
+    sync_directory(&items)?;
+    Ok(())
 }
 
 fn parse_rows(source: &str) -> Result<Vec<Value>> {
@@ -257,6 +393,175 @@ fn parse_rows(source: &str) -> Result<Vec<Value>> {
         .collect()
 }
 
+type SegmentRecordGroups<'a> =
+    BTreeMap<(&'a str, &'a str), HashMap<&'a str, (&'a LandedRecord, &'a Decision)>>;
+
+/// Fetch and land selected attachments for freshly created segments right BEFORE
+/// `on_batch` publishes them, so normal exchanges arrive with `conversation_transcript.jsonl`
+/// and `att_<id>.<ext>` together and are thought once.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn land_new_segments(
+    root: &Path,
+    source: &mut dyn ImapSource,
+    account: &str,
+    choice: &Choice,
+    decisions: &[Decision],
+    batch_landed: &[LandedRecord],
+    prefetched_html: &HashMap<String, String>,
+    created_segments: &mut [CreatedEmailSegment],
+) -> Result<()> {
+    if choice.attachments == AttachmentScope::Names || batch_landed.is_empty() {
+        return Ok(());
+    }
+    let db = open_db(root)?;
+    let policy = policy_key(choice);
+    let selected: HashMap<&str, &Decision> = decisions
+        .iter()
+        .filter(|d| {
+            choice.includes_decision(d) && d.reference.account.eq_ignore_ascii_case(account)
+        })
+        .map(|d| (d.key.as_str(), d))
+        .collect();
+    let mut by_seg: SegmentRecordGroups<'_> = BTreeMap::new();
+    for rec in batch_landed {
+        if let Some(&d) = selected.get(rec.key.as_str()) {
+            by_seg
+                .entry((rec.day.as_str(), rec.segment.as_str()))
+                .or_default()
+                .insert(rec.key.as_str(), (rec, d));
+        }
+    }
+    if by_seg.is_empty() {
+        return Ok(());
+    }
+    let mut worker = Worker {
+        root,
+        account,
+        requested: HashSet::new(),
+        source,
+        choice,
+        db,
+        headers: HeaderCache::open(&store::header_cache_path(root))?,
+    };
+    let mut seg_index: HashMap<(String, String), usize> = created_segments
+        .iter()
+        .enumerate()
+        .map(|(idx, seg)| ((seg.day.clone(), seg.segment.clone()), idx))
+        .collect();
+
+    for ((day, segment), group) in by_seg {
+        if store::is_cancel_requested(root) {
+            return Err(EmailError::Cancelled);
+        }
+        let Some(dir) = segment_dir(root, day, segment).filter(|d| live(d)) else {
+            continue;
+        };
+        let raw = fs::read_to_string(dir.join("conversation_transcript.jsonl")).map_err(storage)?;
+        let rows = parse_rows(&raw)?;
+        let mut phase1_index = segment_items::read_phase1_index(&dir);
+        let mut phase1_dirty = false;
+        let mut added_by_host: BTreeMap<(String, String), Vec<PathBuf>> = BTreeMap::new();
+        let mut completed_requested = Vec::new();
+        let mut checked_keys: Vec<(&str, Option<&str>)> = Vec::new();
+
+        for row in rows.iter().skip(1) {
+            let Some((rec, d)) = row
+                .pointer("/email/key")
+                .and_then(Value::as_str)
+                .and_then(|k| group.get(k))
+            else {
+                continue;
+            };
+            let mut had_transient = worker.side(
+                row,
+                &d.key,
+                false,
+                &d.key,
+                choice.attachments != AttachmentScope::Names,
+                rec,
+                prefetched_html.get(&d.key).map(String::as_str),
+                &mut phase1_index,
+                &mut phase1_dirty,
+                &mut added_by_host,
+                &mut completed_requested,
+            )?;
+            if let (Some(parent), Some(reply)) = (&d.parent.parent_key, row.get("reply_to")) {
+                had_transient |= worker.side(
+                    reply,
+                    &d.key,
+                    true,
+                    parent,
+                    choice.attachments == AttachmentScope::Both,
+                    rec,
+                    prefetched_html.get(parent).map(String::as_str),
+                    &mut phase1_index,
+                    &mut phase1_dirty,
+                    &mut added_by_host,
+                    &mut completed_requested,
+                )?;
+            }
+            if !had_transient {
+                checked_keys.push((d.key.as_str(), d.parent.parent_key.as_deref()));
+            }
+        }
+        if phase1_dirty {
+            write_phase1_index(&dir, &phase1_index)?;
+        }
+        for ((h_day, h_seg), paths) in added_by_host {
+            if let Some(&idx) = seg_index.get(&(h_day.clone(), h_seg.clone())) {
+                for p in paths {
+                    if !created_segments[idx].attachment_files.contains(&p) {
+                        created_segments[idx].attachment_files.push(p);
+                    }
+                }
+            } else {
+                // Only possible if a shared parent retry targeted a prior segment.
+                seg_index.insert((h_day, h_seg), usize::MAX);
+            }
+        }
+        if !checked_keys.is_empty() {
+            let tx = worker
+                .db
+                .transaction_with_behavior(TransactionBehavior::Immediate)?;
+            for (key, parent_key) in checked_keys {
+                let pkey = parent_key.unwrap_or("");
+                tx.execute(
+                    "INSERT OR REPLACE INTO checked(account, key, policy)
+                     SELECT ?1, ?2, ?3
+                     WHERE NOT EXISTS (
+                         SELECT 1 FROM requests WHERE source_key = ?2 OR (?4 != '' AND source_key = ?4)
+                     )",
+                    params![account, key, policy, pkey],
+                )?;
+            }
+            tx.commit()?;
+        }
+    }
+    Ok(())
+}
+
+/// True when `attachment-state.sqlite` contains a pending manual request ID not yet
+/// attempted in the current sync loop.
+pub(crate) fn has_unattempted_requests(root: &Path, attempted: &HashSet<String>) -> Result<bool> {
+    if !db_path(root).is_file() {
+        return Ok(false);
+    }
+    let db = open_db(root)?;
+    let mut stmt = db.prepare("SELECT id FROM requests")?;
+    let rows = stmt.query_map([], |r| r.get::<_, String>(0))?;
+    for row in rows {
+        if !attempted.contains(&row?) {
+            return Ok(true);
+        }
+    }
+    Ok(false)
+}
+
+/// Fetch and land attachments for already-landed exchanges whose policy has not yet been
+/// checked under `v3-` (upgrades, transient fetch retries, manual `queue_item` requests,
+/// and one-time migration of legacy `failed`/`pending`/`reader_unavailable` rows).
+/// Never calls any reader/OCR/model, never yields to Sense's backlog or pause, and never
+/// rewrites `conversation_transcript.jsonl`.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn enrich(
     root: &Path,
@@ -265,15 +570,11 @@ pub(crate) fn enrich(
     choice: &Choice,
     decisions: &[Decision],
     landed: &[LandedRecord],
-    prepare: &AttachmentPreparer<'_>,
-    pdf_unavailable: bool,
     on_batch: Option<BatchPublishHook<'_>>,
+    attempted_requests: &mut HashSet<String>,
 ) -> Result<()> {
     let db = open_db(root)?;
-    let policy = format!(
-        "v2-{:?}-{}-{pdf_unavailable}",
-        choice.attachments, choice.keep_originals
-    );
+    let policy = policy_key(choice);
     let checked: HashSet<String> = db
         .prepare("SELECT key FROM checked WHERE account=?1 AND policy=?2")?
         .query_map(params![account, policy], |r| r.get(0))?
@@ -289,11 +590,11 @@ pub(crate) fn enrich(
         .to_zoned_datetime(store::journal_timezone(root))
         .strftime("%Y%m%d")
         .to_string();
-    let mut groups = BTreeMap::new();
-    let mut eligible = 0;
-    let mut done = 0;
-    let mut history_total = 0;
-    let mut history_done = 0;
+    let mut groups: SegmentRecordGroups<'_> = BTreeMap::new();
+    let mut eligible = 0usize;
+    let mut done = 0usize;
+    let mut history_total = 0usize;
+    let mut history_done = 0usize;
     for rec in landed {
         if let Some(&d) = selected.get(rec.key.as_str()) {
             eligible += 1;
@@ -305,15 +606,12 @@ pub(crate) fn enrich(
                 continue;
             }
             groups
-                .entry((&rec.day, &rec.segment))
-                .or_insert_with(HashMap::new)
+                .entry((rec.day.as_str(), rec.segment.as_str()))
+                .or_default()
                 .insert(rec.key.as_str(), (rec, d));
         }
     }
-    db.execute(
-        "UPDATE reports SET done=?1,total=?2 WHERE account=?3",
-        params![done, eligible, account],
-    )?;
+    upsert_reports(&db, account, done, eligible)?;
     let save_progress = |history_done: usize| -> Result<()> {
         let mut state = store::read_state(root)?;
         if (state.file_history_done, state.file_history_total) != (history_done, history_total) {
@@ -327,56 +625,32 @@ pub(crate) fn enrich(
     if groups.is_empty() {
         return Ok(());
     }
-    let picks = db
-        .prepare("SELECT id,source_key FROM requests")?
-        .query_map([], |r| Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?)))?
-        .collect::<rusqlite::Result<Vec<_>>>()?;
-    let (requested, requested_sources): (HashSet<_>, HashSet<_>) = picks.into_iter().unzip();
+    let requested: HashSet<String> = db
+        .prepare("SELECT id FROM requests")?
+        .query_map([], |r| r.get::<_, String>(0))?
+        .collect::<rusqlite::Result<_>>()?;
+    attempted_requests.extend(requested.iter().cloned());
+
     let mut worker = Worker {
-        requested,
-        failed_this_pass: HashMap::new(),
         root,
-        source,
         account,
+        requested,
+        source,
         choice,
         db,
-        prepared: HashMap::new(),
-        cached_bytes: 0,
-        pdf_unavailable,
-        history: false,
-        started: Instant::now(),
-        gate_checked: None,
-        yield_history: false,
         headers: HeaderCache::open(&store::header_cache_path(root))?,
-        prepare,
     };
     for ((day, segment), group) in groups.into_iter().rev() {
         if store::is_cancel_requested(root) {
             return Err(EmailError::Cancelled);
         }
-        worker.history = day < &today;
-        if worker.history_waits() {
-            if worker.requested.is_empty() {
-                break;
-            }
-            if !group.values().any(|(_, d)| {
-                requested_sources.contains(&d.key)
-                    || d.parent
-                        .parent_key
-                        .as_ref()
-                        .is_some_and(|key| requested_sources.contains(key))
-            }) {
-                continue;
-            }
-        }
+        let is_history = day < today.as_str();
         let Some(dir) = segment_dir(root, day, segment).filter(|dir| live(dir)) else {
             // A segment can come back through the owner's Restore action.
             // Leave the check open without bringing any content back ourselves.
-            worker.db.execute(
-                "UPDATE reports SET done=done+?1 WHERE account=?2",
-                params![group.len() as i64, account],
-            )?;
-            if worker.history {
+            done += group.len();
+            upsert_reports(&worker.db, account, done, eligible)?;
+            if is_history {
                 history_done += group.len();
                 save_progress(history_done)?;
             }
@@ -393,101 +667,114 @@ pub(crate) fn enrich(
         {
             continue;
         }
-        let mut output = String::new();
-        let mut changed = false;
-        let mut keys = Vec::new();
-        let mut added = Vec::new();
-        let mut requests = Vec::new();
+        let mut phase1_index = segment_items::read_phase1_index(&dir);
+        let mut phase1_dirty = false;
+        let mut checked_keys: Vec<(&str, Option<&str>)> = Vec::new();
+        let mut added_by_host: BTreeMap<(String, String), Vec<PathBuf>> = BTreeMap::new();
+        let mut completed_requested: Vec<String> = Vec::new();
         let mut run_id = "";
-        for mut row in rows {
-            if let Some((rec, d)) = row
+
+        for row in rows.iter().skip(1) {
+            let Some((rec, d)) = row
                 .pointer("/email/key")
                 .and_then(Value::as_str)
                 .and_then(|key| group.get(key))
-            {
-                let original = row.clone();
-                worker.side(
-                    &mut row,
-                    &d.key,
-                    choice.attachments != AttachmentScope::Names,
-                    rec,
-                    &mut added,
-                )?;
-                if let (Some(parent), Some(reply)) = (&d.parent.parent_key, row.get_mut("reply_to"))
-                {
-                    worker.side(
-                        reply,
-                        parent,
-                        choice.attachments == AttachmentScope::Both,
-                        rec,
-                        &mut added,
-                    )?;
-                }
-                let mut pending = false;
-                for arr in [row.get("attachments"), row.pointer("/reply_to/attachments")]
-                    .into_iter()
-                    .flatten()
-                    .filter_map(Value::as_array)
-                {
-                    pending |= arr.iter().any(|a| a["state"] == "pending");
-                    requests.extend(
-                        arr.iter()
-                            .filter(|a| {
-                                a["state"] != "pending" && a["state"] != "reader_unavailable"
-                            })
-                            .filter_map(|a| a["attachment_id"].as_str().map(str::to_owned)),
-                    );
-                }
-                changed |= original != row;
-                if !pending {
-                    keys.push(&d.key);
-                }
-                run_id = &rec.run_id;
-            }
-            output.push_str(&row.to_string());
-            output.push('\n');
-        }
-        if changed || !added.is_empty() {
-            {
-                let _lock = hold_lock(&dir, LockOptions::default()).map_err(storage)?;
-                if !live(&dir) || fs::read_to_string(&file).map_err(storage)? != before {
-                    continue;
-                }
-                atomic_replace(&file, output.as_bytes(), AtomicWriteOptions::default())
-                    .map_err(storage)?;
-            }
-            if let Some(publish) = on_batch {
-                publish(
-                    run_id,
-                    &[CreatedEmailSegment {
-                        day: day.clone(),
-                        segment: segment.clone(),
-                        file,
-                        attachment_files: added,
-                    }],
-                );
-            }
-        }
-        let tx = worker.db.transaction()?;
-        tx.execute(
-            "UPDATE reports SET done=done+?1 WHERE account=?2",
-            params![keys.len() as i64, account],
-        )?;
-        if worker.history {
-            history_done += keys.len();
-            save_progress(history_done)?;
-        }
-        for key in keys {
-            tx.execute(
-                "INSERT OR REPLACE INTO checked VALUES (?1,?2,?3)",
-                params![account, key, policy],
+            else {
+                continue;
+            };
+            let mut had_transient = worker.side(
+                row,
+                &d.key,
+                false,
+                &d.key,
+                choice.attachments != AttachmentScope::Names,
+                rec,
+                None,
+                &mut phase1_index,
+                &mut phase1_dirty,
+                &mut added_by_host,
+                &mut completed_requested,
             )?;
+            if let (Some(parent), Some(reply)) = (&d.parent.parent_key, row.get("reply_to")) {
+                had_transient |= worker.side(
+                    reply,
+                    &d.key,
+                    true,
+                    parent,
+                    choice.attachments == AttachmentScope::Both,
+                    rec,
+                    None,
+                    &mut phase1_index,
+                    &mut phase1_dirty,
+                    &mut added_by_host,
+                    &mut completed_requested,
+                )?;
+            }
+            if !had_transient {
+                checked_keys.push((d.key.as_str(), d.parent.parent_key.as_deref()));
+            }
+            run_id = &rec.run_id;
         }
-        for id in requests {
+
+        if phase1_dirty {
+            write_phase1_index(&dir, &phase1_index)?;
+        }
+
+        if !added_by_host.is_empty()
+            && let Some(publish) = on_batch
+        {
+            let notices: Vec<CreatedEmailSegment> = added_by_host
+                .into_iter()
+                .filter_map(|((h_day, h_seg), paths)| {
+                    let h_dir = segment_dir(root, &h_day, &h_seg)?;
+                    Some(CreatedEmailSegment {
+                        day: h_day,
+                        segment: h_seg,
+                        file: h_dir.join("conversation_transcript.jsonl"),
+                        attachment_files: paths,
+                        transcript_created: false,
+                    })
+                })
+                .collect();
+            if !notices.is_empty() {
+                publish(run_id, &notices);
+            }
+        }
+
+        let tx = worker
+            .db
+            .transaction_with_behavior(TransactionBehavior::Immediate)?;
+        // 1. Delete ONLY IDs from our pass-start snapshot `worker.requested` that were
+        //    actually landed, re-settled, or dropped (deleted host) — never sweep a
+        //    concurrently queued sibling request.
+        for id in completed_requested {
             worker.requested.remove(&id);
             tx.execute("DELETE FROM requests WHERE id=?1", [id])?;
         }
+        // 2. THEN conditionally insert `checked` guarded against any still-pending
+        //    request (including a concurrent `queue_item` arriving during this pass).
+        let mut newly_checked = 0usize;
+        for (key, parent_key) in checked_keys {
+            let pkey = parent_key.unwrap_or("");
+            let inserted = tx.execute(
+                "INSERT OR REPLACE INTO checked(account, key, policy)
+                 SELECT ?1, ?2, ?3
+                 WHERE NOT EXISTS (
+                     SELECT 1 FROM requests WHERE source_key = ?2 OR (?4 != '' AND source_key = ?4)
+                 )",
+                params![account, key, policy, pkey],
+            )?;
+            if inserted > 0 {
+                newly_checked += 1;
+            }
+        }
+        done += newly_checked;
+        upsert_reports(&tx, account, done, eligible)?;
         tx.commit()?;
+        if is_history && newly_checked > 0 {
+            history_done += newly_checked;
+            save_progress(history_done)?;
+        }
     }
     Ok(())
 }
@@ -548,7 +835,7 @@ pub(crate) fn forget_deleted_state(
         return Ok(());
     }
     let mut db = open_db(root)?;
-    let tx = db.transaction()?;
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     for key in deleted_sent_keys {
         tx.execute(
             "DELETE FROM checked WHERE account=?1 AND key=?2",
@@ -567,38 +854,129 @@ pub(crate) fn forget_deleted_state(
     Ok(())
 }
 
-/// Copy a hosted `items/<id>/` directory atomically into a surviving segment.
-fn copy_item_dir_atomic(src_item: &Path, dst_seg: &Path, id: &str) -> Result<Vec<PathBuf>> {
-    let dst_items = dst_seg.join("items");
-    fs::create_dir_all(&dst_items).map_err(storage)?;
-    let dst_final = dst_items.join(id);
-    if dst_final.is_dir() {
-        return Ok(published_transcript_files(&dst_final));
+/// Acquire two distinct segment locks in deterministic `(day, segment)` sorted order
+/// to prevent lock-order inversions during relocation.
+fn lock_two_segments(
+    a_coord: (&str, &str),
+    a_dir: &Path,
+    b_coord: (&str, &str),
+    b_dir: &Path,
+) -> Result<(
+    solstone_core_journal_io::FileLock,
+    solstone_core_journal_io::FileLock,
+)> {
+    if a_coord <= b_coord {
+        let first = hold_lock(a_dir, LockOptions::default()).map_err(storage)?;
+        let second = hold_lock(b_dir, LockOptions::default()).map_err(storage)?;
+        Ok((first, second))
+    } else {
+        let first = hold_lock(b_dir, LockOptions::default()).map_err(storage)?;
+        let second = hold_lock(a_dir, LockOptions::default()).map_err(storage)?;
+        Ok((first, second))
     }
-    let stage = dst_items.join(format!(".{id}.reloc.tmp"));
-    if stage.exists() {
-        let _ = fs::remove_dir_all(&stage);
-    }
-    fs::create_dir_all(&stage).map_err(storage)?;
-    copy_tree_files(src_item, &stage)?;
-    fs::rename(&stage, &dst_final).map_err(storage)?;
-    Ok(published_transcript_files(&dst_final))
 }
 
-fn copy_tree_files(src: &Path, dst: &Path) -> Result<()> {
-    for entry in fs::read_dir(src).map_err(storage)? {
-        let entry = entry.map_err(storage)?;
-        let ft = entry.file_type().map_err(storage)?;
-        let name = entry.file_name();
-        let target = dst.join(&name);
-        if ft.is_dir() {
-            fs::create_dir_all(&target).map_err(storage)?;
-            copy_tree_files(&entry.path(), &target)?;
-        } else if ft.is_file() {
-            fs::copy(entry.path(), &target).map_err(storage)?;
+/// Copy a hosted item (`att_<id>.*` and non-`ref.json` files inside `items/<id>/`)
+/// atomically into a surviving segment — including when `dst/items/<id>` already
+/// exists holding `ref.json`. Copies `att_<id>.*` and all item files (writing
+/// `*_transcript.md` LAST) BEFORE removing `dst/items/<id>/ref.json`.
+fn copy_hosted_item_into_destination(
+    src_seg: &Path,
+    dst_seg: &Path,
+    id: &str,
+) -> Result<(Vec<PathBuf>, Vec<PathBuf>)> {
+    // 1. Copy any regular non-symlink raw `att_<id>.<ext>` files first.
+    let mut copied_raw = Vec::new();
+    for raw_src in segment_items::find_all_raw_attachments(src_seg, id) {
+        let Some(name) = raw_src.file_name() else {
+            continue;
+        };
+        let raw_dst = dst_seg.join(name);
+        if !fs::symlink_metadata(&raw_dst).is_ok_and(|m| m.is_file()) {
+            let bytes = fs::read(&raw_src).map_err(storage)?;
+            atomic_replace(&raw_dst, &bytes, AtomicWriteOptions::default()).map_err(storage)?;
         }
+        copied_raw.push(raw_dst);
     }
-    Ok(())
+    if !copied_raw.is_empty() {
+        sync_directory(dst_seg)?;
+    }
+
+    // 2. Copy regular non-`ref.json`, non-dot files inside `items/<id>/`, writing
+    //    `*_transcript.md` commit files last.
+    let src_item = src_seg.join(ITEMS_DIR).join(id);
+    let dst_items = dst_seg.join(ITEMS_DIR);
+    match fs::symlink_metadata(&dst_items) {
+        Ok(meta) if meta.is_dir() => {}
+        Ok(_) => return Err(storage("destination items path is not a regular directory")),
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {
+            fs::create_dir(&dst_items).map_err(storage)?;
+        }
+        Err(err) => return Err(storage(err)),
+    }
+    let dst_final = dst_items.join(id);
+    if segment_items::published_item(dst_seg, id).is_none()
+        && fs::symlink_metadata(&src_item).is_ok_and(|m| m.is_dir())
+    {
+        match fs::symlink_metadata(&dst_final) {
+            Ok(meta) if meta.is_dir() => {}
+            Ok(_) => return Err(storage("destination item path is not a regular directory")),
+            Err(err) if err.kind() == io::ErrorKind::NotFound => {
+                fs::create_dir(&dst_final).map_err(storage)?;
+            }
+            Err(err) => return Err(storage(err)),
+        }
+        let mut regular_files = Vec::new();
+        let mut transcript_files = Vec::new();
+        for entry in fs::read_dir(&src_item).map_err(storage)? {
+            let entry = entry.map_err(storage)?;
+            let name = entry.file_name();
+            let Some(name_str) = name.to_str() else {
+                continue;
+            };
+            if name_str.starts_with('.') || name_str == REF_FILE {
+                continue;
+            }
+            let path = entry.path();
+            if !fs::symlink_metadata(&path).is_ok_and(|m| m.is_file()) {
+                continue;
+            }
+            if name_str.ends_with("_transcript.md") {
+                transcript_files.push((name, path));
+            } else {
+                regular_files.push((name, path));
+            }
+        }
+        regular_files.sort_by(|a, b| a.0.cmp(&b.0));
+        transcript_files.sort_by(|a, b| a.0.cmp(&b.0));
+        for (name, path) in regular_files.into_iter().chain(transcript_files) {
+            let bytes = fs::read(&path).map_err(storage)?;
+            atomic_replace(dst_final.join(&name), &bytes, AtomicWriteOptions::default())
+                .map_err(storage)?;
+        }
+        sync_directory(&dst_final)?;
+    }
+
+    // 3. Remove any pre-existing `ref.json` on the newly promoted host AFTER all
+    //    files and raw `att_<id>.*` are durably installed.
+    let dst_ref = dst_final.join(REF_FILE);
+    match fs::remove_file(&dst_ref) {
+        Ok(()) => sync_directory(&dst_final)?,
+        Err(err) if err.kind() == io::ErrorKind::NotFound => {}
+        Err(err) => return Err(storage(err)),
+    }
+
+    let transcripts = published_transcript_files(&dst_final);
+    let pending = segment_items::pending_raw_attachments(dst_seg);
+    let pending_raw: Vec<PathBuf> = pending
+        .unread
+        .into_iter()
+        .chain(pending.waiting)
+        .chain(pending.needs_cleanup)
+        .filter(|item| item.id == id)
+        .map(|item| item.path)
+        .collect();
+    Ok((transcripts, pending_raw))
 }
 
 fn published_transcript_files(item_dir: &Path) -> Vec<PathBuf> {
@@ -608,7 +986,7 @@ fn published_transcript_files(item_dir: &Path) -> Vec<PathBuf> {
     };
     for entry in entries.flatten() {
         let path = entry.path();
-        if path.is_file()
+        if fs::symlink_metadata(&path).is_ok_and(|m| m.is_file())
             && path
                 .file_name()
                 .and_then(|n| n.to_str())
@@ -617,27 +995,31 @@ fn published_transcript_files(item_dir: &Path) -> Vec<PathBuf> {
             out.push(path);
         }
     }
+    out.sort();
     out
 }
 
 /// Outcome of relocating shared parent attachments out of segments losing turns.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RelocationOutcome {
-    /// Newly copied attachment files and rewritten surviving transcripts to index.
+    /// Newly copied published attachment transcript files to index.
     pub reindex_paths: Vec<PathBuf>,
+    /// Relocated unread raw `att_<id>.<ext>` files `(dst_day, dst_segment, path)`
+    /// that callers should announce via `observe.observing`.
+    pub pending_raw_files: Vec<(String, String, PathBuf)>,
     /// Old host locations `(src_day, src_seg, item_id)` whose copy was relocated
     /// elsewhere and should be removed from a surviving partially-edited source segment.
     pub vacated_host_items: Vec<(String, String, String)>,
 }
 
-/// Relocate any shared parent `items/<id>/` hosted inside `removing_segments`
-/// that are still referenced by surviving live exchanges in other segments
-/// (for parents not in `deleting_parent_keys`).
+/// Relocate any shared parent attachment hosted inside `removing_segments` that is
+/// still referenced by surviving live exchanges in other segments (for parents not in
+/// `deleting_parent_keys`).
 ///
-/// Updates `attachment-state.sqlite` (`items`) and rewrites surviving segments'
-/// `conversation_transcript.jsonl` pointers (`item_day`, `item_segment`),
-/// returning all newly installed attachment transcript paths, updated segment
-/// transcript paths, and vacated old host locations.
+/// Supports immutable `attachment_id`-only rows, upgraded Phase 1 `items/index.json`
+/// rows, and legacy `item_ref` rows without rewriting `conversation_transcript.jsonl`.
+/// Writes `items/<id>/ref.json` on secondary surviving segments and copies both
+/// `items/<id>/` and `att_<id>.*` under sorted dual-segment locks.
 pub fn relocate_shared_items_before_removal(
     root: &Path,
     removing_segments: &[(String, String)],
@@ -651,7 +1033,7 @@ pub fn relocate_shared_items_before_removal(
         .iter()
         .map(|(d, s)| (d.as_str(), s.as_str()))
         .collect();
-    let db = open_db(root)?;
+    let mut db = open_db(root)?;
     let mut hosted: HashMap<String, (String, String)> = HashMap::new();
     {
         let mut stmt = db.prepare("SELECT id, day, segment FROM items")?;
@@ -674,7 +1056,6 @@ pub fn relocate_shared_items_before_removal(
         return Ok(RelocationOutcome::default());
     }
 
-    // Build parent-key lookup by sent_key from both parent_links and decisions.
     let mut parent_by_sent: HashMap<String, String> = HashMap::new();
     if let Ok(decisions) = store::read_decisions(root) {
         for d in decisions {
@@ -689,10 +1070,6 @@ pub fn relocate_shared_items_before_removal(
         }
     }
 
-    // Scan surviving live segments to discover which hosted items are still referenced.
-    // Also check surviving rows inside partially edited host segments (when a shared
-    // 5-minute segment keeps some turns, any item still referenced by a surviving turn
-    // inside its own host segment stays right where it is).
     let landed = store::read_landed(root)?;
     let mut surviving_segs: BTreeMap<(String, String), ()> = BTreeMap::new();
     let mut kept_in_own_host: HashSet<String> = HashSet::new();
@@ -705,7 +1082,6 @@ pub fn relocate_shared_items_before_removal(
         return Ok(RelocationOutcome::default());
     }
 
-    // Map hosted item_id -> ordered list of surviving (day, segment) referencing it.
     let mut refs_by_item: BTreeMap<String, Vec<(String, String)>> = BTreeMap::new();
     for (day, seg) in surviving_segs.keys() {
         let Some(dir) = segment_dir(root, day, seg) else {
@@ -718,6 +1094,7 @@ pub fn relocate_shared_items_before_removal(
         let Ok(rows) = parse_rows(&raw) else {
             continue;
         };
+        let phase1_index = segment_items::read_phase1_index(&dir);
         for row in rows.iter().skip(1) {
             let Some(sent_key) = row.pointer("/email/key").and_then(Value::as_str) else {
                 continue;
@@ -729,22 +1106,24 @@ pub fn relocate_shared_items_before_removal(
                 .pointer("/reply_to/key")
                 .and_then(Value::as_str)
                 .or_else(|| parent_by_sent.get(sent_key).map(String::as_str));
-            let parent_deleted = parent_key.is_some_and(|pk| deleting_parent_keys.contains(pk));
-            if parent_deleted {
+            if parent_key.is_some_and(|pk| deleting_parent_keys.contains(pk)) {
                 continue;
             }
             if let Some(atts) = row
                 .pointer("/reply_to/attachments")
                 .and_then(Value::as_array)
             {
-                for att in atts {
-                    if let Some(item_ref) = att.get("item_ref").and_then(Value::as_str)
-                        && let Some((h_day, h_seg)) = hosted.get(item_ref)
+                for (raw_idx, att) in atts.iter().enumerate() {
+                    let fallback = phase1_index
+                        .get(&segment_items::phase1_index_key(sent_key, true, raw_idx))
+                        .map(String::as_str);
+                    if let Some(item_id) = segment_items::attachment_id_from_row(att, fallback)
+                        && let Some((h_day, h_seg)) = hosted.get(item_id)
                     {
                         if h_day == day && h_seg == seg {
-                            kept_in_own_host.insert(item_ref.to_owned());
+                            kept_in_own_host.insert(item_id.to_owned());
                         } else {
-                            let list = refs_by_item.entry(item_ref.to_owned()).or_default();
+                            let list = refs_by_item.entry(item_id.to_owned()).or_default();
                             let coord = (day.clone(), seg.clone());
                             if !list.contains(&coord) {
                                 list.push(coord);
@@ -761,12 +1140,9 @@ pub fn relocate_shared_items_before_removal(
         return Ok(RelocationOutcome::default());
     }
 
-    // Relocate each shared item to its first surviving referencing segment and
-    // update all referencing segments' pointers.
     let mut reindex_paths = Vec::new();
+    let mut pending_raw_files = Vec::new();
     let mut vacated_host_items = Vec::new();
-    let mut relocated_dest: HashMap<String, (String, String)> = HashMap::new();
-    let mut segments_to_rewrite: BTreeMap<(String, String), ()> = BTreeMap::new();
 
     for (id, targets) in &refs_by_item {
         let Some((src_day, src_seg)) = hosted.get(id) else {
@@ -775,85 +1151,57 @@ pub fn relocate_shared_items_before_removal(
         let Some(src_dir) = segment_dir(root, src_day, src_seg) else {
             continue;
         };
-        let src_item = src_dir.join("items").join(id);
-        if !src_item.is_dir() {
-            continue;
-        }
         let Some((dst_day, dst_seg)) = targets.first() else {
             continue;
         };
         let Some(dst_dir) = segment_dir(root, dst_day, dst_seg).filter(|d| live(d)) else {
             continue;
         };
-        let installed_files = {
-            let _lock = hold_lock(&dst_dir, LockOptions::default()).map_err(storage)?;
-            if !live(&dst_dir) {
+        let (installed_files, dst_pending_raw) = {
+            let _locks = lock_two_segments(
+                (src_day.as_str(), src_seg.as_str()),
+                &src_dir,
+                (dst_day.as_str(), dst_seg.as_str()),
+                &dst_dir,
+            )?;
+            let src_item = src_dir.join(ITEMS_DIR).join(id);
+            let has_src_dir = fs::symlink_metadata(&src_item).is_ok_and(|m| m.is_dir());
+            let has_src_raw = !segment_items::find_all_raw_attachments(&src_dir, id).is_empty();
+            if (!has_src_dir && !has_src_raw) || !live(&dst_dir) {
                 continue;
             }
-            copy_item_dir_atomic(&src_item, &dst_dir, id)?
+            copy_hosted_item_into_destination(&src_dir, &dst_dir, id)?
         };
-        db.execute(
+
+        // Update 3rd+ surviving secondary segments' `ref.json` without touching transcripts.
+        for (other_day, other_seg) in targets.iter().skip(1) {
+            let Some(other_dir) = segment_dir(root, other_day, other_seg).filter(|d| live(d))
+            else {
+                continue;
+            };
+            let _lock = hold_lock(&other_dir, LockOptions::default()).map_err(storage)?;
+            if live(&other_dir) {
+                publication::write_ref_file(&other_dir, id, dst_day, dst_seg)?;
+            }
+        }
+
+        let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
+        tx.execute(
             "UPDATE items SET day=?1, segment=?2, installing=0 WHERE id=?3",
             params![dst_day, dst_seg, id],
         )?;
-        relocated_dest.insert(id.clone(), (dst_day.clone(), dst_seg.clone()));
+        tx.commit()?;
+
         vacated_host_items.push((src_day.clone(), src_seg.clone(), id.clone()));
         reindex_paths.extend(installed_files);
-        for target in targets {
-            segments_to_rewrite.insert(target.clone(), ());
-        }
-    }
-
-    if relocated_dest.is_empty() {
-        return Ok(RelocationOutcome::default());
-    }
-
-    for (day, seg) in segments_to_rewrite.keys() {
-        let Some(dir) = segment_dir(root, day, seg).filter(|d| live(d)) else {
-            continue;
-        };
-        let file = dir.join("conversation_transcript.jsonl");
-        let _lock = hold_lock(&dir, LockOptions::default()).map_err(storage)?;
-        if !live(&dir) {
-            continue;
-        }
-        let Ok(raw) = fs::read_to_string(&file) else {
-            continue;
-        };
-        let Ok(mut rows) = parse_rows(&raw) else {
-            continue;
-        };
-        let mut changed = false;
-        for row in rows.iter_mut().skip(1) {
-            if let Some(atts) = row
-                .pointer_mut("/reply_to/attachments")
-                .and_then(Value::as_array_mut)
-            {
-                for att in atts {
-                    if let Some(item_ref) = att.get("item_ref").and_then(Value::as_str)
-                        && let Some((new_day, new_seg)) = relocated_dest.get(item_ref)
-                    {
-                        att["item_day"] = Value::String(new_day.clone());
-                        att["item_segment"] = Value::String(new_seg.clone());
-                        changed = true;
-                    }
-                }
-            }
-        }
-        if changed {
-            let mut out = String::new();
-            for row in rows {
-                out.push_str(&row.to_string());
-                out.push('\n');
-            }
-            atomic_replace(&file, out.as_bytes(), AtomicWriteOptions::default())
-                .map_err(storage)?;
-            reindex_paths.push(file);
+        for raw_path in dst_pending_raw {
+            pending_raw_files.push((dst_day.clone(), dst_seg.clone(), raw_path));
         }
     }
 
     Ok(RelocationOutcome {
         reindex_paths,
+        pending_raw_files,
         vacated_host_items,
     })
 }

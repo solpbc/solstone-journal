@@ -2516,11 +2516,8 @@ fn router_with_roots_and_options(
         .merge(sources_catalog::router(import_route.clone()))
         .merge(solstone_core_entities::api_router(journal_root.clone()))
         .merge(match import_route.clone() {
-            Some(route) => solstone_core_settings_web::routes_with_attachment_reader(
+            Some(_) => solstone_core_settings_web::routes_with_target_use(
                 journal_root.clone(),
-                solstone_core_format::attachment::SharedAttachmentReader::mobile(Arc::new(
-                    move |name, mime, bytes| route.read_attachment(name, mime, bytes),
-                )),
                 target_use.clone(),
             ),
             None => solstone_core_settings_web::routes(journal_root.clone()),

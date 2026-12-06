@@ -5260,12 +5260,6 @@ journal.window.sources.email.files.estimate.gloss = ఒక్కో చిత్
 
 journal.window.sources.email.files.estimate.heading = ఫైళ్లు చేర్చేవి
 
-journal.window.sources.email.files.estimate.thoughts =
-    { $quantity ->
-        [one] 1 ఆలోచన వరకు
-       *[other] { $count } ఆలోచనల వరకు
-    }
-
 journal.window.sources.email.files.estimate.zero = చదవడానికి కొత్త ఫైళ్లు లేవు
 
 journal.window.sources.email.files.found =
@@ -5309,8 +5303,6 @@ journal.window.sources.email.files.originals.desc = మీ జర్నల్ �
 journal.window.sources.email.files.originals.label = అసలు ఫైళ్లను కూడా ఉంచండి
 
 journal.window.sources.email.files.originals.later = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫైళ్లకు వాటి నుండి చదివినది మాత్రమే ఉంటుంది.
-
-journal.window.sources.email.files.pdfs.deferred = పేరు మాత్రమే: మీ జర్నల్ PDFలను చదవగలిగే వరకు
 
 journal.window.sources.email.gmail.disconnect.modal.body = ఇది మీ సేవ్ చేసిన Google సైన్-ఇన్‌ను తీసివేసి, కొత్త ఈమెయిల్ సింక్ ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లోని సందేశాలు అలాగే ఉంటాయి.
 
@@ -5675,24 +5667,6 @@ journal.window.sources.email.steady.fact.files.history.value = మొత్త�
 journal.window.sources.email.steady.fact.files.originals.kept = అసలు ఫైళ్లు ఉంచబడ్డాయి
 
 journal.window.sources.email.steady.fact.files.originals.not.kept = అసలు ఫైళ్లు ఉంచబడలేదు
-
-journal.window.sources.email.steady.fact.files.thoughts = ఫైళ్ల కోసం ఆలోచనలు
-
-journal.window.sources.email.steady.fact.files.thoughts.fewer =
-    { $quantity ->
-        [one] అంచనాకంటే 1 తక్కువ
-       *[other] అంచనాకంటే { $count } తక్కువ
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.more =
-    { $quantity ->
-        [one] అంచనాకంటే 1 ఎక్కువ
-       *[other] అంచనాకంటే { $count } ఎక్కువ
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.same = అంచనా ప్రకారమే
-
-journal.window.sources.email.steady.fact.files.thoughts.value = వాడినవి { $actual } · అంచనా { $estimated }
 
 journal.window.sources.email.steady.fact.in.journal = మీ జర్నల్‌లో
 

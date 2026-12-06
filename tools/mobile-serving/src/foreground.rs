@@ -1474,18 +1474,21 @@ impl SenseExecutor for HostSenseExecutor {
         stop: &AtomicBool,
     ) -> SenseJobResult {
         let interrupted = || (self.cancelled)() || stop.load(Ordering::Acquire);
-        // A library still has its own asset identity, custody receipt and
-        // commit-time fences. Its raw file is consumed on a successful run.
+        // A library still or raw email attachment has its own identity and
+        // commit-time fences. Its raw file is consumed once settled (unless kept).
         let library_photo =
             handler == "depict" && solstone_core_sense::registry::is_library_photo_raw(input);
-        let accepted = if !library_photo && matches!(handler, "depict" | "describe") {
-            match crate::custody::AcceptedInput::capture(&self.journal, input, &interrupted) {
-                Ok(Some(accepted)) => Some(accepted),
-                _ => return SenseJobResult::Hold,
-            }
-        } else {
-            None
-        };
+        let email_attachment =
+            handler == "depict" && solstone_core_sense::registry::is_email_attachment_raw(input);
+        let accepted =
+            if !library_photo && !email_attachment && matches!(handler, "depict" | "describe") {
+                match crate::custody::AcceptedInput::capture(&self.journal, input, &interrupted) {
+                    Ok(Some(accepted)) => Some(accepted),
+                    _ => return SenseJobResult::Hold,
+                }
+            } else {
+                None
+            };
         let checkpoint = || {
             #[cfg(all(test, feature = "full-tests"))]
             if handler == "describe" {
@@ -1506,6 +1509,8 @@ impl SenseExecutor for HostSenseExecutor {
             interrupted()
                 || (library_photo
                     && solstone_core_sense::registry::library_photo_held(&self.journal, input))
+                || (email_attachment
+                    && solstone_core_sense::registry::email_attachment_held(&self.journal, input))
                 || accepted
                     .as_ref()
                     .is_some_and(|accepted| !accepted.still_current(input))
@@ -1537,12 +1542,18 @@ impl SenseExecutor for HostSenseExecutor {
                 WorkBand::Completing
             };
         }
-        if library_photo
-            && solstone_core_sense::registry::is_historical_library_photo(&self.journal, input)
+        if (library_photo
+            && solstone_core_sense::registry::is_historical_library_photo(&self.journal, input))
+            || (email_attachment
+                && solstone_core_sense::registry::is_historical_email_attachment(
+                    &self.journal,
+                    input,
+                ))
         {
             priority.band = WorkBand::Import;
         }
         if !library_photo
+            && !email_attachment
             && matches!(handler, "depict" | "describe")
             && !solstone_core_system::work_policy::WorkPolicy::read(&self.journal)
                 .is_ok_and(|policy| policy.permits(priority.band))
@@ -1561,6 +1572,98 @@ impl SenseExecutor for HostSenseExecutor {
                     },
                     &solstone_core_import_sources::photo_faces::SystemPhotoFaceDetector,
                     &checkpoint,
+                ) {
+                    Ok(true) => SenseJobResult::Finished(0),
+                    Ok(false) => SenseJobResult::Hold,
+                    Err(_) => SenseJobResult::Finished(1),
+                }
+            }
+            "depict" if email_attachment => {
+                use solstone_core_describe::OcrWorkerFactory as _;
+                use solstone_core_import::publish::{
+                    NativePublicationOperations, PublicationOperations as _,
+                };
+                use solstone_core_import_sources::attachment::SenseAttachmentFailure;
+
+                struct WireProbe<'a, W> {
+                    inner: &'a W,
+                    called: std::cell::Cell<bool>,
+                }
+                impl<W: solstone_core_import_sources::image::WireClient>
+                    solstone_core_import_sources::image::WireClient for WireProbe<'_, W>
+                {
+                    fn execute(
+                        &self,
+                        req: &solstone_core_generate::GenerateRequest,
+                    ) -> Result<
+                        solstone_core_generate::GenerateResponse,
+                        solstone_core_generate::ClientError,
+                    > {
+                        self.called.set(true);
+                        self.inner.execute(req)
+                    }
+                }
+                let payload = self.payload.clone();
+                let host_wire = HostWireClient {
+                    generator: &self.generator,
+                    checkpoint: &checkpoint,
+                    priority,
+                };
+                let wire = WireProbe {
+                    inner: &host_wire,
+                    called: std::cell::Cell::new(false),
+                };
+                let reader = |name: &str, mime: &str, bytes: &[u8]| {
+                    wire.called.set(false);
+                    if checkpoint() {
+                        return Err(SenseAttachmentFailure::Unavailable);
+                    }
+                    let mut ocr = |png: &[u8]| {
+                        let mut worker = crate::screen_ocr::ScreenOcrFactory::new(&payload)
+                            .create()
+                            .ok()
+                            .flatten()
+                            .ok_or(SenseAttachmentFailure::ReaderUnavailable {
+                                pdf_worker_missing: false,
+                            })?;
+                        solstone_core_describe::read_still_ocr_text(worker.as_mut(), png)
+                            .map_err(|_| SenseAttachmentFailure::Unavailable)
+                    };
+                    // Mail from other people needs a bounded PDF reader. Mobile PDFium
+                    // runs in-process with no address-space, CPU or wall-time limit.
+                    let res = solstone_core_import_sources::attachment::prepare_sense(
+                        name,
+                        mime,
+                        bytes,
+                        &|| {
+                            Err(SenseAttachmentFailure::ReaderUnavailable {
+                                pdf_worker_missing: true,
+                            })
+                        },
+                        &wire,
+                        &mut ocr,
+                    );
+                    if checkpoint() {
+                        return Err(SenseAttachmentFailure::Unavailable);
+                    }
+                    if wire.called.get() && res == Err(SenseAttachmentFailure::Unavailable) {
+                        let cfg = solstone_core_sense::config::read_config(&self.journal);
+                        if solstone_core_sense::config::no_thinking_engine(&cfg) {
+                            return Err(SenseAttachmentFailure::Blocked { thinking_off: true });
+                        }
+                    }
+                    res
+                };
+                match solstone_core_import_sources::email_attachment::process_raw_email_attachment_with(
+                    &self.journal,
+                    input,
+                    Timestamp::now().as_second(),
+                    &reader,
+                    &|root, transcript| {
+                        NativePublicationOperations
+                            .enqueue_path(root, transcript)
+                            .map(|_| ())
+                    },
                 ) {
                     Ok(true) => SenseJobResult::Finished(0),
                     Ok(false) => SenseJobResult::Hold,

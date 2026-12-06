@@ -5226,8 +5226,6 @@ journal.window.sources.email.files.names.uncertain = file nel corpo del messaggi
 
 journal.window.sources.email.files.names.unsupported = solo il nome: tipi di file che il diario non legge
 
-journal.window.sources.email.files.pdfs.deferred = solo il nome: PDF, finché il diario non può leggerli
-
 journal.window.sources.email.files.already.synced = fra tutti questi file, quelli di email già nel diario
 
 journal.window.sources.email.files.found.note = puoi importare dal messaggio i file al suo interno o troppo grandi per l'importazione automatica. di quelli troppo grandi perché il diario li legga resta il nome. il conteggio viene dalle intestazioni, prima della lettura, quindi il risultato può variare.
@@ -5248,12 +5246,6 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
    *[other] ~{ $count } file
     }
 
-journal.window.sources.email.files.estimate.thoughts = { $quantity ->
-    [one] fino a 1 ragionamento
-    [many] fino a { $count } di ragionamenti
-   *[other] fino a { $count } ragionamenti
-    }
-
 journal.window.sources.email.files.estimate.zero = nessun nuovo file da leggere
 
 journal.window.sources.email.files.estimate.gloss = ogni immagine può richiedere un ragionamento. il diario legge da sé gli screenshot e le pagine PDF scansionate, senza ragionamenti. dopo l'importazione, questa pagina mostra quanto è servito.
@@ -5271,24 +5263,6 @@ journal.window.sources.email.steady.fact.files.history = file delle email meno r
 journal.window.sources.email.steady.fact.files.history.value = { $done } messaggi controllati su { $total }
 
 journal.window.sources.email.steady.fact.files.history.sub = dai più recenti, dopo le attività di oggi
-
-journal.window.sources.email.steady.fact.files.thoughts = ragionamenti per i file
-
-journal.window.sources.email.steady.fact.files.thoughts.value = { $actual } usati · { $estimated } stimati
-
-journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
-    [one] 1 in più rispetto alla stima
-    [many] { $count } in più rispetto alla stima
-   *[other] { $count } in più rispetto alla stima
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
-    [one] 1 in meno rispetto alla stima
-    [many] { $count } in meno rispetto alla stima
-   *[other] { $count } in meno rispetto alla stima
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.same = come da stima
 
 journal.window.sources.email.file.state.ambiguous = nel corpo del messaggio, conservato solo il nome
 

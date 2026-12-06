@@ -287,7 +287,13 @@ pub fn apply_email_deletions(
                 removed_rows,
                 edit.remove_item_ids
                     .iter()
-                    .filter(|id| seg_abs.join("items").join(id).exists())
+                    .filter(|id| {
+                        fs::symlink_metadata(seg_abs.join("items").join(id)).is_ok()
+                            || !solstone_core_format::content::segment_items::find_all_raw_attachments(
+                                &seg_abs, id,
+                            )
+                            .is_empty()
+                    })
                     .count(),
             );
             if let Err(err) = removal.commit_units(units, |io| io.remove_tree(&seg_rel)) {
@@ -346,21 +352,51 @@ pub fn apply_email_deletions(
             }
             let item_rel = format!("{seg_rel}/items/{item_id}");
             let item_abs = journal.join(&item_rel);
-            let files = collect_rel_files(journal, &item_abs);
-            if item_abs.exists() {
+            let seg_abs = journal.join(&seg_rel);
+            let raw_files: Vec<String> =
+                solstone_core_format::content::segment_items::find_all_raw_attachments(
+                    &seg_abs, item_id,
+                )
+                .into_iter()
+                .filter_map(|p| {
+                    p.file_name()
+                        .and_then(|n| n.to_str())
+                        .map(|name| format!("{seg_rel}/{name}"))
+                })
+                .collect();
+            let item_exists = std::fs::symlink_metadata(&item_abs).is_ok();
+            let files = if item_exists {
+                collect_rel_files(journal, &item_abs)
+            } else {
+                Vec::new()
+            };
+            if item_exists || !raw_files.is_empty() {
                 // A relocated copy lives on in another segment: nothing to record.
                 let units = if vacated.contains(item_id.as_str()) {
                     Vec::new()
                 } else {
                     left_units(&edit.day, &edit.segment, 0, 1)
                 };
-                match removal.commit_units(units, |io| io.remove_tree(&item_rel)) {
+                match removal.commit_units(
+                    units,
+                    |io| -> Result<(), solstone_core_journal_io::PathError> {
+                        for raw_rel in &raw_files {
+                            io.remove_file(raw_rel)?;
+                        }
+                        if item_exists {
+                            io.remove_tree(&item_rel)?;
+                        }
+                        Ok(())
+                    },
+                ) {
                     Ok(()) => {
                         removed_any_item = true;
                         for file in files {
                             removed_index_paths.push(RemovedPath::confirmed(file));
                         }
-                        extra_reindex_rel.push(item_rel);
+                        if item_exists {
+                            extra_reindex_rel.push(item_rel);
+                        }
                         applied.deleted_item_ids.push(item_id.clone());
                     }
                     Err(err) => {

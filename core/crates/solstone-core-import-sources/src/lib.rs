@@ -25,6 +25,7 @@ pub mod conversations;
 pub mod day_one;
 pub mod daylio;
 pub mod document;
+pub mod email_attachment;
 pub mod evernote;
 pub mod garmin;
 pub mod gemini;

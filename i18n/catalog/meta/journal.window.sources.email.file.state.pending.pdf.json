@@ -1,0 +1,16 @@
+{
+  "description": "Email PDF attachment saved locally while this host cannot read PDFs.",
+  "context": "Journal window, transcripts reader: short contextual state shown beside a saved email PDF attachment under an email when the local PDF worker is unavailable.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "450ddd447b13ac05186aafa2de5c437b7a59b8abba5fa74864ecb8c110e50abf",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -674,7 +674,11 @@ impl SenseDispatcher {
                 && paths
                     .iter()
                     .any(|p| crate::registry::is_journal_library_photo(&self.journal, p));
-            if (!batch || is_archive(&context) || received_photo)
+            let received_email_attachment = context.source.as_deref() == Some("email")
+                && paths
+                    .iter()
+                    .any(|p| crate::registry::is_journal_email_attachment(&self.journal, p));
+            if (!batch || is_archive(&context) || received_photo || received_email_attachment)
                 && !state.day_leases.contains_key(&context.key.day)
             {
                 match crate::lease::acquire_sense_day_lease(&self.journal, &context.key.day) {
@@ -730,9 +734,10 @@ impl SenseDispatcher {
         ));
         let timed_library_work = deferred
             && !paths.is_empty()
-            && paths
-                .iter()
-                .all(|p| crate::registry::is_journal_library_photo(&self.journal, p))
+            && paths.iter().all(|p| {
+                crate::registry::is_journal_library_photo(&self.journal, p)
+                    || crate::registry::is_journal_email_attachment(&self.journal, p)
+            })
             && solstone_core_system::processing::processing_allowed(&self.journal);
         if deferred && !timed_library_work {
             self.emit_observed(
@@ -747,14 +752,16 @@ impl SenseDispatcher {
             let Some(spec) = match_handler(&self.journal, &path, &registry) else {
                 continue;
             };
-            // A library still can reach an explicit thinking-off decision. It
-            // still obeys a battery hold, including on the hosted batch path.
-            let library_photo = crate::registry::is_library_photo_raw(&path);
-            let on_battery =
-                library_photo && solstone_core_system::processing::paused_on_battery(&config);
-            if on_battery
-                || (engine_hold && !library_photo && !runs_without_thinking_engine(spec.name))
-            {
+            // A library still can reach an explicit thinking-off decision, and a local
+            // email attachment (PDF/DOCX/text/screenshot) needs no thinking engine while
+            // an admitted photo records its own thinking-off backoff. Both still obey
+            // a battery hold, including on the hosted batch path.
+            if should_hold_admitted_file(
+                &path,
+                spec.name,
+                engine_hold,
+                solstone_core_system::processing::paused_on_battery(&config),
+            ) {
                 held = true;
                 continue;
             }
@@ -838,7 +845,9 @@ impl SenseDispatcher {
                     continue;
                 }
             };
-            let priority = if crate::registry::is_historical_library_photo(&self.journal, &path) {
+            let priority = if crate::registry::is_historical_library_photo(&self.journal, &path)
+                || crate::registry::is_historical_email_attachment(&self.journal, &path)
+            {
                 WorkPriority {
                     band: WorkBand::Import,
                     ..priority
@@ -1398,10 +1407,12 @@ fn run_job(
     let segment_context = job.item.context.clone();
     let key = segment_context.key.clone();
     let file = job.item.file_path.clone();
-    if crate::registry::is_library_photo_raw(&file)
+    if (crate::registry::is_library_photo_raw(&file)
         && file
             .parent()
-            .is_some_and(solstone_core_segment::photo_observation::library_photo_has_outcome)
+            .is_some_and(solstone_core_segment::photo_observation::library_photo_has_outcome))
+        || (crate::registry::is_email_attachment_raw(&file)
+            && solstone_core_format::content::segment_items::raw_attachment_is_complete(&file))
     {
         let marked = complete(
             state,
@@ -1420,6 +1431,10 @@ fn run_job(
         }
         return;
     }
+    let email_att_was_blocking = crate::registry::is_email_attachment_raw(&file)
+        && file.parent().is_some_and(
+            solstone_core_format::content::segment_items::has_unread_blocking_attachments,
+        );
     if let Some(executor) = &worker_context.executor {
         let admitted = worker_context.admission.wait(
             &stage,
@@ -1496,6 +1511,35 @@ fn run_job(
                 }
                 return;
             }
+            SenseJobResult::Finished(PROVIDER_BLOCKED) => {
+                let unblocked = email_att_was_blocking
+                    && !file.parent().is_some_and(
+                        solstone_core_format::content::segment_items::has_unread_blocking_attachments,
+                    );
+                if let Some(segment) = state.lock().expect("sense state").segments.get_mut(&key) {
+                    segment.hold_note = Some("handler_deferred");
+                    if unblocked {
+                        segment.any_succeeded = true;
+                    }
+                }
+                let marker_succeeded = complete_checked(
+                    state,
+                    outbound,
+                    &worker_context.journal,
+                    &key,
+                    Some(&file),
+                    None,
+                    Some("handler_deferred"),
+                    worker_context.batch.marker_policy,
+                    &|| executor.cancelled(),
+                );
+                if marker_succeeded {
+                    worker_context.tally.defer();
+                } else {
+                    worker_context.tally.failure();
+                }
+                return;
+            }
             SenseJobResult::Finished(code) => {
                 let stopped = state.lock().expect("sense state").stopping;
                 if !stopped {
@@ -1528,6 +1572,34 @@ fn run_job(
                 return;
             }
             SenseJobResult::Hold => {
+                let unblocked = email_att_was_blocking
+                    && !file.parent().is_some_and(
+                        solstone_core_format::content::segment_items::has_unread_blocking_attachments,
+                    );
+                if unblocked {
+                    if let Some(segment) = state.lock().expect("sense state").segments.get_mut(&key)
+                    {
+                        segment.hold_note = Some("handler_deferred");
+                        segment.any_succeeded = true;
+                    }
+                    let marker_succeeded = complete_checked(
+                        state,
+                        outbound,
+                        &worker_context.journal,
+                        &key,
+                        Some(&file),
+                        None,
+                        Some("handler_deferred"),
+                        worker_context.batch.marker_policy,
+                        &|| executor.cancelled(),
+                    );
+                    if marker_succeeded {
+                        worker_context.tally.defer();
+                    } else {
+                        worker_context.tally.failure();
+                    }
+                    return;
+                }
                 worker_context.tally.defer();
                 let mut state = state.lock().expect("sense state");
                 state
@@ -1922,8 +1994,15 @@ fn run_job(
     }
     let outcome = match exit {
         Some(PROVIDER_BLOCKED) => {
+            let unblocked = email_att_was_blocking
+                && !file.parent().is_some_and(
+                    solstone_core_format::content::segment_items::has_unread_blocking_attachments,
+                );
             if let Some(segment) = state.lock().expect("sense state").segments.get_mut(&key) {
                 segment.hold_note = Some("handler_deferred");
+                if unblocked {
+                    segment.any_succeeded = true;
+                }
             }
             let marker_succeeded = complete(
                 state,
@@ -2017,6 +2096,20 @@ fn run_job(
     cleanup_async(locale, process, &worker_context.cleanups, true);
 }
 
+/// Decide whether Sense admission holds a matched file due to host battery
+/// pause or missing thinking engine.
+fn should_hold_admitted_file(
+    path: &Path,
+    spec_name: &str,
+    engine_hold: bool,
+    paused_on_battery: bool,
+) -> bool {
+    let deferred_media = crate::registry::is_library_photo_raw(path)
+        || crate::registry::is_email_attachment_raw(path);
+    let on_battery = deferred_media && paused_on_battery;
+    on_battery || (engine_hold && !deferred_media && !runs_without_thinking_engine(spec_name))
+}
+
 /// The file's processing record as it stood before its handler ran.
 fn record_before(file: &Path) -> Option<Value> {
     solstone_core_processing_record::read_processing_record_header(&file.with_extension("jsonl"))
@@ -2053,6 +2146,15 @@ fn unfinished_output_detail(file: &Path, handler: &str) -> Option<Diagnostic> {
                 [("handler", &(handler)), ("path", &(file.display()))],
             )
         });
+    }
+    if handler == "depict" && crate::registry::is_email_attachment_raw(file) {
+        return (!solstone_core_format::content::segment_items::raw_attachment_is_complete(file))
+            .then(|| {
+                Diagnostic::new(
+                    "journal.cli.think.sense.worker.output.incomplete",
+                    [("handler", &(handler)), ("path", &(file.display()))],
+                )
+            });
     }
     let output = file.with_extension("jsonl");
     match std::fs::metadata(&output) {
@@ -2330,6 +2432,8 @@ fn complete_checked(
                     )
                 );
                 segment.errors.push(error.render(ENGLISH));
+            } else if file.is_some() && note != Some("handler_deferred") {
+                segment.any_succeeded = true;
             }
             if let Some(file) = file {
                 segment.pending.remove(file);
@@ -2356,7 +2460,7 @@ fn complete_checked(
             return false;
         }
         if marker_policy == BatchMarkerPolicy::AdvanceStream
-            && segment.hold_note != Some("handler_deferred")
+            && (segment.hold_note != Some("handler_deferred") || segment.any_succeeded)
             && !segment.library_photo_only
             && let Err(error) = solstone_core_journal_io::health_marker::bump_stream_marker_checked(
                 journal,
@@ -4456,5 +4560,481 @@ mod tests {
             "120005_0",
             &[raw, "unhandled.txt"]
         ));
+    }
+
+    #[test]
+    fn email_attachment_unfinished_output_detail_and_stream_marker_transitions() {
+        use solstone_core_format::content::segment_items::{
+            AttachmentInput, AttachmentStateRecord, INPUT_FILE, ITEMS_DIR, STATE_FILE,
+        };
+        use std::sync::atomic::AtomicUsize;
+
+        struct UnlimitedMemory;
+        impl crate::memory::MemoryProbe for UnlimitedMemory {
+            fn available_bytes(&self) -> Option<u64> {
+                Some(u64::MAX)
+            }
+            fn total_bytes(&self) -> Option<u64> {
+                Some(u64::MAX)
+            }
+            fn unified_memory(&self) -> bool {
+                false
+            }
+        }
+
+        // 1. Direct unfinished_output_detail checks (concurrent deletion vs silent loss vs cleanup).
+        let tmp = tempfile::tempdir().unwrap();
+        let seg = tmp.path().join("chronicle/20261206/import.email/101600_0");
+        std::fs::create_dir_all(&seg).unwrap();
+        std::fs::write(seg.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+        let id = "55".repeat(32);
+        let raw = seg.join(format!("att_{id}.pdf"));
+        let item_dir = seg.join(ITEMS_DIR).join(&id);
+        std::fs::create_dir_all(&item_dir).unwrap();
+        std::fs::write(
+            item_dir.join(INPUT_FILE),
+            serde_json::to_vec(&AttachmentInput {
+                name: "doc.pdf".into(),
+                mime: "application/pdf".into(),
+                keep_original: false,
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        std::fs::write(&raw, b"raw").unwrap();
+        assert!(unfinished_output_detail(&raw, "depict").is_some());
+
+        // Silent loss: raw gone while unsettled and input.json remains -> failure detail.
+        std::fs::remove_file(&raw).unwrap();
+        assert!(unfinished_output_detail(&raw, "depict").is_some());
+
+        // Concurrent deletion: both raw and input.json gone -> complete (None).
+        std::fs::remove_dir_all(&item_dir).unwrap();
+        assert!(unfinished_output_detail(&raw, "depict").is_none());
+
+        // Settled with !keep_original still holding raw -> incomplete until unlinked.
+        std::fs::create_dir_all(&item_dir).unwrap();
+        std::fs::write(&raw, b"raw").unwrap();
+        std::fs::write(
+            item_dir.join(STATE_FILE),
+            serde_json::to_vec(&AttachmentStateRecord {
+                state: "encrypted".into(),
+                settled: true,
+                keep_original: Some(false),
+                ..Default::default()
+            })
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(unfinished_output_detail(&raw, "depict").is_some());
+        std::fs::remove_file(&raw).unwrap();
+        assert!(unfinished_output_detail(&raw, "depict").is_none());
+
+        // 2. Blocking -> non-blocking transition advances stream.updated ONCE under AdvanceStream,
+        //    stays silent on repeat tick, and stays silent under EnclosedWholeDay.
+        struct BlockExecutor(Arc<AtomicUsize>);
+        impl SenseExecutor for BlockExecutor {
+            fn execute(
+                &self,
+                _handler: &str,
+                path: &Path,
+                _context: &SegmentContext,
+                _attempt: Option<&solstone_core_system::work_retry::Attempt>,
+                _cancel: &std::sync::atomic::AtomicBool,
+            ) -> SenseJobResult {
+                self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                let name = path.file_name().unwrap().to_str().unwrap();
+                let (id, _) =
+                    solstone_core_format::content::segment_items::parse_raw_attachment_name(name)
+                        .unwrap();
+                let dir = path.parent().unwrap().join(ITEMS_DIR).join(id);
+                std::fs::create_dir_all(&dir).unwrap();
+                std::fs::write(
+                    dir.join(STATE_FILE),
+                    serde_json::to_vec(&AttachmentStateRecord {
+                        state: "pending".into(),
+                        settled: false,
+                        wait: Some("blocked".into()),
+                        thinking_off: Some(true),
+                        ..Default::default()
+                    })
+                    .unwrap(),
+                )
+                .unwrap();
+                SenseJobResult::Finished(69)
+            }
+        }
+
+        let run_block = |policy: BatchMarkerPolicy, pre_blocked: bool| -> (Option<u64>, usize) {
+            let root = tempfile::tempdir().unwrap();
+            std::fs::create_dir_all(root.path().join("config")).unwrap();
+            // No thinking engine configured: email attachment MUST still be admitted (unlike library photos)!
+            std::fs::write(root.path().join("config/journal.json"), r#"{}"#).unwrap();
+            let s = root.path().join("chronicle/20260812/import.email/120000_0");
+            std::fs::create_dir_all(&s).unwrap();
+            std::fs::write(s.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+            let att_id = "66".repeat(32);
+            let fname = format!("att_{att_id}.jpg");
+            std::fs::write(s.join(&fname), b"jpg").unwrap();
+            if pre_blocked {
+                let d = s.join(ITEMS_DIR).join(&att_id);
+                std::fs::create_dir_all(&d).unwrap();
+                std::fs::write(
+                    d.join(STATE_FILE),
+                    serde_json::to_vec(&AttachmentStateRecord {
+                        state: "pending".into(),
+                        settled: false,
+                        wait: Some("blocked".into()),
+                        thinking_off: Some(true),
+                        ..Default::default()
+                    })
+                    .unwrap(),
+                )
+                .unwrap();
+            }
+            let calls = Arc::new(AtomicUsize::new(0));
+            let (outbound, rx) = mpsc::channel();
+            let dispatcher = SenseDispatcher::new_inner(
+                root.path().to_path_buf(),
+                false,
+                false,
+                outbound,
+                Admission::new(Arc::new(UnlimitedMemory)),
+                Err(DispatcherResolveError::Missing {
+                    path: PathBuf::from("/bin/nonexistent"),
+                }),
+                BatchContext {
+                    marker_policy: policy,
+                    ..BatchContext::default()
+                },
+                None,
+                Some(Arc::new(BlockExecutor(calls.clone()))),
+            );
+            let mut msg = observing("import.email", "120000_0");
+            msg.extra.insert("files".into(), json!([fname]));
+            dispatcher.handle(&msg);
+            loop {
+                let ev = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+                if ev.event == "observed" {
+                    break;
+                }
+            }
+            assert!(dispatcher.stop_and_wait());
+            let marker_path = root.path().join("chronicle/20260812/health/stream.updated");
+            let generation = std::fs::read_to_string(&marker_path)
+                .ok()
+                .and_then(|s| serde_json::from_str::<serde_json::Value>(&s).ok())
+                .and_then(|v| v.get("generation").and_then(serde_json::Value::as_u64));
+            (generation, calls.load(std::sync::atomic::Ordering::SeqCst))
+        };
+
+        // First transition blocking -> non-blocking advances stream.updated once.
+        let (g1, c1) = run_block(BatchMarkerPolicy::AdvanceStream, false);
+        assert_eq!(
+            c1, 1,
+            "no_thinking_engine still runs email attachment handler"
+        );
+        assert!(g1.is_some(), "first unblock must advance stream.updated");
+
+        // Repeat tick when already non-blocking does NOT advance stream.updated.
+        let (g2, c2) = run_block(BatchMarkerPolicy::AdvanceStream, true);
+        assert_eq!(c2, 1);
+        assert!(g2.is_none(), "repeat non-blocking tick must stay silent");
+
+        // EnclosedWholeDay never touches stream.updated even on first transition.
+        let (g3, c3) = run_block(BatchMarkerPolicy::EnclosedWholeDay, false);
+        assert_eq!(c3, 1);
+        assert!(
+            g3.is_none(),
+            "EnclosedWholeDay must leave stream.updated alone"
+        );
+
+        // 3. Mixed batch: att_A exits 69 (already waiting) while att_B exits 0 (ready) -> stream.updated advances.
+        struct MixedEmailExecutor(String);
+        impl SenseExecutor for MixedEmailExecutor {
+            fn execute(
+                &self,
+                _handler: &str,
+                path: &Path,
+                _context: &SegmentContext,
+                _attempt: Option<&solstone_core_system::work_retry::Attempt>,
+                _cancel: &std::sync::atomic::AtomicBool,
+            ) -> SenseJobResult {
+                let name = path.file_name().unwrap().to_str().unwrap();
+                if name == self.0 {
+                    SenseJobResult::Finished(69)
+                } else {
+                    let (id, _) =
+                        solstone_core_format::content::segment_items::parse_raw_attachment_name(
+                            name,
+                        )
+                        .unwrap();
+                    let d = path.parent().unwrap().join(ITEMS_DIR).join(id);
+                    std::fs::create_dir_all(&d).unwrap();
+                    std::fs::write(d.join("document_transcript.md"), "# ok\n").unwrap();
+                    std::fs::write(
+                        d.join(STATE_FILE),
+                        serde_json::to_vec(&AttachmentStateRecord {
+                            state: "ready".into(),
+                            settled: true,
+                            keep_original: Some(false),
+                            ..Default::default()
+                        })
+                        .unwrap(),
+                    )
+                    .unwrap();
+                    std::fs::remove_file(path).unwrap();
+                    SenseJobResult::Finished(0)
+                }
+            }
+        }
+        {
+            let root = tempfile::tempdir().unwrap();
+            std::fs::create_dir_all(root.path().join("config")).unwrap();
+            std::fs::write(
+                root.path().join("config/journal.json"),
+                r#"{"providers":{"active":{"provider":"openai"}}}"#,
+            )
+            .unwrap();
+            let s = root.path().join("chronicle/20260812/import.email/120001_0");
+            std::fs::create_dir_all(&s).unwrap();
+            std::fs::write(s.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+            let fa = format!("att_{}.jpg", "77".repeat(32));
+            let fb = format!("att_{}.pdf", "88".repeat(32));
+            std::fs::write(s.join(&fa), b"a").unwrap();
+            std::fs::write(s.join(&fb), b"b").unwrap();
+            let da = s.join(ITEMS_DIR).join("77".repeat(32));
+            std::fs::create_dir_all(&da).unwrap();
+            std::fs::write(
+                da.join(STATE_FILE),
+                serde_json::to_vec(&AttachmentStateRecord {
+                    state: "pending".into(),
+                    settled: false,
+                    wait: Some("blocked".into()),
+                    ..Default::default()
+                })
+                .unwrap(),
+            )
+            .unwrap();
+            let (outbound, rx) = mpsc::channel();
+            let dispatcher = SenseDispatcher::new_inner(
+                root.path().to_path_buf(),
+                false,
+                false,
+                outbound,
+                Admission::new(Arc::new(UnlimitedMemory)),
+                Err(DispatcherResolveError::Missing {
+                    path: PathBuf::from("/bin/nonexistent"),
+                }),
+                BatchContext::default(),
+                None,
+                Some(Arc::new(MixedEmailExecutor(fa.clone()))),
+            );
+            let mut msg = observing("import.email", "120001_0");
+            msg.extra.insert("files".into(), json!([fa, fb]));
+            dispatcher.handle(&msg);
+            loop {
+                let ev = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+                if ev.event == "observed" {
+                    break;
+                }
+            }
+            assert!(dispatcher.stop_and_wait());
+            assert!(
+                root.path()
+                    .join("chronicle/20260812/health/stream.updated")
+                    .is_file(),
+                "mixed exit-69/exit-0 email attachment batch must advance stream.updated"
+            );
+        }
+
+        // 4. paused_on_battery predicate holds email attachments even on batch/no-engine paths,
+        //    and closed deferred processing gate holds live email attachment admission (0 executor calls).
+        {
+            let root = tempfile::tempdir().unwrap();
+            std::fs::create_dir_all(root.path().join("config")).unwrap();
+            let s = root.path().join("chronicle/20260812/import.email/120002_0");
+            std::fs::create_dir_all(&s).unwrap();
+            std::fs::write(s.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+            let fname = format!("att_{}.pdf", "99".repeat(32));
+            let fpath = s.join(&fname);
+            std::fs::write(&fpath, b"pdf").unwrap();
+
+            assert!(
+                !should_hold_admitted_file(&fpath, "depict", true, false),
+                "no_thinking_engine alone must still admit email attachments"
+            );
+            assert!(
+                should_hold_admitted_file(&fpath, "depict", false, true),
+                "paused_on_battery must hold email attachments even when engine_hold is false (e.g. batch)"
+            );
+            assert!(
+                should_hold_admitted_file(&fpath, "depict", true, true),
+                "paused_on_battery must hold email attachments when engine_hold is true"
+            );
+
+            std::fs::write(
+                root.path().join("config/journal.json"),
+                r#"{"processing":{"mode":"deferred","gate":{"time_window":{"enabled":false,"start":"01:00","end":"02:00"},"display_powersave":{"enabled":false}}}}"#,
+            )
+            .unwrap();
+            let calls = Arc::new(AtomicUsize::new(0));
+            let (outbound, rx) = mpsc::channel();
+            let dispatcher = SenseDispatcher::new_inner(
+                root.path().to_path_buf(),
+                false,
+                false,
+                outbound,
+                Admission::new(Arc::new(UnlimitedMemory)),
+                Err(DispatcherResolveError::Missing {
+                    path: PathBuf::from("/bin/nonexistent"),
+                }),
+                BatchContext::default(),
+                None,
+                Some(Arc::new(BlockExecutor(calls.clone()))),
+            );
+            let mut msg = observing("import.email", "120002_0");
+            msg.extra.insert("files".into(), json!([fname]));
+            dispatcher.handle(&msg);
+            loop {
+                let ev = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+                if ev.event == "observed" {
+                    break;
+                }
+            }
+            assert!(dispatcher.stop_and_wait());
+            assert_eq!(
+                calls.load(std::sync::atomic::Ordering::SeqCst),
+                0,
+                "closed deferred gate must hold email attachments"
+            );
+        }
+
+        // 5. Fast-path skip must NOT skip needs_cleanup raw file when !keep_original.
+        {
+            struct CleanupExecutor(Arc<AtomicUsize>);
+            impl SenseExecutor for CleanupExecutor {
+                fn execute(
+                    &self,
+                    _handler: &str,
+                    path: &Path,
+                    _context: &SegmentContext,
+                    _attempt: Option<&solstone_core_system::work_retry::Attempt>,
+                    _cancel: &std::sync::atomic::AtomicBool,
+                ) -> SenseJobResult {
+                    self.0.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+                    std::fs::remove_file(path).unwrap();
+                    SenseJobResult::Finished(0)
+                }
+            }
+            let root = tempfile::tempdir().unwrap();
+            std::fs::create_dir_all(root.path().join("config")).unwrap();
+            std::fs::write(root.path().join("config/journal.json"), r#"{}"#).unwrap();
+            let s = root.path().join("chronicle/20260812/import.email/120003_0");
+            std::fs::create_dir_all(&s).unwrap();
+            std::fs::write(s.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+            let cid = "aa".repeat(32);
+            let fname = format!("att_{cid}.pdf");
+            std::fs::write(s.join(&fname), b"pdf").unwrap();
+            let d = s.join(ITEMS_DIR).join(&cid);
+            std::fs::create_dir_all(&d).unwrap();
+            std::fs::write(d.join("document_transcript.md"), "# done\n").unwrap();
+            std::fs::write(
+                d.join(STATE_FILE),
+                serde_json::to_vec(&AttachmentStateRecord {
+                    state: "ready".into(),
+                    settled: true,
+                    keep_original: Some(false),
+                    ..Default::default()
+                })
+                .unwrap(),
+            )
+            .unwrap();
+            let calls = Arc::new(AtomicUsize::new(0));
+            let (outbound, rx) = mpsc::channel();
+            let dispatcher = SenseDispatcher::new_inner(
+                root.path().to_path_buf(),
+                false,
+                false,
+                outbound,
+                Admission::new(Arc::new(UnlimitedMemory)),
+                Err(DispatcherResolveError::Missing {
+                    path: PathBuf::from("/bin/nonexistent"),
+                }),
+                BatchContext::default(),
+                None,
+                Some(Arc::new(CleanupExecutor(calls.clone()))),
+            );
+            let mut msg = observing("import.email", "120003_0");
+            msg.extra.insert("files".into(), json!([fname]));
+            dispatcher.handle(&msg);
+            loop {
+                let ev = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+                if ev.event == "observed" {
+                    break;
+                }
+            }
+            assert!(dispatcher.stop_and_wait());
+            assert_eq!(calls.load(std::sync::atomic::Ordering::SeqCst), 1);
+            assert!(!s.join(fname).exists());
+        }
+
+        // 6. Historical received_email_attachment (source: Some("email"), batch: true) defers
+        //    when sense_day_lease is held, while batch.rs (source: None, batch: true) runs.
+        for (source, expect_calls) in [(Some("email"), 0usize), (None, 1usize)] {
+            let root = tempfile::tempdir().unwrap();
+            std::fs::create_dir_all(root.path().join("config")).unwrap();
+            std::fs::write(root.path().join("config/journal.json"), r#"{}"#).unwrap();
+            let s = root.path().join("chronicle/20260812/import.email/120004_0");
+            std::fs::create_dir_all(&s).unwrap();
+            std::fs::write(s.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+            let fname = format!("att_{}.jpg", "bb".repeat(32));
+            std::fs::write(s.join(&fname), b"jpg").unwrap();
+            let _held_lease = crate::lease::acquire_sense_day_lease(root.path(), "20260812")
+                .unwrap()
+                .expect("acquire day lease");
+            let calls = Arc::new(AtomicUsize::new(0));
+            let (outbound, rx) = mpsc::channel();
+            let dispatcher = SenseDispatcher::new_inner(
+                root.path().to_path_buf(),
+                false,
+                false,
+                outbound,
+                Admission::new(Arc::new(UnlimitedMemory)),
+                Err(DispatcherResolveError::Missing {
+                    path: PathBuf::from("/bin/nonexistent"),
+                }),
+                BatchContext::default(),
+                None,
+                Some(Arc::new(BlockExecutor(calls.clone()))),
+            );
+            let mut msg = observing("import.email", "120004_0");
+            msg.extra.insert("files".into(), json!([fname]));
+            msg.extra.insert("batch".into(), json!(true));
+            if let Some(src) = source {
+                msg.extra.insert("source".into(), json!(src));
+            }
+            dispatcher.handle(&msg);
+            if expect_calls == 0 {
+                assert_eq!(
+                    dispatcher.state.lock().unwrap().lease_deferred.len(),
+                    1,
+                    "received email attachment with held lease must defer"
+                );
+            } else {
+                loop {
+                    let ev = rx.recv_timeout(Duration::from_secs(5)).unwrap();
+                    if ev.event == "observed" {
+                        break;
+                    }
+                }
+            }
+            assert!(dispatcher.stop_and_wait());
+            assert_eq!(
+                calls.load(std::sync::atomic::Ordering::SeqCst),
+                expect_calls,
+                "source={source:?}"
+            );
+        }
     }
 }

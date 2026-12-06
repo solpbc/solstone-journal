@@ -1115,6 +1115,10 @@ fn push_raw_input_entries(
                 segment_dir.display()
             )));
         };
+        if solstone_core_format::content::segment_items::parse_raw_attachment_name(&name).is_some()
+        {
+            continue;
+        }
         let marker = if is_raw_hashed(&name) && !is_processing_projection(&path) {
             sha256_file(&path)?
         } else if is_sized_media(&path) {
@@ -1136,6 +1140,31 @@ fn push_raw_input_entries(
             })?
             .replace('\\', "/");
         entries.push((relative, marker));
+    }
+    // Include published nested email attachment transcripts so post-landing
+    // settlement advances the day's raw-input fingerprint (while raw unlink does not).
+    for item_path in
+        solstone_core_format::content::segment_items::list(segment_dir).map_err(|source| {
+            CatchupError::Io {
+                path: segment_dir.to_path_buf(),
+                source,
+            }
+        })?
+    {
+        let relative = item_path
+            .strip_prefix(day_dir)
+            .map_err(|_| {
+                CatchupError::State(format!("segment path escaped day: {}", item_path.display()))
+            })?
+            .to_str()
+            .ok_or_else(|| {
+                CatchupError::State(format!(
+                    "non-UTF-8 relative path under {}",
+                    day_dir.display()
+                ))
+            })?
+            .replace('\\', "/");
+        entries.push((relative, sha256_file(&item_path)?));
     }
     Ok(())
 }
@@ -3625,6 +3654,42 @@ mod tests {
             updated_days(&bed.root, &BTreeSet::from(["20260101".to_owned()]))
                 .expect("updated days"),
             vec!["20260102".to_owned(), "20260104".to_owned()]
+        );
+    }
+
+    #[test]
+    fn raw_input_fingerprint_ignores_email_raw_att_and_includes_published_items() {
+        let bed = Bed::new("email-att-fingerprint");
+        let day = "20261206";
+        bed.write(
+            "chronicle/20261206/import.email/101600_0/conversation_transcript.jsonl",
+            b"{\"source\":\"email\"}\n",
+        );
+        let fp_base = read_raw_input_fingerprint(&bed.root, day).unwrap();
+
+        let id = "44".repeat(32);
+        let raw_rel = format!("chronicle/20261206/import.email/101600_0/att_{id}.pdf");
+        bed.write(&raw_rel, b"%PDF-1.7 raw bytes");
+        assert_eq!(
+            read_raw_input_fingerprint(&bed.root, day).unwrap(),
+            fp_base,
+            "adding raw att_* must not alter fingerprint"
+        );
+
+        let item_rel =
+            format!("chronicle/20261206/import.email/101600_0/items/{id}/document_transcript.md");
+        bed.write(&item_rel, b"# doc\n\nhello\n");
+        let fp_doc = read_raw_input_fingerprint(&bed.root, day).unwrap();
+        assert_ne!(
+            fp_doc, fp_base,
+            "published items/<id>/*_transcript.md must update fingerprint"
+        );
+
+        std::fs::remove_file(bed.root.join(&raw_rel)).unwrap();
+        assert_eq!(
+            read_raw_input_fingerprint(&bed.root, day).unwrap(),
+            fp_doc,
+            "unlinking raw att_* after settlement must not alter fingerprint"
         );
     }
 }

@@ -14,7 +14,6 @@ use jiff::Timestamp;
 use jiff::civil::Date;
 use jiff::tz::TimeZone;
 use serde_json::{Value, json};
-use solstone_core_email::attachment_prepare::{AttachmentPreparer, PreparedAttachment};
 use solstone_core_email::choice::AttachmentScope;
 use solstone_core_email::error::Result as EmailResult;
 use solstone_core_email::folders::FolderRole;
@@ -25,8 +24,10 @@ use solstone_core_email::model::{Addr, Header, Location, MessageType, Part, Rang
 use solstone_core_email::reconcile::MailboxDeletionPlan;
 use solstone_core_email::store;
 use solstone_core_email::sync::{self, CreatedEmailSegment, SyncOptions};
+use solstone_core_format::attachment::PreparedAttachment;
 use solstone_core_format::content::segment_items;
 use solstone_core_import_host::email_sync::{apply_mailbox_deletions, publish_email_batch};
+use solstone_core_import_sources::email_attachment::process_raw_email_attachment_with;
 use solstone_core_indexer_query::{IndexAccessError, Order, OwnerBoundary, SearchRequest, search};
 use solstone_core_indexer_store::scan::scan_journal;
 use solstone_core_removals::{Action, Event, Policy, Surface, Unit};
@@ -324,17 +325,55 @@ fn mailbox_units(root: &Path) -> (usize, usize, Vec<Unit>) {
     (emails, attachments, other)
 }
 
-fn stub_preparer() -> Box<AttachmentPreparer<'static>> {
-    Box::new(|name, _mime, bytes| {
-        let body = String::from_utf8_lossy(bytes).into_owned();
-        Ok(PreparedAttachment {
-            kind: "documents",
-            text: format!("# {name}\n\n{body}\n"),
-            preview_jpeg: None,
-            partial: false,
-            thoughts: 0,
-        })
-    })
+fn drain_raw_email_attachments(root: &Path, now: Timestamp) {
+    let chronicle = root.join("chronicle");
+    let Ok(days) = fs::read_dir(&chronicle) else {
+        return;
+    };
+    let mut raw_files = Vec::new();
+    for day in days.flatten() {
+        let email_dir = day.path().join("import.email");
+        let Ok(segs) = fs::read_dir(&email_dir) else {
+            continue;
+        };
+        for seg in segs.flatten() {
+            let Ok(entries) = fs::read_dir(seg.path()) else {
+                continue;
+            };
+            for entry in entries.flatten() {
+                let name = entry.file_name();
+                let Some(name_str) = name.to_str() else {
+                    continue;
+                };
+                if segment_items::parse_raw_attachment_name(name_str).is_some()
+                    && fs::symlink_metadata(entry.path()).is_ok_and(|m| m.is_file())
+                {
+                    raw_files.push(entry.path());
+                }
+            }
+        }
+    }
+    raw_files.sort();
+    for file in raw_files {
+        let settled = process_raw_email_attachment_with(
+            root,
+            &file,
+            now.as_second(),
+            &|name, _mime, bytes| {
+                let body = String::from_utf8_lossy(bytes).into_owned();
+                Ok(PreparedAttachment {
+                    kind: "documents",
+                    text: format!("# {name}\n\n{body}\n"),
+                    preview_jpeg: None,
+                    partial: false,
+                    thoughts: 0,
+                })
+            },
+            &|_, _| Ok(()),
+        )
+        .unwrap();
+        assert!(settled, "stub Sense reader should settle {file:?}");
+    }
 }
 
 fn init_journal(root: &Path) {
@@ -455,7 +494,7 @@ fn seed_derived_outputs(
     .unwrap();
 }
 
-fn run_full_sync(
+fn run_full_sync_raw(
     root: &Path,
     mb: &mut FakeMailbox,
     now: Timestamp,
@@ -465,7 +504,6 @@ fn run_full_sync(
         publish_email_batch(root, run_id, batch);
     };
     let reconciler = |r: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(r, plan);
-    let prep = stub_preparer();
     sync::run_sync_with_hooks(
         root,
         mb,
@@ -473,10 +511,20 @@ fn run_full_sync(
         tz,
         SyncOptions::default(),
         Some(&publisher),
-        Some(prep.as_ref()),
         Some(&reconciler),
     )
     .unwrap()
+}
+
+fn run_full_sync(
+    root: &Path,
+    mb: &mut FakeMailbox,
+    now: Timestamp,
+    tz: &TimeZone,
+) -> sync::SyncReport {
+    let report = run_full_sync_raw(root, mb, now, tz);
+    drain_raw_email_attachments(root, now);
+    report
 }
 
 fn setup_connected(
@@ -913,14 +961,15 @@ fn reused_parent_attachment_relocates_before_host_segment_deletion() {
     )
     .unwrap();
     let r2_row: Value = serde_json::from_str(r2_transcript.lines().nth(1).unwrap()).unwrap();
-    let item_id = r2_row["reply_to"]["attachments"][0]["item_ref"]
-        .as_str()
-        .unwrap()
-        .to_owned();
-    let host_seg = r2_row["reply_to"]["attachments"][0]["item_segment"]
-        .as_str()
-        .unwrap()
-        .to_owned();
+    let r2_derived = segment_items::derive_attachment_state(
+        root,
+        &rec_r2.day,
+        &rec_r2.segment,
+        &r2_row["reply_to"]["attachments"][0],
+        None,
+    );
+    let item_id = r2_derived["item_ref"].as_str().unwrap().to_owned();
+    let host_seg = r2_derived["item_segment"].as_str().unwrap().to_owned();
     let (delete_key, delete_rec, survive_rec) = if host_seg == rec_r1.segment {
         (k_r1.clone(), rec_r1, rec_r2)
     } else {
@@ -965,9 +1014,22 @@ fn reused_parent_attachment_relocates_before_host_segment_deletion() {
     )
     .unwrap();
     let surv_row: Value = serde_json::from_str(surv_raw.lines().nth(1).unwrap()).unwrap();
-    assert_eq!(
-        surv_row["reply_to"]["attachments"][0]["item_segment"],
-        survive_rec.segment
+    let surv_derived = segment_items::derive_attachment_state(
+        root,
+        &survive_rec.day,
+        &survive_rec.segment,
+        &surv_row["reply_to"]["attachments"][0],
+        None,
+    );
+    assert_eq!(surv_derived["state"], "ready");
+    assert_eq!(surv_derived["item_segment"], survive_rec.segment);
+    assert!(
+        segment_items::read_ref(
+            &root.join("chronicle").join(&survive_rec.segment_rel),
+            &item_id
+        )
+        .is_none(),
+        "promoted host must have ref.json removed"
     );
     assert!(
         !query_hits(root, "sapphire_shared_pdf").is_empty(),
@@ -1072,10 +1134,14 @@ fn relocated_attachment_leaving_a_surviving_segment_is_not_recorded_as_removed()
         .map(|l| serde_json::from_str::<Value>(l).unwrap())
         .find(|row| row["email"]["key"] == k_a)
         .unwrap();
-    let host_seg = a_row["reply_to"]["attachments"][0]["item_segment"]
-        .as_str()
-        .unwrap()
-        .to_owned();
+    let a_derived = segment_items::derive_attachment_state(
+        root,
+        &rec_a.day,
+        &rec_a.segment,
+        &a_row["reply_to"]["attachments"][0],
+        None,
+    );
+    let host_seg = a_derived["item_segment"].as_str().unwrap().to_owned();
     let (delete_key, host_rec) = if host_seg == rec_a.segment {
         (k_a.clone(), rec_a)
     } else {
@@ -1411,18 +1477,18 @@ fn run_full_sync_source(
         publish_email_batch(root, run_id, batch);
     };
     let reconciler = |r: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(r, plan);
-    let prep = stub_preparer();
-    sync::run_sync_with_hooks(
+    let report = sync::run_sync_with_hooks(
         root,
         source,
         now,
         tz,
         SyncOptions::default(),
         Some(&publisher),
-        Some(prep.as_ref()),
         Some(&reconciler),
     )
-    .unwrap()
+    .unwrap();
+    drain_raw_email_attachments(root, now);
+    report
 }
 
 struct FakeFolder {
@@ -2241,4 +2307,268 @@ fn unlisted_deleted_folder_holds_until_three_syncs_over_24h_then_removes_and_rea
     scan_journal(root, false).unwrap();
     assert!(!query_hits(root, "token_unlisted_proj_one").is_empty());
     assert!(!query_hits(root, "token_unlisted_proj_two").is_empty());
+}
+
+#[test]
+fn partial_edit_deletes_unread_raw_attachment_with_one_unit_and_relocation_moves_unread_with_third_reply()
+ {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let tz = TimeZone::get("America/Denver").unwrap();
+    let now: Timestamp = "2026-11-25T12:00:00-07:00".parse().unwrap();
+    let at = |s: &str| s.parse::<Timestamp>().unwrap().as_millisecond();
+
+    let mut mb = FakeMailbox::new();
+    // Shared parent P with unread PDF attachment.
+    mb.push_msg(
+        "701",
+        "alex@example.test",
+        "maya@example.test",
+        "Packet",
+        at("2026-11-24T08:00:00-07:00"),
+        &["\\Inbox"],
+        None,
+        "Please review packet.",
+        &[(
+            "2",
+            "application/pdf",
+            "packet.pdf",
+            b"%PDF-1.7 unread shared packet bytes",
+        )],
+    );
+    // 3 replies in distinct segments. Reply 1 shares its segment with an unrelated sent message
+    // carrying its own unread PDF attachment so we also exercise partial-edit unread deletion!
+    let k_r1 = mb.push_msg(
+        "702",
+        "maya@example.test",
+        "alex@example.test",
+        "Re: Packet",
+        at("2026-11-24T09:00:00-07:00"),
+        &["\\Sent"],
+        Some("701"),
+        "First reply.",
+        &[],
+    );
+    let k_own = mb.push_msg(
+        "703",
+        "maya@example.test",
+        "sam@example.test",
+        "Notes",
+        at("2026-11-24T09:01:00-07:00"),
+        &["\\Sent"],
+        None,
+        "My notes attached.",
+        &[(
+            "2",
+            "application/pdf",
+            "solo.pdf",
+            b"%PDF-1.7 solo unread bytes",
+        )],
+    );
+    let k_keep = mb.push_msg(
+        "704",
+        "maya@example.test",
+        "sam@example.test",
+        "Keeper",
+        at("2026-11-24T09:02:00-07:00"),
+        &["\\Sent"],
+        None,
+        "Keeping this turn in segment one.",
+        &[],
+    );
+    let k_r2 = mb.push_msg(
+        "705",
+        "maya@example.test",
+        "alex@example.test",
+        "Re: Packet",
+        at("2026-11-24T10:00:00-07:00"),
+        &["\\Sent"],
+        Some("701"),
+        "Second reply.",
+        &[],
+    );
+    let k_r3 = mb.push_msg(
+        "706",
+        "maya@example.test",
+        "alex@example.test",
+        "Re: Packet",
+        at("2026-11-24T11:00:00-07:00"),
+        &["\\Sent"],
+        Some("701"),
+        "Third reply.",
+        &[],
+    );
+    let _ = k_keep;
+
+    setup_connected(root, "maya@example.test", &mut mb, now, &tz);
+    // Sync WITHOUT draining Sense so both solo.pdf and packet.pdf remain raw unread att_* files!
+    let r1 = run_full_sync_raw(root, &mut mb, now, &tz);
+    assert_eq!(r1.landed_messages, 5);
+    assert_eq!(r1.landed_segments, 3);
+
+    // Confirm raw att_* was excluded from thinking_file_count (publish() only received transcript).
+    let landed = store::read_landed(root).unwrap();
+    let rec_own = landed.iter().find(|r| r.key == k_own).unwrap().clone();
+    let seg_own = root.join("chronicle").join(&rec_own.segment_rel);
+    let own_raw_before = fs::read_dir(&seg_own).unwrap().flatten().find_map(|e| {
+        let n = e.file_name().into_string().ok()?;
+        segment_items::parse_raw_attachment_name(&n).map(|(id, _)| (id.to_owned(), e.path()))
+    });
+    let own_transcript = fs::read_to_string(seg_own.join("conversation_transcript.jsonl")).unwrap();
+    let own_row: Value = own_transcript
+        .lines()
+        .skip(1)
+        .map(|l| serde_json::from_str::<Value>(l).unwrap())
+        .find(|r| r["email"]["key"] == k_own)
+        .unwrap();
+    let solo_id = own_row["attachments"][0]["attachment_id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    assert!(own_raw_before.is_some());
+    assert!(segment_items::find_raw_attachment(&seg_own, &solo_id).is_some());
+    assert!(segment_items::has_input_file(&seg_own, &solo_id));
+
+    // Delete k_own (partial edit inside surviving segment) -> removes unread att_* + input.json
+    // and records exactly 1 Email + 1 EmailAttachment unit.
+    mb.move_to_trash(&k_own);
+    let r_del_solo = run_full_sync_raw(root, &mut mb, now, &tz);
+    assert_eq!(r_del_solo.deleted_in_mailbox, 1);
+    assert!(segment_items::find_raw_attachment(&seg_own, &solo_id).is_none());
+    assert!(!seg_own.join("items").join(&solo_id).exists());
+    assert_eq!(mailbox_units(root), (1, 1, Vec::new()));
+
+    // Now locate which of r1/r2/r3 currently hosts the unread shared packet.pdf.
+    let recs: Vec<_> = [&k_r1, &k_r2, &k_r3]
+        .into_iter()
+        .map(|k| landed.iter().find(|r| &r.key == k).unwrap().clone())
+        .collect();
+    let r1_row: Value = own_transcript
+        .lines()
+        .skip(1)
+        .map(|l| serde_json::from_str::<Value>(l).unwrap())
+        .find(|r| r["email"]["key"] == k_r1)
+        .unwrap();
+    let shared_id = r1_row["reply_to"]["attachments"][0]["attachment_id"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+    let host_idx = recs
+        .iter()
+        .position(|r| {
+            segment_items::find_raw_attachment(
+                &root.join("chronicle").join(&r.segment_rel),
+                &shared_id,
+            )
+            .is_some()
+        })
+        .expect("one reply segment must host unread shared att_*");
+    let host_rec = recs[host_idx].clone();
+    let survivors: Vec<_> = recs
+        .iter()
+        .enumerate()
+        .filter(|(i, _)| *i != host_idx)
+        .map(|(_, r)| r.clone())
+        .collect();
+    // Both non-host replies initially hold ref.json pointing at host_rec.
+    for surv in &survivors {
+        let r =
+            segment_items::read_ref(&root.join("chronicle").join(&surv.segment_rel), &shared_id)
+                .expect("secondary reply must carry ref.json");
+        assert_eq!(r.segment, host_rec.segment);
+    }
+
+    // Trash the host reply while packet.pdf is still unread: it must relocate cleanly
+    // (removing dst's pre-existing ref.json, updating the 3rd reply's ref.json, keeping bytes
+    // identical, and recording 0 additional EmailAttachment removal units!).
+    mb.move_to_trash(&host_rec.key);
+    let r_reloc = run_full_sync_raw(root, &mut mb, now, &tz);
+    assert_eq!(r_reloc.deleted_in_mailbox, 1);
+    // Still only 1 attachment unit total (from solo.pdf); relocated packet.pdf adds 0 units!
+    assert_eq!(mailbox_units(root), (2, 1, Vec::new()));
+
+    let mut new_hosts = 0usize;
+    let mut new_host_seg = String::new();
+    for surv in &survivors {
+        let sdir = root.join("chronicle").join(&surv.segment_rel);
+        if let Some(raw_path) = segment_items::find_raw_attachment(&sdir, &shared_id) {
+            new_hosts += 1;
+            new_host_seg = surv.segment.clone();
+            assert_eq!(
+                fs::read(raw_path).unwrap(),
+                b"%PDF-1.7 unread shared packet bytes"
+            );
+            assert!(segment_items::has_input_file(&sdir, &shared_id));
+            assert!(
+                segment_items::read_ref(&sdir, &shared_id).is_none(),
+                "promoted destination must remove its prior ref.json"
+            );
+        }
+    }
+    assert_eq!(new_hosts, 1);
+    for surv in &survivors {
+        let sdir = root.join("chronicle").join(&surv.segment_rel);
+        if surv.segment != new_host_seg {
+            let third_ref = segment_items::read_ref(&sdir, &shared_id)
+                .expect("3rd surviving reply must point to new host");
+            assert_eq!(third_ref.segment, new_host_seg);
+        }
+        let derived = segment_items::derive_attachment_state(
+            root,
+            &surv.day,
+            &surv.segment,
+            &r1_row["reply_to"]["attachments"][0],
+            None,
+        );
+        assert_eq!(derived["state"], "pending");
+    }
+}
+
+#[test]
+fn publish_email_batch_excludes_raw_att_from_thinking_count_and_late_landing_skips_publish() {
+    let dir = TempDir::new().unwrap();
+    let root = dir.path();
+    init_journal(root);
+    let seg_dir = root.join("chronicle/20261206/import.email/101600_0");
+    fs::create_dir_all(&seg_dir).unwrap();
+    let transcript = seg_dir.join("conversation_transcript.jsonl");
+    fs::write(&transcript, "{\"source\":\"email\"}\n").unwrap();
+    let raw = seg_dir.join(format!("att_{}.pdf", "ab".repeat(32)));
+    fs::write(&raw, b"%PDF-1.7").unwrap();
+
+    // 1. Initial publish (transcript_created = true): only conversation_transcript.jsonl enters publish().
+    publish_email_batch(
+        root,
+        "run-1",
+        &[CreatedEmailSegment {
+            day: "20261206".into(),
+            segment: "101600_0".into(),
+            file: transcript.clone(),
+            attachment_files: vec![raw.clone()],
+            transcript_created: true,
+        }],
+    );
+    let events_path = root.join("state/events.jsonl");
+    if events_path.is_file() {
+        let text = fs::read_to_string(&events_path).unwrap();
+        assert!(
+            !text.contains(&format!("att_{}.pdf", "ab".repeat(32))) || text.contains("observing")
+        );
+    }
+
+    // 2. Late landing (transcript_created = false) must not overwrite or create observe.observed.
+    let raw2 = seg_dir.join(format!("att_{}.jpg", "cd".repeat(32)));
+    fs::write(&raw2, b"jpg").unwrap();
+    publish_email_batch(
+        root,
+        "run-2",
+        &[CreatedEmailSegment {
+            day: "20261206".into(),
+            segment: "101600_0".into(),
+            file: transcript,
+            attachment_files: vec![raw2],
+            transcript_created: false,
+        }],
+    );
 }

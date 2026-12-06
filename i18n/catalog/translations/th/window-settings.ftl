@@ -4354,10 +4354,6 @@ journal.window.sources.email.files.estimate.gloss = รูปภาพแต่�
 
 journal.window.sources.email.files.estimate.heading = งานที่เพิ่มจากไฟล์
 
-journal.window.sources.email.files.estimate.thoughts = { $quantity ->
-       *[other] งานคิดไม่เกิน { $count } งาน
-    }
-
 journal.window.sources.email.files.estimate.zero = ไม่มีไฟล์ใหม่ให้อ่าน
 
 journal.window.sources.email.files.found = { $quantity ->
@@ -4397,8 +4393,6 @@ journal.window.sources.email.files.originals.desc = journal ของคุณ�
 journal.window.sources.email.files.originals.label = เก็บไฟล์ต้นฉบับไว้ด้วย
 
 journal.window.sources.email.files.originals.later = สำหรับไฟล์ที่อยู่ใน journal ของคุณแล้ว จะเก็บเฉพาะสิ่งที่อ่านจากไฟล์
-
-journal.window.sources.email.files.pdfs.deferred = เฉพาะชื่อ: PDF จนกว่า journal ของคุณจะอ่านได้
 
 journal.window.sources.email.gmail.disconnect.modal.body = ระบบจะลบข้อมูลการลงชื่อเข้าใช้ Google ที่บันทึกไว้และหยุดซิงก์อีเมลใหม่ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
@@ -4749,20 +4743,6 @@ journal.window.sources.email.steady.fact.files.history.value = ตรวจส�
 journal.window.sources.email.steady.fact.files.originals.kept = เก็บไฟล์ต้นฉบับไว้
 
 journal.window.sources.email.steady.fact.files.originals.not.kept = ไม่ได้เก็บไฟล์ต้นฉบับ
-
-journal.window.sources.email.steady.fact.files.thoughts = งานคิดสำหรับไฟล์
-
-journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
-       *[other] น้อยกว่าที่ประมาณไว้ { $count } งาน
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
-       *[other] มากกว่าที่ประมาณไว้ { $count } งาน
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.same = ตามที่ประมาณไว้
-
-journal.window.sources.email.steady.fact.files.thoughts.value = ใช้จริง { $actual } งาน · ประมาณไว้ { $estimated } งาน
 
 journal.window.sources.email.steady.fact.in.journal = อยู่ใน journal ของคุณ
 

@@ -122,25 +122,20 @@ pub(crate) struct EmailService {
     target_use: TargetUseOwner,
     root: PathBuf,
     busy: Arc<AtomicBool>,
+    resync_requested: Arc<AtomicBool>,
     opener: ImapOpener,
     discoverer: EmailDiscoverer,
-    reader: solstone_core_email::attachment_prepare::SharedAttachmentReader,
     reconnect_backoff: Duration,
     google: GoogleSignIn,
 }
 
 impl EmailService {
     pub(crate) fn live(root: PathBuf) -> Self {
-        let reader = solstone_core_import_sources::attachment::installed_reader(root.clone());
         let target_use = TargetUseOwner::new(&root);
-        Self::live_with_reader(root, reader, target_use)
+        Self::live_with_target_use(root, target_use)
     }
 
-    pub(crate) fn live_with_reader(
-        root: PathBuf,
-        reader: solstone_core_email::attachment_prepare::SharedAttachmentReader,
-        target_use: TargetUseOwner,
-    ) -> Self {
+    pub(crate) fn live_with_target_use(root: PathBuf, target_use: TargetUseOwner) -> Self {
         let opener_root = root.clone();
         let opener: ImapOpener = Arc::new(move |cfg| {
             if cfg.auth_mode.is_gmail_api() {
@@ -152,9 +147,9 @@ impl EmailService {
         let discoverer: EmailDiscoverer = Arc::new(discovery::discover_email);
         Self {
             target_use,
-            reader,
             root,
             busy: Arc::new(AtomicBool::new(false)),
+            resync_requested: Arc::new(AtomicBool::new(false)),
             opener,
             discoverer,
             reconnect_backoff: DEFAULT_RECONNECT_BACKOFF,
@@ -166,9 +161,9 @@ impl EmailService {
     pub(crate) fn with_opener(root: PathBuf, opener: ImapOpener) -> Self {
         Self {
             target_use: TargetUseOwner::new(&root),
-            reader: solstone_core_import_sources::attachment::installed_reader(root.clone()),
             root,
             busy: Arc::new(AtomicBool::new(false)),
+            resync_requested: Arc::new(AtomicBool::new(false)),
             opener,
             discoverer: Arc::new(discovery::discover_email),
             reconnect_backoff: Duration::ZERO,
@@ -932,45 +927,100 @@ fn map_email_error(err: &EmailError) -> Response {
     error_response(status, err.code(), &err.to_string())
 }
 
+fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBuf]) {
+    let mut files: Vec<String> = paths
+        .iter()
+        .filter_map(|p| p.file_name().and_then(|n| n.to_str()))
+        .filter(|n| {
+            solstone_core_format::content::segment_items::parse_raw_attachment_name(n).is_some()
+        })
+        .map(str::to_owned)
+        .collect();
+    files.sort();
+    files.dedup();
+    if files.is_empty() {
+        return;
+    }
+    if let Err(err) = solstone_core_ingest::notify_ingested_files(
+        root,
+        "",
+        "email",
+        day,
+        EMAIL_STREAM,
+        segment,
+        &files,
+    ) {
+        log::warn!("email raw attachment notice failed for {day}/{segment}: {err}");
+    }
+}
+
+fn notify_relocated_raw_attachments(root: &Path, pending_raw_files: &[(String, String, PathBuf)]) {
+    if pending_raw_files.is_empty() {
+        return;
+    }
+    let mut by_seg: std::collections::BTreeMap<(&str, &str), Vec<PathBuf>> =
+        std::collections::BTreeMap::new();
+    for (day, seg, path) in pending_raw_files {
+        by_seg
+            .entry((day.as_str(), seg.as_str()))
+            .or_default()
+            .push(path.clone());
+    }
+    for ((day, seg), paths) in by_seg {
+        notify_raw_attachments(root, day, seg, &paths);
+    }
+}
+
 fn publish_email_batch(root: &Path, run_id: &str, created: &[CreatedEmailSegment]) {
     if created.is_empty() {
         return;
     }
-    let segments: Vec<CreatedSegment> = created
+    let newly_created: Vec<&CreatedEmailSegment> = created
         .iter()
-        .map(|seg| CreatedSegment {
-            day: seg.day.clone(),
-            segment: seg.segment.clone(),
-            stream: EMAIL_STREAM.to_owned(),
-            hints: StreamHints {
-                kind: Some(SegmentKind::Imported(ImportSource::Named("email".into()))),
-                host: None,
-                platform: None,
-            },
-        })
+        .filter(|seg| seg.transcript_created)
         .collect();
-    let files: Vec<PathBuf> = created
-        .iter()
-        .flat_map(|seg| std::iter::once(&seg.file).chain(&seg.attachment_files))
-        .cloned()
-        .collect();
-    match publish(PublicationInput {
-        journal: root,
-        import_dir: None,
-        import_id: run_id,
-        importer: "email",
-        revision: None,
-        segments: &segments,
-        files_created: &files,
-        index_only: &[],
-        may_write_record: None,
-    }) {
-        Ok(record) if record.status == PublicationStatus::Success => {}
-        Ok(_) => {
-            log::warn!("email batch publication reported partial or failed status for {run_id}");
+    if !newly_created.is_empty() {
+        let segments: Vec<CreatedSegment> = newly_created
+            .iter()
+            .map(|seg| CreatedSegment {
+                day: seg.day.clone(),
+                segment: seg.segment.clone(),
+                stream: EMAIL_STREAM.to_owned(),
+                hints: StreamHints {
+                    kind: Some(SegmentKind::Imported(ImportSource::Named("email".into()))),
+                    host: None,
+                    platform: None,
+                },
+            })
+            .collect();
+        // Pass only transcript files to `publish()` so `NotContent` raw `att_*` files
+        // are not counted in `thinking_file_count`.
+        let files: Vec<PathBuf> = newly_created.iter().map(|seg| seg.file.clone()).collect();
+        match publish(PublicationInput {
+            journal: root,
+            import_dir: None,
+            import_id: run_id,
+            importer: "email",
+            revision: None,
+            segments: &segments,
+            files_created: &files,
+            index_only: &[],
+            may_write_record: None,
+        }) {
+            Ok(record) if record.status == PublicationStatus::Success => {}
+            Ok(_) => {
+                log::warn!(
+                    "email batch publication reported partial or failed status for {run_id}"
+                );
+            }
+            Err(err) => {
+                log::warn!("email batch publication failed for {run_id}: {err}");
+            }
         }
-        Err(err) => {
-            log::warn!("email batch publication failed for {run_id}: {err}");
+    }
+    for seg in created {
+        if !seg.attachment_files.is_empty() {
+            notify_raw_attachments(root, &seg.day, &seg.segment, &seg.attachment_files);
         }
     }
 }
@@ -1014,6 +1064,7 @@ fn apply_mailbox_deletions(
         reindex_paths: plan.reindex_paths.clone(),
     };
     let applied = apply_email_deletions(root, &batch).map_err(EmailError::Storage)?;
+    notify_relocated_raw_attachments(root, &plan.pending_raw_files);
     Ok(AppliedMailboxDeletions {
         deleted_sent_keys: applied.deleted_sent_keys,
         deleted_segments: applied.deleted_segments,
@@ -1067,6 +1118,23 @@ fn snapshot_value(svc: &EmailService) -> Result<Value, EmailError> {
     serde_json::to_value(snap).map_err(|e| EmailError::Storage(e.to_string()))
 }
 
+fn drain_pending_resync(svc: &EmailService) {
+    if !svc.resync_requested.swap(false, Ordering::SeqCst) {
+        return;
+    }
+    if store::is_cancel_requested(&svc.root)
+        || store::read_credentials(&svc.root).ok().flatten().is_none()
+        || store::read_choice(&svc.root).ok().flatten().is_none()
+    {
+        return;
+    }
+    if let Err(err) = spawn_background_sync_with_optional_source(svc, None)
+        && !matches!(err, EmailError::NotConnected | EmailError::Cancelled)
+    {
+        log::warn!("email deferred resync start failed: {err}");
+    }
+}
+
 fn spawn_background_scan_with_source(
     svc: &EmailService,
     source: Box<dyn ImapSource + Send>,
@@ -1077,11 +1145,11 @@ fn spawn_background_scan_with_source(
         let _ = src.logout();
         return Ok(false);
     };
+    let svc_after = svc.clone();
     let root = svc.root.clone();
     let opener = Arc::clone(&svc.opener);
     let backoff = svc.reconnect_backoff;
     tokio::task::spawn_blocking(move || {
-        let _guard = guard;
         let zone = store::journal_timezone(&root);
         let now = Timestamp::now();
         let mut reconnecting = ReconnectingImapSource::with_initial(
@@ -1096,6 +1164,8 @@ fn spawn_background_scan_with_source(
             log::warn!("email header scan stopped: {err}");
         }
         let _ = reconnecting.logout();
+        drop(guard);
+        drain_pending_resync(&svc_after);
     });
     Ok(true)
 }
@@ -1109,11 +1179,11 @@ fn spawn_background_scan(svc: &EmailService) -> Result<bool, EmailError> {
     let Some(guard) = svc.begin_background()? else {
         return Ok(false);
     };
+    let svc_after = svc.clone();
     let root = svc.root.clone();
     let opener = Arc::clone(&svc.opener);
     let backoff = svc.reconnect_backoff;
     tokio::task::spawn_blocking(move || {
-        let _guard = guard;
         let zone = store::journal_timezone(&root);
         let now = Timestamp::now();
         match (opener)(&cfg) {
@@ -1140,6 +1210,8 @@ fn spawn_background_scan(svc: &EmailService) -> Result<bool, EmailError> {
                 log::warn!("email header scan connect failed: {err}");
             }
         }
+        drop(guard);
+        drain_pending_resync(&svc_after);
     });
     Ok(true)
 }
@@ -1156,18 +1228,32 @@ fn spawn_background_sync_with_optional_source(
     };
     let meta = store::read_account(&svc.root)?;
     let cfg = ImapConnectionConfig::from_credentials(&creds, meta.as_ref())?;
-    let Some(guard) = svc.begin_background()? else {
-        if let Some(mut s) = preopened {
-            let _ = s.logout();
+    let guard = match svc.begin_background()? {
+        Some(guard) => guard,
+        None => {
+            svc.resync_requested.store(true, Ordering::SeqCst);
+            // Re-check once after setting `resync_requested` (SeqCst pair with
+            // `drop(guard)` + `resync_requested.swap(false)` in `drain_pending_resync`)
+            // so a wakeup arriving during `logout()` can never be lost.
+            match svc.begin_background()? {
+                Some(guard) => {
+                    svc.resync_requested.store(false, Ordering::SeqCst);
+                    guard
+                }
+                None => {
+                    if let Some(mut s) = preopened {
+                        let _ = s.logout();
+                    }
+                    return Ok(false);
+                }
+            }
         }
-        return Ok(false);
     };
+    let svc_after = svc.clone();
     let root = svc.root.clone();
     let opener = Arc::clone(&svc.opener);
-    let reader = svc.reader.clone();
     let backoff = svc.reconnect_backoff;
     tokio::task::spawn_blocking(move || {
-        let _guard = guard;
         let zone = store::journal_timezone(&root);
         let now = Timestamp::now();
         let opened = match preopened {
@@ -1194,12 +1280,8 @@ fn spawn_background_sync_with_optional_source(
                     &mut reconnecting,
                     now,
                     &zone,
-                    SyncOptions {
-                        attachment_pdf_unavailable: reader.pdf_unavailable,
-                        ..Default::default()
-                    },
+                    SyncOptions::default(),
                     Some(&publisher),
-                    Some(reader.read.as_ref()),
                     Some(&reconciler),
                 ) && !matches!(err, EmailError::Cancelled)
                 {
@@ -1212,6 +1294,8 @@ fn spawn_background_sync_with_optional_source(
                 log::warn!("email sync connect failed: {err}");
             }
         }
+        drop(guard);
+        drain_pending_resync(&svc_after);
     });
     Ok(true)
 }
@@ -1271,7 +1355,6 @@ async fn get_choice_preview(
         }
     };
 
-    let pdf_reader_available = !svc.reader.pdf_unavailable;
     let root = svc.root.clone();
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
         let zone = store::journal_timezone(&root);
@@ -1301,12 +1384,8 @@ async fn get_choice_preview(
                     .map_or(now.as_millisecond(), |c| c.confirmed_at_ms),
                 updated_at: now.to_string(),
             };
-            let counts = attachment_sync::preview(
-                &root,
-                &file_choice,
-                &store::read_decisions(&root)?,
-                pdf_reader_available,
-            )?;
+            let counts =
+                attachment_sync::preview(&root, &file_choice, &store::read_decisions(&root)?)?;
             obj.insert(
                 "files".into(),
                 serde_json::to_value(counts).map_err(|e| EmailError::Storage(e.to_string()))?,
@@ -2246,6 +2325,7 @@ async fn disconnect_email(svc: EmailService) -> Response {
     match tokio::task::spawn_blocking(move || -> Result<Value, EmailError> {
         let _ = store::request_cancel(&svc_bg.root);
         update_email_schedule(&svc_bg.root, false)?;
+        svc_bg.resync_requested.store(false, Ordering::SeqCst);
         sync::disconnect(&svc_bg.root, Timestamp::now())?;
         let status = snapshot_value(&svc_bg)?;
         Ok(json!({
@@ -2383,13 +2463,14 @@ async fn run_delete_execute(
             .filter(|rec| live_seg_set.contains(rec.segment_rel.as_str()))
             .map(|rec| rec.key)
             .collect();
-        let relocated_rel_paths: Vec<String> =
-            attachment_sync::relocate_shared_items_before_removal(
-                &root,
-                &removing_coords,
-                &removing_sent_keys,
-                &HashSet::new(),
-            )?
+        let relocation = attachment_sync::relocate_shared_items_before_removal(
+            &root,
+            &removing_coords,
+            &removing_sent_keys,
+            &HashSet::new(),
+        )?;
+        let relocated_pending_raw = relocation.pending_raw_files;
+        let relocated_rel_paths: Vec<String> = relocation
             .reindex_paths
             .into_iter()
             .filter_map(|p| {
@@ -2404,6 +2485,7 @@ async fn run_delete_execute(
         if !relocated_rel_paths.is_empty() {
             let _ = RetentionIndex::new(&root).paths_returned(&relocated_rel_paths);
         }
+        notify_relocated_raw_attachments(&root, &relocated_pending_raw);
         let results = solstone_core_import::trash_kinds::with_kinds(&root, |kinds| {
             solstone_core_trash::detach_set_with(
                 &root,
@@ -5120,5 +5202,275 @@ mod tests {
                 .await;
             assert_eq!(st, StatusCode::OK);
         }
+    }
+
+    #[tokio::test]
+    async fn scope_e_per_run_trash_relocates_unread_att_and_resync_requested_drains_cleanly() {
+        use std::sync::atomic::AtomicUsize;
+
+        struct SharedAttSource {
+            headers: Vec<Header>,
+            raw_bytes: Vec<u8>,
+        }
+        impl ImapSource for SharedAttSource {
+            fn list_mailboxes(&mut self) -> EmailResult<Vec<MailboxInfo>> {
+                Ok(vec![
+                    self.examine_mailbox("[Gmail]/All Mail", FolderRole::All)?,
+                ])
+            }
+            fn examine_mailbox(
+                &mut self,
+                name: &str,
+                role: FolderRole,
+            ) -> EmailResult<MailboxInfo> {
+                let max_uid = self
+                    .headers
+                    .iter()
+                    .map(|h| h.location.uid)
+                    .max()
+                    .unwrap_or(0);
+                Ok(MailboxInfo {
+                    name: name.to_owned(),
+                    uid_validity: 7001,
+                    uid_next: max_uid + 1,
+                    exists: self.headers.len() as u32,
+                    role,
+                    is_gmail_all_mail: true,
+                })
+            }
+            fn scan_page(
+                &mut self,
+                _mb: &MailboxInfo,
+                lo_uid: u32,
+                hi_uid: u32,
+            ) -> EmailResult<Vec<Header>> {
+                Ok(self
+                    .headers
+                    .iter()
+                    .filter(|h| (lo_uid..=hi_uid).contains(&h.location.uid))
+                    .cloned()
+                    .collect())
+            }
+            fn fetch_texts(
+                &mut self,
+                requests: &[(&Header, &Part)],
+            ) -> EmailResult<Vec<Option<String>>> {
+                Ok(requests
+                    .iter()
+                    .map(|(h, _)| Some(format!("Body for {}", h.key)))
+                    .collect())
+            }
+            fn fetch_attachment(
+                &mut self,
+                _h: &Header,
+                _p: &Part,
+                _max_encoded: usize,
+                _max_decoded: usize,
+            ) -> EmailResult<Option<Vec<u8>>> {
+                Ok(Some(self.raw_bytes.clone()))
+            }
+            fn wire_audit(&self) -> WireAudit {
+                WireAudit::default()
+            }
+            fn logout(&mut self) -> EmailResult<()> {
+                Ok(())
+            }
+        }
+
+        let root = tempfile::TempDir::new().unwrap();
+        let jr = root.path();
+        let zone = jiff::tz::TimeZone::UTC;
+        let t_parent: Timestamp = "2026-12-01T09:00:00Z".parse().unwrap();
+        let t_s1: Timestamp = "2026-12-01T10:00:00Z".parse().unwrap();
+        let t_s2: Timestamp = "2026-12-01T12:00:00Z".parse().unwrap();
+        let t_s3: Timestamp = "2026-12-01T14:00:00Z".parse().unwrap();
+        let now1: Timestamp = "2026-12-06T12:00:00Z".parse().unwrap();
+        let now2: Timestamp = "2026-12-06T12:05:00Z".parse().unwrap();
+
+        let raw_bytes = b"%PDF-1.7 unread shared bytes for per-run trash".to_vec();
+        let mut parent = make_header(
+            1,
+            "m-parent",
+            "alex@example.test",
+            "maya@example.test",
+            "Shared plan",
+            t_parent.as_millisecond(),
+            &["\\Inbox"],
+            None,
+        );
+        parent.tree = Part {
+            mime: "multipart/mixed".to_owned(),
+            children: vec![
+                Part {
+                    path: vec![1],
+                    mime: "text/plain".to_owned(),
+                    size: 64,
+                    charset: Some("utf-8".to_owned()),
+                    encoding: Some("7bit".to_owned()),
+                    ..Default::default()
+                },
+                Part {
+                    path: vec![2],
+                    mime: "application/pdf".to_owned(),
+                    size: raw_bytes.len() as u64,
+                    filename: Some("shared.pdf".to_owned()),
+                    disposition: Some("attachment".to_owned()),
+                    ..Default::default()
+                },
+            ],
+            ..Default::default()
+        };
+        let r1 = make_header(
+            2,
+            "m-r1",
+            "maya@example.test",
+            "alex@example.test",
+            "Re: Shared plan",
+            t_s1.as_millisecond(),
+            &["\\Sent"],
+            Some("<m-parent@example.test>"),
+        );
+        let r2 = make_header(
+            3,
+            "m-r2",
+            "maya@example.test",
+            "alex@example.test",
+            "Re: Shared plan",
+            t_s2.as_millisecond(),
+            &["\\Sent"],
+            Some("<m-parent@example.test>"),
+        );
+        let r3 = make_header(
+            4,
+            "m-r3",
+            "maya@example.test",
+            "alex@example.test",
+            "Re: Shared plan",
+            t_s3.as_millisecond(),
+            &["\\Sent"],
+            Some("<m-parent@example.test>"),
+        );
+
+        let mut src = SharedAttSource {
+            headers: vec![parent, r1],
+            raw_bytes: raw_bytes.clone(),
+        };
+        sync::connect_and_verify(jr, "maya@example.test", "abcd1234efgh5678", &mut src, now1)
+            .unwrap();
+        sync::run_header_scan(jr, &mut src, now1, &zone, false).unwrap();
+        sync::save_choice_with_files(
+            jr,
+            RangePreset::All,
+            MessageType::ALL.to_vec(),
+            now1,
+            &zone,
+            Some(solstone_core_email::choice::AttachmentScope::Both),
+            Some(false),
+        )
+        .unwrap();
+        sync::run_sync(jr, &mut src, now1, &zone, Default::default()).unwrap();
+        let host_run_id = store::read_runs(jr).unwrap()[0].id.clone();
+
+        // Second sync run lands two later replies referencing the same unread parent PDF.
+        src.headers.push(r2);
+        src.headers.push(r3);
+        sync::run_header_scan(jr, &mut src, now2, &zone, false).unwrap();
+        sync::run_sync(jr, &mut src, now2, &zone, Default::default()).unwrap();
+
+        let landed = store::read_landed(jr).unwrap();
+        let rec1 = landed.iter().find(|r| r.key == "gmail:m-r1").unwrap();
+        let rec2 = landed.iter().find(|r| r.key == "gmail:m-r2").unwrap();
+        let rec3 = landed.iter().find(|r| r.key == "gmail:m-r3").unwrap();
+        let s1 = jr.join("chronicle").join(&rec1.segment_rel);
+        let s2 = jr.join("chronicle").join(&rec2.segment_rel);
+        let s3 = jr.join("chronicle").join(&rec3.segment_rel);
+        assert_ne!(s1, s2);
+        assert_ne!(s2, s3);
+
+        let row1: Value = serde_json::from_str(
+            std::fs::read_to_string(s1.join("conversation_transcript.jsonl"))
+                .unwrap()
+                .lines()
+                .nth(1)
+                .unwrap(),
+        )
+        .unwrap();
+        let id = row1["reply_to"]["attachments"][0]["attachment_id"]
+            .as_str()
+            .expect("attachment_id")
+            .to_owned();
+        assert!(
+            solstone_core_format::content::segment_items::find_raw_attachment(&s1, &id).is_some(),
+            "s1 must initially host unread raw att_*"
+        );
+        assert!(solstone_core_format::content::segment_items::read_ref(&s2, &id).is_some());
+        assert!(solstone_core_format::content::segment_items::read_ref(&s3, &id).is_some());
+
+        let opener_calls = Arc::new(AtomicUsize::new(0));
+        let opener_calls_bg = Arc::clone(&opener_calls);
+        let svc = EmailService::with_opener(
+            jr.to_path_buf(),
+            Arc::new(move |_| {
+                opener_calls_bg.fetch_add(1, Ordering::SeqCst);
+                Err(EmailError::Unreachable("stub offline".into()))
+            }),
+        );
+        let router = crate::routes_with_email_service(
+            jr.to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc.clone(),
+        );
+
+        let (st, body) = read_json(
+            router
+                .oneshot(
+                    Request::delete(format!("/app/sources/api/email/runs/{host_run_id}"))
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({ "erase": false, "backups": false }).to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await
+                .unwrap(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK, "{body}");
+        assert_eq!(body["moved_segments"], 1);
+
+        // s2 (first sorted survivor) now hosts the unread raw att_* with its old ref.json removed,
+        // and s3's ref.json was updated to point at s2!
+        let moved_raw = solstone_core_format::content::segment_items::find_raw_attachment(&s2, &id)
+            .expect("s2 must receive relocated unread att_*");
+        assert_eq!(std::fs::read(moved_raw).unwrap(), raw_bytes);
+        assert!(solstone_core_format::content::segment_items::has_input_file(&s2, &id));
+        assert!(solstone_core_format::content::segment_items::read_ref(&s2, &id).is_none());
+        let s3_ref = solstone_core_format::content::segment_items::read_ref(&s3, &id)
+            .expect("s3 must carry ref.json");
+        assert_eq!(s3_ref.day, rec2.day);
+        assert_eq!(s3_ref.segment, rec2.segment);
+
+        // Verify resync_requested drain: while busy is held, spawn sets resync_requested = true;
+        // dropping guard + drain_pending_resync spawns exactly once when connected + uncancelled,
+        // and does NOT spawn when cancel_requested is set.
+        let held = svc.begin_background().unwrap().expect("acquire busy");
+        let started = spawn_background_sync_with_optional_source(&svc, None).unwrap();
+        assert!(!started);
+        assert!(svc.resync_requested.load(Ordering::SeqCst));
+        // Cancel guard prevents reconnect after cancel.
+        store::request_cancel(jr).unwrap();
+        drop(held);
+        drain_pending_resync(&svc);
+        wait_until_idle(&svc).await;
+        assert_eq!(opener_calls.load(Ordering::SeqCst), 0);
+
+        // Uncancelled: drain launches the deferred sync once.
+        store::clear_cancel(jr);
+        let held2 = svc.begin_background().unwrap().expect("acquire busy 2");
+        assert!(!spawn_background_sync_with_optional_source(&svc, None).unwrap());
+        drop(held2);
+        drain_pending_resync(&svc);
+        wait_until_idle(&svc).await;
+        assert_eq!(opener_calls.load(Ordering::SeqCst), 1);
     }
 }

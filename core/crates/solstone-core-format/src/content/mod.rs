@@ -1644,6 +1644,20 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         condition: FileCondition::Path,
         segment: None,
     },
+    // Raw email attachments land directly in their exchange segment for Sense to read;
+    // retained copies are served through the typed item route, never generic media rules.
+    FilePattern {
+        pattern: "*/import.email/*/att_*",
+        root: PatternRoot::DayRooted,
+        format: FileFormat::NotContent,
+        classification: ContentResolution::Unrecognized,
+        disposition: IndexDisposition::Excluded,
+        kind: KindAssignment::NotContent,
+        unit: ContentUnit::Record,
+        offered_to: OfferedTo::NONE,
+        condition: FileCondition::Path,
+        segment: None,
+    },
     FilePattern {
         pattern: "*/photos/*/image_meta.json",
         root: PatternRoot::DayRooted,

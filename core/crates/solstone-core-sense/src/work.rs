@@ -47,6 +47,10 @@ pub struct SegmentState {
     /// photo state changes, so Sense completion does not unconditionally bump
     /// the day marker on no-op retries or holds.
     pub library_photo_only: bool,
+    /// True when at least one file in this segment batch settled cleanly (exit 0)
+    /// or flipped an email segment from blocking-thinking to non-blocking, so a
+    /// sibling's exit 69 deferral does not suppress advancing `stream.updated`.
+    pub any_succeeded: bool,
 }
 
 impl SegmentState {
@@ -58,6 +62,7 @@ impl SegmentState {
             errors: Vec::new(),
             hold_note: None,
             library_photo_only: false,
+            any_succeeded: false,
         }
     }
 }

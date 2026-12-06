@@ -4682,12 +4682,6 @@ journal.window.sources.email.files.estimate.gloss = हर तस्वीर �
 
 journal.window.sources.email.files.estimate.heading = इन फ़ाइलों से क्या जुड़ेगा
 
-journal.window.sources.email.files.estimate.thoughts =
-    { $quantity ->
-        [one] { $count } विचार तक
-       *[other] { $count } विचार तक
-    }
-
 journal.window.sources.email.files.estimate.zero = पढ़ने के लिए कोई नई फ़ाइल नहीं है
 
 journal.window.sources.email.files.found =
@@ -4731,8 +4725,6 @@ journal.window.sources.email.files.originals.desc = आपका जर्नल
 journal.window.sources.email.files.originals.label = मूल फ़ाइलें भी रखें
 
 journal.window.sources.email.files.originals.later = जर्नल में पहले से आई फ़ाइलों से सिर्फ़ पढ़ी हुई सामग्री रखी जाती है।
-
-journal.window.sources.email.files.pdfs.deferred = सिर्फ़ नाम: PDF, जब तक आपका जर्नल उन्हें पढ़ न सके
 
 journal.window.sources.email.gmail.disconnect.modal.body = इससे सहेजा गया Google साइन-इन हटता है और नए ईमेल का सिंक रुकता है। जर्नल में पहले से मौजूद संदेश बने रहते हैं।
 
@@ -5097,24 +5089,6 @@ journal.window.sources.email.steady.fact.files.history.value = { $total } मे
 journal.window.sources.email.steady.fact.files.originals.kept = मूल फ़ाइलें रखी गईं
 
 journal.window.sources.email.steady.fact.files.originals.not.kept = मूल फ़ाइलें नहीं रखी गईं
-
-journal.window.sources.email.steady.fact.files.thoughts = फ़ाइलों के लिए विचार
-
-journal.window.sources.email.steady.fact.files.thoughts.fewer =
-    { $quantity ->
-        [one] अनुमान से 1 कम
-       *[other] अनुमान से { $count } कम
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.more =
-    { $quantity ->
-        [one] अनुमान से 1 ज़्यादा
-       *[other] अनुमान से { $count } ज़्यादा
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.same = अनुमान के बराबर
-
-journal.window.sources.email.steady.fact.files.thoughts.value = इस्तेमाल: { $actual } · अनुमान: { $estimated }
 
 journal.window.sources.email.steady.fact.in.journal = आपके जर्नल में
 

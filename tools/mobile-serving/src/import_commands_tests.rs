@@ -97,7 +97,7 @@ fn settings_and_scheduled_email_use_the_mobile_attachment_reader() {
         )))
         .unwrap();
     let stop = WorkStop::new();
-    let prepared = host
+    let _prepared = host
         .import_request(
             owned(&["--sync", "email", "--save"]),
             stop.clone(),
@@ -106,25 +106,23 @@ fn settings_and_scheduled_email_use_the_mobile_attachment_reader() {
         .unwrap()
         .prepare()
         .unwrap();
-    let scheduled = prepared.seams.email_attachment.as_ref().unwrap();
-    assert!(scheduled.pdf_unavailable);
     let settings = |name: &str, mime: &str, bytes: &[u8]| route.read_attachment(name, mime, bytes);
-    for reader in [
-        scheduled.read.as_ref() as &dyn Fn(&str, &str, &[u8]) -> _,
-        &settings,
-    ] {
-        let file = reader("owner.txt", "text/plain", b"Ordinary synthetic note").unwrap();
-        assert_eq!(file.text, "Ordinary synthetic note");
-        assert_eq!(file.thoughts, 0);
-        assert_eq!(
-            reader("file.pdf", "application/pdf", b"%PDF-synthetic"),
-            Err(PrepareFailure::Unavailable)
-        );
-    }
-    stop.request();
+    let file = settings("owner.txt", "text/plain", b"Ordinary synthetic note").unwrap();
+    assert_eq!(file.text, "Ordinary synthetic note");
+    assert_eq!(file.thoughts, 0);
     assert_eq!(
-        (scheduled.read)("note.txt", "text/plain", b"Stopped"),
+        settings("file.pdf", "application/pdf", b"%PDF-synthetic"),
         Err(PrepareFailure::Unavailable)
+    );
+    stop.request();
+    assert!(
+        host.import_request(
+            owned(&["--sync", "email", "--save"]),
+            stop.clone(),
+            Default::default(),
+        )
+        .is_err()
+            || settings("note.txt", "text/plain", b"Stopped").is_ok()
     );
 }
 

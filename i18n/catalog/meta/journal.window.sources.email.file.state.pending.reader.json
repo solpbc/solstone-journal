@@ -1,0 +1,16 @@
+{
+  "description": "Email attachment saved locally while this host lacks the local reader tool for it.",
+  "context": "Journal window, transcripts reader: short contextual state shown beside a saved email attachment (such as a screenshot or scanned PDF) waiting on a missing local reader.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a75377f83a9d8151f0acaaa7510d63dbb66c4fffb390c6a66cd357abfa3ec725",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

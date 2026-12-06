@@ -4896,12 +4896,6 @@ journal.window.sources.email.files.estimate.gloss = chaque image peut demander u
 
 journal.window.sources.email.files.estimate.heading = ce que les fichiers vont ajouter
 
-journal.window.sources.email.files.estimate.thoughts = { $quantity ->
-        [one] jusqu’à { $count } réflexion
-        [many] jusqu’à { $count } de réflexions
-       *[other] jusqu’à { $count } réflexions
-    }
-
 journal.window.sources.email.files.estimate.zero = aucun nouveau fichier à lire
 
 journal.window.sources.email.files.found = { $quantity ->
@@ -4945,8 +4939,6 @@ journal.window.sources.email.files.originals.desc = ton journal conserve toujour
 journal.window.sources.email.files.originals.label = garder aussi les fichiers d’origine
 
 journal.window.sources.email.files.originals.later = pour les fichiers déjà dans ton journal, seul le contenu lu est conservé.
-
-journal.window.sources.email.files.pdfs.deferred = nom seulement : PDF, jusqu’à ce que ton journal puisse les lire
 
 journal.window.sources.email.gmail.disconnect.modal.body = cela retire ta connexion Google enregistrée et arrête la synchronisation des nouveaux e-mails. les messages déjà dans ton journal y restent.
 
@@ -5311,24 +5303,6 @@ journal.window.sources.email.steady.fact.files.history.value = { $done } message
 journal.window.sources.email.steady.fact.files.originals.kept = fichiers d’origine conservés
 
 journal.window.sources.email.steady.fact.files.originals.not.kept = fichiers d’origine non conservés
-
-journal.window.sources.email.steady.fact.files.thoughts = réflexions pour les fichiers
-
-journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
-        [one] { $count } de moins que prévu
-        [many] { $count } de moins que prévu
-       *[other] { $count } de moins que prévu
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
-        [one] { $count } de plus que prévu
-        [many] { $count } de plus que prévu
-       *[other] { $count } de plus que prévu
-    }
-
-journal.window.sources.email.steady.fact.files.thoughts.same = comme prévu
-
-journal.window.sources.email.steady.fact.files.thoughts.value = { $actual } utilisées · { $estimated } estimées
 
 journal.window.sources.email.steady.fact.in.journal = dans ton journal
 

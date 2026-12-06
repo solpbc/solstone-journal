@@ -2059,9 +2059,33 @@ fn format_details(format: ImageFormat) -> Option<(&'static str, &'static str)> {
     }
 }
 
+/// Execute the single-pass vision wire request for a bounded JPEG.
+pub(crate) fn execute_vision_pixels(
+    jpeg: &[u8],
+    wire: &dyn WireClient,
+) -> Result<GenerateResponse, ClientError> {
+    wire.execute(&build_generate_request(jpeg))
+}
+
+/// Parse trimmed vision text (JSON or plain-text fallback) into a reading.
+pub(crate) fn parse_vision_text(raw: &str) -> Option<PhotoVisionReading> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    Some(
+        parse_vision_json(trimmed).unwrap_or_else(|| PhotoVisionReading {
+            description: trimmed.to_owned(),
+            visible_text: None,
+            belonging_class: None,
+        }),
+    )
+}
+
 /// Describe a bounded JPEG with the same single pass used by manual image import.
+#[cfg_attr(not(test), allow(dead_code))]
 pub(crate) fn read_vision_pixels(jpeg: &[u8], wire: &dyn WireClient) -> (PhotoVisionOutcome, bool) {
-    let response = wire.execute(&build_generate_request(jpeg));
+    let response = execute_vision_pixels(jpeg, wire);
     // Count only a confirmed provider result. A launch/transport failure may never
     // have reached an engine, and a missing engine is common when thinking is off.
     let completion = match &response {

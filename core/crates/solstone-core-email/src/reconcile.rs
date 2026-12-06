@@ -94,6 +94,9 @@ pub struct MailboxDeletionPlan {
     /// Relocated shared attachment files & updated surviving transcripts that
     /// must be indexed so surviving replies keep working seamlessly.
     pub reindex_paths: Vec<PathBuf>,
+    /// Relocated unread raw attachment inputs `(day, segment, path)` that need
+    /// `observe.observing` re-announcement so Sense reads them at their new host.
+    pub pending_raw_files: Vec<(String, String, PathBuf)>,
 }
 
 impl MailboxDeletionPlan {
@@ -102,6 +105,7 @@ impl MailboxDeletionPlan {
         self.whole_segments.is_empty()
             && self.edited_segments.is_empty()
             && self.reindex_paths.is_empty()
+            && self.pending_raw_files.is_empty()
     }
 }
 
@@ -436,6 +440,7 @@ pub(crate) fn reconcile_mailbox_deletions(
         &deleting_parent_keys,
     )?;
     let reindex_paths = relocation.reindex_paths;
+    let pending_raw_files = relocation.pending_raw_files;
     let relocated_item_ids: HashSet<String> = relocation
         .vacated_host_items
         .iter()
@@ -582,6 +587,7 @@ pub(crate) fn reconcile_mailbox_deletions(
         whole_segments,
         edited_segments: edits_by_seg.into_values().collect(),
         reindex_paths,
+        pending_raw_files,
     };
     if plan.is_empty() {
         return Ok(ReconcileOutcome::default());
@@ -1004,6 +1010,9 @@ fn collect_removed_item_ids(
     let mut candidate_local_refs: BTreeSet<String> = BTreeSet::new();
     let mut stripped_parent_refs: BTreeSet<String> = BTreeSet::new();
 
+    let seg_dir = root.join("chronicle").join(seg_rel);
+    let phase1_index = solstone_core_format::content::segment_items::read_phase1_index(&seg_dir);
+
     for line in raw.lines().skip(1) {
         let Ok(row) = serde_json::from_str::<Value>(line) else {
             continue;
@@ -1011,40 +1020,37 @@ fn collect_removed_item_ids(
         let Some(sent_key) = row.pointer("/email/key").and_then(Value::as_str) else {
             continue;
         };
-        let own_atts = row
-            .get("attachments")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten();
-        let reply_atts = row
-            .pointer("/reply_to/attachments")
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten();
+        let resolve_ids = |is_reply_to: bool, arr: Option<&Value>| -> Vec<String> {
+            arr.and_then(Value::as_array)
+                .into_iter()
+                .flat_map(|items| items.iter().enumerate())
+                .filter_map(|(raw_idx, att)| {
+                    let fallback = phase1_index
+                        .get(
+                            &solstone_core_format::content::segment_items::phase1_index_key(
+                                sent_key,
+                                is_reply_to,
+                                raw_idx,
+                            ),
+                        )
+                        .map(String::as_str);
+                    solstone_core_format::content::segment_items::attachment_id_from_row(
+                        att, fallback,
+                    )
+                    .map(str::to_owned)
+                })
+                .collect()
+        };
+        let own_ids = resolve_ids(false, row.get("attachments"));
+        let reply_ids = resolve_ids(true, row.pointer("/reply_to/attachments"));
 
         if remove_set.contains(sent_key) {
-            for att in own_atts.chain(reply_atts) {
-                if let Some(id) = att.get("item_ref").and_then(Value::as_str) {
-                    candidate_local_refs.insert(id.to_owned());
-                }
-            }
+            candidate_local_refs.extend(own_ids.into_iter().chain(reply_ids));
         } else if strip_set.contains(sent_key) {
-            for att in own_atts {
-                if let Some(id) = att.get("item_ref").and_then(Value::as_str) {
-                    surviving_local_refs.insert(id.to_owned());
-                }
-            }
-            for att in reply_atts {
-                if let Some(id) = att.get("item_ref").and_then(Value::as_str) {
-                    stripped_parent_refs.insert(id.to_owned());
-                }
-            }
+            surviving_local_refs.extend(own_ids);
+            stripped_parent_refs.extend(reply_ids);
         } else {
-            for att in own_atts.chain(reply_atts) {
-                if let Some(id) = att.get("item_ref").and_then(Value::as_str) {
-                    surviving_local_refs.insert(id.to_owned());
-                }
-            }
+            surviving_local_refs.extend(own_ids.into_iter().chain(reply_ids));
         }
     }
 

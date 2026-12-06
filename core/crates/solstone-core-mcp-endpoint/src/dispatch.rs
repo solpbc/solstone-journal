@@ -4490,25 +4490,59 @@ fn email_item_links(
         .lines()
         .filter_map(|line| serde_json::from_str::<serde_json::Map<String, Value>>(line).ok())
         .filter_map(|row| Some((indexed_message(&row)?, row)));
+    let seg_dir = root
+        .join("chronicle")
+        .join(day)
+        .join("import.email")
+        .join(key);
+    let phase1_index = segment_items::read_phase1_index(&seg_dir);
     for (idx, (text, row)) in rows.enumerate() {
         if incoming.is_none() && (entry.idx != idx as i64 || content != text) {
             continue;
         }
-        for attachment in row
+        let sent_key = row
+            .get("email")
+            .and_then(|email| email.get("key"))
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        let own_iter = row
             .get("attachments")
+            .and_then(Value::as_array)
             .into_iter()
-            .chain(row.get("reply_to").and_then(|r| r.get("attachments")))
-            .filter_map(Value::as_array)
-            .flatten()
-            .take(64)
-        {
+            .flat_map(|arr| {
+                arr.iter()
+                    .enumerate()
+                    .map(|(raw_idx, attachment)| (false, raw_idx, attachment))
+            });
+        let reply_iter = row
+            .get("reply_to")
+            .and_then(|r| r.get("attachments"))
+            .and_then(Value::as_array)
+            .into_iter()
+            .flat_map(|arr| {
+                arr.iter()
+                    .enumerate()
+                    .map(|(raw_idx, attachment)| (true, raw_idx, attachment))
+            });
+        for (is_reply_to, raw_idx, attachment) in own_iter.chain(reply_iter).take(64) {
+            let fallback_id = (!sent_key.is_empty())
+                .then(|| {
+                    phase1_index.get(&segment_items::phase1_index_key(
+                        sent_key,
+                        is_reply_to,
+                        raw_idx,
+                    ))
+                })
+                .flatten()
+                .map(String::as_str);
             let Some((target_day, target_segment, id)) =
-                segment_items::item_origin(attachment, day, key)
+                segment_items::resolve_item_origin(root, day, key, attachment, fallback_id)
             else {
                 continue;
             };
             if let Some((item_id, _)) = incoming {
-                if (target_day, target_segment, id) == (*day, *key, item_id)
+                if (target_day.as_str(), target_segment.as_str(), id.as_str())
+                    == (*day, *key, item_id)
                     && let Some(reference) = mint(&message, idx as i64, Some(&text))
                 {
                     result["message_reference"] = Value::String(reference);
@@ -4517,7 +4551,7 @@ fn email_item_links(
             } else {
                 let parent = format!("{target_day}/import.email/{target_segment}");
                 let Some(file) =
-                    segment_items::published_item(&root.join("chronicle").join(&parent), id)
+                    segment_items::published_item(&root.join("chronicle").join(&parent), &id)
                 else {
                     continue;
                 };

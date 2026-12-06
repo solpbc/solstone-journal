@@ -60,7 +60,7 @@
   const FILES_ORDER = ['names', 'sent', 'both'];
   const FILES_NEW_DEFAULT = 'sent';
   const FILES_SAVED_DEFAULT = 'names';
-  const FILE_COUNT_FIELDS = ['files', 'encoded_bytes', 'unsupported', 'too_large', 'uncertain', 'images', 'pdfs', 'already_synced'];
+  const FILE_COUNT_FIELDS = ['files', 'encoded_bytes', 'unsupported', 'too_large', 'uncertain', 'already_synced'];
 
   function t(key, args) {
     return global.JournalI18n.render(key, args || []);
@@ -152,12 +152,12 @@
   }
 
   // Header-derived candidates for a scope. The preview's remaining counts are
-  // what is not yet read; older previews without them fall back to an estimate
-  // where a side the saved choice already covered adds only newly selected mail.
+  // what is not yet recorded in the journal; older previews without them fall
+  // back to an estimate where a side the saved choice already covered adds only
+  // newly selected mail.
   function fileWork(files, scope, savedScope) {
     const total = zeroCounts();
     let newFiles = 0;
-    let newImages = 0;
     const savedSides = savedScope ? sidesFor(savedScope) : [];
     sidesFor(scope).forEach((side) => {
       const c = sideCounts(files, side);
@@ -165,20 +165,17 @@
       const raw = (files && files[side]) || {};
       if (typeof raw.remaining_files === 'number') {
         newFiles += Math.max(0, raw.remaining_files);
-        newImages += Math.max(0, Number(raw.remaining_images || 0));
         return;
       }
       const readable = readableCount(c);
       if (savedSides.indexOf(side) === -1) {
         newFiles += readable;
-        newImages += c.images;
       } else if (c.files > 0) {
         const share = Math.max(0, c.files - c.already_synced) / c.files;
         newFiles += Math.ceil(readable * share);
-        newImages += Math.ceil(c.images * share);
       }
     });
-    return { total, newFiles, newImages };
+    return { total, newFiles };
   }
 
   function formatBytes(bytes) {
@@ -1516,9 +1513,6 @@
           { label: t('journal.window.sources.email.files.names.uncertain'), count: c.uncertain },
           { label: t('journal.window.sources.email.files.names.unsupported'), count: c.unsupported },
         ];
-        if (filesPreview.pdf_reader_available === false) {
-          items.push({ label: t('journal.window.sources.email.files.pdfs.deferred'), count: c.pdfs });
-        }
         if (c.already_synced > 0) {
           items.push({ label: t('journal.window.sources.email.files.already.synced'), count: c.already_synced });
         }
@@ -1570,21 +1564,19 @@
       return {
         scope,
         newFiles: work.newFiles,
-        thoughts: work.newImages,
         known: !!filesPreview,
       };
     }
 
-    // Extra thinking for files, kept apart from the message estimate.
+    // Extra file count estimate, kept apart from the message estimate.
     function renderFileEstimate(body, files) {
       if (!files || files.scope === 'names' || !files.known) return;
       const band = frame.renderEstimateBand(doc, {
         heading: t('journal.window.sources.email.files.estimate.heading'),
-        isZero: files.newFiles === 0 && files.thoughts === 0,
+        isZero: files.newFiles === 0,
         zeroLine: t('journal.window.sources.email.files.estimate.zero'),
         units: [
           t('journal.window.sources.email.files.estimate.files', [['quantity', files.newFiles], ['count', frame.formatCount(files.newFiles)]]),
-          t('journal.window.sources.email.files.estimate.thoughts', [['quantity', files.thoughts], ['count', frame.formatCount(files.thoughts)]]),
         ],
         glossNodes: [frame.text(doc, 'span', null, t('journal.window.sources.email.files.estimate.gloss'))],
       });
@@ -2941,31 +2933,6 @@
               ['total', frame.formatCount(total)],
             ]),
             sub: done < total ? t('journal.window.sources.email.steady.fact.files.history.sub') : '',
-          });
-        }
-        const estimated = Number(fp.estimated_thoughts || 0);
-        const actual = Number(fp.actual_thoughts || 0);
-        if (estimated > 0 || actual > 0) {
-          const finished = total === 0 || done >= total;
-          let sub = '';
-          if (finished) {
-            const diff = actual - estimated;
-            if (diff > 0) {
-              sub = t('journal.window.sources.email.steady.fact.files.thoughts.more', [['quantity', diff], ['count', frame.formatCount(diff)]]);
-            } else if (diff < 0) {
-              sub = t('journal.window.sources.email.steady.fact.files.thoughts.fewer', [['quantity', -diff], ['count', frame.formatCount(-diff)]]);
-            } else {
-              sub = t('journal.window.sources.email.steady.fact.files.thoughts.same');
-            }
-          }
-          facts.push({
-            key: 'files_thoughts',
-            label: t('journal.window.sources.email.steady.fact.files.thoughts'),
-            value: t('journal.window.sources.email.steady.fact.files.thoughts.value', [
-              ['actual', frame.formatCount(actual)],
-              ['estimated', frame.formatCount(estimated)],
-            ]),
-            sub,
           });
         }
       }

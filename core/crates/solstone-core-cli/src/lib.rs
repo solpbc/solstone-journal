@@ -934,6 +934,7 @@ pub enum Command {
     McpHelp(String),
     Sense(SenseOptions),
     SenseLibraryPhoto(Vec<PathBuf>),
+    SenseEmailAttachment(PathBuf),
     SenseUsage,
     SenseHelp,
     Cortex(ServiceOptions),
@@ -2100,6 +2101,20 @@ fn evaluate_args_with_copy(copy: ParserCopy<'_>, args: &[OsString]) -> Result<Co
                 Ok(Command::SenseUsage)
             } else {
                 Ok(Command::SenseLibraryPhoto(files))
+            }
+        }
+        [command, mode, rest @ ..] if command == "sense" && mode == "--email-attachment" => {
+            let files: Vec<_> = rest
+                .iter()
+                .filter(|arg| *arg != "-v" && *arg != "-d")
+                .map(PathBuf::from)
+                .collect();
+            if files.len() != 1 || !files[0].is_absolute() {
+                Ok(Command::SenseUsage)
+            } else {
+                Ok(Command::SenseEmailAttachment(
+                    files.into_iter().next().unwrap(),
+                ))
             }
         }
         [command, rest @ ..] if command == OsStr::new("sense") => match parse_sense(rest) {

@@ -15,7 +15,6 @@ use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 use solstone_core_journal_io::atomic::{AtomicWriteOptions, atomic_replace};
 
-use crate::attachment_prepare::AttachmentPreparer;
 use crate::cache::HeaderCache;
 use crate::choice::AttachmentScope;
 use crate::choice::{
@@ -60,6 +59,10 @@ pub struct ScanReport {
     pub wire: WireAudit,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 /// One written email segment created during a sync batch, ready for publication
 /// into the stream record, search indexer, and supervisor event bus.
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -69,6 +72,10 @@ pub struct CreatedEmailSegment {
     pub file: PathBuf,
     #[serde(default)]
     pub attachment_files: Vec<PathBuf>,
+    /// True when `conversation_transcript.jsonl` was newly created in this batch;
+    /// false for late-landing attachment-only notices on an already-published segment.
+    #[serde(default = "default_true")]
+    pub transcript_created: bool,
 }
 
 /// Summary returned by [`run_sync`].
@@ -92,8 +99,6 @@ pub struct SyncReport {
 /// Options for [`run_sync`].
 #[derive(Clone, Debug, Default)]
 pub struct SyncOptions {
-    /// The host has no bounded PDF reader; keep candidates in the mailbox.
-    pub attachment_pdf_unavailable: bool,
     /// Stop after landing at most this many exchanges (used by tests to
     /// exercise interrupted-sync resume cleanly).
     pub max_messages: Option<usize>,
@@ -275,11 +280,7 @@ pub fn catalog_summary(root: &Path) -> EmailCatalogSummary {
         };
     }
     let choice_exists = store::read_choice(root).ok().flatten().is_some();
-    if matches!(
-        state.phase.as_str(),
-        "scanning" | "scan_paused" | "awaiting_choice"
-    ) || !choice_exists
-    {
+    if matches!(state.phase.as_str(), "scanning" | "scan_paused") || !choice_exists {
         return EmailCatalogSummary {
             state: EmailCatalogState::SettingUp,
             attention_reason: None,
@@ -468,7 +469,10 @@ pub fn connect_and_verify_config(
             let _ = std::fs::remove_file(&cache_path);
         }
         let _ = std::fs::remove_file(store::config_dir(root).join("decisions.jsonl"));
-        let _ = std::fs::remove_file(store::config_dir(root).join("choice.json"));
+        {
+            let _choice_lock = store::hold_choice_lock(root)?;
+            let _ = std::fs::remove_file(store::config_dir(root).join("choice.json"));
+        }
         store::clear_deletion_guard(root);
     }
 
@@ -1032,7 +1036,7 @@ pub fn save_choice_with_files(
     attachments: Option<AttachmentScope>,
     keep_originals: Option<bool>,
 ) -> Result<(Choice, ChoicePreview)> {
-    let _lock = store::hold_sync_lock(root)?;
+    let _choice_lock = store::hold_choice_lock(root)?;
     if types.is_empty() {
         return Err(EmailError::InvalidInput(
             "choose at least one type of message.".into(),
@@ -1076,11 +1080,9 @@ pub fn save_choice_with_files(
         updated_at: now.to_string(),
     };
     store::write_choice(root, &choice)?;
+    drop(_choice_lock);
 
     let decisions = store::read_decisions(root)?;
-    if let Some(account) = store::read_account(root)? {
-        crate::attachment_sync::record_estimate(root, &account.account, &choice, &decisions)?;
-    }
     let landed = store::read_landed(root)?;
     let landed_keys = store::landed_key_set(&landed);
     let state = store::read_state(root)?;
@@ -1093,18 +1095,6 @@ pub fn save_choice_with_files(
         zone,
         state.folder_cap_warning,
     );
-
-    let mut next_state = state;
-    if next_state.phase == "awaiting_choice" {
-        next_state.phase = if preview.delta_messages > 0 {
-            "fetching".to_owned()
-        } else {
-            "steady".to_owned()
-        };
-        next_state.fetch_total = preview.delta_messages;
-        next_state.fetch_done = 0;
-        store::write_state(root, &next_state)?;
-    }
 
     Ok((choice, preview))
 }
@@ -1181,24 +1171,11 @@ pub fn run_sync_with_publisher(
     opts: SyncOptions,
     on_batch: Option<BatchPublishHook<'_>>,
 ) -> Result<SyncReport> {
-    run_sync_with_attachments(root, source, now, zone, opts, on_batch, None)
-}
-
-pub fn run_sync_with_attachments(
-    root: &Path,
-    source: &mut dyn ImapSource,
-    now: Timestamp,
-    zone: &TimeZone,
-    opts: SyncOptions,
-    on_batch: Option<BatchPublishHook<'_>>,
-    prepare: Option<&AttachmentPreparer<'_>>,
-) -> Result<SyncReport> {
-    run_sync_with_hooks(root, source, now, zone, opts, on_batch, prepare, None)
+    run_sync_with_hooks(root, source, now, zone, opts, on_batch, None)
 }
 
 /// Run one sync under the source lock and record how it ended: a completed
 /// sync clears the fault count, a sync that stopped on a fault adds to it.
-#[allow(clippy::too_many_arguments)]
 pub fn run_sync_with_hooks(
     root: &Path,
     source: &mut dyn ImapSource,
@@ -1206,7 +1183,6 @@ pub fn run_sync_with_hooks(
     zone: &TimeZone,
     opts: SyncOptions,
     on_batch: Option<BatchPublishHook<'_>>,
-    prepare: Option<&AttachmentPreparer<'_>>,
     on_delete: Option<DeletionReconcileHook<'_>>,
 ) -> Result<SyncReport> {
     let _lock = if opts.lock_held {
@@ -1214,12 +1190,29 @@ pub fn run_sync_with_hooks(
     } else {
         Some(store::hold_sync_lock(root)?)
     };
-    let outcome = run_sync_locked(root, source, now, zone, opts, on_batch, prepare, on_delete);
+    let outcome = run_sync_locked(root, source, now, zone, opts, on_batch, on_delete);
     record_sync_outcome(root, &outcome);
     outcome
 }
 
-#[allow(clippy::too_many_arguments)]
+fn choice_fingerprint(
+    choice: &Choice,
+) -> (
+    RangePreset,
+    Vec<MessageType>,
+    Option<i64>,
+    AttachmentScope,
+    bool,
+) {
+    (
+        choice.range,
+        choice.types.clone(),
+        choice.since_ms,
+        choice.attachments,
+        choice.keep_originals,
+    )
+}
+
 fn run_sync_locked(
     root: &Path,
     source: &mut dyn ImapSource,
@@ -1227,7 +1220,6 @@ fn run_sync_locked(
     zone: &TimeZone,
     opts: SyncOptions,
     on_batch: Option<BatchPublishHook<'_>>,
-    prepare: Option<&AttachmentPreparer<'_>>,
     on_delete: Option<DeletionReconcileHook<'_>>,
 ) -> Result<SyncReport> {
     let _bodies_guard = BodiesCleanup(root);
@@ -1288,105 +1280,132 @@ fn run_sync_locked(
 
     let mut landed_keys = store::landed_key_set(&landed);
 
-    let mut skipped_already_landed = 0usize;
-    let mut pending: Vec<Decision> = Vec::new();
-    for d in &decisions {
-        if !choice.includes_decision(d) {
-            continue;
-        }
-        if landed_keys.contains(&d.key) {
-            skipped_already_landed += 1;
-            continue;
-        }
-        pending.push(d.clone());
-    }
-    // Newest first so recent days land before older history.
-    pending.sort_by(|a, b| b.sent_ms.cmp(&a.sent_ms).then_with(|| a.key.cmp(&b.key)));
-    if let Some(max) = opts.max_messages {
-        pending.truncate(max);
-    }
+    let skipped_already_landed = decisions
+        .iter()
+        .filter(|d| choice.includes_decision(d) && landed_keys.contains(&d.key))
+        .count();
 
-    if pending.is_empty() {
-        if let Some(prepare) = prepare {
-            crate::attachment_sync::enrich(
-                root,
-                source,
-                &account.account,
-                &choice,
-                &decisions,
-                &landed,
-                prepare,
-                opts.attachment_pdf_unavailable,
-                on_batch,
-            )?;
-        }
-        let mut state = store::read_state(root)?;
-        state.fetching_active = false;
-        state.fetch_done = 0;
-        state.fetch_total = 0;
-        state.phase = "steady".to_owned();
-        state.last_checked_at = Some(now.to_string());
-        store::write_state(root, &state)?;
-        return Ok(SyncReport {
-            run_id: None,
-            scanned: scan.checked,
-            landed_messages: 0,
-            landed_segments: 0,
-            skipped_already_landed,
-            missing_in_mailbox: 0,
-            deleted_in_mailbox: reconcile_outcome.deleted_sent_messages,
-            stripped_parents_in_mailbox: reconcile_outcome.stripped_parents,
-            wire: source.wire_audit(),
-            created_segments: Vec::new(),
-        });
-    }
-
-    let all_headers = match cached_headers {
-        Some(headers) => headers,
-        None => {
-            let cache = HeaderCache::open(&store::header_cache_path(root))?;
-            cache.all()?
-        }
-    };
-    let by_key: HashMap<&str, &Header> = all_headers.iter().map(|h| (h.key.as_str(), h)).collect();
-    let mut by_msg_id: HashMap<&str, Vec<&Header>> = HashMap::new();
-    for h in &all_headers {
-        for id in h.all_message_ids() {
-            by_msg_id.entry(id).or_default().push(h);
-        }
-    }
-
-    let total_to_fetch = pending.len();
-    let run_id = make_run_id(&account.account, now, total_to_fetch);
     let mut runs = store::read_runs(root)?;
     let mut parent_links = store::read_parent_links(root)?;
-    let mut run_record = SyncRunRecord {
-        id: run_id.clone(),
-        synced_at: now.to_string(),
-        range_label: Some(choice.range),
-        messages: 0,
-        segments: Vec::new(),
-    };
-
-    let mut state = store::read_state(root)?;
-    state.fetching_active = true;
-    state.fetch_done = 0;
-    state.fetch_total = total_to_fetch;
-    state.phase = "fetching".to_owned();
-    store::write_state(root, &state)?;
+    let mut loaded_headers: Option<Vec<Header>> = cached_headers;
+    let mut run_id: Option<String> = None;
+    let mut run_record: Option<SyncRunRecord> = None;
 
     let mut total_landed = 0usize;
     let mut total_segments = 0usize;
     let mut missing_in_mailbox = 0usize;
+    let mut remaining_budget = opts.max_messages;
+    let mut attempted_missing: HashSet<String> = HashSet::new();
+    let mut attempted_requests: HashSet<String> = HashSet::new();
     let mut owner_plain_samples: Vec<String> = Vec::new();
     let mut all_created_segments: Vec<CreatedEmailSegment> = Vec::new();
 
-    for batch in pending.chunks(FETCH_BATCH_SIZE) {
+    loop {
         if store::is_cancel_requested(root) {
+            let mut state = store::read_state(root)?;
             state.fetching_active = false;
             state.phase = "steady".to_owned();
             store::write_state(root, &state)?;
             return Err(EmailError::Cancelled);
+        }
+        let Some(current_choice) = store::read_choice(root)? else {
+            break;
+        };
+
+        let mut pending: Vec<Decision> = decisions
+            .iter()
+            .filter(|d| {
+                current_choice.includes_decision(d)
+                    && !landed_keys.contains(&d.key)
+                    && !attempted_missing.contains(&d.key)
+            })
+            .cloned()
+            .collect();
+        // Newest first so recent days land before older history.
+        pending.sort_by(|a, b| b.sent_ms.cmp(&a.sent_ms).then_with(|| a.key.cmp(&b.key)));
+        if let Some(budget) = remaining_budget {
+            pending.truncate(budget);
+        }
+
+        if pending.is_empty() {
+            // Keep `fetching_active = true` through attachment landing, even on
+            // attachment-only passes where no new messages were queued.
+            {
+                let mut state = store::read_state(root)?;
+                if !state.fetching_active || state.phase != "fetching" {
+                    state.fetching_active = true;
+                    state.phase = "fetching".to_owned();
+                    store::write_state(root, &state)?;
+                }
+            }
+            let choice_before = choice_fingerprint(&current_choice);
+            let enrich_res = crate::attachment_sync::enrich(
+                root,
+                source,
+                &account.account,
+                &current_choice,
+                &decisions,
+                &landed,
+                on_batch,
+                &mut attempted_requests,
+            );
+            if let Err(err) = enrich_res {
+                if err.attention_reason().is_none() {
+                    let mut state = store::read_state(root)?;
+                    state.fetching_active = false;
+                    state.phase = "steady".to_owned();
+                    let _ = store::write_state(root, &state);
+                }
+                return Err(err);
+            }
+            let choice_changed = store::read_choice(root)?
+                .as_ref()
+                .is_some_and(|c| choice_fingerprint(c) != choice_before);
+            let new_requests =
+                crate::attachment_sync::has_unattempted_requests(root, &attempted_requests)?;
+            if choice_changed || new_requests {
+                continue;
+            }
+            break;
+        }
+
+        let batch_len = pending.len().min(FETCH_BATCH_SIZE);
+        let batch = &pending[..batch_len];
+        if let Some(budget) = &mut remaining_budget {
+            *budget = budget.saturating_sub(batch_len);
+        }
+
+        if loaded_headers.is_none() {
+            let cache = HeaderCache::open(&store::header_cache_path(root))?;
+            loaded_headers = Some(cache.all()?);
+        }
+        let all_headers = loaded_headers.as_deref().unwrap_or(&[]);
+        let by_key: HashMap<&str, &Header> =
+            all_headers.iter().map(|h| (h.key.as_str(), h)).collect();
+        let mut by_msg_id: HashMap<&str, Vec<&Header>> = HashMap::new();
+        for h in all_headers {
+            for id in h.all_message_ids() {
+                by_msg_id.entry(id).or_default().push(h);
+            }
+        }
+
+        let active_run_id = run_id
+            .get_or_insert_with(|| make_run_id(&account.account, now, pending.len()))
+            .clone();
+        let active_run = run_record.get_or_insert_with(|| SyncRunRecord {
+            id: active_run_id.clone(),
+            synced_at: now.to_string(),
+            range_label: Some(current_choice.range),
+            messages: 0,
+            segments: Vec::new(),
+        });
+        {
+            let mut state = store::read_state(root)?;
+            state.fetching_active = true;
+            state.fetch_done = total_landed;
+            state.fetch_total = total_landed + pending.len();
+            state.phase = "fetching".to_owned();
+            store::write_state(root, &state)?;
         }
 
         // Gather all unique keys (selected owner messages + their certain parents)
@@ -1420,7 +1439,7 @@ fn run_sync_locked(
             Err(err) => {
                 if let Some(reason) = err.attention_reason() {
                     let _ = record_attention(root, reason);
-                } else {
+                } else if let Ok(mut state) = store::read_state(root) {
                     state.fetching_active = false;
                     state.phase = "steady".to_owned();
                     let _ = store::write_state(root, &state);
@@ -1475,14 +1494,17 @@ fn run_sync_locked(
         for d in batch {
             let Some(&owner_hdr) = by_key.get(d.key.as_str()) else {
                 missing_in_mailbox += 1;
+                attempted_missing.insert(d.key.clone());
                 continue;
             };
             let Some(owner_body) = bodies.get(&d.key) else {
                 missing_in_mailbox += 1;
+                attempted_missing.insert(d.key.clone());
                 continue;
             };
             if owner_body.missing_from_server {
                 missing_in_mailbox += 1;
+                attempted_missing.insert(d.key.clone());
                 continue;
             }
 
@@ -1549,6 +1571,7 @@ fn run_sync_locked(
 
         // Group batch exchanges into 5-minute moment windows on the owner's local day.
         let windows = group_moment_windows(prepared, zone);
+        let landed_before_batch = landed.len();
         let mut batch_created_segments: Vec<CreatedEmailSegment> = Vec::new();
         for (day, base_hms, start_ts, exchanges) in windows {
             let seg_key = allocate_fresh_segment_key(root, &day, &base_hms);
@@ -1568,7 +1591,7 @@ fn run_sync_locked(
             let mut header_obj = Map::new();
             header_obj.insert("source".into(), Value::String("email".into()));
             header_obj.insert("provider".into(), Value::String(account.provider.clone()));
-            header_obj.insert("run_id".into(), Value::String(run_id.clone()));
+            header_obj.insert("run_id".into(), Value::String(active_run_id.clone()));
             if let Some(ts) = first_sent_at {
                 header_obj.insert("first_sent_at".into(), Value::String(ts));
             }
@@ -1589,23 +1612,23 @@ fn run_sync_locked(
             let mut batch_parent_links = Vec::new();
             for ex in &exchanges {
                 let mut row = build_turn_row(ex, start_ts, &account.provider);
-                if prepare.is_some() {
-                    crate::attachment_sync::remember_inline(
-                        &mut row,
+                crate::attachment_sync::populate_initial_attachments(
+                    &mut row,
+                    &account.account,
+                    &ex.owner_hdr,
+                    bodies.get(&ex.decision.key).and_then(|b| b.html.as_deref()),
+                    current_choice.attachments != AttachmentScope::Names,
+                );
+                if let Some(pk) = ex.decision.parent.parent_key.as_deref()
+                    && let (Some(reply), Some(&ph)) = (row.get_mut("reply_to"), by_key.get(pk))
+                {
+                    crate::attachment_sync::populate_initial_attachments(
+                        reply,
                         &account.account,
-                        &ex.owner_hdr,
-                        bodies.get(&ex.decision.key).and_then(|b| b.html.as_deref()),
+                        ph,
+                        bodies.get(pk).and_then(|b| b.html.as_deref()),
+                        current_choice.attachments == AttachmentScope::Both,
                     );
-                    if let Some(pk) = ex.decision.parent.parent_key.as_deref()
-                        && let (Some(reply), Some(&ph)) = (row.get_mut("reply_to"), by_key.get(pk))
-                    {
-                        crate::attachment_sync::remember_inline(
-                            reply,
-                            &account.account,
-                            ph,
-                            bodies.get(pk).and_then(|b| b.html.as_deref()),
-                        );
-                    }
                 }
                 let row_str = row.to_string();
                 let digest = hex_sha256(row_str.as_bytes());
@@ -1613,7 +1636,7 @@ fn run_sync_locked(
                 jsonl.push('\n');
                 batch_landed.push(LandedRecord {
                     key: ex.decision.key.clone(),
-                    run_id: run_id.clone(),
+                    run_id: active_run_id.clone(),
                     day: day.clone(),
                     segment: seg_key.clone(),
                     segment_rel: seg_rel.clone(),
@@ -1654,11 +1677,11 @@ fn run_sync_locked(
             )
             .map_err(|e| EmailError::Storage(e.to_string()))?;
 
-            for rec in batch_landed {
+            for rec in &batch_landed {
                 landed_keys.insert(rec.key.clone());
-                landed.push(rec);
+                landed.push(rec.clone());
                 total_landed += 1;
-                run_record.messages += 1;
+                active_run.messages += 1;
             }
             for link in batch_parent_links {
                 if !parent_links
@@ -1668,56 +1691,86 @@ fn run_sync_locked(
                     parent_links.push(link);
                 }
             }
-            run_record.segments.push(seg_rel);
+            active_run.segments.push(seg_rel);
             batch_created_segments.push(CreatedEmailSegment {
                 day,
                 segment: seg_key,
                 file: transcript_path,
                 attachment_files: Vec::new(),
+                transcript_created: true,
             });
             total_segments += 1;
         }
 
         // Persist durable landed ledger + parent links + run record + progress
-        // after every batch, and immediately discard transient fetched bodies.
+        // after every batch.
+        let newly_landed_slice: Vec<LandedRecord> = landed[landed_before_batch..].to_vec();
+        let prefetched_html: HashMap<String, String> = bodies
+            .into_iter()
+            .filter_map(|(k, fb)| fb.html.map(|h| (k, h)))
+            .collect();
         store::write_landed(root, &landed)?;
         store::write_parent_links(root, &parent_links)?;
-        upsert_run_record(&mut runs, &run_record);
+        upsert_run_record(&mut runs, active_run);
         store::write_runs(root, &runs)?;
-        state.fetch_done = total_landed;
-        if total_landed > 0 {
-            state.last_added_at = Some(now.to_string());
+        {
+            let mut state = store::read_state(root)?;
+            state.fetch_done = total_landed;
+            if total_landed > 0 {
+                state.last_added_at = Some(now.to_string());
+            }
+            store::write_state(root, &state)?;
         }
-        store::write_state(root, &state)?;
         store::clear_transient_bodies(root);
+
+        // Fetch and land selected raw attachments for this batch BEFORE calling
+        // `on_batch`, so newly published exchanges arrive with `att_<id>.<ext>`
+        // already on disk and thinking runs once after Sense settles them.
         if !batch_created_segments.is_empty() {
+            if let Err(err) = crate::attachment_sync::land_new_segments(
+                root,
+                source,
+                &account.account,
+                &current_choice,
+                &decisions,
+                &newly_landed_slice,
+                &prefetched_html,
+                &mut batch_created_segments,
+            ) {
+                if err.attention_reason().is_none()
+                    && let Ok(mut state) = store::read_state(root)
+                {
+                    state.fetching_active = false;
+                    state.phase = "steady".to_owned();
+                    let _ = store::write_state(root, &state);
+                }
+                // Still publish the already-landed transcripts before returning error.
+                if let Some(publish_batch) = on_batch {
+                    publish_batch(&active_run_id, &batch_created_segments);
+                }
+                return Err(err);
+            }
             if let Some(publish_batch) = on_batch {
-                publish_batch(&run_id, &batch_created_segments);
+                publish_batch(&active_run_id, &batch_created_segments);
             }
             all_created_segments.extend(batch_created_segments);
         }
     }
 
-    state.fetching_active = false;
-    state.phase = "steady".to_owned();
-    state.last_checked_at = Some(now.to_string());
-    store::write_state(root, &state)?;
-
-    if let Some(prepare) = prepare {
-        crate::attachment_sync::enrich(
-            root,
-            source,
-            &account.account,
-            &choice,
-            &decisions,
-            &landed,
-            prepare,
-            opts.attachment_pdf_unavailable,
-            on_batch,
-        )?;
+    // Re-read state AFTER `enrich()` so `file_history_done` / `file_history_total`
+    // written during attachment landing are preserved.
+    let mut final_state = store::read_state(root)?;
+    final_state.fetching_active = false;
+    final_state.phase = "steady".to_owned();
+    final_state.last_checked_at = Some(now.to_string());
+    if total_landed == 0 {
+        final_state.fetch_done = 0;
+        final_state.fetch_total = 0;
     }
+    store::write_state(root, &final_state)?;
+
     Ok(SyncReport {
-        run_id: (total_landed > 0).then_some(run_id),
+        run_id: (total_landed > 0).then(|| run_id.unwrap_or_default()),
         scanned: scan.checked,
         landed_messages: total_landed,
         landed_segments: total_segments,
@@ -1787,7 +1840,9 @@ pub fn status_snapshot_with_activity(
         }
     } else if choice.is_none() {
         "awaiting_choice".to_owned()
-    } else if matches!(state.phase.as_str(), "fetching" | "scanning") && !worker_active {
+    } else if state.phase == "awaiting_choice"
+        || (matches!(state.phase.as_str(), "fetching" | "scanning") && !worker_active)
+    {
         "steady".to_owned()
     } else if !state.phase.is_empty() {
         state.phase.clone()
@@ -2325,26 +2380,7 @@ pub fn sync_live_email_with_publisher(
     scan_only: bool,
     on_batch: Option<BatchPublishHook<'_>>,
 ) -> Result<SyncReport> {
-    sync_live_email_with_attachments(root, scheduled, scan_only, on_batch, None, false)
-}
-
-pub fn sync_live_email_with_attachments(
-    root: &Path,
-    scheduled: bool,
-    scan_only: bool,
-    on_batch: Option<BatchPublishHook<'_>>,
-    prepare: Option<&AttachmentPreparer<'_>>,
-    attachment_pdf_unavailable: bool,
-) -> Result<SyncReport> {
-    sync_live_email_with_hooks(
-        root,
-        scheduled,
-        scan_only,
-        on_batch,
-        prepare,
-        attachment_pdf_unavailable,
-        None,
-    )
+    sync_live_email_with_hooks(root, scheduled, scan_only, on_batch, None)
 }
 
 pub fn sync_live_email_with_hooks(
@@ -2352,8 +2388,6 @@ pub fn sync_live_email_with_hooks(
     scheduled: bool,
     scan_only: bool,
     on_batch: Option<BatchPublishHook<'_>>,
-    prepare: Option<&AttachmentPreparer<'_>>,
-    attachment_pdf_unavailable: bool,
     on_delete: Option<DeletionReconcileHook<'_>>,
 ) -> Result<SyncReport> {
     let cfg = match live_start(
@@ -2409,12 +2443,8 @@ pub fn sync_live_email_with_hooks(
             &mut client,
             now,
             &zone,
-            SyncOptions {
-                attachment_pdf_unavailable,
-                ..Default::default()
-            },
+            SyncOptions::default(),
             on_batch,
-            prepare,
             on_delete,
         )
     };

@@ -56,7 +56,8 @@ fn read(root: &Path, day: &str, key: &str, id: &str, part: &str) -> Option<Respo
             let text = String::from_utf8(bytes).ok()?;
             Some(Json(json!({
                 "text":text, "kind":solstone_core_format::content::kinds::agent_indexed_permission(None, &rel)?.as_str(),
-                "preview":visual && has_regular("preview.jpg"), "original":has_regular("original.bin")
+                "preview":visual && has_regular("preview.jpg"),
+                "original":segment_items::original_path(&segment, id).is_some()
             })).into_response())
         }
         "preview" if visual => {
@@ -74,8 +75,14 @@ fn read(root: &Path, day: &str, key: &str, id: &str, part: &str) -> Option<Respo
             )
         }
         "original" => {
+            let orig = segment_items::original_path(&segment, id)?;
+            let orig_rel = orig
+                .strip_prefix(&segment)
+                .ok()?
+                .to_str()?
+                .replace('\\', "/");
             let bytes =
-                segment_items::read_file(root, &format!("{item}/original.bin"), 64 * 1024 * 1024)?;
+                segment_items::read_file(root, &format!("{origin}/{orig_rel}"), 64 * 1024 * 1024)?;
             Some(
                 (
                     [
@@ -122,5 +129,49 @@ mod tests {
         fs::write(seg.join("tombstone.json"), b"{}").unwrap();
         assert!(response("text").is_none());
         assert!(response("original").is_none());
+    }
+
+    #[tokio::test]
+    async fn owner_reads_raw_att_original_and_rejects_symlink() {
+        use axum::body::to_bytes;
+
+        let root = tempfile::tempdir().unwrap();
+        let id = "b".repeat(64);
+        let seg = root.path().join("chronicle/20261206/import.email/101600_0");
+        let item = seg.join("items").join(&id);
+        fs::create_dir_all(&item).unwrap();
+        fs::write(seg.join("conversation_transcript.jsonl"), "{}\n").unwrap();
+        fs::write(item.join("document_transcript.md"), "# doc\n\nhello\n").unwrap();
+        let raw_bytes = b"%PDF-1.7 raw original bytes";
+        fs::write(seg.join(format!("att_{id}.pdf")), raw_bytes).unwrap();
+
+        let text_resp = read(root.path(), "20261206", "101600_0", &id, "text").unwrap();
+        let text_body: serde_json::Value =
+            serde_json::from_slice(&to_bytes(text_resp.into_body(), 64 * 1024).await.unwrap())
+                .unwrap();
+        assert_eq!(text_body["original"], true);
+        assert_eq!(text_body["kind"], "documents");
+
+        let orig_resp = read(root.path(), "20261206", "101600_0", &id, "original").unwrap();
+        assert_eq!(
+            orig_resp.headers()[header::CONTENT_DISPOSITION],
+            "attachment"
+        );
+        let orig_body = to_bytes(orig_resp.into_body(), 64 * 1024).await.unwrap();
+        assert_eq!(orig_body.as_ref(), raw_bytes);
+
+        #[cfg(unix)]
+        {
+            fs::remove_file(seg.join(format!("att_{id}.pdf"))).unwrap();
+            let outside = root.path().join("outside.pdf");
+            fs::write(&outside, b"secret").unwrap();
+            std::os::unix::fs::symlink(&outside, seg.join(format!("att_{id}.pdf"))).unwrap();
+            let sym_text = read(root.path(), "20261206", "101600_0", &id, "text").unwrap();
+            let sym_json: serde_json::Value =
+                serde_json::from_slice(&to_bytes(sym_text.into_body(), 64 * 1024).await.unwrap())
+                    .unwrap();
+            assert_eq!(sym_json["original"], false);
+            assert!(read(root.path(), "20261206", "101600_0", &id, "original").is_none());
+        }
     }
 }

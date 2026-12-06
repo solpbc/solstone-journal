@@ -685,6 +685,7 @@ pub fn segment_file_permission(path: &str) -> AdmittedCategory {
         "transaction_transcript.md" => AdmittedCategory::Transactions,
         "event_transcript.md" => AdmittedCategory::Calendar,
         "image_transcript.md" => AdmittedCategory::Photos,
+        "screenshot_transcript.md" => AdmittedCategory::ScreenText,
         _ => indexed_permission(None, path, AdmittedCategory::Transcripts),
     }
 }

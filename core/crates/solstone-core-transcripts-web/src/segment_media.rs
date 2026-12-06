@@ -55,9 +55,20 @@ pub(crate) fn discover(
         .and_then(Path::file_name)
         .is_some_and(|name| name == solstone_core_segment::PHOTOS_SOURCE)
         && solstone_core_segment::photo_observation::library_photo_is_private(dir);
+    let is_email = dir
+        .parent()
+        .and_then(Path::file_name)
+        .is_some_and(|name| name == "import.email");
     for entry in entries.flatten() {
         let path = entry.path();
         if (private_still && !independent_recording(&path)) || !path.is_file() {
+            continue;
+        }
+        if is_email
+            && path.file_name().and_then(|n| n.to_str()).is_some_and(
+                solstone_core_format::content::segment_items::is_raw_attachment_name_ci,
+            )
+        {
             continue;
         }
         if let Some(modality) = modality(&path, unclaimed_images) {
@@ -313,5 +324,23 @@ mod tests {
             physical_segment_dir(root, day, named_stream, key),
             root.join(layout::segment_rel(day, named_stream, key))
         );
+    }
+
+    #[test]
+    fn discover_ignores_raw_email_attachments_case_insensitively() {
+        let tmp = tempfile::tempdir().unwrap();
+        let seg = tmp.path().join("chronicle/20261206/import.email/101600_0");
+        fs::create_dir_all(&seg).unwrap();
+        let id_lower = "12".repeat(32);
+        let id_upper = "34".repeat(32);
+        let lower = format!("att_{id_lower}.jpg");
+        let upper = format!("ATT_{id_upper}.JPG");
+        fs::write(seg.join(&lower), b"jpeg").unwrap();
+        fs::write(seg.join(&upper), b"jpeg").unwrap();
+        let unclaimed = BTreeSet::from([lower, upper]);
+        let media = discover(&seg, false, &unclaimed);
+        assert!(media.image_files.is_empty());
+        assert!(!media.has_raw_present.get("image").copied().unwrap_or(false));
+        assert_eq!(media.media_sizes.get("image").copied().unwrap_or(0), 0);
     }
 }

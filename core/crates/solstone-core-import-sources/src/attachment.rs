@@ -13,14 +13,18 @@ use solstone_core_format::attachment::{FileType, PrepareFailure as Failure, file
 pub use solstone_core_format::attachment::{
     PrepareFailure, PreparedAttachment, SharedAttachmentReader,
 };
+use solstone_core_generate::{
+    ClientError, GenerateResponse, ReasonCodeValue, RefusalReason, RefusedResponse,
+};
 use solstone_core_import::triage::{self, Kind};
 
 use crate::document::{
-    self, InstalledLocalPdfOcr, PdfCommand, PdfPageOcr, PdfRenderOptions, PdfWorker, WorkerFailure,
+    self, InstalledLocalPdfOcr, PdfCommand, PdfPageOcr, PdfPageOcrError, PdfRenderOptions,
+    PdfWorker, WorkerFailure,
 };
 use crate::image::{self as images, WireClient};
 
-const MAX_FILE_BYTES: usize = 32 * 1024 * 1024;
+pub const MAX_FILE_BYTES: usize = 32 * 1024 * 1024;
 const MAX_TEXT_BYTES: usize = solstone_core_format::folder::MAX_NOTE_BYTES;
 const MAX_SOURCE_PIXELS: u64 = 25_000_000;
 const MAX_OCR_PAGES: usize = 8;
@@ -32,8 +36,130 @@ const DESCRIPTION_EDGE: u32 = 512;
 const OCR_EDGE: u32 = 1920;
 
 type LocalOcr<'a> = dyn FnMut(&[u8]) -> Result<String, Failure> + 'a;
+type SenseLocalOcr<'a> = dyn FnMut(&[u8]) -> Result<String, SenseAttachmentFailure> + 'a;
 
 const PDF_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(30);
+
+/// Sense-facing failure polarity for attachment preparation.
+/// Leaves `solstone_core_format::attachment::PrepareFailure` untouched for existing callers.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum SenseAttachmentFailure {
+    /// Encrypted PDF or document; deterministic permanent refusal.
+    Encrypted,
+    /// Unsupported format or animated image; deterministic permanent refusal.
+    Unsupported,
+    /// File, decoded text, or pixel count exceeded hard limits; deterministic refusal.
+    OverBudget,
+    /// Definitive local parse/extraction/empty failure (never transient).
+    Unreadable,
+    /// Vision returned an empty completion string (deterministic in Sense; maps to
+    /// `PrepareFailure::DescriptionUnavailable` for legacy `prepare()` callers).
+    EmptyVision,
+    /// Host/engine/config blocking hold (`blocking: true` refusals excl. schema validation,
+    /// `unknown_member`, and `ClientError::Resolve`/`Decode`). Raw file stays intact.
+    Blocked { thinking_off: bool },
+    /// Required local tool (`solstone-core-pdf` or local OCR runtime) is not installed on
+    /// this host. Raw file stays intact.
+    ReaderUnavailable { pdf_worker_missing: bool },
+    /// Non-blocking per-image vision refusal (`SchemaValidationFailed`, content/safety block,
+    /// HTTP 400, incomplete/budgeted output). Subject to bounded exponential backoff.
+    VisionRefused,
+    /// Transient local worker/OCR crash or timeout, network error, or queue/transport timeout.
+    /// Raw file stays intact; never settles permanently.
+    Unavailable,
+}
+
+impl SenseAttachmentFailure {
+    /// Lossy projection onto the legacy 6-variant `PrepareFailure`.
+    pub fn to_prepare_failure(self) -> Failure {
+        match self {
+            Self::Encrypted => Failure::Encrypted,
+            Self::Unsupported => Failure::Unsupported,
+            Self::OverBudget => Failure::OverBudget,
+            Self::Unreadable => Failure::Unreadable,
+            Self::EmptyVision | Self::VisionRefused => Failure::DescriptionUnavailable,
+            Self::Blocked { .. } | Self::ReaderUnavailable { .. } | Self::Unavailable => {
+                Failure::Unavailable
+            }
+        }
+    }
+}
+
+/// Exhaustively classify a generate-wire refusal per `generate_contract.json`.
+pub fn classify_vision_refusal(refusal: &RefusedResponse) -> SenseAttachmentFailure {
+    if refusal.reason == RefusalReason::SchemaValidationFailed {
+        return SenseAttachmentFailure::VisionRefused;
+    }
+    let code = refusal.reason_code.as_ref().map(ReasonCodeValue::as_wire);
+    let thinking_off = refusal.reason == RefusalReason::NoEngineConfigured
+        || code == Some("thinking_engine_not_chosen");
+    if refusal.blocking || thinking_off {
+        return SenseAttachmentFailure::Blocked { thinking_off };
+    }
+    match code {
+        Some(
+            "provider_response_invalid"
+            | "provider_request_rejected"
+            | "no_output"
+            | "incomplete_json_length"
+            | "incomplete_text_length"
+            | "thinking_consumed_budget"
+            | "token_budget_exceeded"
+            | "context_budget_exceeded"
+            | "context_fitted_overflow"
+            | "context_preserved_overflow"
+            | "context_window_exceeded"
+            | "max_turns_exhausted",
+        ) => SenseAttachmentFailure::VisionRefused,
+        Some(
+            "local_artifact_proof_unavailable"
+            | "local_endpoint_contract_failed"
+            | "network_unreachable"
+            | "local_queue_timeout"
+            | "local_request_timeout"
+            | "local_capacity_exhausted"
+            | "wall_clock_exceeded"
+            | "brain_refresh_timeout"
+            | "confidential_channel_closed"
+            | "pipeline_unavailable"
+            | "unknown",
+        ) => SenseAttachmentFailure::Unavailable,
+        None => match refusal.reason {
+            RefusalReason::ProviderResponseInvalid
+            | RefusalReason::IncompleteJson
+            | RefusalReason::IncompleteText => SenseAttachmentFailure::VisionRefused,
+            _ => SenseAttachmentFailure::Unavailable,
+        },
+        Some(_) => SenseAttachmentFailure::Unavailable,
+    }
+}
+
+/// Classify a raw vision wire result into a parsed reading or `SenseAttachmentFailure`.
+pub fn classify_vision_response(
+    response: Result<GenerateResponse, ClientError>,
+) -> Result<(String, Option<String>), SenseAttachmentFailure> {
+    match response {
+        Ok(GenerateResponse::Generated(generated)) => {
+            let reading = images::parse_vision_text(&generated.text)
+                .ok_or(SenseAttachmentFailure::EmptyVision)?;
+            Ok((reading.description, reading.visible_text))
+        }
+        Ok(GenerateResponse::Refused(refusal)) => Err(classify_vision_refusal(&refusal)),
+        Ok(GenerateResponse::Cancelled) => Err(SenseAttachmentFailure::Unavailable),
+        Err(ClientError::Resolve(_) | ClientError::Decode(_)) => {
+            Err(SenseAttachmentFailure::Blocked {
+                thinking_off: false,
+            })
+        }
+        Err(
+            ClientError::Protocol(_)
+            | ClientError::Io { .. }
+            | ClientError::ProcessIo(_)
+            | ClientError::InvalidResponse(_)
+            | ClientError::UnexpectedChild(_),
+        ) => Err(SenseAttachmentFailure::Unavailable),
+    }
+}
 
 /// Capture the owning journal and the bounded PDF worker's actual availability.
 pub fn installed_reader(journal: std::path::PathBuf) -> SharedAttachmentReader {
@@ -45,6 +171,38 @@ pub fn installed_reader(journal: std::path::PathBuf) -> SharedAttachmentReader {
     }
 }
 
+/// Sense entry point using the host's installed PDF worker, local OCR, and vision wire client.
+pub fn prepare_sense_installed(
+    journal: &Path,
+    name: &str,
+    mime: &str,
+    bytes: &[u8],
+) -> Result<PreparedAttachment, SenseAttachmentFailure> {
+    let mut local = InstalledLocalPdfOcr::default();
+    let mut ocr = |png: &[u8]| {
+        local.recognize_png(png).map_err(|err| match err {
+            PdfPageOcrError::NotInstalled => SenseAttachmentFailure::ReaderUnavailable {
+                pdf_worker_missing: false,
+            },
+            _ => SenseAttachmentFailure::Unavailable,
+        })
+    };
+    prepare_sense(
+        name,
+        mime,
+        bytes,
+        &|| {
+            document::installed_pdf_worker(PDF_TIMEOUT).map_err(|_| {
+                SenseAttachmentFailure::ReaderUnavailable {
+                    pdf_worker_missing: true,
+                }
+            })
+        },
+        &images::JournalWireClient(journal),
+        &mut ocr,
+    )
+}
+
 /// Use the same installed readers from the user-initiated and scheduled syncs.
 /// A journal built without the local OCR runtime retains native PDF text.
 pub fn prepare_installed(
@@ -53,64 +211,55 @@ pub fn prepare_installed(
     mime: &str,
     bytes: &[u8],
 ) -> Result<PreparedAttachment, Failure> {
-    let mut local = InstalledLocalPdfOcr::default();
-    let mut ocr = |png: &[u8]| local.recognize_png(png).map_err(|_| Failure::Unavailable);
-    prepare(
-        name,
-        mime,
-        bytes,
-        &|| document::installed_pdf_worker(PDF_TIMEOUT).map_err(|_| Failure::Unavailable),
-        &images::JournalWireClient(journal),
-        &mut ocr,
-    )
+    prepare_sense_installed(journal, name, mime, bytes)
+        .map_err(SenseAttachmentFailure::to_prepare_failure)
 }
 
-/// Read one source occurrence. The supplied OCR callback is local. Only an
-/// admitted photograph reaches the configured journal image description client.
-pub fn prepare(
+/// Read one source occurrence with Sense failure polarity.
+pub fn prepare_sense(
     name: &str,
     mime: &str,
     bytes: &[u8],
-    pdf: &dyn Fn() -> Result<Box<dyn PdfWorker>, Failure>,
+    pdf: &dyn Fn() -> Result<Box<dyn PdfWorker>, SenseAttachmentFailure>,
     wire: &dyn WireClient,
-    ocr: &mut LocalOcr<'_>,
-) -> Result<PreparedAttachment, Failure> {
+    ocr: &mut SenseLocalOcr<'_>,
+) -> Result<PreparedAttachment, SenseAttachmentFailure> {
     if bytes.len() > MAX_FILE_BYTES {
-        return Err(Failure::OverBudget);
+        return Err(SenseAttachmentFailure::OverBudget);
     }
     if bytes.is_empty() {
-        return Err(Failure::Unreadable);
+        return Err(SenseAttachmentFailure::Unreadable);
     }
     if !solstone_core_import::work_continues() {
-        return Err(Failure::Unavailable);
+        return Err(SenseAttachmentFailure::Unavailable);
     }
-    match file_type(name, mime).ok_or(Failure::Unsupported)? {
+    match file_type(name, mime).ok_or(SenseAttachmentFailure::Unsupported)? {
         FileType::Pdf => {
             if !bytes.starts_with(b"%PDF-") {
-                return Err(Failure::Unreadable);
+                return Err(SenseAttachmentFailure::Unreadable);
             }
             prepare_pdf(bytes, pdf()?.as_ref(), ocr)
         }
         FileType::Document => prepare_document(name, mime, bytes),
         FileType::Text => {
             if bytes.len() > MAX_TEXT_BYTES {
-                return Err(Failure::OverBudget);
+                return Err(SenseAttachmentFailure::OverBudget);
             }
-            let text = triage::decode_text(bytes).ok_or(Failure::Unreadable)?;
+            let text = triage::decode_text(bytes).ok_or(SenseAttachmentFailure::Unreadable)?;
             if text.trim().is_empty() || text.chars().any(|c| c.is_control() && !c.is_whitespace())
             {
-                return Err(Failure::Unreadable);
+                return Err(SenseAttachmentFailure::Unreadable);
             }
             let verdict = triage::classify(bytes, name, Path::new(""), None, None);
             if verdict.reasons.contains(&"email_headers")
                 || verdict.reasons.contains(&"document_format")
             {
-                return Err(Failure::Unsupported);
+                return Err(SenseAttachmentFailure::Unsupported);
             }
             let kind = match verdict.kind {
                 Kind::Notes => "notes",
                 Kind::Documents => "documents",
-                _ => return Err(Failure::Unsupported),
+                _ => return Err(SenseAttachmentFailure::Unsupported),
             };
             Ok(PreparedAttachment {
                 kind,
@@ -133,7 +282,41 @@ pub fn prepare(
     }
 }
 
-fn prepare_document(name: &str, mime: &str, bytes: &[u8]) -> Result<PreparedAttachment, Failure> {
+/// Read one source occurrence. The supplied OCR callback is local. Only an
+/// admitted photograph reaches the configured journal image description client.
+pub fn prepare(
+    name: &str,
+    mime: &str,
+    bytes: &[u8],
+    pdf: &dyn Fn() -> Result<Box<dyn PdfWorker>, Failure>,
+    wire: &dyn WireClient,
+    ocr: &mut LocalOcr<'_>,
+) -> Result<PreparedAttachment, Failure> {
+    let from_legacy = |err: Failure| match err {
+        Failure::Encrypted => SenseAttachmentFailure::Encrypted,
+        Failure::DescriptionUnavailable => SenseAttachmentFailure::VisionRefused,
+        Failure::Unsupported => SenseAttachmentFailure::Unsupported,
+        Failure::Unreadable => SenseAttachmentFailure::Unreadable,
+        Failure::OverBudget => SenseAttachmentFailure::OverBudget,
+        Failure::Unavailable => SenseAttachmentFailure::Unavailable,
+    };
+    let mut sense_ocr = |png: &[u8]| ocr(png).map_err(from_legacy);
+    prepare_sense(
+        name,
+        mime,
+        bytes,
+        &|| pdf().map_err(from_legacy),
+        wire,
+        &mut sense_ocr,
+    )
+    .map_err(SenseAttachmentFailure::to_prepare_failure)
+}
+
+fn prepare_document(
+    name: &str,
+    mime: &str,
+    bytes: &[u8],
+) -> Result<PreparedAttachment, SenseAttachmentFailure> {
     use solstone_core_doc_extract::{DocumentFormat, ExtractError, ExtractLimits, ExtractOutcome};
 
     let mut limits = ExtractLimits::for_current_platform();
@@ -147,14 +330,14 @@ fn prepare_document(name: &str, mime: &str, bytes: &[u8]) -> Result<PreparedAtta
 
     let outcome = solstone_core_doc_extract::extract_bytes(bytes, hint, &limits).map_err(
         |err| match err {
-            ExtractError::LimitExceeded(_) => Failure::OverBudget,
-            ExtractError::Invalid(_) => Failure::Unreadable,
-            ExtractError::Internal(_) => Failure::Unavailable,
+            ExtractError::LimitExceeded(_) => SenseAttachmentFailure::OverBudget,
+            ExtractError::Invalid(_) => SenseAttachmentFailure::Unreadable,
+            ExtractError::Internal(_) => SenseAttachmentFailure::Unavailable,
         },
     )?;
 
     if !solstone_core_import::work_continues() {
-        return Err(Failure::Unavailable);
+        return Err(SenseAttachmentFailure::Unavailable);
     }
 
     match outcome {
@@ -166,7 +349,7 @@ fn prepare_document(name: &str, mime: &str, bytes: &[u8]) -> Result<PreparedAtta
             };
             let (text, byte_truncated) = truncate_utf8_bytes(&raw, MAX_TEXT_BYTES);
             if text.trim().is_empty() {
-                return Err(Failure::Unreadable);
+                return Err(SenseAttachmentFailure::Unreadable);
             }
             Ok(PreparedAttachment {
                 kind: "documents",
@@ -176,9 +359,9 @@ fn prepare_document(name: &str, mime: &str, bytes: &[u8]) -> Result<PreparedAtta
                 thoughts: 0,
             })
         }
-        ExtractOutcome::Encrypted => Err(Failure::Encrypted),
-        ExtractOutcome::Empty { .. } => Err(Failure::Unreadable),
-        ExtractOutcome::Unsupported => Err(Failure::Unsupported),
+        ExtractOutcome::Encrypted => Err(SenseAttachmentFailure::Encrypted),
+        ExtractOutcome::Empty { .. } => Err(SenseAttachmentFailure::Unreadable),
+        ExtractOutcome::Unsupported => Err(SenseAttachmentFailure::Unsupported),
     }
 }
 
@@ -238,17 +421,17 @@ fn prepare_image(
     bytes: &[u8],
     expected: ImageFormat,
     wire: &dyn WireClient,
-    ocr: &mut LocalOcr<'_>,
-) -> Result<PreparedAttachment, Failure> {
-    let format = image::guess_format(bytes).map_err(|_| Failure::Unreadable)?;
+    ocr: &mut SenseLocalOcr<'_>,
+) -> Result<PreparedAttachment, SenseAttachmentFailure> {
+    let format = image::guess_format(bytes).map_err(|_| SenseAttachmentFailure::Unreadable)?;
     if format != expected {
-        return Err(Failure::Unreadable);
+        return Err(SenseAttachmentFailure::Unreadable);
     }
-    let rejection = |_| Failure::Unreadable;
+    let rejection = |_| SenseAttachmentFailure::Unreadable;
     let reader = || ImageReader::with_format(Cursor::new(bytes), format);
     let (w, h) = reader().into_dimensions().map_err(rejection)?;
     if w == 0 || h == 0 || u64::from(w) * u64::from(h) > MAX_SOURCE_PIXELS {
-        return Err(Failure::OverBudget);
+        return Err(SenseAttachmentFailure::OverBudget);
     }
     let animated = match format {
         ImageFormat::Png => image::codecs::png::PngDecoder::new(Cursor::new(bytes))
@@ -262,14 +445,14 @@ fn prepare_image(
             let mut frames = gif.into_frames();
             frames
                 .next()
-                .ok_or(Failure::Unreadable)?
+                .ok_or(SenseAttachmentFailure::Unreadable)?
                 .map_err(rejection)?;
             frames.next().transpose().map_err(rejection)?.is_some()
         }
         _ => false,
     };
     if animated {
-        return Err(Failure::Unsupported);
+        return Err(SenseAttachmentFailure::Unsupported);
     }
     let mut decoder = reader().into_decoder().map_err(rejection)?;
     let orientation = decoder
@@ -287,16 +470,11 @@ fn prepare_image(
         (ocr(&pixel_copy(&pixels, OCR_EDGE, ImageFormat::Png)?)?, 0)
     } else {
         let jpeg = pixel_copy(&pixels, DESCRIPTION_EDGE, ImageFormat::Jpeg)?;
-        let (outcome, completion) = images::read_vision_pixels(&jpeg, wire);
-        let reading = outcome.reading().ok_or(if completion {
-            Failure::DescriptionUnavailable
-        } else {
-            Failure::Unavailable
-        })?;
-        let mut text = reading.description.clone();
-        if let Some(visible) = &reading.visible_text {
+        let (mut text, visible_text) =
+            classify_vision_response(images::execute_vision_pixels(&jpeg, wire))?;
+        if let Some(visible) = visible_text {
             text.push_str("\n\n");
-            text.push_str(visible);
+            text.push_str(&visible);
         }
         (text, 1)
     };
@@ -309,22 +487,26 @@ fn prepare_image(
     })
 }
 
-fn pixel_copy(image: &DynamicImage, max: u32, format: ImageFormat) -> Result<Vec<u8>, Failure> {
+fn pixel_copy(
+    image: &DynamicImage,
+    max: u32,
+    format: ImageFormat,
+) -> Result<Vec<u8>, SenseAttachmentFailure> {
     let smaller = image
         .thumbnail(image.width().min(max), image.height().min(max))
         .into_rgb8();
     let mut buffer = Cursor::new(Vec::new());
     DynamicImage::ImageRgb8(smaller)
         .write_to(&mut buffer, format)
-        .map_err(|_| Failure::Unreadable)?;
+        .map_err(|_| SenseAttachmentFailure::Unreadable)?;
     Ok(buffer.into_inner())
 }
 
 fn prepare_pdf(
     bytes: &[u8],
     worker: &dyn PdfWorker,
-    ocr: &mut LocalOcr<'_>,
-) -> Result<PreparedAttachment, Failure> {
+    ocr: &mut SenseLocalOcr<'_>,
+) -> Result<PreparedAttachment, SenseAttachmentFailure> {
     let mut builder = tempfile::Builder::new();
     builder.prefix("solstone-attachment-");
     #[cfg(unix)]
@@ -332,15 +514,21 @@ fn prepare_pdf(
         use std::os::unix::fs::PermissionsExt;
         builder.permissions(std::fs::Permissions::from_mode(0o700));
     }
-    let dir = builder.tempdir().map_err(|_| Failure::Unavailable)?;
+    let dir = builder
+        .tempdir()
+        .map_err(|_| SenseAttachmentFailure::Unavailable)?;
     #[cfg(windows)]
     let dir = std::sync::Arc::new(dir);
     let file = dir.path().join("input.pdf");
     // Only the private staging directory supplies paths to the worker.
-    let mut staged =
-        tempfile::NamedTempFile::new_in(dir.path()).map_err(|_| Failure::Unavailable)?;
-    staged.write_all(bytes).map_err(|_| Failure::Unavailable)?;
-    staged.persist(&file).map_err(|_| Failure::Unavailable)?;
+    let mut staged = tempfile::NamedTempFile::new_in(dir.path())
+        .map_err(|_| SenseAttachmentFailure::Unavailable)?;
+    staged
+        .write_all(bytes)
+        .map_err(|_| SenseAttachmentFailure::Unavailable)?;
+    staged
+        .persist(&file)
+        .map_err(|_| SenseAttachmentFailure::Unavailable)?;
     let extract = |render| {
         let request = document::worker_request(PdfCommand::Extract, &file, None, render);
         // A killed Windows Job can still be retiring after its timeout.
@@ -356,17 +544,17 @@ fn prepare_pdf(
     let native = extract(None).map_err(|err| match err {
         WorkerFailure::Process {
             exit_code: Some(3), ..
-        } => Failure::Encrypted,
+        } => SenseAttachmentFailure::Encrypted,
         WorkerFailure::Process {
             exit_code: Some(4), ..
-        } => Failure::Unreadable,
-        _ => Failure::Unavailable,
+        } => SenseAttachmentFailure::Unreadable,
+        _ => SenseAttachmentFailure::Unavailable,
     })?;
     if native.encrypted {
-        return Err(Failure::Encrypted);
+        return Err(SenseAttachmentFailure::Encrypted);
     }
     if native.page_count == 0 {
-        return Err(Failure::Unreadable);
+        return Err(SenseAttachmentFailure::Unreadable);
     }
     let sparse: BTreeSet<_> = native
         .pages
@@ -381,36 +569,59 @@ fn prepare_pdf(
         .take(MAX_OCR_PAGES)
         .map(|p| p.index)
         .collect();
-    let rendered = !sparse.is_empty()
-        && extract(Some(PdfRenderOptions {
+    let mut saw_transient_err = false;
+    let mut saw_ocr_not_installed = false;
+    let rendered = if sparse.is_empty() {
+        false
+    } else {
+        match extract(Some(PdfRenderOptions {
             pages: sparse.clone(),
             render_dir: dir.path().to_owned(),
             dpi: OCR_DPI,
-        }))
-        .is_ok();
+        })) {
+            Ok(_) => true,
+            // Exit 4 on rasterization is deterministic: keep native text from other
+            // pages with `partial = true`, and settle `Unreadable` if no text exists.
+            Err(WorkerFailure::Process {
+                exit_code: Some(4), ..
+            }) => false,
+            Err(_) => {
+                saw_transient_err = true;
+                false
+            }
+        }
+    };
     let mut partial = native.pages.len() != native.page_count;
     let mut contents = String::new();
     for page in &native.pages {
         if !solstone_core_import::work_continues() {
-            return Err(Failure::Unavailable);
+            return Err(SenseAttachmentFailure::Unavailable);
         }
         let text = if let Some(text) = page.text.as_deref().filter(|s| !s.trim().is_empty()) {
             Some(text.trim_end().to_string())
         } else if rendered && sparse.contains(&page.index) {
-            let mut read = || -> Option<String> {
-                let mut png = Vec::new();
-                let file =
-                    std::fs::File::open(dir.path().join(format!("page-{:04}.png", page.index)))
-                        .ok()?;
-                file.take(MAX_RASTER_BYTES as u64 + 1)
-                    .read_to_end(&mut png)
-                    .ok()?;
-                if png.len() > MAX_RASTER_BYTES {
-                    return None;
+            let png_path = dir.path().join(format!("page-{:04}.png", page.index));
+            let mut png = Vec::new();
+            let read_ok = std::fs::File::open(&png_path)
+                .and_then(|file| file.take(MAX_RASTER_BYTES as u64 + 1).read_to_end(&mut png))
+                .is_ok();
+            if !read_ok || png.len() > MAX_RASTER_BYTES {
+                // Missing or > MAX_RASTER_BYTES raster is deterministic for this page.
+                None
+            } else {
+                match ocr(&png) {
+                    Ok(text) => Some(text),
+                    Err(SenseAttachmentFailure::ReaderUnavailable { .. }) => {
+                        saw_ocr_not_installed = true;
+                        None
+                    }
+                    Err(SenseAttachmentFailure::Unavailable) => {
+                        saw_transient_err = true;
+                        None
+                    }
+                    Err(_) => None,
                 }
-                ocr(&png).ok()
-            };
-            read()
+            }
         } else {
             None
         };
@@ -427,10 +638,14 @@ fn prepare_pdf(
         }
     }
     if contents.is_empty() {
-        return Err(if partial {
-            Failure::Unavailable
+        return Err(if saw_transient_err {
+            SenseAttachmentFailure::Unavailable
+        } else if saw_ocr_not_installed {
+            SenseAttachmentFailure::ReaderUnavailable {
+                pdf_worker_missing: false,
+            }
         } else {
-            Failure::Unreadable
+            SenseAttachmentFailure::Unreadable
         });
     }
     Ok(PreparedAttachment {
@@ -990,5 +1205,431 @@ mod tests {
         let (full, not_cut) = truncate_utf8_bytes("héllo  ", 64);
         assert!(!not_cut);
         assert_eq!(full, "héllo");
+    }
+
+    #[test]
+    fn exhaustive_generate_contract_reason_codes_and_client_errors_classify_cleanly() {
+        let contract: serde_json::Value =
+            serde_json::from_str(include_str!("../../../fixtures/generate_contract.json"))
+                .expect("parse generate_contract.json");
+
+        let vision_refused_codes: std::collections::BTreeSet<&str> = [
+            "provider_response_invalid",
+            "provider_request_rejected",
+            "no_output",
+            "incomplete_json_length",
+            "incomplete_text_length",
+            "thinking_consumed_budget",
+            "token_budget_exceeded",
+            "context_budget_exceeded",
+            "context_fitted_overflow",
+            "context_preserved_overflow",
+            "context_window_exceeded",
+            "max_turns_exhausted",
+        ]
+        .into_iter()
+        .collect();
+
+        let codes = contract["reason_codes"].as_array().unwrap();
+        assert!(!codes.is_empty());
+        let mut seen = std::collections::BTreeSet::new();
+        for entry in codes {
+            let code = entry["code"].as_str().unwrap();
+            let blocking = entry["blocking"].as_bool().unwrap();
+            let retryable = entry["retryable"].as_bool().unwrap();
+            seen.insert(code.to_owned());
+            let payload = serde_json::json!({
+                "schema": "solstone-generate-response-v2",
+                "id": "contract-check",
+                "outcome": "refused",
+                "reason": "provider_error",
+                "reason_code": code,
+                "retryable": retryable,
+                "blocking": blocking,
+                "reset_at_ms": null,
+                "provider": "fixture",
+                "detail": "fixture detail"
+            });
+            let resp =
+                solstone_core_generate::decode_one_shot_response(&payload.to_string()).unwrap();
+            let got = classify_vision_response(Ok(resp)).unwrap_err();
+            if blocking || code == "thinking_engine_not_chosen" {
+                assert_eq!(
+                    got,
+                    SenseAttachmentFailure::Blocked {
+                        thinking_off: code == "thinking_engine_not_chosen",
+                    },
+                    "blocking code {code}"
+                );
+            } else if vision_refused_codes.contains(code) {
+                assert_eq!(
+                    got,
+                    SenseAttachmentFailure::VisionRefused,
+                    "vision-refused code {code}"
+                );
+            } else {
+                assert_eq!(
+                    got,
+                    SenseAttachmentFailure::Unavailable,
+                    "transient non-blocking code {code}"
+                );
+            }
+        }
+        for required in &vision_refused_codes {
+            assert!(seen.contains(*required), "missing contract code {required}");
+        }
+
+        // Conformance vector: refused-schema-validation-failed (blocking: true, reason_code: null) -> VisionRefused.
+        let vectors = contract["conformance_vectors"].as_array().unwrap();
+        let schema_vec = vectors
+            .iter()
+            .find(|v| v["id"] == "refused-schema-validation-failed")
+            .expect("schema validation vector");
+        let schema_resp =
+            solstone_core_generate::decode_one_shot_response(&schema_vec["response"].to_string())
+                .unwrap();
+        assert_eq!(
+            classify_vision_response(Ok(schema_resp)).unwrap_err(),
+            SenseAttachmentFailure::VisionRefused
+        );
+
+        // Unknown future reason_code with unknown_member blocking: true -> Blocked.
+        let unknown_member = &contract["unknown_member"];
+        let unk_payload = serde_json::json!({
+            "schema": "solstone-generate-response-v2",
+            "id": "unk",
+            "outcome": "refused",
+            "reason": unknown_member["refusal_reason"],
+            "reason_code": "future_unseen_code_xyz",
+            "retryable": unknown_member["retryable"],
+            "blocking": unknown_member["blocking"],
+            "reset_at_ms": null,
+            "provider": null,
+            "detail": "fixture detail"
+        });
+        let unk_resp =
+            solstone_core_generate::decode_one_shot_response(&unk_payload.to_string()).unwrap();
+        assert_eq!(
+            classify_vision_response(Ok(unk_resp)).unwrap_err(),
+            SenseAttachmentFailure::Blocked {
+                thinking_off: false
+            }
+        );
+
+        // None reason_code default arm -> Unavailable unless reason is ProviderResponseInvalid/Incomplete*.
+        let none_payload = serde_json::json!({
+            "schema": "solstone-generate-response-v2",
+            "id": "none",
+            "outcome": "refused",
+            "reason": "timeout",
+            "reason_code": null,
+            "retryable": true,
+            "blocking": false,
+            "reset_at_ms": null,
+            "provider": null,
+            "detail": "fixture detail"
+        });
+        let none_resp =
+            solstone_core_generate::decode_one_shot_response(&none_payload.to_string()).unwrap();
+        assert_eq!(
+            classify_vision_response(Ok(none_resp)).unwrap_err(),
+            SenseAttachmentFailure::Unavailable
+        );
+
+        // Cancelled & ClientError polarity.
+        assert_eq!(
+            classify_vision_response(Ok(GenerateResponse::Cancelled)).unwrap_err(),
+            SenseAttachmentFailure::Unavailable
+        );
+        assert_eq!(
+            classify_vision_response(Err(ClientError::Resolve("missing binary".into())))
+                .unwrap_err(),
+            SenseAttachmentFailure::Blocked {
+                thinking_off: false
+            }
+        );
+        assert_eq!(
+            classify_vision_response(Err(ClientError::Decode("bad json".into()))).unwrap_err(),
+            SenseAttachmentFailure::Blocked {
+                thinking_off: false
+            }
+        );
+        assert_eq!(
+            classify_vision_response(Err(ClientError::Io {
+                primary: "eof".into(),
+                cleanup: None,
+            }))
+            .unwrap_err(),
+            SenseAttachmentFailure::Unavailable
+        );
+
+        // Empty generated vision text -> EmptyVision.
+        let img = DynamicImage::new_rgb8(800, 600);
+        let mut buf = Cursor::new(Vec::new());
+        img.write_to(&mut buf, ImageFormat::Jpeg).unwrap();
+        let mut noop_ocr = |_: &[u8]| Ok(String::new());
+        assert_eq!(
+            prepare_sense(
+                "photo.jpg",
+                "image/jpeg",
+                buf.get_ref(),
+                &|| Err(SenseAttachmentFailure::Unavailable),
+                &TestVision(""),
+                &mut noop_ocr,
+            )
+            .unwrap_err(),
+            SenseAttachmentFailure::EmptyVision
+        );
+    }
+
+    #[test]
+    fn sense_pdf_deterministic_refusals_mixed_render_exit4_and_transient_polarity() {
+        struct FnPdf<F>(F);
+        impl<F> PdfWorker for FnPdf<F>
+        where
+            F: Fn(&PdfWorkerRequest) -> Result<PdfPayload, WorkerFailure> + Send + Sync,
+        {
+            fn execute(&self, request: &PdfWorkerRequest) -> Result<PdfPayload, WorkerFailure> {
+                (self.0)(request)
+            }
+        }
+        let run = |f: fn(&PdfWorkerRequest) -> Result<PdfPayload, WorkerFailure>,
+                   ocr: &mut SenseLocalOcr<'_>| {
+            prepare_sense(
+                "doc.pdf",
+                "application/pdf",
+                b"%PDF-1.7",
+                &move || Ok(Box::new(FnPdf(f))),
+                &NullWireClient,
+                ocr,
+            )
+        };
+        let mut empty_ocr = |_: &[u8]| Ok(String::new());
+
+        // Bad %PDF- header -> Unreadable without calling worker.
+        assert_eq!(
+            prepare_sense(
+                "doc.pdf",
+                "application/pdf",
+                b"not a pdf",
+                &|| panic!("worker must not run on bad header"),
+                &NullWireClient,
+                &mut empty_ocr,
+            )
+            .unwrap_err(),
+            SenseAttachmentFailure::Unreadable
+        );
+
+        // Encrypted (exit 3) and corrupt native (exit 4) and 0 pages.
+        assert_eq!(
+            run(
+                |_| Err(WorkerFailure::Process {
+                    exit_code: Some(3),
+                    error: "encrypted".into(),
+                    detail: None,
+                }),
+                &mut empty_ocr
+            )
+            .unwrap_err(),
+            SenseAttachmentFailure::Encrypted
+        );
+        assert_eq!(
+            run(
+                |_| Err(WorkerFailure::Process {
+                    exit_code: Some(4),
+                    error: "corrupt".into(),
+                    detail: None,
+                }),
+                &mut empty_ocr
+            )
+            .unwrap_err(),
+            SenseAttachmentFailure::Unreadable
+        );
+        assert_eq!(
+            run(
+                |_| Ok(PdfPayload {
+                    page_count: 0,
+                    pages: vec![],
+                    ..Default::default()
+                }),
+                &mut empty_ocr
+            )
+            .unwrap_err(),
+            SenseAttachmentFailure::Unreadable
+        );
+
+        // 9 image-only scanned pages empty on 1..=8 -> deterministic Unreadable.
+        assert_eq!(
+            run(
+                |req| {
+                    if let Some(render) = &req.render {
+                        for p in &render.pages {
+                            std::fs::write(
+                                render.render_dir.join(format!("page-{p:04}.png")),
+                                b"png",
+                            )
+                            .unwrap();
+                        }
+                    }
+                    let pages = (1..=9)
+                        .map(|index| PdfPage {
+                            index,
+                            width_pt: 600.,
+                            height_pt: 800.,
+                            ..Default::default()
+                        })
+                        .collect();
+                    Ok(PdfPayload {
+                        page_count: 9,
+                        pages,
+                        ..Default::default()
+                    })
+                },
+                &mut empty_ocr
+            )
+            .unwrap_err(),
+            SenseAttachmentFailure::Unreadable
+        );
+
+        // Scanned page exceeding MAX_OCR_PIXELS -> deterministic Unreadable.
+        assert_eq!(
+            run(
+                |_| Ok(PdfPayload {
+                    page_count: 1,
+                    pages: vec![PdfPage {
+                        index: 1,
+                        width_pt: 5000.,
+                        height_pt: 5000.,
+                        ..Default::default()
+                    }],
+                    ..Default::default()
+                }),
+                &mut empty_ocr
+            )
+            .unwrap_err(),
+            SenseAttachmentFailure::Unreadable
+        );
+
+        // Image-only render-pass exit 4 -> deterministic Unreadable.
+        assert_eq!(
+            run(
+                |req| {
+                    if req.render.is_some() {
+                        return Err(WorkerFailure::Process {
+                            exit_code: Some(4),
+                            error: "bad stream".into(),
+                            detail: None,
+                        });
+                    }
+                    Ok(PdfPayload {
+                        page_count: 1,
+                        pages: vec![PdfPage {
+                            index: 1,
+                            width_pt: 600.,
+                            height_pt: 800.,
+                            ..Default::default()
+                        }],
+                        ..Default::default()
+                    })
+                },
+                &mut empty_ocr
+            )
+            .unwrap_err(),
+            SenseAttachmentFailure::Unreadable
+        );
+
+        // Mixed PDF: native text on page 1 + render exit 4 on page 2 -> Ok keeping text, partial: true.
+        let mixed = run(
+            |req| {
+                if req.render.is_some() {
+                    return Err(WorkerFailure::Process {
+                        exit_code: Some(4),
+                        error: "bad raster page".into(),
+                        detail: None,
+                    });
+                }
+                Ok(PdfPayload {
+                    page_count: 2,
+                    pages: vec![
+                        PdfPage {
+                            index: 1,
+                            chars: 18,
+                            text: Some("Native invoice text".into()),
+                            ..Default::default()
+                        },
+                        PdfPage {
+                            index: 2,
+                            width_pt: 600.,
+                            height_pt: 800.,
+                            ..Default::default()
+                        },
+                    ],
+                    ..Default::default()
+                })
+            },
+            &mut empty_ocr,
+        )
+        .unwrap();
+        assert!(mixed.text.contains("Native invoice text"));
+        assert!(mixed.partial);
+
+        // Empty image-only PDF with OCR NotInstalled -> ReaderUnavailable; transient OCR -> Unavailable.
+        let scan_worker = |req: &PdfWorkerRequest| {
+            if let Some(render) = &req.render {
+                std::fs::write(render.render_dir.join("page-0001.png"), b"png").unwrap();
+            }
+            Ok(PdfPayload {
+                page_count: 1,
+                pages: vec![PdfPage {
+                    index: 1,
+                    width_pt: 600.,
+                    height_pt: 800.,
+                    ..Default::default()
+                }],
+                ..Default::default()
+            })
+        };
+        let mut missing_ocr = |_: &[u8]| {
+            Err(SenseAttachmentFailure::ReaderUnavailable {
+                pdf_worker_missing: false,
+            })
+        };
+        assert_eq!(
+            run(scan_worker, &mut missing_ocr).unwrap_err(),
+            SenseAttachmentFailure::ReaderUnavailable {
+                pdf_worker_missing: false
+            }
+        );
+        let mut busy_ocr = |_: &[u8]| Err(SenseAttachmentFailure::Unavailable);
+        assert_eq!(
+            run(scan_worker, &mut busy_ocr).unwrap_err(),
+            SenseAttachmentFailure::Unavailable
+        );
+
+        // Image-only raster > MAX_RASTER_BYTES -> deterministic Unreadable.
+        assert_eq!(
+            run(
+                |req| {
+                    if let Some(render) = &req.render {
+                        let p = render.render_dir.join("page-0001.png");
+                        let f = std::fs::File::create(&p).unwrap();
+                        f.set_len((MAX_RASTER_BYTES + 1) as u64).unwrap();
+                    }
+                    Ok(PdfPayload {
+                        page_count: 1,
+                        pages: vec![PdfPage {
+                            index: 1,
+                            width_pt: 600.,
+                            height_pt: 800.,
+                            ..Default::default()
+                        }],
+                        ..Default::default()
+                    })
+                },
+                &mut empty_ocr
+            )
+            .unwrap_err(),
+            SenseAttachmentFailure::Unreadable
+        );
     }
 }

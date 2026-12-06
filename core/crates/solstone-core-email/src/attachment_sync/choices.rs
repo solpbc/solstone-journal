@@ -1,23 +1,25 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Owner choice, metadata-only estimates and explicit per-file requests.
-use super::{live, open_db, parse_rows, segment_dir, storage};
+//! Owner choice, metadata-only file counts, and explicit per-file requests.
+use std::collections::HashSet;
+use std::fs;
+use std::path::Path;
+
+use rusqlite::{Connection, OptionalExtension, TransactionBehavior, params};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
+use solstone_core_format::content::segment_items::{self, valid_id};
+
+use super::{SQLITE_BUSY_TIMEOUT, live, open_db, parse_rows, segment_dir, storage};
 use crate::attachment_parts::{
     AUTO_ENCODED_LIMIT, AttachmentKind, CandidateDisposition, HARD_LIMIT, candidates,
 };
 use crate::cache::HeaderCache;
-use crate::choice::{AttachmentScope, Choice};
+use crate::choice::Choice;
 use crate::error::{EmailError, Result};
 use crate::select::Decision;
 use crate::store;
-use rusqlite::{Connection, OptionalExtension, params};
-use serde::{Deserialize, Serialize};
-use serde_json::Value;
-use solstone_core_format::content::segment_items::valid_id;
-use std::collections::HashSet;
-use std::fs;
-use std::path::Path;
 
 #[derive(Default, Serialize)]
 pub struct CandidateCounts {
@@ -39,28 +41,11 @@ pub struct FilePreview {
     pub answered: CandidateCounts,
     pub automatic_limit: usize,
     pub hard_limit: usize,
-    pub pdf_reader_available: bool,
 }
 
 /// A repeated reference to the same answered message counts once on its side.
-pub fn preview(
-    root: &Path,
-    choice: &Choice,
-    decisions: &[Decision],
-    pdf_reader_available: bool,
-) -> Result<FilePreview> {
-    preview_counts(root, choice, decisions, pdf_reader_available, |_, _| {})
-}
-
-fn preview_counts(
-    root: &Path,
-    choice: &Choice,
-    decisions: &[Decision],
-    pdf_reader_available: bool,
-    mut remaining_image: impl FnMut(bool, String),
-) -> Result<FilePreview> {
+pub fn preview(root: &Path, choice: &Choice, decisions: &[Decision]) -> Result<FilePreview> {
     let mut out = FilePreview {
-        pdf_reader_available,
         automatic_limit: AUTO_ENCODED_LIMIT,
         hard_limit: HARD_LIMIT,
         ..Default::default()
@@ -96,10 +81,7 @@ fn preview_counts(
         .as_ref()
         .map(|db| db.prepare("SELECT EXISTS(SELECT 1 FROM items WHERE id=?1)"))
         .transpose()?;
-    for (keys, counts, sent_by_owner) in [
-        (sent, &mut out.sent, true),
-        (answered, &mut out.answered, false),
-    ] {
+    for (keys, counts) in [(sent, &mut out.sent), (answered, &mut out.answered)] {
         for key in keys {
             let Some(h) = cache.get(key)? else {
                 continue;
@@ -132,9 +114,8 @@ fn preview_counts(
                     if !processed && c.part.size <= AUTO_ENCODED_LIMIT as u64 {
                         if image {
                             counts.remaining_images += 1;
-                            remaining_image(sent_by_owner, id);
                         }
-                        counts.remaining_files += usize::from(!pdf || pdf_reader_available);
+                        counts.remaining_files += 1;
                     }
                 }
             }
@@ -143,43 +124,10 @@ fn preview_counts(
     Ok(out)
 }
 
-#[derive(Default, Debug, Clone, Serialize, Deserialize)]
+#[derive(Default, Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct FileProgress {
-    pub estimated_thoughts: i64,
-    pub actual_thoughts: i64,
     pub exchanges_done: i64,
     pub exchanges_total: i64,
-}
-
-pub(crate) fn record_estimate(
-    root: &Path,
-    account: &str,
-    choice: &Choice,
-    decisions: &[Decision],
-) -> Result<()> {
-    let mut forecast = HashSet::new();
-    preview_counts(root, choice, decisions, true, |sent, id| {
-        if choice.attachments == AttachmentScope::Both
-            || (sent && choice.attachments == AttachmentScope::Sent)
-        {
-            forecast.insert(id);
-        }
-    })?;
-    let mut db = open_db(root)?;
-    let tx = db.transaction()?;
-    tx.execute("DELETE FROM forecast_images WHERE account=?1", [account])?;
-    tx.execute(
-        "INSERT OR REPLACE INTO reports(account,estimated) VALUES (?1,?2)",
-        params![account, forecast.len() as i64],
-    )?;
-    for id in forecast {
-        tx.execute(
-            "INSERT INTO forecast_images VALUES (?1,?2)",
-            params![account, id],
-        )?;
-    }
-    tx.commit()?;
-    Ok(())
 }
 
 fn read_db(root: &Path) -> Result<Option<Connection>> {
@@ -187,10 +135,9 @@ fn read_db(root: &Path) -> Result<Option<Connection>> {
     if !path.is_file() {
         return Ok(None);
     }
-    Ok(Some(Connection::open_with_flags(
-        path,
-        rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY,
-    )?))
+    let db = Connection::open_with_flags(path, rusqlite::OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+    db.busy_timeout(SQLITE_BUSY_TIMEOUT)?;
+    Ok(Some(db))
 }
 
 pub(crate) fn progress(root: &Path, account: &str) -> Result<Option<FileProgress>> {
@@ -199,25 +146,25 @@ pub(crate) fn progress(root: &Path, account: &str) -> Result<Option<FileProgress
     };
     Ok(db
         .query_row(
-            "SELECT estimated,actual,done,total FROM reports WHERE account=?1",
+            "SELECT done, total FROM reports WHERE account=?1",
             [account],
             |r| {
                 Ok(FileProgress {
-                    estimated_thoughts: r.get(0)?,
-                    actual_thoughts: r.get(1)?,
-                    exchanges_done: r.get(2)?,
-                    exchanges_total: r.get(3)?,
+                    exchanges_done: r.get(0)?,
+                    exchanges_total: r.get(1)?,
                 })
             },
         )
         .optional()?)
 }
 
+/// Queue an explicit manual pick or retry for `id` without acquiring `sync.lock`.
+/// Serializes against concurrent sync bookkeeping through SQLite `busy_timeout` +
+/// `BEGIN IMMEDIATE`.
 pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
     if !valid_id(id) {
         return Err(EmailError::InvalidInput("invalid file".into()));
     }
-    let _guard = store::hold_sync_lock(root)?;
     let account = store::read_credentials(root)?
         .ok_or(EmailError::NotConnected)?
         .account;
@@ -237,6 +184,7 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
     {
         return Err(EmailError::NotConnected);
     }
+    let phase1_index = segment_items::read_phase1_index(&dir);
     let (owner_key, answered) = rows
         .iter()
         .skip(1)
@@ -246,22 +194,31 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
                 (false, row.get("attachments")),
                 (true, row.pointer("/reply_to/attachments")),
             ] {
-                if attachments.and_then(Value::as_array).is_some_and(|files| {
-                    files.iter().any(|a| {
-                        a["attachment_id"] == id
-                            && matches!(
-                                a["state"].as_str(),
-                                Some(
-                                    "ambiguous"
-                                        | "names_only"
-                                        | "too_large"
-                                        | "failed"
-                                        | "unavailable"
-                                )
-                            )
-                    })
-                }) {
-                    return Some((key, is_parent));
+                let Some(files) = attachments.and_then(Value::as_array) else {
+                    continue;
+                };
+                for (raw_idx, a) in files.iter().enumerate() {
+                    let fallback = phase1_index
+                        .get(&segment_items::phase1_index_key(key, is_parent, raw_idx))
+                        .map(String::as_str);
+                    if segment_items::attachment_id_from_row(a, fallback) != Some(id) {
+                        continue;
+                    }
+                    let derived =
+                        segment_items::derive_attachment_state(root, day, seg, a, fallback);
+                    if matches!(
+                        derived.get("state").and_then(Value::as_str),
+                        Some(
+                            "ambiguous"
+                                | "names_only"
+                                | "too_large"
+                                | "failed"
+                                | "unavailable"
+                                | "reader_unavailable"
+                        )
+                    ) {
+                        return Some((key, is_parent));
+                    }
                 }
             }
             None
@@ -288,7 +245,7 @@ pub fn queue_item(root: &Path, day: &str, seg: &str, id: &str) -> Result<()> {
         owner_key
     };
     let mut db = open_db(root)?;
-    let tx = db.transaction()?;
+    let tx = db.transaction_with_behavior(TransactionBehavior::Immediate)?;
     tx.execute(
         "INSERT OR REPLACE INTO requests VALUES (?1,?2)",
         params![id, source_key],

@@ -19,47 +19,87 @@ use solstone_core_segment::{ImportSource, Kind, StreamHints};
 
 use crate::cli_argv::{failure, success};
 
+/// Emit `observe.observing` notices for landed or relocated raw `att_<64hex>.<ext>` files.
+fn notify_raw_attachments(root: &Path, day: &str, segment: &str, paths: &[PathBuf]) {
+    let mut files: Vec<String> = paths
+        .iter()
+        .filter_map(|p| p.file_name().and_then(|n| n.to_str()))
+        .filter(|n| {
+            solstone_core_format::content::segment_items::parse_raw_attachment_name(n).is_some()
+        })
+        .map(str::to_owned)
+        .collect();
+    files.sort();
+    files.dedup();
+    if files.is_empty() {
+        return;
+    }
+    if let Err(err) = solstone_core_ingest::notify_ingested_files(
+        root,
+        "",
+        "email",
+        day,
+        EMAIL_STREAM,
+        segment,
+        &files,
+    ) {
+        log::warn!("email raw attachment notice failed for {day}/{segment}: {err}");
+    }
+}
+
 /// Publish one newly landed batch of email segments into the stream record,
-/// search indexer queue, day health markers, and supervisor event bus.
+/// search indexer queue, day health markers, and supervisor event bus, and
+/// announce any landed raw `att_<64hex>.<ext>` files via `observe.observing`.
 pub fn publish_email_batch(root: &Path, run_id: &str, created: &[CreatedEmailSegment]) {
     if created.is_empty() {
         return;
     }
-    let segments: Vec<CreatedSegment> = created
+    let newly_created: Vec<&CreatedEmailSegment> = created
         .iter()
-        .map(|seg| CreatedSegment {
-            day: seg.day.clone(),
-            segment: seg.segment.clone(),
-            stream: EMAIL_STREAM.to_owned(),
-            hints: StreamHints {
-                kind: Some(Kind::Imported(ImportSource::Named("email".into()))),
-                host: None,
-                platform: None,
-            },
-        })
+        .filter(|seg| seg.transcript_created)
         .collect();
-    let files: Vec<PathBuf> = created
-        .iter()
-        .flat_map(|seg| std::iter::once(&seg.file).chain(&seg.attachment_files))
-        .cloned()
-        .collect();
-    match publish(PublicationInput {
-        journal: root,
-        import_dir: None,
-        import_id: run_id,
-        importer: "email",
-        revision: None,
-        segments: &segments,
-        files_created: &files,
-        index_only: &[],
-        may_write_record: None,
-    }) {
-        Ok(record) if record.status == PublicationStatus::Success => {}
-        Ok(_) => {
-            log::warn!("email batch publication reported partial or failed status for {run_id}");
+    if !newly_created.is_empty() {
+        let segments: Vec<CreatedSegment> = newly_created
+            .iter()
+            .map(|seg| CreatedSegment {
+                day: seg.day.clone(),
+                segment: seg.segment.clone(),
+                stream: EMAIL_STREAM.to_owned(),
+                hints: StreamHints {
+                    kind: Some(Kind::Imported(ImportSource::Named("email".into()))),
+                    host: None,
+                    platform: None,
+                },
+            })
+            .collect();
+        // Pass only transcript files to `publish()` so `NotContent` raw `att_*` files
+        // are not counted in `thinking_file_count`.
+        let files: Vec<PathBuf> = newly_created.iter().map(|seg| seg.file.clone()).collect();
+        match publish(PublicationInput {
+            journal: root,
+            import_dir: None,
+            import_id: run_id,
+            importer: "email",
+            revision: None,
+            segments: &segments,
+            files_created: &files,
+            index_only: &[],
+            may_write_record: None,
+        }) {
+            Ok(record) if record.status == PublicationStatus::Success => {}
+            Ok(_) => {
+                log::warn!(
+                    "email batch publication reported partial or failed status for {run_id}"
+                );
+            }
+            Err(err) => {
+                log::warn!("email batch publication failed for {run_id}: {err}");
+            }
         }
-        Err(err) => {
-            log::warn!("email batch publication failed for {run_id}: {err}");
+    }
+    for seg in created {
+        if !seg.attachment_files.is_empty() {
+            notify_raw_attachments(root, &seg.day, &seg.segment, &seg.attachment_files);
         }
     }
 }
@@ -106,6 +146,17 @@ pub fn apply_mailbox_deletions(
         reindex_paths: plan.reindex_paths.clone(),
     };
     let applied = apply_email_deletions(root, &batch).map_err(EmailError::Storage)?;
+    let mut by_seg: std::collections::BTreeMap<(&str, &str), Vec<PathBuf>> =
+        std::collections::BTreeMap::new();
+    for (day, seg, path) in &plan.pending_raw_files {
+        by_seg
+            .entry((day.as_str(), seg.as_str()))
+            .or_default()
+            .push(path.clone());
+    }
+    for ((day, seg), paths) in by_seg {
+        notify_raw_attachments(root, day, seg, &paths);
+    }
     Ok(AppliedMailboxDeletions {
         deleted_sent_keys: applied.deleted_sent_keys,
         deleted_segments: applied.deleted_segments,
@@ -120,7 +171,6 @@ pub(crate) fn run_cli_sync(
     save: bool,
     dry_run: bool,
     scheduled: bool,
-    reader: Option<&solstone_core_format::attachment::SharedAttachmentReader>,
 ) -> CliRun {
     let zone = journal_timezone(journal_path);
     if save && !dry_run {
@@ -129,16 +179,11 @@ pub(crate) fn run_cli_sync(
         };
         let reconciler =
             |root: &Path, plan: &MailboxDeletionPlan| apply_mailbox_deletions(root, plan);
-        let reader = reader.cloned().unwrap_or_else(|| {
-            solstone_core_import_sources::attachment::installed_reader(journal_path.to_path_buf())
-        });
         if let Err(err) = sync_live_email_with_hooks(
             journal_path,
             scheduled,
             false,
             Some(&publisher),
-            Some(reader.read.as_ref()),
-            reader.pdf_unavailable,
             Some(&reconciler),
         ) {
             return failure("", &format!("{err}\n"), 1);

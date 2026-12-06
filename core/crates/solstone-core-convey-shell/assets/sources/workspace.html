@@ -992,6 +992,10 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 10px;
   }
+  .ss-est-units:has(> .ss-est-unit:only-child),
+  [data-files-estimate] .ss-est-units {
+    grid-template-columns: 1fr;
+  }
   .ss-est-unit {
     background: var(--paper);
     border: 1px solid var(--hairline);

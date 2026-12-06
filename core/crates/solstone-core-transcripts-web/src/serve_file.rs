@@ -58,11 +58,28 @@ pub(crate) async fn serve_file(
             );
         }
     };
-    // Nested item media follows the typed reader, including the parent tombstone.
+    // Nested item media and raw email attachment inputs follow the typed reader,
+    // including tombstone, nosniff, and attachment disposition (case-insensitive for
+    // Windows and macOS filesystems).
     let item_media = |rel: &Path| {
         let mut components = rel.iter();
-        components.next().is_some_and(|s| s == "import.email")
-            && components.nth(1).is_some_and(|s| s == "items")
+        let Some(stream) = components.next() else {
+            return false;
+        };
+        if !stream.eq_ignore_ascii_case(std::ffi::OsStr::new("import.email")) {
+            return false;
+        }
+        let Some(_segment) = components.next() else {
+            return false;
+        };
+        let Some(entry) = components.next() else {
+            return false;
+        };
+        entry.eq_ignore_ascii_case(std::ffi::OsStr::new("items"))
+            || (components.next().is_none()
+                && entry.to_str().is_some_and(
+                    solstone_core_format::content::segment_items::is_raw_attachment_name_ci,
+                ))
     };
     if item_media(Path::new(&rel_path))
         || fs::canonicalize(&day_root)
@@ -211,4 +228,43 @@ fn open_interval(
 
 fn error(reason: &str, message: String, detail: impl Into<String>, status: StatusCode) -> Response {
     legacy_error_response(reason, message, detail, status)
+}
+
+#[cfg(test)]
+mod scope_e_tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn serve_file_rejects_raw_email_attachments_and_items_case_insensitively() {
+        let tmp = tempfile::tempdir().unwrap();
+        let id = "ab".repeat(32);
+        let seg = tmp.path().join("chronicle/20261206/import.email/101600_0");
+        let item = seg.join("items").join(&id);
+        fs::create_dir_all(&item).unwrap();
+        fs::write(seg.join(format!("att_{id}.jpg")), b"\xff\xd8\xff").unwrap();
+        fs::write(item.join("preview.jpg"), b"\xff\xd8\xff").unwrap();
+
+        let state = Arc::new(AppState {
+            journal_root: Arc::new(tmp.path().to_path_buf()),
+            clock: crate::Clock(Arc::new(jiff::Timestamp::now)),
+            shared_shell: || StatusCode::OK.into_response(),
+            sense_spawner: Arc::new(crate::reprocess::ProcessSenseSpawner),
+        });
+        let upper_id = "AB".repeat(32);
+        for rel in [
+            format!("import.email/101600_0/att_{id}.jpg"),
+            format!("IMPORT.EMAIL/101600_0/ATT_{upper_id}.JPG"),
+            format!("import.email/101600_0/items/{id}/preview.jpg"),
+            format!("IMPORT.EMAIL/101600_0/ITEMS/{upper_id}/preview.jpg"),
+        ] {
+            let resp = serve_file(
+                None,
+                State(state.clone()),
+                RoutePath(("20261206".into(), rel.clone())),
+                HeaderMap::new(),
+            )
+            .await;
+            assert_eq!(resp.status(), StatusCode::NOT_FOUND, "must block {rel}");
+        }
+    }
 }

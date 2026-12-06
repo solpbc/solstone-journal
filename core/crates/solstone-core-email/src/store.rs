@@ -651,7 +651,7 @@ fn storage<E: std::fmt::Display>(err: E) -> EmailError {
     EmailError::Storage(err.to_string())
 }
 
-fn ensure_private_dir(path: &Path) -> Result<()> {
+pub(crate) fn ensure_private_dir(path: &Path) -> Result<()> {
     fs::create_dir_all(path).map_err(storage)?;
     #[cfg(unix)]
     {
@@ -712,6 +712,20 @@ pub fn hold_sync_lock(root: &Path) -> Result<FileLock> {
     ensure_private_dir(&config_dir(root))?;
     hold_lock(
         root.join(LOCK_REL),
+        LockOptions {
+            mode: Some(0o600),
+            ..Default::default()
+        },
+    )
+    .map_err(|_| EmailError::Busy)
+}
+
+/// Acquire the short-lived lock guarding read-modify-write / removal of
+/// `config/email/choice.json`. Never held across network I/O or sync batches.
+pub fn hold_choice_lock(root: &Path) -> Result<FileLock> {
+    ensure_private_dir(&config_dir(root))?;
+    hold_lock(
+        root.join(CHOICE_REL),
         LockOptions {
             mode: Some(0o600),
             ..Default::default()

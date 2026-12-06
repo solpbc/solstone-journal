@@ -5226,8 +5226,6 @@ journal.window.sources.email.files.names.uncertain = archivos en el mensaje mism
 
 journal.window.sources.email.files.names.unsupported = solo el nombre: tipos de archivo que tu diario no lee
 
-journal.window.sources.email.files.pdfs.deferred = solo el nombre: archivos PDF, hasta que tu diario pueda leerlos
-
 journal.window.sources.email.files.already.synced = de todos estos archivos, los del correo que ya está en tu diario
 
 journal.window.sources.email.files.found.note = puedes agregar desde su mensaje un archivo incluido en el propio mensaje o demasiado grande para agregarse automáticamente. si es demasiado grande para que tu diario lo lea, solo se guarda el nombre. el recuento usa encabezados, así que lo que se agrega puede variar.
@@ -5248,10 +5246,6 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
    *[other] ~{ $count } archivos
 }
 
-journal.window.sources.email.files.estimate.thoughts = { $quantity ->
-    [one] hasta 1 pensamiento
-    [many] hasta { $count } pensamientos
-   *[other] hasta { $count } pensamientos
 }
 
 journal.window.sources.email.files.estimate.zero = no hay archivos nuevos para leer
@@ -5272,23 +5266,9 @@ journal.window.sources.email.steady.fact.files.history.value = { $done } de { $t
 
 journal.window.sources.email.steady.fact.files.history.sub = del más reciente al más antiguo, después de la actividad de hoy
 
-journal.window.sources.email.steady.fact.files.thoughts = pensamientos para archivos
-
-journal.window.sources.email.steady.fact.files.thoughts.value = { $actual } usados · { $estimated } estimados
-
-journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
-    [one] 1 más de lo estimado
-    [many] { $count } más de lo estimado
-   *[other] { $count } más de lo estimado
 }
 
-journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
-    [one] 1 menos de lo estimado
-    [many] { $count } menos de lo estimado
-   *[other] { $count } menos de lo estimado
 }
-
-journal.window.sources.email.steady.fact.files.thoughts.same = según lo estimado
 
 journal.window.sources.email.file.state.ambiguous = en el mensaje mismo, se conserva solo el nombre
 

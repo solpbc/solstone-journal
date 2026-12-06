@@ -4354,8 +4354,6 @@ journal.window.sources.email.files.estimate.gloss = 每张图像最多消耗 1 �
 
 journal.window.sources.email.files.estimate.heading = 这些文件将增加的处理量
 
-journal.window.sources.email.files.estimate.thoughts = { $quantity ->
-    *[other] 最多 { $count } 次思考
 }
 
 journal.window.sources.email.files.estimate.zero = 没有需要读取的新文件
@@ -4397,8 +4395,6 @@ journal.window.sources.email.files.originals.desc = 你的 journal 始终会保�
 journal.window.sources.email.files.originals.label = 同时保留原始文件
 
 journal.window.sources.email.files.originals.later = 已在你的 journal 中的文件仍只保留从中读取的内容。
-
-journal.window.sources.email.files.pdfs.deferred = 仅保留文件名：PDF，待你的 journal 能读取时再导入
 
 journal.window.sources.email.gmail.disconnect.modal.body = 这会移除你保存的 Google 登录并停止同步新邮件。已在你的 journal 中的邮件会保留。
 
@@ -4750,19 +4746,9 @@ journal.window.sources.email.steady.fact.files.originals.kept = 保留原始文�
 
 journal.window.sources.email.steady.fact.files.originals.not.kept = 不保留原始文件
 
-journal.window.sources.email.steady.fact.files.thoughts = 文件所用思考
-
-journal.window.sources.email.steady.fact.files.thoughts.fewer = { $quantity ->
-    *[other] 比预估少 { $count } 次
 }
 
-journal.window.sources.email.steady.fact.files.thoughts.more = { $quantity ->
-    *[other] 比预估多 { $count } 次
 }
-
-journal.window.sources.email.steady.fact.files.thoughts.same = 与预估一致
-
-journal.window.sources.email.steady.fact.files.thoughts.value = 已用 { $actual } 次 · 预估 { $estimated } 次
 
 journal.window.sources.email.steady.fact.in.journal = 在你的 journal 里
 
