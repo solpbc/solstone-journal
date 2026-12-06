@@ -16,14 +16,16 @@ use std::sync::OnceLock;
 
 #[cfg(windows)]
 use solstone_core_distribution::windows_payload::{
-    VerifiedWindowsPayload, WINDOWS_PARAKEET_MODEL, WINDOWS_PARAKEET_SERVER, verify_windows_payload,
+    VerifiedWindowsPayload, WINDOWS_PARAKEET_HELPER, WINDOWS_PARAKEET_LIBRARY,
+    WINDOWS_PARAKEET_MODEL, verify_windows_payload,
 };
 
 /// The signed Windows package members that a Parakeet provider owner may use.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct WindowsParakeetPackage {
     pub package_root: PathBuf,
-    pub server: PathBuf,
+    pub helper: PathBuf,
+    pub library: PathBuf,
     pub model: PathBuf,
 }
 
@@ -84,10 +86,16 @@ fn declared_parakeet_members(
 ) -> Result<WindowsParakeetPackage, solstone_core_cli_copy::Diagnostic> {
     Ok(WindowsParakeetPackage {
         package_root: package_root.to_path_buf(),
-        server: payload.parakeet_server_path().map_err(|error| {
+        helper: payload.parakeet_helper_path().map_err(|error| {
             solstone_core_cli_copy::Diagnostic::new(
                 "journal.cli.doctor.windows.parakeet.member",
-                [("member", &WINDOWS_PARAKEET_SERVER), ("error", &error)],
+                [("member", &WINDOWS_PARAKEET_HELPER), ("error", &error)],
+            )
+        })?,
+        library: payload.parakeet_library_path().map_err(|error| {
+            solstone_core_cli_copy::Diagnostic::new(
+                "journal.cli.doctor.windows.parakeet.member",
+                [("member", &WINDOWS_PARAKEET_LIBRARY), ("error", &error)],
             )
         })?,
         model: payload.parakeet_model_path().map_err(|error| {

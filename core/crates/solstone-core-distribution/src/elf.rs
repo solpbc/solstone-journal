@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 use std::collections::BTreeMap;
+use std::path::Path;
 
 const ELF64_EHDR: usize = 64;
 const ELF64_PHDR: usize = 56;
@@ -505,6 +506,20 @@ pub const NON_GLIBC_SYSTEM_NEEDED: &[(&str, &str, &str)] = &[
     ("libz.so.1", "zlib1g", "libz.so.1()(64bit)"),
 ];
 
+/// Optional system shared libraries permitted only on an exact staged path.
+/// Intentionally excluded from `NON_GLIBC_SYSTEM_NEEDED` so Debian/RPM emit
+/// weak (`Recommends:`) rather than hard (`Depends:`/`Requires:`) metadata.
+const PATH_SCOPED_OPTIONAL_SYSTEM_NEEDED: &[(&str, &str)] = &[(
+    "lib/solstone-parakeet/vulkan/libparakeet.so",
+    "libvulkan.so.1",
+)];
+
+fn is_path_scoped_optional_system_needed(staged_path: &str, need: &str) -> bool {
+    PATH_SCOPED_OPTIONAL_SYSTEM_NEEDED
+        .iter()
+        .any(|(path, lib)| *path == staged_path && *lib == need)
+}
+
 pub fn admit_elf(
     staged_path: &str,
     bytes: &[u8],
@@ -617,6 +632,14 @@ pub fn admit_elf(
                     )));
                 }
             }
+        } else if PATH_SCOPED_OPTIONAL_SYSTEM_NEEDED
+            .iter()
+            .any(|(_, lib)| *lib == file)
+        {
+            return Err(ElfError::new(format!(
+                "{target_prefix}: optional system library {file} must not declare symbol versions ({:?})",
+                need.names
+            )));
         }
     }
 
@@ -743,7 +766,8 @@ pub fn admit_elf(
         }
 
         let is_sys = system_needed.contains(&need.as_str());
-        if is_sys {
+        let is_optional_sys = is_path_scoped_optional_system_needed(staged_path, need.as_str());
+        if is_sys || is_optional_sys {
             for dir in &search_paths {
                 let candidate = if dir.is_empty() {
                     need.clone()
@@ -754,6 +778,27 @@ pub fn admit_elf(
                     return Err(ElfError::new(format!(
                         "{staged_path}: search path shadows system library {need} at {candidate}"
                     )));
+                }
+            }
+            if is_optional_sys {
+                // Path-scoped optional libraries normally carry no DT_RUNPATH, so check
+                // ancestor library directories explicitly to prevent staged shadowing.
+                let mut shadow_candidates = vec![format!("lib/{need}")];
+                let mut cursor = Path::new(staged_path).parent();
+                while let Some(dir) = cursor {
+                    let dir_str = dir.to_string_lossy();
+                    if dir_str.is_empty() {
+                        break;
+                    }
+                    shadow_candidates.push(format!("{dir_str}/{need}"));
+                    cursor = dir.parent();
+                }
+                for candidate in shadow_candidates {
+                    if staged_file_map.contains_key(candidate.as_str()) {
+                        return Err(ElfError::new(format!(
+                            "{staged_path}: staged file shadows optional system library {need} at {candidate}"
+                        )));
+                    }
                 }
             }
             continue;
@@ -2673,5 +2718,161 @@ mod tests {
         let msg = err.to_string();
         assert!(msg.contains("lib/libztest.so"), "{msg}");
         assert!(msg.contains("ZLIB_1.2.12"), "{msg}");
+    }
+
+    #[test]
+    fn path_scoped_optional_libvulkan_admission_and_negative_twins() {
+        assert!(
+            !NON_GLIBC_SYSTEM_NEEDED
+                .iter()
+                .any(|(name, _, _)| *name == "libvulkan.so.1"),
+            "libvulkan.so.1 must stay out of hard system NEEDED dependencies"
+        );
+
+        let vulkan_so = build_complex_elf(
+            EM_X86_64,
+            None,
+            Some("libparakeet.so"),
+            &["libvulkan.so.1", "libc.so.6"],
+            None,
+            None,
+            &[("libc.so.6", &["GLIBC_2.34"])],
+            &[],
+            &[],
+        );
+
+        // Allowed on the exact Vulkan library path without RUNPATH or verneed.
+        assert!(
+            admit_elf(
+                "lib/solstone-parakeet/vulkan/libparakeet.so",
+                &vulkan_so,
+                EM_X86_64,
+                "lib/solstone-parakeet/vulkan",
+                None,
+                &[],
+            )
+            .is_ok()
+        );
+
+        // Rejected on CPU library path.
+        let err = admit_elf(
+            "lib/solstone-parakeet/cpu/libparakeet.so",
+            &vulkan_so,
+            EM_X86_64,
+            "lib/solstone-parakeet/cpu",
+            None,
+            &[],
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("libvulkan.so.1"), "{err}");
+
+        // Rejected on bin helper path.
+        let bin_elf = build_complex_elf(
+            EM_X86_64,
+            Some("/lib64/ld-linux-x86-64.so.2"),
+            None,
+            &["libvulkan.so.1", "libc.so.6"],
+            None,
+            None,
+            &[("libc.so.6", &["GLIBC_2.34"])],
+            &[],
+            &[],
+        );
+        let err = admit_elf(
+            "bin/solstone-core-parakeet-serve",
+            &bin_elf,
+            EM_X86_64,
+            "bin",
+            None,
+            &[],
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("libvulkan.so.1"), "{err}");
+
+        // Rejected inside a nested archive even on the Vulkan staged path.
+        let err = admit_elf(
+            "lib/solstone-parakeet/vulkan/libparakeet.so",
+            &vulkan_so,
+            EM_X86_64,
+            "lib/solstone-parakeet/vulkan",
+            Some(("nested.tar.gz", "libparakeet.so")),
+            &[],
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("libvulkan.so.1"), "{err}");
+
+        // Rejected when libvulkan.so.1 is shadowed in sibling, parent, or top-level lib dir.
+        let dummy = b"not-a-system-vulkan".as_slice();
+        for shadow in [
+            "lib/solstone-parakeet/vulkan/libvulkan.so.1",
+            "lib/solstone-parakeet/libvulkan.so.1",
+            "lib/libvulkan.so.1",
+        ] {
+            let err = admit_elf(
+                "lib/solstone-parakeet/vulkan/libparakeet.so",
+                &vulkan_so,
+                EM_X86_64,
+                "lib/solstone-parakeet/vulkan",
+                None,
+                &[(shadow, dummy)],
+            )
+            .unwrap_err();
+            assert!(
+                err.to_string().contains("shadows") && err.to_string().contains(shadow),
+                "{shadow}: {err}"
+            );
+        }
+
+        // Rejected when shadowed via a $ORIGIN RUNPATH subdirectory.
+        let vulkan_with_runpath = build_complex_elf(
+            EM_X86_64,
+            None,
+            Some("libparakeet.so"),
+            &["libvulkan.so.1", "libc.so.6"],
+            Some("$ORIGIN/alt"),
+            None,
+            &[("libc.so.6", &["GLIBC_2.34"])],
+            &[],
+            &[],
+        );
+        let err = admit_elf(
+            "lib/solstone-parakeet/vulkan/libparakeet.so",
+            &vulkan_with_runpath,
+            EM_X86_64,
+            "lib/solstone-parakeet/vulkan",
+            None,
+            &[("lib/solstone-parakeet/vulkan/alt/libvulkan.so.1", dummy)],
+        )
+        .unwrap_err();
+        assert!(err.to_string().contains("shadows"), "{err}");
+
+        // Rejected when libvulkan.so.1 declares symbol versions (verneed).
+        let vulkan_versioned = build_complex_elf(
+            EM_X86_64,
+            None,
+            Some("libparakeet.so"),
+            &["libvulkan.so.1", "libc.so.6"],
+            None,
+            None,
+            &[
+                ("libvulkan.so.1", &["VULKAN_1.3"]),
+                ("libc.so.6", &["GLIBC_2.34"]),
+            ],
+            &[],
+            &[],
+        );
+        let err = admit_elf(
+            "lib/solstone-parakeet/vulkan/libparakeet.so",
+            &vulkan_versioned,
+            EM_X86_64,
+            "lib/solstone-parakeet/vulkan",
+            None,
+            &[],
+        )
+        .unwrap_err();
+        assert!(
+            err.to_string().contains("libvulkan.so.1") && err.to_string().contains("VULKAN_1.3"),
+            "{err}"
+        );
     }
 }

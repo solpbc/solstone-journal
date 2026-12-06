@@ -165,7 +165,7 @@ impl CapturedBuild {
                 16,
                 2,
                 (OUTPUT_LIMIT
-                    + if expected_label == crate::parakeet_windows::PARAKEET_SERVER_OUTPUT_LABEL {
+                    + if expected_label == crate::parakeet_windows::PARAKEET_LIBRARY_OUTPUT_LABEL {
                         crate::parakeet_windows::PARAKEET_MODEL_SIZE_BYTES
                     } else {
                         0
@@ -302,9 +302,10 @@ pub fn admit_parakeet(
             );
         }
         verify_import_closure(&captured.receipt.outputs[0].census).map_err(|e| e.to_string())?;
+        verify_required_exports(&captured.receipt.outputs[0].census).map_err(|e| e.to_string())?;
         let model = read_bounded(model_path, PARAKEET_MODEL_SIZE_BYTES)?;
         require_identity(&model, PARAKEET_MODEL_SIZE_BYTES, PARAKEET_MODEL_SHA256)?;
-        let mut admitted = captured.finish(paths.output_root, PARAKEET_SERVER_OUTPUT_LABEL)?;
+        let mut admitted = captured.finish(paths.output_root, PARAKEET_LIBRARY_OUTPUT_LABEL)?;
         admitted
             .outputs
             .insert(PARAKEET_MODEL_OUTPUT_LABEL.into(), model);

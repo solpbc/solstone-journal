@@ -16,7 +16,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use crate::inventory::is_allowed_msvc_repetition;
 use crate::pe_dependencies::{PeDependencies, inspect_dependencies};
 use crate::windows_payload::{
-    WINDOWS_CED_LIBRARY, WINDOWS_ONNXRUNTIME_LIBRARY, WINDOWS_PDFIUM_LIBRARY, WINDOWS_VULKAN_LOADER,
+    WINDOWS_CED_LIBRARY, WINDOWS_ONNXRUNTIME_LIBRARY, WINDOWS_PARAKEET_LIBRARY,
+    WINDOWS_PDFIUM_LIBRARY, WINDOWS_VULKAN_LOADER,
 };
 
 // Explicit Win10/11 system contracts observed in the admitted native inputs.
@@ -206,6 +207,7 @@ fn inspect_edges_for_arch(
     let mut pending: Vec<String> = [
         WINDOWS_CED_LIBRARY,
         WINDOWS_ONNXRUNTIME_LIBRARY,
+        WINDOWS_PARAKEET_LIBRARY,
         WINDOWS_VULKAN_LOADER,
         WINDOWS_PDFIUM_LIBRARY,
     ]
@@ -883,5 +885,44 @@ mod tests {
                 && e.kind == "delay-import"
                 && e.member.as_deref() == Some("lib/solstone-native/sibling.dll")
         }));
+    }
+
+    #[test]
+    fn dllloaddir_refuses_parakeet_non_system_delay_import_and_forwarder_on_both_arches() {
+        for arch in [WindowsArchitecture::X86_64, WindowsArchitecture::Aarch64] {
+            let delay_images = BTreeMap::from([
+                (
+                    WINDOWS_PARAKEET_LIBRARY.into(),
+                    image(true, &[], &["sibling.dll"], &[]),
+                ),
+                (
+                    "lib/solstone-native/sibling.dll".into(),
+                    image(true, &[], &[], &[]),
+                ),
+            ]);
+            let err = inspect_edges_for_arch(&delay_images, arch).unwrap_err();
+            assert_eq!(
+                err,
+                "lib/solstone-native/parakeet.dll: unsupported delay-import sibling.dll under DllLoadDir",
+                "{arch:?}"
+            );
+
+            let forwarder_images = BTreeMap::from([
+                (
+                    WINDOWS_PARAKEET_LIBRARY.into(),
+                    image(true, &[], &[], &["sibling.dll"]),
+                ),
+                (
+                    "lib/solstone-native/sibling.dll".into(),
+                    image(true, &[], &[], &[]),
+                ),
+            ]);
+            let err = inspect_edges_for_arch(&forwarder_images, arch).unwrap_err();
+            assert_eq!(
+                err,
+                "lib/solstone-native/parakeet.dll: unsupported forwarder sibling.dll under DllLoadDir",
+                "{arch:?}"
+            );
+        }
     }
 }

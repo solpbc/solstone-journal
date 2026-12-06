@@ -52,7 +52,7 @@ fn installed_size_kib(stage: &Path) -> io::Result<u64> {
 
 fn control_tar(meta: DebMeta<'_>, installed_size_kib: u64) -> io::Result<Vec<u8>> {
     let control = format!(
-        "Package: solstone-journal\nVersion: {}\nSection: utils\nPriority: optional\nArchitecture: {}\nInstalled-Size: {}\nMaintainer: sol pbc <support@solstone.app>\nHomepage: https://solstone.app\nDescription: solstone-journal\nDepends: libc6 (>= 2.34), libstdc++6 (>= 11), libgcc-s1 (>= 11), libgomp1 (>= 11), zlib1g\n",
+        "Package: solstone-journal\nVersion: {}\nSection: utils\nPriority: optional\nArchitecture: {}\nInstalled-Size: {}\nMaintainer: sol pbc <support@solstone.app>\nHomepage: https://solstone.app\nDescription: solstone-journal\nDepends: libc6 (>= 2.34), libstdc++6 (>= 11), libgcc-s1 (>= 11), libgomp1 (>= 11), zlib1g\nRecommends: libvulkan1\n",
         meta.version, meta.arch, installed_size_kib
     );
     let mut builder = Builder::new(Vec::new());
@@ -231,6 +231,18 @@ mod tests {
             control
                 .split([',', '\n'])
                 .any(|item| item.trim() == "zlib1g")
+        );
+        let depends_line = control
+            .lines()
+            .find(|line| line.starts_with("Depends: "))
+            .expect("control declares Depends");
+        assert!(
+            !depends_line.to_ascii_lowercase().contains("vulkan"),
+            "Depends must not carry hard vulkan dependency: {depends_line}"
+        );
+        assert!(
+            control.lines().any(|line| line == "Recommends: libvulkan1"),
+            "control must declare weak dependency Recommends: libvulkan1"
         );
     }
 }

@@ -69,7 +69,7 @@ pub fn build_configuration() -> BuildConfiguration {
         .map(|(key, value)| format!("{key}={value}"))
         .collect();
     flags.extend(
-        ["build-target=parakeet-server", "build-mode=serial-nmake"]
+        ["build-target=parakeet", "build-mode=serial-nmake"]
             .into_iter()
             .map(str::to_owned),
     );
@@ -198,14 +198,7 @@ impl ParakeetWindowsArm64Evidence {
     }
 }
 
-pub fn assemble_receipt_draft(
-    source: SourceIdentity,
-    evidence: &ParakeetWindowsArm64Evidence,
-    builder: BuilderIdentity,
-    output: &[u8],
-    openmp: &AdmittedOpenMp,
-) -> Result<ControlledBuildReceiptDraft, String> {
-    evidence.validate(&source, openmp)?;
+fn verify_arm64_dll_output(output: &[u8]) -> Result<(), String> {
     let dependencies =
         crate::pe_dependencies::inspect_dependencies(output, WindowsArchitecture::Aarch64)?;
     let pe = crate::pe::parse_pe(output).map_err(|e| e.to_string())?;
@@ -228,7 +221,7 @@ pub fn assemble_receipt_draft(
         .iter()
         .map(|s| s.to_ascii_lowercase())
         .collect();
-    if dependencies.is_dll
+    if !dependencies.is_dll
         || !dependencies.delay_imports.is_empty()
         || !dependencies.forwarders.is_empty()
         || !imports.contains("libomp.dll")
@@ -236,9 +229,22 @@ pub fn assemble_receipt_draft(
         || imports.contains("vcruntime140_1.dll")
     {
         return Err(
-            "Parakeet ARM requires its shared native OpenMP runtime and native CRT closure".into(),
+            "Parakeet ARM requires a DLL with its shared native OpenMP runtime and native CRT closure"
+                .into(),
         );
     }
+    facts::verify_required_exports(&pe).map_err(|e| e.to_string())
+}
+
+pub fn assemble_receipt_draft(
+    source: SourceIdentity,
+    evidence: &ParakeetWindowsArm64Evidence,
+    builder: BuilderIdentity,
+    output: &[u8],
+    openmp: &AdmittedOpenMp,
+) -> Result<ControlledBuildReceiptDraft, String> {
+    evidence.validate(&source, openmp)?;
+    verify_arm64_dll_output(output)?;
     let mut inputs = vec![evidence.parakeet.source_archive.clone(), model_identity()];
     inputs.extend(pinned_host_inputs());
     inputs.extend(openmp.build_inputs());
@@ -250,7 +256,7 @@ pub fn assemble_receipt_draft(
         configuration: Some(build_configuration()),
         outputs: Some(
             crate::controlled_build::census_outputs(&[(
-                facts::PARAKEET_SERVER_OUTPUT_LABEL,
+                facts::PARAKEET_LIBRARY_OUTPUT_LABEL,
                 output,
             )])
             .map_err(|e| e.to_string())?,
@@ -261,4 +267,75 @@ pub fn assemble_receipt_draft(
         }]),
         ..ControlledBuildReceiptDraft::default()
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::pe::{FixtureSpec, IMAGE_FILE_MACHINE_ARM64, ImportSpec, PeSymbolSpec, fixture};
+
+    fn make_arm64_pe(
+        dll: bool,
+        imports: &[ImportSpec<'_>],
+        exports: &[PeSymbolSpec<'_>],
+    ) -> Vec<u8> {
+        let mut bytes = fixture(&FixtureSpec {
+            machine: IMAGE_FILE_MACHINE_ARM64,
+            dll,
+            imports,
+            exports,
+            ..FixtureSpec::default()
+        });
+        let pe_off = u32::from_le_bytes(bytes[0x3c..0x40].try_into().unwrap()) as usize;
+        let opt_off = pe_off + 4 + 20;
+        let opt_size =
+            u16::from_le_bytes(bytes[pe_off + 4 + 16..pe_off + 4 + 18].try_into().unwrap())
+                as usize;
+        let num_sections =
+            u16::from_le_bytes(bytes[pe_off + 4 + 2..pe_off + 4 + 4].try_into().unwrap()) as usize;
+        let headers_end = (opt_off + opt_size + num_sections * 40) as u32;
+        bytes[opt_off + 60..opt_off + 64].copy_from_slice(&headers_end.to_le_bytes());
+        bytes
+    }
+
+    #[test]
+    fn arm64_dll_output_requires_dll_libomp_crt_time_no_winsock_and_abi_v10_exports() {
+        let all_exports: Vec<_> = facts::PARAKEET_WINDOWS_REQUIRED_EXPORTS
+            .iter()
+            .map(|name| PeSymbolSpec::Named(name))
+            .collect();
+        let valid_imports = [
+            ImportSpec {
+                name: "libomp.dll",
+                symbols: &[PeSymbolSpec::Named("omp_get_max_threads")],
+            },
+            ImportSpec {
+                name: "api-ms-win-crt-time-l1-1-0.dll",
+                symbols: &[PeSymbolSpec::Named("_time64")],
+            },
+        ];
+        assert!(
+            verify_arm64_dll_output(&make_arm64_pe(true, &valid_imports, &all_exports)).is_ok()
+        );
+        assert!(
+            verify_arm64_dll_output(&make_arm64_pe(false, &valid_imports, &all_exports)).is_err(),
+            "ARM64 .exe must be rejected"
+        );
+        assert!(
+            verify_arm64_dll_output(&make_arm64_pe(true, &valid_imports, &all_exports[1..]))
+                .is_err(),
+            "ARM64 DLL missing ABI v10 export must be rejected"
+        );
+        let with_ws = [
+            valid_imports[0],
+            ImportSpec {
+                name: "WS2_32.dll",
+                symbols: &[PeSymbolSpec::Named("socket")],
+            },
+        ];
+        assert!(
+            verify_arm64_dll_output(&make_arm64_pe(true, &with_ws, &all_exports)).is_err(),
+            "ARM64 DLL importing WS2_32.dll must be rejected"
+        );
+    }
 }

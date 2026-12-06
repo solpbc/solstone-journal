@@ -134,7 +134,7 @@ fn read_output(root: &Path) -> Result<(Vec<u8>, Vec<u8>), String> {
         }
         Ok(())
     }
-    one(&root.join("bin"), "parakeet-server.exe")?;
+    one(&root.join("bin"), "parakeet.dll")?;
     one(&root.join("models"), facts::PARAKEET_MODEL_FILENAME)?;
     let model = read_bounded(
         &root.join(facts::PARAKEET_MODEL_OUTPUT_LABEL),
@@ -143,7 +143,7 @@ fn read_output(root: &Path) -> Result<(Vec<u8>, Vec<u8>), String> {
     check_model(&model)?;
     Ok((
         read_bounded(
-            &root.join(facts::PARAKEET_SERVER_OUTPUT_LABEL),
+            &root.join(facts::PARAKEET_LIBRARY_OUTPUT_LABEL),
             128 * 1024 * 1024,
         )?,
         model,
@@ -239,7 +239,7 @@ pub fn admit(
     }
     verify_outputs(paths.output_root, &receipt)?;
     if notices
-        .insert(facts::PARAKEET_SERVER_OUTPUT_LABEL.into(), output)
+        .insert(facts::PARAKEET_LIBRARY_OUTPUT_LABEL.into(), output)
         .is_some()
     {
         return Err("Parakeet output collides with a pinned source notice".into());

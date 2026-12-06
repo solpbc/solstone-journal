@@ -1308,6 +1308,63 @@ static ARTIFACTS: &[Artifact] = &[
         extracted_binary_sha256: None,
     },
     // restic-erase: END
+    // parakeet-lib: BEGIN (written from its build receipt)
+    // Controlled Linux shared-library builds of parakeet.cpp v0.6.1 with the
+    // five shared patches (core/distribution/parakeet-lib), built by sol pbc.
+    // Linux packages ship lib/solstone-parakeet/{cpu,vulkan}/libparakeet.so.
+    Artifact {
+        unit: "parakeet-lib",
+        version: "v0.6.1-sol1",
+        filename: "parakeet-v0.6.1-sol1-lib-linux-cpu-x64.tar.gz",
+        sha256: "5546b42763cdf8188caa67ae2e40bfc9216a055ce25dd27180ea3500192a6d02",
+        size_bytes: 1_195_533,
+        upstream_url: "https://updates.solstone.app/assets/parakeet-lib/v0.6.1-sol1/parakeet-v0.6.1-sol1-lib-linux-cpu-x64.tar.gz",
+        origin_key: "assets/parakeet-lib/v0.6.1-sol1/parakeet-v0.6.1-sol1-lib-linux-cpu-x64.tar.gz",
+        artifact_key: Some("linux-cpu-x64"),
+        platform: Some(Platform::LinuxX64),
+        backend: Some(Backend::Cpu),
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "parakeet-lib",
+        version: "v0.6.1-sol1",
+        filename: "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64.tar.gz",
+        sha256: "b1c13363cbc7402e682eaa357ce9e4226eb360d1c3f4dc5b444a7592d987b569",
+        size_bytes: 18_293_312,
+        upstream_url: "https://updates.solstone.app/assets/parakeet-lib/v0.6.1-sol1/parakeet-v0.6.1-sol1-lib-linux-vulkan-x64.tar.gz",
+        origin_key: "assets/parakeet-lib/v0.6.1-sol1/parakeet-v0.6.1-sol1-lib-linux-vulkan-x64.tar.gz",
+        artifact_key: Some("linux-vulkan-x64"),
+        platform: Some(Platform::LinuxX64),
+        backend: Some(Backend::Vulkan),
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "parakeet-lib",
+        version: "v0.6.1-sol1",
+        filename: "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64.tar.gz",
+        sha256: "51a379f867b85813cfc7c14afbee152081d207faf074b4505661e2a16e32f691",
+        size_bytes: 1_074_713,
+        upstream_url: "https://updates.solstone.app/assets/parakeet-lib/v0.6.1-sol1/parakeet-v0.6.1-sol1-lib-linux-cpu-arm64.tar.gz",
+        origin_key: "assets/parakeet-lib/v0.6.1-sol1/parakeet-v0.6.1-sol1-lib-linux-cpu-arm64.tar.gz",
+        artifact_key: Some("linux-cpu-arm64"),
+        platform: Some(Platform::LinuxArm64),
+        backend: Some(Backend::Cpu),
+        extracted_binary_sha256: None,
+    },
+    Artifact {
+        unit: "parakeet-lib",
+        version: "v0.6.1-sol1",
+        filename: "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64.tar.gz",
+        sha256: "8d9a297a07cdc87f606dc43b5d329c01e1a9eafa5cb4328984744b6bdc19174e",
+        size_bytes: 18_127_135,
+        upstream_url: "https://updates.solstone.app/assets/parakeet-lib/v0.6.1-sol1/parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64.tar.gz",
+        origin_key: "assets/parakeet-lib/v0.6.1-sol1/parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64.tar.gz",
+        artifact_key: Some("linux-vulkan-arm64"),
+        platform: Some(Platform::LinuxArm64),
+        backend: Some(Backend::Vulkan),
+        extracted_binary_sha256: None,
+    },
+    // parakeet-lib: END
     // rclone is the operated backup tier's append-only transport (restic
     // reaches the hosted repository through `rclone serve restic --stdio
     // --append-only`). POSIX packages ship lib/solstone-rclone/rclone.
@@ -1467,6 +1524,27 @@ mod tests {
         for row in rows {
             assert_eq!(row.version, version, "{}", row.filename);
             assert!(row.filename.contains(version), "{}", row.filename);
+        }
+    }
+
+    /// The payload ships the Linux `libparakeet.so` archives `build.py` builds.
+    #[test]
+    fn parakeet_lib_rows_are_the_build_version() {
+        let build = include_str!("../../../distribution/parakeet-lib/build.py");
+        let version = build
+            .lines()
+            .find_map(|line| line.strip_prefix("CATALOG_VERSION = \""))
+            .and_then(|rest| rest.strip_suffix('"'))
+            .expect("build.py names its CATALOG_VERSION");
+        let rows: Vec<_> = catalog()
+            .iter()
+            .filter(|a| a.unit == "parakeet-lib")
+            .collect();
+        assert_eq!(rows.len(), 4);
+        for row in rows {
+            assert_eq!(row.version, version, "{}", row.filename);
+            assert!(row.filename.contains(version), "{}", row.filename);
+            assert_eq!(row.extracted_binary_sha256, None, "{}", row.filename);
         }
     }
 

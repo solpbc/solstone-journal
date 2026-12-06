@@ -21,11 +21,11 @@ use std::time::Duration;
 use crate::controlled_build::DependencySource;
 use crate::digest::sha256_hex;
 use crate::import_policy::disallowed_imports;
-use crate::pe::PeInfo;
+use crate::pe::{PeInfo, PeSymbol};
 use crate::provenance::{self, Provenance};
 
-pub const PARAKEET_CPP_VERSION: &str = "v0.5.0";
-pub const PARAKEET_CPP_COMMIT: &str = "1bfbebfaaf493866f49597cd3b7901959d395c60";
+pub const PARAKEET_CPP_VERSION: &str = "v0.6.1";
+pub const PARAKEET_CPP_COMMIT: &str = "5c9b0fbbd8e611d88e47d7e1ebae9bca9b447e8f";
 /// Currently the same revision as `ced_windows::GGML_COMMIT` because both
 /// producers pin the same upstream ggml; the pins are independent and may
 /// diverge.
@@ -49,13 +49,27 @@ pub const PARAKEET_MODEL_SIZE_BYTES: u64 = 940_663_680;
 pub const PARAKEET_MODEL_SHA256: &str =
     "4d69a4a6683f4f2d952bad794c1357ca6eb628027695b4699c5a9ad4cd07d757";
 
-pub const PARAKEET_SERVER_OUTPUT_LABEL: &str = "bin/parakeet-server.exe";
+pub const PARAKEET_LIBRARY_OUTPUT_LABEL: &str = "bin/parakeet.dll";
 pub const PARAKEET_MODEL_OUTPUT_LABEL: &str = "models/tdt-0.6b-v3-q8_0.gguf";
+
+pub const PARAKEET_WINDOWS_REQUIRED_EXPORTS: &[&str] = &[
+    "parakeet_capi_abi_version",
+    "parakeet_version",
+    "parakeet_capi_load",
+    "parakeet_capi_load_error",
+    "parakeet_capi_free",
+    "parakeet_capi_transcribe_pcm_batch_json",
+    "parakeet_capi_last_error",
+    "parakeet_capi_free_string",
+    "parakeet_capi_set_threads",
+    "parakeet_capi_get_threads",
+    "parakeet_capi_shutdown_backend",
+    "parakeet_capi_backend_device",
+];
 
 pub const PARAKEET_WINDOWS_IMPORT_ALLOWLIST: &[&str] = &[
     "KERNEL32.dll",
     "ADVAPI32.dll",
-    "WS2_32.dll",
     "MSVCP140.dll",
     "VCOMP140.dll",
     "VCRUNTIME140.dll",
@@ -70,6 +84,7 @@ pub const PARAKEET_WINDOWS_IMPORT_ALLOWLIST: &[&str] = &[
     "api-ms-win-crt-environment-l1-1-0.dll",
     "api-ms-win-crt-process-l1-1-0.dll",
     "api-ms-win-crt-locale-l1-1-0.dll",
+    "api-ms-win-crt-time-l1-1-0.dll",
     "ucrtbase.dll",
     "ntdll.dll",
     "bcrypt.dll",
@@ -544,10 +559,10 @@ pub fn verify_model_bytes(bytes: &[u8]) -> Result<(), ParakeetWindowsError> {
 }
 
 pub fn verify_package_layout(layout: &ParakeetPackageLayout) -> Result<(), ParakeetWindowsError> {
-    if layout.server_relative_path != PARAKEET_SERVER_OUTPUT_LABEL {
+    if layout.server_relative_path != PARAKEET_LIBRARY_OUTPUT_LABEL {
         return Err(unexpected(
             "server path",
-            PARAKEET_SERVER_OUTPUT_LABEL,
+            PARAKEET_LIBRARY_OUTPUT_LABEL,
             &layout.server_relative_path,
         ));
     }
@@ -580,6 +595,33 @@ pub fn verify_import_closure(census: &PeInfo) -> Result<(), ParakeetWindowsError
             role: "import closure",
             missing: Vec::new(),
             unexpected: unexpected_imports,
+        })
+    }
+}
+
+/// Verify that `parakeet.dll` exports all 12 required ABI v10 C-API symbols.
+/// Other upstream `PARAKEET_API` symbols remain permitted.
+pub fn verify_required_exports(census: &PeInfo) -> Result<(), ParakeetWindowsError> {
+    let actual: BTreeSet<&str> = census
+        .exports
+        .iter()
+        .filter_map(|symbol| match symbol {
+            PeSymbol::Named(name) => Some(name.as_str()),
+            PeSymbol::Ordinal(_) => None,
+        })
+        .collect();
+    let missing: Vec<String> = PARAKEET_WINDOWS_REQUIRED_EXPORTS
+        .iter()
+        .filter(|name| !actual.contains(**name))
+        .map(|name| (*name).to_owned())
+        .collect();
+    if missing.is_empty() {
+        Ok(())
+    } else {
+        Err(ParakeetWindowsError::SetMismatch {
+            role: "required ABI v10 exports",
+            missing,
+            unexpected: Vec::new(),
         })
     }
 }
@@ -839,7 +881,7 @@ mod tests {
 
     fn pinned_layout() -> ParakeetPackageLayout {
         ParakeetPackageLayout {
-            server_relative_path: PARAKEET_SERVER_OUTPUT_LABEL.to_owned(),
+            server_relative_path: PARAKEET_LIBRARY_OUTPUT_LABEL.to_owned(),
             model_relative_path: PARAKEET_MODEL_OUTPUT_LABEL.to_owned(),
             packaged_model: Some(pinned_packaged_model()),
         }
@@ -1079,7 +1121,11 @@ mod tests {
                         layout.server_relative_path = "bin/other.exe".into();
                     }
                 },
-                unexpected("server path", PARAKEET_SERVER_OUTPUT_LABEL, "bin/other.exe"),
+                unexpected(
+                    "server path",
+                    PARAKEET_LIBRARY_OUTPUT_LABEL,
+                    "bin/other.exe",
+                ),
             ),
             (
                 "wrong model path",
@@ -1504,5 +1550,55 @@ mod tests {
         for (name, mutate, expected) in cases {
             assert_eq!(&admit_err(mutate), expected, "{name}");
         }
+    }
+
+    #[test]
+    fn dll_import_allowlist_drops_winsock_and_admits_crt_time() {
+        let ws_census = census_with_imports(&[ImportSpec {
+            name: "WS2_32.dll",
+            symbols: &[crate::pe::PeSymbolSpec::Named("socket")],
+        }]);
+        assert!(verify_import_closure(&ws_census).is_err());
+
+        let crt_time_census = census_with_imports(&[ImportSpec {
+            name: "api-ms-win-crt-time-l1-1-0.dll",
+            symbols: &[crate::pe::PeSymbolSpec::Named("_time64")],
+        }]);
+        assert!(verify_import_closure(&crt_time_census).is_ok());
+    }
+
+    #[test]
+    fn required_exports_admit_full_abi_v10_and_reject_missing_symbol() {
+        let mut with_extra: Vec<_> = PARAKEET_WINDOWS_REQUIRED_EXPORTS
+            .iter()
+            .map(|name| crate::pe::PeSymbolSpec::Named(name))
+            .collect();
+        with_extra.push(crate::pe::PeSymbolSpec::Named(
+            "parakeet_extra_upstream_symbol",
+        ));
+        let full = parse_pe(&fixture(&FixtureSpec {
+            exports: &with_extra,
+            ..FixtureSpec::default()
+        }))
+        .unwrap();
+        assert!(verify_required_exports(&full).is_ok());
+
+        let missing_one: Vec<_> = PARAKEET_WINDOWS_REQUIRED_EXPORTS[1..]
+            .iter()
+            .map(|name| crate::pe::PeSymbolSpec::Named(name))
+            .collect();
+        let partial = parse_pe(&fixture(&FixtureSpec {
+            exports: &missing_one,
+            ..FixtureSpec::default()
+        }))
+        .unwrap();
+        assert_eq!(
+            verify_required_exports(&partial).unwrap_err(),
+            ParakeetWindowsError::SetMismatch {
+                role: "required ABI v10 exports",
+                missing: vec![PARAKEET_WINDOWS_REQUIRED_EXPORTS[0].to_owned()],
+                unexpected: Vec::new(),
+            }
+        );
     }
 }

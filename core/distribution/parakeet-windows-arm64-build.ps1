@@ -191,12 +191,12 @@ try {
     foreach($property in $plan.configuration.PSObject.Properties){if($property.Name -ne 'CMAKE_GENERATOR'){$cmakeArgs+=('-D'+$property.Name+'='+[string]$property.Value)}}
     $cmakeArgs+=@("-DCMAKE_C_COMPILER=$clang","-DCMAKE_CXX_COMPILER=$clang","-DCMAKE_ASM_COMPILER=$clang","-DPython3_EXECUTABLE=$python","-DCMAKE_MAKE_PROGRAM=$nmake","-DGIT_EXECUTABLE=$($programs['windows/git-backend.exe'])","-DCMAKE_INSTALL_PREFIX=$prefix","-DOpenMP_libomp_LIBRARY=$openmpRoot\lib\libomp.lib","-DOpenMP_C_INCLUDE_DIR=$openmpRoot\include","-DOpenMP_CXX_INCLUDE_DIR=$openmpRoot\include")
     $null=Run-Checked $cmake $cmakeArgs 'configure ARM64 Parakeet CPU library'
-    $null=Run-Checked $cmake @('--build',$buildRoot,'--target','parakeet-server') 'serial NMake Parakeet build'
+    $null=Run-Checked $cmake @('--build',$buildRoot,'--target','parakeet') 'serial NMake Parakeet build'
     if(@(Get-ChildItem -LiteralPath $buildRoot -Filter 'ggml*.dll' -Recurse -File).Count -ne 0){throw 'Parakeet ARM requires statically linked ggml'}
-    $server=@(Get-ChildItem -LiteralPath $buildRoot -Filter 'parakeet-server.exe' -Recurse -File)
-    if($server.Count -ne 1){throw 'Expected exactly one Parakeet ARM server output'}
+    $library=@(Get-ChildItem -LiteralPath $buildRoot -Filter 'parakeet.dll' -Recurse -File)
+    if($library.Count -ne 1){throw 'Expected exactly one Parakeet ARM library output'}
     New-Item -ItemType Directory (Join-Path $OutputRoot 'bin'),(Join-Path $OutputRoot 'models')|Out-Null
-    Copy-Item -LiteralPath $server[0].FullName -Destination (Join-Path $OutputRoot 'bin\parakeet-server.exe')
+    Copy-Item -LiteralPath $library[0].FullName -Destination (Join-Path $OutputRoot 'bin\parakeet.dll')
     $copiedModel=Join-Path $OutputRoot 'models\tdt-0.6b-v3-q8_0.gguf'
     Copy-Item -LiteralPath $Model -Destination $copiedModel
     if((Get-Item $copiedModel).Length -ne $plan.model.size -or (Sha $copiedModel) -ne $plan.model.sha256){throw 'Copied Parakeet model differs'}
@@ -232,7 +232,7 @@ try {
     $recordArgs=@('parakeet-windows-arm64','record')+$inputArgs+@('--capture',$captureFile,'--validation',$validationFile,'--output-root',$OutputRoot,'--receipt',(Join-Path $ReportRoot 'receipt.json'),'--evidence',(Join-Path $ReportRoot 'evidence.json'),'--product-commit',$ExpectedProductCommit,'--cargo-lock-sha256',$ExpectedCargoLockSha256,'--builder-host',$BuilderHost)
     $recordLog=Run-Checked $recorder $recordArgs 'record original controlled ARM64 Parakeet build'
     if([IO.File]::ReadAllText($recordLog) -notmatch 'PARAKEET_ARM64_WINDOWS_RECORD_PASS'){throw 'Parakeet ARM recorder returned no marker'}
-    $result=[pscustomobject]@{marker='PARAKEET_ARM64_CONTROLLED_BUILD_RECORDED';recorded_utc=[DateTime]::UtcNow.ToString('o');product_commit=$ExpectedProductCommit;output_sha256=(Sha (Join-Path $OutputRoot 'bin\parakeet-server.exe'));model_sha256=(Sha $copiedModel);receipt_sha256=(Sha (Join-Path $ReportRoot 'receipt.json'));evidence_sha256=(Sha (Join-Path $ReportRoot 'evidence.json'));validation_sha256=(Sha $validationFile);native_execution=$false;installed_journal=$false}
+    $result=[pscustomobject]@{marker='PARAKEET_ARM64_CONTROLLED_BUILD_RECORDED';recorded_utc=[DateTime]::UtcNow.ToString('o');product_commit=$ExpectedProductCommit;output_sha256=(Sha (Join-Path $OutputRoot 'bin\parakeet.dll'));model_sha256=(Sha $copiedModel);receipt_sha256=(Sha (Join-Path $ReportRoot 'receipt.json'));evidence_sha256=(Sha (Join-Path $ReportRoot 'evidence.json'));validation_sha256=(Sha $validationFile);native_execution=$false;installed_journal=$false}
 }
 finally {
     foreach($name in $rules){Remove-NetFirewallRule -DisplayName $name -ErrorAction SilentlyContinue}

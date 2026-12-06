@@ -14,12 +14,13 @@ use solstone_core_distribution::manifest_verify::install_test_fixture_pin;
 use solstone_core_distribution::pe::PeInfo;
 use solstone_core_distribution::windows_payload::{
     WINDOWS_CED_LIBRARY, WINDOWS_FIRERED_VAD_MODEL, WINDOWS_ONNXRUNTIME_LIBRARY,
-    WINDOWS_PARAKEET_MODEL, WINDOWS_PARAKEET_SERVER, WINDOWS_PAYLOAD_MANIFEST,
-    WINDOWS_PAYLOAD_SIGNATURE, WINDOWS_PDFIUM_LIBRARY, WINDOWS_PDFIUM_WORKER,
-    WINDOWS_PYANNOTE_MODEL, WINDOWS_RFDETR_WORKER, WINDOWS_SPEAKERS_ANALYZE_WORKER,
-    WINDOWS_VAD_ANALYZE_WORKER, WINDOWS_WESPEAKER_MODEL, WindowsPayloadRefusal,
-    render_windows_payload_manifest, render_windows_payload_manifest_for_architecture,
-    verify_windows_payload, verify_windows_payload_for_architecture,
+    WINDOWS_PARAKEET_HELPER, WINDOWS_PARAKEET_LIBRARY, WINDOWS_PARAKEET_MODEL,
+    WINDOWS_PAYLOAD_MANIFEST, WINDOWS_PAYLOAD_SIGNATURE, WINDOWS_PDFIUM_LIBRARY,
+    WINDOWS_PDFIUM_WORKER, WINDOWS_PYANNOTE_MODEL, WINDOWS_RFDETR_WORKER,
+    WINDOWS_SPEAKERS_ANALYZE_WORKER, WINDOWS_VAD_ANALYZE_WORKER, WINDOWS_WESPEAKER_MODEL,
+    WindowsPayloadRefusal, render_windows_payload_manifest,
+    render_windows_payload_manifest_for_architecture, verify_windows_payload,
+    verify_windows_payload_for_architecture,
 };
 use solstone_core_installed_payload::{WindowsArchitecture, compiled_windows_architecture};
 
@@ -80,10 +81,15 @@ fn fixture() -> tempfile::TempDir {
     )
     .expect("firered model");
     fs::write(
-        root.path().join(WINDOWS_PARAKEET_SERVER),
-        b"Parakeet server",
+        root.path().join(WINDOWS_PARAKEET_HELPER),
+        b"Parakeet helper",
     )
-    .expect("Parakeet server");
+    .expect("Parakeet helper");
+    fs::write(
+        root.path().join(WINDOWS_PARAKEET_LIBRARY),
+        b"Parakeet library",
+    )
+    .expect("Parakeet library");
     fs::write(root.path().join(WINDOWS_PARAKEET_MODEL), b"Parakeet model").expect("Parakeet model");
     sign_payload_manifest(root.path());
     root
@@ -278,9 +284,15 @@ fn signed_windows_payload_is_complete_and_refuses_mutation() {
     );
     assert_eq!(
         verified
-            .parakeet_server_path()
-            .expect("declared Parakeet server"),
-        root.path().join(WINDOWS_PARAKEET_SERVER)
+            .parakeet_helper_path()
+            .expect("declared Parakeet helper"),
+        root.path().join(WINDOWS_PARAKEET_HELPER)
+    );
+    assert_eq!(
+        verified
+            .parakeet_library_path()
+            .expect("declared Parakeet library"),
+        root.path().join(WINDOWS_PARAKEET_LIBRARY)
     );
     assert_eq!(
         verified
@@ -517,7 +529,7 @@ fn setup_evidence_tree(root: &std::path::Path) {
         (
             "parakeet",
             vec![(
-                "bin/parakeet-server.exe",
+                "bin/parakeet.dll",
                 "3333333333333333333333333333333333333333333333333333333333333333",
             )],
         ),
@@ -669,7 +681,7 @@ fn windows_component_evidence_happy_path() {
     let parakeet_rec = prov_file
         .records
         .iter()
-        .find(|r| r.id == "parakeet-server" && r.path == "lib/solstone-native/parakeet-server.exe")
+        .find(|r| r.id == "parakeet-server" && r.path == "lib/solstone-native/parakeet.dll")
         .expect("parakeet provenance record");
     assert_eq!(
         parakeet_rec.pre_signing_sha256.as_deref(),

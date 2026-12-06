@@ -57,8 +57,11 @@ pub const WINDOWS_PYANNOTE_MODEL: &str =
     "lib/solstone_journal_models/assets/pyannote-segmentation-3.0.onnx";
 /// The VAD model is a signed package member.
 pub const WINDOWS_FIRERED_VAD_MODEL: &str = "lib/solstone_journal_models/assets/firered_vad.onnx";
-/// The Parakeet server is a signed package executable, never an owner-installed service.
-pub const WINDOWS_PARAKEET_SERVER: &str = "lib/solstone-native/parakeet-server.exe";
+/// The Parakeet helper is a signed package executable, never an ambient sibling.
+pub const WINDOWS_PARAKEET_HELPER: &str = "bin/solstone-core-parakeet-serve.exe";
+/// The Parakeet engine is a private-directory DLL loaded with DllLoadDir, never mutable
+/// journal state.
+pub const WINDOWS_PARAKEET_LIBRARY: &str = "lib/solstone-native/parakeet.dll";
 /// The Parakeet model is a signed package member, never copied into journal state.
 pub const WINDOWS_PARAKEET_MODEL: &str =
     "lib/solstone_journal_models/assets/parakeet/tdt-0.6b-v3-q8_0.gguf";
@@ -202,9 +205,14 @@ impl VerifiedWindowsPayload {
         self.declared_path(WINDOWS_FIRERED_VAD_MODEL)
     }
 
-    /// Return the Parakeet server only when the verified package declares it.
-    pub fn parakeet_server_path(&self) -> Result<PathBuf, WindowsPayloadError> {
-        self.declared_path(WINDOWS_PARAKEET_SERVER)
+    /// Return the Parakeet helper executable only when the verified package declares it.
+    pub fn parakeet_helper_path(&self) -> Result<PathBuf, WindowsPayloadError> {
+        self.declared_path(WINDOWS_PARAKEET_HELPER)
+    }
+
+    /// Return the Parakeet engine DLL only when the verified package declares it.
+    pub fn parakeet_library_path(&self) -> Result<PathBuf, WindowsPayloadError> {
+        self.declared_path(WINDOWS_PARAKEET_LIBRARY)
     }
 
     /// Return the Parakeet model only when the verified package declares it.

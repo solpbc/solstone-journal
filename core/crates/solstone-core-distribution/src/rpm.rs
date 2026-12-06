@@ -66,6 +66,9 @@ const TAG_PAYLOAD_COMPRESSOR: i32 = 1125;
 const TAG_PAYLOAD_FLAGS: i32 = 1126;
 const TAG_PLATFORM: i32 = 1132;
 const TAG_FILE_DIGEST_ALGO: i32 = 5011;
+const TAG_RECOMMENDNAME: i32 = 5046;
+const TAG_RECOMMENDVERSION: i32 = 5047;
+const TAG_RECOMMENDFLAGS: i32 = 5048;
 const TAG_ENCODING: i32 = 5062;
 const TAG_PAYLOAD_DIGEST: i32 = 5092;
 const TAG_PAYLOAD_DIGEST_ALGO: i32 = 5093;
@@ -304,6 +307,9 @@ fn main_header(
     builder.add_string(TAG_PAYLOAD_FLAGS, "9");
     builder.add_string(TAG_PLATFORM, &format!("{}-unknown-linux", meta.arch));
     builder.add_u32(TAG_FILE_DIGEST_ALGO, SHA256_ALGORITHM);
+    builder.add_string_array(TAG_RECOMMENDNAME, &["vulkan-loader"]);
+    builder.add_string_array(TAG_RECOMMENDVERSION, &[""]);
+    builder.add_u32_array(TAG_RECOMMENDFLAGS, &[0_u32]);
     builder.add_string(TAG_ENCODING, "utf-8");
     builder.add_string_array(TAG_PAYLOAD_DIGEST, &[sha256_hex(payload).as_str()]);
     builder.add_u32(TAG_PAYLOAD_DIGEST_ALGO, SHA256_ALGORITHM);
@@ -811,4 +817,91 @@ fn read_require_triples(header: &[u8]) -> io::Result<Vec<(String, u32, String)>>
         .map(|((n, f), v)| (n, f, v))
         .collect();
     Ok(triples)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn rpm_header_emits_weak_vulkan_recommend_in_strictly_ascending_tag_order() {
+        let stage = tempfile::Builder::new()
+            .prefix("solstone-rpm-weak-dep-")
+            .tempdir()
+            .unwrap();
+        crate::stage::write_staged_file_mode(stage.path(), "bin/solstone-core", b"bin", 0o755)
+            .unwrap();
+        let rpm_path = stage.path().join("pkg.rpm");
+        write_rpm(
+            stage.path(),
+            &rpm_path,
+            RpmMeta {
+                version: "2.0.103",
+                arch: "x86_64",
+            },
+        )
+        .unwrap();
+        let bytes = fs::read(&rpm_path).unwrap();
+        let sig_at = LEAD_LEN;
+        let sig_index =
+            u32::from_be_bytes(bytes[sig_at + 8..sig_at + 12].try_into().unwrap()) as usize;
+        let sig_data =
+            u32::from_be_bytes(bytes[sig_at + 12..sig_at + 16].try_into().unwrap()) as usize;
+        let sig_padded = (16 + sig_index * 16 + sig_data).div_ceil(8) * 8;
+        let header = &bytes[sig_at + sig_padded..];
+        assert_eq!(&header[..8], &HEADER_MAGIC);
+
+        let index = u32::from_be_bytes(header[8..12].try_into().unwrap()) as usize;
+        let data = u32::from_be_bytes(header[12..16].try_into().unwrap()) as usize;
+        let store = &header[16 + index * 16..16 + index * 16 + data];
+
+        let mut entries = Vec::with_capacity(index);
+        for slot in 0..index {
+            let base = 16 + slot * 16;
+            let tag = i32::from_be_bytes(header[base..base + 4].try_into().unwrap());
+            let kind = i32::from_be_bytes(header[base + 4..base + 8].try_into().unwrap());
+            let offset =
+                i32::from_be_bytes(header[base + 8..base + 12].try_into().unwrap()) as usize;
+            let count =
+                i32::from_be_bytes(header[base + 12..base + 16].try_into().unwrap()) as usize;
+            entries.push((tag, kind, offset, count));
+        }
+
+        let tags: Vec<i32> = entries.iter().map(|(tag, _, _, _)| *tag).collect();
+        assert_eq!(tags[0], TAG_HEADER_IMMUTABLE);
+        assert!(
+            tags.windows(2).all(|w| w[0] < w[1]),
+            "RPM immutable header tags must be strictly ascending: {tags:?}"
+        );
+
+        let find = |wanted: i32| {
+            entries
+                .iter()
+                .copied()
+                .find(|(tag, _, _, _)| *tag == wanted)
+                .unwrap_or_else(|| panic!("missing RPM tag {wanted}"))
+        };
+        let (_, name_kind, name_off, name_cnt) = find(TAG_RECOMMENDNAME);
+        let (_, ver_kind, ver_off, ver_cnt) = find(TAG_RECOMMENDVERSION);
+        let (_, flag_kind, flag_off, flag_cnt) = find(TAG_RECOMMENDFLAGS);
+        assert_eq!(name_kind, RPM_STRING_ARRAY);
+        assert_eq!(ver_kind, RPM_STRING_ARRAY);
+        assert_eq!(flag_kind, RPM_INT32);
+        assert_eq!((name_cnt, ver_cnt, flag_cnt), (1, 1, 1));
+
+        let name_end = store[name_off..].iter().position(|b| *b == 0).unwrap();
+        let ver_end = store[ver_off..].iter().position(|b| *b == 0).unwrap();
+        let flag = u32::from_be_bytes(store[flag_off..flag_off + 4].try_into().unwrap());
+        assert_eq!(&store[name_off..name_off + name_end], b"vulkan-loader");
+        assert_eq!(&store[ver_off..ver_off + ver_end], b"");
+        assert_eq!(flag, 0);
+
+        let requires = read_require_names(header).unwrap();
+        assert!(
+            !requires
+                .iter()
+                .any(|req| req.to_ascii_lowercase().contains("vulkan")),
+            "TAG_REQUIRENAME must not contain a hard vulkan dependency: {requires:?}"
+        );
+    }
 }

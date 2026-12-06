@@ -656,14 +656,17 @@ fn observe_windows_parakeet_truth(
         Err(_) => return unavailable_observation("artifact-missing"),
     };
     let paths = ResolvedParakeetPaths {
-        binary_path: package.server,
+        binary_path: package.helper,
         model_path: package.model,
         package_root: Some(package.package_root),
     };
-    match regular_files_exist(&paths.binary_path, &paths.model_path) {
-        Ok(true) => {}
-        Ok(false) => return unavailable_observation("artifact-missing"),
-        Err(_) => return unavailable_observation("record-unavailable"),
+    match (
+        regular_files_exist(&paths.binary_path, &paths.model_path),
+        regular_files_exist(&package.library, &paths.model_path),
+    ) {
+        (Ok(true), Ok(true)) => {}
+        (Ok(false), _) | (_, Ok(false)) => return unavailable_observation("artifact-missing"),
+        (Err(_), _) | (_, Err(_)) => return unavailable_observation("record-unavailable"),
     }
     let target = json!({
         "provider": "parakeet",

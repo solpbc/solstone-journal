@@ -27,16 +27,28 @@ pub const EXIT_FAILURE: u8 = 1;
 pub const EXIT_USAGE: u8 = 2;
 pub const EXIT_HOST_UNAVAILABLE: u8 = 69;
 
+#[cfg(windows)]
+pub const WINDOWS_PARAKEET_LIBRARY_MEMBER: &str =
+    solstone_core_installed_payload::windows_payload::WINDOWS_PARAKEET_LIBRARY;
+#[cfg(not(windows))]
 pub const WINDOWS_PARAKEET_LIBRARY_MEMBER: &str = "lib/solstone-native/parakeet.dll";
+#[cfg(windows)]
+pub const WINDOWS_PARAKEET_MODEL_MEMBER: &str =
+    solstone_core_installed_payload::windows_payload::WINDOWS_PARAKEET_MODEL;
+#[cfg(not(windows))]
 pub const WINDOWS_PARAKEET_MODEL_MEMBER: &str =
     "lib/solstone_journal_models/assets/parakeet/tdt-0.6b-v3-q8_0.gguf";
 
-/// Release SHA-256 pins for bundled Linux `libparakeet.so` builds.
-/// `None` fails closed in release builds until sealed library hashes are pinned.
-pub const LINUX_CPU_X64_SHA256: Option<&str> = None;
-pub const LINUX_CPU_ARM64_SHA256: Option<&str> = None;
-pub const LINUX_VULKAN_X64_SHA256: Option<&str> = None;
-pub const LINUX_VULKAN_ARM64_SHA256: Option<&str> = None;
+/// Release SHA-256 pins for bundled Linux `libparakeet.so` builds (`v0.6.1-sol1`).
+/// `None` fails closed in release builds when a target/backend pair is unsealed.
+pub const LINUX_CPU_X64_SHA256: Option<&str> =
+    Some("f3a99b5fa27ec235d3d03d93925d3f203055f0ef180ec64ba6b6a24ac4dd75ea");
+pub const LINUX_CPU_ARM64_SHA256: Option<&str> =
+    Some("a51b7c5bf8bcc77e401a92eee7d9c32081ac470d92ba585af024cac1334a8d99");
+pub const LINUX_VULKAN_X64_SHA256: Option<&str> =
+    Some("da164d29ee2f70f1b9fef0dbb090f69d58f0021eb34a489bf0515411dc3537fc");
+pub const LINUX_VULKAN_ARM64_SHA256: Option<&str> =
+    Some("ba0b280bdc0e5b8993028c8e254d0e6c17303f982c3e15d06b592dd91d3e70bb");
 
 pub const USAGE: &str = "\
 Usage:
@@ -1691,7 +1703,11 @@ mod tests {
         let file = dir.path().join("lib.so");
         std::fs::write(&file, b"fixture library bytes").unwrap();
 
-        assert_eq!(linux_library_pin("x86_64", BackendKind::Cpu), None);
+        assert_eq!(linux_library_pin("riscv64", BackendKind::Cpu), None);
+        assert!(linux_library_pin("x86_64", BackendKind::Cpu).is_some());
+        assert!(linux_library_pin("x86_64", BackendKind::Vulkan).is_some());
+        assert!(linux_library_pin("aarch64", BackendKind::Cpu).is_some());
+        assert!(linux_library_pin("aarch64", BackendKind::Vulkan).is_some());
         assert_eq!(verify_pinned_file(&file, None), Err(PinError::Unsealed));
 
         let good = solstone_core_parakeet_wire::sha256_hex(b"fixture library bytes");

@@ -61,23 +61,26 @@ pub fn unit_id(unit: &str) -> Option<&'static str> {
     match unit {
         "llama-server" | "llama-server-vulkan" => Some("llama-server"),
         "local-model" | "local-model-mlx" | "location-accuracy" | "llama-server-cuda"
-        | "parakeet-server" | "parakeet-model" | "parakeet-coreml" | "ced-engine" | "ced-model"
-        | "restic" | "restic-erase" | "rclone" | "nvattest" => Some(match unit {
-            "local-model" => "local-model",
-            "local-model-mlx" => "local-model-mlx",
-            "location-accuracy" => "location-accuracy",
-            "llama-server-cuda" => "llama-server-cuda",
-            "parakeet-server" => "parakeet-server",
-            "parakeet-model" => "parakeet-model",
-            "parakeet-coreml" => "parakeet-coreml",
-            "ced-engine" => "ced-engine",
-            "ced-model" => "ced-model",
-            "restic" => "restic",
-            "restic-erase" => "restic-erase",
-            "rclone" => "rclone",
-            "nvattest" => "nvattest",
-            _ => unreachable!(),
-        }),
+        | "parakeet-server" | "parakeet-lib" | "parakeet-model" | "parakeet-coreml"
+        | "ced-engine" | "ced-model" | "restic" | "restic-erase" | "rclone" | "nvattest" => {
+            Some(match unit {
+                "local-model" => "local-model",
+                "local-model-mlx" => "local-model-mlx",
+                "location-accuracy" => "location-accuracy",
+                "llama-server-cuda" => "llama-server-cuda",
+                "parakeet-server" => "parakeet-server",
+                "parakeet-lib" => "parakeet-lib",
+                "parakeet-model" => "parakeet-model",
+                "parakeet-coreml" => "parakeet-coreml",
+                "ced-engine" => "ced-engine",
+                "ced-model" => "ced-model",
+                "restic" => "restic",
+                "restic-erase" => "restic-erase",
+                "rclone" => "rclone",
+                "nvattest" => "nvattest",
+                _ => unreachable!(),
+            })
+        }
         _ => None,
     }
 }
@@ -95,13 +98,16 @@ const WINDOWS_BUNDLED_IDS: &[&str] = &[
 
 /// Compiled bundled catalog-unit IDs per target.
 ///
-/// POSIX targets bundle: ced-engine, ced-model, restic, restic-erase, rclone, nvattest.
+/// Linux targets bundle: parakeet-lib, ced-engine, ced-model, restic, restic-erase, rclone,
+/// nvattest.
+/// macOS bundles: ced-engine, ced-model, restic, restic-erase, rclone, nvattest.
 /// Windows bundles: llama-server, parakeet-server, parakeet-model, ced-engine, ced-model,
 /// restic, rclone, nvattest.
 static COMPILED_BUNDLED_IDS: &[(&str, &[&str])] = &[
     (
         "linux-x86_64",
         &[
+            "parakeet-lib",
             "ced-engine",
             "ced-model",
             "restic",
@@ -113,6 +119,7 @@ static COMPILED_BUNDLED_IDS: &[(&str, &[&str])] = &[
     (
         "linux-aarch64",
         &[
+            "parakeet-lib",
             "ced-engine",
             "ced-model",
             "restic",

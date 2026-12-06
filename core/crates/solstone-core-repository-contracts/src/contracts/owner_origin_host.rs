@@ -65,6 +65,11 @@ const ALLOWLIST: &[AllowlistRow] = &[
         reason: "catalog backup erase helper upstream_url rows",
     },
     AllowlistRow {
+        path: "core/crates/solstone-core-assets/src/lib.rs",
+        marker: "parakeet-lib",
+        reason: "catalog patched parakeet shared library upstream_url rows",
+    },
+    AllowlistRow {
         path: "core/crates/solstone-core-local/src/install/coreml_install.rs",
         marker: "PARAKEET_COREML_DOWNLOAD_DISCLOSURE",
         reason: "disclosure copy",

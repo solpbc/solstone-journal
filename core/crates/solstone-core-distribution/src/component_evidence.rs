@@ -325,6 +325,86 @@ fn restic_erase_source(checkout: &Path) -> Result<String, EvidenceError> {
     ))
 }
 
+/// The Linux `libparakeet.so` archives are built by sol pbc from upstream
+/// `parakeet.cpp` + `ggml` with the five shared local patches
+/// (`core/distribution/parakeet-lib/build.py`); the owner origin only hosts
+/// the resulting tarballs.
+fn parakeet_lib_source(checkout: &Path) -> Result<String, EvidenceError> {
+    let build_path = checkout.join("core/distribution/parakeet-lib/build.py");
+    let build = std::fs::read_to_string(&build_path)
+        .map_err(|e| EvidenceError::new(format!("read {}: {e}", build_path.display())))?;
+    let read_py_str = |key: &str| -> Result<String, EvidenceError> {
+        let prefix = format!("{key} = \"");
+        build
+            .lines()
+            .find_map(|line| {
+                line.strip_prefix(&prefix)
+                    .and_then(|rest| rest.strip_suffix('"'))
+                    .map(str::to_owned)
+            })
+            .ok_or_else(|| EvidenceError::new(format!("no {key} in {}", build_path.display())))
+    };
+    let parakeet_commit = read_py_str("PARAKEET_COMMIT")?;
+    let ggml_commit = read_py_str("GGML_COMMIT")?;
+    if parakeet_commit != crate::parakeet_windows::PARAKEET_CPP_COMMIT {
+        return Err(EvidenceError::new(format!(
+            "parakeet-lib build.py PARAKEET_COMMIT {parakeet_commit} disagrees with {}",
+            crate::parakeet_windows::PARAKEET_CPP_COMMIT
+        )));
+    }
+    if ggml_commit != crate::parakeet_windows::GGML_COMMIT {
+        return Err(EvidenceError::new(format!(
+            "parakeet-lib build.py GGML_COMMIT {ggml_commit} disagrees with {}",
+            crate::parakeet_windows::GGML_COMMIT
+        )));
+    }
+    let mut parts = vec![
+        format!("https://github.com/mudler/parakeet.cpp@{parakeet_commit}"),
+        format!("https://github.com/ggml-org/ggml@{ggml_commit}"),
+    ];
+    for rel in [
+        "core/distribution/mobile/parakeet-thread-budget.patch",
+        "core/distribution/mobile/parakeet-graph-failure.patch",
+        "core/distribution/mobile/parakeet-weight-failure.patch",
+        "core/distribution/parakeet-patches/parakeet-lifecycle-capi.patch",
+        "core/distribution/parakeet-patches/parakeet-mel-window-uaf.patch",
+    ] {
+        let bytes = std::fs::read(checkout.join(rel))
+            .map_err(|e| EvidenceError::new(format!("read {rel}: {e}")))?;
+        parts.push(format!(
+            "{rel}@sha256:{}",
+            crate::digest::sha256_hex(&bytes)
+        ));
+    }
+    Ok(parts.join("+"))
+}
+
+fn upsert_bundled_row(
+    bundled_rows: &mut BTreeMap<String, ComponentRow>,
+    id: &str,
+    row_version: String,
+    row_source: String,
+    row_inputs: Vec<InputRef>,
+    member: MemberRef,
+) {
+    let row = bundled_rows
+        .entry(id.to_string())
+        .or_insert_with(|| ComponentRow {
+            id: id.to_string(),
+            version: row_version,
+            delivery: DeliveryKind::Bundled,
+            source: row_source,
+            inputs: Vec::new(),
+            members: Vec::new(),
+        });
+    for input in row_inputs {
+        if !row.inputs.contains(&input) {
+            row.inputs.push(input);
+        }
+    }
+    row.members.push(member);
+}
+
 fn catalog_source(
     artifact: &solstone_core_assets::Artifact,
     id: &str,
@@ -337,6 +417,9 @@ fn catalog_source(
         }
         if id == "restic-erase" {
             return restic_erase_source(checkout);
+        }
+        if id == "parakeet-lib" {
+            return parakeet_lib_source(checkout);
         }
         return Err(EvidenceError::new(format!("owner-origin-source: {id}")));
     }
@@ -1680,20 +1763,17 @@ pub fn render_posix_evidence(
                 });
             }
 
-            let row = bundled_rows
-                .entry(id.to_string())
-                .or_insert_with(|| ComponentRow {
-                    id: id.to_string(),
-                    version: row_version,
-                    delivery: DeliveryKind::Bundled,
-                    source: row_source,
-                    inputs: row_inputs,
-                    members: Vec::new(),
-                });
-            row.members.push(MemberRef {
-                path: path.to_string(),
-                sha256: final_sha256.to_string(),
-            });
+            upsert_bundled_row(
+                &mut bundled_rows,
+                id,
+                row_version,
+                row_source,
+                row_inputs,
+                MemberRef {
+                    path: path.to_string(),
+                    sha256: final_sha256.to_string(),
+                },
+            );
 
             continue;
         }
@@ -1881,20 +1961,17 @@ pub fn render_posix_evidence(
             final_sha256: final_sha256.to_string(),
         });
 
-        let row = bundled_rows
-            .entry(id.to_string())
-            .or_insert_with(|| ComponentRow {
-                id: id.to_string(),
-                version: row_version,
-                delivery: DeliveryKind::Bundled,
-                source: row_source,
-                inputs: row_inputs,
-                members: Vec::new(),
-            });
-        row.members.push(MemberRef {
-            path: path.to_string(),
-            sha256: final_sha256.to_string(),
-        });
+        upsert_bundled_row(
+            &mut bundled_rows,
+            id,
+            row_version,
+            row_source,
+            row_inputs,
+            MemberRef {
+                path: path.to_string(),
+                sha256: final_sha256.to_string(),
+            },
+        );
     }
 
     for rt in &runtime_rows {
@@ -2188,20 +2265,17 @@ pub fn render_windows_component_evidence_for_target(
             final_sha256: file.sha256.clone(),
         });
 
-        let entry = bundled_rows
-            .entry(id.to_string())
-            .or_insert_with(|| ComponentRow {
-                id: id.to_string(),
-                version: row_version,
-                delivery: DeliveryKind::Bundled,
-                source: row_source,
-                inputs: row_inputs,
-                members: Vec::new(),
-            });
-        entry.members.push(MemberRef {
-            path: dest.clone(),
-            sha256: file.sha256.clone(),
-        });
+        upsert_bundled_row(
+            &mut bundled_rows,
+            id,
+            row_version,
+            row_source,
+            row_inputs,
+            MemberRef {
+                path: dest.clone(),
+                sha256: file.sha256.clone(),
+            },
+        );
     }
 
     let runtime_rows = render_runtime_rows(target, &[])?;
@@ -3091,9 +3165,9 @@ mod tests {
         inv.entry.push(crate::inventory::Entry::WindowsNative {
             class: Some(crate::inventory::DeliveryClass::Component),
             component: crate::inventory::WindowsNativeComponent::Parakeet,
-            member: "bin/parakeet-server.exe".to_string(),
-            dest: "lib/solstone-native/parakeet-server.exe".to_string(),
-            mode: 0o755,
+            member: "bin/parakeet.dll".to_string(),
+            dest: "lib/solstone-native/parakeet.dll".to_string(),
+            mode: 0o644,
             targets: vec!["linux-x86_64".to_string()],
         });
 
@@ -3103,7 +3177,7 @@ mod tests {
             "0.6.1",
             "https://github.com/mudler/parakeet.cpp",
             vec![InputRef {
-                name: "parakeet-server.exe".to_string(),
+                name: "parakeet.dll".to_string(),
                 sha256: crate::digest::sha256_hex(b"parakeet"),
             }],
         );
@@ -3114,9 +3188,9 @@ mod tests {
             tree: vec![
                 ("bin/solstone-core".into(), b"core".to_vec(), 0o755),
                 (
-                    "lib/solstone-native/parakeet-server.exe".into(),
+                    "lib/solstone-native/parakeet.dll".into(),
                     b"parakeet".to_vec(),
-                    0o755,
+                    0o644,
                 ),
             ],
             version: version.to_owned(),
@@ -4931,5 +5005,102 @@ mod tests {
         let (_, _, intel_pdfium) = intel("pdfium");
         assert_ne!(arm_pdfium, intel_pdfium);
         assert!(arm_pdfium[0].name.contains("arm64"));
+    }
+
+    #[test]
+    fn parakeet_lib_source_uses_upstream_and_merges_cpu_and_vulkan_inputs() {
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .expect("repo root");
+        let source = parakeet_lib_source(checkout).expect("parakeet_lib_source");
+        assert!(
+            !source.contains("updates.solstone.app"),
+            "owner origin host must not appear in component source: {source}"
+        );
+        assert!(source.contains(crate::parakeet_windows::PARAKEET_CPP_COMMIT));
+        assert!(source.contains(crate::parakeet_windows::GGML_COMMIT));
+        for patch in [
+            "parakeet-thread-budget.patch",
+            "parakeet-graph-failure.patch",
+            "parakeet-weight-failure.patch",
+            "parakeet-lifecycle-capi.patch",
+            "parakeet-mel-window-uaf.patch",
+        ] {
+            assert!(source.contains(patch), "missing patch {patch} in {source}");
+        }
+
+        let mut rows = BTreeMap::new();
+        for (target, cpu_file, vk_file) in [
+            (
+                "linux-x86_64",
+                "parakeet-v0.6.1-sol1-lib-linux-cpu-x64.tar.gz",
+                "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64.tar.gz",
+            ),
+            (
+                "linux-aarch64",
+                "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64.tar.gz",
+                "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64.tar.gz",
+            ),
+        ] {
+            rows.clear();
+            let cpu_art = solstone_core_assets::catalog()
+                .iter()
+                .find(|a| a.unit == "parakeet-lib" && a.filename == cpu_file)
+                .unwrap();
+            let vk_art = solstone_core_assets::catalog()
+                .iter()
+                .find(|a| a.unit == "parakeet-lib" && a.filename == vk_file)
+                .unwrap();
+            let cpu_src = catalog_source(cpu_art, "parakeet-lib", checkout).unwrap();
+            let vk_src = catalog_source(vk_art, "parakeet-lib", checkout).unwrap();
+            assert_eq!(cpu_src, vk_src, "{target}");
+            assert!(!cpu_src.contains("updates.solstone.app"), "{target}");
+            upsert_bundled_row(
+                &mut rows,
+                "parakeet-lib",
+                cpu_art.version.to_owned(),
+                cpu_src,
+                vec![InputRef {
+                    name: cpu_art.filename.to_owned(),
+                    sha256: cpu_art.sha256.to_owned(),
+                }],
+                MemberRef {
+                    path: "lib/solstone-parakeet/cpu/libparakeet.so".into(),
+                    sha256: "1".repeat(64),
+                },
+            );
+            upsert_bundled_row(
+                &mut rows,
+                "parakeet-lib",
+                vk_art.version.to_owned(),
+                vk_src,
+                vec![InputRef {
+                    name: vk_art.filename.to_owned(),
+                    sha256: vk_art.sha256.to_owned(),
+                }],
+                MemberRef {
+                    path: "lib/solstone-parakeet/vulkan/libparakeet.so".into(),
+                    sha256: "2".repeat(64),
+                },
+            );
+            let row = rows.get("parakeet-lib").expect("parakeet-lib row");
+            assert_eq!(
+                row.inputs.len(),
+                2,
+                "{target} must retain both cpu and vulkan inputs"
+            );
+            assert!(
+                row.inputs
+                    .iter()
+                    .any(|i| i.name == cpu_file && i.sha256 == cpu_art.sha256)
+            );
+            assert!(
+                row.inputs
+                    .iter()
+                    .any(|i| i.name == vk_file && i.sha256 == vk_art.sha256)
+            );
+            assert_eq!(row.members.len(), 2, "{target}");
+        }
     }
 }

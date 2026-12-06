@@ -85,7 +85,7 @@ impl AdmittedWindowsNativeInputs {
                     WindowsNativeComponent::Onnx
                 }
                 [output]
-                    if output.label == crate::parakeet_windows::PARAKEET_SERVER_OUTPUT_LABEL =>
+                    if output.label == crate::parakeet_windows::PARAKEET_LIBRARY_OUTPUT_LABEL =>
                 {
                     WindowsNativeComponent::Parakeet
                 }

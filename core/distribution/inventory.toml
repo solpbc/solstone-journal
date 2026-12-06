@@ -169,6 +169,16 @@ targets = ["windows-x86_64", "windows-aarch64"]
 [[entry]]
 kind = "bin"
 class = "first-party"
+package = "solstone-core-parakeet-serve"
+bin = "solstone-core-parakeet-serve"
+dest = "bin/solstone-core-parakeet-serve.exe"
+mode = 0o755
+lane = "msvc-native"
+targets = ["windows-x86_64", "windows-aarch64"]
+
+[[entry]]
+kind = "bin"
+class = "first-party"
 package = "solstone-core-vad-analyze"
 bin = "solstone-core-vad-analyze"
 dest = "bin/solstone-core-vad-analyze.exe"
@@ -298,6 +308,127 @@ dest = "bin/solstone-core-ced-analyze"
 mode = 0o755
 lane = "zig-gnu-2.27"
 targets = ["linux-x86_64", "linux-aarch64", "macos-arm64"]
+
+# Dynamically linked Linux Parakeet transcription helper (dlopens the bundled
+# `lib/solstone-parakeet/{cpu,vulkan}/libparakeet.so` shared libraries). macOS
+# ships `bin/parakeet-helper` (CoreML) instead.
+[[entry]]
+kind = "bin"
+class = "first-party"
+package = "solstone-core-parakeet-serve"
+bin = "solstone-core-parakeet-serve"
+dest = "bin/solstone-core-parakeet-serve"
+mode = 0o755
+lane = "zig-gnu-2.27"
+targets = ["linux-x86_64", "linux-aarch64"]
+
+[[entry]]
+kind = "pinned-members"
+class = "component"
+component = "parakeet-lib"
+input = { kind = "catalog-acquired", unit = "parakeet-lib", filename = "parakeet-v0.6.1-sol1-lib-linux-cpu-x64.tar.gz" }
+staged = [
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/libparakeet.so", dest = "lib/solstone-parakeet/cpu/libparakeet.so", mode = 0o755, extracted_sha256 = "f3a99b5fa27ec235d3d03d93925d3f203055f0ef180ec64ba6b6a24ac4dd75ea", identity = { name = "libparakeet.so" } },
+]
+ignored = [
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/LICENSE",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/ggml-LICENSE",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/YaRN-LICENSE.txt",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/llamafile-LICENSE.txt",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/include/parakeet.h",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/include/parakeet_capi.h",
+]
+targets = ["linux-x86_64"]
+
+[[entry]]
+kind = "pinned-members"
+class = "notice"
+component = "parakeet-lib"
+input = { kind = "catalog-acquired", unit = "parakeet-lib", filename = "parakeet-v0.6.1-sol1-lib-linux-cpu-x64.tar.gz" }
+staged = [
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/LICENSE", dest = "share/solstone-journal/licenses/parakeet-lib/LICENSE", mode = 0o644, extracted_sha256 = "396cb1a512310cb4fabd73118114c8cb53c7352955a37b583e165f15af64f095" },
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/ggml-LICENSE", dest = "share/solstone-journal/licenses/parakeet-lib/ggml-LICENSE", mode = 0o644, extracted_sha256 = "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d" },
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/YaRN-LICENSE.txt", dest = "share/solstone-journal/licenses/parakeet-lib/YaRN-LICENSE.txt", mode = 0o644, extracted_sha256 = "c3ec00ded224ebaaa673373961babc2d79f3081914897f3325cb7927a76234c1" },
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/llamafile-LICENSE.txt", dest = "share/solstone-journal/licenses/parakeet-lib/llamafile-LICENSE.txt", mode = 0o644, extracted_sha256 = "c5843750168debd92766cf0cf2f5040ce8a6eefe2ef7ebc652997b6897e1ba3b" },
+]
+ignored = [
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/libparakeet.so",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/include/parakeet.h",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-x64/include/parakeet_capi.h",
+]
+targets = ["linux-x86_64"]
+
+[[entry]]
+kind = "pinned-members"
+class = "component"
+component = "parakeet-lib"
+input = { kind = "catalog-acquired", unit = "parakeet-lib", filename = "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64.tar.gz" }
+staged = [
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64/libparakeet.so", dest = "lib/solstone-parakeet/vulkan/libparakeet.so", mode = 0o755, extracted_sha256 = "da164d29ee2f70f1b9fef0dbb090f69d58f0021eb34a489bf0515411dc3537fc", identity = { name = "libparakeet.so" } },
+]
+ignored = [
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64/LICENSE",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64/ggml-LICENSE",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64/YaRN-LICENSE.txt",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64/llamafile-LICENSE.txt",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64/include/parakeet.h",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-x64/include/parakeet_capi.h",
+]
+targets = ["linux-x86_64"]
+
+[[entry]]
+kind = "pinned-members"
+class = "component"
+component = "parakeet-lib"
+input = { kind = "catalog-acquired", unit = "parakeet-lib", filename = "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64.tar.gz" }
+staged = [
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/libparakeet.so", dest = "lib/solstone-parakeet/cpu/libparakeet.so", mode = 0o755, extracted_sha256 = "a51b7c5bf8bcc77e401a92eee7d9c32081ac470d92ba585af024cac1334a8d99", identity = { name = "libparakeet.so" } },
+]
+ignored = [
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/LICENSE",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/ggml-LICENSE",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/YaRN-LICENSE.txt",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/llamafile-LICENSE.txt",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/include/parakeet.h",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/include/parakeet_capi.h",
+]
+targets = ["linux-aarch64"]
+
+[[entry]]
+kind = "pinned-members"
+class = "notice"
+component = "parakeet-lib"
+input = { kind = "catalog-acquired", unit = "parakeet-lib", filename = "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64.tar.gz" }
+staged = [
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/LICENSE", dest = "share/solstone-journal/licenses/parakeet-lib/LICENSE", mode = 0o644, extracted_sha256 = "396cb1a512310cb4fabd73118114c8cb53c7352955a37b583e165f15af64f095" },
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/ggml-LICENSE", dest = "share/solstone-journal/licenses/parakeet-lib/ggml-LICENSE", mode = 0o644, extracted_sha256 = "94f29bbed6a22c35b992c5c6ebf0e7c92f13b836b90f36f461c9cf2f0f1d010d" },
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/YaRN-LICENSE.txt", dest = "share/solstone-journal/licenses/parakeet-lib/YaRN-LICENSE.txt", mode = 0o644, extracted_sha256 = "c3ec00ded224ebaaa673373961babc2d79f3081914897f3325cb7927a76234c1" },
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/llamafile-LICENSE.txt", dest = "share/solstone-journal/licenses/parakeet-lib/llamafile-LICENSE.txt", mode = 0o644, extracted_sha256 = "c5843750168debd92766cf0cf2f5040ce8a6eefe2ef7ebc652997b6897e1ba3b" },
+]
+ignored = [
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/libparakeet.so",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/include/parakeet.h",
+  "parakeet-v0.6.1-sol1-lib-linux-cpu-arm64/include/parakeet_capi.h",
+]
+targets = ["linux-aarch64"]
+
+[[entry]]
+kind = "pinned-members"
+class = "component"
+component = "parakeet-lib"
+input = { kind = "catalog-acquired", unit = "parakeet-lib", filename = "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64.tar.gz" }
+staged = [
+  { relpath = "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64/libparakeet.so", dest = "lib/solstone-parakeet/vulkan/libparakeet.so", mode = 0o755, extracted_sha256 = "ba0b280bdc0e5b8993028c8e254d0e6c17303f982c3e15d06b592dd91d3e70bb", identity = { name = "libparakeet.so" } },
+]
+ignored = [
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64/LICENSE",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64/ggml-LICENSE",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64/YaRN-LICENSE.txt",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64/llamafile-LICENSE.txt",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64/include/parakeet.h",
+  "parakeet-v0.6.1-sol1-lib-linux-vulkan-arm64/include/parakeet_capi.h",
+]
+targets = ["linux-aarch64"]
 
 [[entry]]
 kind = "pinned-members"
@@ -1102,10 +1233,6 @@ bin = "solstone-brain"
 reason = "product-ish helper; not in the admitted eleven"
 
 [[deny]]
-bin = "solstone-core-parakeet-serve"
-reason = "dormant parakeet library helper; not yet packaged or enabled"
-
-[[deny]]
 bin = "setup-fixture-journal"
 reason = "test fixture; default release build emits it; never ship"
 
@@ -1295,9 +1422,9 @@ targets = ["windows-aarch64"]
 kind = "windows-native"
 class = "component"
 component = "parakeet"
-member = "bin/parakeet-server.exe"
-dest = "lib/solstone-native/parakeet-server.exe"
-mode = 0o755
+member = "bin/parakeet.dll"
+dest = "lib/solstone-native/parakeet.dll"
+mode = 0o644
 targets = ["windows-x86_64"]
 
 
@@ -1305,9 +1432,9 @@ targets = ["windows-x86_64"]
 kind = "windows-native"
 class = "component"
 component = "parakeet"
-member = "bin/parakeet-server.exe"
-dest = "lib/solstone-native/parakeet-server.exe"
-mode = 0o755
+member = "bin/parakeet.dll"
+dest = "lib/solstone-native/parakeet.dll"
+mode = 0o644
 targets = ["windows-aarch64"]
 
 [[entry]]
@@ -2203,14 +2330,6 @@ kind = "copy"
 class = "notice"
 source = "core/distribution/licenses/parakeet/YaRN-LICENSE.txt"
 dest = "share/licenses/parakeet/YaRN-LICENSE.txt"
-mode = 0o644
-targets = ["windows-x86_64", "windows-aarch64"]
-
-[[entry]]
-kind = "copy"
-class = "notice"
-source = "core/distribution/licenses/parakeet/cpp-httplib-LICENSE.txt"
-dest = "share/licenses/parakeet/cpp-httplib-LICENSE.txt"
 mode = 0o644
 targets = ["windows-x86_64", "windows-aarch64"]
 

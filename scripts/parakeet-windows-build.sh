@@ -67,24 +67,37 @@ input_dir="$repo_root/target/parakeet-windows-inputs/$EXPECTED_WIN_COMMIT"
 slot="$repo_root/target/parakeet-windows-controlled-build/$EXPECTED_WIN_COMMIT"
 source_archive="$input_dir/parakeet.cpp-patched-source.tar.gz"
 cmake_archive="$repo_root/target/windows-builder-inputs/cmake-3.31.12-windows-x86_64.zip"
-server_patch="$repo_root/core/distribution/parakeet-windows-patches/0005-controlled-local-server-boundary.patch"
+local_patches=(
+  "$repo_root/core/distribution/mobile/parakeet-thread-budget.patch"
+  "$repo_root/core/distribution/mobile/parakeet-graph-failure.patch"
+  "$repo_root/core/distribution/mobile/parakeet-weight-failure.patch"
+  "$repo_root/core/distribution/parakeet-patches/parakeet-lifecycle-capi.patch"
+  "$repo_root/core/distribution/parakeet-patches/parakeet-mel-window-uaf.patch"
+)
+patched_files=(
+  include/parakeet_capi.h
+  src/backend.cpp
+  src/ggml_graph.cpp
+  src/ggml_graph.hpp
+  src/mel.cpp
+  src/parakeet_capi.cpp
+)
 [ ! -e "$input_dir" ] && [ ! -e "$slot" ] || {
   echo 'ERROR: refusing to reuse Parakeet input or output slot' >&2
   exit 1
 }
-[ -f "$server_patch" ] || {
-  echo 'ERROR: controlled Parakeet server patch is missing' >&2
-  exit 1
-}
-
-if "$GIT" -C "$PARAKEET_WINDOWS_SOURCE_ROOT" diff --quiet HEAD -- examples/server/main.cpp; then
-  "$GIT" -C "$PARAKEET_WINDOWS_SOURCE_ROOT" apply --check "$server_patch"
-  "$GIT" -C "$PARAKEET_WINDOWS_SOURCE_ROOT" apply "$server_patch"
-else
-  "$GIT" -C "$PARAKEET_WINDOWS_SOURCE_ROOT" -c core.abbrev=8 diff --binary HEAD -- examples/server/main.cpp | cmp -s - "$server_patch" || {
-    echo 'ERROR: Parakeet source has a server patch other than the controlled boundary' >&2
+for patch_file in "${local_patches[@]}"; do
+  [ -f "$patch_file" ] || {
+    echo "ERROR: controlled Parakeet patch is missing: $patch_file" >&2
     exit 1
   }
+done
+
+if "$GIT" -C "$PARAKEET_WINDOWS_SOURCE_ROOT" diff --quiet HEAD -- "${patched_files[@]}"; then
+  for patch_file in "${local_patches[@]}"; do
+    "$GIT" -C "$PARAKEET_WINDOWS_SOURCE_ROOT" apply --check "$patch_file"
+    "$GIT" -C "$PARAKEET_WINDOWS_SOURCE_ROOT" apply "$patch_file"
+  done
 fi
 
 cargo run --manifest-path core/Cargo.toml -p solstone-core-distribution --bin solstone-distribution --locked -- acquire cmake-windows
@@ -129,7 +142,7 @@ remote_command="& '$remote_repo\\core\\distribution\\parakeet-windows-build.ps1'
 "$SSH" "$WIN_REMOTE_HOST" "powershell -NoProfile -ExecutionPolicy Bypass -Command \"$remote_command\""
 
 mkdir -p "$slot/output/bin" "$slot/output/models" "$slot/report"
-"$SCP" "$WIN_REMOTE_HOST:$remote_rel/output/bin/parakeet-server.exe" "$slot/output/bin/parakeet-server.exe"
+"$SCP" "$WIN_REMOTE_HOST:$remote_rel/output/bin/parakeet.dll" "$slot/output/bin/parakeet.dll"
 "$SCP" "$WIN_REMOTE_HOST:$remote_rel/output/models/tdt-0.6b-v3-q8_0.gguf" "$slot/output/models/tdt-0.6b-v3-q8_0.gguf"
 "$SCP" "$WIN_REMOTE_HOST:$remote_rel/report/parakeet-build-evidence.json" "$WIN_REMOTE_HOST:$remote_rel/report/parakeet-build-receipt.json" "$WIN_REMOTE_HOST:$remote_rel/report/parakeet-build-validation.log" "$slot/report/"
 cargo run --manifest-path core/Cargo.toml -p solstone-core-distribution --bin solstone-distribution --locked -- parakeet-windows verify --receipt "$slot/report/parakeet-build-receipt.json" --output-root "$slot/output"
@@ -143,4 +156,4 @@ remote_cleanup_encoded=$(printf '%s' "$remote_cleanup" | iconv -f UTF-8 -t UTF-1
 "$SSH" "$WIN_REMOTE_HOST" "powershell -NoProfile -EncodedCommand $remote_cleanup_encoded"
 remote_cleanup_armed=0
 trap - EXIT
-echo "PARAKEET_WINDOWS_DRIVER_OK commit=$EXPECTED_WIN_COMMIT server=$slot/output/bin/parakeet-server.exe receipt=$slot/report/parakeet-build-receipt.json"
+echo "PARAKEET_WINDOWS_DRIVER_OK commit=$EXPECTED_WIN_COMMIT library=$slot/output/bin/parakeet.dll receipt=$slot/report/parakeet-build-receipt.json"

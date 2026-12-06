@@ -31,10 +31,11 @@ use crate::controlled_build::{
 };
 use crate::digest::sha256_hex;
 use crate::parakeet_windows::{
-    GGML_COMMIT, PARAKEET_CPP_COMMIT, PARAKEET_MODEL_OUTPUT_LABEL, PARAKEET_MODEL_SHA256,
-    PARAKEET_MODEL_SIZE_BYTES, PARAKEET_SERVER_OUTPUT_LABEL,
+    GGML_COMMIT, PARAKEET_CPP_COMMIT, PARAKEET_LIBRARY_OUTPUT_LABEL, PARAKEET_MODEL_OUTPUT_LABEL,
+    PARAKEET_MODEL_SHA256, PARAKEET_MODEL_SIZE_BYTES,
 };
 use crate::provenance::Provenance;
+use solstone_core_installed_payload::WindowsArchitecture;
 
 const PARAKEET_CPP_REPOSITORY: &str = "https://github.com/mudler/parakeet.cpp.git";
 const PARAKEET_GGML_REPOSITORY: &str = "https://github.com/ggml-org/ggml";
@@ -57,12 +58,50 @@ const PARAKEET_WINDOWS_OUTPUT_TREE_MAXIMUM_BYTES: usize =
     PARAKEET_MODEL_SIZE_BYTES as usize + 128 * 1024 * 1024;
 const PARAKEET_WINDOWS_GGML_PATCH_DIFF_SHA256: &str =
     "e62f5e880cde081d478927b62f304f60c93e92a8996b4e82f2e3b6a9205e9926";
-const PARAKEET_WINDOWS_SERVER_PATCH_NAME: &str = "0005-controlled-local-server-boundary.patch";
-const PARAKEET_WINDOWS_SERVER_PATCH_PATH: &str =
-    "core/distribution/parakeet-windows-patches/0005-controlled-local-server-boundary.patch";
-const PARAKEET_WINDOWS_SERVER_PATCH_SHA256: &str =
-    "b2314ce9019d0d7020678c07b623adf3419e420f3fe5df0c4e7baa143a1d0412";
-const PARAKEET_WINDOWS_SERVER_PATCH_SIZE: u64 = 12_337;
+/// Ordered shared local patches applied on top of `parakeet.cpp` `v0.6.1`.
+/// Order is load-bearing (`thread-budget` overlaps `graph-failure` in
+/// `src/ggml_graph.cpp` and `lifecycle-capi` in `include/parakeet_capi.h` and
+/// `src/parakeet_capi.cpp`). Tuple: `(name, repo_path, sha256, size_bytes)`.
+const PARAKEET_WINDOWS_LOCAL_PATCHES: &[(&str, &str, &str, u64)] = &[
+    (
+        "parakeet-thread-budget.patch",
+        "core/distribution/mobile/parakeet-thread-budget.patch",
+        "1ce6b1f072f33b044ba88c01891d653f583ee27a1f495fe779bd032cff88ab80",
+        3_484,
+    ),
+    (
+        "parakeet-graph-failure.patch",
+        "core/distribution/mobile/parakeet-graph-failure.patch",
+        "0059db1f27ea8442b40940f4ac6b31b41ea5584aa2bb2077d32ad68283af7dfe",
+        1_750,
+    ),
+    (
+        "parakeet-weight-failure.patch",
+        "core/distribution/mobile/parakeet-weight-failure.patch",
+        "bab86daebb6e7d8fa4eb3d3a9f2c54c2e6d16b9567fd7bd4069bc87ff1681556",
+        1_144,
+    ),
+    (
+        "parakeet-lifecycle-capi.patch",
+        "core/distribution/parakeet-patches/parakeet-lifecycle-capi.patch",
+        "35db8a5ea06a3a7577eba05b53e36f179ffb78bc4e9cc305c843fdd5bd842d22",
+        1_745,
+    ),
+    (
+        "parakeet-mel-window-uaf.patch",
+        "core/distribution/parakeet-patches/parakeet-mel-window-uaf.patch",
+        "5ae0663d10eae91a6cd6cfc1626ce0324113b1969e504a70b84bc58917a55482",
+        505,
+    ),
+];
+const PARAKEET_WINDOWS_PATCHED_FILES: &[&str] = &[
+    "include/parakeet_capi.h",
+    "src/backend.cpp",
+    "src/ggml_graph.cpp",
+    "src/ggml_graph.hpp",
+    "src/mel.cpp",
+    "src/parakeet_capi.cpp",
+];
 const PARAKEET_WINDOWS_PATCHES: &[(&str, &str)] = &[
     (
         "0001-ggml-cpu-fold-broadcast-iterations-in-llamafile_sgem.patch",
@@ -367,11 +406,13 @@ pub fn materialize_parakeet_windows_source_archive(
     verify_source_checkout(source_root)?;
     let ggml_root = source_root.join("third_party/ggml");
     let mut source_files = working_tree_files(source_root, "")?;
-    source_files.push(SourceFile {
-        path: format!("parakeet-windows-patches/{PARAKEET_WINDOWS_SERVER_PATCH_NAME}"),
-        mode: 0o644,
-        bytes: verified_server_patch_bytes()?,
-    });
+    for (name, bytes) in verified_local_patch_bytes()? {
+        source_files.push(SourceFile {
+            path: format!("parakeet-patches/{name}"),
+            mode: 0o644,
+            bytes,
+        });
+    }
     source_files.sort_by(|left, right| left.path.cmp(&right.path));
     let parakeet_digest = digest_files(&source_files);
     let ggml_files = working_tree_files(&ggml_root, "third_party/ggml/")?;
@@ -429,9 +470,12 @@ pub fn parakeet_controlled_build_configuration() -> BuildConfiguration {
         flags: vec![
             "-DPARAKEET_BUILD_TESTS=OFF".to_owned(),
             "-DPARAKEET_BUILD_CLI=OFF".to_owned(),
-            "-DPARAKEET_BUILD_SERVER=ON".to_owned(),
-            "-DPARAKEET_SHARED=OFF".to_owned(),
+            "-DPARAKEET_BUILD_SERVER=OFF".to_owned(),
+            "-DPARAKEET_SHARED=ON".to_owned(),
             "-DBUILD_SHARED_LIBS=OFF".to_owned(),
+            "-DPARAKEET_WITH_CED=OFF".to_owned(),
+            "-DPARAKEET_WITH_VOICEDETECT=OFF".to_owned(),
+            "-DPARAKEET_VERSION=0.6.1".to_owned(),
             "-DPARAKEET_GGML_CUDA=OFF".to_owned(),
             "-DPARAKEET_GGML_METAL=OFF".to_owned(),
             "-DPARAKEET_GGML_VULKAN=OFF".to_owned(),
@@ -442,6 +486,24 @@ pub fn parakeet_controlled_build_configuration() -> BuildConfiguration {
         ],
         network_access_denied: true,
     }
+}
+
+fn verify_recorded_library_pe(
+    library: &[u8],
+    census: &crate::pe::PeInfo,
+) -> Result<(), ParakeetWindowsSourceError> {
+    let deps = crate::pe_dependencies::inspect_dependencies(library, WindowsArchitecture::X86_64)
+        .map_err(ParakeetWindowsSourceError::new)?;
+    if !deps.is_dll {
+        return Err(ParakeetWindowsSourceError::new(
+            "Parakeet Windows output must be a DLL, not an executable",
+        ));
+    }
+    crate::parakeet_windows::verify_import_closure(census)
+        .map_err(|source| ParakeetWindowsSourceError::new(source.to_string()))?;
+    crate::parakeet_windows::verify_required_exports(census)
+        .map_err(|source| ParakeetWindowsSourceError::new(source.to_string()))?;
+    Ok(())
 }
 
 pub fn record_parakeet_windows_build(
@@ -462,22 +524,22 @@ pub fn record_parakeet_windows_build(
             "Parakeet CMake cache is empty",
         ));
     }
-    let server = fs::read(args.output_root.join(PARAKEET_SERVER_OUTPUT_LABEL))?;
+    let library = fs::read(args.output_root.join(PARAKEET_LIBRARY_OUTPUT_LABEL))?;
     let copied_model = inspect_model(&args.output_root.join(PARAKEET_MODEL_OUTPUT_LABEL))?;
     if copied_model != model {
         return Err(ParakeetWindowsSourceError::new(
             "Parakeet copied model differs from its verified build input",
         ));
     }
-    let outputs = census_outputs(&[(PARAKEET_SERVER_OUTPUT_LABEL, server.as_slice())])
+    let outputs = census_outputs(&[(PARAKEET_LIBRARY_OUTPUT_LABEL, library.as_slice())])
         .map_err(|source| ParakeetWindowsSourceError::new(source.to_string()))?;
-    crate::parakeet_windows::verify_import_closure(
+    verify_recorded_library_pe(
+        &library,
         &outputs
             .first()
-            .expect("Parakeet server census is present")
+            .expect("Parakeet library census is present")
             .census,
-    )
-    .map_err(|source| ParakeetWindowsSourceError::new(source.to_string()))?;
+    )?;
     let evidence = ParakeetWindowsBuildEvidence {
         schema: PARAKEET_WINDOWS_BUILD_EVIDENCE_SCHEMA_V1.to_owned(),
         source_archive: source.archive.clone(),
@@ -660,9 +722,14 @@ fn verify_source_checkout(source_root: &Path) -> Result<(), ParakeetWindowsSourc
             "--ignore-submodules=none",
         ],
     )?;
-    if root_status != b" M examples/server/main.cpp\n M third_party/ggml\n" {
+    let expected_status: String = PARAKEET_WINDOWS_PATCHED_FILES
+        .iter()
+        .map(|file| format!(" M {file}\n"))
+        .chain(std::iter::once(" M third_party/ggml\n".to_owned()))
+        .collect();
+    if root_status != expected_status.as_bytes() {
         return Err(ParakeetWindowsSourceError::new(
-            "Parakeet source must contain only the reviewed server patch and dirty ggml submodule",
+            "Parakeet source must contain only the six reviewed patched files and dirty ggml submodule",
         ));
     }
     let ggml_root = source_root.join("third_party/ggml");
@@ -708,7 +775,8 @@ fn verify_git_identity(
 fn verified_patch_inputs(
     source_root: &Path,
 ) -> Result<Vec<InputIdentityEntry>, ParakeetWindowsSourceError> {
-    let mut patches = Vec::with_capacity(PARAKEET_WINDOWS_PATCHES.len() + 1);
+    let mut patches =
+        Vec::with_capacity(PARAKEET_WINDOWS_PATCHES.len() + PARAKEET_WINDOWS_LOCAL_PATCHES.len());
     for (name, expected_sha256) in PARAKEET_WINDOWS_PATCHES {
         let path = source_root.join("third_party/ggml-patches").join(name);
         let bytes = fs::read(&path)?;
@@ -724,36 +792,58 @@ fn verified_patch_inputs(
             size: bytes.len() as u64,
         });
     }
-    let server_patch = verified_server_patch_bytes()?;
-    let server_patch_sha256 = sha256_hex(&server_patch);
-    let server_diff = git_output(
-        source_root,
-        &["diff", "--binary", "HEAD", "--", "examples/server/main.cpp"],
-    )?;
-    if server_diff != server_patch {
-        return Err(ParakeetWindowsSourceError::new(
-            "Parakeet server working tree does not match the reviewed controlled-server patch",
-        ));
+    let local_patches = verified_local_patch_bytes()?;
+    let replay = tempfile::Builder::new()
+        .prefix("solstone-parakeet-patch-replay-")
+        .tempdir()?;
+    for file in PARAKEET_WINDOWS_PATCHED_FILES {
+        let base_bytes = git_output(source_root, &["show", &format!("HEAD:{file}")])?;
+        let dest = replay.path().join(file);
+        if let Some(parent) = dest.parent() {
+            fs::create_dir_all(parent)?;
+        }
+        fs::write(&dest, base_bytes)?;
     }
-    patches.push(InputIdentityEntry {
-        label: format!("patches/{PARAKEET_WINDOWS_SERVER_PATCH_NAME}"),
-        sha256: server_patch_sha256,
-        size: server_patch.len() as u64,
-    });
+    git_output(replay.path(), &["init", "-q"])?;
+    for (name, bytes) in &local_patches {
+        let patch_file = replay.path().join(name);
+        fs::write(&patch_file, bytes)?;
+        let patch_arg = patch_file.to_string_lossy().into_owned();
+        git_output(replay.path(), &["apply", "--check", &patch_arg])?;
+        git_output(replay.path(), &["apply", &patch_arg])?;
+        fs::remove_file(&patch_file)?;
+        patches.push(InputIdentityEntry {
+            label: format!("patches/{name}"),
+            sha256: sha256_hex(bytes),
+            size: bytes.len() as u64,
+        });
+    }
+    for file in PARAKEET_WINDOWS_PATCHED_FILES {
+        let expected_bytes = fs::read(replay.path().join(file))?;
+        let actual_bytes = fs::read(source_root.join(file))?;
+        if actual_bytes != expected_bytes {
+            return Err(ParakeetWindowsSourceError::new(format!(
+                "Parakeet working tree file {file} does not match the ordered five-patch replay"
+            )));
+        }
+    }
     Ok(patches)
 }
 
-fn verified_server_patch_bytes() -> Result<Vec<u8>, ParakeetWindowsSourceError> {
-    let server_patch_path = repository_root()?.join(PARAKEET_WINDOWS_SERVER_PATCH_PATH);
-    let server_patch = fs::read(&server_patch_path)?;
-    if sha256_hex(&server_patch) != PARAKEET_WINDOWS_SERVER_PATCH_SHA256
-        || server_patch.len() as u64 != PARAKEET_WINDOWS_SERVER_PATCH_SIZE
-    {
-        return Err(ParakeetWindowsSourceError::new(
-            "Parakeet controlled-server patch has an unexpected identity",
-        ));
+fn verified_local_patch_bytes() -> Result<Vec<(&'static str, Vec<u8>)>, ParakeetWindowsSourceError>
+{
+    let repo_root = repository_root()?;
+    let mut loaded = Vec::with_capacity(PARAKEET_WINDOWS_LOCAL_PATCHES.len());
+    for (name, rel_path, expected_sha256, expected_size) in PARAKEET_WINDOWS_LOCAL_PATCHES {
+        let bytes = fs::read(repo_root.join(rel_path))?;
+        if sha256_hex(&bytes) != *expected_sha256 || bytes.len() as u64 != *expected_size {
+            return Err(ParakeetWindowsSourceError::new(format!(
+                "Parakeet local patch {name} has an unexpected identity"
+            )));
+        }
+        loaded.push((*name, bytes));
     }
-    Ok(server_patch)
+    Ok(loaded)
 }
 
 fn working_tree_files(
@@ -960,22 +1050,23 @@ fn validate_manifest(
         GGML_COMMIT,
         "ggml",
     )?;
-    let mut expected_patches = PARAKEET_WINDOWS_PATCHES
+    let expected_patches: Vec<(String, String)> = PARAKEET_WINDOWS_PATCHES
         .iter()
         .map(|(name, sha256)| (format!("patches/{name}"), (*sha256).to_owned()))
-        .collect::<BTreeMap<_, _>>();
-    expected_patches.insert(
-        format!("patches/{PARAKEET_WINDOWS_SERVER_PATCH_NAME}"),
-        PARAKEET_WINDOWS_SERVER_PATCH_SHA256.to_owned(),
-    );
-    let actual_patches = manifest
+        .chain(
+            PARAKEET_WINDOWS_LOCAL_PATCHES
+                .iter()
+                .map(|(name, _, sha256, _)| (format!("patches/{name}"), (*sha256).to_owned())),
+        )
+        .collect();
+    let actual_patches: Vec<(String, String)> = manifest
         .patches
         .iter()
         .map(|patch| (patch.label.clone(), patch.sha256.clone()))
-        .collect::<BTreeMap<_, _>>();
-    if actual_patches != expected_patches || actual_patches.len() != manifest.patches.len() {
+        .collect();
+    if actual_patches != expected_patches {
         return Err(ParakeetWindowsSourceError::new(
-            "Parakeet source archive has an unexpected patch-set identity",
+            "Parakeet source archive has an unexpected or out-of-order patch-set identity",
         ));
     }
     for patch in &manifest.patches {
@@ -1035,8 +1126,11 @@ fn validate_manifest(
         let name = patch.label.strip_prefix("patches/").ok_or_else(|| {
             ParakeetWindowsSourceError::new("Parakeet source archive has invalid patch label")
         })?;
-        let path = if name == PARAKEET_WINDOWS_SERVER_PATCH_NAME {
-            format!("parakeet-windows-patches/{name}")
+        let is_local_patch = PARAKEET_WINDOWS_LOCAL_PATCHES
+            .iter()
+            .any(|(local_name, _, _, _)| *local_name == name);
+        let path = if is_local_patch {
+            format!("parakeet-patches/{name}")
         } else {
             format!("third_party/ggml-patches/{name}")
         };
@@ -1229,8 +1323,12 @@ mod tests {
     }
 
     #[test]
-    fn source_manifest_requires_the_controlled_server_patch() {
-        let manifest = ParakeetWindowsSourceArchiveManifest {
+    fn source_manifest_requires_all_five_local_patches_in_exact_order() {
+        let mut ordered: Vec<InputIdentityEntry> = PARAKEET_WINDOWS_PATCHES
+            .iter()
+            .map(|(name, sha256)| input(&format!("patches/{name}"), sha256, 1))
+            .collect();
+        let ggml_only = ParakeetWindowsSourceArchiveManifest {
             schema: PARAKEET_WINDOWS_SOURCE_ARCHIVE_SCHEMA_V1.to_owned(),
             parakeet: DependencySource {
                 repository: PARAKEET_CPP_REPOSITORY.to_owned(),
@@ -1242,15 +1340,94 @@ mod tests {
                 revision: GGML_COMMIT.to_owned(),
                 content_sha256: "1".repeat(64),
             },
-            patches: PARAKEET_WINDOWS_PATCHES
-                .iter()
-                .map(|(name, sha256)| input(&format!("patches/{name}"), sha256, 1))
-                .collect(),
+            patches: ordered.clone(),
             files: vec![],
         };
-        let error = validate_manifest(&manifest, &BTreeMap::new())
-            .expect_err("missing controlled server patch must fail closed");
-        assert!(error.to_string().contains("patch-set identity"));
+        let error = validate_manifest(&ggml_only, &BTreeMap::new())
+            .expect_err("missing local patches must fail closed");
+        assert!(error.to_string().contains("patch-set identity"), "{error}");
+
+        // Legacy 0005 server patch must be rejected.
+        let mut with_legacy = ordered.clone();
+        with_legacy.push(input(
+            "patches/0005-controlled-local-server-boundary.patch",
+            "b2314ce9019d0d7020678c07b623adf3419e420f3fe5df0c4e7baa143a1d0412",
+            12_337,
+        ));
+        let legacy_manifest = ParakeetWindowsSourceArchiveManifest {
+            patches: with_legacy,
+            ..ggml_only.clone()
+        };
+        let error = validate_manifest(&legacy_manifest, &BTreeMap::new())
+            .expect_err("legacy 0005 patch must be rejected");
+        assert!(error.to_string().contains("patch-set identity"), "{error}");
+
+        // Swapping graph-failure before thread-budget must fail closed.
+        ordered.extend(
+            PARAKEET_WINDOWS_LOCAL_PATCHES
+                .iter()
+                .map(|(name, _, sha256, size)| input(&format!("patches/{name}"), sha256, *size)),
+        );
+        ordered.swap(4, 5);
+        let swapped = ParakeetWindowsSourceArchiveManifest {
+            patches: ordered,
+            ..ggml_only
+        };
+        let error = validate_manifest(&swapped, &BTreeMap::new())
+            .expect_err("reordered local patches must fail closed");
+        assert!(error.to_string().contains("out-of-order"), "{error}");
+    }
+
+    #[test]
+    fn committed_local_patches_match_pinned_digests() {
+        let loaded = verified_local_patch_bytes().expect("all 5 committed local patches match");
+        assert_eq!(loaded.len(), 5);
+    }
+
+    #[test]
+    fn recorded_library_pe_rejects_executable_and_missing_exports() {
+        use crate::pe::{FixtureSpec, PeSymbolSpec, fixture, parse_pe};
+
+        let make_pe = |dll: bool, exports: &[PeSymbolSpec<'_>]| {
+            let mut bytes = fixture(&FixtureSpec {
+                dll,
+                exports,
+                ..FixtureSpec::default()
+            });
+            // `pe::fixture` omits OptionalHeader.SizeOfHeaders; stamp the exact section-table end
+            // so `pe_dependencies::inspect_dependencies` validates header extent.
+            let pe_off = u32::from_le_bytes(bytes[0x3c..0x40].try_into().unwrap()) as usize;
+            let opt_off = pe_off + 4 + 20;
+            let opt_size =
+                u16::from_le_bytes(bytes[pe_off + 4 + 16..pe_off + 4 + 18].try_into().unwrap())
+                    as usize;
+            let num_sections =
+                u16::from_le_bytes(bytes[pe_off + 4 + 2..pe_off + 4 + 4].try_into().unwrap())
+                    as usize;
+            let headers_end = (opt_off + opt_size + num_sections * 40) as u32;
+            bytes[opt_off + 60..opt_off + 64].copy_from_slice(&headers_end.to_le_bytes());
+            bytes
+        };
+
+        let all_exports: Vec<_> = crate::parakeet_windows::PARAKEET_WINDOWS_REQUIRED_EXPORTS
+            .iter()
+            .map(|name| PeSymbolSpec::Named(name))
+            .collect();
+        let exe_bytes = make_pe(false, &all_exports);
+        let exe_census = parse_pe(&exe_bytes).unwrap();
+        let err = verify_recorded_library_pe(&exe_bytes, &exe_census)
+            .expect_err("executable at bin/parakeet.dll must fail closed");
+        assert!(err.to_string().contains("DLL"), "{err}");
+
+        let partial_dll = make_pe(true, &all_exports[1..]);
+        let partial_census = parse_pe(&partial_dll).unwrap();
+        let err = verify_recorded_library_pe(&partial_dll, &partial_census)
+            .expect_err("DLL missing required ABI v10 export must fail closed");
+        assert!(err.to_string().contains("ABI v10 exports"), "{err}");
+
+        let valid_dll = make_pe(true, &all_exports);
+        let valid_census = parse_pe(&valid_dll).unwrap();
+        verify_recorded_library_pe(&valid_dll, &valid_census).expect("valid DLL admitted");
     }
 
     #[test]

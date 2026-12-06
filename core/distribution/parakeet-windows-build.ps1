@@ -75,32 +75,33 @@ try {
     $cmakeExe = $cmake[0].FullName
     $ordinal = 1; foreach ($program in @($cmakeExe, $msbuild, $cl, $link, $git) | Select-Object -Unique) { Add-NetworkDeny $program $ordinal; $ordinal += 1 }
     Write-Host 'PARAKEET_WINDOWS_NETWORK_DENY=firewall-outbound-block-for-cmake-msbuild-cl-link-git'
-    Invoke-Checked 'configure static CPU-only Parakeet server' $cmakeExe @(
+    Invoke-Checked 'configure CPU-only Parakeet shared library' $cmakeExe @(
         '-S', $sourceRoot, '-B', $buildRoot, '-G', 'Visual Studio 17 2022', '-A', 'x64',
-        '-DPARAKEET_BUILD_TESTS=OFF', '-DPARAKEET_BUILD_CLI=OFF', '-DPARAKEET_BUILD_SERVER=ON', '-DPARAKEET_SHARED=OFF', '-DBUILD_SHARED_LIBS=OFF',
+        '-DPARAKEET_BUILD_TESTS=OFF', '-DPARAKEET_BUILD_CLI=OFF', '-DPARAKEET_BUILD_SERVER=OFF', '-DPARAKEET_SHARED=ON', '-DBUILD_SHARED_LIBS=OFF',
+        '-DPARAKEET_WITH_CED=OFF', '-DPARAKEET_WITH_VOICEDETECT=OFF', '-DPARAKEET_VERSION=0.6.1',
         '-DPARAKEET_GGML_CUDA=OFF', '-DPARAKEET_GGML_METAL=OFF', '-DPARAKEET_GGML_VULKAN=OFF', '-DPARAKEET_GGML_HIP=OFF',
         '-DGGML_NATIVE=OFF', '-DGGML_LLAMAFILE=OFF', '-DBASH_EXECUTABLE=FALSE', '-DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL'
     )
     $cache = Join-Path $buildRoot 'CMakeCache.txt'; Require-File $cache 'Parakeet CMake cache'; $cacheText = Get-Content -LiteralPath $cache -Raw
-    foreach ($entry in @('PARAKEET_BUILD_TESTS=OFF', 'PARAKEET_BUILD_CLI=OFF', 'PARAKEET_BUILD_SERVER=ON', 'PARAKEET_SHARED=OFF', 'BUILD_SHARED_LIBS=OFF', 'PARAKEET_GGML_CUDA=OFF', 'PARAKEET_GGML_METAL=OFF', 'PARAKEET_GGML_VULKAN=OFF', 'PARAKEET_GGML_HIP=OFF', 'GGML_NATIVE=OFF', 'GGML_LLAMAFILE=OFF', 'CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL')) { if ($cacheText -notmatch "(?m)^$([regex]::Escape($entry.Split('=')[0]))(?::[A-Z_]+)?=$([regex]::Escape($entry.Split('=')[1]))\r?$") { throw "CMake cache does not retain $entry" } }
-    Invoke-Checked 'build static Parakeet server' $cmakeExe @('--build', $buildRoot, '--config', 'Release', '--target', 'parakeet-server', '--parallel', '2')
-    $server = @(Get-ChildItem -LiteralPath $buildRoot -Filter 'parakeet-server.exe' -Recurse -File)
-    if ($server.Count -ne 1) { throw "Parakeet build produced $($server.Count) parakeet-server.exe files; expected exactly one" }
+    foreach ($entry in @('PARAKEET_BUILD_TESTS=OFF', 'PARAKEET_BUILD_CLI=OFF', 'PARAKEET_BUILD_SERVER=OFF', 'PARAKEET_SHARED=ON', 'BUILD_SHARED_LIBS=OFF', 'PARAKEET_WITH_CED=OFF', 'PARAKEET_WITH_VOICEDETECT=OFF', 'PARAKEET_VERSION=0.6.1', 'PARAKEET_GGML_CUDA=OFF', 'PARAKEET_GGML_METAL=OFF', 'PARAKEET_GGML_VULKAN=OFF', 'PARAKEET_GGML_HIP=OFF', 'GGML_NATIVE=OFF', 'GGML_LLAMAFILE=OFF', 'CMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL')) { if ($cacheText -notmatch "(?m)^$([regex]::Escape($entry.Split('=')[0]))(?::[A-Z_]+)?=$([regex]::Escape($entry.Split('=')[1]))\r?$") { throw "CMake cache does not retain $entry" } }
+    Invoke-Checked 'build Parakeet shared library' $cmakeExe @('--build', $buildRoot, '--config', 'Release', '--target', 'parakeet', '--parallel', '2')
+    $library = @(Get-ChildItem -LiteralPath $buildRoot -Filter 'parakeet.dll' -Recurse -File)
+    if ($library.Count -ne 1) { throw "Parakeet build produced $($library.Count) parakeet.dll files; expected exactly one" }
     $ggmlDll = @(Get-ChildItem -LiteralPath $buildRoot -Filter 'ggml*.dll' -Recurse -File)
-    if ($ggmlDll.Count -ne 0) { throw "Parakeet static build produced dynamic ggml DLLs: $($ggmlDll.FullName -join '; ')" }
+    if ($ggmlDll.Count -ne 0) { throw "Parakeet build produced dynamic ggml DLLs: $($ggmlDll.FullName -join '; ')" }
     $outputBin = Join-Path $OutputRoot 'bin'; $outputModels = Join-Path $OutputRoot 'models'; New-Item -ItemType Directory -Path $outputBin, $outputModels | Out-Null
-    $outputServer = Join-Path $outputBin 'parakeet-server.exe'; $outputModel = Join-Path $outputModels 'tdt-0.6b-v3-q8_0.gguf'
-    Copy-Item -LiteralPath $server[0].FullName -Destination $outputServer
+    $outputLibrary = Join-Path $outputBin 'parakeet.dll'; $outputModel = Join-Path $outputModels 'tdt-0.6b-v3-q8_0.gguf'
+    Copy-Item -LiteralPath $library[0].FullName -Destination $outputLibrary
     Copy-Item -LiteralPath $Model -Destination $outputModel
     $dumpbin = Join-Path $toolBin 'dumpbin.exe'; Require-File $dumpbin 'dumpbin.exe'
-    $dependents = (& $dumpbin /dependents $outputServer 2>&1 | Out-String); if ($LASTEXITCODE -ne 0) { throw 'dumpbin /dependents failed' }
-    $forbidden = @($dependents -split "`r?`n" | Where-Object { $_ -match '(?i)(ggml|cuda|nvcuda|cudart|cublas|cudnn|nvrtc|vulkan|opencl|tensorrt|directml)' })
-    if ($forbidden.Count -ne 0) { throw "Parakeet server has forbidden imports: $($forbidden -join '; ')" }
+    $dependents = (& $dumpbin /dependents $outputLibrary 2>&1 | Out-String); if ($LASTEXITCODE -ne 0) { throw 'dumpbin /dependents failed' }
+    $forbidden = @($dependents -split "`r?`n" | Where-Object { $_ -match '(?i)(ggml|cuda|nvcuda|cudart|cublas|cudnn|nvrtc|vulkan|opencl|tensorrt|directml|ws2_32|wsock32|winhttp|wininet)' })
+    if ($forbidden.Count -ne 0) { throw "Parakeet library has forbidden imports: $($forbidden -join '; ')" }
     $validation = Join-Path $ReportRoot 'parakeet-build-validation.log'
-    @('schema=solstone.parakeet-windows-validation.v1', "product_commit=$ExpectedProductCommit", "cargo_lock_sha256=$ExpectedCargoLockSha256", "source_sha256=$(Get-Sha256 $SourceArchive)", "cmake_cache_sha256=$(Get-Sha256 $cache)", "model_sha256=$(Get-Sha256 $Model)", 'network_access=denied-by-firewall-for-cmake-msbuild-cl-link-git', 'dynamic_ggml_dlls=none', 'forbidden_accelerator_imports=none', "server_sha256=$(Get-Sha256 $outputServer)", "copied_model_sha256=$(Get-Sha256 $outputModel)") | Set-Content -LiteralPath $validation -Encoding utf8
+    @('schema=solstone.parakeet-windows-validation.v1', "product_commit=$ExpectedProductCommit", "cargo_lock_sha256=$ExpectedCargoLockSha256", "source_sha256=$(Get-Sha256 $SourceArchive)", "cmake_cache_sha256=$(Get-Sha256 $cache)", "model_sha256=$(Get-Sha256 $Model)", 'network_access=denied-by-firewall-for-cmake-msbuild-cl-link-git', 'dynamic_ggml_dlls=none', 'forbidden_imports=none', "library_sha256=$(Get-Sha256 $outputLibrary)", "copied_model_sha256=$(Get-Sha256 $outputModel)") | Set-Content -LiteralPath $validation -Encoding utf8
     $toolchain = "$((& $cmakeExe --version | Select-Object -First 1).Trim()); $((Get-Item -LiteralPath $cl).VersionInfo.ProductVersion)"
     $evidence = Join-Path $ReportRoot 'parakeet-build-evidence.json'; $receipt = Join-Path $ReportRoot 'parakeet-build-receipt.json'
     Invoke-Checked 'persist Parakeet controlled-build receipt' $distribution @('parakeet-windows', 'record', '--source-archive', $SourceArchive, '--cmake-archive', $CmakeArchive, '--model', $Model, '--cmake-cache', $cache, '--output-root', $OutputRoot, '--evidence', $evidence, '--receipt', $receipt, '--validation', $validation, '--product-commit', $ExpectedProductCommit, '--cargo-lock-sha256', $ExpectedCargoLockSha256, '--builder-host', $BuilderHost, '--toolchain', $toolchain)
     Invoke-Checked 'rehash persisted Parakeet receipt output' $distribution @('parakeet-windows', 'verify', '--receipt', $receipt, '--output-root', $OutputRoot)
-    Write-Host "PARAKEET_WINDOWS_BUILD_OK server=$outputServer receipt=$receipt evidence=$evidence validation=$validation"
+    Write-Host "PARAKEET_WINDOWS_BUILD_OK library=$outputLibrary receipt=$receipt evidence=$evidence validation=$validation"
 } finally { Remove-NetworkDenies }

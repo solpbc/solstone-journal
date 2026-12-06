@@ -1215,6 +1215,7 @@ check-rust-shipped-binaries: $(SHIPPED_BINARIES_PREREQ)
 		echo "Vulkan-probe smoke: not run on $$(uname -s); this wheel ships on Linux"; \
 	else \
 		"$(RUST_TARGET_DIR)/debug/solstone-core-vulkan-probe" --version >/dev/null; \
+		"$(RUST_TARGET_DIR)/debug/solstone-core-parakeet-serve" --version >/dev/null; \
 	fi
 	@set -eu; \
 	if output=$$("$(RUST_TARGET_DIR)/debug/solstone-core-depict" 2>&1); then \

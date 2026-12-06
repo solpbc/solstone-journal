@@ -480,7 +480,7 @@ pub fn windows_native_entry_mapping(
             Ok(WindowsNativeMapping::Notice)
         }
 
-        (WindowsNativeComponent::Parakeet, "lib/solstone-native/parakeet-server.exe") => {
+        (WindowsNativeComponent::Parakeet, "lib/solstone-native/parakeet.dll") => {
             Ok(WindowsNativeMapping::Component("parakeet-server"))
         }
         (
@@ -2201,23 +2201,39 @@ mod tests {
     }
 
     #[test]
-    fn admitted_binary_count_is_thirteen_and_names_the_helpers() {
+    fn admitted_binary_count_is_fourteen_and_names_the_helpers() {
         let inventory = committed();
         let bins = inventory.required_bins();
         // Moved 10 -> 11 when sound tagging gained `solstone-core-ced-analyze`.
         // CED was previously `dlopen`ed in-process by musl-static binaries,
         // which have no dynamic loader, so it could never load in a shipped
         // build; it now ships as a zig-gnu-2.27 helper like its siblings.
-        // Windows added `journal-app`; screen OCR adds its isolated helper.
+        // Windows added `journal-app`; screen OCR added its isolated helper;
+        // Linux and Windows added `solstone-core-parakeet-serve`.
         assert_eq!(
             bins.len(),
-            13,
+            14,
             "admitted-binary count must move with the inventory, not widen"
         );
         assert!(bins.contains("solstone-core-pdf"));
         assert!(bins.contains("solstone-core-vad-analyze"));
         assert!(bins.contains("solstone-core-ced-analyze"));
+        assert!(bins.contains("solstone-core-parakeet-serve"));
         assert!(bins.contains("solstone-screen-ocr-helper"));
+        assert!(
+            !inventory
+                .forbidden_bins()
+                .contains("solstone-core-parakeet-serve")
+        );
+        assert!(
+            !inventory.entry.iter().any(|entry| matches!(
+                entry,
+                Entry::Bin { bin, targets, .. }
+                    if bin == "solstone-core-parakeet-serve"
+                        && targets.iter().any(|t| t == "macos-arm64")
+            )),
+            "solstone-core-parakeet-serve must not ship on macos-arm64"
+        );
         assert!(
             !inventory
                 .forbidden_bins()
@@ -2342,6 +2358,13 @@ mod tests {
             "share/licenses/fluidaudio/JapaneseG2P-LICENSE.md",
         ];
         const LINUX_ONLY: &[&str] = &[
+            "bin/solstone-core-parakeet-serve",
+            "lib/solstone-parakeet/cpu/libparakeet.so",
+            "lib/solstone-parakeet/vulkan/libparakeet.so",
+            "share/solstone-journal/licenses/parakeet-lib/LICENSE",
+            "share/solstone-journal/licenses/parakeet-lib/ggml-LICENSE",
+            "share/solstone-journal/licenses/parakeet-lib/YaRN-LICENSE.txt",
+            "share/solstone-journal/licenses/parakeet-lib/llamafile-LICENSE.txt",
             "lib/solstone-ced/libced.so",
             "lib/solstone-nvattest/lib/libnvat.so.1",
             "lib/solstone_journal_models/assets/rfdetr/rfdetr-v0.1.0-solpbc.5-bin-linux-cpu-x64.tar.gz",
@@ -3189,7 +3212,7 @@ zig_gnu = "x86_64-linux-gnu.2.28"
         assert_ne!(
             windows_native_entry_mapping(
                 WindowsNativeComponent::Parakeet,
-                "lib/solstone-native/parakeet-server.exe"
+                "lib/solstone-native/parakeet.dll"
             )
             .unwrap(),
             windows_native_entry_mapping(
@@ -3210,6 +3233,106 @@ zig_gnu = "x86_64-linux-gnu.2.28"
             if let Some(id) = entry_component_id(entry) {
                 assert_ne!(id, "ffmpeg");
             }
+        }
+    }
+
+    #[test]
+    fn parakeet_serve_linux_pins_match_committed_inventory() {
+        fn parse_option_sha256_const(source: &str, const_name: &str) -> Result<String, String> {
+            let needle = format!("pub const {const_name}: Option<&str> =");
+            let start = source
+                .find(&needle)
+                .ok_or_else(|| format!("missing constant {const_name}"))?;
+            let after = &source[start + needle.len()..];
+            let semi = after
+                .find(';')
+                .ok_or_else(|| format!("unterminated constant {const_name}"))?;
+            let expr = after[..semi].trim();
+            let inner = expr
+                .strip_prefix("Some(\"")
+                .and_then(|rest| rest.strip_suffix("\")"))
+                .ok_or_else(|| format!("{const_name} is not sealed Some(\"<64-hex>\"): {expr}"))?;
+            if inner.len() != 64
+                || !inner
+                    .bytes()
+                    .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+            {
+                return Err(format!(
+                    "{const_name} digest is not 64 lowercase hex chars: {inner}"
+                ));
+            }
+            Ok(inner.to_owned())
+        }
+
+        // Negative twins: None and a mutated nibble must fail closed.
+        assert!(
+            parse_option_sha256_const("pub const X: Option<&str> = None;", "X").is_err(),
+            "unsealed None pin must be rejected"
+        );
+        let sample_good = "a".repeat(64);
+        let sample_bad = format!("b{}", "a".repeat(63));
+        let parsed = parse_option_sha256_const(
+            &format!("pub const X: Option<&str> = Some(\"{sample_good}\");"),
+            "X",
+        )
+        .unwrap();
+        assert_ne!(parsed, sample_bad, "single-nibble flip must disagree");
+        assert!(
+            parse_option_sha256_const("pub const X: Option<&str> = Some(\"not-hex\");", "X")
+                .is_err()
+        );
+
+        let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .unwrap();
+        let serve_src = std::fs::read_to_string(
+            repo.join("core/crates/solstone-core-parakeet-serve/src/lib.rs"),
+        )
+        .expect("read parakeet-serve lib.rs");
+        let inventory = committed();
+
+        for (const_name, target, dest) in [
+            (
+                "LINUX_CPU_X64_SHA256",
+                "linux-x86_64",
+                "lib/solstone-parakeet/cpu/libparakeet.so",
+            ),
+            (
+                "LINUX_CPU_ARM64_SHA256",
+                "linux-aarch64",
+                "lib/solstone-parakeet/cpu/libparakeet.so",
+            ),
+            (
+                "LINUX_VULKAN_X64_SHA256",
+                "linux-x86_64",
+                "lib/solstone-parakeet/vulkan/libparakeet.so",
+            ),
+            (
+                "LINUX_VULKAN_ARM64_SHA256",
+                "linux-aarch64",
+                "lib/solstone-parakeet/vulkan/libparakeet.so",
+            ),
+        ] {
+            let helper_pin =
+                parse_option_sha256_const(&serve_src, const_name).unwrap_or_else(|e| panic!("{e}"));
+            let inv_pin = inventory
+                .entry
+                .iter()
+                .find_map(|entry| match entry {
+                    Entry::PinnedMembers {
+                        targets, staged, ..
+                    } if targets.iter().any(|t| t == target) => staged
+                        .iter()
+                        .find(|m| m.dest == dest)
+                        .map(|m| m.extracted_sha256.as_str()),
+                    _ => None,
+                })
+                .unwrap_or_else(|| panic!("missing inventory entry for {target} {dest}"));
+            assert_eq!(
+                helper_pin, inv_pin,
+                "{const_name} disagrees with inventory.toml {target} {dest}"
+            );
         }
     }
 
