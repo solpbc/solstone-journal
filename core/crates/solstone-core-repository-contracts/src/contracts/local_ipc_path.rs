@@ -42,11 +42,9 @@ fn bare_limit(source: &str, function: &str, grandfathered: Option<&str>) -> bool
 fn portable_socket_path_limits() {
     let local = include_str!("../../../solstone-core-local-endpoint/src/unix.rs");
     let mcp = include_str!("../../../solstone-core-mcp-endpoint/src/unix.rs");
-    // Existing MCP comparison, pending its macOS 104-byte bound fix.
-    let legacy = Some("path_bytes . len () + 1 > 108");
     for (source, function, allowed) in [
         (local, "validate_socket_path", None),
-        (mcp, "bind_byo_socket", legacy),
+        (mcp, "bind_byo_socket", None),
     ] {
         assert!(
             !bare_limit(source, function, allowed),

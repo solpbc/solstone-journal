@@ -1505,6 +1505,34 @@ mod full_tests {
     }
 
     #[tokio::test]
+    async fn test_byo_socket_path_too_long_precedes_blocker_checks() {
+        let _serial = BYO_TEST_SERIAL.lock().await;
+        let (dir, root) = test_journal();
+        let byo_dir = unix::open_byo_directory(&root).expect("byo dir opens");
+        let real_entry = dir.path().join("mcp-endpoint/byo/ingress.sock");
+        fs::write(&real_entry, b"keep").unwrap();
+
+        let limit = if cfg!(target_os = "macos") { 104 } else { 108 };
+        let exact_limit = PathBuf::from(format!("/{}", "a".repeat(limit - 1)));
+        assert_eq!(exact_limit.as_os_str().len(), limit);
+        let too_long = unix::bind_byo_socket(&byo_dir, unix::BYO_INGRESS_SOCKET, &exact_limit);
+        assert!(matches!(
+            too_long,
+            Err((_, Some(ByoSocketBlocker::PathTooLong)))
+        ));
+        assert_eq!(fs::read(&real_entry).unwrap(), b"keep");
+
+        let max_valid = PathBuf::from(format!("/{}", "a".repeat(limit - 2)));
+        assert_eq!(max_valid.as_os_str().len(), limit - 1);
+        let passes_len = unix::bind_byo_socket(&byo_dir, unix::BYO_INGRESS_SOCKET, &max_valid);
+        assert!(matches!(
+            passes_len,
+            Err((_, Some(ByoSocketBlocker::RegularFile)))
+        ));
+        assert_eq!(fs::read(&real_entry).unwrap(), b"keep");
+    }
+
+    #[tokio::test]
     async fn test_byo_door_no_socket_without_valid_account_and_fresh_admitted_dns() {
         let _serial = BYO_TEST_SERIAL.lock().await;
         let _guard = TestOverridesGuard;

@@ -509,19 +509,33 @@ pub(crate) fn delete_byo_relay_known_host(dir: &TlsStateDirectory) -> io::Result
 pub(crate) use crate::byo_door::ByoSocketBlocker;
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
+const UNIX_SUN_PATH_LIMIT: usize = if cfg!(target_os = "macos") { 104 } else { 108 };
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
+fn check_socket_path_len(
+    path_bytes_len: usize,
+    limit: usize,
+) -> Result<(), (io::Error, Option<ByoSocketBlocker>)> {
+    if path_bytes_len >= limit {
+        return Err((
+            io::Error::other(format!("socket path must be shorter than {limit} bytes")),
+            Some(ByoSocketBlocker::PathTooLong),
+        ));
+    }
+    Ok(())
+}
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
 pub(crate) fn bind_byo_socket(
     byo_dir: &ByoDirectory,
     socket_name: &str,
     socket_path: &Path,
 ) -> Result<(std::os::unix::net::UnixListener, u64), (io::Error, Option<ByoSocketBlocker>)> {
     use std::os::unix::ffi::OsStrExt;
-    let path_bytes = socket_path.as_os_str().as_bytes();
-    if path_bytes.len() + 1 > 108 {
-        return Err((
-            io::Error::other("path length exceeds 108 bytes"),
-            Some(ByoSocketBlocker::PathTooLong),
-        ));
-    }
+    check_socket_path_len(
+        socket_path.as_os_str().as_bytes().len(),
+        UNIX_SUN_PATH_LIMIT,
+    )?;
 
     let dir_stat = fstat(&byo_dir.file).map_err(|e| (errno_error(e), None))?;
     if !is_exact_directory(&dir_stat, byo_dir.owner, DIRECTORY_MODE) {
@@ -1231,4 +1245,48 @@ enum OwnerBootstrapPrimitive {
     FinalKeySeek,
     FinalKeyRead,
     FinalKeyDecode,
+}
+
+#[cfg(all(test, not(any(target_os = "ios", target_os = "android"))))]
+mod sun_path_tests {
+    use super::*;
+
+    #[test]
+    fn check_socket_path_len_enforces_macos_and_linux_boundaries() {
+        // macOS sockaddr_un.sun_path is 104 bytes including trailing NUL (max 103 path bytes).
+        assert!(check_socket_path_len(103, 104).is_ok());
+        assert!(matches!(
+            check_socket_path_len(104, 104),
+            Err((_, Some(ByoSocketBlocker::PathTooLong)))
+        ));
+        assert!(matches!(
+            check_socket_path_len(107, 104),
+            Err((_, Some(ByoSocketBlocker::PathTooLong)))
+        ));
+        assert!(matches!(
+            check_socket_path_len(108, 104),
+            Err((_, Some(ByoSocketBlocker::PathTooLong)))
+        ));
+
+        // Linux sockaddr_un.sun_path is 108 bytes including trailing NUL (max 107 path bytes).
+        assert!(check_socket_path_len(103, 108).is_ok());
+        assert!(check_socket_path_len(104, 108).is_ok());
+        assert!(check_socket_path_len(107, 108).is_ok());
+        assert!(matches!(
+            check_socket_path_len(108, 108),
+            Err((_, Some(ByoSocketBlocker::PathTooLong)))
+        ));
+    }
+
+    #[test]
+    fn unix_sun_path_limit_matches_platform_sockaddr_un() {
+        #[cfg(target_os = "macos")]
+        assert_eq!(UNIX_SUN_PATH_LIMIT, 104);
+        #[cfg(target_os = "linux")]
+        assert_eq!(UNIX_SUN_PATH_LIMIT, 108);
+
+        let sun_path_bytes = std::mem::size_of::<nix::libc::sockaddr_un>()
+            - std::mem::offset_of!(nix::libc::sockaddr_un, sun_path);
+        assert_eq!(UNIX_SUN_PATH_LIMIT, sun_path_bytes);
+    }
 }
