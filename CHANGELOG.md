@@ -23,6 +23,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- `solstone journal reprocess`, and the status page's prioritize day and redo write-ups buttons, now stop and say so when your journal can't think with the model setting it has. before, they said the request was saved or submitted, and then nothing ran.
 - when you copy your journal folder on windows, shorter names for new maintenance logs reduce the chance that a path is too long for your copy tool.
 - security fix: on linux and windows, local speech-to-text now runs through a bundled helper with no local network port, using an owner-only Unix socket on linux and an owner-only authenticated named pipe on windows. before, on linux, local speech-to-text listened on a local port without a key, so another account on the same computer could send audio to transcribe, read back those replies, and check its status; a web page open in your browser could also send audio requests to that port, and in some browsers read back those replies and check its status. your journal keeps no record of who called local speech-to-text, so it can't tell whether this happened. on linux, the speech helper now ships with your journal, so setup downloads only the speech model.
 - local CLI requests stop if the journal that answers differs from the one selected with `SOLSTONE_JOURNAL`. if your journal uses only a TCP port, set `SOLSTONE_CONVEY_PORT` to that port.

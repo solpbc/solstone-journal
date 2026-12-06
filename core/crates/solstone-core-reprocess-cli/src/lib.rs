@@ -12,6 +12,7 @@ use serde_json::json;
 use solstone_core_callosum::{CallosumEnvelope, CallosumOneShotSender};
 use solstone_core_cli_copy as copy;
 use solstone_core_journal_config::TimeZone;
+use solstone_core_journal_config::work_priority::WorkBand;
 use solstone_core_segment::{PathOrDay, day_path, iter_segments, touch_stream_health_marker};
 use solstone_core_system_health::{FilesystemSegmentSource, scan_day};
 
@@ -71,6 +72,23 @@ pub enum DayOutcome {
     Failed(String),
 }
 
+/// Why an owner's ask would not run, decided by the rule work discovery
+/// schedules it by: an ask is band 2, so it runs only where discovery permits
+/// band 2. A provider no lane resolves (`none`, an unknown name, a half-set
+/// endpoint) would otherwise be saved and announced as submitted, then held
+/// with nothing to say why; an unreadable processing policy stops every
+/// discovery pass the same way.
+fn thinking_blocker(journal: &Path) -> Option<DayOutcome> {
+    if solstone_core_system::no_thinking_engine_chosen(journal) {
+        return Some(DayOutcome::NoThinkingEngine);
+    }
+    match solstone_core_system::work_policy::WorkPolicy::read(journal) {
+        Err(error) => Some(DayOutcome::Failed(error)),
+        Ok(policy) if !policy.permits(WorkBand::Waiting) => Some(DayOutcome::NoThinkingEngine),
+        Ok(_) => None,
+    }
+}
+
 /// Run with the real socket transport and the journal's zone.
 pub fn run_cli(args: &[String], journal_path: &Path) -> CliRun {
     let zone = solstone_core_journal_config::owner_zone(journal_path);
@@ -103,6 +121,9 @@ where
         let today = now.to_zoned_datetime(zone.clone()).date();
         if day_date >= today {
             return failure(&copy::text("journal.cli.reprocess.past.only"));
+        }
+        if let Some(blocker) = thinking_blocker(journal_path) {
+            return render_day_outcome(&parsed.day, blocker);
         }
         let unit = solstone_core_system::work_retry::Unit::Daily {
             day: parsed.day.clone(),
@@ -165,8 +186,8 @@ where
             ));
         }
         if !parsed.yes {
-            if solstone_core_system::no_thinking_engine_chosen(journal_path) {
-                return render_day_outcome(&parsed.day, DayOutcome::NoThinkingEngine);
+            if let Some(blocker) = thinking_blocker(journal_path) {
+                return render_day_outcome(&parsed.day, blocker);
             }
             return success(range_plan(&days));
         }
@@ -400,8 +421,8 @@ where
     if !has_data {
         return DayOutcome::NoData;
     }
-    if solstone_core_system::no_thinking_engine_chosen(journal) {
-        return DayOutcome::NoThinkingEngine;
+    if let Some(blocker) = thinking_blocker(journal) {
+        return blocker;
     }
     if flavor == Flavor::FromScratch {
         if let Err(error) =
@@ -891,7 +912,7 @@ mod tests {
             "providers".into(),
             serde_json::json!({
                 "active": {
-                    "provider": "test"
+                    "provider": "local"
                 }
             }),
         );
@@ -1314,7 +1335,7 @@ mod tests {
                 "talent_overrides": overrides,
                 "providers": {
                     "active": {
-                        "provider": "test"
+                        "provider": "local"
                     }
                 }
             }))
@@ -1728,6 +1749,216 @@ mod tests {
             assert!(matches!(outcome, DayOutcome::NoThinkingEngine));
             assert_eq!(calls, 0);
         }
+    }
+
+    fn write_config(root: &Path, config: serde_json::Value) {
+        fs::create_dir_all(root.join("config")).unwrap();
+        fs::write(
+            root.join("config/journal.json"),
+            serde_json::to_vec(&config).unwrap(),
+        )
+        .unwrap();
+    }
+
+    /// A provider no thinking lane resolves is held by work discovery, so
+    /// the ask is refused here instead of being saved and announced.
+    #[test]
+    fn unrunnable_thinking_refuses_every_flavor_without_saving_or_sending() {
+        for provider in ["none", "bogus"] {
+            let root = TempDir::new().unwrap();
+            fs::write(
+                segment(root.path(), DAY, "090000_60").join("audio.jsonl"),
+                "raw\n",
+            )
+            .unwrap();
+            write_config(
+                root.path(),
+                json!({"providers":{"active":{"provider":provider,"model":"m"}}}),
+            );
+            for flavor in [Flavor::ProcessNow, Flavor::FromScratch, Flavor::MarkUpdated] {
+                let mut calls = 0;
+                let outcome =
+                    reprocess_day_with(root.path(), DAY, flavor, now(), &TimeZone::UTC, |_| {
+                        calls += 1;
+                        true
+                    });
+                assert!(
+                    matches!(outcome, DayOutcome::NoThinkingEngine),
+                    "{provider} {flavor:?}: {outcome:?}"
+                );
+                assert_eq!(calls, 0, "{provider} {flavor:?}");
+            }
+            assert!(
+                !root
+                    .path()
+                    .join("chronicle")
+                    .join(DAY)
+                    .join("health/stream.updated")
+                    .exists()
+            );
+            assert!(
+                solstone_core_system::work_intent::read(root.path())
+                    .unwrap()
+                    .is_empty()
+            );
+        }
+    }
+
+    /// Every lane work discovery runs an owner ask on is accepted, whatever
+    /// it says about history spending or paused backfill.
+    #[test]
+    fn runnable_thinking_accepts_every_flavor() {
+        let configs = [
+            json!({"providers":{"active":{"provider":"local"}}}),
+            json!({"providers":{"active":{"provider":"openai","model":"m"}}}),
+            json!({"providers":{"active":{"provider":"openai"}}}),
+            json!({"providers":{"active":{"provider":"openai","model":"m"}},
+                   "processing":{"history_confirmed":false,"backfill_paused":true}}),
+            json!({"providers":{"active":{"provider":"google","model":"m"}},
+                   "processing":{"history_confirmed":false,"backfill_paused":true}}),
+        ];
+        for config in configs {
+            for flavor in [Flavor::ProcessNow, Flavor::FromScratch, Flavor::MarkUpdated] {
+                let root = TempDir::new().unwrap();
+                fs::write(
+                    segment(root.path(), DAY, "090000_60").join("audio.jsonl"),
+                    "raw\n",
+                )
+                .unwrap();
+                write_config(root.path(), config.clone());
+                let mut calls = 0;
+                let outcome =
+                    reprocess_day_with(root.path(), DAY, flavor, now(), &TimeZone::UTC, |_| {
+                        calls += 1;
+                        true
+                    });
+                assert!(
+                    matches!(outcome, DayOutcome::Submitted(_)),
+                    "{config} {flavor:?}: {outcome:?}"
+                );
+                assert_eq!(calls, 1, "{config} {flavor:?}");
+                assert!(
+                    solstone_core_system::work_intent::read(root.path())
+                        .unwrap()
+                        .contains_key(DAY),
+                    "{config} {flavor:?}"
+                );
+            }
+        }
+    }
+
+    /// Discovery cannot read a malformed processing policy and stops every
+    /// pass, so an ask is refused with the reason rather than saved.
+    #[test]
+    fn unreadable_processing_policy_refuses_without_sending() {
+        let root = TempDir::new().unwrap();
+        fs::write(
+            segment(root.path(), DAY, "090000_60").join("audio.jsonl"),
+            "raw\n",
+        )
+        .unwrap();
+        write_config(
+            root.path(),
+            json!({"providers":{"active":{"provider":"local"}},"processing":{"backfill_paused":"yes"}}),
+        );
+        let mut calls = 0;
+        let outcome = reprocess_day_with(
+            root.path(),
+            DAY,
+            Flavor::ProcessNow,
+            now(),
+            &TimeZone::UTC,
+            |_| {
+                calls += 1;
+                true
+            },
+        );
+        assert!(
+            matches!(&outcome, DayOutcome::Failed(error) if error.contains("backfill_paused")),
+            "{outcome:?}"
+        );
+        assert_eq!(calls, 0);
+        assert!(
+            solstone_core_system::work_intent::read(root.path())
+                .unwrap()
+                .is_empty()
+        );
+    }
+
+    #[test]
+    fn unit_retry_with_unrunnable_thinking_saves_and_sends_nothing() {
+        let root = TempDir::new().unwrap();
+        fs::write(
+            segment(root.path(), DAY, "090000_60").join("audio.jsonl"),
+            "{}\n",
+        )
+        .unwrap();
+        write_config(
+            root.path(),
+            json!({"providers":{"active":{"provider":"none"}}}),
+        );
+        let identity =
+            solstone_core_journal_io::DailyUnitIdentity::new(DAY, "morning_briefing", None);
+        let mut record =
+            solstone_core_journal_io::DailyUnitRecord::new(identity, "rev-1", "digest-1");
+        record.status = solstone_core_journal_io::DailyUnitStatus::Failed;
+        record.failure_count = 2;
+        solstone_core_journal_io::save_daily_unit_record(root.path(), &record).unwrap();
+        let mut calls = 0;
+        let result = run_cli_with(
+            &words(&[DAY, "--unit", "morning_briefing"]),
+            root.path(),
+            now(),
+            &TimeZone::UTC,
+            |_| {
+                calls += 1;
+                true
+            },
+        );
+        assert_eq!(calls, 0);
+        assert_eq!(result.exit_code, 1);
+        assert!(
+            result
+                .stderr
+                .contains(&copy::text("journal.cli.reprocess.no.engine"))
+        );
+        let (held, errors) = solstone_core_system::work_retry::list(root.path());
+        assert!(errors.is_empty());
+        assert!(held.is_empty());
+    }
+
+    #[test]
+    fn range_execution_with_unrunnable_thinking_saves_and_sends_nothing() {
+        let root = TempDir::new().unwrap();
+        for day in ["20251231", DAY] {
+            fs::write(
+                segment(root.path(), day, "090000_60").join("audio.jsonl"),
+                "{}\n",
+            )
+            .unwrap();
+        }
+        write_config(
+            root.path(),
+            json!({"providers":{"active":{"provider":"bogus"}}}),
+        );
+        let mut calls = 0;
+        let result = run_cli_with(
+            &words(&["20251231", "--through", DAY, "--from-scratch", "--yes"]),
+            root.path(),
+            now(),
+            &TimeZone::UTC,
+            |_| {
+                calls += 1;
+                true
+            },
+        );
+        assert_eq!(calls, 0);
+        assert_eq!(result.exit_code, 1);
+        assert!(
+            solstone_core_system::work_intent::read(root.path())
+                .unwrap()
+                .is_empty()
+        );
     }
 
     #[test]
