@@ -160,9 +160,30 @@ fn cross_filesystem(c: &JournalChange) -> String {
         ],
     )
 }
+fn overlapping_paths(c: &JournalChange) -> String {
+    solstone_core_cli_copy::display_for(
+        crate::host_locale(),
+        "journal.cli.host.config.overlap",
+        [
+            ("target", &c.target_path.display()),
+            ("current", &c.current_path.display()),
+        ],
+    )
+}
+fn paths_overlap(current: &Path, target: &Path) -> bool {
+    solstone_core_journal_io::path_overlap::posix_folders_overlap(current, target).unwrap_or(true)
+}
 pub(crate) fn decide(c: &JournalChange) -> Decision {
     if c.paths_equal {
         return decision(Action::Noop, 0);
+    }
+    if paths_overlap(&c.current_path, &c.target_path) {
+        return Decision {
+            action: Action::Refuse,
+            exit_code: 1,
+            message: Some(overlapping_paths(c)),
+            plan_only: false,
+        };
     }
     if c.action.is_none() {
         return if !c.current_active && !c.target_active {
@@ -899,6 +920,10 @@ fn run_switch(c: &JournalChange, service: &dyn ServiceCommandRunner) -> u8 {
         eprintln!("{error}");
         return 1;
     }
+    if !c.paths_equal && paths_overlap(&c.current_path, &c.target_path) {
+        eprintln!("{}", overlapping_paths(c));
+        return 1;
+    }
     if let Err(error) = preflight_coordinates(c) {
         eprintln!("{error}");
         return 1;
@@ -1142,6 +1167,10 @@ fn run_move(c: &JournalChange, service: &dyn ServiceCommandRunner) -> u8 {
     }
     if let Err(error) = refuse_journal_in_program_folder(&c.target_path, &c.sol_bin) {
         eprintln!("{error}");
+        return 1;
+    }
+    if !c.paths_equal && paths_overlap(&c.current_path, &c.target_path) {
+        eprintln!("{}", overlapping_paths(c));
         return 1;
     }
     if let Err(error) = preflight_coordinates(c) {
@@ -1494,20 +1523,20 @@ fn journal(o: ConfigJournalOptions) -> ExitCode {
         );
         return ExitCode::from(1);
     }
-    if o.action == Some(ConfigAction::Move) && !target.parent().is_some_and(Path::exists) {
-        eprintln!(
-            "{}",
-            solstone_core_cli_copy::display_for(
-                crate::host_locale(),
-                "journal.cli.host.config.missing.parent.move.target.parent.does.not",
-                [("directory", &target.parent().unwrap().display())]
-            )
-        );
-        return ExitCode::from(1);
-    }
     let owner_home = home();
     let alias = wrapper_paths(&owner_home).solstone;
     if !alias.exists() || alias.is_symlink() {
+        if o.action == Some(ConfigAction::Move) && !target.parent().is_some_and(Path::exists) {
+            eprintln!(
+                "{}",
+                solstone_core_cli_copy::display_for(
+                    crate::host_locale(),
+                    "journal.cli.host.config.missing.parent.move.target.parent.does.not",
+                    [("directory", &target.parent().unwrap().display())]
+                )
+            );
+            return ExitCode::from(1);
+        }
         eprintln!("{}", wrapper_refusal(&alias));
         return ExitCode::from(1);
     }
@@ -1530,6 +1559,31 @@ fn journal(o: ConfigJournalOptions) -> ExitCode {
         return ExitCode::from(1);
     };
     let current = resolve_non_strict(Path::new(&wrapper.journal));
+    if current != target && paths_overlap(&current, &target) {
+        eprintln!(
+            "{}",
+            solstone_core_cli_copy::display_for(
+                crate::host_locale(),
+                "journal.cli.host.config.overlap",
+                [
+                    ("target", &target.display()),
+                    ("current", &current.display()),
+                ]
+            )
+        );
+        return ExitCode::from(1);
+    }
+    if o.action == Some(ConfigAction::Move) && !target.parent().is_some_and(Path::exists) {
+        eprintln!(
+            "{}",
+            solstone_core_cli_copy::display_for(
+                crate::host_locale(),
+                "journal.cli.host.config.missing.parent.move.target.parent.does.not",
+                [("directory", &target.parent().unwrap().display())]
+            )
+        );
+        return ExitCode::from(1);
+    }
     let current_active = match active(&current) {
         Ok(v) => v,
         Err(e) => {
@@ -2846,5 +2900,61 @@ mod tests {
         assert_eq!(before, after);
         assert!(c.current_path.exists() && !c.target_path.exists());
         assert!(service.calls.lock().unwrap().is_empty());
+    }
+
+    #[test]
+    fn decide_and_execute_refuse_overlapping_parent_and_child_paths_without_stopping_service() {
+        let root = test_root("overlap-refusal");
+        let base = move_change(&root);
+        let current = root.join("journal");
+        fs::create_dir_all(&current).unwrap();
+        for (target, label) in [
+            (current.join("nested"), "direct child"),
+            (current.join("missing").join("nested"), "deep missing child"),
+            (root.to_path_buf(), "parent directory"),
+        ] {
+            for (action, dry_run) in [
+                (None, false),
+                (Some(RequestedAction::Move), false),
+                (Some(RequestedAction::Move), true),
+                (Some(RequestedAction::Switch), false),
+                (Some(RequestedAction::Switch), true),
+                (Some(RequestedAction::Force), false),
+            ] {
+                let mut c = base.clone();
+                c.current_path = current.clone();
+                c.target_path = target.clone();
+                c.paths_equal = false;
+                c.current_active = false;
+                c.target_active = false;
+                c.target_parent_exists = target.parent().is_some_and(Path::exists);
+                c.service_installed = true;
+                c.service_running = true;
+                c.action = action;
+                c.yes = true;
+                c.dry_run = dry_run;
+                let d = decide(&c);
+                assert_eq!(
+                    d.action,
+                    Action::Refuse,
+                    "{label} action={action:?} dry_run={dry_run}"
+                );
+                assert_eq!(d.message, Some(overlapping_paths(&c)));
+                let service = FakeServiceRunner::new([]);
+                assert_eq!(execute(&c, &d, &service), 1);
+                assert!(
+                    service.calls.lock().unwrap().is_empty(),
+                    "{label} called service stop on overlap"
+                );
+            }
+        }
+        // Sibling with shared prefix is permitted.
+        let mut sibling = base.clone();
+        sibling.current_path = current.clone();
+        sibling.target_path = root.join("journal-2");
+        sibling.paths_equal = false;
+        sibling.action = Some(RequestedAction::Switch);
+        sibling.yes = true;
+        assert_eq!(decide(&sibling).action, Action::Switch);
     }
 }

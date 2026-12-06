@@ -1,0 +1,16 @@
+{
+  "description": "Error when journal-app.json cannot be read or written before leaving a journal.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 228,
+  "source_revision": "04da269b89715ddc1ee365718c949bbf6b2cd28b204a53d1f65f56aa6cdac7be",
+  "risk": "routine",
+  "auto_merge": true
+}

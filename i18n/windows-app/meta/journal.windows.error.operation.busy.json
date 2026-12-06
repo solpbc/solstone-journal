@@ -1,0 +1,16 @@
+{
+  "description": "Error when another journal or service action is already running.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 219,
+  "source_revision": "6af43031530be48f8285a751fd49500422274bc8339b44ae48267994e504c03e",
+  "risk": "routine",
+  "auto_merge": true
+}

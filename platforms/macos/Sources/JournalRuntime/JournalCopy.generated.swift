@@ -466,6 +466,10 @@ extension JournalCopy {
         render("m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7368617265642e686f737465642e74656d706c617465", [path])
     }
 
+    public static func locationShowInFinder() -> String {
+        render("m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73686f772e696e2e66696e646572", [])
+    }
+
     public static func locationStartNewJournal() -> String {
         render("m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c", [])
     }

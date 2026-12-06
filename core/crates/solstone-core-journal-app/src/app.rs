@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 
 use crate::convey::{Convey, InitProbe, Refusal};
+use crate::folders::{self, OpGate};
 use crate::prefs;
 use crate::shell;
 use crate::status::{ServiceStatus, run_display};
@@ -159,6 +160,70 @@ struct Context {
     updater: Updater,
     session: std::rc::Rc<std::cell::RefCell<crate::setup_flow::Session>>,
     generation: std::sync::Arc<std::sync::atomic::AtomicU64>,
+    op_gate: OpGate,
+    left_journal: std::rc::Rc<std::cell::RefCell<Option<String>>>,
+}
+
+#[derive(Clone)]
+struct FolderContextSnapshot {
+    creating_new_journal: bool,
+    left_journal: Option<String>,
+    session_allows_change: bool,
+    op_gate: OpGate,
+}
+
+impl Context {
+    fn folder_snapshot(&self) -> FolderContextSnapshot {
+        let session = self.session.borrow();
+        let session_allows_change = !session.busy
+            && !session.setup_running
+            && session.inflight.is_none()
+            && !session.continuation_pending;
+        FolderContextSnapshot {
+            creating_new_journal: session.creating_new_journal,
+            left_journal: self.left_journal.borrow().clone(),
+            session_allows_change,
+            op_gate: self.op_gate.clone(),
+        }
+    }
+
+    fn folders_payload(&self, active_journal: Option<&str>) -> Value {
+        let session = self.session.borrow();
+        let can_change =
+            folders::can_change_journal(&session, self.op_gate.is_busy(), &prefs::state_dir());
+        let known = prefs::load().known_journal_roots;
+        folders::folders_view(
+            &known,
+            active_journal,
+            self.left_journal.borrow().as_deref(),
+            session.creating_new_journal,
+            can_change,
+        )
+    }
+}
+
+fn attach_folders(mut status: Value, snapshot: &FolderContextSnapshot) -> Value {
+    let active_journal = status
+        .pointer("/service/journal")
+        .and_then(Value::as_str)
+        .map(str::to_owned);
+    let pending_clear = matches!(
+        crate::setup_handoff::read_pending(&prefs::state_dir()),
+        Ok(None)
+    );
+    let can_change = snapshot.session_allows_change && !snapshot.op_gate.is_busy() && pending_clear;
+    let known = prefs::load().known_journal_roots;
+    let payload = folders::folders_view(
+        &known,
+        active_journal.as_deref(),
+        snapshot.left_journal.as_deref(),
+        snapshot.creating_new_journal,
+        can_change,
+    );
+    if let Some(obj) = status.as_object_mut() {
+        obj.insert("folders".to_owned(), payload);
+    }
+    status
 }
 
 fn journal_port() -> Option<u16> {
@@ -388,6 +453,39 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
         crate::setup_flow::Effect::OpenSolstoneDownload => {
             let _ = shell::open("https://solstone.app/download/windows");
         }
+        crate::setup_flow::Effect::WatchRestore { generation } => {
+            let Some(port) = port else {
+                return;
+            };
+            let proxy = context.proxy.clone();
+            let expected_gen = *generation;
+            let gen_arc = context.generation.clone();
+            std::thread::spawn(move || {
+                while gen_arc.load(std::sync::atomic::Ordering::SeqCst) == expected_gen {
+                    std::thread::sleep(std::time::Duration::from_millis(1500));
+                    if gen_arc.load(std::sync::atomic::Ordering::SeqCst) != expected_gen {
+                        break;
+                    }
+                    // Keep polling across transient transport/5xx errors while
+                    // a whole-journal restore reloads the journal runtime.
+                    let Ok(state) = Convey::new(Some(port)).setup_state() else {
+                        continue;
+                    };
+                    let done = state.get("done").and_then(Value::as_bool).unwrap_or(false);
+                    let mark_locked =
+                        state.pointer("/mark/state").and_then(Value::as_str) == Some("locked");
+                    if done || mark_locked {
+                        proxy.send_event(UserEvent::Flow(
+                            crate::setup_flow::Event::RestoreStateObserved {
+                                generation: expected_gen,
+                                state,
+                            },
+                        ));
+                        break;
+                    }
+                }
+            });
+        }
         crate::setup_flow::Effect::Browser(crate::setup_flow::BrowserEffect::OpenHome) => {
             let Some(port) = port else {
                 return;
@@ -396,6 +494,26 @@ fn dispatch_effect(context: &Context, effect: &crate::setup_flow::Effect, port: 
                 &format!("http://127.0.0.1:{port}"),
                 crate::setup_flow::APP_HOME_PATH,
             );
+        }
+        crate::setup_flow::Effect::Browser(crate::setup_flow::BrowserEffect::OpenRestore) => {
+            let Some(port) = port else {
+                return;
+            };
+            let proxy = context.proxy.clone();
+            let expected_gen = context.session.borrow().generation;
+            std::thread::spawn(move || {
+                let base = format!("http://127.0.0.1:{port}");
+                let opened =
+                    folders::map_restore_open_result(open_journal_page(&base, "/init#restore"));
+                if let Err(message) = opened {
+                    proxy.send_event(UserEvent::Flow(
+                        crate::setup_flow::Event::RestoreOpenFailed {
+                            generation: expected_gen,
+                            message,
+                        },
+                    ));
+                }
+            });
         }
         crate::setup_flow::Effect::Browser(
             crate::setup_flow::BrowserEffect::Rejected | crate::setup_flow::BrowserEffect::None,
@@ -529,9 +647,13 @@ fn handle(context: &Context, window: &Window, message: &str) {
                 "mark": prefs::load().icon_mark,
                 "setup_sequence_enabled": crate::setup_flow::SETUP_SEQUENCE_ENABLED,
                 "flow": crate::setup_flow::view(&context.session.borrow()),
+                "folders": context.folders_payload(None),
             })),
         ),
-        "status" => context.spawn(id, read_status),
+        "status" => {
+            let snapshot = context.folder_snapshot();
+            context.spawn(id, move || Ok(attach_folders(read_status()?, &snapshot)));
+        }
         "ping" => {
             let port = args
                 .get("port")
@@ -543,22 +665,192 @@ fn handle(context: &Context, window: &Window, message: &str) {
             });
         }
         "start" | "stop" | "restart" => {
+            let Some(guard) = context.op_gate.try_acquire() else {
+                context.reply(&id, Err(crate::i18n::text("error.operation.busy")));
+                return;
+            };
             let command = command.to_owned();
+            let snapshot = context.folder_snapshot();
             context.spawn(id, move || {
+                let _guard = guard;
                 match command.as_str() {
                     "start" => journal::start(),
                     "stop" => journal::stop(),
                     _ => journal::restart(),
                 }?;
-                read_status()
+                drop(_guard);
+                Ok(attach_folders(read_status()?, &snapshot))
             });
         }
         "signIn" => {
+            let Some(guard) = context.op_gate.try_acquire() else {
+                context.reply(&id, Err(crate::i18n::text("error.operation.busy")));
+                return;
+            };
             let on = args.get("on").and_then(Value::as_bool).unwrap_or(true);
+            let snapshot = context.folder_snapshot();
             context.spawn(id, move || {
+                let _guard = guard;
                 journal::set_starts_at_sign_in(on)?;
                 shell::set_sign_in_launch(on)?;
-                read_status()
+                drop(_guard);
+                Ok(attach_folders(read_status()?, &snapshot))
+            });
+        }
+        "startNewJournal" => {
+            if !folders::can_change_journal(
+                &context.session.borrow(),
+                context.op_gate.is_busy(),
+                &prefs::state_dir(),
+            ) {
+                let key = if context.session.borrow().continuation_pending
+                    || !matches!(
+                        crate::setup_handoff::read_pending(&prefs::state_dir()),
+                        Ok(None)
+                    ) {
+                    "error.setup.continuation"
+                } else {
+                    "error.operation.busy"
+                };
+                context.reply(&id, Err(crate::i18n::text(key)));
+                return;
+            }
+            let Some(guard) = context.op_gate.try_acquire() else {
+                context.reply(&id, Err(crate::i18n::text("error.operation.busy")));
+                return;
+            };
+            let proxy = context.proxy.clone();
+            std::thread::spawn(move || {
+                let _guard = guard;
+                let work = || -> Result<(String, Value, Vec<String>), String> {
+                    let current_status = journal::status()?;
+                    let Some(current) = current_status
+                        .journal
+                        .filter(|path| !path.trim().is_empty())
+                    else {
+                        return Err(crate::i18n::text("error.status.missing"));
+                    };
+                    // Persist before stopping so an unreadable journal-app.json
+                    // never stops a journal without remembering its folder.
+                    let known = prefs::remember_journal_root(&current)?;
+                    if current_status.installed {
+                        journal::stop()?;
+                    }
+                    prefs::update_icon_mark(None);
+                    let after = read_status()?;
+                    Ok((current, after, known))
+                };
+                match work() {
+                    Ok((current, status, known)) => {
+                        drop(_guard);
+                        proxy.send_event(UserEvent::StartNewFinished {
+                            id,
+                            current,
+                            result: Ok((status, known)),
+                        });
+                    }
+                    Err(error) => {
+                        drop(_guard);
+                        proxy.send_event(UserEvent::StartNewFinished {
+                            id,
+                            current: String::new(),
+                            result: Err(error),
+                        });
+                    }
+                }
+            });
+        }
+        "switchJournal" => {
+            let target = text("path").unwrap_or_default();
+            if target.trim().is_empty() || !Path::new(&target).is_dir() {
+                context.reply(&id, Err(crate::i18n::text("error.folder.missing")));
+                return;
+            }
+            if !folders::can_change_journal(
+                &context.session.borrow(),
+                context.op_gate.is_busy(),
+                &prefs::state_dir(),
+            ) {
+                let key = if context.session.borrow().continuation_pending
+                    || !matches!(
+                        crate::setup_handoff::read_pending(&prefs::state_dir()),
+                        Ok(None)
+                    ) {
+                    "error.setup.continuation"
+                } else {
+                    "error.operation.busy"
+                };
+                context.reply(&id, Err(crate::i18n::text(key)));
+                return;
+            }
+            let Some(guard) = context.op_gate.try_acquire() else {
+                context.reply(&id, Err(crate::i18n::text("error.operation.busy")));
+                return;
+            };
+            let proxy = context.proxy.clone();
+            std::thread::spawn(move || {
+                let _guard = guard;
+                let current_before = journal::status().ok().and_then(|s| s.journal);
+                if let Some(current) = current_before
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|path| !path.is_empty())
+                {
+                    let same = solstone_core_journal_io::path_overlap::normalized_path_key(
+                        Path::new(current),
+                    ) == solstone_core_journal_io::path_overlap::normalized_path_key(
+                        Path::new(&target),
+                    );
+                    if !same && let Err(error) = prefs::remember_journal_root(current) {
+                        drop(_guard);
+                        proxy.send_event(UserEvent::SwitchFinished {
+                            id,
+                            target,
+                            result: Err((error, None)),
+                        });
+                        return;
+                    }
+                }
+                match journal::switch_journal(&target) {
+                    Ok(()) => {
+                        prefs::update_icon_mark(None);
+                        let refreshed = read_status();
+                        drop(_guard);
+                        match refreshed {
+                            Ok(status) => proxy.send_event(UserEvent::SwitchFinished {
+                                id,
+                                target,
+                                result: Ok(status),
+                            }),
+                            Err(error) => proxy.send_event(UserEvent::SwitchFinished {
+                                id,
+                                target,
+                                result: Err((error, None)),
+                            }),
+                        }
+                    }
+                    Err(error) => {
+                        let refreshed = read_status().ok();
+                        if let Some(bound) = refreshed
+                            .as_ref()
+                            .and_then(|s| s.pointer("/service/journal"))
+                            .and_then(Value::as_str)
+                            && solstone_core_journal_io::path_overlap::normalized_path_key(
+                                Path::new(bound),
+                            ) == solstone_core_journal_io::path_overlap::normalized_path_key(
+                                Path::new(&target),
+                            )
+                        {
+                            prefs::update_icon_mark(None);
+                        }
+                        drop(_guard);
+                        proxy.send_event(UserEvent::SwitchFinished {
+                            id,
+                            target,
+                            result: Err((error, refreshed)),
+                        });
+                    }
+                }
             });
         }
         "syncSignInLaunch" => {
@@ -685,8 +977,13 @@ fn handle(context: &Context, window: &Window, message: &str) {
             context.spawn_convey(id, move || Convey::new(port).pairing_status(&nonce));
         }
         "resetDashboardPin" => {
+            let Some(guard) = context.op_gate.try_acquire() else {
+                context.reply(&id, Err(crate::i18n::text("error.operation.busy")));
+                return;
+            };
             let expected_root = text("expectedRoot").unwrap_or_default();
             context.spawn(id, move || {
+                let _guard = guard;
                 journal::reset_dashboard_pin(&expected_root).map(|()| Value::Null)
             });
         }
@@ -747,7 +1044,8 @@ fn handle(context: &Context, window: &Window, message: &str) {
                     crate::setup_flow::BrowserEffect::Rejected => {
                         Err(crate::i18n::text("error.redirect"))
                     }
-                    crate::setup_flow::BrowserEffect::None => Ok(()),
+                    crate::setup_flow::BrowserEffect::None
+                    | crate::setup_flow::BrowserEffect::OpenRestore => Ok(()),
                 }
             } else if let Some(page) = journal_page(&target) {
                 // Only the journal's own loopback address opens from here.
@@ -778,6 +1076,48 @@ fn handle(context: &Context, window: &Window, message: &str) {
                     return;
                 }
             };
+            if matches!(
+                event,
+                crate::setup_flow::Event::StartSetup | crate::setup_flow::Event::RetrySetup
+            ) {
+                if context.op_gate.is_busy() {
+                    context.reply(&id, Err(crate::i18n::text("error.operation.busy")));
+                    return;
+                }
+                let candidate = context.session.borrow().journal_path.clone();
+                let candidate_text = candidate.to_string_lossy().into_owned();
+                if !candidate_text.trim().is_empty() {
+                    let known = prefs::load().known_journal_roots;
+                    let left = context.left_journal.borrow().clone();
+                    let need_check = !known.is_empty()
+                        || context.session.borrow().creating_new_journal
+                        || left.is_some();
+                    if need_check {
+                        let active = journal::status().ok().and_then(|s| s.journal);
+                        let exclude = folders::setup_overlap_exclude(
+                            &candidate_text,
+                            active.as_deref(),
+                            left.as_deref(),
+                        );
+                        if folders::folders_overlap_any(
+                            &candidate,
+                            &known,
+                            active.as_deref(),
+                            exclude,
+                        ) {
+                            let session = context.session.borrow().clone();
+                            let step = crate::setup_flow::reduce(
+                                &session,
+                                &crate::setup_flow::Event::RejectFolder {
+                                    message: crate::i18n::text("setup.folder.overlaps"),
+                                },
+                            );
+                            run_turn(context, step, |view| context.reply(&id, Ok(view)));
+                            return;
+                        }
+                    }
+                }
+            }
             let session = context.session.borrow().clone();
             let step = crate::setup_flow::reduce(&session, &event);
             run_turn(context, step, |view| context.reply(&id, Ok(view)));
@@ -975,6 +1315,8 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
         updater,
         session: session.clone(),
         generation: std::sync::Arc::new(std::sync::atomic::AtomicU64::new(0)),
+        op_gate: OpGate::default(),
+        left_journal: std::rc::Rc::new(std::cell::RefCell::new(None)),
     };
     let window = std::rc::Rc::new(window);
     let looped = window.clone();
@@ -987,11 +1329,104 @@ pub fn run(launch: Launch, update_feed: Option<String>) {
             }
             let session = context.session.borrow().clone();
             let step = crate::setup_flow::reduce(&session, &flow_event);
+            if step.session.phase == crate::setup_flow::Phase::Home {
+                *context.left_journal.borrow_mut() = None;
+            }
             run_turn(&context, step, |view| {
                 let message = json!({"type": "flow", "view": view});
                 page.run_script(&format!("window.journalApp.receive({message});"));
             });
         }
+        WindowEvent::User(UserEvent::StartNewFinished {
+            id,
+            current,
+            result,
+        }) => match result {
+            Ok((mut status, known)) => {
+                *context.left_journal.borrow_mut() = Some(current.clone());
+                let default_folder =
+                    folders::next_free_journal_root(&home_dir(), &known, Some(&current));
+                let session = context.session.borrow().clone();
+                let step = crate::setup_flow::reduce(
+                    &session,
+                    &crate::setup_flow::Event::BeginNewJournal { default_folder },
+                );
+                run_turn(&context, step, |view| {
+                    let folders_payload = context.folders_payload(Some(&current));
+                    if let Some(obj) = status.as_object_mut() {
+                        obj.insert("folders".to_owned(), folders_payload.clone());
+                    }
+                    context.reply(
+                        &id,
+                        Ok(json!({
+                            "status": status,
+                            "flow": view,
+                            "folders": folders_payload,
+                        })),
+                    );
+                });
+            }
+            Err(error) => context.reply(&id, Err(error)),
+        },
+        WindowEvent::User(UserEvent::SwitchFinished { id, target, result }) => match result {
+            Ok(mut status) => {
+                *context.left_journal.borrow_mut() = None;
+                let active = status
+                    .pointer("/service/journal")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .unwrap_or_else(|| target.clone());
+                let task_installed = status
+                    .pointer("/service/installed")
+                    .and_then(Value::as_bool)
+                    .unwrap_or(true);
+                let session = context.session.borrow().clone();
+                let step = crate::setup_flow::reduce(
+                    &session,
+                    &crate::setup_flow::Event::SwitchedJournal {
+                        journal: PathBuf::from(&active),
+                        task_installed,
+                    },
+                );
+                run_turn(&context, step, |view| {
+                    let folders_payload = context.folders_payload(Some(&active));
+                    if let Some(obj) = status.as_object_mut() {
+                        obj.insert("folders".to_owned(), folders_payload.clone());
+                    }
+                    context.reply(
+                        &id,
+                        Ok(json!({
+                            "status": status,
+                            "flow": view,
+                            "folders": folders_payload,
+                        })),
+                    );
+                });
+            }
+            Err((error, refreshed)) => {
+                if let Some(mut status) = refreshed {
+                    let bound = status
+                        .pointer("/service/journal")
+                        .and_then(Value::as_str)
+                        .map(str::to_owned);
+                    if bound.as_deref().is_some_and(|b| {
+                        solstone_core_journal_io::path_overlap::normalized_path_key(Path::new(b))
+                            == solstone_core_journal_io::path_overlap::normalized_path_key(
+                                Path::new(&target),
+                            )
+                    }) {
+                        *context.left_journal.borrow_mut() = None;
+                    }
+                    let folders_payload = context.folders_payload(bound.as_deref());
+                    if let Some(obj) = status.as_object_mut() {
+                        obj.insert("folders".to_owned(), folders_payload);
+                    }
+                    let message = json!({"type": "status", "status": status});
+                    page.run_script(&format!("window.journalApp.receive({message});"));
+                }
+                context.reply(&id, Err(error));
+            }
+        },
         WindowEvent::User(UserEvent::Show) => {
             looped.bring_forward();
             page.fit(looped.hwnd(), false);

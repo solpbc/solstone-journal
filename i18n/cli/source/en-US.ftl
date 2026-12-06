@@ -13950,3 +13950,21 @@ journal.cli.backup.restore.hosted.usage.unknown = unknown option or argument for
 journal.cli.backup.restore.hosted.usage.missing.value = missing value for { $flag }.
 
 journal.cli.backup.restore.hosted.usage.positive.int = { $flag } must be a positive whole number of seconds.
+
+journal.cli.host.config.overlap = solstone journal config: refused: { $target } overlaps the current journal folder { $current }
+
+journal.cli.host.windows.service.stop.before.switching = stop your journal before switching to another folder
+
+journal.cli.host.windows.service.switch.folder.missing = that journal folder isn't there
+
+journal.cli.host.windows.service.switch.config.unreadable = couldn't read saved journal settings: { $error }
+
+journal.cli.host.windows.service.switch.rollback.failed = couldn't finish switching journals or restore the previous saved binding ({ $error })
+
+journal.cli.host.windows.service.switch.drift = background support changed while switching to the new journal folder, could not be verified or saved, and could not be restored
+
+journal.cli.host.windows.service.task.profile.unconfirmed = could not confirm saved service task profile
+
+journal.cli.setup.retarget.rollback.failed = setup failed and could not restore the previous saved journal binding: { $error }
+
+journal.cli.setup.retarget.config.unreadable = couldn't read saved journal settings: { $error }

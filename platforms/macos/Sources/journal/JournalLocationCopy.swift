@@ -6,6 +6,7 @@ import Foundation
 
 /// The location pane's words for keeping another journal on this mac.
 enum JournalLocationCopy {
+    static let showInFinder = JournalCopy.locationShowInFinder()
     static let startNewJournal = JournalCopy.locationStartNewJournal()
     static let startNewJournalHelp = JournalCopy.locationStartNewJournalHelp()
     static let startNewJournalConfirmTitle = JournalCopy.locationStartNewJournalConfirmTitle()
@@ -50,6 +51,7 @@ enum JournalLocationCopy {
     }
 
     static let all = [
+        showInFinder,
         startNewJournal,
         startNewJournalHelp,
         startNewJournalConfirmTitle,

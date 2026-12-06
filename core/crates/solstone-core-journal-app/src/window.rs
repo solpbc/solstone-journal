@@ -36,6 +36,18 @@ pub enum UserEvent {
     Script(String),
     /// A setup flow event from a worker.
     Flow(crate::setup_flow::Event),
+    /// `startNewJournal` finished stopping the previous journal off-thread.
+    StartNewFinished {
+        id: serde_json::Value,
+        current: String,
+        result: Result<(serde_json::Value, Vec<String>), String>,
+    },
+    /// `switchJournal` finished running `service __switch` off-thread.
+    SwitchFinished {
+        id: serde_json::Value,
+        target: String,
+        result: Result<serde_json::Value, (String, Option<serde_json::Value>)>,
+    },
     /// Another start asked this window to come forward.
     Show,
     /// Quit the app.

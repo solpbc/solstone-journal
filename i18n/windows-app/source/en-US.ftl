@@ -262,3 +262,41 @@ journal.windows.lock.clear = clear PIN
 journal.windows.lock.off = dashboard PIN is off.
 
 journal.windows.lock.failed = couldn't clear the dashboard PIN. try again.
+
+journal.windows.error.operation.busy = another action is already running. wait for it to finish, then try again.
+
+journal.windows.error.prefs.unreadable = couldn't save your journal list. check your app settings file and try again.
+
+journal.windows.error.setup.continuation = finish setting up in the solstone app before changing journals.
+
+journal.windows.location.leave.setup.confirm = setup stops.
+
+journal.windows.location.new.journal.hosted.share = if you restore this journal's backup there, the new journal takes it over, and this one stops backing up until you turn it on again.
+
+journal.windows.location.other.journals = other journals on this PC
+
+journal.windows.location.same.mark = both have the same mark, so your devices reach whichever one is running.
+
+journal.windows.location.shared.hosted = the one in { $path } shares this encrypted backup operated by sol pbc, and only one can use it. if this journal stops backing up, turn it on again in backup.
+
+journal.windows.location.start.new.journal = start a new journal
+
+journal.windows.location.start.new.journal.confirm = your journal in { $path } stops and stays there, unchanged. setup starts next, where you can restore from a backup.
+
+journal.windows.location.start.new.journal.confirm.title = start a new journal?
+
+journal.windows.location.start.new.journal.help = your journal stops and stays in its folder, unchanged. during setup you can restore from a backup, and you can come back to this one here.
+
+journal.windows.location.switch.button = switch
+
+journal.windows.location.switch.confirm = your journal in { $path } stops and stays there, unchanged. you can come back to it here.
+
+journal.windows.location.switch.confirm.title = switch to the journal in { $path }?
+
+journal.windows.location.switch.to.journal = switch to this journal
+
+journal.windows.setup.folder.overlaps = this folder overlaps another journal on this PC. choose a different folder.
+
+journal.windows.setup.go.back.to.journal = go back to the journal in { $path }
+
+journal.windows.setup.restore.from.backup = restore from a backup

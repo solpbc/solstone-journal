@@ -89,6 +89,7 @@ enum AXID {
 
         enum Pane {
             static let locationPathState = "journal.journal.location.path.state"
+            static let showInFinder = "journal.journal.showInFinder"
             static let diskUsageState = "journal.journal.diskUsage.state"
             static let startNewJournal = "journal.journal.startNew"
             static let startNewJournalConfirm = "journal.journal.startNew.confirm"

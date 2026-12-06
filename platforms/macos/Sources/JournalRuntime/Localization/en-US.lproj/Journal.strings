@@ -233,6 +233,8 @@
 	<string>both have the same mark, so your devices reach whichever one is running.</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e7368617265642e686f737465642e74656d706c617465</key>
 	<string>the one in %1$@ shares this encrypted backup operated by sol pbc, and only one can use it. if this journal stops backing up, turn it on again in the backup pane.</string>
+	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73686f772e696e2e66696e646572</key>
+	<string>show in Finder</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c</key>
 	<string>start a new journal</string>
 	<key>m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e74656d706c617465</key>

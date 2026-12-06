@@ -1,0 +1,16 @@
+{
+  "description": "Windows service install error when atomic write of saved task profile XML cannot be confirmed.",
+  "context": "Windows service install error when atomic write of saved task profile XML cannot be confirmed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "814d350b345a39053f6b81b99f272ecd48780a3f16f611e0c1ebd05a88802320",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

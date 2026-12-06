@@ -1,0 +1,25 @@
+{
+  "description": "Native config command refusal when target encloses or sits inside current.",
+  "context": "Native config command refusal when target encloses or sits inside current.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "target",
+      "type": "string"
+    },
+    {
+      "name": "current",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ccf82652fa5a36400b93360378e5d6cc21c5ccbde8307f61d273e93bc71d9576",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

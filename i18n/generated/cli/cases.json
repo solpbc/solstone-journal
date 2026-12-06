@@ -51869,6 +51869,50 @@
       "call_contract": {
         "arguments": [
           {
+            "name": "target",
+            "type": "string",
+            "value": "sample"
+          },
+          {
+            "name": "current",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.host.config.overlap\u0004m6a6f75726e616c2e636c692e686f73742e636f6e6669672e6f7665726c6170",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e686f73742e636f6e6669672e6f7665726c6170_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.host.config.overlap",
+        "resource_key": "m6a6f75726e616c2e636c692e686f73742e636f6e6669672e6f7665726c6170",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "solstone journal config: refused: ⁨sample⁩ overlaps the current journal folder ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "current": "sample",
+        "target": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "solstone journal config: refused: ⁨sample⁩ overlaps the current journal folder ⁨sample⁩",
+      "message_id": "journal.cli.host.config.overlap",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.host.config.overlap\", &[(\"current\", Value::String(\"sample\")), (\"target\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e686f73742e636f6e6669672e6f7665726c6170",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [
+          {
             "name": "action",
             "type": "string",
             "value": "sample"
@@ -79724,6 +79768,36 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.host.windows.service.stop.before.switching\u0004m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73746f702e6265666f72652e737769746368696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73746f702e6265666f72652e737769746368696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.host.windows.service.stop.before.switching",
+        "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73746f702e6265666f72652e737769746368696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "stop your journal before switching to another folder",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "stop your journal before switching to another folder",
+      "message_id": "journal.cli.host.windows.service.stop.before.switching",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.host.windows.service.stop.before.switching\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73746f702e6265666f72652e737769746368696e67",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
         "gettext_lookup_key": "journal.cli.host.windows.service.stopped.background.support.for.your.journal.starts.again.when.you\u0004m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73746f707065642e6261636b67726f756e642e737570706f72742e666f722e796f75722e6a6f75726e616c2e7374617274732e616761696e2e7768656e2e796f75",
         "gettext_plural_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73746f707065642e6261636b67726f756e642e737570706f72742e666f722e796f75722e6a6f75726e616c2e7374617274732e616761696e2e7768656e2e796f75_plural",
         "gettext_unsigned_quantity": null,
@@ -79834,6 +79908,142 @@
       "own_reader_call": "render(\"en-US\", \"journal.cli.host.windows.service.supervisor.readiness.ready\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e73757065727669736f722e72656164696e6573732e7265616479",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "error",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.host.windows.service.switch.config.unreadable\u0004m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636f6e6669672e756e7265616461626c65",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636f6e6669672e756e7265616461626c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.host.windows.service.switch.config.unreadable",
+        "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636f6e6669672e756e7265616461626c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "couldn't read saved journal settings: ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "error": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "couldn't read saved journal settings: ⁨sample⁩",
+      "message_id": "journal.cli.host.windows.service.switch.config.unreadable",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.host.windows.service.switch.config.unreadable\", &[(\"error\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e636f6e6669672e756e7265616461626c65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.host.windows.service.switch.drift\u0004m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6472696674",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6472696674_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.host.windows.service.switch.drift",
+        "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6472696674",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "background support changed while switching to the new journal folder, could not be verified or saved, and could not be restored",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "background support changed while switching to the new journal folder, could not be verified or saved, and could not be restored",
+      "message_id": "journal.cli.host.windows.service.switch.drift",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.host.windows.service.switch.drift\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e6472696674",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.host.windows.service.switch.folder.missing\u0004m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.host.windows.service.switch.folder.missing",
+        "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "that journal folder isn't there",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "that journal folder isn't there",
+      "message_id": "journal.cli.host.windows.service.switch.folder.missing",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.host.windows.service.switch.folder.missing\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e666f6c6465722e6d697373696e67",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "error",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.host.windows.service.switch.rollback.failed\u0004m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.host.windows.service.switch.rollback.failed",
+        "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "couldn't finish switching journals or restore the previous saved binding (⁨sample⁩)",
+      "folder": null,
+      "inputs": {
+        "error": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "couldn't finish switching journals or restore the previous saved binding (⁨sample⁩)",
+      "message_id": "journal.cli.host.windows.service.switch.rollback.failed",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.host.windows.service.switch.rollback.failed\", &[(\"error\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7377697463682e726f6c6c6261636b2e6661696c6564",
       "target": "rust"
     },
     {
@@ -80248,6 +80458,36 @@
       "own_reader_call": "render(\"en-US\", \"journal.cli.host.windows.service.task.operation.returned.invalid.json\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7461736b2e6f7065726174696f6e2e72657475726e65642e696e76616c69642e6a736f6e",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.host.windows.service.task.profile.unconfirmed\u0004m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7461736b2e70726f66696c652e756e636f6e6669726d6564",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7461736b2e70726f66696c652e756e636f6e6669726d6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.host.windows.service.task.profile.unconfirmed",
+        "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7461736b2e70726f66696c652e756e636f6e6669726d6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "could not confirm saved service task profile",
+      "folder": null,
+      "inputs": {},
+      "locale": "en-US",
+      "logical_expected": "could not confirm saved service task profile",
+      "message_id": "journal.cli.host.windows.service.task.profile.unconfirmed",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.host.windows.service.task.profile.unconfirmed\", &[])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e686f73742e77696e646f77732e736572766963652e7461736b2e70726f66696c652e756e636f6e6669726d6564",
       "target": "rust"
     },
     {
@@ -151480,6 +151720,82 @@
       "own_reader_call": "render(\"en-US\", \"journal.cli.setup.prompt.proceed\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e636c692e73657475702e70726f6d70742e70726f63656564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "error",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.setup.retarget.config.unreadable\u0004m6a6f75726e616c2e636c692e73657475702e72657461726765742e636f6e6669672e756e7265616461626c65",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e73657475702e72657461726765742e636f6e6669672e756e7265616461626c65_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.setup.retarget.config.unreadable",
+        "resource_key": "m6a6f75726e616c2e636c692e73657475702e72657461726765742e636f6e6669672e756e7265616461626c65",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "couldn't read saved journal settings: ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "error": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "couldn't read saved journal settings: ⁨sample⁩",
+      "message_id": "journal.cli.setup.retarget.config.unreadable",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.setup.retarget.config.unreadable\", &[(\"error\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e73657475702e72657461726765742e636f6e6669672e756e7265616461626c65",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "error",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.setup.retarget.rollback.failed\u0004m6a6f75726e616c2e636c692e73657475702e72657461726765742e726f6c6c6261636b2e6661696c6564",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e73657475702e72657461726765742e726f6c6c6261636b2e6661696c6564_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.setup.retarget.rollback.failed",
+        "resource_key": "m6a6f75726e616c2e636c692e73657475702e72657461726765742e726f6c6c6261636b2e6661696c6564",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "setup failed and could not restore the previous saved journal binding: ⁨sample⁩",
+      "folder": null,
+      "inputs": {
+        "error": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "setup failed and could not restore the previous saved journal binding: ⁨sample⁩",
+      "message_id": "journal.cli.setup.retarget.rollback.failed",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.setup.retarget.rollback.failed\", &[(\"error\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e73657475702e72657461726765742e726f6c6c6261636b2e6661696c6564",
       "target": "rust"
     },
     {

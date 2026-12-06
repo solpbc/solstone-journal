@@ -1811,6 +1811,18 @@
       "selector": null
     },
     {
+      "id": "journal.mac.location.show.in.finder",
+      "resource": "m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73686f772e696e2e66696e646572",
+      "namespace": "journal.mac.location.show.in",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.mac.location.start.new.journal",
       "resource": "m6a6f75726e616c2e6d61632e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c",
       "namespace": "journal.mac.location.start.new",

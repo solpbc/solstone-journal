@@ -40,6 +40,20 @@ const COPY = {
   unknown: t('unknown'),
   location: t('location'),
   showInExplorer: t('show.in.explorer'),
+  locationCopy: {
+    startNewJournal: t('location.start.new.journal'),
+    startNewJournalHelp: t('location.start.new.journal.help'),
+    startNewJournalConfirmTitle: t('location.start.new.journal.confirm.title'),
+    startNewJournalConfirm: path => t('location.start.new.journal.confirm', { path }),
+    otherJournals: t('location.other.journals'),
+    switchToJournal: t('location.switch.to.journal'),
+    switchConfirmTitle: path => t('location.switch.confirm.title', { path }),
+    switchConfirm: path => t('location.switch.confirm', { path }),
+    leaveSetupConfirm: t('location.leave.setup.confirm'),
+    switchButton: t('location.switch.button'),
+    goBackToJournal: path => t('setup.go.back.to.journal', { path }),
+    restoreFromBackup: t('setup.restore.from.backup'),
+  },
   copyAbout: t('copy.about'),
   copiedAbout: t('copied.about'),
   copyAboutFailed: t('copy.about.failed'),
@@ -209,7 +223,14 @@ function call(cmd, args = {}) {
   });
 }
 
-const listeners = { setup: [], update: [], shown: [], flow: [], 'sign-in-launch': [] };
+const listeners = { setup: [], update: [], shown: [], flow: [], status: [], 'sign-in-launch': [] };
+
+listeners.status.push(({ status }) => {
+  if (!status) return;
+  applyStatus(status);
+  if (!$('firstrun').hidden && state.flow) renderFlow(state.flow);
+  else render();
+});
 
 listeners['sign-in-launch'].push(data => {
   state.message = data.error || data.message || t('signin.failed');
@@ -305,7 +326,161 @@ const state = {
   flow: null,
   modelsMissing: false,
   downloadingModels: false,
+  folders: null,
+  folderBusy: false,
+  folderError: null,
+  confirmNewJournal: false,
+  switchConfirmPath: null,
+  setupReturnConfirm: false,
+  switchingJournal: false,
+  journalEpoch: 0,
 };
+
+function clearJournalCaches() {
+  state.journalEpoch += 1;
+  state.mark = null;
+  state.markUnavailable = false;
+  state.diskBytes = null;
+  state.devices = null;
+  state.devicesError = null;
+  state.network = null;
+  state.networkError = null;
+  state.confirmClose = false;
+  state.removing = null;
+  state.confirmNewJournal = false;
+  state.switchConfirmPath = null;
+  state.setupReturnConfirm = false;
+  state.pinResetTarget = null;
+  state.pinResetResult = null;
+}
+
+function resetForJournalTransition() {
+  homeLanded = false;
+  state.folderError = null;
+  clearJournalCaches();
+  applyIcon(null);
+}
+
+function applyStatus(nextStatus) {
+  const prevJournal = state.status?.service?.journal ?? null;
+  const nextJournal = nextStatus?.service?.journal ?? null;
+  state.status = nextStatus;
+  if (nextStatus?.folders !== undefined) state.folders = nextStatus.folders;
+  if (prevJournal && nextJournal && prevJournal.toLowerCase() !== nextJournal.toLowerCase()) {
+    clearJournalCaches();
+  }
+}
+
+function canChangeJournal() {
+  if (state.folderBusy || state.pending || state.pinResetBusy) return false;
+  if (state.flow?.busy || state.flow?.setup_running || state.flow?.continuation_pending) return false;
+  if (state.folders && state.folders.can_change_journal === false) return false;
+  return true;
+}
+
+function renderParagraphs(text) {
+  return String(text || '')
+    .split('\n\n')
+    .map(part => part.trim())
+    .filter(Boolean)
+    .map(part => el('p', {}, document.createTextNode(part)));
+}
+
+async function startNewJournalAction() {
+  if (!canChangeJournal()) return;
+  state.folderBusy = true;
+  state.folderError = null;
+  state.confirmNewJournal = false;
+  render();
+  try {
+    const reply = await call('startNewJournal');
+    state.folderBusy = false;
+    resetForJournalTransition();
+    if (reply?.status) applyStatus(reply.status);
+    if (reply?.folders !== undefined) state.folders = reply.folders;
+    firstRun.location = reply?.flow?.journal_path || '';
+    firstRun.holdsJournal = false;
+    firstRun.adopted = false;
+    firstRun.steps = [];
+    if (reply?.flow) renderFlow(reply.flow);
+  } catch (error) {
+    state.folderBusy = false;
+    state.folderError = error.message || String(error);
+    render();
+  }
+}
+
+async function switchJournalAction(targetPath, fromSetup = false) {
+  if (!canChangeJournal() || !targetPath) return;
+  state.folderBusy = true;
+  state.folderError = null;
+  state.switchConfirmPath = null;
+  state.setupReturnConfirm = false;
+  if (fromSetup && state.flow) renderFlow(state.flow);
+  else render();
+  try {
+    const reply = await call('switchJournal', { path: targetPath });
+    state.folderBusy = false;
+    resetForJournalTransition();
+    firstRun.location = '';
+    firstRun.holdsJournal = false;
+    firstRun.adopted = false;
+    firstRun.steps = [];
+    if (reply?.status) applyStatus(reply.status);
+    if (reply?.folders !== undefined) state.folders = reply.folders;
+    state.switchingJournal = true;
+    if (reply?.flow) renderFlow(reply.flow);
+  } catch (error) {
+    state.folderBusy = false;
+    state.folderError = error.message || String(error);
+    if (fromSetup && state.flow) renderFlow(state.flow);
+    else render();
+  }
+}
+
+function renderSetupReturnConfirm(ret) {
+  if (!ret || !state.setupReturnConfirm) return null;
+  return el('div', { class: 'confirm setup-return-confirm', role: 'alertdialog', 'data-confirm': 'return-journal' },
+    el('h2', {}, document.createTextNode(ret.confirm_title || COPY.locationCopy.switchConfirmTitle(ret.path))),
+    ...renderParagraphs(ret.confirm_body || COPY.locationCopy.leaveSetupConfirm),
+    el('div', { class: 'actions' },
+      el('button', {
+        type: 'button',
+        disabled: state.folderBusy,
+        on: {
+          click: () => {
+            state.setupReturnConfirm = false;
+            if (state.flow) renderFlow(state.flow);
+          }
+        }
+      }, document.createTextNode(COPY.cancel)),
+      el('button', {
+        type: 'button',
+        class: 'primary',
+        disabled: !canChangeJournal(),
+        'data-confirm-action': 'switch',
+        on: { click: () => switchJournalAction(ret.path, true) }
+      }, document.createTextNode(COPY.locationCopy.switchButton)))
+  );
+}
+
+function renderSetupReturnButton(ret) {
+  if (!ret) return null;
+  return el('button', {
+    type: 'button',
+    class: 'link setup-return',
+    'data-setup-action': 'return-journal',
+    'data-focus-key': 'setup:return',
+    disabled: !canChangeJournal(),
+    on: {
+      click: () => {
+        state.folderError = null;
+        state.setupReturnConfirm = !state.setupReturnConfirm;
+        if (state.flow) renderFlow(state.flow);
+      }
+    }
+  }, document.createTextNode(ret.label || COPY.locationCopy.goBackToJournal(ret.path)));
+}
 
 const $ = id => document.getElementById(id);
 
@@ -377,12 +552,19 @@ function syncSetupGround() {
 
 async function refreshStatus(throwOnError = false) {
   try {
-    state.status = await call('status');
+    applyStatus(await call('status'));
   } catch (error) {
     state.message = error.message;
+    if (state.flow?.creating_new_journal === true) {
+      if (throwOnError) throw error;
+      return null;
+    }
     render();
     if (throwOnError) throw error;
     return null;
+  }
+  if (state.flow?.creating_new_journal === true && !$('firstrun').hidden) {
+    return state.status;
   }
   render();
   return state.status;
@@ -404,7 +586,7 @@ async function syncAppRunEntry(on) {
 async function retrySyncSignIn() {
   try {
     const status = await call('status');
-    state.status = status;
+    applyStatus(status);
     const on = status?.service?.starts_at_sign_in;
     if (typeof on !== 'boolean') throw new Error(t('status.failed'));
     await call('syncSignInLaunch', { on });
@@ -422,7 +604,7 @@ async function serviceAction(action) {
   state.message = null;
   render();
   try {
-    state.status = await call(action);
+    applyStatus(await call(action));
   } catch (error) {
     state.message = error.message;
     state.pending = null;
@@ -444,8 +626,10 @@ async function serviceAction(action) {
 }
 
 async function loadJournalFacts() {
+  const epoch = state.journalEpoch;
   try {
     const identity = await call('convey', { method: 'GET', path: '/app/link/api/identity', port: port() });
+    if (epoch !== state.journalEpoch) return;
     if (identity?.committed === true && displayableMark(identity.mark)) {
       state.mark = identity.mark;
       state.markUnavailable = false;
@@ -457,8 +641,10 @@ async function loadJournalFacts() {
       state.markUnavailable = false;
     }
   } catch {
+    if (epoch !== state.journalEpoch) return;
     holdMarkAfterFailedRead();
   }
+  if (epoch !== state.journalEpoch) return;
   render();
 }
 
@@ -932,7 +1118,14 @@ async function finishSetupToHome(view) {
     );
     const columns = el('div', { class: 'setup-columns' }, lead, card);
     const sheet = el('div', { class: 'setup-sheet' }, columns);
-    sheet.append(el('footer', { class: 'setup-footer' }));
+    const ret = state.folders?.return_journal ?? null;
+    if (state.folderError) {
+      sheet.append(el('p', { class: 'error setup-folder-error', role: 'alert' }, document.createTextNode(state.folderError)));
+    }
+    const retConfirm = renderSetupReturnConfirm(ret);
+    if (retConfirm) sheet.append(retConfirm);
+    const errFooterBtn = renderSetupReturnButton(ret);
+    sheet.append(el('footer', { class: 'setup-footer' }, ...(errFooterBtn ? [errFooterBtn] : [])));
     root.append(band, sheet);
     show('firstrun');
     return;
@@ -962,21 +1155,34 @@ function renderFlow(view) {
     setupRunningArmed = true;
   }
 
-  if (view.resting) {
+  if (view.phase !== 'opening') {
+    state.switchingJournal = false;
+  }
+
+  if (view.resting && view.creating_new_journal !== true) {
     clearSetupFrame();
     show('main');
     render();
     return;
   }
   if (view.phase === 'home') {
+    if (previousPhase !== null && previousPhase !== 'home') {
+      homeLanded = false;
+    }
     if (setupRunningArmed) {
       finishSetupToHome(view);
       return;
     }
+    const enteredFromSetup = previousPhase !== null && previousPhase !== 'home';
     landHome(view);
+    if (enteredFromSetup) {
+      refreshStatus().then(() => {
+        if (display() === 'running') loadJournalFacts();
+      }).catch(() => {});
+    }
     return;
   }
-  if (view.phase === 'opening') {
+  if (view.phase === 'opening' && !state.switchingJournal && view.creating_new_journal !== true) {
     const installed = state.status?.service?.installed === true;
     const hasPort = state.status?.service?.port != null;
     const disp = display();
@@ -1103,8 +1309,11 @@ function renderFlow(view) {
     );
 
     if (!firstRun.location) {
-      // A journal this install set up before (removing the app keeps it) comes first.
-      firstRun.location = state.status?.service?.journal || state.init?.default_location || '';
+      // Starting a new journal seeds the next free sibling path from Rust;
+      // initial setup adopts a journal this install set up before if present.
+      firstRun.location = view.creating_new_journal === true && view.journal_path
+        ? view.journal_path
+        : (state.status?.service?.journal || state.init?.default_location || '');
       call('holdsJournal', { path: firstRun.location }).then(holds => {
         if (holds !== firstRun.holdsJournal) {
           firstRun.holdsJournal = holds;
@@ -1256,6 +1465,24 @@ function renderFlow(view) {
           }
         }
       }, document.createTextNode(markCopy.try_another)));
+    }
+    if (view.mark?.state !== 'locked') {
+      card.append(el('button', {
+        type: 'button',
+        class: 'link setup-restore-link',
+        'data-setup-action': 'open-restore',
+        'data-focus-key': 'mark:restore',
+        disabled: Boolean(view.busy) || view.authoritative === false,
+        on: {
+          click: () => {
+            if (Boolean(view.busy) || view.authoritative === false) return;
+            call('flow', { intent: 'open-restore' });
+          }
+        }
+      }, document.createTextNode(COPY.locationCopy.restoreFromBackup)));
+    }
+    if (view.waiting_for_restore === true) {
+      card.append(el('p', { class: 'faint setup-restore-waiting' }, document.createTextNode(COPY.browserLine)));
     }
     if (view.error) {
       card.append(el('p', { class: 'error' }, document.createTextNode(view.error)));
@@ -1421,8 +1648,17 @@ function renderFlow(view) {
     }
   }
 
+  const returnJournal = state.folders?.return_journal ?? null;
+  if (state.folderError) {
+    sheet.append(el('p', { class: 'error setup-folder-error', role: 'alert' }, document.createTextNode(state.folderError)));
+  }
+  const returnConfirm = renderSetupReturnConfirm(returnJournal);
+  if (returnConfirm) sheet.append(returnConfirm);
+
   const footerChildren = [];
   if (footerProgress) footerChildren.push(footerProgress);
+  const returnButton = renderSetupReturnButton(returnJournal);
+  if (returnButton) footerChildren.push(returnButton);
   if (footerDownloads) footerChildren.push(footerDownloads);
   if (footerPrimary) footerChildren.push(footerPrimary);
   const footer = el('footer', { class: 'setup-footer' }, ...footerChildren);
@@ -1507,12 +1743,20 @@ function renderSidebar() {
 }
 
 function openPane(key) {
-  if (key !== 'journal') state.pinResetTarget = null;
+  if (key !== 'journal') {
+    state.pinResetTarget = null;
+    state.confirmNewJournal = false;
+    state.switchConfirmPath = null;
+    state.folderError = null;
+  }
   if (key !== 'devices') closePairing();
   state.pane = key;
   state.message = key === 'home' ? state.message : null;
   if (key === 'journal' && state.status?.service?.journal) {
-    call('diskUsage', { path: state.status.service.journal }).then(bytes => {
+    const epoch = state.journalEpoch;
+    const requestedPath = state.status.service.journal;
+    call('diskUsage', { path: requestedPath }).then(bytes => {
+      if (epoch !== state.journalEpoch) return;
       state.diskBytes = bytes;
       render();
     });
@@ -1713,14 +1957,111 @@ const panes = {
 
   journal() {
     const journalPath = state.status?.service?.journal ?? '';
+    const allowed = canChangeJournal();
+    const newConfirm = state.folders?.new_journal_confirm ?? (journalPath ? {
+      title: COPY.locationCopy.startNewJournalConfirmTitle,
+      body: COPY.locationCopy.startNewJournalConfirm(journalPath),
+      hosted: false,
+    } : null);
+    const others = Array.isArray(state.folders?.other_journals) ? state.folders.other_journals : [];
     return [
       el('h1', {}, COPY.panes.journal),
       info(COPY.location, journalPath),
       el('div', { class: 'actions tight' },
-        el('button', { type: 'button', on: { click: () =>
-          call('open', { target: 'folder', path: journalPath }).catch(() => {}) } }, COPY.showInExplorer)),
+        el('button', {
+          type: 'button',
+          disabled: !journalPath,
+          on: {
+            click: () => {
+              if (!journalPath) return;
+              call('open', { target: 'folder', path: journalPath }).catch(() => {});
+            }
+          }
+        }, COPY.showInExplorer)),
       info(COPY.diskUsed, state.diskBytes == null ? COPY.unknown : formatBytes(state.diskBytes)),
       journalPath && journalPinRecovery(journalPath),
+      journalPath && el('section', { class: 'another-journal' },
+        el('button', {
+          type: 'button',
+          id: 'start-new-journal',
+          disabled: !allowed,
+          on: {
+            click: () => {
+              state.folderError = null;
+              state.switchConfirmPath = null;
+              state.confirmNewJournal = !state.confirmNewJournal;
+              render();
+            }
+          }
+        }, document.createTextNode(COPY.locationCopy.startNewJournal)),
+        el('p', { class: 'muted another-journal-help' }, document.createTextNode(COPY.locationCopy.startNewJournalHelp)),
+        state.confirmNewJournal && newConfirm ? el('div', { class: 'confirm', role: 'alertdialog', 'data-confirm': 'start-new' },
+          el('h2', {}, document.createTextNode(newConfirm.title)),
+          ...renderParagraphs(newConfirm.body),
+          el('div', { class: 'actions' },
+            el('button', {
+              type: 'button',
+              disabled: state.folderBusy,
+              on: {
+                click: () => {
+                  state.confirmNewJournal = false;
+                  render();
+                }
+              }
+            }, document.createTextNode(COPY.cancel)),
+            el('button', {
+              type: 'button',
+              class: 'primary',
+              disabled: !allowed,
+              'data-confirm-action': 'start-new',
+              on: { click: () => startNewJournalAction() }
+            }, document.createTextNode(COPY.locationCopy.startNewJournal)))) : null,
+        state.folderError ? el('p', { class: 'error', role: 'alert' }, document.createTextNode(state.folderError)) : null
+      ),
+      others.length > 0 ? el('section', { class: 'other-journals-section' },
+        el('h2', {}, document.createTextNode(COPY.locationCopy.otherJournals)),
+        el('ul', { class: 'other-journals' }, ...others.map(entry => {
+          const confirming = state.switchConfirmPath === entry.path;
+          return el('li', { 'data-journal-path': entry.path },
+            el('div', { class: 'other-journal-row' },
+              el('div', { class: 'value' }, document.createTextNode(entry.path)),
+              el('button', {
+                type: 'button',
+                'data-switch-journal': entry.path,
+                disabled: !allowed,
+                on: {
+                  click: () => {
+                    state.folderError = null;
+                    state.confirmNewJournal = false;
+                    state.switchConfirmPath = confirming ? null : entry.path;
+                    render();
+                  }
+                }
+              }, document.createTextNode(COPY.locationCopy.switchToJournal))),
+            confirming ? el('div', { class: 'confirm', role: 'alertdialog', 'data-confirm': 'switch-journal' },
+              el('h2', {}, document.createTextNode(entry.confirm_title || COPY.locationCopy.switchConfirmTitle(entry.path))),
+              ...renderParagraphs(entry.confirm_body || COPY.locationCopy.switchConfirm(journalPath)),
+              el('div', { class: 'actions' },
+                el('button', {
+                  type: 'button',
+                  disabled: state.folderBusy,
+                  on: {
+                    click: () => {
+                      state.switchConfirmPath = null;
+                      render();
+                    }
+                  }
+                }, document.createTextNode(COPY.cancel)),
+                el('button', {
+                  type: 'button',
+                  class: 'primary',
+                  disabled: !allowed,
+                  'data-confirm-action': 'switch',
+                  on: { click: () => switchJournalAction(entry.path, false) }
+                }, document.createTextNode(COPY.locationCopy.switchButton)))) : null
+          );
+        }))
+      ) : null,
     ];
   },
 
@@ -1811,12 +2152,14 @@ async function downloadModels() {
 // The device list, and whether the journal is open to devices on the
 // network, read together each time the pane opens.
 async function loadDevices() {
+  const epoch = state.journalEpoch;
   state.devicesError = null;
   state.removing = null;
   const [devices, network] = await Promise.allSettled([
     call('convey', { method: 'GET', path: '/app/network/api/devices', port: port() }),
     call('convey', { method: 'GET', path: '/app/network/api/local-network', port: port() }),
   ]);
+  if (epoch !== state.journalEpoch) return;
   if (devices.status === 'fulfilled') {
     state.devices = Array.isArray(devices.value?.devices) ? devices.value.devices : [];
   } else {
@@ -2585,6 +2928,7 @@ async function main() {
   });
 
   state.init = await call('init');
+  if (state.init?.folders !== undefined) state.folders = state.init.folders;
   // The locked mark the app last drew, until the running journal says.
   if (validMark(state.init?.mark)) state.mark = state.init.mark;
   else if (locale !== 'en-US') await applyIcon(null);

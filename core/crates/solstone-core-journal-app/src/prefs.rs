@@ -60,6 +60,9 @@ pub struct Prefs {
     pub icon_mark: Option<Value>,
     #[serde(default)]
     pub owner_choices: OwnerChoices,
+    /// Journal folders this app has left behind, least recent first.
+    #[serde(default)]
+    pub known_journal_roots: Vec<String>,
 }
 
 impl Default for Prefs {
@@ -72,6 +75,7 @@ impl Default for Prefs {
             last_checked_at: None,
             icon_mark: None,
             owner_choices: OwnerChoices::default(),
+            known_journal_roots: Vec::new(),
         }
     }
 }
@@ -202,6 +206,7 @@ pub fn initialize() -> Prefs {
                     last_checked_at: record.last_checked_at,
                     icon_mark: record.icon_mark,
                     owner_choices: OwnerChoices::default(),
+                    known_journal_roots: record.known_journal_roots,
                 };
                 write_file(&path, &migrated);
                 migrated
@@ -271,6 +276,7 @@ pub fn update_settings(auto_check: bool, auto_download: bool, interval: CheckInt
                 last_checked_at: None,
                 icon_mark: None,
                 owner_choices,
+                known_journal_roots: Vec::new(),
             };
             write_file(&path, &record);
             record
@@ -285,6 +291,7 @@ pub fn update_settings(auto_check: bool, auto_download: bool, interval: CheckInt
                 last_checked_at: None,
                 icon_mark: None,
                 owner_choices,
+                known_journal_roots: Vec::new(),
             }
         }
     }
@@ -307,6 +314,41 @@ pub fn update_icon_mark(icon_mark: Option<Value>) {
         }
         DiskState::Unreadable => {}
     }
+}
+
+/// Insert `root` into `known` in least-recent-first order, deduplicating by
+/// normalized path key (case-insensitive on Windows paths) so `root` moves to
+/// the most-recent end.
+pub fn insert_known_journal_root(known: &mut Vec<String>, root: &str) {
+    let trimmed = root.trim();
+    if trimmed.is_empty() {
+        return;
+    }
+    let key = solstone_core_journal_io::path_overlap::normalized_path_key(Path::new(trimmed));
+    known.retain(|entry| {
+        solstone_core_journal_io::path_overlap::normalized_path_key(Path::new(entry)) != key
+    });
+    known.push(trimmed.to_owned());
+}
+
+/// Record a journal folder in `known_journal_roots` before stopping or leaving
+/// it. Fails cleanly without overwriting when `journal-app.json` is unreadable.
+pub fn remember_journal_root(root: &str) -> Result<Vec<String>, String> {
+    let _guard = PREFS_LOCK.lock().expect("prefs lock");
+    remember_journal_root_at(&prefs_path(), root)
+}
+
+fn remember_journal_root_at(path: &Path, root: &str) -> Result<Vec<String>, String> {
+    let mut record = match read_disk(path) {
+        DiskState::Loaded(record) => record,
+        DiskState::Missing => Prefs::default(),
+        DiskState::Unreadable => return Err(crate::i18n::text("error.prefs.unreadable")),
+    };
+    insert_known_journal_root(&mut record.known_journal_roots, root);
+    if !write_file(path, &record) {
+        return Err(crate::i18n::text("error.prefs.unreadable"));
+    }
+    Ok(record.known_journal_roots)
 }
 
 /// Fallback parser for the `"prefs"` UI message arguments.
@@ -593,7 +635,44 @@ mod tests {
             update_last_checked_at(999999);
             update_settings(true, true, CheckInterval::Day);
             update_icon_mark(None);
+            assert!(remember_journal_root(r"C:\Users\o\journal").is_err());
             assert_eq!(std::fs::read(prefs_path()).unwrap(), b"INVALID JSON");
         });
+    }
+
+    #[test]
+    fn known_journal_roots_survive_unmarked_migration_and_refuse_corrupt_prefs() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("journal-app.json");
+        let remembered = remember_journal_root_at(&path, r"C:\Users\o\Journal").unwrap();
+        assert_eq!(remembered, vec![r"C:\Users\o\Journal"]);
+        let remembered = remember_journal_root_at(&path, r"C:\Users\o\journal-2").unwrap();
+        assert_eq!(
+            remembered,
+            vec![r"C:\Users\o\Journal", r"C:\Users\o\journal-2"]
+        );
+        // Unmarked JSON keeps known_journal_roots across migration shape.
+        let mut raw: Value = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        raw.as_object_mut().unwrap().remove("policy");
+        std::fs::write(&path, serde_json::to_vec(&raw).unwrap()).unwrap();
+        let loaded: Prefs = serde_json::from_slice(&std::fs::read(&path).unwrap()).unwrap();
+        let migrated = Prefs {
+            auto_check: true,
+            auto_download: true,
+            interval: CheckInterval::Day,
+            policy: Some(POLICY_DAILY_BACKGROUND.to_owned()),
+            last_checked_at: loaded.last_checked_at,
+            icon_mark: loaded.icon_mark,
+            owner_choices: OwnerChoices::default(),
+            known_journal_roots: loaded.known_journal_roots,
+        };
+        assert_eq!(
+            migrated.known_journal_roots,
+            vec![r"C:\Users\o\Journal", r"C:\Users\o\journal-2"]
+        );
+
+        std::fs::write(&path, b"{corrupt").unwrap();
+        assert!(remember_journal_root_at(&path, r"C:\Users\o\journal-3").is_err());
+        assert_eq!(std::fs::read(&path).unwrap(), b"{corrupt");
     }
 }

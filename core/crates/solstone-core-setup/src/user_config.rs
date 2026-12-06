@@ -174,6 +174,50 @@ pub fn write_user_config(path: &Path, journal: &str) -> io::Result<PathBuf> {
     result.map(|()| path.to_path_buf())
 }
 
+/// Snapshot raw `config.toml` bytes before a mutating journal rebind.
+///
+/// Missing `config.toml` returns `Ok(None)`; any other read error propagates
+/// so callers abort pre-mutation instead of mistaking an unreadable file for
+/// an absent one during rollback.
+pub fn snapshot_user_config(path: &Path) -> io::Result<Option<Vec<u8>>> {
+    match fs::read(path) {
+        Ok(bytes) => Ok(Some(bytes)),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(None),
+        Err(error) => Err(error),
+    }
+}
+
+/// Atomically restore `config.toml` to a prior [`snapshot_user_config`] result.
+pub fn restore_user_config(path: &Path, previous: Option<&[u8]>) -> io::Result<()> {
+    let Some(bytes) = previous else {
+        return match fs::remove_file(path) {
+            Ok(()) => Ok(()),
+            Err(error) if error.kind() == io::ErrorKind::NotFound => Ok(()),
+            Err(error) => Err(error),
+        };
+    };
+    let parent = path.parent().ok_or_else(|| {
+        io::Error::new(
+            io::ErrorKind::InvalidInput,
+            "user config path must have a parent directory",
+        )
+    })?;
+    fs::create_dir_all(parent)?;
+    let (temp_path, mut file) = create_temp_file(parent)?;
+    let result = (|| {
+        file.write_all(bytes)?;
+        file.flush()?;
+        file.sync_all()?;
+        drop(file);
+        fs::rename(&temp_path, path)?;
+        Ok(())
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(&temp_path);
+    }
+    result
+}
+
 fn create_temp_file(parent: &Path) -> io::Result<(PathBuf, File)> {
     for _ in 0..128 {
         let sequence = TEMP_SEQUENCE.fetch_add(1, Ordering::Relaxed);

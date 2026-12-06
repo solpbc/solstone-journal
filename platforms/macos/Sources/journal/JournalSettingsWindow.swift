@@ -19,6 +19,7 @@ struct JournalSettingsWindow: View {
     /// The journal's setup, which starts a new journal or keeps another one. Absent in previews.
     var firstRunModel: JournalFirstRunModel?
     var openURL: @MainActor (URL) -> Bool
+    private let revealInFinder: @MainActor (URL) -> Void
     private let clipboardWrite: @MainActor (String) -> Bool
     @State private var aboutCopyState: AboutCopyState?
     @State private var confirmingNewJournal = false
@@ -32,6 +33,9 @@ struct JournalSettingsWindow: View {
         updateController: UpdateController,
         firstRunModel: JournalFirstRunModel? = nil,
         openURL: @escaping @MainActor (URL) -> Bool = { NSWorkspace.shared.open($0) },
+        revealInFinder: @escaping @MainActor (URL) -> Void = {
+            NSWorkspace.shared.activateFileViewerSelecting([$0])
+        },
         clipboardWrite: @escaping @MainActor (String) -> Bool = { text in
             let pasteboard = NSPasteboard.general
             pasteboard.clearContents()
@@ -42,7 +46,13 @@ struct JournalSettingsWindow: View {
         self.updateController = updateController
         self.firstRunModel = firstRunModel
         self.openURL = openURL
+        self.revealInFinder = revealInFinder
         self.clipboardWrite = clipboardWrite
+    }
+
+    func showJournalInFinder() {
+        guard let root = model.journalRoot else { return }
+        revealInFinder(root)
     }
 
     var body: some View {
@@ -204,6 +214,12 @@ struct JournalSettingsWindow: View {
 
             infoRow(JournalCopy.settingsLocation(), value: model.journalRootPath)
             AXStateCompanion(id: AXID.Journal.Pane.locationPathState, value: model.journalRootPath)
+
+            Button(JournalLocationCopy.showInFinder) {
+                showJournalInFinder()
+            }
+            .disabled(model.journalRoot == nil)
+            .accessibilityIdentifier(AXID.Journal.Pane.showInFinder)
 
             infoRow(JournalCopy.settingsDiskUsed(), value: model.diskUsageValue)
             AXStateCompanion(

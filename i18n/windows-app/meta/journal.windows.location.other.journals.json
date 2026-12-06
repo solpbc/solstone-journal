@@ -1,0 +1,16 @@
+{
+  "description": "Section heading listing other remembered journal folders on Windows.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 128,
+  "source_revision": "9b31eff99813b65f6c12ef22ed5345f8a3532161b3d9c52d367e1f550601b93f",
+  "risk": "routine",
+  "auto_merge": true
+}

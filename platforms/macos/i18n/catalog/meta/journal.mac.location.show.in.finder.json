@@ -1,0 +1,16 @@
+{
+  "description": "location: showInFinder",
+  "context": "location: showInFinder",
+  "surfaces": [
+    "native-app"
+  ],
+  "bundles": [
+    "journal-mac"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 2048,
+  "source_revision": "0ec70cf3e577f5c51b284dde5194d89f10f626a91fc30cdc0fe50e5191ac4113",
+  "risk": "routine",
+  "auto_merge": true
+}

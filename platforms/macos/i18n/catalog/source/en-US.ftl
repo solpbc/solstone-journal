@@ -233,6 +233,8 @@ journal.mac.location.same.mark.template = both have the same mark, so your devic
 
 journal.mac.location.shared.hosted.template = the one in { $path } shares this encrypted backup operated by { $company }, and only one can use it. if this journal stops backing up, turn it on again in the backup pane.
 
+journal.mac.location.show.in.finder = show in Finder
+
 journal.mac.location.start.new.journal = start a new journal
 
 journal.mac.location.start.new.journal.confirm.template = your journal in { $path } stops and stays there, unchanged. setup starts next, where you can restore from a backup.

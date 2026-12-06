@@ -448,6 +448,10 @@ const startPlan = [];
 const syncPlan = [];
 const identityPlan = [];
 const flowPlan = [];
+const startNewPlan = [];
+const switchPlan = [];
+const diskUsageManual = [];
+let deferDiskUsage = false;
 const setIconCalls = [];
 
 function send(id, ok, extra) {
@@ -617,6 +621,32 @@ window.chrome = {
       if (cmd === 'setIcon') {
         setIconCalls.push(args);
         send(id, true, { value: null });
+        return;
+      }
+      if (cmd === 'diskUsage' && deferDiskUsage) {
+        diskUsageManual.push({ id, args });
+        return;
+      }
+      if (cmd === 'startNewJournal') {
+        const planned = startNewPlan.shift();
+        if (planned && planned.fail) {
+          send(id, false, { error: planned.fail });
+        } else if (planned) {
+          send(id, true, { value: planned });
+        } else {
+          send(id, true, { value: {} });
+        }
+        return;
+      }
+      if (cmd === 'switchJournal') {
+        const planned = switchPlan.shift();
+        if (planned && planned.fail) {
+          send(id, false, { error: planned.fail });
+        } else if (planned) {
+          send(id, true, { value: planned });
+        } else {
+          send(id, true, { value: {} });
+        }
         return;
       }
       if (cmd === 'ping' || cmd === 'holdsJournal' || cmd === 'quit' || cmd === 'adminTerminal') {
@@ -2228,5 +2258,205 @@ for (const band of ['tight', 'blocked']) {
   }
 }
 pass('tight and blocked hardware fit bands preselect byo with fit summary on Windows setup');
+
+// Mark step offers restore from a backup while unlocked, hides when locked, disables when busy/non-authoritative.
+{
+  const markRender = cachedSeedMark();
+  paint(view({
+    phase: 'mark',
+    step: 3,
+    authoritative: true,
+    busy: false,
+    waiting_for_restore: false,
+    mark: { state: 'proposed', proposal_id: 'p-restore', render: markRender },
+  }));
+  const restoreBtn = root().querySelector('[data-setup-action="open-restore"]');
+  if (!restoreBtn || restoreBtn.disabled) throw new Error('restore button missing or disabled on unlocked mark step');
+  const beforeCalls = calls.length;
+  restoreBtn.click();
+  const restoreCall = calls.slice(beforeCalls).find(c => c.cmd === 'flow' && c.args?.intent === 'open-restore');
+  if (!restoreCall) throw new Error('clicking restore button did not send open-restore intent');
+
+  paint(view({
+    phase: 'mark',
+    step: 3,
+    authoritative: true,
+    busy: false,
+    waiting_for_restore: true,
+    mark: { state: 'proposed', proposal_id: 'p-restore', render: markRender },
+  }));
+  if (!root().querySelector('.setup-restore-waiting')) throw new Error('waiting_for_restore did not show waiting hint');
+
+  paint(view({
+    phase: 'mark',
+    step: 3,
+    authoritative: false,
+    busy: false,
+    mark: { state: 'proposed', proposal_id: 'p-restore', render: markRender },
+  }));
+  if (!root().querySelector('[data-setup-action="open-restore"]')?.disabled) {
+    throw new Error('restore button stayed enabled while non-authoritative');
+  }
+
+  paint(view({
+    phase: 'mark',
+    step: 3,
+    authoritative: true,
+    busy: false,
+    mark: { state: 'locked', proposal_id: null, render: markRender },
+  }));
+  if (root().querySelector('[data-setup-action="open-restore"]')) {
+    throw new Error('restore button remained visible after mark was locked');
+  }
+}
+pass('mark step restore-from-backup visibility, lock gating, and waiting state');
+
+// Location pane: start-new confirmation, stop error, second-run folder reset, switch confirmation,
+// gating, setup footer return link (incl. setup_failed), stale diskUsage discard, and homeLanded reload.
+{
+  const makeFolders = (overrides = {}) => ({
+    can_change_journal: true,
+    new_journal_confirm: {
+      title: 'start a new journal?',
+      body: 'your journal in C:\\journal stops.\n\nhosted line.',
+      hosted: true,
+    },
+    other_journals: [
+      {
+        path: 'C:\\journal-old',
+        confirm_title: 'switch to the journal in C:\\journal-old?',
+        confirm_body: 'your journal in C:\\journal stops.\n\nshared hosted.\n\nsame mark.',
+        hosted_share_other: 'C:\\journal',
+        same_mark: true,
+      },
+    ],
+    return_journal: {
+      path: 'C:\\journal',
+      label: 'go back to the journal in C:\\journal',
+      confirm_title: 'switch to the journal in C:\\journal?',
+      confirm_body: 'setup stops.',
+      hosted_share_other: null,
+      same_mark: false,
+    },
+    ...overrides,
+  });
+
+  const baseStatus = { ...statusBody('running', true), set_up: true, folders: makeFolders() };
+  window.journalApp.receive({ type: 'status', status: baseStatus });
+  paint(view({ phase: 'home', step: null, authoritative: true }));
+  await Promise.resolve();
+  await Promise.resolve();
+
+  // Open location pane with deferred diskUsage to test stale reply discard on switch.
+  deferDiskUsage = true;
+  const locationTab = [...$('panes').querySelectorAll('button')][1];
+  locationTab.click();
+  await Promise.resolve();
+  const staleDiskReq = diskUsageManual.pop();
+  if (!staleDiskReq) throw new Error('opening location pane did not request diskUsage');
+  deferDiskUsage = false;
+
+  const startBtn = $('pane').querySelector('#start-new-journal');
+  if (!startBtn || startBtn.disabled) throw new Error('start a new journal button missing or disabled');
+  startBtn.click();
+  const confirmBox = $('pane').querySelector('[data-confirm="start-new"]');
+  if (!confirmBox || confirmBox.getAttribute('role') !== 'alertdialog') {
+    throw new Error('start a new journal did not open inline alertdialog confirmation');
+  }
+  if (!confirmBox.textContent.includes('hosted line.')) {
+    throw new Error('start-new confirmation dropped hosted paragraph');
+  }
+
+  // Failed stop keeps the user on panes.journal with a truthful inline alert.
+  startNewPlan.push({ fail: 'stop failed reason' });
+  confirmBox.querySelector('[data-confirm-action="start-new"]').click();
+  await new Promise(r => setTimeout(r, 0));
+  if ($('main').hidden || !$('pane').textContent.includes('stop failed reason')) {
+    throw new Error('failed startNewJournal did not stay on location pane with error');
+  }
+
+  // Gating when can_change_journal is false disables start-new and switch buttons.
+  window.journalApp.receive({
+    type: 'status',
+    status: { ...baseStatus, folders: makeFolders({ can_change_journal: false }) },
+  });
+  if (!$('pane').querySelector('#start-new-journal')?.disabled) {
+    throw new Error('start-new stayed enabled when can_change_journal is false');
+  }
+  if (!$('pane').querySelector('[data-switch-journal="C:\\journal-old"]')?.disabled) {
+    throw new Error('switch-to-journal stayed enabled when can_change_journal is false');
+  }
+
+  // Re-enable and start a new journal -> seeds firstRun.location from view.journal_path.
+  window.journalApp.receive({ type: 'status', status: baseStatus });
+  $('pane').querySelector('#start-new-journal').click();
+  startNewPlan.push({
+    status: { ...statusBody('stopped', true), folders: makeFolders({ other_journals: [] }) },
+    folders: makeFolders({ other_journals: [] }),
+    flow: view({ phase: 'folder', step: 2, creating_new_journal: true, journal_path: 'C:\\journal-2' }),
+  });
+  $('pane').querySelector('[data-confirm-action="start-new"]').click();
+  await new Promise(r => setTimeout(r, 0));
+  if ($('firstrun').hidden) throw new Error('startNewJournal did not open setup frame');
+  const folderInput = root().querySelector('input[type="text"]');
+  if (!folderInput || folderInput.value !== 'C:\\journal-2') {
+    throw new Error(`expected C:\\journal-2 default folder, got ${folderInput?.value}`);
+  }
+
+  // Setup error state keeps the return link visible and confirmable.
+  paint(view({ phase: 'setup', step: 2, creating_new_journal: true, setup_failed: true, error: 'boom' }));
+  const returnBtn = root().querySelector('[data-setup-action="return-journal"]');
+  if (!returnBtn || returnBtn.disabled) throw new Error('setup return link missing on setup_failed');
+  returnBtn.click();
+  const returnConfirm = root().querySelector('[data-confirm="return-journal"]');
+  if (!returnConfirm || returnConfirm.getAttribute('role') !== 'alertdialog') {
+    throw new Error('setup return link did not open alertdialog confirmation');
+  }
+
+  // Switching back triggers switchJournal, discards stale diskUsage, and reloads identity on home landing.
+  const switchedStatus = {
+    ...statusBody('running', true),
+    set_up: true,
+    service: { ...statusBody('running', true).service, journal: 'C:\\journal-old' },
+    folders: makeFolders({ return_journal: null }),
+  };
+  switchPlan.push({
+    status: switchedStatus,
+    folders: switchedStatus.folders,
+    flow: view({ phase: 'opening', step: null, busy: true }),
+  });
+  returnConfirm.querySelector('[data-confirm-action="switch"]').click();
+  await new Promise(r => setTimeout(r, 0));
+  if ($('firstrun').hidden) throw new Error('Phase::Opening bounced prematurely during switch');
+
+  // Resolve the old diskUsage reply after epoch bump: it must be ignored.
+  send(staleDiskReq.id, true, { value: 987654321 });
+  const idBefore = calls.filter(c => c.cmd === 'convey' && c.args?.path === '/app/link/api/identity').length;
+  statusPlan.push(switchedStatus);
+  identityPlan.push({ committed: true, instance_id: 'inst-old', mark: cachedSeedMark() });
+  paint(view({ phase: 'home', step: null, authoritative: true }));
+  await new Promise(r => setTimeout(r, 0));
+  const idAfter = calls.filter(c => c.cmd === 'convey' && c.args?.path === '/app/link/api/identity').length;
+  if (idAfter <= idBefore) throw new Error('landing home after switch did not reload journal identity');
+  if ($('main').hidden) throw new Error('landing home after switch did not show #main');
+  if ($('pane').textContent.includes('988 MB')) throw new Error('stale diskUsage leaked across switch');
+
+  // Second startNewJournal replaces previous firstRun.location with journal-3.
+  [...$('panes').querySelectorAll('button')][1].click();
+  await Promise.resolve();
+  $('pane').querySelector('#start-new-journal').click();
+  startNewPlan.push({
+    status: { ...statusBody('stopped', true), folders: makeFolders() },
+    folders: makeFolders(),
+    flow: view({ phase: 'folder', step: 2, creating_new_journal: true, journal_path: 'C:\\journal-3' }),
+  });
+  $('pane').querySelector('[data-confirm-action="start-new"]').click();
+  await new Promise(r => setTimeout(r, 0));
+  const secondInput = root().querySelector('input[type="text"]');
+  if (!secondInput || secondInput.value !== 'C:\\journal-3') {
+    throw new Error(`second startNewJournal kept stale location: ${secondInput?.value}`);
+  }
+}
+pass('location pane start-new, switch, gating, setup return, stale disk discard, and home reload');
 
 console.log(`DOM CASES: ${passed} passed`);

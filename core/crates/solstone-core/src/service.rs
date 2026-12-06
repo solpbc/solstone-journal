@@ -153,6 +153,7 @@ fn run_inner(action: ServiceAction) -> Result<ExitCode, ServiceError> {
         action,
         ServiceAction::AppStatus
             | ServiceAction::SignIn { .. }
+            | ServiceAction::Switch { .. }
             | ServiceAction::StopForUpdate
             | ServiceAction::RestoreUpdateIntent
     ) {
@@ -225,6 +226,7 @@ fn run_inner(action: ServiceAction) -> Result<ExitCode, ServiceError> {
         ServiceAction::BeforeUninstall => Ok(ExitCode::SUCCESS),
         ServiceAction::AppStatus
         | ServiceAction::SignIn { .. }
+        | ServiceAction::Switch { .. }
         | ServiceAction::StopForUpdate
         | ServiceAction::RestoreUpdateIntent => Err(render_for(
             crate::host_locale(),

@@ -6,13 +6,43 @@ import JournalMarkKit
 import JournalRuntime
 import JournalRuntimeTestSupport
 import MacTestSupport
+import os
 import ServiceManagement
 import Testing
+import UpdateKit
 @testable import journal
 
 @MainActor
 @Suite("JournalWindowModel")
 struct JournalWindowModelTests {
+    @Test func showInFinderRevealsBoundRootAndIgnoresMissingRoot() throws {
+        let fixture = try makeConfiguredFixture()
+        defer { fixture.clear() }
+        let root = try #require(fixture.config.journalRoot)
+        let model = makeModel(config: fixture.config, supervisor: try makeSupervisor())
+        let updates = UpdateController(
+            log: Logger.updates,
+            errorDomain: "journal.window-model-tests",
+            defaults: fixture.defaults
+        ) { _, _ in WindowModelNoopUpdater() }
+        let revealed = OpenURLCapture()
+        let window = JournalSettingsWindow(
+            model: model,
+            updateController: updates,
+            revealInFinder: { revealed.append($0) }
+        )
+
+        #expect(AXContract.enumerableIDs.contains(AXID.Journal.Pane.showInFinder))
+        #expect(model.journalRoot == root)
+        window.showJournalInFinder()
+        #expect(revealed.urls == [root])
+
+        fixture.config.journalRoot = nil
+        #expect(model.journalRoot == nil)
+        window.showJournalInFinder()
+        #expect(revealed.urls == [root])
+    }
+
     @Test func dashboardPINResetUsesTheBundledCommandAndConfirmedJournal() async throws {
         let fixture = try makeConfiguredFixture()
         defer { fixture.clear() }
@@ -726,5 +756,17 @@ private final class WindowModelFakeLoginItemManager: LoginItemManaging {
     func register() throws {}
     func unregister() throws {}
     func unregisterAwaitingCompletion() async throws {}
+}
+
+@MainActor
+private final class WindowModelNoopUpdater: SparkleUpdating {
+    var automaticallyChecksForUpdates = false
+    var automaticallyDownloadsUpdates = false
+    var updateCheckInterval: TimeInterval = 86_400
+    var sessionInProgress = false
+    var userAgentString = "journal test"
+    func checkForUpdates() {}
+    func checkForUpdatesInBackground() {}
+    func start() throws {}
 }
 

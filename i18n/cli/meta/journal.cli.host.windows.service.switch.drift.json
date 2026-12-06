@@ -1,0 +1,16 @@
+{
+  "description": "Windows service switch diagnostic when Task Scheduler updated and revert failed.",
+  "context": "Windows service switch diagnostic when Task Scheduler updated and revert failed.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "62f1b18c5d4d514382f3920d713225d005087765a6c3104cc73d581958a6682e",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

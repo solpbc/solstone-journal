@@ -467,6 +467,32 @@ for line in proc.stdout:
 proc.wait()
 ```
 
+## Journal Folders (Linux)
+
+On Linux, check, move, start beside, or switch between journal folders with the CLI. Every command below leaves any unselected folder untouched.
+
+- **Inspect the active folder:** `solstone journal path` prints the resolved folder path; `solstone journal status` reports the path, source, and day count; `solstone journal config show` prints the resolved path, source, and managed wrapper status (`~/.local/bin/solstone`).
+- **Move the current folder** (same filesystem, target must not exist):
+  ```bash
+  solstone journal config journal ~/journal-moved --move --dry-run
+  solstone journal config journal ~/journal-moved --move --yes
+  ```
+- **Start a new journal beside the current one** (for a fresh setup or a setup-time restore; if the service was stopped, run `solstone journal service start` before `init` or `backup restore`):
+  ```bash
+  solstone journal config journal ~/journal-2 --switch --yes
+  solstone journal init
+  # or restore an encrypted backup operated by sol pbc into the empty folder:
+  solstone journal backup restore --hosted
+  ```
+  Switching stops a running systemd user service, creates the new folder if it does not exist, updates the installation binding, `~/.config/solstone/config.toml`, `~/.local/bin/solstone`, and the systemd user unit if installed, leaves the earlier folder intact, and restarts the service if it was running.
+- **Switch back to an earlier folder:**
+  ```bash
+  solstone journal config journal ~/journal --switch --yes
+  ```
+- **Overlap guard:** `solstone journal config journal` refuses any target folder that is inside or encloses the current journal folder (including under `--move`, `--switch`, `--force`, and `--dry-run`) before stopping the service or touching disk. Sibling folders with a shared name prefix (such as `~/journal` and `~/journal-2`) are allowed.
+- **Backup and mark notes:** Only one journal can hold a given encrypted backup operated by sol pbc at a time; if a restored journal takes over that backup, the earlier journal stops backing up until you turn backup on again there. Two copies with the same mark are reached by paired devices whichever one is running.
+- **Wrapper prerequisite:** `solstone journal config journal` manages the `~/.local/bin/solstone` wrapper written by `solstone journal setup` (including installs from `.deb` and `.rpm` packages). Setups run with `--skip-wrapper` have no managed wrapper and are refused until setup writes one.
+
 ## Directory Structure
 
 ```

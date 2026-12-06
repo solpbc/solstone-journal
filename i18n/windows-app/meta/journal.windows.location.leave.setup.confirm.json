@@ -1,0 +1,16 @@
+{
+  "description": "Lead line when returning to an earlier journal during setup.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 128,
+  "source_revision": "579f4be228a48c2d6a9de0b60715a3008126358ed79f35c717b16518b3b7b494",
+  "risk": "routine",
+  "auto_merge": true
+}

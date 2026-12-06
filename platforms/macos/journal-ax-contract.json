@@ -107,6 +107,7 @@
       "journal.journal.diskUsage.state",
       "journal.journal.location.path.state",
       "journal.journal.others.state",
+      "journal.journal.showInFinder",
       "journal.journal.startNew",
       "journal.journal.startNew.confirm",
       "journal.journal.switch",

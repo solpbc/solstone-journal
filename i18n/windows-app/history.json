@@ -755,6 +755,18 @@
       "selector": null
     },
     {
+      "id": "journal.windows.error.operation.busy",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e6f7065726174696f6e2e62757379",
+      "namespace": "journal.windows.error.operation",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.error.page.unsupported",
       "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e706167652e756e737570706f72746564",
       "namespace": "journal.windows.error.page",
@@ -782,6 +794,18 @@
       "id": "journal.windows.error.parameter.missing",
       "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e706172616d657465722e6d697373696e67",
       "namespace": "journal.windows.error.parameter",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.error.prefs.unreadable",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e70726566732e756e7265616461626c65",
+      "namespace": "journal.windows.error.prefs",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -864,6 +888,18 @@
     {
       "id": "journal.windows.error.setup.actions",
       "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e616374696f6e73",
+      "namespace": "journal.windows.error.setup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.error.setup.continuation",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6572726f722e73657475702e636f6e74696e756174696f6e",
       "namespace": "journal.windows.error.setup",
       "owner": "journal",
       "tombstone": false,
@@ -1342,6 +1378,194 @@
       "id": "journal.windows.location",
       "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e",
       "namespace": "journal.windows",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.leave.setup.confirm",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6c656176652e73657475702e636f6e6669726d",
+      "namespace": "journal.windows.location.leave.setup",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.new.journal.hosted.share",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6e65772e6a6f75726e616c2e686f737465642e7368617265",
+      "namespace": "journal.windows.location.new.journal.hosted",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.other.journals",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e6f746865722e6a6f75726e616c73",
+      "namespace": "journal.windows.location.other",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.same.mark",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73616d652e6d61726b",
+      "namespace": "journal.windows.location.same",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.shared.hosted",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7368617265642e686f73746564",
+      "namespace": "journal.windows.location.shared",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.start.new.journal",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c",
+      "namespace": "journal.windows.location.start.new",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.start.new.journal.confirm",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d",
+      "namespace": "journal.windows.location.start.new.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.start.new.journal.confirm.title",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e636f6e6669726d2e7469746c65",
+      "namespace": "journal.windows.location.start.new.journal.confirm",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.start.new.journal.help",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e73746172742e6e65772e6a6f75726e616c2e68656c70",
+      "namespace": "journal.windows.location.start.new.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.switch.button",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e627574746f6e",
+      "namespace": "journal.windows.location.switch",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.switch.confirm",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d",
+      "namespace": "journal.windows.location.switch",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.switch.confirm.title",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e636f6e6669726d2e7469746c65",
+      "namespace": "journal.windows.location.switch.confirm",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.location.switch.to.journal",
+      "resource": "m6a6f75726e616c2e77696e646f77732e6c6f636174696f6e2e7377697463682e746f2e6a6f75726e616c",
+      "namespace": "journal.windows.location.switch.to",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,
@@ -2317,6 +2541,18 @@
       "selector": null
     },
     {
+      "id": "journal.windows.setup.folder.overlaps",
+      "resource": "m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e6f7665726c617073",
+      "namespace": "journal.windows.setup.folder",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.windows.setup.folder.text",
       "resource": "m6a6f75726e616c2e77696e646f77732e73657475702e666f6c6465722e74657874",
       "namespace": "journal.windows.setup.folder",
@@ -2337,6 +2573,26 @@
       "replacement": null,
       "format_intent": "text",
       "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.setup.go.back.to.journal",
+      "resource": "m6a6f75726e616c2e77696e646f77732e73657475702e676f2e6261636b2e746f2e6a6f75726e616c",
+      "namespace": "journal.windows.setup.go.back.to",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
       "protected_slots": [],
       "selector": null
     },
@@ -2380,6 +2636,18 @@
       "id": "journal.windows.setup.on.this.pc",
       "resource": "m6a6f75726e616c2e77696e646f77732e73657475702e6f6e2e746869732e7063",
       "namespace": "journal.windows.setup.on.this",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.windows.setup.restore.from.backup",
+      "resource": "m6a6f75726e616c2e77696e646f77732e73657475702e726573746f72652e66726f6d2e6261636b7570",
+      "namespace": "journal.windows.setup.restore.from",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

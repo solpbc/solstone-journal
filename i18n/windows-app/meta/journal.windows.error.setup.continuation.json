@@ -1,0 +1,16 @@
+{
+  "description": "Error when setup continuation in the solstone app is pending.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 189,
+  "source_revision": "a3468c91c1f5ff7949a062440dfca7fe9678bb9961b29b3830776a6251bdff03",
+  "risk": "routine",
+  "auto_merge": true
+}

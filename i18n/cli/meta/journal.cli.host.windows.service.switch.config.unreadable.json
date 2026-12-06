@@ -1,0 +1,21 @@
+{
+  "description": "Windows service switch pre-mutation error when config.toml cannot be read.",
+  "context": "Windows service switch pre-mutation error when config.toml cannot be read.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c925b5c2e9c8ec1e58067f5008055cfaaac929910ff66d44fbc9d6a19a5f084c",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

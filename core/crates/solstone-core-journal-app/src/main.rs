@@ -26,6 +26,8 @@ mod status;
 mod app;
 #[cfg(any(windows, test))]
 mod convey;
+#[cfg(any(windows, test))]
+mod folders;
 #[cfg(windows)]
 mod journal;
 #[cfg(any(windows, test))]

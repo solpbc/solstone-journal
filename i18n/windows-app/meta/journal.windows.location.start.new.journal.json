@@ -1,0 +1,16 @@
+{
+  "description": "Button label to stop the current journal and set up another folder.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 128,
+  "source_revision": "2dac9ecf844ff1a4cdba2d2b0a71d46800c7c234565bd3d32a7012bfa3160067",
+  "risk": "routine",
+  "auto_merge": true
+}

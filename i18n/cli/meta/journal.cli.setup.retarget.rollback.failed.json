@@ -1,0 +1,21 @@
+{
+  "description": "Windows setup diagnostic when retarget rollback fails.",
+  "context": "Windows setup diagnostic when retarget rollback fails.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4dc42b579e2675bbfbe5efb17af3b884a44e7aca6321b685739ece4f2288b097",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

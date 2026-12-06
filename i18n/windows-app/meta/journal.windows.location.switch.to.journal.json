@@ -1,0 +1,16 @@
+{
+  "description": "Row button label to switch to a remembered journal folder.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 128,
+  "source_revision": "eb1b316efe00223d7e0466256cd729e16b21a4a3f45a79e14681e68a186f5ccd",
+  "risk": "routine",
+  "auto_merge": true
+}

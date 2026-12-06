@@ -1674,7 +1674,11 @@ fn parser_locale_with(args: &[OsString], terminal: Option<&'static str>) -> &'st
             }
             _ => &[],
         },
-        "service" if word(0).is_some_and(|s| s.starts_with("__") && s != SERVICE_SIGN_IN) => {
+        "service"
+            if word(0).is_some_and(|s| {
+                s.starts_with("__") && s != SERVICE_SIGN_IN && s != SERVICE_SWITCH
+            }) =>
+        {
             return ENGLISH;
         }
         "service" if word(0) == Some("install") => &[
@@ -5213,6 +5217,9 @@ pub const SERVICE_RESTORE_UPDATE_INTENT: &str = "__restore-update-intent";
 /// The hidden service verb the Windows journal app sets its sign-in switch with.
 #[doc(hidden)]
 pub const SERVICE_SIGN_IN: &str = "__sign-in";
+/// The hidden service verb the Windows journal app uses to switch to another journal folder.
+#[doc(hidden)]
+pub const SERVICE_SWITCH: &str = "__switch";
 
 /// A parsed service lifecycle action. This pure grammar is not executable.
 #[doc(hidden)]
@@ -5254,6 +5261,11 @@ pub enum ServiceAction {
     /// journal app (`__sign-in on|off`).
     SignIn {
         on: bool,
+    },
+    /// Hidden: stop the active journal, coherently rebind installation identity,
+    /// saved coordinates, and the Windows scheduled task to `journal`, and start it.
+    Switch {
+        journal: String,
     },
 }
 
@@ -5702,6 +5714,16 @@ fn parse_service_args_with_copy(copy: ParserCopy<'_>, args: &[OsString]) -> Serv
         match rest {
             [switch] if switch == OsStr::new("on") => Some(ServiceAction::SignIn { on: true }),
             [switch] if switch == OsStr::new("off") => Some(ServiceAction::SignIn { on: false }),
+            _ => None,
+        }
+    } else if command == OsStr::new(SERVICE_SWITCH) {
+        match rest {
+            [journal] => journal
+                .to_str()
+                .filter(|path| !path.is_empty())
+                .map(|path| ServiceAction::Switch {
+                    journal: path.to_owned(),
+                }),
             _ => None,
         }
     } else {
@@ -7101,10 +7123,30 @@ mod tests {
                 "accepted {refused:?}"
             );
         }
+        assert_eq!(
+            parse_service_args(&args(&["__switch", r"C:\Users\o\journal-2"])),
+            ServiceParseOutcome::Dispatch(ServiceAction::Switch {
+                journal: r"C:\Users\o\journal-2".to_owned(),
+            })
+        );
+        for refused in [
+            &["__switch"][..],
+            &["__switch", ""],
+            &["__switch", r"C:\a", r"C:\b"],
+        ] {
+            assert!(
+                matches!(
+                    parse_service_args(&args(refused)),
+                    ServiceParseOutcome::Exit { code: 1, .. }
+                ),
+                "accepted {refused:?}"
+            );
+        }
         assert!(!SERVICE_USAGE.contains(SERVICE_APP_STATUS));
         assert!(!SERVICE_USAGE.contains(SERVICE_STOP_FOR_UPDATE));
         assert!(!SERVICE_USAGE.contains(SERVICE_RESTORE_UPDATE_INTENT));
         assert!(!SERVICE_USAGE.contains(SERVICE_SIGN_IN));
+        assert!(!SERVICE_USAGE.contains(SERVICE_SWITCH));
         let ServiceParseOutcome::Exit {
             code,
             stdout,
@@ -11025,6 +11067,7 @@ mod tests {
             &["service", "restart"][..],
             &["service", "__sign-in", "on"][..],
             &["service", "__sign-in", "off"][..],
+            &["service", "__switch", r"C:\Users\o\journal-2"][..],
             &["install-models"][..],
         ] {
             assert_eq!(

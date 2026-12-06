@@ -424,6 +424,8 @@ pub struct SetupContext<'a> {
     pub identity_guard_repair_steps: Vec<StepName>,
     /// Exact V1 launchers admitted together with a provider-less schema-v1 manifest.
     pub legacy_replacement: bool,
+    /// Exit status of `solstone journal service install` when the service step ran it.
+    pub service_install_exit: Option<i32>,
 }
 
 impl<'a> SetupContext<'a> {
@@ -2440,6 +2442,7 @@ fn step_service_with_guard(
         .map_err(|message| StepExecutionError::Unhandled {
             message: message.into(),
         })?;
+    context.service_install_exit = Some(output.exit_code);
     if output.exit_code != 0 {
         return Ok(subprocess_failure(
             StepName::Service,
@@ -3714,6 +3717,7 @@ mod tests {
             },
             identity_guard_repair_steps: Vec::new(),
             legacy_replacement: false,
+            service_install_exit: None,
         }
     }
     #[test]

@@ -67,6 +67,7 @@ enum AXContract {
         AXID.Journal.Adopt.continueButton,
         AXID.Journal.Adopt.errorState,
         AXID.Journal.Pane.locationPathState,
+        AXID.Journal.Pane.showInFinder,
         AXID.Journal.Pane.diskUsageState,
         AXID.Journal.Pane.startNewJournal,
         AXID.Journal.Pane.startNewJournalConfirm,

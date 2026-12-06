@@ -1,0 +1,16 @@
+{
+  "description": "Helper copy under start a new journal on the location pane.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 414,
+  "source_revision": "99279113fa82c301b90f335970640731e2ceb24d8002895eec5b5f60a4f9214a",
+  "risk": "routine",
+  "auto_merge": true
+}

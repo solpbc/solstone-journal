@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation body when switching from the current journal to another.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "max_length": 267,
+  "source_revision": "188fad5d99b98a1d96fee9b4bec702c4df56405d037824c80b55e811cc3cb25e",
+  "risk": "routine",
+  "auto_merge": true
+}

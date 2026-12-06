@@ -58,6 +58,7 @@ pub mod name_admission;
 pub mod observation;
 #[cfg(any(unix, windows))]
 pub mod operational_log;
+pub mod path_overlap;
 pub mod path_ownership;
 pub mod paths;
 #[cfg(feature = "test-hooks")]

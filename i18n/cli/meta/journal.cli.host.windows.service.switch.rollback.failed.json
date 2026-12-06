@@ -1,0 +1,21 @@
+{
+  "description": "Windows service switch diagnostic when rollback also fails.",
+  "context": "Windows service switch diagnostic when rollback also fails.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6d0d24efb7e86280443ad1fdb74241f44c011d7c8b23095c17620bbb09e78c2d",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

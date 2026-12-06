@@ -8,6 +8,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- in the journal app on windows, you can now start a new journal from the location pane, restore from a backup during setup (opening the restore page in your browser before your mark is locked), go back to a journal you left while setup is open, and switch back to other journals on this PC. starting a new journal refuses overlapping folders; starting and switching both stop the current journal, leave its folder untouched, keep your startup and port settings, and try to restore the previous registration if a step fails.
 - settings › transcription now says which languages transcription works in, with the full list under "which languages", and invites you to tell us how it works for yours.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.
@@ -35,6 +36,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
 - photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
+- on linux, `solstone journal config journal` now refuses target folders that sit inside or enclose your current journal folder before stopping background support or changing files.
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
 - fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.
 - the iphone development journal now runs local thinking and speech-to-text one at a time to reduce memory pressure. if a local thinking request is interrupted, the same model may need to load again before the next request.

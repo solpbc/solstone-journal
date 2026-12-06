@@ -1,0 +1,16 @@
+{
+  "description": "Windows service install refusal when retargeting a running task.",
+  "context": "Windows service install refusal when retargeting a running task.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "db5e680db7955f8c20f3f3da7f41fe11cd7dd88ea3355deeefed88d39b237cbf",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

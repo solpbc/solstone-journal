@@ -675,3 +675,49 @@ details.detail p { margin-top: var(--space-2); user-select: text; overflow-wrap:
 #firstrun[data-phase] .setup-card:empty { display: none; }
 #firstrun[data-phase] button.setup-text-chosen { font-weight: 600; }
 #firstrun[data-phase] button.setup-text-chosen::before { content: "● "; }
+
+.another-journal,
+.other-journals-section {
+  margin-top: var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--hairline);
+}
+.another-journal-help { margin-top: var(--space-2); }
+.other-journals { list-style: none; padding: 0; margin: 0; }
+.other-journals li {
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.other-journal-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+}
+.other-journal-row .value {
+  color: var(--ink-soft);
+  user-select: text;
+  overflow-wrap: anywhere;
+  flex: 1 1 220px;
+}
+#firstrun[data-phase] .setup-restore-link {
+  margin-top: var(--space-2);
+  font-size: 13.5px;
+  text-align: center;
+}
+#firstrun[data-phase] .setup-restore-waiting {
+  margin-top: var(--space-1);
+  text-align: center;
+}
+#firstrun[data-phase] .setup-return {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin-left: var(--space-3);
+}
+#firstrun[data-phase] .setup-return-confirm {
+  margin: 0 32px 12px;
+}
+#firstrun[data-phase] .setup-folder-error {
+  margin: 0 32px 8px;
+}

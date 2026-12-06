@@ -33,6 +33,30 @@ pub mod wrapper;
 
 pub use program_folder::refuse_journal_in_program_folder;
 
+/// Exit code emitted by `solstone journal service install` and `__switch` on
+/// Windows when Task Scheduler was already mutated and could not be reverted.
+/// Callers must NOT roll identity or `config.toml` back to the prior journal
+/// when they observe this code, or they would create split-brain state.
+pub const WINDOWS_SERVICE_POST_UPDATE_DRIFT_EXIT_CODE: i32 = 2;
+
+/// Whether a Windows setup run that retargeted an already-adopted installation
+/// identity (`A -> B`) should roll back `config.toml` and identity to `A`.
+#[must_use]
+pub const fn should_rollback_windows_retarget(
+    retargeted: bool,
+    setup_exit_code: i32,
+    models_only_failure: bool,
+    service_install_exit: Option<i32>,
+) -> bool {
+    retargeted
+        && setup_exit_code != 0
+        && !models_only_failure
+        && !matches!(
+            service_install_exit,
+            Some(0) | Some(WINDOWS_SERVICE_POST_UPDATE_DRIFT_EXIT_CODE)
+        )
+}
+
 use args::{ResolutionContext, SetupArgs, resolve_mode, resolve_setup};
 use clean_uninstall::{
     CleanUninstallContext, CleanUninstallOutcome, CleanUninstallPreflightState, IdentityHold,
@@ -642,11 +666,12 @@ fn admit_setup_identity(
             source,
         })?;
     }
+    let journal_is_explicit = matches!(resolved.journal_source.as_str(), "cli" | "env");
     let request = SetupAdmissionRequest {
         owner,
         root_token,
         journal_token: journal_token_from_path(&resolved.journal_path)?,
-        journal_is_explicit: matches!(resolved.journal_source.as_str(), "cli" | "env"),
+        journal_is_explicit,
         accept_prepared_retarget,
         legacy_manifest: manifest,
         artifacts: artifacts.artifacts().clone(),
@@ -659,6 +684,19 @@ fn admit_setup_identity(
         Ok(())
     })?;
     let mut repair_steps = artifacts.repair_steps(admission.binding());
+    if journal_is_explicit {
+        let expected_journal = admission.effective_journal().to_path_buf();
+        let persisted_journal = user_config::read_user_config(&config_path(home_dir))
+            .get("journal")
+            .map(PathBuf::from);
+        if persisted_journal
+            .as_ref()
+            .is_some_and(|saved| saved != &expected_journal)
+            && !repair_steps.contains(&StepName::Journal)
+        {
+            repair_steps.push(StepName::Journal);
+        }
+    }
     if wrapper_targets_drifted(home_dir, executable_dir) {
         // A version swap since the last setup run: the wrapper's own
         // `SOL_BIN=` still names the old build even though identity admission
@@ -1066,8 +1104,35 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
         );
         return ExitCode::from(1);
     }
+    #[cfg(windows)]
+    let windows_retarget_snapshot = if resolved.should_short_circuit() {
+        None
+    } else {
+        let cfg_path = config_path(&home_dir);
+        let prev_config = match user_config::snapshot_user_config(&cfg_path) {
+            Ok(bytes) => bytes,
+            Err(error) => {
+                let _ = writeln!(
+                    stderr,
+                    "{}",
+                    solstone_core_cli_copy::display(
+                        "journal.cli.setup.retarget.config.unreadable",
+                        [("error", &error)]
+                    )
+                );
+                return ExitCode::from(1);
+            }
+        };
+        let root = resolve_identity_root(&executable_dir, &project_root);
+        let prev_binding = root_token_from_path(&root).ok().and_then(|root_token| {
+            OwnerBase::at_home(home_dir.clone(), PlatformTag::current())
+                .ok()
+                .and_then(|owner| load_installation_binding(&owner, &root_token).ok())
+        });
+        Some((prev_binding, prev_config))
+    };
     let mut effective_resolved = resolved.clone();
-    let (admission, identity_guard_repair_steps, legacy_replacement) = if resolved
+    let (mut admission, identity_guard_repair_steps, legacy_replacement) = if resolved
         .should_short_circuit()
     {
         (None, Vec::new(), false)
@@ -1093,10 +1158,9 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
                 );
             }
         };
-        let effective_journal = identity_admission
-            .admission
-            .effective_journal()
-            .to_path_buf();
+        #[allow(unused_mut)]
+        let mut admitted = identity_admission.admission;
+        let effective_journal = admitted.effective_journal().to_path_buf();
         if effective_journal != effective_resolved.journal_path {
             effective_resolved.journal_path = effective_journal.clone();
             if let Some(serde_json::Value::Object(journal)) =
@@ -1108,6 +1172,21 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
         if !args.skip_wrapper
             && let Err(error) = wrapper::validate_wrapper_pair(&effective_journal, &executable_dir)
         {
+            #[cfg(windows)]
+            if let Some((Some(ref prev_binding), _)) = windows_retarget_snapshot
+                && prev_binding.journal_token != admitted.binding().journal_token
+                && let Err(rollback_error) =
+                    admitted.retarget_journal(prev_binding.journal_token.clone())
+            {
+                let _ = writeln!(
+                    stderr,
+                    "{}",
+                    solstone_core_cli_copy::display(
+                        "journal.cli.setup.retarget.rollback.failed",
+                        [("error", &rollback_error)]
+                    )
+                );
+            }
             let _ = writeln!(
                 stderr,
                 "{}",
@@ -1119,11 +1198,21 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
             return ExitCode::from(1);
         }
         (
-            Some(identity_admission.admission),
+            Some(admitted),
             identity_admission.repair_steps,
             identity_admission.legacy_replacement,
         )
     };
+    #[cfg(windows)]
+    let windows_retarget = windows_retarget_snapshot.and_then(|(prev_binding, prev_config)| {
+        let prev = prev_binding?;
+        let admitted = admission.as_ref()?.binding();
+        if prev.journal_token != admitted.journal_token {
+            Some((prev, admitted.journal_token.clone(), prev_config))
+        } else {
+            None
+        }
+    });
     if resolved.should_short_circuit()
         && let Err(error) =
             refuse_journal_in_program_folder(&resolved.journal_path, &executable_dir)
@@ -1164,6 +1253,7 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
             installation_admission: None,
             identity_guard_repair_steps: Vec::new(),
             legacy_replacement: false,
+            service_install_exit: None,
         };
         for line in render_plan(&plan_context, args.dry_run) {
             let _ = writeln!(stdout, "{line}");
@@ -1174,7 +1264,11 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
             solstone_core_cli_copy::text("journal.cli.setup.plan.identity.admission")
         );
     }
-    let outcome = {
+    #[cfg(windows)]
+    let rollback_project_root = project_root.clone();
+    #[cfg(windows)]
+    let rollback_executable_dir = executable_dir.clone();
+    let (outcome, _service_install_exit) = {
         let mut jsonl = args.jsonl.then(|| JsonlEmitter::new(&mut *stdout));
         let mut context = SetupContext {
             args: &args,
@@ -1198,12 +1292,41 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
             already_keeps_journal_probe: seams.already_keeps_journal_probe,
             is_macos: cfg!(target_os = "macos"),
             check_report_builder: seams.check_report_builder.as_ref(),
-            installation_admission: admission,
+            installation_admission: admission.take(),
             identity_guard_repair_steps,
             legacy_replacement,
+            service_install_exit: None,
         };
-        run_setup(&mut context, &step_specs())
+        let outcome = run_setup(&mut context, &step_specs());
+        let service_install_exit = context.service_install_exit;
+        (outcome, service_install_exit)
     };
+    #[cfg(windows)]
+    if let Some((prev_binding, new_journal_token, prev_config)) = windows_retarget
+        && should_rollback_windows_retarget(
+            true,
+            outcome.exit_code,
+            outcome.models_only_failure,
+            _service_install_exit,
+        )
+        && let Err(rollback_error) = rollback_windows_retarget(
+            &home_dir,
+            &rollback_executable_dir,
+            &rollback_project_root,
+            &prev_binding,
+            &new_journal_token,
+            prev_config.as_deref(),
+        )
+    {
+        let _ = writeln!(
+            stderr,
+            "{}",
+            solstone_core_cli_copy::display(
+                "journal.cli.setup.retarget.rollback.failed",
+                [("error", &rollback_error)]
+            )
+        );
+    }
     if outcome.exit_code == 0
         && !args.dry_run
         && !args.explain
@@ -1258,6 +1381,61 @@ fn run_owner_setup_with_io_with_resolution_env<W: Write, E: Write>(
         outcome.exit_code,
         outcome.models_only_failure,
     ) as u8)
+}
+
+#[cfg(windows)]
+fn rollback_windows_retarget(
+    home_dir: &std::path::Path,
+    executable_dir: &std::path::Path,
+    project_root: &std::path::Path,
+    prev_binding: &InstallationBinding,
+    new_journal_token: &JournalToken,
+    prev_config: Option<&[u8]>,
+) -> Result<(), String> {
+    let mut errors = Vec::new();
+    if let Err(error) = user_config::restore_user_config(&config_path(home_dir), prev_config) {
+        errors.push(format!("config.toml: {error}"));
+    }
+    let root = resolve_identity_root(executable_dir, project_root);
+    let identity_result = (|| -> Result<(), String> {
+        let root_token = root_token_from_path(&root).map_err(|e| e.to_string())?;
+        let owner = OwnerBase::at_home(home_dir.to_path_buf(), PlatformTag::current())
+            .map_err(|e| e.to_string())?;
+        let current = load_installation_binding(&owner, &root_token).map_err(|e| e.to_string())?;
+        let prev_guard =
+            solstone_core_installation_identity::GuardFields::from_binding(prev_binding);
+        let cur_guard = solstone_core_installation_identity::GuardFields::from_binding(&current);
+        if !cur_guard.same_identity(&prev_guard) || current.journal_token != *new_journal_token {
+            return Ok(());
+        }
+        let namespace = namespace_name(PlatformTag::current(), &root_token);
+        let mut admission = solstone_core_installation_identity::admit_journal_relocation(
+            SetupAdmissionRequest {
+                owner,
+                root_token,
+                journal_token: new_journal_token.clone(),
+                journal_is_explicit: false,
+                accept_prepared_retarget: false,
+                legacy_manifest: legacy_manifest_evidence(&manifest_path(
+                    &new_journal_token.to_path_buf(),
+                )),
+                artifacts: gather_artifact_evidence(home_dir, &namespace),
+            },
+            &|token| refuse_journal_in_program_folder(&token.to_path_buf(), executable_dir),
+        )
+        .map_err(|e| e.to_string())?;
+        admission
+            .retarget_journal(prev_binding.journal_token.clone())
+            .map_err(|e| e.to_string())
+    })();
+    if let Err(error) = identity_result {
+        errors.push(format!("identity: {error}"));
+    }
+    if errors.is_empty() {
+        Ok(())
+    } else {
+        Err(errors.join("; "))
+    }
 }
 
 fn setup_exit_code(installer_transaction: bool, exit_code: i32, models_only_failure: bool) -> i32 {
@@ -4308,5 +4486,43 @@ mod tests {
             );
             assert_eq!(exit, ExitCode::from(2));
         }
+    }
+
+    #[test]
+    fn windows_retarget_rollback_policy_guards_every_boundary() {
+        assert!(!should_rollback_windows_retarget(false, 1, false, None));
+        assert!(!should_rollback_windows_retarget(true, 0, false, Some(0)));
+        assert!(!should_rollback_windows_retarget(true, 1, true, Some(0)));
+        assert!(!should_rollback_windows_retarget(true, 1, false, Some(0)));
+        assert!(!should_rollback_windows_retarget(
+            true,
+            1,
+            false,
+            Some(WINDOWS_SERVICE_POST_UPDATE_DRIFT_EXIT_CODE)
+        ));
+        // Failures before `service install` ran, or pre-update/rolled-back exit 1, roll back.
+        assert!(should_rollback_windows_retarget(true, 1, false, None));
+        assert!(should_rollback_windows_retarget(true, 2, false, None));
+        assert!(should_rollback_windows_retarget(true, 1, false, Some(1)));
+    }
+
+    #[test]
+    fn user_config_snapshot_and_restore_round_trip() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("config.toml");
+        assert_eq!(user_config::snapshot_user_config(&path).unwrap(), None);
+        user_config::write_user_config(&path, "/tmp/journal-b").unwrap();
+        assert!(path.exists());
+        user_config::restore_user_config(&path, None).unwrap();
+        assert!(!path.exists());
+
+        std::fs::write(&path, b"journal = \"/tmp/journal-a\"\ncustom = true\n").unwrap();
+        let saved = user_config::snapshot_user_config(&path).unwrap();
+        user_config::write_user_config(&path, "/tmp/journal-b").unwrap();
+        user_config::restore_user_config(&path, saved.as_deref()).unwrap();
+        assert_eq!(
+            std::fs::read(&path).unwrap(),
+            b"journal = \"/tmp/journal-a\"\ncustom = true\n"
+        );
     }
 }

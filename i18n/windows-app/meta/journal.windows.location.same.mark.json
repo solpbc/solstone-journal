@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation note when switching to a journal sharing the same mark.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 216,
+  "source_revision": "b0e54d3558057ce99b1804dcb408d6e9cd7720699dd04881059b3f4091d33965",
+  "risk": "routine",
+  "auto_merge": true
+}

@@ -7194,6 +7194,13 @@
       ]
     },
     {
+      "id": "journal.mac.location.show.in.finder",
+      "source": "0ec70cf3e577f5c51b284dde5194d89f10f626a91fc30cdc0fe50e5191ac4113",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.mac.location.start.new.journal",
       "source": "2dac9ecf844ff1a4cdba2d2b0a71d46800c7c234565bd3d32a7012bfa3160067",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

@@ -13,12 +13,14 @@ use std::time::{Duration, Instant};
 use solstone_core_cli::{ServiceAction, ServiceInstallationGuardArguments};
 use solstone_core_installation_identity::{
     ArtifactBindingEvidence, CleanUninstallPlan, CleanUninstallRequest, CleanupSkip,
-    CleanupTargetDecision, CleanupTargetKind, GuardFields, IdentityError, OwnerBase, PlatformTag,
-    ProtectedJournals, admit_clean_uninstall, journal_token_from_path, load_installation_binding,
+    CleanupTargetDecision, CleanupTargetKind, GuardFields, IdentityError, InstallationBinding,
+    OwnerBase, PlatformTag, ProtectedJournals, SetupAdmissionRequest, admit_clean_uninstall,
+    admit_journal_relocation, journal_token_from_path, load_installation_binding,
     may_remove_cleanup_target, owner_base, parse_service_guard_environment,
     read_installation_journal_census, root_token_from_path,
 };
 use solstone_core_journal::resolve_identity_root_from_executable_dir;
+use solstone_core_journal_io::{DetailedAtomicOutcome, atomic_replace_detailed};
 use solstone_core_service_unit::{
     OwnerRunIntent, WindowsRegistrationUpdateSteps, WindowsServiceAction, WindowsTaskDefinition,
     WindowsTaskInput, WindowsTaskProfile, encode_windows_task_xml, parse_windows_task_xml,
@@ -27,12 +29,17 @@ use solstone_core_service_unit::{
     windows_update_present_registration, windows_update_quiesce, windows_update_restore,
     windows_update_stop_failure_restore,
 };
+use solstone_core_setup::WINDOWS_SERVICE_POST_UPDATE_DRIFT_EXIT_CODE;
 use solstone_core_setup::args::InitialStartAtSignIn;
 use solstone_core_setup::clean_uninstall::{
     CleanUninstallMark, CleanUninstallPreflight, CleanUninstallPreflightState, CleanUninstallState,
     CleanUninstallStepResult, clean_uninstall_preflight,
 };
-use solstone_core_setup::user_config::config_path;
+use solstone_core_setup::identity_evidence::gather_artifact_evidence;
+use solstone_core_setup::manifest::{legacy_manifest_evidence, manifest_path};
+use solstone_core_setup::user_config::{
+    config_path, restore_user_config, snapshot_user_config, write_user_config,
+};
 use solstone_core_system::lifecycle::wait_ready;
 mod native_process;
 mod sign_in_resume;
@@ -82,6 +89,7 @@ pub(crate) fn run(action: ServiceAction) -> ExitCode {
         ServiceAction::StopForUpdate => run_stop_for_update_action(),
         ServiceAction::RestoreUpdateIntent => run_restore_update_intent_action(),
         ServiceAction::SignIn { on } => run_sign_in(on),
+        ServiceAction::Switch { journal } => run_switch_action(journal),
         ServiceAction::Logs { .. } => unreachable!("logs handled by service_logs"),
     }
 }
@@ -159,8 +167,6 @@ fn context_for_journal(journal: PathBuf) -> Result<ServiceContext, String> {
             [("error", &error)],
         )
     })?;
-    let installation_id = binding.id.as_hex();
-    let task_path = format!(r"\solstone-{sid}\{installation_id}");
     let public_solstone_exe = exe_dir.join("solstone.exe");
     if !public_solstone_exe.is_file() {
         return Err(crate::host_text(
@@ -168,15 +174,35 @@ fn context_for_journal(journal: PathBuf) -> Result<ServiceContext, String> {
         ));
     }
 
-    Ok(ServiceContext {
+    Ok(context_from_binding(
         owner,
         journal,
         sid,
-        guard: GuardFields::from_binding(&binding),
+        &binding,
+        public_solstone_exe,
+        task_scheduler::ControlSession::default(),
+    ))
+}
+
+fn context_from_binding(
+    owner: OwnerBase,
+    journal: PathBuf,
+    sid: String,
+    binding: &InstallationBinding,
+    public_solstone_exe: PathBuf,
+    scheduler: task_scheduler::ControlSession,
+) -> ServiceContext {
+    let installation_id = binding.id.as_hex();
+    let task_path = format!(r"\solstone-{sid}\{installation_id}");
+    ServiceContext {
+        owner,
+        journal,
+        sid,
+        guard: GuardFields::from_binding(binding),
         task_path,
         public_solstone_exe,
-        scheduler: task_scheduler::ControlSession::default(),
-    })
+        scheduler,
+    }
 }
 
 /// How long `journal doctor` waits on the Task Scheduler for one readback.
@@ -326,6 +352,180 @@ fn validate_task(
     Ok(definition)
 }
 
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum InstallValidationError {
+    ForeignBinding,
+    RunningRetarget,
+}
+
+fn validate_task_definition_for_install(
+    definition: &WindowsTaskDefinition,
+    expected_sid: &str,
+    expected_exe: &str,
+    legacy_exe: &str,
+    expected_journal: &str,
+    expected_guard: &GuardFields,
+    running_instances: usize,
+) -> Result<bool, InstallValidationError> {
+    let command_matches = definition.command == expected_exe || definition.command == legacy_exe;
+    if definition.principal_sid != expected_sid
+        || !command_matches
+        || definition.action.journal != definition.working_directory
+    {
+        return Err(InstallValidationError::ForeignBinding);
+    }
+    if definition.working_directory == expected_journal
+        && definition.action.guard == *expected_guard
+    {
+        return Ok(false);
+    }
+    if !definition.action.guard.same_identity(expected_guard) {
+        return Err(InstallValidationError::ForeignBinding);
+    }
+    if running_instances > 0 {
+        // Supervisor stop admission verifies the saved installation binding,
+        // which already points at the new journal during `service install`.
+        return Err(InstallValidationError::RunningRetarget);
+    }
+    Ok(true)
+}
+
+fn validate_task_for_install(
+    ctx: &ServiceContext,
+    snapshot: &Snapshot,
+) -> Result<(WindowsTaskDefinition, bool), ExitCode> {
+    let xml = snapshot
+        .validation_xml
+        .as_deref()
+        .filter(|_| snapshot.present)
+        .ok_or_else(|| {
+            task_error(crate::host_text(
+                "journal.cli.host.windows.service.service.task.is.not.installed",
+            ))
+        })?;
+    let definition = parse_windows_task_xml(xml).map_err(task_error)?;
+    let expected_exe = ctx.public_solstone_exe.to_str().ok_or_else(|| {
+        task_error(crate::host_text(
+            "journal.cli.host.windows.service.installed.command.contains.invalid.text",
+        ))
+    })?;
+    let legacy_exe_path = ctx.public_solstone_exe.with_file_name("journal.exe");
+    let legacy_exe = legacy_exe_path.to_str().ok_or_else(|| {
+        task_error(crate::host_text(
+            "journal.cli.host.windows.service.installed.command.contains.invalid.text",
+        ))
+    })?;
+    let expected_journal = ctx.journal.to_str().ok_or_else(|| {
+        task_error(crate::host_text(
+            "journal.cli.host.windows.service.journal.path.contains.invalid.text",
+        ))
+    })?;
+    let is_retarget = validate_task_definition_for_install(
+        &definition,
+        &ctx.sid,
+        expected_exe,
+        legacy_exe,
+        expected_journal,
+        &ctx.guard,
+        snapshot.instances.len(),
+    )
+    .map_err(|error| match error {
+        InstallValidationError::ForeignBinding => task_error(crate::host_text(
+            "journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding",
+        )),
+        InstallValidationError::RunningRetarget => task_error(crate::host_text(
+            "journal.cli.host.windows.service.stop.before.switching",
+        )),
+    })?;
+    Ok((definition, is_retarget))
+}
+
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum PostMutationDisposition {
+    PreUpdate,
+    RolledBack,
+    Drift,
+}
+
+fn classify_post_mutation_failure(
+    mutated: bool,
+    revert: impl FnOnce() -> bool,
+) -> PostMutationDisposition {
+    if !mutated {
+        PostMutationDisposition::PreUpdate
+    } else if revert() {
+        PostMutationDisposition::RolledBack
+    } else {
+        PostMutationDisposition::Drift
+    }
+}
+
+enum InstallTaskError {
+    PreUpdate(ExitCode),
+    RolledBack(ExitCode),
+    PostUpdateDrift(ExitCode),
+}
+
+impl InstallTaskError {
+    fn exit_code(self) -> ExitCode {
+        match self {
+            Self::PreUpdate(code) | Self::RolledBack(code) | Self::PostUpdateDrift(code) => code,
+        }
+    }
+}
+
+fn post_update_drift_exit_code() -> ExitCode {
+    ExitCode::from(WINDOWS_SERVICE_POST_UPDATE_DRIFT_EXIT_CODE as u8)
+}
+
+fn revert_task_mutation(
+    ctx: &ServiceContext,
+    before_present: bool,
+    registered: Option<&WindowsTaskDefinition>,
+    before_utf8_xml: Option<&str>,
+    after: &Snapshot,
+) -> bool {
+    let deadline = Instant::now() + STOP_TIMEOUT;
+    if !before_present {
+        return task_scheduler::execute_until(
+            &ctx.scheduler,
+            &ctx.sid,
+            &ctx.guard.id.as_hex(),
+            Operation::Delete { before: after },
+            deadline,
+        )
+        .is_ok_and(|deleted| !deleted.present);
+    }
+    let (Some(def), Some(prev_xml)) = (registered, before_utf8_xml) else {
+        return false;
+    };
+    let Ok(reverted) = task_scheduler::execute_until(
+        &ctx.scheduler,
+        &ctx.sid,
+        &ctx.guard.id.as_hex(),
+        Operation::Update {
+            before: after,
+            xml: prev_xml,
+        },
+        deadline,
+    ) else {
+        return false;
+    };
+    reverted
+        .validation_xml
+        .as_deref()
+        .filter(|_| reverted.present)
+        .and_then(|xml| parse_windows_task_xml(xml).ok())
+        .is_some_and(|parsed| {
+            parsed.principal_sid == def.principal_sid
+                && parsed.command == def.command
+                && parsed.working_directory == def.working_directory
+                && parsed.action == def.action
+                && parsed.enabled == def.enabled
+                && parsed.starts_at_sign_in == def.starts_at_sign_in
+        })
+}
+
 /// The port a first installation takes when nothing names one.
 const DEFAULT_SERVICE_PORT: u16 = 5015;
 
@@ -334,12 +534,37 @@ fn install_task(
     requested_port: Option<u16>,
     initial_start_at_sign_in: Option<InitialStartAtSignIn>,
 ) -> Result<(), ExitCode> {
+    install_task_detailed(ctx, requested_port, initial_start_at_sign_in)
+        .map_err(InstallTaskError::exit_code)
+}
+
+fn install_task_detailed(
+    ctx: &ServiceContext,
+    requested_port: Option<u16>,
+    initial_start_at_sign_in: Option<InitialStartAtSignIn>,
+) -> Result<(), InstallTaskError> {
     let deadline = Instant::now() + STOP_TIMEOUT;
-    let before = inspect_task(ctx, deadline)?;
-    let registered = if before.present {
-        Some(validate_task(ctx, &before)?)
+    let before = inspect_task(ctx, deadline).map_err(InstallTaskError::PreUpdate)?;
+    let (registered, is_retarget) = if before.present {
+        let (def, retarget) =
+            validate_task_for_install(ctx, &before).map_err(InstallTaskError::PreUpdate)?;
+        (Some(def), retarget)
     } else {
-        None
+        (None, false)
+    };
+    let before_utf8_xml = match registered.as_ref() {
+        Some(def) => Some(
+            render_windows_task_xml(&WindowsTaskInput {
+                principal_sid: &def.principal_sid,
+                command: &def.command,
+                action: &def.action,
+                working_directory: &def.working_directory,
+                enabled: def.enabled,
+                starts_at_sign_in: def.starts_at_sign_in,
+            })
+            .map_err(|error| InstallTaskError::PreUpdate(task_error(error)))?,
+        ),
+        None => None,
     };
     // An explicit `--port` wins. Without one, keep the port the registration
     // already carries: re-registering an established journal on the 5015
@@ -351,17 +576,22 @@ fn install_task(
             .map_or(DEFAULT_SERVICE_PORT, |definition| definition.action.port)
     });
     let journal_display = ctx.journal.to_str().ok_or_else(|| {
-        task_error(crate::host_text(
+        InstallTaskError::PreUpdate(task_error(crate::host_text(
             "journal.cli.host.windows.service.journal.path.contains.invalid.text",
-        ))
+        )))
     })?;
     let command = ctx.public_solstone_exe.to_str().ok_or_else(|| {
-        task_error(crate::host_text(
+        InstallTaskError::PreUpdate(task_error(crate::host_text(
             "journal.cli.host.windows.service.installed.command.contains.invalid.text",
-        ))
+        )))
     })?;
     let enabled = registered.as_ref().is_none_or(|definition| {
-        registered_run_intent(ctx, definition, !before.instances.is_empty())
+        let intent_journal = if is_retarget {
+            Path::new(&definition.action.journal)
+        } else {
+            &ctx.journal
+        };
+        registered_run_intent_at(intent_journal, definition, !before.instances.is_empty())
     });
     let profile = windows_registration_profile(
         initial_start_at_sign_in.map(InitialStartAtSignIn::as_bool),
@@ -384,7 +614,8 @@ fn install_task(
         enabled: profile.enabled,
         starts_at_sign_in: profile.starts_at_sign_in,
     };
-    let xml = render_windows_task_xml(&input).map_err(task_error)?;
+    let xml = render_windows_task_xml(&input)
+        .map_err(|error| InstallTaskError::PreUpdate(task_error(error)))?;
     // The Scheduler accepts an update only against an idle task, so a
     // registration that is running is stopped first and started again after
     // the new profile reads back -- and one the owner had already stopped
@@ -403,7 +634,7 @@ fn install_task(
             .is_none_or(|definition| definition.enabled),
     );
     let (updated, created);
-    let after = if before.present {
+    let (after, mutated) = if before.present {
         updated = windows_update_present_registration(
             plan,
             &before,
@@ -459,8 +690,10 @@ fn install_task(
                     .map_err(task_error)
                 },
             },
-        )?;
-        updated.as_ref().unwrap_or(&before)
+        )
+        .map_err(InstallTaskError::PreUpdate)?;
+        let did_mutate = updated.is_some();
+        (updated.as_ref().unwrap_or(&before), did_mutate)
     } else {
         created = task_scheduler::execute_until(
             &ctx.scheduler,
@@ -469,40 +702,67 @@ fn install_task(
             Operation::Create { xml: &xml },
             Instant::now() + STOP_TIMEOUT,
         )
-        .map_err(task_error)?;
-        &created
+        .map_err(|error| InstallTaskError::PreUpdate(task_error(error)))?;
+        (&created, true)
     };
-    let installed = validate_task(ctx, after)?;
-    if installed.action != action || installed.starts_at_sign_in != profile.starts_at_sign_in {
-        return Err(task_error(crate::host_text(
-            "journal.cli.host.windows.service.installed.task.action.did.not.match.its.readback",
-        )));
-    }
-    // Preserve the setup artifact only after actual scheduler readback succeeds.
-    // It is never authorization to replace/delete the registered task.
-    // Save the natively normalized profile that was just validated, not the
-    // raw Scheduler readback: raw XML embeds the registration ACL and spells
-    // the trigger principal as an account name, and the strict profile parser
-    // that later reads this artifact (setup evidence) performs no native
-    // normalization, so a raw artifact refuses every later setup as malformed.
-    let directory = task_artifact_directory(&ctx.owner).ok_or_else(|| {
-        task_error(crate::host_text(
-            "journal.cli.host.windows.service.installation.provider.location.is.unavailable",
-        ))
-    })?;
-    fs::create_dir_all(&directory).map_err(task_error)?;
-    fs::write(
-        directory.join(format!("{}.xml", ctx.guard.namespace)),
-        encode_windows_task_xml(after.validation_xml.as_deref().ok_or_else(|| {
+    let verify_and_save = || -> Result<(), ExitCode> {
+        let installed = validate_task(ctx, after)?;
+        if installed.action != action || installed.starts_at_sign_in != profile.starts_at_sign_in {
+            return Err(task_error(crate::host_text(
+                "journal.cli.host.windows.service.installed.task.action.did.not.match.its.readback",
+            )));
+        }
+        // Preserve the setup artifact only after actual scheduler readback succeeds.
+        // It is never authorization to replace/delete the registered task.
+        // Save the natively normalized profile that was just validated, not the
+        // raw Scheduler readback: raw XML embeds the registration ACL and spells
+        // the trigger principal as an account name, and the strict profile parser
+        // that later reads this artifact (setup evidence) performs no native
+        // normalization, so a raw artifact refuses every later setup as malformed.
+        let directory = task_artifact_directory(&ctx.owner).ok_or_else(|| {
             task_error(crate::host_text(
-                "journal.cli.host.windows.service.task.xml.readback.missing",
+                "journal.cli.host.windows.service.installation.provider.location.is.unavailable",
             ))
-        })?)
-        .map_err(task_error)?,
-    )
-    .map_err(task_error)?;
+        })?;
+        fs::create_dir_all(&directory).map_err(task_error)?;
+        let encoded =
+            encode_windows_task_xml(after.validation_xml.as_deref().ok_or_else(|| {
+                task_error(crate::host_text(
+                    "journal.cli.host.windows.service.task.xml.readback.missing",
+                ))
+            })?)
+            .map_err(task_error)?;
+        let artifact_path = directory.join(format!("{}.xml", ctx.guard.namespace));
+        let outcome =
+            atomic_replace_detailed(&artifact_path, &encoded, 0o600).map_err(task_error)?;
+        if !matches!(outcome, DetailedAtomicOutcome::Published) {
+            return Err(task_error(crate::host_text(
+                "journal.cli.host.windows.service.task.profile.unconfirmed",
+            )));
+        }
+        Ok(())
+    };
+    if let Err(code) = verify_and_save() {
+        return Err(
+            match classify_post_mutation_failure(mutated, || {
+                revert_task_mutation(
+                    ctx,
+                    before.present,
+                    registered.as_ref(),
+                    before_utf8_xml.as_deref(),
+                    after,
+                )
+            }) {
+                PostMutationDisposition::PreUpdate => InstallTaskError::PreUpdate(code),
+                PostMutationDisposition::RolledBack => InstallTaskError::RolledBack(code),
+                PostMutationDisposition::Drift => {
+                    InstallTaskError::PostUpdateDrift(post_update_drift_exit_code())
+                }
+            },
+        );
+    }
     if plan.start_after_update {
-        start_task(ctx)?;
+        start_task(ctx).map_err(InstallTaskError::PostUpdateDrift)?;
     }
     Ok(())
 }
@@ -546,10 +806,18 @@ fn registered_run_intent(
     definition: &WindowsTaskDefinition,
     running: bool,
 ) -> bool {
+    registered_run_intent_at(&ctx.journal, definition, running)
+}
+
+fn registered_run_intent_at(
+    journal: &Path,
+    definition: &WindowsTaskDefinition,
+    running: bool,
+) -> bool {
     running
         || (definition.enabled
             && (definition.profile == WindowsTaskProfile::Current
-                || resident_was_taken_down(&ctx.journal)))
+                || resident_was_taken_down(journal)))
 }
 
 fn resident_was_taken_down(journal: &Path) -> bool {
@@ -1483,10 +1751,280 @@ fn run_install_action(
         }
         None => None,
     };
-    match install_task(&ctx, port, initial_start_at_sign_in) {
+    match install_task_detailed(&ctx, port, initial_start_at_sign_in) {
         Ok(()) => ExitCode::SUCCESS,
-        Err(code) => code,
+        Err(error) => error.exit_code(),
     }
+}
+
+fn restore_old_run_intent(ctx: &ServiceContext, was_running: bool, was_enabled: bool) {
+    if was_running && was_enabled && !restore_enabled_after_failed_stop(ctx) {
+        let _ = prepare_sign_in_resume(ctx);
+        log::error!("could not restore the previous service registration after a failed switch");
+    }
+}
+
+/// Coherently switch the Windows installation binding, saved `config.toml`,
+/// Task Scheduler registration, and saved task XML profile to `target_raw`,
+/// leaving the previous journal folder untouched and preserving
+/// `starts_at_sign_in` and port intent.
+fn run_switch_action(target_raw: String) -> ExitCode {
+    let target_input = PathBuf::from(&target_raw);
+    if !target_input.is_dir() {
+        return task_error(crate::host_text(
+            "journal.cli.host.windows.service.switch.folder.missing",
+        ));
+    }
+    let home = match discover_binary_home() {
+        Ok(home) => home,
+        Err(error) => return task_error(format!("service home: {error:?}")),
+    };
+    let owner = match owner_base() {
+        Ok(owner) => owner,
+        Err(error) => {
+            return task_error(crate::host_display(
+                "journal.cli.host.windows.service.could.not.locate.owner.base",
+                [("error", &error)],
+            ));
+        }
+    };
+    let exe = match std::env::current_exe() {
+        Ok(exe) => exe,
+        Err(error) => {
+            return task_error(crate::host_display(
+                "journal.cli.host.windows.service.could.not.inspect.current.executable",
+                [("error", &error)],
+            ));
+        }
+    };
+    let exe_dir = exe.parent().unwrap_or_else(|| Path::new("."));
+    let public_solstone_exe = exe_dir.join("solstone.exe");
+    if !public_solstone_exe.is_file() {
+        return task_error(crate::host_text(
+            "journal.cli.host.windows.service.the.installed.solstone.exe.facade.is.unavailable",
+        ));
+    }
+    if let Err(error) =
+        solstone_core_setup::refuse_journal_in_program_folder(&target_input, &public_solstone_exe)
+    {
+        return task_error(error);
+    }
+    let Some(root) = resolve_identity_root_from_executable_dir(exe_dir) else {
+        return task_error(crate::host_text(
+            "journal.cli.host.windows.service.could.not.resolve.identity.root.from.executable.directory",
+        ));
+    };
+    let root_token = match root_token_from_path(&root) {
+        Ok(token) => token,
+        Err(error) => {
+            return task_error(crate::host_display(
+                "journal.cli.host.windows.service.could.not.resolve.root.token",
+                [("error", &error)],
+            ));
+        }
+    };
+    let old_binding = match load_installation_binding(&owner, &root_token) {
+        Ok(binding) => binding,
+        Err(error) => {
+            return task_error(crate::host_display(
+                "journal.cli.host.windows.service.could.not.load.installation.binding",
+                [("error", &error)],
+            ));
+        }
+    };
+    let target_token = match journal_token_from_path(&target_input) {
+        Ok(token) => token,
+        Err(error) => return task_error(error),
+    };
+    let target_canonical = target_token.to_path_buf();
+    let Some(target_str) = target_canonical.to_str() else {
+        return task_error(crate::host_text(
+            "journal.cli.host.windows.service.journal.path.contains.invalid.text",
+        ));
+    };
+    let sid = match solstone_core_callosum::windows::sid::current_user_sid() {
+        Ok(sid) => sid,
+        Err(error) => {
+            return task_error(crate::host_display(
+                "journal.cli.host.windows.service.could.not.retrieve.user.sid",
+                [("error", &error)],
+            ));
+        }
+    };
+    let old_journal = old_binding.journal_token.to_path_buf();
+    let old_ctx = context_from_binding(
+        owner.clone(),
+        old_journal.clone(),
+        sid.clone(),
+        &old_binding,
+        public_solstone_exe.clone(),
+        task_scheduler::ControlSession::default(),
+    );
+    if target_token == old_binding.journal_token {
+        let before = match inspect_task(&old_ctx, Instant::now() + STOP_TIMEOUT) {
+            Ok(snapshot) => snapshot,
+            Err(code) => return code,
+        };
+        if before.present {
+            if let Err(code) = validate_task(&old_ctx, &before) {
+                return code;
+            }
+        } else if let Err(code) = install_task(&old_ctx, None, None) {
+            return code;
+        }
+        if let Err(code) = clear_update_intent(&old_ctx) {
+            return code;
+        }
+        if before.instances.is_empty()
+            && let Err(code) = start_task(&old_ctx)
+        {
+            return code;
+        }
+        return ExitCode::SUCCESS;
+    }
+
+    let cfg_path = config_path(&home);
+    let prev_config = match snapshot_user_config(&cfg_path) {
+        Ok(bytes) => bytes,
+        Err(error) => {
+            return task_error(crate::host_display(
+                "journal.cli.host.windows.service.switch.config.unreadable",
+                [("error", &error)],
+            ));
+        }
+    };
+    let before = match inspect_task(&old_ctx, Instant::now() + STOP_TIMEOUT) {
+        Ok(snapshot) => snapshot,
+        Err(code) => return code,
+    };
+    let before_def = if before.present {
+        match validate_task(&old_ctx, &before) {
+            Ok(definition) => Some(definition),
+            Err(code) => return code,
+        }
+    } else {
+        None
+    };
+    let was_running = !before.instances.is_empty();
+    let was_enabled = before_def
+        .as_ref()
+        .is_some_and(|def| registered_run_intent(&old_ctx, def, was_running));
+    if was_running && let Err(code) = stop_task(&old_ctx, true) {
+        restore_old_run_intent(&old_ctx, was_running, was_enabled);
+        return code;
+    }
+
+    let prev_token = old_binding.journal_token.clone();
+    let mut admission = match admit_journal_relocation(
+        SetupAdmissionRequest {
+            owner: owner.clone(),
+            root_token,
+            journal_token: prev_token.clone(),
+            journal_is_explicit: false,
+            accept_prepared_retarget: false,
+            legacy_manifest: legacy_manifest_evidence(&manifest_path(&old_journal)),
+            artifacts: gather_artifact_evidence(&home, &old_binding.namespace),
+        },
+        &|token| {
+            solstone_core_setup::refuse_journal_in_program_folder(
+                &token.to_path_buf(),
+                &public_solstone_exe,
+            )
+        },
+    ) {
+        Ok(admission) => admission,
+        Err(error) => {
+            restore_old_run_intent(&old_ctx, was_running, was_enabled);
+            return task_error(error);
+        }
+    };
+    if let Err(error) = admission.retarget_journal(target_token) {
+        drop(admission);
+        restore_old_run_intent(&old_ctx, was_running, was_enabled);
+        return task_error(error);
+    }
+    if let Err(error) = write_user_config(&cfg_path, target_str) {
+        let rollback = admission.retarget_journal(prev_token);
+        drop(admission);
+        if let Err(rollback_error) = rollback {
+            return task_error_with_code(
+                crate::host_display(
+                    "journal.cli.host.windows.service.switch.rollback.failed",
+                    [("error", &rollback_error)],
+                ),
+                post_update_drift_exit_code(),
+            );
+        }
+        restore_old_run_intent(&old_ctx, was_running, was_enabled);
+        return task_error(error);
+    }
+
+    // Hold `admission` across Task Scheduler COM update (PowerShell never reads
+    // the identity file), so any rollback runs on the exact same lease.
+    let new_ctx = context_from_binding(
+        owner.clone(),
+        target_canonical,
+        sid.clone(),
+        admission.binding(),
+        public_solstone_exe.clone(),
+        old_ctx.scheduler,
+    );
+    match install_task_detailed(&new_ctx, None, None) {
+        Ok(()) => {
+            drop(admission);
+            if let Err(code) = clear_update_intent(&new_ctx) {
+                return code;
+            }
+            match start_task(&new_ctx) {
+                Ok(()) => ExitCode::SUCCESS,
+                Err(code) => code,
+            }
+        }
+        Err(InstallTaskError::PreUpdate(code) | InstallTaskError::RolledBack(code)) => {
+            let mut rollback_errors = Vec::new();
+            if let Err(error) = restore_user_config(&cfg_path, prev_config.as_deref()) {
+                rollback_errors.push(format!("config.toml: {error}"));
+            }
+            if let Err(error) = admission.retarget_journal(prev_token) {
+                rollback_errors.push(format!("identity: {error}"));
+            }
+            drop(admission);
+            if !rollback_errors.is_empty() {
+                let detail = rollback_errors.join("; ");
+                return task_error_with_code(
+                    crate::host_display(
+                        "journal.cli.host.windows.service.switch.rollback.failed",
+                        [("error", &detail)],
+                    ),
+                    post_update_drift_exit_code(),
+                );
+            }
+            let restored_old_ctx = context_from_binding(
+                owner,
+                old_journal,
+                sid,
+                &old_binding,
+                public_solstone_exe,
+                new_ctx.scheduler,
+            );
+            restore_old_run_intent(&restored_old_ctx, was_running, was_enabled);
+            code
+        }
+        Err(InstallTaskError::PostUpdateDrift(code)) => {
+            // Leave identity and config.toml on the target folder so they match
+            // the live Scheduler registration instead of creating reverse drift.
+            drop(admission);
+            task_error_with_code(
+                crate::host_text("journal.cli.host.windows.service.switch.drift"),
+                code,
+            )
+        }
+    }
+}
+
+fn task_error_with_code(error: impl std::fmt::Display, code: ExitCode) -> ExitCode {
+    let _ = task_error(error);
+    code
 }
 
 fn run_uninstall_action() -> ExitCode {
@@ -2726,6 +3264,123 @@ mod uninstall_identity_hold_tests {
         assert_eq!(
             readmitted,
             Err(("identity", "PlanChangedAfterTaskRemoval".to_string()))
+        );
+    }
+
+    #[test]
+    fn install_validation_permits_idle_same_identity_retarget_and_refuses_running_or_foreign() {
+        use super::{
+            InstallValidationError, PostMutationDisposition, classify_post_mutation_failure,
+            validate_task_definition_for_install,
+        };
+        use solstone_core_installation_identity::{
+            Generation, GuardFields, InstallationId, NamespaceName, journal_token_from_path,
+        };
+        use solstone_core_service_unit::{
+            WindowsServiceAction, WindowsTaskDefinition, WindowsTaskProfile,
+        };
+
+        let make_guard = |ns: &str, id_hex: &str, generation: u64, journal: &str| GuardFields {
+            namespace: NamespaceName::parse(ns).unwrap(),
+            id: InstallationId::parse(id_hex).unwrap(),
+            generation: Generation::new(generation).unwrap(),
+            journal_token: journal_token_from_path(std::path::Path::new(journal)).unwrap(),
+        };
+        let ns = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
+        let old_guard = make_guard(
+            ns,
+            "11111111111111111111111111111111",
+            1,
+            r"C:\Users\o\journal",
+        );
+        let new_guard = make_guard(
+            ns,
+            "11111111111111111111111111111111",
+            1,
+            r"C:\Users\o\journal-2",
+        );
+        let foreign_guard = make_guard(
+            ns,
+            "22222222222222222222222222222222",
+            1,
+            r"C:\Users\o\journal-2",
+        );
+        let def = WindowsTaskDefinition {
+            principal_sid: "S-1-5-21-1-2-3-1001".to_owned(),
+            command: r"C:\app\solstone.exe".to_owned(),
+            working_directory: r"C:\Users\o\journal".to_owned(),
+            action: WindowsServiceAction {
+                port: 6123,
+                journal: r"C:\Users\o\journal".to_owned(),
+                guard: old_guard.clone(),
+            },
+            enabled: false,
+            starts_at_sign_in: true,
+            profile: WindowsTaskProfile::Current,
+        };
+        // Exact match (even running) is not a retarget.
+        assert_eq!(
+            validate_task_definition_for_install(
+                &def,
+                "S-1-5-21-1-2-3-1001",
+                r"C:\app\solstone.exe",
+                r"C:\app\journal.exe",
+                r"C:\Users\o\journal",
+                &old_guard,
+                1,
+            ),
+            Ok(false)
+        );
+        // Same-identity idle retarget is accepted.
+        assert_eq!(
+            validate_task_definition_for_install(
+                &def,
+                "S-1-5-21-1-2-3-1001",
+                r"C:\app\solstone.exe",
+                r"C:\app\journal.exe",
+                r"C:\Users\o\journal-2",
+                &new_guard,
+                0,
+            ),
+            Ok(true)
+        );
+        // Same-identity running retarget is refused pre-mutation.
+        assert_eq!(
+            validate_task_definition_for_install(
+                &def,
+                "S-1-5-21-1-2-3-1001",
+                r"C:\app\solstone.exe",
+                r"C:\app\journal.exe",
+                r"C:\Users\o\journal-2",
+                &new_guard,
+                1,
+            ),
+            Err(InstallValidationError::RunningRetarget)
+        );
+        // Foreign installation id is refused even when idle.
+        assert_eq!(
+            validate_task_definition_for_install(
+                &def,
+                "S-1-5-21-1-2-3-1001",
+                r"C:\app\solstone.exe",
+                r"C:\app\journal.exe",
+                r"C:\Users\o\journal-2",
+                &foreign_guard,
+                0,
+            ),
+            Err(InstallValidationError::ForeignBinding)
+        );
+        assert_eq!(
+            classify_post_mutation_failure(false, || unreachable!()),
+            PostMutationDisposition::PreUpdate
+        );
+        assert_eq!(
+            classify_post_mutation_failure(true, || true),
+            PostMutationDisposition::RolledBack
+        );
+        assert_eq!(
+            classify_post_mutation_failure(true, || false),
+            PostMutationDisposition::Drift
         );
     }
 

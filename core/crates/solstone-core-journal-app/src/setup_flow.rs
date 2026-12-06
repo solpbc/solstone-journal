@@ -34,6 +34,7 @@ pub enum Phase {
 pub enum BrowserEffect {
     None,
     OpenHome,
+    OpenRestore,
     Rejected,
 }
 
@@ -83,6 +84,9 @@ pub enum Effect {
         generation: u64,
     },
     OpenSolstoneDownload,
+    WatchRestore {
+        generation: u64,
+    },
     Browser(BrowserEffect),
 }
 
@@ -167,6 +171,25 @@ pub enum Event {
         generation: u64,
         pending: bool,
     },
+    BeginNewJournal {
+        default_folder: PathBuf,
+    },
+    SwitchedJournal {
+        journal: PathBuf,
+        task_installed: bool,
+    },
+    OpenRestoreClicked,
+    RestoreStateObserved {
+        generation: u64,
+        state: Value,
+    },
+    RestoreOpenFailed {
+        generation: u64,
+        message: String,
+    },
+    RejectFolder {
+        message: String,
+    },
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -193,6 +216,8 @@ pub struct Session {
     pub error: Option<String>,
     pub continuation_pending: bool,
     pub solstone_download: bool,
+    pub creating_new_journal: bool,
+    pub waiting_for_restore: bool,
 }
 
 impl Default for Session {
@@ -220,6 +245,8 @@ impl Default for Session {
             error: None,
             continuation_pending: false,
             solstone_download: false,
+            creating_new_journal: false,
+            waiting_for_restore: false,
         }
     }
 }
@@ -287,7 +314,8 @@ fn is_remote(effect: &Effect) -> bool {
         Effect::FetchState
             | Effect::PostAction(_)
             | Effect::ContinueInSolstone { .. }
-            | Effect::Browser(BrowserEffect::OpenHome)
+            | Effect::WatchRestore { .. }
+            | Effect::Browser(BrowserEffect::OpenHome | BrowserEffect::OpenRestore)
     )
 }
 
@@ -310,6 +338,7 @@ pub fn withhold_remote(
         session.inflight = None;
         session.authoritative = false;
         session.continue_after_save = None;
+        session.waiting_for_restore = false;
         if session.phase == Phase::Opening && session.snapshot.is_none() && session.task_installed {
             session.resting = true;
         }
@@ -406,6 +435,7 @@ pub fn event_from_intent(intent: &str, args: &Value) -> Result<Event, String> {
                 .map(str::to_owned),
         },
         "open-journal" | "openJournal" => Event::OpenJournalClicked,
+        "open-restore" | "openRestore" => Event::OpenRestoreClicked,
         "retry-models" | "retryModels" => Event::RetryModelsInstallClicked,
         "refresh" => Event::Refresh,
         "dismiss-error" | "dismissError" => Event::DismissError,
@@ -784,6 +814,9 @@ pub fn view(session: &Session) -> Value {
         "thinking_fit_summary": thinking_fit_summary,
         "continuation_pending": session.continuation_pending,
         "solstone_download": session.solstone_download,
+        "creating_new_journal": session.creating_new_journal,
+        "waiting_for_restore": session.waiting_for_restore,
+        "journal_path": session.journal_path.to_string_lossy(),
     })
 }
 
@@ -793,6 +826,12 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
 
     match event {
         Event::Boot { task_installed } => {
+            if *task_installed && next.creating_new_journal {
+                return Step {
+                    session: next,
+                    effects,
+                };
+            }
             next.task_installed = *task_installed;
             next.start_at_sign_in = true;
             next.busy = true;
@@ -1023,6 +1062,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.generation += 1;
             next.inflight = Some(next.generation);
             next.busy = true;
+            next.waiting_for_restore = false;
             next.error = None;
             effects.push(Effect::PostAction(SetupAction::RegenerateMark));
         }
@@ -1054,6 +1094,7 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             next.generation += 1;
             next.inflight = Some(next.generation);
             next.busy = true;
+            next.waiting_for_restore = false;
             next.error = None;
             effects.push(Effect::PostAction(SetupAction::CommitMark {
                 proposal_id: proposal_id.clone(),
@@ -1395,6 +1436,116 @@ pub fn reduce(session: &Session, event: &Event) -> Step {
             }
             next.continuation_pending = *pending;
         }
+        Event::BeginNewJournal { default_folder } => {
+            next.generation += 1;
+            next.creating_new_journal = true;
+            next.waiting_for_restore = false;
+            next.task_installed = true;
+            next.journal_path = default_folder.clone();
+            next.phase = Phase::Folder;
+            next.snapshot = None;
+            next.stored_redirect = None;
+            next.models_notice = None;
+            next.error = None;
+            next.resting = false;
+            next.setup_failed = false;
+            next.setup_running = false;
+            next.authoritative = false;
+            next.initial_mark_pending = false;
+            next.continue_after_save = None;
+            if next.copy.is_none() {
+                next.inflight = Some(next.generation);
+                next.busy = true;
+                effects.push(Effect::FetchCopy);
+            } else {
+                next.inflight = None;
+                next.busy = false;
+            }
+        }
+        Event::SwitchedJournal {
+            journal,
+            task_installed,
+        } => {
+            next.generation += 1;
+            next.creating_new_journal = false;
+            next.waiting_for_restore = false;
+            next.task_installed = *task_installed;
+            next.journal_path = journal.clone();
+            next.phase = Phase::Opening;
+            next.snapshot = None;
+            next.stored_redirect = None;
+            next.models_notice = None;
+            next.error = None;
+            next.resting = false;
+            next.setup_failed = false;
+            next.setup_running = false;
+            next.authoritative = false;
+            next.initial_mark_pending = false;
+            next.continue_after_save = None;
+            next.inflight = Some(next.generation);
+            next.busy = true;
+            effects.push(Effect::FetchState);
+        }
+        Event::OpenRestoreClicked => {
+            let mark_locked = next
+                .snapshot
+                .as_ref()
+                .and_then(|s| s.pointer("/mark/state"))
+                .and_then(Value::as_str)
+                == Some("locked");
+            if !next.authoritative
+                || next.busy
+                || next.inflight.is_some()
+                || next.phase != Phase::Mark
+                || mark_locked
+            {
+                effects.push(Effect::Browser(BrowserEffect::Rejected));
+                return Step {
+                    session: next,
+                    effects,
+                };
+            }
+            next.error = None;
+            effects.push(Effect::Browser(BrowserEffect::OpenRestore));
+            // Keep `inflight` as None so mark controls and `go back` stay usable
+            // if the owner closes the browser tab. Deduplicate the poll worker.
+            if !next.waiting_for_restore {
+                next.waiting_for_restore = true;
+                effects.push(Effect::WatchRestore {
+                    generation: next.generation,
+                });
+            }
+        }
+        Event::RestoreStateObserved { generation, state } => {
+            if *generation != next.generation
+                || !next.waiting_for_restore
+                || next.inflight.is_some()
+            {
+                return Step {
+                    session: next,
+                    effects,
+                };
+            }
+            apply_snapshot(&mut next, &mut effects, state);
+        }
+        Event::RestoreOpenFailed {
+            generation,
+            message,
+        } => {
+            if *generation != next.generation {
+                return Step {
+                    session: next,
+                    effects,
+                };
+            }
+            next.waiting_for_restore = false;
+            next.error = Some(message.clone());
+        }
+        Event::RejectFolder { message } => {
+            if matches!(next.phase, Phase::Folder | Phase::Setup) && !next.setup_running {
+                next.error = Some(message.clone());
+            }
+        }
     }
 
     Step {
@@ -1688,6 +1839,8 @@ fn apply_snapshot(session: &mut Session, effects: &mut Vec<Effect>, state: &Valu
     if done {
         session.inflight = None;
         session.busy = false;
+        session.creating_new_journal = false;
+        session.waiting_for_restore = false;
         let already_home = session.phase == Phase::Home;
         session.phase = Phase::Home;
         if !already_home {
@@ -1702,6 +1855,9 @@ fn apply_snapshot(session: &mut Session, effects: &mut Vec<Effect>, state: &Valu
     let mark_locked = state.pointer("/mark/state").and_then(Value::as_str) == Some("locked");
     session.inflight = None;
     session.busy = false;
+    if mark_locked {
+        session.waiting_for_restore = false;
+    }
     session.phase = if mark_locked {
         Phase::Thinking
     } else {
@@ -4037,6 +4193,171 @@ mod tests {
 
         let dl_off_home = reduce(&session, &Event::DownloadSolstoneClicked);
         assert!(dl_off_home.effects.is_empty());
+    }
+
+    #[test]
+    fn begin_new_journal_stays_in_setup_across_boot_and_exposes_journal_path() {
+        let mut session = Session {
+            phase: Phase::Home,
+            task_installed: true,
+            copy: Some(json!({})),
+            ..Session::default()
+        };
+        let step = reduce(
+            &session,
+            &Event::BeginNewJournal {
+                default_folder: PathBuf::from(r"C:\Users\o\journal-2"),
+            },
+        );
+        session = step.session;
+        assert_eq!(session.phase, Phase::Folder);
+        assert!(session.creating_new_journal);
+        assert!(session.inflight.is_none());
+        assert!(step.effects.is_empty());
+        let rendered = view(&session);
+        assert_eq!(rendered["creating_new_journal"], json!(true));
+        assert_eq!(rendered["journal_path"], json!(r"C:\Users\o\journal-2"));
+
+        // Boot with task_installed=true does not bounce out of new-journal setup.
+        let boot = reduce(
+            &session,
+            &Event::Boot {
+                task_installed: true,
+            },
+        );
+        assert_eq!(boot.session.phase, Phase::Folder);
+        assert!(boot.session.creating_new_journal);
+        assert!(boot.effects.is_empty());
+
+        let rejected = reduce(
+            &session,
+            &Event::RejectFolder {
+                message: "overlaps".to_owned(),
+            },
+        );
+        assert_eq!(rejected.session.phase, Phase::Folder);
+        assert!(rejected.session.creating_new_journal);
+        assert_eq!(rejected.session.error.as_deref(), Some("overlaps"));
+    }
+
+    #[test]
+    fn open_restore_deduplicates_watcher_keeps_inflight_none_and_lands_home() {
+        let mut mark_state = setup_state();
+        mark_state["mark"] = json!({
+            "state": "proposed",
+            "proposal_id": "prop-1",
+            "render": sample_render(),
+        });
+        let session = Session {
+            generation: 5,
+            phase: Phase::Mark,
+            authoritative: true,
+            creating_new_journal: true,
+            snapshot: Some(mark_state),
+            ..Session::default()
+        };
+
+        let first = reduce(&session, &Event::OpenRestoreClicked);
+        assert!(first.session.inflight.is_none());
+        assert!(!first.session.busy);
+        assert!(first.session.waiting_for_restore);
+        assert_eq!(
+            first.effects,
+            vec![
+                Effect::Browser(BrowserEffect::OpenRestore),
+                Effect::WatchRestore { generation: 5 },
+            ]
+        );
+
+        // Second click reopens browser without spawning a second WatchRestore worker.
+        let second = reduce(&first.session, &Event::OpenRestoreClicked);
+        assert_eq!(
+            second.effects,
+            vec![Effect::Browser(BrowserEffect::OpenRestore)]
+        );
+
+        // Stale generation is ignored.
+        let mut done_state = setup_state();
+        done_state["done"] = json!(true);
+        done_state["redirect"] = json!(APP_HOME_PATH);
+        done_state["remaining_required_steps"] = json!([]);
+        done_state["mark"] = json!({
+            "state": "locked",
+            "proposal_id": null,
+            "render": sample_render(),
+        });
+        done_state["thinking"]["saved"] = json!(true);
+        done_state["thinking"]["choice"] = json!("later");
+
+        let stale = reduce(
+            &first.session,
+            &Event::RestoreStateObserved {
+                generation: 4,
+                state: done_state.clone(),
+            },
+        );
+        assert_eq!(stale.session.phase, Phase::Mark);
+        assert!(stale.session.waiting_for_restore);
+
+        // Active inflight action suppresses background poll application.
+        let mut busy_session = first.session.clone();
+        busy_session.inflight = Some(5);
+        let suppressed = reduce(
+            &busy_session,
+            &Event::RestoreStateObserved {
+                generation: 5,
+                state: done_state.clone(),
+            },
+        );
+        assert_eq!(suppressed.session.phase, Phase::Mark);
+
+        // Matching generation with idle inflight transitions to Home and clears flags.
+        let landed = reduce(
+            &first.session,
+            &Event::RestoreStateObserved {
+                generation: 5,
+                state: done_state,
+            },
+        );
+        assert_eq!(landed.session.phase, Phase::Home);
+        assert!(!landed.session.waiting_for_restore);
+        assert!(!landed.session.creating_new_journal);
+
+        // Commit mark remains usable while waiting_for_restore is true.
+        let committed = reduce(
+            &first.session,
+            &Event::CommitMarkClicked {
+                proposal_id: "prop-1".to_owned(),
+            },
+        );
+        assert!(!committed.session.waiting_for_restore);
+        assert!(committed.session.inflight.is_some());
+
+        // withhold_remote drops both OpenRestore and WatchRestore and clears waiting_for_restore.
+        let mut offline_step = first.clone();
+        assert!(
+            withhold_remote(&mut offline_step.session, &mut offline_step.effects, None).is_err()
+        );
+        assert!(offline_step.effects.is_empty());
+        assert!(!offline_step.session.waiting_for_restore);
+
+        // Locked mark refuses OpenRestoreClicked.
+        let mut locked = session.clone();
+        locked.snapshot.as_mut().unwrap()["mark"]["state"] = json!("locked");
+        let refused = reduce(&locked, &Event::OpenRestoreClicked);
+        assert_eq!(refused.browser_effect(), BrowserEffect::Rejected);
+        assert!(!refused.session.waiting_for_restore);
+
+        // RestoreOpenFailed clears waiting_for_restore and sets inline error.
+        let failed = reduce(
+            &first.session,
+            &Event::RestoreOpenFailed {
+                generation: 5,
+                message: "browser failed".to_owned(),
+            },
+        );
+        assert!(!failed.session.waiting_for_restore);
+        assert_eq!(failed.session.error.as_deref(), Some("browser failed"));
     }
 }
 

@@ -1,0 +1,16 @@
+{
+  "description": "Error when chosen setup folder equals, holds, or sits inside another journal.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "max_length": 225,
+  "source_revision": "fc6411f936449769326310148bf0ffc7b3f0cafa6600663057fb7bdd5f1f9586",
+  "risk": "routine",
+  "auto_merge": true
+}

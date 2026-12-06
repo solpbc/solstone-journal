@@ -1,0 +1,16 @@
+{
+  "description": "Windows service switch error when target folder is missing or not a directory.",
+  "context": "Windows service switch error when target folder is missing or not a directory.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "dcc0626e0e3142e201a24ffea77f4f8759786f9cc126061b36103f58d8b02a4b",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

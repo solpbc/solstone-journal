@@ -14,7 +14,7 @@ Order:
 
 Who may set `SOLSTONE_JOURNAL`:
 
-- the installed `~/.local/bin/solstone` / `journal` wrapper
+- the installed `~/.local/bin/solstone` wrapper
 - a test, explicitly
 - `make sandbox` / `make dev`, explicitly
 
@@ -29,7 +29,7 @@ Use:
 
 ## Service Installation
 
-On Linux, `solstone journal setup` installs the `solstone` and `journal` wrappers
+On Linux, `solstone journal setup` installs the `solstone` wrapper
 and the systemd user service. Convey listens on port 5015.
 Service units do not write
 `SOLSTONE_JOURNAL` into the service env block; the wrapper exports it.

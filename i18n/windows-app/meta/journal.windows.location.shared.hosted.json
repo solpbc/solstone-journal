@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation note when switching to a journal sharing a hosted backup.",
+  "context": "Shown by the Windows journal app.",
+  "surfaces": [
+    "journal-windows-app"
+  ],
+  "bundles": [
+    "journal-windows-app"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "max_length": 471,
+  "source_revision": "c24614dae6e2969a648d0118dfb25e2fb0f332c9c06953f64665c816a29a4f65",
+  "risk": "routine",
+  "auto_merge": true
+}

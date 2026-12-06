@@ -30,9 +30,11 @@ pub fn solstone_exe() -> PathBuf {
 fn child_locale<'a>(args: &[&str], app_locale: &'a str) -> Option<&'a str> {
     match args {
         ["setup-copy", ..] => Some(app_locale),
-        ["service", "start" | "stop" | "restart" | "__sign-in", ..] => {
-            crate::i18n::non_english_locale_for(app_locale)
-        }
+        [
+            "service",
+            "start" | "stop" | "restart" | "__sign-in" | "__switch",
+            ..,
+        ] => crate::i18n::non_english_locale_for(app_locale),
         ["install-models", rest @ ..] if !rest.contains(&"--check") => {
             crate::i18n::non_english_locale_for(app_locale)
         }
@@ -145,6 +147,10 @@ pub fn setup_copy() -> Result<serde_json::Value, String> {
 
 pub fn set_starts_at_sign_in(on: bool) -> Result<(), String> {
     run(&["service", "__sign-in", if on { "on" } else { "off" }]).map(drop)
+}
+
+pub fn switch_journal(target: &str) -> Result<(), String> {
+    run(&["service", "__switch", target]).map(drop)
 }
 
 /// Setup's exit when the only step that failed was downloading the models:
