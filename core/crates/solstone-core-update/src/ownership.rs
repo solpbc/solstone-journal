@@ -650,23 +650,40 @@ pub fn classify_ownership_in(
         }
     }
 
-    for ini in [&tree_ini, &pkg_ini].into_iter().flatten() {
+    let tree_header_allows_pending = tree_ini.as_ref().is_some_and(|ini| {
+        ini.sections.get("solstone").is_some_and(|hdr| {
+            hdr.get("route").map(String::as_str) == Some("tree")
+                && matches!(
+                    hdr.get("phase").map(String::as_str),
+                    Some("complete" | "pending")
+                )
+        })
+    });
+    for (is_tree_ini, ini) in [(true, tree_ini.as_ref()), (false, pkg_ini.as_ref())] {
+        let Some(ini) = ini else {
+            continue;
+        };
         for (name, section) in &ini.sections {
             if name == "solstone" {
                 continue;
             }
-            let valid = section.get("status").map(String::as_str) == Some("installed")
-                && match section.get("route").map(String::as_str) {
-                    Some("deb" | "rpm") => {
-                        section.get("phase").map(String::as_str) == Some("complete")
-                            && matches!(
-                                section.get("service_policy").map(String::as_str),
-                                Some("start" | "skip-service")
-                            )
-                    }
-                    Some("tree") => true,
-                    _ => false,
-                };
+            let status_installed = section.get("status").map(String::as_str) == Some("installed");
+            let pending_tree_journal = is_tree_ini
+                && tree_header_allows_pending
+                && is_pending_platform_tree_journal(name, section);
+            let valid = pending_tree_journal
+                || (status_installed
+                    && match section.get("route").map(String::as_str) {
+                        Some("deb" | "rpm") => {
+                            section.get("phase").map(String::as_str) == Some("complete")
+                                && matches!(
+                                    section.get("service_policy").map(String::as_str),
+                                    Some("start" | "skip-service")
+                                )
+                        }
+                        Some("tree") => true,
+                        _ => false,
+                    });
             if !valid {
                 return OwnershipResult::Refusal {
                     code: "ownership-unknown".to_owned(),
@@ -1093,6 +1110,23 @@ fn classify_platform_package(
     })
 }
 
+fn is_pending_platform_tree_journal(name: &str, section: &BTreeMap<String, String>) -> bool {
+    let expected_role = match name {
+        "component:journal" => "journal",
+        "component:cli" => "cli",
+        _ => return false,
+    };
+    section.get("status").map(String::as_str) == Some("pending")
+        && section.get("route").map(String::as_str) == Some("tree")
+        && section.get("role").map(String::as_str) == Some(expected_role)
+        && section
+            .get("version")
+            .is_some_and(|v| crate::auth::parse_semver_tuple(v).is_some())
+        && section
+            .get("prior_version")
+            .is_some_and(|v| crate::auth::parse_semver_tuple(v).is_some())
+}
+
 fn classify_platform_tree(
     executable: &Path,
     tree_ini: Option<&IniFile>,
@@ -1104,7 +1138,10 @@ fn classify_platform_tree(
     if sol_sec.get("route").map(|s| s.as_str()) != Some("tree") {
         return None;
     }
-    if sol_sec.get("phase").map(|s| s.as_str()) != Some("complete") {
+    if !matches!(
+        sol_sec.get("phase").map(|s| s.as_str()),
+        Some("complete" | "pending")
+    ) {
         return None;
     }
 
@@ -1113,15 +1150,17 @@ fn classify_platform_tree(
         return None;
     }
 
-    let journal_sec = ini
-        .sections
-        .get("component:journal")
-        .or_else(|| ini.sections.get("component:cli"))?;
+    let (journal_key, journal_sec) = if let Some(sec) = ini.sections.get("component:journal") {
+        ("component:journal", sec)
+    } else {
+        ("component:cli", ini.sections.get("component:cli")?)
+    };
 
     if journal_sec.get("route").map(|s| s.as_str()) != Some("tree") {
         return None;
     }
-    if journal_sec.get("status").map(|s| s.as_str()) != Some("installed") {
+    let pending_journal = is_pending_platform_tree_journal(journal_key, journal_sec);
+    if journal_sec.get("status").map(|s| s.as_str()) != Some("installed") && !pending_journal {
         return None;
     }
     // A journal the platform took over from the journal's own installer keeps
@@ -1135,6 +1174,13 @@ fn classify_platform_tree(
     }
 
     let (journal_ver, _dest) = positive_tree_release(&prefix)?;
+    if pending_journal {
+        let target_v = journal_sec.get("version").map(String::as_str);
+        let prior_v = journal_sec.get("prior_version").map(String::as_str);
+        if target_v != Some(journal_ver.as_str()) && prior_v != Some(journal_ver.as_str()) {
+            return None;
+        }
+    }
 
     if !executable_matches_prefix(executable, &prefix)
         || !probe.payload_matches(executable, &journal_ver)
@@ -1802,6 +1848,90 @@ mod tests {
                 assert_eq!(pos.components[1].version.as_deref(), Some("2.0.42"));
             }
             other => panic!("expected positive rpm package ownership, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn classify_platform_tree_allows_pending_header_when_journal_is_installed() {
+        let temp = tempfile::tempdir().unwrap();
+        let prefix = temp.path().join("local");
+        make_valid_tree(&prefix, "2.0.49");
+        let data = temp.path().join("data");
+        fs::create_dir_all(&data).unwrap();
+        let ini = format!(
+            "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=pending\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nstatus=installed\nversion=2.0.49\nno_start=0\n\n[component:desktop]\nrole=desktop\nroute=tree\nstatus=installed\nversion=2.0.70\nno_start=1\n",
+            prefix.display()
+        );
+        fs::write(data.join("install.conf"), ini).unwrap();
+        let etc = temp.path().join("etc");
+        let exe = prefix.join("current/bin/solstone");
+        match classify_ownership(&exe, &data, &etc, &MockPackageProbe(false)) {
+            OwnershipResult::Positive(pos) => {
+                assert_eq!(pos.route_kind, RouteKind::PlatformTree);
+                assert_eq!(pos.current_platform_version.as_deref(), Some("2.0.48-r1"));
+                assert_eq!(pos.components.len(), 2);
+                assert_eq!(pos.components[1].policy, ServicePolicy::NoStart);
+            }
+            other => panic!("expected resumable platform tree ownership, got {other:?}"),
+        }
+        // pending_restart still requires phase=complete so UI does not announce completion early.
+        assert_eq!(pending_restart(&exe, &data, "2.0.48"), None);
+    }
+
+    #[test]
+    fn classify_platform_tree_resumes_only_validated_pending_journal_upgrade() {
+        let etc_dir = tempfile::tempdir().unwrap();
+        for live_ver in ["2.0.48", "2.0.49"] {
+            let temp = tempfile::tempdir().unwrap();
+            let prefix = temp.path().join("local");
+            make_valid_tree(&prefix, live_ver);
+            let data = temp.path().join("data");
+            fs::create_dir_all(&data).unwrap();
+            let ini = format!(
+                "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nprefix={}\nversion=2.0.49\nprior_version=2.0.48\nstatus=pending\n\n[component:desktop]\nrole=desktop\nroute=tree\nstatus=installed\nversion=2.0.70\nno_start=1\n",
+                prefix.display(),
+                prefix.display()
+            );
+            fs::write(data.join("install.conf"), ini).unwrap();
+            let exe = prefix.join("current/bin/solstone");
+            match classify_ownership(&exe, &data, etc_dir.path(), &MockPackageProbe(false)) {
+                OwnershipResult::Positive(pos) => {
+                    assert_eq!(pos.route_kind, RouteKind::PlatformTree);
+                    assert_eq!(pos.current_journal_version, live_ver);
+                    assert_eq!(pos.current_platform_version.as_deref(), Some("2.0.48-r1"));
+                    assert_eq!(pos.components.len(), 2);
+                }
+                other => panic!("live_ver={live_ver}: expected positive ownership, got {other:?}"),
+            }
+        }
+
+        // Empty prior_version (first-time incomplete install), mismatched live version, and pending desktop refuse.
+        for (live_ver, prior_v, desk_status) in [
+            ("2.0.48", "", "installed"),
+            ("2.0.47", "2.0.48", "installed"),
+            ("2.0.48", "2.0.48", "pending"),
+        ] {
+            let temp = tempfile::tempdir().unwrap();
+            let prefix = temp.path().join("local");
+            make_valid_tree(&prefix, live_ver);
+            let data = temp.path().join("data");
+            fs::create_dir_all(&data).unwrap();
+            let ini = format!(
+                "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nprefix={}\nversion=2.0.49\nprior_version={}\nstatus=pending\n\n[component:desktop]\nrole=desktop\nroute=tree\nstatus={}\nversion=2.0.70\nno_start=1\n",
+                prefix.display(),
+                prefix.display(),
+                prior_v,
+                desk_status
+            );
+            fs::write(data.join("install.conf"), ini).unwrap();
+            let exe = prefix.join("current/bin/solstone");
+            match classify_ownership(&exe, &data, etc_dir.path(), &MockPackageProbe(false)) {
+                OwnershipResult::Refusal { code, .. } if code == "ownership-unknown" => {}
+                OwnershipResult::NotOwned if live_ver == "2.0.47" => {}
+                other => {
+                    panic!("({live_ver},{prior_v},{desk_status}): expected refusal, got {other:?}")
+                }
+            }
         }
     }
 }

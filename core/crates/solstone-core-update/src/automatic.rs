@@ -948,14 +948,36 @@ impl UnattendedRun<'_> {
             started_unix: self.now_unix,
             components: pos.components.iter().map(|c| c.name.clone()).collect(),
         };
-        if let Err(err) =
-            crate::auth::record_pending_install(self.data_dir, &pin, &pos.lane, pending)
-        {
-            let _ = fs::remove_file(&staged);
-            return Step::failed(err.code);
-        }
-        let result = self.install(&pos, &listing, &staged, &pq_ctx);
+        let _install_lock = match crate::auth::try_acquire_install_lock(self.data_dir) {
+            Ok(Some(lock)) => lock,
+            Ok(None) => {
+                let _ = fs::remove_file(&staged);
+                return Step::skipped("busy");
+            }
+            Err(err) => {
+                let _ = fs::remove_file(&staged);
+                return Step::failed(err.code);
+            }
+        };
+        let prior_pending =
+            match crate::auth::record_pending_install(self.data_dir, &pin, &pos.lane, pending) {
+                Ok(prev) => prev,
+                Err(err) => {
+                    let _ = fs::remove_file(&staged);
+                    return Step::failed(err.code);
+                }
+            };
+        let (result, restore_pending) = self.install(&pos, &listing, &staged, &pq_ctx);
         let _ = fs::remove_file(&staged);
+        if restore_pending {
+            let _ = crate::auth::restore_pending_install(
+                self.data_dir,
+                &pin,
+                &pos.lane,
+                &pq.offer_sha256,
+                prior_pending,
+            );
+        }
         if result.installed.is_some()
             && let Some((ver, rev)) = crate::auth::parse_coordinate_tuple(&listing.platform_version)
             && let Some(jver) = crate::auth::parse_semver_tuple(&listing.journal_version)
@@ -995,32 +1017,38 @@ impl UnattendedRun<'_> {
         listing: &CatalogueListing,
         script: &Path,
         pq: &crate::auth::DelegatedPqContext,
-    ) -> Step {
+    ) -> (Step, bool) {
         let Ok(invocations) =
             unattended_invocations_with_pq(script, pos, &listing.platform_version, Some(pq))
         else {
-            return Step::failed("argv-failed");
+            return (Step::failed("argv-failed"), true);
         };
+        let mut had_completed = false;
         for args in invocations {
             let out = match self
                 .runner
                 .run(Path::new("/bin/sh"), &args, StdinMode::Closed)
             {
                 Ok(out) => out,
-                Err(_) => return Step::failed("runner-failed"),
+                Err(_) => return (Step::failed("runner-failed"), !had_completed),
             };
             if !out.success {
                 let value = serde_json::from_slice::<serde_json::Value>(&out.stdout)
                     .unwrap_or(serde_json::Value::Null);
                 let code = value["root_code"].as_str().unwrap_or("installer-failed");
+                let clear = !had_completed && crate::is_preactivation_refusal(&value);
                 // An update the owner started holds the installer's lock.
                 if code == "route-busy" {
-                    return Step::skipped("busy");
+                    return (Step::skipped("busy"), clear);
                 }
-                return Step::failed(code);
+                return (Step::failed(code), clear);
             }
+            had_completed = true;
         }
-        Step::succeeded("installed", Some(listing.platform_version.clone()))
+        (
+            Step::succeeded("installed", Some(listing.platform_version.clone())),
+            false,
+        )
     }
 }
 
@@ -1129,14 +1157,32 @@ pub fn unattended_invocations_with_pq(
         }
         None => None,
     };
+    let start_names: Vec<&str> = pos
+        .components
+        .iter()
+        .filter(|c| c.policy == ServicePolicy::Start)
+        .map(|c| c.name.as_str())
+        .collect();
+    let nostart_names: Vec<&str> = pos
+        .components
+        .iter()
+        .filter(|c| c.policy == ServicePolicy::NoStart)
+        .map(|c| c.name.as_str())
+        .collect();
+    let consolidated_pq = pq.is_some() && !start_names.is_empty() && !nostart_names.is_empty();
+    let groups: Vec<(Vec<&str>, bool, Vec<&str>)> = if consolidated_pq {
+        let mut all = Vec::with_capacity(start_names.len() + nostart_names.len());
+        all.extend(start_names.iter().copied());
+        all.extend(nostart_names.iter().copied());
+        vec![(all, false, nostart_names)]
+    } else {
+        vec![
+            (start_names, false, Vec::new()),
+            (nostart_names, true, Vec::new()),
+        ]
+    };
     let mut invocations = Vec::new();
-    for policy in [ServicePolicy::Start, ServicePolicy::NoStart] {
-        let names: Vec<&str> = pos
-            .components
-            .iter()
-            .filter(|c| c.policy == policy)
-            .map(|c| c.name.as_str())
-            .collect();
+    for (names, all_nostart, nostart_subset) in groups {
         if names.is_empty() {
             continue;
         }
@@ -1163,8 +1209,11 @@ pub fn unattended_invocations_with_pq(
             argv.push("--prefix".into());
             argv.push(prefix.into());
         }
-        if policy == ServicePolicy::NoStart {
+        if all_nostart {
             argv.push("--no-start".into());
+        } else if !nostart_subset.is_empty() {
+            argv.push("--no-start-components".into());
+            argv.push(nostart_subset.join(",").into());
         }
         if let Some(pq_ctx) = pq {
             crate::delegate::append_pq_flags(&mut argv, pq_ctx)?;
@@ -2253,5 +2302,120 @@ mod run_tests {
             crate::auth::profile::verify_bundle_with_policy_bytes(&b2, &pin, now).unwrap();
         crate::auth::commit_verified_trust(&data, &pin, &b2, &vr2, &vp2, &vp2_b).unwrap();
         assert_eq!(floor.linux_floor_with_pin(&pin, &kp.pk), None);
+    }
+
+    #[test]
+    fn unattended_pq_mixed_service_policies_consolidate_into_one_invocation() {
+        let pos = PositiveOwnership {
+            route_kind: RouteKind::PlatformTree,
+            lane: "release".to_owned(),
+            prefix: Some(PathBuf::from("/home/u/.local")),
+            platform_prefix: Some(PathBuf::from("/home/u/.local")),
+            current_journal_version: "2.0.100".to_owned(),
+            current_platform_version: Some("2.0.100-r3".to_owned()),
+            components: vec![
+                crate::ownership::RecordedComponent {
+                    name: "journal".to_owned(),
+                    route: "tree".to_owned(),
+                    policy: ServicePolicy::Start,
+                    version: Some("2.0.100".to_owned()),
+                },
+                crate::ownership::RecordedComponent {
+                    name: "desktop".to_owned(),
+                    route: "tree".to_owned(),
+                    policy: ServicePolicy::NoStart,
+                    version: Some("2.0.71".to_owned()),
+                },
+            ],
+        };
+        let pq = crate::auth::DelegatedPqContext {
+            verifier: PathBuf::from("/home/u/.local/current/bin/solstone-core-sol"),
+            trust: PathBuf::from("/tmp/trust.cbor"),
+            offer: PathBuf::from("/tmp/offer.cose"),
+            state_dir: Some(PathBuf::from("/tmp/data")),
+        };
+        let invs = unattended_invocations_with_pq(
+            Path::new("/tmp/install.sh"),
+            &pos,
+            "2.0.101-r1",
+            Some(&pq),
+        )
+        .unwrap();
+        assert_eq!(invs.len(), 1);
+        assert!(invs[0].windows(2).any(|w| {
+            w == [
+                OsString::from("--components"),
+                OsString::from("journal,desktop"),
+            ]
+        }));
+        assert!(invs[0].windows(2).any(|w| {
+            w == [
+                OsString::from("--no-start-components"),
+                OsString::from("desktop"),
+            ]
+        }));
+        assert!(!invs[0].contains(&OsString::from("--no-start")));
+    }
+
+    #[test]
+    fn unattended_skips_busy_when_install_lock_held_and_restores_prior_pending() {
+        let f = fixture();
+        on(&f);
+        let pin = crate::auth::active_root_pin().unwrap();
+        let active = crate::auth::PendingInstall {
+            coordinate: "2.0.81-r1".to_owned(),
+            journal_version: "2.0.81".to_owned(),
+            offer_sha256: crate::auth::hex(&crate::auth::sha256(b"fixture-offer")),
+            offer_sequence: 1,
+            started_unix: 100,
+            components: vec!["journal".to_owned()],
+        };
+        let guard = crate::auth::try_acquire_install_lock(&f.data)
+            .unwrap()
+            .unwrap();
+        let _ =
+            crate::auth::record_pending_install(&f.data, &pin, "release", active.clone()).unwrap();
+        let s = seams_for(&f, vec![Ok(listing("2.0.81-r1", "2.0.81", true))]);
+        let step = run(&f, &s);
+        assert_eq!(step.result, "busy");
+        assert!(s.runner.1.lock().unwrap().is_empty());
+        assert_eq!(
+            crate::auth::read_state(&f.data, &pin)
+                .unwrap()
+                .unwrap()
+                .lanes["solstone-linux-tree/release"]
+                .pending_install
+                .as_ref(),
+            Some(&active)
+        );
+        drop(guard);
+
+        // After active owner dies, a retry returning signature-invalid restores prior pending.
+        let prior = crate::auth::PendingInstall {
+            coordinate: "2.0.81-r1".to_owned(),
+            journal_version: "2.0.81".to_owned(),
+            offer_sha256: "c".repeat(64),
+            offer_sequence: 1,
+            started_unix: 100,
+            components: vec!["journal".to_owned()],
+        };
+        let _ =
+            crate::auth::record_pending_install(&f.data, &pin, "release", prior.clone()).unwrap();
+        let mut s2 = seams_for(&f, vec![Ok(listing("2.0.82-r1", "2.0.82", true))]);
+        s2.runner = Runner(
+            Mutex::new(vec![installed(false, "signature-invalid")]),
+            Mutex::new(Vec::new()),
+        );
+        let step2 = run(&f, &s2);
+        assert_eq!(step2.result, "signature-invalid");
+        assert_eq!(
+            crate::auth::read_state(&f.data, &pin)
+                .unwrap()
+                .unwrap()
+                .lanes["solstone-linux-tree/release"]
+                .pending_install
+                .as_ref(),
+            Some(&prior)
+        );
     }
 }

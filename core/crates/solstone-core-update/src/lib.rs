@@ -1108,7 +1108,12 @@ pub fn perform_with_compiled_version(
             )
         })?
     };
-    auth::record_pending_install(
+    let Some(_install_lock) =
+        auth::try_acquire_install_lock(data_dir).map_err(|e| refusal(e.code, &e.detail))?
+    else {
+        return Err(refusal("route-busy", "another update is already running."));
+    };
+    let prior_pending = auth::record_pending_install(
         data_dir,
         &pin,
         lane,
@@ -1123,6 +1128,7 @@ pub fn perform_with_compiled_version(
     )
     .map_err(|e| refusal(e.code, &e.detail))?;
     let mut components = Vec::new();
+    let mut had_completed_invocation = false;
     for invocation in invocations {
         let out = match runner.run(
             Path::new("/bin/sh"),
@@ -1131,6 +1137,15 @@ pub fn perform_with_compiled_version(
         ) {
             Ok(out) => out,
             Err(_) => {
+                if !had_completed_invocation {
+                    let _ = auth::restore_pending_install(
+                        data_dir,
+                        &pin,
+                        lane,
+                        &pq.offer_sha256,
+                        prior_pending,
+                    );
+                }
                 report.availability = Availability::Unknown;
                 report.current = None;
                 report.platform_version = None;
@@ -1166,6 +1181,15 @@ pub fn perform_with_compiled_version(
             components.extend(details);
         }
         if !out.success {
+            if !had_completed_invocation && is_preactivation_refusal(&value) {
+                let _ = auth::restore_pending_install(
+                    data_dir,
+                    &pin,
+                    lane,
+                    &pq.offer_sha256,
+                    prior_pending,
+                );
+            }
             report.availability = Availability::Unknown;
             report.current = None;
             report.platform_version = None;
@@ -1190,6 +1214,7 @@ pub fn perform_with_compiled_version(
                 out.exit_code.filter(|c| *c > 0 && *c < 126).unwrap_or(1),
             ));
         }
+        had_completed_invocation = true;
     }
     if let Some((ver, rev)) = auth::parse_coordinate_tuple(&verified_listing.platform_version)
         && let Some(jver) = auth::parse_semver_tuple(&verified_listing.journal_version)
@@ -2163,16 +2188,18 @@ mod tests {
         let catalogue =
             listing_with_script("2.0.49-r1", "2.0.49", Some("2.0.49"), TEST_SCRIPT_BYTES);
         let runner = ScriptedRunner {
-            responses: Mutex::new(vec![
-                response(
-                    true,
-                    serde_json::json!({"components":{"journal":{"role":"journal","status":"succeeded","route":"tree","phase":"complete"}}}),
-                ),
-                response(
-                    false,
-                    serde_json::json!({"root_code":"fetch-failed","message":"run solstone update again to resume.","components":{"desktop":{"role":"desktop","status":"failed","route":"tree","phase":"download"},"tmux":{"role":"tmux","status":"unattempted","route":"tree","phase":"pending"}}}),
-                ),
-            ]),
+            responses: Mutex::new(vec![response(
+                false,
+                serde_json::json!({
+                    "root_code": "fetch-failed",
+                    "message": "run solstone update again to resume.",
+                    "components": {
+                        "journal": {"role": "journal", "status": "succeeded", "route": "tree", "phase": "complete"},
+                        "desktop": {"role": "desktop", "status": "failed", "route": "tree", "phase": "download"},
+                        "tmux": {"role": "tmux", "status": "unattempted", "route": "tree", "phase": "pending"}
+                    }
+                }),
+            )]),
             recorded_args: Mutex::new(vec![]),
         };
         let fetch = ScriptedFetch {
@@ -2211,7 +2238,23 @@ mod tests {
                 .iter()
                 .any(|c| c.role == "tmux" && c.status == "unattempted")
         );
-        assert_eq!(runner.recorded_args.lock().unwrap().len(), 2);
+        let recorded = runner.recorded_args.lock().unwrap();
+        assert_eq!(recorded.len(), 1);
+        assert!(recorded[0].windows(2).any(|w| {
+            w == [
+                OsString::from("--no-start-components"),
+                OsString::from("desktop"),
+            ]
+        }));
+        let pin = auth::active_root_pin().unwrap();
+        let st = auth::read_state(&data, &pin).unwrap().unwrap();
+        assert_eq!(
+            st.lanes["solstone-linux-tree/release"]
+                .pending_install
+                .as_ref()
+                .map(|p| p.coordinate.as_str()),
+            Some("2.0.49-r1")
+        );
     }
 
     #[test]
@@ -2510,6 +2553,174 @@ esac
             None,
         );
         assert_eq!(after.availability, Availability::NotAvailable);
+    }
+
+    #[test]
+    fn is_preactivation_refusal_clears_only_zero_mutation_refusals() {
+        let pre = serde_json::json!({
+            "root_code": "signature-invalid",
+            "components": {
+                "journal": {"status": "failed", "phase": "failed"},
+                "desktop": {"status": "failed", "phase": "failed"}
+            }
+        });
+        assert!(is_preactivation_refusal(&pre));
+
+        let partial = serde_json::json!({
+            "root_code": "downgrade-refused",
+            "components": {
+                "journal": {"status": "succeeded", "phase": "complete"},
+                "desktop": {"status": "failed", "phase": "failed"}
+            }
+        });
+        assert!(!is_preactivation_refusal(&partial));
+
+        let interrupted = serde_json::json!({
+            "root_code": "setup-failed",
+            "components": {
+                "journal": {"status": "failed", "phase": "failed"}
+            }
+        });
+        assert!(!is_preactivation_refusal(&interrupted));
+    }
+
+    #[test]
+    fn install_lock_blocks_competing_run_and_retry_refusal_restores_prior_pending() {
+        let temp = tempfile::tempdir().unwrap();
+        let prefix = temp.path().join("local");
+        make_tree(&prefix, "2.0.48");
+        let data = temp.path().join("data");
+        fs::create_dir_all(&data).unwrap();
+        let ini = format!(
+            "[solstone]\nschema_version=1\norigin=https://updates.solstone.app\nroute=tree\nphase=complete\nprefix={}\nlane=release\nplatform_version=2.0.48-r1\n\n[component:journal]\nrole=journal\nroute=tree\nstatus=installed\nno_start=0\n",
+            prefix.display()
+        );
+        fs::write(data.join("install.conf"), ini).unwrap();
+        let etc = temp.path().join("etc");
+        let exe = prefix.join("current/bin/solstone");
+        let cat = listing("2.0.49-r1", "2.0.49");
+        let pin = auth::active_root_pin().unwrap();
+
+        let active_pending = auth::PendingInstall {
+            coordinate: "2.0.49-r1".to_owned(),
+            journal_version: "2.0.49".to_owned(),
+            offer_sha256: auth::hex(&auth::sha256(b"fixture-offer")),
+            offer_sequence: 1,
+            started_unix: 100,
+            components: vec!["journal".to_owned()],
+        };
+        let guard = auth::try_acquire_install_lock(&data).unwrap().unwrap();
+        assert!(
+            auth::record_pending_install(&data, &pin, "release", active_pending.clone())
+                .unwrap()
+                .is_none()
+        );
+        // Authority state reads remain independent while install.lock is held.
+        assert!(auth::read_state(&data, &pin).unwrap().is_some());
+
+        // Competing run for the SAME offer hash returns route-busy without touching pending_install.
+        let runner_busy = ScriptedRunner {
+            responses: Mutex::new(vec![]),
+            recorded_args: Mutex::new(vec![]),
+        };
+        let fetch = ScriptedFetch {
+            script_path: temp.path().join("install.sh"),
+            fetch_called: Mutex::new(false),
+        };
+        let (busy_rep, busy_rc) = perform(
+            &cat,
+            &runner_busy,
+            &fetch,
+            &MockPackageProbe(false),
+            &exe,
+            &data,
+            &etc,
+            true,
+            &parse_args(&[OsString::from("--yes")]).unwrap(),
+        )
+        .unwrap_err();
+        assert_eq!(busy_rc, 1);
+        assert_eq!(busy_rep.code.as_deref(), Some("route-busy"));
+        assert!(runner_busy.recorded_args.lock().unwrap().is_empty());
+        assert_eq!(
+            auth::read_state(&data, &pin).unwrap().unwrap().lanes["solstone-linux-tree/release"]
+                .pending_install
+                .as_ref(),
+            Some(&active_pending)
+        );
+
+        // Simulate active owner interruption (lock released on exit/SIGKILL, pending stays).
+        drop(guard);
+
+        // Retry with a newer offer that refuses signature-invalid before activation MUST restore
+        // the earlier interrupted marker instead of wiping pending_install to None.
+        let prior_interrupted = auth::PendingInstall {
+            coordinate: "2.0.49-r1".to_owned(),
+            journal_version: "2.0.49".to_owned(),
+            offer_sha256: "b".repeat(64),
+            offer_sequence: 1,
+            started_unix: 100,
+            components: vec!["journal".to_owned()],
+        };
+        let _ = auth::record_pending_install(&data, &pin, "release", prior_interrupted.clone())
+            .unwrap();
+        let runner_refuse = ScriptedRunner {
+            responses: Mutex::new(vec![response(
+                false,
+                serde_json::json!({
+                    "root_code": "signature-invalid",
+                    "components": {"journal": {"role": "journal", "status": "failed", "route": "tree", "phase": "failed"}}
+                }),
+            )]),
+            recorded_args: Mutex::new(vec![]),
+        };
+        let (ref_rep, _) = perform(
+            &listing("2.0.50-r1", "2.0.50"),
+            &runner_refuse,
+            &fetch,
+            &MockPackageProbe(false),
+            &exe,
+            &data,
+            &etc,
+            true,
+            &parse_args(&[OsString::from("--yes")]).unwrap(),
+        )
+        .unwrap_err();
+        assert_eq!(ref_rep.code.as_deref(), Some("signature-invalid"));
+        assert_eq!(
+            auth::read_state(&data, &pin).unwrap().unwrap().lanes["solstone-linux-tree/release"]
+                .pending_install
+                .as_ref(),
+            Some(&prior_interrupted)
+        );
+    }
+}
+
+/// Whether an installer refusal JSON proves the run exited before activating
+/// any component, so `pending_install` should not be left behind as if an
+/// interruption occurred.
+pub(crate) fn is_preactivation_refusal(value: &serde_json::Value) -> bool {
+    let Some(code) = value["root_code"].as_str() else {
+        return false;
+    };
+    if !matches!(
+        code,
+        "signature-invalid"
+            | "digest-mismatch"
+            | "downgrade-refused"
+            | "pq-missing"
+            | "pq-offer-mismatch"
+            | "ownership-unknown"
+            | "route-busy"
+    ) {
+        return false;
+    }
+    match value["components"].as_object() {
+        Some(map) if !map.is_empty() => map.values().all(|c| {
+            !matches!(c["status"].as_str(), Some("succeeded" | "installed"))
+                && c["phase"].as_str() != Some("complete")
+        }),
+        _ => true,
     }
 }
 

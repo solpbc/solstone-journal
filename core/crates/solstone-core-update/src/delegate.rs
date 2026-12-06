@@ -236,7 +236,26 @@ pub fn build_platform_mutation_invocations_with_pq(
 
     let mut invocations = Vec::new();
 
-    for (group_comps, is_nostart) in [(&start_comps, false), (&nostart_comps, true)] {
+    // Under PQ authorization (rev >= 24 installer), run mixed Start + NoStart
+    // components inside ONE single installer transaction using
+    // `--no-start-components` so every selected component is pre-verified and
+    // retained once before any component activates and the receipt is never
+    // marked complete across split groups.
+    let consolidated_pq = pq.is_some() && !start_comps.is_empty() && !nostart_comps.is_empty();
+    let groups: Vec<(Vec<&RecordedComponent>, bool, Vec<String>)> = if consolidated_pq {
+        let mut combined = Vec::with_capacity(start_comps.len() + nostart_comps.len());
+        combined.extend(start_comps.iter().copied());
+        combined.extend(nostart_comps.iter().copied());
+        let ns_names = nostart_comps.iter().map(|c| c.name.clone()).collect();
+        vec![(combined, false, ns_names)]
+    } else {
+        vec![
+            (start_comps, false, Vec::new()),
+            (nostart_comps, true, Vec::new()),
+        ]
+    };
+
+    for (group_comps, is_nostart, nostart_subset) in groups {
         if group_comps.is_empty() {
             continue;
         }
@@ -269,6 +288,9 @@ pub fn build_platform_mutation_invocations_with_pq(
 
         if is_nostart {
             argv.push(OsString::from("--no-start"));
+        } else if !nostart_subset.is_empty() {
+            argv.push(OsString::from("--no-start-components"));
+            argv.push(OsString::from(nostart_subset.join(",")));
         }
 
         if let Some(pq_ctx) = pq {
@@ -607,6 +629,68 @@ mod tests {
         )
         .unwrap_err();
         assert!(err.contains("newline"));
+    }
+
+    #[test]
+    fn pq_mixed_service_policies_consolidate_into_single_transaction() {
+        let comps = vec![
+            RecordedComponent {
+                name: "journal".to_owned(),
+                route: "tree".to_owned(),
+                policy: ServicePolicy::Start,
+                version: Some("2.0.100".to_owned()),
+            },
+            RecordedComponent {
+                name: "desktop".to_owned(),
+                route: "tree".to_owned(),
+                policy: ServicePolicy::NoStart,
+                version: Some("2.0.70".to_owned()),
+            },
+        ];
+        let pq = crate::auth::DelegatedPqContext {
+            verifier: std::path::PathBuf::from("/opt/solstone"),
+            trust: std::path::PathBuf::from("/tmp/trust.cbor"),
+            offer: std::path::PathBuf::from("/tmp/offer.cose"),
+            state_dir: Some(std::path::PathBuf::from("/tmp/state")),
+        };
+        let invs = build_platform_mutation_invocations_with_pq(
+            Path::new("/tmp/install.sh"),
+            &comps,
+            Some(Path::new("/home/u/.local")),
+            Some("2.0.101-r1"),
+            "release",
+            true,
+            Some(&pq),
+        )
+        .unwrap();
+        assert_eq!(invs.len(), 1);
+        assert_eq!(invs[0].components, vec!["journal", "desktop"]);
+        let args = &invs[0].args;
+        assert!(args.windows(2).any(|w| {
+            w == [
+                OsString::from("--components"),
+                OsString::from("journal,desktop"),
+            ]
+        }));
+        assert!(args.windows(2).any(|w| {
+            w == [
+                OsString::from("--no-start-components"),
+                OsString::from("desktop"),
+            ]
+        }));
+        assert!(!args.contains(&OsString::from("--no-start")));
+
+        // Legacy non-PQ path retains two invocations for older installers.
+        let legacy = build_platform_mutation_invocations(
+            Path::new("/tmp/install.sh"),
+            &comps,
+            Some(Path::new("/home/u/.local")),
+            Some("2.0.101-r1"),
+            "release",
+            true,
+        )
+        .unwrap();
+        assert_eq!(legacy.len(), 2);
     }
 }
 

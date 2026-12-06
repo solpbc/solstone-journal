@@ -31,6 +31,7 @@ use super::profile::{
 pub const AUTH_DIR_NAME: &str = "update-auth";
 pub const STATE_FILENAME: &str = "state.json";
 pub const LOCK_FILENAME: &str = "update-auth.lock";
+pub const INSTALL_LOCK_FILENAME: &str = "install.lock";
 pub const CACHE_DIR_NAME: &str = "cache";
 pub const STAGING_DIR_NAME: &str = "staging";
 pub const STATE_SCHEMA_VERSION: u64 = 1;
@@ -346,6 +347,44 @@ fn open_lock_file_for_write(data_dir: &Path) -> R<File> {
         detail: "cannot lock update-auth state".to_owned(),
     })?;
     Ok(file)
+}
+
+/// Try to acquire the per-install mutation lock (`install.lock`) without
+/// blocking. Kept strictly separate from `update-auth.lock` so authority
+/// refreshes (`--check`, `--verify-trust`, `--verify-target`, advisories) stay
+/// independent of in-flight installer executions. Returns `Ok(None)` when
+/// another manual or unattended update already holds the lock.
+pub fn try_acquire_install_lock(data_dir: &Path) -> R<Option<File>> {
+    if !check_existing_dir_not_symlink(data_dir)? {
+        fs::create_dir_all(data_dir).map_err(|_| Refusal {
+            code: "pq-state-io",
+            detail: format!("cannot create {}", data_dir.display()),
+        })?;
+        check_existing_dir_not_symlink(data_dir)?;
+    }
+    let dir = auth_dir(data_dir);
+    ensure_private_dir(&dir)?;
+    let lock_path = dir.join(INSTALL_LOCK_FILENAME);
+    let _ = check_regular_if_exists(&lock_path)?;
+    let mut opts = OpenOptions::new();
+    opts.read(true).write(true).create(true);
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::OpenOptionsExt;
+        opts.mode(0o600);
+    }
+    let file = opts.open(&lock_path).map_err(|_| Refusal {
+        code: "pq-state-io",
+        detail: "cannot open update-auth install lock file".to_owned(),
+    })?;
+    let _ = set_mode(&lock_path, 0o600);
+    match file.try_lock() {
+        Ok(()) => Ok(Some(file)),
+        Err(std::fs::TryLockError::WouldBlock) => Ok(None),
+        Err(std::fs::TryLockError::Error(_)) => {
+            refuse("pq-state-io", "cannot acquire update-auth install lock")
+        }
+    }
 }
 
 fn read_state_unlocked(data_dir: &Path, pin: &Root) -> R<Option<PersistedState>> {
@@ -842,18 +881,43 @@ fn max_opt_version(a: Option<[u64; 3]>, b: Option<[u64; 3]>) -> Option<[u64; 3]>
 
 /// Record an in-flight install before spawning the installer subprocess.
 /// Preserves any concurrent higher watermarks via reload-under-lock.
+/// Record `pending_install` for the lane and return any pre-existing pending
+/// marker so a zero-mutation pre-activation refusal can restore it rather than
+/// discarding an earlier interrupted install.
 pub fn record_pending_install(
     data_dir: &Path,
     pin: &Root,
     lane: &str,
     pending: PendingInstall,
-) -> R<()> {
+) -> R<Option<PendingInstall>> {
     mutate_state(data_dir, pin, |state| {
         let entry = state
             .lanes
             .entry(lane_key(PRODUCT_LINUX_TREE, lane))
             .or_default();
-        entry.pending_install = Some(pending);
+        Ok(entry.pending_install.replace(pending))
+    })
+}
+
+/// Restore `prior` as `pending_install` when the current install-lock holder
+/// exits cleanly before activating any component, preserving any earlier
+/// interrupted install marker instead of clearing it to `None`.
+pub fn restore_pending_install(
+    data_dir: &Path,
+    pin: &Root,
+    lane: &str,
+    expected_offer_sha256: &str,
+    prior: Option<PendingInstall>,
+) -> R<()> {
+    mutate_state(data_dir, pin, |state| {
+        if let Some(entry) = state.lanes.get_mut(&lane_key(PRODUCT_LINUX_TREE, lane))
+            && entry
+                .pending_install
+                .as_ref()
+                .is_some_and(|p| p.offer_sha256 == expected_offer_sha256)
+        {
+            entry.pending_install = prior;
+        }
         Ok(())
     })
 }
