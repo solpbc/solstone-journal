@@ -248,7 +248,9 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist is missing { $p
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plist points to missing executable: { $path }
 
-journal.cli.doctor.launchd.stale.plist.repair = run { $uninstall_command }, then run { $install_command } separately to reinstall a headless background service
+journal.cli.doctor.launchd.stale.plist.repair.managed = run { $uninstall_command } to remove this stale plist, then open the journal app
+
+journal.cli.doctor.launchd.stale.plist.repair.manual = inspect { $path } and leave it in place if you're unsure what created it; { $uninstall_command } only removes regular XML plists matching its expected format
 
 journal.cli.doctor.local.bin.solstone.reachable.file.missing = { $path } is missing
 

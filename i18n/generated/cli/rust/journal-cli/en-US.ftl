@@ -2448,7 +2448,9 @@ m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e6
 
 m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e696e76616c6964 = could not parse plist: { "plist::Error" }: { $error }
 
-m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e726570616972 = run { "solstone journal service uninstall" }, then run { "solstone journal service install" } separately to reinstall a headless background service
+m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e61676564 = run { "solstone journal service uninstall" } to remove this stale plist, then open the journal app
+
+m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e75616c = inspect { $path } and leave it in place if you're unsure what created it; { "solstone journal service uninstall" } only removes regular XML plists matching its expected format
 
 m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7461726765742e657869737473 = launchd plist target exists ({ $path })
 

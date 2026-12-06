@@ -5535,6 +5535,7 @@ dependencies = [
  "solstone-core-processing-record",
  "solstone-core-segment",
  "solstone-core-sense",
+ "solstone-core-service-unit",
  "solstone-core-setup",
  "solstone-core-skill-state",
  "solstone-core-sol-link",
@@ -7217,6 +7218,7 @@ dependencies = [
  "serde",
  "serde_json",
  "solstone-core-installation-identity",
+ "solstone-core-operational-logs",
  "solstone-core-service-legacy-evidence",
  "unicode-general-category",
 ]

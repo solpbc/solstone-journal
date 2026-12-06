@@ -190,8 +190,6 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist లో { $plist
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plist లేని ఎగ్జిక్యూటబుల్‌ను చూపుతోంది: { $path }
 
-journal.cli.doctor.launchd.stale.plist.repair = { $uninstall_command } నడపండి, తర్వాత హెడ్‌లెస్ బ్యాక్‌గ్రౌండ్ సర్వీస్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయడానికి { $install_command } విడిగా నడపండి
-
 journal.cli.doctor.local.bin.solstone.reachable.file.missing = { $path } లేదు
 
 journal.cli.doctor.local.bin.solstone.reachable.file.invalid = { $path } ఫైల్ కాదు
@@ -1831,7 +1829,6 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } మరియు దాని మాట మోడల్ windowsలో జర్నల్‌తో పాటు వస్తాయి, కాబట్టి ఇన్‌స్టాల్ చేయాల్సింది ఏమీ లేదు. { $literal_1 } చూడండి.
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } macపై నడవలేదు. mac బదులుగా తన { $literal_2 } మోడల్‌తో లిప్యంతరం చేస్తుంది.
-
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }ప్రొవైడర్ రన్‌టైమ్‌ను ఇన్‌స్టాల్ చేయండి లేదా మళ్ళీ ప్రయత్నించండి.{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ఇన్‌స్టాల్ చేయాల్సిన ప్రొవైడర్: '{ $literal }' లేదా '{ $literal_7 }'.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 

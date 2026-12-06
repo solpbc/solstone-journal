@@ -686,11 +686,128 @@ mod tests {
                 b"bad",
             )
             .unwrap();
-            assert_eq!(
-                checks::launchd_stale_plist::run(&c, plist).unwrap().status,
-                Status::Fail
+            let bad = checks::launchd_stale_plist::run(&c, plist).unwrap();
+            assert_eq!(bad.status, Status::Fail);
+            let bad_fix = bad.fix.as_deref().unwrap_or_default();
+            let bad_path = c
+                .home_dir
+                .join("Library/LaunchAgents/org.solpbc.solstone.plist")
+                .display()
+                .to_string();
+            assert!(
+                bad_fix.starts_with(&format!("inspect {bad_path}"))
+                    && bad_fix.contains("leave it in place"),
+                "unparseable plist should advise manual inspection without shell removal commands: {bad_fix}"
+            );
+            assert!(
+                !bad_fix.contains("launchctl") && !bad_fix.contains("rm "),
+                "unparseable plist must not print bootout or rm commands: {bad_fix}"
+            );
+            assert!(
+                !bad_fix.starts_with("run solstone journal service uninstall"),
+                "unparseable plist must not tell owner to run service uninstall: {bad_fix}"
             );
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn launchd_stale_plist_matches_service_uninstall_eligibility() {
+        let dir = tempfile::tempdir().unwrap();
+        let home = dir.path().join("home");
+        let agents = home.join("Library/LaunchAgents");
+        fs::create_dir_all(&agents).unwrap();
+        let plist_path = agents.join("org.solpbc.solstone.plist");
+        let plist_path_text = plist_path.display().to_string();
+        let mut ctx = context();
+        ctx.platform = Platform::Darwin;
+        ctx.home_dir = home.clone();
+        let context = ctx;
+        let check = Check {
+            name: "launchd_stale_plist",
+            severity: Severity::Advisory,
+            platforms: &[Platform::Darwin],
+        };
+        let assert_manual = |label: &str, result: &CheckResult| {
+            assert_eq!(result.status, Status::Fail, "{label}");
+            let fix = result.fix.as_deref().unwrap();
+            assert!(
+                fix.starts_with(&format!("inspect {plist_path_text}"))
+                    && fix.contains("leave it in place"),
+                "{label}: expected manual inspection fix naming path, got: {fix}"
+            );
+            assert!(
+                !fix.contains("launchctl")
+                    && !fix.contains("rm ")
+                    && !fix.starts_with("run solstone journal service uninstall"),
+                "{label}: must not print cleanup commands or recommend service uninstall: {fix}"
+            );
+        };
+
+        // Absent -> Skip
+        assert_eq!(
+            checks::launchd_stale_plist::run(&context, check)
+                .unwrap()
+                .status,
+            Status::Skip
+        );
+
+        // Missing ProgramArguments -> manual inspection
+        fs::write(
+            &plist_path,
+            "<plist version=\"1.0\"><dict><key>Label</key><string>org.solpbc.solstone</string></dict></plist>",
+        )
+        .unwrap();
+        let missing_args = checks::launchd_stale_plist::run(&context, check).unwrap();
+        assert_manual("missing ProgramArguments", &missing_args);
+
+        // Foreign XML plist pointing at a missing executable -> manual inspection
+        let missing_bin = home.join(".local/bin/solstone");
+        fs::write(
+            &plist_path,
+            format!(
+                "<plist version=\"1.0\"><dict><key>Label</key><string>org.solpbc.solstone</string><key>ProgramArguments</key><array><string>{}</string><string>supervisor</string></array></dict></plist>",
+                missing_bin.display()
+            ),
+        )
+        .unwrap();
+        let foreign = checks::launchd_stale_plist::run(&context, check).unwrap();
+        assert_manual("foreign XML plist", &foreign);
+
+        // Valid unmodified XML plist rendered for this home, missing executable -> service uninstall
+        let env = std::collections::BTreeMap::from([
+            ("HOME".to_owned(), home.display().to_string()),
+            ("PATH".to_owned(), "/usr/bin:/bin".to_owned()),
+        ]);
+        let managed_bytes = solstone_core_service_unit::render_launchd_plist(
+            &env,
+            &missing_bin.display().to_string(),
+            "5015",
+        );
+        fs::write(&plist_path, &managed_bytes).unwrap();
+        let managed = checks::launchd_stale_plist::run(&context, check).unwrap();
+        assert_eq!(managed.status, Status::Fail);
+        let fix = managed.fix.as_deref().unwrap();
+        assert!(
+            fix.starts_with("run solstone journal service uninstall")
+                && fix.contains("open the journal app")
+                && !fix.contains("service install"),
+            "recognized plist should direct to service uninstall and the journal app: {fix}"
+        );
+
+        // Same content encoded as binary plist -> service uninstall rejects XML parse -> manual inspection
+        let parsed = plist::Value::from_reader_xml(managed_bytes.as_slice()).unwrap();
+        let mut binary = Vec::new();
+        parsed.to_writer_binary(&mut binary).unwrap();
+        fs::write(&plist_path, &binary).unwrap();
+        let bin_res = checks::launchd_stale_plist::run(&context, check).unwrap();
+        assert_manual("binary plist", &bin_res);
+
+        // Dangling symlink -> Fail with manual inspection (not Skip)
+        fs::remove_file(&plist_path).unwrap();
+        std::os::unix::fs::symlink(dir.path().join("nonexistent.plist"), &plist_path).unwrap();
+        let dangling = checks::launchd_stale_plist::run(&context, check).unwrap();
+        assert_manual("dangling symlink", &dangling);
     }
     // The launchd supervisor-conflict check is Unix-only; Windows skips it.
     #[cfg(unix)]

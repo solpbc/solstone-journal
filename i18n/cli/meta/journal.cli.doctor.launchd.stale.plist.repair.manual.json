@@ -1,0 +1,28 @@
+{
+  "description": "Journal command-line repair guidance when org.solpbc.solstone.plist cannot be read or parsed, lacks ProgramArguments, or is not a regular XML plist matching the expected format so solstone journal service uninstall would refuse it. Tells the owner to inspect the path and leave it in place if unsure, without shell removal commands.",
+  "context": "Journal command-line repair guidance when org.solpbc.solstone.plist cannot be read or parsed, lacks ProgramArguments, or is not a regular XML plist matching the expected format so solstone journal service uninstall would refuse it. Tells the owner to inspect the path and leave it in place if unsure, without shell removal commands.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "path",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ab255d1b2f17fe2ed7c266d4532a0b84dbbe729d21f7d14f793ddc1a7c901884",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "uninstall_command",
+      "kind": "command",
+      "value": "solstone journal service uninstall"
+    }
+  ]
+}

@@ -39644,26 +39644,64 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": null,
         "format_passes": 1,
-        "gettext_lookup_key": "journal.cli.doctor.launchd.stale.plist.repair\u0004m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e726570616972",
-        "gettext_plural_key": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e726570616972_plural",
+        "gettext_lookup_key": "journal.cli.doctor.launchd.stale.plist.repair.managed\u0004m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e61676564",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e61676564_plural",
         "gettext_unsigned_quantity": null,
         "locale": "en-US",
-        "message_id": "journal.cli.doctor.launchd.stale.plist.repair",
-        "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e726570616972",
+        "message_id": "journal.cli.doctor.launchd.stale.plist.repair.managed",
+        "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e61676564",
         "signed_quantity": null
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "run solstone journal service uninstall, then run solstone journal service install separately to reinstall a headless background service",
+      "expected": "run solstone journal service uninstall to remove this stale plist, then open the journal app",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "run solstone journal service uninstall, then run solstone journal service install separately to reinstall a headless background service",
-      "message_id": "journal.cli.doctor.launchd.stale.plist.repair",
+      "logical_expected": "run solstone journal service uninstall to remove this stale plist, then open the journal app",
+      "message_id": "journal.cli.doctor.launchd.stale.plist.repair.managed",
       "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.cli.doctor.launchd.stale.plist.repair\", &[])",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.doctor.launchd.stale.plist.repair.managed\", &[])",
       "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e726570616972",
+      "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e61676564",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-cli",
+      "call_contract": {
+        "arguments": [
+          {
+            "name": "path",
+            "type": "string",
+            "value": "sample"
+          }
+        ],
+        "bundle": "journal-cli",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": null,
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.cli.doctor.launchd.stale.plist.repair.manual\u0004m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e75616c",
+        "gettext_plural_key": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e75616c_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.cli.doctor.launchd.stale.plist.repair.manual",
+        "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e75616c",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "inspect ⁨sample⁩ and leave it in place if you're unsure what created it; solstone journal service uninstall only removes regular XML plists matching its expected format",
+      "folder": null,
+      "inputs": {
+        "path": "sample"
+      },
+      "locale": "en-US",
+      "logical_expected": "inspect ⁨sample⁩ and leave it in place if you're unsure what created it; solstone journal service uninstall only removes regular XML plists matching its expected format",
+      "message_id": "journal.cli.doctor.launchd.stale.plist.repair.manual",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.cli.doctor.launchd.stale.plist.repair.manual\", &[(\"path\", Value::String(\"sample\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e75616c",
       "target": "rust"
     },
     {

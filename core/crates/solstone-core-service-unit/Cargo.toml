@@ -18,6 +18,7 @@ plist.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 solstone-core-installation-identity.workspace = true
+solstone-core-operational-logs.workspace = true
 unicode-general-category.workspace = true
 
 [dev-dependencies]

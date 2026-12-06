@@ -21747,8 +21747,8 @@
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e726570616972",
       "namespace": "journal.cli.doctor.launchd.stale.plist",
       "owner": "journal",
-      "tombstone": false,
-      "replacement": null,
+      "tombstone": true,
+      "replacement": "journal.cli.doctor.launchd.stale.plist.repair.managed",
       "format_intent": "text",
       "arguments": [],
       "protected_slots": [
@@ -21761,6 +21761,50 @@
           "name": "install_command",
           "kind": "command",
           "value": "solstone journal service install"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.launchd.stale.plist.repair.managed",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e61676564",
+      "namespace": "journal.cli.doctor.launchd.stale.plist.repair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "uninstall_command",
+          "kind": "command",
+          "value": "solstone journal service uninstall"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.doctor.launchd.stale.plist.repair.manual",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e6c61756e6368642e7374616c652e706c6973742e7265706169722e6d616e75616c",
+      "namespace": "journal.cli.doctor.launchd.stale.plist.repair",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "path",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "uninstall_command",
+          "kind": "command",
+          "value": "solstone journal service uninstall"
         }
       ],
       "selector": null

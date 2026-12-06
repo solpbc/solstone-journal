@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! Pure rendering primitives for Solstone launchd and systemd service units.
+//! Pure rendering and managed-unit verification primitives for Solstone launchd and systemd service units.
 
 #![deny(clippy::disallowed_methods, clippy::disallowed_types)]
 
 mod env;
 mod plist;
+mod plist_managed;
 mod systemd;
 mod windows_action;
 mod windows_task;
@@ -18,6 +19,10 @@ pub use env::build_service_environment;
 pub use plist::{
     is_exact_legacy_launchd_plist, launchd_plist_port, launchd_plist_start_program,
     render_launchd_plist,
+};
+pub use plist_managed::{
+    SERVICE_UNIT_BYTE_LIMIT, expected_service_launchers, is_managed_launchd_plist,
+    managed_service_command_tail,
 };
 pub use systemd::{
     SERVICE_STOP_TIMEOUT_SECONDS, is_exact_legacy_systemd_unit, render_systemd_unit,

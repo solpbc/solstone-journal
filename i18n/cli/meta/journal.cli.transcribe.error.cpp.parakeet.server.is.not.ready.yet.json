@@ -1,6 +1,6 @@
 {
-  "description": "Journal command-line text for error cpp parakeet server is not ready yet.",
-  "context": "Journal command-line text for error cpp parakeet server is not ready yet.",
+  "description": "Journal command-line error text when the Parakeet transcription helper is not ready yet.",
+  "context": "Journal command-line error text when the Parakeet transcription helper is not ready yet.",
   "bundles": [
     "journal-cli"
   ],

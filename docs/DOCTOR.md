@@ -50,7 +50,7 @@ completed check failures should compute `failed - errors`.
 | `service_identity` | blocker | Installed service points at this install. |
 | `service_running` | blocker | Service installed/running/crash-loop diagnosis. |
 | `journal_sync` | blocker | Concurrent-writer conflict check. |
-| `launchd_stale_plist` | advisory | macOS only; flags `org.solpbc.solstone.plist` when it cannot be parsed, lacks `ProgramArguments`, or points to a missing executable (remove a valid managed plist with `solstone journal service uninstall`; remove corrupted or unmanaged files manually). |
+| `launchd_stale_plist` | advisory | macOS only; flags `org.solpbc.solstone.plist` when it cannot be read or parsed, lacks `ProgramArguments`, or points to a missing executable (remove a regular XML plist matching the expected format with `solstone journal service uninstall`; inspect unreadable, unparseable, or unrecognized files and leave them in place if unsure what created them). |
 | `default_stt_ready` / `parakeet_cpp_stt_ready` | advisory | On Linux (`x86_64` and `aarch64`), checks Parakeet bundled helper and library loader readiness, cached speech model, and running helper over local IPC; a missing `libgomp.so.1` is reported as "OpenMP runtime unavailable" with a prompt to install the runtime providing `libgomp.so.1`, before the supervisor can collapse it to a generic process exit. On Windows, verifies the signed package and resident supervisor phase; on macOS `arm64`, `default_stt_ready` checks the Core ML cache. |
 
 The backup row reports stored history only. A recorded failure or incomplete copy

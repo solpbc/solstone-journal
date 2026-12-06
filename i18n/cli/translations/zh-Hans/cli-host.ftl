@@ -669,8 +669,6 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist 缺少 { $plist
 
 journal.cli.doctor.launchd.stale.plist.invalid = 无法解析 plist：{ $plist_error }：{ $error }
 
-journal.cli.doctor.launchd.stale.plist.repair = 运行 { $uninstall_command }，然后单独运行 { $install_command }，重新安装无界面的后台服务
-
 journal.cli.doctor.launchd.stale.plist.target.exists = launchd plist 目标已存在（{ $path }）
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plist 指向缺失的可执行文件：{ $path }
@@ -1611,7 +1609,6 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } 及其语音模型在 windows 上随 journal 提供，因此没有要安装的内容。见 { $literal_1 }。
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } 无法在 mac 上运行。mac 改用其 { $literal_2 } 模型进行转写。
-
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }安装或重试一个提供商运行时。{ $line_break }{ $line_break }位置参数：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }要安装的提供商：'{ $literal }' 或 '{ $literal_7 }'。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }
 

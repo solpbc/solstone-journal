@@ -806,8 +806,6 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = { $plist_argument } m
 
 journal.cli.doctor.launchd.stale.plist.invalid = impossible d’analyser le plist : { $plist_error } : { $error }
 
-journal.cli.doctor.launchd.stale.plist.repair = exécute { $uninstall_command }, puis exécute { $install_command } séparément pour réinstaller un service d’arrière-plan sans interface
-
 journal.cli.doctor.launchd.stale.plist.target.exists = la cible du plist de launchd existe ({ $path })
 
 journal.cli.doctor.launchd.stale.plist.target.missing = le plist désigne un exécutable absent : { $path }
@@ -1819,7 +1817,6 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } et son modèle vocal sont fournis avec le journal sous windows. il n’y a donc rien à installer. consulte { $literal_1 }.
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } ne fonctionne pas sur un mac. un mac transcrit plutôt avec son modèle { $literal_2 }.
-
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }Installer l’environnement d’exécution d’un fournisseur ou retenter son installation.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Fournisseur à installer : "{ $literal }" ou "{ $literal_7 }".{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 

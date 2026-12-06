@@ -190,8 +190,6 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = al plist le falta { $
 
 journal.cli.doctor.launchd.stale.plist.target.missing = el plist apunta a un ejecutable que falta: { $path }
 
-journal.cli.doctor.launchd.stale.plist.repair = ejecuta { $uninstall_command } y luego ejecuta { $install_command } por separado para reinstalar un servicio en segundo plano sin interfaz
-
 journal.cli.doctor.local.bin.solstone.reachable.file.missing = falta { $path }
 
 journal.cli.doctor.local.bin.solstone.reachable.file.invalid = { $path } no es un archivo
@@ -1959,7 +1957,6 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } y su modelo de habla vienen con el diario en windows, así que no hay nada que instalar. consulta { $literal_1 }.
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } no puede ejecutarse en una mac. una mac transcribe con su modelo { $literal_2 } en su lugar.
-
 
 journal.cli.host.install.provider.help = uso: { $syntax }{ $line_break }{ $line_break }Instala el entorno de ejecución de un proveedor o vuelve a intentar la instalación.{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Proveedor a instalar: '{ $literal }' o '{ $literal_7 }'.{ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }muestra este mensaje de ayuda y sale{ $line_break }
 

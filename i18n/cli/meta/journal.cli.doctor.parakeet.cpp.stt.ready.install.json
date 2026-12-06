@@ -1,6 +1,6 @@
 {
-  "description": "Journal command-line text for parakeet cpp stt ready parakeet cpp artifacts are not installed fetch them with solstone journal install.",
-  "context": "Journal command-line text for parakeet cpp stt ready parakeet cpp artifacts are not installed fetch them with solstone journal install.",
+  "description": "Journal command-line text for parakeet-cpp doctor status when the speech model or bundled helper is missing; suggests solstone journal install-provider parakeet or reinstalling the journal.",
+  "context": "Journal command-line text for parakeet-cpp doctor status when the speech model or bundled helper is missing; suggests solstone journal install-provider parakeet or reinstalling the journal.",
   "bundles": [
     "journal-cli"
   ],

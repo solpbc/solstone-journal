@@ -1,0 +1,23 @@
+{
+  "description": "Journal command-line repair guidance when org.solpbc.solstone.plist is a regular XML plist matching the expected format and points to a missing executable.",
+  "context": "Journal command-line repair guidance when org.solpbc.solstone.plist is a regular XML plist matching the expected format and points to a missing executable.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5514b9cb3410d1b1b3f6e3e249587efd06c23bab0b685530aa6e2768ad45267e",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "uninstall_command",
+      "kind": "command",
+      "value": "solstone journal service uninstall"
+    }
+  ]
+}

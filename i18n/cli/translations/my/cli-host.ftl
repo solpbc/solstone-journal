@@ -660,8 +660,6 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist တွင် { 
 
 journal.cli.doctor.launchd.stale.plist.invalid = plist ကို ခွဲဖတ်၍မရပါ။ { $plist_error }: { $error }
 
-journal.cli.doctor.launchd.stale.plist.repair = { $uninstall_command } ကို လုပ်ဆောင်ပြီး မျက်နှာပြင်မဲ့ နောက်ကွယ်ဝန်ဆောင်မှု ပြန်ထည့်ရန် { $install_command } ကို သီးခြားလုပ်ဆောင်ပါ။
-
 journal.cli.doctor.launchd.stale.plist.target.exists = launchd plist ညွှန်းထားသည့် ပစ်မှတ် ရှိသည် ({ $path })။
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plist က မရှိသော လုပ်ဆောင်နိုင်သည့်ဖိုင်ကို ညွှန်းထားသည်။ { $path }
@@ -1591,7 +1589,6 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = windows တွင် { $literal_2 } နှင့် ၎င်း၏ စကားသံ မော်ဒယ်က ဂျာနယ်နှင့်အတူ ပါလာသဖြင့် ထည့်သွင်းရန် ဘာမှ မလိုပါ။ { $literal_1 } ကို ကြည့်ပါ။
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = mac ပေါ်တွင် { $literal_1 } ကို လုပ်ဆောင်၍မရပါ။ mac က { $literal_2 } မော်ဒယ်ဖြင့် အသံကို စာသားပြောင်းသည်။
-
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }ပံ့ပိုးသူ လည်ပတ်ပတ်ဝန်းကျင်ကို ထည့်သွင်းပါ သို့မဟုတ် ထပ်စမ်းပါ။{ $line_break }{ $line_break }အစဉ်လိုက် ပေးရမည့် ပေးသွင်းတန်ဖိုးများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ထည့်သွင်းမည့် ပံ့ပိုးသူ။ '{ $literal }' သို့မဟုတ် '{ $literal_7 }'။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
 

@@ -724,8 +724,6 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist में { $pl
 
 journal.cli.doctor.launchd.stale.plist.invalid = plist का फ़ॉर्मैट नहीं पढ़ा जा सका: { $plist_error }: { $error }
 
-journal.cli.doctor.launchd.stale.plist.repair = पहले { $uninstall_command } चलाएँ, फिर बिना इंटरफ़ेस वाली बैकग्राउंड सेवा दोबारा इंस्टॉल करने के लिए { $install_command } अलग से चलाएँ।
-
 journal.cli.doctor.launchd.stale.plist.target.exists = launchd plist का लक्ष्य मौजूद है ({ $path })।
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plist जिस प्रोग्राम की ओर इशारा करती है, वह मौजूद नहीं है: { $path }
@@ -1692,7 +1690,6 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = Windows पर { $literal_2 } और उसका वाक् मॉडल जर्नल के साथ आते हैं। कुछ इंस्टॉल करने की ज़रूरत नहीं है। { $literal_1 } देखें।
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } Mac पर नहीं चल सकता। Mac अपने { $literal_2 } मॉडल से बोली को टेक्स्ट में बदलता है।
-
 
 journal.cli.host.install.provider.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }प्रदाता का रनटाइम इंस्टॉल करें या फिर कोशिश करें।{ $line_break }{ $line_break }स्थान के हिसाब से आर्ग्युमेंट:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }इंस्टॉल करने का प्रदाता: '{ $literal }' या '{ $literal_7 }'।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }
 

@@ -660,8 +660,6 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = ไฟล์ plist �
 
 journal.cli.doctor.launchd.stale.plist.invalid = แยกวิเคราะห์ไฟล์ plist ไม่ได้: { $plist_error }: { $error }
 
-journal.cli.doctor.launchd.stale.plist.repair = รัน { $uninstall_command } แล้วรัน { $install_command } แยกต่างหากเพื่อติดตั้งบริการเบื้องหลังแบบไม่มีหน้าต่างใหม่
-
 journal.cli.doctor.launchd.stale.plist.target.exists = ปลายทางของไฟล์ plist ของ launchd มีอยู่ ({ $path })
 
 journal.cli.doctor.launchd.stale.plist.target.missing = ไฟล์ plist ชี้ไปยังไฟล์ปฏิบัติการที่ไม่มีอยู่: { $path }
@@ -1591,7 +1589,6 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } และโมเดลเสียงพูดมาพร้อม journal บน windows จึงไม่ต้องติดตั้งอะไร ดู { $literal_1 }
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } ทำงานบน mac ไม่ได้ mac ใช้โมเดล { $literal_2 } ถอดเสียงแทน
-
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }ติดตั้งรันไทม์ของผู้ให้บริการหรือลองติดตั้งอีกครั้ง{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ผู้ให้บริการที่จะติดตั้ง: "{ $literal }" หรือ "{ $literal_7 }"{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }
 
