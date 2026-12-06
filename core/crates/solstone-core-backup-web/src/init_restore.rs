@@ -12,7 +12,8 @@ use axum::response::Response;
 use serde_json::{Map, Value, json};
 use solstone_core_backup::{Destination, HostedBinding};
 use solstone_core_backup_runtime::restore::{
-    JournalBackup, MobileRestoreIdentity, MobileSelection, list_journal_backups,
+    JournalBackup, MobileRestoreIdentity, MobileSelection, RESTORE_REASON_SNAPSHOT_CATALOG_INVALID,
+    RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS, list_journal_backups,
 };
 use solstone_core_backup_runtime::restore_sweep::{abandon_init_restore, mark_init_restore};
 
@@ -167,25 +168,34 @@ fn choose(deps: &BackupWebDeps, body: &Bytes, mut drain: Drain) -> Response {
         Ok(id) => id,
         Err(error) => return error,
     };
-    let held = match deps.init_hosted_choice.lock() {
-        Ok(mut choice) => choice.take(),
+    let (held, subtree) = match deps.init_hosted_choice.lock() {
+        Ok(mut choice) => {
+            let Some(held) = choice.as_ref() else {
+                return refused("invalid_operation_for_state", "");
+            };
+            let mut matches = held
+                .backups
+                .iter()
+                .filter(|backup| backup.id == snapshot_id);
+            let Some(first) = matches.next() else {
+                return refused(RESTORE_REASON_SNAPSHOT_CATALOG_INVALID, "");
+            };
+            if matches.next().is_some() {
+                return refused(RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS, "");
+            }
+            if validation::require_portal_origin(&held.binding.broker_endpoint, &deps.portal_base)
+                .is_err()
+            {
+                return refused("restore_source_mismatch", "");
+            }
+            let subtree = first.subtree.clone();
+            let Some(held) = choice.take() else {
+                return refused("invalid_operation_for_state", "");
+            };
+            (held, subtree)
+        }
         Err(_) => return failed("the choice couldn't be read"),
     };
-    let Some(held) = held else {
-        return refused("invalid_operation_for_state", "");
-    };
-    let Some(subtree) = held
-        .backups
-        .iter()
-        .find(|backup| backup.id == snapshot_id)
-        .map(|backup| backup.subtree.clone())
-    else {
-        return refused("snapshot_catalog_invalid", "");
-    };
-    if validation::require_portal_origin(&held.binding.broker_endpoint, &deps.portal_base).is_err()
-    {
-        return refused("restore_source_mismatch", "");
-    }
     let credentials = match crate::fetch_hosted_credentials(
         deps.http.as_ref(),
         &held.binding,
@@ -236,5 +246,204 @@ fn abandon(deps: &BackupWebDeps) -> Response {
             response::success(json!({ "abandoned": true }))
         }
         Err(error) => failed(&error.to_string()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::path::PathBuf;
+    use std::sync::atomic::{AtomicUsize, Ordering};
+
+    use solstone_core_backup_runtime::hosted_runtime::{
+        HttpError, HttpRequest, HttpResponse, HttpTransport,
+    };
+
+    use super::*;
+
+    #[derive(Default)]
+    struct CountingFailingHttp {
+        calls: AtomicUsize,
+    }
+
+    impl HttpTransport for CountingFailingHttp {
+        fn execute(&self, _request: &HttpRequest) -> Result<HttpResponse, HttpError> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            Err(HttpError::Other)
+        }
+    }
+
+    fn backup(id: &str, time: &str, subtree: &str) -> JournalBackup {
+        JournalBackup {
+            id: id.to_owned(),
+            time: time.to_owned(),
+            subtree: subtree.to_owned(),
+        }
+    }
+
+    fn deps_with_choice(
+        broker_endpoint: &str,
+        portal_base: &str,
+        backups: Vec<JournalBackup>,
+    ) -> (BackupWebDeps, Arc<CountingFailingHttp>) {
+        let http = Arc::new(CountingFailingHttp::default());
+        let mut deps = BackupWebDeps::new(PathBuf::from("unused-init-restore-unit"));
+        deps.portal_base = portal_base.to_owned();
+        deps.http = http.clone();
+        let mut binding = crate::test_support::hosted_binding();
+        binding.broker_endpoint = broker_endpoint.to_owned();
+        *deps.init_hosted_choice.lock().expect("lock") = Some(HostedChoice {
+            binding,
+            recovery_key: crate::test_support::RECOVERY_KEY.to_owned(),
+            backups,
+        });
+        (deps, http)
+    }
+
+    fn counting_drain(counter: &Arc<AtomicUsize>) -> Drain {
+        let counter = counter.clone();
+        Box::new(move || {
+            counter.fetch_add(1, Ordering::SeqCst);
+            Err("unexpected drain".to_owned())
+        })
+    }
+
+    async fn read_json(response: Response) -> (u16, Value) {
+        let status = response.status().as_u16();
+        let bytes = axum::body::to_bytes(response.into_body(), usize::MAX)
+            .await
+            .expect("body");
+        (status, serde_json::from_slice(&bytes).expect("json"))
+    }
+
+    #[tokio::test]
+    async fn choose_preserves_held_choice_on_missing_duplicate_and_origin_refusals() {
+        let catalog = vec![
+            backup("snap-dup", "2026-12-05T03:00:00Z", "/a"),
+            backup("snap-unique", "2026-12-05T02:00:00Z", "/u"),
+            backup("snap-dup", "2026-12-05T01:00:00Z", "/b"),
+            backup("snap-same", "2026-12-04T02:00:00Z", "/same"),
+            backup("snap-same", "2026-12-04T01:00:00Z", "/same"),
+        ];
+        let (deps, http) = deps_with_choice(
+            "https://services.example",
+            "https://services.example",
+            catalog,
+        );
+        let drains = Arc::new(AtomicUsize::new(0));
+
+        // Missing snapshot_id -> 409 snapshot_catalog_invalid, choice preserved.
+        let (status, body) = read_json(choose(
+            &deps,
+            &Bytes::from_static(br#"{"snapshot_id":"snap-missing"}"#),
+            counting_drain(&drains),
+        ))
+        .await;
+        assert_eq!(status, 409);
+        assert_eq!(body["reason_code"], "snapshot_catalog_invalid");
+        assert_eq!(http.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(drains.load(Ordering::SeqCst), 0);
+        let (b_status, b_body) = read_json(hosted_backups(&deps)).await;
+        assert_eq!(b_status, 200);
+        assert_eq!(b_body["backups"].as_array().expect("array").len(), 5);
+
+        // Non-adjacent duplicate snapshot_id (distinct subtrees) -> 409 snapshot_selection_ambiguous.
+        let (status, body) = read_json(choose(
+            &deps,
+            &Bytes::from_static(br#"{"snapshot_id":"snap-dup"}"#),
+            counting_drain(&drains),
+        ))
+        .await;
+        assert_eq!(status, 409);
+        assert_eq!(body["reason_code"], "snapshot_selection_ambiguous");
+        assert_eq!(http.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(drains.load(Ordering::SeqCst), 0);
+        assert_eq!(read_json(hosted_backups(&deps)).await.0, 200);
+
+        // Duplicate snapshot_id with identical subtrees -> 409 snapshot_selection_ambiguous.
+        let (status, body) = read_json(choose(
+            &deps,
+            &Bytes::from_static(br#"{"snapshot_id":"snap-same"}"#),
+            counting_drain(&drains),
+        ))
+        .await;
+        assert_eq!(status, 409);
+        assert_eq!(body["reason_code"], "snapshot_selection_ambiguous");
+        assert_eq!(http.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(drains.load(Ordering::SeqCst), 0);
+        assert_eq!(read_json(hosted_backups(&deps)).await.0, 200);
+
+        // Negative twin: once validation passes and credential fetch runs (and fails),
+        // init_hosted_choice IS consumed and cannot be reused.
+        let (status, _body) = read_json(choose(
+            &deps,
+            &Bytes::from_static(br#"{"snapshot_id":"snap-unique"}"#),
+            counting_drain(&drains),
+        ))
+        .await;
+        assert_eq!(status, 409);
+        assert_eq!(http.calls.load(Ordering::SeqCst), 1);
+        assert_eq!(drains.load(Ordering::SeqCst), 0);
+        let (b_status, b_body) = read_json(hosted_backups(&deps)).await;
+        assert_eq!(b_status, 409);
+        assert_eq!(b_body["reason_code"], "invalid_operation_for_state");
+        let (retry_status, retry_body) = read_json(choose(
+            &deps,
+            &Bytes::from_static(br#"{"snapshot_id":"snap-unique"}"#),
+            counting_drain(&drains),
+        ))
+        .await;
+        assert_eq!(retry_status, 409);
+        assert_eq!(retry_body["reason_code"], "invalid_operation_for_state");
+        assert_eq!(http.calls.load(Ordering::SeqCst), 1);
+    }
+
+    #[tokio::test]
+    async fn choose_checks_snapshot_precedence_before_portal_origin_and_keeps_choice() {
+        let catalog = vec![
+            backup("snap-dup", "2026-12-05T03:00:00Z", "/a"),
+            backup("snap-unique", "2026-12-05T02:00:00Z", "/u"),
+            backup("snap-dup", "2026-12-05T01:00:00Z", "/b"),
+        ];
+        let (deps, http) = deps_with_choice(
+            "https://untrusted.example",
+            "https://services.example",
+            catalog,
+        );
+        let drains = Arc::new(AtomicUsize::new(0));
+
+        // Precedence: missing beats portal mismatch.
+        let (status, body) = read_json(choose(
+            &deps,
+            &Bytes::from_static(br#"{"snapshot_id":"snap-missing"}"#),
+            counting_drain(&drains),
+        ))
+        .await;
+        assert_eq!(status, 409);
+        assert_eq!(body["reason_code"], "snapshot_catalog_invalid");
+
+        // Precedence: duplicate beats portal mismatch.
+        let (status, body) = read_json(choose(
+            &deps,
+            &Bytes::from_static(br#"{"snapshot_id":"snap-dup"}"#),
+            counting_drain(&drains),
+        ))
+        .await;
+        assert_eq!(status, 409);
+        assert_eq!(body["reason_code"], "snapshot_selection_ambiguous");
+
+        // Unique ID with mismatched origin -> 409 restore_source_mismatch, kept for repeated calls.
+        for _ in 0..2 {
+            let (status, body) = read_json(choose(
+                &deps,
+                &Bytes::from_static(br#"{"snapshot_id":"snap-unique"}"#),
+                counting_drain(&drains),
+            ))
+            .await;
+            assert_eq!(status, 409);
+            assert_eq!(body["reason_code"], "restore_source_mismatch");
+        }
+        assert_eq!(read_json(hosted_backups(&deps)).await.0, 200);
+        assert_eq!(http.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(drains.load(Ordering::SeqCst), 0);
     }
 }

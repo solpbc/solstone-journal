@@ -628,9 +628,11 @@ where
         simulated_elapsed = simulated_elapsed.saturating_add(options.poll_interval_seconds);
     }
 
-    // Step 8: Fetch `hosted/backups` and validate selection client-side BEFORE calling
-    // `hosted/choose` (the server consumes `init_hosted_choice` before verifying `snapshot_id`).
-    // Do NOT call `hosted/cancel` once terminal `choose_backup` is reached.
+    // Step 8: Fetch `hosted/backups` and validate selection client-side before calling
+    // `hosted/choose` so owners receive immediate structured errors with the catalog
+    // listing (the server also validates membership and uniqueness before consuming
+    // `init_hosted_choice`). Do NOT call `hosted/cancel` once terminal `choose_backup`
+    // is reached.
     let backups_body = match request_json(
         locale,
         transport,
@@ -877,9 +879,10 @@ fn backups_json(backups: &[BackupCandidate]) -> Value {
     )
 }
 
-/// `POST /init/api/restore/hosted/choose` only takes `snapshot_id` and selects the first
-/// catalog entry with that ID, so refuse any duplicate snapshot ID across all selection
-/// modes and enforce an explicit expected subtree when provided.
+/// `POST /init/api/restore/hosted/choose` takes only `snapshot_id` and rejects duplicate
+/// snapshot IDs with `snapshot_selection_ambiguous`, so refuse any duplicate snapshot ID
+/// client-side across all selection modes and enforce an explicit expected subtree when
+/// provided.
 fn verify_selected_backup<'a>(
     chosen: &'a BackupCandidate,
     expected_subtree: Option<&str>,
@@ -890,7 +893,7 @@ fn verify_selected_backup<'a>(
     if backups.iter().filter(|b| b.id == chosen.id).count() > 1 {
         return Err(failure_run_with_backups(
             json_out,
-            "snapshot_ambiguous",
+            solstone_core_backup_runtime::restore::RESTORE_REASON_SNAPSHOT_SELECTION_AMBIGUOUS,
             display_for(
                 locale,
                 "journal.cli.backup.restore.hosted.choose.ambiguous",
@@ -2003,12 +2006,17 @@ mod tests {
                 "--subtree",
                 "/b",
                 "--no-qr",
+                "--json",
             ],
             &dup,
             SECRET_KEY,
             false,
         );
         assert_eq!(run.exit_code, 1);
+        let dup_json: Value = serde_json::from_str(&run.stdout).expect("dup json");
+        assert_eq!(dup_json["status"], "error");
+        assert_eq!(dup_json["reason"], "snapshot_selection_ambiguous");
+        assert_eq!(dup_json["backups"].as_array().expect("backups").len(), 2);
         dup.assert_done();
     }
 

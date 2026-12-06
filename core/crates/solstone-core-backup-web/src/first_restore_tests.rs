@@ -894,6 +894,98 @@ async fn setup_hosted_restore_publishes_operated_mode_once_the_journal_resumes()
 }
 
 #[tokio::test]
+async fn setup_hosted_choose_retries_after_missing_and_duplicate_snapshot_refusals() {
+    let mut fixture = Fixture::new(false, false, 0);
+    let script = Arc::new(HttpScript::with_responses(vec![Ok(credentials_response())]));
+    fixture.deps.http = script.clone();
+    solstone_core_backup_runtime::restore_sweep::mark_init_restore(fixture.root.path()).unwrap();
+    *fixture.deps.init_hosted_choice.lock().unwrap() = Some(crate::init_restore::HostedChoice {
+        binding: crate::test_support::hosted_binding(),
+        recovery_key: crate::test_support::RECOVERY_KEY.into(),
+        backups: vec![
+            solstone_core_backup_runtime::restore::JournalBackup {
+                id: "dup-snapshot".into(),
+                time: "2026-01-03T00:00:00+00:00".into(),
+                subtree: "/a".into(),
+            },
+            solstone_core_backup_runtime::restore::JournalBackup {
+                id: JOURNAL_SNAPSHOT_ID.into(),
+                time: "2026-01-02T00:00:00+00:00".into(),
+                subtree: "/original".into(),
+            },
+            solstone_core_backup_runtime::restore::JournalBackup {
+                id: "dup-snapshot".into(),
+                time: "2026-01-01T00:00:00+00:00".into(),
+                subtree: "/b".into(),
+            },
+        ],
+    });
+    let make_drain = |retained: Arc<JournalRoot>| -> crate::init_restore::Drain {
+        Box::new(move || {
+            pause_admitted_work(retained.clone())
+                .map(|phase| Box::new(Phase(phase)) as Box<dyn crate::PausedRestore>)
+        })
+    };
+
+    for (bad_id, expected_reason) in [
+        ("missing-snapshot", "snapshot_catalog_invalid"),
+        ("dup-snapshot", "snapshot_selection_ambiguous"),
+    ] {
+        let resp = crate::init_restore::api(
+            fixture.deps.clone(),
+            "hosted/choose".into(),
+            axum::body::Bytes::from(serde_json::to_vec(&json!({"snapshot_id": bad_id})).unwrap()),
+            make_drain(fixture.retained.clone()),
+        )
+        .await;
+        assert_eq!(resp.status().as_u16(), 409);
+        let body: serde_json::Value = serde_json::from_slice(
+            &axum::body::to_bytes(resp.into_body(), usize::MAX)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(body["reason_code"], expected_reason);
+        assert_eq!(script.requests.lock().unwrap().len(), 0);
+        assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 0);
+    }
+
+    // Retry with the unique snapshot succeeds and atomically consumes init_hosted_choice.
+    let resp = crate::init_restore::api(
+        fixture.deps.clone(),
+        "hosted/choose".into(),
+        axum::body::Bytes::from(
+            serde_json::to_vec(&json!({"snapshot_id": JOURNAL_SNAPSHOT_ID})).unwrap(),
+        ),
+        make_drain(fixture.retained.clone()),
+    )
+    .await;
+    assert_eq!(resp.status().as_u16(), 200);
+    assert_eq!(script.requests.lock().unwrap().len(), 1);
+    assert_eq!(fixture.runner.copies.load(Ordering::SeqCst), 1);
+    assert!(fixture.deps.init_hosted_choice.lock().unwrap().is_none());
+
+    let replay = crate::init_restore::api(
+        fixture.deps.clone(),
+        "hosted/choose".into(),
+        axum::body::Bytes::from(
+            serde_json::to_vec(&json!({"snapshot_id": JOURNAL_SNAPSHOT_ID})).unwrap(),
+        ),
+        make_drain(fixture.retained.clone()),
+    )
+    .await;
+    assert_eq!(replay.status().as_u16(), 409);
+    let replay_body: serde_json::Value = serde_json::from_slice(
+        &axum::body::to_bytes(replay.into_body(), usize::MAX)
+            .await
+            .unwrap(),
+    )
+    .unwrap();
+    assert_eq!(replay_body["reason_code"], "invalid_operation_for_state");
+    fixture.stop().await;
+}
+
+#[tokio::test]
 async fn choosing_a_provisional_hosted_backup_confirms_only_after_integrity_and_keeps_the_successor()
  {
     for check_exit in [0, 1] {
