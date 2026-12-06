@@ -7395,6 +7395,7 @@ version = "2.0.102"
 dependencies = [
  "base64 0.22.1",
  "crossterm",
+ "httparse",
  "jiff 1.0.0",
  "nix 0.30.1",
  "pulldown-cmark",
@@ -7409,6 +7410,7 @@ dependencies = [
  "solstone-core-time",
  "solstone-core-window-catalog",
  "spl-core",
+ "tempfile",
  "ureq",
  "windows-sys 0.61.2",
  "zeroize",

@@ -7582,6 +7582,7 @@ version = "2.0.102"
 dependencies = [
  "base64 0.22.1",
  "crossterm",
+ "httparse",
  "jiff 1.0.0",
  "rustix",
  "serde",

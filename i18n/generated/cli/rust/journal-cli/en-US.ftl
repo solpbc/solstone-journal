@@ -1008,6 +1008,8 @@ m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6d616c666f726d6564 = the jour
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e6e6f742e7365742e7570 = your journal isn't set up yet. finish setup, then try again.
 
+m6a6f75726e616c2e636c692e636c69656e742e6572726f722e7461726765742e756e617661696c61626c65 = couldn't reach the selected journal. check that it's running and that the socket or port belongs to it. to select a TCP port, set { "SOLSTONE_CONVEY_PORT" }.
+
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e74696d656f7574 = The journal didn't answer in time.
 
 m6a6f75726e616c2e636c692e636c69656e742e6572726f722e756e726561636861626c65 = your journal couldn't be reached over { "HTTP" }.

@@ -29388,6 +29388,13 @@
       ]
     },
     {
+      "id": "journal.cli.client.error.target.unavailable",
+      "source": "b0006aa848115b36b20ec07bf71d109cb436fba0e6d3b8756fd33d4728ca29d6",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "0463e7c2b8c9ca62b7415306fbe7930a6f21b8270186c6465c0a78998b306fff",
+      "locales": []
+    },
+    {
       "id": "journal.cli.client.error.timeout",
       "source": "15b077218bf42b0c510c6851b359e5b7eec94ca144d16b672c1b66cdfe043130",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

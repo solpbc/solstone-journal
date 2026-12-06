@@ -61,11 +61,17 @@ On Windows, the configured journal serves an owner-only named pipe instead, name
 The browser port admits a connection when Windows reports that the owner's account
 holds its far end, so the owner's own programs stay on TCP.
 
-An explicit `SOLSTONE_CONVEY_PORT` selects TCP. Otherwise the CLI prefers an
-existing socket owned by its OS account, then falls back to `localhost:5015`.
-It reads no journal-local files. An empty socket override selects TCP-only for
-internal children. Internal callers use their own journal's published endpoint.
-Windows and embedded mobile hosts keep their existing transport.
+on desktop, local CLI commands use the account socket or pipe by default. set
+`SOLSTONE_JOURNAL` to the journal directory and `SOLSTONE_JOURNAL_SOCKET` to
+that journal's socket or pipe when it runs outside the default namespace.
+when you select a journal directory, the CLI checks which journal answers
+before sending the command.
+
+for a TCP-only journal, set `SOLSTONE_CONVEY_PORT` to its port. in a POSIX shell,
+`SOLSTONE_CONVEY_PORT=5015 solstone about` selects port 5015 explicitly.
+with `SOLSTONE_JOURNAL` set, the TCP listener must confirm the selected
+directory. for an older listener without the runtime endpoint, use the
+native client binary directly with the port set and `SOLSTONE_JOURNAL` unset.
 
 Callosum uses `callosum.sock` beside the selected `journal.sock` on desktop
 Unix. Its clients resolve the logical `<journal>/health/callosum.sock` address

@@ -10,6 +10,18 @@ use serde_json::Value as JsonValue;
 use crate::error::ClientError;
 use crate::seam::{HttpTransport, LinkStatusProbe};
 
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+#[path = "local_target.rs"]
+mod local_target;
+
+#[cfg(all(
+    test,
+    feature = "full-tests",
+    any(target_os = "linux", target_os = "macos", windows)
+))]
+#[path = "local_target_tests.rs"]
+mod local_target_tests;
+
 const API_CONNECT_SECONDS: u64 = 2;
 const API_READ_SECONDS: u64 = 20;
 const API_TOTAL_SECONDS: u64 = 30;
@@ -209,6 +221,7 @@ pub struct UreqHttpTransport {
     upload_agent: ureq::Agent,
     sse_agent: ureq::Agent,
     boundary_generator: Arc<dyn BoundaryGenerator>,
+    local_target_unavailable: bool,
 }
 
 impl UreqHttpTransport {
@@ -233,145 +246,134 @@ impl UreqHttpTransport {
             upload_agent: agent_for(TimeoutPolicy::Upload),
             sse_agent: agent_for(TimeoutPolicy::SseOpen),
             boundary_generator,
+            local_target_unavailable: false,
         }
     }
 
-    /// Prefer the account socket unless a TCP port was explicitly selected.
+    /// Select local IPC or explicitly configured TCP for the current journal.
     #[must_use]
     pub fn for_environment(port: i64, explicit_port: bool) -> Self {
-        #[cfg(any(target_os = "linux", target_os = "macos"))]
-        if !explicit_port {
-            use solstone_core_local_endpoint as endpoint;
-            let internal_root = std::env::var_os(endpoint::INTERNAL_ROOT_ENV);
-            if let Ok(Some(path)) = endpoint::socket_path()
-                && endpoint::owned_socket(&path)
-                && internal_root.as_ref().is_none_or(|root| {
-                    endpoint::socket_belongs_to_journal(&path, std::path::Path::new(root))
-                })
-            {
-                return Self::with_unix_socket(&path);
-            }
-            if internal_root.is_some()
-                && let Ok(value) = std::env::var(endpoint::INTERNAL_PORT_ENV)
-                && let Ok(own_port) = value.parse::<i64>()
-            {
-                return Self::new(own_port);
-            }
-        }
-        #[cfg(windows)]
-        if !explicit_port {
-            use solstone_core_local_endpoint as endpoint;
-            return Self::for_environment_windows_with(
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        {
+            Self::for_environment_with(
                 port,
+                explicit_port,
                 |name| std::env::var_os(name),
-                endpoint::socket_path,
-                endpoint::pipe_exists,
-                |path| endpoint::read_runtime(path, Duration::from_millis(500)),
-            );
+                solstone_core_local_endpoint::socket_path,
+            )
         }
-        let _ = explicit_port;
-        Self::new(port)
+        #[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+        {
+            let _ = explicit_port;
+            Self::new(port)
+        }
     }
 
-    #[cfg(windows)]
-    fn for_environment_windows_with<E, S, P, R>(
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    fn for_environment_with(
         port: i64,
-        lookup_env: E,
-        socket_path: S,
-        pipe_exists: P,
-        read_runtime: R,
-    ) -> Self
-    where
-        E: Fn(&str) -> Option<std::ffi::OsString>,
-        S: FnOnce() -> std::io::Result<Option<std::path::PathBuf>>,
-        P: FnOnce(&std::path::Path) -> bool,
-        R: FnOnce(&std::path::Path) -> std::io::Result<solstone_core_local_endpoint::RuntimeRecord>,
-    {
+        explicit_port: bool,
+        lookup: impl Fn(&str) -> Option<std::ffi::OsString>,
+        socket_path: impl FnOnce() -> std::io::Result<Option<std::path::PathBuf>>,
+    ) -> Self {
         use solstone_core_local_endpoint as endpoint;
+        use ureq::unversioned::transport::TcpConnector;
 
-        let internal_root = lookup_env(endpoint::INTERNAL_ROOT_ENV);
-        let fallback_port = || {
-            if internal_root.is_some()
-                && let Some(raw) = lookup_env(endpoint::INTERNAL_PORT_ENV)
-                && let Some(text) = raw.to_str()
-                && let Ok(own_port) = text.parse::<i64>()
-            {
-                return own_port;
-            }
-            port
+        let select_root = |name| {
+            lookup(name)
+                .filter(|value| !value.is_empty())
+                .map(std::fs::canonicalize)
+                .transpose()
         };
-
-        let path = match socket_path() {
-            Ok(Some(path)) => path,
-            Ok(None) => return Self::new(fallback_port()),
-            // Fail closed on owner_sid() / invalid socket path errors; never
-            // silently downgrade to unverified loopback TCP.
-            Err(_) => return Self::with_named_pipe(std::path::Path::new("")),
+        let (Ok(selected), Ok(internal)) = (
+            select_root("SOLSTONE_JOURNAL"),
+            select_root(endpoint::INTERNAL_ROOT_ENV),
+        ) else {
+            return Self::unavailable_local_target();
         };
+        if selected.is_some() && internal.is_some() && selected != internal {
+            return Self::unavailable_local_target();
+        }
+        let root = selected.or_else(|| internal.clone());
+        if explicit_port {
+            return Self::with_local_connector(
+                format!("http://127.0.0.1:{port}"),
+                TcpConnector::default,
+                root,
+            );
+        }
 
-        let Some(expected_root) = internal_root.as_ref() else {
-            if pipe_exists(&path) {
-                // Keep busy and wrong-SID/access-denied pipes on the verified
-                // named-pipe connector so requests either use full timeouts or
-                // fail closed with PermissionDenied.
-                return Self::with_named_pipe(&path);
-            }
-            return Self::new(port);
-        };
-
-        let expected = std::fs::canonicalize(expected_root)
-            .unwrap_or_else(|_| std::path::PathBuf::from(expected_root));
-        match read_runtime(&path) {
-            Ok(record) => {
-                let actual =
-                    std::fs::canonicalize(&record.journal_root).unwrap_or(record.journal_root);
-                if actual == expected {
-                    Self::with_named_pipe(&path)
-                } else {
-                    Self::new(fallback_port())
+        match socket_path() {
+            Ok(Some(path)) => {
+                #[cfg(any(target_os = "linux", target_os = "macos"))]
+                if endpoint::owned_socket(&path) {
+                    return Self::with_local_connector(
+                        "http://localhost".into(),
+                        || endpoint::transport::UnixConnector(path.clone()),
+                        root,
+                    );
+                }
+                #[cfg(windows)]
+                if endpoint::pipe_exists(&path) {
+                    return Self::with_local_connector(
+                        "http://localhost".into(),
+                        || endpoint::transport::NamedPipeConnector(path.clone()),
+                        root,
+                    );
                 }
             }
-            Err(error) if error.kind() == std::io::ErrorKind::PermissionDenied => {
-                // Never downgrade a squatted / wrong-SID pipe to unverified TCP.
-                Self::with_named_pipe(&path)
-            }
-            Err(_) => Self::new(fallback_port()),
+            Ok(None) => {}
+            Err(_) => return Self::unavailable_local_target(),
         }
+
+        // A port from the supervisor or sandbox must also carry its root.
+        if internal.is_some()
+            && let Some(value) = lookup(endpoint::INTERNAL_PORT_ENV)
+            && let Some(port) = value.to_str().and_then(|value| value.parse::<u16>().ok())
+            && port != 0
+        {
+            return Self::with_local_connector(
+                format!("http://127.0.0.1:{port}"),
+                TcpConnector::default,
+                root,
+            );
+        }
+        Self::unavailable_local_target()
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    fn unavailable_local_target() -> Self {
+        let mut transport = Self::with_base_url("http://localhost");
+        transport.local_target_unavailable = true;
+        transport
     }
 
     #[cfg(windows)]
     #[must_use]
     pub fn with_named_pipe(path: &std::path::Path) -> Self {
-        let make_agent = |policy: TimeoutPolicy| {
-            let spec = policy.spec();
-            let config = ureq::Agent::config_builder()
-                .user_agent(concat!("solstone/", env!("CARGO_PKG_VERSION")))
-                .http_status_as_error(false)
-                .proxy(None)
-                .max_redirects(0)
-                .timeout_connect(Some(spec.connect))
-                .timeout_recv_response(spec.read)
-                .timeout_recv_body(spec.read)
-                .timeout_global(spec.total)
-                .build();
-            ureq::Agent::with_parts(
-                config,
-                solstone_core_local_endpoint::transport::NamedPipeConnector(path.to_owned()),
-                ureq::unversioned::resolver::DefaultResolver::default(),
-            )
-        };
-        Self {
-            base_url: "http://localhost".into(),
-            api_agent: make_agent(TimeoutPolicy::Api),
-            upload_agent: make_agent(TimeoutPolicy::Upload),
-            sse_agent: make_agent(TimeoutPolicy::SseOpen),
-            boundary_generator: Arc::new(SystemBoundaryGenerator),
-        }
+        Self::with_local_connector(
+            "http://localhost".into(),
+            || solstone_core_local_endpoint::transport::NamedPipeConnector(path.to_owned()),
+            None,
+        )
     }
 
     #[cfg(any(target_os = "linux", target_os = "macos"))]
     #[must_use]
     pub fn with_unix_socket(path: &std::path::Path) -> Self {
+        Self::with_local_connector(
+            "http://localhost".into(),
+            || solstone_core_local_endpoint::transport::UnixConnector(path.to_owned()),
+            None,
+        )
+    }
+
+    #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+    fn with_local_connector<C: ureq::unversioned::transport::Connector>(
+        base_url: String,
+        connector: impl Fn() -> C,
+        root: Option<std::path::PathBuf>,
+    ) -> Self {
         let make_agent = |policy: TimeoutPolicy| {
             let spec = policy.spec();
             let config = ureq::Agent::config_builder()
@@ -386,16 +388,20 @@ impl UreqHttpTransport {
                 .build();
             ureq::Agent::with_parts(
                 config,
-                solstone_core_local_endpoint::transport::UnixConnector(path.to_owned()),
+                local_target::JournalConnector {
+                    connector: connector(),
+                    root: root.clone(),
+                },
                 ureq::unversioned::resolver::DefaultResolver::default(),
             )
         };
         Self {
-            base_url: "http://localhost".into(),
+            base_url,
             api_agent: make_agent(TimeoutPolicy::Api),
             upload_agent: make_agent(TimeoutPolicy::Upload),
             sse_agent: make_agent(TimeoutPolicy::SseOpen),
             boundary_generator: Arc::new(SystemBoundaryGenerator),
+            local_target_unavailable: false,
         }
     }
 
@@ -445,6 +451,9 @@ impl LinkStatusProbe for UreqLinkStatusProbe {
 
 impl HttpTransport for UreqHttpTransport {
     fn request(&self, request: ApiRequest) -> Result<HttpResponse, ClientError> {
+        if self.local_target_unavailable {
+            return Err(ClientError::LocalTargetUnavailable);
+        }
         assert!(
             request.path.starts_with('/'),
             "convey path must start with '/'"
@@ -526,6 +535,9 @@ impl HttpTransport for UreqHttpTransport {
     }
 
     fn upload(&self, request: UploadRequest) -> Result<HttpResponse, ClientError> {
+        if self.local_target_unavailable {
+            return Err(ClientError::LocalTargetUnavailable);
+        }
         assert!(
             request.path.starts_with('/'),
             "convey path must start with '/'"
@@ -548,6 +560,9 @@ impl HttpTransport for UreqHttpTransport {
     }
 
     fn open_sse(&self, request: SseRequest) -> Result<SseStream, ClientError> {
+        if self.local_target_unavailable {
+            return Err(ClientError::LocalTargetUnavailable);
+        }
         assert!(
             request.path.starts_with('/'),
             "convey path must start with '/'"
@@ -655,6 +670,14 @@ fn map_ureq_error(
     path: &str,
 ) -> ClientError {
     match error {
+        #[cfg(any(target_os = "linux", target_os = "macos", windows))]
+        ureq::Error::Io(error)
+            if error
+                .get_ref()
+                .is_some_and(|cause| cause.is::<local_target::UnverifiedJournal>()) =>
+        {
+            ClientError::LocalTargetUnavailable
+        }
         ureq::Error::Timeout(_) => request_timeout(policy, method, path),
         ureq::Error::Io(error) if error.kind() == std::io::ErrorKind::TimedOut => {
             request_timeout(policy, method, path)
@@ -1157,14 +1180,11 @@ mod delete_body_tests {
     #[cfg(all(windows, feature = "full-tests"))]
     #[test]
     fn windows_named_pipe_transport_handles_streaming_routing_and_fail_closed() {
-        use std::ffi::OsString;
         use std::io::{Read, Write};
         use std::path::PathBuf;
         use std::sync::atomic::{AtomicU64, Ordering};
 
-        use solstone_core_local_endpoint::{
-            BlockingPipeServer, INTERNAL_PORT_ENV, INTERNAL_ROOT_ENV, RuntimeRecord,
-        };
+        use solstone_core_local_endpoint::{BlockingPipeServer, RUNTIME_ROUTE, RuntimeRecord};
 
         static CLIENT_SEQ: AtomicU64 = AtomicU64::new(0);
         let pipe = PathBuf::from(format!(
@@ -1173,6 +1193,16 @@ mod delete_body_tests {
             CLIENT_SEQ.fetch_add(1, Ordering::Relaxed)
         ));
         let mut server = BlockingPipeServer::bind(&pipe).unwrap();
+        let selected_root = tempfile::tempdir().unwrap();
+        let record = serde_json::to_vec(&RuntimeRecord {
+            journal_root: selected_root.path().canonicalize().unwrap(),
+            generation: "test-pipe".into(),
+            pid: std::process::id(),
+            process_start_time: serde_json::Value::Null,
+            tcp_port: 0,
+            socket_path: pipe.clone(),
+        })
+        .unwrap();
         let large_len: usize = 17 * 1024 * 1024;
         let server_thread = std::thread::spawn(move || {
             let read_req = |conn: &mut std::fs::File| {
@@ -1259,16 +1289,27 @@ mod delete_body_tests {
             std::thread::sleep(Duration::from_millis(60));
             c.write_all(b"data: second\n\n").unwrap();
             BlockingPipeServer::flush_file(&c);
+            drop(c);
+
+            // 5. The verified request follows the runtime probe on this pipe.
+            let mut c = server.accept().unwrap();
+            let head = read_req(&mut c);
+            assert!(head.starts_with(&format!("GET {RUNTIME_ROUTE} HTTP/1.1")));
+            write!(
+                c,
+                "HTTP/1.1 200 OK\r\nContent-Length: {}\r\n\r\n",
+                record.len()
+            )
+            .unwrap();
+            c.write_all(&record).unwrap();
+            let head = read_req(&mut c);
+            assert!(head.starts_with("POST /api/verified HTTP/1.1"));
+            c.write_all(b"HTTP/1.1 200 OK\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}")
+                .unwrap();
+            BlockingPipeServer::flush_file(&c);
         });
 
-        let selected = UreqHttpTransport::for_environment_windows_with(
-            5015,
-            |_| None,
-            || Ok(Some(pipe.clone())),
-            solstone_core_local_endpoint::pipe_exists,
-            |_| unreachable!("no runtime probe when INTERNAL_ROOT_ENV is unset"),
-        );
-        assert_eq!(selected.base_url, "http://localhost");
+        let selected = UreqHttpTransport::with_named_pipe(&pipe);
 
         let big = selected
             .request(ApiRequest {
@@ -1320,82 +1361,22 @@ mod delete_body_tests {
         let mut sse_text = String::new();
         sse.body.read_to_string(&mut sse_text).unwrap();
         assert!(sse_text.contains("data: first") && sse_text.contains("data: second"));
-        server_thread.join().unwrap();
 
-        // Explicit --port stays on TCP 127.0.0.1:<port>.
-        let explicit = UreqHttpTransport::for_environment(5123, true);
-        assert_eq!(explicit.base_url, "http://127.0.0.1:5123");
-
-        // SOLSTONE_JOURNAL_SOCKET="" and absent pipe (NotFound) fall back to TCP.
-        let disabled = UreqHttpTransport::for_environment_windows_with(
-            5124,
-            |_| None,
-            || Ok(None),
-            |_| unreachable!(),
-            |_| unreachable!(),
-        );
-        assert_eq!(disabled.base_url, "http://127.0.0.1:5124");
-
-        let absent = PathBuf::from(format!("{}-absent", pipe.display()));
-        let not_found = UreqHttpTransport::for_environment_windows_with(
-            5125,
-            |_| None,
-            || Ok(Some(absent)),
-            solstone_core_local_endpoint::pipe_exists,
-            |_| unreachable!(),
-        );
-        assert_eq!(not_found.base_url, "http://127.0.0.1:5125");
-
-        // PermissionDenied under INTERNAL_ROOT_ENV fails closed (stays on pipe, never TCP).
-        let denied = UreqHttpTransport::for_environment_windows_with(
-            5126,
-            |key| match key {
-                k if k == INTERNAL_ROOT_ENV => Some(OsString::from(r"C:\journal-a")),
-                k if k == INTERNAL_PORT_ENV => Some(OsString::from("5199")),
-                _ => None,
-            },
-            || Ok(Some(pipe.clone())),
-            |_| true,
-            |_| {
-                Err(std::io::Error::new(
-                    std::io::ErrorKind::PermissionDenied,
-                    "wrong SID",
-                ))
-            },
-        );
-        assert_eq!(denied.base_url, "http://localhost");
-
-        // socket_path Err(_) fails closed (never TCP).
-        let sid_err = UreqHttpTransport::for_environment_windows_with(
-            5127,
-            |_| None,
-            || Err(std::io::Error::other("sid error")),
-            |_| unreachable!(),
-            |_| unreachable!(),
-        );
-        assert_eq!(sid_err.base_url, "http://localhost");
-
-        // INTERNAL_ROOT_ENV mismatch routes to INTERNAL_PORT_ENV instead of foreign pipe.
-        let mismatch = UreqHttpTransport::for_environment_windows_with(
+        let selected = UreqHttpTransport::for_environment_with(
             5015,
-            |key| match key {
-                k if k == INTERNAL_ROOT_ENV => Some(OsString::from(r"C:\journal-a")),
-                k if k == INTERNAL_PORT_ENV => Some(OsString::from("5188")),
-                _ => None,
-            },
+            false,
+            |name| (name == "SOLSTONE_JOURNAL").then(|| selected_root.path().into()),
             || Ok(Some(pipe)),
-            |_| true,
-            |p| {
-                Ok(RuntimeRecord {
-                    generation: "g".to_owned(),
-                    pid: 1,
-                    process_start_time: serde_json::json!(1),
-                    journal_root: PathBuf::from(r"C:\journal-b"),
-                    tcp_port: 5015,
-                    socket_path: p.to_path_buf(),
-                })
-            },
         );
-        assert_eq!(mismatch.base_url, "http://127.0.0.1:5188");
+        let verified = selected.request(ApiRequest {
+            method: HttpMethod::Post,
+            path: "/api/verified".into(),
+            params: vec![],
+            json: Some(serde_json::json!({})),
+            headers: vec![],
+            policy: TimeoutPolicy::Api,
+        });
+        assert_eq!(verified.unwrap().status, 200);
+        server_thread.join().unwrap();
     }
 }

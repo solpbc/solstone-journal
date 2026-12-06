@@ -14,6 +14,7 @@ pub const LOCAL_CONVEY_TIMEOUT_REASON: &str = "local_convey_timeout";
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum ClientError {
+    LocalTargetUnavailable,
     Unreachable {
         detail: Option<String>,
     },
@@ -48,6 +49,7 @@ impl ClientError {
     #[must_use]
     pub fn message_for(&self, locale: &str) -> String {
         let id = match self {
+            ClientError::LocalTargetUnavailable => "journal.cli.client.error.target.unavailable",
             ClientError::Unreachable { .. } => "journal.cli.client.error.unreachable",
             ClientError::Timeout { .. } => "journal.cli.client.error.timeout",
             ClientError::MalformedSuccess { .. } => "journal.cli.client.error.malformed",
@@ -76,6 +78,7 @@ impl ClientError {
     #[must_use]
     pub fn message(&self) -> &str {
         match self {
+            ClientError::LocalTargetUnavailable => "couldn't reach the selected journal.",
             ClientError::Unreachable { .. } => UNREACHABLE_MESSAGE,
             ClientError::Timeout { .. } => TIMEOUT_MESSAGE,
             ClientError::MalformedSuccess { .. } => MALFORMED_RESPONSE_MESSAGE,
@@ -100,7 +103,8 @@ impl ClientError {
             ClientError::Unreachable { detail }
             | ClientError::Timeout { detail, .. }
             | ClientError::ReasonRejected { detail, .. } => detail.as_deref(),
-            ClientError::MalformedSuccess { .. }
+            ClientError::LocalTargetUnavailable
+            | ClientError::MalformedSuccess { .. }
             | ClientError::UnreadableServerError { .. }
             | ClientError::NotSetUp { .. } => None,
         }
@@ -125,7 +129,9 @@ impl ClientError {
             ClientError::ReasonRejected { status, .. } | ClientError::NotSetUp { status } => {
                 Some(*status)
             }
-            ClientError::Unreachable { .. } | ClientError::Timeout { .. } => None,
+            ClientError::LocalTargetUnavailable
+            | ClientError::Unreachable { .. }
+            | ClientError::Timeout { .. } => None,
         }
     }
 

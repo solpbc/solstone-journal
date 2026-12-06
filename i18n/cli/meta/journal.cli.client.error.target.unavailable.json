@@ -1,0 +1,19 @@
+{
+  "description": "Shown when a CLI command cannot connect to or verify its local journal.",
+  "context": "CLI target selection failed. The environment variable is a literal shell input.",
+  "bundles": ["journal-cli"],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b0006aa848115b36b20ec07bf71d109cb436fba0e6d3b8756fd33d4728ca29d6",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": ["journal-cli"],
+  "protected_slots": [
+    {
+      "name": "variable",
+      "kind": "accepted-input",
+      "value": "SOLSTONE_CONVEY_PORT"
+    }
+  ]
+}

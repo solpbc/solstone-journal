@@ -363,7 +363,7 @@ fn a_moved_journal_command_points_at_solstone_journal() {
 
 #[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
 #[test]
-fn status_reads_the_selected_runtime_socket_without_reading_journal_local_state() {
+fn status_uses_an_explicit_socket_without_a_journal_root() {
     use std::io::{Read, Write};
     let temp = TempDir::new("sol-status-socket");
     let socket = temp.path.join("journal.sock");
@@ -379,8 +379,10 @@ fn status_reads_the_selected_runtime_socket_without_reading_journal_local_state(
     let output = Command::new(bin())
         .arg("status")
         .env_remove("SOLSTONE_CONVEY_PORT")
+        .env_remove("SOLSTONE_LOCAL_JOURNAL_ROOT")
+        .env_remove("SOLSTONE_LOCAL_CONVEY_PORT")
         .env("SOLSTONE_JOURNAL_SOCKET", &socket)
-        .env("SOLSTONE_JOURNAL", temp.path.join("absent-journal"))
+        .env_remove("SOLSTONE_JOURNAL")
         .output()
         .unwrap();
     assert!(!String::from_utf8_lossy(&output.stderr).contains("unreachable"));

@@ -1155,6 +1155,8 @@ journal.cli.about.usage.remote = usage: { $syntax }
 
 journal.cli.client.error.malformed = the journal response couldn't be read.
 
+journal.cli.client.error.target.unavailable = couldn't reach the selected journal. check that it's running and that the socket or port belongs to it. to select a TCP port, set { $variable }.
+
 journal.cli.client.error.timeout = The journal didn't answer in time.
 
 journal.cli.client.error.unreachable = your journal couldn't be reached over { $http }.
