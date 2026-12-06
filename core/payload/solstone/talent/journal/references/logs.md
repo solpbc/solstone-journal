@@ -133,7 +133,7 @@ Each line is a JSON object with an `event` field indicating the event type:
 - `error` – error occurred during execution
 - `finish` – agent session completed, includes final result
 
-See [CORTEX.md](../../../docs/CORTEX.md) for agent architecture and spawning details.
+See `docs/CORTEX.md` in the `solstone-journal` source repository for agent architecture and spawning details.
 
 ## Service Health
 
@@ -145,4 +145,4 @@ The `health/` directory contains log files for long-running services.
 - `health/incomplete-answers/YYYYMMDD.jsonl` – one JSONL line per thinking call whose JSON answer the model never finished (it reached its output ceiling or stopped early), written on the owner's day: `timestamp`, `context` (the talent or step), `model`, `finish_reason`, `usage`, `answer_chars`, and the answer's first 1,500 characters as `answer_head` with its last 1,500 as `answer_tail` when it is longer than 3,000 (otherwise `answer_head` is the whole answer). Nothing is written for a finished answer. Log cleanup removes these after about a week whatever `retention.journal_logs.days` says (a shorter window wins; with cleanup turned off they stay), and backups and copies leave them out. Read one to see where a model looped or ran on
 - `health/pruning-runs/YYYYMMDD.jsonl` – per-segment raw-media offload audit records, one JSONL line per real archive-confirmed offload deletion with `kind: "raw_media_offload"`, day, stream, segment, files, bytes freed, and `processed_at`; offload dry-runs do not write pruning-run records
 
-These logs are useful for debugging service issues. See [DOCTOR.md](../../../docs/DOCTOR.md) for diagnostics and troubleshooting guidance.
+These logs are useful for debugging service issues. See `docs/DOCTOR.md` in the `solstone-journal` source repository for diagnostics and troubleshooting guidance.

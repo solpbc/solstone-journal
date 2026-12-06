@@ -32,7 +32,7 @@ This document describes the layout of a **journal** directory where all original
 
 ## App Storage
 
-The `solstone/apps/` directory provides storage space for Convey apps to persist configuration, data, and artifacts specific to this journal. Each app has its own directory at `solstone/apps/<app_name>/` where it can maintain app-specific state independent of the application codebase. That path is journal data. App metadata (icon, label, facets) lives in the convey-shell `APP_REGISTRY`, not in a codebase `app.json`. See [APPS.md](../../../docs/APPS.md).
+The `solstone/apps/` directory provides storage space for Convey apps to persist configuration, data, and artifacts specific to this journal. Each app has its own directory at `solstone/apps/<app_name>/` where it can maintain app-specific state independent of the application codebase. That path is journal data. App metadata (name, icon, label, and date navigation) lives in the convey-shell `APP_REGISTRY`, not in a codebase `app.json`. See `docs/APPS.md` in the `solstone-journal` source repository.
 
 ## Search Index
 

@@ -29,7 +29,7 @@ Optional extraction prompt content goes here...
 | `output` | No | `"markdown"` | Response format for extraction: `"json"` or `"markdown"` |
 | `max_output_tokens` | Yes | - | The category's own extraction ceiling: its largest output measured on the bundled model, times 1.5, rounded up to a multiple of 256 |
 
-Model selection is handled via the providers configuration in `journal.json`. Each category uses the context pattern `observe.describe.<category>` for routing. See [config.md](../talent/journal/references/config.md) for details on configuring providers per context.
+Model selection is handled via `providers.active` in `journal.json`. Each category uses the context pattern `observe.describe.<category>` as its request context. See [config.md](../core/payload/solstone/talent/journal/references/config.md) for details on configuring `providers.active`.
 
 Categories with prompt content after the frontmatter are "extractable" - they can receive detailed content extraction after initial categorization. The prompt is sent to the model for analysis and should instruct the model to:
 - Analyze the screenshot for this specific category

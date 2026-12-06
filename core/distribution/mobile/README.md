@@ -1,6 +1,6 @@
 # Mobile native builds
 
-Run from a private journal checkout with Python 3.12 or newer, Rust 1.97.1,
+Run from a journal checkout with Python 3.12 or newer, Rust 1.97.1,
 CMake 3.31 or newer, Make, Perl, Git and archive tools on PATH. Android requires
 Linux x86_64. iOS requires an Apple Silicon Mac with a selected Xcode iPhoneOS SDK.
 
