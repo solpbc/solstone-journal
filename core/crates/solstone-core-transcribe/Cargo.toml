@@ -58,7 +58,6 @@ solstone-core-brain = { workspace = true }
 solstone-core-spp-ratls = { workspace = true }
 solstone-core-time = { workspace = true }
 tempfile = "3.24.0"
-ureq = { workspace = true, features = ["multipart"] }
 solstone-core-format.workspace = true
 
 [target.'cfg(unix)'.dependencies]
