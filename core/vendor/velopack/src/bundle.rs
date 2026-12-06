@@ -3,10 +3,11 @@
 use std::io::Cursor;
 use std::{
     cell::RefCell,
-    fs::{self, File},
+    fs::{self, File, OpenOptions},
     io::{Read, Seek, Write},
     path::{Path, PathBuf},
     rc::Rc,
+    time::{SystemTime, UNIX_EPOCH},
 };
 
 use regex::Regex;
@@ -34,6 +35,42 @@ pub struct BundleZip<'a> {
     zip_range: Option<&'a [u8]>,
     file_path: Option<PathBuf>,
     manifest: Option<Manifest>,
+}
+
+/// Match the `Squirrel.exe` update helper strictly by path segment so names
+/// such as `EvilSquirrel.exe` never match.
+pub fn is_squirrel_helper_entry(name: &str) -> bool {
+    name == "Squirrel.exe" || name.ends_with("/Squirrel.exe") || name.ends_with("\\Squirrel.exe")
+}
+
+fn reject_symlink_or_reparse(path: &Path) -> Result<(), Error> {
+    match fs::symlink_metadata(path) {
+        Ok(meta) => {
+            let is_reparse = {
+                #[cfg(target_os = "windows")]
+                {
+                    use std::os::windows::fs::MetadataExt;
+                    (meta.file_attributes() & 0x0400) != 0
+                }
+                #[cfg(not(target_os = "windows"))]
+                {
+                    false
+                }
+            };
+            if meta.file_type().is_symlink() || is_reparse || !meta.file_type().is_file() {
+                return Err(Error::Io(std::io::Error::new(
+                    std::io::ErrorKind::PermissionDenied,
+                    format!(
+                        "refusing to replace symlink, reparse point, or non-regular file: {}",
+                        path.display()
+                    ),
+                )));
+            }
+            Ok(())
+        }
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(err) => Err(err.into()),
+    }
 }
 
 pub fn load_bundle_from_file<'a, P: AsRef<Path>>(file_name: P) -> Result<BundleZip<'a>, Error> {
@@ -158,6 +195,27 @@ impl BundleZip<'_> {
         None
     }
 
+    pub fn find_unique_zip_file<F>(&self, predicate: F) -> Result<usize, Error>
+    where
+        F: Fn(&str) -> bool,
+    {
+        let mut archive = self.zip.borrow_mut();
+        let mut matched: Option<usize> = None;
+        for i in 0..archive.len() {
+            let file = archive.by_index(i)?;
+            let name = file.name()?;
+            if predicate(&name) {
+                if matched.is_some() {
+                    return Err(Error::InvalidPackage(
+                        "(zip bundle predicate matched multiple entries)".to_owned(),
+                    ));
+                }
+                matched = Some(i);
+            }
+        }
+        matched.ok_or_else(|| Error::InvalidPackage("(zip bundle predicate not found)".to_owned()))
+    }
+
     pub fn extract_zip_idx_to_path<T: AsRef<Path>>(&self, index: usize, path: T) -> Result<(), Error> {
         self.extract_zip_idx_to_path_with_progress(index, path, |_| {})
     }
@@ -165,32 +223,78 @@ impl BundleZip<'_> {
     pub fn extract_zip_idx_to_path_with_progress<T: AsRef<Path>, P: Fn(i16)>(&self, index: usize, path: T, progress: P) -> Result<(), Error> {
         let path = path.as_ref();
         debug!("Extracting zip file to path: {:?}", path);
-        let p = PathBuf::from(path);
-        let parent = p.parent().unwrap();
+        let parent = path.parent().ok_or_else(|| {
+            Error::Io(std::io::Error::new(
+                std::io::ErrorKind::InvalidInput,
+                "destination path has no parent directory",
+            ))
+        })?;
 
         if !parent.exists() {
             debug!("Creating parent directory: {:?}", parent);
             misc::retry_io(|| fs::create_dir_all(parent))?;
         }
 
-        let mut archive = self.zip.borrow_mut();
-        let mut file = archive.by_index(index)?;
-        let total_size = file.size();
-        let mut outfile = misc::retry_io(|| File::create(path))?;
-        let mut buffer = [0; 64000]; // Use a 64KB buffer; good balance for large/small files.
-        let mut bytes_written: u64 = 0;
+        reject_symlink_or_reparse(path)?;
 
-        debug!("Writing file to disk with 64k buffer: {:?}", path);
-        loop {
-            let len = file.read(&mut buffer)?;
-            if len == 0 {
-                break; // End of file
+        let base_name = path
+            .file_name()
+            .and_then(|n| n.to_str())
+            .unwrap_or("extract");
+        let pid = std::process::id();
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .map(|d| d.as_nanos())
+            .unwrap_or(0);
+        let mut attempt: u32 = 0;
+        let (mut outfile, tmp_path) = loop {
+            let candidate = parent.join(format!(".{base_name}.tmp.{pid}.{nanos}.{attempt}"));
+            match OpenOptions::new().write(true).create_new(true).open(&candidate) {
+                Ok(f) => break (f, candidate),
+                Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists && attempt < 32 => {
+                    attempt += 1;
+                }
+                Err(err) => return Err(err.into()),
             }
-            outfile.write_all(&buffer[..len])?;
-            bytes_written += len as u64;
-            if total_size > 0 {
-                progress(((bytes_written as f64 / total_size as f64) * 100.0) as i16);
+        };
+
+        let write_result: Result<(), Error> = (|| {
+            let mut archive = self.zip.borrow_mut();
+            let mut file = archive.by_index(index)?;
+            let total_size = file.size();
+            let mut buffer = [0; 64000]; // Use a 64KB buffer; good balance for large/small files.
+            let mut bytes_written: u64 = 0;
+
+            debug!("Writing file to temporary sibling with 64k buffer: {:?}", tmp_path);
+            loop {
+                let len = file.read(&mut buffer)?;
+                if len == 0 {
+                    break; // End of file
+                }
+                outfile.write_all(&buffer[..len])?;
+                bytes_written += len as u64;
+                if total_size > 0 {
+                    progress(((bytes_written as f64 / total_size as f64) * 100.0) as i16);
+                }
             }
+            outfile.sync_all()?;
+            Ok(())
+        })();
+        drop(outfile);
+
+        if let Err(err) = write_result {
+            let _ = fs::remove_file(&tmp_path);
+            return Err(err);
+        }
+
+        if let Err(err) = reject_symlink_or_reparse(path) {
+            let _ = fs::remove_file(&tmp_path);
+            return Err(err);
+        }
+
+        if let Err(err) = misc::retry_io(|| fs::rename(&tmp_path, path)) {
+            let _ = fs::remove_file(&tmp_path);
+            return Err(err.into());
         }
 
         Ok(())
@@ -212,11 +316,7 @@ impl BundleZip<'_> {
     where
         F: Fn(&str) -> bool,
     {
-        let idx = self.find_zip_file(predicate);
-        if idx.is_none() {
-            return Err(Error::InvalidPackage("(zip bundle predicate not found)".to_owned()));
-        }
-        let idx = idx.unwrap();
+        let idx = self.find_unique_zip_file(predicate)?;
         self.extract_zip_idx_to_path_with_progress(idx, path, progress)?;
         Ok(idx)
     }
@@ -328,7 +428,7 @@ impl BundleZip<'_> {
         let re = Regex::new(r"lib[\\\/][^\\\/]*[\\\/]").unwrap();
         let stub_regex = Regex::new("_ExecutionStub.exe$").unwrap();
         let symlink_regex = Regex::new(".__symlink$").unwrap();
-        let updater_idx = self.find_zip_file(|name| name.ends_with("Squirrel.exe"));
+        let updater_idx = self.find_zip_file(is_squirrel_helper_entry);
 
         // for legacy support, we still extract the nuspec file to the current dir.
         // in newer versions, the nuspec is in the current dir in the package itself.
@@ -761,5 +861,78 @@ mod package_open_tests {
         let mut zip = opened.zip.unwrap();
         assert_eq!(zip.len(), 2);
         assert_eq!(nuspec(&mut zip), "<package/>");
+    }
+
+    #[test]
+    fn squirrel_helper_extraction_requires_unique_segment_match_and_is_atomic() {
+        assert!(is_squirrel_helper_entry("Squirrel.exe"));
+        assert!(is_squirrel_helper_entry("lib/net45/Squirrel.exe"));
+        assert!(is_squirrel_helper_entry("lib\\net45\\Squirrel.exe"));
+        assert!(!is_squirrel_helper_entry("EvilSquirrel.exe"));
+        assert!(!is_squirrel_helper_entry("lib/net45/EvilSquirrel.exe"));
+        assert!(!is_squirrel_helper_entry("lib/net45/Squirrel.exe.bak"));
+
+        let make_zip = |entries: &[(&str, &[u8])]| -> Vec<u8> {
+            let mut zip = zip::ZipWriter::new(Cursor::new(Vec::new()));
+            let opts = SimpleFileOptions::default();
+            for (name, data) in entries {
+                zip.start_file(*name, opts).unwrap();
+                zip.write_all(data).unwrap();
+            }
+            zip.finish().unwrap().into_inner()
+        };
+
+        let root = std::env::temp_dir().join(format!(
+            "velopack-helper-test-{}-{}",
+            std::process::id(),
+            SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|d| d.as_nanos())
+                .unwrap_or(0)
+        ));
+        fs::create_dir_all(&root).unwrap();
+        let target = root.join("Update.exe");
+        fs::write(&target, b"original-helper").unwrap();
+
+        // 0 matches (only EvilSquirrel.exe) refuses without truncating target.
+        let zero = make_zip(&[("lib/net45/EvilSquirrel.exe", b"evil")]);
+        let b_zero = load_bundle_from_memory(&zero).unwrap();
+        assert!(b_zero.extract_zip_predicate_to_path(is_squirrel_helper_entry, &target).is_err());
+        assert_eq!(fs::read(&target).unwrap(), b"original-helper");
+
+        // 2 matches refuses without truncating target.
+        let two = make_zip(&[
+            ("Squirrel.exe", b"first"),
+            ("lib/net45/Squirrel.exe", b"second"),
+        ]);
+        let b_two = load_bundle_from_memory(&two).unwrap();
+        assert!(b_two.extract_zip_predicate_to_path(is_squirrel_helper_entry, &target).is_err());
+        assert_eq!(fs::read(&target).unwrap(), b"original-helper");
+
+        // Symlink target refuses without overwriting symlink destination.
+        #[cfg(unix)]
+        {
+            let victim = root.join("victim.exe");
+            let link = root.join("LinkUpdate.exe");
+            fs::write(&victim, b"do-not-touch").unwrap();
+            std::os::unix::fs::symlink(&victim, &link).unwrap();
+            let one = make_zip(&[("lib/net45/Squirrel.exe", b"new-helper")]);
+            let b_one = load_bundle_from_memory(&one).unwrap();
+            assert!(b_one.extract_zip_predicate_to_path(is_squirrel_helper_entry, &link).is_err());
+            assert_eq!(fs::read(&victim).unwrap(), b"do-not-touch");
+        }
+
+        // Exact 1 match atomically replaces target.
+        let one = make_zip(&[
+            ("lib/net45/EvilSquirrel.exe", b"ignored"),
+            ("lib/net45/Squirrel.exe", b"new-helper"),
+        ]);
+        let b_one = load_bundle_from_memory(&one).unwrap();
+        b_one
+            .extract_zip_predicate_to_path(is_squirrel_helper_entry, &target)
+            .unwrap();
+        assert_eq!(fs::read(&target).unwrap(), b"new-helper");
+
+        let _ = fs::remove_dir_all(&root);
     }
 }

@@ -5,15 +5,15 @@
 //!
 //! Pure FIPS 204 ML-DSA-65 (`alg = -49`), empty external AAD, empty ML-DSA
 //! context, raw 1,952-byte public keys (no SPKI), `kid = SHA-256(public_key)`.
-//! Signing helpers are compiled under `#[cfg(test)]` only.
+//! Signing helpers are compiled only in test or debug `full-tests` builds.
 
-use std::fs::{self, File};
-use std::io::Read;
+use std::fs::{self, File, OpenOptions};
+use std::io::{Read, Seek};
 use std::path::Path;
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use aws_lc_rs::digest;
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 use aws_lc_rs::signature::{KeyPair, ML_DSA_65_SIGNING, PqdsaKeyPair};
 use aws_lc_rs::signature::{ML_DSA_65, UnparsedPublicKey};
 
@@ -24,7 +24,7 @@ pub const COSE_SIGN1_TAG: u64 = 18;
 pub const ALG_ML_DSA_65_NINT: u64 = 48;
 pub const PUBLIC_KEY_LEN: usize = 1952;
 pub const SIGNATURE_LEN: usize = 3309;
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 pub const SEED_LEN: usize = 32;
 
 pub const TYP_OFFER: &str = "application/vnd.solpbc.update-offer.v1+cbor";
@@ -34,6 +34,10 @@ pub const TYP_TRANSITION: &str = "application/vnd.solpbc.update-root-transition.
 pub const TYP_PROOF: &str = "application/vnd.solpbc.update-ceremony-proof.v1+text";
 
 pub const PRODUCT_LINUX_TREE: &str = "solstone-linux-tree";
+pub const PRODUCT_WINDOWS_JOURNAL_X86_64: &str = "solstone-journal-windows-x86_64";
+pub const PRODUCT_WINDOWS_JOURNAL_AARCH64: &str = "solstone-journal-windows-aarch64";
+pub const LANE_RELEASE: &str = "release";
+pub const KIND_FULL_PACKAGE: &str = "full-package";
 pub const TRUST_BUNDLE_PATH: &str = "/solstone/update-auth/v1/trust.cbor";
 pub const ADVISORY_IMMUTABLE_PREFIX: &str = "security/advisories/";
 
@@ -92,8 +96,13 @@ pub fn refuse<T>(code: &'static str, detail: impl Into<String>) -> Result<T, Ref
 pub type R<T> = Result<T, Refusal>;
 
 #[must_use]
+pub fn offer_origin_path_for(product: &str, lane: &str) -> String {
+    format!("/solstone/update-auth/v1/{product}/{lane}/offer.cose")
+}
+
+#[must_use]
 pub fn offer_origin_path(lane: &str) -> String {
-    format!("/solstone/update-auth/v1/{PRODUCT_LINUX_TREE}/{lane}/offer.cose")
+    offer_origin_path_for(PRODUCT_LINUX_TREE, lane)
 }
 
 #[must_use]
@@ -147,7 +156,19 @@ pub fn compiled_production_root() -> R<Root> {
 /// `update-test-origin`.
 pub fn active_root_pin() -> R<Root> {
     #[cfg(feature = "update-test-origin")]
-    if let Ok(raw) = std::env::var("SOLSTONE_UPDATE_TEST_PQ_ROOT_PUB") {
+    {
+        let raw = std::env::var("SOLSTONE_UPDATE_TEST_PQ_ROOT_PUB").ok();
+        active_root_pin_from(raw.as_deref())
+    }
+    #[cfg(not(feature = "update-test-origin"))]
+    {
+        active_root_pin_from(None)
+    }
+}
+
+fn active_root_pin_from(override_val: Option<&str>) -> R<Root> {
+    #[cfg(feature = "update-test-origin")]
+    if let Some(raw) = override_val {
         let trimmed = raw.trim();
         if !trimmed.is_empty() {
             let bytes = if trimmed.len() == PUBLIC_KEY_LEN * 2 {
@@ -164,6 +185,8 @@ pub fn active_root_pin() -> R<Root> {
             return Root::new(1, bytes);
         }
     }
+    #[cfg(not(feature = "update-test-origin"))]
+    let _ = override_val;
     compiled_production_root()
 }
 
@@ -172,11 +195,26 @@ pub fn active_root_pin() -> R<Root> {
 #[must_use]
 pub fn current_now_unix() -> u64 {
     #[cfg(feature = "update-test-origin")]
-    if let Ok(raw) = std::env::var("SOLSTONE_UPDATE_TEST_NOW_UNIX")
+    {
+        let raw = std::env::var("SOLSTONE_UPDATE_TEST_NOW_UNIX").ok();
+        current_now_unix_from(raw.as_deref())
+    }
+    #[cfg(not(feature = "update-test-origin"))]
+    {
+        current_now_unix_from(None)
+    }
+}
+
+#[must_use]
+fn current_now_unix_from(override_val: Option<&str>) -> u64 {
+    #[cfg(feature = "update-test-origin")]
+    if let Some(raw) = override_val
         && let Ok(ts) = raw.trim().parse::<u64>()
     {
         return ts;
     }
+    #[cfg(not(feature = "update-test-origin"))]
+    let _ = override_val;
     SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs())
@@ -198,38 +236,68 @@ pub const fn compiled_linux_arch() -> Option<&'static str> {
     }
 }
 
-/// Stream SHA-256 and exact byte length of a regular, non-symlink file.
-pub fn stream_regular_file_sha256(path: &Path, max_bytes: Option<u64>) -> R<(u64, [u8; 32])> {
-    let sym = fs::symlink_metadata(path).map_err(|_| Refusal {
-        code: "target-unreadable",
-        detail: format!("cannot inspect {}", path.display()),
-    })?;
-    if sym.file_type().is_symlink() || !sym.file_type().is_file() {
-        return refuse(
-            "target-not-regular",
-            format!("{} is not a regular non-symlink file", path.display()),
-        );
+#[cfg(windows)]
+pub(crate) const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+#[cfg(windows)]
+pub(crate) const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
+#[cfg(windows)]
+pub(crate) const FILE_SHARE_READ_DELETE: u32 = 1 | 4;
+
+pub(crate) fn metadata_is_symlink_or_reparse(meta: &fs::Metadata) -> bool {
+    if meta.file_type().is_symlink() {
+        return true;
     }
-    if let Some(limit) = max_bytes
-        && sym.len() > limit
+    #[cfg(windows)]
     {
+        use std::os::windows::fs::MetadataExt;
+        if (meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT) != 0 {
+            return true;
+        }
+    }
+    false
+}
+
+/// Open an existing regular file without following symlinks or Windows reparse points.
+///
+/// On Windows, opens with `FILE_FLAG_OPEN_REPARSE_POINT` and
+/// `FILE_SHARE_READ | FILE_SHARE_DELETE`, rejecting `FILE_ATTRIBUTE_REPARSE_POINT`
+/// on both `symlink_metadata` and the opened handle's metadata.
+pub fn open_regular_no_follow(
+    path: &Path,
+    unreadable_code: &'static str,
+    not_regular_code: &'static str,
+    what: &str,
+) -> R<(File, fs::Metadata)> {
+    let sym = fs::symlink_metadata(path).map_err(|_| Refusal {
+        code: unreadable_code,
+        detail: format!("cannot inspect {what}: {}", path.display()),
+    })?;
+    if metadata_is_symlink_or_reparse(&sym) || !sym.file_type().is_file() {
         return refuse(
-            "target-mismatch",
-            format!("{} exceeds authorized byte length", path.display()),
+            not_regular_code,
+            format!("{what} is not a regular non-symlink file"),
         );
     }
-    let mut file = File::open(path).map_err(|_| Refusal {
-        code: "target-unreadable",
-        detail: format!("cannot open {}", path.display()),
+    let mut opts = OpenOptions::new();
+    opts.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        opts.custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
+            .share_mode(FILE_SHARE_READ_DELETE);
+    }
+    let file = opts.open(path).map_err(|_| Refusal {
+        code: unreadable_code,
+        detail: format!("cannot open {what}: {}", path.display()),
     })?;
     let opened = file.metadata().map_err(|_| Refusal {
-        code: "target-unreadable",
-        detail: format!("cannot stat opened {}", path.display()),
+        code: unreadable_code,
+        detail: format!("cannot stat opened {what}: {}", path.display()),
     })?;
-    if !opened.is_file() {
+    if metadata_is_symlink_or_reparse(&opened) || !opened.file_type().is_file() {
         return refuse(
-            "target-not-regular",
-            format!("{} changed to a non-regular file", path.display()),
+            not_regular_code,
+            format!("{what} changed to a non-regular or reparse file"),
         );
     }
     #[cfg(unix)]
@@ -237,18 +305,28 @@ pub fn stream_regular_file_sha256(path: &Path, max_bytes: Option<u64>) -> R<(u64
         use std::os::unix::fs::MetadataExt;
         if sym.dev() != opened.dev() || sym.ino() != opened.ino() {
             return refuse(
-                "target-not-regular",
-                format!("{} changed identity while opening", path.display()),
+                not_regular_code,
+                format!("{what} changed identity while opening"),
             );
         }
     }
+    Ok((file, opened))
+}
+
+/// Stream SHA-256 and exact byte length from a reader, aborting on the first
+/// chunk that crosses `max_bytes`.
+pub fn stream_reader_sha256<Rdr: Read>(
+    reader: &mut Rdr,
+    max_bytes: Option<u64>,
+    what: &str,
+) -> R<(u64, [u8; 32])> {
     let mut ctx = digest::Context::new(&digest::SHA256);
     let mut buf = [0u8; 64 * 1024];
     let mut total: u64 = 0;
     loop {
-        let n = file.read(&mut buf).map_err(|_| Refusal {
+        let n = reader.read(&mut buf).map_err(|_| Refusal {
             code: "target-unreadable",
-            detail: format!("read error on {}", path.display()),
+            detail: format!("read error on {what}"),
         })?;
         if n == 0 {
             break;
@@ -259,7 +337,7 @@ pub fn stream_regular_file_sha256(path: &Path, max_bytes: Option<u64>) -> R<(u64
         {
             return refuse(
                 "target-mismatch",
-                format!("{} exceeds authorized byte length", path.display()),
+                format!("{what} exceeds authorized byte length"),
             );
         }
         ctx.update(&buf[..n]);
@@ -272,44 +350,51 @@ pub fn stream_regular_file_sha256(path: &Path, max_bytes: Option<u64>) -> R<(u64
     Ok((total, digest_bytes))
 }
 
+/// Rewind and stream SHA-256 and exact byte length from an already-open file handle.
+pub fn stream_open_file_sha256(file: &mut File, max_bytes: Option<u64>) -> R<(u64, [u8; 32])> {
+    let opened = file.metadata().map_err(|_| Refusal {
+        code: "target-unreadable",
+        detail: "cannot stat opened file".to_owned(),
+    })?;
+    if metadata_is_symlink_or_reparse(&opened) || !opened.file_type().is_file() {
+        return refuse("target-not-regular", "opened handle is not a regular file");
+    }
+    if let Some(limit) = max_bytes
+        && opened.len() > limit
+    {
+        return refuse("target-mismatch", "file exceeds authorized byte length");
+    }
+    file.rewind().map_err(|_| Refusal {
+        code: "target-unreadable",
+        detail: "cannot rewind opened file".to_owned(),
+    })?;
+    stream_reader_sha256(file, max_bytes, "opened file")
+}
+
+/// Stream SHA-256 and exact byte length of a regular, non-symlink file.
+pub fn stream_regular_file_sha256(path: &Path, max_bytes: Option<u64>) -> R<(u64, [u8; 32])> {
+    let what = path.display().to_string();
+    let (mut file, opened) =
+        open_regular_no_follow(path, "target-unreadable", "target-not-regular", &what)?;
+    if let Some(limit) = max_bytes
+        && opened.len() > limit
+    {
+        return refuse(
+            "target-mismatch",
+            format!("{what} exceeds authorized byte length"),
+        );
+    }
+    stream_reader_sha256(&mut file, max_bytes, &what)
+}
+
 /// Read a bounded regular non-symlink file into memory.
 pub fn read_bounded_regular_file(path: &Path, max_bytes: usize, what: &str) -> R<Vec<u8>> {
-    let sym = fs::symlink_metadata(path).map_err(|_| Refusal {
-        code: "file-unreadable",
-        detail: format!("cannot inspect {what}: {}", path.display()),
-    })?;
-    if sym.file_type().is_symlink() || !sym.file_type().is_file() {
-        return refuse(
-            "file-not-regular",
-            format!("{what} is not a regular non-symlink file"),
-        );
-    }
-    if sym.len() > max_bytes as u64 {
+    let (file, opened) = open_regular_no_follow(path, "file-unreadable", "file-not-regular", what)?;
+    if opened.len() > max_bytes as u64 {
         return refuse(
             "too-large",
-            format!("{what} is {} bytes, limit {max_bytes}", sym.len()),
+            format!("{what} is {} bytes, limit {max_bytes}", opened.len()),
         );
-    }
-    let file = File::open(path).map_err(|_| Refusal {
-        code: "file-unreadable",
-        detail: format!("cannot open {what}: {}", path.display()),
-    })?;
-    let opened = file.metadata().map_err(|_| Refusal {
-        code: "file-unreadable",
-        detail: format!("cannot stat opened {what}"),
-    })?;
-    if !opened.is_file() {
-        return refuse("file-not-regular", format!("{what} is not a regular file"));
-    }
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::MetadataExt;
-        if sym.dev() != opened.dev() || sym.ino() != opened.ino() {
-            return refuse(
-                "file-not-regular",
-                format!("{what} changed identity while opening"),
-            );
-        }
     }
     let mut out = Vec::with_capacity(opened.len().min(max_bytes as u64) as usize);
     file.take(max_bytes as u64 + 1)
@@ -329,14 +414,14 @@ pub fn read_bounded_regular_file(path: &Path, max_bytes: usize, what: &str) -> R
 
 // ---------------------------------------------------------------- keys (test-only signing)
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 pub struct SigningKey {
     pair: PqdsaKeyPair,
     pub public_key: Vec<u8>,
     pub kid: Kid,
 }
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 impl SigningKey {
     pub fn from_seed(seed: &[u8]) -> R<SigningKey> {
         if seed.len() != SEED_LEN {
@@ -402,7 +487,7 @@ pub struct Sign1 {
     pub signature: Vec<u8>,
 }
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 fn protected_header(kid: &Kid, typ: &str) -> Vec<u8> {
     encode(&Value::Map(vec![
         (Value::Uint(1), Value::Nint(ALG_ML_DSA_65_NINT)),
@@ -421,7 +506,7 @@ pub fn sig_structure(protected: &[u8], payload: &[u8]) -> Vec<u8> {
     ]))
 }
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 fn sign1_value(key: &SigningKey, typ: &str, payload: &[u8]) -> R<Value> {
     let protected = protected_header(&key.kid, typ);
     let signature = key.sign_raw(&sig_structure(&protected, payload))?;
@@ -436,7 +521,7 @@ fn sign1_value(key: &SigningKey, typ: &str, payload: &[u8]) -> R<Value> {
     ))
 }
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 pub fn sign1(key: &SigningKey, typ: &str, payload: &[u8]) -> R<Vec<u8>> {
     Ok(encode(&sign1_value(key, typ, payload)?))
 }
@@ -663,7 +748,7 @@ fn strictly_sorted<T: Ord>(items: &[T], what: &str) -> R<()> {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 fn texts_value(items: &[String]) -> Value {
     Value::Array(items.iter().map(|s| Value::text(s)).collect())
 }
@@ -697,7 +782,7 @@ pub struct Policy {
 }
 
 impl Policy {
-    #[cfg(test)]
+    #[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
     pub fn to_payload(&self) -> Vec<u8> {
         let signers = self
             .signers
@@ -891,7 +976,7 @@ pub struct Transition {
 }
 
 impl Transition {
-    #[cfg(test)]
+    #[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
     pub fn to_payload(&self) -> Vec<u8> {
         encode(&Value::map(vec![
             ("v", Value::Uint(1)),
@@ -946,7 +1031,7 @@ impl Transition {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 pub fn sign_transition(old: &SigningKey, new: &SigningKey, t: &Transition) -> R<Vec<u8>> {
     if t.from_kid != old.kid || t.to_kid != new.kid || t.to_public_key != new.public_key {
         return refuse(
@@ -1046,7 +1131,9 @@ pub fn apply_transitions(start: &Root, transitions: &[Vec<u8>]) -> R<Root> {
     Ok(root)
 }
 
-pub fn verify_policy(bytes: &[u8], root: &Root, now: u64) -> R<Policy> {
+/// Authenticate a policy's signature, structure, and root binding without
+/// checking `issued` or `expires`.
+pub fn authenticate_policy(bytes: &[u8], root: &Root) -> R<Policy> {
     let s = parse_sign1(bytes, MAX_POLICY_BYTES, TYP_POLICY)?;
     if s.kid != root.kid {
         return refuse("policy-root", "policy is not signed by the trusted root");
@@ -1059,6 +1146,11 @@ pub fn verify_policy(bytes: &[u8], root: &Root, now: u64) -> R<Policy> {
             "policy names a different root or root generation",
         );
     }
+    Ok(p)
+}
+
+pub fn verify_policy(bytes: &[u8], root: &Root, now: u64) -> R<Policy> {
+    let p = authenticate_policy(bytes, root)?;
     if p.issued > now.saturating_add(CLOCK_SKEW) {
         return refuse("policy-future", "policy issued in the future");
     }
@@ -1135,7 +1227,7 @@ pub struct Offer {
     pub advisories: Vec<AdvisoryRef>,
 }
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 pub fn targets_value(targets: &[Target]) -> Value {
     Value::Array(
         targets
@@ -1154,7 +1246,7 @@ pub fn targets_value(targets: &[Target]) -> Value {
 }
 
 impl Offer {
-    #[cfg(test)]
+    #[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
     pub fn to_payload(&self) -> Vec<u8> {
         let [a, b, c] = self.release.version;
         encode(&Value::map(vec![
@@ -1326,7 +1418,7 @@ impl Offer {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
 pub fn sign_offer(leaf: &SigningKey, offer: &Offer) -> R<Vec<u8>> {
     sign1(leaf, TYP_OFFER, &offer.to_payload())
 }
@@ -1496,7 +1588,7 @@ pub struct Bundle {
 }
 
 impl Bundle {
-    #[cfg(test)]
+    #[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
     pub fn encode(&self) -> Vec<u8> {
         encode(&Value::map(vec![
             ("v", Value::Uint(1)),
@@ -1536,6 +1628,19 @@ impl Bundle {
     }
 }
 
+/// Authenticate a trust bundle (root pin -> sequential transitions -> policy
+/// signature/structure) without checking policy `issued` or `expires`,
+/// returning the raw authenticated policy COSE bytes.
+pub fn authenticate_bundle_with_policy_bytes(
+    bytes: &[u8],
+    pinned: &Root,
+) -> R<(Root, Policy, Vec<u8>)> {
+    let b = Bundle::parse(bytes)?;
+    let root = apply_transitions(pinned, &b.transitions)?;
+    let policy = authenticate_policy(&b.policy, &root)?;
+    Ok((root, policy, b.policy))
+}
+
 /// Root pin -> sequential transitions -> current policy, also returning the raw
 /// authenticated policy COSE bytes for exact-byte equality checks.
 pub fn verify_bundle_with_policy_bytes(
@@ -1543,10 +1648,14 @@ pub fn verify_bundle_with_policy_bytes(
     pinned: &Root,
     now: u64,
 ) -> R<(Root, Policy, Vec<u8>)> {
-    let b = Bundle::parse(bytes)?;
-    let root = apply_transitions(pinned, &b.transitions)?;
-    let policy = verify_policy(&b.policy, &root, now)?;
-    Ok((root, policy, b.policy))
+    let (root, policy, policy_bytes) = authenticate_bundle_with_policy_bytes(bytes, pinned)?;
+    if policy.issued > now.saturating_add(CLOCK_SKEW) {
+        return refuse("policy-future", "policy issued in the future");
+    }
+    if now >= policy.expires {
+        return refuse("policy-expired", "policy has expired");
+    }
+    Ok((root, policy, policy_bytes))
 }
 
 #[cfg(test)]
@@ -1640,9 +1749,7 @@ mod tests {
         assert_eq!(hex(&root.kid), PRODUCTION_ROOT_KID_HEX);
     }
 
-    #[test]
-    fn public_conformance_fixture_matches_every_case() {
-        let root_dir = fixture_dir();
+    fn replay_conformance_fixture(root_dir: &Path) -> (usize, usize) {
         let raw = fs::read(root_dir.join("vectors.json")).expect("read vectors.json");
         let doc: serde_json::Value = serde_json::from_slice(&raw).expect("parse vectors.json");
 
@@ -1651,7 +1758,8 @@ mod tests {
         for case in cases {
             let name = case["name"].as_str().expect("case name");
             let root_pub = fs::read(root_dir.join(case["root_pub"].as_str().unwrap())).unwrap();
-            let root = Root::new(1, root_pub).unwrap();
+            let root_gen = case["root_generation"].as_u64().unwrap_or(1);
+            let root = Root::new(root_gen, root_pub).unwrap();
             let bundle = fs::read(root_dir.join(case["bundle"].as_str().unwrap())).unwrap();
             let now = case["now"].as_u64().unwrap();
             let expect = case["expect"].as_str().unwrap();
@@ -1717,6 +1825,23 @@ mod tests {
                 assert!(res.is_err(), "byte case {name} expected refuse");
             }
         }
+
+        (cases.len(), byte_cases.len())
+    }
+
+    #[test]
+    fn public_conformance_fixture_matches_every_case() {
+        let (cases, byte_cases) = replay_conformance_fixture(&fixture_dir());
+        assert!(cases > 0 && byte_cases > 0);
+    }
+
+    #[test]
+    fn windows_conformance_fixture_matches_every_case() {
+        let windows_dir =
+            PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/update-auth/windows");
+        let (cases, byte_cases) = replay_conformance_fixture(&windows_dir);
+        assert_eq!(cases, 20);
+        assert_eq!(byte_cases, 9);
     }
 
     #[test]
@@ -2052,7 +2177,12 @@ mod tests {
     #[cfg(not(feature = "update-test-origin"))]
     #[test]
     fn default_build_ignores_test_override_env_vars() {
-        // Without update-test-origin, active_root_pin and update_origin stay pinned.
+        // Without update-test-origin, active_root_pin, current_now_unix, and
+        // update_origin stay pinned even when override values are supplied.
+        let fake_root = SigningKey::from_label("ignored-override-root");
+        let fake_hex = hex(&fake_root.public_key);
+        let root_from_override = active_root_pin_from(Some(&fake_hex)).unwrap();
+        assert_eq!(hex(&root_from_override.kid), PRODUCTION_ROOT_KID_HEX);
         let root = active_root_pin().unwrap();
         assert_eq!(hex(&root.kid), PRODUCTION_ROOT_KID_HEX);
         assert_eq!(
@@ -2062,6 +2192,52 @@ mod tests {
                 crate::fetch::NATIVE_HOST
             )
         );
+        assert!(current_now_unix_from(Some("12345")) > 1_700_000_000);
         assert!(current_now_unix() > 1_700_000_000);
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod full_tests {
+    #[cfg(not(feature = "update-test-origin"))]
+    use super::{
+        PRODUCTION_ROOT_KID_HEX, PUBLIC_KEY_LEN, SigningKey, active_root_pin, current_now_unix, hex,
+    };
+
+    #[cfg(not(feature = "update-test-origin"))]
+    #[test]
+    fn default_build_subprocess_ignores_process_override_env_vars() {
+        const CHILD_GUARD: &str = "SOLSTONE_UPDATE_ENV_IGNORE_CHILD";
+        if std::env::var_os(CHILD_GUARD).is_some() {
+            assert_eq!(
+                std::env::var("SOLSTONE_UPDATE_TEST_NOW_UNIX").as_deref(),
+                Ok("12345")
+            );
+            assert_eq!(
+                std::env::var("SOLSTONE_UPDATE_TEST_PQ_ROOT_PUB")
+                    .map(|v| v.len())
+                    .unwrap_or(0),
+                PUBLIC_KEY_LEN * 2
+            );
+            let root = active_root_pin().unwrap();
+            assert_eq!(hex(&root.kid), PRODUCTION_ROOT_KID_HEX);
+            assert!(current_now_unix() > 1_700_000_000);
+            return;
+        }
+        let fake_root = SigningKey::from_label("ignored-subprocess-root");
+        let exe = std::env::current_exe().expect("current test binary");
+        let status = std::process::Command::new(exe)
+            .arg("--exact")
+            .arg("auth::profile::full_tests::default_build_subprocess_ignores_process_override_env_vars")
+            .arg("--nocapture")
+            .env(CHILD_GUARD, "1")
+            .env(
+                "SOLSTONE_UPDATE_TEST_PQ_ROOT_PUB",
+                hex(&fake_root.public_key),
+            )
+            .env("SOLSTONE_UPDATE_TEST_NOW_UNIX", "12345")
+            .status()
+            .expect("spawn child test");
+        assert!(status.success(), "child assertion failed: {status}");
     }
 }

@@ -29,7 +29,7 @@ impl Value {
     }
 
     /// A map with text keys; entries are sorted bytewise on encode.
-    #[cfg(test)]
+    #[cfg(any(test, all(feature = "full-tests", debug_assertions)))]
     pub fn map(entries: Vec<(&str, Value)>) -> Value {
         Value::Map(
             entries

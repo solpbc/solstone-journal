@@ -15,6 +15,25 @@ use super::{FirstPartyFeed, asset_name_is_plain, request_without_redirects};
 
 const MAX_SIDECAR_BYTES: u64 = 4096;
 const MAX_NUSPEC_BYTES: u64 = 65536;
+const MAX_HELPER_BYTES: u64 = 128 * 1024 * 1024;
+#[cfg(windows)]
+const FILE_FLAG_OPEN_REPARSE_POINT: u32 = 0x0020_0000;
+#[cfg(windows)]
+const FILE_ATTRIBUTE_REPARSE_POINT: u32 = 0x0400;
+
+pub fn is_symlink_or_reparse(meta: &std::fs::Metadata) -> bool {
+    if meta.file_type().is_symlink() {
+        return true;
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        if (meta.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT) != 0 {
+            return true;
+        }
+    }
+    false
+}
 
 #[cfg(windows)]
 pub type FileIdentity = solstone_core_journal_io::WindowsFileIdentity;
@@ -40,10 +59,22 @@ pub fn file_handle_identity(file: &std::fs::File) -> Result<FileIdentity, velopa
 pub fn path_file_identity(path: &Path) -> Result<FileIdentity, velopack::Error> {
     use std::os::windows::fs::OpenOptionsExt;
     use windows_sys::Win32::Storage::FileSystem::FILE_SHARE_READ;
+    let symlink_meta = std::fs::symlink_metadata(path).map_err(|e| {
+        velopack::Error::Other(format!(
+            "could not query symlink metadata for {}: {e}",
+            path.display()
+        ))
+    })?;
+    if is_symlink_or_reparse(&symlink_meta) || !symlink_meta.file_type().is_file() {
+        return Err(velopack::Error::Other(format!(
+            "{} is a symlink, reparse point, or non-regular file",
+            path.display()
+        )));
+    }
     let file = std::fs::OpenOptions::new()
         .read(true)
         .share_mode(FILE_SHARE_READ)
-        .custom_flags(0x0020_0000) // FILE_FLAG_OPEN_REPARSE_POINT
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
         .open(path)
         .map_err(|e| {
             velopack::Error::Other(format!(
@@ -51,6 +82,18 @@ pub fn path_file_identity(path: &Path) -> Result<FileIdentity, velopack::Error> 
                 path.display()
             ))
         })?;
+    let opened_meta = file.metadata().map_err(|e| {
+        velopack::Error::Other(format!(
+            "could not inspect opened path {}: {e}",
+            path.display()
+        ))
+    })?;
+    if is_symlink_or_reparse(&opened_meta) || !opened_meta.file_type().is_file() {
+        return Err(velopack::Error::Other(format!(
+            "{} is a symlink, reparse point, or non-regular file",
+            path.display()
+        )));
+    }
     file_handle_identity(&file)
 }
 
@@ -83,21 +126,22 @@ pub fn open_regular_file(path: &Path) -> Result<std::fs::File, velopack::Error> 
             path.display()
         ))
     })?;
-    if symlink_meta.file_type().is_symlink() || !symlink_meta.file_type().is_file() {
+    if is_symlink_or_reparse(&symlink_meta) || !symlink_meta.file_type().is_file() {
         return Err(velopack::Error::Other(format!(
-            "{} is a symlink or non-regular file",
+            "{} is a symlink, reparse point, or non-regular file",
             path.display()
         )));
     }
     let file = std::fs::OpenOptions::new()
         .read(true)
         .share_mode(FILE_SHARE_READ)
-        .custom_flags(0x0020_0000) // FILE_FLAG_OPEN_REPARSE_POINT
+        .custom_flags(FILE_FLAG_OPEN_REPARSE_POINT)
         .open(path)
         .map_err(|e| velopack::Error::Other(format!("could not open {}: {e}", path.display())))?;
-    if !file.metadata()?.file_type().is_file() {
+    let opened_meta = file.metadata()?;
+    if is_symlink_or_reparse(&opened_meta) || !opened_meta.file_type().is_file() {
         return Err(velopack::Error::Other(
-            "opened package is not a regular file".into(),
+            "opened file is a symlink, reparse point, or non-regular file".into(),
         ));
     }
     let handle_id = file_handle_identity(&file)?;
@@ -144,6 +188,170 @@ pub fn check_sidecar_format(signature_path: &Path, bytes: &[u8]) -> Result<(), v
         log::warn!("invalid sidecar format: {e}");
         velopack::Error::Other(e.to_string())
     })
+}
+
+/// Normalize a plain `.nupkg` or staged `.partial` filename back to its canonical
+/// `.nupkg` filename so trusted comments never authorize `.partial` directly.
+pub fn canonical_package_filename_from_entry(name: &str) -> Result<String, velopack::Error> {
+    if !asset_name_is_plain(name) {
+        return Err(velopack::Error::Other("filename is not plain".into()));
+    }
+    if let Some(stem) = name.strip_suffix(".partial") {
+        let canonical = if stem.ends_with(".nupkg") {
+            stem.to_owned()
+        } else {
+            format!("{stem}.nupkg")
+        };
+        if stem.is_empty() || !asset_name_is_plain(&canonical) {
+            return Err(velopack::Error::Other("invalid partial filename".into()));
+        }
+        return Ok(canonical);
+    }
+    if name.ends_with(".nupkg") {
+        return Ok(name.to_owned());
+    }
+    Err(velopack::Error::Other(
+        "package filename must end with .nupkg or .partial".into(),
+    ))
+}
+
+/// Run the prehash format gate and require exact minisign trusted comment
+/// `package <canonical_file_name>` across the 4-line minisign box.
+pub fn check_sidecar_trusted_comment(
+    signature_path: &Path,
+    bytes: &[u8],
+    canonical_file_name: &str,
+) -> Result<(), velopack::Error> {
+    if !asset_name_is_plain(canonical_file_name) || !canonical_file_name.ends_with(".nupkg") {
+        return Err(velopack::Error::Other(
+            "canonical package filename is invalid".into(),
+        ));
+    }
+    check_sidecar_format(signature_path, bytes)?;
+    let text = std::str::from_utf8(bytes)
+        .map_err(|e| velopack::Error::Other(format!("invalid sidecar utf-8: {e}")))?;
+    let lines: Vec<&str> = text.lines().collect();
+    if lines.len() != 4 {
+        return Err(velopack::Error::Other(
+            "minisign sidecar must contain exactly 4 lines".into(),
+        ));
+    }
+    let expected = format!("trusted comment: package {canonical_file_name}");
+    if lines[2] != expected {
+        log::warn!("unexpected minisign trusted comment for {canonical_file_name}");
+        return Err(velopack::Error::Other(format!(
+            "minisign trusted comment does not match package {canonical_file_name}"
+        )));
+    }
+    Ok(())
+}
+
+/// Match `Squirrel.exe` strictly by path segment (`EvilSquirrel.exe` is rejected).
+pub fn is_squirrel_helper_entry(name: &str) -> bool {
+    name == "Squirrel.exe" || name.ends_with("/Squirrel.exe") || name.ends_with("\\Squirrel.exe")
+}
+
+/// Verify that a package archive holds exactly one `Squirrel.exe` entry (strict
+/// path-segment match) and return its SHA-256 computed directly from the open handle.
+pub fn single_squirrel_exe_sha256<R: Read + Seek>(
+    mut reader: R,
+) -> Result<[u8; 32], velopack::Error> {
+    let mut archive = zip::ZipArchive::new(&mut reader).map_err(|e| {
+        log::warn!("could not read package zip archive for helper check: {e}");
+        velopack::Error::Other(format!("could not read package zip archive: {e}"))
+    })?;
+    let mut helper_index: Option<usize> = None;
+    for i in 0..archive.len() {
+        let file = archive
+            .by_index(i)
+            .map_err(|e| velopack::Error::Other(format!("could not read zip entry {i}: {e}")))?;
+        let entry_name = file
+            .name()
+            .map_err(|e| velopack::Error::Other(format!("could not get entry name {i}: {e}")))?;
+        if is_squirrel_helper_entry(&entry_name) {
+            if helper_index.is_some() {
+                log::warn!("multiple Squirrel.exe entries found in package zip");
+                return Err(velopack::Error::Other(
+                    "multiple Squirrel.exe entries found in package zip".into(),
+                ));
+            }
+            helper_index = Some(i);
+        }
+    }
+    let Some(index) = helper_index else {
+        log::warn!("no Squirrel.exe entry found in package zip");
+        return Err(velopack::Error::Other(
+            "no Squirrel.exe entry found in package zip".into(),
+        ));
+    };
+    let mut entry = archive
+        .by_index(index)
+        .map_err(|e| velopack::Error::Other(format!("could not open Squirrel.exe entry: {e}")))?;
+    let declared_size = entry.size();
+    if declared_size > MAX_HELPER_BYTES {
+        return Err(velopack::Error::Other(
+            "Squirrel.exe entry exceeds maximum size".into(),
+        ));
+    }
+    let (actual_len, digest) = solstone_core_update::auth::stream_reader_sha256(
+        &mut entry,
+        Some(declared_size),
+        "Squirrel.exe",
+    )
+    .map_err(|e| velopack::Error::Other(format!("could not hash Squirrel.exe entry: {e}")))?;
+    if actual_len != declared_size {
+        return Err(velopack::Error::Other(
+            "Squirrel.exe entry length mismatch".into(),
+        ));
+    }
+    Ok(digest)
+}
+
+/// Open `<root>/Update.exe` without following symlinks/reparse points, verify its
+/// SHA-256 equals `expected_sha256` from the authenticated package's unique
+/// `Squirrel.exe` entry, verify file identity still matches the path, and return
+/// the held read-only handle.
+pub fn open_and_verify_helper(
+    update_exe_path: &Path,
+    expected_sha256: &[u8; 32],
+) -> Result<std::fs::File, velopack::Error> {
+    let mut helper_file = open_regular_file(update_exe_path)?;
+    let (_len, actual_sha) = solstone_core_update::auth::stream_open_file_sha256(
+        &mut helper_file,
+        Some(MAX_HELPER_BYTES),
+    )
+    .map_err(|e| velopack::Error::Other(format!("could not hash update helper: {e}")))?;
+    if &actual_sha != expected_sha256 {
+        return Err(velopack::Error::Other(
+            "update helper digest does not match authenticated package Squirrel.exe".into(),
+        ));
+    }
+    let handle_id = file_handle_identity(&helper_file)?;
+    let path_id = path_file_identity(update_exe_path)?;
+    if handle_id != path_id {
+        return Err(velopack::Error::Other(
+            "update helper identity changed immediately before spawn".into(),
+        ));
+    }
+    Ok(helper_file)
+}
+
+fn read_sidecar_bounded(sidecar_path: &Path) -> Result<Vec<u8>, velopack::Error> {
+    let mut sidecar_file = open_regular_file(sidecar_path)?;
+    let mut sidecar_bytes = Vec::new();
+    sidecar_file
+        .by_ref()
+        .take(MAX_SIDECAR_BYTES + 1)
+        .read_to_end(&mut sidecar_bytes)
+        .map_err(|e| {
+            log::warn!("could not read sidecar: {e}");
+            velopack::Error::Other(format!("could not read sidecar: {e}"))
+        })?;
+    if sidecar_bytes.len() as u64 > MAX_SIDECAR_BYTES {
+        log::warn!("sidecar length {} exceeds limit", sidecar_bytes.len());
+        return Err(velopack::Error::Other("sidecar exceeds size limit".into()));
+    }
+    Ok(sidecar_bytes)
 }
 
 /// Verify that the zip package contains exactly one .nuspec manifest,
@@ -435,12 +643,14 @@ fn process_nuspec_tag(
     Ok(())
 }
 
-/// Admit an already-present package and sidecar on disk (for preflight or apply).
+/// Admit an already-present package and sidecar on disk (native layer:
+/// prehashed minisign with exact `package <FileName>` trusted comment, exact
+/// byte length/SHA-256, strict `.nuspec`, and unique `Squirrel.exe` helper).
 pub fn admit_existing_package(
     package_path: &Path,
     sidecar_path: &Path,
     asset: &VelopackAsset,
-) -> Result<std::fs::File, velopack::Error> {
+) -> Result<Admitted, velopack::Error> {
     if !asset.Type.eq_ignore_ascii_case("Full") {
         log::warn!("asset type {} is not Full", asset.Type);
         return Err(velopack::Error::Other(
@@ -457,32 +667,22 @@ pub fn admit_existing_package(
         return Err(velopack::Error::Other("asset size is zero".into()));
     }
 
-    let mut sidecar_file = open_regular_file(sidecar_path)?;
-    let mut sidecar_bytes = Vec::new();
-    sidecar_file
-        .by_ref()
-        .take(MAX_SIDECAR_BYTES + 1)
-        .read_to_end(&mut sidecar_bytes)
-        .map_err(|e| {
-            log::warn!("could not read sidecar: {e}");
-            velopack::Error::Other(format!("could not read sidecar: {e}"))
-        })?;
-    if sidecar_bytes.len() as u64 > MAX_SIDECAR_BYTES {
-        log::warn!("sidecar length {} exceeds limit", sidecar_bytes.len());
-        return Err(velopack::Error::Other("sidecar exceeds size limit".into()));
-    }
-
-    check_sidecar_format(sidecar_path, &sidecar_bytes)?;
+    let sidecar_bytes = read_sidecar_bounded(sidecar_path)?;
+    check_sidecar_trusted_comment(sidecar_path, &sidecar_bytes, &asset.FileName)?;
 
     let mut package_file = open_regular_file(package_path)?;
-    let meta = package_file.metadata().map_err(|e| {
-        log::warn!("could not read package metadata: {e}");
-        velopack::Error::Other(format!("could not read package metadata: {e}"))
-    })?;
-    if meta.len() != asset.Size {
-        log::warn!("package size mismatch: {} vs {}", meta.len(), asset.Size);
+    let (length, sha256) =
+        solstone_core_update::auth::stream_open_file_sha256(&mut package_file, Some(asset.Size))
+            .map_err(|e| {
+                velopack::Error::Other(format!("package size/digest check failed: {e}"))
+            })?;
+    if length != asset.Size {
+        log::warn!("package size mismatch: {length} vs {}", asset.Size);
         return Err(velopack::Error::Other("package size mismatch".into()));
     }
+    package_file
+        .rewind()
+        .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
 
     solstone_core_installed_payload::verify_pinned_signature_reader(
         &mut package_file,
@@ -504,12 +704,27 @@ pub fn admit_existing_package(
         .rewind()
         .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
 
-    Ok(package_file)
+    let squirrel_sha256 = single_squirrel_exe_sha256(&mut package_file)?;
+
+    package_file
+        .rewind()
+        .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
+
+    Ok(Admitted {
+        version: asset.Version.clone(),
+        length,
+        sha256,
+        squirrel_sha256,
+        file: package_file,
+    })
 }
 
 #[derive(Debug)]
 pub struct Admitted {
     pub version: String,
+    pub length: u64,
+    pub sha256: [u8; 32],
+    pub squirrel_sha256: [u8; 32],
     pub file: std::fs::File,
 }
 
@@ -536,6 +751,7 @@ pub fn admit_cached_package(
         log::warn!("package or sidecar filename is not plain");
         return Err(velopack::Error::Other("filename is not plain".into()));
     }
+    let canonical_name = canonical_package_filename_from_entry(package_name)?;
     let matches_final = sidecar_name == format!("{package_name}.minisig");
     let matches_temp = package_name.strip_suffix(".partial").is_some_and(|stem| {
         let base = stem.strip_suffix(".nupkg").unwrap_or(stem);
@@ -549,24 +765,19 @@ pub fn admit_cached_package(
         ));
     }
 
-    let mut sidecar_file = open_regular_file(sidecar_path)?;
-    let mut sidecar_bytes = Vec::new();
-    sidecar_file
-        .by_ref()
-        .take(MAX_SIDECAR_BYTES + 1)
-        .read_to_end(&mut sidecar_bytes)
-        .map_err(|e| {
-            log::warn!("could not read sidecar: {e}");
-            velopack::Error::Other(format!("could not read sidecar: {e}"))
-        })?;
-    if sidecar_bytes.len() as u64 > MAX_SIDECAR_BYTES {
-        log::warn!("sidecar length {} exceeds limit", sidecar_bytes.len());
-        return Err(velopack::Error::Other("sidecar exceeds size limit".into()));
-    }
-
-    check_sidecar_format(sidecar_path, &sidecar_bytes)?;
+    let sidecar_bytes = read_sidecar_bounded(sidecar_path)?;
+    check_sidecar_trusted_comment(sidecar_path, &sidecar_bytes, &canonical_name)?;
 
     let mut package_file = open_regular_file(package_path)?;
+    let (length, sha256) =
+        solstone_core_update::auth::stream_open_file_sha256(&mut package_file, None)
+            .map_err(|e| velopack::Error::Other(format!("could not hash cached package: {e}")))?;
+    if length == 0 {
+        return Err(velopack::Error::Other("cached package size is zero".into()));
+    }
+    package_file
+        .rewind()
+        .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
 
     solstone_core_installed_payload::verify_pinned_signature_reader(
         &mut package_file,
@@ -592,16 +803,28 @@ pub fn admit_cached_package(
         .rewind()
         .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
 
+    let squirrel_sha256 = single_squirrel_exe_sha256(&mut package_file)?;
+
+    package_file
+        .rewind()
+        .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
+
     Ok(Admitted {
         version,
+        length,
+        sha256,
+        squirrel_sha256,
         file: package_file,
     })
 }
 
-/// Download an HTTP package with sidecar verification.
+/// Download an HTTP package with strict length cap, SHA-256 verification,
+/// prehashed minisign `package <FileName>` trusted-comment check, `.nuspec`
+/// verification, and unique `Squirrel.exe` check.
 pub fn download_http_package(
     feed: &FirstPartyFeed,
     asset: &VelopackAsset,
+    expected_sha256: &[u8; 32],
     local_file: &Path,
     progress_sender: Option<Sender<i16>>,
     is_allowed: impl Fn() -> bool,
@@ -640,7 +863,7 @@ pub fn download_http_package(
         return Err(velopack::Error::Other("sidecar exceeds size limit".into()));
     }
 
-    check_sidecar_format(Path::new(&sidecar_name), &sidecar_bytes)?;
+    check_sidecar_trusted_comment(Path::new(&sidecar_name), &sidecar_bytes, &asset.FileName)?;
 
     let package_url = feed.asset_url(&asset.FileName)?;
     let package_response = request_without_redirects(&package_url)?;
@@ -669,13 +892,13 @@ pub fn download_http_package(
             if size == 0 {
                 break;
             }
-            file.write_all(&buffer[..size])?;
             received = received.saturating_add(size as u64);
-            let percent = if total > 0 {
-                ((u128::from(received) * 100 / u128::from(total)).min(100)) as i16
-            } else {
-                0
-            };
+            if received > total {
+                log::warn!("download exceeded authorized size {total}");
+                return Err(velopack::Error::Other("download size exceeded".into()));
+            }
+            file.write_all(&buffer[..size])?;
+            let percent = ((u128::from(received) * 100 / u128::from(total)).min(100)) as i16;
             if let Some(sender) = &progress_sender {
                 let _ = sender.send(percent);
             }
@@ -693,6 +916,19 @@ pub fn download_http_package(
         drop(file);
 
         let mut regular_file = open_regular_file(local_file)?;
+        let (actual_len, actual_sha) =
+            solstone_core_update::auth::stream_open_file_sha256(&mut regular_file, Some(total))
+                .map_err(|e| velopack::Error::Other(format!("package digest check failed: {e}")))?;
+        if actual_len != total || &actual_sha != expected_sha256 {
+            log::warn!("downloaded package digest or length disagrees with authorized offer");
+            return Err(velopack::Error::Other(
+                "downloaded package digest mismatch".into(),
+            ));
+        }
+        regular_file
+            .rewind()
+            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
+
         solstone_core_installed_payload::verify_pinned_signature_reader(
             &mut regular_file,
             &sidecar_final,
@@ -708,6 +944,12 @@ pub fn download_http_package(
             .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
 
         parse_and_validate_nuspec(&mut regular_file, &asset.Version)?;
+
+        regular_file
+            .rewind()
+            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
+
+        let _ = single_squirrel_exe_sha256(&mut regular_file)?;
 
         {
             use std::io::Write;
@@ -731,10 +973,13 @@ pub fn download_http_package(
     stream_result
 }
 
-/// Download a directory-fed package with sidecar verification.
+/// Download a directory-fed package with strict length cap, SHA-256 verification,
+/// prehashed minisign `package <FileName>` trusted-comment check, `.nuspec`
+/// verification, and unique `Squirrel.exe` check.
 pub fn download_dir_package(
     dir: &Path,
     asset: &VelopackAsset,
+    expected_sha256: &[u8; 32],
     local_file: &Path,
     progress_sender: Option<Sender<i16>>,
     is_allowed: impl Fn() -> bool,
@@ -757,22 +1002,8 @@ pub fn download_dir_package(
     }
 
     let source_sidecar = dir.join(&sidecar_name);
-    let mut sidecar_file = open_regular_file(&source_sidecar)?;
-    let mut sidecar_bytes = Vec::new();
-    sidecar_file
-        .by_ref()
-        .take(MAX_SIDECAR_BYTES + 1)
-        .read_to_end(&mut sidecar_bytes)
-        .map_err(|e| {
-            log::warn!("could not read sidecar: {e}");
-            velopack::Error::Other(format!("could not read sidecar: {e}"))
-        })?;
-    if sidecar_bytes.len() as u64 > MAX_SIDECAR_BYTES {
-        log::warn!("sidecar length {} exceeds limit", sidecar_bytes.len());
-        return Err(velopack::Error::Other("sidecar exceeds size limit".into()));
-    }
-
-    check_sidecar_format(&source_sidecar, &sidecar_bytes)?;
+    let sidecar_bytes = read_sidecar_bounded(&source_sidecar)?;
+    check_sidecar_trusted_comment(&source_sidecar, &sidecar_bytes, &asset.FileName)?;
 
     let source_package = dir.join(&asset.FileName);
     let mut source_file = open_regular_file(&source_package)?;
@@ -813,13 +1044,13 @@ pub fn download_dir_package(
             if size == 0 {
                 break;
             }
-            dest_file.write_all(&buffer[..size])?;
             received = received.saturating_add(size as u64);
-            let percent = if total > 0 {
-                ((u128::from(received) * 100 / u128::from(total)).min(100)) as i16
-            } else {
-                0
-            };
+            if received > total {
+                log::warn!("copy exceeded authorized size {total}");
+                return Err(velopack::Error::Other("copy size exceeded".into()));
+            }
+            dest_file.write_all(&buffer[..size])?;
+            let percent = ((u128::from(received) * 100 / u128::from(total)).min(100)) as i16;
             if let Some(sender) = &progress_sender {
                 let _ = sender.send(percent);
             }
@@ -837,6 +1068,19 @@ pub fn download_dir_package(
         drop(dest_file);
 
         let mut regular_dest = open_regular_file(local_file)?;
+        let (actual_len, actual_sha) =
+            solstone_core_update::auth::stream_open_file_sha256(&mut regular_dest, Some(total))
+                .map_err(|e| velopack::Error::Other(format!("package digest check failed: {e}")))?;
+        if actual_len != total || &actual_sha != expected_sha256 {
+            log::warn!("copied package digest or length disagrees with authorized offer");
+            return Err(velopack::Error::Other(
+                "copied package digest mismatch".into(),
+            ));
+        }
+        regular_dest
+            .rewind()
+            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
+
         solstone_core_installed_payload::verify_pinned_signature_reader(
             &mut regular_dest,
             &sidecar_final,
@@ -852,6 +1096,12 @@ pub fn download_dir_package(
             .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
 
         parse_and_validate_nuspec(&mut regular_dest, &asset.Version)?;
+
+        regular_dest
+            .rewind()
+            .map_err(|e| velopack::Error::Other(format!("could not rewind package file: {e}")))?;
+
+        let _ = single_squirrel_exe_sha256(&mut regular_dest)?;
 
         {
             use std::io::Write;
@@ -1153,5 +1403,122 @@ AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
         assert!(!super::is_deferral_error(&velopack::Error::Other(
             "connection refused".into()
         )));
+    }
+
+    #[test]
+    fn trusted_comment_normalization_and_exact_package_match() {
+        assert_eq!(
+            super::canonical_package_filename_from_entry("SolstoneJournal-2.0.100-full.nupkg")
+                .unwrap(),
+            "SolstoneJournal-2.0.100-full.nupkg"
+        );
+        assert_eq!(
+            super::canonical_package_filename_from_entry("SolstoneJournal-2.0.100-full.partial")
+                .unwrap(),
+            "SolstoneJournal-2.0.100-full.nupkg"
+        );
+        assert_eq!(
+            super::canonical_package_filename_from_entry(
+                "SolstoneJournal-2.0.100-win-arm64-full.partial"
+            )
+            .unwrap(),
+            "SolstoneJournal-2.0.100-win-arm64-full.nupkg"
+        );
+        assert_eq!(
+            super::canonical_package_filename_from_entry(
+                "SolstoneJournal-2.0.100-full.nupkg.partial"
+            )
+            .unwrap(),
+            "SolstoneJournal-2.0.100-full.nupkg"
+        );
+        assert!(super::canonical_package_filename_from_entry("bad.txt").is_err());
+        assert!(super::canonical_package_filename_from_entry("../x.nupkg").is_err());
+
+        let kp = minisign::KeyPair::generate_unencrypted_keypair().unwrap();
+        let make_sig = |comment: &str| {
+            minisign::sign(None, &kp.sk, Cursor::new(b"payload"), Some(comment), None)
+                .unwrap()
+                .to_string()
+                .into_bytes()
+        };
+        let canonical = "SolstoneJournal-2.0.100-full.nupkg";
+        let good = make_sig("package SolstoneJournal-2.0.100-full.nupkg");
+        assert!(
+            super::check_sidecar_trusted_comment(Path::new("s.minisig"), &good, canonical).is_ok()
+        );
+
+        for bad_comment in [
+            "trusted comment",
+            "package SolstoneJournal-2.0.100-full.partial",
+            "package SolstoneJournal-2.0.99-full.nupkg",
+            "package SolstoneJournal-2.0.100-full.nupkg extra",
+            "SolstoneJournal-2.0.100-full.nupkg",
+        ] {
+            let sig = make_sig(bad_comment);
+            assert!(
+                super::check_sidecar_trusted_comment(Path::new("s.minisig"), &sig, canonical)
+                    .is_err(),
+                "must refuse trusted comment {bad_comment:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn squirrel_exe_segment_uniqueness_and_sha256() {
+        assert!(super::is_squirrel_helper_entry("Squirrel.exe"));
+        assert!(super::is_squirrel_helper_entry("lib/net45/Squirrel.exe"));
+        assert!(super::is_squirrel_helper_entry("lib\\net45\\Squirrel.exe"));
+        assert!(!super::is_squirrel_helper_entry("EvilSquirrel.exe"));
+        assert!(!super::is_squirrel_helper_entry(
+            "lib/net45/EvilSquirrel.exe"
+        ));
+
+        let none_zip = make_test_zip(&[
+            ("SolstoneJournal.nuspec", VALID_NUSPEC),
+            ("lib/net45/EvilSquirrel.exe", "evil"),
+        ]);
+        assert!(super::single_squirrel_exe_sha256(Cursor::new(none_zip)).is_err());
+
+        let two_zip = make_test_zip(&[("Squirrel.exe", "one"), ("lib/net45/Squirrel.exe", "two")]);
+        assert!(super::single_squirrel_exe_sha256(Cursor::new(two_zip)).is_err());
+
+        let one_zip = make_test_zip(&[
+            ("lib/net45/EvilSquirrel.exe", "ignored"),
+            ("lib/net45/Squirrel.exe", "real-helper-bytes"),
+        ]);
+        let digest = super::single_squirrel_exe_sha256(Cursor::new(one_zip)).unwrap();
+        assert_eq!(
+            digest,
+            solstone_core_update::auth::sha256(b"real-helper-bytes")
+        );
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn open_and_verify_helper_rejects_missing_tampered_and_symlink() {
+        let dir = tempfile::tempdir().unwrap();
+        let helper = dir.path().join("Update.exe");
+        let expected = solstone_core_update::auth::sha256(b"good-helper");
+
+        // Missing helper refused.
+        assert!(super::open_and_verify_helper(&helper, &expected).is_err());
+
+        // Matching helper accepted.
+        std::fs::write(&helper, b"good-helper").unwrap();
+        assert!(super::open_and_verify_helper(&helper, &expected).is_ok());
+
+        // 1-byte flip refused.
+        std::fs::write(&helper, b"good-helpes").unwrap();
+        assert!(super::open_and_verify_helper(&helper, &expected).is_err());
+
+        // Symlink helper refused.
+        #[cfg(unix)]
+        {
+            let real = dir.path().join("real.exe");
+            let link = dir.path().join("link.exe");
+            std::fs::write(&real, b"good-helper").unwrap();
+            std::os::unix::fs::symlink(&real, &link).unwrap();
+            assert!(super::open_and_verify_helper(&link, &expected).is_err());
+        }
     }
 }

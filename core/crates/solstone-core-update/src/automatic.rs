@@ -1633,6 +1633,7 @@ mod run_tests {
         )
         .unwrap();
         fs::write(prefix.join("install-receipt"), "schema_version=1\norigin=https://updates.solstone.app\nroute=tree\njournal_version=2.0.80\nlane=release\nrole=journal\nservice_policy=start\njournal_state=present\nsignature_verification=verified\n").unwrap();
+        #[cfg(unix)]
         std::os::unix::fs::symlink(format!("versions/{entry}"), prefix.join("current")).unwrap();
         let data = dir.path().join("data");
         fs::create_dir_all(&data).unwrap();
@@ -2003,12 +2004,15 @@ mod run_tests {
         );
         assert!(!units.join(SERVICE_UNIT).exists() && !units.join(TIMER_UNIT).exists());
         assert_eq!(read_choice(&f.data), Choice::Off);
-        let mode = std::os::unix::fs::PermissionsExt::mode(
-            &fs::metadata(f.data.join(CHOICE_FILENAME))
-                .unwrap()
-                .permissions(),
-        );
-        assert_eq!(mode & 0o777, 0o600);
+        #[cfg(unix)]
+        {
+            let mode = std::os::unix::fs::PermissionsExt::mode(
+                &fs::metadata(f.data.join(CHOICE_FILENAME))
+                    .unwrap()
+                    .permissions(),
+            );
+            assert_eq!(mode & 0o777, 0o600);
+        }
     }
 
     #[test]
@@ -2036,8 +2040,12 @@ mod run_tests {
             "product=solstone-journal\nversion=2.0.81\n",
         )
         .unwrap();
-        fs::remove_file(prefix.join("current")).unwrap();
-        std::os::unix::fs::symlink(format!("versions/{entry}"), prefix.join("current")).unwrap();
+        #[cfg(unix)]
+        {
+            fs::remove_file(prefix.join("current")).unwrap();
+            std::os::unix::fs::symlink(format!("versions/{entry}"), prefix.join("current"))
+                .unwrap();
+        }
 
         assert_eq!(
             crate::pending_restart(&old, &f.data, "2.0.80").as_deref(),

@@ -452,19 +452,16 @@ impl UpdateManager {
 
         find_files_to_delete(&delta_pattern, &mut to_delete);
 
-        // extract new Update.exe on Windows only
+        // extract new Update.exe on Windows only; fail closed on bundle/helper errors.
         #[cfg(target_os = "windows")]
-        match crate::bundle::load_bundle_from_file(&final_target_file) {
-            Ok(bundle) => {
-                info!("Bundle loaded successfully.");
-                let update_exe_path = self.inner.locator.get_update_path();
-                if let Err(e) = bundle.extract_zip_predicate_to_path(|f| f.ends_with("Squirrel.exe"), update_exe_path) {
-                    error!("Error extracting Update.exe from bundle: {}", e);
-                }
-            }
-            Err(e) => {
-                error!("Error loading bundle: {}", e);
-            }
+        {
+            let bundle = crate::bundle::load_bundle_from_file(&final_target_file)?;
+            info!("Bundle loaded successfully.");
+            let update_exe_path = self.inner.locator.get_update_path();
+            bundle.extract_zip_predicate_to_path(
+                crate::bundle::is_squirrel_helper_entry,
+                update_exe_path,
+            )?;
         }
 
         for path in to_delete {

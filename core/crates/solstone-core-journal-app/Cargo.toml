@@ -10,7 +10,8 @@ license.workspace = true
 publish = false
 
 [features]
-full-tests = ["solstone-core-installed-payload/test-fixture-pin"]
+full-tests = ["solstone-core-installed-payload/test-fixture-pin", "solstone-core-update/full-tests"]
+update-test-origin = ["solstone-core-update/update-test-origin", "solstone-core-installed-payload/test-fixture-pin"]
 
 [[bin]]
 name = "journal-app"
@@ -41,6 +42,7 @@ unic-langid = "=0.9.6"
 solstone-core-about.workspace = true
 solstone-core-installed-payload.workspace = true
 solstone-core-journal-io.workspace = true
+solstone-core-update.workspace = true
 log.workspace = true
 serde = { workspace = true }
 serde_json = { workspace = true }

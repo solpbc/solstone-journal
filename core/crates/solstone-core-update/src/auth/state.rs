@@ -9,6 +9,7 @@
 //!   parent-directory `sync_all`.
 //! - `cache/trust.cbor`: last authenticated trust bundle (always re-verified on load).
 //! - `cache/<product>-<lane>-offer.cose`: last authenticated offer (always re-verified).
+//! - `staged/<file_name>.offer.cose`: per-staged-package authenticated offer.
 //! - `staging/`: private directory for hash-verified installer scripts.
 //!
 //! Locking rule: `update-auth.lock` is held strictly for short read or
@@ -24,8 +25,10 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 
 use super::profile::{
-    Offer, PRODUCT_LINUX_TREE, PUBLIC_KEY_LEN, Policy, R, Refusal, Root,
-    check_target_bytes_for_arch, hex, kid_of, refuse, sha256, stream_regular_file_sha256, unhex,
+    CLOCK_SKEW, MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, Offer, PRODUCT_LINUX_TREE, PUBLIC_KEY_LEN,
+    Policy, R, Refusal, Release, Root, authenticate_bundle_with_policy_bytes,
+    check_target_bytes_for_arch, hex, kid_of, metadata_is_symlink_or_reparse,
+    read_bounded_regular_file, refuse, sha256, stream_regular_file_sha256, unhex,
 };
 
 pub const AUTH_DIR_NAME: &str = "update-auth";
@@ -33,6 +36,7 @@ pub const STATE_FILENAME: &str = "state.json";
 pub const LOCK_FILENAME: &str = "update-auth.lock";
 pub const INSTALL_LOCK_FILENAME: &str = "install.lock";
 pub const CACHE_DIR_NAME: &str = "cache";
+pub const STAGED_DIR_NAME: &str = "staged";
 pub const STAGING_DIR_NAME: &str = "staging";
 pub const STATE_SCHEMA_VERSION: u64 = 1;
 const MAX_STATE_BYTES: u64 = 512 * 1024;
@@ -225,6 +229,40 @@ pub fn staging_dir(data_dir: &Path) -> PathBuf {
     auth_dir(data_dir).join(STAGING_DIR_NAME)
 }
 
+#[must_use]
+pub fn staged_dir(data_dir: &Path) -> PathBuf {
+    auth_dir(data_dir).join(STAGED_DIR_NAME)
+}
+
+fn is_plain_staged_filename(file_name: &str) -> bool {
+    !file_name.is_empty()
+        && !file_name.starts_with('.')
+        && !file_name.contains(['/', '\\', ':', '?', '#', '%', '\0'])
+}
+
+/// Path to the per-staged-package bound offer under `<data_dir>/update-auth/staged/`.
+/// Rejects non-plain package filenames.
+pub fn staged_offer_path(data_dir: &Path, file_name: &str) -> R<PathBuf> {
+    if !is_plain_staged_filename(file_name) {
+        return refuse(
+            "pq-state-invalid",
+            format!("staged package filename is not plain: {file_name:?}"),
+        );
+    }
+    Ok(staged_dir(data_dir).join(format!("{file_name}.offer.cose")))
+}
+
+/// Persisted trust state paired with the authenticated `cache/trust.cbor`
+/// bundle that matched it under a single shared `update-auth.lock`.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthenticatedCachedTrust {
+    pub state: PersistedState,
+    pub root: Root,
+    pub policy: Policy,
+    pub policy_bytes: Vec<u8>,
+    pub trust_bytes: Vec<u8>,
+}
+
 fn is_hex64(s: &str) -> bool {
     s.len() == 64
         && s.bytes()
@@ -245,7 +283,7 @@ fn set_mode(_path: &Path, _mode: u32) -> std::io::Result<()> {
 fn check_existing_dir_not_symlink(path: &Path) -> R<bool> {
     match fs::symlink_metadata(path) {
         Ok(meta) => {
-            if meta.file_type().is_symlink() || !meta.file_type().is_dir() {
+            if metadata_is_symlink_or_reparse(&meta) || !meta.file_type().is_dir() {
                 return refuse(
                     "pq-state-corrupt",
                     format!("{} is a symlink or not a directory", path.display()),
@@ -301,7 +339,7 @@ fn ensure_private_dir(path: &Path) -> R<()> {
 fn check_regular_if_exists(path: &Path) -> R<bool> {
     match fs::symlink_metadata(path) {
         Ok(meta) => {
-            if meta.file_type().is_symlink() || !meta.file_type().is_file() {
+            if metadata_is_symlink_or_reparse(&meta) || !meta.file_type().is_file() {
                 return refuse(
                     "pq-state-corrupt",
                     format!("{} is a symlink or not a regular file", path.display()),
@@ -315,6 +353,46 @@ fn check_regular_if_exists(path: &Path) -> R<bool> {
             format!("cannot inspect {}", path.display()),
         ),
     }
+}
+
+fn check_opened_lock_regular(file: &File, what: &str) -> R<()> {
+    let meta = file.metadata().map_err(|_| Refusal {
+        code: "pq-state-corrupt",
+        detail: format!("cannot stat opened {what}"),
+    })?;
+    if metadata_is_symlink_or_reparse(&meta) || !meta.file_type().is_file() {
+        return refuse(
+            "pq-state-corrupt",
+            format!("{what} is a symlink, reparse point, or non-regular file"),
+        );
+    }
+    Ok(())
+}
+
+fn open_lock_file_for_read(dir: &Path) -> R<Option<File>> {
+    let lock_path = dir.join(LOCK_FILENAME);
+    if !check_regular_if_exists(&lock_path)? {
+        return Ok(None);
+    }
+    let mut opts = OpenOptions::new();
+    opts.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        // Keep default read/write/delete share mode so writers can open the lock
+        // file handle and block on LockFileEx instead of failing with sharing violation.
+        opts.custom_flags(super::profile::FILE_FLAG_OPEN_REPARSE_POINT);
+    }
+    let file = opts.open(&lock_path).map_err(|_| Refusal {
+        code: "pq-state-corrupt",
+        detail: "cannot open update-auth lock file".to_owned(),
+    })?;
+    check_opened_lock_regular(&file, "update-auth lock file")?;
+    file.lock_shared().map_err(|_| Refusal {
+        code: "pq-state-io",
+        detail: "cannot acquire shared update-auth lock".to_owned(),
+    })?;
+    Ok(Some(file))
 }
 
 fn open_lock_file_for_write(data_dir: &Path) -> R<File> {
@@ -336,10 +414,16 @@ fn open_lock_file_for_write(data_dir: &Path) -> R<File> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        opts.custom_flags(super::profile::FILE_FLAG_OPEN_REPARSE_POINT);
+    }
     let file = opts.open(&lock_path).map_err(|_| Refusal {
         code: "pq-state-io",
         detail: "cannot open update-auth lock file".to_owned(),
     })?;
+    check_opened_lock_regular(&file, "update-auth lock file")?;
     let _ = set_mode(&lock_path, 0o600);
     // Persistent advisory lock file: intentionally never unlinked on release.
     file.lock().map_err(|_| Refusal {
@@ -373,10 +457,16 @@ pub fn try_acquire_install_lock(data_dir: &Path) -> R<Option<File>> {
         use std::os::unix::fs::OpenOptionsExt;
         opts.mode(0o600);
     }
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        opts.custom_flags(super::profile::FILE_FLAG_OPEN_REPARSE_POINT);
+    }
     let file = opts.open(&lock_path).map_err(|_| Refusal {
         code: "pq-state-io",
         detail: "cannot open update-auth install lock file".to_owned(),
     })?;
+    check_opened_lock_regular(&file, "update-auth install lock file")?;
     let _ = set_mode(&lock_path, 0o600);
     match file.try_lock() {
         Ok(()) => Ok(Some(file)),
@@ -392,23 +482,24 @@ fn read_state_unlocked(data_dir: &Path, pin: &Root) -> R<Option<PersistedState>>
     if !check_regular_if_exists(&path)? {
         return Ok(None);
     }
-    let meta = fs::symlink_metadata(&path).map_err(|_| Refusal {
-        code: "pq-state-corrupt",
-        detail: "cannot inspect state.json".to_owned(),
-    })?;
-    if meta.len() > MAX_STATE_BYTES {
-        return refuse("pq-state-corrupt", "state.json exceeds maximum size");
-    }
-    let bytes = fs::read(&path).map_err(|_| Refusal {
-        code: "pq-state-corrupt",
-        detail: "cannot read state.json".to_owned(),
-    })?;
+    let bytes = read_bounded_regular_file(&path, MAX_STATE_BYTES as usize, "state.json").map_err(
+        |err| Refusal {
+            code: "pq-state-corrupt",
+            detail: err.detail,
+        },
+    )?;
     let state: PersistedState = serde_json::from_slice(&bytes).map_err(|_| Refusal {
         code: "pq-state-corrupt",
         detail: "state.json is malformed".to_owned(),
     })?;
     state.validate(pin)?;
     Ok(Some(state))
+}
+
+#[cfg(windows)]
+fn is_transient_windows_sharing_error(err: &std::io::Error) -> bool {
+    err.kind() == std::io::ErrorKind::PermissionDenied
+        || matches!(err.raw_os_error(), Some(32 | 33))
 }
 
 fn write_private_atomic(dest: &Path, bytes: &[u8]) -> R<()> {
@@ -461,14 +552,49 @@ fn write_private_atomic(dest: &Path, bytes: &[u8]) -> R<()> {
         );
     }
     let _ = set_mode(&tmp, 0o600);
-    if fs::rename(&tmp, dest).is_err() {
-        let _ = fs::remove_file(&tmp);
+    rename_over_regular(&tmp, dest)?;
+    sync_dir_path(parent)?;
+    Ok(())
+}
+
+#[cfg(windows)]
+fn rename_over_regular(tmp: &Path, dest: &Path) -> R<()> {
+    let mut attempt: u32 = 0;
+    loop {
+        if let Err(err) = check_regular_if_exists(dest) {
+            let _ = fs::remove_file(tmp);
+            return Err(err);
+        }
+        match fs::rename(tmp, dest) {
+            Ok(()) => return Ok(()),
+            Err(err) if attempt < 3 && is_transient_windows_sharing_error(&err) => {
+                attempt += 1;
+                std::thread::sleep(std::time::Duration::from_millis(50));
+            }
+            Err(_) => {
+                let _ = fs::remove_file(tmp);
+                return refuse(
+                    "pq-state-io",
+                    format!("cannot atomically replace {}", dest.display()),
+                );
+            }
+        }
+    }
+}
+
+#[cfg(not(windows))]
+fn rename_over_regular(tmp: &Path, dest: &Path) -> R<()> {
+    if let Err(err) = check_regular_if_exists(dest) {
+        let _ = fs::remove_file(tmp);
+        return Err(err);
+    }
+    if fs::rename(tmp, dest).is_err() {
+        let _ = fs::remove_file(tmp);
         return refuse(
             "pq-state-io",
             format!("cannot atomically replace {}", dest.display()),
         );
     }
-    sync_dir_path(parent)?;
     Ok(())
 }
 
@@ -482,21 +608,299 @@ pub fn read_state(data_dir: &Path, pin: &Root) -> R<Option<PersistedState>> {
     if !check_existing_dir_not_symlink(&dir)? {
         return Ok(None);
     }
-    let lock_path = dir.join(LOCK_FILENAME);
-    let _guard = if check_regular_if_exists(&lock_path)? {
-        let file = File::open(&lock_path).map_err(|_| Refusal {
-            code: "pq-state-corrupt",
-            detail: "cannot open update-auth lock file".to_owned(),
-        })?;
-        file.lock_shared().map_err(|_| Refusal {
-            code: "pq-state-io",
-            detail: "cannot acquire shared update-auth lock".to_owned(),
-        })?;
-        Some(file)
-    } else {
-        None
-    };
+    let _guard = open_lock_file_for_read(&dir)?;
     read_state_unlocked(data_dir, pin)
+}
+
+/// Under a single shared `update-auth.lock`, read both `state.json` and
+/// `cache/trust.cbor`, authenticate the bundle without evaluating expiry, and
+/// assert exact equality against `state.json` (`root_generation`, `root_kid`,
+/// `policy_generation`, and `policy_sha256`).
+pub fn load_authenticated_cached_trust(data_dir: &Path, pin: &Root) -> R<AuthenticatedCachedTrust> {
+    if !check_existing_dir_not_symlink(data_dir)? {
+        return refuse("pq-missing", "update-auth data directory is missing");
+    }
+    let dir = auth_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return refuse("pq-missing", "update-auth directory is missing");
+    }
+    let _guard = open_lock_file_for_read(&dir)?;
+    let Some(state) = read_state_unlocked(data_dir, pin)? else {
+        return refuse("pq-missing", "update-auth state.json is missing");
+    };
+    if state.policy_generation == 0 || state.policy_sha256.is_empty() {
+        return refuse(
+            "pq-missing",
+            "update-auth state has no committed policy yet",
+        );
+    }
+    let cache_dir = dir.join(CACHE_DIR_NAME);
+    if !check_existing_dir_not_symlink(&cache_dir)? {
+        return refuse("pq-missing", "cached trust bundle directory is missing");
+    }
+    let trust_path = cached_trust_path(data_dir);
+    if !check_regular_if_exists(&trust_path)? {
+        return refuse("pq-missing", "cached trust bundle is missing");
+    }
+    let trust_bytes = read_bounded_regular_file(&trust_path, MAX_BUNDLE_BYTES, "cached trust")?;
+    let (root, policy, policy_bytes) = authenticate_bundle_with_policy_bytes(&trust_bytes, pin)?;
+    if root.generation != state.root_generation || hex(&root.kid) != state.root_kid {
+        return refuse(
+            "policy-root",
+            "cached trust bundle root disagrees with persisted state",
+        );
+    }
+    if policy.generation < state.policy_generation {
+        return refuse(
+            "policy-rollback",
+            "cached trust bundle policy generation is lower than persisted state",
+        );
+    }
+    if policy.generation > state.policy_generation {
+        return refuse(
+            "policy-conflict",
+            "cached trust bundle policy generation exceeds persisted state",
+        );
+    }
+    if hex(&sha256(&policy_bytes)) != state.policy_sha256 {
+        return refuse(
+            "policy-conflict",
+            "cached trust bundle policy digest disagrees with persisted state",
+        );
+    }
+    Ok(AuthenticatedCachedTrust {
+        state,
+        root,
+        policy,
+        policy_bytes,
+        trust_bytes,
+    })
+}
+
+/// Authenticate cached trust against `state.json` under a single shared lock
+/// (checking exact root/policy equality before expiry), then check policy
+/// freshness against `now`.
+pub fn load_verified_cached_trust(
+    data_dir: &Path,
+    pin: &Root,
+    now: u64,
+) -> R<AuthenticatedCachedTrust> {
+    let cached = load_authenticated_cached_trust(data_dir, pin)?;
+    if cached.policy.issued > now.saturating_add(CLOCK_SKEW) {
+        return refuse("policy-future", "cached policy issued in the future");
+    }
+    if now >= cached.policy.expires {
+        return refuse("policy-expired", "cached policy has expired");
+    }
+    Ok(cached)
+}
+
+/// Advance `installed_release` monotonically for `(product, lane)` without
+/// clobbering higher watermarks. Fails closed if `state.json` is corrupt or symlinked.
+pub fn record_installed_floor_for_product(
+    data_dir: &Path,
+    pin: &Root,
+    product: &str,
+    lane: &str,
+    version: [u64; 3],
+    revision: u64,
+) -> R<()> {
+    let _lock = open_lock_file_for_write(data_dir)?;
+    let existing = read_state_unlocked(data_dir, pin)?;
+    let candidate = Release::new(version, revision);
+    let key = lane_key(product, lane);
+    if let Some(ref state) = existing
+        && let Some(entry) = state.lanes.get(&key)
+        && let Some(ref prev) = entry.installed_release
+        && prev.key() >= candidate.key()
+        && prev.journal_version >= version
+    {
+        return Ok(());
+    }
+    let mut state = existing.unwrap_or_else(|| PersistedState::from_root(pin));
+    let entry = state.lanes.entry(key).or_default();
+    let next_key = entry
+        .installed_release
+        .as_ref()
+        .map_or(candidate.key(), |prev| prev.key().max(candidate.key()));
+    let next_rel = Release::new(next_key.0, next_key.1);
+    let next_journal = entry
+        .installed_release
+        .as_ref()
+        .map_or(version, |prev| prev.journal_version.max(version));
+    let desktop_version = entry
+        .installed_release
+        .as_ref()
+        .and_then(|prev| prev.desktop_version);
+    let (offer_sha256, offer_sequence) = entry
+        .accepted_release
+        .as_ref()
+        .filter(|acc| acc.key() == next_key)
+        .map(|acc| (acc.offer_sha256.clone(), acc.offer_sequence))
+        .unwrap_or_else(|| (String::new(), 0));
+    entry.installed_release = Some(ReleaseFloor {
+        coordinate: next_rel.coordinate,
+        version: next_rel.version,
+        revision: next_rel.revision,
+        journal_version: next_journal,
+        desktop_version,
+        offer_sha256,
+        offer_sequence,
+    });
+    state.validate(pin)?;
+    let encoded = serde_json::to_vec_pretty(&state).map_err(|_| Refusal {
+        code: "pq-state-io",
+        detail: "cannot serialize update-auth state".to_owned(),
+    })?;
+    write_private_atomic(&state_path(data_dir), &encoded)
+}
+
+/// Read `cache/<product>-<lane>-offer.cose` under shared `update-auth.lock`.
+pub fn read_cached_offer(data_dir: &Path, product: &str, lane: &str) -> R<Option<Vec<u8>>> {
+    if !check_existing_dir_not_symlink(data_dir)? {
+        return Ok(None);
+    }
+    let dir = auth_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return Ok(None);
+    }
+    let _guard = open_lock_file_for_read(&dir)?;
+    let cache_dir = dir.join(CACHE_DIR_NAME);
+    if !check_existing_dir_not_symlink(&cache_dir)? {
+        return Ok(None);
+    }
+    let path = cached_offer_path(data_dir, product, lane);
+    if !check_regular_if_exists(&path)? {
+        return Ok(None);
+    }
+    read_bounded_regular_file(&path, MAX_OFFER_BYTES, "cached offer").map(Some)
+}
+
+/// Atomically persist `<data_dir>/update-auth/staged/<file_name>.offer.cose`
+/// under exclusive `update-auth.lock`.
+pub fn write_staged_offer(data_dir: &Path, file_name: &str, offer_bytes: &[u8]) -> R<PathBuf> {
+    let path = staged_offer_path(data_dir, file_name)?;
+    if offer_bytes.len() > MAX_OFFER_BYTES {
+        return refuse(
+            "too-large",
+            format!("staged offer exceeds limit of {MAX_OFFER_BYTES} bytes"),
+        );
+    }
+    let _lock = open_lock_file_for_write(data_dir)?;
+    ensure_private_dir(&staged_dir(data_dir))?;
+    write_private_atomic(&path, offer_bytes)?;
+    Ok(path)
+}
+
+/// Read `<data_dir>/update-auth/staged/<file_name>.offer.cose` under shared
+/// `update-auth.lock`.
+pub fn read_staged_offer(data_dir: &Path, file_name: &str) -> R<Option<Vec<u8>>> {
+    let path = staged_offer_path(data_dir, file_name)?;
+    if !check_existing_dir_not_symlink(data_dir)? {
+        return Ok(None);
+    }
+    let dir = auth_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return Ok(None);
+    }
+    let _guard = open_lock_file_for_read(&dir)?;
+    let sdir = staged_dir(data_dir);
+    if !check_existing_dir_not_symlink(&sdir)? {
+        return Ok(None);
+    }
+    if !check_regular_if_exists(&path)? {
+        return Ok(None);
+    }
+    read_bounded_regular_file(&path, MAX_OFFER_BYTES, "staged offer").map(Some)
+}
+
+/// Remove `<data_dir>/update-auth/staged/<file_name>.offer.cose` if present,
+/// rejecting symlinks/reparse points and non-plain filenames.
+pub fn remove_staged_offer(data_dir: &Path, file_name: &str) -> R<()> {
+    let path = staged_offer_path(data_dir, file_name)?;
+    if !check_existing_dir_not_symlink(data_dir)? {
+        return Ok(());
+    }
+    let dir = auth_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return Ok(());
+    }
+    let _lock = open_lock_file_for_write(data_dir)?;
+    let sdir = staged_dir(data_dir);
+    if !check_existing_dir_not_symlink(&sdir)? {
+        return Ok(());
+    }
+    if !check_regular_if_exists(&path)? {
+        return Ok(());
+    }
+    match fs::remove_file(&path) {
+        Ok(()) => Ok(()),
+        Err(err) if err.kind() == std::io::ErrorKind::NotFound => Ok(()),
+        Err(_) => refuse(
+            "pq-state-io",
+            format!("cannot remove staged offer {}", path.display()),
+        ),
+    }
+}
+
+/// Delete all `*.offer.cose` files under `<data_dir>/update-auth/staged/` whose
+/// package filename is not in `keep`.
+pub fn prune_staged_offers_except(data_dir: &Path, keep: &[&str]) -> R<()> {
+    for name in keep {
+        if !is_plain_staged_filename(name) {
+            return refuse(
+                "pq-state-invalid",
+                format!("keep staged filename is not plain: {name:?}"),
+            );
+        }
+    }
+    if !check_existing_dir_not_symlink(data_dir)? {
+        return Ok(());
+    }
+    let dir = auth_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return Ok(());
+    }
+    let _lock = open_lock_file_for_write(data_dir)?;
+    let sdir = staged_dir(data_dir);
+    if !check_existing_dir_not_symlink(&sdir)? {
+        return Ok(());
+    }
+    let entries = fs::read_dir(&sdir).map_err(|_| Refusal {
+        code: "pq-state-io",
+        detail: format!("cannot read {}", sdir.display()),
+    })?;
+    for entry in entries {
+        let entry = entry.map_err(|_| Refusal {
+            code: "pq-state-io",
+            detail: format!("cannot inspect entry in {}", sdir.display()),
+        })?;
+        let raw_name = entry.file_name();
+        let Some(name) = raw_name.to_str() else {
+            continue;
+        };
+        let Some(pkg_name) = name.strip_suffix(".offer.cose") else {
+            continue;
+        };
+        if keep.contains(&pkg_name) {
+            continue;
+        }
+        let entry_path = entry.path();
+        if !check_regular_if_exists(&entry_path)? {
+            continue;
+        }
+        match fs::remove_file(&entry_path) {
+            Ok(()) => {}
+            Err(err) if err.kind() == std::io::ErrorKind::NotFound => {}
+            Err(_) => {
+                return refuse(
+                    "pq-state-io",
+                    format!("cannot remove staged offer {}", entry_path.display()),
+                );
+            }
+        }
+    }
+    Ok(())
 }
 
 /// Return the active trusted root (persisted rotated root if present, else `pin`).
@@ -1709,6 +2113,209 @@ mod tests {
         std::os::unix::fs::symlink(target.path(), auth_dir(dir.path())).unwrap();
         assert_eq!(
             read_state(dir.path(), &pin).unwrap_err().code,
+            "pq-state-corrupt"
+        );
+    }
+
+    #[test]
+    fn cached_trust_checks_state_equality_before_expiry_and_staged_offers_roundtrip() {
+        use crate::auth::profile::{
+            KIND_FULL_PACKAGE, LANE_RELEASE, PRODUCT_WINDOWS_JOURNAL_X86_64, authenticate_offer,
+        };
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = SigningKey::from_label("ct-root");
+        let leaf1 = SigningKey::from_label("ct-leaf1");
+        let leaf2 = SigningKey::from_label("ct-leaf2");
+        let pin = Root::new(1, root.public_key.clone()).unwrap();
+
+        let scope = vec![Scope {
+            product: PRODUCT_WINDOWS_JOURNAL_X86_64.to_owned(),
+            lanes: vec![LANE_RELEASE.to_owned()],
+            arches: vec!["x86_64".to_owned()],
+        }];
+        let pol1 = Policy {
+            root_generation: 1,
+            root_kid: root.kid,
+            generation: 1,
+            issued: 1000,
+            expires: 1000 + 2 * DAY,
+            signers: vec![PolicySigner {
+                kid: leaf1.kid,
+                public_key: leaf1.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: scope.clone(),
+            }],
+            revoked: vec![],
+        };
+        let b1 = Bundle {
+            policy: sign1(&root, TYP_POLICY, &pol1.to_payload()).unwrap(),
+            transitions: vec![],
+        }
+        .encode();
+        let pol2 = Policy {
+            root_generation: 1,
+            root_kid: root.kid,
+            generation: 2,
+            issued: 1100,
+            expires: 1100 + 2 * DAY,
+            signers: vec![PolicySigner {
+                kid: leaf2.kid,
+                public_key: leaf2.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: scope,
+            }],
+            revoked: vec![leaf1.kid],
+        };
+        let b2 = Bundle {
+            policy: sign1(&root, TYP_POLICY, &pol2.to_payload()).unwrap(),
+            transitions: vec![],
+        }
+        .encode();
+        let (r2, p2, p2_bytes) = verify_bundle_with_policy_bytes(&b2, &pin, 1200).unwrap();
+        commit_verified_trust(dir.path(), &pin, &b2, &r2, &p2, &p2_bytes).unwrap();
+
+        // Valid unexpired cached trust succeeds.
+        let loaded = load_verified_cached_trust(dir.path(), &pin, 1200).unwrap();
+        assert_eq!(loaded.policy.generation, 2);
+
+        // Expired gen-2 policy returns policy-expired from load_verified_cached_trust,
+        // while load_authenticated_cached_trust still yields gen-2 so revoked leaf1
+        // classifies as signer-revoked rather than expired.
+        let expired_now = 1100 + 3 * DAY;
+        assert_eq!(
+            load_verified_cached_trust(dir.path(), &pin, expired_now)
+                .unwrap_err()
+                .code,
+            "policy-expired"
+        );
+        let auth_only = load_authenticated_cached_trust(dir.path(), &pin).unwrap();
+        let offer_leaf1 = sign_offer(
+            &leaf1,
+            &Offer {
+                product: PRODUCT_WINDOWS_JOURNAL_X86_64.to_owned(),
+                lane: LANE_RELEASE.to_owned(),
+                policy_generation: 1,
+                sequence: 1,
+                issued: 1000,
+                expires: 1000 + DAY,
+                release: Release::new([2, 0, 101], 0),
+                targets: vec![Target {
+                    path: "solstone-journal/release/windows/SolstoneJournal-2.0.101-full.nupkg"
+                        .to_owned(),
+                    kind: KIND_FULL_PACKAGE.to_owned(),
+                    arch: "x86_64".to_owned(),
+                    length: 3,
+                    sha256: sha256(b"pkg"),
+                }],
+                advisories: vec![],
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            authenticate_offer(
+                &offer_leaf1,
+                &auth_only.policy,
+                PRODUCT_WINDOWS_JOURNAL_X86_64,
+                LANE_RELEASE
+            )
+            .unwrap_err()
+            .code,
+            "signer-revoked"
+        );
+
+        // Swapping cache/trust.cbor to an EXPIRED gen-1 bundle under gen-2 state.json
+        // MUST return policy-rollback (NOT policy-expired).
+        fs::write(cached_trust_path(dir.path()), &b1).unwrap();
+        assert_eq!(
+            load_verified_cached_trust(dir.path(), &pin, expired_now)
+                .unwrap_err()
+                .code,
+            "policy-rollback"
+        );
+        assert_eq!(
+            load_authenticated_cached_trust(dir.path(), &pin)
+                .unwrap_err()
+                .code,
+            "policy-rollback"
+        );
+
+        // Monotonic installed floor seeding does not regress a higher watermark.
+        record_installed_floor_for_product(
+            dir.path(),
+            &pin,
+            PRODUCT_WINDOWS_JOURNAL_X86_64,
+            LANE_RELEASE,
+            [2, 0, 102],
+            0,
+        )
+        .unwrap();
+        record_installed_floor_for_product(
+            dir.path(),
+            &pin,
+            PRODUCT_WINDOWS_JOURNAL_X86_64,
+            LANE_RELEASE,
+            [2, 0, 100],
+            0,
+        )
+        .unwrap();
+        let st = read_state(dir.path(), &pin).unwrap().unwrap();
+        let installed = st
+            .lane_state(PRODUCT_WINDOWS_JOURNAL_X86_64, LANE_RELEASE)
+            .unwrap()
+            .installed_release
+            .as_ref()
+            .unwrap();
+        assert_eq!(installed.version, [2, 0, 102]);
+        assert_eq!(installed.revision, 0);
+
+        // Staged offer CRUD + non-plain filename refusal.
+        for bad in ["", ".hidden", "../evil.nupkg", "a/b.nupkg", "a\\b.nupkg"] {
+            assert_eq!(
+                staged_offer_path(dir.path(), bad).unwrap_err().code,
+                "pq-state-invalid"
+            );
+        }
+        write_staged_offer(dir.path(), "SolstoneJournal-2.0.101-full.nupkg", b"offer-a").unwrap();
+        write_staged_offer(dir.path(), "SolstoneJournal-2.0.102-full.nupkg", b"offer-b").unwrap();
+        assert_eq!(
+            read_staged_offer(dir.path(), "SolstoneJournal-2.0.101-full.nupkg")
+                .unwrap()
+                .as_deref(),
+            Some(b"offer-a".as_slice())
+        );
+        prune_staged_offers_except(dir.path(), &["SolstoneJournal-2.0.102-full.nupkg"]).unwrap();
+        assert!(
+            read_staged_offer(dir.path(), "SolstoneJournal-2.0.101-full.nupkg")
+                .unwrap()
+                .is_none()
+        );
+        assert_eq!(
+            read_staged_offer(dir.path(), "SolstoneJournal-2.0.102-full.nupkg")
+                .unwrap()
+                .as_deref(),
+            Some(b"offer-b".as_slice())
+        );
+        remove_staged_offer(dir.path(), "SolstoneJournal-2.0.102-full.nupkg").unwrap();
+        assert!(
+            read_staged_offer(dir.path(), "SolstoneJournal-2.0.102-full.nupkg")
+                .unwrap()
+                .is_none()
+        );
+
+        // Corrupt state.json fails closed on record_installed_floor_for_product.
+        fs::write(state_path(dir.path()), b"{broken").unwrap();
+        assert_eq!(
+            record_installed_floor_for_product(
+                dir.path(),
+                &pin,
+                PRODUCT_WINDOWS_JOURNAL_X86_64,
+                LANE_RELEASE,
+                [2, 0, 103],
+                0,
+            )
+            .unwrap_err()
+            .code,
             "pq-state-corrupt"
         );
     }

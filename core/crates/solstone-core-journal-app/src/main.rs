@@ -13,6 +13,9 @@
 // The portable modules serve the Windows app; elsewhere only their tests use them.
 #![cfg_attr(not(windows), allow(dead_code))]
 
+#[cfg(all(feature = "update-test-origin", not(debug_assertions)))]
+compile_error!("update-test-origin is for qualification rigs and never builds optimized");
+
 mod i18n;
 mod ico;
 mod setup_events;

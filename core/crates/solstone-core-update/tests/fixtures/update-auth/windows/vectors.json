@@ -1,0 +1,377 @@
+{
+  "byte_cases": [
+    {
+      "arch": "x86_64",
+      "expect": "accept",
+      "name": "bytes-solstone-journal-windows-x86_64-match",
+      "offer": "offers/ok-solstone-journal-windows-x86_64.cose",
+      "path": "solstone-journal/release/windows/SolstoneJournal-2.0.101-full.nupkg",
+      "product": "solstone-journal-windows-x86_64",
+      "staged": "staged/solstone-journal/release/windows/SolstoneJournal-2.0.101-full.nupkg"
+    },
+    {
+      "arch": "aarch64",
+      "expect": "refuse",
+      "name": "bytes-solstone-journal-windows-x86_64-wrong-host-arch",
+      "offer": "offers/ok-solstone-journal-windows-x86_64.cose",
+      "path": "solstone-journal/release/windows/SolstoneJournal-2.0.101-full.nupkg",
+      "product": "solstone-journal-windows-x86_64",
+      "staged": "staged/solstone-journal/release/windows/SolstoneJournal-2.0.101-full.nupkg"
+    },
+    {
+      "arch": "x86_64",
+      "expect": "refuse",
+      "name": "bytes-solstone-journal-windows-x86_64-altered",
+      "offer": "offers/ok-solstone-journal-windows-x86_64.cose",
+      "path": "solstone-journal/release/windows/SolstoneJournal-2.0.101-full.nupkg",
+      "product": "solstone-journal-windows-x86_64",
+      "staged": "staged-bad/solstone-journal/release/windows/SolstoneJournal-2.0.101-full.nupkg"
+    },
+    {
+      "arch": "aarch64",
+      "expect": "accept",
+      "name": "bytes-solstone-journal-windows-aarch64-match",
+      "offer": "offers/ok-solstone-journal-windows-aarch64.cose",
+      "path": "solstone-journal/release/windows/SolstoneJournal-2.0.101-win-arm64-full.nupkg",
+      "product": "solstone-journal-windows-aarch64",
+      "staged": "staged/solstone-journal/release/windows/SolstoneJournal-2.0.101-win-arm64-full.nupkg"
+    },
+    {
+      "arch": "x86_64",
+      "expect": "refuse",
+      "name": "bytes-solstone-journal-windows-aarch64-wrong-host-arch",
+      "offer": "offers/ok-solstone-journal-windows-aarch64.cose",
+      "path": "solstone-journal/release/windows/SolstoneJournal-2.0.101-win-arm64-full.nupkg",
+      "product": "solstone-journal-windows-aarch64",
+      "staged": "staged/solstone-journal/release/windows/SolstoneJournal-2.0.101-win-arm64-full.nupkg"
+    },
+    {
+      "arch": "aarch64",
+      "expect": "refuse",
+      "name": "bytes-solstone-journal-windows-aarch64-altered",
+      "offer": "offers/ok-solstone-journal-windows-aarch64.cose",
+      "path": "solstone-journal/release/windows/SolstoneJournal-2.0.101-win-arm64-full.nupkg",
+      "product": "solstone-journal-windows-aarch64",
+      "staged": "staged-bad/solstone-journal/release/windows/SolstoneJournal-2.0.101-win-arm64-full.nupkg"
+    },
+    {
+      "arch": "x86_64",
+      "expect": "accept",
+      "name": "bytes-solstone-windows-x86_64-match",
+      "offer": "offers/ok-solstone-windows-x86_64.cose",
+      "path": "solstone-windows/Solstone-2.0.101-full.nupkg",
+      "product": "solstone-windows-x86_64",
+      "staged": "staged/solstone-windows/Solstone-2.0.101-full.nupkg"
+    },
+    {
+      "arch": "aarch64",
+      "expect": "refuse",
+      "name": "bytes-solstone-windows-x86_64-wrong-host-arch",
+      "offer": "offers/ok-solstone-windows-x86_64.cose",
+      "path": "solstone-windows/Solstone-2.0.101-full.nupkg",
+      "product": "solstone-windows-x86_64",
+      "staged": "staged/solstone-windows/Solstone-2.0.101-full.nupkg"
+    },
+    {
+      "arch": "x86_64",
+      "expect": "refuse",
+      "name": "bytes-solstone-windows-x86_64-altered",
+      "offer": "offers/ok-solstone-windows-x86_64.cose",
+      "path": "solstone-windows/Solstone-2.0.101-full.nupkg",
+      "product": "solstone-windows-x86_64",
+      "staged": "staged-bad/solstone-windows/Solstone-2.0.101-full.nupkg"
+    }
+  ],
+  "cases": [
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "accept",
+      "lane": "release",
+      "name": "accept-solstone-journal-windows-x86_64",
+      "note": "canonical full package, own leaf",
+      "now": 1796515200,
+      "offer": "offers/ok-solstone-journal-windows-x86_64.cose",
+      "product": "solstone-journal-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "accept",
+      "lane": "release",
+      "name": "accept-solstone-journal-windows-aarch64",
+      "note": "canonical full package, own leaf",
+      "now": 1796515200,
+      "offer": "offers/ok-solstone-journal-windows-aarch64.cose",
+      "product": "solstone-journal-windows-aarch64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "accept",
+      "lane": "release",
+      "name": "accept-solstone-windows-x86_64",
+      "note": "canonical full package, own leaf",
+      "now": 1796515200,
+      "offer": "offers/ok-solstone-windows-x86_64.cose",
+      "product": "solstone-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "accept",
+      "lane": "release",
+      "name": "accept-linux-g1-offer-under-g2",
+      "note": "the Linux fixture's generation-1 offer, still valid, under the policy that adds both Windows leaves",
+      "now": 1796515200,
+      "offer": "offers/linux-ok-leaf1.cose",
+      "product": "solstone-linux-tree",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g1-linux.cbor",
+      "expect": "accept",
+      "lane": "release",
+      "name": "accept-linux-g1-offer-under-g1",
+      "note": "control",
+      "now": 1796515200,
+      "offer": "offers/linux-ok-leaf1.cose",
+      "product": "solstone-linux-tree",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "accept",
+      "lane": "release",
+      "name": "accept-bundle-only",
+      "note": "policy alone",
+      "now": 1796515200,
+      "offer": null,
+      "product": "solstone-journal-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:offer-scope",
+      "lane": "release",
+      "name": "refuse-jx-asked-as-ja",
+      "note": "x64 offer for the ARM64 product",
+      "now": 1796515200,
+      "offer": "offers/ok-solstone-journal-windows-x86_64.cose",
+      "product": "solstone-journal-windows-aarch64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:offer-scope",
+      "lane": "release",
+      "name": "refuse-ja-asked-as-jx",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/ok-solstone-journal-windows-aarch64.cose",
+      "product": "solstone-journal-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:offer-scope",
+      "lane": "release",
+      "name": "refuse-dx-asked-as-jx",
+      "note": "desktop offer for the journal",
+      "now": 1796515200,
+      "offer": "offers/ok-solstone-windows-x86_64.cose",
+      "product": "solstone-journal-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:offer-scope",
+      "lane": "release",
+      "name": "refuse-jx-asked-as-linux",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/ok-solstone-journal-windows-x86_64.cose",
+      "product": "solstone-linux-tree",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:offer-scope",
+      "lane": "release",
+      "name": "refuse-linux-asked-as-jx",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/linux-ok-leaf1.cose",
+      "product": "solstone-journal-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g1-linux.cbor",
+      "expect": "refuse:signer-unknown",
+      "lane": "release",
+      "name": "refuse-windows-under-g1",
+      "note": "generation 1 grants Linux only",
+      "now": 1796515200,
+      "offer": "offers/ok-solstone-journal-windows-x86_64.cose",
+      "product": "solstone-journal-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:signer-scope",
+      "lane": "release",
+      "name": "refuse-jx-by-desktop-leaf",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/bad-jx-by-desktop-leaf.cose",
+      "product": "solstone-journal-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:signer-scope",
+      "lane": "release",
+      "name": "refuse-ja-by-desktop-leaf",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/bad-ja-by-desktop-leaf.cose",
+      "product": "solstone-journal-windows-aarch64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:signer-scope",
+      "lane": "release",
+      "name": "refuse-dx-by-journal-leaf",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/bad-dx-by-journal-leaf.cose",
+      "product": "solstone-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:signer-scope",
+      "lane": "release",
+      "name": "refuse-jx-by-linux-leaf",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/bad-jx-by-linux-leaf.cose",
+      "product": "solstone-journal-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:signer-scope",
+      "lane": "release",
+      "name": "refuse-linux-by-journal-leaf",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/bad-linux-by-journal-leaf.cose",
+      "product": "solstone-linux-tree",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:signer-scope",
+      "lane": "release",
+      "name": "refuse-jx-with-aarch64-target",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/bad-jx-with-aarch64-target.cose",
+      "product": "solstone-journal-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:signer-scope",
+      "lane": "release",
+      "name": "refuse-ja-with-x86_64-target",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/bad-ja-with-x86_64-target.cose",
+      "product": "solstone-journal-windows-aarch64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    },
+    {
+      "bundle": "bundles/g2-windows.cbor",
+      "expect": "refuse:signer-scope",
+      "lane": "release",
+      "name": "refuse-dx-with-aarch64-target",
+      "note": "",
+      "now": 1796515200,
+      "offer": "offers/bad-dx-with-aarch64-target.cose",
+      "product": "solstone-windows-x86_64",
+      "root_generation": 1,
+      "root_pub": "keys/root-1.pub"
+    }
+  ],
+  "expect_format": "accept | refuse | refuse:<code>; codes are this implementation's and informative",
+  "keys": [
+    {
+      "kid": "d32617f0f1ce4a587b001e92d7dcceaed95e428b275d37ef5caa61c0d701e030",
+      "name": "root-1",
+      "seed": "81d108b2852c59debc19a413bf7354fdc325bf0e5ec9049525983cfb7af60f70",
+      "seed_label": "solpbc-update-auth/1 TEST KEY root-1"
+    },
+    {
+      "kid": "4a1621592b29a64fd30c98cbf8e3df0306b9c1c554164fba6de32748734956a2",
+      "name": "leaf-1",
+      "seed": "a963a4a42962a5d23fb8dbc99f10a62e386bce04c1a02f661137162a9001ce1d",
+      "seed_label": "solpbc-update-auth/1 TEST KEY leaf-1"
+    },
+    {
+      "kid": "bbe8876f513219cba61b01dc03935acb436a99212913154bcfb9b689ec372e53",
+      "name": "win-journal-1",
+      "seed": "9268fa25f56b68e07c6f1190a1c6abf4d989f9914bd083dba95824f6a838bdc7",
+      "seed_label": "solpbc-update-auth/1 TEST KEY win-journal-1"
+    },
+    {
+      "kid": "f1412aa1261ee43daaa20ade272c6db82079f39666ad31688ff2f41729aeea3d",
+      "name": "win-desktop-1",
+      "seed": "fef3ac7389d63eb59ffe141e7087be7b4bb287b260a9fca9f9e5649683915446",
+      "seed_label": "solpbc-update-auth/1 TEST KEY win-desktop-1"
+    }
+  ],
+  "now_default": 1796515200,
+  "products": {
+    "solstone-journal-windows-aarch64": {
+      "arch": "aarch64",
+      "lane": "release",
+      "leaf": "win-journal-1",
+      "package": "solstone-journal/release/windows/SolstoneJournal-{coordinate}-win-arm64-full.nupkg"
+    },
+    "solstone-journal-windows-x86_64": {
+      "arch": "x86_64",
+      "lane": "release",
+      "leaf": "win-journal-1",
+      "package": "solstone-journal/release/windows/SolstoneJournal-{coordinate}-full.nupkg"
+    },
+    "solstone-windows-x86_64": {
+      "arch": "x86_64",
+      "lane": "release",
+      "leaf": "win-desktop-1",
+      "package": "solstone-windows/Solstone-{coordinate}-full.nupkg"
+    }
+  },
+  "schema": "solpbc-update-auth/1 conformance fixture (windows)",
+  "warning": "TEST AUTHORITY ONLY. These seeds are public. No production build may trust these keys."
+}

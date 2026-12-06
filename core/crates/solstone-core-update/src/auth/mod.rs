@@ -12,20 +12,28 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 pub use profile::{
-    ADVISORY_IMMUTABLE_PREFIX, AdvisoryRef, Bundle, MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, Offer,
-    PRODUCT_LINUX_TREE, PRODUCTION_ROOT_KID_HEX, Policy, R, Refusal, Release, Root,
-    TRUST_BUNDLE_PATH, Target, active_root_pin, check_advisory_ref_canonical, check_target_bytes,
+    ADVISORY_IMMUTABLE_PREFIX, AdvisoryRef, Bundle, CLOCK_SKEW, KIND_FULL_PACKAGE, LANE_RELEASE,
+    MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, Offer, PRODUCT_LINUX_TREE, PRODUCT_WINDOWS_JOURNAL_AARCH64,
+    PRODUCT_WINDOWS_JOURNAL_X86_64, PRODUCTION_ROOT_KID_HEX, Policy, R, Refusal, Release, Root,
+    TRUST_BUNDLE_PATH, Target, active_root_pin, authenticate_bundle_with_policy_bytes,
+    authenticate_offer, authenticate_policy, check_advisory_ref_canonical, check_target_bytes,
     check_target_bytes_for_arch, check_target_digest, check_target_file_for_arch,
     compiled_linux_arch, compiled_production_root, current_now_unix, hex, offer_origin_path,
-    sha256, verify_bundle_with_policy_bytes, verify_offer,
+    offer_origin_path_for, open_regular_no_follow, read_bounded_regular_file, sha256,
+    stream_open_file_sha256, stream_reader_sha256, stream_regular_file_sha256,
+    verify_bundle_with_policy_bytes, verify_offer, verify_policy,
 };
 pub use state::{
-    LaneState, PendingInstall, PersistedState, ReleaseFloor, cached_offer_path, cached_trust_path,
-    check_floor_forward, check_installed_payload_digest, check_watermarks_for_target,
-    commit_verified_advisory, commit_verified_offer, commit_verified_trust, load_trusted_root,
-    measure_installed_payload, parse_coordinate_tuple, parse_semver_tuple, read_state,
-    record_install_completed, record_pending_install, resolve_cached_auth_files,
-    restore_pending_install, stage_verified_script, try_acquire_install_lock, write_staged_bytes,
+    AuthenticatedCachedTrust, LaneState, PendingInstall, PersistedState, ReleaseFloor,
+    cached_offer_path, cached_trust_path, check_floor_forward, check_installed_payload_digest,
+    check_watermarks_for_target, commit_verified_advisory, commit_verified_offer,
+    commit_verified_trust, load_authenticated_cached_trust, load_trusted_root,
+    load_verified_cached_trust, measure_installed_payload, parse_coordinate_tuple,
+    parse_semver_tuple, prune_staged_offers_except, read_cached_offer, read_staged_offer,
+    read_state, record_install_completed, record_installed_floor_for_product,
+    record_pending_install, remove_staged_offer, resolve_cached_auth_files,
+    restore_pending_install, stage_verified_script, staged_offer_path, try_acquire_install_lock,
+    write_staged_bytes, write_staged_offer,
 };
 
 /// Authenticated post-quantum authorization metadata attached to a verified

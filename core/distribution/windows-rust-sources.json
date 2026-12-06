@@ -31771,7 +31771,7 @@
           }
         }
       ],
-      "patched_tree_sha256": "571e077982ee77b3130814970e687e2ff1df193a083ddcedc688b4272e52ade2",
+      "patched_tree_sha256": "b4d3cb70bd8bd980b9a36a88281de1708f6fb51d12cd53b0d0c9c0dab2403dd7",
       "source": "path+core/vendor/velopack",
       "source_tree_member": "path-dependencies/velopack/",
       "version": "1.2.0",
@@ -31779,7 +31779,7 @@
     }
   ],
   "path_dependency_trees": {
-    "velopack@1.2.0 (path+core/vendor/velopack)": "571e077982ee77b3130814970e687e2ff1df193a083ddcedc688b4272e52ade2"
+    "velopack@1.2.0 (path+core/vendor/velopack)": "b4d3cb70bd8bd980b9a36a88281de1708f6fb51d12cd53b0d0c9c0dab2403dd7"
   },
   "population": {
     "metadata_feature_scope": "workspace unified; conservative inclusion, not exact PE link graph",
