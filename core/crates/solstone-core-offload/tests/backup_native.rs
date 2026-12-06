@@ -271,9 +271,26 @@ fn backup_native_round_trip() {
     };
     let journal = tmp.path().join("journal café");
     fs::create_dir(&journal).unwrap();
+    fs::create_dir_all(journal.join("mcp-endpoint")).unwrap();
     fs::write(
-        journal.join("mcp-endpoint"),
-        b"synthetic endpoint excluded from backup",
+        journal.join("mcp-endpoint/pop.ed25519.pk8"),
+        b"synthetic durable endpoint key preserved in backup",
+    )
+    .unwrap();
+    fs::write(
+        journal.join("mcp-endpoint/owner-state.json"),
+        b"synthetic runtime owner state excluded from backup",
+    )
+    .unwrap();
+    fs::write(
+        journal.join("mcp-endpoint/.create.lock"),
+        b"synthetic runtime lock excluded from backup",
+    )
+    .unwrap();
+    fs::create_dir_all(journal.join("config")).unwrap();
+    fs::write(
+        journal.join("config/chatgpt-sign-in.json"),
+        b"synthetic sign-in credential excluded from backup",
     )
     .unwrap();
     let raw = raw_fixture(&journal, "20260101", b"native original one");
@@ -341,9 +358,22 @@ fn backup_native_round_trip() {
         fs::read(fresh.join(raw.strip_prefix(&journal).unwrap())).unwrap(),
         original
     );
+    assert_eq!(
+        fs::read(fresh.join("mcp-endpoint/pop.ed25519.pk8")).unwrap(),
+        b"synthetic durable endpoint key preserved in backup",
+        "durable mcp-endpoint files must survive backup and restore"
+    );
     assert!(
-        !fresh.join("mcp-endpoint").exists(),
-        "endpoint exclusion must survive Windows path normalization"
+        !fresh.join("mcp-endpoint/owner-state.json").exists(),
+        "endpoint runtime state exclusion must survive Windows path normalization"
+    );
+    assert!(
+        !fresh.join("mcp-endpoint/.create.lock").exists(),
+        "endpoint lock exclusion must survive Windows path normalization"
+    );
+    assert!(
+        !fresh.join("config/chatgpt-sign-in.json").exists(),
+        "host-sealed sign-in credential exclusion must survive Windows path normalization"
     );
     println!("NATIVE_BACKUP_BYO_RECOVERY_OK");
     #[cfg(windows)]

@@ -373,6 +373,18 @@ mod tests {
             "health/service.log",
             "health/providers/local.json",
             "health/init-restore.json",
+            "mcp-endpoint/.create.lock",
+            "mcp-endpoint/.door-state-publication.lock",
+            "mcp-endpoint/correction-suggestions/suggestions.lock.lock",
+            "mcp-endpoint/byo/ingress.sock",
+            "mcp-endpoint/oauth.json.tmp",
+            "mcp-endpoint/.tmp_direct",
+            "mcp-endpoint/local-door-state.json",
+            "mcp-endpoint/lan-door-state.json",
+            "mcp-endpoint/byo-door-state.json",
+            "mcp-endpoint/owner-state.json",
+            "mcp-endpoint/owner-state.display.json",
+            "mcp-endpoint/sme-account-replace.json",
         ] {
             assert!(kept(path), "{path}");
         }
@@ -382,6 +394,10 @@ mod tests {
             "config/removals/a.json",
             ".trash/abc/item.json",
             "backup/hosted/binding.json",
+            "mcp-endpoint/pop.ed25519.pk8",
+            "mcp-endpoint/tls/account-production.pk8",
+            "mcp-endpoint/sme-account-replaced.json",
+            "imports/item/mcp-endpoint/owner-state.json",
         ] {
             assert!(!kept(path), "{path}");
         }
@@ -452,6 +468,60 @@ mod tests {
         assert!(!root.join("config/journal.json").exists());
         assert_eq!(fs::read(root.join("cache/model")).unwrap(), b"m");
         assert!(!is_init_restore(root));
+    }
+
+    #[test]
+    fn pre_change_sweep_and_abandon_drop_durable_endpoint_files_but_keep_live_runtime() {
+        // With a live door-state file present, mcp-endpoint/ stays around holding only it.
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        fs::create_dir_all(root.join("mcp-endpoint/tls")).unwrap();
+        fs::write(root.join("mcp-endpoint/pop.ed25519.pk8"), b"setup-key").unwrap();
+        fs::write(
+            root.join("mcp-endpoint/tls/account-production.pk8"),
+            b"setup-acme",
+        )
+        .unwrap();
+        fs::write(root.join("mcp-endpoint/local-door-state.json"), b"live").unwrap();
+        let plan = Report {
+            deleted: vec![
+                "mcp-endpoint/pop.ed25519.pk8".into(),
+                "mcp-endpoint/tls/account-production.pk8".into(),
+                "mcp-endpoint/tls".into(),
+                "mcp-endpoint/local-door-state.json".into(),
+                "mcp-endpoint".into(),
+            ],
+            ..Report::default()
+        };
+        assert_eq!(remove_extras(root, &plan), 0);
+        assert!(!root.join("mcp-endpoint/pop.ed25519.pk8").exists());
+        assert!(!root.join("mcp-endpoint/tls").exists());
+        assert_eq!(
+            fs::read(root.join("mcp-endpoint/local-door-state.json")).unwrap(),
+            b"live"
+        );
+
+        // When no live runtime file remains, mcp-endpoint/ itself is removed cleanly.
+        fs::remove_file(root.join("mcp-endpoint/local-door-state.json")).unwrap();
+        fs::write(root.join("mcp-endpoint/pop.ed25519.pk8"), b"setup-key").unwrap();
+        let empty_plan = Report {
+            deleted: vec!["mcp-endpoint/pop.ed25519.pk8".into(), "mcp-endpoint".into()],
+            ..Report::default()
+        };
+        assert_eq!(remove_extras(root, &empty_plan), 0);
+        assert!(!root.join("mcp-endpoint").exists());
+
+        // abandon_init_restore mirrors the same split.
+        mark_init_restore(root).unwrap();
+        fs::create_dir_all(root.join("mcp-endpoint")).unwrap();
+        fs::write(root.join("mcp-endpoint/pop.ed25519.pk8"), b"setup-key").unwrap();
+        fs::write(root.join("mcp-endpoint/owner-state.json"), b"live-owner").unwrap();
+        abandon_init_restore(root).unwrap();
+        assert!(!root.join("mcp-endpoint/pop.ed25519.pk8").exists());
+        assert_eq!(
+            fs::read(root.join("mcp-endpoint/owner-state.json")).unwrap(),
+            b"live-owner"
+        );
     }
 
     #[test]

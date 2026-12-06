@@ -52,6 +52,30 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         "chronicle/20260101/source/120000_60/.tmp_123_4.tmp",
         "chronicle/20260101/source/120000_60/brain.json",
         "imports/item/mcp-endpoint/pop.ed25519.pk8",
+        "imports/item/mcp-endpoint/owner-state.json",
+        "imports/item/mcp-endpoint/.create.lock",
+        "imports/item/mcp-endpoint/.tmp_direct",
+        "imports/item/mcp-endpoint/sme-account-replace.json",
+        "imports/item/mcp-endpoint/byo/ingress.sock",
+        "mcp-endpoint/pop.ed25519.pk8",
+        "mcp-endpoint/tokens.json",
+        "mcp-endpoint/oauth.json",
+        "mcp-endpoint/permissions.json",
+        "mcp-endpoint/agent-state.json",
+        "mcp-endpoint/correction-suggestions/settings.json",
+        "mcp-endpoint/correction-suggestions/records/s1.json",
+        "mcp-endpoint/correction-suggestions/ask-outcomes/s1-accept.json",
+        "mcp-endpoint/tls/account-production.pk8",
+        "mcp-endpoint/tls/state.json",
+        "mcp-endpoint/lan-ca.key",
+        "mcp-endpoint/lan-leaf.pem",
+        "mcp-endpoint/byo/accounts/prod/account.pk8",
+        "mcp-endpoint/byo/certs/example.test/1/renewal.json",
+        "mcp-endpoint/byo/certs/example.test/1/issuance.json",
+        "mcp-endpoint/byo/relay/client-key",
+        "mcp-endpoint/byo/relay/known-host",
+        "mcp-endpoint/sme-account-replaced.json",
+        "mcp-endpoint/sme-account-replaced-seen.json",
         "health/retention.log",
         "chronicle/20261112/health/oplog--service~tag--run--id--supervisor~tag.log",
         "chronicle/20261112/health/oplog--not-a-name.log",
@@ -125,8 +149,24 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         "chronicle/20260929/health/sense-day.lease",
         "health/sync/state",
         "health/scheduler.json",
-        "mcp-endpoint/pop.ed25519.pk8",
-        "mcp-endpoint/tokens.json",
+        "mcp-endpoint/.create.lock",
+        "mcp-endpoint/.door-state-publication.lock",
+        "mcp-endpoint/correction-suggestions/suggestions.lock.lock",
+        "mcp-endpoint/oauth.json.tmp",
+        "mcp-endpoint/_tmp_123_4.tmp",
+        "mcp-endpoint/_stage_123_4.tmp",
+        "mcp-endpoint/.tmp_direct",
+        "mcp-endpoint/tls/.tmp_candidate",
+        "mcp-endpoint/direct.sock",
+        "mcp-endpoint/byo/ingress.sock",
+        "mcp-endpoint/byo/cutover.sock",
+        "mcp-endpoint/local-door-state.json",
+        "mcp-endpoint/lan-door-state.json",
+        "mcp-endpoint/byo-door-state.json",
+        "mcp-endpoint/owner-state.json",
+        "mcp-endpoint/owner-state.display.json",
+        "mcp-endpoint/sme-account-replace.json",
+        "mcp-endpoint/nested/.removing_old/key",
         "config/chatgpt-sign-in.json",
         "config/chatgpt-sign-in.json.unreadable-1",
         "config/plaud-sign-in.json",
@@ -145,6 +185,31 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         let path = root.join(name);
         fs::create_dir_all(path.parent().unwrap()).unwrap();
         fs::write(path, name.as_bytes()).unwrap();
+    }
+    #[cfg(unix)]
+    let endpoint_dirs = [
+        "mcp-endpoint",
+        "mcp-endpoint/tls",
+        "mcp-endpoint/byo",
+        "mcp-endpoint/byo/accounts",
+        "mcp-endpoint/byo/accounts/prod",
+        "mcp-endpoint/byo/certs",
+        "mcp-endpoint/byo/certs/example.test",
+        "mcp-endpoint/byo/certs/example.test/1",
+        "mcp-endpoint/byo/relay",
+        "mcp-endpoint/correction-suggestions",
+        "mcp-endpoint/correction-suggestions/records",
+        "mcp-endpoint/correction-suggestions/ask-outcomes",
+    ];
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        for dir in endpoint_dirs {
+            fs::set_permissions(root.join(dir), fs::Permissions::from_mode(0o700)).unwrap();
+        }
+        for name in kept.iter().filter(|name| name.starts_with("mcp-endpoint/")) {
+            fs::set_permissions(root.join(name), fs::Permissions::from_mode(0o600)).unwrap();
+        }
     }
     fs::write(
         root.join("chronicle/20261201/photos/120000_0/library_photo_result.json"),
@@ -204,6 +269,8 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         ".tmp*".into(),
         "--exclude".into(),
         "*.sqlite*".into(),
+        "--exclude".into(),
+        "mcp-endpoint".into(),
     ]);
     previous.push("--json".into());
     let snapshot_id = |output: Vec<u8>| {
@@ -280,6 +347,31 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         "chronicle/20260929/health/segment-think-original/owner.lock",
         "chronicle/20260929/health/120001_0/owner.lock",
         "chronicle/notes/health/segment-think/import.document/120001_0.lock",
+        "imports/item/mcp-endpoint/pop.ed25519.pk8",
+        "imports/item/mcp-endpoint/owner-state.json",
+        "imports/item/mcp-endpoint/.create.lock",
+        "imports/item/mcp-endpoint/.tmp_direct",
+        "imports/item/mcp-endpoint/sme-account-replace.json",
+        "imports/item/mcp-endpoint/byo/ingress.sock",
+        "mcp-endpoint/pop.ed25519.pk8",
+        "mcp-endpoint/tokens.json",
+        "mcp-endpoint/oauth.json",
+        "mcp-endpoint/permissions.json",
+        "mcp-endpoint/agent-state.json",
+        "mcp-endpoint/correction-suggestions/settings.json",
+        "mcp-endpoint/correction-suggestions/records/s1.json",
+        "mcp-endpoint/correction-suggestions/ask-outcomes/s1-accept.json",
+        "mcp-endpoint/tls/account-production.pk8",
+        "mcp-endpoint/tls/state.json",
+        "mcp-endpoint/lan-ca.key",
+        "mcp-endpoint/lan-leaf.pem",
+        "mcp-endpoint/byo/accounts/prod/account.pk8",
+        "mcp-endpoint/byo/certs/example.test/1/renewal.json",
+        "mcp-endpoint/byo/certs/example.test/1/issuance.json",
+        "mcp-endpoint/byo/relay/client-key",
+        "mcp-endpoint/byo/relay/known-host",
+        "mcp-endpoint/sme-account-replaced.json",
+        "mcp-endpoint/sme-account-replaced-seen.json",
     ];
     for (snapshot, previous) in [(old_snapshot, true), (new_snapshot, false)] {
         let restore = temp.path().join(format!("restored-{snapshot}"));
@@ -308,6 +400,32 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         for name in omitted {
             assert!(!restored_root.join(name).exists(), "{name}");
         }
+        #[cfg(unix)]
+        if !previous {
+            use std::os::unix::fs::PermissionsExt;
+            for dir in endpoint_dirs {
+                assert_eq!(
+                    fs::metadata(restored_root.join(dir))
+                        .expect(dir)
+                        .permissions()
+                        .mode()
+                        & 0o777,
+                    0o700,
+                    "restored dir mode for {dir}"
+                );
+            }
+            for name in kept.iter().filter(|name| name.starts_with("mcp-endpoint/")) {
+                assert_eq!(
+                    fs::metadata(restored_root.join(name))
+                        .expect(name)
+                        .permissions()
+                        .mode()
+                        & 0o777,
+                    0o600,
+                    "restored file mode for {name}"
+                );
+            }
+        }
     }
     // A snapshot taken before the resident identity was omitted carries
     // another machine's copies; restoring it over a live journal keeps this one's.
@@ -317,22 +435,40 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
         "--json".into(),
     ]));
     let live = temp.path().join("restored-over-live");
-    fs::create_dir_all(live.join("health")).unwrap();
-    for name in [
+    let live_sentinels = [
         "health/supervisor.process_instance",
         "health/callosum.pipe-secret",
-    ] {
-        fs::write(live.join(name), b"live resident").unwrap();
+        "mcp-endpoint/local-door-state.json",
+        "mcp-endpoint/lan-door-state.json",
+        "mcp-endpoint/byo-door-state.json",
+        "mcp-endpoint/owner-state.json",
+        "mcp-endpoint/owner-state.display.json",
+        "mcp-endpoint/sme-account-replace.json",
+        "mcp-endpoint/.create.lock",
+        "mcp-endpoint/.door-state-publication.lock",
+        "mcp-endpoint/correction-suggestions/suggestions.lock.lock",
+        "mcp-endpoint/.tmp_direct",
+        "mcp-endpoint/tls/.tmp_candidate",
+        "mcp-endpoint/oauth.json.tmp",
+        "mcp-endpoint/direct.sock",
+        "mcp-endpoint/byo/ingress.sock",
+    ];
+    for name in live_sentinels {
+        let path = live.join(name);
+        fs::create_dir_all(path.parent().unwrap()).unwrap();
+        fs::write(path, b"live resident").unwrap();
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        fs::set_permissions(live.join("mcp-endpoint"), fs::Permissions::from_mode(0o755)).unwrap();
     }
     run(&crate::restore::restore_args(
         &unfiltered,
         &crate::restic_tree_path(&root),
         &crate::restic_filesystem_path(&live),
     ));
-    for name in [
-        "health/supervisor.process_instance",
-        "health/callosum.pipe-secret",
-    ] {
+    for name in live_sentinels {
         assert_eq!(
             fs::read(live.join(name)).unwrap(),
             b"live resident",
@@ -342,12 +478,51 @@ fn real_restic_preserves_owner_names_and_excludes_operational_secrets() {
     for name in [
         "config/journal.json",
         "chronicle/20260101/health/supervisor.process_instance",
+        "mcp-endpoint/pop.ed25519.pk8",
+        "mcp-endpoint/tls/account-production.pk8",
+        "mcp-endpoint/lan-ca.key",
+        "mcp-endpoint/lan-leaf.pem",
+        "mcp-endpoint/byo/accounts/prod/account.pk8",
+        "mcp-endpoint/byo/relay/client-key",
+        "mcp-endpoint/correction-suggestions/ask-outcomes/s1-accept.json",
+        "mcp-endpoint/sme-account-replaced.json",
+        "imports/item/mcp-endpoint/owner-state.json",
+        "imports/item/mcp-endpoint/.create.lock",
+        "imports/item/mcp-endpoint/.tmp_direct",
+        "imports/item/mcp-endpoint/sme-account-replace.json",
+        "imports/item/mcp-endpoint/byo/ingress.sock",
     ] {
         assert_eq!(
             fs::read(live.join(name)).expect(name),
             name.as_bytes(),
             "{name}"
         );
+    }
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        for dir in endpoint_dirs {
+            assert_eq!(
+                fs::metadata(live.join(dir))
+                    .expect(dir)
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o700,
+                "live target dir mode for {dir}"
+            );
+        }
+        for name in kept.iter().filter(|name| name.starts_with("mcp-endpoint/")) {
+            assert_eq!(
+                fs::metadata(live.join(name))
+                    .expect(name)
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o600,
+                "live target file mode for {name}"
+            );
+        }
     }
     let owner_directory = "imports/health-dedupe.sqlite/original.key";
     fs::remove_file(root.join("imports/health-dedupe.sqlite")).unwrap();

@@ -14,9 +14,8 @@ use solstone_core_journal_io::{AtomicWriteOptions, write_bytes_exclusive};
 /// owner, made the first time something is minted.
 ///
 /// 🔑 It is under `link/`, which a backup, a restore and an export all carry.
-/// The endpoint's own keys under `mcp-endpoint/` are left out of a backup, so
-/// a secret there would change every name and close every link on a restore.
-/// It never rotates.
+/// It lives beside the journal link state rather than under `mcp-endpoint/` so
+/// every link sub-key is rooted in one place and never rotates.
 ///
 /// ⛔ The root is never used as a key itself. Each use takes its own sub-key
 /// by HKDF-SHA256 under its own label, so no two uses share key bytes.

@@ -137,7 +137,7 @@ pub fn build_windows_product_for_architecture(
         .env("CARGO_INCREMENTAL", "0")
         .env("SOURCE_DATE_EPOCH", &epoch)
         .env("ZERO_AR_DATE", "1")
-        .env("CARGO_BUILD_JOBS", "2")
+        .env("CARGO_BUILD_JOBS", producer_cargo_jobs())
         .env("CARGO_ENCODED_RUSTFLAGS", "-Ctarget-feature=+crt-static")
         .env_remove("RUSTFLAGS")
         .env_remove("RUSTC_WRAPPER")
@@ -364,7 +364,7 @@ fn build_screen_ocr_helper(
         .env("CARGO_INCREMENTAL", "0")
         .env("SOURCE_DATE_EPOCH", epoch)
         .env("ZERO_AR_DATE", "1")
-        .env("CARGO_BUILD_JOBS", "2")
+        .env("CARGO_BUILD_JOBS", producer_cargo_jobs())
         .env("CARGO_ENCODED_RUSTFLAGS", "-Ctarget-feature=+crt-static")
         .env_remove("RUSTFLAGS")
         .env_remove("RUSTC_WRAPPER")
@@ -457,7 +457,22 @@ struct BuiltScreenOcrHelper {
     evidence: ScreenOcrCargoEvidence,
 }
 
+const MIN_PRODUCER_CARGO_JOBS: usize = 2;
+const MAX_PRODUCER_CARGO_JOBS: usize = 16;
+
+fn clamp_producer_cargo_jobs(parallelism: Option<usize>) -> usize {
+    parallelism
+        .unwrap_or(MIN_PRODUCER_CARGO_JOBS)
+        .clamp(MIN_PRODUCER_CARGO_JOBS, MAX_PRODUCER_CARGO_JOBS)
+}
+
+fn producer_cargo_jobs() -> String {
+    clamp_producer_cargo_jobs(std::thread::available_parallelism().ok().map(|n| n.get()))
+        .to_string()
+}
+
 fn screen_ocr_cargo_argv(architecture: WindowsArchitecture) -> Vec<String> {
+    let jobs = producer_cargo_jobs();
     [
         "build",
         "--manifest-path",
@@ -469,7 +484,7 @@ fn screen_ocr_cargo_argv(architecture: WindowsArchitecture) -> Vec<String> {
         architecture.rust_triple(),
         "--message-format=json",
         "--jobs",
-        "2",
+        jobs.as_str(),
     ]
     .map(str::to_owned)
     .to_vec()
@@ -479,6 +494,7 @@ fn cargo_argv(
     inventory: &Inventory,
     architecture: WindowsArchitecture,
 ) -> Result<Vec<String>, String> {
+    let jobs = producer_cargo_jobs();
     let mut args = [
         "build",
         "--manifest-path",
@@ -490,7 +506,7 @@ fn cargo_argv(
         architecture.rust_triple(),
         "--message-format=json",
         "--jobs",
-        "2",
+        jobs.as_str(),
     ]
     .map(str::to_owned)
     .to_vec();
@@ -929,6 +945,23 @@ mod tests {
                     .any(|pair| pair == ["--target", architecture.rust_triple()])
             );
             assert!(!helper.iter().any(|argument| argument == "core/Cargo.toml"));
+            let expected_jobs = producer_cargo_jobs();
+            let parsed_jobs: usize = expected_jobs.parse().unwrap();
+            assert!((MIN_PRODUCER_CARGO_JOBS..=MAX_PRODUCER_CARGO_JOBS).contains(&parsed_jobs));
+            assert!(
+                argv.windows(2)
+                    .any(|pair| pair == ["--jobs", expected_jobs.as_str()])
+            );
+            assert!(
+                helper
+                    .windows(2)
+                    .any(|pair| pair == ["--jobs", expected_jobs.as_str()])
+            );
+            assert_eq!(clamp_producer_cargo_jobs(None), 2);
+            assert_eq!(clamp_producer_cargo_jobs(Some(1)), 2);
+            assert_eq!(clamp_producer_cargo_jobs(Some(4)), 4);
+            assert_eq!(clamp_producer_cargo_jobs(Some(16)), 16);
+            assert_eq!(clamp_producer_cargo_jobs(Some(64)), 16);
         }
     }
 

@@ -7484,8 +7484,21 @@ mod tests {
             "config/journal.json"
         ));
     }
+    const EXPECTED_MCP_ENDPOINT_EXCLUDES: &[&str] = &[
+        "mcp-endpoint/**/*.sock",
+        "mcp-endpoint/**/*.lock",
+        "mcp-endpoint/**/*.tmp",
+        "mcp-endpoint/**/.tmp*",
+        "mcp-endpoint/local-door-state.json",
+        "mcp-endpoint/lan-door-state.json",
+        "mcp-endpoint/byo-door-state.json",
+        "mcp-endpoint/owner-state.json",
+        "mcp-endpoint/owner-state.display.json",
+        "mcp-endpoint/sme-account-replace.json",
+    ];
+
     #[test]
-    fn backup_excludes_endpoint_key_material_by_its_resolved_path() {
+    fn backup_excludes_endpoint_runtime_and_sign_in_material_by_resolved_path() {
         let journal = Path::new("/journal");
         let args = backup_args(journal);
         let root = crate::restic_filesystem_path(journal);
@@ -7497,10 +7510,20 @@ mod tests {
         let endpoint = format!("{root}/mcp-endpoint");
         let sign_in = format!("{root}/config/*-sign-in.json*");
         assert!(
-            args.windows(2)
-                .any(|pair| pair[0] == "--exclude" && pair[1] == endpoint),
-            "{args:?}"
+            !args
+                .windows(2)
+                .any(|pair| pair[0] == "--exclude"
+                    && (pair[1] == endpoint || pair[1] == "mcp-endpoint")),
+            "durable mcp-endpoint directory must not be blanket-excluded: {args:?}"
         );
+        for pattern in EXPECTED_MCP_ENDPOINT_EXCLUDES {
+            let expected = format!("{root}/{pattern}");
+            assert!(
+                args.windows(2)
+                    .any(|pair| pair[0] == "--exclude" && pair[1] == expected),
+                "missing {expected} in {args:?}"
+            );
+        }
         assert!(
             args.windows(2)
                 .any(|pair| pair[0] == "--exclude" && pair[1] == sign_in),
@@ -7628,28 +7651,33 @@ mod tests {
             json_backup_args(&resolved)
         );
         assert_eq!(commands[1][1], crate::restic_filesystem_path(&resolved));
-        assert_eq!(
-            commands[1]
-                .windows(2)
-                .find(|pair| pair[0] == "--exclude" && pair[1].ends_with("/mcp-endpoint")),
-            Some(
-                ["--exclude".to_owned(), {
-                    let root = crate::restic_filesystem_path(&resolved);
-                    let root = if cfg!(windows) {
-                        root.replace('\\', "/")
-                    } else {
-                        root
-                    };
-                    format!("{root}/mcp-endpoint")
-                }]
-                .as_slice()
-            )
-        );
+        let resolved_root = {
+            let root = crate::restic_filesystem_path(&resolved);
+            if cfg!(windows) {
+                root.replace('\\', "/")
+            } else {
+                root
+            }
+        };
         assert!(
-            !commands[1]
-                .windows(2)
-                .any(|pair| pair == ["--exclude", "mcp-endpoint"]),
-            "only the top-level absolute endpoint path may be excluded"
+            !commands[1].windows(2).any(|pair| pair[0] == "--exclude"
+                && (pair[1] == format!("{resolved_root}/mcp-endpoint")
+                    || pair[1] == "mcp-endpoint")),
+            "mcp-endpoint must not be blanket-excluded"
+        );
+        for pattern in EXPECTED_MCP_ENDPOINT_EXCLUDES {
+            let expected = format!("{resolved_root}/{pattern}");
+            assert!(
+                commands[1]
+                    .windows(2)
+                    .any(|pair| pair[0] == "--exclude" && pair[1] == expected),
+                "missing resolved endpoint runtime exclude {expected}"
+            );
+        }
+        assert!(
+            commands[1].windows(2).any(|pair| pair[0] == "--exclude"
+                && pair[1] == format!("{resolved_root}/config/*-sign-in.json*")),
+            "missing resolved sign-in credential exclude"
         );
         assert_one_resolution_attempt();
     }
