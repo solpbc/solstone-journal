@@ -489,6 +489,12 @@ journal.window.home.held.segment.safety.check = el procesamiento del segmento es
 
 journal.window.home.held.weekly.safety.check = la reflexión semanal está en espera para una revisión de seguridad.
 
+journal.window.home.languages.unsupported.body = { $language } nos importa y estamos trabajando para darle soporte completo. el diario ya está en { $language }. convertir el habla en { $language } a texto todavía no está listo, así que esas transcripciones no se van a poder leer.
+
+journal.window.home.languages.unsupported.heading = solstone ahora está en { $language }
+
+journal.window.home.languages.unsupported.tell = queremos saber qué te funciona y qué no. cuéntanos cuando quieras con "hacer un reporte" en soporte.
+
 journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
     [one] a partir de { $processed_segments } de { $batch_segments } segmento procesado y { $processed_activities } de { $batch_activities } { $activity_quantity ->
         [one] entrada de actividad

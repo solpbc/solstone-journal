@@ -3014,6 +3014,14 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } — စက်တွင်း စီမံလုပ်ဆောင်မှု
 
+journal.window.settings.transcribe.languages.body = အသံကို စာသားပြောင်းခြင်းသည် အင်္ဂလိပ်နှင့် အခြား ဥရောပဘာသာစကား 24 မျိုးဖြင့် အလုပ်လုပ်သည်။ တရုတ်၊ ဟိန္ဒီ၊ ထိုင်း၊ တယ်လူဂူနှင့် မြန်မာ အပါအဝင် နောက်ထပ် ဘာသာစကားများကို အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ထိုအချိန်အထိ အခြားဘာသာစကားများဖြင့် ပြောသော စကားသံမှ ကူးထားသည့်စာကို ဖတ်၍ မရပါ။
+
+journal.window.settings.transcribe.languages.detail.list = ခရိုအေးရှား၊ ချက်၊ ဂရိ၊ ဂျာမန်၊ စပိန်၊ ဆလိုဗေးနီးယား၊ ဆလိုဗက်၊ ဆွီဒင်၊ ဒတ်ချ်၊ ဒိန်းမတ်၊ ပေါ်တူဂီ၊ ပိုလန်၊ ပြင်သစ်၊ ဖင်လန်၊ ဘူလ်ဂေးရီးယား၊ မော်လ်တာ၊ ယူကရိန်း၊ ရုရှား၊ ရိုမေးနီးယား၊ လစ်သူယေးနီးယား၊ လတ်ဗီးယား၊ ဟန်ဂေရီ၊ အီတလီ၊ အက်စ်တိုးနီးယားနှင့် အင်္ဂလိပ်။
+
+journal.window.settings.transcribe.languages.detail.summary = မည်သည့်ဘာသာစကားများ
+
+journal.window.settings.transcribe.languages.tell = သင့်ဘာသာစကားတွင် အသံကို စာသားပြောင်းခြင်း မည်သို့ အလုပ်လုပ်သည်ကို ကောင်းသည်ဖြစ်စေ မကောင်းသည်ဖြစ်စေ ပံ့ပိုးကူညီမှုရှိ "အစီရင်ခံစာ ပြုလုပ်" ဖြင့် ပြောပြပါ။
+
 journal.window.settings.transcribe.memory.detected = ဤစက်တွင် မမ်မိုရီ { $available }{ $slot1 }{ $slot2 } လွတ်နေသည်ကို တွေ့သည်။
 
 journal.window.settings.transcribe.memory.requirement = စက်တွင်း အသံကို စာသားပြောင်းရန် မမ်မိုရီ{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } ခန့် လွတ်ရန် လိုသည်။

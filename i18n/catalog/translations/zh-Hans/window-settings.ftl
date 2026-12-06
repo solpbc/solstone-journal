@@ -2992,6 +2992,14 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - 本地处理
 
+journal.window.settings.transcribe.languages.body = 转写适用于英语和其他 24 种欧洲语言。我们正在努力为更多语言提供完整支持，包括中文、印地语、泰语、泰卢固语和缅甸语。在此之前，其他语言的语音转写内容还无法阅读。
+
+journal.window.settings.transcribe.languages.detail.list = 爱沙尼亚语、保加利亚语、波兰语、丹麦语、德语、俄语、法语、芬兰语、荷兰语、捷克语、克罗地亚语、拉脱维亚语、立陶宛语、罗马尼亚语、马耳他语、葡萄牙语、瑞典语、斯洛伐克语、斯洛文尼亚语、乌克兰语、西班牙语、希腊语、匈牙利语、意大利语和英语。
+
+journal.window.settings.transcribe.languages.detail.summary = 哪些语言
+
+journal.window.settings.transcribe.languages.tell = 在支持页面用“创建报告”告诉我们转写在你的语言中效果如何，好坏都可以。
+
 journal.window.settings.transcribe.memory.detected = 在这台电脑上检测到 { $available }{ $slot1 }{ $slot2 } 可用内存。
 
 journal.window.settings.transcribe.memory.requirement = 本地转写大约需要{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } 可用内存。

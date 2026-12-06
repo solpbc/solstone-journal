@@ -1690,6 +1690,12 @@ journal.window.home.held.segment.safety.check = సెగ్మెంట్ ప�
 
 journal.window.home.held.weekly.safety.check = వారపు ప్రతిఫలనం భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
+journal.window.home.languages.unsupported.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. జర్నల్ ఇప్పుడు { $language }లో ఉంది. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి దాని ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+
+journal.window.home.languages.unsupported.heading = solstone ఇప్పుడు { $language }లో అందుబాటులో ఉంది
+
+journal.window.home.languages.unsupported.tell = మీకు ఏది పని చేస్తోందో, ఏది చేయడం లేదో వినాలనుకుంటున్నాము. సపోర్ట్‌లో "నివేదిక చేయండి"తో ఎప్పుడైనా మాకు చెప్పండి.
+
 journal.window.home.link.label.all.connections = అన్ని కనెక్షన్‌లు →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = ఆలోచన పేజీలో రద్దు చేయండి →

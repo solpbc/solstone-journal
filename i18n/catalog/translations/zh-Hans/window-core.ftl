@@ -1769,6 +1769,12 @@ journal.window.home.integrity.not.checked.yet = 还没有运行过完整性检�
 
 journal.window.home.integrity.unavailable = 无法读取最近一次完整性检查。
 
+journal.window.home.languages.unsupported.body = 我们很重视{ $language }，正在努力实现完整支持。journal 现在已是{ $language }界面。{ $language }语音转写成文字的功能还没准备好，所以这类转写内容还无法阅读。
+
+journal.window.home.languages.unsupported.heading = solstone 现在有{ $language }版了
+
+journal.window.home.languages.unsupported.tell = 我们想知道哪些对你有用，哪些还不行。随时可以在支持页面用“创建报告”告诉我们。
+
 journal.window.home.link.label.all.connections = 全部关联 →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = 在思考页取消 →

@@ -1768,6 +1768,12 @@ journal.window.home.held.segment.safety.check = l'elaborazione del segmento è i
 
 journal.window.home.held.weekly.safety.check = la riflessione settimanale è in sospeso per un controllo di sicurezza.
 
+journal.window.home.languages.unsupported.body = { $language } ci sta a cuore e stiamo lavorando per supportarlo completamente. il diario ora è in { $language }. la trascrizione del parlato in { $language } non è ancora pronta, quindi queste trascrizioni non saranno leggibili.
+
+journal.window.home.languages.unsupported.heading = solstone ora è in { $language }
+
+journal.window.home.languages.unsupported.tell = vorremmo sapere cosa funziona per te e cosa no. faccelo sapere quando vuoi con "crea una segnalazione" nel supporto.
+
 journal.window.home.link.label.all.connections = tutti i collegamenti →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = annulla nella pagina di ragionamento →

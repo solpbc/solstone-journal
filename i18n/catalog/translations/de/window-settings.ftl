@@ -3788,6 +3788,14 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - lokale Verarbeitung
 
+journal.window.settings.transcribe.languages.body = die Transkription funktioniert auf Englisch und in 24 weiteren europäischen Sprachen. wir arbeiten an vollständiger Unterstützung für weitere, darunter Chinesisch, Hindi, Thai, Telugu und Birmanisch. bis dahin sind Transkripte von Gesprochenem in anderen Sprachen nicht lesbar.
+
+journal.window.settings.transcribe.languages.detail.list = Bulgarisch, Dänisch, Deutsch, Englisch, Estnisch, Finnisch, Französisch, Griechisch, Italienisch, Kroatisch, Lettisch, Litauisch, Maltesisch, Niederländisch, Polnisch, Portugiesisch, Rumänisch, Russisch, Schwedisch, Slowakisch, Slowenisch, Spanisch, Tschechisch, Ukrainisch und Ungarisch.
+
+journal.window.settings.transcribe.languages.detail.summary = welche Sprachen
+
+journal.window.settings.transcribe.languages.tell = sag uns mit "einen Bericht erstellen" im Support, wie die Transkription in deiner Sprache funktioniert, ob gut oder schlecht.
+
 journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } freier Arbeitsspeicher auf diesem Rechner erkannt.
 
 journal.window.settings.transcribe.memory.requirement = freier Arbeitsspeicher: ca.{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } für lokale Transkription.

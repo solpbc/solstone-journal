@@ -1294,6 +1294,14 @@ journal.window.settings.timezone.scope.generic = al guardar, se actualizan las f
 
 journal.window.settings.timezone.scope.named = al guardar, se actualizan las fechas de los eventos del calendario que ya están en tu diario y las horas de búsqueda según { $tz }. también cambia la hora del mantenimiento diario. no se quita nada.
 
+journal.window.settings.transcribe.languages.body = la transcripción funciona en inglés y otros 24 idiomas europeos. estamos trabajando para dar soporte completo a más idiomas, como chino, hindi, tailandés, telugu y birmano. mientras tanto, las transcripciones del habla en otros idiomas no se van a poder leer.
+
+journal.window.settings.transcribe.languages.detail.list = alemán, búlgaro, checo, croata, danés, eslovaco, esloveno, español, estonio, finlandés, francés, griego, húngaro, inglés, italiano, letón, lituano, maltés, neerlandés, polaco, portugués, rumano, ruso, sueco y ucraniano.
+
+journal.window.settings.transcribe.languages.detail.summary = qué idiomas
+
+journal.window.settings.transcribe.languages.tell = cuéntanos cómo funciona la transcripción en tu idioma, ya sea bien o mal, con "hacer un reporte" en soporte.
+
 journal.window.settings.trash.backup.failed.count = { $quantity ->
     [one] no se pudo quitar 1 elemento borrado de tus copias de seguridad esta vez.
     [many] no se pudo quitar { $erased } elementos borrados de tus copias de seguridad esta vez.

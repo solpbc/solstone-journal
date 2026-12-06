@@ -3136,6 +3136,14 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - లోకల్ ప్రాసెస్
 
+journal.window.settings.transcribe.languages.body = ట్రాన్స్క్రిప్ట్ ఇంగ్లీష్‌లో, మరో 24 యూరోపియన్ భాషల్లో పని చేస్తుంది. చైనీస్, హిందీ, థాయ్, తెలుగు, బర్మీస్ సహా మరిన్ని భాషలకు పూర్తి మద్దతు కోసం మేము కృషి చేస్తున్నాము. అప్పటి వరకు, ఇతర భాషల్లోని మాటల ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
+
+journal.window.settings.transcribe.languages.detail.list = ఇంగ్లీష్, ఇటాలియన్, ఉక్రేనియన్, ఎస్టోనియన్, క్రొయేషియన్, గ్రీక్, చెక్, జర్మన్, డచ్, డానిష్, పోర్చుగీస్, పోలిష్, ఫిన్నిష్, ఫ్రెంచ్, బల్గేరియన్, మాల్టీస్, రష్యన్, రొమేనియన్, లాట్వియన్, లిథువేనియన్, స్పానిష్, స్లోవాక్, స్లోవేనియన్, స్వీడిష్, హంగేరియన్.
+
+journal.window.settings.transcribe.languages.detail.summary = ఏ భాషలు
+
+journal.window.settings.transcribe.languages.tell = మీ భాషలో ట్రాన్స్క్రిప్ట్ ఎలా పని చేస్తోందో, బాగున్నా బాగోలేకపోయినా, సపోర్ట్‌లో "నివేదిక చేయండి"తో మాకు చెప్పండి.
+
 journal.window.settings.transcribe.memory.detected = ఈ కంప్యూటర్‌లో { $available }{ $slot1 }{ $slot2 } ఖాళీ మెమరీ కనిపించింది.
 
 journal.window.settings.transcribe.memory.requirement = లోకల్ ట్రాన్స్క్రిప్ట్‌కు సుమారు{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } ఖాళీ మెమరీ కావాలి.

@@ -3174,6 +3174,14 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - स्थानीय प्रोसेसिंग
 
+journal.window.settings.transcribe.languages.body = बोली को टेक्स्ट में बदलने की सुविधा अंग्रेज़ी और 24 अन्य यूरोपीय भाषाओं में काम करती है। हम और भाषाओं के पूरे सपोर्ट पर काम कर रहे हैं, जिनमें चीनी, हिंदी, थाई, तेलुगु और बर्मी शामिल हैं। तब तक, दूसरी भाषाओं में कही गई बात का टेक्स्ट पढ़ने लायक नहीं होगा।
+
+journal.window.settings.transcribe.languages.detail.list = अंग्रेज़ी, इतालवी, एस्टोनियाई, क्रोएशियाई, ग्रीक, चेक, जर्मन, डच, डेनिश, पुर्तगाली, पोलिश, फ़िनिश, फ़्रेंच, बुल्गारियाई, माल्टीज़, यूक्रेनी, रूसी, रोमानियाई, लातवियाई, लिथुआनियाई, स्पेनिश, स्लोवाक, स्लोवेनियाई, स्वीडिश और हंगेरियाई।
+
+journal.window.settings.transcribe.languages.detail.summary = कौन-सी भाषाएँ
+
+journal.window.settings.transcribe.languages.tell = आपकी भाषा में बोली को टेक्स्ट में बदलना कैसा चल रहा है, अच्छा हो या बुरा, सहायता में "रिपोर्ट तैयार करें" से हमें बताएँ।
+
 journal.window.settings.transcribe.memory.detected = { $available }{ $slot1 }{ $slot2 } खाली मेमोरी इस मशीन पर मिली।
 
 journal.window.settings.transcribe.memory.requirement = स्थानीय ट्रांसक्रिप्शन को करीब{ $slot1 }{ $floor }{ $slot2 }{ $slot3 } खाली मेमोरी चाहिए।

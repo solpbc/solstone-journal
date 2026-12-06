@@ -1978,6 +1978,12 @@ journal.window.home.integrity.not.checked.yet = aucune vérification de l’int�
 
 journal.window.home.integrity.unavailable = impossible de lire la dernière vérification de l’intégrité.
 
+journal.window.home.languages.unsupported.body = { $language } nous tient à cœur, et nous travaillons à le prendre entièrement en charge. le journal est maintenant en { $language }. la transcription de la parole en { $language } n’est pas encore prête, donc ces transcriptions ne seront pas lisibles.
+
+journal.window.home.languages.unsupported.heading = solstone est maintenant en { $language }
+
+journal.window.home.languages.unsupported.tell = nous aimerions savoir ce qui fonctionne ou non pour toi. dis-le-nous quand tu veux avec "faire un signalement" dans l’assistance.
+
 journal.window.home.link.label.all.connections = toutes les connexions →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = annuler sur la page de réflexion →

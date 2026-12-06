@@ -1769,6 +1769,12 @@ journal.window.home.integrity.not.checked.yet = ยังไม่เคยต�
 
 journal.window.home.integrity.unavailable = อ่านผลการตรวจสอบความสมบูรณ์ล่าสุดไม่ได้
 
+journal.window.home.languages.unsupported.body = เราใส่ใจภาษา{ $language } และกำลังพัฒนาให้รองรับอย่างเต็มที่ ตอนนี้ journal เป็นภาษา{ $language }แล้ว แต่การถอดเสียงพูดภาษา{ $language }เป็นข้อความยังไม่พร้อม ข้อความถอดเสียงจึงยังอ่านไม่ได้
+
+journal.window.home.languages.unsupported.heading = solstone มีภาษา{ $language }แล้ว
+
+journal.window.home.languages.unsupported.tell = เราอยากรู้ว่าอะไรใช้ได้ดีสำหรับคุณและอะไรยังไม่ดี บอกเราได้ทุกเมื่อด้วย "สร้างรายงาน" ในหน้าความช่วยเหลือ
+
 journal.window.home.link.label.all.connections = ความเชื่อมโยงทั้งหมด →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = ยกเลิกในหน้าการคิด →

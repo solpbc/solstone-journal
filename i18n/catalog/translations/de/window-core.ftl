@@ -1899,6 +1899,12 @@ journal.window.home.integrity.not.checked.yet = es wurde noch keine Integritäts
 
 journal.window.home.integrity.unavailable = die letzte Integritätsprüfung konnte nicht gelesen werden.
 
+journal.window.home.languages.unsupported.body = { $language } liegt uns am Herzen, und wir arbeiten daran, es vollständig zu unterstützen. das Journal ist jetzt auf { $language }. Gesprochenes auf { $language } in Text umzuwandeln, ist noch nicht so weit, deshalb sind Transkripte davon nicht lesbar.
+
+journal.window.home.languages.unsupported.heading = solstone gibt es jetzt auf { $language }
+
+journal.window.home.languages.unsupported.tell = wir möchten wissen, was für dich funktioniert und was nicht. sag es uns jederzeit mit "einen Bericht erstellen" im Support.
+
 journal.window.home.link.label.all.connections = alle Verbindungen →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = abbrechen auf der Seite Denken →

@@ -1874,6 +1874,12 @@ journal.window.home.integrity.not.checked.yet = डेटा की अखंड
 
 journal.window.home.integrity.unavailable = डेटा की अखंडता की सबसे हाल की जाँच पढ़ी नहीं जा सकी।
 
+journal.window.home.languages.unsupported.body = हमें { $language } की परवाह है, और हम इसके पूरे सपोर्ट पर काम कर रहे हैं। जर्नल अब { $language } में है। { $language } में बोली गई बात को टेक्स्ट में बदलना अभी तैयार नहीं है, इसलिए उसका टेक्स्ट पढ़ने लायक नहीं होगा।
+
+journal.window.home.languages.unsupported.heading = solstone अब { $language } में उपलब्ध है
+
+journal.window.home.languages.unsupported.tell = हम जानना चाहेंगे कि आपके लिए क्या ठीक चल रहा है और क्या नहीं। सहायता में "रिपोर्ट तैयार करें" से कभी भी हमें बताएँ।
+
 journal.window.home.link.label.all.connections = सभी संबंध →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = विश्लेषण पेज पर रद्द करें →

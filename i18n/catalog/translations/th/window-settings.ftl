@@ -2992,6 +2992,14 @@ journal.window.settings.transcribe.backend.label.parakeet.cpp.local.processing.l
 
 journal.window.settings.transcribe.backend.label.parakeet.local.processing = { $slot1 } - ประมวลผลบนเครื่อง
 
+journal.window.settings.transcribe.languages.body = การถอดเสียงใช้ได้กับภาษาอังกฤษและภาษายุโรปอื่นอีก 24 ภาษา เรากำลังพัฒนาให้รองรับภาษาอื่นอย่างเต็มที่ รวมถึงภาษาจีน ฮินดี ไทย เตลูกู และพม่า ระหว่างนี้ ข้อความถอดเสียงพูดในภาษาอื่นจะยังอ่านไม่ได้
+
+journal.window.settings.transcribe.languages.detail.list = กรีก โครเอเชีย เช็ก ดัตช์ เดนมาร์ก บัลแกเรีย โปรตุเกส โปแลนด์ ฝรั่งเศส ฟินแลนด์ มอลตา ยูเครน เยอรมัน รัสเซีย โรมาเนีย ลัตเวีย ลิทัวเนีย สเปน สโลวัก สโลวีเนีย สวีเดน อังกฤษ อิตาลี เอสโตเนีย และฮังการี
+
+journal.window.settings.transcribe.languages.detail.summary = ภาษาใดบ้าง
+
+journal.window.settings.transcribe.languages.tell = บอกเราว่าการถอดเสียงในภาษาของคุณเป็นอย่างไร ทั้งดีและไม่ดี ด้วย "สร้างรายงาน" ในหน้าความช่วยเหลือ
+
 journal.window.settings.transcribe.memory.detected = ตรวจพบหน่วยความจำว่าง { $available }{ $slot1 }{ $slot2 } บนเครื่องนี้
 
 journal.window.settings.transcribe.memory.requirement = การถอดเสียงบนเครื่องต้องใช้หน่วยความจำว่างประมาณ{ $slot1 }{ $floor }{ $slot2 }{ $slot3 }

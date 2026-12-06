@@ -1769,6 +1769,12 @@ journal.window.home.integrity.not.checked.yet = ဒေတာ ပြည့်စ�
 
 journal.window.home.integrity.unavailable = နောက်ဆုံး ဒေတာ ပြည့်စုံမှန်ကန်မှု စစ်ဆေးချက်ကို ဖတ်မရပါ။
 
+journal.window.home.languages.unsupported.body = { $language }ဘာသာကို အလေးထားပြီး အပြည့်အဝ ပံ့ပိုးနိုင်ရန် လုပ်ဆောင်နေသည်။ ဂျာနယ်ကို ယခု { $language }ဘာသာဖြင့် ပြသထားသည်။ { $language }ဘာသာ စကားသံကို စာသားအဖြစ် ပြောင်းခြင်း အဆင်သင့် မဖြစ်သေးသဖြင့် ၎င်း၏ အသံမှ ကူးထားသည့်စာကို ဖတ်၍ မရပါ။
+
+journal.window.home.languages.unsupported.heading = solstone ကို ယခု { $language }ဘာသာဖြင့် သုံးနိုင်ပြီ
+
+journal.window.home.languages.unsupported.tell = သင့်အတွက် ဘာက အဆင်ပြေပြီး ဘာက မပြေသလဲ သိချင်သည်။ ပံ့ပိုးကူညီမှုရှိ "အစီရင်ခံစာ ပြုလုပ်" ဖြင့် အချိန်မရွေး ပြောပြနိုင်သည်။
+
 journal.window.home.link.label.all.connections = ဆက်စပ်မှုအားလုံး →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = စဉ်းစားမှုစာမျက်နှာတွင် ပယ်ဖျက် →
