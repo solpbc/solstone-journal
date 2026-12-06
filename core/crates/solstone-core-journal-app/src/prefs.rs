@@ -106,6 +106,7 @@ pub fn prefs_path() -> PathBuf {
 }
 
 /// The pending update record: exactly `{"file":"<plain asset filename>"}`.
+#[cfg(all(test, feature = "full-tests"))]
 pub fn pending_update_path() -> PathBuf {
     state_dir().join("pending-update.json")
 }

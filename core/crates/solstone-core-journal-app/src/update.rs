@@ -1045,10 +1045,12 @@ fn write_pending_record_in(state_dir: &Path, record: &PendingRecord) -> Result<(
     Ok(())
 }
 
+#[cfg(all(test, feature = "full-tests"))]
 pub fn read_pending_record() -> Option<PendingRecord> {
     read_pending_record_in(&prefs::state_dir())
 }
 
+#[cfg(all(test, feature = "full-tests"))]
 pub fn write_pending_record(record: &PendingRecord) -> Result<(), std::io::Error> {
     write_pending_record_in(&prefs::state_dir(), record)
 }
@@ -2901,7 +2903,7 @@ fn spawn_verified_helper_with_auth(
     Ok(())
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "full-tests"))]
 fn spawn_verified_helper(
     manager: &UpdateManager,
     packages_dir: &Path,
