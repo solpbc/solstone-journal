@@ -169,13 +169,38 @@ pub struct LocaleEntry {
     pub android_qualifier: Option<String>,
 }
 
+fn allows_release_webextension_fallback(tag: &str) -> bool {
+    matches!(tag, "my")
+}
+
 impl LocaleEntry {
-    /// Unsupported draft locales can use extension UI translations without native manifest resources.
+    /// Ordinary release locales and draft locales fall back to source English when a cell is absent.
+    pub fn allows_source_fallback(&self) -> bool {
+        self.tier == LocaleTier::Draft || self.is_ordinary_release()
+    }
+
+    /// Returns true for ordinary `tier: "release"` locales eligible for production fallback rules.
+    pub fn is_ordinary_release(&self) -> bool {
+        self.tier == LocaleTier::Release && self.purpose == LocalePurpose::Ordinary
+    }
+
+    /// Unsupported locales can use extension UI translations without native manifest resources.
+    /// Release locales use an explicit list so alias-mapped tags such as `zh-Hans` -> `zh_CN`
+    /// still fail closed if `webextension_folder` is omitted.
     pub(crate) fn uses_webextension_fallback(&self) -> bool {
-        self.tier == LocaleTier::Draft
-            && self.production == ReleaseState::Withheld
-            && self.webextension_folder.is_none()
-            && !validate_webextension_folder(&self.tag.replace('-', "_"))
+        if self.webextension_folder.is_some()
+            || validate_webextension_folder(&self.tag.replace('-', "_"))
+        {
+            return false;
+        }
+        match self.tier {
+            LocaleTier::Draft => self.production == ReleaseState::Withheld,
+            LocaleTier::Release => {
+                self.purpose == LocalePurpose::Ordinary
+                    && allows_release_webextension_fallback(&self.tag)
+            }
+            LocaleTier::Source | LocaleTier::Test => false,
+        }
     }
 
     pub fn is_eligible_for_channel(&self, channel: Channel) -> bool {
@@ -235,6 +260,20 @@ impl LocaleRegistry {
         self.locales
             .iter()
             .any(|locale| locale.tag == tag && locale.tier == LocaleTier::Draft)
+    }
+
+    /// Returns true if absent cells for `tag` fall back to source English.
+    pub fn allows_source_fallback(&self, tag: &str) -> bool {
+        self.locales
+            .iter()
+            .any(|locale| locale.tag == tag && locale.allows_source_fallback())
+    }
+
+    /// Returns true if `tag` is an ordinary `tier: "release"` locale.
+    pub fn is_ordinary_release(&self, tag: &str) -> bool {
+        self.locales
+            .iter()
+            .any(|locale| locale.tag == tag && locale.is_ordinary_release())
     }
 
     /// The plural family a locale declares, if it declares one.

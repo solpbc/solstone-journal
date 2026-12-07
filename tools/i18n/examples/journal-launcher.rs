@@ -78,7 +78,7 @@ fn compile(channel: Channel, fallback_stale: bool) -> Result<String, String> {
                     .or_else(|| {
                         catalog
                             .registry
-                            .is_draft(&tag)
+                            .allows_source_fallback(&tag)
                             .then(|| catalog.source_messages.get(&id))
                             .flatten()
                     })

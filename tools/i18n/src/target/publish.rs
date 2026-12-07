@@ -166,7 +166,7 @@ pub fn publish_for_locales(
                     && let Some(parsed) = tr_map.get(&id)
                 {
                     translations.insert(loc.tag.clone(), parsed.clone());
-                } else if loc.tier == crate::vocab::LocaleTier::Draft
+                } else if loc.allows_source_fallback()
                     && let Some(src_parsed) = catalog.source_messages.get(&id)
                 {
                     translations.insert(loc.tag.clone(), src_parsed.clone());

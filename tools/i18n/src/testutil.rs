@@ -1739,13 +1739,30 @@ fn test_stale_lock_detection() {
     let modified = src_content.replace("A synthetic sentence.", "A modified sentence.");
     fs::write(&src_path, modified).unwrap();
 
-    let res = crate::compile(&temp_cat, Channel::Production, None);
-    assert!(res.is_err());
-    let faults = res.unwrap_err();
+    let dev_res = crate::compile(&temp_cat, Channel::Development, None);
+    assert!(dev_res.is_err());
+    let dev_faults = dev_res.unwrap_err();
     assert!(
-        faults
+        dev_faults
             .iter()
-            .any(|f| f.rule == "stale" && f.message_id == "synth.notes.plain")
+            .any(|f| f.rule == "stale" && f.message_id == "synth.notes.plain"),
+        "expected stale on strict development compile, got {dev_faults:?}"
+    );
+
+    let prod_res = crate::compile(&temp_cat, Channel::Production, None);
+    assert!(prod_res.is_err());
+    let prod_faults = prod_res.unwrap_err();
+    assert!(
+        !prod_faults
+            .iter()
+            .any(|f| f.rule == "stale" && f.message_id == "synth.notes.plain"),
+        "ordinary release row falls back on production instead of faulting stale: {prod_faults:?}"
+    );
+    assert!(
+        prod_faults
+            .iter()
+            .any(|f| f.rule == "approval-revision" && f.message_id == "synth.notes.plain"),
+        "approved row must still fail closed with approval-revision on production: {prod_faults:?}"
     );
 
     let _ = fs::remove_dir_all(&temp_cat);
@@ -1870,7 +1887,8 @@ fn test_missing_and_unknown_translations() {
     let temp_cat = unique_temp_dir("missing_trans_cat");
     copy_dir_recursive(&fix, &temp_cat);
 
-    // Delete one message from translations/en-x-synth.ftl -> missing-translation
+    // Delete one approved message from translations/en-x-synth.ftl:
+    // ordinary release locales omit missing-translation, while meta.approval still fails closed.
     let tr_path = temp_cat.join("translations").join("en-x-synth.ftl");
     let tr_content = fs::read_to_string(&tr_path).unwrap();
     let modified_tr = tr_content.replace("synth.notes.plain = SYNTH A synthetic sentence.\n\n", "");
@@ -1881,10 +1899,17 @@ fn test_missing_and_unknown_translations() {
     assert!(res.is_err());
     let faults = res.unwrap_err();
     assert!(
-        faults.iter().any(|f| f.rule == "missing-translation"
+        !faults.iter().any(|f| f.rule == "missing-translation"
             && f.locale == "en-x-synth"
             && f.message_id == "synth.notes.plain"),
-        "Expected missing-translation fault, got {:?}",
+        "Unexpected missing-translation fault for ordinary release locale: {:?}",
+        faults
+    );
+    assert!(
+        faults.iter().any(|f| f.rule == "approval-revision"
+            && f.locale == "en-x-synth"
+            && f.message_id == "synth.notes.plain"),
+        "Expected approval-revision fault for deleted approved message, got {:?}",
         faults
     );
 
@@ -2218,16 +2243,27 @@ fn test_freshness_control_flow() {
         0
     );
 
-    // 4. production load_and_validate faults stale for en-x-synth and synth.notes.plain
-    let res = LoadedCatalog::load_and_validate(&temp_cat, Channel::Production, None);
-    assert!(res.is_err());
-    let faults = res.unwrap_err();
+    // 4. strict development load_and_validate faults stale; production drops stale row and
+    // fails closed via approval-revision because synth.notes.plain carries an approval record.
+    let dev_res = LoadedCatalog::load_and_validate(&temp_cat, Channel::Development, None);
+    assert!(dev_res.is_err());
+    let dev_faults = dev_res.unwrap_err();
     assert!(
-        faults.iter().any(|f| f.rule == "stale"
+        dev_faults.iter().any(|f| f.rule == "stale"
             && f.locale == "en-x-synth"
             && f.message_id == "synth.notes.plain"),
-        "Expected stale fault for en-x-synth and synth.notes.plain, got {:?}",
-        faults
+        "Expected stale fault on development for en-x-synth and synth.notes.plain, got {:?}",
+        dev_faults
+    );
+    let prod_res = LoadedCatalog::load_and_validate(&temp_cat, Channel::Production, None);
+    assert!(prod_res.is_err());
+    let prod_faults = prod_res.unwrap_err();
+    assert!(
+        prod_faults.iter().any(|f| f.rule == "approval-revision"
+            && f.locale == "en-x-synth"
+            && f.message_id == "synth.notes.plain"),
+        "Expected approval-revision fault on production for unacked approved row, got {:?}",
+        prod_faults
     );
 
     // 5. lock --acknowledge en-x-synth
@@ -3945,13 +3981,18 @@ fn other_only_locales_admit_other_only_plurals_in_draft_and_release() {
                 let bad_load =
                     LoadedCatalog::load_with_registry(&cat, channel, Some(loc), registry.clone())
                         .unwrap_err();
-                assert_eq!(
-                    bad_load.iter().map(ToString::to_string).collect::<Vec<_>>(),
+                let expected_bad = if channel == Channel::Production {
+                    vec![format!("{msg_id}:{loc}:cardinal-branch-unreachable")]
+                } else {
                     vec![
                         format!("{msg_id}:{loc}:cardinal-branch-unreachable"),
                         format!("{msg_id}:{loc}:stale"),
-                    ],
-                    "expected cardinal-branch-unreachable + stale for {label}/{loc}"
+                    ]
+                };
+                assert_eq!(
+                    bad_load.iter().map(ToString::to_string).collect::<Vec<_>>(),
+                    expected_bad,
+                    "unexpected faults for {label}/{loc}"
                 );
 
                 // Now write valid *[other]-only plural; admit via scoped and unscoped lock, status, compile, and targets.
@@ -4003,15 +4044,6 @@ fn other_only_locales_admit_other_only_plurals_in_draft_and_release() {
 
                 let targets: Vec<Target> = if inline {
                     vec![Target::Rust, Target::Esm, Target::Classic]
-                } else if loc == "my" && !expect_draft {
-                    vec![
-                        Target::Rust,
-                        Target::Esm,
-                        Target::Classic,
-                        Target::Apple,
-                        Target::Android,
-                        Target::Gettext,
-                    ]
                 } else {
                     vec![
                         Target::Rust,
@@ -4034,4 +4066,1062 @@ fn other_only_locales_admit_other_only_plurals_in_draft_and_release() {
             let _ = fs::remove_dir_all(&cat);
         }
     }
+}
+
+fn promoted_registry(tags: &[&str]) -> LocaleRegistry {
+    use crate::vocab::{LocaleTier, ReleaseState};
+    let mut reg = LocaleRegistry::embedded().unwrap();
+    for entry in &mut reg.locales {
+        if tags.contains(&entry.tag.as_str()) {
+            entry.tier = LocaleTier::Release;
+            entry.production = ReleaseState::Released;
+        }
+    }
+    reg
+}
+
+fn lock_and_sync_source_revisions(cat: &Path, registry: &LocaleRegistry) {
+    let mut err = Vec::new();
+    let code = crate::cli::run_lock_with(&[cat.to_str().unwrap().into()], registry, &mut err);
+    assert_eq!(code, 0, "lock failed: {}", String::from_utf8_lossy(&err));
+    let lock = crate::freshness::SourceLock::load_from_file(&cat.join("source-lock.json")).unwrap();
+    for msg in &lock.messages {
+        let meta_path = cat.join(format!("meta/{}.json", msg.id));
+        let mut meta: serde_json::Value =
+            serde_json::from_str(&fs::read_to_string(&meta_path).unwrap()).unwrap();
+        meta["source_revision"] = serde_json::Value::String(msg.source.clone());
+        fs::write(&meta_path, serde_json::to_string_pretty(&meta).unwrap()).unwrap();
+    }
+}
+
+fn init_catalog_shell(prefix: &str) -> PathBuf {
+    let dir = unique_temp_dir(prefix);
+    fs::create_dir_all(dir.join("source")).unwrap();
+    fs::create_dir_all(dir.join("meta")).unwrap();
+    fs::create_dir_all(dir.join("translations")).unwrap();
+    let cfg = serde_json::json!({
+        "catalog_version": 1,
+        "label": prefix,
+        "source_locale": "en-US",
+        "history": false
+    });
+    fs::write(
+        dir.join("catalog.json"),
+        serde_json::to_string_pretty(&cfg).unwrap(),
+    )
+    .unwrap();
+    dir
+}
+
+fn enable_catalog_history(dir: &Path) {
+    update_history(dir).unwrap();
+    let cfg_path = dir.join("catalog.json");
+    let mut cfg: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&cfg_path).unwrap()).unwrap();
+    cfg["history"] = serde_json::Value::Bool(true);
+    fs::write(&cfg_path, serde_json::to_string_pretty(&cfg).unwrap()).unwrap();
+}
+
+#[test]
+fn test_release_locale_absent_fallback_and_restricted_rules() {
+    use crate::target::{Target, publish};
+
+    let cat = init_catalog_shell("rel_absent");
+    let cat_str = cat.to_str().unwrap().to_string();
+    let zero_hash = "0".repeat(64);
+    fs::write(
+        cat.join("source/en-US.ftl"),
+        concat!(
+            "link.test.fresh = Fresh source text\n",
+            "link.test.absent = Absent routine English\n",
+            "link.test.mode = { $mode ->\n",
+            "    [fast] Fast English mode\n",
+            "   *[safe] Safe English mode\n",
+            "}\n",
+            "link.test.count = { $count ->\n",
+            "    [one] One English item\n",
+            "   *[other] { $count } English items\n",
+            "}\n",
+            "link.test.terms = Legal terms English\n",
+            "link.test.statute = Statutory notice English\n",
+        ),
+    )
+    .unwrap();
+
+    let text_meta = |risk: &str, auto_merge: bool| {
+        serde_json::json!({
+            "description": "test message",
+            "context": "test context",
+            "surfaces": ["link-host"],
+            "bundles": ["link-host"],
+            "arguments": [],
+            "format_intent": "text",
+            "max_length": 120,
+            "source_revision": zero_hash,
+            "risk": risk,
+            "auto_merge": auto_merge
+        })
+    };
+    fs::write(
+        cat.join("meta/link.test.fresh.json"),
+        serde_json::to_string_pretty(&text_meta("routine", true)).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        cat.join("meta/link.test.absent.json"),
+        serde_json::to_string_pretty(&text_meta("routine", true)).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        cat.join("meta/link.test.mode.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "description": "enum message",
+            "context": "test context",
+            "surfaces": ["link-host"],
+            "bundles": ["link-host"],
+            "arguments": [{"name": "mode", "type": "string"}],
+            "format_intent": "enum",
+            "selector": {"name": "mode", "type": "string", "enum_values": ["fast", "safe"], "enum_default": "safe"},
+            "max_length": 120,
+            "source_revision": zero_hash,
+            "risk": "routine",
+            "auto_merge": true
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        cat.join("meta/link.test.count.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "description": "cardinal message",
+            "context": "test context",
+            "surfaces": ["link-host"],
+            "bundles": ["link-host"],
+            "arguments": [{"name": "count", "type": "cardinal", "numeric_style": "ungrouped", "min": 0, "max": 1000}],
+            "format_intent": "cardinal",
+            "selector": {"name": "count", "type": "cardinal"},
+            "max_length": 120,
+            "source_revision": zero_hash,
+            "risk": "routine",
+            "auto_merge": true
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        cat.join("meta/link.test.terms.json"),
+        serde_json::to_string_pretty(&text_meta("legal", false)).unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        cat.join("meta/link.test.statute.json"),
+        serde_json::to_string_pretty(&text_meta("statutory", false)).unwrap(),
+    )
+    .unwrap();
+
+    let draft_reg = LocaleRegistry::embedded().unwrap();
+    let rel_reg = promoted_registry(&["es-419"]);
+    let tr_path = cat.join("translations/es-419.ftl");
+
+    // 1. Entire translations/es-419.ftl absent -> compiles & lowers to targets cleanly on release.
+    enable_catalog_history(&cat);
+    lock_and_sync_source_revisions(&cat, &rel_reg);
+    let loaded_none =
+        LoadedCatalog::load_with_registry(&cat, Channel::Production, None, rel_reg.clone())
+            .expect("absent release translation file should fall back to English");
+    let out_none = unique_temp_dir("rel_absent_none_out");
+    let _ = fs::remove_dir_all(&out_none);
+    publish(
+        &loaded_none,
+        Channel::Production,
+        None,
+        &[Target::Rust, Target::Gettext],
+        &out_none,
+    )
+    .unwrap();
+    let po_none = fs::read_to_string(out_none.join("gettext/link-host/es-419.po")).unwrap();
+    assert!(po_none.contains("Absent routine English"));
+    assert!(po_none.contains("Legal terms English"));
+    let _ = fs::remove_dir_all(&out_none);
+
+    // 2. Empty shard directory translations/es-419/ -> compiles & lowers cleanly on release.
+    let shard_dir = cat.join("translations/es-419");
+    fs::create_dir_all(&shard_dir).unwrap();
+    let loaded_empty_dir =
+        LoadedCatalog::load_with_registry(&cat, Channel::Production, None, rel_reg.clone())
+            .expect("empty release shard dir should fall back to English");
+    let out_empty_dir = unique_temp_dir("rel_absent_empty_dir_out");
+    let _ = fs::remove_dir_all(&out_empty_dir);
+    publish(
+        &loaded_empty_dir,
+        Channel::Production,
+        None,
+        &[Target::Gettext],
+        &out_empty_dir,
+    )
+    .unwrap();
+    let _ = fs::remove_dir_all(&out_empty_dir);
+    fs::remove_dir_all(&shard_dir).unwrap();
+
+    // 3. One fresh sibling + absent ordinary (text, enum, cardinal) + absent legal & statutory.
+    fs::write(&tr_path, "link.test.fresh = Texto fresco traducido\n").unwrap();
+    let mut err = Vec::new();
+    assert_eq!(
+        crate::cli::run_lock_with(
+            &[cat_str.clone(), "--acknowledge".into(), "es-419".into()],
+            &rel_reg,
+            &mut err,
+        ),
+        0,
+        "stderr: {}",
+        String::from_utf8_lossy(&err)
+    );
+
+    // Both Production and Development succeed with 0 faults.
+    for channel in [Channel::Production, Channel::Development] {
+        let loaded =
+            LoadedCatalog::load_with_registry(&cat, channel, Some("es-419"), rel_reg.clone())
+                .unwrap_or_else(|e| panic!("{channel:?} failed: {e:?}"));
+        assert!(loaded.translations["es-419"].contains_key("link.test.fresh"));
+        assert!(!loaded.translations["es-419"].contains_key("link.test.absent"));
+        assert!(!loaded.translations["es-419"].contains_key("link.test.terms"));
+        assert!(!loaded.translations["es-419"].contains_key("link.test.statute"));
+    }
+
+    let loaded_prod =
+        LoadedCatalog::load_with_registry(&cat, Channel::Production, None, rel_reg.clone())
+            .unwrap();
+
+    // IR omits absent locale translations while retaining the fresh sibling.
+    let selected = vec!["en-US".to_string(), "es-419".to_string()];
+    let ns_owners = loaded_prod.registry.get_namespace_owners();
+    let ir = build_ir(
+        Channel::Production,
+        &loaded_prod.config.source_locale,
+        &selected,
+        &loaded_prod.source_messages,
+        &loaded_prod.metadata,
+        &loaded_prod.translations,
+        &ns_owners,
+    );
+    let fresh_ir = ir
+        .messages
+        .iter()
+        .find(|m| m.id == "link.test.fresh")
+        .unwrap();
+    assert!(fresh_ir.translations.iter().any(|t| t.locale == "es-419"));
+    let absent_ir = ir
+        .messages
+        .iter()
+        .find(|m| m.id == "link.test.absent")
+        .unwrap();
+    assert!(!absent_ir.translations.iter().any(|t| t.locale == "es-419"));
+
+    // All 7 targets succeed; es-419 output carries English fallback for absent rows + translated fresh sibling.
+    let out_all = unique_temp_dir("rel_absent_all7_out");
+    let _ = fs::remove_dir_all(&out_all);
+    let all_targets = [
+        Target::Rust,
+        Target::Esm,
+        Target::Classic,
+        Target::Apple,
+        Target::Android,
+        Target::Gettext,
+        Target::Webextension,
+    ];
+    publish(
+        &loaded_prod,
+        Channel::Production,
+        None,
+        &all_targets,
+        &out_all,
+    )
+    .unwrap();
+    let es_po = fs::read_to_string(out_all.join("gettext/link-host/es-419.po")).unwrap();
+    assert!(es_po.contains("Texto fresco traducido"));
+    assert!(!es_po.contains("msgstr \"Fresh source text\""));
+    assert!(es_po.contains("Absent routine English"));
+    assert!(es_po.contains("Fast English mode"));
+    assert!(es_po.contains("One English item"));
+    assert!(es_po.contains("Legal terms English"));
+    assert!(es_po.contains("Statutory notice English"));
+    let es_android =
+        fs::read_to_string(out_all.join("android/link-host/values-b+es+419/strings.xml")).unwrap();
+    assert!(es_android.contains("Texto fresco traducido"));
+    assert!(es_android.contains("Absent routine English"));
+    assert!(es_android.contains("Legal terms English"));
+    let _ = fs::remove_dir_all(&out_all);
+
+    // Coverage leaves absent cells uncovered (only 1 of 6 for es-419).
+    let mut bundle_locales = HashMap::new();
+    bundle_locales.insert("link-host".to_string(), vec!["es-419".to_string()]);
+    let msg_bundles: HashMap<String, Vec<String>> = loaded_prod
+        .metadata
+        .iter()
+        .map(|(id, m)| (id.clone(), m.bundles.clone()))
+        .collect();
+    let cov = CoverageReport::compute(
+        &bundle_locales,
+        &msg_bundles,
+        &loaded_prod.source_messages,
+        &loaded_prod.translations,
+        &HashSet::new(),
+    );
+    assert_eq!(cov.messages_num, 1);
+    assert_eq!(cov.messages_den, 6);
+
+    // status --json separates missing vs excluded_restricted and exits 0 (no stale/invalid/unknown).
+    let mut st_out = Vec::new();
+    let mut st_err = Vec::new();
+    let st_code = crate::cli::run_status_with(
+        &[
+            cat_str.clone(),
+            "--locale".into(),
+            "es-419".into(),
+            "--json".into(),
+        ],
+        &rel_reg,
+        &mut st_out,
+        &mut st_err,
+    );
+    assert_eq!(st_code, 0, "stderr: {}", String::from_utf8_lossy(&st_err));
+    let st_json: serde_json::Value = serde_json::from_slice(&st_out).unwrap();
+    assert_eq!(st_json["draft"], serde_json::json!(false));
+    assert_eq!(st_json["fresh"], serde_json::json!(["link.test.fresh"]));
+    assert_eq!(
+        st_json["missing"],
+        serde_json::json!(["link.test.absent", "link.test.count", "link.test.mode"])
+    );
+    assert_eq!(
+        st_json["excluded_restricted"],
+        serde_json::json!(["link.test.statute", "link.test.terms"])
+    );
+
+    // lock --acknowledge --id <absent> still faults missing-translation.
+    let mut ack_err = Vec::new();
+    let ack_code = crate::cli::run_lock_with(
+        &[
+            cat_str.clone(),
+            "--acknowledge".into(),
+            "es-419".into(),
+            "--id".into(),
+            "link.test.absent".into(),
+        ],
+        &rel_reg,
+        &mut ack_err,
+    );
+    assert_ne!(ack_code, 0);
+    assert!(
+        String::from_utf8_lossy(&ack_err).contains("missing-translation"),
+        "expected missing-translation, got {}",
+        String::from_utf8_lossy(&ack_err)
+    );
+
+    // 4. Present legal/statutory rows keep today's strict rules on release (and draft).
+    fs::write(
+        &tr_path,
+        concat!(
+            "link.test.fresh = Texto fresco traducido\n",
+            "link.test.terms = Terminos legales traducidos\n",
+            "link.test.statute = Aviso legal traducido\n",
+        ),
+    )
+    .unwrap();
+    // On draft, still faults restricted-draft.
+    let draft_faults =
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("es-419"), draft_reg)
+            .unwrap_err();
+    assert!(
+        draft_faults
+            .iter()
+            .any(|f| f.rule == "restricted-draft" && f.message_id == "link.test.terms")
+    );
+    assert!(
+        draft_faults
+            .iter()
+            .any(|f| f.rule == "restricted-draft" && f.message_id == "link.test.statute")
+    );
+
+    // On release, unacknowledged present legal/statutory faults stale under Production AND Development --fallback-stale.
+    for (ch, fb) in [(Channel::Production, false), (Channel::Development, true)] {
+        let faults = LoadedCatalog::load_with_registry_options(
+            &cat,
+            ch,
+            Some("es-419"),
+            rel_reg.clone(),
+            fb,
+        )
+        .unwrap_err();
+        assert!(
+            faults
+                .iter()
+                .any(|f| f.rule == "stale" && f.message_id == "link.test.terms"),
+            "expected stale for unacked legal on {ch:?} fb={fb}, got {faults:?}"
+        );
+        assert!(
+            faults
+                .iter()
+                .any(|f| f.rule == "stale" && f.message_id == "link.test.statute"),
+            "expected stale for unacked statutory on {ch:?} fb={fb}, got {faults:?}"
+        );
+    }
+
+    // Acknowledge present legal/statutory -> compiles cleanly and renders translation.
+    err.clear();
+    assert_eq!(
+        crate::cli::run_lock_with(
+            &[cat_str.clone(), "--acknowledge".into(), "es-419".into()],
+            &rel_reg,
+            &mut err,
+        ),
+        0,
+        "stderr: {}",
+        String::from_utf8_lossy(&err)
+    );
+    let loaded_present = LoadedCatalog::load_with_registry(
+        &cat,
+        Channel::Production,
+        Some("es-419"),
+        rel_reg.clone(),
+    )
+    .unwrap();
+    assert!(loaded_present.translations["es-419"].contains_key("link.test.terms"));
+    assert!(loaded_present.translations["es-419"].contains_key("link.test.statute"));
+
+    // Invalid present legal translation (unexpected argument) fails closed.
+    fs::write(
+        &tr_path,
+        concat!(
+            "link.test.fresh = Texto fresco traducido\n",
+            "link.test.terms = Bad { $extra } legal\n",
+            "link.test.statute = Aviso legal traducido\n",
+        ),
+    )
+    .unwrap();
+    let inv_faults = LoadedCatalog::load_with_registry(
+        &cat,
+        Channel::Production,
+        Some("es-419"),
+        rel_reg.clone(),
+    )
+    .unwrap_err();
+    assert!(
+        inv_faults
+            .iter()
+            .any(|f| f.message_id == "link.test.terms" && f.rule != "stale"),
+        "expected validation fault on invalid legal, got {inv_faults:?}"
+    );
+    fs::write(
+        &tr_path,
+        concat!(
+            "link.test.fresh = Texto fresco traducido\n",
+            "link.test.terms = Terminos legales traducidos\n",
+            "link.test.statute = Aviso legal traducido\n",
+        ),
+    )
+    .unwrap();
+
+    // Edit source for legal & statutory, refresh source_revision + lock (no ack) -> stale fails closed
+    // on BOTH Production and Development --fallback-stale.
+    let updated_src = fs::read_to_string(cat.join("source/en-US.ftl"))
+        .unwrap()
+        .replace("Legal terms English", "Legal terms English v2")
+        .replace("Statutory notice English", "Statutory notice English v2");
+    fs::write(cat.join("source/en-US.ftl"), updated_src).unwrap();
+    lock_and_sync_source_revisions(&cat, &rel_reg);
+    for (ch, fb) in [(Channel::Production, false), (Channel::Development, true)] {
+        let faults = LoadedCatalog::load_with_registry_options(
+            &cat,
+            ch,
+            Some("es-419"),
+            rel_reg.clone(),
+            fb,
+        )
+        .unwrap_err();
+        assert!(
+            faults
+                .iter()
+                .any(|f| f.rule == "stale" && f.message_id == "link.test.terms"),
+            "expected stale for drifted legal on {ch:?} fb={fb}, got {faults:?}"
+        );
+        assert!(
+            faults
+                .iter()
+                .any(|f| f.rule == "stale" && f.message_id == "link.test.statute"),
+            "expected stale for drifted statutory on {ch:?} fb={fb}, got {faults:?}"
+        );
+    }
+
+    // Re-acknowledge, then set a mismatched approval on present legal -> approval-revision.
+    err.clear();
+    assert_eq!(
+        crate::cli::run_lock_with(
+            &[cat_str.clone(), "--acknowledge".into(), "es-419".into()],
+            &rel_reg,
+            &mut err,
+        ),
+        0
+    );
+    let terms_meta_path = cat.join("meta/link.test.terms.json");
+    let mut terms_meta: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&terms_meta_path).unwrap()).unwrap();
+    terms_meta["approval"] = serde_json::json!({
+        "locale": "es-419",
+        "source_revision": "f".repeat(64),
+        "translation_revision": "e".repeat(64)
+    });
+    fs::write(
+        &terms_meta_path,
+        serde_json::to_string_pretty(&terms_meta).unwrap(),
+    )
+    .unwrap();
+    let app_faults =
+        LoadedCatalog::load_with_registry(&cat, Channel::Production, Some("es-419"), rel_reg)
+            .unwrap_err();
+    assert!(
+        app_faults
+            .iter()
+            .any(|f| f.rule == "approval-revision" && f.message_id == "link.test.terms"),
+        "expected approval-revision, got {app_faults:?}"
+    );
+
+    let _ = fs::remove_dir_all(&cat);
+}
+
+#[test]
+fn test_release_locale_inline_cardinal_absent_fallback() {
+    use crate::target::{Target, publish};
+
+    let cat = init_catalog_shell("rel_inline_absent");
+    let zero_hash = "0".repeat(64);
+    fs::write(
+        cat.join("source/en-US.ftl"),
+        concat!(
+            "link.test.fresh = Fresh sibling\n",
+            "link.test.inline = { $count ->\n",
+            "    [one] One file in { $days ->\n",
+            "        [one] one day\n",
+            "       *[other] { $days } days\n",
+            "    }\n",
+            "   *[other] { $count } files in { $days ->\n",
+            "        [one] one day\n",
+            "       *[other] { $days } days\n",
+            "    }\n",
+            "}\n",
+        ),
+    )
+    .unwrap();
+    fs::write(
+        cat.join("meta/link.test.fresh.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "description": "fresh text",
+            "context": "test",
+            "surfaces": ["link-host"],
+            "bundles": ["link-host"],
+            "arguments": [],
+            "format_intent": "text",
+            "max_length": 80,
+            "source_revision": zero_hash,
+            "risk": "routine",
+            "auto_merge": true
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        cat.join("meta/link.test.inline.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "description": "inline cardinal",
+            "context": "test",
+            "surfaces": ["link-host"],
+            "bundles": ["link-host"],
+            "arguments": [
+                {"name": "count", "type": "cardinal", "numeric_style": "ungrouped", "min": 0, "max": 1000},
+                {"name": "days", "type": "cardinal", "numeric_style": "ungrouped", "min": 0, "max": 1000}
+            ],
+            "format_intent": "cardinal",
+            "selector": {"name": "count", "type": "cardinal"},
+            "max_length": 160,
+            "source_revision": zero_hash,
+            "risk": "routine",
+            "auto_merge": true
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(
+        cat.join("translations/es-419.ftl"),
+        "link.test.fresh = Hermano fresco\n",
+    )
+    .unwrap();
+
+    let rel_reg = promoted_registry(&["es-419"]);
+    enable_catalog_history(&cat);
+    lock_and_sync_source_revisions(&cat, &rel_reg);
+    let mut err = Vec::new();
+    assert_eq!(
+        crate::cli::run_lock_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--acknowledge".into(),
+                "es-419".into()
+            ],
+            &rel_reg,
+            &mut err,
+        ),
+        0
+    );
+
+    let loaded =
+        LoadedCatalog::load_with_registry(&cat, Channel::Production, Some("es-419"), rel_reg)
+            .unwrap();
+    let out_dir = unique_temp_dir("rel_inline_absent_out");
+    let _ = fs::remove_dir_all(&out_dir);
+    publish(
+        &loaded,
+        Channel::Production,
+        Some("es-419"),
+        &[Target::Rust, Target::Esm, Target::Classic],
+        &out_dir,
+    )
+    .unwrap();
+    let esm = fs::read_to_string(out_dir.join("esm/link-host/es-419.ftl")).unwrap();
+    assert!(esm.contains("Hermano fresco"));
+    assert!(esm.contains("One file in"));
+    let _ = fs::remove_dir_all(&out_dir);
+    let _ = fs::remove_dir_all(&cat);
+}
+
+#[test]
+fn test_release_locale_stale_and_unacked_ordinary_fallback() {
+    use crate::target::{Target, publish};
+
+    let cat = init_catalog_shell("rel_stale");
+    let cat_str = cat.to_str().unwrap().to_string();
+    let zero_hash = "0".repeat(64);
+    fs::write(
+        cat.join("source/en-US.ftl"),
+        concat!(
+            "link.test.fresh = Fresh English\n",
+            "link.test.drift = Old English drift\n",
+            "link.test.unacked = Unacked English source\n",
+        ),
+    )
+    .unwrap();
+    for id in ["link.test.fresh", "link.test.drift", "link.test.unacked"] {
+        fs::write(
+            cat.join(format!("meta/{id}.json")),
+            serde_json::to_string_pretty(&serde_json::json!({
+                "description": "test",
+                "context": "test",
+                "surfaces": ["link-host"],
+                "bundles": ["link-host"],
+                "arguments": [],
+                "format_intent": "text",
+                "max_length": 120,
+                "source_revision": zero_hash,
+                "risk": "routine",
+                "auto_merge": true
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+    }
+
+    let rel_reg = promoted_registry(&["es-419"]);
+    enable_catalog_history(&cat);
+    fs::write(
+        cat.join("translations/es-419.ftl"),
+        "link.test.fresh = Fresco\nlink.test.drift = Viejo texto obsoleto\n",
+    )
+    .unwrap();
+    lock_and_sync_source_revisions(&cat, &rel_reg);
+    let mut err = Vec::new();
+    assert_eq!(
+        crate::cli::run_lock_with(
+            &[cat_str.clone(), "--acknowledge".into(), "es-419".into()],
+            &rel_reg,
+            &mut err,
+        ),
+        0
+    );
+
+    // Drift link.test.drift without re-ack, and add an unacknowledged translation for link.test.unacked.
+    let updated_src = fs::read_to_string(cat.join("source/en-US.ftl"))
+        .unwrap()
+        .replace("Old English drift", "New English drift");
+    fs::write(cat.join("source/en-US.ftl"), updated_src).unwrap();
+    fs::write(
+        cat.join("translations/es-419.ftl"),
+        concat!(
+            "link.test.fresh = Fresco\n",
+            "link.test.drift = Viejo texto obsoleto\n",
+            "link.test.unacked = Texto sin confirmar\n",
+        ),
+    )
+    .unwrap();
+    lock_and_sync_source_revisions(&cat, &rel_reg);
+
+    // Production with --fallback-stale is still rejected.
+    let fb_prod_err = LoadedCatalog::load_with_registry_options(
+        &cat,
+        Channel::Production,
+        None,
+        rel_reg.clone(),
+        true,
+    )
+    .unwrap_err();
+    assert_eq!(fb_prod_err[0].rule, "fallback-stale-production");
+
+    // Production without --fallback-stale succeeds, drops stale & unacked to current English source.
+    let prod = LoadedCatalog::load_with_registry(&cat, Channel::Production, None, rel_reg.clone())
+        .unwrap();
+    assert!(prod.translations["es-419"].contains_key("link.test.fresh"));
+    assert!(!prod.translations["es-419"].contains_key("link.test.drift"));
+    assert!(!prod.translations["es-419"].contains_key("link.test.unacked"));
+    assert!(prod.stale_translations["es-419"].contains("link.test.drift"));
+    assert!(prod.stale_translations["es-419"].contains("link.test.unacked"));
+    assert!(!prod.stale_translations["es-419"].contains("link.test.fresh"));
+
+    let out_dir = unique_temp_dir("rel_stale_out");
+    let _ = fs::remove_dir_all(&out_dir);
+    publish(
+        &prod,
+        Channel::Production,
+        None,
+        &[Target::Gettext],
+        &out_dir,
+    )
+    .unwrap();
+    let es_po = fs::read_to_string(out_dir.join("gettext/link-host/es-419.po")).unwrap();
+    assert!(es_po.contains("Fresco"));
+    assert!(es_po.contains("New English drift"));
+    assert!(es_po.contains("Unacked English source"));
+    assert!(!es_po.contains("Viejo texto obsoleto"));
+    assert!(!es_po.contains("Texto sin confirmar"));
+    let _ = fs::remove_dir_all(&out_dir);
+
+    // status --json reports both in stale and exits 1.
+    let mut st_out = Vec::new();
+    let mut st_err = Vec::new();
+    let st_code = crate::cli::run_status_with(
+        &[
+            cat_str.clone(),
+            "--locale".into(),
+            "es-419".into(),
+            "--json".into(),
+        ],
+        &rel_reg,
+        &mut st_out,
+        &mut st_err,
+    );
+    assert_eq!(st_code, 1);
+    let st_json: serde_json::Value = serde_json::from_slice(&st_out).unwrap();
+    assert_eq!(
+        st_json["stale"],
+        serde_json::json!(["link.test.drift", "link.test.unacked"])
+    );
+    assert_eq!(st_json["fresh"], serde_json::json!(["link.test.fresh"]));
+
+    // Development without --fallback-stale faults stale; with --fallback-stale falls back to English.
+    let dev_strict = LoadedCatalog::load_with_registry_options(
+        &cat,
+        Channel::Development,
+        Some("es-419"),
+        rel_reg.clone(),
+        false,
+    )
+    .unwrap_err();
+    assert!(
+        dev_strict
+            .iter()
+            .any(|f| f.rule == "stale" && f.message_id == "link.test.drift")
+    );
+    assert!(
+        dev_strict
+            .iter()
+            .any(|f| f.rule == "stale" && f.message_id == "link.test.unacked")
+    );
+
+    let dev_fb = LoadedCatalog::load_with_registry_options(
+        &cat,
+        Channel::Development,
+        Some("es-419"),
+        rel_reg.clone(),
+        true,
+    )
+    .unwrap();
+    assert!(dev_fb.translations["es-419"].contains_key("link.test.fresh"));
+    assert!(dev_fb.stale_translations["es-419"].contains("link.test.drift"));
+    assert!(dev_fb.stale_translations["es-419"].contains("link.test.unacked"));
+
+    // Approved unacknowledged row still fails closed with approval-revision on Production.
+    let tr_parsed = parse_ftl_resource(
+        &fs::read_to_string(cat.join("translations/es-419.ftl")).unwrap(),
+        "es-419",
+    )
+    .unwrap();
+    let tr_hash = crate::freshness::compute_source_hash(&tr_parsed.messages["link.test.drift"]);
+    let drift_meta_path = cat.join("meta/link.test.drift.json");
+    let mut drift_meta: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(&drift_meta_path).unwrap()).unwrap();
+    let cur_src_hash = drift_meta["source_revision"].as_str().unwrap().to_string();
+    drift_meta["approval"] = serde_json::json!({
+        "locale": "es-419",
+        "source_revision": cur_src_hash,
+        "translation_revision": tr_hash
+    });
+    fs::write(
+        &drift_meta_path,
+        serde_json::to_string_pretty(&drift_meta).unwrap(),
+    )
+    .unwrap();
+    let app_faults =
+        LoadedCatalog::load_with_registry(&cat, Channel::Production, None, rel_reg).unwrap_err();
+    assert!(
+        app_faults
+            .iter()
+            .any(|f| f.rule == "approval-revision" && f.message_id == "link.test.drift"),
+        "expected approval-revision on unacked approved row, got {app_faults:?}"
+    );
+
+    let _ = fs::remove_dir_all(&cat);
+}
+
+#[test]
+fn test_release_webextension_fallback_my_and_fail_closed_negatives() {
+    use crate::target::{Target, publish};
+
+    let cat = init_catalog_shell("rel_webext_my");
+    let cat_str = cat.to_str().unwrap().to_string();
+    let zero_hash = "0".repeat(64);
+    fs::write(
+        cat.join("source/en-US.ftl"),
+        "browser.ext.name = Extension Name\n",
+    )
+    .unwrap();
+    fs::write(
+        cat.join("meta/browser.ext.name.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "description": "extension title",
+            "context": "manifest",
+            "surfaces": ["browser"],
+            "bundles": ["browser"],
+            "arguments": [],
+            "format_intent": "text",
+            "max_length": 45,
+            "source_revision": zero_hash,
+            "risk": "routine",
+            "auto_merge": true,
+            "webextension": true
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    let burmese = "တိုးချဲ့မှု အမည်";
+    fs::write(
+        cat.join("translations/de.ftl"),
+        "browser.ext.name = Erweiterungsname\n",
+    )
+    .unwrap();
+    fs::write(
+        cat.join("translations/zh-Hans.ftl"),
+        "browser.ext.name = 扩展名称\n",
+    )
+    .unwrap();
+    fs::write(
+        cat.join("translations/my.ftl"),
+        format!("browser.ext.name = {burmese}\n"),
+    )
+    .unwrap();
+
+    let rel_reg = promoted_registry(&["de", "zh-Hans", "my"]);
+    enable_catalog_history(&cat);
+    lock_and_sync_source_revisions(&cat, &rel_reg);
+    for loc in ["de", "zh-Hans", "my"] {
+        let mut err = Vec::new();
+        assert_eq!(
+            crate::cli::run_lock_with(
+                &[cat_str.clone(), "--acknowledge".into(), loc.into()],
+                &rel_reg,
+                &mut err,
+            ),
+            0
+        );
+    }
+
+    let loaded =
+        LoadedCatalog::load_with_registry(&cat, Channel::Production, None, rel_reg.clone())
+            .unwrap();
+    let out_dir = unique_temp_dir("rel_webext_my_out");
+    let _ = fs::remove_dir_all(&out_dir);
+    publish(
+        &loaded,
+        Channel::Production,
+        None,
+        &[Target::Webextension, Target::Classic],
+        &out_dir,
+    )
+    .unwrap();
+
+    // Positive siblings emitted; my omitted from _locales and webextension cases, retained in classic.
+    assert!(
+        out_dir
+            .join("webextension/browser/_locales/en_US/messages.json")
+            .is_file()
+    );
+    assert!(
+        out_dir
+            .join("webextension/browser/_locales/de/messages.json")
+            .is_file()
+    );
+    assert!(
+        out_dir
+            .join("webextension/browser/_locales/zh_CN/messages.json")
+            .is_file()
+    );
+    assert!(!out_dir.join("webextension/browser/_locales/my").exists());
+
+    let cases_json: serde_json::Value =
+        serde_json::from_str(&fs::read_to_string(out_dir.join("cases.json")).unwrap()).unwrap();
+    let webext_locales: HashSet<&str> = cases_json["cases"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|c| c["target"] == "webextension")
+        .map(|c| c["locale"].as_str().unwrap())
+        .collect();
+    assert!(webext_locales.contains("en-US"));
+    assert!(webext_locales.contains("de"));
+    assert!(webext_locales.contains("zh-Hans"));
+    assert!(!webext_locales.contains("my"));
+
+    let classic_js = fs::read_to_string(out_dir.join("classic/browser/api.js")).unwrap();
+    let burmese_escaped: String = burmese
+        .encode_utf16()
+        .map(|u| {
+            if u < 0x80 {
+                char::from(u as u8).to_string()
+            } else {
+                format!("\\u{u:04x}")
+            }
+        })
+        .collect();
+    assert!(classic_js.contains("\"my\""));
+    assert!(
+        classic_js.contains(&burmese_escaped) || classic_js.contains(burmese),
+        "expected Burmese translation in classic/browser/api.js"
+    );
+    let _ = fs::remove_dir_all(&out_dir);
+
+    // --locale my alone creates no webextension/ directory.
+    let loaded_my =
+        LoadedCatalog::load_with_registry(&cat, Channel::Production, Some("my"), rel_reg.clone())
+            .unwrap();
+    let out_my = unique_temp_dir("rel_webext_my_only");
+    let _ = fs::remove_dir_all(&out_my);
+    publish(
+        &loaded_my,
+        Channel::Production,
+        Some("my"),
+        &[Target::Webextension],
+        &out_my,
+    )
+    .unwrap();
+    assert!(!out_my.join("webextension").exists());
+    let _ = fs::remove_dir_all(&out_my);
+
+    // Negative controls: omitting webextension_folder fails closed for de, zh-Hans (alias-mapped!),
+    // en-US (source), en-x-synth (private-use), and en-GB (test).
+    for (tag, channel) in [
+        ("de", Channel::Production),
+        ("zh-Hans", Channel::Production),
+        ("en-US", Channel::Production),
+    ] {
+        let mut bad_reg = rel_reg.clone();
+        bad_reg
+            .locales
+            .iter_mut()
+            .find(|l| l.tag == tag)
+            .unwrap()
+            .webextension_folder = None;
+        let bad_loaded =
+            LoadedCatalog::load_with_registry(&cat, channel, Some(tag), bad_reg).unwrap();
+        let bad_out = unique_temp_dir(&format!("rel_webext_neg_{tag}"));
+        let _ = fs::remove_dir_all(&bad_out);
+        let faults = publish(
+            &bad_loaded,
+            channel,
+            Some(tag),
+            &[Target::Webextension],
+            &bad_out,
+        )
+        .unwrap_err();
+        assert!(
+            faults
+                .iter()
+                .any(|f| f.rule == "webextension-folder" && f.locale == tag),
+            "expected webextension-folder for {tag}, got {faults:?}"
+        );
+        let _ = fs::remove_dir_all(&bad_out);
+    }
+
+    for tag in ["en-x-synth", "en-GB"] {
+        let entry = rel_reg.locales.iter().find(|l| l.tag == tag).unwrap();
+        assert!(entry.webextension_folder.is_none());
+        assert!(
+            !entry.uses_webextension_fallback(),
+            "{tag} must not use webextension fallback"
+        );
+    }
+
+    let _ = fs::remove_dir_all(&cat);
+}
+
+#[test]
+fn test_test_tier_and_test_purpose_still_require_translations() {
+    let cat = init_catalog_shell("test_tier_strict");
+    let zero_hash = "0".repeat(64);
+    fs::write(cat.join("source/en-US.ftl"), "push.test.ping = Ping\n").unwrap();
+    fs::write(
+        cat.join("meta/push.test.ping.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "description": "ping",
+            "context": "test",
+            "surfaces": ["push"],
+            "bundles": ["PushMessages"],
+            "arguments": [],
+            "format_intent": "text",
+            "max_length": 40,
+            "source_revision": zero_hash,
+            "risk": "routine",
+            "auto_merge": true
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+
+    let mut reg = LocaleRegistry::embedded().unwrap();
+    reg.bundles
+        .iter_mut()
+        .find(|b| b.id == "PushMessages")
+        .unwrap()
+        .locales
+        .push("en-IN".to_string());
+    enable_catalog_history(&cat);
+    lock_and_sync_source_revisions(&cat, &reg);
+
+    for tag in ["en-GB", "en-IN"] {
+        let faults =
+            LoadedCatalog::load_with_registry(&cat, Channel::Development, Some(tag), reg.clone())
+                .unwrap_err();
+        assert!(
+            faults
+                .iter()
+                .any(|f| f.rule == "missing-translation" && f.locale == tag),
+            "expected missing-translation for {tag}, got {faults:?}"
+        );
+    }
+
+    let _ = fs::remove_dir_all(&cat);
 }

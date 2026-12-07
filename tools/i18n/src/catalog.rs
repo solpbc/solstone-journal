@@ -473,9 +473,9 @@ impl LoadedCatalog {
             }
         }
 
-        // Check missing translations (draft locales fall back to source English on development)
+        // Check missing translations (draft and ordinary release locales fall back to source English)
         for loc in &eligible_locales {
-            if registry.is_draft(loc) {
+            if registry.allows_source_fallback(loc) {
                 continue;
             }
             for msg_id in source_file.messages.keys() {
@@ -505,7 +505,10 @@ impl LoadedCatalog {
                 if *loc == config.source_locale {
                     continue;
                 }
-                let allow_stale_fallback = fallback_stale && registry.is_draft(loc);
+                let allow_stale_for_loc = match channel {
+                    Channel::Production => registry.is_ordinary_release(loc),
+                    Channel::Development => fallback_stale && registry.allows_source_fallback(loc),
+                };
                 for id in tr_msgs.keys() {
                     if let Some(src_msg) = source_file.messages.get(id)
                         && let Some(meta) = metadata_map.get(id)
@@ -516,6 +519,8 @@ impl LoadedCatalog {
                         if let Err(f) =
                             l.check_translation(id, loc, &cur_src, &cur_contract, &cur_prot)
                         {
+                            let allow_stale_fallback = allow_stale_for_loc
+                                && !matches!(meta.risk, Risk::Legal | Risk::Statutory);
                             if allow_stale_fallback {
                                 drop_stale.push((loc.clone(), id.clone()));
                             } else {
