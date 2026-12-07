@@ -3205,7 +3205,7 @@ journal.cli.importer.keep.revision.of = { $value } నోట్‌కు సవ�
 
 journal.cli.importer.keep.match = జర్నల్ { $value } నోట్‌ను ఎలా చేర్చాలి?
 
-journal.cli.importer.keep.missing = ఈ ఫైల్‌లను తీసుకురాలేకపోయింది: { $value }
+journal.cli.importer.keep.missing = ఈ ఫైల్‌లను తీసుకురాలేకపోయాం: { $value }
 
 journal.cli.importer.keep.partial = అందుబాటులో ఉన్న నోట్‌లు, జోడింపులతో కొనసాగించండి
 
@@ -3225,7 +3225,7 @@ journal.cli.importer.keep.added = చేర్చిన నోట్‌లు, �
 
 journal.cli.importer.keep.retained = ఉంచిన అసలు జోడింపులు: { $value }
 
-journal.cli.importer.keep.media.failed = { $value } ఫైల్‌ను చదవలేకపోయింది. మీ అప్‌లోడ్ ఇంకా అందుబాటులో ఉంది.
+journal.cli.importer.keep.media.failed = { $value } ఫైల్‌ను చదవలేకపోయాం. మీ అప్‌లోడ్ ఇంకా అందుబాటులో ఉంది.
 
 journal.cli.importer.keep.additional = ఈ నోట్‌లలో కనిపించిన ఇతర వివరాలు: { $value }
 

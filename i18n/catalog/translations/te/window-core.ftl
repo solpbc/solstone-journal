@@ -2026,7 +2026,7 @@ journal.window.home.night.processing.did.not.finish = రాత్రి ప్�
 
 journal.window.home.night.review.did.not.finish = రాత్రి సమీక్ష పూర్తి కాలేదు.
 
-journal.window.home.night.status.unavailable = నిన్న ప్రాసెసింగ్ స్థితి అందుబాటులో లేదు.
+journal.window.home.night.status.unavailable = నిన్నటి ప్రాసెసింగ్ స్థితి అందుబాటులో లేదు.
 
 journal.window.home.night.work.did.not.finish = రాత్రి పనిలో కొంత పూర్తి కాలేదు.
 
@@ -4627,7 +4627,7 @@ journal.window.tiles.err.invalidaturi = అది చెల్లుబాటు
 
 journal.window.tiles.err.invalidcar = ఇది చెల్లుబాటు అయ్యే .tile ఫైల్ కాదు.
 
-journal.window.tiles.err.invaliddrisl = ఈ టైల్ మెటాడేటాను చదవలేకపోయింది.
+journal.window.tiles.err.invaliddrisl = ఈ టైల్ మెటాడేటాను చదవలేకపోయాం.
 
 journal.window.tiles.err.invalidpath = ఈ టైల్ చెల్లని ఫైల్ పాత్‌ను పేర్కొంది, కాబట్టి దీన్ని చేర్చలేదు.
 
@@ -4671,4 +4671,4 @@ journal.window.tiles.err.unreferencedblock = ఈ టైల్‌లో జాబ
 
 journal.window.tiles.err.unsupportedheader = ఈ టైల్‌లో మద్దతు లేని ఫైల్ హెడర్ ఉంది, కాబట్టి దీన్ని చేర్చలేదు.
 
-journal.window.tiles.err.wasmhint = ఈ టైల్ WebAssembly ని వాడుతున్నట్టు కనిపిస్తోంది, దీనికి టైల్ వ్యూలో మద్దతు లేదు.
+journal.window.tiles.err.wasmhint = ఈ టైల్ WebAssemblyను వాడుతున్నట్టు కనిపిస్తోంది, టైల్ వ్యూలో దానికి మద్దతు లేదు.

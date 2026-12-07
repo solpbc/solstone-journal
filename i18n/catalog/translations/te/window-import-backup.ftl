@@ -2106,13 +2106,13 @@ journal.window.import.daylio.review.update =
        *[other] అప్‌డేట్ చేయడానికి { $count } ఎంట్రీలు ఉన్నాయి.
     }
 
-journal.window.import.daylio.row.date = { $record } ఎంట్రీలోని తేదీని చదవలేకపోయింది.
+journal.window.import.daylio.row.date = { $record } ఎంట్రీలోని తేదీని చదవలేకపోయాం.
 
 journal.window.import.daylio.row.fields = { $record } ఎంట్రీలో CSV హెడర్ కంటే భిన్నమైన సంఖ్యలో నిలువు వరుసలు ఉన్నాయి.
 
 journal.window.import.daylio.row.gap = ఎంచుకున్న టైమ్‌జోన్‌లో { $record } ఎంట్రీలోని సమయాన్ని గడియారం దాటివేసింది.
 
-journal.window.import.daylio.row.time = { $record } ఎంట్రీలోని సమయాన్ని చదవలేకపోయింది.
+journal.window.import.daylio.row.time = { $record } ఎంట్రీలోని సమయాన్ని చదవలేకపోయాం.
 
 journal.window.import.daylio.selection = మీ ఇంపోర్ట్ ఎంపికల్లో ఒకటి ఇక అందుబాటులో లేదు. మీ ఎంపికలను సమీక్షించి మళ్ళీ ప్రయత్నించండి.
 
@@ -2128,7 +2128,7 @@ journal.window.import.daylio.unchanged = కొత్త ఎంట్రీల�
 
 journal.window.import.daylio.zone = టైమ్‌జోన్
 
-journal.window.import.daylio.zone.unknown = { $zone } టైమ్‌జోన్‌ను గుర్తించలేకపోయింది.
+journal.window.import.daylio.zone.unknown = { $zone } అనే టైమ్‌జోన్ గుర్తు రాలేదు.
 
 journal.window.import.detail.content.attendees = { $quantity ->
         [one] హాజరైన { $count } మంది
