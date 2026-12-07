@@ -218,7 +218,7 @@ journal.cli.journal.archive.incomplete = intégrés : { $committed }, élément
 
 journal.cli.journal.archive.ios = indisponible sur { $token_ios }
 
-journal.cli.journal.archive.merge.help = Usage: { $syntax }
+journal.cli.journal.archive.merge.help = Utilisation : { $syntax }
 
 journal.cli.journal.archive.metadata.reason.invalid.calendar.date.or.time = date ou heure non valide
 
@@ -540,7 +540,7 @@ journal.cli.journal.facet.doctor.group.ambiguous = { $members } : nom proche de
 
 journal.cli.journal.facet.doctor.group.damaged = { $members } : nom proche de { $facets }. Répare d’abord le fichier { $declaration } de ces facettes
 
-journal.cli.journal.facet.doctor.help = Usage: { $syntax }{ $line_break }{ $retire_syntax }
+journal.cli.journal.facet.doctor.help = Utilisation : { $syntax }{ $line_break }{ $retire_syntax }
 
 journal.cli.journal.facet.doctor.history.failed = impossible de parcourir le log des actions : { $error }
 
@@ -798,7 +798,7 @@ journal.cli.journal.facet.merge.detections.failed = ses détections n’ont pas 
 
 journal.cli.journal.facet.merge.failed = impossible de fusionner la facette
 
-journal.cli.journal.facet.merge.help = Usage: { $syntax }
+journal.cli.journal.facet.merge.help = Utilisation : { $syntax }
 
 journal.cli.journal.facet.merge.preview.empty = Rien.
 
@@ -940,11 +940,11 @@ journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }
 
 journal.cli.journal.help.root = usage: { $syntax }{ $line_break }{ $line_break }Afficher la racine du projet.
 
-journal.cli.journal.help.setup.copy = usage: { $syntax }
+journal.cli.journal.help.setup.copy = utilisation : { $syntax }
 
 journal.cli.journal.help.status = usage: { $syntax }{ $line_break }{ $line_break }Indiquer si le journal existe et combien de jours il contient.
 
-journal.cli.journal.help.usage = Usage: { $syntax }
+journal.cli.journal.help.usage = Utilisation : { $syntax }
 
 journal.cli.journal.helper.inspect = { $code } : impossible d’inspecter l’exécutable natif du journal : { $error }
 
@@ -1260,11 +1260,11 @@ journal.cli.journal.indexer.generation.writable = génération : { $generation 
 
 journal.cli.journal.indexer.help.drain = Usage: { $syntax }{ $line_break }applique les mises à jour de recherche en attente. { $force_flag } inclut les nouvelles tentatives différées.{ $line_break }{ $budget_seconds_flag } arrête le traitement de la file après N secondes. Une mise à jour de tout le journal ne démarre pas s’il reste moins de 300 secondes et reste en attente.
 
-journal.cli.journal.indexer.help.main = Usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
+journal.cli.journal.indexer.help.main = Utilisation : { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
-journal.cli.journal.indexer.help.path = Usage: { $syntax }
+journal.cli.journal.indexer.help.path = Utilisation : { $syntax }
 
-journal.cli.journal.indexer.help.status = Usage: { $syntax }
+journal.cli.journal.indexer.help.status = Utilisation : { $syntax }
 
 journal.cli.journal.indexer.hidden.activity = impossible de savoir si cette activité est masquée : { $rel } est illisible : { $error }
 
@@ -2770,7 +2770,7 @@ journal.cli.sol.help.command.transcripts.speakers = Lister les corrections de vo
 
 journal.cli.sol.help.command.transcripts.stats = Afficher les mesures de couverture des transcriptions par jour pour un mois.
 
-journal.cli.sol.help.command.usage = Usage: { $syntax }
+journal.cli.sol.help.command.usage = Utilisation : { $syntax }
 
 journal.cli.sol.help.computer = Cet ordinateur
 
@@ -3207,29 +3207,29 @@ journal.cli.sol.profile.description = description : { $value }
 
 journal.cli.sol.profile.detached = facettes dissociées : { $detached_label }
 
-journal.cli.sol.profile.entity.id = entity_id: { $value }
+journal.cli.sol.profile.entity.id = identifiant d’entité : { $value }
 
-journal.cli.sol.profile.full.interactions = { $space_2 }recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.full.interactions = { $space_2 }interactions récentes (30 jours) : { $value }
 
-journal.cli.sol.profile.full.interval = { $space_2 }avg_interval_days: { $value }
+journal.cli.sol.profile.full.interval = { $space_2 }intervalle moyen en jours : { $value }
 
-journal.cli.sol.profile.full.last.seen = { $space_2 }last_seen: { $value }
+journal.cli.sol.profile.full.last.seen = { $space_2 }dernière apparition : { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_since: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }sans activité depuis : { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
-journal.cli.sol.profile.interactions = recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.interactions = interactions récentes (30 jours) : { $value }
 
-journal.cli.sol.profile.interval = avg_interval_days: { $value }
+journal.cli.sol.profile.interval = intervalle moyen en jours : { $value }
 
-journal.cli.sol.profile.last.seen = last_seen: { $value }
+journal.cli.sol.profile.last.seen = dernière apparition : { $value }
 
 journal.cli.sol.profile.name = nom : { $value }
 
 journal.cli.sol.profile.not.found = profil introuvable : { $name }
 
-journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
+journal.cli.sol.profile.quiet = sans activité depuis : { $value }
 
 journal.cli.sol.profile.type = type : { $value }
 
@@ -3395,7 +3395,7 @@ journal.cli.sol.skills.tree.reference = la référence au skill fourni exige un 
 
 journal.cli.sol.skills.tree.special = les entrées spéciales sont interdites dans tes arborescences de skills
 
-journal.cli.sol.skills.usage = Usage: { $syntax }
+journal.cli.sol.skills.usage = Utilisation : { $syntax }
 
 journal.cli.sol.skills.warning.existing = avertissement { $agent } { $skill } -> { $path } (contenu existant conservé à la cible)
 
@@ -4190,4 +4190,4 @@ journal.cli.sol.update.summary.route = mode d’installation : { $value }
 
 journal.cli.sol.update.summary.target = disponible : { $available } (journal { $journal })
 
-journal.cli.sol.usage = Usage: { $syntax }
+journal.cli.sol.usage = Utilisation : { $syntax }

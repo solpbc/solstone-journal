@@ -910,7 +910,7 @@ journal.cli.describe.usage.file.required = usage: { $syntax }{ $line_break }{ $c
 
 journal.cli.describe.usage.frames.repeated = usage: { $syntax }{ $line_break }{ $command } : erreur : { $frames_only_flag } a été fourni plusieurs fois
 
-journal.cli.describe.usage.help = usage: { $syntax }
+journal.cli.describe.usage.help = utilisation : { $syntax }
 
 journal.cli.describe.usage.help.extra = usage: { $syntax }{ $line_break }{ $command } : erreur : { $help_flag } n’accepte aucun autre argument
 

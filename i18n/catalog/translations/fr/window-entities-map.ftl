@@ -4055,7 +4055,7 @@ journal.window.facets.experiences.sheet.act.goes = ce que reçoit { $name }
 journal.window.facets.experiences.sheet.act.goes.heading = son titre, "{ $title }"
 
 journal.window.facets.experiences.sheet.act.goes.parts = { $quantity ->
-        [one] le début et la fin de son segment
+        [one] le début et la fin de { $count } segment
         [many] le début et la fin de chacun de ses { $count } de segments
        *[other] le début et la fin de chacun de ses { $count } segments
     }

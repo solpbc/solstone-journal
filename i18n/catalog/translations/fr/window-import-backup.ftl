@@ -2323,7 +2323,7 @@ journal.window.import.drop.override.error = impossible de changer d’outil d’
 
 journal.window.import.drop.override.label = mauvais outil d’importation ?
 
-journal.window.import.drop.override.saving = mise à jour de l’outil…
+journal.window.import.drop.override.saving = changement d’outil…
 
 journal.window.import.drop.paste = coller du texte
 

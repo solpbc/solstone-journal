@@ -4325,6 +4325,68 @@ journal.window.status.report.failed = échec du rapport d’état
 
 journal.window.status.report.unavailable = rapport d’état indisponible
 
+journal.window.tiles.err.assetcorrupt = un fichier enregistré pour cette tuile ne correspondait pas à sa somme de contrôle.
+
+journal.window.tiles.err.assettoolarge = un fichier de cette tuile est trop volumineux pour être ajouté.
+
+journal.window.tiles.err.blobsizemismatch = un fichier de cette tuile avait une taille différente de celle indiquée et n’a pas été ajouté.
+
+journal.window.tiles.err.cidmismatch = cette tuile ne correspondait pas à sa somme de contrôle et n’a pas été ajoutée.
+
+journal.window.tiles.err.didresolutionfailed = ton journal n’a pas pu trouver l’éditeur de cette adresse de tuile.
+
+journal.window.tiles.err.duplicatetile = cette tuile est déjà dans ton journal.
+
+journal.window.tiles.err.invalidaturi = ce n’est pas une adresse de tuile publique valide.
+
+journal.window.tiles.err.invalidcar = ce n’est pas un fichier .tile valide.
+
+journal.window.tiles.err.invaliddrisl = les métadonnées de cette tuile n’ont pas pu être lues.
+
+journal.window.tiles.err.invalidpath = cette tuile indique un chemin de fichier non valide et n’a pas été ajoutée.
+
+journal.window.tiles.err.invalidrootmime = la page de démarrage de cette tuile n’est pas en HTML, elle n’a donc pas été ajoutée.
+
+journal.window.tiles.err.invalidstate = cette action n’est pas disponible pour cette tuile pour le moment.
+
+journal.window.tiles.err.libraryquotaexceeded = tu as atteint la limite de tuiles dans ton journal. retire une tuile avant d’en ajouter une autre.
+
+journal.window.tiles.err.makermismatch = un agent ne peut suggérer de mises à jour que pour une tuile qu’il a lui-même suggérée.
+
+journal.window.tiles.err.manifestcidmismatch = l’en-tête de cette tuile ne correspondait pas à sa somme de contrôle et elle n’a pas été ajoutée.
+
+journal.window.tiles.err.missingresource = il manque un fichier indiqué dans cette tuile, elle n’a donc pas été ajoutée.
+
+journal.window.tiles.err.missingroot = il manque la page de démarrage de cette tuile, elle n’a donc pas été ajoutée.
+
+journal.window.tiles.err.packagetoolarge = cette tuile est trop volumineuse pour être ajoutée.
+
+journal.window.tiles.err.payloadtoolarge = ce message est trop volumineux pour une vue de tuile.
+
+journal.window.tiles.err.pdsfetchfailed = ton journal n’a pas pu télécharger cette tuile pour le moment. réessaie plus tard.
+
+journal.window.tiles.err.registrycorrupt = ton journal n’a pas pu lire sa liste de tuiles. le fichier n’a pas été modifié.
+
+journal.window.tiles.err.reservedpath = cette tuile utilise un chemin de fichier réservé et n’a pas été ajoutée.
+
+journal.window.tiles.err.sessionlimit = trop de tuiles sont ouvertes pour le moment. ferme une tuile et réessaie.
+
+journal.window.tiles.err.sessionnotfound = cette vue de tuile s’est fermée. rouvre la tuile pour continuer.
+
+journal.window.tiles.err.ssrfblocked = ton journal a refusé cette adresse, car elle ne mène pas à une adresse HTTPS publique standard.
+
+journal.window.tiles.err.storeunavailable = ton journal n’a pas pu lire ou enregistrer les données de cette tuile.
+
+journal.window.tiles.err.tilenotfound = cette tuile est introuvable dans ton journal.
+
+journal.window.tiles.err.toomanyresources = cette tuile contient trop de fichiers pour être ajoutée.
+
+journal.window.tiles.err.unreferencedblock = cette tuile contient des données supplémentaires non répertoriées et n’a pas été ajoutée.
+
+journal.window.tiles.err.unsupportedheader = cette tuile inclut un en-tête de fichier non pris en charge et n’a pas été ajoutée.
+
+journal.window.tiles.err.wasmhint = cette tuile semble utiliser WebAssembly, ce qui n’est pas pris en charge dans la vue de tuile.
+
 journal.window.view.activities.date.count = { $quantity ->
         [one] 1 activité
         [many] { $count } d’activités

@@ -2,7 +2,7 @@ journal.window.automatic.update.notice.paused.body = ton journal n’a pas pu in
 
 journal.window.automatic.update.notice.paused.title = mises à jour automatiques arrêtées
 
-journal.window.dashboard.lock.delete = supprimer
+journal.window.dashboard.lock.delete = effacer
 
 journal.window.dashboard.lock.demo = pour publier ce tableau de bord, prépare une copie distincte du journal sans code PIN.
 
@@ -4508,7 +4508,29 @@ journal.window.sources.copy.title.sources = sources
 
 journal.window.sources.devices.heading = appareils
 
+journal.window.sources.devices.kind.label = { $kind ->
+        [mac] mac
+        [iphone] iphone
+        [ipad] ipad
+        [phone] téléphone
+        [tablet] tablette
+        [computer] ordinateur
+        [watch] montre
+       *[other] appareil
+    }
+
 journal.window.sources.devices.lede = chaque appareil n’affiche que les sources qu’il a partagées.
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+        [mac] modifie ce qui est partagé dans l’app solstone sur ton mac.
+        [iphone] modifie ce qui est partagé dans l’app solstone sur ton iphone.
+        [ipad] modifie ce qui est partagé dans l’app solstone sur ton ipad.
+        [phone] modifie ce qui est partagé dans l’app solstone sur ton téléphone.
+        [tablet] modifie ce qui est partagé dans l’app solstone sur ta tablette.
+        [computer] modifie ce qui est partagé dans l’app solstone sur ton ordinateur.
+        [watch] modifie ce qui est partagé dans l’app solstone sur ta montre.
+       *[other] modifie ce qui est partagé dans l’app solstone sur cet appareil.
+    }
 
 journal.window.sources.devices.scope.generic = modifie ce qui est partagé dans l’app solstone sur cet appareil.
 
