@@ -32,7 +32,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use axum::{
-    Router,
+    Extension, Router,
     body::Bytes,
     extract::{Path as AxumPath, Query},
     http::{HeaderMap, StatusCode, header::USER_AGENT},
@@ -42,6 +42,7 @@ use axum::{
 use jiff::Timestamp;
 use serde::Deserialize;
 use serde_json::{Value, json};
+use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_convey_http::window_catalog::text;
 use solstone_core_email::attachment_sync;
 use solstone_core_email::choice::{AttachmentScope, Choice, range_cutoff_ms};
@@ -49,8 +50,8 @@ use solstone_core_email::discovery::{self, DiscoveryResult};
 use solstone_core_email::error::EmailError;
 use solstone_core_email::gmail::{CustodyGmailTokenStore, GmailTokenStore, GoogleClient};
 use solstone_core_email::gmail_sign_in::{
-    self, GmailSignInAttempt, GmailSignInFailure, GmailSignInOutcome, GmailSignInPurpose,
-    GrantedGmailSignIn,
+    self, GmailAttemptLookupError, GmailBeginError, GmailSignInAttempt, GmailSignInFailure,
+    GmailSignInOutcome, GmailSignInPurpose, GrantedGmailSignIn,
 };
 use solstone_core_email::imap::{
     DEFAULT_RECONNECT_BACKOFF, DEFAULT_RECONNECT_RETRIES, ImapSource, ReconnectingImapSource,
@@ -371,15 +372,17 @@ pub(crate) fn routes_with_service(svc: EmailService) -> Router {
         )
         .route(
             "/app/sources/api/email/gmail/start",
-            post(move |body| gmail_start_route(s_gmail_start.clone(), body)),
+            post(move |basis, body| gmail_start_route(s_gmail_start.clone(), basis, body)),
         )
         .route(
             "/app/sources/api/email/gmail/status/{attempt_id}",
-            get(move |path| gmail_status_route(s_gmail_status.clone(), path)),
+            get(move |basis, path| gmail_status_route(s_gmail_status.clone(), basis, path)),
         )
         .route(
             "/app/sources/api/email/gmail/finish/{attempt_id}",
-            post(move |path, body| gmail_finish_route(s_gmail_finish.clone(), path, body)),
+            post(move |basis, path, body| {
+                gmail_finish_route(s_gmail_finish.clone(), basis, path, body)
+            }),
         )
         .route(
             "/app/sources/api/email/gmail/cancel",
@@ -457,7 +460,56 @@ fn expected_gmail_account(
     Ok(Some(creds.account))
 }
 
-async fn gmail_start_route(svc: EmailService, body: Bytes) -> Response {
+fn gmail_owner(basis: AccessBasis) -> Option<Option<String>> {
+    match basis {
+        AccessBasis::Localhost => Some(None),
+        AccessBasis::LinkedDevice { cid, .. } => Some(Some(cid.as_str().to_owned())),
+        AccessBasis::PairingPeer { .. } => None,
+    }
+}
+
+fn gmail_owner_required_response() -> Response {
+    error_response(
+        StatusCode::FORBIDDEN,
+        "owner_required",
+        "only the owner or a paired device may manage Google sign-in",
+    )
+}
+
+fn gmail_owner_mismatch_response() -> Response {
+    error_response(
+        StatusCode::FORBIDDEN,
+        "attempt_owner_mismatch",
+        "Google sign-in belongs to another device",
+    )
+}
+
+fn gmail_invalid_redirect_response() -> Response {
+    error_response(
+        StatusCode::BAD_REQUEST,
+        "invalid_redirect_uri",
+        "broker_redirect_uri must be http://127.0.0.1:<port>/callback",
+    )
+}
+
+fn parse_gmail_broker_redirect_uri(map: &serde_json::Map<String, Value>) -> Option<Option<String>> {
+    match map.get("broker_redirect_uri") {
+        None | Some(Value::Null) => Some(None),
+        Some(Value::String(raw)) => {
+            gmail_sign_in::is_allowed_gmail_broker_redirect_uri(raw).then(|| Some(raw.clone()))
+        }
+        Some(_) => None,
+    }
+}
+
+async fn gmail_start_route(
+    svc: EmailService,
+    Extension(basis): Extension<AccessBasis>,
+    body: Bytes,
+) -> Response {
+    let Some(owner_id) = gmail_owner(basis) else {
+        return gmail_owner_required_response();
+    };
     if !svc.google.offered {
         return gmail_unavailable();
     }
@@ -482,6 +534,9 @@ async fn gmail_start_route(svc: EmailService, body: Bytes) -> Response {
             "purpose must be connect, switch or reconnect",
         );
     };
+    let Some(broker_redirect_uri) = parse_gmail_broker_redirect_uri(&map) else {
+        return gmail_invalid_redirect_response();
+    };
     let login_hint = match map
         .get("email")
         .and_then(Value::as_str)
@@ -498,16 +553,43 @@ async fn gmail_start_route(svc: EmailService, body: Bytes) -> Response {
     }
     let root = svc.root.clone();
     let begun = tokio::task::spawn_blocking(move || {
-        let expected = expected_gmail_account(&root, purpose)?;
-        gmail_sign_in::begin(&client, purpose, expected.as_deref(), login_hint.as_deref())
+        let expected =
+            expected_gmail_account(&root, purpose).map_err(GmailBeginError::StartFailed)?;
+        match broker_redirect_uri.as_deref() {
+            Some(uri) => gmail_sign_in::begin_brokered_for_owner(
+                &client,
+                purpose,
+                expected.as_deref(),
+                login_hint.as_deref(),
+                uri,
+                owner_id,
+            ),
+            None => gmail_sign_in::begin_for_owner(
+                &client,
+                purpose,
+                expected.as_deref(),
+                login_hint.as_deref(),
+                owner_id,
+            ),
+        }
     })
     .await;
     let attempt = match begun {
         Ok(Ok(attempt)) => attempt,
-        Ok(Err(err @ (EmailError::NotConnected | EmailError::InvalidInput(_)))) => {
+        Ok(Err(GmailBeginError::InvalidRedirectUri)) => return gmail_invalid_redirect_response(),
+        Ok(Err(GmailBeginError::Busy)) => {
+            return error_response(
+                StatusCode::CONFLICT,
+                "busy",
+                "another Google sign-in is already in progress",
+            );
+        }
+        Ok(Err(GmailBeginError::StartFailed(
+            err @ (EmailError::NotConnected | EmailError::InvalidInput(_)),
+        ))) => {
             return map_email_error(&err);
         }
-        Ok(Err(err)) => {
+        Ok(Err(GmailBeginError::StartFailed(err))) => {
             log::warn!("sign in with Google could not start: {err}");
             return error_response(
                 StatusCode::SERVICE_UNAVAILABLE,
@@ -679,8 +761,18 @@ fn gmail_failure_response(failure: &GmailSignInFailure) -> Response {
     (status, axum::Json(body)).into_response()
 }
 
-async fn gmail_status_route(svc: EmailService, AxumPath(attempt_id): AxumPath<String>) -> Response {
-    let st = gmail_sign_in::attempt_status(&attempt_id);
+async fn gmail_status_route(
+    svc: EmailService,
+    Extension(basis): Extension<AccessBasis>,
+    AxumPath(attempt_id): AxumPath<String>,
+) -> Response {
+    let Some(owner_id) = gmail_owner(basis) else {
+        return gmail_owner_required_response();
+    };
+    let st = match gmail_sign_in::attempt_status_for_owner(&attempt_id, owner_id.as_deref()) {
+        Ok(st) => st,
+        Err(_) => return gmail_owner_mismatch_response(),
+    };
     let mut payload = serde_json::to_value(&st).unwrap_or_else(|_| json!({}));
     if st.state == EmailOAuthAttemptState::SignedIn {
         let svc_clone = svc.clone();
@@ -695,9 +787,13 @@ async fn gmail_status_route(svc: EmailService, AxumPath(attempt_id): AxumPath<St
 
 async fn gmail_finish_route(
     svc: EmailService,
+    Extension(basis): Extension<AccessBasis>,
     AxumPath(attempt_id): AxumPath<String>,
     body: Bytes,
 ) -> Response {
+    let Some(owner_id) = gmail_owner(basis) else {
+        return gmail_owner_required_response();
+    };
     let JsonBody::Value(Value::Object(map)) = json_body(body) else {
         return error_response(
             StatusCode::BAD_REQUEST,
@@ -720,12 +816,14 @@ async fn gmail_finish_route(
             "missing sign-in callback address",
         );
     };
-    let attempt = match gmail_sign_in::active_attempt_named(&attempt_id) {
-        Ok(attempt) => attempt,
-        Err(outcome) => {
-            return gmail_failure_response(&GmailSignInFailure::new(outcome));
-        }
-    };
+    let attempt =
+        match gmail_sign_in::active_attempt_named_for_owner(&attempt_id, owner_id.as_deref()) {
+            Ok(attempt) => attempt,
+            Err(GmailAttemptLookupError::OwnerMismatch) => return gmail_owner_mismatch_response(),
+            Err(GmailAttemptLookupError::Ended(outcome)) => {
+                return gmail_failure_response(&GmailSignInFailure::new(outcome));
+            }
+        };
     let copy = CallbackCopy::english();
     let svc_bg = svc.clone();
     let attempt_bg = attempt.clone();
@@ -773,8 +871,13 @@ async fn gmail_finish_route(
     }
 }
 
-async fn gmail_cancel_route() -> Response {
-    gmail_sign_in::cancel_active_attempt();
+async fn gmail_cancel_route(Extension(basis): Extension<AccessBasis>) -> Response {
+    let Some(owner_id) = gmail_owner(basis) else {
+        return gmail_owner_required_response();
+    };
+    if gmail_sign_in::cancel_active_attempt_for_owner(owner_id.as_deref()).is_err() {
+        return gmail_owner_mismatch_response();
+    }
     json_response(json!({ "success": true }))
 }
 
@@ -3935,7 +4038,19 @@ mod tests {
             self.root.path()
         }
 
-        async fn send(&self, request: Request<Body>) -> (StatusCode, Value) {
+        async fn send(&self, mut request: Request<Body>) -> (StatusCode, Value) {
+            if request.extensions().get::<AccessBasis>().is_none() {
+                request.extensions_mut().insert(AccessBasis::Localhost);
+            }
+            read_json(self.router.clone().oneshot(request).await.unwrap()).await
+        }
+
+        async fn send_as(
+            &self,
+            basis: AccessBasis,
+            mut request: Request<Body>,
+        ) -> (StatusCode, Value) {
+            request.extensions_mut().insert(basis);
             read_json(self.router.clone().oneshot(request).await.unwrap()).await
         }
 
@@ -4219,6 +4334,7 @@ mod tests {
         );
         let start = |purpose: Value| {
             Request::post("/app/sources/api/email/gmail/start")
+                .extension(AccessBasis::Localhost)
                 .header("content-type", "application/json")
                 .body(Body::from(purpose.to_string()))
                 .unwrap()
@@ -4301,6 +4417,8 @@ mod tests {
     #[cfg(feature = "full-tests")]
     #[tokio::test]
     async fn the_page_signs_in_with_google_by_pasting_the_callback_address() {
+        let _lock = GMAIL_ROUTE_LOCK.lock().await;
+        gmail_sign_in::cancel_active_attempt();
         let mailbox = google_mailbox();
         let (st, started) = mailbox
             .send(
@@ -4363,5 +4481,644 @@ mod tests {
             )
             .await;
         assert_eq!(cancelled["success"], true);
+    }
+
+    static GMAIL_ROUTE_LOCK: tokio::sync::Mutex<()> = tokio::sync::Mutex::const_new(());
+
+    fn linked_device(letter: &str) -> AccessBasis {
+        use solstone_core_convey_http::identity::{Carrier, LinkedDeviceCid};
+        let cid = format!("sha256:{}", letter.repeat(64));
+        AccessBasis::LinkedDevice {
+            carrier: Carrier::Direct,
+            cid: LinkedDeviceCid::try_from(cid.as_str()).unwrap(),
+            leaf_spki: vec![],
+        }
+    }
+
+    fn pairing_peer() -> AccessBasis {
+        use solstone_core_convey_http::identity::Carrier;
+        AccessBasis::PairingPeer {
+            carrier: Carrier::Direct,
+        }
+    }
+
+    struct CapturingGoogle {
+        account: String,
+        token_bodies: Arc<Mutex<Vec<String>>>,
+    }
+
+    impl OAuthHttpClient for CapturingGoogle {
+        fn send(
+            &self,
+            request: &solstone_core_oauth::ssrf::HttpRequest,
+        ) -> std::result::Result<
+            solstone_core_oauth::ssrf::HttpResponse,
+            solstone_core_oauth::ssrf::SsrfFetchError,
+        > {
+            let body = if request
+                .url
+                .starts_with(solstone_core_email::gmail::TOKEN_URL)
+            {
+                if let Some(raw) = request.body.as_deref() {
+                    self.token_bodies
+                        .lock()
+                        .unwrap()
+                        .push(String::from_utf8_lossy(raw).into_owned());
+                }
+                json!({
+                    "access_token": "access-broker",
+                    "refresh_token": "refresh-broker",
+                    "expires_in": 3600,
+                    "scope": solstone_core_email::gmail::GMAIL_READONLY_SCOPE,
+                    "token_type": "Bearer",
+                })
+            } else {
+                json!({"emailAddress": self.account})
+            };
+            Ok(solstone_core_oauth::ssrf::HttpResponse {
+                status: 200,
+                headers: Vec::new(),
+                body: body.to_string().into_bytes(),
+            })
+        }
+    }
+
+    fn google_mailbox_with_account(account: &str) -> (GoogleMailbox, Arc<Mutex<Vec<String>>>) {
+        let mut mailbox = google_mailbox();
+        let token_bodies = Arc::new(Mutex::new(Vec::new()));
+        let svc = mailbox.svc.clone().with_google(
+            google_client(),
+            Arc::new(CapturingGoogle {
+                account: account.to_owned(),
+                token_bodies: Arc::clone(&token_bodies),
+            }),
+        );
+        let router = crate::routes_with_email_service(
+            mailbox.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            svc.clone(),
+        );
+        mailbox.svc = svc;
+        mailbox.router = router;
+        (mailbox, token_bodies)
+    }
+
+    #[tokio::test]
+    async fn gmail_brokered_round_trip_denial_and_invalid_redirect_preserve_attempt() {
+        let _lock = GMAIL_ROUTE_LOCK.lock().await;
+        gmail_sign_in::cancel_active_attempt();
+
+        let (mailbox, token_bodies) = google_mailbox_with_account(GOOGLE_ACCOUNT);
+        let dev_a = linked_device("a");
+        let redirect = "http://127.0.0.1:49152/callback";
+        let encoded = "redirect_uri=http%3A%2F%2F127.0.0.1%3A49152%2Fcallback";
+
+        let (st, started) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::post("/app/sources/api/email/gmail/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK, "{started}");
+        assert_eq!(started["redirect_uri"], redirect);
+        assert!(started["authorize_url"].as_str().unwrap().contains(encoded));
+        let attempt_id = started["attempt_id"].as_str().unwrap().to_owned();
+        let state_tok = started["expected_state"].as_str().unwrap().to_owned();
+        let dev_a_cid = format!("sha256:{}", "a".repeat(64));
+        let active =
+            gmail_sign_in::active_attempt_named_for_owner(&attempt_id, Some(&dev_a_cid)).unwrap();
+        assert!(active.listener.is_none());
+
+        // Every invalid broker_redirect_uri returns 400 invalid_redirect_uri without disturbing active attempt.
+        for bad in [
+            json!("app.solstone:/callback"),
+            json!("https://evil.example/callback"),
+            json!(""),
+            json!("   "),
+            json!(" http://127.0.0.1:49152/callback "),
+            json!(true),
+            json!(123),
+            json!({}),
+        ] {
+            let (st, body) = mailbox
+                .send_as(
+                    dev_a.clone(),
+                    Request::post("/app/sources/api/email/gmail/start")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({"purpose": "connect", "broker_redirect_uri": bad}).to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await;
+            assert_eq!(st, StatusCode::BAD_REQUEST, "bad={bad}: {body}");
+            assert_eq!(body["code"], "invalid_redirect_uri", "bad={bad}: {body}");
+        }
+
+        // Wrong-state callback does not consume active attempt.
+        let (st, wrong) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::post(format!("/app/sources/api/email/gmail/finish/{attempt_id}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"callback_url": format!("{redirect}?code=c1&state=wrong")})
+                            .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{wrong}");
+        assert_eq!(wrong["code"], "callback_invalid");
+
+        // Matching callback succeeds, sends brokered redirect_uri to /token, and persists tokens.
+        let (st, finished) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::post(format!("/app/sources/api/email/gmail/finish/{attempt_id}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"callback_url": format!("{redirect}?code=c1&state={state_tok}")})
+                            .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK, "{finished}");
+        assert_eq!(finished["success"], true);
+        wait_until_idle(&mailbox.svc).await;
+        assert!(mailbox.sign_in_held());
+        {
+            let bodies = token_bodies.lock().unwrap();
+            assert_eq!(bodies.len(), 1);
+            assert!(bodies[0].contains(encoded), "token body: {}", bodies[0]);
+        }
+
+        let (st, done) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::get(format!("/app/sources/api/email/gmail/status/{attempt_id}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK, "{done}");
+        assert_eq!(done["state"], "signed_in");
+
+        // Matching-state access_denied consumes the attempt so replay fails.
+        let (st, started2) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::post("/app/sources/api/email/gmail/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK, "{started2}");
+        let id2 = started2["attempt_id"].as_str().unwrap().to_owned();
+        let state2 = started2["expected_state"].as_str().unwrap().to_owned();
+        let (st, denied) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::post(format!("/app/sources/api/email/gmail/finish/{id2}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"callback_url": format!("{redirect}?error=access_denied&state={state2}")})
+                            .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::BAD_REQUEST, "{denied}");
+        assert_eq!(denied["code"], "denied");
+        let (st, replay) = mailbox
+            .send_as(
+                dev_a,
+                Request::post(format!("/app/sources/api/email/gmail/finish/{id2}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"callback_url": format!("{redirect}?code=c2&state={state2}")})
+                            .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_ne!(st, StatusCode::OK, "{replay}");
+        gmail_sign_in::cancel_active_attempt();
+    }
+
+    #[tokio::test]
+    async fn gmail_routes_enforce_access_basis_ownership_finished_privacy_and_expiry() {
+        let _lock = GMAIL_ROUTE_LOCK.lock().await;
+        gmail_sign_in::cancel_active_attempt();
+
+        let dev_a = linked_device("a");
+        let dev_b = linked_device("b");
+        let redirect = "http://127.0.0.1:49154/callback";
+
+        // PairingPeer gets 403 owner_required on all 4 routes even when google.offered is false.
+        let unoffered_root = crate::test_support::established_root();
+        let plain = EmailService::with_opener(
+            unoffered_root.path().to_path_buf(),
+            Arc::new(|_| Err(EmailError::Cancelled)),
+        );
+        let plain_router = crate::routes_with_email_service(
+            unoffered_root.path().to_path_buf(),
+            solstone_core_journal_io::LockOptions::default(),
+            plain,
+        );
+        for req in [
+            Request::post("/app/sources/api/email/gmail/start")
+                .header("content-type", "application/json")
+                .body(Body::from(json!({"purpose": "connect"}).to_string()))
+                .unwrap(),
+            Request::get("/app/sources/api/email/gmail/status/any")
+                .body(Body::empty())
+                .unwrap(),
+            Request::post("/app/sources/api/email/gmail/finish/any")
+                .header("content-type", "application/json")
+                .body(Body::from(json!({"callback_url": "x"}).to_string()))
+                .unwrap(),
+            Request::post("/app/sources/api/email/gmail/cancel")
+                .body(Body::empty())
+                .unwrap(),
+        ] {
+            let mut peer_req = req;
+            peer_req.extensions_mut().insert(pairing_peer());
+            let (st, body) = read_json(plain_router.clone().oneshot(peer_req).await.unwrap()).await;
+            assert_eq!(st, StatusCode::FORBIDDEN, "{body}");
+            assert_eq!(body["code"], "owner_required", "{body}");
+        }
+
+        // Unstamped router (no Extension<AccessBasis>) fails closed (non-2xx).
+        let (mailbox, _) = google_mailbox_with_account(GOOGLE_ACCOUNT);
+        let unstamped = mailbox
+            .router
+            .clone()
+            .oneshot(
+                Request::post("/app/sources/api/email/gmail/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert!(!unstamped.status().is_success(), "{}", unstamped.status());
+
+        // Active attempt owned by LinkedDevice(A) rejects LinkedDevice(B) and Localhost.
+        let (st, started_a) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::post("/app/sources/api/email/gmail/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK, "{started_a}");
+        let id_a = started_a["attempt_id"].as_str().unwrap().to_owned();
+        let state_a = started_a["expected_state"].as_str().unwrap().to_owned();
+
+        for other in [dev_b.clone(), AccessBasis::Localhost] {
+            let (st, body) = mailbox
+                .send_as(
+                    other.clone(),
+                    Request::get(format!("/app/sources/api/email/gmail/status/{id_a}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await;
+            assert_eq!(st, StatusCode::FORBIDDEN, "{body}");
+            assert_eq!(body["code"], "attempt_owner_mismatch");
+
+            let (st, body) = mailbox
+                .send_as(
+                    other.clone(),
+                    Request::post(format!("/app/sources/api/email/gmail/finish/{id_a}"))
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({"callback_url": format!("{redirect}?code=c&state={state_a}")})
+                                .to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await;
+            assert_eq!(st, StatusCode::FORBIDDEN, "{body}");
+            assert_eq!(body["code"], "attempt_owner_mismatch");
+
+            let (st, body) = mailbox
+                .send_as(
+                    other.clone(),
+                    Request::post("/app/sources/api/email/gmail/cancel")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await;
+            assert_eq!(st, StatusCode::FORBIDDEN, "{body}");
+            assert_eq!(body["code"], "attempt_owner_mismatch");
+
+            let (st, body) = mailbox
+                .send_as(
+                    other,
+                    Request::post("/app/sources/api/email/gmail/start")
+                        .header("content-type", "application/json")
+                        .body(Body::from(
+                            json!({"purpose": "connect", "broker_redirect_uri": redirect})
+                                .to_string(),
+                        ))
+                        .unwrap(),
+                )
+                .await;
+            assert_eq!(st, StatusCode::CONFLICT, "{body}");
+            assert_eq!(body["code"], "busy");
+        }
+
+        // A can supersede its own attempt and then finish it cleanly.
+        let (st, started_a2) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::post("/app/sources/api/email/gmail/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK, "{started_a2}");
+        let id_a2 = started_a2["attempt_id"].as_str().unwrap().to_owned();
+        let state_a2 = started_a2["expected_state"].as_str().unwrap().to_owned();
+        let (st, _) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::post(format!("/app/sources/api/email/gmail/finish/{id_a2}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"callback_url": format!("{redirect}?code=c2&state={state_a2}")})
+                            .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK);
+        wait_until_idle(&mailbox.svc).await;
+
+        // Post-finish SignedIn: B gets 403 attempt_owner_mismatch with no snapshot leak; A sees signed_in.
+        let (st, b_done) = mailbox
+            .send_as(
+                dev_b.clone(),
+                Request::get(format!("/app/sources/api/email/gmail/status/{id_a2}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+        assert_eq!(b_done["code"], "attempt_owner_mismatch");
+        assert!(b_done.get("status").is_none());
+        let (st, b_fin) = mailbox
+            .send_as(
+                dev_b.clone(),
+                Request::post(format!("/app/sources/api/email/gmail/finish/{id_a2}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(json!({"callback_url": redirect}).to_string()))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+        assert_eq!(b_fin["code"], "attempt_owner_mismatch");
+        let (st, a_done) = mailbox
+            .send_as(
+                dev_a.clone(),
+                Request::get(format!("/app/sources/api/email/gmail/status/{id_a2}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(a_done["state"], "signed_in");
+
+        // Post-finish AccountMismatch: B cannot read expected/actual Google email addresses.
+        let (mismatch_box, _) = google_mailbox_with_account("other@example.test");
+        mismatch_box.connect_with_app_password().await;
+        let (st, mm_start) = mismatch_box
+            .send_as(
+                dev_a.clone(),
+                Request::post("/app/sources/api/email/gmail/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"purpose": "switch", "broker_redirect_uri": redirect}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK, "{mm_start}");
+        let mm_id = mm_start["attempt_id"].as_str().unwrap().to_owned();
+        let mm_state = mm_start["expected_state"].as_str().unwrap().to_owned();
+        let (st, mm_fin) = mismatch_box
+            .send_as(
+                dev_a.clone(),
+                Request::post(format!("/app/sources/api/email/gmail/finish/{mm_id}"))
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"callback_url": format!("{redirect}?code=cm&state={mm_state}")})
+                            .to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::CONFLICT, "{mm_fin}");
+        assert_eq!(mm_fin["code"], "account_mismatch");
+        let (st, b_mm) = mismatch_box
+            .send_as(
+                dev_b.clone(),
+                Request::get(format!("/app/sources/api/email/gmail/status/{mm_id}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+        assert_eq!(b_mm["code"], "attempt_owner_mismatch");
+        assert!(b_mm.get("expected").is_none() && b_mm.get("actual").is_none());
+        let (st, a_mm) = mismatch_box
+            .send_as(
+                dev_a.clone(),
+                Request::get(format!("/app/sources/api/email/gmail/status/{mm_id}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(a_mm["error_code"], "account_mismatch");
+        assert_eq!(a_mm["expected"], GOOGLE_ACCOUNT);
+        assert_eq!(a_mm["actual"], "other@example.test");
+
+        // Reverse twin: Localhost attempt rejects LinkedDevice(A).
+        let (st, loc_start) = mailbox
+            .send(
+                Request::post("/app/sources/api/email/gmail/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK);
+        let loc_id = loc_start["attempt_id"].as_str().unwrap().to_owned();
+        for (st, body) in [
+            mailbox
+                .send_as(
+                    dev_a.clone(),
+                    Request::get(format!("/app/sources/api/email/gmail/status/{loc_id}"))
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await,
+            mailbox
+                .send_as(
+                    dev_a.clone(),
+                    Request::post(format!("/app/sources/api/email/gmail/finish/{loc_id}"))
+                        .header("content-type", "application/json")
+                        .body(Body::from(json!({"callback_url": redirect}).to_string()))
+                        .unwrap(),
+                )
+                .await,
+            mailbox
+                .send_as(
+                    dev_a.clone(),
+                    Request::post("/app/sources/api/email/gmail/cancel")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await,
+        ] {
+            assert_eq!(st, StatusCode::FORBIDDEN, "{body}");
+            assert_eq!(body["code"], "attempt_owner_mismatch");
+        }
+        let (st, body) = mailbox
+            .send_as(
+                dev_a,
+                Request::post("/app/sources/api/email/gmail/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::CONFLICT, "{body}");
+        assert_eq!(body["code"], "busy");
+        let (st, _) = mailbox
+            .send(
+                Request::post("/app/sources/api/email/gmail/cancel")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK);
+
+        // Expiry release: an abandoned brokered attempt past ATTEMPT_EXPIRATION_SECS never wedges B.
+        let expired_ts = solstone_core_oauth::store::now_unix_secs()
+            .saturating_sub(gmail_sign_in::ATTEMPT_EXPIRATION_SECS);
+        let _ = gmail_sign_in::begin_brokered_for_owner_at(
+            &google_client(),
+            GmailSignInPurpose::Connect,
+            None,
+            None,
+            redirect,
+            Some(format!("sha256:{}", "a".repeat(64))),
+            expired_ts,
+        )
+        .unwrap();
+        let (st, cancelled) = mailbox
+            .send_as(
+                dev_b.clone(),
+                Request::post("/app/sources/api/email/gmail/cancel")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK, "{cancelled}");
+        assert_eq!(cancelled["success"], true);
+
+        let _ = gmail_sign_in::begin_brokered_for_owner_at(
+            &google_client(),
+            GmailSignInPurpose::Connect,
+            None,
+            None,
+            redirect,
+            Some(format!("sha256:{}", "a".repeat(64))),
+            expired_ts,
+        )
+        .unwrap();
+        let (st, started_b) = mailbox
+            .send_as(
+                dev_b.clone(),
+                Request::post("/app/sources/api/email/gmail/start")
+                    .header("content-type", "application/json")
+                    .body(Body::from(
+                        json!({"purpose": "connect", "broker_redirect_uri": redirect}).to_string(),
+                    ))
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK, "{started_b}");
+        let (st, _) = mailbox
+            .send_as(
+                dev_b,
+                Request::post("/app/sources/api/email/gmail/cancel")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await;
+        assert_eq!(st, StatusCode::OK);
+    }
+
+    #[cfg(all(test, feature = "full-tests"))]
+    #[tokio::test]
+    async fn gmail_omitted_and_null_broker_redirect_bind_local_loopback_listener() {
+        let _lock = GMAIL_ROUTE_LOCK.lock().await;
+        gmail_sign_in::cancel_active_attempt();
+        let mailbox = google_mailbox();
+        for payload in [
+            json!({"purpose": "connect"}),
+            json!({"purpose": "connect", "broker_redirect_uri": Value::Null}),
+        ] {
+            let (st, started) = mailbox
+                .send(
+                    Request::post("/app/sources/api/email/gmail/start")
+                        .header("content-type", "application/json")
+                        .body(Body::from(payload.to_string()))
+                        .unwrap(),
+                )
+                .await;
+            assert_eq!(st, StatusCode::OK, "payload={payload}: {started}");
+            let id = started["attempt_id"].as_str().unwrap();
+            let active = gmail_sign_in::active_attempt_named_for_owner(id, None).unwrap();
+            assert!(
+                active.listener.is_some(),
+                "expected loopback listener for payload={payload}"
+            );
+            let (st, _) = mailbox
+                .send(
+                    Request::post("/app/sources/api/email/gmail/cancel")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await;
+            assert_eq!(st, StatusCode::OK);
+        }
     }
 }

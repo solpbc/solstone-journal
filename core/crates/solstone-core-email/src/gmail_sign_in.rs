@@ -86,6 +86,62 @@ pub struct GmailSignInAttempt {
     pub created_at_unix: u64,
     pub gate: AttemptGate,
     pub listener: Option<Arc<LoopbackListener>>,
+    /// `None` for localhost; `Some(cid)` for a paired client device.
+    pub owner_id: Option<String>,
+}
+
+/// Whether `raw` is a literal IPv4 loopback `/callback` URI on an unprivileged port.
+#[must_use]
+pub fn is_allowed_gmail_broker_redirect_uri(raw: &str) -> bool {
+    let Some(rest) = raw.strip_prefix("http://127.0.0.1:") else {
+        return false;
+    };
+    let Some(port_str) = rest.strip_suffix(GMAIL_LOOPBACK_PATH) else {
+        return false;
+    };
+    if !(4..=5).contains(&port_str.len())
+        || !port_str.bytes().all(|b| b.is_ascii_digit())
+        || port_str.starts_with('0')
+    {
+        return false;
+    }
+    port_str.parse::<u16>().is_ok_and(|port| port >= 1024)
+}
+
+/// Why starting a Google sign-in attempt was refused before launch.
+#[derive(Debug)]
+pub enum GmailBeginError {
+    /// Caller supplied a broker redirect URI outside `http://127.0.0.1:<1024..=65535>/callback`.
+    InvalidRedirectUri,
+    /// Another owner holds a non-expired active Google sign-in attempt.
+    Busy,
+    /// Loopback bind or random token generation failed.
+    StartFailed(EmailError),
+}
+
+impl fmt::Display for GmailBeginError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::InvalidRedirectUri => {
+                f.write_str("broker_redirect_uri must be http://127.0.0.1:<port>/callback")
+            }
+            Self::Busy => f.write_str("another Google sign-in is already in progress"),
+            Self::StartFailed(err) => err.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for GmailBeginError {}
+
+/// A caller attempted to inspect, finish, or cancel another owner's attempt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct GmailOwnerMismatch;
+
+/// Why looking up a Google sign-in attempt by id did not return an active attempt.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum GmailAttemptLookupError {
+    OwnerMismatch,
+    Ended(GmailSignInOutcome),
 }
 
 impl fmt::Debug for GmailSignInAttempt {
@@ -231,6 +287,7 @@ impl GmailSignInStatus {
 
 struct FinishedAttempt {
     created_at_unix: u64,
+    owner_id: Option<String>,
     result: GmailSignInFailure,
 }
 
@@ -241,21 +298,47 @@ fn past_lifetime(created_at_unix: u64) -> bool {
     now_unix_secs().saturating_sub(created_at_unix) >= ATTEMPT_EXPIRATION_SECS
 }
 
-fn record_finished(attempt: &GmailSignInAttempt, result: GmailSignInFailure) {
-    let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+fn is_attempt_expired(attempt: &GmailSignInAttempt) -> bool {
+    attempt.gate.is_expired(now_unix_secs()) || past_lifetime(attempt.created_at_unix)
+}
+
+fn record_finished_in(
+    finished: &mut BTreeMap<String, FinishedAttempt>,
+    attempt: &GmailSignInAttempt,
+    result: GmailSignInFailure,
+) {
     finished.retain(|_, rec| !past_lifetime(rec.created_at_unix));
     finished
         .entry(attempt.attempt_id.clone())
         .or_insert(FinishedAttempt {
             created_at_unix: attempt.created_at_unix,
+            owner_id: attempt.owner_id.clone(),
             result,
         });
 }
 
+fn evict_expired_active(
+    active: &mut Option<GmailSignInAttempt>,
+    finished: &mut BTreeMap<String, FinishedAttempt>,
+) {
+    if active.as_ref().is_some_and(is_attempt_expired)
+        && let Some(expired) = active.take()
+    {
+        expired.gate.cancel();
+        record_finished_in(
+            finished,
+            &expired,
+            GmailSignInFailure::new(GmailSignInOutcome::Expired),
+        );
+    }
+}
+
 /// Record how `attempt` ended and retire it. The first record wins.
+/// Always locks `ACTIVE_ATTEMPT` before `FINISHED_ATTEMPTS`.
 pub fn finish_and_clear_attempt(attempt: &GmailSignInAttempt, result: &GmailSignInFailure) {
-    record_finished(attempt, result.clone());
     let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+    record_finished_in(&mut finished, attempt, result.clone());
     if active
         .as_ref()
         .is_some_and(|a| a.attempt_id == attempt.attempt_id)
@@ -272,73 +355,227 @@ pub fn finish_signed_in(attempt: &GmailSignInAttempt) {
     );
 }
 
-fn set_active_attempt(attempt: GmailSignInAttempt) {
+fn set_active_attempt_for_owner(
+    attempt: GmailSignInAttempt,
+) -> std::result::Result<(), GmailBeginError> {
     let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+    evict_expired_active(&mut active, &mut finished);
+    if let Some(existing) = active.as_ref()
+        && existing.owner_id != attempt.owner_id
+    {
+        return Err(GmailBeginError::Busy);
+    }
     if let Some(previous) = active.take() {
         previous.gate.cancel();
-        record_finished(
+        record_finished_in(
+            &mut finished,
             &previous,
             GmailSignInFailure::new(GmailSignInOutcome::Cancelled),
         );
     }
     *active = Some(attempt);
+    Ok(())
 }
 
-/// Cancel the active Google sign-in attempt, if any.
+/// Cancel the active Google sign-in attempt, if any (unscoped local caller).
 pub fn cancel_active_attempt() {
     let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+    evict_expired_active(&mut active, &mut finished);
     if let Some(previous) = active.take() {
         previous.gate.cancel();
-        record_finished(
+        record_finished_in(
+            &mut finished,
             &previous,
             GmailSignInFailure::new(GmailSignInOutcome::Cancelled),
         );
     }
 }
 
-/// The active attempt named `attempt_id`, or how it ended.
-pub fn active_attempt_named(
-    attempt_id: &str,
-) -> std::result::Result<GmailSignInAttempt, GmailSignInOutcome> {
+/// Cancel the active Google sign-in attempt if held by `caller_owner` (or none is active).
+pub fn cancel_active_attempt_for_owner(
+    caller_owner: Option<&str>,
+) -> std::result::Result<(), GmailOwnerMismatch> {
+    let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+    evict_expired_active(&mut active, &mut finished);
+    if let Some(existing) = active.as_ref()
+        && existing.owner_id.as_deref() != caller_owner
     {
-        let active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
-        if let Some(attempt) = active.as_ref().filter(|a| a.attempt_id == attempt_id) {
-            if attempt.gate.is_expired(now_unix_secs()) {
-                return Err(GmailSignInOutcome::Expired);
-            }
-            return Ok(attempt.clone());
-        }
+        return Err(GmailOwnerMismatch);
     }
-    let finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+    if let Some(previous) = active.take() {
+        previous.gate.cancel();
+        record_finished_in(
+            &mut finished,
+            &previous,
+            GmailSignInFailure::new(GmailSignInOutcome::Cancelled),
+        );
+    }
+    Ok(())
+}
+
+/// The active attempt named `attempt_id`, or how it ended, enforcing `caller_owner`
+/// across both active and finished records.
+pub fn active_attempt_named_for_owner(
+    attempt_id: &str,
+    caller_owner: Option<&str>,
+) -> std::result::Result<GmailSignInAttempt, GmailAttemptLookupError> {
+    let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+    evict_expired_active(&mut active, &mut finished);
+    if let Some(attempt) = active.as_ref().filter(|a| a.attempt_id == attempt_id) {
+        if attempt.owner_id.as_deref() != caller_owner {
+            return Err(GmailAttemptLookupError::OwnerMismatch);
+        }
+        return Ok(attempt.clone());
+    }
     match finished.get(attempt_id) {
-        Some(rec) if !past_lifetime(rec.created_at_unix) => Err(rec.result.outcome),
-        _ => Err(GmailSignInOutcome::Expired),
+        Some(rec) if !past_lifetime(rec.created_at_unix) => {
+            if rec.owner_id.as_deref() != caller_owner {
+                Err(GmailAttemptLookupError::OwnerMismatch)
+            } else {
+                Err(GmailAttemptLookupError::Ended(rec.result.outcome))
+            }
+        }
+        _ => Err(GmailAttemptLookupError::Ended(GmailSignInOutcome::Expired)),
     }
 }
 
-/// Poll the status of a Google sign-in attempt.
+/// The active attempt named `attempt_id`, or how it ended (localhost owner).
+pub fn active_attempt_named(
+    attempt_id: &str,
+) -> std::result::Result<GmailSignInAttempt, GmailSignInOutcome> {
+    match active_attempt_named_for_owner(attempt_id, None) {
+        Ok(attempt) => Ok(attempt),
+        Err(GmailAttemptLookupError::Ended(outcome)) => Err(outcome),
+        Err(GmailAttemptLookupError::OwnerMismatch) => Err(GmailSignInOutcome::Busy),
+    }
+}
+
+/// Poll the status of a Google sign-in attempt, enforcing `caller_owner` across
+/// both active and finished records.
+pub fn attempt_status_for_owner(
+    attempt_id: &str,
+    caller_owner: Option<&str>,
+) -> std::result::Result<GmailSignInStatus, GmailOwnerMismatch> {
+    let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+    let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+    evict_expired_active(&mut active, &mut finished);
+    if let Some(rec) = finished.get(attempt_id)
+        && !past_lifetime(rec.created_at_unix)
+    {
+        if rec.owner_id.as_deref() != caller_owner {
+            return Err(GmailOwnerMismatch);
+        }
+        return Ok(GmailSignInStatus::ended(&rec.result));
+    }
+    if let Some(attempt) = active.as_ref().filter(|a| a.attempt_id == attempt_id) {
+        if attempt.owner_id.as_deref() != caller_owner {
+            return Err(GmailOwnerMismatch);
+        }
+        return Ok(GmailSignInStatus::pending());
+    }
+    Ok(GmailSignInStatus::ended(&GmailSignInFailure::new(
+        GmailSignInOutcome::Expired,
+    )))
+}
+
+/// Poll the status of a Google sign-in attempt (localhost owner).
 #[must_use]
 pub fn attempt_status(attempt_id: &str) -> GmailSignInStatus {
-    let active_created = ACTIVE_ATTEMPT
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .as_ref()
-        .filter(|a| a.attempt_id == attempt_id)
-        .map(|a| a.created_at_unix);
-    let finished = FINISHED_ATTEMPTS
-        .lock()
-        .unwrap_or_else(|e| e.into_inner())
-        .get(attempt_id)
-        .map(|rec| (rec.created_at_unix, rec.result.clone()));
-    let expired = GmailSignInFailure::new(GmailSignInOutcome::Expired);
-    match (finished, active_created) {
-        (Some((created, _)), _) | (None, Some(created)) if past_lifetime(created) => {
-            GmailSignInStatus::ended(&expired)
+    attempt_status_for_owner(attempt_id, None).unwrap_or_else(|_| {
+        GmailSignInStatus::ended(&GmailSignInFailure::new(GmailSignInOutcome::Busy))
+    })
+}
+
+/// Start a Google sign-in for `owner_id`, waiting for Google's callback on a loopback port.
+pub fn begin_for_owner(
+    client: &GoogleClient,
+    purpose: GmailSignInPurpose,
+    expected_account: Option<&str>,
+    login_hint: Option<&str>,
+    owner_id: Option<String>,
+) -> std::result::Result<GmailSignInAttempt, GmailBeginError> {
+    {
+        let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+        let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+        evict_expired_active(&mut active, &mut finished);
+        if let Some(existing) = active.as_ref()
+            && existing.owner_id != owner_id
+        {
+            return Err(GmailBeginError::Busy);
         }
-        (Some((_, result)), _) => GmailSignInStatus::ended(&result),
-        (None, Some(_)) => GmailSignInStatus::pending(),
-        (None, None) => GmailSignInStatus::ended(&expired),
     }
+    let bound = LoopbackListener::bind(&LoopbackBindSpec::ephemeral(
+        LoopbackHost::Ipv4Loopback,
+        GMAIL_LOOPBACK_PATH,
+    ))
+    .map_err(|err| GmailBeginError::StartFailed(EmailError::Unreachable(err.to_string())))?;
+    let redirect = bound.redirect_uri().to_owned();
+    let attempt = prepare_for_owner_at(
+        client,
+        purpose,
+        expected_account,
+        login_hint,
+        &redirect,
+        Some(Arc::new(bound)),
+        owner_id,
+        now_unix_secs(),
+    )
+    .map_err(GmailBeginError::StartFailed)?;
+    set_active_attempt_for_owner(attempt.clone())?;
+    Ok(attempt)
+}
+
+/// Start a Google sign-in for `owner_id` returning to a client-hosted loopback broker URI.
+/// Does not bind a loopback socket on the journal host.
+pub fn begin_brokered_for_owner(
+    client: &GoogleClient,
+    purpose: GmailSignInPurpose,
+    expected_account: Option<&str>,
+    login_hint: Option<&str>,
+    broker_redirect_uri: &str,
+    owner_id: Option<String>,
+) -> std::result::Result<GmailSignInAttempt, GmailBeginError> {
+    begin_brokered_for_owner_at(
+        client,
+        purpose,
+        expected_account,
+        login_hint,
+        broker_redirect_uri,
+        owner_id,
+        now_unix_secs(),
+    )
+}
+
+/// Clock-injected counterpart to [`begin_brokered_for_owner`].
+pub fn begin_brokered_for_owner_at(
+    client: &GoogleClient,
+    purpose: GmailSignInPurpose,
+    expected_account: Option<&str>,
+    login_hint: Option<&str>,
+    broker_redirect_uri: &str,
+    owner_id: Option<String>,
+    created_at_unix: u64,
+) -> std::result::Result<GmailSignInAttempt, GmailBeginError> {
+    if !is_allowed_gmail_broker_redirect_uri(broker_redirect_uri) {
+        return Err(GmailBeginError::InvalidRedirectUri);
+    }
+    let attempt = prepare_for_owner_at(
+        client,
+        purpose,
+        expected_account,
+        login_hint,
+        broker_redirect_uri,
+        None,
+        owner_id,
+        created_at_unix,
+    )
+    .map_err(GmailBeginError::StartFailed)?;
+    set_active_attempt_for_owner(attempt.clone())?;
+    Ok(attempt)
 }
 
 /// Start a Google sign-in, waiting for Google's callback on a loopback port.
@@ -348,22 +585,13 @@ pub fn begin(
     expected_account: Option<&str>,
     login_hint: Option<&str>,
 ) -> Result<GmailSignInAttempt> {
-    let bound = LoopbackListener::bind(&LoopbackBindSpec::ephemeral(
-        LoopbackHost::Ipv4Loopback,
-        GMAIL_LOOPBACK_PATH,
-    ))
-    .map_err(|err| EmailError::Unreachable(err.to_string()))?;
-    let redirect = bound.redirect_uri().to_owned();
-    let attempt = prepare(
-        client,
-        purpose,
-        expected_account,
-        login_hint,
-        &redirect,
-        Some(Arc::new(bound)),
-    )?;
-    set_active_attempt(attempt.clone());
-    Ok(attempt)
+    begin_for_owner(client, purpose, expected_account, login_hint, None).map_err(|err| match err {
+        GmailBeginError::StartFailed(inner) => inner,
+        GmailBeginError::Busy => EmailError::Busy,
+        GmailBeginError::InvalidRedirectUri => {
+            EmailError::InvalidInput("invalid broker redirect URI".into())
+        }
+    })
 }
 
 /// Build a Google sign-in attempt that returns to `redirect_uri`, without
@@ -376,6 +604,29 @@ pub fn prepare(
     login_hint: Option<&str>,
     redirect_uri: &str,
     listener: Option<Arc<LoopbackListener>>,
+) -> Result<GmailSignInAttempt> {
+    prepare_for_owner_at(
+        client,
+        purpose,
+        expected_account,
+        login_hint,
+        redirect_uri,
+        listener,
+        None,
+        now_unix_secs(),
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn prepare_for_owner_at(
+    client: &GoogleClient,
+    purpose: GmailSignInPurpose,
+    expected_account: Option<&str>,
+    login_hint: Option<&str>,
+    redirect_uri: &str,
+    listener: Option<Arc<LoopbackListener>>,
+    owner_id: Option<String>,
+    created_at_unix: u64,
 ) -> Result<GmailSignInAttempt> {
     let start_failed = |_| EmailError::Unreachable("could not start sign-in".into());
     let code_verifier = random_token(32).map_err(start_failed)?;
@@ -390,7 +641,6 @@ pub fn prepare(
         &code_challenge_s256(&code_verifier),
         hint,
     );
-    let created_at_unix = now_unix_secs();
     let attempt = GmailSignInAttempt {
         attempt_id,
         purpose,
@@ -402,6 +652,7 @@ pub fn prepare(
         created_at_unix,
         gate: AttemptGate::new(created_at_unix, ATTEMPT_EXPIRATION_SECS),
         listener,
+        owner_id,
     };
     Ok(attempt)
 }
@@ -553,6 +804,7 @@ mod tests {
         pub scope: String,
         pub account: String,
         pub requests: StdMutex<Vec<String>>,
+        pub token_bodies: StdMutex<Vec<String>>,
     }
 
     impl OAuthHttpClient for ScriptedGoogle {
@@ -563,6 +815,12 @@ mod tests {
                 request.url
             ));
             let body = if request.url.starts_with(crate::gmail::TOKEN_URL) {
+                if let Some(raw) = request.body.as_deref() {
+                    self.token_bodies
+                        .lock()
+                        .unwrap()
+                        .push(String::from_utf8_lossy(raw).into_owned());
+                }
                 serde_json::json!({
                     "access_token": "access-1",
                     "refresh_token": "refresh-1",
@@ -616,7 +874,19 @@ mod tests {
             scope: scope.into(),
             account: account.into(),
             requests: StdMutex::new(Vec::new()),
+            token_bodies: StdMutex::new(Vec::new()),
         }
+    }
+
+    static ATTEMPT_TEST_LOCK: StdMutex<()> = StdMutex::new(());
+
+    fn reset_attempts_for_test() {
+        let mut active = ACTIVE_ATTEMPT.lock().unwrap_or_else(|e| e.into_inner());
+        let mut finished = FINISHED_ATTEMPTS.lock().unwrap_or_else(|e| e.into_inner());
+        if let Some(prev) = active.take() {
+            prev.gate.cancel();
+        }
+        finished.clear();
     }
 
     #[test]
@@ -718,5 +988,174 @@ mod tests {
             assert_eq!(GmailSignInPurpose::parse(purpose.as_str()), Some(purpose));
         }
         assert_eq!(GmailSignInPurpose::parse("other"), None);
+    }
+
+    #[test]
+    fn broker_redirect_uri_validator_accepts_only_unprivileged_ipv4_loopback_callback() {
+        for valid in [
+            "http://127.0.0.1:1024/callback",
+            "http://127.0.0.1:49152/callback",
+            "http://127.0.0.1:65535/callback",
+        ] {
+            assert!(
+                is_allowed_gmail_broker_redirect_uri(valid),
+                "expected valid redirect URI: {valid}"
+            );
+        }
+        for invalid in [
+            "http://[::1]:49152/callback",
+            "http://[::1]:80/callback",
+            "http://[::1]/callback",
+            "http://127.0.0.1/callback",
+            "http://127.0.0.1:/callback",
+            "http://127.0.0.1:+49152/callback",
+            "http://127.0.0.1:04915/callback",
+            "http://127.0.0.1:0/callback",
+            "http://127.0.0.1:80/callback",
+            "http://127.0.0.1:1023/callback",
+            "http://127.0.0.1:65536/callback",
+            " http://127.0.0.1:49152/callback ",
+            "",
+            "   ",
+            "app.solstone:/callback",
+            "solstone://oauth/callback",
+            "https://127.0.0.1:49152/callback",
+            "http://localhost:49152/callback",
+            "http://127.0.0.2:49152/callback",
+            "http://127.0.0.1:49152/other",
+            "http://127.0.0.1:49152/callback/",
+            "http://127.0.0.1:49152/callback?a=1",
+            "http://127.0.0.1:49152/callback#frag",
+            "http://user@127.0.0.1:49152/callback",
+            "http://127.0.0.1:49152/../callback",
+            "http://127.0.0.1:49152/callback\n",
+            "http://127.0.0.1:49152/callback\r",
+            "http://127.0.0.1:49152/call\0back",
+        ] {
+            assert!(
+                !is_allowed_gmail_broker_redirect_uri(invalid),
+                "expected invalid redirect URI: {invalid:?}"
+            );
+        }
+    }
+
+    #[test]
+    fn begin_brokered_for_owner_wires_redirect_uri_without_listener_and_preserves_state_rules() {
+        let _guard = ATTEMPT_TEST_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        reset_attempts_for_test();
+
+        let redirect = "http://127.0.0.1:49152/callback";
+        let encoded = "redirect_uri=http%3A%2F%2F127.0.0.1%3A49152%2Fcallback";
+        let owner_a = Some("dev-a".to_owned());
+
+        let first = begin_brokered_for_owner(
+            &client(),
+            GmailSignInPurpose::Connect,
+            None,
+            None,
+            redirect,
+            owner_a.clone(),
+        )
+        .unwrap();
+        assert!(first.listener.is_none());
+        assert_eq!(first.redirect_uri, redirect);
+        assert!(
+            first.authorize_url.contains(encoded),
+            "{}",
+            first.authorize_url
+        );
+
+        // Invalid URI fails before touching the existing active attempt.
+        let err = begin_brokered_for_owner(
+            &client(),
+            GmailSignInPurpose::Connect,
+            None,
+            None,
+            "http://127.0.0.1:+49152/callback",
+            owner_a.clone(),
+        )
+        .unwrap_err();
+        assert!(matches!(err, GmailBeginError::InvalidRedirectUri));
+        assert!(active_attempt_named_for_owner(&first.attempt_id, Some("dev-a")).is_ok());
+
+        // Wrong state, wrong host, and mismatched port leave attempt unclaimed.
+        let http = google(crate::gmail::GMAIL_READONLY_SCOPE, "maya@example.com");
+        for stray in [
+            "http://127.0.0.1:49152/callback?error=access_denied&state=wrong-state".to_owned(),
+            format!(
+                "http://localhost:49152/callback?code=code-1&state={}",
+                first.expected_state
+            ),
+            format!(
+                "http://127.0.0.1:49153/callback?code=code-1&state={}",
+                first.expected_state
+            ),
+        ] {
+            let failure = receive_and_exchange(
+                &http,
+                &client(),
+                &first,
+                Some(&stray),
+                Duration::from_secs(1),
+                &CallbackCopy::english(),
+            )
+            .unwrap_err();
+            assert_eq!(failure.outcome, GmailSignInOutcome::CallbackInvalid);
+            assert!(!first.gate.is_claimed(), "stray callback consumed: {stray}");
+        }
+        assert!(http.token_bodies.lock().unwrap().is_empty());
+
+        // Matching valid callback succeeds and sends the exact brokered redirect_uri to /token.
+        let granted = receive_and_exchange(
+            &http,
+            &client(),
+            &first,
+            Some(&pasted(&first)),
+            Duration::from_secs(1),
+            &CallbackCopy::english(),
+        )
+        .unwrap();
+        assert_eq!(granted.account, "maya@example.com");
+        let bodies = http.token_bodies.lock().unwrap();
+        assert_eq!(bodies.len(), 1);
+        assert!(bodies[0].contains(encoded), "token body: {}", bodies[0]);
+
+        // Matching-state provider denial consumes the attempt so replay cannot succeed.
+        let second = begin_brokered_for_owner(
+            &client(),
+            GmailSignInPurpose::Connect,
+            None,
+            None,
+            redirect,
+            owner_a,
+        )
+        .unwrap();
+        let denied_url = format!(
+            "{redirect}?error=access_denied&state={}",
+            second.expected_state
+        );
+        let denied = receive_and_exchange(
+            &http,
+            &client(),
+            &second,
+            Some(&denied_url),
+            Duration::from_secs(1),
+            &CallbackCopy::english(),
+        )
+        .unwrap_err();
+        assert_eq!(denied.outcome, GmailSignInOutcome::Denied);
+        assert!(second.gate.is_claimed());
+        let replay = receive_and_exchange(
+            &http,
+            &client(),
+            &second,
+            Some(&pasted(&second)),
+            Duration::from_secs(1),
+            &CallbackCopy::english(),
+        )
+        .unwrap_err();
+        assert_eq!(replay.outcome, GmailSignInOutcome::Expired);
+
+        reset_attempts_for_test();
     }
 }

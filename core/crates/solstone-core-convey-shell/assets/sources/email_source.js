@@ -841,6 +841,10 @@
               return;
             }
           }
+          if (res && (res.status === 403 || res.status === 404)) {
+            resolve({ ok: false, reason: (res.body && (res.body.code || res.body.reason)) || 'denied', detail: res.body || null });
+            return;
+          }
           state.oauthPollTimer = ctx.setTimeout(() => {
             state.oauthPollTimer = 0;
             tick();

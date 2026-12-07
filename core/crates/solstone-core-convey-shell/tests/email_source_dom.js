@@ -1330,5 +1330,55 @@ module.exports = async function emailSourceDomCases(manifestDir) {
     connect.handle.dispose();
   });
 
+  await test('pollEmailOAuthStatus stops polling on HTTP 403 and 404 without scheduling another timer', async () => {
+    for (const errStatus of [403, 404]) {
+      let statusCalls = 0;
+      const h = harness(manifestDir, async ({ url, method }) => {
+        if (url === '/app/sources/api/email' && method === 'GET') {
+          return {
+            status: 200,
+            body: {
+              source: 'email', state: 'ready_to_set_up', phase: 'not_connected',
+              provider: 'gmail', gmail_sign_in_offered: true,
+              sign_in_custody: { tier: 'hardware', mechanism: 'tpm' },
+              connected: false, syncing: false,
+            },
+          };
+        }
+        if (url === '/app/sources/api/email/gmail/start' && method === 'POST') {
+          return {
+            status: 200,
+            body: {
+              attempt_id: 'att-' + errStatus,
+              authorize_url: 'https://accounts.google.com/o/oauth2/v2/auth?state=s1',
+              expected_state: 's1',
+              redirect_uri: 'http://127.0.0.1:49152/callback',
+            },
+          };
+        }
+        if (url === '/app/sources/api/email/gmail/status/att-' + errStatus && method === 'GET') {
+          statusCalls += 1;
+          return {
+            status: errStatus,
+            body: { code: errStatus === 403 ? 'attempt_owner_mismatch' : 'not_found' },
+          };
+        }
+        if (url === '/app/sources/api/email/gmail/cancel' && method === 'POST') {
+          return { status: 200, body: { success: true } };
+        }
+        throw new Error('unexpected ' + method + ' ' + url);
+      });
+      await settle();
+      const btn = h.root.querySelector('[data-email-action="gmail-connect"]');
+      assert.notStrictEqual(btn, null, 'gmail-connect button rendered for ' + errStatus);
+      btn.fire({ type: 'click', preventDefault() {} });
+      await settle();
+      await settle();
+      assert.strictEqual(statusCalls, 1, 'status polled exactly once on HTTP ' + errStatus);
+      assert.strictEqual(h.timers.size, 0, 'no follow-up poll timer scheduled on HTTP ' + errStatus);
+      h.handle.dispose();
+    }
+  });
+
   return cases;
 };
