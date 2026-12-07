@@ -18,7 +18,7 @@ use sha2::Sha256;
 
 use interprocess::local_socket::traits::{Listener as _, Stream as _};
 use interprocess::local_socket::{
-    ConnectOptions, Listener, ListenerNonblockingMode, ListenerOptions, Stream, ToFsName,
+    Listener, ListenerNonblockingMode, ListenerOptions, Stream, ToFsName,
 };
 use interprocess::os::windows::local_socket::{ListenerOptionsExt as _, NamedPipe};
 
@@ -139,43 +139,51 @@ pub fn connect_private_pipe(
     socket_path: &Path,
     wait: Duration,
 ) -> io::Result<Option<PrivatePipeStream>> {
-    let Ok(name) = pipe_name(socket_path).and_then(|name| name.to_fs_name::<NamedPipe>()) else {
+    use crate::windows_pipe_io::{DeadlinePipe, connect_before};
+
+    let Some(deadline) = std::time::Instant::now().checked_add(wait) else {
+        return Err(io::ErrorKind::InvalidInput.into());
+    };
+    let Ok(name) = pipe_name(socket_path) else {
         return Ok(None);
     };
     let Ok(secret) = read_secret(socket_path) else {
         return Ok(None);
     };
-    // A blocking connect waits without limit for a busy pipe, and a greeting
-    // read has no timeout, so both run on a thread the caller stops waiting for.
-    let (sent, answered) = std::sync::mpsc::channel();
-    let name = name.into_owned();
-    std::thread::Builder::new()
-        .name("private-pipe-connect".into())
-        .spawn(move || {
-            let outcome = (|| {
-                let Ok(mut stream) = ConnectOptions::new().name(name).connect_sync() else {
-                    return Ok(None);
-                };
-                let mut greeting = [0_u8; PIPE_HANDSHAKE_LEN];
-                stream.read_exact(&mut greeting)?;
-                stream.write_all(&client_proof(&secret, &greeting)?)?;
-                let mut ours = [0_u8; PIPE_CHALLENGE_LEN];
-                getrandom::fill(&mut ours).map_err(|error| io::Error::other(error.to_string()))?;
-                stream.write_all(&ours)?;
-                stream.flush()?;
-                let mut answer = [0_u8; 32];
-                stream.read_exact(&mut answer)?;
-                if !verify_server_proof(&secret, &ours, &answer) {
-                    return Err(io::Error::new(
-                        io::ErrorKind::PermissionDenied,
-                        "private pipe server failed the challenge",
-                    ));
-                }
-                Ok(Some(stream))
-            })();
-            let _ = sent.send(outcome);
-        })?;
-    answered.recv_timeout(wait).unwrap_or(Ok(None))
+    let Ok(stream) = connect_before(&name, deadline) else {
+        return Ok(None);
+    };
+    let mut io = DeadlinePipe {
+        stream: &stream,
+        deadline,
+    };
+    let result = (|| {
+        let mut greeting = [0_u8; PIPE_HANDSHAKE_LEN];
+        io.read_exact(&mut greeting)?;
+        io.write_all(&client_proof(&secret, &greeting)?)?;
+        let mut ours = [0_u8; PIPE_CHALLENGE_LEN];
+        getrandom::fill(&mut ours).map_err(|error| io::Error::other(error.to_string()))?;
+        io.write_all(&ours)?;
+        let mut answer = [0_u8; 32];
+        io.read_exact(&mut answer)?;
+        if !verify_server_proof(&secret, &ours, &answer) {
+            return Err(io::Error::new(
+                io::ErrorKind::PermissionDenied,
+                "private pipe server failed the challenge",
+            ));
+        }
+        stream.set_nonblocking(false)
+    })();
+    if let Err(error) = result {
+        // The unfinished exchange has no payload to deliver on close.
+        let Stream::NamedPipe(pipe) = &stream;
+        pipe.inner().assume_flushed();
+        if error.kind() == io::ErrorKind::TimedOut {
+            return Ok(None);
+        }
+        return Err(error);
+    }
+    Ok(Some(stream))
 }
 
 /// Split a connected pipe into its receiving and sending halves.
@@ -420,6 +428,83 @@ mod tests {
                 .unwrap()
                 .is_none()
         );
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn sync_connect_obeys_its_wait_while_the_only_pipe_instance_is_busy() {
+        use tokio::net::windows::named_pipe::{ClientOptions, ServerOptions};
+        let journal = tempfile::tempdir().unwrap();
+        let socket = journal.path().join("broker.sock");
+        let _namespace = crate::windows::namespace_fixture::Guard::register(&socket);
+        create_or_read_secret(&socket).unwrap();
+        let name = pipe_name(&socket).unwrap();
+        let server = ServerOptions::new().max_instances(1).create(&name).unwrap();
+        let held = ClientOptions::new().open(&name).unwrap();
+        server.connect().await.unwrap();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let client = std::thread::spawn(move || {
+            let _ = tx.send(
+                connect_private_pipe(&socket, Duration::from_millis(100)).map(|s| s.is_none()),
+            );
+        });
+        let result = rx.recv_timeout(Duration::from_secs(3));
+        drop(held);
+        drop(server);
+        client.join().unwrap();
+        assert!(result.unwrap().unwrap());
+    }
+
+    #[test]
+    fn sync_connect_distinguishes_stalled_closed_and_incorrect_answers() {
+        enum Reply {
+            Wait,
+            Close,
+            Incorrect,
+        }
+        for reply in [Reply::Wait, Reply::Close, Reply::Incorrect] {
+            let journal = tempfile::tempdir().unwrap();
+            let socket = journal.path().join("broker.sock");
+            let _namespace = crate::windows::namespace_fixture::Guard::register(&socket);
+            let listener = PrivatePipeListener::bind(&socket).unwrap();
+            let (tx, rx) = std::sync::mpsc::channel();
+            let client = std::thread::spawn(move || {
+                let result = connect_private_pipe(&socket, Duration::from_millis(500))
+                    .map(|s| s.is_some())
+                    .map_err(|error| error.kind());
+                let _ = tx.send(result);
+            });
+            let end = std::time::Instant::now() + Duration::from_secs(3);
+            let mut pending = loop {
+                if let Some(pending) = listener.accept().unwrap() {
+                    break pending;
+                }
+                assert!(std::time::Instant::now() < end);
+                std::thread::sleep(Duration::from_millis(2));
+            };
+            match reply {
+                Reply::Wait => {
+                    assert_eq!(rx.recv_timeout(Duration::from_secs(3)).unwrap(), Ok(false))
+                }
+                Reply::Close => {
+                    drop(pending);
+                    assert!(rx.recv_timeout(Duration::from_secs(3)).unwrap().is_err());
+                }
+                Reply::Incorrect => {
+                    pending
+                        .stream
+                        .write_all(&server_greeting([1; PIPE_CHALLENGE_LEN]))
+                        .unwrap();
+                    let mut proofs = [0; PIPE_HANDSHAKE_LEN + PIPE_CHALLENGE_LEN];
+                    pending.stream.read_exact(&mut proofs).unwrap();
+                    pending.stream.write_all(&[0; 32]).unwrap();
+                    assert_eq!(
+                        rx.recv_timeout(Duration::from_secs(3)).unwrap(),
+                        Err(io::ErrorKind::PermissionDenied)
+                    );
+                }
+            }
+            client.join().unwrap();
+        }
     }
 
     #[tokio::test(flavor = "current_thread")]

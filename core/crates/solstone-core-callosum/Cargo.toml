@@ -39,7 +39,7 @@ interprocess = { workspace = true, features = ["tokio"] }
 solstone-core-installation-identity = { workspace = true }
 solstone-core-journal = { workspace = true }
 widestring.workspace = true
-windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Threading"] }
+windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_Security", "Win32_Security_Authorization", "Win32_System_Pipes", "Win32_System_Threading"] }
 
 [dev-dependencies]
 tokio = { workspace = true, features = ["test-util"] }

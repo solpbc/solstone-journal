@@ -149,37 +149,25 @@ pub fn request_local_inference_snapshot_sync(
 
     #[cfg(windows)]
     {
-        use interprocess::ConnectWaitMode;
-        use interprocess::local_socket::{ConnectOptions, ToFsName};
-        use interprocess::os::windows::local_socket::NamedPipe;
+        use crate::windows_pipe_io::{DeadlinePipe, connect_before};
 
         let socket_path = socket_path.as_ref();
         if Instant::now() >= deadline {
             return Err(LocalInferenceReadError::Timeout);
         }
         let name = crate::windows::pipe_name(socket_path)
-            .and_then(|n| n.to_fs_name::<NamedPipe>())
             .map_err(|_| LocalInferenceReadError::Transport)?;
-        let timeout = deadline.saturating_duration_since(Instant::now());
-        if timeout.is_zero() {
-            return Err(LocalInferenceReadError::Timeout);
-        }
-        let stream = ConnectOptions::new()
-            .name(name)
-            .wait_mode(ConnectWaitMode::Timeout(timeout))
-            .nonblocking_stream(true)
-            .connect_sync()
-            .map_err(|error| {
-                if Instant::now() >= deadline
+        let stream = connect_before(&name, deadline).map_err(|error| {
+            if Instant::now() >= deadline
                     || error.kind() == std::io::ErrorKind::TimedOut
                     // WaitNamedPipe reports ERROR_SEM_TIMEOUT when its wait expires.
                     || error.raw_os_error() == Some(121)
-                {
-                    LocalInferenceReadError::Timeout
-                } else {
-                    LocalInferenceReadError::Transport
-                }
-            })?;
+            {
+                LocalInferenceReadError::Timeout
+            } else {
+                LocalInferenceReadError::Transport
+            }
+        })?;
         let secret = crate::windows::read_secret(socket_path)
             .map_err(|_| LocalInferenceReadError::Authentication)?;
         let correlation = 1_u64;
@@ -315,56 +303,6 @@ async fn before_deadline<T>(
     tokio::time::timeout_at(tokio::time::Instant::from_std(deadline), operation)
         .await
         .map_err(|_| LocalInferenceReadError::Timeout)?
-}
-
-// Windows nonblocking pipes may report zero until their peer posts a read/write.
-// Keep those stalls outside the exchange parser, under its original deadline.
-#[cfg(windows)]
-struct DeadlinePipe<'a> {
-    stream: &'a interprocess::local_socket::Stream,
-    deadline: Instant,
-}
-
-#[cfg(windows)]
-impl DeadlinePipe<'_> {
-    fn retry(
-        &self,
-        mut operation: impl FnMut() -> std::io::Result<usize>,
-    ) -> std::io::Result<usize> {
-        loop {
-            if Instant::now() >= self.deadline {
-                return Err(std::io::ErrorKind::TimedOut.into());
-            }
-            match operation() {
-                Ok(0) => {}
-                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {}
-                result => return result,
-            }
-            std::thread::sleep(
-                std::time::Duration::from_millis(1)
-                    .min(self.deadline.saturating_duration_since(Instant::now())),
-            );
-        }
-    }
-}
-
-#[cfg(windows)]
-impl std::io::Read for DeadlinePipe<'_> {
-    fn read(&mut self, bytes: &mut [u8]) -> std::io::Result<usize> {
-        let mut stream = self.stream;
-        self.retry(|| std::io::Read::read(&mut stream, bytes))
-    }
-}
-
-#[cfg(windows)]
-impl std::io::Write for DeadlinePipe<'_> {
-    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
-        let mut stream = self.stream;
-        self.retry(|| std::io::Write::write(&mut stream, bytes))
-    }
-    fn flush(&mut self) -> std::io::Result<()> {
-        Ok(())
-    }
 }
 
 fn fill_nonce() -> Result<[u8; NONCE_LEN], ()> {

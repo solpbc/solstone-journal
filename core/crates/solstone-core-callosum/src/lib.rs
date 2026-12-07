@@ -16,6 +16,8 @@ mod registry;
 mod unix_endpoint;
 #[cfg(any(test, windows))]
 pub mod windows;
+#[cfg(windows)]
+mod windows_pipe_io;
 #[cfg(feature = "wire")]
 mod wire;
 mod writer;

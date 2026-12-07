@@ -117,74 +117,24 @@ impl CallosumOneShotSender {
         }
         #[cfg(windows)]
         {
-            use std::io::{ErrorKind, Read};
-            use std::thread;
-
-            use interprocess::ConnectWaitMode;
-            use interprocess::local_socket::{ConnectOptions, ToFsName};
-            use interprocess::os::windows::local_socket::NamedPipe;
+            use std::io::Read;
 
             use crate::windows::{PIPE_HANDSHAKE_LEN, client_proof, pipe_name, read_secret};
+            use crate::windows_pipe_io::{DeadlinePipe, connect_before};
 
-            fn retry_io<T>(
-                deadline: Instant,
-                mut operation: impl FnMut() -> std::io::Result<T>,
-            ) -> std::io::Result<T> {
-                loop {
-                    match operation() {
-                        Ok(value) => return Ok(value),
-                        Err(error)
-                            if error.kind() == ErrorKind::WouldBlock
-                                && Instant::now() < deadline =>
-                        {
-                            thread::sleep(Duration::from_millis(1));
-                        }
-                        Err(error) => return Err(error),
-                    }
-                }
-            }
-
-            fn read_exact_deadline(
-                stream: &mut interprocess::local_socket::Stream,
-                bytes: &mut [u8],
-                deadline: Instant,
-            ) -> std::io::Result<()> {
-                let mut offset = 0;
-                while offset < bytes.len() {
-                    let read = retry_io(deadline, || stream.read(&mut bytes[offset..]))?;
-                    if read == 0 {
-                        // A nonblocking named-pipe client can observe a transient zero-length
-                        // read immediately after connect_sync() returns, before the server's
-                        // async accept has resumed far enough to write the greeting. That is not
-                        // peer closure. Only report EOF once no bytes have arrived by deadline.
-                        if Instant::now() < deadline {
-                            thread::sleep(Duration::from_millis(1));
-                            continue;
-                        }
-                        return Err(std::io::Error::new(
-                            ErrorKind::UnexpectedEof,
-                            "Callosum pipe closed",
-                        ));
-                    }
-                    offset += read;
-                }
-                Ok(())
-            }
-
-            let name = pipe_name(&self.socket_path)
-                .and_then(|name| name.to_fs_name::<NamedPipe>())
-                .map_err(|_| CallosumOneShotError::Unavailable)?;
-            let mut stream = ConnectOptions::new()
-                .name(name)
-                .wait_mode(ConnectWaitMode::Timeout(self.timeout))
-                .nonblocking_stream(true)
-                .connect_sync()
-                .map_err(|_| CallosumOneShotError::Unavailable)?;
+            let name =
+                pipe_name(&self.socket_path).map_err(|_| CallosumOneShotError::Unavailable)?;
+            let mut stream =
+                connect_before(&name, deadline).map_err(|_| CallosumOneShotError::Unavailable)?;
             let secret =
                 read_secret(&self.socket_path).map_err(|_| CallosumOneShotError::Unavailable)?;
             let mut greeting = [0_u8; PIPE_HANDSHAKE_LEN];
-            read_exact_deadline(&mut stream, &mut greeting, deadline)
-                .map_err(|_| CallosumOneShotError::Unavailable)?;
+            DeadlinePipe {
+                stream: &stream,
+                deadline,
+            }
+            .read_exact(&mut greeting)
+            .map_err(|_| CallosumOneShotError::Unavailable)?;
             let proof =
                 client_proof(&secret, &greeting).map_err(|_| CallosumOneShotError::Unavailable)?;
             write_all_before(&mut stream, &proof, deadline)
