@@ -112,11 +112,15 @@ journal.windows.error.journal.response = journal ของคุณตอบก�
 
 journal.windows.error.mark.changed = เครื่องหมายนั้นไม่ตรงกับที่แสดงอยู่
 
+journal.windows.error.operation.busy = มีการทำงานอื่นกำลังทำอยู่ รอให้เสร็จก่อน แล้วลองอีกครั้ง
+
 journal.windows.error.page.unsupported = แอปเปิดหน้านั้นไม่ได้
 
 journal.windows.error.pairing.link = นั่นไม่ใช่ลิงก์จับคู่
 
 journal.windows.error.parameter.missing = ไม่มีพารามิเตอร์ on
+
+journal.windows.error.prefs.unreadable = บันทึกรายการ journal ของคุณไม่ได้ ตรวจสอบไฟล์การตั้งค่าของแอปแล้วลองอีกครั้ง
 
 journal.windows.error.redirect = ปลายทางการเปลี่ยนเส้นทางผิดจากที่คาด
 
@@ -127,6 +131,8 @@ journal.windows.error.route.unknown = { $method } { $path } ไม่ใช่�
 journal.windows.error.runtime.missing = พีซีเครื่องนี้ไม่มี Microsoft Edge WebView2 Runtime ติดตั้ง WebView2 Runtime จาก Microsoft แล้วเปิด journal อีกครั้ง
 
 journal.windows.error.setup.actions = บิลด์นี้ใช้คำสั่งตั้งค่าแบบเนทีฟไม่ได้
+
+journal.windows.error.setup.continuation = ตั้งค่าให้เสร็จในแอป solstone ก่อนเปลี่ยน journal
 
 journal.windows.error.setup.copy = JSON ข้อความตั้งค่าไม่ถูกต้อง: { $error }
 
@@ -188,11 +194,37 @@ journal.windows.link.expired.title = ลิงก์จับคู่หมด�
 
 journal.windows.location = ตำแหน่งที่จัดเก็บ
 
+journal.windows.location.leave.setup.confirm = การตั้งค่าจะหยุดลง
+
+journal.windows.location.new.journal.hosted.share = หากกู้คืนข้อมูลสำรองของ journal นี้ในที่นั้น journal ใหม่จะรับช่วงต่อ และ journal นี้จะหยุดสำรองข้อมูลจนกว่าคุณจะเปิดใช้อีกครั้ง
+
+journal.windows.location.other.journals = journal อื่นบนพีซีเครื่องนี้
+
+journal.windows.location.same.mark = ทั้งสองมีเครื่องหมายเดียวกัน อุปกรณ์ของคุณจึงเชื่อมต่อกับ journal ที่กำลังทำงานอยู่
+
+journal.windows.location.shared.hosted = journal ใน { $path } ใช้ข้อมูลสำรองที่เข้ารหัสชุดนี้ร่วมกัน ซึ่งดำเนินการโดย sol pbc ใช้ได้ทีละ journal เท่านั้น หาก journal นี้หยุดสำรองข้อมูล ให้เปิดใช้อีกครั้งในข้อมูลสำรอง
+
+journal.windows.location.start.new.journal = เริ่ม journal ใหม่
+
+journal.windows.location.start.new.journal.confirm = journal ของคุณใน { $path } จะหยุดทำงานและอยู่ที่เดิมโดยไม่มีการเปลี่ยนแปลง จากนั้นจะเริ่มการตั้งค่า ซึ่งคุณกู้คืนจากข้อมูลสำรองได้
+
+journal.windows.location.start.new.journal.confirm.title = เริ่ม journal ใหม่ไหม?
+
+journal.windows.location.start.new.journal.help = journal ของคุณจะหยุดทำงานและอยู่ในโฟลเดอร์เดิมโดยไม่มีการเปลี่ยนแปลง ระหว่างตั้งค่าคุณกู้คืนจากข้อมูลสำรองได้ และกลับมาใช้ journal นี้ได้ที่นี่
+
+journal.windows.location.switch.button = สลับ
+
+journal.windows.location.switch.confirm = journal ของคุณใน { $path } จะหยุดทำงานและอยู่ที่เดิมโดยไม่มีการเปลี่ยนแปลง คุณกลับมาใช้ได้ที่นี่
+
+journal.windows.location.switch.confirm.title = สลับไปยัง journal ใน { $path } ไหม?
+
+journal.windows.location.switch.to.journal = สลับไปยัง journal นี้
+
 journal.windows.location.title = มาสร้าง journal ของคุณบนพีซีเครื่องนี้
 
 journal.windows.lock.action = ล้าง PIN แดชบอร์ด
 
-journal.windows.lock.body = ความทรงจำของคุณยังอยู่ใน journal ของคุณ แดชบอร์ดจะเปิดได้โดยไม่ต้องใช้ PIN บนทุกอุปกรณ์
+journal.windows.lock.body = ความทรงจำของคุณยังอยู่ใน journal ของคุณ แดชบอร์ดจะเปิดโดยไม่ใช้ PIN บนทุกอุปกรณ์
 
 journal.windows.lock.clear = ล้าง PIN
 
@@ -340,9 +372,13 @@ journal.windows.setup.fits.title = สิ่งที่จะตั้งค่
 
 journal.windows.setup.folder.label = โฟลเดอร์ journal
 
+journal.windows.setup.folder.overlaps = โฟลเดอร์นี้ทับซ้อนกับ journal อื่นบนพีซีเครื่องนี้ เลือกโฟลเดอร์อื่น
+
 journal.windows.setup.folder.text = ทุกอย่างที่ journal ของคุณเก็บจะอยู่ในโฟลเดอร์นี้บนพีซีเครื่องนี้
 
 journal.windows.setup.folder.title = ที่เก็บ journal ของคุณ
+
+journal.windows.setup.go.back.to.journal = กลับไปยัง journal ใน { $path }
 
 journal.windows.setup.journal.term = journal ของคุณ
 
@@ -351,6 +387,8 @@ journal.windows.setup.journal.text = อยู่บนพีซีเครื�
 journal.windows.setup.local.desc = คำขอที่ส่งไปยังโมเดลจะอยู่บนพีซีเครื่องนี้ เมื่อเลือก "ดำเนินการต่อ" ระบบจะเริ่มดาวน์โหลด
 
 journal.windows.setup.on.this.pc = บนพีซีเครื่องนี้
+
+journal.windows.setup.restore.from.backup = กู้คืนจากข้อมูลสำรอง
 
 journal.windows.setup.sign.in = เริ่มทำงานโดยอัตโนมัติหลังจากคุณลงชื่อเข้าใช้พีซีเครื่องนี้
 

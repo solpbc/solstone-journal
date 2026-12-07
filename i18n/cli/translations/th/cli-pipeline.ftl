@@ -750,7 +750,7 @@ journal.cli.client.option.value = ข้อผิดพลาด: ตัวเ�
 
 journal.cli.client.port.invalid = { $variable } must be an integer from 1 to 65535.
 
-journal.cli.client.qr.too.large = ลิงก์ยาวเกินกว่าจะแสดงเป็นรหัส { $qr } ในเทอร์มินัล คัดลอกลิงก์ด้านบนแทน
+journal.cli.client.qr.too.large = ลิงก์ยาวเกินกว่าจะแสดงเป็นรหัส { $qr } ในเทอร์มินัล คัดลอกลิงก์ด้านบน
 
 journal.cli.client.stdin.read = { $brand } แบบเนทีฟอ่าน { $input } ไม่สำเร็จ: { $error }
 
@@ -1238,7 +1238,7 @@ journal.cli.importer.keep.missing = นำเข้าไฟล์เหล่�
 
 journal.cli.importer.keep.no = ไม่
 
-journal.cli.importer.keep.other = โฟลเดอร์อื่นที่เว้นออกจากการนำเข้าครั้งนี้: { $value }
+journal.cli.importer.keep.other = โฟลเดอร์อื่นที่เว้นไว้แล้วจากการนำเข้าครั้งนี้: { $value }
 
 journal.cli.importer.keep.partial = ดำเนินการต่อด้วยโน้ตและไฟล์แนบที่มีอยู่
 
@@ -1254,7 +1254,7 @@ journal.cli.importer.keep.revision.of = เพิ่มเป็นฉบับ�
 
 journal.cli.importer.keep.separate = เพิ่มเป็นโน้ตแยกต่างหาก
 
-journal.cli.importer.keep.stale = ข้อมูลนำเข้าของคุณเปลี่ยนไปแล้ว ตรวจทานอีกครั้งก่อนเริ่ม
+journal.cli.importer.keep.stale = การนำเข้าของคุณเปลี่ยนไปแล้ว ตรวจทานอีกครั้งก่อนเริ่ม
 
 journal.cli.importer.keep.trash = รวมโน้ตจากถังขยะ
 
@@ -1849,6 +1849,10 @@ journal.cli.setup.plan.write.config = จะเขียน: { $path }
 journal.cli.setup.prompt.existing.journal = { $path } มีข้อมูล journal อยู่แล้ว ดำเนินการต่อหรือไม่? [y/N]:
 
 journal.cli.setup.prompt.proceed = ดำเนินการต่อหรือไม่? [y/N]:
+
+journal.cli.setup.retarget.config.unreadable = อ่านการตั้งค่า journal ที่บันทึกไว้ไม่ได้: { $error }
+
+journal.cli.setup.retarget.rollback.failed = การตั้งค่าไม่สำเร็จ และกู้คืนการผูก journal ที่บันทึกไว้ก่อนหน้าไม่ได้: { $error }
 
 journal.cli.setup.service.restart.exited = การเริ่มบริการใหม่จบด้วยรหัส { $code }
 

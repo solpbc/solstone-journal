@@ -232,6 +232,8 @@ journal.mac.location.same.mark.template = ทั้งสองมีเคร�
 
 journal.mac.location.shared.hosted.template = journal ใน { $path } ใช้ข้อมูลสำรองที่เข้ารหัสชุดนี้ร่วมกัน ซึ่งดำเนินการโดย { $company } ใช้ได้ทีละ journal เท่านั้น หาก journal นี้หยุดสำรองข้อมูล ให้เปิดใช้อีกครั้งในแผง "ข้อมูลสำรอง"
 
+journal.mac.location.show.in.finder = แสดงใน Finder
+
 journal.mac.location.start.new.journal = เริ่ม journal ใหม่
 
 journal.mac.location.start.new.journal.confirm.template = journal ของคุณใน { $path } จะหยุดทำงานและอยู่ที่เดิมโดยไม่มีการเปลี่ยนแปลง จากนั้นจะเริ่มการตั้งค่า ซึ่งคุณกู้คืนจากข้อมูลสำรองได้
@@ -250,7 +252,7 @@ journal.mac.location.switch.to.journal = สลับไปยัง journal น
 
 journal.mac.lock.action = ล้าง PIN แดชบอร์ด
 
-journal.mac.lock.body = ความทรงจำของคุณยังอยู่ใน journal ของคุณ แดชบอร์ดจะเปิดได้โดยไม่ต้องใช้ PIN บนทุกอุปกรณ์
+journal.mac.lock.body = ความทรงจำของคุณยังอยู่ใน journal ของคุณ แดชบอร์ดจะเปิดโดยไม่ใช้ PIN บนทุกอุปกรณ์
 
 journal.mac.lock.clear = ล้าง PIN
 

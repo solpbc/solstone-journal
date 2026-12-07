@@ -660,7 +660,7 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = ไฟล์ plist �
 
 journal.cli.doctor.launchd.stale.plist.invalid = แยกวิเคราะห์ไฟล์ plist ไม่ได้: { $plist_error }: { $error }
 
-journal.cli.doctor.launchd.stale.plist.repair.managed = รัน { $uninstall_command } เพื่อลบ plist ที่ค้างอยู่นี้ แล้วเปิดแอป journal
+journal.cli.doctor.launchd.stale.plist.repair.managed = รัน { $uninstall_command } เพื่อลบ plist ที่ล้าสมัยนี้ แล้วเปิดแอป journal
 
 journal.cli.doctor.launchd.stale.plist.repair.manual = ตรวจสอบ { $path } และปล่อยไว้ตามเดิมหากไม่แน่ใจว่าอะไรเป็นตัวสร้าง { $uninstall_command } จะลบเฉพาะไฟล์ XML plist ทั่วไปที่ตรงกับรูปแบบที่กำหนดเท่านั้น
 
@@ -744,7 +744,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = แบ็กเ
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = เริ่มไฟล์ไบนารี { $backend_name } ไม่ได้
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } ยังไม่พร้อม: ดาวน์โหลดโมเดลคำพูดด้วย { $provider_command } หรือติดตั้ง journal ใหม่หากไม่พบโปรแกรมช่วยที่มาพร้อม journal
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } ยังไม่พร้อม: ดาวน์โหลดโมเดลเสียงพูดด้วย { $provider_command } หรือติดตั้ง journal ใหม่หากไม่พบโปรแกรมช่วยที่มาพร้อม journal
 
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } พร้อมใช้งาน (โปรแกรมช่วยและโมเดลตรงกับแพ็กเกจที่ลงลายเซ็น และเชื่อมต่อโปรแกรมช่วยได้)
 
@@ -756,7 +756,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = เริ่ม 
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = รองรับ { $backend_name } บน linux และ windows เท่านั้น
 
-journal.cli.doctor.parakeet.helper.missing = เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: journal ของคุณทำงานอยู่ แต่โปรแกรมช่วยไม่ได้ทำงาน
+journal.cli.doctor.parakeet.helper.missing = เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: journal ของคุณทำงานอยู่ แต่โปรแกรมช่วยไม่ได้ทำงานอยู่
 
 journal.cli.doctor.parakeet.helper.offline = เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: journal ของคุณไม่ได้ทำงานอยู่
 
@@ -1188,6 +1188,8 @@ journal.cli.host.config.missing.current.move.source.does.not.exist = solstone jo
 
 journal.cli.host.config.missing.parent.move.target.parent.does.not = solstone journal config: ถูกปฏิเสธ: ไม่มีไดเรกทอรีแม่ของปลายทางที่จะย้ายไป: { $directory }
 
+journal.cli.host.config.overlap = solstone journal config: ถูกปฏิเสธ: { $target } ทับซ้อนกับโฟลเดอร์ journal ปัจจุบัน { $current }
+
 journal.cli.host.config.plan.action.action = การดำเนินการ:  { $action }
 
 journal.cli.host.config.plan.current.left.intact.re.adopt = journal ปัจจุบันจะอยู่ครบตามเดิม หากต้องการกลับมาใช้ภายหลัง: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
@@ -1614,7 +1616,7 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } ทำงานบน mac ไม่ได้ mac ใช้โมเดล { $literal_2 } ถอดเสียงแทน
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } มาพร้อม journal แต่ก่อนใช้งาน journal ของคุณจะดึงโมเดลคำพูด ({ $literal_4 }) จาก { $literal_2 } มาเก็บในแคชผู้ให้บริการของ journal นี้ ดู { $literal_1 }
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } มาพร้อม journal ก่อนจะทำงานได้ journal ของคุณจะดึงโมเดลเสียงพูด ({ $literal_4 }) จาก { $literal_2 } มาเก็บในแคชผู้ให้บริการของ journal นี้ ดู { $literal_1 }
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }ติดตั้งรันไทม์ของผู้ให้บริการหรือลองติดตั้งอีกครั้ง{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ผู้ให้บริการที่จะติดตั้ง: "{ $literal }" หรือ "{ $literal_7 }"{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }
 
@@ -2922,6 +2924,8 @@ journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanu
 
 journal.cli.host.windows.service.service.task.is.not.installed = ยังไม่ได้ติดตั้งงานที่กำหนดเวลาของบริการ
 
+journal.cli.host.windows.service.stop.before.switching = หยุด journal ของคุณก่อนสลับไปยังโฟลเดอร์อื่น
+
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.starts.again.when.you = หยุดแล้ว: การทำงานเบื้องหลังของ journal ของคุณจะเริ่มอีกครั้งเมื่อคุณลงชื่อเข้าใช้ครั้งถัดไป
 
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = หยุดแล้ว: การทำงานเบื้องหลังของ journal ของคุณจะยังปิดอยู่จนกว่าคุณจะเริ่มบริการหรือเปิดแอป journal
@@ -2929,6 +2933,14 @@ journal.cli.host.windows.service.stopped.background.support.for.your.journal.sta
 journal.cli.host.windows.service.supervisor.readiness.not.ready = ความพร้อมของตัวควบคุม: ยังไม่พร้อม
 
 journal.cli.host.windows.service.supervisor.readiness.ready = ความพร้อมของตัวควบคุม: พร้อม
+
+journal.cli.host.windows.service.switch.config.unreadable = อ่านการตั้งค่า journal ที่บันทึกไว้ไม่ได้: { $error }
+
+journal.cli.host.windows.service.switch.drift = การทำงานเบื้องหลังเปลี่ยนไประหว่างสลับไปยังโฟลเดอร์ journal ใหม่ ตรวจสอบหรือบันทึกไม่ได้ และกู้คืนไม่ได้
+
+journal.cli.host.windows.service.switch.folder.missing = ไม่พบโฟลเดอร์ journal นั้น
+
+journal.cli.host.windows.service.switch.rollback.failed = สลับ journal ให้เสร็จหรือกู้คืนการผูกที่บันทึกไว้ก่อนหน้าไม่ได้ ({ $error })
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot ใช้งานไม่ได้
 
@@ -2955,6 +2967,8 @@ journal.cli.host.windows.service.task.control.worker.exited = โปรเซส
 journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence = การดำเนินการกับงานส่งหลักฐานที่ไม่สอดคล้องกันกลับมา
 
 journal.cli.host.windows.service.task.operation.returned.invalid.json = การดำเนินการกับงานส่ง { $literal_json } ที่ไม่ถูกต้องกลับมา
+
+journal.cli.host.windows.service.task.profile.unconfirmed = ยืนยันโปรไฟล์งานบริการที่บันทึกไว้ไม่ได้
 
 journal.cli.host.windows.service.task.request.is.not.a.json.object = คำขอเกี่ยวกับงานไม่ใช่ออบเจ็กต์ { $literal_json }
 
@@ -3058,7 +3072,7 @@ journal.cli.install.fingerprint.runtime = ไม่มีคีย์ไฟล�
 
 journal.cli.install.fit.artifact.local = ไฟล์ประกอบของผู้ให้บริการ local
 
-journal.cli.install.fit.artifact.parakeet = โมเดลคำพูด parakeet.cpp
+journal.cli.install.fit.artifact.parakeet = โมเดลเสียงพูด parakeet.cpp
 
 journal.cli.install.fit.artifact.rfdetr = ไฟล์ประกอบ rf-detr.cpp
 
@@ -3150,7 +3164,7 @@ journal.cli.install.fit.platform.mlx.blocked = MLX ต้องใช้ macos �
 
 journal.cli.install.fit.platform.mlx.ok = รันไทม์ MLX มาพร้อม journal
 
-journal.cli.install.fit.platform.parakeet.ok = มีโมเดลคำพูด parakeet.cpp ที่ตรึงเวอร์ชันไว้สำหรับ { $key }
+journal.cli.install.fit.platform.parakeet.ok = มีโมเดลเสียงพูด parakeet.cpp ที่ตรึงเวอร์ชันไว้สำหรับ { $key }
 
 journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp ต้องใช้ darwin/arm64, linux/x86_64 หรือ linux/arm64 แต่ได้รับ { $os }/{ $arch }
 
@@ -3416,7 +3430,7 @@ journal.cli.install.windows.payload.missing.member = ไม่พบไฟล์
 
 journal.cli.install.windows.payload.not.regular = พาธไม่ใช่ไฟล์ทั่วไป{ $line_break }  { $detail }
 
-journal.cli.install.windows.payload.reparse.or.symlink = ไม่อนุญาตจุดเชื่อมโยงหรือซิมลิงก์{ $line_break }  { $detail }
+journal.cli.install.windows.payload.reparse.or.symlink = reparse point หรือซิมลิงก์{ $line_break }  { $detail }
 
 journal.cli.install.windows.payload.schema = ไม่รองรับสคีมาของรายการแพ็กเกจ{ $line_break }  { $detail }
 

@@ -916,7 +916,7 @@ journal.cli.journal.host.status.inspect = อ่านสถานะ journal �
 
 journal.cli.journal.host.status.mark = เครื่องหมาย: { $mark }
 
-journal.cli.journal.host.status.mark.unavailable = ยังดูไม่ได้ตอนนี้
+journal.cli.journal.host.status.mark.unavailable = ใช้งานไม่ได้ตอนนี้
 
 journal.cli.journal.host.status.utf8 = อ่านสถานะ journal แบบเนทีฟไม่สำเร็จ: พาธ journal ที่ได้ไม่ใช่ UTF-8 ที่ถูกต้อง
 
@@ -1412,7 +1412,7 @@ journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd
 
 journal.cli.journal.init.mark.already.locked = เครื่องหมายของ journal ของคุณถูกล็อกแล้ว จึงสร้างใหม่ไม่ได้
 
-journal.cli.journal.init.mark.conflict = ข้อเสนอเครื่องหมายนั้นไม่ใช่รายการปัจจุบันแล้ว รัน { $cmd } เพื่อดูรหัสข้อเสนอปัจจุบัน
+journal.cli.journal.init.mark.conflict = ข้อเสนอเครื่องหมายนั้นไม่เป็นปัจจุบันแล้ว รัน { $cmd } เพื่อดูรหัสข้อเสนอปัจจุบัน
 
 journal.cli.journal.init.mark.locked = ล็อกเครื่องหมายแล้ว: { $mark }
 
@@ -1440,7 +1440,7 @@ journal.cli.journal.init.status.mark.locked = เครื่องหมาย 
 
 journal.cli.journal.init.status.mark.proposed = เครื่องหมาย (เสนอไว้): { $mark }
 
-journal.cli.journal.init.status.mark.unavailable = เครื่องหมาย: ยังดูไม่ได้ตอนนี้
+journal.cli.journal.init.status.mark.unavailable = เครื่องหมาย: ใช้งานไม่ได้ตอนนี้
 
 journal.cli.journal.init.status.mark.uncommitted = เครื่องหมาย: ยังไม่ได้ตั้งค่า
 
