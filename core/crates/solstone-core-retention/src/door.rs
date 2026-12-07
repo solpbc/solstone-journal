@@ -40,7 +40,8 @@ use solstone_core_journal_io::media::{
     RootActivityCarrier, exclusive_local_activity, retire_orphan_root_carriers,
 };
 use solstone_core_journal_io::operational_log::{
-    LeaseProbe, catalog_oplogs, probe_retained_oplog_lease,
+    LeaseProbe, OplogCatalogError, fold_retention_oplogs, probe_retained_oplog_lease,
+    reopen_retention_oplog,
 };
 use solstone_core_journal_io::paths::{
     DirEntryKind, contained_path, list_dir_entries, path_lexists,
@@ -837,9 +838,8 @@ pub fn remove_logs_checked(
 
 /// Remove canonical oplogs that a liveness-gated plan admitted.
 ///
-/// Every target is catalogued again for its one containing day before removal. This
-/// confirms the planned identity and re-probes its retained descriptor, so a path
-/// replacement or a newly active writer is reported rather than unlinked.
+/// Validate each day's census before deleting from it. Immediately before
+/// unlinking, readmit the exact leaf and check its identity, age and lease.
 pub fn remove_planned_oplogs(
     journal: &Path,
     targets: &[crate::oplog_retention::OplogRetentionTarget],
@@ -870,82 +870,66 @@ pub fn remove_planned_oplogs_checked(
         post_commit_failure: None,
     };
 
-    for planned in targets {
-        if let Err(reason) = checkpoint() {
-            return Outcome {
-                targets: vec![row],
-                halted: Some(RunHalt { reason }),
-            };
-        }
-        let rel = planned.rel();
-        let root = match JournalRoot::open(journal) {
-            Ok(root) => root,
-            Err(_) => {
-                row.not_removed.push(NotRemoved {
-                    entry: rel,
-                    reason: "the oplog could not be revalidated before removal".to_owned(),
-                    staged: None,
-                });
-                continue;
+    for group in targets.chunk_by(|left, right| left.day() == right.day()) {
+        // A normal plan groups targets in day order. Keep the input order for
+        // callers who submit a subset, including their checkpoint outcomes.
+        let mut preflight = None;
+        for planned in group {
+            if let Err(reason) = checkpoint() {
+                return Outcome {
+                    targets: vec![row],
+                    halted: Some(RunHalt { reason }),
+                };
             }
-        };
-        let snapshot = match catalog_oplogs(root, &[planned.day()]) {
-            Ok(snapshot) => snapshot,
-            Err(error) => {
-                row.not_removed.push(NotRemoved {
-                    entry: rel,
-                    reason: format!(
-                        "the oplog changed before removal and its day could not be recatalogued: {}",
-                        error.kind()
-                    ),
-                    staged: None,
-                });
-                continue;
-            }
-        };
-        let found = snapshot
-            .into_catalogued_entries()
-            .into_iter()
-            .find(|(entry, _)| entry.leaf() == std::ffi::OsStr::new(planned.leaf()));
-        let Some((entry, file)) = found else {
-            // An absent target is idempotent success, like an already-absent log
-            // entry in the ordinary log door.
-            row.removed.push(RemovedPath::confirmed(rel));
-            continue;
-        };
-        if entry.identity() != planned.identity() {
-            row.not_removed.push(NotRemoved {
-                entry: rel,
-                reason: "the oplog changed before removal".to_owned(),
-                staged: None,
+            let day = planned.day();
+            let admitted = preflight.get_or_insert_with(|| {
+                let root = JournalRoot::open(journal).map_err(|_| OplogCatalogError::root())?;
+                fold_retention_oplogs(&root, day, |_: &mut (), _, _| {})
             });
-            continue;
-        }
-        match probe_retained_oplog_lease(&file, entry.identity()) {
-            LeaseProbe::Released => {
-                if let Err(reason) = checkpoint() {
-                    return Outcome {
-                        targets: vec![row],
-                        halted: Some(RunHalt { reason }),
-                    };
-                }
-                match remove_file(journal, &rel) {
-                    Ok(Removed::Unlinked | Removed::AlreadyAbsent) => {
-                        row.removed.push(RemovedPath::confirmed(rel));
-                    }
-                    Err(error) => row.not_removed.push(NotRemoved {
-                        entry: rel,
-                        reason: format!("the oplog could not be removed: {error}"),
-                        staged: None,
-                    }),
-                }
+            let rel = planned.rel();
+            if let Err(error) = admitted {
+                row.not_removed.push(NotRemoved {
+                    entry: rel,
+                    reason: format!("the oplog changed before removal and its day could not be recatalogued: {}", error.kind()),
+                    staged: None,
+                });
+                continue;
             }
-            LeaseProbe::Active | LeaseProbe::Indeterminate => row.not_removed.push(NotRemoved {
-                entry: rel,
-                reason: "the oplog changed before removal because its lease is no longer released"
-                    .to_owned(),
-                staged: None,
-            }),
+            if let Err(reason) = checkpoint() {
+                return Outcome {
+                    targets: vec![row],
+                    halted: Some(RunHalt { reason }),
+                };
+            }
+            let found = JournalRoot::open(journal)
+                .map_err(|_| OplogCatalogError::root())
+                .and_then(|root| reopen_retention_oplog(root, day, planned.leaf()));
+            let reason = match found {
+                Ok(None) => None,
+                Ok(Some((entry, file)))
+                    if entry.identity() == planned.identity()
+                        && planned.old_enough(entry.modified())
+                        && probe_retained_oplog_lease(&file, entry.identity())
+                            == LeaseProbe::Released =>
+                {
+                    remove_file(journal, &rel)
+                        .err()
+                        .map(|error| format!("the oplog could not be removed: {error}"))
+                }
+                Ok(Some(_)) => Some("the oplog changed before removal".to_owned()),
+                Err(error) => Some(format!(
+                    "the oplog changed before removal: {}",
+                    error.kind()
+                )),
+            };
+            match reason {
+                Some(reason) => row.not_removed.push(NotRemoved {
+                    entry: rel,
+                    reason,
+                    staged: None,
+                }),
+                None => row.removed.push(RemovedPath::confirmed(rel)),
+            }
         }
     }
 

@@ -24,7 +24,9 @@ use jiff::civil::Date;
 use jiff::tz::Offset;
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::operational_log::{OplogFormat, create_oplog_at};
-use solstone_core_retention::door::{remove_logs, remove_planned_oplogs};
+use solstone_core_retention::door::{
+    remove_logs, remove_planned_oplogs, remove_planned_oplogs_checked,
+};
 use solstone_core_retention::logs::{CLASSES, EntryKind, Kept, LogPolicy, LogTarget, plan};
 use solstone_core_retention::oplog_retention::{OplogRetentionKept, plan_oplog_retention};
 
@@ -510,6 +512,193 @@ fn canonical_oplog_removal_revalidates_identity_before_unlinking() {
             .any(|leaf| raced.rel().ends_with(leaf)),
         "the raced target is one of the canonical leaves"
     );
+    teardown(&bed);
+}
+
+/// The scale bed uses genuine admission headers and independent files. Only the
+/// selected candidate's id changes, avoiding writer publication/fsync per fixture.
+#[test]
+fn a_large_day_of_released_oplogs_is_pruned() {
+    use solstone_core_journal_io::operational_log::{OplogNameClassification, classify_oplog_name};
+    let bed = Bed::new("large-oplog-day");
+    let active = create_oplog(&bed, 2026, 1, 1);
+    let recent = create_oplog(&bed, 2026, 1, 1).leaf_name().to_owned();
+    let folder = bed.root.join("chronicle/20260101/health");
+    let header = fs::read_to_string(folder.join(&recent)).expect("admitted header");
+    let OplogNameClassification::Candidate(Ok(parsed)) = classify_oplog_name(recent.as_ref())
+    else {
+        panic!("writer produced an invalid name");
+    };
+    let stamp = Offset::UTC
+        .to_timestamp(date("2090-01-01").at(12, 0, 0, 0))
+        .unwrap();
+    fs::File::options()
+        .write(true)
+        .open(folder.join(&recent))
+        .unwrap()
+        .set_modified(std::time::SystemTime::try_from(stamp).unwrap())
+        .unwrap();
+    fs::write(folder.join("health.json"), b"keep").unwrap();
+    const COUNT: usize = 20_000;
+    for index in 0..COUNT {
+        let id = format!("{index:032x}");
+        fs::write(
+            folder.join(recent.replace(parsed.file_id(), &id)),
+            header.replace(parsed.file_id(), &id),
+        )
+        .unwrap();
+    }
+    let policy = LogPolicy {
+        days: 7,
+        enabled: true,
+    };
+    let planned = plan_oplog_retention(&bed.root, &policy, date("2090-01-02"));
+    assert_eq!(planned.prunable.len(), COUNT);
+    assert!(
+        planned
+            .retained
+            .iter()
+            .any(|r| r.leaf() == Some(active.leaf_name())
+                && r.reason() == &OplogRetentionKept::Active)
+    );
+    assert!(
+        planned
+            .retained
+            .iter()
+            .any(|r| r.leaf() == Some(&recent) && r.reason() == &OplogRetentionKept::TooYoung)
+    );
+    let outcome = remove_planned_oplogs(&bed.root, &planned.prunable);
+    assert!(outcome.halted.is_none());
+    assert_eq!(outcome.targets[0].not_removed.len(), 0);
+    assert_eq!(outcome.targets[0].removed.len(), COUNT);
+    assert!(
+        planned
+            .prunable
+            .iter()
+            .all(|target| !bed.root.join(target.rel()).exists())
+    );
+    assert!(folder.join(active.leaf_name()).exists());
+    assert!(folder.join(recent).exists());
+    assert_eq!(fs::read(folder.join("health.json")).unwrap(), b"keep");
+    drop(active);
+    teardown(&bed);
+}
+
+#[test]
+fn door_refuses_a_new_malformed_peer_and_continues_to_the_next_day() {
+    let bed = Bed::new("oplog-day-preflight");
+    let first = create_oplog(&bed, 2026, 1, 1).leaf_name().to_owned();
+    let second = create_oplog(&bed, 2026, 1, 2).leaf_name().to_owned();
+    let policy = LogPolicy {
+        days: 7,
+        enabled: true,
+    };
+    let planned = plan_oplog_retention(&bed.root, &policy, date("2090-01-02"));
+    assert_eq!(planned.prunable.len(), 2);
+    bed.file("chronicle/20260101/health/oplog--malformed.log", b"bad");
+    let outcome = remove_planned_oplogs(&bed.root, &planned.prunable);
+    assert_eq!(outcome.targets[0].not_removed.len(), 1);
+    assert!(
+        outcome.targets[0].not_removed[0]
+            .reason
+            .contains("oplog_catalog_malformed")
+    );
+    assert!(
+        bed.root
+            .join("chronicle/20260101/health")
+            .join(first)
+            .exists()
+    );
+    assert!(
+        !bed.root
+            .join("chronicle/20260102/health")
+            .join(second)
+            .exists()
+    );
+    teardown(&bed);
+}
+
+#[test]
+fn checked_door_readmits_each_target_after_its_day_census() {
+    use std::cell::Cell;
+    let bed = Bed::new("oplog-checkpoint");
+    for _ in 0..5 {
+        create_oplog(&bed, 2026, 1, 1);
+    }
+    let policy = LogPolicy {
+        days: 7,
+        enabled: true,
+    };
+    let planned = plan_oplog_retention(&bed.root, &policy, date("2090-01-02"));
+    assert_eq!(planned.prunable.len(), 5);
+    let paths = planned
+        .prunable
+        .iter()
+        .map(|t| bed.root.join(t.rel()))
+        .collect::<Vec<_>>();
+    let calls = Cell::new(0);
+    let outcome = remove_planned_oplogs_checked(&bed.root, &planned.prunable, &|| {
+        let n = calls.get() + 1;
+        calls.set(n);
+        if n == 2 {
+            fs::remove_file(&paths[0]).unwrap();
+            fs::write(&paths[1], b"no longer an admitted log").unwrap();
+        }
+        if n == 8 {
+            let stamp = Offset::UTC
+                .to_timestamp(date("2090-01-01").at(12, 0, 0, 0))
+                .unwrap();
+            fs::File::options()
+                .write(true)
+                .open(&paths[3])
+                .unwrap()
+                .set_modified(std::time::SystemTime::try_from(stamp).unwrap())
+                .unwrap();
+        }
+        if n == 10 {
+            Err("stopped".into())
+        } else {
+            Ok(())
+        }
+    });
+    assert!(outcome.halted.is_some());
+    assert_eq!(outcome.targets[0].removed.len(), 2);
+    assert_eq!(outcome.targets[0].not_removed.len(), 2);
+    assert!(paths[4].exists());
+    assert_eq!(fs::read(&paths[1]).unwrap(), b"no longer an admitted log");
+    assert!(!paths[2].exists());
+    assert!(paths[3].exists());
+    teardown(&bed);
+}
+
+#[test]
+fn door_keeps_a_planned_log_claimed_by_a_writer_after_planning() {
+    let bed = Bed::new("oplog-reclaimed");
+    let leaf = create_oplog(&bed, 2026, 1, 1).leaf_name().to_owned();
+    let policy = LogPolicy {
+        days: 7,
+        enabled: true,
+    };
+    let planned = plan_oplog_retention(&bed.root, &policy, date("2090-01-02"));
+    assert_eq!(planned.prunable.len(), 1);
+    let path = bed.root.join("chronicle/20260101/health").join(leaf);
+    let mut options = fs::File::options();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        // Match the writer's share mode: readers and deletion may coexist.
+        options.share_mode(1 | 4);
+    }
+    let writer = options.open(&path).unwrap();
+    #[cfg(unix)]
+    writer.lock().unwrap();
+
+    let outcome = remove_planned_oplogs(&bed.root, &planned.prunable);
+    assert_eq!(outcome.targets[0].not_removed.len(), 1);
+    assert!(outcome.targets[0].removed.is_empty());
+    assert!(path.exists());
+    drop(writer);
     teardown(&bed);
 }
 

@@ -22,7 +22,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use jiff::civil::Date;
 use solstone_core_journal_io::JournalRoot;
 use solstone_core_journal_io::operational_log::{
-    LeaseProbe, OplogFileIdentity, catalog_oplogs, probe_retained_oplog_lease,
+    LeaseProbe, OplogFileIdentity, fold_retention_oplogs, probe_retained_oplog_lease,
 };
 
 use crate::layout::oplog_rel;
@@ -34,6 +34,7 @@ pub struct OplogRetentionTarget {
     day: Date,
     leaf: String,
     identity: OplogFileIdentity,
+    cutoff: Date,
     bytes: u64,
 }
 
@@ -48,6 +49,12 @@ impl OplogRetentionTarget {
 
     pub fn identity(&self) -> OplogFileIdentity {
         self.identity
+    }
+
+    pub(crate) fn old_enough(&self, modified: Option<SystemTime>) -> bool {
+        modified
+            .and_then(utc_day)
+            .is_some_and(|day| day < self.cutoff)
     }
 
     pub fn bytes(&self) -> u64 {
@@ -66,7 +73,7 @@ pub enum OplogRetentionKept {
     TooYoung,
     /// The catalogued file still holds its writer lease.
     Active,
-    /// The lease probe could not safely decide whether the writer is live.
+    /// The lease or the last-write time could not be established.
     Indeterminate,
     /// The complete catalog for this day could not be admitted safely.
     DayUnavailable { kind: String },
@@ -130,7 +137,7 @@ impl OplogRetentionPlan {
 
 /// Decide which canonical oplogs can be removed. **Reads only.**
 ///
-/// Cataloguing happens one day at a time. `catalog_oplogs` intentionally treats a
+/// Cataloguing happens one day at a time. The retention census treats a
 /// malformed or wrong-kind reserved candidate as an all-or-nothing day failure; a
 /// per-day call confines that fail-closed result to the affected partition.
 pub fn plan_oplog_retention(journal: &Path, policy: &LogPolicy, today: Date) -> OplogRetentionPlan {
@@ -167,57 +174,52 @@ fn plan_oplog_retention_with_probe(
             });
             continue;
         };
-        let snapshot = match catalog_oplogs(root, &[day]) {
-            Ok(snapshot) => snapshot,
-            Err(error) => {
-                plan.retained.push(RetainedOplog {
-                    day,
-                    leaf: None,
-                    reason: OplogRetentionKept::DayUnavailable {
-                        kind: error.kind().to_owned(),
-                    },
-                });
-                continue;
+        let result =
+            fold_retention_oplogs(&root, day, |plan: &mut OplogRetentionPlan, entry, file| {
+                // Canonical admission accepts only the ASCII oplog filename grammar.
+                let leaf = entry.leaf().to_string_lossy();
+                let written = entry.modified().and_then(utc_day);
+                match (probe(file, entry.identity()), written) {
+                    (LeaseProbe::Released, Some(written)) if written >= cutoff => {
+                        plan.retained.push(RetainedOplog {
+                            day,
+                            leaf: Some(leaf.into_owned()),
+                            reason: OplogRetentionKept::TooYoung,
+                        })
+                    }
+                    (LeaseProbe::Released, Some(_)) => plan.prunable.push(OplogRetentionTarget {
+                        day,
+                        leaf: leaf.into_owned(),
+                        identity: entry.identity(),
+                        cutoff,
+                        bytes: entry.size(),
+                    }),
+                    (LeaseProbe::Active, _) => plan.retained.push(RetainedOplog {
+                        day,
+                        leaf: Some(leaf.into_owned()),
+                        reason: OplogRetentionKept::Active,
+                    }),
+                    (LeaseProbe::Indeterminate, _) | (LeaseProbe::Released, None) => {
+                        plan.retained.push(RetainedOplog {
+                            day,
+                            leaf: Some(leaf.into_owned()),
+                            reason: OplogRetentionKept::Indeterminate,
+                        })
+                    }
+                }
+            });
+        match result {
+            Ok(mut day_plan) => {
+                plan.prunable.append(&mut day_plan.prunable);
+                plan.retained.append(&mut day_plan.retained);
             }
-        };
-        for (entry, file) in snapshot.into_catalogued_entries() {
-            let Some(leaf) = entry.leaf().to_str() else {
-                plan.retained.push(RetainedOplog {
-                    day,
-                    leaf: None,
-                    reason: OplogRetentionKept::DayUnavailable {
-                        kind: "oplog_catalog_utf8".to_owned(),
-                    },
-                });
-                continue;
-            };
-            let written_recently = entry
-                .modified()
-                .and_then(utc_day)
-                .is_some_and(|written| written >= cutoff);
-            match probe(&file, entry.identity()) {
-                LeaseProbe::Released if written_recently => plan.retained.push(RetainedOplog {
-                    day,
-                    leaf: Some(leaf.to_owned()),
-                    reason: OplogRetentionKept::TooYoung,
-                }),
-                LeaseProbe::Released => plan.prunable.push(OplogRetentionTarget {
-                    day,
-                    leaf: leaf.to_owned(),
-                    identity: entry.identity(),
-                    bytes: entry.size(),
-                }),
-                LeaseProbe::Active => plan.retained.push(RetainedOplog {
-                    day,
-                    leaf: Some(leaf.to_owned()),
-                    reason: OplogRetentionKept::Active,
-                }),
-                LeaseProbe::Indeterminate => plan.retained.push(RetainedOplog {
-                    day,
-                    leaf: Some(leaf.to_owned()),
-                    reason: OplogRetentionKept::Indeterminate,
-                }),
-            }
+            Err(error) => plan.retained.push(RetainedOplog {
+                day,
+                leaf: None,
+                reason: OplogRetentionKept::DayUnavailable {
+                    kind: error.kind().to_owned(),
+                },
+            }),
         }
     }
     plan
@@ -324,6 +326,13 @@ mod tests {
             plan_oplog_retention_with_probe(journal.path(), &policy(), day(2026, 8, 20), |_, _| {
                 LeaseProbe::Released
             });
+        assert!(
+            !later
+                .prunable
+                .first()
+                .expect("planned old file")
+                .old_enough(None)
+        );
         assert_eq!(
             later
                 .prunable

@@ -232,8 +232,14 @@ pub fn catalog_oplogs(
     days.sort();
     days.dedup();
 
+    retry_census(|| catalog_once(&root, &days))
+}
+
+fn retry_census<T>(
+    mut attempt_once: impl FnMut() -> Result<T, OplogCatalogError>,
+) -> Result<T, OplogCatalogError> {
     for attempt in 0..OPLOG_CATALOG_CENSUS_ATTEMPTS {
-        match catalog_once(&root, &days) {
+        match attempt_once() {
             Ok(snapshot) => return Ok(snapshot),
             Err(error) if error.retryable() && attempt + 1 < OPLOG_CATALOG_CENSUS_ATTEMPTS => {}
             Err(error) if error.retryable() => {
@@ -263,11 +269,12 @@ pub fn fold_oplogs<T: Default>(
     let mut days = days.iter().map(|day| day_key(*day)).collect::<Vec<_>>();
     days.sort();
     days.dedup();
-    for attempt in 0..OPLOG_CATALOG_CENSUS_ATTEMPTS {
-        let result = catalog_pass(
+    retry_census(|| {
+        catalog_pass(
             &root,
             &days,
             None,
+            OPLOG_CATALOG_MAX_COUNTABLE_ENTRIES_PER_PASS,
             T::default(),
             |value, entry, mut retained| {
                 let file = retained
@@ -279,20 +286,69 @@ pub fn fold_oplogs<T: Default>(
                     file.take(entry.size.saturating_sub(entry.payload_offset as u64));
                 read(value, &entry, &mut frontier)
             },
-        );
-        match result {
-            Ok(value) => return Ok(value),
-            Err(error) if error.retryable() && attempt + 1 < OPLOG_CATALOG_CENSUS_ATTEMPTS => {}
-            Err(error) if error.retryable() => {
-                return Err(OplogCatalogError::new(
-                    "oplog_catalog_unstable",
-                    error.day(),
-                ));
-            }
-            Err(error) => return Err(error),
+        )
+    })
+}
+
+/// Fold one retention day, including large backlogs, with one admission-bound
+/// descriptor at a time. A retry discards the accumulator. The callback must
+/// only update the accumulator and must never mutate the journal.
+pub fn fold_retention_oplogs<T: Default>(
+    root: &JournalRoot,
+    day: Date,
+    accept: impl Fn(&mut T, &OplogCatalogEntry, &File),
+) -> Result<T, OplogCatalogError> {
+    // Bound the two directory listings independently of interactive readers.
+    const MAX_DAY_ENTRIES: usize = 262_144;
+    let days = [day_key(day)];
+    retry_census(|| {
+        catalog_pass(
+            root,
+            &days,
+            None,
+            MAX_DAY_ENTRIES,
+            T::default(),
+            |value, entry, retained| {
+                accept(value, &entry, &retained.into_file());
+                Ok(())
+            },
+        )
+    })
+}
+
+/// Readmit just the named canonical leaf through the existing day namespace.
+/// Absence is distinct from an unsafe path or a bad admission header.
+pub fn reopen_retention_oplog(
+    root: JournalRoot,
+    day: Date,
+    leaf: &str,
+) -> Result<Option<(OplogCatalogEntry, File)>, OplogCatalogError> {
+    let day = day_key(day);
+    let leaf = OsStr::new(leaf);
+    let OplogNameClassification::Candidate(Ok(name)) = classify_oplog_name(leaf) else {
+        return Err(OplogCatalogError::new(
+            "oplog_catalog_malformed",
+            Some(&day),
+        ));
+    };
+    let Some(health) = open_existing_day_health_directory(root, &day)? else {
+        return Ok(None);
+    };
+    let found = open_catalog_entry(&health, &day, leaf, name, None)?;
+    health
+        .revalidate_binding()
+        .map_err(|_| OplogCatalogError::identity_for_day(&day))?;
+    let found = found.map(|(entry, retained)| (entry, retained.into_file()));
+    // A relative Windows open can match a case-only rename. A catalog
+    // enumeration would have inspected and classified its actual spelling.
+    #[cfg(windows)]
+    if let Some((_, file)) = &found {
+        use std::os::windows::io::AsRawHandle;
+        if !super::windows_liveness::on_disk_leaf_matches(file.as_raw_handle(), leaf) {
+            return Err(OplogCatalogError::identity_for_day(&day));
         }
     }
-    unreachable!("bounded census attempts return a value or an error")
+    Ok(found)
 }
 
 /// Probe the writer lease through an admission-bound descriptor, never a name
@@ -324,6 +380,7 @@ fn catalog_once(
         root,
         days,
         Some(OPLOG_CATALOG_MAX_CANDIDATES_PER_DAY),
+        OPLOG_CATALOG_MAX_COUNTABLE_ENTRIES_PER_PASS,
         Vec::new(),
         |entries, entry, retained| {
             entries.push((entry, retained));
@@ -348,6 +405,7 @@ fn catalog_pass<T>(
     root: &JournalRoot,
     days: &[String],
     candidate_limit: Option<usize>,
+    entry_limit: usize,
     mut value: T,
     mut accept: impl FnMut(&mut T, OplogCatalogEntry, RetainedDescriptor) -> std::io::Result<()>,
 ) -> Result<T, OplogCatalogError> {
@@ -381,11 +439,11 @@ fn catalog_pass<T>(
         let Some(health) = open_existing_day_health_directory(day_root, day)? else {
             continue;
         };
-        let remaining = OPLOG_CATALOG_MAX_COUNTABLE_ENTRIES_PER_PASS.saturating_sub(countable);
+        let remaining = entry_limit.saturating_sub(countable);
         let listed = list_health(&health, remaining)?
             .ok_or_else(|| OplogCatalogError::new("oplog_catalog_countable_limit", Some(day)))?;
         countable = countable.saturating_add(listed.len());
-        if countable > OPLOG_CATALOG_MAX_COUNTABLE_ENTRIES_PER_PASS {
+        if countable > entry_limit {
             return Err(OplogCatalogError::new(
                 "oplog_catalog_countable_limit",
                 Some(day),
@@ -422,7 +480,9 @@ fn catalog_pass<T>(
             if item.kind != JournalEntryKind::RegularFile {
                 return Err(OplogCatalogError::new("oplog_catalog_unsafe", Some(day)));
             }
-            let (entry, retained) = catalog_entry(&health, day, item, name)?;
+            let (entry, retained) =
+                open_catalog_entry(&health, day, &item.name, name, Some(item.size))?
+                    .ok_or_else(|| OplogCatalogError::new("oplog_catalog_unsafe", Some(day)))?;
             accept(&mut value, entry, retained)
                 .map_err(|_| OplogCatalogError::new("oplog_catalog_read", Some(day)))?;
         }
@@ -470,14 +530,18 @@ fn catalog_pass<T>(
     Ok(value)
 }
 
-fn catalog_entry(
+fn open_catalog_entry(
     health: &OplogDayHealth,
     day: &str,
-    item: &FlatDirectoryEntry,
+    leaf: &OsStr,
     name: OplogName,
-) -> Result<(OplogCatalogEntry, RetainedDescriptor), OplogCatalogError> {
-    let opened = platform::open_named(health, &item.name)
+    listed_size: Option<u64>,
+) -> Result<Option<(OplogCatalogEntry, RetainedDescriptor)>, OplogCatalogError> {
+    let opened = platform::open_named(health, leaf)
         .map_err(|_| OplogCatalogError::new("oplog_catalog_io", Some(day)))?;
+    if matches!(opened, NamedOpen::Absent) {
+        return Ok(None);
+    }
     let NamedOpen::Regular {
         file,
         identity,
@@ -507,7 +571,7 @@ fn catalog_entry(
         }
         bytes.extend_from_slice(&buffer[..read]);
     }
-    let admission = validate_oplog_admission(&item.name, &bytes)
+    let admission = validate_oplog_admission(leaf, &bytes)
         .map_err(|_| OplogCatalogError::new("oplog_catalog_admission", Some(day)))?;
     if admission.leaf() != &name
         || platform::identity_of(
@@ -535,22 +599,21 @@ fn catalog_entry(
     {
         return Err(OplogCatalogError::new("oplog_catalog_unsafe", Some(day)));
     }
-    Ok((
+    let metadata = retained.file.as_ref().and_then(|file| file.metadata().ok());
+    Ok(Some((
         OplogCatalogEntry {
             day: day.to_owned(),
-            leaf: item.name.clone(),
+            leaf: leaf.to_owned(),
             name,
             identity,
-            size: item.size,
+            size: listed_size
+                .or_else(|| metadata.as_ref().map(|m| m.len()))
+                .ok_or_else(|| OplogCatalogError::io_for_day(day))?,
             payload_offset: admission.header_len(),
-            modified: retained
-                .file
-                .as_ref()
-                .and_then(|file| file.metadata().ok())
-                .and_then(|metadata| metadata.modified().ok()),
+            modified: metadata.and_then(|metadata| metadata.modified().ok()),
         },
         retained,
-    ))
+    )))
 }
 
 /// Open the existing chain only. This deliberately has no create branch.
@@ -1036,6 +1099,32 @@ mod tests {
         fs::write(health(&temporary).join("one-too-many"), b"x").unwrap();
         assert_eq!(
             snapshot(&temporary).unwrap_err().kind(),
+            "oplog_catalog_countable_limit"
+        );
+    }
+
+    #[test]
+    fn retention_census_discards_retries_and_respects_its_listing_budget() {
+        let temporary = TempDir::new().unwrap();
+        for _ in 0..3 {
+            create(&temporary);
+        }
+        let root = JournalRoot::open(temporary.path()).unwrap();
+        MAX_LIVE_RETAINED_DESCRIPTORS.with(|value| value.set(0));
+        let total = with_forced_unstable_after_entries(1, || {
+            fold_retention_oplogs(&root, day(), |n: &mut usize, _, _| *n += 1)
+        })
+        .unwrap();
+        assert_eq!(total, 3);
+        assert_eq!(MAX_LIVE_RETAINED_DESCRIPTORS.with(Cell::get), 1);
+
+        let listed = fs::read_dir(health(&temporary)).unwrap().count();
+        let census =
+            |limit| catalog_pass(&root, &[day_key(day())], None, limit, (), |_, _, _| Ok(()));
+        census(listed).unwrap();
+        fs::write(health(&temporary).join("unrelated"), b"").unwrap();
+        assert_eq!(
+            census(listed).unwrap_err().kind(),
             "oplog_catalog_countable_limit"
         );
     }

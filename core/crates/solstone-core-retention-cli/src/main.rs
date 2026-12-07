@@ -41,7 +41,7 @@
 
 use solstone_core_removals::{Action, Page, Removal, Surface, Unit};
 use solstone_core_retention::record::record_removed_segments;
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
@@ -961,7 +961,7 @@ fn oplog_plan_json(
         .into_iter()
         .flat_map(|target| target.removed.iter())
         .map(|path| path.as_str())
-        .collect::<Vec<_>>();
+        .collect::<HashSet<_>>();
     let prunable = plan
         .prunable
         .iter()
@@ -1469,8 +1469,8 @@ fn run_prune_logs(args: &Args) -> ExitCode {
     let plan = plan_logs(&journal, &policy, today);
     let oplogs = plan_oplog_retention(&journal, &policy, today);
     let compactions = plan_compactions(&journal, &policy, today, &plan);
-    let described = log_plan_json(&journal, &plan, &oplogs, &compactions, None, false);
     if !args.has("--execute") {
+        let described = log_plan_json(&journal, &plan, &oplogs, &compactions, None, false);
         return emit(
             serde_json::json!({ "ok": true, "verb": "prune-logs", "executed": false, "plan": described }),
             EXIT_OK,
