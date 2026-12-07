@@ -29626,7 +29626,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6572722e7265676973747279636f727275707
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6572722e726573657276656470617468 = cette tuile utilise un chemin de fichier réservé et n’a pas été ajoutée.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6572722e73657373696f6e6c696d6974 = trop de tuiles sont ouvertes pour le moment. ferme une tuile et réessaie.
+m6a6f75726e616c2e77696e646f772e74696c65732e6572722e73657373696f6e6c696d6974 = too many tiles are open on your journal. close one you're not using, or try again later.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6572722e73657373696f6e6e6f74666f756e64 = cette vue de tuile est terminée. rouvre la tuile pour continuer.
 

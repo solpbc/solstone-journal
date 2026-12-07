@@ -1,12 +1,12 @@
 {
   "description": "Refusal when the maximum concurrent tile session limit is reached.",
-  "context": "Journal window, tiles view. Refusal when the maximum concurrent tile session limit is reached.",
+  "context": "Journal window, tiles view. Refusal when the journal already has its maximum number of tile sessions open (16). Sessions can be open on the owner's other devices, or left over from a tile whose close never reached the journal; those end on their own after a while, so the message offers waiting as well as closing.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "a46d696f29688a39302061687ba651c4bd07671c5d258b9d23be82c18044e2a8",
+  "source_revision": "7600a58271ba7631a7e971e2c22e08496df8351ed66e73f4547e7ae2ba1dacc0",
   "max_length": 120,
   "risk": "routine",
   "auto_merge": true,

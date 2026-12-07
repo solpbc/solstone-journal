@@ -28739,7 +28739,7 @@ journal.window.tiles.err.storeunavailable = your journal couldn't read or save d
 
 journal.window.tiles.err.sessionnotfound = this tile view has ended. reopen the tile to continue.
 
-journal.window.tiles.err.sessionlimit = too many tiles are open right now. close one and try again.
+journal.window.tiles.err.sessionlimit = too many tiles are open on your journal. close one you're not using, or try again later.
 
 journal.window.tiles.err.payloadtoolarge = that message is too large for a tile view.
 

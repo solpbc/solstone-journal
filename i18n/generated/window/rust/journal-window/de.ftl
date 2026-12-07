@@ -27954,7 +27954,7 @@ m6a6f75726e616c2e77696e646f772e74696c65732e6572722e7265676973747279636f727275707
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6572722e726573657276656470617468 = diese Kachel verwendet einen reservierten Dateipfad, daher wurde sie nicht hinzugefügt.
 
-m6a6f75726e616c2e77696e646f772e74696c65732e6572722e73657373696f6e6c696d6974 = gerade sind zu viele Kacheln geöffnet. schließe eine und versuch es noch einmal.
+m6a6f75726e616c2e77696e646f772e74696c65732e6572722e73657373696f6e6c696d6974 = too many tiles are open on your journal. close one you're not using, or try again later.
 
 m6a6f75726e616c2e77696e646f772e74696c65732e6572722e73657373696f6e6e6f74666f756e64 = diese Kachelansicht wurde beendet. öffne die Kachel erneut, um fortzufahren.
 
