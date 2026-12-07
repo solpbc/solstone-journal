@@ -2221,12 +2221,6 @@ pub(crate) async fn perform_byo_cutover(journal: Arc<PathBuf>) -> Response {
     state(Extension(journal)).await
 }
 
-#[cfg(any(
-    all(test, feature = "full-tests"),
-    windows,
-    target_os = "ios",
-    target_os = "android"
-))]
 pub(crate) async fn wait_for_byo_cutover_confirmation(
     journal: &std::path::Path,
     requested_at: jiff::Timestamp,
@@ -2248,15 +2242,43 @@ pub(crate) async fn wait_for_byo_cutover_confirmation(
 }
 
 #[cfg(all(unix, not(any(target_os = "ios", target_os = "android"))))]
-async fn perform_byo_cutover(journal: Arc<PathBuf>) -> Response {
-    let journal_clone = Arc::clone(&journal);
+pub(crate) async fn perform_byo_cutover(journal: Arc<PathBuf>) -> Response {
+    let canonical_journal = solstone_core_journal_io::journal_root::JournalRoot::open(&journal)
+        .map(|root| root.canonical_path().to_path_buf())
+        .unwrap_or_else(|_| (*journal).clone());
+    let cutover_path = canonical_journal
+        .join("mcp-endpoint")
+        .join(crate::unix::BYO_DIRECTORY)
+        .join(crate::unix::BYO_CUTOVER_SOCKET);
+    if crate::unix::socket_path_exceeds_limit(&cutover_path) {
+        let requested_at = jiff::Timestamp::now();
+        let expected = match read_journal_config(&canonical_journal)
+            .ok()
+            .as_ref()
+            .map(solstone_core_journal_config::byo_hostname_config)
+        {
+            Some(solstone_core_journal_config::ByoHostnameConfigStatus::Configured(c)) => {
+                (c.hostname, c.enabled, c.generation)
+            }
+            _ => (None, false, 0),
+        };
+        if wait_for_byo_cutover_confirmation(&canonical_journal, requested_at, &expected).await {
+            return state(Extension(journal)).await;
+        }
+        return refusal(
+            "byo_cutover_unconfirmed",
+            "BYO door did not confirm cutover within 2 seconds",
+            StatusCode::SERVICE_UNAVAILABLE,
+        );
+    }
+
     let cutover_result = tokio::task::spawn_blocking(move || {
-        let cutover_path = journal_clone
-            .join("mcp-endpoint")
-            .join("byo")
-            .join(crate::unix::BYO_CUTOVER_SOCKET);
+        use std::os::fd::AsFd as _;
         match std::os::unix::net::UnixStream::connect(&cutover_path) {
             Ok(stream) => {
+                if !solstone_core_journal_io::unix_peer::unix_peer_is_current_user(stream.as_fd()) {
+                    return Err(false);
+                }
                 let _ = stream.set_read_timeout(Some(std::time::Duration::from_secs(2)));
                 let _ = stream.set_write_timeout(Some(std::time::Duration::from_secs(2)));
                 let sent = nix::unistd::write(&stream, b"apply\n");
@@ -2288,7 +2310,7 @@ async fn perform_byo_cutover(journal: Arc<PathBuf>) -> Response {
                 .ok()
                 .and_then(|root| crate::unix::open_byo_directory(&root).ok())
                 .is_some_and(|byo_dir| {
-                    let ingress_path = journal
+                    let ingress_path = canonical_journal
                         .join("mcp-endpoint")
                         .join("byo")
                         .join(crate::unix::BYO_INGRESS_SOCKET);

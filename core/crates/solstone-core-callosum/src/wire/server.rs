@@ -82,6 +82,8 @@ pub(crate) struct ServerInner {
     local_root: Option<Arc<solstone_core_journal_io::JournalRoot>>,
     #[cfg(unix)]
     local_registration: std::sync::OnceLock<crate::unix_endpoint::LocalRegistration>,
+    #[cfg(unix)]
+    legacy_identity: std::sync::OnceLock<(u64, u64)>,
     #[cfg(any(target_os = "linux", target_os = "android"))]
     bound_endpoint: Mutex<Option<solstone_core_journal_io::socket_endpoint::JournalSocketEndpoint>>,
     pub(crate) broadcasts: mpsc::Sender<CallosumEnvelope>,
@@ -143,6 +145,8 @@ fn new_server_inner(
         local_root,
         #[cfg(unix)]
         local_registration: std::sync::OnceLock::new(),
+        #[cfg(unix)]
+        legacy_identity: std::sync::OnceLock::new(),
         #[cfg(any(target_os = "linux", target_os = "android"))]
         bound_endpoint: Mutex::new(bound_endpoint),
         broadcasts,
@@ -338,9 +342,7 @@ impl CallosumSocketServer {
             fs::create_dir_all(parent).map_err(CallosumSocketServerError::Io)?;
         }
         #[cfg(unix)]
-        if legacy_endpoint && socket_path.exists() {
-            fs::remove_file(&socket_path).map_err(CallosumSocketServerError::Io)?;
-        }
+        let mut legacy_identity: Option<(u64, u64)> = None;
         #[cfg(unix)]
         let listener = {
             #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -351,11 +353,23 @@ impl CallosumSocketServer {
                         .try_clone()
                         .map_err(CallosumSocketServerError::Io)?,
                 )
+            } else if legacy_endpoint {
+                bind_legacy_unix_staged(&socket_path).map(|(listener, identity)| {
+                    legacy_identity = Some(identity);
+                    listener
+                })
             } else {
                 UnixListener::bind(&socket_path)
             }
             #[cfg(not(any(target_os = "linux", target_os = "macos")))]
-            UnixListener::bind(&socket_path)
+            if legacy_endpoint {
+                bind_legacy_unix_staged(&socket_path).map(|(listener, identity)| {
+                    legacy_identity = Some(identity);
+                    listener
+                })
+            } else {
+                UnixListener::bind(&socket_path)
+            }
         }
         .map_err(|error| {
             #[cfg(any(target_os = "linux", target_os = "macos"))]
@@ -385,6 +399,10 @@ impl CallosumSocketServer {
         #[cfg(any(target_os = "linux", target_os = "macos"))]
         if let Some(endpoint) = runtime_endpoint {
             let _ = inner.runtime_endpoint.set(endpoint);
+        }
+        #[cfg(unix)]
+        if let Some(identity) = legacy_identity {
+            let _ = inner.legacy_identity.set(identity);
         }
         track_task(
             &inner,
@@ -446,8 +464,9 @@ impl CallosumSocketServer {
         self.inner.stalled_client_evictions.load(Ordering::Acquire)
     }
 
-    /// Count named-pipe peers rejected before they join the Callosum broadcast set, and on
-    /// Linux the local-inference requests refused because the peer is another account.
+    /// Count local peers rejected before they join the Callosum broadcast set
+    /// (named-pipe handshake failures on Windows and mismatched kernel peer UIDs
+    /// on Unix), as well as refused local-inference requests.
     #[must_use]
     pub fn unauthenticated_connection_drops(&self) -> u64 {
         self.inner
@@ -554,6 +573,16 @@ impl CallosumSocketServer {
         if self.inner.skip_endpoint_cleanup {
             return;
         }
+        #[cfg(unix)]
+        if let Some(expected) = self.inner.legacy_identity.get().copied() {
+            use std::os::unix::fs::MetadataExt as _;
+            if fs::symlink_metadata(&self.inner.socket_path)
+                .is_ok_and(|meta| (meta.dev(), meta.ino()) == expected)
+            {
+                cleanup_endpoint(&self.inner.socket_path);
+            }
+            return;
+        }
         cleanup_endpoint(&self.inner.socket_path);
     }
 
@@ -599,7 +628,25 @@ impl Drop for CallosumSocketServer {
 }
 
 #[cfg(unix)]
+fn admit_unix_peer(
+    inner: &Arc<ServerInner>,
+    stream: ServerStream,
+    peer_pid: Option<u32>,
+    peer_admitted: bool,
+) {
+    if !peer_admitted {
+        record_unauthenticated_peer(inner, peer_pid);
+        drop(stream);
+        return;
+    }
+    let id = inner.next_client_id.fetch_add(1, Ordering::Relaxed);
+    start_client(Arc::clone(inner), id, stream, peer_pid);
+}
+
+#[cfg(unix)]
 async fn run_accept_loop(inner: Arc<ServerInner>, listener: ServerListener) {
+    use std::os::fd::AsFd as _;
+
     let mut shutdown = inner.shutdown.subscribe();
     loop {
         tokio::select! {
@@ -613,14 +660,88 @@ async fn run_accept_loop(inner: Arc<ServerInner>, listener: ServerListener) {
                     if inner.stopped.load(Ordering::Acquire) {
                         return;
                     }
-                    let id = inner.next_client_id.fetch_add(1, Ordering::Relaxed);
                     let peer_pid = unix_peer_pid(&stream);
-                    start_client(Arc::clone(&inner), id, stream, peer_pid);
+                    let admitted = solstone_core_journal_io::unix_peer::unix_peer_is_current_user(
+                        stream.as_fd(),
+                    );
+                    admit_unix_peer(&inner, stream, peer_pid, admitted);
                 }
                 Err(_) => return,
             },
         }
     }
+}
+
+#[cfg(unix)]
+struct LegacyStagingCleanup {
+    staged_socket: PathBuf,
+    staging_dir: PathBuf,
+}
+
+#[cfg(unix)]
+impl Drop for LegacyStagingCleanup {
+    fn drop(&mut self) {
+        let _ = fs::remove_file(&self.staged_socket);
+        let _ = fs::remove_dir(&self.staging_dir);
+    }
+}
+
+#[cfg(unix)]
+fn bind_legacy_unix_staged(socket_path: &Path) -> std::io::Result<(UnixListener, (u64, u64))> {
+    use std::os::unix::ffi::OsStrExt as _;
+    use std::os::unix::fs::{
+        DirBuilderExt as _, FileTypeExt as _, MetadataExt as _, PermissionsExt as _,
+    };
+
+    match fs::symlink_metadata(socket_path) {
+        Ok(meta) if meta.file_type().is_socket() => {}
+        Ok(_) => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::AlreadyExists,
+                "callosum socket path is occupied by a non-socket entry",
+            ));
+        }
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+        Err(error) => return Err(error),
+    }
+
+    let parent = socket_path.parent().ok_or_else(|| {
+        std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            "socket path has no parent",
+        )
+    })?;
+    let mut nonce = [0_u8; 4];
+    getrandom::fill(&mut nonce).map_err(|error| std::io::Error::other(error.to_string()))?;
+    let hex: String = nonce.iter().map(|b| format!("{b:02x}")).collect();
+    // Fixed 13-byte suffix `/.c<8hex>/s` fits whenever `"/callosum.sock"` (14 bytes) fits.
+    let staging_dir = parent.join(format!(".c{hex}"));
+    let staged_socket = staging_dir.join("s");
+    let limit = if cfg!(any(target_os = "macos", target_os = "ios")) {
+        104
+    } else {
+        108
+    };
+    if staged_socket.as_os_str().as_bytes().len() >= limit {
+        return Err(std::io::Error::new(
+            std::io::ErrorKind::InvalidInput,
+            format!("staging socket path must be shorter than {limit} bytes"),
+        ));
+    }
+
+    fs::DirBuilder::new().mode(0o700).create(&staging_dir)?;
+    let _cleanup = LegacyStagingCleanup {
+        staged_socket: staged_socket.clone(),
+        staging_dir: staging_dir.clone(),
+    };
+    fs::set_permissions(&staging_dir, fs::Permissions::from_mode(0o700))?;
+    let std_listener = std::os::unix::net::UnixListener::bind(&staged_socket)?;
+    fs::set_permissions(&staged_socket, fs::Permissions::from_mode(0o600))?;
+    fs::rename(&staged_socket, socket_path)?;
+    let meta = fs::symlink_metadata(socket_path)?;
+    std_listener.set_nonblocking(true)?;
+    let listener = UnixListener::from_std(std_listener)?;
+    Ok((listener, (meta.dev(), meta.ino())))
 }
 
 #[cfg(windows)]
@@ -1073,7 +1194,7 @@ fn windows_peer_is_admitted(
     crate::windows::verify_client_proof(secret, greeting, proof)
 }
 
-#[cfg(windows)]
+#[cfg(any(windows, unix))]
 fn record_unauthenticated_peer(inner: &ServerInner, peer_pid: Option<u32>) {
     let count = inner
         .unauthenticated_connection_drops
@@ -1081,7 +1202,7 @@ fn record_unauthenticated_peer(inner: &ServerInner, peer_pid: Option<u32>) {
         .saturating_add(1);
     if count.is_power_of_two() {
         log::warn!(
-            "callosum wire: rejected unauthenticated named-pipe peer; count={count}, peer_pid={peer_pid:?}"
+            "callosum wire: rejected unauthenticated local peer; count={count}, peer_pid={peer_pid:?}"
         );
     }
 }
@@ -1744,5 +1865,127 @@ mod windows_native_tests {
         drop(observer);
         server.stop().await;
         remove_socket_parent(&socket);
+    }
+}
+
+#[cfg(all(test, unix))]
+mod unix_hardening_tests {
+    use super::*;
+    use tokio::io::AsyncReadExt as _;
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn admit_unix_peer_rejects_unauthenticated_peer_with_eof_and_metric() {
+        let (inner, _rx) = new_server_inner(
+            PathBuf::from("/nonexistent/callosum.sock"),
+            #[cfg(any(target_os = "linux", target_os = "android"))]
+            None,
+            None,
+            None,
+        );
+        let server = CallosumSocketServer { inner };
+        let (mut client, accepted) = UnixStream::pair().expect("socket pair");
+        assert_eq!(server.unauthenticated_connection_drops(), 0);
+        admit_unix_peer(&server.inner, accepted, Some(4242), false);
+        assert_eq!(server.unauthenticated_connection_drops(), 1);
+        assert!(lock(&server.inner.clients).is_empty());
+        let mut buf = [0_u8; 8];
+        assert_eq!(client.read(&mut buf).await.unwrap(), 0);
+        server.stop().await;
+    }
+
+    #[tokio::test(flavor = "current_thread")]
+    async fn bind_legacy_unix_staged_rejects_non_sockets_broken_symlinks_and_overlong_paths() {
+        let dir = tempfile::tempdir().unwrap();
+        let regular = dir.path().join("callosum.sock");
+        fs::write(&regular, b"keep").unwrap();
+        let err = bind_legacy_unix_staged(&regular).unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::AlreadyExists);
+        assert_eq!(fs::read(&regular).unwrap(), b"keep");
+        fs::remove_file(&regular).unwrap();
+
+        let broken = dir.path().join("callosum.sock");
+        std::os::unix::fs::symlink(dir.path().join("missing"), &broken).unwrap();
+        let err = bind_legacy_unix_staged(&broken).unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::AlreadyExists);
+        assert!(
+            fs::symlink_metadata(&broken)
+                .unwrap()
+                .file_type()
+                .is_symlink()
+        );
+        fs::remove_file(&broken).unwrap();
+
+        // Short custom filename whose parent pushes `/.c<8hex>/s` (13 bytes) to >= sun_path limit.
+        let limit = if cfg!(any(target_os = "macos", target_os = "ios")) {
+            104
+        } else {
+            108
+        };
+        let parent_len = limit - 13;
+        let fake_parent = PathBuf::from(format!("/{}", "x".repeat(parent_len - 1)));
+        let short_name = fake_parent.join("s.sock");
+        assert!(short_name.as_os_str().len() < limit);
+        let err = bind_legacy_unix_staged(&short_name).unwrap_err();
+        assert_eq!(err.kind(), std::io::ErrorKind::InvalidInput);
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+#[cfg(target_os = "linux")]
+mod unix_umask_full_tests {
+    use super::*;
+    use std::os::unix::fs::MetadataExt as _;
+
+    #[test]
+    fn legacy_bind_sets_0600_under_umask_000_cleans_staging_and_guards_successor_drop() {
+        if let Some(target) = std::env::var_os("SOLSTONE_TEST_CALLOSUM_UMASK_DIR") {
+            nix::sys::stat::umask(nix::sys::stat::Mode::empty());
+            let dir = PathBuf::from(target);
+            let sock = dir.join("callosum.sock");
+            let rt = tokio::runtime::Builder::new_current_thread()
+                .enable_all()
+                .build()
+                .unwrap();
+            rt.block_on(async {
+                let first = CallosumSocketServer::bind(&sock).await.expect("first bind");
+                let first_meta = fs::symlink_metadata(&sock).unwrap();
+                assert_eq!(first_meta.mode() & 0o777, 0o600);
+                let leftovers = fs::read_dir(&dir)
+                    .unwrap()
+                    .filter_map(Result::ok)
+                    .filter(|e| e.file_name().to_string_lossy().starts_with(".c"))
+                    .count();
+                assert_eq!(leftovers, 0);
+
+                let second = CallosumSocketServer::bind(&sock)
+                    .await
+                    .expect("replace bind");
+                let second_meta = fs::symlink_metadata(&sock).unwrap();
+                assert_eq!(second_meta.mode() & 0o777, 0o600);
+                assert_ne!(
+                    (first_meta.dev(), first_meta.ino()),
+                    (second_meta.dev(), second_meta.ino())
+                );
+                first.stop().await;
+                let still = fs::symlink_metadata(&sock).expect("successor preserved");
+                assert_eq!(
+                    (still.dev(), still.ino()),
+                    (second_meta.dev(), second_meta.ino())
+                );
+                second.stop().await;
+                assert!(!sock.exists());
+            });
+            return;
+        }
+        let dir = tempfile::tempdir().unwrap();
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("--exact")
+            .arg("wire::server::unix_umask_full_tests::legacy_bind_sets_0600_under_umask_000_cleans_staging_and_guards_successor_drop")
+            .arg("--nocapture")
+            .env_remove("SOLSTONE_JOURNAL_SOCKET")
+            .env("SOLSTONE_TEST_CALLOSUM_UMASK_DIR", dir.path())
+            .status()
+            .expect("spawn umask 000 child");
+        assert!(status.success(), "child failed: {status}");
     }
 }

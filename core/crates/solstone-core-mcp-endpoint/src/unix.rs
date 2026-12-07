@@ -526,6 +526,16 @@ fn check_socket_path_len(
 }
 
 #[cfg(not(any(target_os = "ios", target_os = "android")))]
+pub(crate) fn socket_path_exceeds_limit(socket_path: &Path) -> bool {
+    use std::os::unix::ffi::OsStrExt;
+    check_socket_path_len(
+        socket_path.as_os_str().as_bytes().len(),
+        UNIX_SUN_PATH_LIMIT,
+    )
+    .is_err()
+}
+
+#[cfg(not(any(target_os = "ios", target_os = "android")))]
 pub(crate) fn bind_byo_socket(
     byo_dir: &ByoDirectory,
     socket_name: &str,
@@ -637,6 +647,13 @@ pub(crate) fn reclaim_stale_byo_socket_if_inactive(
     socket_name: &str,
     socket_path: &Path,
 ) -> Result<(), Option<ByoSocketBlocker>> {
+    use std::os::unix::ffi::OsStrExt;
+    check_socket_path_len(
+        socket_path.as_os_str().as_bytes().len(),
+        UNIX_SUN_PATH_LIMIT,
+    )
+    .map_err(|(_, blocker)| blocker)?;
+
     let dir_stat = fstat(&byo_dir.file).map_err(|_| None)?;
     if !is_exact_directory(&dir_stat, byo_dir.owner, DIRECTORY_MODE) {
         return Err(None);

@@ -71,6 +71,8 @@ pub mod socket_endpoint;
 pub mod staged;
 pub mod strict_segment;
 pub mod trash_asks;
+#[cfg(unix)]
+pub mod unix_peer;
 pub mod whole_journal_restore;
 #[cfg(windows)]
 mod windows_disk_space;

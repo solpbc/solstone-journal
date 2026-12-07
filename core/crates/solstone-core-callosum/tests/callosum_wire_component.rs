@@ -1223,7 +1223,7 @@ async fn ac15_connection_receives_unknown_messages_with_extensions() {
 #[tokio::test(flavor = "current_thread")]
 async fn ac16_stop_unlinks_socket_and_stale_paths_rebind() {
     let socket = TempSocket::new("ac16");
-    fs::write(&socket.path, b"stale").unwrap();
+    drop(std::os::unix::net::UnixListener::bind(&socket.path).unwrap());
     let server = CallosumSocketServer::bind(&socket.path).await.unwrap();
     assert!(socket.path.exists());
     server.stop().await;

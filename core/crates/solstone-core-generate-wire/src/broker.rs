@@ -105,11 +105,45 @@ mod channel {
             })
         }
 
+        pub(super) const MAX_REJECTS_PER_POLL: usize = 64;
+
         pub(super) fn accept(&self) -> io::Result<Option<Pending>> {
-            match self.listener.accept() {
-                Ok((stream, _)) => Ok(Some(Pending(stream))),
-                Err(error) if error.kind() == io::ErrorKind::WouldBlock => Ok(None),
-                Err(error) => Err(error),
+            use std::os::fd::AsFd as _;
+            self.accept_with(|stream| {
+                solstone_core_journal_io::unix_peer::unix_peer_is_current_user(stream.as_fd())
+            })
+        }
+
+        pub(super) fn accept_with<F>(&self, mut peer_allowed: F) -> io::Result<Option<Pending>>
+        where
+            F: FnMut(&std::os::unix::net::UnixStream) -> bool,
+        {
+            static REJECTED_TOTAL: std::sync::atomic::AtomicU64 =
+                std::sync::atomic::AtomicU64::new(0);
+            let mut rejected = 0usize;
+            loop {
+                match self.listener.accept() {
+                    Ok((stream, _)) => {
+                        if peer_allowed(&stream) {
+                            return Ok(Some(Pending(stream)));
+                        }
+                        drop(stream);
+                        let total = REJECTED_TOTAL
+                            .fetch_add(1, std::sync::atomic::Ordering::AcqRel)
+                            .saturating_add(1);
+                        if total.is_power_of_two() {
+                            log::warn!(
+                                "generate broker: rejected Unix socket peer with mismatched UID; count={total}"
+                            );
+                        }
+                        rejected += 1;
+                        if rejected >= Self::MAX_REJECTS_PER_POLL {
+                            return Ok(None);
+                        }
+                    }
+                    Err(error) if error.kind() == io::ErrorKind::WouldBlock => return Ok(None),
+                    Err(error) => return Err(error),
+                }
             }
         }
     }
@@ -140,9 +174,14 @@ mod channel {
         reader.set_read_timeout(None)
     }
 
-    /// A caller's two directions; `None` when no supervisor serves this journal.
+    /// A caller's two directions; `None` when no supervisor serves this journal
+    /// or the listening peer does not run as this account.
     pub(super) fn connect(path: &Path) -> Option<(Reader, Writer)> {
+        use std::os::fd::AsFd as _;
         let stream = std::os::unix::net::UnixStream::connect(path).ok()?;
+        if !solstone_core_journal_io::unix_peer::unix_peer_is_current_user(stream.as_fd()) {
+            return None;
+        }
         Some((stream.try_clone().ok()?, stream))
     }
 
@@ -707,5 +746,56 @@ mod tests {
             })
             .count();
         assert_eq!(leftovers, 0);
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod full_tests {
+    use super::*;
+
+    #[cfg(unix)]
+    #[test]
+    fn accept_with_skips_rejected_peer_and_bounds_flood_per_poll() {
+        use std::io::Read as _;
+        use std::os::unix::net::UnixStream;
+
+        let journal = tempfile::tempdir().unwrap();
+        let path = broker_socket_path(journal.path());
+        let listener = channel::Listener::bind(&path).unwrap();
+
+        // First queued connection is rejected (reads EOF); second is returned in the same poll.
+        let mut rejected_client = UnixStream::connect(&path).unwrap();
+        rejected_client
+            .set_read_timeout(Some(std::time::Duration::from_secs(2)))
+            .unwrap();
+        let _accepted_client = UnixStream::connect(&path).unwrap();
+        let mut seen = 0usize;
+        let pending = listener
+            .accept_with(|_| {
+                seen += 1;
+                seen > 1
+            })
+            .unwrap();
+        assert!(pending.is_some());
+        assert_eq!(seen, 2);
+        let mut buf = [0_u8; 4];
+        assert_eq!(rejected_client.read(&mut buf).unwrap(), 0);
+        drop(pending);
+
+        // Consecutive rejections cap at MAX_REJECTS_PER_POLL and return Ok(None) so Drop cannot hang.
+        let mut flood_clients = Vec::with_capacity(channel::Listener::MAX_REJECTS_PER_POLL + 2);
+        for _ in 0..(channel::Listener::MAX_REJECTS_PER_POLL + 2) {
+            flood_clients.push(UnixStream::connect(&path).unwrap());
+        }
+        let mut flood_seen = 0usize;
+        let outcome = listener
+            .accept_with(|_| {
+                flood_seen += 1;
+                false
+            })
+            .unwrap();
+        assert!(outcome.is_none());
+        assert_eq!(flood_seen, channel::Listener::MAX_REJECTS_PER_POLL);
+        drop(flood_clients);
     }
 }

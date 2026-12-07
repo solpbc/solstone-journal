@@ -135,15 +135,46 @@ impl JournalSocketEndpoint {
         )));
     }
 
-    /// Capture the actual created socket before the server starts any tasks.
+    /// Capture the actual created socket and enforce owner-only `0o600` mode
+    /// before the server starts any tasks. Unlinks our own socket inode on error.
     pub fn bound(&mut self) -> io::Result<()> {
+        self.bound_with_chmod(chmod_socket_owner_only)
+    }
+
+    fn bound_with_chmod(
+        &mut self,
+        chmod_fn: impl FnOnce(&Parent, (u64, u64)) -> io::Result<()>,
+    ) -> io::Result<()> {
         let status =
             observe(&self.parent)?.ok_or_else(|| io::Error::other("socket disappeared"))?;
         if kind(&status) != SFlag::S_IFSOCK {
             return Err(io::Error::other("socket target changed"));
         }
-        self.created = Some(identity(&status));
-        self.revalidate()
+        let id = identity(&status);
+        let verified = (|| -> io::Result<()> {
+            chmod_fn(&self.parent, id)?;
+            let after =
+                observe(&self.parent)?.ok_or_else(|| io::Error::other("socket disappeared"))?;
+            if identity(&after) != id
+                || kind(&after) != SFlag::S_IFSOCK
+                || (after.st_mode & 0o777) != 0o600
+            {
+                return Err(io::Error::other("socket mode or identity changed"));
+            }
+            self.revalidate()
+        })();
+        if let Err(error) = verified {
+            if observe(&self.parent)
+                .ok()
+                .flatten()
+                .is_some_and(|current| identity(&current) == id)
+            {
+                let _ = unlinkat(&self.parent, NAME, UnlinkatFlags::NoRemoveDir);
+            }
+            return Err(error);
+        }
+        self.created = Some(id);
+        Ok(())
     }
 
     pub fn target(&self) -> &Path {
@@ -278,5 +309,70 @@ mod tests {
         );
         assert_eq!(fs::read(&old_target).unwrap(), b"old target");
         assert!(!target.exists());
+    }
+
+    #[test]
+    fn bound_failure_unlinks_owned_socket_without_leaving_orphan() {
+        let journal = tempfile::tempdir().unwrap();
+        let root = Arc::new(JournalRoot::open(journal.path()).unwrap());
+        let mut endpoint = JournalSocketEndpoint::prepare(root, None).unwrap();
+        let _listener = UnixListener::bind(endpoint.prepare_bind().unwrap()).unwrap();
+        let err = endpoint
+            .bound_with_chmod(|_, _| Err(io::Error::from(io::ErrorKind::PermissionDenied)))
+            .unwrap_err();
+        assert_eq!(err.kind(), io::ErrorKind::PermissionDenied);
+        assert!(fs::symlink_metadata(endpoint.target()).is_err());
+    }
+}
+
+fn chmod_socket_owner_only(parent: &Parent, expected: (u64, u64)) -> io::Result<()> {
+    use nix::sys::stat::{FchmodatFlags, Mode, fchmodat};
+
+    let mode = Mode::from_bits_truncate(0o600);
+    match fchmodat(parent, NAME, mode, FchmodatFlags::NoFollowSymlink) {
+        Ok(()) => Ok(()),
+        Err(Errno::EOPNOTSUPP | Errno::ENOSYS) => {
+            let current = observe(parent)?.ok_or_else(|| io::Error::other("socket disappeared"))?;
+            if identity(&current) != expected || kind(&current) != SFlag::S_IFSOCK {
+                return Err(io::Error::other("socket target changed"));
+            }
+            fchmodat(parent, NAME, mode, FchmodatFlags::FollowSymlink).map_err(io::Error::from)
+        }
+        Err(error) => Err(io::Error::from(error)),
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod full_tests {
+    use super::*;
+    use std::fs;
+    use std::os::unix::fs::MetadataExt as _;
+    use std::os::unix::net::UnixListener;
+
+    #[test]
+    #[allow(unsafe_code)]
+    fn bound_enforces_owner_only_mode_under_permissive_umask() {
+        if let Some(dir) = std::env::var_os("SOLSTONE_TEST_SOCKET_EP_UMASK_DIR") {
+            // SAFETY: single-purpose test subprocess setting its own umask.
+            unsafe { libc::umask(0o000) };
+            let journal = PathBuf::from(dir);
+            let root = Arc::new(JournalRoot::open(&journal).unwrap());
+            let mut endpoint = JournalSocketEndpoint::prepare(root, None).unwrap();
+            let _listener = UnixListener::bind(endpoint.prepare_bind().unwrap()).unwrap();
+            endpoint.bound().unwrap();
+            let mode = fs::symlink_metadata(endpoint.target()).unwrap().mode() & 0o777;
+            assert_eq!(mode, 0o600);
+            endpoint.cleanup();
+            return;
+        }
+        let journal = tempfile::tempdir().unwrap();
+        let status = std::process::Command::new(std::env::current_exe().unwrap())
+            .arg("--exact")
+            .arg("socket_endpoint::full_tests::bound_enforces_owner_only_mode_under_permissive_umask")
+            .arg("--nocapture")
+            .env("SOLSTONE_TEST_SOCKET_EP_UMASK_DIR", journal.path())
+            .status()
+            .expect("spawn umask 000 child");
+        assert!(status.success(), "child failed: {status}");
     }
 }

@@ -703,7 +703,10 @@ impl ByoServiceRuntime {
                 }
             };
 
-            // Ingress accept task
+            // Ingress accept task.
+            // Note: byo/ingress.sock deliberately omits a same-UID peer_cred check
+            // so privileged (root) local raw-TLS forwarders can connect across accounts
+            // under the owner-only 0700 byo/ directory and 0600 socket mode.
             let ingress_root = Arc::new(journal_root.to_path_buf());
             let ingress_oauth = Arc::clone(&self.oauth);
             let ingress_sessions = Arc::clone(&self.sessions);
@@ -998,6 +1001,27 @@ fn reply_cutover_ok(stream: &std::os::unix::net::UnixStream) {
 type CutoverAccept = std::io::Result<(tokio::net::UnixStream, tokio::net::unix::SocketAddr)>;
 
 #[cfg(all(unix, not(any(target_os = "ios", target_os = "android"))))]
+async fn apply_cutover_with<F>(
+    accepted: CutoverAccept,
+    state: &Arc<DoorStateWriter>,
+    byo_dir: &unix::ByoDirectory,
+    runtime: &mut Option<ByoServiceRuntime>,
+    ingress_address: &str,
+    peer_allowed: F,
+) where
+    F: FnOnce(&tokio::net::UnixStream) -> bool,
+{
+    if let Ok((stream, _)) = accepted
+        && peer_allowed(&stream)
+        && let Ok(std_stream) = stream.into_std()
+        && handle_cutover_stream(&std_stream)
+    {
+        tick_byo_admission(state, byo_dir, runtime, ingress_address).await;
+        reply_cutover_ok(&std_stream);
+    }
+}
+
+#[cfg(all(unix, not(any(target_os = "ios", target_os = "android"))))]
 async fn apply_cutover(
     accepted: CutoverAccept,
     state: &Arc<DoorStateWriter>,
@@ -1005,13 +1029,16 @@ async fn apply_cutover(
     runtime: &mut Option<ByoServiceRuntime>,
     ingress_address: &str,
 ) {
-    if let Ok((stream, _)) = accepted
-        && let Ok(std_stream) = stream.into_std()
-        && handle_cutover_stream(&std_stream)
-    {
-        tick_byo_admission(state, byo_dir, runtime, ingress_address).await;
-        reply_cutover_ok(&std_stream);
-    }
+    let owner = nix::unistd::Uid::effective().as_raw();
+    apply_cutover_with(
+        accepted,
+        state,
+        byo_dir,
+        runtime,
+        ingress_address,
+        |stream| stream.peer_cred().is_ok_and(|cred| cred.uid() == owner),
+    )
+    .await;
 }
 
 /// TCP ingress hosts apply changes on the existing configuration tick.
@@ -1052,19 +1079,27 @@ pub(crate) async fn run_byo_door_at_root(
     let ingress_address = ingress_address(&journal_root);
 
     #[cfg(all(unix, not(any(target_os = "ios", target_os = "android"))))]
-    let (cutover_listener, cutover_inode) = {
+    let cutover_binding: Option<(tokio::net::UnixListener, u64)> = {
         let cutover_path = journal_root
             .join("mcp-endpoint")
             .join(unix::BYO_DIRECTORY)
             .join(unix::BYO_CUTOVER_SOCKET);
-        let (std_cutover, cutover_inode) =
-            unix::bind_byo_socket(&byo_dir, unix::BYO_CUTOVER_SOCKET, &cutover_path)
-                .map_err(|_| ())?;
-        let _ = std_cutover.set_nonblocking(true);
-        (
-            tokio::net::UnixListener::from_std(std_cutover).map_err(|_| ())?,
-            cutover_inode,
-        )
+        match unix::bind_byo_socket(&byo_dir, unix::BYO_CUTOVER_SOCKET, &cutover_path) {
+            Ok((std_cutover, cutover_inode)) => {
+                let _ = std_cutover.set_nonblocking(true);
+                Some((
+                    tokio::net::UnixListener::from_std(std_cutover).map_err(|_| ())?,
+                    cutover_inode,
+                ))
+            }
+            Err((_, Some(ByoSocketBlocker::PathTooLong))) => {
+                log::warn!(
+                    "BYO cutover socket path exceeds OS sun_path limit; falling back to 500ms tick"
+                );
+                None
+            }
+            Err(_) => return Err(()),
+        }
     };
 
     let mut runtime: Option<ByoServiceRuntime> = None;
@@ -1072,7 +1107,12 @@ pub(crate) async fn run_byo_door_at_root(
 
     loop {
         #[cfg(all(unix, not(any(target_os = "ios", target_os = "android"))))]
-        let cutover = cutover_listener.accept();
+        let cutover = async {
+            match cutover_binding.as_ref() {
+                Some((listener, _)) => listener.accept().await,
+                None => std::future::pending().await,
+            }
+        };
         #[cfg(any(windows, target_os = "ios", target_os = "android"))]
         let cutover = std::future::pending::<CutoverAccept>();
 
@@ -1112,7 +1152,9 @@ pub(crate) async fn run_byo_door_at_root(
         rt.stop(&byo_dir).await;
     }
     #[cfg(all(unix, not(any(target_os = "ios", target_os = "android"))))]
-    unix::unlink_byo_socket_if_inode_matches(&byo_dir, unix::BYO_CUTOVER_SOCKET, cutover_inode);
+    if let Some((_, cutover_inode)) = cutover_binding {
+        unix::unlink_byo_socket_if_inode_matches(&byo_dir, unix::BYO_CUTOVER_SOCKET, cutover_inode);
+    }
     state.publish_byo(&disabled_state(None, false, 0));
     Ok(())
 }
@@ -1530,6 +1572,203 @@ mod full_tests {
             Err((_, Some(ByoSocketBlocker::RegularFile)))
         ));
         assert_eq!(fs::read(&real_entry).unwrap(), b"keep");
+    }
+
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    #[tokio::test]
+    async fn test_reclaim_stale_byo_socket_checks_sun_path_len_and_preserves_socket() {
+        let _serial = BYO_TEST_SERIAL.lock().await;
+        let (dir, root) = test_journal();
+        let byo_dir = unix::open_byo_directory(&root).expect("byo dir opens");
+        let real_socket = dir.path().join("mcp-endpoint/byo/ingress.sock");
+        let (listener, _inode) =
+            unix::bind_byo_socket(&byo_dir, unix::BYO_INGRESS_SOCKET, &real_socket).unwrap();
+        drop(listener);
+        assert!(fs::symlink_metadata(&real_socket).is_ok());
+
+        let limit: usize = if cfg!(target_os = "macos") { 104 } else { 108 };
+        let exact_limit = PathBuf::from(format!("/{}", "a".repeat(limit - 1)));
+        assert_eq!(exact_limit.as_os_str().len(), limit);
+        assert_eq!(
+            unix::reclaim_stale_byo_socket_if_inactive(
+                &byo_dir,
+                unix::BYO_INGRESS_SOCKET,
+                &exact_limit,
+            ),
+            Err(Some(ByoSocketBlocker::PathTooLong))
+        );
+        assert!(
+            fs::symlink_metadata(&real_socket).is_ok(),
+            "stale socket must not be unlinked when path exceeds sun_path limit"
+        );
+
+        // Negative twin: path strictly below limit unlinks the inactive socket cleanly.
+        let max_valid = PathBuf::from(format!("/{}", "a".repeat(limit - 2)));
+        assert_eq!(max_valid.as_os_str().len(), limit - 1);
+        assert_eq!(
+            unix::reclaim_stale_byo_socket_if_inactive(
+                &byo_dir,
+                unix::BYO_INGRESS_SOCKET,
+                &max_valid,
+            ),
+            Ok(())
+        );
+        assert!(fs::symlink_metadata(&real_socket).is_err());
+    }
+
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    #[tokio::test]
+    async fn test_apply_cutover_with_rejects_mismatched_peer_uid() {
+        use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+
+        let _serial = BYO_TEST_SERIAL.lock().await;
+        let (dir, root) = test_journal();
+        let byo_dir = unix::open_byo_directory(&root).expect("byo dir opens");
+        let state = Arc::new(DoorStateWriter::new(Arc::new(root)));
+        let initial = disabled_state(None, false, 7);
+        state.publish_byo(&initial);
+        let initial_ts = read_byo_door_state(dir.path()).unwrap().observed_at;
+
+        let (mut client, server) = tokio::net::UnixStream::pair().unwrap();
+        let dummy_addr = server.peer_addr().unwrap();
+        client.write_all(b"apply\n").await.unwrap();
+        let mut runtime: Option<ByoServiceRuntime> = None;
+        apply_cutover_with(
+            Ok((server, dummy_addr)),
+            &state,
+            &byo_dir,
+            &mut runtime,
+            "",
+            |_| false,
+        )
+        .await;
+        let mut reply = [0_u8; 16];
+        let read_result = client.read(&mut reply).await;
+        assert!(
+            matches!(read_result, Ok(0))
+                || matches!(
+                    read_result,
+                    Err(ref e) if e.kind() == std::io::ErrorKind::ConnectionReset
+                ),
+            "expected EOF or ConnectionReset for rejected peer, got {read_result:?}"
+        );
+        assert_eq!(
+            read_byo_door_state(dir.path()).unwrap().observed_at,
+            initial_ts
+        );
+    }
+
+    #[cfg(not(any(target_os = "ios", target_os = "android")))]
+    #[tokio::test]
+    async fn test_run_byo_door_deep_path_falls_back_to_tick_and_surfaces_path_too_long() {
+        let _serial = BYO_TEST_SERIAL.lock().await;
+        let _guard = TestOverridesGuard;
+        let base = tempfile::Builder::new()
+            .prefix("solstone-deep-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let limit: usize = if cfg!(target_os = "macos") { 104 } else { 108 };
+        let suffix_len = "/mcp-endpoint/byo/cutover.sock".len();
+        let base_len = fs::canonicalize(base.path()).unwrap().as_os_str().len();
+        let pad_len = limit.saturating_sub(base_len + suffix_len) + 4;
+        let deep_path = base.path().join("d".repeat(pad_len));
+        fs::create_dir_all(&deep_path).unwrap();
+        let root = Arc::new(JournalRoot::open(&deep_path).unwrap());
+        let cutover_len = root
+            .canonical_path()
+            .join("mcp-endpoint/byo/cutover.sock")
+            .as_os_str()
+            .len();
+        assert!(
+            cutover_len >= limit,
+            "cutover_len={cutover_len} limit={limit}"
+        );
+
+        // Configure enabled BYO with valid account key and fresh admitted DNS so tick hits ingress::bind.
+        let byo_dir = unix::open_byo_directory(&root).unwrap();
+        let acc_dir = unix::open_byo_account_directory(&byo_dir, "deep.example.com").unwrap();
+        let kp = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256).unwrap();
+        unix::persist_byo_account_key(&acc_dir, &kp.serialize_der()).unwrap();
+        unix::persist_byo_account_uri(
+            &acc_dir,
+            "https://acme-v02.api.letsencrypt.org/acme/acct/deep",
+        )
+        .unwrap();
+        *crate::byo_dns::TEST_VERDICT_OVERRIDE.write().unwrap() = Some((
+            DnsVerdict {
+                code: DnsVerdictCode::Admitted,
+                observed_at: Timestamp::now(),
+            },
+            vec!["203.0.113.10".to_string()],
+        ));
+        let cfg = serde_json::json!({
+            "mcp_endpoint": {
+                "byo_hostname": {
+                    "hostname": "deep.example.com",
+                    "enabled": true,
+                    "generation": 1
+                }
+            }
+        });
+        fs::create_dir_all(deep_path.join("config")).unwrap();
+        fs::write(deep_path.join("config/journal.json"), cfg.to_string()).unwrap();
+
+        let state = Arc::new(DoorStateWriter::new(root));
+        let (stop, stopped) = watch::channel(false);
+        let door = tokio::spawn(run_byo_door_at_root(state, stopped));
+
+        // While running (before shutdown wipes state), tick publishes PathTooLong without aborting door.
+        let observed = tokio::time::timeout(Duration::from_secs(5), async {
+            loop {
+                if let Some(st) = read_byo_door_state(&deep_path)
+                    && st.socket_blocker == Some(ByoSocketBlocker::PathTooLong)
+                {
+                    return st;
+                }
+                tokio::time::sleep(Duration::from_millis(50)).await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| {
+            panic!(
+                "BYO door stayed alive and published PathTooLong; last state={:?}, finished={}",
+                read_byo_door_state(&deep_path),
+                door.is_finished()
+            )
+        });
+        assert_eq!(observed.next_action.as_deref(), Some("socket_blocked"));
+        assert!(!door.is_finished(), "door must not exit Err on PathTooLong");
+
+        // perform_byo_cutover through a short symlink whose canonical path exceeds limit confirms via tick (200).
+        let short_base = tempfile::Builder::new()
+            .prefix("sl-")
+            .tempdir_in(crate::test_scratch())
+            .unwrap();
+        let short_link = short_base.path().join("j");
+        std::os::unix::fs::symlink(&deep_path, &short_link).unwrap();
+        assert!(
+            short_link
+                .join("mcp-endpoint/byo/cutover.sock")
+                .as_os_str()
+                .len()
+                < limit
+        );
+        let resp = crate::owner_web::perform_byo_cutover(Arc::new(short_link.clone())).await;
+        assert_eq!(resp.status(), axum::http::StatusCode::OK);
+        assert_eq!(
+            read_byo_door_state(&deep_path).unwrap().socket_blocker,
+            Some(ByoSocketBlocker::PathTooLong)
+        );
+
+        stop.send_replace(true);
+        assert_eq!(door.await.unwrap(), Ok(()));
+
+        // When door is stopped on a deep path, perform_byo_cutover fails closed with 503.
+        let stopped_resp = crate::owner_web::perform_byo_cutover(Arc::new(short_link)).await;
+        assert_eq!(
+            stopped_resp.status(),
+            axum::http::StatusCode::SERVICE_UNAVAILABLE
+        );
     }
 
     #[tokio::test]
