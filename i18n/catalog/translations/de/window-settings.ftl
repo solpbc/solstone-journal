@@ -4877,7 +4877,7 @@ journal.window.sources.devices.scope.by.kind = { $kind ->
         [tablet] ändere in der solstone-App auf deinem Tablet, was geteilt wird.
         [computer] ändere in der solstone-App auf deinem Computer, was geteilt wird.
         [watch] ändere in der solstone-App auf deiner Uhr, was geteilt wird.
-       *[other] ändere in der solstone-App auf diesem Gerät, was geteilt wird.
+       *[other] ändere in der solstone-App auf dem Gerät, was geteilt wird.
     }
 
 journal.window.sources.devices.scope.generic = ändere in der solstone-App auf dem Gerät, was geteilt wird.

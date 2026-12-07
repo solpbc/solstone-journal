@@ -4280,7 +4280,7 @@ journal.window.tiles.err.invalidcar = dies ist keine gültige .tile-Datei.
 
 journal.window.tiles.err.invaliddrisl = die Metadaten dieser Kachel konnten nicht gelesen werden.
 
-journal.window.tiles.err.invalidpath = diese Kachel enthält einen ungültigen Dateipfad, daher wurde sie nicht hinzugefügt.
+journal.window.tiles.err.invalidpath = diese Kachel führt einen ungültigen Dateipfad auf, daher wurde sie nicht hinzugefügt.
 
 journal.window.tiles.err.invalidrootmime = die Startseite dieser Kachel ist kein HTML, daher wurde sie nicht hinzugefügt.
 
