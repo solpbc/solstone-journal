@@ -1579,19 +1579,12 @@ fn inspect_day_with_capabilities(
             report.band(p.band).count_owed_segment("archive_frontier");
             continue;
         }
-        // A segment that just failed rests, unless the owner is asking for it.
-        // A time further off than the longest rest was left by a clock that has
-        // since moved back, and must not stall the segment for days.
-        if intent.is_none()
-            && failures
-                .value
-                .segment_retry_at
-                .get(&(Some(segment.stream.clone()), segment.key.clone()))
-                .is_some_and(|at| {
-                    let left = at - now.as_millisecond();
-                    left > 0 && left <= solstone_core_system_health::LONGEST_REST_MS
-                })
-        {
+        if failures.value.segment_resting(
+            Some(segment.stream.clone()),
+            segment.key.clone(),
+            now.as_millisecond(),
+            intent.and_then(|intent| intent.asked_at_ms),
+        ) {
             report.band(p.band).count_owed_segment("retry");
             continue;
         }
@@ -2083,7 +2076,7 @@ fn held_thinking(
         // Failures on input older than what the segment holds now say
         // nothing about it.
         if let Some(failure) =
-            failing.filter(|failure| newest.is_none_or(|newest| failure.latest_ts > newest))
+            failing.filter(|failure| newest.is_none_or(|newest| failure.qualifying_since > newest))
             && !is_held
         {
             work_retry::observe_held_checked(
@@ -5636,8 +5629,8 @@ mod tests {
                 .unwrap()
                 .is_none()
         );
-        // 60 s set aside of 1,260 s: within a twentieth, so the day closes.
-        thought_without_receipt(root.path(), day, &["140000_600"]);
+        // Exactly one twentieth is allowed: 60 s held out of 1,200 s.
+        thought_without_receipt(root.path(), day, &["140000_540"]);
         reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
         assert!(queue.contains_reference("supervisor-work-19990101-daily"));
         assert_eq!(
@@ -5775,6 +5768,30 @@ mod tests {
         assert!(queue.contains_reference(&format!("supervisor-retry-talent-19990101-{id}")));
     }
 
+    /// Four failures before replacement and one after are not a pattern on
+    /// the replacement, even when their total span exceeds two hours.
+    #[test]
+    fn old_sense_failures_cannot_set_aside_replaced_input() {
+        let root = fixture("local");
+        let start = jiff::Timestamp::now().as_millisecond() - 3 * 3_600_000 - 60_000;
+        let directory = failing_talent_from(
+            root.path(),
+            "sense",
+            5,
+            "provider_request_rejected",
+            false,
+            start,
+        );
+        std::fs::remove_dir_all(directory.join("talents")).unwrap();
+        let queue = queue(root.path());
+        reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
+        assert!(
+            work_retry::read(root.path(), &held_unit("sense").id().unwrap())
+                .unwrap()
+                .is_none()
+        );
+    }
+
     /// An outage or a lost connection says nothing about the recording: its
     /// work keeps its turn.
     #[test]
@@ -5782,11 +5799,12 @@ mod tests {
         for reason in [
             "local_endpoint_unreachable",
             "network_unreachable",
+            "model_not_found",
+            "talent_aborted",
             "wait failed: Dispatch(Closed)",
         ] {
             let root = fixture("local");
-            let rested = jiff::Timestamp::now().as_millisecond() - 40 * 3_600_000;
-            failing_talent_from(root.path(), "screen", 30, reason, true, rested);
+            failing_talent(root.path(), "screen", 30, reason, true);
             let queue = queue(root.path());
             reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
             assert!(queue.contains_reference("supervisor-work-19990101-notes-120000_60"));
@@ -5824,7 +5842,7 @@ mod tests {
         let repair = "supervisor-work-19990101-notes-120000_60";
         for reason in ["network_unreachable", "provider_response_invalid"] {
             let root = fixture("local");
-            let just_now = jiff::Timestamp::now().as_millisecond();
+            let just_now = jiff::Timestamp::now().as_millisecond() - 1_000;
             failing_talent_from(root.path(), "screen", 1, reason, true, just_now);
             let queue = queue(root.path());
             reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
@@ -5846,6 +5864,23 @@ mod tests {
             reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
             assert!(queue.contains_reference(repair), "{reason}");
         }
+        // A failed from-scratch run becomes ordinary with its original ask time.
+        let root = fixture("local");
+        let intent = work_intent::register(root.path(), "19990101", true).unwrap();
+        let lease = work_intent::claim_from_scratch(root.path(), "19990101", &intent.id).unwrap();
+        work_intent::finish_from_scratch(root.path(), "19990101", &intent.id, false).unwrap();
+        drop(lease);
+        failing_talent_from(
+            root.path(),
+            "screen",
+            1,
+            "provider_request_rejected",
+            true,
+            intent.asked_at_ms.unwrap(),
+        );
+        let queue_after_ask = queue(root.path());
+        reconcile(root.path(), &queue_after_ask, &AtomicBool::new(false)).unwrap();
+        assert!(!queue_after_ask.contains_reference(repair));
         // A failure stamped far ahead was left by a clock that has moved back.
         let root = fixture("local");
         let ahead = jiff::Timestamp::now().as_millisecond() + 24 * 3_600_000;

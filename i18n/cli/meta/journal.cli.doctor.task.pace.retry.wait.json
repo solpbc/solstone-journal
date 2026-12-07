@@ -1,0 +1,16 @@
+{
+  "description": "Explains why background thinking is waiting to try again.",
+  "context": "Shown during the timed wait after repeated failures.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e28b9ec67056c24df011be16811212b5581b9c1deb790b536b2f21409f48614a",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

@@ -13968,3 +13968,5 @@ journal.cli.host.windows.service.task.profile.unconfirmed = could not confirm sa
 journal.cli.setup.retarget.rollback.failed = setup failed and could not restore the previous saved journal binding: { $error }
 
 journal.cli.setup.retarget.config.unreadable = couldn't read saved journal settings: { $error }
+
+journal.cli.doctor.task.pace.retry.wait = thinking failed several times. your journal is waiting a few minutes before it tries again.

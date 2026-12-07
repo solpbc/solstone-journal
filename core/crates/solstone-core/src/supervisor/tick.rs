@@ -2206,6 +2206,7 @@ mod tests {
 
     fn empty_queue_snapshot() -> TaskQueueStatusSnapshot {
         TaskQueueStatusSnapshot {
+            thinking_retry_at_ms: None,
             tasks: Vec::new(),
             recent_tasks: Vec::new(),
             queues: BTreeMap::new(),

@@ -39,6 +39,7 @@ fn status_input(services: Vec<ServiceCandidate>) -> SupervisorStatusWireInput {
         services,
         crashed: vec![],
         queue: TaskQueueStatusSnapshot {
+            thinking_retry_at_ms: None,
             tasks: vec![],
             recent_tasks: vec![],
             queues: Default::default(),

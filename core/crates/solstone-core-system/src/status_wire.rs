@@ -328,7 +328,7 @@ pub fn project_supervisor_status(mut input: SupervisorStatusWireInput) -> Map<St
             })
         })
         .collect();
-    Map::from_iter([
+    let mut status = Map::from_iter([
         ("services".into(), Value::Array(services)),
         ("crashed".into(), Value::Array(crashed)),
         ("tasks".into(), Value::Array(tasks)),
@@ -355,7 +355,11 @@ pub fn project_supervisor_status(mut input: SupervisorStatusWireInput) -> Map<St
             "sense_pending_received".into(),
             row(input.sense_pending_received),
         ),
-    ])
+    ]);
+    if let Some(at) = input.queue.thinking_retry_at_ms {
+        status.insert("thinking_retry_at_ms".into(), row(at));
+    }
+    status
 }
 
 #[cfg(test)]
@@ -376,6 +380,7 @@ mod tests {
             services,
             crashed: vec![],
             queue: TaskQueueStatusSnapshot {
+                thinking_retry_at_ms: None,
                 tasks: vec![],
                 recent_tasks: vec![],
                 queues: BTreeMap::new(),
@@ -515,6 +520,7 @@ mod tests {
                 Some(ReasonCode::known("cleanup-attempt-failed")),
             )],
             queue: TaskQueueStatusSnapshot {
+                thinking_retry_at_ms: None,
                 tasks: vec![task("daily", "task-ref", 8, 9, true, false)],
                 recent_tasks: vec![recent("daily", "recent-ref", "ok", None)],
                 queues: BTreeMap::from([("z".into(), 1), ("a".into(), 2)]),

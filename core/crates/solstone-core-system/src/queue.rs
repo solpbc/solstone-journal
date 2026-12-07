@@ -292,6 +292,7 @@ pub struct TaskStatus {
 /// One coherent queue-status read captured under one queue-state lock.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct TaskQueueStatusSnapshot {
+    pub thinking_retry_at_ms: Option<u64>,
     pub tasks: Vec<TaskStatus>,
     pub recent_tasks: Vec<TaskHistoryRecord>,
     pub queues: BTreeMap<String, usize>,
@@ -3427,7 +3428,12 @@ impl TaskQueue {
             })
             .collect();
         let queue_hold = state.queue_hold.clone();
+        let thinking_retry_at_ms = thinking_retry_deadline(&state)
+            .filter(|at| *at > SystemTime::now() && !thinking_taken(&state))
+            .and_then(|at| at.duration_since(SystemTime::UNIX_EPOCH).ok())
+            .and_then(|d| u64::try_from(d.as_millis()).ok());
         TaskQueueStatusSnapshot {
+            thinking_retry_at_ms,
             tasks,
             recent_tasks,
             queues,
@@ -3605,16 +3611,18 @@ fn thinking_failing_since(state: &QueueState) -> Option<SystemTime> {
     .then_some(latest.ended_at)
 }
 
+fn thinking_retry_deadline(state: &QueueState) -> Option<SystemTime> {
+    thinking_failing_since(state)?.checked_add(THINKING_RETRY_AFTER)
+}
+
 /// Whether discovered work may start: always, or while thinking keeps failing,
 /// one task once the last failure has rested and no thinking is under way. A
 /// failure never discards the ranking, and the first success releases it.
 fn discovered_open(state: &QueueState, now: SystemTime) -> bool {
-    let Some(failed_at) = thinking_failing_since(state) else {
+    let Some(retry_at) = thinking_retry_deadline(state) else {
         return true;
     };
-    now.duration_since(failed_at)
-        .is_ok_and(|rested| rested >= THINKING_RETRY_AFTER)
-        && !thinking_taken(state)
+    now >= retry_at && !thinking_taken(state)
 }
 
 fn read_work_policy(inner: &QueueInner) -> WorkPolicy {
@@ -6438,6 +6446,16 @@ mod tests {
         ended(&queue, repair, "error", start);
         assert_eq!(queue.thinking_failing_since(), Some(start));
         assert!(!open(start));
+        let first = queue
+            .collect_status_snapshot(Instant::now())
+            .thinking_retry_at_ms;
+        assert!(first.is_some());
+        assert_eq!(
+            queue
+                .collect_status_snapshot(Instant::now())
+                .thinking_retry_at_ms,
+            first
+        );
         let rest = THINKING_RETRY_AFTER;
         assert!(open(start + rest));
         // A task already under way is the trial, whatever else is due.
@@ -6451,6 +6469,12 @@ mod tests {
         assert_eq!(queue.thinking_failing_since(), Some(start));
         ended(&queue, repair, "ok", start + rest);
         assert_eq!(queue.thinking_failing_since(), None);
+        assert_eq!(
+            queue
+                .collect_status_snapshot(Instant::now())
+                .thinking_retry_at_ms,
+            None
+        );
         assert!(open(start + rest));
     }
 
@@ -8280,6 +8304,7 @@ mod tests {
         assert_eq!(
             pending.collect_status_snapshot(Instant::now()),
             TaskQueueStatusSnapshot {
+                thinking_retry_at_ms: None,
                 tasks: Vec::new(),
                 recent_tasks: Vec::new(),
                 queues: BTreeMap::new(),
@@ -8359,6 +8384,7 @@ mod tests {
         assert!(popped.queues.is_empty());
 
         let legacy_torn = TaskQueueStatusSnapshot {
+            thinking_retry_at_ms: None,
             tasks: active.tasks.clone(),
             recent_tasks: popped.recent_tasks.clone(),
             queues: popped.queues.clone(),

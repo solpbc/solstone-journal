@@ -238,7 +238,8 @@ pub fn read_capped_segment_talents<S: HealthLogSource>(
 pub struct RepeatedFailure {
     /// The reason its latest counted failure gave.
     pub reason_code: String,
-    pub latest_ts: i64,
+    /// The latest starting failure that still proves the count and time span.
+    pub qualifying_since: i64,
 }
 
 /// What one read of a day's logs says about segment talents that keep failing.
@@ -252,10 +253,36 @@ pub struct SegmentTalentFailures {
     pub repeated: BTreeMap<TerminalUnit, RepeatedFailure>,
     /// When each segment whose latest attempt at a step it waits on failed may
     /// be tried again, by stream and segment key.
-    pub segment_retry_at: BTreeMap<(Option<String>, String), i64>,
+    segment_rests: BTreeMap<(Option<String>, String), Vec<SegmentRest>>,
     /// When the day's daily work may be tried again, if every daily talent
     /// still failing failed for a reason that says nothing about its request.
     pub daily_retry_at: Option<i64>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct SegmentRest {
+    failed_at: i64,
+    retry_at: i64,
+}
+
+impl SegmentTalentFailures {
+    /// A day request waives only waits earned before the owner asked.
+    pub fn segment_resting(
+        &self,
+        stream: Option<String>,
+        segment: String,
+        now: i64,
+        asked_at: Option<i64>,
+    ) -> bool {
+        self.segment_rests
+            .get(&(stream, segment))
+            .is_some_and(|rests| {
+                rests.iter().any(|rest| {
+                    asked_at.is_none_or(|ask| rest.failed_at >= ask)
+                        && (1..=LONGEST_REST_MS).contains(&rest.retry_at.saturating_sub(now))
+                })
+            })
+    }
 }
 
 /// A failed attempt rests this long, doubling with each failure in a row...
@@ -340,11 +367,14 @@ fn fold_segment_talent_failures(day: &str, records: &[RunLogRecord]) -> SegmentT
             SEGMENT_NONGATING_TALENTS.contains(&unit.name.as_str()),
         ) {
             let retry_at = ts.saturating_add(rest_after_failures(count));
-            let at = failures
-                .segment_retry_at
+            failures
+                .segment_rests
                 .entry((unit.stream.clone(), segment))
-                .or_default();
-            *at = retry_at.max(*at);
+                .or_default()
+                .push(SegmentRest {
+                    failed_at: ts,
+                    retry_at,
+                });
         }
         let repeated =
             trailing_failures_repeated(&terminals, |code| !code.is_some_and(about_the_request));
@@ -374,29 +404,25 @@ fn trailing_failures_repeated(
     terminals: &[ObservedTerminal],
     excluded: impl Fn(Option<&str>) -> bool,
 ) -> Option<RepeatedFailure> {
-    let mut count = 0;
-    let mut latest = None;
-    let mut oldest_counted_ts = None;
-    for terminal in terminals.iter().rev() {
-        if terminal.event != TerminalEvent::Fail {
-            break;
-        }
-        if excluded(terminal.reason_code.as_deref()) {
-            continue;
-        }
-        count += 1;
-        latest.get_or_insert(terminal);
-        oldest_counted_ts = Some(terminal.ts);
-    }
-    let latest = latest?;
-    (count >= CAP && oldest_counted_ts.is_some_and(|oldest| latest.ts - oldest >= MIN_SPAN_MS))
-        .then(|| RepeatedFailure {
-            reason_code: latest
-                .reason_code
-                .clone()
-                .unwrap_or_else(|| "talent_failed".to_owned()),
-            latest_ts: latest.ts,
-        })
+    let mut counted = terminals
+        .iter()
+        .rev()
+        .take_while(|terminal| terminal.event == TerminalEvent::Fail)
+        .filter(|terminal| !excluded(terminal.reason_code.as_deref()))
+        .peekable();
+    let latest = *counted.peek()?;
+    // Start at the CAPth failure and look back only until the span also fits.
+    // All failures needed for this evidence occurred at or after that time.
+    let qualifying = counted
+        .skip(CAP - 1)
+        .find(|terminal| latest.ts.saturating_sub(terminal.ts) >= MIN_SPAN_MS)?;
+    Some(RepeatedFailure {
+        reason_code: latest
+            .reason_code
+            .clone()
+            .unwrap_or_else(|| "talent_failed".to_owned()),
+        qualifying_since: qualifying.ts,
+    })
 }
 
 pub fn read_completed_units<S: HealthLogSource>(
@@ -630,12 +656,39 @@ mod tests {
         let fail = |ts| terminal("talent.fail", "segment", "sense", ts, "network_unreachable");
         let failed_twice = fail(0) + &fail(minute);
         assert_eq!(
-            failures_of(&failed_twice).segment_retry_at[&key],
+            failures_of(&failed_twice).segment_rests[&key][0].retry_at,
             minute + 10 * minute
         );
         let recovered =
             failed_twice + &terminal("talent.complete", "segment", "sense", 2 * minute, "");
-        assert!(!failures_of(&recovered).segment_retry_at.contains_key(&key));
+        assert!(!failures_of(&recovered).segment_rests.contains_key(&key));
+    }
+
+    #[test]
+    fn each_outstanding_step_uses_its_own_ask_and_deadline() {
+        let minute = 60_000;
+        let fail = |name, at| terminal("talent.fail", "segment", name, at, "network_unreachable");
+        let logs = fail("screen", 0) + &fail("screen", minute) + &fail("sense", 2 * minute);
+        let failures = failures_of(&logs);
+        let rests =
+            |now, ask| failures.segment_resting(Some("audio".into()), "120000_60".into(), now, ask);
+        assert!(rests(6 * minute, Some(2 * minute)));
+        assert!(!rests(7 * minute, Some(2 * minute)));
+        assert!(rests(7 * minute, None));
+        assert!(!rests(6 * minute, Some(2 * minute + 1)));
+        assert!(!failures.segment_resting(
+            Some("other".into()),
+            "120000_60".into(),
+            6 * minute,
+            None
+        ));
+        let rollback = failures_of(&(logs + &fail("documents", i64::MAX)));
+        assert!(rollback.segment_resting(
+            Some("audio".into()),
+            "120000_60".into(),
+            6 * minute,
+            Some(2 * minute)
+        ));
     }
 
     #[test]

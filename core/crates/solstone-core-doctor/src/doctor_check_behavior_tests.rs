@@ -1769,6 +1769,22 @@ fn brain_fresh_clock_preserves_future_and_expiry_warnings() {
 }
 
 #[test]
+fn task_pace_reports_a_current_wait_alongside_other_findings() {
+    let at = jiff::Timestamp::now().as_millisecond() + 300_000;
+    let wait = task_pace_from_status(Some(serde_json::json!({"thinking_retry_at_ms":at})));
+    assert_eq!(wait.status, Status::Warn);
+    assert!(wait.detail.contains("waiting a few minutes"));
+    let both = task_pace_from_status(Some(serde_json::json!({
+        "thinking_retry_at_ms":at, "tasks":[{"name":"index", "slow":true}]
+    })));
+    assert!(both.detail.contains("index") && both.detail.contains(&wait.detail));
+    assert_eq!(
+        task_pace_from_status(Some(serde_json::json!({"thinking_retry_at_ms":1}))).status,
+        Status::Ok
+    );
+}
+
+#[test]
 fn task_pace_classifies_good_and_slow_injected_status() {
     let ok = task_pace_with(serde_json::json!([{ "name":"index", "slow":false }]));
     assert_eq!(ok.status, Status::Ok);

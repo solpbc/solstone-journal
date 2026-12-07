@@ -25718,6 +25718,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.doctor.task.pace.retry.wait",
+      "resource": "m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e72657472792e77616974",
+      "namespace": "journal.cli.doctor.task.pace.retry",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.doctor.task.pace.status.unavailable",
       "resource": "m6a6f75726e616c2e636c692e646f63746f722e7461736b2e706163652e7374617475732e756e617661696c61626c65",
       "namespace": "journal.cli.doctor.task.pace.status",

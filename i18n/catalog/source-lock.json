@@ -268834,6 +268834,13 @@
       ]
     },
     {
+      "id": "journal.window.health.work.retry.wait",
+      "source": "e28b9ec67056c24df011be16811212b5581b9c1deb790b536b2f21409f48614a",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.home.accessible.name.days.of.the.week",
       "source": "0952521f2ca382b3285216764ce78696caa6b7794d19aab5d13544bedcb9f70d",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",

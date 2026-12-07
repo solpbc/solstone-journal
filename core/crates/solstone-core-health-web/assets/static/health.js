@@ -101,6 +101,7 @@
     integrityBusy: false,
     heldWorkSnapshot: null,
     heldWorkCurrent: false,
+    thinkingRetryAt: null,
     supervisorSeen: false,
     supervisorStatusAt: null,
     cortexStatusAt: null,
@@ -3286,7 +3287,10 @@
     // G3-301: the vitals bar read 'TALENTS 1 running' three cards above
     // 'everything is idle'. The card's claim covers talents, so the talent
     // count is part of the test that lets it speak.
-    const allHidden = state.supervisorSeen && state.cortexSeen && state.tasks.length === 0 &&
+    const retryingLater = state.supervisorSeen && state.thinkingRetryAt > Date.now();
+    const wait = document.getElementById('thinkingRetryWait');
+    if (wait) wait.hidden = !retryingLater;
+    const allHidden = !retryingLater && state.supervisorSeen && state.cortexSeen && state.tasks.length === 0 &&
       state.agentCount === 0 &&
       elements.cortexSection.classList.contains('hidden') &&
       elements.importerSection.classList.contains('hidden') &&
@@ -5168,6 +5172,7 @@
       state.queuedWorkAuthoritySeen = true;
       state.supervisorSeen = true;
       state.supervisorStatusAt = Date.now();
+      state.thinkingRetryAt = msg.thinking_retry_at_ms ?? null;
       state.heldWorkSnapshot = {
         queues: msg.queues || {}, held: msg.held || [], queueHold: msg.queue_hold || null,
         observedAt: state.supervisorStatusAt,
@@ -5209,6 +5214,7 @@
       state.schedules = msg.schedules || [];
 
       updateVitals();
+      updateAllQuiet();
     }
   }
 
@@ -5576,6 +5582,7 @@
 
   function invalidateRealtime() {
     state.heldWorkCurrent = false;
+    state.thinkingRetryAt = null;
     state.connected = false;
     state.supervisorSeen = false;
     state.cortexSeen = false;

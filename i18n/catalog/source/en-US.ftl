@@ -29003,3 +29003,5 @@ journal.window.agents.tiles.waiting.count = { $quantity ->
 
 journal.window.agents.tiles.open.link = open tiles
 journal.window.chrome.portal.english.notice = the terms and contract steps in the services portal are in English. if you have questions, ask at support.solstone.app.
+
+journal.window.health.work.retry.wait = thinking failed several times. your journal is waiting a few minutes before it tries again.

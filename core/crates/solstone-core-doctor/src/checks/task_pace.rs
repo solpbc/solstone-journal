@@ -59,7 +59,19 @@ pub(crate) fn from_status(check: Check, status: Option<&serde_json::Value>) -> R
             )
         })
         .collect::<Vec<_>>();
-    if slow.is_empty() {
+    let retry_wait = status
+        .get("thinking_retry_at_ms")
+        .and_then(serde_json::Value::as_i64)
+        .is_some_and(|at| at > jiff::Timestamp::now().as_millisecond());
+    let wait_text = || copy::text("journal.cli.doctor.task.pace.retry.wait");
+    if slow.is_empty() && retry_wait {
+        Ok(make_result(
+            check,
+            Status::Warn,
+            wait_text(),
+            None::<String>,
+        ))
+    } else if slow.is_empty() {
         Ok(make_result(
             check,
             Status::Ok,
@@ -67,13 +79,18 @@ pub(crate) fn from_status(check: Check, status: Option<&serde_json::Value>) -> R
             None::<String>,
         ))
     } else {
+        let mut detail = copy::display(
+            "journal.cli.doctor.tasks.long",
+            [("tasks", &(slow.join(", ")))],
+        );
+        if retry_wait {
+            detail.push(' ');
+            detail.push_str(&wait_text());
+        }
         Ok(make_result(
             check,
             Status::Warn,
-            copy::display(
-                "journal.cli.doctor.tasks.long",
-                [("tasks", &(slow.join(", ")))],
-            ),
+            detail,
             Some(copy::text("journal.cli.doctor.task.pace.about.cap")),
         ))
     }
