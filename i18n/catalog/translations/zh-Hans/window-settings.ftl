@@ -3980,8 +3980,6 @@ journal.window.sources.devices.lede = 每台设备只显示它所分享的来源
 
 journal.window.sources.devices.scope.generic = 在那台设备上的 solstone 应用中更改分享内容。
 
-journal.window.sources.devices.scope.kind = 在你的 { $kind } 上的 solstone 应用中更改分享内容。
-
 journal.window.sources.discovery.device.active = 已在 { $devices } 上使用
 
 journal.window.sources.discovery.drop.action = 拖放文件

@@ -4876,8 +4876,6 @@ journal.window.sources.devices.lede = ప్రతి పరికరం తా�
 
 journal.window.sources.devices.scope.generic = ఆ పరికరంలోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
 
-journal.window.sources.devices.scope.kind = మీ { $kind } పరికరంలోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
-
 journal.window.sources.discovery.device.active = { $devices } లో వాడుకలో ఉంది
 
 journal.window.sources.discovery.drop.action = ఫైల్ డ్రాప్ చేయండి

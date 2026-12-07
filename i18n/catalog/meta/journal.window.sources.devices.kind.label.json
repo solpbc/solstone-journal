@@ -1,0 +1,36 @@
+{
+  "description": "Short device-kind label shown next to a paired device name and interpolated for Apple photo-library setup prompts.",
+  "context": "Journal window, sources view, paired device card header chip and ready-to-set-up photos row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "kind",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "6171ad7a3d36c7cb4956288c84d64f67fe877a360198d61241cbaa8c01eac83c",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "kind",
+    "type": "string",
+    "enum_values": [
+      "mac",
+      "iphone",
+      "ipad",
+      "phone",
+      "tablet",
+      "computer",
+      "watch",
+      "other"
+    ],
+    "enum_default": "other"
+  }
+}

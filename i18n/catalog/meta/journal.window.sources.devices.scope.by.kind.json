@@ -1,0 +1,36 @@
+{
+  "description": "Footer note on a paired device card explaining where its sharing toggles live, keyed by device kind for grammatical agreement.",
+  "context": "Journal window, sources view, paired device card footer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "kind",
+      "type": "string"
+    }
+  ],
+  "format_intent": "enum",
+  "source_revision": "4c0805087d9a6c36708f80a049b93a86dab41a6e7f1558960050f414e974a87d",
+  "max_length": 1000,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "kind",
+    "type": "string",
+    "enum_values": [
+      "mac",
+      "iphone",
+      "ipad",
+      "phone",
+      "tablet",
+      "computer",
+      "watch",
+      "other"
+    ],
+    "enum_default": "other"
+  }
+}

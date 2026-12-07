@@ -1,5 +1,5 @@
 {
-  "description": "Dashboard PIN screen. delete.",
+  "description": "PIN keypad button between 9 and 0 that removes (backspaces) the last entered digit, not permanent deletion.",
   "context": "Dashboard PIN screen in the journal window.",
   "bundles": [
     "journal-window"

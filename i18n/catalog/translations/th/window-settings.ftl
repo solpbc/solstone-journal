@@ -3980,8 +3980,6 @@ journal.window.sources.devices.lede = แต่ละอุปกรณ์แส
 
 journal.window.sources.devices.scope.generic = เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนอุปกรณ์นั้น
 
-journal.window.sources.devices.scope.kind = เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บน { $kind } ของคุณ
-
 journal.window.sources.discovery.device.active = ใช้อยู่บน { $devices }
 
 journal.window.sources.discovery.drop.action = วางไฟล์

@@ -71,7 +71,7 @@
           "risk": { "type": "string", "description": "Risk classification." },
           "auto_merge": { "type": "boolean", "description": "Whether auto-merge is permitted." },
           "format_intent": { "type": "string", "description": "Format intent (text, cardinal, enum)." },
-          "max_length": { "type": "integer", "description": "Maximum character length." },
+          "max_length": { "type": "integer", "description": "Advisory character-length hint for layout review; not enforced by the compiler." },
           "description": { "type": "string", "description": "Human-readable description." },
           "context": { "type": "string", "description": "Context string." },
           "surfaces": { "type": "array", "items": { "type": "string" }, "description": "Logical UI surfaces, sorted." },

@@ -1,6 +1,6 @@
 {
-  "description": "Status view, set-aside work. Status line while items are being saved to try again, one at a time. done is the item being saved, total is how many.",
-  "context": "Journal window. Status view, set-aside work. Status line while items are being saved to try again, one at a time. done is the item being saved, total is how many.",
+  "description": "Status view, set-aside work. Status line while each item is checked and, if eligible, saved to try again, one at a time. done is the item currently being checked, total is how many.",
+  "context": "Journal window. Status view, set-aside work. Status line while each item is checked and, if eligible, saved to try again, one at a time. done is the item currently being checked, total is how many.",
   "bundles": [
     "journal-window"
   ],

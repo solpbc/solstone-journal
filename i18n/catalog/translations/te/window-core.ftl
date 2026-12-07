@@ -1135,31 +1135,6 @@ journal.window.chrome.still.working = ఇంకా పని చేస్తో�
 
 journal.window.chrome.unknown.error = ఏదో తప్పు జరిగింది. పేజీని మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
 
-journal.window.chrome.view.document.title = { $view ->
-    [agents] ఏజెంట్‌లు - journal
-    [activities] కార్యకలాపాలు - journal
-    [backup] బ్యాకప్ - journal
-    [body] శరీరం - journal
-    [curation] సూచనలు - journal
-    [entities] ఎంటిటీలు - journal
-    [health] స్థితి - journal
-    [home] హోమ్ - journal
-    [import] ఇంపోర్ట్ - journal
-    [map] మ్యాప్ - journal
-    [more] మరిన్ని - journal
-    [network] నెట్‌వర్క్ - journal
-    [search] శోధన - journal
-    [settings] సెట్టింగ్‌లు - journal
-    [sources] మూలాలు - journal
-    [speakers] మాట్లాడిన వారు - journal
-    [stats] గణాంకాలు - journal
-    [support] సపోర్ట్ - journal
-    [thinking] ఆలోచన - journal
-    [transcripts] ట్రాన్స్క్రిప్ట్‌లు - journal
-    [year] సంవత్సరం - journal
-    *[other] { $fallback_label } - journal
-}
-
 journal.window.chrome.view.status.document.title =
     { $view ->
         [agents] ఏజెంట్లు - journal
@@ -3074,56 +3049,6 @@ journal.window.more.items.count =
     }
 
 journal.window.more.page.heading.more = మరిన్ని
-
-journal.window.more.pin.action.pin = { $view ->
-    [agents] ఏజెంట్‌లను సైడ్ రైల్‌కు పిన్ చేయండి
-    [activities] కార్యకలాపాలను సైడ్ రైల్‌కు పిన్ చేయండి
-    [backup] బ్యాకప్‌ను సైడ్ రైల్‌కు పిన్ చేయండి
-    [body] శరీరాన్ని సైడ్ రైల్‌కు పిన్ చేయండి
-    [curation] సూచనలను సైడ్ రైల్‌కు పిన్ చేయండి
-    [entities] ఎంటిటీలను సైడ్ రైల్‌కు పిన్ చేయండి
-    [health] స్థితిని సైడ్ రైల్‌కు పిన్ చేయండి
-    [home] హోమ్‌ను సైడ్ రైల్‌కు పిన్ చేయండి
-    [import] ఇంపోర్ట్‌ను సైడ్ రైల్‌కు పిన్ చేయండి
-    [map] మ్యాప్‌ను సైడ్ రైల్‌కు పిన్ చేయండి
-    [more] మరిన్ని వీక్షణను సైడ్ రైల్‌కు పిన్ చేయండి
-    [network] నెట్‌వర్క్‌ను సైడ్ రైల్‌కు పిన్ చేయండి
-    [search] శోధనను సైడ్ రైల్‌కు పిన్ చేయండి
-    [settings] సెట్టింగ్‌లను సైడ్ రైల్‌కు పిన్ చేయండి
-    [sources] మూలాలను సైడ్ రైల్‌కు పిన్ చేయండి
-    [speakers] మాట్లాడిన వారిని సైడ్ రైల్‌కు పిన్ చేయండి
-    [stats] గణాంకాలను సైడ్ రైల్‌కు పిన్ చేయండి
-    [support] సపోర్ట్‌ను సైడ్ రైల్‌కు పిన్ చేయండి
-    [thinking] ఆలోచనను సైడ్ రైల్‌కు పిన్ చేయండి
-    [transcripts] ట్రాన్స్క్రిప్ట్‌లను సైడ్ రైల్‌కు పిన్ చేయండి
-    [year] సంవత్సరాన్ని సైడ్ రైల్‌కు పిన్ చేయండి
-    *[other] సైడ్ రైల్‌కు పిన్ చేయండి: { $view_name }
-}
-
-journal.window.more.pin.action.unpin = { $view ->
-    [agents] ఏజెంట్‌లను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [activities] కార్యకలాపాలను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [backup] బ్యాకప్‌ను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [body] శరీరాన్ని సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [curation] సూచనలను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [entities] ఎంటిటీలను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [health] స్థితిని సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [home] హోమ్‌ను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [import] ఇంపోర్ట్‌ను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [map] మ్యాప్‌ను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [more] మరిన్ని వీక్షణను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [network] నెట్‌వర్క్‌ను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [search] శోధనను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [settings] సెట్టింగ్‌లను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [sources] మూలాలను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [speakers] మాట్లాడిన వారిని సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [stats] గణాంకాలను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [support] సపోర్ట్‌ను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [thinking] ఆలోచనను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [transcripts] ట్రాన్స్క్రిప్ట్‌లను సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    [year] సంవత్సరాన్ని సైడ్ రైల్ నుండి పిన్ తీసివేయండి
-    *[other] సైడ్ రైల్ నుండి పిన్ తీసివేయండి: { $view_name }
-}
 
 journal.window.more.pin.status.action.pin =
     { $view ->

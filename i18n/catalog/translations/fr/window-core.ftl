@@ -1190,31 +1190,6 @@ journal.window.chrome.still.working = toujours en cours…
 
 journal.window.chrome.unknown.error = une erreur est survenue. recharge pour réessayer.
 
-journal.window.chrome.view.document.title = { $view ->
-        [agents] agents - journal
-        [activities] activités - journal
-        [backup] sauvegarde - journal
-        [body] corps - journal
-        [curation] suggestions - journal
-        [entities] entités - journal
-        [health] état du système - journal
-        [home] accueil - journal
-        [import] importation - journal
-        [map] carte - journal
-        [more] plus - journal
-        [network] réseau - journal
-        [search] recherche - journal
-        [settings] paramètres - journal
-        [sources] sources - journal
-        [speakers] intervenants - journal
-        [stats] statistiques - journal
-        [support] assistance - journal
-        [thinking] réflexion - journal
-        [transcripts] transcriptions - journal
-        [year] année - journal
-       *[other] { $fallback_label } - journal
-    }
-
 journal.window.chrome.view.status.document.title = { $view ->
         [agents] agents - journal
         [activities] activités - journal
@@ -3065,56 +3040,6 @@ journal.window.more.items.count = { $quantity ->
     }
 
 journal.window.more.page.heading.more = plus
-
-journal.window.more.pin.action.pin = { $view ->
-        [agents] épingler les agents dans la barre latérale
-        [activities] épingler les activités dans la barre latérale
-        [backup] épingler la sauvegarde dans la barre latérale
-        [body] épingler le corps dans la barre latérale
-        [curation] épingler les suggestions dans la barre latérale
-        [entities] épingler les entités dans la barre latérale
-        [health] épingler l’état du système dans la barre latérale
-        [home] épingler l’accueil dans la barre latérale
-        [import] épingler l’importation dans la barre latérale
-        [map] épingler la carte dans la barre latérale
-        [more] épingler plus dans la barre latérale
-        [network] épingler le réseau dans la barre latérale
-        [search] épingler la recherche dans la barre latérale
-        [settings] épingler les paramètres dans la barre latérale
-        [sources] épingler les sources dans la barre latérale
-        [speakers] épingler les intervenants dans la barre latérale
-        [stats] épingler les statistiques dans la barre latérale
-        [support] épingler l’assistance dans la barre latérale
-        [thinking] épingler la réflexion dans la barre latérale
-        [transcripts] épingler les transcriptions dans la barre latérale
-        [year] épingler l’année dans la barre latérale
-       *[other] épingler { $view_name } dans la barre latérale
-    }
-
-journal.window.more.pin.action.unpin = { $view ->
-        [agents] désépingler les agents de la barre latérale
-        [activities] désépingler les activités de la barre latérale
-        [backup] désépingler la sauvegarde de la barre latérale
-        [body] désépingler le corps de la barre latérale
-        [curation] désépingler les suggestions de la barre latérale
-        [entities] désépingler les entités de la barre latérale
-        [health] désépingler l’état du système de la barre latérale
-        [home] désépingler l’accueil de la barre latérale
-        [import] désépingler l’importation de la barre latérale
-        [map] désépingler la carte de la barre latérale
-        [more] désépingler plus de la barre latérale
-        [network] désépingler le réseau de la barre latérale
-        [search] désépingler la recherche de la barre latérale
-        [settings] désépingler les paramètres de la barre latérale
-        [sources] désépingler les sources de la barre latérale
-        [speakers] désépingler les intervenants de la barre latérale
-        [stats] désépingler les statistiques de la barre latérale
-        [support] désépingler l’assistance de la barre latérale
-        [thinking] désépingler la réflexion de la barre latérale
-        [transcripts] désépingler les transcriptions de la barre latérale
-        [year] désépingler l’année de la barre latérale
-       *[other] désépingler { $view_name } de la barre latérale
-    }
 
 journal.window.more.pin.status.action.pin = { $view ->
         [agents] épingler les agents dans la barre latérale

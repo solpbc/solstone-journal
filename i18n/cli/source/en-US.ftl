@@ -13703,17 +13703,17 @@ journal.cli.importer.keep.separate = add as a separate note
 journal.cli.importer.keep.untitled = untitled note
 journal.cli.importer.keep.revision.of = add as an edit to { $value }
 journal.cli.importer.keep.match = how should the journal add { $value }?
-journal.cli.importer.keep.missing = couldn’t bring in these files: { $value }
+journal.cli.importer.keep.missing = couldn't bring in these files: { $value }
 journal.cli.importer.keep.partial = continue with the available notes and attachments
 journal.cli.importer.keep.already = notes already in your journal: { $value }
 journal.cli.importer.keep.labels = labels in this export: { $value }
 journal.cli.importer.keep.other = other folders left out of this import: { $value }
 journal.cli.importer.keep.calendar = to bring in calendars, choose the calendar import.
 journal.cli.importer.keep.stale = your import has changed. review it again before you start.
-journal.cli.importer.keep.pending = a previous import is still finishing. try again when it’s done.
+journal.cli.importer.keep.pending = a previous import is still finishing. try again when it's done.
 journal.cli.importer.keep.added = notes and entries added: { $value }
 journal.cli.importer.keep.retained = attachment originals kept: { $value }
-journal.cli.importer.keep.media.failed = couldn’t read { $value }. your upload is still available.
+journal.cli.importer.keep.media.failed = couldn't read { $value }. your upload is still available.
 journal.cli.importer.keep.additional = other details found in these notes: { $value }
 
 journal.cli.importer.blog.kept = your journal kept a copy of your blog export
@@ -13745,7 +13745,7 @@ journal.cli.importer.blog.reply = reply
 journal.cli.importer.blog.untitled = untitled post
 journal.cli.importer.blog.by = by { $value }
 journal.cli.importer.blog.on = reply to post { $value }
-journal.cli.importer.blog.undated = reply date unknown, shown on the post’s date
+journal.cli.importer.blog.undated = reply date unknown, shown on the post's date
 journal.cli.importer.blog.revised = another version of this entry
 journal.cli.importer.blog.current.music = music: { $value }
 journal.cli.importer.blog.current.mood = recorded mood: { $value }
@@ -13889,7 +13889,7 @@ journal.cli.journal.recovery.error.key.read = couldn't read recovery key ({ $rea
 
 journal.cli.journal.recovery.error.creds.json = couldn't read the storage credentials file as a { $json } object.
 
-journal.cli.journal.recovery.error.creds.field = storage credentials file is missing or has an invalid '{ $field }' field.
+journal.cli.journal.recovery.error.creds.field = the '{ $field }' field in the storage credentials file is missing or invalid.
 
 journal.cli.journal.recovery.error.creds.read = couldn't read the storage credentials file ({ $reason }).
 

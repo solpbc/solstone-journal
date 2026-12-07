@@ -1454,6 +1454,58 @@ test('malformed ?add query with CSS selector characters never throws', async () 
   assert.strictEqual(root.querySelector('[data-highlighted="true"]'), null);
 });
 
+test('device kind badge, scope note, and photos ready row route through catalog keys', () => {
+  const realI18n = globalThis.JournalI18n;
+  const calls = [];
+  globalThis.JournalI18n = {
+    cardinalQuantity: (n) => realI18n.cardinalQuantity(n),
+    render: (key, args) => {
+      calls.push([key, args || []]);
+      if (key === 'journal.window.sources.devices.kind.label') {
+        const pair = (args || []).find(([k]) => k === 'kind');
+        return 'KIND:' + (pair ? pair[1] : '');
+      }
+      if (key === 'journal.window.sources.devices.scope.by.kind') {
+        const pair = (args || []).find(([k]) => k === 'kind');
+        return 'SCOPE:' + (pair ? pair[1] : '');
+      }
+      if (key === 'journal.window.sources.devices.scope.generic') {
+        return 'SCOPE:GENERIC';
+      }
+      if (key === 'journal.window.sources.photos.row.ready.device') {
+        const pair = (args || []).find(([k]) => k === 'device_kind');
+        return 'PHOTOS:' + (pair ? pair[1] : '');
+      }
+      return realI18n.render(key, args);
+    },
+  };
+  try {
+    const phone = client('pixel', { reported: { platform: 'android', device_type: 'phone' } });
+    const iphone = client('pocket', { reported: { platform: 'ios', device_type: 'phone' } });
+    const unknown = client('mystery', { reported: { platform: 'android', device_type: null } });
+    const photosEntry = { status: 200, body: { state: 'ready_to_set_up', capable_device_kinds: ['iphone'] } };
+    const root = render({ clients: ok([phone, iphone, unknown]), photos: photosEntry });
+
+    assert.strictEqual(deviceBox(root, 'pixel').querySelector('.sources-kind').textContent, 'KIND:phone');
+    assert.strictEqual(deviceBox(root, 'pixel').querySelector('.sources-device-scope').textContent, 'SCOPE:phone');
+    assert.strictEqual(deviceBox(root, 'pocket').querySelector('.sources-kind').textContent, 'KIND:iphone');
+    assert.strictEqual(deviceBox(root, 'pocket').querySelector('.sources-device-scope').textContent, 'SCOPE:iphone');
+
+    // Negative twin: unknown device kind omits .sources-kind and uses scope.generic.
+    assert.strictEqual(deviceBox(root, 'mystery').querySelector('.sources-kind'), null);
+    assert.strictEqual(deviceBox(root, 'mystery').querySelector('.sources-device-scope').textContent, 'SCOPE:GENERIC');
+    assert.strictEqual(
+      calls.some(([k, a]) => (k === 'journal.window.sources.devices.kind.label' || k === 'journal.window.sources.devices.scope.by.kind') && a.some(([, v]) => v === null || v === '')),
+      false
+    );
+
+    // Ready-to-set-up photos row passes localized kind.label into $device_kind.
+    assert.ok(root.textContent.includes('PHOTOS:KIND:iphone'), 'expected localized kind.label in photos ready status');
+  } finally {
+    globalThis.JournalI18n = realI18n;
+  }
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {

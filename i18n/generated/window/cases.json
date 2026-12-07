@@ -54435,50 +54435,6 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": "other",
         "format_passes": 1,
-        "gettext_lookup_key": "journal.window.chrome.view.document.title.other\u0004m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e646f63756d656e742e7469746c65_v6f74686572",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e646f63756d656e742e7469746c65_v6f74686572_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.chrome.view.document.title",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e646f63756d656e742e7469746c65_v6f74686572",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {
-        "fallback_label": "sample",
-        "view": "other"
-      },
-      "locale": "en-US",
-      "logical_expected": "⁨sample⁩ - journal",
-      "message_id": "journal.window.chrome.view.document.title",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.chrome.view.document.title\", [[\"fallback_label\", \"sample\"], [\"view\", \"other\"]])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e646f63756d656e742e7469746c65",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "view",
-            "type": "string",
-            "value": "other"
-          },
-          {
-            "name": "fallback_label",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": "other",
-        "format_passes": 1,
         "gettext_lookup_key": "journal.window.chrome.view.status.document.title.other\u0004m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e7374617475732e646f63756d656e742e7469746c65_v6f74686572",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e7374617475732e646f63756d656e742e7469746c65_v6f74686572_plural",
         "gettext_unsigned_quantity": null,
@@ -153290,7 +153246,7 @@
         "label": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "transcribed as “⁨sample⁩”",
+      "logical_expected": "transcribed as \"⁨sample⁩\"",
       "message_id": "journal.window.home.connections.evidence.transcription",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.home.connections.evidence.transcription\", [[\"label\", \"sample\"]])",
@@ -157652,7 +157608,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "yesterday’s processing status is unavailable.",
+      "logical_expected": "yesterday's processing status is unavailable.",
       "message_id": "journal.window.home.night.status.unavailable",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.home.night.status.unavailable\", [])",
@@ -174692,7 +174648,7 @@
         "record": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "the date in entry ⁨sample⁩ couldn’t be read.",
+      "logical_expected": "the date in entry ⁨sample⁩ couldn't be read.",
       "message_id": "journal.window.import.daylio.row.date",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.date\", [[\"record\", \"sample\"]])",
@@ -174806,7 +174762,7 @@
         "record": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "the time in entry ⁨sample⁩ couldn’t be read.",
+      "logical_expected": "the time in entry ⁨sample⁩ couldn't be read.",
       "message_id": "journal.window.import.daylio.row.time",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.time\", [[\"record\", \"sample\"]])",
@@ -175002,7 +174958,7 @@
         "zone": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "the time zone ⁨sample⁩ isn’t recognized.",
+      "logical_expected": "the time zone ⁨sample⁩ isn't recognized.",
       "message_id": "journal.window.import.daylio.zone.unknown",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.zone.unknown\", [[\"zone\", \"sample\"]])",
@@ -177076,7 +177032,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "updating importer…",
+      "logical_expected": "switching importer…",
       "message_id": "journal.window.import.drop.override.saving",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.import.drop.override.saving\", [])",
@@ -221669,94 +221625,6 @@
         "entry": "render(locale, dotted_id, named_args)",
         "enum_argument": "other",
         "format_passes": 1,
-        "gettext_lookup_key": "journal.window.more.pin.action.pin.other\u0004m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e70696e_v6f74686572",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e70696e_v6f74686572_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.more.pin.action.pin",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e70696e_v6f74686572",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {
-        "view": "other",
-        "view_name": "sample"
-      },
-      "locale": "en-US",
-      "logical_expected": "pin ⁨sample⁩ to the side rail",
-      "message_id": "journal.window.more.pin.action.pin",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.more.pin.action.pin\", [[\"view\", \"other\"], [\"view_name\", \"sample\"]])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e70696e",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "view",
-            "type": "string",
-            "value": "other"
-          },
-          {
-            "name": "view_name",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": "other",
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.more.pin.action.unpin.other\u0004m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e756e70696e_v6f74686572",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e756e70696e_v6f74686572_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.more.pin.action.unpin",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e756e70696e_v6f74686572",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {
-        "view": "other",
-        "view_name": "sample"
-      },
-      "locale": "en-US",
-      "logical_expected": "unpin ⁨sample⁩ from the side rail",
-      "message_id": "journal.window.more.pin.action.unpin",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.more.pin.action.unpin\", [[\"view\", \"other\"], [\"view_name\", \"sample\"]])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e756e70696e",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "view",
-            "type": "string",
-            "value": "other"
-          },
-          {
-            "name": "view_name",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": "other",
-        "format_passes": 1,
         "gettext_lookup_key": "journal.window.more.pin.status.action.pin.other\u0004m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e7374617475732e616374696f6e2e70696e_v6f74686572",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e7374617475732e616374696f6e2e70696e_v6f74686572_plural",
         "gettext_unsigned_quantity": null,
@@ -260222,7 +260090,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "uses your journal’s time zone.",
+      "logical_expected": "uses your journal's time zone.",
       "message_id": "journal.window.settings.maintenance.time.zone",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.settings.maintenance.time.zone\", [])",
@@ -296829,6 +296697,44 @@
     {
       "bundle": "journal-window",
       "call_contract": {
+        "arguments": [
+          {
+            "name": "kind",
+            "type": "string",
+            "value": "other"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": "other",
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.devices.kind.label.other\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.devices.kind.label",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "kind": "other"
+      },
+      "locale": "en-US",
+      "logical_expected": "device",
+      "message_id": "journal.window.sources.devices.kind.label",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.devices.kind.label\", [[\"kind\", \"other\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
         "arguments": [],
         "bundle": "journal-window",
         "entry": "render(locale, dotted_id, named_args)",
@@ -296859,6 +296765,44 @@
     {
       "bundle": "journal-window",
       "call_contract": {
+        "arguments": [
+          {
+            "name": "kind",
+            "type": "string",
+            "value": "other"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, dotted_id, named_args)",
+        "enum_argument": "other",
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.devices.scope.by.kind.other\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6f74686572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6f74686572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.devices.scope.by.kind",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6f74686572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "native-reader-required",
+      "expected": null,
+      "folder": null,
+      "inputs": {
+        "kind": "other"
+      },
+      "locale": "en-US",
+      "logical_expected": "change what's shared in the solstone app on that device.",
+      "message_id": "journal.window.sources.devices.scope.by.kind",
+      "own_reader": "fluent-js",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.devices.scope.by.kind\", [[\"kind\", \"other\"]])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64",
+      "target": "classic"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
         "arguments": [],
         "bundle": "journal-window",
         "entry": "render(locale, dotted_id, named_args)",
@@ -296884,44 +296828,6 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.devices.scope.generic\", [])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e67656e65726963",
-      "target": "classic"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "kind",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, dotted_id, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.devices.scope.kind\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e6b696e64",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e6b696e64_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.devices.scope.kind",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e6b696e64",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "native-reader-required",
-      "expected": null,
-      "folder": null,
-      "inputs": {
-        "kind": "sample"
-      },
-      "locale": "en-US",
-      "logical_expected": "change what's shared in the solstone app on your ⁨sample⁩.",
-      "message_id": "journal.window.sources.devices.scope.kind",
-      "own_reader": "fluent-js",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.devices.scope.kind\", [[\"kind\", \"sample\"]])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e6b696e64",
       "target": "classic"
     },
     {
@@ -310662,7 +310568,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "Oura didn’t complete the sign-in. try again.",
+      "logical_expected": "Oura didn't complete the sign-in. try again.",
       "message_id": "journal.window.sources.oura.declined",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.declined\", [])",
@@ -310782,7 +310688,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "your journal couldn’t connect to Oura. check your app details and try again.",
+      "logical_expected": "your journal couldn't connect to Oura. check your app details and try again.",
       "message_id": "journal.window.sources.oura.failed",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.failed\", [])",
@@ -310812,7 +310718,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "that address doesn’t match this sign-in. copy the whole address from your browser and try again.",
+      "logical_expected": "that address doesn't match this sign-in. copy the whole address from your browser and try again.",
       "message_id": "journal.window.sources.oura.invalid",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.invalid\", [])",
@@ -310842,7 +310748,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "your journal couldn’t read your Oura connection.",
+      "logical_expected": "your journal couldn't read your Oura connection.",
       "message_id": "journal.window.sources.oura.load",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.load\", [])",
@@ -310992,7 +310898,7 @@
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "the app couldn’t open port 8765 for Oura sign-in. try again.",
+      "logical_expected": "the app couldn't open port 8765 for Oura sign-in. try again.",
       "message_id": "journal.window.sources.oura.port",
       "own_reader": "fluent-js",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.port\", [])",
@@ -460365,50 +460271,6 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": "other",
         "format_passes": 1,
-        "gettext_lookup_key": "journal.window.chrome.view.document.title.other\u0004m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e646f63756d656e742e7469746c65_v6f74686572",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e646f63756d656e742e7469746c65_v6f74686572_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.chrome.view.document.title",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e646f63756d656e742e7469746c65_v6f74686572",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "⁨sample⁩ - journal",
-      "folder": null,
-      "inputs": {
-        "fallback_label": "sample",
-        "view": "other"
-      },
-      "locale": "en-US",
-      "logical_expected": "⁨sample⁩ - journal",
-      "message_id": "journal.window.chrome.view.document.title",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.chrome.view.document.title\", &[(\"fallback_label\", Value::String(\"sample\")), (\"view\", Value::String(\"other\"))])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e646f63756d656e742e7469746c65",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "view",
-            "type": "string",
-            "value": "other"
-          },
-          {
-            "name": "fallback_label",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": "other",
-        "format_passes": 1,
         "gettext_lookup_key": "journal.window.chrome.view.status.document.title.other\u0004m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e7374617475732e646f63756d656e742e7469746c65_v6f74686572",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6368726f6d652e766965772e7374617475732e646f63756d656e742e7469746c65_v6f74686572_plural",
         "gettext_unsigned_quantity": null,
@@ -559214,13 +559076,13 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "transcribed as “⁨sample⁩”",
+      "expected": "transcribed as \"⁨sample⁩\"",
       "folder": null,
       "inputs": {
         "label": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "transcribed as “⁨sample⁩”",
+      "logical_expected": "transcribed as \"⁨sample⁩\"",
       "message_id": "journal.window.home.connections.evidence.transcription",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.home.connections.evidence.transcription\", &[(\"label\", Value::String(\"sample\"))])",
@@ -563578,11 +563440,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "yesterday’s processing status is unavailable.",
+      "expected": "yesterday's processing status is unavailable.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "yesterday’s processing status is unavailable.",
+      "logical_expected": "yesterday's processing status is unavailable.",
       "message_id": "journal.window.home.night.status.unavailable",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.home.night.status.unavailable\", &[])",
@@ -580616,13 +580478,13 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "the date in entry ⁨sample⁩ couldn’t be read.",
+      "expected": "the date in entry ⁨sample⁩ couldn't be read.",
       "folder": null,
       "inputs": {
         "record": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "the date in entry ⁨sample⁩ couldn’t be read.",
+      "logical_expected": "the date in entry ⁨sample⁩ couldn't be read.",
       "message_id": "journal.window.import.daylio.row.date",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.date\", &[(\"record\", Value::String(\"sample\"))])",
@@ -580730,13 +580592,13 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "the time in entry ⁨sample⁩ couldn’t be read.",
+      "expected": "the time in entry ⁨sample⁩ couldn't be read.",
       "folder": null,
       "inputs": {
         "record": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "the time in entry ⁨sample⁩ couldn’t be read.",
+      "logical_expected": "the time in entry ⁨sample⁩ couldn't be read.",
       "message_id": "journal.window.import.daylio.row.time",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.row.time\", &[(\"record\", Value::String(\"sample\"))])",
@@ -580926,13 +580788,13 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "the time zone ⁨sample⁩ isn’t recognized.",
+      "expected": "the time zone ⁨sample⁩ isn't recognized.",
       "folder": null,
       "inputs": {
         "zone": "sample"
       },
       "locale": "en-US",
-      "logical_expected": "the time zone ⁨sample⁩ isn’t recognized.",
+      "logical_expected": "the time zone ⁨sample⁩ isn't recognized.",
       "message_id": "journal.window.import.daylio.zone.unknown",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.import.daylio.zone.unknown\", &[(\"zone\", Value::String(\"sample\"))])",
@@ -583002,11 +582864,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "updating importer…",
+      "expected": "switching importer…",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "updating importer…",
+      "logical_expected": "switching importer…",
       "message_id": "journal.window.import.drop.override.saving",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.import.drop.override.saving\", &[])",
@@ -627599,94 +627461,6 @@
         "entry": "render(locale, MessageId, named_args)",
         "enum_argument": "other",
         "format_passes": 1,
-        "gettext_lookup_key": "journal.window.more.pin.action.pin.other\u0004m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e70696e_v6f74686572",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e70696e_v6f74686572_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.more.pin.action.pin",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e70696e_v6f74686572",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "pin ⁨sample⁩ to the side rail",
-      "folder": null,
-      "inputs": {
-        "view": "other",
-        "view_name": "sample"
-      },
-      "locale": "en-US",
-      "logical_expected": "pin ⁨sample⁩ to the side rail",
-      "message_id": "journal.window.more.pin.action.pin",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.more.pin.action.pin\", &[(\"view\", Value::String(\"other\")), (\"view_name\", Value::String(\"sample\"))])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e70696e",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "view",
-            "type": "string",
-            "value": "other"
-          },
-          {
-            "name": "view_name",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": "other",
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.more.pin.action.unpin.other\u0004m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e756e70696e_v6f74686572",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e756e70696e_v6f74686572_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.more.pin.action.unpin",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e756e70696e_v6f74686572",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "unpin ⁨sample⁩ from the side rail",
-      "folder": null,
-      "inputs": {
-        "view": "other",
-        "view_name": "sample"
-      },
-      "locale": "en-US",
-      "logical_expected": "unpin ⁨sample⁩ from the side rail",
-      "message_id": "journal.window.more.pin.action.unpin",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.more.pin.action.unpin\", &[(\"view\", Value::String(\"other\")), (\"view_name\", Value::String(\"sample\"))])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e616374696f6e2e756e70696e",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "view",
-            "type": "string",
-            "value": "other"
-          },
-          {
-            "name": "view_name",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": "other",
-        "format_passes": 1,
         "gettext_lookup_key": "journal.window.more.pin.status.action.pin.other\u0004m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e7374617475732e616374696f6e2e70696e_v6f74686572",
         "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e6d6f72652e70696e2e7374617475732e616374696f6e2e70696e_v6f74686572_plural",
         "gettext_unsigned_quantity": null,
@@ -666148,11 +665922,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "uses your journal’s time zone.",
+      "expected": "uses your journal's time zone.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "uses your journal’s time zone.",
+      "logical_expected": "uses your journal's time zone.",
       "message_id": "journal.window.settings.maintenance.time.zone",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.settings.maintenance.time.zone\", &[])",
@@ -702759,6 +702533,44 @@
     {
       "bundle": "journal-window",
       "call_contract": {
+        "arguments": [
+          {
+            "name": "kind",
+            "type": "string",
+            "value": "other"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": "other",
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.devices.kind.label.other\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.devices.kind.label",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c_v6f74686572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "device",
+      "folder": null,
+      "inputs": {
+        "kind": "other"
+      },
+      "locale": "en-US",
+      "logical_expected": "device",
+      "message_id": "journal.window.sources.devices.kind.label",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.devices.kind.label\", &[(\"kind\", Value::String(\"other\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e6b696e642e6c6162656c",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
         "arguments": [],
         "bundle": "journal-window",
         "entry": "render(locale, MessageId, named_args)",
@@ -702789,6 +702601,44 @@
     {
       "bundle": "journal-window",
       "call_contract": {
+        "arguments": [
+          {
+            "name": "kind",
+            "type": "string",
+            "value": "other"
+          }
+        ],
+        "bundle": "journal-window",
+        "entry": "render(locale, MessageId, named_args)",
+        "enum_argument": "other",
+        "format_passes": 1,
+        "gettext_lookup_key": "journal.window.sources.devices.scope.by.kind.other\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6f74686572",
+        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6f74686572_plural",
+        "gettext_unsigned_quantity": null,
+        "locale": "en-US",
+        "message_id": "journal.window.sources.devices.scope.by.kind",
+        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64_v6f74686572",
+        "signed_quantity": null
+      },
+      "cardinal": "en",
+      "expectation_kind": "resource-golden",
+      "expected": "change what's shared in the solstone app on that device.",
+      "folder": null,
+      "inputs": {
+        "kind": "other"
+      },
+      "locale": "en-US",
+      "logical_expected": "change what's shared in the solstone app on that device.",
+      "message_id": "journal.window.sources.devices.scope.by.kind",
+      "own_reader": "rust-api",
+      "own_reader_call": "render(\"en-US\", \"journal.window.sources.devices.scope.by.kind\", &[(\"kind\", Value::String(\"other\"))])",
+      "platform_reader": "pending",
+      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e62792e6b696e64",
+      "target": "rust"
+    },
+    {
+      "bundle": "journal-window",
+      "call_contract": {
         "arguments": [],
         "bundle": "journal-window",
         "entry": "render(locale, MessageId, named_args)",
@@ -702814,44 +702664,6 @@
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.devices.scope.generic\", &[])",
       "platform_reader": "pending",
       "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e67656e65726963",
-      "target": "rust"
-    },
-    {
-      "bundle": "journal-window",
-      "call_contract": {
-        "arguments": [
-          {
-            "name": "kind",
-            "type": "string",
-            "value": "sample"
-          }
-        ],
-        "bundle": "journal-window",
-        "entry": "render(locale, MessageId, named_args)",
-        "enum_argument": null,
-        "format_passes": 1,
-        "gettext_lookup_key": "journal.window.sources.devices.scope.kind\u0004m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e6b696e64",
-        "gettext_plural_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e6b696e64_plural",
-        "gettext_unsigned_quantity": null,
-        "locale": "en-US",
-        "message_id": "journal.window.sources.devices.scope.kind",
-        "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e6b696e64",
-        "signed_quantity": null
-      },
-      "cardinal": "en",
-      "expectation_kind": "resource-golden",
-      "expected": "change what's shared in the solstone app on your ⁨sample⁩.",
-      "folder": null,
-      "inputs": {
-        "kind": "sample"
-      },
-      "locale": "en-US",
-      "logical_expected": "change what's shared in the solstone app on your ⁨sample⁩.",
-      "message_id": "journal.window.sources.devices.scope.kind",
-      "own_reader": "rust-api",
-      "own_reader_call": "render(\"en-US\", \"journal.window.sources.devices.scope.kind\", &[(\"kind\", Value::String(\"sample\"))])",
-      "platform_reader": "pending",
-      "resource_key": "m6a6f75726e616c2e77696e646f772e736f75726365732e646576696365732e73636f70652e6b696e64",
       "target": "rust"
     },
     {
@@ -716588,11 +716400,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "Oura didn’t complete the sign-in. try again.",
+      "expected": "Oura didn't complete the sign-in. try again.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "Oura didn’t complete the sign-in. try again.",
+      "logical_expected": "Oura didn't complete the sign-in. try again.",
       "message_id": "journal.window.sources.oura.declined",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.declined\", &[])",
@@ -716708,11 +716520,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "your journal couldn’t connect to Oura. check your app details and try again.",
+      "expected": "your journal couldn't connect to Oura. check your app details and try again.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "your journal couldn’t connect to Oura. check your app details and try again.",
+      "logical_expected": "your journal couldn't connect to Oura. check your app details and try again.",
       "message_id": "journal.window.sources.oura.failed",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.failed\", &[])",
@@ -716738,11 +716550,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "that address doesn’t match this sign-in. copy the whole address from your browser and try again.",
+      "expected": "that address doesn't match this sign-in. copy the whole address from your browser and try again.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "that address doesn’t match this sign-in. copy the whole address from your browser and try again.",
+      "logical_expected": "that address doesn't match this sign-in. copy the whole address from your browser and try again.",
       "message_id": "journal.window.sources.oura.invalid",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.invalid\", &[])",
@@ -716768,11 +716580,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "your journal couldn’t read your Oura connection.",
+      "expected": "your journal couldn't read your Oura connection.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "your journal couldn’t read your Oura connection.",
+      "logical_expected": "your journal couldn't read your Oura connection.",
       "message_id": "journal.window.sources.oura.load",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.load\", &[])",
@@ -716918,11 +716730,11 @@
       },
       "cardinal": "en",
       "expectation_kind": "resource-golden",
-      "expected": "the app couldn’t open port 8765 for Oura sign-in. try again.",
+      "expected": "the app couldn't open port 8765 for Oura sign-in. try again.",
       "folder": null,
       "inputs": {},
       "locale": "en-US",
-      "logical_expected": "the app couldn’t open port 8765 for Oura sign-in. try again.",
+      "logical_expected": "the app couldn't open port 8765 for Oura sign-in. try again.",
       "message_id": "journal.window.sources.oura.port",
       "own_reader": "rust-api",
       "own_reader_call": "render(\"en-US\", \"journal.window.sources.oura.port\", &[])",

@@ -4860,8 +4860,6 @@ journal.window.sources.devices.lede = jedes Gerät zeigt nur die Quellen, die es
 
 journal.window.sources.devices.scope.generic = ändere in der solstone-App auf dem Gerät, was geteilt wird.
 
-journal.window.sources.devices.scope.kind = ändere in der solstone-App auf deinem { $kind }, was geteilt wird.
-
 journal.window.sources.discovery.device.active = verwendet auf { $devices }
 
 journal.window.sources.discovery.drop.action = Datei ablegen

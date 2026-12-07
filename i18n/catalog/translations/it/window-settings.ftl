@@ -5282,7 +5282,6 @@ journal.window.sources.email.file.state.unavailable = non più nella tua casella
 
 journal.window.sources.email.file.state.pending = in attesa di lettura
 
-
 journal.window.sources.email.file.state.pending.pdf = salvato, in attesa che il diario possa leggere i PDF
 
 journal.window.sources.email.file.state.pending.reader = salvato, in attesa che il diario possa leggere questo tipo di file
@@ -6613,8 +6612,6 @@ journal.window.sources.devices.heading = dispositivi
 journal.window.sources.devices.lede = ogni dispositivo mostra solo le fonti che ha condiviso.
 
 journal.window.sources.devices.scope.generic = cambia ciò che è condiviso nell'app di solstone su quel dispositivo.
-
-journal.window.sources.devices.scope.kind = cambia ciò che è condiviso nell'app di solstone sul tuo { $kind }.
 
 journal.window.sources.discovery.device.active = usato su { $devices }
 

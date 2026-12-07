@@ -6538,8 +6538,6 @@ journal.window.sources.devices.heading = dispositivos
 
 journal.window.sources.devices.lede = cada dispositivo muestra solo las fuentes que compartió.
 
-journal.window.sources.devices.scope.kind = cambia lo que se comparte en la app de solstone en tu { $kind }.
-
 journal.window.sources.devices.scope.generic = cambia lo que se comparte en la app de solstone en ese dispositivo.
 
 journal.window.sources.waiting.heading = en espera de tu acción

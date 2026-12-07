@@ -768,7 +768,7 @@
     const idCol = el(doc, 'div', 'sources-card-id');
     idCol.appendChild(text(doc, 'h3', 'sources-name', name));
     const kind = kindWord(client);
-    if (kind) idCol.appendChild(text(doc, 'span', 'sources-kind', kind));
+    if (kind) idCol.appendChild(text(doc, 'span', 'sources-kind', t('journal.window.sources.devices.kind.label', [['kind', kind]])));
     head.appendChild(idCol);
 
     const mark = headingTime(client, deviceRows);
@@ -796,7 +796,7 @@
     }
 
     const scopeNote = kind
-      ? t('journal.window.sources.devices.scope.kind', [['kind', kind]])
+      ? t('journal.window.sources.devices.scope.by.kind', [['kind', kind]])
       : t('journal.window.sources.devices.scope.generic');
     card.appendChild(text(doc, 'p', 'sources-device-scope', scopeNote));
     return card;
@@ -1067,7 +1067,7 @@
     if (topState === 'ready_to_set_up') {
       const kind = readyPhotosDeviceKind(data, clientsEntry);
       const statusText = kind
-        ? t('journal.window.sources.photos.row.ready.device', [['device_kind', kind]])
+        ? t('journal.window.sources.photos.row.ready.device', [['device_kind', t('journal.window.sources.devices.kind.label', [['kind', kind]])]])
         : t('journal.window.sources.photos.row.ready');
       return f.renderSyncRow(doc, {
         id: 'photos',

@@ -4298,8 +4298,6 @@ journal.window.sources.devices.lede = हर डिवाइस पर सिर
 
 journal.window.sources.devices.scope.generic = उस डिवाइस पर solstone ऐप में बदलें कि क्या साझा किया जाए।
 
-journal.window.sources.devices.scope.kind = अपने { $kind } पर solstone ऐप में बदलें कि क्या साझा किया जाए।
-
 journal.window.sources.discovery.device.active = { $devices } पर इस्तेमाल में
 
 journal.window.sources.discovery.drop.action = फ़ाइल छोड़ें

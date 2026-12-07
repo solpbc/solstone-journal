@@ -1044,31 +1044,6 @@ journal.window.chrome.still.working = 仍在进行…
 
 journal.window.chrome.unknown.error = 出了点问题。重新加载后再试。
 
-journal.window.chrome.view.document.title = { $view ->
-        [agents] 智能体 - journal
-        [activities] 活动 - journal
-        [backup] 备份 - journal
-        [body] 身体 - journal
-        [curation] 建议 - journal
-        [entities] 实体 - journal
-        [health] 运行状况 - journal
-        [home] 主页 - journal
-        [import] 导入 - journal
-        [map] 地图 - journal
-        [more] 更多 - journal
-        [network] 网络 - journal
-        [search] 搜索 - journal
-        [settings] 设置 - journal
-        [sources] 来源 - journal
-        [speakers] 说话人 - journal
-        [stats] 统计 - journal
-        [support] 支持 - journal
-        [thinking] 思考 - journal
-        [transcripts] 转写 - journal
-        [year] 年 - journal
-       *[other] { $fallback_label } - journal
-    }
-
 journal.window.chrome.view.status.document.title = { $view ->
         [agents] 智能体 - journal
         [activities] 活动 - journal
@@ -2854,56 +2829,6 @@ journal.window.more.items.count = { $quantity ->
     }
 
 journal.window.more.page.heading.more = 更多
-
-journal.window.more.pin.action.pin = { $view ->
-        [agents] 把智能体固定到侧栏
-        [activities] 把活动固定到侧栏
-        [backup] 把备份固定到侧栏
-        [body] 把身体固定到侧栏
-        [curation] 把建议固定到侧栏
-        [entities] 把实体固定到侧栏
-        [health] 把运行状况固定到侧栏
-        [home] 把主页固定到侧栏
-        [import] 把导入固定到侧栏
-        [map] 把地图固定到侧栏
-        [more] 把更多固定到侧栏
-        [network] 把网络固定到侧栏
-        [search] 把搜索固定到侧栏
-        [settings] 把设置固定到侧栏
-        [sources] 把来源固定到侧栏
-        [speakers] 把说话人固定到侧栏
-        [stats] 把统计固定到侧栏
-        [support] 把支持固定到侧栏
-        [thinking] 把思考固定到侧栏
-        [transcripts] 把转写固定到侧栏
-        [year] 把年固定到侧栏
-       *[other] 把 { $view_name } 固定到侧栏
-    }
-
-journal.window.more.pin.action.unpin = { $view ->
-        [agents] 把智能体从侧栏取消固定
-        [activities] 把活动从侧栏取消固定
-        [backup] 把备份从侧栏取消固定
-        [body] 把身体从侧栏取消固定
-        [curation] 把建议从侧栏取消固定
-        [entities] 把实体从侧栏取消固定
-        [health] 把运行状况从侧栏取消固定
-        [home] 把主页从侧栏取消固定
-        [import] 把导入从侧栏取消固定
-        [map] 把地图从侧栏取消固定
-        [more] 把更多从侧栏取消固定
-        [network] 把网络从侧栏取消固定
-        [search] 把搜索从侧栏取消固定
-        [settings] 把设置从侧栏取消固定
-        [sources] 把来源从侧栏取消固定
-        [speakers] 把说话人从侧栏取消固定
-        [stats] 把统计从侧栏取消固定
-        [support] 把支持从侧栏取消固定
-        [thinking] 把思考从侧栏取消固定
-        [transcripts] 把转写从侧栏取消固定
-        [year] 把年从侧栏取消固定
-       *[other] 把 { $view_name } 从侧栏取消固定
-    }
 
 journal.window.more.pin.status.action.pin = { $view ->
         [agents] 把智能体固定到侧栏

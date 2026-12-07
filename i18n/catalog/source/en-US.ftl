@@ -923,31 +923,6 @@ journal.window.chrome.still.working = still working…
 
 journal.window.chrome.unknown.error = something went wrong. reload to try again.
 
-journal.window.chrome.view.document.title = { $view ->
-        [agents] agents - journal
-        [activities] activities - journal
-        [backup] backup - journal
-        [body] body - journal
-        [curation] suggestions - journal
-        [entities] entities - journal
-        [health] health - journal
-        [home] home - journal
-        [import] import - journal
-        [map] map - journal
-        [more] more - journal
-        [network] network - journal
-        [search] search - journal
-        [settings] settings - journal
-        [sources] sources - journal
-        [speakers] speakers - journal
-        [stats] stats - journal
-        [support] support - journal
-        [thinking] thinking - journal
-        [transcripts] transcripts - journal
-        [year] year - journal
-       *[other] { $fallback_label } - journal
-    }
-
 journal.window.chrome.zone.time = { $label } time
 
 journal.window.entities.aliases.other.names = also known as: { $aliases }
@@ -2812,7 +2787,7 @@ journal.window.home.connections.events.count = { $quantity ->
        *[other] { $count } events
     }
 
-journal.window.home.connections.evidence.transcription = transcribed as “{ $label }”
+journal.window.home.connections.evidence.transcription = transcribed as "{ $label }"
 
 journal.window.home.connections.horizon.day = connections from time in the same place go back only to { $day }.
 
@@ -4498,56 +4473,6 @@ journal.window.more.entities.count = { $quantity ->
 journal.window.more.imports.count = { $quantity ->
         [one] 1 import
        *[other] { $count } imports
-    }
-
-journal.window.more.pin.action.pin = { $view ->
-        [agents] pin agents to the side rail
-        [activities] pin activities to the side rail
-        [backup] pin backup to the side rail
-        [body] pin body to the side rail
-        [curation] pin suggestions to the side rail
-        [entities] pin entities to the side rail
-        [health] pin health to the side rail
-        [home] pin home to the side rail
-        [import] pin import to the side rail
-        [map] pin map to the side rail
-        [more] pin more to the side rail
-        [network] pin network to the side rail
-        [search] pin search to the side rail
-        [settings] pin settings to the side rail
-        [sources] pin sources to the side rail
-        [speakers] pin speakers to the side rail
-        [stats] pin stats to the side rail
-        [support] pin support to the side rail
-        [thinking] pin thinking to the side rail
-        [transcripts] pin transcripts to the side rail
-        [year] pin year to the side rail
-       *[other] pin { $view_name } to the side rail
-    }
-
-journal.window.more.pin.action.unpin = { $view ->
-        [agents] unpin agents from the side rail
-        [activities] unpin activities from the side rail
-        [backup] unpin backup from the side rail
-        [body] unpin body from the side rail
-        [curation] unpin suggestions from the side rail
-        [entities] unpin entities from the side rail
-        [health] unpin health from the side rail
-        [home] unpin home from the side rail
-        [import] unpin import from the side rail
-        [map] unpin map from the side rail
-        [more] unpin more from the side rail
-        [network] unpin network from the side rail
-        [search] unpin search from the side rail
-        [settings] unpin settings from the side rail
-        [sources] unpin sources from the side rail
-        [speakers] unpin speakers from the side rail
-        [stats] unpin stats from the side rail
-        [support] unpin support from the side rail
-        [thinking] unpin thinking from the side rail
-        [transcripts] unpin transcripts from the side rail
-        [year] unpin year from the side rail
-       *[other] unpin { $view_name } from the side rail
     }
 
 journal.window.more.review.count = { $quantity ->
@@ -11219,7 +11144,7 @@ journal.window.home.night.processing.did.not.finish = some overnight processing 
 
 journal.window.home.night.review.did.not.finish = the overnight review didn't finish.
 
-journal.window.home.night.status.unavailable = yesterday’s processing status is unavailable.
+journal.window.home.night.status.unavailable = yesterday's processing status is unavailable.
 
 journal.window.home.night.work.did.not.finish = some overnight work didn't finish.
 
@@ -23410,7 +23335,6 @@ journal.window.sources.syncs.state.paused = hourly sync off
 
 journal.window.sources.syncs.unavailable = couldn't load status
 
-
 journal.window.agents.permission.kind.womens.health.label = cycle and pregnancy
 
 journal.window.agents.permission.kind.womens.health.description = menstrual cycle, fertility, pregnancy and related logs from your body sources. needs body.
@@ -24655,7 +24579,6 @@ journal.window.agents.permission.kind.audio.media.label = include audio
 journal.window.agents.permission.kind.audio.media.description = this agent can ask for audio clips from your transcripts, if your journal still has the recording. needs transcripts.
 
 journal.window.agents.activity.reason.read.audio.media = this connection needs permission to include audio
-
 
 journal.window.backup.status.attempt.earlier.setup = the latest recorded attempt used a different destination or different credentials for saving backups.
 
@@ -27001,7 +26924,6 @@ journal.window.export.err.revoked.title = this device can't reach your journal
 
 journal.window.export.err.revoked.body = your journal stopped accepting this device, so the transfer stopped and the prepared copy was removed. pair this device again, then prepare a new copy.
 
-
 journal.window.export.err.dest.write.title = couldn't finish writing to the chosen drive
 
 journal.window.export.err.dest.write.body = the drive disconnected or rejected the write. your progress couldn't be saved there. reconnect the drive or choose another location.
@@ -27034,7 +26956,7 @@ journal.window.export.err.copy.unconfirmed.action = check current copy
 
 journal.window.settings.maintenance.time.label = daily maintenance time
 
-journal.window.settings.maintenance.time.zone = uses your journal’s time zone.
+journal.window.settings.maintenance.time.zone = uses your journal's time zone.
 
 journal.window.settings.maintenance.time.invalid = choose an hour and a minute.
 
@@ -28268,7 +28190,6 @@ journal.window.import.source.blog.name = old blogs
 journal.window.import.source.blog.description = bring posts and comments from an old blog into your journal
 journal.window.import.source.blog.upload.prompt = choose your blog export
 
-
 journal.window.import.source.daylio.name = { $slot1 }
 
 journal.window.import.source.daylio.description = bring in the moods, activities and notes you saved in { $slot1 }
@@ -28317,9 +28238,9 @@ journal.window.import.daylio.interrupted = the import stopped before it finished
 
 journal.window.import.daylio.row.fields = entry { $record } has a different number of columns than the CSV header.
 
-journal.window.import.daylio.row.date = the date in entry { $record } couldn’t be read.
+journal.window.import.daylio.row.date = the date in entry { $record } couldn't be read.
 
-journal.window.import.daylio.row.time = the time in entry { $record } couldn’t be read.
+journal.window.import.daylio.row.time = the time in entry { $record } couldn't be read.
 
 journal.window.import.daylio.row.gap = the clocks skipped the time in entry { $record } in the selected time zone.
 
@@ -28354,7 +28275,7 @@ journal.window.import.daylio.moved = { $count ->
    *[other] { $count } entries moved.
 }
 
-journal.window.import.daylio.zone.unknown = the time zone { $zone } isn’t recognized.
+journal.window.import.daylio.zone.unknown = the time zone { $zone } isn't recognized.
 
 journal.window.import.daylio.review.add = { $count ->
     [one] { $count } entry to add.
@@ -28380,7 +28301,27 @@ journal.window.sources.devices.heading = devices
 
 journal.window.sources.devices.lede = each device shows only the sources it has shared.
 
-journal.window.sources.devices.scope.kind = change what's shared in the solstone app on your { $kind }.
+journal.window.sources.devices.kind.label = { $kind ->
+        [mac] mac
+        [iphone] iphone
+        [ipad] ipad
+        [phone] phone
+        [tablet] tablet
+        [computer] computer
+        [watch] watch
+       *[other] device
+    }
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+        [mac] change what's shared in the solstone app on your mac.
+        [iphone] change what's shared in the solstone app on your iphone.
+        [ipad] change what's shared in the solstone app on your ipad.
+        [phone] change what's shared in the solstone app on your phone.
+        [tablet] change what's shared in the solstone app on your tablet.
+        [computer] change what's shared in the solstone app on your computer.
+        [watch] change what's shared in the solstone app on your watch.
+       *[other] change what's shared in the solstone app on that device.
+    }
 
 journal.window.sources.devices.scope.generic = change what's shared in the solstone app on that device.
 
@@ -28518,7 +28459,7 @@ journal.window.import.drop.recognized = recognized { $source } · { $filename }
 
 journal.window.import.drop.override.label = wrong importer?
 
-journal.window.import.drop.override.saving = updating importer…
+journal.window.import.drop.override.saving = switching importer…
 
 journal.window.import.drop.override.error = couldn't switch importer. try again.
 
@@ -28726,19 +28667,19 @@ journal.window.sources.oura.paste = after you allow access, copy the whole addre
 
 journal.window.sources.oura.open = open Oura in your browser
 
-journal.window.sources.oura.invalid = that address doesn’t match this sign-in. copy the whole address from your browser and try again.
+journal.window.sources.oura.invalid = that address doesn't match this sign-in. copy the whole address from your browser and try again.
 
 journal.window.sources.oura.busy = another Oura sign-in is open. finish it or try again in five minutes.
 
-journal.window.sources.oura.port = the app couldn’t open port 8765 for Oura sign-in. try again.
+journal.window.sources.oura.port = the app couldn't open port 8765 for Oura sign-in. try again.
 
 journal.window.sources.oura.expired = this sign-in has ended. sign in again to start over.
 
-journal.window.sources.oura.declined = Oura didn’t complete the sign-in. try again.
+journal.window.sources.oura.declined = Oura didn't complete the sign-in. try again.
 
-journal.window.sources.oura.failed = your journal couldn’t connect to Oura. check your app details and try again.
+journal.window.sources.oura.failed = your journal couldn't connect to Oura. check your app details and try again.
 
-journal.window.sources.oura.load = your journal couldn’t read your Oura connection.
+journal.window.sources.oura.load = your journal couldn't read your Oura connection.
 
 journal.window.sources.oura.disconnect = disconnect Oura? your journal will forget its sign-in and app details. the data already in your journal stays.
 

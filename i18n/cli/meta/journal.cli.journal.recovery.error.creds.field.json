@@ -1,5 +1,5 @@
 {
-  "description": "Error when a required field in the BYO credentials file is absent or empty.",
+  "description": "Error when a required field in the BYO storage credentials file is missing, empty, or invalid (not a missing file).",
   "context": "Stderr line from solstone journal recovery retry.",
   "bundles": [
     "journal-cli"
@@ -11,7 +11,7 @@
     }
   ],
   "format_intent": "text",
-  "source_revision": "69027b4a73a2c668e30a62bbee03b7ba75889cc0697f97524dad65ba04a9711a",
+  "source_revision": "9ea62753c08e94647f362a0e472f85254e357b2deac3ffe53a879fa97a7ee37f",
   "max_length": 180,
   "risk": "routine",
   "auto_merge": true,

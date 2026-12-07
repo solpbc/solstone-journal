@@ -4512,8 +4512,6 @@ journal.window.sources.devices.lede = chaque appareil n’affiche que les source
 
 journal.window.sources.devices.scope.generic = modifie ce qui est partagé dans l’app solstone sur cet appareil.
 
-journal.window.sources.devices.scope.kind = modifie ce qui est partagé dans l’app solstone sur ton { $kind }.
-
 journal.window.sources.discovery.device.active = utilisée sur { $devices }
 
 journal.window.sources.discovery.drop.action = déposer un fichier

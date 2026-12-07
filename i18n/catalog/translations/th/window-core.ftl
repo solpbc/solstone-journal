@@ -1044,31 +1044,6 @@ journal.window.chrome.still.working = ยังคงทำงานอยู่
 
 journal.window.chrome.unknown.error = เกิดข้อผิดพลาด โหลดใหม่เพื่อลองอีกครั้ง
 
-journal.window.chrome.view.document.title = { $view ->
-    [agents] เอเจนต์ - journal
-    [activities] กิจกรรม - journal
-    [backup] สำรองข้อมูล - journal
-    [body] ร่างกาย - journal
-    [curation] ข้อเสนอแนะ - journal
-    [entities] เอนทิตี - journal
-    [health] สถานะระบบ - journal
-    [home] หน้าหลัก - journal
-    [import] นำเข้า - journal
-    [map] แผนที่ - journal
-    [more] เพิ่มเติม - journal
-    [network] เครือข่าย - journal
-    [search] ค้นหา - journal
-    [settings] การตั้งค่า - journal
-    [sources] แหล่งข้อมูล - journal
-    [speakers] ผู้พูด - journal
-    [stats] สถิติ - journal
-    [support] ความช่วยเหลือ - journal
-    [thinking] การคิด - journal
-    [transcripts] ข้อความถอดเสียง - journal
-    [year] ปี - journal
-   *[other] { $fallback_label } - journal
-}
-
 journal.window.chrome.view.status.document.title = { $view ->
     [agents] เอเจนต์ - journal
     [activities] กิจกรรม - journal
@@ -2854,56 +2829,6 @@ journal.window.more.items.count = { $quantity ->
     }
 
 journal.window.more.page.heading.more = เพิ่มเติม
-
-journal.window.more.pin.action.pin = { $view ->
-    [agents] ปักหมุดเอเจนต์ในแถบด้านข้าง
-    [activities] ปักหมุดกิจกรรมในแถบด้านข้าง
-    [backup] ปักหมุดสำรองข้อมูลในแถบด้านข้าง
-    [body] ปักหมุดร่างกายในแถบด้านข้าง
-    [curation] ปักหมุดข้อเสนอแนะในแถบด้านข้าง
-    [entities] ปักหมุดเอนทิตีในแถบด้านข้าง
-    [health] ปักหมุดสถานะระบบในแถบด้านข้าง
-    [home] ปักหมุดหน้าหลักในแถบด้านข้าง
-    [import] ปักหมุดนำเข้าในแถบด้านข้าง
-    [map] ปักหมุดแผนที่ในแถบด้านข้าง
-    [more] ปักหมุดเพิ่มเติมในแถบด้านข้าง
-    [network] ปักหมุดเครือข่ายในแถบด้านข้าง
-    [search] ปักหมุดค้นหาในแถบด้านข้าง
-    [settings] ปักหมุดการตั้งค่าในแถบด้านข้าง
-    [sources] ปักหมุดแหล่งข้อมูลในแถบด้านข้าง
-    [speakers] ปักหมุดผู้พูดในแถบด้านข้าง
-    [stats] ปักหมุดสถิติในแถบด้านข้าง
-    [support] ปักหมุดความช่วยเหลือในแถบด้านข้าง
-    [thinking] ปักหมุดการคิดในแถบด้านข้าง
-    [transcripts] ปักหมุดข้อความถอดเสียงในแถบด้านข้าง
-    [year] ปักหมุดปีในแถบด้านข้าง
-   *[other] ปักหมุด { $view_name } ในแถบด้านข้าง
-}
-
-journal.window.more.pin.action.unpin = { $view ->
-    [agents] เลิกปักหมุดเอเจนต์ในแถบด้านข้าง
-    [activities] เลิกปักหมุดกิจกรรมในแถบด้านข้าง
-    [backup] เลิกปักหมุดสำรองข้อมูลในแถบด้านข้าง
-    [body] เลิกปักหมุดร่างกายในแถบด้านข้าง
-    [curation] เลิกปักหมุดข้อเสนอแนะในแถบด้านข้าง
-    [entities] เลิกปักหมุดเอนทิตีในแถบด้านข้าง
-    [health] เลิกปักหมุดสถานะระบบในแถบด้านข้าง
-    [home] เลิกปักหมุดหน้าหลักในแถบด้านข้าง
-    [import] เลิกปักหมุดนำเข้าในแถบด้านข้าง
-    [map] เลิกปักหมุดแผนที่ในแถบด้านข้าง
-    [more] เลิกปักหมุดเพิ่มเติมในแถบด้านข้าง
-    [network] เลิกปักหมุดเครือข่ายในแถบด้านข้าง
-    [search] เลิกปักหมุดค้นหาในแถบด้านข้าง
-    [settings] เลิกปักหมุดการตั้งค่าในแถบด้านข้าง
-    [sources] เลิกปักหมุดแหล่งข้อมูลในแถบด้านข้าง
-    [speakers] เลิกปักหมุดผู้พูดในแถบด้านข้าง
-    [stats] เลิกปักหมุดสถิติในแถบด้านข้าง
-    [support] เลิกปักหมุดความช่วยเหลือในแถบด้านข้าง
-    [thinking] เลิกปักหมุดการคิดในแถบด้านข้าง
-    [transcripts] เลิกปักหมุดข้อความถอดเสียงในแถบด้านข้าง
-    [year] เลิกปักหมุดปีในแถบด้านข้าง
-   *[other] เลิกปักหมุด { $view_name } ในแถบด้านข้าง
-}
 
 journal.window.more.pin.status.action.pin = { $view ->
     [agents] ปักหมุดเอเจนต์ในแถบด้านข้าง

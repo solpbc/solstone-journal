@@ -1591,7 +1591,7 @@ mod tests {
         );
         assert_eq!(
             processing["summary_line"],
-            "yesterday’s processing status is unavailable."
+            "yesterday's processing status is unavailable."
         );
     }
 

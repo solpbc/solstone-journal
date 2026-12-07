@@ -1133,31 +1133,6 @@ journal.window.chrome.still.working = arbeitet noch…
 
 journal.window.chrome.unknown.error = da ist etwas schiefgelaufen. lade neu und versuch es noch einmal.
 
-journal.window.chrome.view.document.title = { $view ->
-        [agents] Agenten - journal
-        [activities] Aktivitäten - journal
-        [backup] Sicherung - journal
-        [body] Körper - journal
-        [curation] Vorschläge - journal
-        [entities] Entitäten - journal
-        [health] Zustand - journal
-        [home] Start - journal
-        [import] Import - journal
-        [map] Karte - journal
-        [more] mehr - journal
-        [network] Netzwerk - journal
-        [search] Suche - journal
-        [settings] Einstellungen - journal
-        [sources] Quellen - journal
-        [speakers] Sprecher - journal
-        [stats] Statistiken - journal
-        [support] Support - journal
-        [thinking] Denken - journal
-        [transcripts] Transkripte - journal
-        [year] Jahr - journal
-       *[other] { $fallback_label } - journal
-    }
-
 journal.window.chrome.view.status.document.title =     { $view ->
        [agents] Agenten - journal
        [activities] Aktivitäten - journal
@@ -3072,56 +3047,6 @@ journal.window.more.items.count = {
     }
 
 journal.window.more.page.heading.more = mehr
-
-journal.window.more.pin.action.pin = { $view ->
-        [agents] Agenten an die Seitenleiste anheften
-        [activities] Aktivitäten an die Seitenleiste anheften
-        [backup] Sicherung an die Seitenleiste anheften
-        [body] Körper an die Seitenleiste anheften
-        [curation] Vorschläge an die Seitenleiste anheften
-        [entities] Entitäten an die Seitenleiste anheften
-        [health] Zustand an die Seitenleiste anheften
-        [home] Start an die Seitenleiste anheften
-        [import] Import an die Seitenleiste anheften
-        [map] Karte an die Seitenleiste anheften
-        [more] Mehr an die Seitenleiste anheften
-        [network] Netzwerk an die Seitenleiste anheften
-        [search] Suche an die Seitenleiste anheften
-        [settings] Einstellungen an die Seitenleiste anheften
-        [sources] Quellen an die Seitenleiste anheften
-        [speakers] Sprecher an die Seitenleiste anheften
-        [stats] Statistik an die Seitenleiste anheften
-        [support] Support an die Seitenleiste anheften
-        [thinking] Denken an die Seitenleiste anheften
-        [transcripts] Transkripte an die Seitenleiste anheften
-        [year] Jahr an die Seitenleiste anheften
-       *[other] { $view_name } an die Seitenleiste anheften
-    }
-
-journal.window.more.pin.action.unpin = { $view ->
-        [agents] Agenten von der Seitenleiste losheften
-        [activities] Aktivitäten von der Seitenleiste losheften
-        [backup] Sicherung von der Seitenleiste losheften
-        [body] Körper von der Seitenleiste losheften
-        [curation] Vorschläge von der Seitenleiste losheften
-        [entities] Entitäten von der Seitenleiste losheften
-        [health] Zustand von der Seitenleiste losheften
-        [home] Start von der Seitenleiste losheften
-        [import] Import von der Seitenleiste losheften
-        [map] Karte von der Seitenleiste losheften
-        [more] Mehr von der Seitenleiste losheften
-        [network] Netzwerk von der Seitenleiste losheften
-        [search] Suche von der Seitenleiste losheften
-        [settings] Einstellungen von der Seitenleiste losheften
-        [sources] Quellen von der Seitenleiste losheften
-        [speakers] Sprecher von der Seitenleiste losheften
-        [stats] Statistiken von der Seitenleiste losheften
-        [support] Support von der Seitenleiste losheften
-        [thinking] Denken von der Seitenleiste losheften
-        [transcripts] Transkripte von der Seitenleiste losheften
-        [year] Jahr von der Seitenleiste losheften
-       *[other] { $view_name } von der Seitenleiste losheften
-    }
 
 journal.window.more.pin.status.action.pin =     { $view ->
        [agents] Agenten an die Seitenleiste anheften

@@ -4003,8 +4003,6 @@ journal.window.sources.devices.lede = စက်တစ်လုံးစီသည
 
 journal.window.sources.devices.scope.generic = ထိုစက်ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
 
-journal.window.sources.devices.scope.kind = { $kind } ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
-
 journal.window.sources.discovery.device.active = { $devices } တွင် သုံးနေသည်
 
 journal.window.sources.discovery.drop.action = ဖိုင်တစ်ခု ချထည့်

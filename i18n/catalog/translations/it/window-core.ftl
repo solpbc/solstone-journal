@@ -1080,31 +1080,6 @@ journal.window.chrome.still.working = ancora in corso…
 
 journal.window.chrome.unknown.error = qualcosa è andato storto. ricarica per riprovare.
 
-journal.window.chrome.view.document.title = { $view ->
-    [agents] agenti - journal
-    [activities] attività - journal
-    [backup] backup - journal
-    [body] corpo - journal
-    [curation] suggerimenti - journal
-    [entities] entità - journal
-    [health] stato - journal
-    [home] inizio - journal
-    [import] importazione - journal
-    [map] mappa - journal
-    [more] altro - journal
-    [network] rete - journal
-    [search] ricerca - journal
-    [settings] impostazioni - journal
-    [sources] fonti - journal
-    [speakers] parlanti - journal
-    [stats] statistiche - journal
-    [support] supporto - journal
-    [thinking] ragionamento - journal
-    [transcripts] trascrizioni - journal
-    [year] anno - journal
-   *[other] { $fallback_label } - journal
-}
-
 journal.window.chrome.zone.time = ora di { $label }
 
 journal.window.content.action.heading = ### { $action } da { $actor }
@@ -2761,56 +2736,6 @@ journal.window.more.imports.count = { $quantity ->
 }
 
 journal.window.more.page.heading.more = altro
-
-journal.window.more.pin.action.pin = { $view ->
-    [agents] fissa gli agenti alla barra laterale
-    [activities] fissa le attività alla barra laterale
-    [backup] fissa il backup alla barra laterale
-    [body] fissa il corpo alla barra laterale
-    [curation] fissa i suggerimenti alla barra laterale
-    [entities] fissa le entità alla barra laterale
-    [health] fissa lo stato alla barra laterale
-    [home] fissa l'inizio alla barra laterale
-    [import] fissa l'importazione alla barra laterale
-    [map] fissa la mappa alla barra laterale
-    [more] fissa altro alla barra laterale
-    [network] fissa la rete alla barra laterale
-    [search] fissa la ricerca alla barra laterale
-    [settings] fissa le impostazioni alla barra laterale
-    [sources] fissa le fonti alla barra laterale
-    [speakers] fissa i parlanti alla barra laterale
-    [stats] fissa le statistiche alla barra laterale
-    [support] fissa il supporto alla barra laterale
-    [thinking] fissa il ragionamento alla barra laterale
-    [transcripts] fissa le trascrizioni alla barra laterale
-    [year] fissa l'anno alla barra laterale
-   *[other] fissa { $view_name } alla barra laterale
-}
-
-journal.window.more.pin.action.unpin = { $view ->
-    [agents] togli gli agenti dalla barra laterale
-    [activities] togli le attività dalla barra laterale
-    [backup] togli il backup dalla barra laterale
-    [body] togli il corpo dalla barra laterale
-    [curation] togli i suggerimenti dalla barra laterale
-    [entities] togli le entità dalla barra laterale
-    [health] togli lo stato dalla barra laterale
-    [home] togli l'inizio dalla barra laterale
-    [import] togli l'importazione dalla barra laterale
-    [map] togli la mappa dalla barra laterale
-    [more] togli altro dalla barra laterale
-    [network] togli la rete dalla barra laterale
-    [search] togli la ricerca dalla barra laterale
-    [settings] togli le impostazioni dalla barra laterale
-    [sources] togli le fonti dalla barra laterale
-    [speakers] togli i parlanti dalla barra laterale
-    [stats] togli le statistiche dalla barra laterale
-    [support] togli il supporto dalla barra laterale
-    [thinking] togli il ragionamento dalla barra laterale
-    [transcripts] togli le trascrizioni dalla barra laterale
-    [year] togli l'anno dalla barra laterale
-   *[other] togli { $view_name } dalla barra laterale
-}
 
 journal.window.more.review.count = { $quantity ->
     [one] { $count } da rivedere

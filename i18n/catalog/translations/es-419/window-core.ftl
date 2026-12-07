@@ -220,31 +220,6 @@ journal.window.chrome.still.working = todavía en curso…
 
 journal.window.chrome.unknown.error = algo salió mal. recarga para volver a intentarlo.
 
-journal.window.chrome.view.document.title = { $view ->
-        [agents] agentes - journal
-        [activities] actividades - journal
-        [backup] copia de seguridad - journal
-        [body] cuerpo - journal
-        [curation] sugerencias - journal
-        [entities] entidades - journal
-        [health] estado - journal
-        [home] inicio - journal
-        [import] importación - journal
-        [map] mapa - journal
-        [more] más - journal
-        [network] red - journal
-        [search] búsqueda - journal
-        [settings] configuración - journal
-        [sources] fuentes - journal
-        [speakers] hablantes - journal
-        [stats] estadísticas - journal
-        [support] soporte - journal
-        [thinking] razonamiento - journal
-        [transcripts] transcripciones - journal
-        [year] año - journal
-       *[other] { $fallback_label } - journal
-    }
-
 journal.window.chrome.zone.time = hora de { $label }
 
 journal.window.home.activity.source.browser = de tu navegador
@@ -988,56 +963,6 @@ journal.window.more.imports.count = { $quantity ->
     [many] { $count } de importaciones
    *[other] { $count } importaciones
 }
-
-journal.window.more.pin.action.pin = { $view ->
-        [agents] anclar agentes en la barra lateral
-        [activities] anclar actividades en la barra lateral
-        [backup] anclar copia de seguridad en la barra lateral
-        [body] anclar cuerpo en la barra lateral
-        [curation] anclar sugerencias en la barra lateral
-        [entities] anclar entidades en la barra lateral
-        [health] anclar estado en la barra lateral
-        [home] anclar inicio en la barra lateral
-        [import] anclar importación en la barra lateral
-        [map] anclar mapa en la barra lateral
-        [more] anclar más en la barra lateral
-        [network] anclar red en la barra lateral
-        [search] anclar búsqueda en la barra lateral
-        [settings] anclar configuración en la barra lateral
-        [sources] anclar fuentes en la barra lateral
-        [speakers] anclar hablantes en la barra lateral
-        [stats] anclar estadísticas en la barra lateral
-        [support] anclar soporte en la barra lateral
-        [thinking] anclar razonamiento en la barra lateral
-        [transcripts] anclar transcripciones en la barra lateral
-        [year] anclar año en la barra lateral
-       *[other] anclar { $view_name } en la barra lateral
-    }
-
-journal.window.more.pin.action.unpin = { $view ->
-        [agents] desanclar agentes de la barra lateral
-        [activities] desanclar actividades de la barra lateral
-        [backup] desanclar copia de seguridad de la barra lateral
-        [body] desanclar cuerpo de la barra lateral
-        [curation] desanclar sugerencias de la barra lateral
-        [entities] desanclar entidades de la barra lateral
-        [health] desanclar estado de la barra lateral
-        [home] desanclar inicio de la barra lateral
-        [import] desanclar importación de la barra lateral
-        [map] desanclar mapa de la barra lateral
-        [more] desanclar más de la barra lateral
-        [network] desanclar red de la barra lateral
-        [search] desanclar búsqueda de la barra lateral
-        [settings] desanclar configuración de la barra lateral
-        [sources] desanclar fuentes de la barra lateral
-        [speakers] desanclar hablantes de la barra lateral
-        [stats] desanclar estadísticas de la barra lateral
-        [support] desanclar soporte de la barra lateral
-        [thinking] desanclar razonamiento de la barra lateral
-        [transcripts] desanclar transcripciones de la barra lateral
-        [year] desanclar año de la barra lateral
-       *[other] desanclar { $view_name } de la barra lateral
-    }
 
 journal.window.more.review.count = { $quantity ->
     [one] { $count } para revisar

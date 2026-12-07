@@ -43,7 +43,7 @@ const night = (mode, links, reasons = []) => ({
   yesterday_processing: {
     mode,
     summary_line: reasons.includes('pipeline_unavailable')
-      ? 'yesterday’s processing status is unavailable.'
+      ? "yesterday's processing status is unavailable."
       : "some overnight processing didn't finish.",
     gap_links: links,
     status_reasons: reasons,
@@ -63,7 +63,7 @@ assert.deepStrictEqual(hrefs(nightRows(night('degraded', [conversation, document
 // Unknown status: the unavailable row, keyed on the status reason.
 const unknown = nightRows(night('degraded', [], ['pipeline_unavailable']));
 assert.deepStrictEqual(hrefs(unknown), [runs]);
-assert.strictEqual(unknown[0].text, 'yesterday’s processing status is unavailable.');
+assert.strictEqual(unknown[0].text, "yesterday's processing status is unavailable.");
 
 // Unknown status and a missing account, painted on today: two rows, the
 // account's first.
