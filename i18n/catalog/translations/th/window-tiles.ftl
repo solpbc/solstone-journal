@@ -1,0 +1,251 @@
+journal.window.agents.name.tiles.run = Tiles (tiles.run)
+
+journal.window.agents.pair.tiles.authenticate.disambiguated = เมื่อติดตั้งปลั๊กอิน solstone แล้ว Tiles (tiles.run) มีที่อยู่นี้อยู่แล้ว ในแชตของ Tiles (tiles.run) ให้พิมพ์ { $command } { $copy_button }
+
+journal.window.agents.pair.tiles.helper = ผู้ช่วย AI บนเครื่องที่ tiles.run แยกจากไทล์ใน journal ของคุณ
+
+journal.window.agents.tiles.disabled = แจ้ง { $agent_name } แล้วว่าคำแนะนำไทล์ปิดอยู่ คำแนะนำที่รออยู่ยังอยู่ในไทล์ให้คุณ
+
+journal.window.agents.tiles.enabled = { $agent_name } แนะนำไทล์ให้ journal ของคุณได้ ไม่มีอะไรทำงานจนกว่าคุณจะเพิ่มและเปิด
+
+journal.window.agents.tiles.heading = ไทล์ที่แนะนำ
+
+journal.window.agents.tiles.open.link = เปิดไทล์
+
+journal.window.agents.tiles.toggle.label = อนุญาตคำแนะนำไทล์
+
+journal.window.agents.tiles.waiting.count = { $quantity ->
+   *[other] { $agent_name } แนะนำ { $count } ไทล์
+}
+
+journal.window.more.tiles.state.counts = { $quantity ->
+   *[other] { $count } ไทล์
+}
+
+journal.window.more.tiles.state.empty = ยังไม่มี
+
+journal.window.more.tiles.state.suggested = { $quantity ->
+   *[other] รออยู่ { $count } รายการ
+}
+
+journal.window.more.tiles.state.updates = { $quantity ->
+   *[other] { $count } อัปเดต
+}
+
+journal.window.tiles.action.add = เพิ่มไทล์
+
+journal.window.tiles.action.cancel = ยกเลิก
+
+journal.window.tiles.action.check.update = ตรวจหาอัปเดต
+
+journal.window.tiles.action.checking.update = กำลังตรวจ…
+
+journal.window.tiles.action.close = ปิด
+
+journal.window.tiles.action.copied = คัดลอกแล้ว
+
+journal.window.tiles.action.copy.prompt = คัดลอกพรอมต์
+
+journal.window.tiles.action.more.aria = การดำเนินการเพิ่มเติมสำหรับ { $name }
+
+journal.window.tiles.action.open = เปิด
+
+journal.window.tiles.action.pin = ปักหมุดที่หน้าหลัก
+
+journal.window.tiles.action.pin.aria = ปักหมุด { $name } ที่หน้าหลักในแอป solstone
+
+journal.window.tiles.action.pinned = ปักหมุดที่หน้าหลักแล้ว
+
+journal.window.tiles.action.remove = นำออก
+
+journal.window.tiles.action.retry = ลองอีกครั้ง
+
+journal.window.tiles.action.unpin.aria = นำ { $name } ออกจากหน้าหลักในแอป solstone
+
+journal.window.tiles.action.update.file = อัปเดตจากไฟล์
+
+journal.window.tiles.add.address.helper = วางที่อยู่ at:// ของระเบียน ing.dasl.masl journal ของคุณจะดาวน์โหลดแพ็กเกจนั้นครั้งเดียวตรงตามที่อยู่นั้น
+
+journal.window.tiles.add.address.invalid = ป้อนที่อยู่ไทล์สาธารณะที่ขึ้นต้นด้วย at:// และใช้คอลเลกชัน ing.dasl.masl
+
+journal.window.tiles.add.address.label = ที่อยู่ไทล์สาธารณะ
+
+journal.window.tiles.add.address.placeholder = at://handle/ing.dasl.masl/...
+
+journal.window.tiles.add.address.submit = ดาวน์โหลดและเพิ่ม
+
+journal.window.tiles.add.address.submitting = กำลังดาวน์โหลด…
+
+journal.window.tiles.add.duplicate.jump = แสดงไทล์ที่มีอยู่
+
+journal.window.tiles.add.error.heading = เพิ่มไทล์นี้ไม่ได้
+
+journal.window.tiles.add.file.button = เลือกไฟล์ .tile
+
+journal.window.tiles.add.file.drop = หรือวางไฟล์ .tile (CAR) ที่นี่ (เนื้อหาไม่เกิน 32 MiB และอัปโหลดไม่เกิน 34 MiB)
+
+journal.window.tiles.add.file.missing = เลือกไฟล์ .tile ก่อน
+
+journal.window.tiles.add.file.selected = เลือกแล้ว: { $filename } ({ $size })
+
+journal.window.tiles.add.file.submit = เพิ่มไทล์
+
+journal.window.tiles.add.file.submitting = กำลังเพิ่ม…
+
+journal.window.tiles.add.file.too.large = ไฟล์นั้นใหญ่เกินขีดจำกัด 34 MiB เลือกไฟล์ .tile ที่เล็กกว่า
+
+journal.window.tiles.add.heading = เพิ่มไทล์
+
+journal.window.tiles.add.intro = ไทล์ทำงานแบบอ่านได้อย่างเดียวในแอป solstone ไม่มีอะไรทำงานจนกว่าคุณจะเปิด
+
+journal.window.tiles.add.pin.checkbox = ปักหมุดที่หน้าหลักในแอป solstone ด้วย
+
+journal.window.tiles.add.receipt = เพิ่ม { $name } แล้ว
+
+journal.window.tiles.add.receipt.pinned = เพิ่ม { $name } แล้วและปักหมุดที่หน้าหลักในแอป solstone
+
+journal.window.tiles.add.tab.address = ที่อยู่สาธารณะ
+
+journal.window.tiles.add.tab.file = ไฟล์ .tile
+
+journal.window.tiles.add.tabs.aria = วิธีเพิ่มไทล์
+
+journal.window.tiles.added.count = { $quantity ->
+   *[other] { $count } ไทล์
+}
+
+journal.window.tiles.added.heading = ใน journal ของคุณ
+
+journal.window.tiles.detail.address = ที่อยู่สาธารณะ: { $uri }
+
+journal.window.tiles.detail.readonly = อ่านได้อย่างเดียว เมื่อเปิดในแอป solstone ไทล์นี้อ่าน journal ของคุณได้ แต่เพิ่ม เปลี่ยน หรือลบใน journal ไม่ได้ ไทล์นี้เก็บการตั้งค่าของตัวเองไว้เล็กน้อย
+
+journal.window.tiles.detail.version = เวอร์ชัน { $cid }
+
+journal.window.tiles.empty.body = ให้เอเจนต์ที่เชื่อมต่ออยู่สร้างมุมมองให้ journal ของคุณ เพิ่มไฟล์ .tile จากอุปกรณ์ของคุณ หรือวางที่อยู่ไทล์สาธารณะ
+
+journal.window.tiles.empty.heading = ยังไม่มีไทล์
+
+journal.window.tiles.heading = ไทล์
+
+journal.window.tiles.lede = มุมมองที่คุณหรือเอเจนต์ของคุณสร้าง เปิดไทล์ใดก็ได้ หรือปักหมุดรายการโปรดที่หน้าหลักในแอป solstone
+
+journal.window.tiles.load.error.fallback = ตอนนี้เชื่อมต่อกับ journal ของคุณไม่ได้ ลองอีกครั้งในอีกสักครู่
+
+journal.window.tiles.load.error.heading = โหลดไทล์ของคุณไม่ได้
+
+journal.window.tiles.loading = กำลังโหลดไทล์…
+
+journal.window.tiles.origin.agent = สร้างโดย { $agent }
+
+journal.window.tiles.origin.atproto.handle = จาก @{ $handle }
+
+journal.window.tiles.origin.atproto.nohandle = ไทล์สาธารณะ
+
+journal.window.tiles.origin.file = เพิ่มจากไฟล์
+
+journal.window.tiles.origin.file.named = เพิ่มจาก { $filename }
+
+journal.window.tiles.placeholder.browser.body = คุณยังดูไทล์ ปักหมุดหรือเลิกปักหมุดที่หน้าหลัก ตรวจหาอัปเดต หรือนำออกได้ที่นี่
+
+journal.window.tiles.placeholder.browser.heading = ไทล์ทำงานในแอป solstone ไม่ใช่ในเว็บเบราว์เซอร์
+
+journal.window.tiles.placeholder.browser.open.mac = เปิดในแอป solstone
+
+journal.window.tiles.placeholder.browser.why.body = เว็บเบราว์เซอร์ทั่วไปไม่มีมุมมองที่ล็อกไว้แบบที่แอป solstone ใช้กับไทล์
+
+journal.window.tiles.placeholder.browser.why.summary = ทำไมจึงไม่ทำงานที่นี่?
+
+journal.window.tiles.placeholder.offline.body = ตอนนี้เชื่อมต่อกับ journal ของคุณไม่ได้ เชื่อมต่อใหม่เพื่อเปิดไทล์นี้
+
+journal.window.tiles.placeholder.remove = นำไทล์ออก
+
+journal.window.tiles.placeholder.unavailable.body = เมื่อกี้แอป solstone เปิดมุมมองไทล์ไม่ได้ ลองอีกครั้ง หรือจัดการไทล์นี้ต่อที่นี่
+
+journal.window.tiles.placeholder.unavailable.heading = ตอนนี้เปิด { $name } ไม่ได้
+
+journal.window.tiles.placeholder.unsupported.body = อุปกรณ์หรือเวอร์ชันแอปนี้ยังไม่มีมุมมองไทล์ที่ล็อกไว้ คุณยังปักหมุด อัปเดต หรือนำ { $name } ออกได้ที่นี่
+
+journal.window.tiles.placeholder.unsupported.heading = อุปกรณ์หรือเวอร์ชันแอปนี้ยังเปิดไทล์ไม่ได้
+
+journal.window.tiles.readonly.banner = ตอนนี้ journal นี้อ่านได้อย่างเดียว คุณดูรายการไทล์ได้ แต่เปิดไทล์ เพิ่ม ปักหมุด อัปเดต หรือนำออกไม่ได้
+
+journal.window.tiles.receipt.opened = เปิด { $name } ในแอป solstone แล้ว
+
+journal.window.tiles.receipt.pinned = ปักหมุด { $name } ที่หน้าหลักในแอป solstone แล้ว
+
+journal.window.tiles.receipt.unpinned = นำ { $name } ออกจากหน้าหลักแล้ว
+
+journal.window.tiles.receipt.up.to.date = { $name } เป็นเวอร์ชันล่าสุดอยู่แล้ว
+
+journal.window.tiles.receipt.update.found = พบเวอร์ชันที่ใหม่กว่าของ { $name } ยังไม่มีการเปลี่ยนแปลง
+
+journal.window.tiles.remove.body = ความทรงจำของคุณไม่เปลี่ยนแปลง การนำ { $name } ออกจะเอาออกจากหน้าหลักในแอป solstone และล้างการตั้งค่าที่ไทล์บันทึกไว้
+
+journal.window.tiles.remove.confirm = นำไทล์ออก
+
+journal.window.tiles.remove.heading = นำไทล์นี้ออกไหม?
+
+journal.window.tiles.remove.keep = เก็บไทล์ไว้
+
+journal.window.tiles.remove.receipt = นำ { $name } ออกแล้ว ความทรงจำของคุณไม่เปลี่ยนแปลง
+
+journal.window.tiles.standard.note = ไทล์สร้างบน Web Tiles ซึ่งเป็นมาตรฐานเปิด
+
+journal.window.tiles.starter.heading = ขอไทล์จากเอเจนต์ของคุณ
+
+journal.window.tiles.starter.prompt.people = "ช่วยสร้างไทล์ที่แสดงว่าเดือนนี้ฉันคุยกับใครมากที่สุด"
+
+journal.window.tiles.starter.prompt.places = "ช่วยสร้างไทล์ที่เป็นรายการสถานที่ที่ฉันไปในสัปดาห์นี้"
+
+journal.window.tiles.starter.prompt.sleep = "ช่วยสร้างไทล์ที่แสดงการนอนและจำนวนก้าวของฉันคู่กันในช่วง 14 วันที่ผ่านมา"
+
+journal.window.tiles.suggested.action.add = เพิ่ม
+
+journal.window.tiles.suggested.action.add.pin = เพิ่มและปักหมุด
+
+journal.window.tiles.suggested.action.dismiss = ปิด
+
+journal.window.tiles.suggested.count = { $quantity ->
+   *[other] รออยู่ { $count } รายการ
+}
+
+journal.window.tiles.suggested.heading = เอเจนต์ของคุณแนะนำ
+
+journal.window.tiles.suggested.meta = แนะนำโดย { $agent } · ยังไม่ได้เพิ่ม
+
+journal.window.tiles.suggested.note = ไม่มีอะไรทำงานจนกว่าคุณจะเพิ่มและเปิด เอเจนต์เพิ่มหรือปักหมุดไทล์เองไม่ได้
+
+journal.window.tiles.suggested.receipt.added = เพิ่ม { $name } แล้ว
+
+journal.window.tiles.suggested.receipt.added.pinned = เพิ่ม { $name } แล้วและปักหมุดที่หน้าหลักในแอป solstone
+
+journal.window.tiles.suggested.receipt.dismissed = ปิดไทล์ที่แนะนำแล้ว journal ของคุณไม่เปลี่ยนแปลง
+
+journal.window.tiles.update.action.apply = อัปเดต
+
+journal.window.tiles.update.action.dismiss = ปิด
+
+journal.window.tiles.update.banner = มีเวอร์ชันที่ใหม่กว่า ไม่มีอะไรเปลี่ยนจนกว่าคุณจะอัปเดต การตั้งค่าที่บันทึกไว้ยังอยู่
+
+journal.window.tiles.update.file.loaded = โหลดเวอร์ชันที่ใหม่กว่าของ { $name } แล้ว เลือกอัปเดตเมื่อพร้อม
+
+journal.window.tiles.update.meta.agent = ส่งมาโดย { $agent } · เวอร์ชัน { $cid }
+
+journal.window.tiles.update.meta.atproto = เวอร์ชันสาธารณะใหม่ · { $cid }
+
+journal.window.tiles.update.meta.file = เวอร์ชันใหม่จากไฟล์ · { $cid }
+
+journal.window.tiles.update.receipt.applied = อัปเดต { $name } แล้ว การตั้งค่าที่บันทึกไว้ยังอยู่
+
+journal.window.tiles.update.receipt.dismissed = ปิดเวอร์ชันที่ใหม่กว่าของ { $name } แล้ว
+
+journal.window.tiles.update.wasm.hint = เวอร์ชันที่ใหม่กว่านี้ดูเหมือนใช้ WebAssembly ซึ่งมุมมองไทล์ของแอป solstone ไม่รองรับ
+
+journal.window.tiles.wasm.hint = ดูเหมือนใช้ WebAssembly ซึ่งมุมมองไทล์ของแอป solstone ไม่รองรับ
+
+journal.window.view.tiles.description = ดู เพิ่ม และจัดการไทล์ใน journal ของคุณ
+
+journal.window.view.tiles.label = ไทล์
+
+journal.window.view.tiles.source = สร้างบน Web Tiles ซึ่งเป็นมาตรฐานเปิด
