@@ -2138,7 +2138,7 @@ journal.cli.social.unshare.done = หยุดแชร์กิจกรรม�
 
 journal.cli.social.unshare.unknown = กิจกรรมนั้นไม่ได้แชร์อยู่
 
-journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }แชร์กิจกรรมจาก journal ของคุณกับคนที่คุณเลือกผ่าน space ในบัญชี atproto ของคุณเอง และติดตาม space ที่คนอื่นแชร์ให้คุณ journal ของคุณเก็บสิ่งที่คนอื่นแชร์แยกจากความทรงจำของคุณเอง ใช้ได้เฉพาะในบิลด์สำหรับพัฒนา
+journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }แชร์กิจกรรมจาก journal กับคนที่คุณเลือกผ่าน space ในบัญชี Atmosphere ของคุณ และติดตาม space ที่คนอื่นแชร์ให้คุณ journal จะแยกสิ่งที่คนอื่นแชร์ออกจากความทรงจำของคุณ
 
 journal.cli.speakers.backfill.error.flags.mismatch = แฟล็กที่เปลี่ยนไม่ได้สำหรับเติมข้อมูลย้อนหลังในงาน { $operation_id } ไม่ตรงกัน: ต้องเป็น commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation } แต่ได้ commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation }
 

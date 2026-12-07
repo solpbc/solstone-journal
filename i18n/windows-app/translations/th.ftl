@@ -190,6 +190,18 @@ journal.windows.location = ตำแหน่งที่จัดเก็บ
 
 journal.windows.location.title = มาสร้าง journal ของคุณบนพีซีเครื่องนี้
 
+journal.windows.lock.action = ล้าง PIN แดชบอร์ด
+
+journal.windows.lock.body = ความทรงจำของคุณยังอยู่ใน journal ของคุณ แดชบอร์ดจะเปิดได้โดยไม่ต้องใช้ PIN บนทุกอุปกรณ์
+
+journal.windows.lock.clear = ล้าง PIN
+
+journal.windows.lock.failed = ล้าง PIN แดชบอร์ดไม่ได้ ลองอีกครั้ง
+
+journal.windows.lock.off = PIN แดชบอร์ดปิดอยู่
+
+journal.windows.lock.title = ล้าง PIN แดชบอร์ดไหม?
+
 journal.windows.mark.empty.name = journal ของคุณยังไม่ได้ตั้งค่า
 
 journal.windows.mark.name = { $first }, { $second } · { $words }

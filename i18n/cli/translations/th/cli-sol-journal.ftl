@@ -914,6 +914,10 @@ journal.cli.journal.host.status.exists = journal: { $path }{ $line_break }แห
 
 journal.cli.journal.host.status.inspect = อ่านสถานะ journal แบบเนทีฟไม่สำเร็จ: ตรวจ { $path } ไม่ได้: { $error }
 
+journal.cli.journal.host.status.mark = เครื่องหมาย: { $mark }
+
+journal.cli.journal.host.status.mark.unavailable = ยังดูไม่ได้ตอนนี้
+
 journal.cli.journal.host.status.utf8 = อ่านสถานะ journal แบบเนทีฟไม่สำเร็จ: พาธ journal ที่ได้ไม่ใช่ UTF-8 ที่ถูกต้อง
 
 journal.cli.journal.indexer.argument.argument = พบอาร์กิวเมนต์ที่ไม่คาดไว้
@@ -1388,6 +1392,84 @@ journal.cli.journal.indexer.stream.read = อ่านตัวระบุส�
 
 journal.cli.journal.indexer.warning = คำเตือน: { $warning }
 
+journal.cli.journal.init.already.done = journal ของคุณตั้งค่าเสร็จแล้ว รัน { $cmd } เพื่อตรวจสอบ
+
+journal.cli.journal.init.cancelled = ยกเลิกการตั้งค่าแล้ว
+
+journal.cli.journal.init.error.request = คำขอตั้งค่าไม่สำเร็จ: { $message }
+
+journal.cli.journal.init.error.utf8 = อาร์กิวเมนต์ของ { $cmd } ต้องเป็น UTF-8 ที่ถูกต้อง
+
+journal.cli.journal.init.finalized = ตั้งค่าเสร็จสมบูรณ์แล้ว
+
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ตั้งค่า journal ใหม่จากเทอร์มินัลโดยไม่ต้องเปิดเบราว์เซอร์{ $line_break }{ $line_break }คำสั่งย่อย:{ $line_break }  { $sub_status }    แสดงความคืบหน้าการตั้งค่าปัจจุบันและเครื่องหมาย{ $line_break }  { $sub_mark }      แสดงหรือสร้างเครื่องหมายที่เสนอใหม่{ $line_break }  { $sub_lock }      ล็อกเครื่องหมายที่เสนออย่างถาวร{ $line_break }  { $sub_thinking }  บันทึกตัวเลือกการคิด ({ $choices }){ $line_break }  { $sub_finalize }  เสร็จสิ้นการตั้งค่า (ไม่บังคับ { $flag_tz }){ $line_break }{ $line_break }ตัวเลือกการคิด:{ $line_break }  { $tok_local }         รันโมเดลบนคอมพิวเตอร์เครื่องนี้{ $line_break }  { $tok_byo }           ใช้โมเดลของคุณเอง{ $line_break }  { $tok_conf }  ใช้ confidential processing{ $line_break }  { $tok_later }         เลือกภายหลัง{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }  { $flag_accept }      ล็อกเครื่องหมายที่เสนอในปัจจุบันหรือที่สร้างใหม่{ $line_break }  { $flag_prop }  ล็อกรหัสข้อเสนอที่ระบุ{ $line_break }  { $flag_think }     เลือกการคิด ({ $choices }){ $line_break }  { $flag_tz }     กำหนดชื่อเขตเวลาแบบ IANA{ $line_break }  { $flag_json }             แสดงผลเป็นข้อมูลที่เครื่องอ่านได้
+
+journal.cli.journal.init.mark.already.locked = เครื่องหมายของ journal ของคุณถูกล็อกแล้ว จึงสร้างใหม่ไม่ได้
+
+journal.cli.journal.init.mark.conflict = ข้อเสนอเครื่องหมายนั้นไม่ใช่รายการปัจจุบันแล้ว รัน { $cmd } เพื่อดูรหัสข้อเสนอปัจจุบัน
+
+journal.cli.journal.init.mark.locked = ล็อกเครื่องหมายแล้ว: { $mark }
+
+journal.cli.journal.init.mark.locked.mismatch = เครื่องหมายของ journal ของคุณถูกล็อกไว้กับรหัสอื่นแล้ว ({ $current })
+
+journal.cli.journal.init.noninteractive.mark = เครื่องหมายของ journal ของคุณยังไม่ถูกล็อก ส่ง { $flag_a } หรือ { $flag_b } หรือรัน { $cmd } ก่อน
+
+journal.cli.journal.init.noninteractive.thinking = ยังไม่มีตัวเลือกการคิดที่บันทึกไว้ ส่ง { $flag }
+
+journal.cli.journal.init.partial.mark.locked = หมายเหตุ: เครื่องหมายของ journal ของคุณถูกล็อกถาวรแล้ว ({ $mark })
+
+journal.cli.journal.init.prompt.mark = ล็อกเครื่องหมายนี้ สร้างใหม่ หรือออก? { $keys }:
+
+journal.cli.journal.init.prompt.mark.invalid = ป้อน { $lock } เพื่อล็อก { $regen } เพื่อสร้างใหม่ หรือ { $quit } เพื่อออก
+
+journal.cli.journal.init.prompt.thinking = เลือกการคิด ({ $tok_local }, { $tok_byo }, { $tok_conf }, { $tok_later }):
+
+journal.cli.journal.init.prompt.timezone = เขตเวลา (ชื่อแบบ IANA กด Enter เพื่อใช้ค่าปัจจุบัน):
+
+journal.cli.journal.init.recovery.paused = journal ของคุณพักอยู่ระหว่างการกู้คืน รัน { $cmd } เพื่อตรวจสอบ
+
+journal.cli.journal.init.status.done = การตั้งค่า: เสร็จสมบูรณ์
+
+journal.cli.journal.init.status.mark.locked = เครื่องหมาย (ล็อกแล้ว): { $mark }
+
+journal.cli.journal.init.status.mark.proposed = เครื่องหมาย (เสนอไว้): { $mark }
+
+journal.cli.journal.init.status.mark.unavailable = เครื่องหมาย: ยังดูไม่ได้ตอนนี้
+
+journal.cli.journal.init.status.mark.uncommitted = เครื่องหมาย: ยังไม่ได้ตั้งค่า
+
+journal.cli.journal.init.status.pending = การตั้งค่า: ยังไม่เสร็จ
+
+journal.cli.journal.init.status.proposal = รหัสข้อเสนอ: { $id }
+
+journal.cli.journal.init.status.recovery = การตั้งค่า: พักอยู่ระหว่างการกู้คืน ({ $state })
+
+journal.cli.journal.init.status.thinking.saved = การคิด: { $choice }
+
+journal.cli.journal.init.status.thinking.unset = การคิด: ยังไม่ได้เลือก
+
+journal.cli.journal.init.thinking.download.failed = บันทึกตัวเลือกการคิด { $local } แล้ว แต่การดาวน์โหลดโมเดลไม่เริ่มทำงาน: { $detail }
+
+journal.cli.journal.init.thinking.label.byo = โมเดลของคุณเอง
+
+journal.cli.journal.init.thinking.label.confidential = confidential processing
+
+journal.cli.journal.init.thinking.local.unavailable = การคิดบนเครื่องใช้บนคอมพิวเตอร์เครื่องนี้ไม่ได้ เลือกอย่างใดอย่างหนึ่งจาก: { $tok_byo } (โมเดลของคุณเอง) { $tok_conf } (confidential processing) หรือ { $tok_later }
+
+journal.cli.journal.init.thinking.saved = บันทึกตัวเลือกการคิดแล้ว: { $choice }
+
+journal.cli.journal.init.usage.flags.conflict = เลือกใช้ { $flag_a } หรือ { $flag_b } อย่างใดอย่างหนึ่ง ห้ามใช้ทั้งคู่
+
+journal.cli.journal.init.usage.invalid.thinking = ไม่รู้จักตัวเลือกการคิด "{ $choice }" ตัวเลือกที่ใช้ได้: { $tok_local }, { $tok_byo } (โมเดลของคุณเอง) { $tok_conf } (confidential processing) หรือ { $tok_later }
+
+journal.cli.journal.init.usage.missing.proposal = ส่งรหัสข้อเสนอจาก { $cmd }
+
+journal.cli.journal.init.usage.missing.thinking = เลือกตัวเลือกการคิด: { $tok_local }, { $tok_byo } (โมเดลของคุณเอง) { $tok_conf } (confidential processing) หรือ { $tok_later }
+
+journal.cli.journal.init.usage.missing.value = ไม่ได้ระบุค่าสำหรับ { $flag }
+
+journal.cli.journal.init.usage.unknown = ไม่รู้จักตัวเลือกหรืออาร์กิวเมนต์สำหรับ { $cmd }: { $arg }
+
 journal.cli.journal.local.directory = ไม่ใช่ไดเรกทอรีจริง: { $path }
 
 journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
@@ -1397,6 +1479,14 @@ journal.cli.journal.local.resolution.config = ระบุ journal ไม่ส�
 journal.cli.journal.local.resolution.home = ระบุ journal ไม่สำเร็จ: ใช้โฮมไดเรกทอรีไม่ได้
 
 journal.cli.journal.local.unknown = ไม่รู้จักการทำงานภายในเครื่องนี้
+
+journal.cli.journal.lock.argument = พบอาร์กิวเมนต์ที่ไม่คาดไว้
+
+journal.cli.journal.lock.failed = ล้าง PIN แดชบอร์ดไม่ได้ ลองอีกครั้ง
+
+journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }ล้าง PIN แดชบอร์ดของ journal นี้
+
+journal.cli.journal.lock.off = PIN แดชบอร์ดปิดอยู่
 
 journal.cli.journal.notify.error.facet = { $invocation }: ข้อผิดพลาด: ไม่รองรับ { $option } แล้ว ให้ระบุ facet ใน { $action_flag } เช่น { $action_flag } { $example }
 
@@ -1421,6 +1511,60 @@ journal.cli.journal.process.admission = อนุญาตให้กระบ�
 journal.cli.journal.process.body = เริ่มโปรเซส journal แบบเนทีฟไม่สำเร็จ: ไม่มีส่วนทำงานแบบเนทีฟสำหรับ { $token }
 
 journal.cli.journal.process.launch = เริ่มโปรเซส journal แบบเนทีฟไม่สำเร็จ: { $error }
+
+journal.cli.journal.recovery.error.creds.field = ไฟล์ข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บขาดฟิลด์ "{ $field }" หรือค่าไม่ถูกต้อง
+
+journal.cli.journal.recovery.error.creds.json = อ่านไฟล์ข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บเป็นอ็อบเจกต์ { $json } ไม่ได้
+
+journal.cli.journal.recovery.error.creds.read = อ่านไฟล์ข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บไม่ได้ ({ $reason })
+
+journal.cli.journal.recovery.error.key.cancelled = ยกเลิกการป้อนคีย์กู้คืนแล้ว
+
+journal.cli.journal.recovery.error.key.empty = คีย์กู้คืนว่างเปล่าไม่ได้
+
+journal.cli.journal.recovery.error.key.large = ข้อมูลคีย์กู้คืนมีขนาดใหญ่เกินไป
+
+journal.cli.journal.recovery.error.key.read = อ่านคีย์กู้คืนไม่ได้ ({ $reason })
+
+journal.cli.journal.recovery.error.key.tty = ไม่มีเทอร์มินัลแบบโต้ตอบสำหรับพร้อมต์ป้อนคีย์กู้คืนแบบซ่อน ส่ง { $flag_a } หรือ { $flag_b }
+
+journal.cli.journal.recovery.error.request = คำขอกู้คืนไม่สำเร็จ: { $message }
+
+journal.cli.journal.recovery.error.utf8 = อาร์กิวเมนต์ของ { $cmd } ต้องเป็น UTF-8 ที่ถูกต้อง
+
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }ตรวจสอบ ลองใหม่ หรือหยุดการกู้คืน journal ที่พักอยู่บนคอมพิวเตอร์เครื่องนี้โดยไม่ต้องใช้อุปกรณ์ที่จับคู่ไว้{ $line_break }{ $line_break }คำสั่งย่อย:{ $line_break }  { $sub_status }  แสดงว่า journal ของคุณพักอยู่ระหว่างการกู้คืนหรือไม่{ $line_break }  { $sub_retry }   ลองกู้คืนข้อมูลที่ค้างอยู่อีกครั้ง{ $line_break }  { $sub_stop }    หยุดการกู้คืนข้อมูลที่กำลังทำงาน{ $line_break }{ $line_break }ตัวเลือกของ retry:{ $line_break }  { $flag_file }     อ่านคีย์กู้คืนจากไฟล์{ $line_break }  { $flag_stdin }           อ่านคีย์กู้คืนจากมาตรฐานอินพุต{ $line_break }  { $flag_snap }              ตรวจสอบรหัสสแนปช็อตที่คาดไว้{ $line_break }  { $flag_sub }          ตรวจสอบพาธย่อยที่คาดไว้{ $line_break }  { $flag_byo }  อ่านข้อมูลยืนยันตัวตนของพื้นที่จัดเก็บของคุณเองจากไฟล์{ $line_break }  { $flag_broker }       ยืนยัน URL ของหน้าบริการเพื่อรีเฟรชข้อมูลยืนยันตัวตนของข้อมูลสำรองที่บันทึกไว้{ $line_break }  { $flag_json }                         แสดงผลเป็นข้อมูลที่เครื่องอ่านได้
+
+journal.cli.journal.recovery.not.paused = journal ของคุณไม่ได้พักอยู่ระหว่างการกู้คืน
+
+journal.cli.journal.recovery.retry.accepted = การกู้คืนข้อมูลเสร็จสิ้นแล้ว
+
+journal.cli.journal.recovery.retry.prompt = คีย์กู้คืน:
+
+journal.cli.journal.recovery.status.active.no = กำลังดำเนินการ: ไม่
+
+journal.cli.journal.recovery.status.active.unknown = กำลังดำเนินการ: ไม่ทราบ
+
+journal.cli.journal.recovery.status.active.yes = กำลังดำเนินการ: ใช่
+
+journal.cli.journal.recovery.status.snapshot = สแนปช็อต: { $snapshot }
+
+journal.cli.journal.recovery.status.source.byo = แหล่งที่มา: พื้นที่จัดเก็บของคุณเอง ({ $backend }, { $repository })
+
+journal.cli.journal.recovery.status.source.hosted = แหล่งที่มา: ข้อมูลสำรองที่เข้ารหัส (ดำเนินการโดย { $company })
+
+journal.cli.journal.recovery.status.state = การกู้คืน: { $state }
+
+journal.cli.journal.recovery.status.subtree = พาธย่อย: { $subtree }
+
+journal.cli.journal.recovery.stop.done = หยุดการกู้คืนแล้ว
+
+journal.cli.journal.recovery.usage.key.argv = ส่งคีย์กู้คืนผ่าน { $flag_a }, { $flag_b } หรือพร้อมต์แบบซ่อน แทนการส่งบนบรรทัดคำสั่ง
+
+journal.cli.journal.recovery.usage.key.conflict = เลือกใช้ { $flag_a } หรือ { $flag_b } อย่างใดอย่างหนึ่ง ห้ามใช้ทั้งคู่
+
+journal.cli.journal.recovery.usage.missing.value = ไม่ได้ระบุค่าสำหรับ { $flag }
+
+journal.cli.journal.recovery.usage.unknown = ไม่รู้จักตัวเลือกหรืออาร์กิวเมนต์สำหรับ { $cmd }: { $arg }
 
 journal.cli.journal.resolution.config = ระบุ journal แบบเนทีฟไม่สำเร็จ: ถอดรหัสการกำหนดค่าไม่ได้
 

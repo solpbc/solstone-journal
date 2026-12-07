@@ -44,6 +44,22 @@ journal.mac.devices.link.expired.title = ลิงก์หมดอายุแ
 
 journal.mac.devices.loading = กำลังโหลดอุปกรณ์...
 
+journal.mac.devices.local.network.closed = ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ
+
+journal.mac.devices.local.network.closed.note = อุปกรณ์ยังจับคู่ผ่านเครือข่ายส่วนตัวได้เมื่อเปิดใช้ หากต้องการจับคู่โทรศัพท์หรือคอมพิวเตอร์เครื่องอื่นผ่านเครือข่ายของคุณเอง ให้เปิด journal ให้อุปกรณ์เข้าถึง
+
+journal.mac.devices.local.network.closing.note = journal ของคุณกำลังปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ เปิดอีกครั้งที่นี่หากต้องการให้อุปกรณ์ในเครือข่ายเดียวกันจับคู่โดยตรง
+
+journal.mac.devices.local.network.failed = เปลี่ยนการตั้งค่าการเข้าถึง journal ของคุณจากอุปกรณ์ในเครือข่ายไม่ได้ ลองอีกครั้ง
+
+journal.mac.devices.local.network.not.reachable = ตอนนี้อุปกรณ์เชื่อมต่อกับ journal ของคุณไม่ได้
+
+journal.mac.devices.local.network.open = เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึงได้
+
+journal.mac.devices.local.network.open.cta = เปิดให้อุปกรณ์ในเครือข่ายของคุณเข้าถึง
+
+journal.mac.devices.local.network.restart.needed = บันทึกตัวเลือกของคุณแล้ว แต่ตอนนี้อุปกรณ์ยังเชื่อมต่อกับ journal ของคุณไม่ได้ เริ่ม journal ใหม่แล้วตรวจสอบอีกครั้ง
+
 journal.mac.devices.model.last.seen = พบล่าสุดเมื่อ { $time }
 
 journal.mac.devices.model.last.seen.just.now = พบล่าสุดเมื่อสักครู่
@@ -87,6 +103,10 @@ journal.mac.devices.pairing.failed.title = เปิดการจับคู�
 journal.mac.devices.pairing.instructions = สแกนรหัสนี้หรือเปิดลิงก์บนอุปกรณ์ที่ต้องการจับคู่
 
 journal.mac.devices.pairing.link.label = ลิงก์จับคู่
+
+journal.mac.devices.pairing.local.network.closed.body = journal ของคุณปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ อุปกรณ์อื่นจึงยังเชื่อมต่อโดยตรงไม่ได้ เปิด journal ให้อุปกรณ์ในเครือข่ายของคุณเข้าถึงเพื่อจับคู่ต่อ หรือเปิดเครือข่ายส่วนตัวใน journal เพื่อจับคู่จากที่ใดก็ได้
+
+journal.mac.devices.pairing.local.network.closed.title = ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณ
 
 journal.mac.devices.pairing.opening = กำลังเปิดการจับคู่...
 
@@ -227,6 +247,18 @@ journal.mac.location.switch.confirm.template = journal ของคุณใน 
 journal.mac.location.switch.confirm.title.template = สลับไปยัง journal ใน { $path } ไหม?
 
 journal.mac.location.switch.to.journal = สลับไปยัง journal นี้
+
+journal.mac.lock.action = ล้าง PIN แดชบอร์ด
+
+journal.mac.lock.body = ความทรงจำของคุณยังอยู่ใน journal ของคุณ แดชบอร์ดจะเปิดได้โดยไม่ต้องใช้ PIN บนทุกอุปกรณ์
+
+journal.mac.lock.clear = ล้าง PIN
+
+journal.mac.lock.failed = ล้าง PIN แดชบอร์ดไม่ได้ ลองอีกครั้ง
+
+journal.mac.lock.off = PIN แดชบอร์ดปิดอยู่
+
+journal.mac.lock.title = ล้าง PIN แดชบอร์ดไหม?
 
 journal.mac.restart.journal.path.unreadable = เริ่มใหม่ไม่สำเร็จ: อ่านพาธของ journal ไม่ได้
 

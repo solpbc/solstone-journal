@@ -316,6 +316,62 @@ journal.cli.backup.restore.failure.snapshot.selection.ambiguous = กู้ค�
 
 journal.cli.backup.restore.failure.unknown.code = กู้คืนไม่สำเร็จ: หยุดโดยไม่ระบุสาเหตุ ({ $code }); { $counters }
 
+journal.cli.backup.restore.hosted.choose.ambiguous = สแนปช็อต "{ $snapshot }" ตรงกับข้อมูลสำรองมากกว่า 1 ชุด จึงเลือกเพื่อกู้คืนไม่ได้
+
+journal.cli.backup.restore.hosted.choose.cancelled = ยกเลิกการกู้คืนก่อนเลือกชุดข้อมูลสำรอง
+
+journal.cli.backup.restore.hosted.choose.empty = ไม่พบข้อมูลสำรองสำหรับการกู้คืนครั้งนี้
+
+journal.cli.backup.restore.hosted.choose.heading = ข้อมูลสำรองที่มีอยู่:
+
+journal.cli.backup.restore.hosted.choose.invalid = ป้อนหมายเลขจากรายการ รหัสสแนปช็อต หรือ { $quit } เพื่อยกเลิก
+
+journal.cli.backup.restore.hosted.choose.missing = ไม่พบข้อมูลสำรองที่ตรงกับสแนปช็อต "{ $snapshot }"
+
+journal.cli.backup.restore.hosted.choose.noninteractive = มีข้อมูลสำรองหลายชุด รันอีกครั้งพร้อม { $flag } เพื่อเลือกหนึ่งชุด
+
+journal.cli.backup.restore.hosted.choose.prompt = ป้อนหมายเลขข้อมูลสำรองหรือรหัสสแนปช็อต (หรือ { $quit } เพื่อยกเลิก):
+
+journal.cli.backup.restore.hosted.done = กู้คืนเสร็จแล้ว
+
+journal.cli.backup.restore.hosted.done.snapshot = กู้คืนข้อมูลสำรอง { $snapshot } แล้ว
+
+journal.cli.backup.restore.hosted.error.capability = journal ของคุณเริ่มเซสชันการกู้คืนไม่ได้
+
+journal.cli.backup.restore.hosted.error.degraded = กู้คืนเสร็จแต่มีปัญหาและต้องตรวจสอบ
+
+journal.cli.backup.restore.hosted.error.failed = กู้คืนไม่สำเร็จ
+
+journal.cli.backup.restore.hosted.error.operation.missing = การกู้คืนหยุดรายงานสถานะก่อนเสร็จสิ้น
+
+journal.cli.backup.restore.hosted.error.portal.url = journal ของคุณส่งคืน URL อนุมัติที่ไม่ปลอดภัยหรือขาดหายไป
+
+journal.cli.backup.restore.hosted.error.recovery.mismatch = สแนปช็อตหรือพาธย่อยที่ขอไม่ตรงกับการกู้คืนที่ค้างอยู่ ({ $snapshot }, { $subtree })
+
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = journal ของคุณกำลังพักอยู่ระหว่างกู้คืนจากพื้นที่จัดเก็บของคุณเอง ไม่ใช่ข้อมูลสำรองที่เข้ารหัสซึ่งดำเนินการโดย { $company } รัน { $cmd } แทน
+
+journal.cli.backup.restore.hosted.error.recovery.state = journal ของคุณพักอยู่ระหว่างกู้คืน ({ $state }) จึงเริ่มกู้คืนข้อมูลสำรองที่เข้ารหัสซึ่งดำเนินการโดย { $company } ตอนนี้ไม่ได้ รัน { $cmd } เพื่อตรวจสอบ
+
+journal.cli.backup.restore.hosted.error.refused = การกู้คืนถูกปฏิเสธ
+
+journal.cli.backup.restore.hosted.error.subscription = ข้อมูลสำรองที่เข้ารหัสยังไม่เปิดใช้ เปิดใช้งานให้เสร็จในหน้าบริการ แล้วลองกู้คืนอีกครั้ง
+
+journal.cli.backup.restore.hosted.error.timeout = หมดเวลารอการอนุมัติการกู้คืน
+
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }กู้คืนข้อมูลสำรองที่เข้ารหัสซึ่งดำเนินการโดย { $company } ระหว่างตั้งค่าหรือขณะพักการกู้คืนข้อมูลสำรองนั้น ผ่านการเชื่อมต่อภายในเครื่องของ journal ที่ทำงานอยู่{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }  { $flag_file }  อ่านคีย์กู้คืนจากไฟล์{ $line_break }  { $flag_stdin }        อ่านคีย์กู้คืนจากมาตรฐานอินพุต{ $line_break }  { $flag_snap }           รหัสสแนปช็อตที่จะกู้คืน (หรือใช้ยืนยันในการกู้คืน){ $line_break }  { $flag_sub }       ตรวจสอบพาธย่อยที่คาดไว้{ $line_break }  { $flag_wait }       จำนวนวินาทีที่รออนุมัติในหน้าบริการ (ค่าเริ่มต้น 900){ $line_break }  { $flag_poll }      จำนวนวินาทีระหว่างการตรวจสถานะ (ค่าเริ่มต้น 2){ $line_break }  { $flag_no_qr }                     ไม่ต้องแสดงคิวอาร์โค้ดในเทอร์มินัล{ $line_break }  { $flag_ascii }                  วาดคิวอาร์โค้ดในเทอร์มินัลด้วย ASCII ล้วน{ $line_break }  { $flag_json }                      แสดงผลเป็น JSON ก้อนเดียว (ลิงก์อนุมัติแสดงทาง stderr)
+
+journal.cli.backup.restore.hosted.portal = อนุมัติการกู้คืนในหน้าบริการ (เปิดในเบราว์เซอร์ใดก็ได้): { $url }
+
+journal.cli.backup.restore.hosted.prompt.key = คีย์กู้คืน:
+
+journal.cli.backup.restore.hosted.usage.missing.value = ไม่ได้ระบุค่าสำหรับ { $flag }
+
+journal.cli.backup.restore.hosted.usage.positive.int = { $flag } ต้องเป็นจำนวนเต็มบวกของวินาที
+
+journal.cli.backup.restore.hosted.usage.unknown = ไม่รู้จักตัวเลือกหรืออาร์กิวเมนต์สำหรับ { $cmd }: { $arg }
+
+journal.cli.backup.restore.hosted.waiting = กำลังรอการอนุมัติในหน้าบริการ…
+
 journal.cli.backup.restore.recording.failure.body.rebuild.failed = บันทึกผลไม่สำเร็จด้วย: สร้าง journal ของคุณใหม่จากไฟล์ที่กู้คืนไม่ได้
 
 journal.cli.backup.restore.recording.failure.destination.admission.failed = บันทึกผลไม่สำเร็จด้วย: เชื่อมต่อกับปลายทางของข้อมูลสำรองไม่ได้
@@ -524,6 +580,8 @@ journal.cli.client.error.malformed = อ่านการตอบกลับ�
 
 journal.cli.client.error.not.set.up = journal ของคุณยังตั้งค่าไม่เสร็จ ตั้งค่าให้เสร็จแล้วลองอีกครั้ง
 
+journal.cli.client.error.target.unavailable = เชื่อมต่อกับ journal ที่เลือกไม่ได้ ตรวจสอบว่าทำงานอยู่และซ็อกเก็ตหรือพอร์ตเป็นของ journal นั้น หากต้องการเลือกพอร์ต TCP ให้กำหนดค่า { $variable }
+
 journal.cli.client.error.timeout = journal ตอบกลับไม่ทันเวลา
 
 journal.cli.client.error.unreachable = เชื่อมต่อกับ journal ของคุณผ่าน { $http } ไม่ได้
@@ -593,6 +651,8 @@ journal.cli.client.network.pair.expired = หมดเวลา รหัสจ�
 journal.cli.client.network.pair.fingerprint = ลายนิ้วมือ { $ca }: { $algorithm }{ $fingerprint }
 
 journal.cli.client.network.pair.link = { $token }: { $link }
+
+journal.cli.client.network.pair.mark = เครื่องหมาย: { $mark }
 
 journal.cli.client.network.pair.paired = จับคู่แล้ว: { $label }
 
@@ -687,6 +747,8 @@ journal.cli.client.option.required = ข้อผิดพลาด: ต้อ�
 journal.cli.client.option.unknown = ข้อผิดพลาด: ไม่รู้จักตัวเลือก { $option }
 
 journal.cli.client.option.value = ข้อผิดพลาด: ตัวเลือก { $option } ต้องระบุอาร์กิวเมนต์
+
+journal.cli.client.qr.too.large = ลิงก์ยาวเกินกว่าจะแสดงเป็นรหัส { $qr } ในเทอร์มินัล คัดลอกลิงก์ด้านบนแทน
 
 journal.cli.client.stdin.read = { $brand } แบบเนทีฟอ่าน { $input } ไม่สำเร็จ: { $error }
 
@@ -785,6 +847,76 @@ journal.cli.importer.audio.processing.stalled = เสียงที่นำ�
 journal.cli.importer.audio.runtime.failed = รันไทม์นำเข้าเสียงล้มเหลว: { $error }
 
 journal.cli.importer.backends.header = แบ็กเอนด์ที่ซิงก์ได้:
+
+journal.cli.importer.blog.by = โดย { $value }
+
+journal.cli.importer.blog.choose = เลือก…
+
+journal.cli.importer.blog.clock = เมื่อตั้งนาฬิกาย้อนหลัง รายการเหล่านี้ควรใช้เวลาใดในสองครั้ง?
+
+journal.cli.importer.blog.comments = รวมความคิดเห็นพร้อมผู้เขียน
+
+journal.cli.importer.blog.conflict = เพิ่มฉบับนี้ของ { $value } ลงใน journal ของคุณด้วยไหม?
+
+journal.cli.importer.blog.current.mood = อารมณ์ที่บันทึกไว้: { $value }
+
+journal.cli.importer.blog.current.music = เพลง: { $value }
+
+journal.cli.importer.blog.description = นำเข้าโพสต์และความคิดเห็นจากบล็อกเก่าเข้าสู่ journal ของคุณ
+
+journal.cli.importer.blog.dreamwidth = Dreamwidth
+
+journal.cli.importer.blog.earlier = ครั้งที่หนึ่ง
+
+journal.cli.importer.blog.future = รายการที่ลงวันที่ในอนาคต
+
+journal.cli.importer.blog.kept = journal ของคุณเก็บสำเนาไฟล์ส่งออกจากบล็อกไว้แล้ว
+
+journal.cli.importer.blog.later = ครั้งที่สอง
+
+journal.cli.importer.blog.links = สื่อที่เก็บเป็นลิงก์อ้างอิง: { $value }
+
+journal.cli.importer.blog.livejournal = LiveJournal
+
+journal.cli.importer.blog.missingdate = รายการที่ไม่มีวันที่ที่ใช้ได้
+
+journal.cli.importer.blog.missingid = รายการที่ไม่มี ID
+
+journal.cli.importer.blog.name = ชื่อของบล็อกนี้ (ใช้ชื่อเดียวกันสำหรับไฟล์ส่งออกชุดอื่นของบล็อกนี้)
+
+journal.cli.importer.blog.no = ไม่
+
+journal.cli.importer.blog.on = ตอบกลับโพสต์ { $value }
+
+journal.cli.importer.blog.originals = เก็บสำเนาของสื่อที่แนบมา
+
+journal.cli.importer.blog.orphans = การตอบกลับที่ไม่มีโพสต์ตรงกันในไฟล์ส่งออกนี้: { $value }
+
+journal.cli.importer.blog.other = เว็บไซต์บันทึกออนไลน์อื่น
+
+journal.cli.importer.blog.partial = ดำเนินการต่อโดยไม่รวมรายการด้านบนไหม?
+
+journal.cli.importer.blog.platform = บันทึกออนไลน์นี้มาจากเว็บไซต์ใด?
+
+journal.cli.importer.blog.reply = ตอบกลับ
+
+journal.cli.importer.blog.revised = รายการนี้อีกฉบับหนึ่ง
+
+journal.cli.importer.blog.revision = เพิ่มฉบับนี้
+
+journal.cli.importer.blog.skip = ข้ามฉบับนี้
+
+journal.cli.importer.blog.skipped = รายการที่ข้าม: { $value }
+
+journal.cli.importer.blog.undated = ไม่ทราบวันที่ตอบกลับ จึงแสดงในวันที่ของโพสต์
+
+journal.cli.importer.blog.unplacedmedia = สื่อที่ไม่มีโพสต์ตรงกัน
+
+journal.cli.importer.blog.untitled = โพสต์ไม่มีชื่อเรื่อง
+
+journal.cli.importer.blog.yes = ใช่
+
+journal.cli.importer.blog.zone = เขตเวลาที่บล็อกใช้
 
 journal.cli.importer.body.apple.already.ran = การนำเข้าครั้งนี้ทำไปแล้ว จึงไม่ได้นำข้อมูลเข้า เริ่มการนำเข้าครั้งใหม่จากการ์ด Apple Health
 
@@ -1080,11 +1212,65 @@ journal.cli.importer.help.summary = นำเข้าไฟล์สื่อ�
 
 journal.cli.importer.help.usage = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
+journal.cli.importer.keep.added = โน้ตและรายการที่เพิ่มแล้ว: { $value }
+
+journal.cli.importer.keep.additional = รายละเอียดอื่นที่พบในโน้ตเหล่านี้: { $value }
+
+journal.cli.importer.keep.already = โน้ตที่มีอยู่ใน journal ของคุณแล้ว: { $value }
+
+journal.cli.importer.keep.archived = รวมโน้ตที่เก็บถาวร
+
+journal.cli.importer.keep.calendar = หากต้องการนำเข้าปฏิทิน ให้เลือกการนำเข้าปฏิทิน
+
+journal.cli.importer.keep.description = นำเข้าโน้ต Google Keep จากไฟล์ ZIP ของ Google Takeout
+
+journal.cli.importer.keep.keep.attachments = เก็บสำเนาของไฟล์แนบ
+
+journal.cli.importer.keep.labels = ป้ายกำกับในไฟล์ส่งออกนี้: { $value }
+
+journal.cli.importer.keep.match = ต้องการให้ journal เพิ่ม { $value } อย่างไร?
+
+journal.cli.importer.keep.media.failed = อ่าน { $value } ไม่ได้ ไฟล์ที่คุณอัปโหลดยังอยู่
+
+journal.cli.importer.keep.missing = นำเข้าไฟล์เหล่านี้ไม่ได้: { $value }
+
+journal.cli.importer.keep.no = ไม่
+
+journal.cli.importer.keep.other = โฟลเดอร์อื่นที่เว้นออกจากการนำเข้าครั้งนี้: { $value }
+
+journal.cli.importer.keep.partial = ดำเนินการต่อด้วยโน้ตและไฟล์แนบที่มีอยู่
+
+journal.cli.importer.keep.pending = การนำเข้าก่อนหน้านี้กำลังทำอยู่ ลองอีกครั้งเมื่อเสร็จ
+
+journal.cli.importer.keep.product = รวม Google Keep
+
+journal.cli.importer.keep.retained = ไฟล์แนบต้นฉบับที่เก็บไว้: { $value }
+
+journal.cli.importer.keep.retention = ตัวเลือกนี้ใช้กับไฟล์แนบในโน้ตที่รวมอยู่ในการนำเข้าครั้งนี้ journal จะเว้นไฟล์อื่นใน ZIP ออกไป
+
+journal.cli.importer.keep.revision.of = เพิ่มเป็นฉบับแก้ไขของ { $value }
+
+journal.cli.importer.keep.separate = เพิ่มเป็นโน้ตแยกต่างหาก
+
+journal.cli.importer.keep.stale = ข้อมูลนำเข้าของคุณเปลี่ยนไปแล้ว ตรวจทานอีกครั้งก่อนเริ่ม
+
+journal.cli.importer.keep.trash = รวมโน้ตจากถังขยะ
+
+journal.cli.importer.keep.untitled = โน้ตไม่มีชื่อ
+
+journal.cli.importer.keep.yes = ใช่
+
 journal.cli.importer.list.desc.apple.health = ดูตัวอย่างข้อมูล export.xml ของ Apple Health โดยไม่เขียนลง journal
+
+journal.cli.importer.list.desc.apple.journal = รายการจากไฟล์ส่งออกของ Apple Journal
 
 journal.cli.importer.list.desc.chatgpt = นำเข้าบทสนทนาจากไฟล์ส่งออกของ ChatGPT
 
 journal.cli.importer.list.desc.claude = นำเข้าบทสนทนาจากไฟล์ส่งออกแชตของ Claude
+
+journal.cli.importer.list.desc.day.one = รายการและไฟล์แนบจากไฟล์ส่งออก { $slot1 } { $slot2 }
+
+journal.cli.importer.list.desc.daylio = อารมณ์ กิจกรรม และโน้ตจากไฟล์ส่งออก { $slot1 } { $slot2 }
 
 journal.cli.importer.list.desc.document = นำเข้าเอกสารโดยใช้โปรเซสช่วยแยกข้อความและภาพแรสเตอร์
 
@@ -2538,7 +2724,7 @@ journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: {
 
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = รองรับ { $code_parakeet_cpp } เฉพาะบน linux และ windows
 
-journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = เซิร์ฟเวอร์ { $code_parakeet } ยังไม่พร้อม
+journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = โปรแกรมช่วย { $code_parakeet } ยังไม่พร้อม
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = การตอบกลับมีข้อความแต่ไม่มีเวลาของแต่ละคำ
 

@@ -660,6 +660,10 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = ไฟล์ plist �
 
 journal.cli.doctor.launchd.stale.plist.invalid = แยกวิเคราะห์ไฟล์ plist ไม่ได้: { $plist_error }: { $error }
 
+journal.cli.doctor.launchd.stale.plist.repair.managed = รัน { $uninstall_command } เพื่อลบ plist ที่ค้างอยู่นี้ แล้วเปิดแอป journal
+
+journal.cli.doctor.launchd.stale.plist.repair.manual = ตรวจสอบ { $path } และปล่อยไว้ตามเดิมหากไม่แน่ใจว่าอะไรเป็นตัวสร้าง { $uninstall_command } จะลบเฉพาะไฟล์ XML plist ทั่วไปที่ตรงกับรูปแบบที่กำหนดเท่านั้น
+
 journal.cli.doctor.launchd.stale.plist.target.exists = ปลายทางของไฟล์ plist ของ launchd มีอยู่ ({ $path })
 
 journal.cli.doctor.launchd.stale.plist.target.missing = ไฟล์ plist ชี้ไปยังไฟล์ปฏิบัติการที่ไม่มีอยู่: { $path }
@@ -740,17 +744,37 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = แบ็กเ
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = เริ่มไฟล์ไบนารี { $backend_name } ไม่ได้
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = ยังไม่ได้ติดตั้งไฟล์ประกอบของ { $backend_name } ใช้คำสั่งนี้เพื่อดาวน์โหลด: { $provider_command }
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } ยังไม่พร้อม: ดาวน์โหลดโมเดลคำพูดด้วย { $provider_command } หรือติดตั้ง journal ใหม่หากไม่พบโปรแกรมช่วยที่มาพร้อม journal
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } พร้อมใช้งาน (เซิร์ฟเวอร์และโมเดลตรงกับแพ็กเกจที่ลงลายเซ็น และเชื่อมต่อเซิร์ฟเวอร์ได้)
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } พร้อมใช้งาน (โปรแกรมช่วยและโมเดลตรงกับแพ็กเกจที่ลงลายเซ็น และเชื่อมต่อโปรแกรมช่วยได้)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } พร้อมใช้งาน (ติดตั้งไฟล์ไบนารีและโมเดลแล้ว และเชื่อมต่อเซิร์ฟเวอร์ได้)
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } พร้อมใช้งาน (มีโปรแกรมช่วยที่มาพร้อม journal ติดตั้งโมเดลแล้ว และเชื่อมต่อโปรแกรมช่วยได้)
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = ติดตั้งรันไทม์ { $openmp } ของระบบที่มี { $runtime_file } แล้วรัน { $doctor_command } อีกครั้ง
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = เริ่ม { $backend_name } ไม่ได้: รันไทม์ { $openmp } ใช้งานไม่ได้ ({ $runtime_file })
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = รองรับ { $backend_name } บน linux และ windows เท่านั้น
+
+journal.cli.doctor.parakeet.helper.missing = เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: journal ของคุณทำงานอยู่ แต่โปรแกรมช่วยไม่ได้ทำงาน
+
+journal.cli.doctor.parakeet.helper.offline = เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: journal ของคุณไม่ได้ทำงานอยู่
+
+journal.cli.doctor.parakeet.helper.phase = เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: journal ของคุณรายงานสถานะว่า { $phase }
+
+journal.cli.doctor.parakeet.helper.phase.checking = เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: journal ของคุณรายงานสถานะว่ากำลังตรวจสอบ
+
+journal.cli.doctor.parakeet.helper.start = เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้ เปิด journal ของคุณด้วยคำสั่ง: { $start_command }
+
+journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
+    [absent] เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: ไม่มีบริการเปิดรับ
+    [unknown] เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: ตรวจบริการเปิดรับไม่ได้
+    [runtime] เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: ไม่ตอบกลับ
+    [timeout] เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: รอตอบกลับนานเกินไป
+   *[transport] เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: การเชื่อมต่อหลุด
+}
+
+journal.cli.doctor.parakeet.helper.unreachable = เชื่อมต่อโปรแกรมช่วย { $parakeet } ไม่ได้: { $error }
 
 journal.cli.doctor.parakeet.reinstall = ติดตั้ง journal ใหม่
 
@@ -1589,6 +1613,8 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } และโมเดลเสียงพูดมาพร้อม journal บน windows จึงไม่ต้องติดตั้งอะไร ดู { $literal_1 }
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } ทำงานบน mac ไม่ได้ mac ใช้โมเดล { $literal_2 } ถอดเสียงแทน
+
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } มาพร้อม journal แต่ก่อนใช้งาน journal ของคุณจะดึงโมเดลคำพูด ({ $literal_4 }) จาก { $literal_2 } มาเก็บในแคชผู้ให้บริการของ journal นี้ ดู { $literal_1 }
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }ติดตั้งรันไทม์ของผู้ให้บริการหรือลองติดตั้งอีกครั้ง{ $line_break }{ $line_break }อาร์กิวเมนต์ตามตำแหน่ง:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ผู้ให้บริการที่จะติดตั้ง: "{ $literal }" หรือ "{ $literal_7 }"{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }
 
@@ -3020,7 +3046,7 @@ journal.cli.install.fingerprint.runtime = ไม่มีคีย์ไฟล�
 
 journal.cli.install.fit.artifact.local = ไฟล์ประกอบของผู้ให้บริการ local
 
-journal.cli.install.fit.artifact.parakeet = ไฟล์ประกอบ parakeet.cpp
+journal.cli.install.fit.artifact.parakeet = โมเดลคำพูด parakeet.cpp
 
 journal.cli.install.fit.artifact.rfdetr = ไฟล์ประกอบ rf-detr.cpp
 
@@ -3112,7 +3138,7 @@ journal.cli.install.fit.platform.mlx.blocked = MLX ต้องใช้ macos �
 
 journal.cli.install.fit.platform.mlx.ok = รันไทม์ MLX มาพร้อม journal
 
-journal.cli.install.fit.platform.parakeet.ok = มีไฟล์ประกอบ parakeet.cpp ที่ตรึงเวอร์ชันไว้สำหรับ { $key }
+journal.cli.install.fit.platform.parakeet.ok = มีโมเดลคำพูด parakeet.cpp ที่ตรึงเวอร์ชันไว้สำหรับ { $key }
 
 journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp ต้องใช้ darwin/arm64, linux/x86_64 หรือ linux/arm64 แต่ได้รับ { $os }/{ $arch }
 
