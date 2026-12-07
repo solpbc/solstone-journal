@@ -3764,11 +3764,11 @@ journal.window.facets.experiences.join.later = pas maintenant
 
 journal.window.facets.experiences.join.open = ouvrir "partagées avec toi"
 
-journal.window.facets.experiences.join.paste.help = colle ce qu’on t’a envoyé. ça commence par { $invite_prefix } ou { $space_prefix }.
+journal.window.facets.experiences.join.paste.help = colle ce qu’on t’a envoyé : un lien d’invitation commençant par { $invite_prefix }, une adresse d’espace commençant par { $space_prefix }, ou l’identifiant ou le DID d’un groupe.
 
-journal.window.facets.experiences.join.paste.invalid = ce n’est ni un lien d’invitation ni une adresse d’espace. vérifie ce qu’on t’a envoyé.
+journal.window.facets.experiences.join.paste.invalid = ce n’est ni un lien d’invitation, ni une adresse d’espace, ni l’identifiant ou le DID d’un groupe. vérifie ce qu’on t’a envoyé.
 
-journal.window.facets.experiences.join.paste.label = lien d’invitation ou adresse de l’espace
+journal.window.facets.experiences.join.paste.label = lien d’invitation, adresse de l’espace ou identifiant du groupe
 
 journal.window.facets.experiences.join.paste.open = ouvrir l’invitation
 

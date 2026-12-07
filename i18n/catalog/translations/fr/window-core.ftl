@@ -1223,7 +1223,7 @@ journal.window.chrome.view.status.document.title = { $view ->
         [curation] suggestions - journal
         [entities] entités - journal
         [health] état - journal
-        [home] accueil - journal
+        [home] aujourd’hui - journal
         [import] importation - journal
         [map] carte - journal
         [more] plus - journal
@@ -3058,6 +3058,12 @@ journal.window.more.imports.count = { $quantity ->
    *[other] { $count } importations
 }
 
+journal.window.more.items.count = { $quantity ->
+        [one] { $count } élément
+        [many] { $count } d’éléments
+       *[other] { $count } éléments
+    }
+
 journal.window.more.page.heading.more = plus
 
 journal.window.more.pin.action.pin = { $view ->
@@ -3118,7 +3124,7 @@ journal.window.more.pin.status.action.pin = { $view ->
         [curation] épingler les suggestions dans la barre latérale
         [entities] épingler les entités dans la barre latérale
         [health] épingler l’état dans la barre latérale
-        [home] épingler l’accueil dans la barre latérale
+        [home] épingler aujourd’hui dans la barre latérale
         [import] épingler l’importation dans la barre latérale
         [map] épingler la carte dans la barre latérale
         [more] épingler plus dans la barre latérale
@@ -3143,7 +3149,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
         [curation] désépingler les suggestions de la barre latérale
         [entities] désépingler les entités de la barre latérale
         [health] désépingler l’état de la barre latérale
-        [home] désépingler l’accueil de la barre latérale
+        [home] désépingler aujourd’hui de la barre latérale
         [import] désépingler l’importation de la barre latérale
         [map] désépingler la carte de la barre latérale
         [more] désépingler plus de la barre latérale
@@ -3208,6 +3214,8 @@ journal.window.pin.offer.experiences.text = ton journal contient maintenant des 
 journal.window.pin.offer.import.apple.text = ton export Apple Health a ajouté des entrées dans le corps.
 
 journal.window.pin.offer.import.strava.text = ton export Strava a ajouté des entrées dans le corps.
+
+journal.window.pin.offer.items.text = ton journal contient maintenant des éléments à parcourir par type.
 
 journal.window.pin.offer.map.location.text = ton journal contient maintenant de la localisation sur la carte.
 
@@ -4478,7 +4486,7 @@ journal.window.view.health.source = les vérifications de ton journal
 
 journal.window.view.home.description = les résumés d’aujourd’hui et d’hier, et ce que ton journal attend de toi
 
-journal.window.view.home.label = accueil
+journal.window.view.home.label = aujourd’hui
 
 journal.window.view.home.source = rédigé par ton journal à partir de tout ce qu’il contient
 
@@ -4487,6 +4495,12 @@ journal.window.view.import.description = importe des conversations, calendriers,
 journal.window.view.import.label = importation
 
 journal.window.view.import.source = les fichiers que tu importes
+
+journal.window.view.items.description = documents, notes, transcriptions, photos et captures d’écran dans tout ton journal
+
+journal.window.view.items.label = éléments
+
+journal.window.view.items.source = depuis tes dossiers, importations et appareils
 
 journal.window.view.map.date.count = { $quantity ->
     [one] 1 relevé

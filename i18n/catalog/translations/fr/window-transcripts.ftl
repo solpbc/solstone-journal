@@ -184,6 +184,8 @@ journal.window.health.backlog.search.review.integrity = vérifier dans la sectio
 
 journal.window.health.backlog.verdict.scoped = { $scope } : { $verdict }
 
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }voir ce qui attend →{ $waiting_link_end }
+
 journal.window.health.brain.brain.record.unavailable = fiche de la réflexion indisponible
 
 journal.window.health.brain.check.again = vérifier de nouveau
@@ -1730,6 +1732,28 @@ journal.window.health.work.backfill.progress = { $quantity ->
 
 journal.window.health.work.backfill.resume = reprendre
 
+journal.window.health.work.backfill.wait.battery = l’ordinateur où tourne ton journal est sur batterie ; le traitement est donc en pause.
+
+journal.window.health.work.backfill.wait.daily = certains éléments attendent le résumé de leur journée.
+
+journal.window.health.work.backfill.wait.email = ton journal vérifie les fichiers dans les anciens échanges d’e-mails lors de la synchronisation.
+
+journal.window.health.work.backfill.wait.emailaction = ouvre la source e-mail pour voir ce qui demande ton attention.
+
+journal.window.health.work.backfill.wait.model = choisis un modèle dans la réflexion pour poursuivre le traitement.
+
+journal.window.health.work.backfill.wait.offhours = les éléments plus anciens attendent le traitement hors utilisation.
+
+journal.window.health.work.backfill.wait.restore = le traitement attend que ton journal termine la restauration.
+
+journal.window.health.work.backfill.wait.retry = ton journal réessaiera certains éléments après une courte attente.
+
+journal.window.health.work.backfill.wait.schedule = choisis quand ton journal peut traiter les éléments plus anciens.
+
+journal.window.health.work.backfill.wait.sleep = le traitement attend que l’ordinateur où tourne ton journal sorte de veille.
+
+journal.window.health.work.backfill.wait.unreadable = ton journal n’a pas pu lire ses paramètres de traitement.
+
 journal.window.health.work.band.activities = { $quantity ->
     [one] { $count } activité restante
     [many] { $count } d’activités restantes
@@ -1840,6 +1864,8 @@ journal.window.health.work.band.recordings = { $quantity ->
    *[other] { $count } en attente de segments
     }
 
+journal.window.health.work.hold.allow.older.work = autoriser les tâches plus anciennes →
+
 journal.window.health.work.hold.backfill.consolidation.failed = certaines mises à jour n’ont pas abouti.
 
 journal.window.health.work.hold.backfill.consolidation.label = entités de l’historique ancien
@@ -1857,6 +1883,54 @@ journal.window.health.work.hold.reason.count = { $quantity ->
     [many] { $item } · { $count } d’éléments : { $reason }
    *[other] { $item } · { $count } éléments : { $reason }
     }
+
+journal.window.health.work.hold.retry.all.body = { $quantity ->
+        [one] { $count } élément mis de côté va être réessayé. s’il ne peut toujours pas s’exécuter, il reste mis de côté.
+        [many] { $count } d’éléments mis de côté vont être réessayés. ceux qui ne peuvent toujours pas s’exécuter restent mis de côté.
+       *[other] { $count } éléments mis de côté vont être réessayés. ceux qui ne peuvent toujours pas s’exécuter restent mis de côté.
+    }
+
+journal.window.health.work.hold.retry.all.cancel = les laisser de côté
+
+journal.window.health.work.hold.retry.all.charge = ton fournisseur peut facturer chaque tâche exécutée.
+
+journal.window.health.work.hold.retry.all.confirm = { $quantity ->
+        [one] réessayer ({ $count })
+        [many] réessayer ({ $count })
+       *[other] réessayer ({ $count })
+    }
+
+journal.window.health.work.hold.retry.all.open = { $quantity ->
+        [one] réessayer ({ $count })
+        [many] tout réessayer ({ $count })
+       *[other] tout réessayer ({ $count })
+    }
+
+journal.window.health.work.hold.retry.all.progress = { $quantity ->
+        [one] vérification { $done } sur { $total }…
+        [many] vérification { $done } sur { $total }…
+       *[other] vérification { $done } sur { $total }…
+    }
+
+journal.window.health.work.hold.retry.all.result = { $total_quantity ->
+        [one] { $saved_quantity ->
+            [one] { $saved } sur { $total } enregistré pour réessayer.
+            [many] { $saved } sur { $total } enregistrés pour réessayer.
+           *[other] { $saved } sur { $total } enregistrés pour réessayer.
+        }
+        [many] { $saved_quantity ->
+            [one] { $saved } sur { $total } enregistré pour réessayer.
+            [many] { $saved } sur { $total } enregistrés pour réessayer.
+           *[other] { $saved } sur { $total } enregistrés pour réessayer.
+        }
+       *[other] { $saved_quantity ->
+            [one] { $saved } sur { $total } enregistré pour réessayer.
+            [many] { $saved } sur { $total } enregistrés pour réessayer.
+           *[other] { $saved } sur { $total } enregistrés pour réessayer.
+        }
+    }
+
+journal.window.health.work.hold.see.what.went.wrong = voir ce qui n’a pas fonctionné →
 
 journal.window.health.work.hold.stale = dernière vérification des tâches mises de côté { $checked_at }. nouvelle vérification en cours.
 
@@ -2845,7 +2919,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = ce segment ou ce flux de données n’a pas pu être utilisé.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = cette voix candidate n’est plus d’actualité.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = cette suggestion de personne qui parle n’est plus à jour.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = impossible d’exécuter cette commande d’attribution, car l’identité configurée du propriétaire est à vérifier.
 
@@ -3177,7 +3251,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = ce se
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = ce segment ne contient pas encore de phrases à traiter
 
-journal.window.speakers.window.state.text.attribution.confirmed = Attribution confirmée
+journal.window.speakers.window.state.text.attribution.confirmed = personne qui parle confirmée
 
 journal.window.speakers.window.state.text.context.match = correspondance contextuelle
 

@@ -2,11 +2,181 @@ journal.window.automatic.update.notice.paused.body = ton journal n’a pas pu in
 
 journal.window.automatic.update.notice.paused.title = mises à jour automatiques arrêtées
 
+journal.window.dashboard.lock.delete = effacer
+
+journal.window.dashboard.lock.demo = pour publier ce tableau de bord, prépare une copie distincte du journal sans code PIN.
+
+journal.window.dashboard.lock.enter = valider
+
+journal.window.dashboard.lock.forgot = code PIN oublié ?
+
+journal.window.dashboard.lock.heading = le tableau de bord de ton journal est verrouillé
+
+journal.window.dashboard.lock.import.hint = ta page d’importation s’ouvre après le déverrouillage.
+
+journal.window.dashboard.lock.memories = tes souvenirs restent dans ton journal.
+
+journal.window.dashboard.lock.now = verrouiller
+
+journal.window.dashboard.lock.now.hint = verrouiller le tableau de bord maintenant
+
+journal.window.dashboard.lock.prompt = saisis le code PIN de ton journal
+
+journal.window.dashboard.lock.recover = sur l’appareil où se trouve ton journal, choisis "effacer le code PIN du tableau de bord" dans l’app journal. si ton journal se trouve sur un ordinateur, tu peux y exécuter cette commande.
+
+journal.window.dashboard.lock.retry = réessayer
+
+journal.window.dashboard.lock.retry.detail = vérifie la connexion à ton journal et réessaie.
+
+journal.window.dashboard.lock.unavailable = impossible d’accéder à ton journal
+
+journal.window.dashboard.lock.wait = trop d’essais incorrects. attends avant de réessayer.
+
+journal.window.dashboard.lock.wrong = code PIN incorrect. réessaie.
+
 journal.window.host.disk.back.title = le disque de ton journal a de nouveau de la place
 
 journal.window.host.disk.low.message = libère de la place sur ce disque.
 
 journal.window.host.disk.low.title = le disque de ton journal manque de place
+
+journal.window.items.action.clear.filter = effacer le filtre
+
+journal.window.items.action.show.all = tout afficher
+
+journal.window.items.audio.player.label = audio de l’enregistrement
+
+journal.window.items.count.pages = { $quantity ->
+        [one] { $count } page
+        [many] { $count } de pages
+       *[other] { $count } pages
+    }
+
+journal.window.items.empty.action.import = ouvrir l’importation
+
+journal.window.items.empty.action.sources = ouvrir les sources
+
+journal.window.items.empty.filter = rien ici ne correspond à ce filtre.
+
+journal.window.items.empty.folder.kind.off = l’option { $kind } est désactivée pour { $folder }. active-la pour ce dossier dans l’app solstone sur cet appareil.
+
+journal.window.items.empty.journal.body = les documents, notes, transcriptions, photos et captures d’écran de tes dossiers, importations et appareils apparaîtront ici dès qu’ils seront dans ton journal.
+
+journal.window.items.empty.journal.heading = rien à parcourir par type pour l’instant
+
+journal.window.items.empty.kind = pas encore de { $kind } dans ton journal.
+
+journal.window.items.empty.scope.kind = pas encore de { $kind } provenant de { $scope }.
+
+journal.window.items.empty.sub = rien dans { $sub } pour l’instant.
+
+journal.window.items.error.item = impossible de charger cet élément.
+
+journal.window.items.error.list = impossible de charger les éléments.
+
+journal.window.items.filter.label = filtrer les éléments
+
+journal.window.items.filter.placeholder = filtrer par titre, fichier ou aperçu
+
+journal.window.items.kind.documents = documents
+
+journal.window.items.kind.notes = notes
+
+journal.window.items.kind.photos = photos
+
+journal.window.items.kind.screenshots = captures d’écran
+
+journal.window.items.kind.transcripts = transcriptions
+
+journal.window.items.list.label = liste des éléments
+
+journal.window.items.loading = chargement des éléments…
+
+journal.window.items.loading.detail = chargement de l’élément…
+
+journal.window.items.notice.degraded = certains éléments n’ont pas pu être lus pour l’instant ; cette liste peut donc être incomplète.
+
+journal.window.items.notice.scope.missing = ce dossier ou cette importation ne figure plus dans la liste.
+
+journal.window.items.reader.ai.description = description générée
+
+journal.window.items.reader.choose = choisis un élément pour le lire ici.
+
+journal.window.items.reader.close = fermer
+
+journal.window.items.reader.jump.to = aller à
+
+journal.window.items.reader.merged.fallback = plusieurs éléments de cette entrée n’ont pas pu être séparés ; ils s’affichent donc ensemble ici.
+
+journal.window.items.reader.no.description = aucune description enregistrée pour cette image pour l’instant.
+
+journal.window.items.reader.open.day = ouvrir dans les transcriptions
+
+journal.window.items.reader.screen.text = texte à l’écran
+
+journal.window.items.reader.truncated = cet élément est volumineux ; seul le début s’affiche ici. ouvre-le dans les transcriptions pour voir la suite.
+
+journal.window.items.response.error.invalid.item = cette adresse d’élément n’a pas été reconnue.
+
+journal.window.items.response.error.invalid.kind = ce type d’élément n’a pas été reconnu.
+
+journal.window.items.response.error.invalid.scope = ce filtre de source n’a pas été reconnu.
+
+journal.window.items.response.error.item.not.found = cet élément n’est plus dans ton journal.
+
+journal.window.items.response.error.owner.required = cette vue est réservée au propriétaire du journal.
+
+journal.window.items.retry = réessayer
+
+journal.window.items.scope.all = tout
+
+journal.window.items.scope.group.folders = dossiers
+
+journal.window.items.scope.group.imports = importations
+
+journal.window.items.scope.label = source
+
+journal.window.items.show.more = afficher plus (encore { $remaining })
+
+journal.window.items.source.email = e-mail
+
+journal.window.items.source.import = importation
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = Photos
+
+journal.window.items.source.recording = enregistrement
+
+journal.window.items.source.screenshots = captures d’écran
+
+journal.window.items.sub.all = tout
+
+journal.window.items.sub.audio = audio
+
+journal.window.items.sub.devices = appareils
+
+journal.window.items.sub.folders = dossiers
+
+journal.window.items.sub.imported = importations
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.pdf = PDF
+
+journal.window.items.sub.text = texte
+
+journal.window.items.sub.text.transcripts = transcriptions texte
+
+journal.window.items.sub.word.other = Word et autres
+
+journal.window.items.subtitle = documents, notes, transcriptions, photos et captures d’écran dans tout ton journal.
+
+journal.window.items.tabs.kind.label = type d’élément
+
+journal.window.items.tabs.sub.label = filtrer dans le type
+
+journal.window.items.title = éléments
 
 journal.window.local.access.consent.needed = ouvrir l’accès local permet à tout compte sur cet ordinateur et à tout programme qui y tourne d’ouvrir ton journal sans demander. confirme pour l’activer.
 
@@ -782,7 +952,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = ses médias d’origine qui sont dans la corbeille sont effacés avec lui.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = la récupération le remet dans son segment. si tes paramètres de conservation le signalent encore, il revient dans la liste de l’accueil à sa prochaine actualisation.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = la récupération le remet dans son segment. si tes réglages le signalent encore, il revient sur la page des fichiers d’origine à sa prochaine actualisation.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = son segment n’est plus dans ton journal. tu ne peux donc pas récupérer cet élément.
 
@@ -1642,6 +1812,88 @@ journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
 
 journal.window.settings.option.label.vision = vision
 
+journal.window.settings.pin.boundary = ce verrouillage n’ajoute pas de chiffrement. ce que tu partages continue d’entrer dans ton journal. les appareils associés continuent de se synchroniser, et les agents connectés continuent de fonctionner.
+
+journal.window.settings.pin.change = modifier le code PIN
+
+journal.window.settings.pin.changetitle = modifier le code PIN du journal
+
+journal.window.settings.pin.choose = choisis un code PIN composé uniquement de chiffres.
+
+journal.window.settings.pin.confirm = saisis à nouveau le nouveau code PIN
+
+journal.window.settings.pin.conflict = tes paramètres de verrouillage ont changé. vérifie-les et réessaie.
+
+journal.window.settings.pin.current = code PIN actuel
+
+journal.window.settings.pin.deviceon = le code PIN est activé. dans cette app, ton tableau de bord utilise plutôt le déverrouillage de l’appareil.
+
+journal.window.settings.pin.deviceonly = le code PIN est désactivé. ton tableau de bord utilise le déverrouillage de l’appareil dans cette app. dans les navigateurs et d’autres apps, il s’ouvre sans code PIN.
+
+journal.window.settings.pin.devicesettings = ouvrir les réglages de déverrouillage de l’appareil
+
+journal.window.settings.pin.digits = saisis un code PIN composé uniquement de chiffres.
+
+journal.window.settings.pin.disable = désactiver le code PIN
+
+journal.window.settings.pin.disableinfo = tes souvenirs restent dans ton journal. le tableau de bord s’ouvrira sans code PIN sur chaque appareil.
+
+journal.window.settings.pin.disabletitle = désactiver le code PIN du journal ?
+
+journal.window.settings.pin.failed = impossible d’enregistrer cette modification. réessaie.
+
+journal.window.settings.pin.fifteen = après 15 minutes
+
+journal.window.settings.pin.five = après 5 minutes
+
+journal.window.settings.pin.group = accès
+
+journal.window.settings.pin.loaderror = impossible de lire tes paramètres de verrouillage du tableau de bord. réessaie.
+
+journal.window.settings.pin.mismatch = les deux codes PIN ne correspondent pas. réessaie.
+
+journal.window.settings.pin.new = nouveau code PIN
+
+journal.window.settings.pin.off = le code PIN est désactivé. ton tableau de bord s’ouvre sans code PIN.
+
+journal.window.settings.pin.oldtab = si un tableau de bord était ouvert avant la mise à jour ajoutant les codes PIN, recharge-le une fois sur cet appareil.
+
+journal.window.settings.pin.on = le code PIN est activé. ton tableau de bord demande un code PIN dans les navigateurs et les apps.
+
+journal.window.settings.pin.one = après 1 minute
+
+journal.window.settings.pin.purpose = un code PIN dissuade toute personne utilisant ton appareil déverrouillé d’ouvrir ton tableau de bord.
+
+journal.window.settings.pin.save = enregistrer le nouveau code PIN
+
+journal.window.settings.pin.savetime = enregistrer le délai de verrouillage
+
+journal.window.settings.pin.set = définir un code PIN
+
+journal.window.settings.pin.settitle = définir un code PIN pour le journal
+
+journal.window.settings.pin.time = verrouiller de nouveau
+
+journal.window.settings.pin.timedesc = saisis ton code PIN actuel pour laisser le tableau de bord ouvert plus longtemps.
+
+journal.window.settings.pin.timetitle = modifier le délai de verrouillage
+
+journal.window.settings.pin.timing = le minuteur démarre quand tu quittes le tableau de bord ou cesses de l’utiliser. avec "tout de suite", il se verrouille quand tu le quittes, ou après une minute d’inactivité ici.
+
+journal.window.settings.pin.title = verrouillage du tableau de bord
+
+journal.window.settings.pin.turnon = activer le code PIN
+
+journal.window.settings.pin.wait = { $seconds ->
+        [one] trop d’essais incorrects. attends { $seconds } seconde et réessaie.
+        [many] trop d’essais incorrects. attends { $seconds } de secondes et réessaie.
+       *[other] trop d’essais incorrects. attends { $seconds } secondes et réessaie.
+    }
+
+journal.window.settings.pin.wrong = ce n’était pas ton code PIN actuel.
+
+journal.window.settings.pin.zero = tout de suite
+
 journal.window.settings.plaud.action.finish = terminer la connexion
 
 journal.window.settings.plaud.action.open.again = rouvrir la page de connexion à { $provider }
@@ -1767,10 +2019,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [settings-erasing] retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] retrait de tes sauvegardes dans l’accueil
-        [home-erasing] retrait de tes sauvegardes dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] retrait de tes sauvegardes dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] retrait de tes sauvegardes dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] retrait de tes sauvegardes sur la page d’aujourd’hui
+        [home-erasing] retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] retrait de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] retrait de tes sauvegardes
         [backup-erasing] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -1818,10 +2070,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [settings-erasing] retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [settings-except] retrait de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [settings-both] retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [home-plain] retrait de tes sauvegardes dans l’accueil · certaines sauvegardes plus anciennes le contiennent encore.
-        [home-erasing] retrait de tes sauvegardes dans l’accueil, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
-        [home-except] retrait de tes sauvegardes dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
-        [home-both] retrait de tes sauvegardes dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [home-plain] retrait de tes sauvegardes sur la page d’aujourd’hui · certaines sauvegardes plus anciennes le contiennent encore.
+        [home-erasing] retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
+        [home-except] retrait de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
+        [home-both] retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
         [backup-plain] retrait de tes sauvegardes · certaines sauvegardes plus anciennes le contiennent encore.
         [backup-erasing] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · certaines sauvegardes plus anciennes le contiennent encore.
         [backup-except] retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · certaines sauvegardes plus anciennes le contiennent encore.
@@ -1869,10 +2121,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [settings-erasing] retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé.
         [settings-except] retrait de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé.
         [settings-both] retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé.
-        [home-plain] retrait de tes sauvegardes dans l’accueil · une partie identique à ce que tu as gardé reste dans l’élément conservé.
-        [home-erasing] retrait de tes sauvegardes dans l’accueil, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé.
-        [home-except] retrait de tes sauvegardes dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé.
-        [home-both] retrait de tes sauvegardes dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé.
+        [home-plain] retrait de tes sauvegardes sur la page d’aujourd’hui · une partie identique à ce que tu as gardé reste dans l’élément conservé.
+        [home-erasing] retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé.
+        [home-except] retrait de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé.
+        [home-both] retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé.
         [backup-plain] retrait de tes sauvegardes · une partie identique à ce que tu as gardé reste dans l’élément conservé.
         [backup-erasing] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · une partie identique à ce que tu as gardé reste dans l’élément conservé.
         [backup-except] retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · une partie identique à ce que tu as gardé reste dans l’élément conservé.
@@ -1920,10 +2172,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [settings-erasing] retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [settings-except] retrait de tes sauvegardes dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [settings-both] retrait de tes sauvegardes dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [home-plain] retrait de tes sauvegardes dans l’accueil · des copies peuvent rester dans ton stockage.
-        [home-erasing] retrait de tes sauvegardes dans l’accueil, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
-        [home-except] retrait de tes sauvegardes dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
-        [home-both] retrait de tes sauvegardes dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [home-plain] retrait de tes sauvegardes sur la page d’aujourd’hui · des copies peuvent rester dans ton stockage.
+        [home-erasing] retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
+        [home-except] retrait de tes sauvegardes sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
+        [home-both] retrait de tes sauvegardes sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
         [backup-plain] retrait de tes sauvegardes · des copies peuvent rester dans ton stockage.
         [backup-erasing] retrait de tes sauvegardes, avec effacement de ce qui bloquait l’opération · des copies peuvent rester dans ton stockage.
         [backup-except] retrait de tes sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal · des copies peuvent rester dans ton stockage.
@@ -1971,10 +2223,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [settings-erasing] suppression quand tu as désactivé la sauvegarde dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] suppression quand tu as désactivé la sauvegarde dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] suppression quand tu as désactivé la sauvegarde dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] suppression quand tu as désactivé la sauvegarde dans l’accueil
-        [home-erasing] suppression quand tu as désactivé la sauvegarde dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] suppression quand tu as désactivé la sauvegarde dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] suppression quand tu as désactivé la sauvegarde dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] suppression quand tu as désactivé la sauvegarde sur la page d’aujourd’hui
+        [home-erasing] suppression quand tu as désactivé la sauvegarde sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] suppression quand tu as désactivé la sauvegarde sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] suppression quand tu as désactivé la sauvegarde sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] suppression quand tu as désactivé la sauvegarde
         [backup-erasing] suppression quand tu as désactivé la sauvegarde, avec effacement de ce qui bloquait l’opération
         [backup-except] suppression quand tu as désactivé la sauvegarde, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2022,10 +2274,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [settings-erasing] fusion avec une autre facette dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] fusion avec une autre facette dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] fusion avec une autre facette dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] fusion avec une autre facette dans l’accueil
-        [home-erasing] fusion avec une autre facette dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] fusion avec une autre facette dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] fusion avec une autre facette dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] fusion avec une autre facette sur la page d’aujourd’hui
+        [home-erasing] fusion avec une autre facette sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] fusion avec une autre facette sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] fusion avec une autre facette sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] fusion avec une autre facette dans les sauvegardes
         [backup-erasing] fusion avec une autre facette dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] fusion avec une autre facette dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2073,10 +2325,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [settings-erasing] fin de la suppression dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] fin de la suppression dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] fin de la suppression dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] fin de la suppression dans l’accueil
-        [home-erasing] fin de la suppression dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] fin de la suppression dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] fin de la suppression dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] fin de la suppression sur la page des fichiers d’origine
+        [home-erasing] fin de la suppression sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération
+        [home-except] fin de la suppression sur la page des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] fin de la suppression sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] fin de la suppression dans les sauvegardes
         [backup-erasing] fin de la suppression dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] fin de la suppression dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2130,10 +2382,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [settings-erasing] retrait après ta confirmation dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait après ta confirmation dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] retrait après ta confirmation dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] retrait après ta confirmation dans l’accueil
-        [home-erasing] retrait après ta confirmation dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] retrait après ta confirmation dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] retrait après ta confirmation dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] retrait après ta confirmation sur la page des fichiers d’origine
+        [home-erasing] retrait après ta confirmation sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération
+        [home-except] retrait après ta confirmation sur la page des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] retrait après ta confirmation sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] retrait après ta confirmation dans les sauvegardes
         [backup-erasing] retrait après ta confirmation dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] retrait après ta confirmation dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2181,10 +2433,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [settings-erasing] retrait dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] retrait dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] retrait dans l’accueil
-        [home-erasing] retrait dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] retrait dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] retrait dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] retrait sur la page d’aujourd’hui
+        [home-erasing] retrait sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] retrait sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] retrait sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] retrait dans les sauvegardes
         [backup-erasing] retrait dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] retrait dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2232,10 +2484,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [settings-erasing] suppression dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] suppression dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] suppression dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] suppression dans l’accueil
-        [home-erasing] suppression dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] suppression dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] suppression dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] suppression sur la page d’aujourd’hui
+        [home-erasing] suppression sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] suppression sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] suppression sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] suppression dans les sauvegardes
         [backup-erasing] suppression dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] suppression dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2283,10 +2535,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [settings-erasing] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] effacement dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] effacement dans l’accueil
-        [home-erasing] effacement dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] effacement dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] effacement dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] effacement sur la page d’aujourd’hui
+        [home-erasing] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] effacement sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] effacement dans les sauvegardes
         [backup-erasing] effacement dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] effacement dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2334,10 +2586,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [settings-erasing] retrait car "exclure les autres voix" était activé dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] retrait car "exclure les autres voix" était activé dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] retrait car "exclure les autres voix" était activé dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] retrait car "exclure les autres voix" était activé dans l’accueil
-        [home-erasing] retrait car "exclure les autres voix" était activé dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] retrait car "exclure les autres voix" était activé dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] retrait car "exclure les autres voix" était activé dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé
+        [home-erasing] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération
+        [home-except] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] retrait sur la page d’aujourd’hui car "exclure les autres voix" était activé, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] retrait car "exclure les autres voix" était activé dans les sauvegardes
         [backup-erasing] retrait car "exclure les autres voix" était activé dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] retrait car "exclure les autres voix" était activé dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2385,10 +2637,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [settings-erasing] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] effacement dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] effacement dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] effacement dans l’accueil
-        [home-erasing] effacement dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] effacement dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] effacement dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] effacement sur la page d’aujourd’hui
+        [home-erasing] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] effacement sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] effacement sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] effacement dans les sauvegardes
         [backup-erasing] effacement dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] effacement dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2436,10 +2688,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [settings-erasing] effacement à la date prévue dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] effacement à la date prévue dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] effacement à la date prévue dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] effacement à la date prévue dans l’accueil
-        [home-erasing] effacement à la date prévue dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] effacement à la date prévue dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] effacement à la date prévue dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] effacement à la date prévue sur la page d’aujourd’hui
+        [home-erasing] effacement à la date prévue sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] effacement à la date prévue sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] effacement à la date prévue sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] effacement à la date prévue dans les sauvegardes
         [backup-erasing] effacement à la date prévue dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] effacement à la date prévue dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2487,10 +2739,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [settings-erasing] récupération dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] récupération dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] récupération dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] récupération dans l’accueil
-        [home-erasing] récupération dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] récupération dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] récupération dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] récupération sur la page d’aujourd’hui
+        [home-erasing] récupération sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération
+        [home-except] récupération sur la page d’aujourd’hui, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] récupération sur la page d’aujourd’hui, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] récupération dans les sauvegardes
         [backup-erasing] récupération dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] récupération dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -2538,10 +2790,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [settings-erasing] mise à la corbeille dans les paramètres, avec effacement de ce qui bloquait l’opération
         [settings-except] mise à la corbeille dans les paramètres, sauf les notes des facettes qui ne sont plus dans ton journal
         [settings-both] mise à la corbeille dans les paramètres, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-plain] mise à la corbeille dans l’accueil
-        [home-erasing] mise à la corbeille dans l’accueil, avec effacement de ce qui bloquait l’opération
-        [home-except] mise à la corbeille dans l’accueil, sauf les notes des facettes qui ne sont plus dans ton journal
-        [home-both] mise à la corbeille dans l’accueil, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-plain] mise à la corbeille sur la page des fichiers d’origine
+        [home-erasing] mise à la corbeille sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération
+        [home-except] mise à la corbeille sur la page des fichiers d’origine, sauf les notes des facettes qui ne sont plus dans ton journal
+        [home-both] mise à la corbeille sur la page des fichiers d’origine, avec effacement de ce qui bloquait l’opération, sauf les notes des facettes qui ne sont plus dans ton journal
         [backup-plain] mise à la corbeille dans les sauvegardes
         [backup-erasing] mise à la corbeille dans les sauvegardes, avec effacement de ce qui bloquait l’opération
         [backup-except] mise à la corbeille dans les sauvegardes, sauf les notes des facettes qui ne sont plus dans ton journal
@@ -3182,9 +3434,9 @@ journal.window.settings.tooltip.remove = retirer
 
 journal.window.settings.tooltip.show.token = afficher le jeton
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = Reconnaissance vocale sur l’appareil via { $slot1 } : un programme auxiliaire { $slot2 } sur mac, le serveur { $slot3 } sur linux et windows.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = reconnaissance vocale sur l’appareil via { $slot1 } : un programme auxiliaire { $slot2 } sur mac, { $slot3 } intégré sur linux et windows.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = Reconnaissance vocale sur l’appareil via le serveur { $slot1 } (mudler/{ $slot2 }), sur linux et windows. Sur linux, `{ $slot3 }` le télécharge avec son modèle vocal. Sur windows, ils sont fournis avec le journal.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = reconnaissance vocale sur l’appareil via le programme auxiliaire { $slot1 } (mudler/{ $slot2 }), intégré sur linux et windows. sur linux, `{ $slot3 }` télécharge le modèle vocal ; sur windows, il est fourni avec le journal.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } s’exécute sur cet appareil avec le modèle vocal fourni dans l’app.
 
@@ -3858,7 +4110,7 @@ journal.window.settings.visible.text.facet.description.appearance.hint = indique
 
 journal.window.settings.visible.text.facet.description.hint = indique à ton journal ce qui a sa place ici et ce qui n’y a pas sa place, pour répartir ta journée entre tes facettes.
 
-journal.window.settings.visible.text.facet.icon.hint = affichée dans les paramètres, les activités, l’accueil, les entités et les agents.
+journal.window.settings.visible.text.facet.icon.hint = affichée dans les paramètres, les activités, aujourd’hui, les entités et les agents.
 
 journal.window.settings.visible.text.facet.no.description.detail.note = ajoute une description pour aider ton journal à distinguer "{ $facet_name }" de tes autres facettes.
 
@@ -3978,6 +4230,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ne fonctionne pas sur mac. choisis "{ $slot2 } - traitement local" pour{ $slot3 }{ $slot4 }transcrire sur ce mac.
 
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } est fourni avec le journal. avant de pouvoir tourner, ton journal récupère le modèle vocal ({ $slot2 }) depuis { $slot3 } dans le cache de fournisseurs de ce journal. voir { $slot4 }. installer avec
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } s’exécute sur cet appareil. son modèle vocal est fourni avec l’app.
 
@@ -4005,7 +4258,7 @@ journal.window.settings.visible.text.retry = réessayer
 
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = moteur à privilégier pour { $slot1 } sur cet ordinateur
 
-journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = moteur à privilégier pour le serveur { $slot1 } sur cet ordinateur
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = moteur à privilégier pour le programme auxiliaire { $slot1 } sur cet ordinateur
 
 journal.window.settings.visible.text.saved = enregistré
 
@@ -4149,6 +4402,88 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact doit êt
 
 journal.window.settings.vision.detail.unknown.category = Catégorie inconnue :{ $slot1 }{ $name }
 
+journal.window.sources.catalog.category.ai.chats = discussions IA
+
+journal.window.sources.catalog.category.all = tout
+
+journal.window.sources.catalog.category.blogs = blogs
+
+journal.window.sources.catalog.category.calendar.audio = calendrier et audio
+
+journal.window.sources.catalog.category.fitness = sport et corps
+
+journal.window.sources.catalog.category.journals = journaux
+
+journal.window.sources.catalog.category.notes = notes
+
+journal.window.sources.catalog.category.popular = populaires
+
+journal.window.sources.catalog.device.audio.desc = audio du micro, plus son système sur windows (inclus avec l’écran sur linux)
+
+journal.window.sources.catalog.device.browsers.desc = pages des sites choisis avec l’extension solstone
+
+journal.window.sources.catalog.device.calendar.desc = évènements du calendrier de ton appareil
+
+journal.window.sources.catalog.device.camera.desc = photos périodiques de ta caméra arrière
+
+journal.window.sources.catalog.device.folders.desc = fichiers des dossiers que tu choisis
+
+journal.window.sources.catalog.device.location.desc = lieux que tu visites
+
+journal.window.sources.catalog.device.obsidian.desc = notes de ton coffre Obsidian
+
+journal.window.sources.catalog.device.safari.desc = pages des sites choisis dans Safari
+
+journal.window.sources.catalog.device.safari.name = Safari
+
+journal.window.sources.catalog.device.screen.desc = captures d’écran et apps actives sur ordinateur (son sur mac et linux) ; partage d’écran sur mobile
+
+journal.window.sources.catalog.device.screenshots.desc = captures d’écran de ton appareil
+
+journal.window.sources.catalog.device.terminal.desc = sessions tmux
+
+journal.window.sources.catalog.device.watch.desc = mémos vocaux de ta montre
+
+journal.window.sources.catalog.scope.all.apps = l’app solstone sur tous les appareils
+
+journal.window.sources.catalog.scope.android = l’app solstone sur android
+
+journal.window.sources.catalog.scope.desktop = l’app solstone sur mac, windows et linux
+
+journal.window.sources.catalog.scope.ios = l’app solstone sur iphone et ipad
+
+journal.window.sources.catalog.scope.iphone.android = l’app solstone sur iphone et android
+
+journal.window.sources.catalog.scope.mac.linux = l’app solstone sur mac et linux
+
+journal.window.sources.catalog.scope.mobile = l’app solstone sur iphone, ipad et android
+
+journal.window.sources.catalog.sync.email.desc = messagerie Gmail ou IMAP
+
+journal.window.sources.catalog.sync.garmin.desc = entraînements, sommeil et mesures Garmin
+
+journal.window.sources.catalog.sync.granola.desc = notes et transcriptions de réunion Granola
+
+journal.window.sources.catalog.sync.photos.desc = photos choisies par ton journal dans Photos sur iphone ou ipad
+
+journal.window.sources.catalog.sync.plaud.desc = enregistrements vocaux de Plaud
+
+journal.window.sources.catalog.sync.status.attention = reconnexion requise
+
+journal.window.sources.catalog.sync.status.attention.check = à vérifier
+
+journal.window.sources.catalog.sync.status.attention.expiring = clé expire bientôt
+
+journal.window.sources.catalog.sync.status.available = non connectée
+
+journal.window.sources.catalog.sync.status.connected = connectée
+
+journal.window.sources.catalog.sync.status.disconnected = déconnectée
+
+journal.window.sources.catalog.sync.status.paused = en pause
+
+journal.window.sources.catalog.sync.status.setting.up = en configuration
+
 journal.window.sources.copy.empty.no.devices.are.paired.yet = aucun appareil n’est encore associé.
 
 journal.window.sources.copy.error.this.didn.t.load = impossible de charger ce contenu.
@@ -4164,6 +4499,50 @@ journal.window.sources.copy.pair.pair.a.device = associer un appareil
 journal.window.sources.copy.retry.try.again = réessayer
 
 journal.window.sources.copy.title.sources = sources
+
+journal.window.sources.devices.heading = appareils
+
+journal.window.sources.devices.lede = chaque appareil n’affiche que les sources qu’il a partagées.
+
+journal.window.sources.devices.scope.generic = modifie ce qui est partagé dans l’app solstone sur cet appareil.
+
+journal.window.sources.devices.scope.kind = modifie ce qui est partagé dans l’app solstone sur cet appareil ({ $kind }).
+
+journal.window.sources.discovery.device.active = utilisée sur { $devices }
+
+journal.window.sources.discovery.drop.action = déposer un fichier
+
+journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, audio ou images.
+
+journal.window.sources.discovery.drop.title = déposer un fichier ou coller du texte
+
+journal.window.sources.discovery.empty = rien ne correspond à "{ $query }".
+
+journal.window.sources.discovery.fallback.import = importer depuis d’autres apps
+
+journal.window.sources.discovery.group.devices = sur tes appareils
+
+journal.window.sources.discovery.group.devices.note = active ces sources dans l’app solstone sur chaque appareil, ou dans l’extension solstone pour navigateur.
+
+journal.window.sources.discovery.group.importers = importations ponctuelles
+
+journal.window.sources.discovery.group.syncs = synchronisations du journal
+
+journal.window.sources.discovery.heading = ajouter à ton journal
+
+journal.window.sources.discovery.importers.show.all = tout afficher ({ $count })
+
+journal.window.sources.discovery.importers.show.fewer = afficher les plus courants
+
+journal.window.sources.discovery.lede = connecte une synchronisation, dépose un fichier ou parcours les outils d’importation.
+
+journal.window.sources.discovery.load.failed = impossible de charger tout le catalogue des sources pour l’instant.
+
+journal.window.sources.discovery.reset = tout afficher
+
+journal.window.sources.discovery.search.aria = rechercher des sources
+
+journal.window.sources.discovery.search.placeholder = rechercher une synchro, importation ou source…
 
 journal.window.sources.email.attention.password.alert = Gmail n’accepte plus ce mot de passe d’application. Changer ton mot de passe Google révoque automatiquement les mots de passe d’application. Crée-en un autre dans Google et enregistre-le ici pour reprendre la synchronisation. Les messages déjà dans ton journal y restent.
 
@@ -5003,6 +5382,8 @@ journal.window.sources.folders.attention = ouvre l’app solstone sur { $device 
 
 journal.window.sources.folders.backfill.link = réception des anciens fichiers · suivre dans l’état
 
+journal.window.sources.folders.browse.link = parcourir les éléments
+
 journal.window.sources.folders.heading = dossiers
 
 journal.window.sources.folders.items = { $quantity ->
@@ -5031,6 +5412,40 @@ journal.window.sources.folders.segments = { $quantity ->
        *[other] { $count } segments
     }
 
+journal.window.sources.garmin.disconnect.modal.body = cela supprime ta clé { $garmin } et arrête l’arrivée de nouvelles données. tout ce qui est déjà dans ton journal y reste.
+
+journal.window.sources.garmin.disconnect.modal.title = déconnecter { $garmin } ?
+
+journal.window.sources.garmin.expires.note = si tu saisis la date choisie sur { $garmin_connect }, ton journal affiche un avis ici une semaine avant. sinon, il en affiche tout de même un pendant les dernières 24 heures.
+
+journal.window.sources.garmin.load.failed = impossible de charger l’état de { $garmin }. réessaie.
+
+journal.window.sources.garmin.row.off = { $quantity ->
+        [one] déconnectée. { $count } jour de données { $garmin } déjà dans ton journal y reste.
+        [many] déconnectée. { $count } de jours de données { $garmin } déjà dans ton journal y restent.
+       *[other] déconnectée. { $count } jours de données { $garmin } déjà dans ton journal y restent.
+    }
+
+journal.window.sources.garmin.row.off.none = déconnectée.
+
+journal.window.sources.garmin.row.ready = connecte-toi avec une clé API personnelle { $garmin } pour importer entraînements, sommeil et mesures.
+
+journal.window.sources.garmin.runs.preview.failed = impossible de charger ce que cette synchronisation a ajouté. réessaie.
+
+journal.window.sources.granola.disconnect.modal.body = cela supprime ta clé API { $granola } et arrête les vérifications futures. les réunions déjà dans ton journal y restent.
+
+journal.window.sources.granola.disconnect.modal.title = déconnecter { $granola } ?
+
+journal.window.sources.granola.load.failed = impossible de charger l’état de { $granola }. réessaie.
+
+journal.window.sources.granola.row.off = { $quantity ->
+        [one] déconnectée. { $count } réunion déjà dans ton journal y reste.
+        [many] déconnectée. { $count } de réunions déjà dans ton journal y restent.
+       *[other] déconnectée. { $count } réunions déjà dans ton journal y restent.
+    }
+
+journal.window.sources.granola.row.ready = connecte-toi avec une clé API personnelle { $granola } pour importer tes réunions dans ton journal.
+
 journal.window.sources.lede.when.your.devices.last.added.something = la dernière fois où chaque appareil a ajouté quelque chose à ton journal.
 
 journal.window.sources.months.label.april = avril
@@ -5056,6 +5471,44 @@ journal.window.sources.months.label.november = novembre
 journal.window.sources.months.label.october = octobre
 
 journal.window.sources.months.label.september = septembre
+
+journal.window.sources.oura.busy = une autre connexion Oura est en cours. termine-la ou réessaie dans cinq minutes.
+
+journal.window.sources.oura.client = identifiant client
+
+journal.window.sources.oura.connect = se connecter avec Oura
+
+journal.window.sources.oura.declined = Oura n’a pas terminé la connexion. réessaie.
+
+journal.window.sources.oura.description = connecte ton compte Oura à ton journal.
+
+journal.window.sources.oura.disconnect = déconnecter Oura ? ton journal oubliera ses identifiants et l’app enregistrée. les données déjà dans ton journal y restent.
+
+journal.window.sources.oura.expired = cette session de connexion est terminée. reconnecte-toi pour recommencer.
+
+journal.window.sources.oura.failed = ton journal n’a pas pu se connecter à Oura. vérifie les détails de ton app et réessaie.
+
+journal.window.sources.oura.invalid = cette adresse ne correspond pas à cette connexion. copie toute l’adresse depuis ton navigateur et réessaie.
+
+journal.window.sources.oura.load = ton journal n’a pas pu lire ta connexion Oura.
+
+journal.window.sources.oura.manual = utiliser plutôt l’adresse du navigateur
+
+journal.window.sources.oura.name = Oura
+
+journal.window.sources.oura.open = ouvrir Oura dans ton navigateur
+
+journal.window.sources.oura.paste = après avoir autorisé l’accès, copie toute l’adresse depuis le navigateur et colle-la ici. la page peut indiquer qu’elle ne s’ouvre pas.
+
+journal.window.sources.oura.port = l’app n’a pas pu ouvrir le port 8765 pour la connexion Oura. réessaie.
+
+journal.window.sources.oura.portal = ouvrir le portail développeurs Oura
+
+journal.window.sources.oura.register = enregistre ta propre app auprès d’Oura. ajoute les deux adresses ci-dessous comme URI de redirection.
+
+journal.window.sources.oura.secret = secret client
+
+journal.window.sources.oura.waiting = termine la connexion avec Oura dans ton navigateur.
 
 journal.window.sources.photos.action.pause = mettre en pause
 
@@ -5481,6 +5934,26 @@ journal.window.sources.photos.widen.intro = remonte plus loin dans ta photothèq
 
 journal.window.sources.photos.widen.total = { $count } au total
 
+journal.window.sources.plaud.disconnect.modal.body = cela efface ta connexion { $plaud } et arrête les vérifications futures. les enregistrements déjà dans ton journal y restent.
+
+journal.window.sources.plaud.disconnect.modal.title = déconnecter { $plaud } ?
+
+journal.window.sources.plaud.load.failed = impossible de charger l’état de { $plaud }. réessaie.
+
+journal.window.sources.plaud.row.off = { $quantity ->
+        [one] déconnectée. { $count } enregistrement déjà dans ton journal y reste.
+        [many] déconnectée. { $count } d’enregistrements déjà dans ton journal y restent.
+       *[other] déconnectée. { $count } enregistrements déjà dans ton journal y restent.
+    }
+
+journal.window.sources.plaud.row.ready = connecte-toi avec { $plaud } pour importer tes enregistrements dans ton journal.
+
+journal.window.sources.plaud.settings.load.failed = impossible de charger les préférences de synchro. réessaie avant de modifier ces réglages.
+
+journal.window.sources.plaud.toggle.failed = impossible d’enregistrer ce changement. réessaie.
+
+journal.window.sources.plaud.toggle.saved = enregistré.
+
 journal.window.sources.selective.action.cancel = annuler
 
 journal.window.sources.selective.action.disconnect = déconnecter
@@ -5591,6 +6064,20 @@ journal.window.sources.switcher.lede = la dernière fois que tes appareils et te
 
 journal.window.sources.switcher.tab.imports = importations
 
+journal.window.sources.syncs.action.connect = connecter
+
+journal.window.sources.syncs.action.fix = corriger
+
+journal.window.sources.syncs.action.manage = gérer
+
+journal.window.sources.syncs.action.new.key = utiliser une nouvelle clé
+
+journal.window.sources.syncs.action.open = ouvrir { $source }
+
+journal.window.sources.syncs.action.reconnect = reconnecter
+
+journal.window.sources.syncs.action.sign.in.again = se reconnecter
+
 journal.window.sources.syncs.empty.hint = { $plaud } et { $granola } s’affichent ici après connexion dans les paramètres.
 
 journal.window.sources.syncs.empty.hint.with.garmin = { $plaud }, { $granola } et { $garmin } s’affichent ici après connexion dans les paramètres.
@@ -5602,6 +6089,8 @@ journal.window.sources.syncs.heading = synchronisations
 journal.window.sources.syncs.last.added = dernier ajout { $when }
 
 journal.window.sources.syncs.last.checked = dernière vérification { $when }
+
+journal.window.sources.syncs.lede = connexions qui alimentent ton journal.
 
 journal.window.sources.syncs.manage = gérer les synchronisations dans les paramètres
 
@@ -5616,6 +6105,50 @@ journal.window.sources.syncs.state.paused = synchronisation horaire désactivée
 journal.window.sources.syncs.state.syncing = synchronisation en cours
 
 journal.window.sources.syncs.unavailable = impossible de charger l’état
+
+journal.window.sources.waiting.count = { $quantity ->
+        [one] { $count } élément
+        [many] { $count } d’éléments
+       *[other] { $count } éléments
+    }
+
+journal.window.sources.waiting.heading = en attente de ton action
+
+journal.window.sources.waiting.heading.active = en cours
+
+journal.window.sources.waiting.heading.check = importations
+
+journal.window.sources.waiting.lede = synchronisations à vérifier, importations en attente de vérification et téléversements en cours.
+
+journal.window.sources.waiting.load.failed = impossible de vérifier les importations en attente pour l’instant.
+
+journal.window.sources.waiting.repair.expiring = la clé { $source } expire bientôt
+
+journal.window.sources.waiting.repair.title = { $source } demande ton attention
+
+journal.window.sources.waiting.retry = réessayer
+
+journal.window.sources.waiting.staged.action = vérifier l’importation
+
+journal.window.sources.waiting.staged.title = importation { $source } à vérifier
+
+journal.window.sources.waiting.staged.title.generic = importation en attente de vérification
+
+journal.window.sources.waiting.upload.action = ouvrir les importations
+
+journal.window.sources.waiting.upload.checking = vérification de { $name }
+
+journal.window.sources.waiting.upload.from = depuis ton appareil ({ $device })
+
+journal.window.sources.waiting.upload.from.browser = depuis un navigateur
+
+journal.window.sources.waiting.upload.leave = tu peux quitter cette page
+
+journal.window.sources.waiting.upload.paused = téléversement en pause : { $name }
+
+journal.window.sources.waiting.upload.progress = { $sent } sur { $total }
+
+journal.window.sources.waiting.upload.sending = téléversement de { $name }
 
 journal.window.support.report.automatic.disclosure = le journal n’envoie pas de signalement et ne t’inscrit pas auprès de l’assistance de lui-même.
 

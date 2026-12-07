@@ -1842,6 +1842,10 @@ journal.window.network.local.network.open.note = les appareils sur le même rés
 
 journal.window.network.local.network.other.devices.note = les appareils peuvent s’associer via ton réseau privé quand il est activé. ouvre ton journal aux appareils sur ton réseau pour les associer directement.
 
+journal.window.network.local.network.paired.change.note = tu peux modifier l’accès au réseau local sur l’ordinateur où tourne ton journal.
+
+journal.window.network.local.network.paired.closed.note = les appareils peuvent s’associer via ton réseau privé quand il est activé. pour associer directement, ouvre l’accès au réseau local sur l’ordinateur où tourne ton journal.
+
 journal.window.network.local.network.this.pc = fermé aux appareils de ton réseau
 
 journal.window.network.local.network.this.pc.note = l’app solstone sur cet ordinateur peut toujours s’associer depuis "associer un appareil". un autre appareil peut aussi le faire dès que ton réseau privé est activé. pour associer un téléphone ou un autre ordinateur via ton propre réseau, ouvre ton journal à ton propre réseau.
@@ -1889,6 +1893,8 @@ journal.window.network.pair.link.copy.success.toast = lien d’association copi�
 journal.window.network.pair.link.field.label = lien d’association
 
 journal.window.network.pair.local.network.closed.body = ton journal est fermé aux appareils sur ton réseau. un téléphone ou un autre ordinateur ne peut donc pas encore le joindre pour s’associer. l’ouvrir permet aux appareils sur le même Wi-Fi ou VPN de s’associer directement à ton journal. tu peux aussi associer l’app solstone sur cet ordinateur, ou configurer le relais qu’exploite { $company } pour associer de n’importe où.
+
+journal.window.network.pair.local.network.closed.paired.body = ton journal est fermé aux appareils sur ton réseau. ouvre l’accès au réseau local sur l’ordinateur où tourne ton journal pour associer des appareils sur le même Wi-Fi ou VPN, ou configure le relais qu’exploite { $company } pour associer de n’importe où.
 
 journal.window.network.pair.local.network.closed.without.local.body = ton journal est fermé aux appareils sur ton réseau. ouvre-le pour associer des appareils sur le même Wi-Fi ou VPN, ou configure le relais qu’exploite { $company } pour les associer de n’importe où.
 
@@ -3647,6 +3653,8 @@ journal.window.thinking.pace.unfinished.share = { $share } de ce que ton journal
 journal.window.thinking.pressure.dismiss = ignorer
 
 journal.window.thinking.pressure.local.body = plusieurs réflexions locales récentes n’ont pas abouti. tu peux déplacer le traitement hors utilisation, passer à une option hors de cet ordinateur ou faire tourner ton journal sur un ordinateur d’appoint.
+
+journal.window.thinking.pressure.local.body.gpu = le GPU n’avait pas assez de mémoire disponible pour démarrer le modèle local. tu peux déplacer le traitement hors utilisation, passer à une option hors de cet ordinateur ou faire tourner ton journal sur un ordinateur d’appoint.
 
 journal.window.thinking.pressure.local.heading = la réflexion locale sollicite beaucoup l’ordinateur de ton journal
 
