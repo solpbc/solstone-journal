@@ -2034,21 +2034,21 @@ journal.window.import.daylio.added =
        *[other] { $count } ఎంట్రీలు చేరాయి.
     }
 
-journal.window.import.daylio.choice.add = { $sample } ను ప్రత్యేక ఎంట్రీగా చేర్చండి
+journal.window.import.daylio.choice.add = { $sample } అనే దాన్ని ప్రత్యేక ఎంట్రీగా చేర్చండి
 
-journal.window.import.daylio.choice.edit = ఈ Daylio ఎంట్రీతో { $sample } ను అప్‌డేట్ చేయండి
+journal.window.import.daylio.choice.edit = { $sample } అనే దాన్ని ఈ Daylio ఎంట్రీతో అప్‌డేట్ చేయండి
 
-journal.window.import.daylio.choice.include = { $sample } ను తీసుకురండి
+journal.window.import.daylio.choice.include = { $sample } అనే దాన్ని తీసుకురండి
 
 journal.window.import.daylio.choice.keep = { $sample } కోసం మీ జర్నల్‌లో ఇప్పటికే ఉన్న ఎంట్రీని ఉంచండి
 
 journal.window.import.daylio.choice.keep.on = ఈ ఎంట్రీని { $when } వద్దే ఉంచండి
 
-journal.window.import.daylio.choice.move.to = ఈ ఎంట్రీని { $when } కు మార్చండి
+journal.window.import.daylio.choice.move.to = ఈ ఎంట్రీని { $when } సమయానికి తరలించండి
 
-journal.window.import.daylio.choice.omit = { $sample } ను వదిలేయండి
+journal.window.import.daylio.choice.omit = { $sample } అనే దాన్ని వదిలేయండి
 
-journal.window.import.daylio.choice.replace = ఈ ప్రివ్యూలో చూపిన సమయానికి { $sample } ను మార్చండి.
+journal.window.import.daylio.choice.replace = { $sample } అనే దాన్ని ఈ ప్రివ్యూలో చూపిన సమయానికి తరలించండి.
 
 journal.window.import.daylio.conflict = ఆ రోజులు మారాయి. ఏమీ రాయలేదు.
 
@@ -2064,7 +2064,7 @@ journal.window.import.daylio.edited =
        *[other] { $count } ఎంట్రీలు అప్‌డేట్ అయ్యాయి.
     }
 
-journal.window.import.daylio.fold.ask = { $when } రెండుసార్లు వచ్చింది. మీరు ఏది అనుకున్నారు?
+journal.window.import.daylio.fold.ask = { $when } రెండుసార్లు వచ్చింది. మీరు ఏది ఉద్దేశించారు?
 
 journal.window.import.daylio.fold.earlier = ముందటిది
 
@@ -2076,8 +2076,8 @@ journal.window.import.daylio.kept = అసలు ఫైల్ మీ జర్�
 
 journal.window.import.daylio.moved =
     { $count ->
-        [one] 1 ఎంట్రీ మారింది.
-       *[other] { $count } ఎంట్రీలు మారాయి.
+        [one] 1 ఎంట్రీ తరలింది.
+       *[other] { $count } ఎంట్రీలు తరలాయి.
     }
 
 journal.window.import.daylio.page = పేజీ
@@ -2090,8 +2090,8 @@ journal.window.import.daylio.review.add =
 
 journal.window.import.daylio.review.move =
     { $count ->
-        [one] మార్చడానికి 1 ఎంట్రీ ఉంది.
-       *[other] మార్చడానికి { $count } ఎంట్రీలు ఉన్నాయి.
+        [one] తరలించడానికి 1 ఎంట్రీ ఉంది.
+       *[other] తరలించడానికి { $count } ఎంట్రీలు ఉన్నాయి.
     }
 
 journal.window.import.daylio.review.omit =
@@ -2118,8 +2118,8 @@ journal.window.import.daylio.selection = మీ ఇంపోర్ట్ ఎం�
 
 journal.window.import.daylio.skipped =
     { $count ->
-        [one] 1 ఎంట్రీ వదిలేయబడింది.
-       *[other] { $count } ఎంట్రీలు వదిలేయబడ్డాయి.
+        [one] 1 ఎంట్రీని వదిలేసింది.
+       *[other] { $count } ఎంట్రీలను వదిలేసింది.
     }
 
 journal.window.import.daylio.stale = ఈ ప్రివ్యూ ఇక మీ జర్నల్‌తో సరిపోలదు. ఇంపోర్ట్‌ను మళ్ళీ సమీక్షించండి.
@@ -2332,7 +2332,7 @@ journal.window.import.drop.override.saving = ఇంపోర్టర్ అప�
 
 journal.window.import.drop.paste = టెక్స్ట్ పేస్ట్ చేయండి
 
-journal.window.import.drop.recognized = గుర్తించినవి { $source } · { $filename }
+journal.window.import.drop.recognized = గుర్తించిన { $source } · { $filename }
 
 journal.window.import.drop.review.cta = ఇంపోర్ట్ చేసే ముందు సమీక్షించండి
 
@@ -2400,7 +2400,7 @@ journal.window.import.guide.apple.journal.line5 = { $slot1 } ఫోల్డర�
 
 journal.window.import.guide.apple.journal.line7 = ఇంపోర్ట్ చేయడానికి ముందు
 
-journal.window.import.guide.apple.journal.line9 = ఈ ఇంపోర్ట్ మీ ఎంట్రీలు, ప్రాంప్ట్‌లు, మూడ్‌లు, ప్రదేశాలు, వ్యాయామ కార్డులు, ఫోటోలు, వాయిస్ రికార్డింగ్‌లను చదువుతుంది. వాయిస్ రికార్డింగ్‌లు బ్యాక్‌గ్రౌండ్‌లో ట్రాన్స్‌క్రైబ్ అవుతాయి. HEIC ఫోటోలు రావాలంటే mac లోని solstone యాప్ ద్వారా ఇంపోర్ట్ చేయండి; అది వాటిని JPEG గా మార్చి జర్నల్‌లో చేరుస్తుంది. నేరుగా అప్‌లోడ్ చేస్తే HEIC ఫోటోలను వదిలేసి, ఎన్ని వదిలేసిందో చూపిస్తుంది.
+journal.window.import.guide.apple.journal.line9 = ఈ ఇంపోర్ట్ మీ ఎంట్రీలు, ప్రాంప్ట్‌లు, మూడ్‌లు, ప్రదేశాలు, వ్యాయామ కార్డులు, ఫోటోలు, గొంతు రికార్డింగ్‌లను చదువుతుంది. గొంతు రికార్డింగ్‌లు బ్యాక్‌గ్రౌండ్‌లో ట్రాన్స్‌క్రైబ్ అవుతాయి. HEIC ఫోటోలు రావాలంటే mac లోని solstone యాప్ ద్వారా ఇంపోర్ట్ చేయండి; అది వాటిని JPEG గా మార్చి జర్నల్‌లో చేరుస్తుంది. నేరుగా అప్‌లోడ్ చేస్తే HEIC ఫోటోలను వదిలేసి, ఎన్ని వదిలేసిందో చూపిస్తుంది.
 
 journal.window.import.guide.chatgpt.line1 = మీ { $slot1 } చరిత్రను ఎక్స్‌పోర్ట్ చేయండి
 
@@ -2446,7 +2446,7 @@ journal.window.import.guide.day.one.review = solstone యాప్‌లో { $s
 
 journal.window.import.guide.daylio.export = { $slot1 } లో { $slot2 }, తర్వాత { $slot3 } తెరిచి, { $slot4 } ఎంచుకోండి.
 
-journal.window.import.guide.daylio.media = ఫోటోలు, వాయిస్ మెమోలు { $slot1 } లోనే ఉంటాయి. { $slot2 } లో మీ ఎంట్రీలు టెక్స్ట్‌గా మాత్రమే వస్తాయి.
+journal.window.import.guide.daylio.media = ఫోటోలు, గొంతు మెమోలు { $slot1 } లోనే ఉంటాయి. { $slot2 } లో మీ ఎంట్రీలు టెక్స్ట్‌గా వస్తాయి.
 
 journal.window.import.guide.daylio.share = ఫైల్‌ను solstone యాప్‌తో షేర్ చేయండి లేదా ఇక్కడ ఎంచుకోండి.
 
@@ -3358,8 +3358,8 @@ journal.window.import.response.apple.insufficient.space = ఈ ఇంపోర్
 
 journal.window.import.response.apple.journal.heic.skipped =
     { $quantity ->
-        [one] 1 HEIC ఫోటో మినహాయించబడింది. HEIC ఫోటోలను చేర్చడానికి mac లోని solstone యాప్ ద్వారా ఇంపోర్ట్ చేయండి.
-       *[other] { $count } HEIC ఫోటోలు మినహాయించబడ్డాయి. HEIC ఫోటోలను చేర్చడానికి mac లోని solstone యాప్ ద్వారా ఇంపోర్ట్ చేయండి.
+        [one] 1 HEIC ఫోటోను వదిలేసింది. HEIC ఫోటోలను చేర్చడానికి mac లోని solstone యాప్ ద్వారా ఇంపోర్ట్ చేయండి.
+       *[other] { $count } HEIC ఫోటోలను వదిలేసింది. HEIC ఫోటోలను చేర్చడానికి mac లోని solstone యాప్ ద్వారా ఇంపోర్ట్ చేయండి.
     }
 
 journal.window.import.response.error.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
@@ -3576,7 +3576,7 @@ journal.window.import.source.apple.health.name = { $slot1 }
 
 journal.window.import.source.apple.health.upload.prompt = మీ iphoneలోని Health యాప్ నుండి export.zip అప్‌లోడ్ చేయండి
 
-journal.window.import.source.apple.journal.description = { $slot1 } ఎక్స్‌పోర్ట్ నుండి ఎంట్రీలు, ఫోటోలు, వాయిస్ రికార్డింగ్‌లను తీసుకురండి
+journal.window.import.source.apple.journal.description = { $slot1 } ఎక్స్‌పోర్ట్ నుండి ఎంట్రీలు, ఫోటోలు, గొంతు రికార్డింగ్‌లను తీసుకురండి
 
 journal.window.import.source.apple.journal.name = { $slot1 }
 

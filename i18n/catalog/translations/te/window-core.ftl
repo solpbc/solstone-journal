@@ -1174,7 +1174,7 @@ journal.window.chrome.view.status.document.title =
         [map] మ్యాప్ - journal
         [more] మరిన్ని - journal
         [network] నెట్‌వర్క్ - journal
-        [search] వెతకండి - journal
+        [search] వెతుకులాట - journal
         [settings] సెట్టింగ్‌లు - journal
         [sources] మూలాలు - journal
         [speakers] మాట్లాడిన వారు - journal
@@ -1527,7 +1527,7 @@ journal.window.dashboard.lock.heading = మీ జర్నల్ డాష్�
 
 journal.window.dashboard.lock.import.hint = అన్‌లాక్ చేసిన తర్వాత మీ ఇంపోర్ట్ పేజీ తెరుచుకుంటుంది.
 
-journal.window.dashboard.lock.memories = మీ జ్ఞాపకాలు మీ జర్నల్‌లోనే ఉంటాయి.
+journal.window.dashboard.lock.memories = మీ జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి.
 
 journal.window.dashboard.lock.now = లాక్ చేయండి
 
@@ -2910,7 +2910,7 @@ journal.window.items.loading = అంశాలు లోడ్ అవుతు�
 
 journal.window.items.loading.detail = అంశం లోడ్ అవుతోంది…
 
-journal.window.items.notice.degraded = ప్రస్తుతం మీ జర్నల్‌లోని కొన్ని భాగాలను చదవలేకపోయింది, కాబట్టి ఈ జాబితా అసంపూర్ణంగా ఉండవచ్చు.
+journal.window.items.notice.degraded = ప్రస్తుతం కొన్ని అంశాలను చదవలేకపోయింది, కాబట్టి ఈ జాబితా అసంపూర్ణంగా ఉండవచ్చు.
 
 journal.window.items.notice.scope.missing = ఆ ఫోల్డర్ లేదా ఇంపోర్ట్ ఇక జాబితాలో లేదు.
 
@@ -2920,7 +2920,7 @@ journal.window.items.reader.choose = ఇక్కడ చదవడానికి
 
 journal.window.items.reader.close = మూసివేయండి
 
-journal.window.items.reader.jump.to = ఇక్కడికి వెళ్ళండి
+journal.window.items.reader.jump.to = విభాగానికి వెళ్ళండి
 
 journal.window.items.reader.merged.fallback = ఈ ఎంట్రీలోని పలు అంశాలను విడిగా వేరు చేయలేకపోయింది, అందువల్ల అవన్నీ ఇక్కడ కలిసి కనిపిస్తున్నాయి.
 
@@ -2940,7 +2940,7 @@ journal.window.items.response.error.invalid.scope = ఆ మూలం ఫిల�
 
 journal.window.items.response.error.item.not.found = ఆ అంశం ఇక మీ జర్నల్‌లో లేదు.
 
-journal.window.items.response.error.owner.required = ఈ వీక్షణ మీ జర్నల్ కోసం మీకు మాత్రమే అందుబాటులో ఉంది.
+journal.window.items.response.error.owner.required = ఈ వీక్షణ ఈ జర్నల్ ఉంచిన వారికి మాత్రమే అందుబాటులో ఉంది.
 
 journal.window.items.retry = మళ్ళీ ప్రయత్నించండి
 

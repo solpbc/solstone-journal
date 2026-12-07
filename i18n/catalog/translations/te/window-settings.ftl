@@ -2320,7 +2320,7 @@ journal.window.settings.pin.digits = అంకెలతో మాత్రమే
 
 journal.window.settings.pin.disable = PIN ఆఫ్ చేయండి
 
-journal.window.settings.pin.disableinfo = మీ జ్ఞాపకాలు మీ జర్నల్‌లోనే ఉంటాయి. ప్రతి పరికరంలో డాష్‌బోర్డ్ PIN లేకుండా తెరుచుకుంటుంది.
+journal.window.settings.pin.disableinfo = మీ జ్ఞాపకాలు మీ జర్నల్‌లో ఉంటాయి. ప్రతి పరికరంలో డాష్‌బోర్డ్ PIN లేకుండా తెరుచుకుంటుంది.
 
 journal.window.settings.pin.disabletitle = జర్నల్ PIN ఆఫ్ చేయాలా?
 
@@ -2346,7 +2346,7 @@ journal.window.settings.pin.on = PIN ఆన్‌లో ఉంది. బ్ర�
 
 journal.window.settings.pin.one = 1 నిమిషం తర్వాత
 
-journal.window.settings.pin.purpose = మీ అన్‌లాక్ చేసిన పరికరాన్ని వాడే ఎవరైనా మీ డాష్‌బోర్డ్ తెరవకుండా PIN అడ్డుకుంటుంది.
+journal.window.settings.pin.purpose = మీ అన్‌లాక్ అయిన పరికరాన్ని వాడే ఎవరైనా డాష్‌బోర్డ్ తెరవడాన్ని PIN కష్టతరం చేస్తుంది.
 
 journal.window.settings.pin.save = కొత్త PIN సేవ్ చేయండి
 
@@ -4812,7 +4812,7 @@ journal.window.sources.catalog.device.screenshots.desc = మీ పరికర�
 
 journal.window.sources.catalog.device.terminal.desc = tmux సెషన్‌లు
 
-journal.window.sources.catalog.device.watch.desc = మీ వాచ్ నుండి వాయిస్ రికార్డింగ్‌లు
+journal.window.sources.catalog.device.watch.desc = మీ వాచ్ నుండి గొంతు రికార్డింగ్‌లు
 
 journal.window.sources.catalog.scope.all.apps = అన్ని పరికరాల్లోని solstone యాప్
 
@@ -4836,7 +4836,7 @@ journal.window.sources.catalog.sync.granola.desc = Granola నుండి స�
 
 journal.window.sources.catalog.sync.photos.desc = iphone లేదా ipad లోని Photos లైబ్రరీ నుండి మీ జర్నల్ ఎంచుకునే ఫోటోలు
 
-journal.window.sources.catalog.sync.plaud.desc = Plaud నుండి వాయిస్ రికార్డింగ్‌లు
+journal.window.sources.catalog.sync.plaud.desc = Plaud నుండి గొంతు రికార్డింగ్‌లు
 
 journal.window.sources.catalog.sync.status.attention = మళ్ళీ కనెక్ట్ చేయాలి
 
@@ -5241,6 +5241,9 @@ journal.window.sources.email.file.state.over.limit = మీ జర్నల్ �
 journal.window.sources.email.file.state.partial = ఈ ఫైల్‌లో కొంత భాగం మాత్రమే చదవగలిగింది
 
 journal.window.sources.email.file.state.pending = చదవడం కోసం వేచి ఉంది
+journal.window.sources.email.file.state.pending.pdf = సేవ్ అయింది, మీ జర్నల్ PDFలను చదవగలిగే వరకు వేచి ఉంది
+journal.window.sources.email.file.state.pending.reader = సేవ్ అయింది, మీ జర్నల్ ఈ రకం ఫైల్‌ను చదవగలిగే వరకు వేచి ఉంది
+journal.window.sources.email.file.state.pending.thinking = సేవ్ అయింది, ఆలోచన ఆన్ అయ్యే వరకు వేచి ఉంది
 
 journal.window.sources.email.file.state.reader.unavailable = మీ జర్నల్ PDFలను చదవగలిగే వరకు పేరుగా ఉంచబడుతుంది
 
@@ -5262,7 +5265,7 @@ journal.window.sources.email.files.estimate.files =
        *[other] ~{ $count } ఫైళ్లు
     }
 
-journal.window.sources.email.files.estimate.gloss = ఒక్కో చిత్రానికి ఒక ఆలోచన పట్టవచ్చు. స్క్రీన్‌షాట్‌లు, స్కాన్ చేసిన PDF పేజీలను ఆలోచనలు లేకుండా మీ జర్నల్ స్వయంగా చదువుతుంది. అవి చేరాక నిజంగా ఎంత పట్టిందో ఈ పేజీ చూపుతుంది.
+journal.window.sources.email.files.estimate.gloss = మీ జర్నల్ సింక్ సమయంలో ఫైల్‌లను సేవ్ చేసి నేపథ్యంలో చదువుతుంది. ఫోటోలు, ఇతర చిత్రాలు పై సందేశాలకు వేరుగా ఒక్కోటికి ఒక ఆలోచన పట్టవచ్చు. స్క్రీన్‌షాట్‌లలోని టెక్స్ట్‌ను, స్కాన్ చేసిన PDF పేజీల టెక్స్ట్‌ను మీ జర్నల్ ఆలోచనలు లేకుండా వెతకగలిగేలా చేస్తుంది.
 
 journal.window.sources.email.files.estimate.heading = ఫైళ్లు చేర్చేవి
 
@@ -5284,7 +5287,7 @@ journal.window.sources.email.files.names.uncertain = సందేశంలోన
 
 journal.window.sources.email.files.names.unsupported = పేరు మాత్రమే: మీ జర్నల్ చదవని ఫైల్ రకాలు
 
-journal.window.sources.email.files.narrow.note = ఇప్పటికే మీ జర్నల్‌లోని ఫైళ్లు అలాగే ఉంటాయి. ఇంకా చదవని ఫైళ్లు మీ కొత్త ఎంపికను అనుసరిస్తాయి.
+journal.window.sources.email.files.narrow.note = ఇప్పటికే మీ జర్నల్‌లో ఉన్న ఫైల్‌లు అలాగే ఉంటాయి. ఇంకా తీసుకురాని ఫైల్‌లు మీ కొత్త ఎంపికను అనుసరిస్తాయి.
 
 journal.window.sources.email.files.option.both = రెండు వైపులా ఫైళ్లు
 
@@ -5304,7 +5307,7 @@ journal.window.sources.email.files.option.sent = మీరు పంపిన �
 
 journal.window.sources.email.files.option.sent.desc = మీరు జోడించిన PDFలు, వచన ఫైళ్లు, చిత్రాలు.
 
-journal.window.sources.email.files.originals.desc = మీ జర్నల్ ప్రతి ఫైల్ నుండి చదివినదాన్ని ఎప్పుడూ ఉంచుతుంది. ఇది ఫైల్‌ను కూడా ఉంచుతుంది.
+journal.window.sources.email.files.originals.desc = మీ జర్నల్ ప్రతి ఫైల్ నుండి చదివినదాన్ని ఎప్పుడూ ఉంచుతుంది. ఇది ఫైల్‌ను కూడా ఉంచుతుంది. మీ జర్నల్ పని అయ్యాక సేవ్ చేసిన ఒక్కో ప్రతిని తీసివేయదు.
 
 journal.window.sources.email.files.originals.label = అసలు ఫైళ్లను కూడా ఉంచండి
 
@@ -5666,7 +5669,7 @@ journal.window.sources.email.steady.fact.files = జోడించిన ఫై
 
 journal.window.sources.email.steady.fact.files.history = పాత మెయిల్‌లోని ఫైళ్లు
 
-journal.window.sources.email.steady.fact.files.history.sub = ఈ రోజు కార్యకలాపం తర్వాత, కొత్తవి ముందుగా
+journal.window.sources.email.steady.fact.files.history.sub = కొత్తవి ముందు
 
 journal.window.sources.email.steady.fact.files.history.value = మొత్తం { $total }లో { $done } సందేశాలు సరిచూసింది
 
@@ -5776,7 +5779,7 @@ journal.window.sources.garmin.row.ready = మీ జర్నల్‌లోక�
 
 journal.window.sources.garmin.runs.preview.failed = ఈ సింక్ రన్ ఏమి చేర్చిందో లోడ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
-journal.window.sources.granola.disconnect.modal.body = ఇది మీ { $granola } API కీని తీసివేసి, తర్వాతి తనిఖీలను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సమావేశాలు అలాగే ఉంటాయి.
+journal.window.sources.granola.disconnect.modal.body = ఇది మీ { $granola } API కీని తీసివేసి, తర్వాతి సరిచూపులను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న సమావేశాలు అలాగే ఉంటాయి.
 
 journal.window.sources.granola.disconnect.modal.title = { $granola } డిస్‌కనెక్ట్ చేయాలా?
 
@@ -6278,7 +6281,7 @@ journal.window.sources.photos.widen.intro = మీ లైబ్రరీలో �
 
 journal.window.sources.photos.widen.total = మొత్తం { $count }
 
-journal.window.sources.plaud.disconnect.modal.body = ఇది మీ { $plaud } సైన్-ఇన్‌ను క్లియర్ చేసి, తర్వాతి తనిఖీలను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న రికార్డింగ్‌లు అలాగే ఉంటాయి.
+journal.window.sources.plaud.disconnect.modal.body = ఇది మీ { $plaud } సైన్-ఇన్‌ను క్లియర్ చేసి, తర్వాతి సరిచూపులను ఆపుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్న రికార్డింగ్‌లు అలాగే ఉంటాయి.
 
 journal.window.sources.plaud.disconnect.modal.title = { $plaud } డిస్‌కనెక్ట్ చేయాలా?
 
@@ -6468,7 +6471,7 @@ journal.window.sources.waiting.load.failed = ప్రస్తుతం వే�
 
 journal.window.sources.waiting.repair.expiring = { $source } కీ గడువు త్వరలో ముగుస్తుంది
 
-journal.window.sources.waiting.repair.title = { $source } కు శ్రద్ధ అవసరం
+journal.window.sources.waiting.repair.title = శ్రద్ధ అవసరం: { $source }
 
 journal.window.sources.waiting.retry = మళ్ళీ ప్రయత్నించండి
 
@@ -6480,7 +6483,7 @@ journal.window.sources.waiting.staged.title.generic = సమీక్ష కో�
 
 journal.window.sources.waiting.upload.action = ఇంపోర్ట్‌లు తెరవండి
 
-journal.window.sources.waiting.upload.checking = { $name } ను సరిచూస్తోంది
+journal.window.sources.waiting.upload.checking = సరిచూస్తోంది: { $name }
 
 journal.window.sources.waiting.upload.from = మీ { $device } పరికరం నుండి
 
