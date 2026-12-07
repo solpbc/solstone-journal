@@ -1719,6 +1719,9 @@ mod tests {
             "Thai (th)",
             None,
         );
+        let th_user = th_json["messages"][1]["content"].as_str().unwrap();
+        assert_eq!(th_user.matches("# output_language").count(), 1);
+        assert!(th_user.contains("Thai (th)"));
         let hi_json: Value = serde_json::from_str(&http_bodies[3]).unwrap();
         assert_eq!(hi_json["messages"][0]["role"], "system");
         assert_clauses(
@@ -1726,6 +1729,9 @@ mod tests {
             "Hindi (hi)",
             Some("base"),
         );
+        let hi_user = hi_json["messages"][1]["content"].as_str().unwrap();
+        assert_eq!(hi_user.matches("# output_language").count(), 1);
+        assert!(hi_user.contains("Hindi (hi)"));
     }
 
     #[test]
@@ -2069,6 +2075,17 @@ mod tests {
                 "Thai (th)",
                 Some("Supervisor test."),
             );
+            let solstone_core_generate::ContentPart::Text { text: broker_user } =
+                entries[0].1.contents.last().unwrap()
+            else {
+                panic!("expected trailing user text part over broker");
+            };
+            assert_eq!(
+                broker_user.matches("# output_language").count(),
+                1,
+                "broker must single-inject user suffix: {broker_user:?}"
+            );
+            assert!(broker_user.contains("Thai (th)"));
         }
     }
 }

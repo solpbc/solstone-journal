@@ -71,6 +71,7 @@ pub(crate) fn run(args: &[OsString]) -> Outcome {
     execute_command(
         &parsed,
         locale,
+        crate::terminal_language(),
         &transport,
         &mut reader,
         &mut stdout,
@@ -512,6 +513,7 @@ fn state_thinking_choice(state: &Value) -> Option<String> {
 fn execute_command<R: BufRead, W: Write>(
     command: &InitCommand,
     locale: &str,
+    setup_locale: &str,
     transport: &dyn HttpTransport,
     stdin: &mut R,
     stdout: &mut W,
@@ -523,7 +525,7 @@ fn execute_command<R: BufRead, W: Write>(
         InitCommand::Lock { proposal_id, json } => run_lock(locale, transport, proposal_id, *json),
         InitCommand::Thinking { choice, json } => run_thinking(locale, transport, choice, *json),
         InitCommand::Finalize { timezone, json } => {
-            run_finalize(locale, transport, timezone.as_deref(), *json)
+            run_finalize(locale, setup_locale, transport, timezone.as_deref(), *json)
         }
         InitCommand::Flow {
             accept_mark,
@@ -533,6 +535,7 @@ fn execute_command<R: BufRead, W: Write>(
             json,
         } => run_flow(
             locale,
+            setup_locale,
             transport,
             stdin,
             stdout,
@@ -784,6 +787,7 @@ fn run_thinking(
 
 fn run_finalize(
     locale: &str,
+    setup_locale: &str,
     transport: &dyn HttpTransport,
     timezone: Option<&str>,
     json_out: bool,
@@ -795,6 +799,12 @@ fn run_finalize(
     payload.insert("action".to_owned(), Value::String("finalize".to_owned()));
     if let Some(tz) = timezone {
         payload.insert("timezone".to_owned(), Value::String(tz.to_owned()));
+    }
+    if setup_locale != solstone_core_cli_copy::ENGLISH {
+        payload.insert(
+            "language".to_owned(),
+            Value::String(setup_locale.to_owned()),
+        );
     }
     let body = match post_init_action(locale, transport, Value::Object(payload)) {
         Ok(body) => body,
@@ -817,6 +827,7 @@ fn run_finalize(
 #[allow(clippy::too_many_arguments)]
 fn run_flow<R: BufRead, W: Write>(
     locale: &str,
+    setup_locale: &str,
     transport: &dyn HttpTransport,
     stdin: &mut R,
     stdout: &mut W,
@@ -990,6 +1001,7 @@ fn run_flow<R: BufRead, W: Write>(
                     ParsedMark::Locked { spoken, .. } => {
                         return finish_after_mark(
                             locale,
+                            setup_locale,
                             transport,
                             stdin,
                             stdout,
@@ -1067,6 +1079,7 @@ fn run_flow<R: BufRead, W: Write>(
 
     finish_after_mark(
         locale,
+        setup_locale,
         transport,
         stdin,
         stdout,
@@ -1083,6 +1096,7 @@ fn run_flow<R: BufRead, W: Write>(
 #[allow(clippy::too_many_arguments)]
 fn finish_after_mark<R: BufRead, W: Write>(
     locale: &str,
+    setup_locale: &str,
     transport: &dyn HttpTransport,
     stdin: &mut R,
     stdout: &mut W,
@@ -1152,6 +1166,12 @@ fn finish_after_mark<R: BufRead, W: Write>(
     payload.insert("action".to_owned(), Value::String("finalize".to_owned()));
     if let Some(tz) = timezone.as_deref() {
         payload.insert("timezone".to_owned(), Value::String(tz.to_owned()));
+    }
+    if setup_locale != solstone_core_cli_copy::ENGLISH {
+        payload.insert(
+            "language".to_owned(),
+            Value::String(setup_locale.to_owned()),
+        );
     }
     let finalized = match post_init_action(locale, transport, Value::Object(payload)) {
         Ok(body) => body,
@@ -1637,7 +1657,15 @@ mod tests {
         };
         let mut reader = Cursor::new(stdin_text.as_bytes());
         let mut streamed = Vec::new();
-        let outcome = execute_command(&cmd, ENGLISH, transport, &mut reader, &mut streamed, is_tty);
+        let outcome = execute_command(
+            &cmd,
+            ENGLISH,
+            ENGLISH,
+            transport,
+            &mut reader,
+            &mut streamed,
+            is_tty,
+        );
         (
             outcome,
             String::from_utf8(streamed).expect("utf-8 streamed stdout"),
@@ -2057,5 +2085,45 @@ mod tests {
         let (res, _) = run_args(&["status"], &down, "", false);
         assert!(matches!(res, Outcome::LocalFailure { exit: 1, .. }));
         down.assert_done();
+    }
+
+    #[test]
+    fn json_finalize_sends_non_english_setup_language_while_keeping_english_headers() {
+        let transport = ScriptedHttpTransport::new(vec![
+            http_get(
+                "/init/api/state",
+                200,
+                json!({
+                    "done": false,
+                    "mark": { "state": "locked", "proposal_id": null, "render": null },
+                    "thinking": { "choice": "later", "saved": true }
+                }),
+            ),
+            http_post(
+                "/init/api/action",
+                json!({ "action": "finalize", "language": "th" }),
+                200,
+                json!({
+                    "done": true,
+                    "mark": { "state": "locked", "proposal_id": null, "render": null },
+                    "thinking": { "choice": "later", "saved": true }
+                }),
+            ),
+        ]);
+        let owned = vec!["finalize".to_owned(), "--json".to_owned()];
+        let cmd = parse_command(&owned, ENGLISH).unwrap();
+        let mut reader = Cursor::new(&b""[..]);
+        let mut streamed = Vec::new();
+        let outcome = execute_command(
+            &cmd,
+            ENGLISH,
+            "th",
+            &transport,
+            &mut reader,
+            &mut streamed,
+            false,
+        );
+        assert!(matches!(outcome, Outcome::LocalSuccess { .. }));
+        transport.assert_done();
     }
 }

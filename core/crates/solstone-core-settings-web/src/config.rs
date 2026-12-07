@@ -1685,7 +1685,7 @@ mod tests {
         let all_ten = &[
             "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
         ];
-        // Under production English-only packaging: `en-US` (canonicalized) and `""` succeed;
+        // Under English-only packaging: `en-US` (canonicalized) and `""` succeed;
         // un-packaged draft locales and non-strings are refused with 400 invalid_config_value.
         for (input, expected) in [("en-us", "en-US"), ("en-US", "en-US"), ("  ", "")] {
             let resp = update_with_packaged(
@@ -1693,7 +1693,7 @@ mod tests {
                 root.path().to_path_buf(),
                 LockOptions::default(),
                 Bytes::from(json!({"section":"identity","data":{"language":input}}).to_string()),
-                solstone_core_journal_config::packaged_locales(),
+                &["en-US"],
             )
             .await;
             assert_eq!(resp.status(), axum::http::StatusCode::OK, "{input}");
@@ -1717,7 +1717,7 @@ mod tests {
                 root.path().to_path_buf(),
                 LockOptions::default(),
                 Bytes::from(json!({"section":"identity","data":{"language":rejected}}).to_string()),
-                solstone_core_journal_config::packaged_locales(),
+                &["en-US"],
             )
             .await;
             assert_eq!(

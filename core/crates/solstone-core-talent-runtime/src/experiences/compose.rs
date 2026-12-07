@@ -43,9 +43,29 @@ fn re_quoted_ascii() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r#""[^"\n]{1,300}""#).unwrap())
 }
 
+fn re_quoted_german() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new("\u{201e}[^\u{201c}\n]{1,300}\u{201c}").unwrap())
+}
+
 fn re_quoted_smart() -> &'static Regex {
     static RE: OnceLock<Regex> = OnceLock::new();
     RE.get_or_init(|| Regex::new("\u{201c}[^\u{201d}\n]{1,300}\u{201d}").unwrap())
+}
+
+fn re_quoted_guillemet() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new("\u{00ab}[^\u{00bb}\n]{1,300}\u{00bb}").unwrap())
+}
+
+fn re_quoted_cjk() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new("\u{300c}[^\u{300d}\n]{1,300}\u{300d}").unwrap())
+}
+
+fn re_quoted_cjk_double() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| Regex::new("\u{300e}[^\u{300f}\n]{1,300}\u{300f}").unwrap())
 }
 
 fn re_second_person() -> &'static Regex {
@@ -76,6 +96,16 @@ fn re_verbatim_dump() -> &'static Regex {
     RE.get_or_init(|| {
         Regex::new(
             r#"(?m)(^>\s|\b[A-Z][a-z]+:\s+"|\bSpeaker\s+\d+:|An unidentified speaker said:|whom the journal has not identified,\s+said:)"#,
+        )
+        .unwrap()
+    })
+}
+
+fn re_verbatim_dump_structural() -> &'static Regex {
+    static RE: OnceLock<Regex> = OnceLock::new();
+    RE.get_or_init(|| {
+        Regex::new(
+            r"(?m)(^>\s|\bSpeaker\s+\d+:|An unidentified speaker said:|whom the journal has not identified,\s+said:)",
         )
         .unwrap()
     })
@@ -120,10 +150,18 @@ fn re_generic_owner_label() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r"(?i)\b(the\s+user|the\s+owner|this\s+person)\b").unwrap())
 }
 
-/// Remove text inside double quotes (ASCII and smart quotes) before checking pronouns.
+/// Remove text inside quoted spans (`"..."`, `„...“`, `“...”`, `«...»`, `「...」`, `『...』`)
+/// before checking pronouns. German `„...“` runs before English `“...”` so a German closing
+/// `“` is not misread as an opening quote across adjacent quoted spans.
 pub fn strip_quoted_spans(text: &str) -> String {
     let pass1 = re_quoted_ascii().replace_all(text, "\"\"");
-    re_quoted_smart().replace_all(&pass1, "\"\"").into_owned()
+    let pass2 = re_quoted_german().replace_all(&pass1, "\"\"");
+    let pass3 = re_quoted_smart().replace_all(&pass2, "\"\"");
+    let pass4 = re_quoted_guillemet().replace_all(&pass3, "\"\"");
+    let pass5 = re_quoted_cjk().replace_all(&pass4, "\"\"");
+    re_quoted_cjk_double()
+        .replace_all(&pass5, "\"\"")
+        .into_owned()
 }
 
 /// Hard prose violations detected on composed Experience text.
@@ -139,23 +177,53 @@ pub struct ProseViolations {
     pub generic_owner_labels: Vec<String>,
 }
 
-/// Run deterministic hard checks over third-person Experience prose.
+/// Run deterministic hard checks over third-person English Experience prose.
 pub fn inspect_prose_violations(text: &str) -> ProseViolations {
+    inspect_prose_violations_for_language(text, None)
+}
+
+/// Run deterministic hard checks over third-person Experience prose.
+///
+/// When `output_language` is `Some(_)` (non-English output), English-lexicon
+/// checks (`first_person`, `second_person`, `generic_owner_labels`, and the
+/// capitalized-word `Word: "` branch of `verbatim_dump` that false-positives on
+/// German capitalized nouns) are skipped so valid non-English prose never incurs
+/// false corrective retries. Structural guards (`speaker_literal`,
+/// `sensitive_leak`, `raw_stream_tokens`, and blockquote/`Speaker N:` dumps)
+/// remain active in every language.
+pub fn inspect_prose_violations_for_language(
+    text: &str,
+    output_language: Option<&str>,
+) -> ProseViolations {
     let unquoted = strip_quoted_spans(text);
+    let english_lexicon = output_language.is_none();
+    let dump_re = if english_lexicon {
+        re_verbatim_dump()
+    } else {
+        re_verbatim_dump_structural()
+    };
     ProseViolations {
-        second_person: re_second_person()
-            .find_iter(&unquoted)
-            .map(|m| m.as_str().to_owned())
-            .collect(),
-        first_person: re_first_person()
-            .find_iter(&unquoted)
-            .map(|m| m.as_str().to_owned())
-            .collect(),
+        second_person: if english_lexicon {
+            re_second_person()
+                .find_iter(&unquoted)
+                .map(|m| m.as_str().to_owned())
+                .collect()
+        } else {
+            Vec::new()
+        },
+        first_person: if english_lexicon {
+            re_first_person()
+                .find_iter(&unquoted)
+                .map(|m| m.as_str().to_owned())
+                .collect()
+        } else {
+            Vec::new()
+        },
         speaker_literal: re_speaker_literal()
             .find_iter(text)
             .map(|m| m.as_str().to_owned())
             .collect(),
-        verbatim_dump: re_verbatim_dump()
+        verbatim_dump: dump_re
             .find_iter(text)
             .map(|m| m.as_str().to_owned())
             .collect(),
@@ -167,37 +235,46 @@ pub fn inspect_prose_violations(text: &str) -> ProseViolations {
             .find_iter(text)
             .map(|m| m.as_str().to_owned())
             .collect(),
-        generic_owner_labels: re_generic_owner_label()
-            .find_iter(&unquoted)
-            .map(|m| m.as_str().to_owned())
-            .collect(),
+        generic_owner_labels: if english_lexicon {
+            re_generic_owner_label()
+                .find_iter(&unquoted)
+                .map(|m| m.as_str().to_owned())
+                .collect()
+        } else {
+            Vec::new()
+        },
     }
 }
 
 /// Check whether `title` repeats or duplicates `summary`'s opening sentence.
 pub fn title_duplicates_summary_opening(title: &str, summary: &str) -> bool {
     let norm = |s: &str| -> String {
-        s.chars()
-            .map(|c| {
-                if c.is_ascii_alphanumeric() {
-                    c.to_ascii_lowercase()
-                } else {
-                    ' '
+        let mut out = String::with_capacity(s.len());
+        for c in s.chars() {
+            if c.is_alphanumeric() {
+                for lc in c.to_lowercase() {
+                    out.push(lc);
                 }
-            })
-            .collect::<String>()
-            .split_whitespace()
-            .collect::<Vec<_>>()
-            .join(" ")
+            } else {
+                out.push(' ');
+            }
+        }
+        out.split_whitespace().collect::<Vec<_>>().join(" ")
     };
     let t = norm(title);
     let s = norm(summary);
     if t.is_empty() || s.is_empty() {
         return false;
     }
-    let first_sent = summary.trim().split(['.', '!', '?']).next().unwrap_or("");
+    let first_sent = summary
+        .trim()
+        .split([
+            '.', '!', '?', '\u{3002}', '\u{ff01}', '\u{ff1f}', '\u{0964}', '\u{104b}',
+        ])
+        .next()
+        .unwrap_or("");
     let fs = norm(first_sent);
-    t == fs || (t.len() >= 20 && s.starts_with(&t))
+    t == fs || (t.chars().count() >= 20 && s.starts_with(&t))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -257,6 +334,10 @@ pub struct ComposePacket {
     pub person_activity_handles: BTreeMap<String, Vec<String>>,
     pub grounding_corpus: String,
     pub prompt_text: String,
+    /// Active non-English output language resolved from `config/journal.json`,
+    /// or `None` for English journals and English-only builds.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub output_language: Option<String>,
 }
 
 /// Pre-state for `experience_compose` hook stage.
@@ -602,6 +683,8 @@ pub fn build_composer_packet(
         person_activity_handles,
         grounding_corpus,
         prompt_text,
+        output_language: solstone_core_journal_config::read_output_language(journal)
+            .map(str::to_owned),
     })
 }
 
@@ -1413,7 +1496,8 @@ pub fn postprocess_compose_output(
             clean_people.push(cp.entity_id.clone());
         }
     }
-    let violations = inspect_prose_violations(&joined);
+    let violations =
+        inspect_prose_violations_for_language(&joined, packet.output_language.as_deref());
     let dup_title = title_duplicates_summary_opening(&title, &summary);
 
     let mut retry_reasons = Vec::new();
@@ -1656,8 +1740,26 @@ pub fn apply_deterministic_repair_for_owner(
     composed: &mut ComposedExperienceUpdate,
     owner_preferred: &str,
 ) {
+    apply_deterministic_repair_for_language(composed, owner_preferred, None);
+}
+
+/// Language-aware variant of [`apply_deterministic_repair_for_owner`].
+///
+/// For non-English output (`output_language.is_some()`), still redacts sensitive
+/// patterns, enforces the `<= 5` moments ceiling, and shortens duplicate titles,
+/// while skipping English-word substitutions (`"an attendee"`, English channel
+/// labels, and English pronoun/`'s` replacement).
+pub fn apply_deterministic_repair_for_language(
+    composed: &mut ComposedExperienceUpdate,
+    owner_preferred: &str,
+    output_language: Option<&str>,
+) {
+    let english_lexicon = output_language.is_none();
     let clean_text = |input: &str| -> String {
         let s1 = re_credential_or_sensitive().replace_all(input, "[redacted]");
+        if !english_lexicon {
+            return collapse_whitespace(&s1);
+        }
         let s2 = re_speaker_literal().replace_all(&s1, "an attendee");
         let s3 = re_raw_stream_token().replace_all(&s2, |caps: &regex::Captures<'_>| {
             humanize_stream_label(&caps[1])
@@ -1845,7 +1947,11 @@ pub fn commit_compose(
     };
     let (mut composed, audit) = postprocess_compose_output(&val, &st.packet);
     if audit.needs_retry {
-        apply_deterministic_repair_for_owner(&mut composed, &st.packet.owner.preferred);
+        apply_deterministic_repair_for_language(
+            &mut composed,
+            &st.packet.owner.preferred,
+            st.packet.output_language.as_deref(),
+        );
     }
     Ok(CommitPlan::Write(WriteIntent::ExperienceCompose {
         facet: st.packet.primary_facet.clone(),
@@ -2032,6 +2138,7 @@ mod tests {
             person_activity_handles: BTreeMap::from([("maya".to_owned(), vec!["ACT1".to_owned()])]),
             grounding_corpus: "Alex met Maya at Riverside Cafe.".to_owned(),
             prompt_text: String::new(),
+            output_language: None,
         };
 
         let raw = json!({
@@ -2125,6 +2232,7 @@ mod tests {
             )]),
             grounding_corpus: String::new(),
             prompt_text: String::new(),
+            output_language: None,
         };
         let raw = |first: &str| {
             json!({
@@ -2408,6 +2516,7 @@ mod tests {
                 "Alex walked through the park.\nnear Golden, Colorado\nGolden, Colorado\nat Lookout Mountain\nLookout Mountain"
                     .to_owned(),
             prompt_text: prompt,
+            output_language: None,
         };
         // Composer omitted media_refs from both moments; postprocess must anchor the photo onto m2.
         let raw = json!({
@@ -2573,6 +2682,7 @@ mod tests {
                 .collect::<Vec<_>>()
                 .join("\n"),
             prompt_text: String::new(),
+            output_language: None,
         };
 
         for (input, expected) in positives {
@@ -2691,5 +2801,83 @@ mod tests {
             assert_eq!(comp.summary, text);
             assert_eq!(comp.moments[0].summary, text);
         }
+    }
+
+    #[test]
+    fn strip_quoted_spans_covers_non_english_delimiters_without_bridging_german_quotes() {
+        assert_eq!(
+            strip_quoted_spans("Elle a dit «je suis ici» puis est partie."),
+            "Elle a dit \"\" puis est partie."
+        );
+        assert_eq!(
+            strip_quoted_spans("Mina说「我明天去」和『我们一起』后离开了。"),
+            "Mina说\"\"和\"\"后离开了。"
+        );
+        // Adjacent German „…“ spans must not bridge from the first closing “ to the second opening.
+        assert_eq!(
+            strip_quoted_spans("Sie sagte „Hallo“ und „Welt“ am Morgen."),
+            "Sie sagte \"\" und \"\" am Morgen."
+        );
+    }
+
+    #[test]
+    fn non_english_output_skips_english_lexicon_guards_but_keeps_structural_checks() {
+        // Spanish/French `me`, Italian sentence-initial `I` and `me`, German capitalized noun before `: "`.
+        for (lang, text) in [
+            ("es-419", "Mina me comentó el plan y revisó la puerta."),
+            ("fr", "Elle me laisse un message avant la promenade."),
+            ("it", "I vicini hanno aiutato Alex e me vicino al giardino."),
+            ("de", "Mina las die Antwort: \"Donnerstag passt gut.\""),
+        ] {
+            let en = inspect_prose_violations_for_language(text, None);
+            assert!(
+                !en.first_person.is_empty() || !en.verbatim_dump.is_empty(),
+                "control must fire under English rules for {lang}: {text}"
+            );
+            let localized = inspect_prose_violations_for_language(text, Some(lang));
+            assert_eq!(localized, ProseViolations::default(), "{lang}: {text}");
+        }
+
+        // Structural guards stay active for non-English output.
+        let leak = inspect_prose_violations_for_language(
+            "> Mina dijo algo\nSpeaker 1 compartió sk-abcdefghijklmnopqr en import.image.",
+            Some("es-419"),
+        );
+        assert_eq!(leak.speaker_literal, vec!["Speaker 1"]);
+        assert!(!leak.verbatim_dump.is_empty());
+        assert!(!leak.sensitive_leak.is_empty());
+        assert_eq!(leak.raw_stream_tokens, vec!["import.image"]);
+
+        // Non-English deterministic repair redacts credentials without splicing English words.
+        let mut comp = ComposedExperienceUpdate {
+            title: "Resumen".to_owned(),
+            summary: "Speaker 1 usó your sk-abcdefghijklmnopqr en import.image.".to_owned(),
+            locations: vec![],
+            entity_refs: vec![],
+            moments: vec![],
+            started_at: None,
+            ended_at: None,
+        };
+        apply_deterministic_repair_for_language(&mut comp, "Alex", Some("es-419"));
+        assert!(comp.summary.contains("[redacted]"));
+        assert!(!comp.summary.contains("sk-abcdefghijklmnopqr"));
+        assert!(!comp.summary.contains("an attendee"));
+        assert!(!comp.summary.contains("Alex's"));
+    }
+
+    #[test]
+    fn title_duplicates_summary_opening_handles_unicode_scripts() {
+        assert!(!title_duplicates_summary_opening(
+            "Mina 早上散步",
+            "Mina 提议将花园门的维修推迟到周四。"
+        ));
+        assert!(title_duplicates_summary_opening(
+            "Mina 早上散步",
+            "Mina 早上散步。然后喝了姜茶。"
+        ));
+        assert!(!title_duplicates_summary_opening(
+            "Mina เช้าวันใหม่",
+            "Mina เลื่อนการซ่อมประตูสวนไปวันพฤหัสบดี."
+        ));
     }
 }

@@ -6,7 +6,7 @@
 use std::borrow::Cow;
 
 use serde_json::{Map, Value};
-use solstone_core_generate::{GenerateRequest, HEALTH_BRAIN_GENERATE_CONTEXT};
+use solstone_core_generate::{ContentPart, GenerateRequest, HEALTH_BRAIN_GENERATE_CONTEXT};
 
 /// Verbatim-only screen-describe categories whose prompts extract visible text
 /// without owner-facing prose synthesis. `observe.describe.meeting` is excluded
@@ -68,11 +68,21 @@ pub(crate) fn apply<'a>(
     )
 }
 
-/// Append `# output_language` to `request.system_instruction` when the request
-/// carries prose context and `config["identity"]["language"]` resolves to a
-/// non-English locale in `packaged`. Returns `Cow::Borrowed` otherwise so
-/// English journals, pre-turn-on production builds, and non-prose calls stay
-/// byte-identical.
+fn append_block(existing: Option<&str>, block: &str) -> String {
+    match existing {
+        None | Some("") => block.to_owned(),
+        Some(text) => format!("{text}\n\n{block}"),
+    }
+}
+
+/// Append `# output_language` to both `request.system_instruction` and the
+/// trailing user text part (plus `overflow_text` when it would replace that
+/// part) when the request carries prose context and `config["identity"]["language"]`
+/// resolves to a non-English locale in `packaged`. Placing the directive in both
+/// positions preserves adherence on small local models without dropping JSON
+/// structure or target language on non-Latin scripts. Returns `Cow::Borrowed`
+/// otherwise so English journals, pre-turn-on production builds, held-back
+/// locales, and non-prose calls stay byte-identical.
 pub(crate) fn apply_for<'a>(
     request: &'a GenerateRequest,
     config: &Map<String, Value>,
@@ -88,10 +98,29 @@ pub(crate) fn apply_for<'a>(
     };
     let block = instruction_block(lang);
     let mut updated = request.clone();
-    updated.system_instruction = match updated.system_instruction.as_deref() {
-        None | Some("") => Some(block),
-        Some(existing) => Some(format!("{existing}\n\n{block}")),
-    };
+    updated.system_instruction = Some(append_block(updated.system_instruction.as_deref(), &block));
+    let mut text_part_count = 0usize;
+    let mut last_text_idx = None;
+    for (idx, part) in updated.contents.iter().enumerate() {
+        if matches!(part, ContentPart::Text { .. }) {
+            text_part_count += 1;
+            last_text_idx = Some(idx);
+        }
+    }
+    if let Some(idx) = last_text_idx
+        && let ContentPart::Text { text } = &mut updated.contents[idx]
+    {
+        *text = append_block(Some(text.as_str()), &block);
+    } else {
+        updated.contents.push(ContentPart::Text {
+            text: block.clone(),
+        });
+    }
+    if text_part_count <= 1
+        && let Some(overflow) = updated.overflow_text.as_mut()
+    {
+        *overflow = append_block(Some(overflow.as_str()), &block);
+    }
     Cow::Owned(updated)
 }
 
@@ -99,7 +128,6 @@ pub(crate) fn apply_for<'a>(
 mod tests {
     use super::*;
     use serde_json::json;
-    use solstone_core_generate::ContentPart;
 
     const ALL_TEN: &[&str] = &[
         "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
@@ -188,6 +216,31 @@ mod tests {
         let sys = existing.system_instruction.as_deref().unwrap();
         assert!(sys.starts_with("You summarize days.\n\n# output_language\n"));
         assert!(sys.contains("Hindi (hi)"));
+        assert_eq!(sys.matches("# output_language").count(), 1);
+        let ContentPart::Text { text: user_text } = existing.contents.last().unwrap() else {
+            panic!("expected trailing user text part");
+        };
+        assert_eq!(user_text.matches("# output_language").count(), 1);
+        assert!(user_text.contains("Hindi (hi)"));
+
+        // Single-text overflow_text also carries the suffix so fitted requests keep it;
+        // multi-text requests leave overflow_text untouched because the suffix lives on the last part.
+        let mut with_overflow = req("sense", None);
+        with_overflow.overflow_text = Some("compact body".into());
+        let ov_single = apply_for(&with_overflow, &cfg(Some(json!("de"))), ALL_TEN);
+        let ov = ov_single.overflow_text.as_deref().unwrap();
+        assert!(ov.starts_with("compact body\n\n# output_language\n"));
+        assert!(ov.contains("German (de)"));
+
+        with_overflow.contents.push(ContentPart::Text {
+            text: "second part".into(),
+        });
+        let ov_multi = apply_for(&with_overflow, &cfg(Some(json!("de"))), ALL_TEN);
+        assert_eq!(ov_multi.overflow_text.as_deref(), Some("compact body"));
+        let ContentPart::Text { text: last } = ov_multi.contents.last().unwrap() else {
+            panic!("expected last text part");
+        };
+        assert!(last.starts_with("second part\n\n# output_language\n"));
     }
 
     #[test]

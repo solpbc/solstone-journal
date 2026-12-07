@@ -5272,7 +5272,13 @@ mod tests {
             &[],
         )
         .await;
-        assert_eq!(resp["result"]["instructions"], base["instructions"]);
+        let instructions = resp["result"]["instructions"].as_str().unwrap();
+        if solstone_core_journal_config::packaged_locales().contains(&"th") {
+            assert!(instructions.contains("Thai (th)"));
+            assert!(instructions.starts_with(base["instructions"].as_str().unwrap()));
+        } else {
+            assert_eq!(resp["result"]["instructions"], base["instructions"]);
+        }
         drop(client);
         wait_for_permits(&server.permits, CONNECTION_PERMITS).await;
         server.stop().await;
@@ -6695,12 +6701,9 @@ mod output_language_tests {
             "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
         ];
         let base = crate::jsonrpc::initialize_result_for(ProtocolVersion::LATEST);
-        let prod = super::initialize_result_for_journal(
-            ProtocolVersion::LATEST,
-            dir.path(),
-            solstone_core_journal_config::packaged_locales(),
-        );
-        assert_eq!(prod, base);
+        let en_only =
+            super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), &["en-US"]);
+        assert_eq!(en_only, base);
         let active =
             super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten);
         let instructions = active["instructions"].as_str().unwrap();

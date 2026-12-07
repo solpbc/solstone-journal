@@ -17,7 +17,7 @@ use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace};
 use solstone_core_talent_config::TalentConfig;
 
 use super::compose::{
-    ComposeAudit, apply_deterministic_repair_for_owner, build_composer_packet,
+    ComposeAudit, apply_deterministic_repair_for_language, build_composer_packet,
     build_corrective_retry_suffix, postprocess_compose_output,
 };
 use super::detect::{
@@ -444,7 +444,11 @@ pub fn run_compose_experience(
     let mut repaired = false;
     if audit.needs_retry {
         repaired = true;
-        apply_deterministic_repair_for_owner(&mut composed, &packet.owner.preferred);
+        apply_deterministic_repair_for_language(
+            &mut composed,
+            &packet.owner.preferred,
+            packet.output_language.as_deref(),
+        );
     }
 
     let now_iso =

@@ -1173,6 +1173,19 @@ struct SetupActionRequest {
     choice: Option<String>,
     attempt_id: Option<String>,
     timezone: Option<String>,
+    language: Option<String>,
+}
+
+fn resolve_setup_language<'a>(
+    requested: Option<&str>,
+    fallback_locale: &'a str,
+    packaged: &[&'static str],
+) -> &'a str {
+    requested
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|raw| solstone_core_journal_config::negotiate_locale(Some(raw), packaged))
+        .unwrap_or(fallback_locale)
 }
 
 fn resolve_local_provider_update(
@@ -1716,7 +1729,12 @@ async fn init_action(
                     if let Some(tz) = valid_tz.as_ref() {
                         object_mut(config, "identity").insert("timezone".into(), json!(tz));
                     }
-                    record_setup_language(config, locale);
+                    let setup_locale = resolve_setup_language(
+                        req.language.as_deref(),
+                        locale,
+                        solstone_core_journal_config::packaged_locales(),
+                    );
+                    record_setup_language(config, setup_locale);
                     JournalConfigMutation {
                         changed: true,
                         value: Ok(true),
@@ -3355,7 +3373,63 @@ mod recovery_route_tests {
             assert_eq!(saved["identity"]["language"], json!(expected));
         }
 
-        // 4. /init/finalize records non-English, omits en-US, preserves existing.
+        // 4. /init/api/action finalize accepts optional body `language` (used by CLI `--json`
+        //    so error copy stays English while capturing the terminal's packaged locale).
+        {
+            let dir = tempfile::tempdir().unwrap();
+            lock_mark(dir.path().to_path_buf()).await;
+            std::fs::create_dir_all(dir.path().join("config")).unwrap();
+            std::fs::write(
+                dir.path().join("config/journal.json"),
+                json!({"setup": {"thinking_choice": "later"}}).to_string(),
+            )
+            .unwrap();
+            let (status, body) = post(
+                dir.path().to_path_buf(),
+                "/init/api/action",
+                json!({"action": "finalize", "language": "th"}),
+                Some("en-US"),
+            )
+            .await;
+            assert_eq!(status, StatusCode::OK, "{body}");
+            let saved: Value = serde_json::from_str(
+                &std::fs::read_to_string(dir.path().join("config/journal.json")).unwrap(),
+            )
+            .unwrap();
+            let expected = solstone_core_journal_config::packaged_locales()
+                .contains(&"th")
+                .then(|| json!("th"));
+            assert_eq!(
+                saved.get("identity").and_then(|id| id.get("language")),
+                expected.as_ref()
+            );
+            let all_ten = &[
+                "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+            ];
+            assert_eq!(
+                super::resolve_setup_language(Some("th"), "en-US", &["en-US"]),
+                "en-US"
+            );
+            assert_eq!(
+                super::resolve_setup_language(Some("th"), "en-US", all_ten),
+                "th"
+            );
+            assert_eq!(
+                super::resolve_setup_language(Some("zh-CN"), "en-US", all_ten),
+                "zh-Hans"
+            );
+            assert_eq!(
+                super::resolve_setup_language(Some("zh-TW"), "en-US", all_ten),
+                "en-US"
+            );
+            assert_eq!(
+                super::resolve_setup_language(Some("  "), "fr", all_ten),
+                "fr"
+            );
+            assert_eq!(super::resolve_setup_language(None, "fr", all_ten), "fr");
+        }
+
+        // 5. /init/finalize records non-English, omits en-US, preserves existing.
         for (locale, initial, expected) in [
             (Some("th"), None, Some("th")),
             (Some("hi"), None, Some("hi")),
