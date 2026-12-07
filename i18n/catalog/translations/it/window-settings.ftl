@@ -5242,7 +5242,7 @@ journal.window.sources.email.files.originals.desc = il tuo diario conserva sempr
 
 journal.window.sources.email.files.originals.later = per i file già nel diario resta solo ciò che è stato letto.
 
-journal.window.sources.email.files.narrow.note = i file già nel diario restano. quelli non ancora importati seguono la nuova scelta.
+journal.window.sources.email.files.narrow.note = i file già nel tuo diario restano. quelli non ancora importati seguono la tua nuova scelta.
 
 journal.window.sources.email.files.estimate.heading = cosa aggiungeranno i file
 

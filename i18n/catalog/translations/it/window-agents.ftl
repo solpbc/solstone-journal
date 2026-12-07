@@ -3709,3 +3709,25 @@ journal.window.thinking.spare.step3.heading = 3. abbina il computer che usi ogni
 journal.window.thinking.spare.step3.body = quando l'altro computer è in funzione, apri rete su quel computer per abbinare quello che usi ogni giorno. potrai leggere, cercare e condividere con il tuo diario tramite la tua rete.
 
 journal.window.thinking.pressure.local.body.gpu = la GPU non aveva abbastanza memoria disponibile per avviare il modello in locale. puoi spostare l'elaborazione fuori orario, passare a un'opzione che gira altrove o eseguire il diario su un altro computer.
+
+journal.window.agents.name.tiles.run = Tiles (tiles.run)
+
+journal.window.agents.pair.tiles.authenticate.disambiguated = con il plugin di solstone installato, Tiles (tiles.run) ha già l'indirizzo. nella chat di Tiles (tiles.run), scrivi { $command } { $copy_button }
+
+journal.window.agents.pair.tiles.helper = assistente IA locale su tiles.run, distinto dai riquadri nel tuo diario.
+
+journal.window.agents.tiles.disabled = a { $agent_name } viene detto che i suggerimenti di riquadri sono disattivati. quelli già in attesa restano nei riquadri per te.
+
+journal.window.agents.tiles.enabled = { $agent_name } può suggerire riquadri per il tuo diario. non parte nulla finché non lo aggiungi e lo apri.
+
+journal.window.agents.tiles.heading = riquadri suggeriti
+
+journal.window.agents.tiles.open.link = apri i riquadri
+
+journal.window.agents.tiles.toggle.label = consenti suggerimenti di riquadri
+
+journal.window.agents.tiles.waiting.count = { $quantity ->
+        [one] { $agent_name } ha suggerito 1 riquadro
+        [many] { $agent_name } ha suggerito { $count } di riquadri
+       *[other] { $agent_name } ha suggerito { $count } riquadri
+    }

@@ -4890,7 +4890,7 @@ journal.window.tiles.err.missingroot = a questo riquadro manca la pagina inizial
 
 journal.window.tiles.err.packagetoolarge = questo riquadro è troppo grande da aggiungere.
 
-journal.window.tiles.err.payloadtoolarge = quel messaggio è troppo grande per una vista riquadro.
+journal.window.tiles.err.payloadtoolarge = quel messaggio è troppo grande per la vista del riquadro.
 
 journal.window.tiles.err.pdsfetchfailed = il tuo diario non ha potuto scaricare quel riquadro in questo momento. riprova più tardi.
 
@@ -4915,3 +4915,245 @@ journal.window.tiles.err.unreferencedblock = questo riquadro contiene altri dati
 journal.window.tiles.err.unsupportedheader = questo riquadro include un'intestazione file non supportata, quindi non è stato aggiunto.
 
 journal.window.tiles.err.wasmhint = questo riquadro sembra usare WebAssembly, che non è supportato nella vista del riquadro.
+
+journal.window.more.tiles.state.counts = { $quantity ->
+        [one] 1 riquadro
+        [many] { $count } di riquadri
+       *[other] { $count } riquadri
+    }
+
+journal.window.more.tiles.state.empty = ancora nessuno
+
+journal.window.more.tiles.state.suggested = { $quantity ->
+        [one] 1 in attesa
+        [many] { $count } in attesa
+       *[other] { $count } in attesa
+    }
+
+journal.window.more.tiles.state.updates = { $quantity ->
+        [one] 1 aggiornamento
+        [many] { $count } di aggiornamenti
+       *[other] { $count } aggiornamenti
+    }
+
+journal.window.tiles.action.add = aggiungi riquadro
+
+journal.window.tiles.action.cancel = annulla
+
+journal.window.tiles.action.check.update = cerca aggiornamenti
+
+journal.window.tiles.action.checking.update = ricerca in corso…
+
+journal.window.tiles.action.close = chiudi
+
+journal.window.tiles.action.copied = copiato
+
+journal.window.tiles.action.copy.prompt = copia prompt
+
+journal.window.tiles.action.more.aria = altre azioni per { $name }
+
+journal.window.tiles.action.open = apri
+
+journal.window.tiles.action.pin = fissa in inizio
+
+journal.window.tiles.action.pin.aria = fissa { $name } in inizio nell'app di solstone
+
+journal.window.tiles.action.pinned = fissato in inizio
+
+journal.window.tiles.action.remove = rimuovi
+
+journal.window.tiles.action.retry = riprova
+
+journal.window.tiles.action.unpin.aria = rimuovi { $name } da inizio nell'app di solstone
+
+journal.window.tiles.action.update.file = aggiorna da file
+
+journal.window.tiles.add.address.helper = incolla un indirizzo at:// di un record ing.dasl.masl. il tuo diario scarica quel pacchetto esatto una sola volta.
+
+journal.window.tiles.add.address.invalid = inserisci un indirizzo pubblico di riquadro che inizia con at:// e usa la collezione ing.dasl.masl.
+
+journal.window.tiles.add.address.label = indirizzo pubblico del riquadro
+
+journal.window.tiles.add.address.placeholder = at://handle/ing.dasl.masl/...
+
+journal.window.tiles.add.address.submit = scarica e aggiungi
+
+journal.window.tiles.add.address.submitting = scaricamento in corso…
+
+journal.window.tiles.add.duplicate.jump = mostra il riquadro esistente
+
+journal.window.tiles.add.error.heading = non è stato possibile aggiungere questo riquadro.
+
+journal.window.tiles.add.file.button = scegli file .tile
+
+journal.window.tiles.add.file.drop = oppure rilascia qui un file .tile (CAR) (fino a 32 MiB di contenuto, 34 MiB in caricamento).
+
+journal.window.tiles.add.file.missing = scegli prima un file .tile.
+
+journal.window.tiles.add.file.selected = selezionato: { $filename } ({ $size })
+
+journal.window.tiles.add.file.submit = aggiungi riquadro
+
+journal.window.tiles.add.file.submitting = aggiunta in corso…
+
+journal.window.tiles.add.file.too.large = quel file supera il limite di 34 MiB. scegli un file .tile più piccolo.
+
+journal.window.tiles.add.heading = aggiungi un riquadro
+
+journal.window.tiles.add.intro = i riquadri vengono eseguiti in sola lettura nell'app di solstone. non parte nulla finché non lo apri.
+
+journal.window.tiles.add.pin.checkbox = fissa anche in inizio nell'app di solstone
+
+journal.window.tiles.add.receipt = aggiunto { $name }.
+
+journal.window.tiles.add.receipt.pinned = aggiunto { $name } e fissato in inizio nell'app di solstone.
+
+journal.window.tiles.add.tab.address = indirizzo pubblico
+
+journal.window.tiles.add.tab.file = file .tile
+
+journal.window.tiles.add.tabs.aria = come aggiungere un riquadro
+
+journal.window.tiles.added.count = { $quantity ->
+        [one] 1 riquadro
+        [many] { $count } di riquadri
+       *[other] { $count } riquadri
+    }
+
+journal.window.tiles.added.heading = nel tuo diario
+
+journal.window.tiles.detail.address = indirizzo pubblico: { $uri }
+
+journal.window.tiles.detail.readonly = in sola lettura. aperto nell'app di solstone, questo riquadro può leggere il tuo diario e non può aggiungervi nulla, né modificarlo o eliminarlo. tiene una piccola raccolta di impostazioni proprie.
+
+journal.window.tiles.detail.version = versione { $cid }
+
+journal.window.tiles.empty.body = chiedi a un agente connesso di creare una vista per il tuo diario, aggiungi un file .tile dal tuo dispositivo oppure incolla un indirizzo pubblico di riquadro.
+
+journal.window.tiles.empty.heading = ancora nessun riquadro
+
+journal.window.tiles.heading = riquadri
+
+journal.window.tiles.lede = viste create da te o dal tuo agente. apri un riquadro qualsiasi o fissa i preferiti in inizio nell'app di solstone.
+
+journal.window.tiles.load.error.fallback = non è stato possibile connettersi al tuo diario in questo momento. riprova tra un momento.
+
+journal.window.tiles.load.error.heading = non è stato possibile caricare i tuoi riquadri
+
+journal.window.tiles.loading = caricamento dei riquadri…
+
+journal.window.tiles.origin.agent = creato da { $agent }
+
+journal.window.tiles.origin.atproto.handle = da @{ $handle }
+
+journal.window.tiles.origin.atproto.nohandle = un riquadro pubblico
+
+journal.window.tiles.origin.file = aggiunto da un file
+
+journal.window.tiles.origin.file.named = aggiunto da { $filename }
+
+journal.window.tiles.placeholder.browser.body = puoi ancora vedere i tuoi riquadri, fissarli o toglierli da inizio, cercare aggiornamenti o rimuoverli qui.
+
+journal.window.tiles.placeholder.browser.heading = i riquadri vengono eseguiti nell'app di solstone, non in un browser web.
+
+journal.window.tiles.placeholder.browser.open.mac = apri nell'app di solstone
+
+journal.window.tiles.placeholder.browser.why.body = un normale browser web non ha la vista isolata che l'app di solstone usa per i riquadri.
+
+journal.window.tiles.placeholder.browser.why.summary = perché non viene eseguito qui?
+
+journal.window.tiles.placeholder.offline.body = il tuo diario non è raggiungibile in questo momento. riconnettiti per aprire questo riquadro.
+
+journal.window.tiles.placeholder.remove = rimuovi riquadro
+
+journal.window.tiles.placeholder.unavailable.body = l'app di solstone non ha potuto aprire la vista del riquadro proprio ora. riprova, oppure continua a gestire questo riquadro qui.
+
+journal.window.tiles.placeholder.unavailable.heading = non è stato possibile aprire { $name } in questo momento.
+
+journal.window.tiles.placeholder.unsupported.body = questo dispositivo o questa versione dell'app non ha ancora la vista isolata del riquadro. puoi ancora fissare, aggiornare o rimuovere { $name } qui.
+
+journal.window.tiles.placeholder.unsupported.heading = questo dispositivo o questa versione dell'app non può ancora aprire i riquadri.
+
+journal.window.tiles.readonly.banner = questo diario è in sola lettura in questo momento. puoi guardare l'elenco dei riquadri; aprire, aggiungere, fissare, aggiornare o rimuovere è disattivato.
+
+journal.window.tiles.receipt.opened = aperto { $name } nell'app di solstone.
+
+journal.window.tiles.receipt.pinned = fissato { $name } in inizio nell'app di solstone.
+
+journal.window.tiles.receipt.unpinned = rimosso { $name } da inizio.
+
+journal.window.tiles.receipt.up.to.date = { $name } è già aggiornato.
+
+journal.window.tiles.receipt.update.found = trovata una versione più recente di { $name }. non è ancora cambiato nulla.
+
+journal.window.tiles.remove.body = i tuoi ricordi restano intatti. rimuovere { $name } lo toglie da inizio nell'app di solstone e cancella le impostazioni salvate.
+
+journal.window.tiles.remove.confirm = rimuovi riquadro
+
+journal.window.tiles.remove.heading = rimuovere questo riquadro?
+
+journal.window.tiles.remove.keep = tieni il riquadro
+
+journal.window.tiles.remove.receipt = rimosso { $name }. i tuoi ricordi non sono stati toccati.
+
+journal.window.tiles.standard.note = i riquadri si basano su Web Tiles, uno standard aperto.
+
+journal.window.tiles.starter.heading = chiedi un riquadro al tuo agente
+
+journal.window.tiles.starter.prompt.people = "fammi un riquadro che mostra con chi ho parlato di più questo mese."
+
+journal.window.tiles.starter.prompt.places = "fammi un riquadro che elenca i posti che ho visitato questa settimana."
+
+journal.window.tiles.starter.prompt.sleep = "fammi un riquadro che mostra il mio sonno e i passi a piedi, affiancati, per gli ultimi 14 giorni."
+
+journal.window.tiles.suggested.action.add = aggiungi
+
+journal.window.tiles.suggested.action.add.pin = aggiungi e fissa
+
+journal.window.tiles.suggested.action.dismiss = ignora
+
+journal.window.tiles.suggested.count = { $quantity ->
+        [one] 1 in attesa
+        [many] { $count } in attesa
+       *[other] { $count } in attesa
+    }
+
+journal.window.tiles.suggested.heading = suggeriti dai tuoi agenti
+
+journal.window.tiles.suggested.meta = suggerito da { $agent } · non ancora aggiunto
+
+journal.window.tiles.suggested.note = non parte nulla finché non lo aggiungi e lo apri. gli agenti non possono aggiungere o fissare riquadri da soli.
+
+journal.window.tiles.suggested.receipt.added = aggiunto { $name }.
+
+journal.window.tiles.suggested.receipt.added.pinned = aggiunto { $name } e fissato in inizio nell'app di solstone.
+
+journal.window.tiles.suggested.receipt.dismissed = ignorato il riquadro suggerito. il tuo diario non è stato toccato.
+
+journal.window.tiles.update.action.apply = aggiorna
+
+journal.window.tiles.update.action.dismiss = ignora
+
+journal.window.tiles.update.banner = è disponibile una versione più recente. non cambia nulla finché non la aggiorni. le impostazioni salvate restano.
+
+journal.window.tiles.update.file.loaded = caricata una versione più recente di { $name }. scegli aggiorna quando sei pronto.
+
+journal.window.tiles.update.meta.agent = inviato da { $agent } · versione { $cid }
+
+journal.window.tiles.update.meta.atproto = nuova versione pubblica · { $cid }
+
+journal.window.tiles.update.meta.file = nuova versione da file · { $cid }
+
+journal.window.tiles.update.receipt.applied = aggiornato { $name }. le impostazioni salvate sono rimaste.
+
+journal.window.tiles.update.receipt.dismissed = ignorata la versione più recente di { $name }.
+
+journal.window.tiles.update.wasm.hint = questa versione più recente sembra usare WebAssembly, che non è supportato nella vista del riquadro dell'app di solstone.
+
+journal.window.tiles.wasm.hint = sembra usare WebAssembly, che non è supportato nella vista del riquadro dell'app di solstone.
+
+journal.window.view.tiles.description = vedi, aggiungi e gestisci i riquadri nel tuo diario
+
+journal.window.view.tiles.label = riquadri
+
+journal.window.view.tiles.source = basato su Web Tiles, uno standard aperto
