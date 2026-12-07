@@ -966,6 +966,10 @@ journal.cli.journal.host.status.exists = Journal : { $path }{ $line_break }Sour
 
 journal.cli.journal.host.status.inspect = impossible de lire l’état du journal natif : impossible d’inspecter { $path } : { $error }
 
+journal.cli.journal.host.status.mark = Marque : { $mark }
+
+journal.cli.journal.host.status.mark.unavailable = indisponible pour l’instant
+
 journal.cli.journal.host.status.utf8 = impossible de lire l’état du journal natif : le chemin résolu du journal n’est pas en UTF-8 valide
 
 journal.cli.journal.indexer.argument.argument = argument inattendu
@@ -1466,6 +1470,84 @@ journal.cli.journal.indexer.stream.read = impossible de lire le repère de flux 
 
 journal.cli.journal.indexer.warning = avertissement : { $warning }
 
+journal.cli.journal.init.already.done = ton journal est déjà configuré. exécute { $cmd } pour vérifier.
+
+journal.cli.journal.init.cancelled = configuration annulée.
+
+journal.cli.journal.init.error.request = échec de la requête de configuration : { $message }
+
+journal.cli.journal.init.error.utf8 = les arguments de { $cmd } doivent être en UTF-8 valide.
+
+journal.cli.journal.init.finalized = la configuration est terminée.
+
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }configurer un nouveau journal depuis le terminal sans ouvrir de navigateur.{ $line_break }{ $line_break }sous-commandes :{ $line_break }  { $sub_status }    afficher la progression actuelle et la marque{ $line_break }  { $sub_mark }      afficher ou régénérer une proposition de marque{ $line_break }  { $sub_lock }      verrouiller de façon permanente la marque proposée{ $line_break }  { $sub_thinking }  enregistrer un choix de réflexion ({ $choices }){ $line_break }  { $sub_finalize }  terminer la configuration ({ $flag_tz } facultatif){ $line_break }{ $line_break }choix de réflexion :{ $line_break }  { $tok_local }         exécuter un modèle sur cet ordinateur{ $line_break }  { $tok_byo }           utiliser ton propre modèle{ $line_break }  { $tok_conf }  utiliser le traitement confidentiel{ $line_break }  { $tok_later }         choisir plus tard{ $line_break }{ $line_break }options :{ $line_break }  { $flag_accept }      verrouiller la proposition de marque actuelle ou nouvellement générée{ $line_break }  { $flag_prop }  verrouiller un identifiant de proposition précis{ $line_break }  { $flag_think }     choisir la réflexion ({ $choices }){ $line_break }  { $flag_tz }     définir un nom de fuseau horaire IANA{ $line_break }  { $flag_json }             afficher une sortie lisible par machine
+
+journal.cli.journal.init.mark.already.locked = la marque de ton journal est déjà verrouillée et ne peut pas être régénérée.
+
+journal.cli.journal.init.mark.conflict = cette proposition de marque n’est plus actuelle. exécute { $cmd } pour voir l’identifiant de proposition actuel.
+
+journal.cli.journal.init.mark.locked = Marque verrouillée : { $mark }
+
+journal.cli.journal.init.mark.locked.mismatch = la marque de ton journal est déjà verrouillée sur un autre identifiant ({ $current }).
+
+journal.cli.journal.init.noninteractive.mark = la marque de ton journal n’est pas encore verrouillée. passe { $flag_a } ou { $flag_b }, ou exécute d’abord { $cmd }.
+
+journal.cli.journal.init.noninteractive.thinking = aucune option de réflexion n’est encore enregistrée. passe { $flag }.
+
+journal.cli.journal.init.partial.mark.locked = note : la marque de ton journal est déjà verrouillée de façon permanente ({ $mark }).
+
+journal.cli.journal.init.prompt.mark = verrouiller cette marque, en régénérer une nouvelle ou quitter ? { $keys } :
+
+journal.cli.journal.init.prompt.mark.invalid = saisis { $lock } pour verrouiller, { $regen } pour régénérer ou { $quit } pour quitter.
+
+journal.cli.journal.init.prompt.thinking = choisis une réflexion ({ $tok_local }, { $tok_byo }, { $tok_conf }, { $tok_later }) :
+
+journal.cli.journal.init.prompt.timezone = fuseau horaire (nom IANA, appuie sur Entrée pour garder l’actuel) :
+
+journal.cli.journal.init.recovery.paused = ton journal est en pause en cours de récupération. exécute { $cmd } pour vérifier.
+
+journal.cli.journal.init.status.done = Configuration : terminée
+
+journal.cli.journal.init.status.mark.locked = Marque (verrouillée) : { $mark }
+
+journal.cli.journal.init.status.mark.proposed = Marque (proposée) : { $mark }
+
+journal.cli.journal.init.status.mark.unavailable = Marque : indisponible pour l’instant
+
+journal.cli.journal.init.status.mark.uncommitted = Marque : pas encore configurée
+
+journal.cli.journal.init.status.pending = Configuration : incomplète
+
+journal.cli.journal.init.status.proposal = Identifiant de proposition : { $id }
+
+journal.cli.journal.init.status.recovery = Configuration : en pause en récupération ({ $state })
+
+journal.cli.journal.init.status.thinking.saved = Réflexion : { $choice }
+
+journal.cli.journal.init.status.thinking.unset = Réflexion : pas encore choisie
+
+journal.cli.journal.init.thinking.download.failed = choix de réflexion { $local } enregistré, mais le téléchargement du modèle n’a pas démarré : { $detail }
+
+journal.cli.journal.init.thinking.label.byo = ton propre modèle
+
+journal.cli.journal.init.thinking.label.confidential = traitement confidentiel
+
+journal.cli.journal.init.thinking.local.unavailable = la réflexion locale n’est pas disponible sur cet ordinateur. choisis une option parmi : { $tok_byo } (ton propre modèle), { $tok_conf } (traitement confidentiel) ou { $tok_later }.
+
+journal.cli.journal.init.thinking.saved = choix de réflexion enregistré : { $choice }
+
+journal.cli.journal.init.usage.flags.conflict = choisis { $flag_a } ou { $flag_b }, pas les deux.
+
+journal.cli.journal.init.usage.invalid.thinking = option de réflexion inconnue "{ $choice }". options valides : { $tok_local }, { $tok_byo } (ton propre modèle), { $tok_conf } (traitement confidentiel) ou { $tok_later }.
+
+journal.cli.journal.init.usage.missing.proposal = passe l’identifiant de proposition obtenu avec { $cmd }.
+
+journal.cli.journal.init.usage.missing.thinking = choisis une option de réflexion : { $tok_local }, { $tok_byo } (ton propre modèle), { $tok_conf } (traitement confidentiel) ou { $tok_later }.
+
+journal.cli.journal.init.usage.missing.value = valeur manquante pour { $flag }.
+
+journal.cli.journal.init.usage.unknown = option ou argument inconnu pour { $cmd } : { $arg }
+
 journal.cli.journal.local.directory = ce n’est pas un vrai répertoire : { $path }
 
 journal.cli.journal.local.failure = { $invocation } { $token } : { $message }
@@ -1475,6 +1557,14 @@ journal.cli.journal.local.resolution.config = impossible de trouver le journal 
 journal.cli.journal.local.resolution.home = impossible de trouver le journal : répertoire personnel indisponible
 
 journal.cli.journal.local.unknown = opération locale inconnue
+
+journal.cli.journal.lock.argument = argument inattendu
+
+journal.cli.journal.lock.failed = impossible d’effacer le code PIN du tableau de bord. réessaie.
+
+journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }Effacer le code PIN du tableau de bord de ce journal.
+
+journal.cli.journal.lock.off = le code PIN du tableau de bord est désactivé.
 
 journal.cli.journal.notify.error.facet = { $invocation } : erreur : { $option } n’est plus pris en charge. Indique la facette dans { $action_flag }, par exemple { $action_flag } { $example }.
 
@@ -1499,6 +1589,60 @@ journal.cli.journal.process.admission = échec de l’admission du processus du 
 journal.cli.journal.process.body = impossible de lancer le processus natif du journal : aucune implémentation native pour { $token }
 
 journal.cli.journal.process.launch = impossible de lancer le processus natif du journal : { $error }
+
+journal.cli.journal.recovery.error.creds.field = dans le fichier d’identifiants de stockage, le champ "{ $field }" est manquant ou invalide.
+
+journal.cli.journal.recovery.error.creds.json = impossible de lire le fichier d’identifiants de stockage comme un objet { $json }.
+
+journal.cli.journal.recovery.error.creds.read = impossible de lire le fichier d’identifiants de stockage ({ $reason }).
+
+journal.cli.journal.recovery.error.key.cancelled = saisie de la clé de récupération annulée.
+
+journal.cli.journal.recovery.error.key.empty = la clé de récupération ne peut pas être vide.
+
+journal.cli.journal.recovery.error.key.large = la clé de récupération saisie est trop longue.
+
+journal.cli.journal.recovery.error.key.read = impossible de lire la clé de récupération ({ $reason }).
+
+journal.cli.journal.recovery.error.key.tty = aucun terminal interactif disponible pour saisir une clé de récupération masquée. passe { $flag_a } ou { $flag_b }.
+
+journal.cli.journal.recovery.error.request = échec de la requête de récupération : { $message }
+
+journal.cli.journal.recovery.error.utf8 = les arguments de { $cmd } doivent être en UTF-8 valide.
+
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }inspecter, relancer ou arrêter la récupération du journal en pause sur cet ordinateur sans appareil associé.{ $line_break }{ $line_break }sous-commandes :{ $line_break }  { $sub_status }  afficher si ton journal est en pause en cours de récupération{ $line_break }  { $sub_retry }   relancer une restauration de récupération en attente{ $line_break }  { $sub_stop }    arrêter une restauration de récupération active{ $line_break }{ $line_break }options de nouvelle tentative :{ $line_break }  { $flag_file }     lire la clé de récupération depuis un fichier{ $line_break }  { $flag_stdin }           lire la clé de récupération depuis l’entrée standard{ $line_break }  { $flag_snap }              vérifier l’identifiant d’instantané attendu{ $line_break }  { $flag_sub }          vérifier le sous-arbre attendu{ $line_break }  { $flag_byo }  lire les identifiants de ton propre stockage depuis un fichier{ $line_break }  { $flag_broker }       confirmer l’URL du portail des services pour actualiser les identifiants enregistrés{ $line_break }  { $flag_json }                         afficher une sortie lisible par machine
+
+journal.cli.journal.recovery.not.paused = ton journal n’est pas en pause en cours de récupération.
+
+journal.cli.journal.recovery.retry.accepted = restauration de récupération terminée.
+
+journal.cli.journal.recovery.retry.prompt = clé de récupération :
+
+journal.cli.journal.recovery.status.active.no = En cours : non
+
+journal.cli.journal.recovery.status.active.unknown = En cours : inconnu
+
+journal.cli.journal.recovery.status.active.yes = En cours : oui
+
+journal.cli.journal.recovery.status.snapshot = Instantané : { $snapshot }
+
+journal.cli.journal.recovery.status.source.byo = Source : ton propre stockage ({ $backend }, { $repository })
+
+journal.cli.journal.recovery.status.source.hosted = Source : sauvegarde chiffrée (exploitée par { $company })
+
+journal.cli.journal.recovery.status.state = Récupération : { $state }
+
+journal.cli.journal.recovery.status.subtree = Sous-arbre : { $subtree }
+
+journal.cli.journal.recovery.stop.done = récupération arrêtée.
+
+journal.cli.journal.recovery.usage.key.argv = passe la clé de récupération avec { $flag_a }, { $flag_b } ou l’invite masquée plutôt que sur la ligne de commande.
+
+journal.cli.journal.recovery.usage.key.conflict = choisis { $flag_a } ou { $flag_b }, pas les deux.
+
+journal.cli.journal.recovery.usage.missing.value = valeur manquante pour { $flag }.
+
+journal.cli.journal.recovery.usage.unknown = option ou argument inconnu pour { $cmd } : { $arg }
 
 journal.cli.journal.resolution.config = impossible de trouver le journal natif : impossible de décoder la configuration
 

@@ -2266,7 +2266,7 @@ journal.cli.social.unshare.done = tu as arrêté de partager cette activité, qu
 
 journal.cli.social.unshare.unknown = cette activité n’est pas partagée.
 
-journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }partage une activité de ton journal avec les personnes de ton choix via un espace sur ton propre compte atproto, et suis les espaces que d’autres partagent avec toi. ton journal garde ce qu’ils partagent à part de tes souvenirs. disponible uniquement dans les builds de développement.
+journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }partage une activité de ton journal avec les personnes de ton choix via un espace sur ton propre compte Atmosphere, et suis les espaces que d’autres partagent avec toi. ton journal garde ce qu’ils partagent à part de tes souvenirs.
 
 journal.cli.speakers.backfill.error.flags.mismatch = les options immuables du traitement rétroactif ne correspondent pas pour l’opération { $operation_id } : valeurs attendues commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation }, reçues commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation }
 

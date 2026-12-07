@@ -316,6 +316,62 @@ journal.cli.backup.restore.failure.snapshot.selection.ambiguous = échec de la r
 
 journal.cli.backup.restore.failure.unknown.code = échec de la restauration : arrêt sans raison indiquée ({ $code }) ; { $counters }.
 
+journal.cli.backup.restore.hosted.choose.ambiguous = l’instantané "{ $snapshot }" correspond à plusieurs sauvegardes et ne peut pas être choisi pour la restauration.
+
+journal.cli.backup.restore.hosted.choose.cancelled = restauration annulée avant le choix d’une sauvegarde.
+
+journal.cli.backup.restore.hosted.choose.empty = aucune sauvegarde n’a été trouvée pour cette restauration.
+
+journal.cli.backup.restore.hosted.choose.heading = sauvegardes disponibles :
+
+journal.cli.backup.restore.hosted.choose.invalid = saisis un numéro de la liste, un identifiant d’instantané ou { $quit } pour annuler.
+
+journal.cli.backup.restore.hosted.choose.missing = aucune sauvegarde correspondante n’a été trouvée pour l’instantané "{ $snapshot }".
+
+journal.cli.backup.restore.hosted.choose.noninteractive = plusieurs sauvegardes sont disponibles. relance avec { $flag } pour en choisir une.
+
+journal.cli.backup.restore.hosted.choose.prompt = saisis le numéro de la sauvegarde ou l’identifiant d’instantané (ou { $quit } pour annuler) :
+
+journal.cli.backup.restore.hosted.done = restauration terminée.
+
+journal.cli.backup.restore.hosted.done.snapshot = sauvegarde { $snapshot } restaurée.
+
+journal.cli.backup.restore.hosted.error.capability = ton journal n’a pas pu démarrer la session de restauration.
+
+journal.cli.backup.restore.hosted.error.degraded = la restauration s’est terminée avec un problème et demande une vérification.
+
+journal.cli.backup.restore.hosted.error.failed = échec de la restauration.
+
+journal.cli.backup.restore.hosted.error.operation.missing = la restauration a cessé de signaler son état avant d’aboutir.
+
+journal.cli.backup.restore.hosted.error.portal.url = ton journal a renvoyé une URL d’approbation manquante ou non sécurisée.
+
+journal.cli.backup.restore.hosted.error.recovery.mismatch = l’instantané ou le sous-arbre demandé ne correspond pas à la récupération en attente ({ $snapshot }, { $subtree }).
+
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = ton journal est en pause en cours de récupération depuis ton propre stockage, pas depuis une sauvegarde chiffrée exploitée par { $company }. exécute plutôt { $cmd }.
+
+journal.cli.backup.restore.hosted.error.recovery.state = ton journal est en pause en récupération ({ $state }) et ne peut pas démarrer la restauration d’une sauvegarde chiffrée exploitée par { $company } pour l’instant. exécute { $cmd } pour vérifier.
+
+journal.cli.backup.restore.hosted.error.refused = la restauration a été refusée.
+
+journal.cli.backup.restore.hosted.error.subscription = la sauvegarde chiffrée n’est pas encore activée. termine son activation dans le portail des services, puis réessaie la restauration.
+
+journal.cli.backup.restore.hosted.error.timeout = délai d’attente dépassé pour l’approbation de la restauration.
+
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }restaurer une sauvegarde chiffrée exploitée par { $company } pendant la configuration ou une récupération en pause de cette sauvegarde, via la connexion locale du journal en cours d’exécution.{ $line_break }{ $line_break }options :{ $line_break }  { $flag_file }  lire la clé de récupération depuis un fichier{ $line_break }  { $flag_stdin }        lire la clé de récupération depuis l’entrée standard{ $line_break }  { $flag_snap }           identifiant d’instantané à restaurer (ou vérifier en récupération){ $line_break }  { $flag_sub }       vérifier le sous-arbre attendu{ $line_break }  { $flag_wait }       secondes d’attente pour l’approbation dans le portail des services (900 par défaut){ $line_break }  { $flag_poll }      secondes entre vérifications d’état (2 par défaut){ $line_break }  { $flag_no_qr }                     ne pas afficher de code QR dans le terminal{ $line_break }  { $flag_ascii }                  tracer le code QR du terminal en ASCII simple{ $line_break }  { $flag_json }                      afficher un résultat JSON unique (le lien d’approbation va sur stderr)
+
+journal.cli.backup.restore.hosted.portal = approuve la restauration dans le portail des services (dans n’importe quel navigateur) : { $url }
+
+journal.cli.backup.restore.hosted.prompt.key = clé de récupération :
+
+journal.cli.backup.restore.hosted.usage.missing.value = valeur manquante pour { $flag }.
+
+journal.cli.backup.restore.hosted.usage.positive.int = { $flag } doit être un nombre entier positif de secondes.
+
+journal.cli.backup.restore.hosted.usage.unknown = option ou argument inconnu pour { $cmd } : { $arg }
+
+journal.cli.backup.restore.hosted.waiting = en attente d’approbation dans le portail des services…
+
 journal.cli.backup.restore.recording.failure.body.rebuild.failed = L’enregistrement du résultat a aussi échoué : impossible de reconstruire ton journal à partir des fichiers restaurés.
 
 journal.cli.backup.restore.recording.failure.destination.admission.failed = L’enregistrement du résultat a aussi échoué : impossible de joindre la destination de sauvegarde.
@@ -532,6 +588,8 @@ journal.cli.client.error.malformed = impossible de lire la réponse du journal.
 
 journal.cli.client.error.not.set.up = ton journal n’est pas encore configuré. termine la configuration, puis réessaie.
 
+journal.cli.client.error.target.unavailable = impossible de joindre le journal sélectionné. vérifie qu’il est en cours d’exécution et que le socket ou le port lui appartient. pour choisir un port TCP, définis { $variable }.
+
 journal.cli.client.error.timeout = Le journal n’a pas répondu à temps.
 
 journal.cli.client.error.unreachable = impossible de joindre ton journal via { $http }.
@@ -601,6 +659,8 @@ journal.cli.client.network.pair.expired = Délai dépassé. Le code d’associat
 journal.cli.client.network.pair.fingerprint = empreinte { $ca } : { $algorithm }{ $fingerprint }
 
 journal.cli.client.network.pair.link = { $token }: { $link }
+
+journal.cli.client.network.pair.mark = Marque : { $mark }
 
 journal.cli.client.network.pair.paired = Appareil associé : { $label }
 
@@ -708,6 +768,8 @@ journal.cli.client.option.unknown = Erreur : option inconnue { $option }.
 
 journal.cli.client.option.value = Erreur : l’option { $option } exige un argument.
 
+journal.cli.client.qr.too.large = le lien est trop long pour être affiché sous forme de code { $qr } dans le terminal ; copie le lien ci-dessus.
+
 journal.cli.client.stdin.read = échec de lecture de { $input } dans { $brand } natif : { $error }
 
 journal.cli.client.transport.timeout = { $method } { $path } a dépassé le délai local de { $service } (connect={ $connect }s, read={ $read }s, total={ $total }s)
@@ -805,6 +867,76 @@ journal.cli.importer.audio.processing.stalled = le traitement de l’importation
 journal.cli.importer.audio.runtime.failed = échec de l’exécution de l’importation audio : { $error }
 
 journal.cli.importer.backends.header = Sources synchronisables :
+
+journal.cli.importer.blog.by = par { $value }
+
+journal.cli.importer.blog.choose = choisir…
+
+journal.cli.importer.blog.clock = au passage à l’heure d’hiver, quelle occurrence de cette heure ces entrées doivent-elles utiliser ?
+
+journal.cli.importer.blog.comments = inclure les commentaires avec leurs auteurs
+
+journal.cli.importer.blog.conflict = ajouter aussi cette version de { $value } à ton journal ?
+
+journal.cli.importer.blog.current.mood = humeur enregistrée : { $value }
+
+journal.cli.importer.blog.current.music = musique : { $value }
+
+journal.cli.importer.blog.description = importer les billets et commentaires d’un ancien blog dans ton journal
+
+journal.cli.importer.blog.dreamwidth = Dreamwidth
+
+journal.cli.importer.blog.earlier = la première occurrence
+
+journal.cli.importer.blog.future = entrées datées dans le futur
+
+journal.cli.importer.blog.kept = ton journal a gardé une copie de ton export de blog
+
+journal.cli.importer.blog.later = la seconde occurrence
+
+journal.cli.importer.blog.links = références médias gardées comme liens : { $value }
+
+journal.cli.importer.blog.livejournal = LiveJournal
+
+journal.cli.importer.blog.missingdate = entrées sans date exploitable
+
+journal.cli.importer.blog.missingid = entrées sans identifiant
+
+journal.cli.importer.blog.name = nom de ce blog (utilise le même nom pour ses autres exports)
+
+journal.cli.importer.blog.no = non
+
+journal.cli.importer.blog.on = réponse au billet { $value }
+
+journal.cli.importer.blog.originals = garder une copie des médias joints
+
+journal.cli.importer.blog.orphans = réponses sans billet correspondant dans cet export : { $value }
+
+journal.cli.importer.blog.other = un autre site de journal
+
+journal.cli.importer.blog.partial = continuer sans les éléments listés ci-dessus ?
+
+journal.cli.importer.blog.platform = d’où vient ce journal ?
+
+journal.cli.importer.blog.reply = réponse
+
+journal.cli.importer.blog.revised = autre version de cette entrée
+
+journal.cli.importer.blog.revision = ajouter cette version
+
+journal.cli.importer.blog.skip = ignorer cette version
+
+journal.cli.importer.blog.skipped = entrées ignorées : { $value }
+
+journal.cli.importer.blog.undated = date de réponse inconnue, affichée à la date du billet
+
+journal.cli.importer.blog.unplacedmedia = médias sans billet correspondant
+
+journal.cli.importer.blog.untitled = billet sans titre
+
+journal.cli.importer.blog.yes = oui
+
+journal.cli.importer.blog.zone = fuseau horaire utilisé par le blog
 
 journal.cli.importer.body.apple.already.ran = cette importation a déjà eu lieu. rien n’a été importé. démarre une nouvelle importation depuis la carte Apple Health.
 
@@ -1156,11 +1288,65 @@ journal.cli.importer.help.summary = Importer un fichier multimédia dans le jour
 
 journal.cli.importer.help.usage = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
+journal.cli.importer.keep.added = notes et entrées ajoutées : { $value }
+
+journal.cli.importer.keep.additional = autres détails trouvés dans ces notes : { $value }
+
+journal.cli.importer.keep.already = notes déjà dans ton journal : { $value }
+
+journal.cli.importer.keep.archived = inclure les notes archivées
+
+journal.cli.importer.keep.calendar = pour importer des agendas, choisis l’importation d’agenda.
+
+journal.cli.importer.keep.description = importer tes notes Google Keep depuis un ZIP Google Takeout
+
+journal.cli.importer.keep.keep.attachments = garder une copie des pièces jointes
+
+journal.cli.importer.keep.labels = libellés dans cet export : { $value }
+
+journal.cli.importer.keep.match = comment le journal doit-il ajouter { $value } ?
+
+journal.cli.importer.keep.media.failed = impossible de lire { $value }. ton téléversement reste disponible.
+
+journal.cli.importer.keep.missing = impossible d’importer ces fichiers : { $value }
+
+journal.cli.importer.keep.no = non
+
+journal.cli.importer.keep.other = autres dossiers laissés de côté dans cette importation : { $value }
+
+journal.cli.importer.keep.partial = continuer avec les notes et pièces jointes disponibles
+
+journal.cli.importer.keep.pending = une importation précédente finit encore. réessaie une fois terminée.
+
+journal.cli.importer.keep.product = inclure Google Keep
+
+journal.cli.importer.keep.retained = originaux des pièces jointes conservés : { $value }
+
+journal.cli.importer.keep.retention = ce choix s’applique aux pièces jointes des notes incluses dans cette importation. le journal laisse de côté les autres fichiers du ZIP.
+
+journal.cli.importer.keep.revision.of = ajouter comme modification de { $value }
+
+journal.cli.importer.keep.separate = ajouter comme note distincte
+
+journal.cli.importer.keep.stale = ton importation a changé. vérifie-la à nouveau avant de commencer.
+
+journal.cli.importer.keep.trash = inclure les notes de la corbeille
+
+journal.cli.importer.keep.untitled = note sans titre
+
+journal.cli.importer.keep.yes = oui
+
 journal.cli.importer.list.desc.apple.health = Prévisualiser les données du fichier export.xml d’Apple Health sans écrire dans le journal
+
+journal.cli.importer.list.desc.apple.journal = entrées d’un export Apple Journal
 
 journal.cli.importer.list.desc.chatgpt = Importer des conversations depuis un export de ChatGPT
 
 journal.cli.importer.list.desc.claude = Importer des conversations depuis un export de Claude
+
+journal.cli.importer.list.desc.day.one = entrées et pièces jointes d’un export { $slot1 } { $slot2 }
+
+journal.cli.importer.list.desc.daylio = humeurs, activités et notes d’un export { $slot1 } { $slot2 }
 
 journal.cli.importer.list.desc.document = Importer des documents en extrayant texte et images matricielles au moyen de processus de travail
 
@@ -2718,7 +2904,7 @@ journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason } :
 
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } est pris en charge uniquement sous linux et windows
 
-journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = le serveur { $code_parakeet } n’est pas encore prêt.
+journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = le programme auxiliaire { $code_parakeet } n’est pas encore prêt.
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = la réponse contient du texte, mais aucun repère temporel des mots
 

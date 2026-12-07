@@ -806,6 +806,10 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = { $plist_argument } m
 
 journal.cli.doctor.launchd.stale.plist.invalid = impossible d’analyser le plist : { $plist_error } : { $error }
 
+journal.cli.doctor.launchd.stale.plist.repair.managed = exécute { $uninstall_command } pour supprimer ce fichier plist obsolète, puis ouvre l’app journal
+
+journal.cli.doctor.launchd.stale.plist.repair.manual = inspecte { $path } et laisse-le en place si tu ne sais pas ce qui l’a créé ; { $uninstall_command } ne supprime que les fichiers plist XML ordinaires conformes au format attendu
+
 journal.cli.doctor.launchd.stale.plist.target.exists = la cible du plist de launchd existe ({ $path })
 
 journal.cli.doctor.launchd.stale.plist.target.missing = le plist désigne un exécutable absent : { $path }
@@ -888,17 +892,37 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = le moteur confi
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = le binaire { $backend_name } ne démarre pas
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = ressources de { $backend_name } absentes. Récupère-les avec : { $provider_command }
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } n’est pas prêt : télécharge le modèle vocal avec { $provider_command }, ou réinstalle le journal s’il manque le programme auxiliaire intégré
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } prêt (serveur et modèle conformes au paquet signé, serveur joignable)
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } prêt (programme auxiliaire et modèle conformes au paquet signé, programme auxiliaire joignable)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } prêt (binaires et modèle installés, serveur joignable)
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } prêt (programme auxiliaire intégré présent, modèle installé, programme auxiliaire joignable)
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = installe l’environnement d’exécution système { $openmp } qui fournit { $runtime_file }, puis relance { $doctor_command }
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } ne démarre pas : environnement d’exécution { $openmp } indisponible ({ $runtime_file })
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } est pris en charge uniquement sous linux et windows
+
+journal.cli.doctor.parakeet.helper.missing = programme auxiliaire { $parakeet } injoignable : ton journal tourne, mais pas le programme auxiliaire
+
+journal.cli.doctor.parakeet.helper.offline = programme auxiliaire { $parakeet } injoignable : ton journal ne tourne pas
+
+journal.cli.doctor.parakeet.helper.phase = programme auxiliaire { $parakeet } injoignable : ton journal indique l’état { $phase }
+
+journal.cli.doctor.parakeet.helper.phase.checking = programme auxiliaire { $parakeet } injoignable : ton journal indique être en vérification
+
+journal.cli.doctor.parakeet.helper.start = le programme auxiliaire { $parakeet } est injoignable ; démarre ton journal : { $start_command }
+
+journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
+    [absent] programme auxiliaire { $parakeet } injoignable : rien n’écoute
+    [unknown] programme auxiliaire { $parakeet } injoignable : on ignore si quelque chose écoute
+    [runtime] programme auxiliaire { $parakeet } injoignable : aucune réponse
+    [timeout] programme auxiliaire { $parakeet } injoignable : délai dépassé
+   *[transport] programme auxiliaire { $parakeet } injoignable : connexion perdue
+}
+
+journal.cli.doctor.parakeet.helper.unreachable = programme auxiliaire { $parakeet } injoignable : { $error }
 
 journal.cli.doctor.parakeet.reinstall = réinstalle le journal
 
@@ -1817,6 +1841,8 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } et son modèle vocal sont fournis avec le journal sous windows. il n’y a donc rien à installer. consulte { $literal_1 }.
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } ne fonctionne pas sur un mac. un mac transcrit plutôt avec son modèle { $literal_2 }.
+
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } est fourni avec le journal. avant de pouvoir fonctionner, ton journal télécharge le modèle vocal ({ $literal_4 }) depuis { $literal_2 } dans le cache des fournisseurs de ce journal. consulte { $literal_1 }.
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }Installer l’environnement d’exécution d’un fournisseur ou retenter son installation.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Fournisseur à installer : "{ $literal }" ou "{ $literal_7 }".{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
@@ -3266,7 +3292,7 @@ journal.cli.install.fingerprint.runtime = clé manquante de l’artefact d’ex�
 
 journal.cli.install.fit.artifact.local = artefacts du fournisseur local
 
-journal.cli.install.fit.artifact.parakeet = artefacts de parakeet.cpp
+journal.cli.install.fit.artifact.parakeet = modèle vocal parakeet.cpp
 
 journal.cli.install.fit.artifact.rfdetr = artefacts de rf-detr.cpp
 
@@ -3358,7 +3384,7 @@ journal.cli.install.fit.platform.mlx.blocked = MLX exige macos sur Apple silicon
 
 journal.cli.install.fit.platform.mlx.ok = l’environnement d’exécution MLX est fourni avec le journal
 
-journal.cli.install.fit.platform.parakeet.ok = les artefacts épinglés de parakeet.cpp sont disponibles pour { $key }
+journal.cli.install.fit.platform.parakeet.ok = le modèle vocal épinglé de parakeet.cpp est disponible pour { $key }
 
 journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp exige darwin/arm64, linux/x86_64 ou linux/arm64 ; plateforme actuelle : { $os }/{ $arch }
 

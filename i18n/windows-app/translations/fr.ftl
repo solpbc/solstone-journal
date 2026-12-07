@@ -190,6 +190,18 @@ journal.windows.location = emplacement
 
 journal.windows.location.title = créons ton journal sur ce PC
 
+journal.windows.lock.action = effacer le code PIN du tableau de bord
+
+journal.windows.lock.body = tes souvenirs restent dans ton journal. le tableau de bord s’ouvrira sans code PIN sur chaque appareil.
+
+journal.windows.lock.clear = effacer le code PIN
+
+journal.windows.lock.failed = impossible d’effacer le code PIN du tableau de bord. réessaie.
+
+journal.windows.lock.off = le code PIN du tableau de bord est désactivé.
+
+journal.windows.lock.title = effacer le code PIN du tableau de bord ?
+
 journal.windows.mark.empty.name = ton journal, pas encore configuré
 
 journal.windows.mark.name = { $first }, { $second } · { $words }

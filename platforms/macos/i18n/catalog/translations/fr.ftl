@@ -44,6 +44,22 @@ journal.mac.devices.link.expired.title = lien expiré
 
 journal.mac.devices.loading = chargement des appareils en cours...
 
+journal.mac.devices.local.network.closed = fermé aux appareils de ton réseau
+
+journal.mac.devices.local.network.closed.note = des appareils peuvent toujours s’associer via ton réseau privé quand il est activé. pour associer un téléphone ou un autre ordinateur via ton propre réseau, ouvre-lui ton journal.
+
+journal.mac.devices.local.network.closing.note = ton journal se ferme aux appareils de ton réseau. rouvre-le ici si tu veux que les appareils sur le même réseau s’associent directement.
+
+journal.mac.devices.local.network.failed = impossible de modifier l’accès à ton journal pour les appareils de ton réseau. réessaie.
+
+journal.mac.devices.local.network.not.reachable = les appareils ne peuvent pas joindre ton journal pour l’instant.
+
+journal.mac.devices.local.network.open = ouvert aux appareils de ton réseau
+
+journal.mac.devices.local.network.open.cta = ouvrir aux appareils de ton réseau
+
+journal.mac.devices.local.network.restart.needed = ton choix a été enregistré, mais les appareils ne peuvent toujours pas joindre ton journal pour l’instant. redémarre ton journal, puis vérifie à nouveau.
+
 journal.mac.devices.model.last.seen = dernière activité { $time }
 
 journal.mac.devices.model.last.seen.just.now = dernière activité à l’instant
@@ -87,6 +103,10 @@ journal.mac.devices.pairing.failed.title = impossible d’ouvrir l’association
 journal.mac.devices.pairing.instructions = scanne ce code ou ouvre le lien sur l’appareil que tu veux associer.
 
 journal.mac.devices.pairing.link.label = lien d’association
+
+journal.mac.devices.pairing.local.network.closed.body = ton journal est fermé aux appareils de ton réseau ; un autre appareil ne peut donc pas encore le joindre directement. ouvre ton journal aux appareils de ton réseau pour continuer l’association, ou active ton réseau privé dans ton journal pour associer de n’importe où.
+
+journal.mac.devices.pairing.local.network.closed.title = fermé aux appareils de ton réseau
 
 journal.mac.devices.pairing.opening = ouverture de l’association en cours...
 
@@ -229,6 +249,18 @@ journal.mac.location.switch.confirm.template = ton journal dans { $path } s’ar
 journal.mac.location.switch.confirm.title.template = basculer vers le journal dans { $path } ?
 
 journal.mac.location.switch.to.journal = basculer vers ce journal
+
+journal.mac.lock.action = effacer le code PIN du tableau de bord
+
+journal.mac.lock.body = tes souvenirs restent dans ton journal. le tableau de bord s’ouvrira sans code PIN sur chaque appareil.
+
+journal.mac.lock.clear = effacer le code PIN
+
+journal.mac.lock.failed = impossible d’effacer le code PIN du tableau de bord. réessaie.
+
+journal.mac.lock.off = le code PIN du tableau de bord est désactivé.
+
+journal.mac.lock.title = effacer le code PIN du tableau de bord ?
 
 journal.mac.restart.journal.path.unreadable = échec du redémarrage : impossible de lire le chemin du journal
 
