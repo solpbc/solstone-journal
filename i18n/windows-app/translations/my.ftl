@@ -510,7 +510,7 @@ journal.windows.lock.off = ဒက်ရှ်ဘုတ် PIN ကို ပိ�
 
 journal.windows.lock.title = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှားမည်လား။
 
-journal.windows.error.operation.busy = အခြား လုပ်ဆောင်ချက်တစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်။ ပြီးဆုံးသည်အထိ စောင့်ပြီး ထပ်စမ်းပါ။
+journal.windows.error.operation.busy = အခြား လုပ်ဆောင်ချက်တစ်ခု လုပ်ဆောင်နေပြီဖြစ်သည်။ ပြီးဆုံးသည်အထိ စောင့်ပြီး ထပ်စမ်းပါ။
 
 journal.windows.error.prefs.unreadable = ဂျာနယ်စာရင်းကို သိမ်း၍မရပါ။ အက်ပ် ဆက်တင်ဖိုင်ကို စစ်ပြီး ထပ်စမ်းပါ။
 
@@ -524,7 +524,7 @@ journal.windows.location.other.journals = ဤ PC ပေါ်ရှိ အခြ
 
 journal.windows.location.same.mark = နှစ်ခုလုံးတွင် အမှတ်အသား တူသဖြင့် စက်များက လည်ပတ်နေသည့် ဂျာနယ်ကို ချိတ်ဆက်မည်။
 
-journal.windows.location.shared.hosted = { $path } ထဲရှိ ဂျာနယ်သည် sol pbc လည်ပတ်ပေးသည့် ဤ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မျှသုံးသည်။ တစ်ခုသာ သုံးနိုင်သည်။ ဤဂျာနယ်တွင် အရန်သိမ်းခြင်း ရပ်သွားပါက အရန်သိမ်းခြင်းတွင် ပြန်ဖွင့်ပါ။
+journal.windows.location.shared.hosted = { $path } ထဲရှိ ဂျာနယ်သည် sol pbc လည်ပတ်ပေးသည့် ဤ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မျှသုံးသည်။ တစ်ခုသာ သုံးနိုင်သည်။ ဤဂျာနယ်တွင် အရန်သိမ်းခြင်း ရပ်သွားပါက အရန်မိတ္တူတွင် ပြန်ဖွင့်ပါ။
 
 journal.windows.location.start.new.journal = ဂျာနယ်အသစ် စတင်
 

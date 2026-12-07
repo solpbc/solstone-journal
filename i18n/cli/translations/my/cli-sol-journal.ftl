@@ -3412,27 +3412,27 @@ journal.cli.journal.archive.import.hidden.details = { $detail }၊ { $warning }
 
 journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
-journal.cli.journal.archive.merge.help = Usage: { $syntax }
+journal.cli.journal.archive.merge.help = အသုံးပြုပုံ: { $syntax }
 
 journal.cli.journal.archive.source.io.member = { $operation } { $member }: { $detail }
 
-journal.cli.journal.facet.doctor.help = Usage: { $syntax }{ $line_break }{ $retire_syntax }
+journal.cli.journal.facet.doctor.help = အသုံးပြုပုံ: { $syntax }{ $line_break }{ $retire_syntax }
 
-journal.cli.journal.facet.merge.help = Usage: { $syntax }
+journal.cli.journal.facet.merge.help = အသုံးပြုပုံ: { $syntax }
 
-journal.cli.journal.help.setup.copy = usage: { $syntax }
+journal.cli.journal.help.setup.copy = အသုံးပြုပုံ: { $syntax }
 
-journal.cli.journal.help.usage = Usage: { $syntax }
+journal.cli.journal.help.usage = အသုံးပြုပုံ: { $syntax }
 
 journal.cli.journal.host.status.mark = အမှတ်အသား: { $mark }
 
 journal.cli.journal.host.status.mark.unavailable = ယခု မရနိုင်ပါ
 
-journal.cli.journal.indexer.help.main = Usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
+journal.cli.journal.indexer.help.main = အသုံးပြုပုံ: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
-journal.cli.journal.indexer.help.path = Usage: { $syntax }
+journal.cli.journal.indexer.help.path = အသုံးပြုပုံ: { $syntax }
 
-journal.cli.journal.indexer.help.status = Usage: { $syntax }
+journal.cli.journal.indexer.help.status = အသုံးပြုပုံ: { $syntax }
 
 journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
 
@@ -3666,7 +3666,7 @@ journal.cli.sol.health.talent.degraded.outputs.past.day = { $space_2 }{ $talent_
 
 journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_failures_24h }: { $value }
 
-journal.cli.sol.help.command.usage = Usage: { $syntax }
+journal.cli.sol.help.command.usage = အသုံးပြုပုံ: { $syntax }
 
 journal.cli.sol.profile.entity.id = မှတ်သားထားသည့် ID: { $value }
 
@@ -3688,7 +3688,7 @@ journal.cli.sol.profile.last.seen = နောက်ဆုံး တွေ့ရ�
 
 journal.cli.sol.profile.quiet = တိတ်ဆိတ်သွားသည့်အချိန်: { $value }
 
-journal.cli.sol.skills.usage = Usage: { $syntax }
+journal.cli.sol.skills.usage = အသုံးပြုပုံ: { $syntax }
 
 journal.cli.sol.speakers.discover.sid = { $spacing_4 }- { $day }/{ $stream }/{ $segment } sid={ $sentence_id }: { $text }
 
@@ -3736,4 +3736,4 @@ journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }�
 
 journal.cli.sol.update.summary.failure = { $code }: { $message }
 
-journal.cli.sol.usage = Usage: { $syntax }
+journal.cli.sol.usage = အသုံးပြုပုံ: { $syntax }

@@ -3999,7 +3999,29 @@ journal.window.sources.copy.title.sources = ရင်းမြစ်များ
 
 journal.window.sources.devices.heading = စက်များ
 
+journal.window.sources.devices.kind.label = { $kind ->
+        [mac] mac
+        [iphone] iphone
+        [ipad] ipad
+        [phone] ဖုန်း
+        [tablet] တက်ဘလက်
+        [computer] ကွန်ပျူတာ
+        [watch] လက်ပတ်နာရီ
+       *[other] စက်
+    }
+
 journal.window.sources.devices.lede = စက်တစ်လုံးစီသည် ၎င်းမျှဝေထားသည့် ရင်းမြစ်များကိုသာ ပြသည်။
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+        [mac] mac ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
+        [iphone] iphone ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
+        [ipad] ipad ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
+        [phone] ဖုန်းပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
+        [tablet] တက်ဘလက်ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
+        [computer] ကွန်ပျူတာပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
+        [watch] လက်ပတ်နာရီပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
+       *[other] ထိုစက်ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
+    }
 
 journal.window.sources.devices.scope.generic = ထိုစက်ပေါ်ရှိ solstone အက်ပ်တွင် မျှဝေထားသည်များကို ပြောင်းပါ။
 

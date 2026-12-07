@@ -1772,17 +1772,17 @@ journal.cli.host.mcp.pairing.pairing.is.not.compiled.into.this.build = { $comman
 
 journal.cli.host.mcp.pairing.revoke.help = usage: { $syntax }{ $line_break }{ $line_break }လက်ရှိ တွဲချိတ်ကုဒ်ကို ရုပ်သိမ်းပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }
 
-journal.cli.host.mcp.permission.categories = Categories: { $categories }
+journal.cli.host.mcp.permission.categories = အမျိုးအစားများ : { $categories }
 
 journal.cli.host.mcp.permission.clear.help = usage: { $syntax }{ $line_break }{ $line_break }ချိတ်ဆက်မှုတစ်ခု၏ ဖတ်ခွင့်ကို ဖယ်ပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $spaces_2 }{ $option_6 }{ $spaces_8 }bearer တိုကင် ချိတ်ဆက်မှုကို အမည်ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_8 }{ $spaces_4 }{ $term } ချိတ်ဆက်မှုကို ချိတ်ဆက်ပရိုဂရမ် ID ဖြင့် ရွေးသည်{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_2 }{ $flag } နှင့်အတူ၊ ID တစ်ခုတွင် ခွင့်ပြုချက် အများအပြားရှိလျှင် တစ်ခုရွေးသည်{ $line_break }
 
 journal.cli.host.mcp.permission.cleared.permission.for.connection = ချိတ်ဆက်မှု { $connection } အတွက် ခွင့်ပြုချက်ကို ဖယ်ပြီး။
 
-journal.cli.host.mcp.permission.connection = Connection: { $connection }
+journal.cli.host.mcp.permission.connection = ချိတ်ဆက်မှု: { $connection }
 
-journal.cli.host.mcp.permission.evaluation = Evaluation: { $evaluation }
+journal.cli.host.mcp.permission.evaluation = စစ်ဆေးသုံးသပ်မှု: { $evaluation }
 
-journal.cli.host.mcp.permission.generation = Generation: { $generation }
+journal.cli.host.mcp.permission.generation = မျိုးဆက်: { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }ချိတ်ဆက်မှုများ၏ ဖတ်ခွင့်ကို စီမံပါ။{ $line_break }{ $line_break }ရွေးစရာများ{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ဤအကူအညီစာကို ပြပြီး ထွက်သည်{ $line_break }{ $line_break }ကွန်မန်းခွဲများ{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ချိတ်ဆက်မှုအားလုံး သို့မဟုတ် တစ်ခု၏ ဖတ်ခွင့်ကို ပြသည်{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }ချိတ်ဆက်မှုတစ်ခုက ဖတ်နိုင်သော အရာကို သတ်မှတ်သည်{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }ချိတ်ဆက်မှုတစ်ခု၏ ဖတ်ခွင့်ကို ဖယ်သည်{ $line_break }
 

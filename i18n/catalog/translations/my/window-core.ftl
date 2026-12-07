@@ -1880,7 +1880,7 @@ journal.window.home.night.processing.did.not.finish = ညတွင်း စီ�
 
 journal.window.home.night.review.did.not.finish = ညတွင်း ပြန်သုံးသပ်မှု မပြီးပါ။
 
-journal.window.home.night.status.unavailable = မနေ့က စီမံလုပ်ဆောင်မှု အခြေအနေကို မသိရပါ။
+journal.window.home.night.status.unavailable = မနေ့က စီမံလုပ်ဆောင်မှု အခြေအနေကို မရနိုင်ပါ။
 
 journal.window.home.night.work.did.not.finish = ညတွင်းအလုပ် အချို့ မပြီးပါ။
 
@@ -3975,6 +3975,68 @@ journal.window.shell.views = မြင်ကွင်းများ
 journal.window.status.report.failed = အခြေအနေ အစီရင်ခံစာ မရခဲ့ပါ
 
 journal.window.status.report.unavailable = အခြေအနေ အစီရင်ခံစာ မရနိုင်ပါ
+
+journal.window.tiles.err.assetcorrupt = ဤ tile အတွက် သိမ်းထားသည့် ဖိုင်သည် ၎င်း၏ စစ်ဆေးတန်ဖိုးနှင့် မကိုက်ညီခဲ့ပါ။
+
+journal.window.tiles.err.assettoolarge = ဤ tile ထဲရှိ ဖိုင်တစ်ခုသည် ထည့်သွင်းရန် အရွယ်အစား အလွန်ကြီးသည်။
+
+journal.window.tiles.err.blobsizemismatch = ဤ tile ထဲရှိ ဖိုင်တစ်ခုသည် စာရင်းထဲရှိ အရွယ်အစားနှင့် မတူသဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.cidmismatch = ဤ tile သည် ၎င်း၏ စစ်ဆေးတန်ဖိုးနှင့် မကိုက်ညီသဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.didresolutionfailed = ဂျာနယ်သည် ထို tile လိပ်စာအတွက် ထုတ်ဝေသူကို ရှာဖွေမရခဲ့ပါ။
+
+journal.window.tiles.err.duplicatetile = ဤ tile သည် ဂျာနယ်ထဲတွင် ရှိပြီးဖြစ်သည်။
+
+journal.window.tiles.err.invalidaturi = ထိုလိပ်စာသည် မှန်ကန်သည့် အများသုံး tile လိပ်စာ မဟုတ်ပါ။
+
+journal.window.tiles.err.invalidcar = ဤသည်မှာ မှန်ကန်သည့် .tile ဖိုင် မဟုတ်ပါ။
+
+journal.window.tiles.err.invaliddrisl = ဤ tile ၏ မက်တာဒေတာကို ဖတ်မရခဲ့ပါ။
+
+journal.window.tiles.err.invalidpath = ဤ tile တွင် မမှန်ကန်သည့် ဖိုင်လမ်းကြောင်း ပါဝင်နေသဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.invalidrootmime = ဤ tile ၏ စတင်သည့် စာမျက်နှာသည် HTML မဟုတ်သဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.invalidstate = ထိုလုပ်ဆောင်ချက်ကို ဤ tile အတွက် ယခု မရနိုင်ပါ။
+
+journal.window.tiles.err.libraryquotaexceeded = ဂျာနယ်ထဲတွင် tile အရေအတွက် ကန့်သတ်ချက် ပြည့်သွားပြီ။ နောက်တစ်ခု မထည့်သွင်းမီ tile တစ်ခုကို ဖယ်ရှားပါ။
+
+journal.window.tiles.err.makermismatch = အေးဂျင့်တစ်ခုသည် ၎င်းကိုယ်တိုင် အကြံပြုခဲ့သည့် tile အတွက်သာ အပ်ဒိတ်များ အကြံပြုနိုင်သည်။
+
+journal.window.tiles.err.manifestcidmismatch = ဤ tile ၏ ခေါင်းစီးပိုင်းသည် ၎င်း၏ စစ်ဆေးတန်ဖိုးနှင့် မကိုက်ညီသဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.missingresource = ဤ tile တွင် စာရင်းထဲပါ ဖိုင်တစ်ခု ပျောက်နေသဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.missingroot = ဤ tile တွင် စတင်သည့် စာမျက်နှာ ပျောက်နေသဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.packagetoolarge = ဤ tile သည် ထည့်သွင်းရန် အရွယ်အစား အလွန်ကြီးသည်။
+
+journal.window.tiles.err.payloadtoolarge = ထိုမက်ဆေ့ချ်သည် tile မြင်ကွင်းအတွက် အရွယ်အစား အလွန်ကြီးသည်။
+
+journal.window.tiles.err.pdsfetchfailed = ဂျာနယ်သည် ယခု ထို tile ကို ဒေါင်းလုဒ်လုပ်မရခဲ့ပါ။ နောက်မှ ထပ်စမ်းပါ။
+
+journal.window.tiles.err.registrycorrupt = ဂျာနယ်သည် ၎င်း၏ tile စာရင်းကို ဖတ်မရခဲ့ပါ။ ဖိုင်ကို မပြောင်းလဲဘဲ ထားခဲ့သည်။
+
+journal.window.tiles.err.reservedpath = ဤ tile သည် သီးသန့်သတ်မှတ်ထားသည့် ဖိုင်လမ်းကြောင်းကို သုံးထားသဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.sessionlimit = ယခု tile များစွာ ဖွင့်ထားသည်။ တစ်ခုကို ပိတ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.tiles.err.sessionnotfound = ဤ tile မြင်ကွင်း ပြီးဆုံးသွားပြီ။ ဆက်လုပ်ရန် tile ကို ပြန်ဖွင့်ပါ။
+
+journal.window.tiles.err.ssrfblocked = ထိုလိပ်စာသည် စံ အများသုံး HTTPS လိပ်စာသို့ မညွှန်းသဖြင့် ဂျာနယ်က လက်မခံခဲ့ပါ။
+
+journal.window.tiles.err.storeunavailable = ဂျာနယ်သည် ဤ tile အတွက် ဒေတာကို ဖတ်၍ သို့မဟုတ် သိမ်း၍ မရခဲ့ပါ။
+
+journal.window.tiles.err.tilenotfound = ထို tile ကို ဂျာနယ်ထဲတွင် မတွေ့ရပါ။
+
+journal.window.tiles.err.toomanyresources = ဤ tile တွင် ထည့်သွင်းရန် ဖိုင်အရေအတွက် အလွန်များသည်။
+
+journal.window.tiles.err.unreferencedblock = ဤ tile တွင် စာရင်းမပါသည့် အပိုဒေတာ ပါဝင်နေသဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.unsupportedheader = ဤ tile တွင် မပံ့ပိုးသည့် ဖိုင်ခေါင်းစီးပိုင်း ပါဝင်သဖြင့် မထည့်သွင်းခဲ့ပါ။
+
+journal.window.tiles.err.wasmhint = ဤ tile သည် tile မြင်ကွင်းတွင် မပံ့ပိုးသည့် WebAssembly ကို သုံးထားပုံရသည်။
 
 journal.window.view.activities.date.count = { $quantity ->
    *[other] လုပ်ဆောင်ချက် { $count } ခု

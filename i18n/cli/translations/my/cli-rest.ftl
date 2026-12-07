@@ -2994,7 +2994,7 @@ journal.cli.backfill.preview = အစမ်းလုပ်ဆောင်မှ�
 
 journal.cli.describe.usage.file.required = usage: { $syntax }{ $line_break }{ $command }: အမှား: အောက်ပါ ပေးသွင်းတန်ဖိုးများ လိုသည်: { $file }
 
-journal.cli.describe.usage.help = usage: { $syntax }
+journal.cli.describe.usage.help = အသုံးပြုပုံ: { $syntax }
 
 journal.cli.maintenance.backup.error = အရန်သိမ်းခြင်း: အမှား { $reason_field }{ $reason }
 
@@ -3062,6 +3062,6 @@ journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
 
 journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
 
-journal.cli.reprocess.submitted.process.now = reprocess (process-now) submitted for { $day }
+journal.cli.reprocess.submitted.process.now = { $day } အတွက် reprocess (process-now) တောင်းဆိုချက် ပို့ပြီး
 
 journal.cli.reprocess.unreadable = { $day }  (ဖတ်၍မရပါ: { $error })
