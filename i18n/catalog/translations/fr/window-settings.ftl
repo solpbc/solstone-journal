@@ -1210,6 +1210,8 @@ journal.window.settings.field.label.icon.emoji = icône (emoji)
 
 journal.window.settings.field.label.instructions = instructions
 
+journal.window.settings.field.label.journal.language = langue de ton journal
+
 journal.window.settings.field.label.keep.audio.with.no.speech = garder l’audio sans parole
 
 journal.window.settings.field.label.keep.originals = garder les fichiers d’origine
@@ -1629,6 +1631,10 @@ journal.window.settings.importance.labels.ignore.ignored = ignorée
 journal.window.settings.importance.labels.low.low.priority = priorité basse
 
 journal.window.settings.importance.labels.normal.normal = normale
+
+journal.window.settings.journal.language.help = ton journal utilise cette langue pour ses synthèses et ses résumés. ce qui est déjà écrit reste tel quel, et les citations et les transcriptions ne sont pas traduites. la langue de ces écrans ne change pas.
+
+journal.window.settings.journal.language.saved = enregistré. ce que ton journal écrira ensuite sera dans cette langue.
 
 journal.window.settings.link.label.confidential.setup = configuration du traitement confidentiel
 

@@ -1040,6 +1040,8 @@ journal.window.settings.field.label.icon.emoji = आइकन (इमोजी)
 
 journal.window.settings.field.label.instructions = निर्देश
 
+journal.window.settings.field.label.journal.language = आपके जर्नल की भाषा
+
 journal.window.settings.field.label.keep.audio.with.no.speech = बोली रहित ऑडियो रखें
 
 journal.window.settings.field.label.keep.originals = मूल प्रतियाँ रखें
@@ -1459,6 +1461,10 @@ journal.window.settings.importance.labels.ignore.ignored = नज़रअंद
 journal.window.settings.importance.labels.low.low.priority = कम प्राथमिकता
 
 journal.window.settings.importance.labels.normal.normal = सामान्य
+
+journal.window.settings.journal.language.help = आपका जर्नल अपने लिखे हुए विवरणों और सार के लिए इस भाषा का इस्तेमाल करता है। जो पहले से लिखा है, वह वैसा ही रहेगा, और उद्धरणों और बातचीत के टेक्स्ट का अनुवाद नहीं होगा। इन स्क्रीन की भाषा नहीं बदलती।
+
+journal.window.settings.journal.language.saved = सहेजा गया। आपका जर्नल आगे जो लिखेगा, वह इसी भाषा में होगा।
 
 journal.window.settings.link.label.confidential.setup = गोपनीय प्रोसेसिंग का सेटअप
 

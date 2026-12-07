@@ -1006,6 +1006,8 @@ journal.window.settings.field.label.icon.emoji = ไอคอน (อีโม�
 
 journal.window.settings.field.label.instructions = คำแนะนำ
 
+journal.window.settings.field.label.journal.language = ภาษาของ journal ของคุณ
+
 journal.window.settings.field.label.keep.audio.with.no.speech = เก็บเสียงที่ไม่มีคำพูด
 
 journal.window.settings.field.label.keep.originals = เก็บไฟล์ต้นฉบับ
@@ -1399,6 +1401,10 @@ journal.window.settings.importance.labels.ignore.ignored = ข้าม
 journal.window.settings.importance.labels.low.low.priority = ความสำคัญต่ำ
 
 journal.window.settings.importance.labels.normal.normal = ปกติ
+
+journal.window.settings.journal.language.help = journal ของคุณใช้ภาษานี้เขียนบันทึกและสรุป สิ่งที่เขียนไว้แล้วจะคงเดิม และข้อความที่ยกมากับข้อความถอดเสียงจะไม่ถูกแปล ภาษาของหน้าจอเหล่านี้ไม่เปลี่ยน
+
+journal.window.settings.journal.language.saved = บันทึกแล้ว สิ่งที่ journal ของคุณเขียนต่อจากนี้จะเป็นภาษานี้
 
 journal.window.settings.link.label.confidential.setup = การตั้งค่า confidential processing
 

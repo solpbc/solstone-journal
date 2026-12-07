@@ -1006,6 +1006,8 @@ journal.window.settings.field.label.icon.emoji = 图标（表情符号）
 
 journal.window.settings.field.label.instructions = 说明
 
+journal.window.settings.field.label.journal.language = 你的 journal 的语言
+
 journal.window.settings.field.label.keep.audio.with.no.speech = 保留没有语音的音频
 
 journal.window.settings.field.label.keep.originals = 保留原始文件
@@ -1399,6 +1401,10 @@ journal.window.settings.importance.labels.ignore.ignored = 已忽略
 journal.window.settings.importance.labels.low.low.priority = 低优先级
 
 journal.window.settings.importance.labels.normal.normal = 正常
+
+journal.window.settings.journal.language.help = 你的 journal 会用这种语言写文稿和摘要。已写好的内容保持不变，引文和转写内容不会被翻译。这些页面的语言不会改变。
+
+journal.window.settings.journal.language.saved = 已保存。你的 journal 之后写的内容会使用这种语言。
 
 journal.window.settings.link.label.confidential.setup = 先完成设置
 

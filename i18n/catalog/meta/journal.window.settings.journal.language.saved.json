@@ -1,0 +1,16 @@
+{
+  "description": "Status line shown after the journal language is saved.",
+  "context": "Journal window, settings, profile. Shown under the select once the choice is saved. Future writing only.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f2f1a1e22e8524bbc62cd6db64a35661eef303a69f81e44e4d8938be1af7fa5e",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

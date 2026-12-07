@@ -1712,6 +1712,8 @@ journal.window.settings.field.label.icon.emoji = ఐకాన్ (ఎమోజ�
 
 journal.window.settings.field.label.instructions = సూచనలు
 
+journal.window.settings.field.label.journal.language = మీ జర్నల్ భాష
+
 journal.window.settings.field.label.keep.audio.with.no.speech = మాట లేని ఆడియోను ఉంచండి
 
 journal.window.settings.field.label.keep.originals =అసలు ప్రతులను ఉంచండి
@@ -2126,6 +2128,10 @@ journal.window.settings.importance.labels.ignore.ignored = విస్మరి
 journal.window.settings.importance.labels.low.low.priority = తక్కువ ప్రాధాన్యత
 
 journal.window.settings.importance.labels.normal.normal = సాధారణం
+
+journal.window.settings.journal.language.help = మీ జర్నల్ తన వ్రాతలు, సారాంశాల కోసం ఈ భాషను ఉపయోగిస్తుంది. ఇప్పటికే రాసినవి అలాగే ఉంటాయి. ఉల్లేఖనలు, ట్రాన్స్క్రిప్ట్‌లు అనువదించబడవు. ఈ స్క్రీన్‌ల భాష మారదు.
+
+journal.window.settings.journal.language.saved = సేవ్ అయింది. మీ జర్నల్ ఇకపై రాసేది ఈ భాషలో ఉంటుంది.
 
 journal.window.settings.link.label.confidential.setup = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సెటప్ చేయండి
 

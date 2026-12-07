@@ -3198,6 +3198,13 @@ button:focus:not(:focus-visible) {
         <small id="timezoneScopeNote">{{journal.window.settings.timezone.scope.generic}}</small>
         <small id="timezoneSavedReceipt" role="status" style="display:none; margin-top: 0.35em;"></small>
       </div>
+
+      <div class="settings-field" id="journalLanguageField" hidden>
+        <label for="field-journal-language">{{journal.window.settings.field.label.journal.language}}</label>
+        <select id="field-journal-language" data-explicit-save="true" data-section="identity" data-key="language" aria-describedby="journalLanguageHelp"></select>
+        <small id="journalLanguageHelp">{{journal.window.settings.journal.language.help}}</small>
+        <small id="journalLanguageSavedReceipt" role="status" style="display:none; margin-top: 0.35em;"></small>
+      </div>
       </form>
     </section>
 
@@ -5029,6 +5036,7 @@ async function loadConfig() {
     const journalConfig = await settingsApi('/app/settings/api/config');
     configData = journalConfig;
     populateFields(configData);
+    loadJournalLanguage();
     ownerVoice.stored = configData?.transcribe?.owner_voice_only === true;
     ownerVoice.known = true;
     renderOwnerVoice();
@@ -5141,6 +5149,47 @@ function applyEnvSaveEffects(el, key, result) {
   }
 }
 
+// The journal's language: what its write-ups are written in. Offered only
+// when this build packages a language beyond English. An unset journal shows
+// English and writes nothing until the owner picks.
+async function loadJournalLanguage() {
+  try {
+    populateJournalLanguage(await settingsApi('/app/settings/api/journal-language'));
+  } catch (err) {
+    window.logError(err, { context: 'settings: journal language options failed' });
+  }
+}
+
+function populateJournalLanguage(choice) {
+  const field = document.getElementById('journalLanguageField');
+  const select = document.getElementById('field-journal-language');
+  if (!field || !select) return;
+  const options = Array.isArray(choice?.options) ? choice.options : [];
+  if (options.length < 2) {
+    field.hidden = true;
+    return;
+  }
+  select.replaceChildren(...options.map(({ tag, name }) => {
+    const option = document.createElement('option');
+    option.value = tag;
+    option.lang = tag;
+    option.textContent = name;
+    return option;
+  }));
+  select.value = choice.selected || 'en-US';
+  select.__lastKnownValue = select.value;
+  field.hidden = false;
+}
+
+function setupJournalLanguageSave() {
+  const select = document.getElementById('field-journal-language');
+  if (!select) return;
+  select.addEventListener('change', () => {
+    saveField(select, 'identity', 'language', select.value);
+    window.SolFocus.keepAfterPick(select, ctx);
+  });
+}
+
 function updateTimezoneScopeNote() {
   const input = document.getElementById('field-timezone');
   const note = document.getElementById('timezoneScopeNote');
@@ -5188,6 +5237,7 @@ function setupAutoSave() {
     el.addEventListener('blur', () => handleFieldChange(el));
   });
   setupTimezoneExplicitSave();
+  setupJournalLanguageSave();
 }
 
 function handleFieldChange(el) {
@@ -5296,6 +5346,13 @@ async function sendField(el, section, key, value, how) {
         applySavedConfigResult(result, runtimeEnv);
         el.__lastKnownValue = readAutoSaveControlValue(el);
         showFieldStatus(el, 'saved');
+        if (section === 'identity' && key === 'language') {
+          const receipt = document.getElementById('journalLanguageSavedReceipt');
+          if (receipt) {
+            receipt.textContent = window.JournalI18n.render('journal.window.settings.journal.language.saved');
+            receipt.style.display = 'block';
+          }
+        }
         if (section === 'identity' && key === 'timezone') {
           const receipt = document.getElementById('timezoneSavedReceipt');
           const tz = String(el.value || '').trim();

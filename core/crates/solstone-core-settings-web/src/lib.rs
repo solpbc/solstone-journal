@@ -95,6 +95,7 @@ pub(crate) fn routes_with_email_service(
     email_service: email::EmailService,
 ) -> Router {
     let config_get_root = journal_root.clone();
+    let journal_language_root = journal_root.clone();
     let config_put_root = journal_root.clone();
     let config_post_root = journal_root.clone();
     let convey_root = journal_root.clone();
@@ -305,6 +306,10 @@ pub(crate) fn routes_with_email_service(
                     body,
                 )
             }),
+        )
+        .route(
+            "/app/settings/api/journal-language",
+            get(move || config::journal_language(journal_language_root.clone())),
         )
         .route(
             "/app/settings/api/convey/status",

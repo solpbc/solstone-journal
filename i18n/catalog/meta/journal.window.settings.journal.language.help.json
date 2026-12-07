@@ -1,0 +1,16 @@
+{
+  "description": "Help line under the journal language setting.",
+  "context": "Journal window, settings, profile. Says what the setting changes: write-ups and summaries the journal generates from now on. Past writing isn't rewritten. Quotes and transcripts aren't translated (do not imply they come out in this language). The interface language is separate and doesn't change. \"write-ups\" and \"summaries\" follow the glossary.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "fe1a538ccd739eddd7dab9d917994b5a1621912daec2ccc86710ec4347f58584",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

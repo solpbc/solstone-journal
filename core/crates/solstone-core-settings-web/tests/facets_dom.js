@@ -600,6 +600,35 @@ async function testCase(name, fn) {
     assert.strictEqual(h.requests.filter((request) => request.method === 'PUT').length, 0);
   });
 
+  await testCase('journal language picker stays hidden with one language and saves only an explicit pick', async () => {
+    const h = createHarness();
+    const writes = [];
+    h.context.fetch = async (url, options = {}) => {
+      if (String(options.method || 'GET').toUpperCase() !== 'GET') writes.push({ url: String(url), body: JSON.parse(options.body) });
+      return response({ success: true, config: { identity: { language: 'th' } } });
+    };
+    const field = h.document.getElementById('journalLanguageField');
+    const select = h.document.getElementById('field-journal-language');
+    // The harness skips workspace start, where setupAutoSave attaches this.
+    await run(h, 'setupJournalLanguageSave()');
+    await run(h, `populateJournalLanguage({options: [{tag: 'en-US', name: 'English'}], selected: 'en-US'})`);
+    assert.strictEqual(field.hidden, true);
+    await run(h, `populateJournalLanguage({options: [{tag: 'en-US', name: 'English'}, {tag: 'th', name: 'ไทย'}], selected: 'en-US'})`);
+    assert.strictEqual(field.hidden, false);
+    assert.strictEqual(select.value, 'en-US');
+    assert.deepStrictEqual(select.children.map((option) => [option.value, option.lang]), [['en-US', 'en-US'], ['th', 'th']]);
+    assert.strictEqual(writes.length, 0);
+    select.value = 'th';
+    select.dispatchEvent(event('change', { bubbles: true }));
+    // saveField debounces 500 ms.
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await settle();
+    assert.deepStrictEqual(writes, [{ url: '/app/settings/api/config', body: { section: 'identity', data: { language: 'th' } } }]);
+    const receipt = h.document.getElementById('journalLanguageSavedReceipt');
+    assert.strictEqual(receipt.style.display, 'block');
+    assert.strictEqual(receipt.textContent, 'saved. what your journal writes next will be in this language.');
+  });
+
   await testCase('speech choice UI saves an explicit local route and renders the stored result', async () => {
     const h = createHarness();
     const writes = [];

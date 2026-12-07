@@ -147283,6 +147283,18 @@
       "selector": null
     },
     {
+      "id": "journal.window.settings.field.label.journal.language",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6a6f75726e616c2e6c616e6775616765",
+      "namespace": "journal.window.settings.field.label.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.settings.field.label.keep.audio.with.no.speech",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6669656c642e6c6162656c2e6b6565702e617564696f2e776974682e6e6f2e737065656368",
       "namespace": "journal.window.settings.field.label.keep.audio.with.no",
@@ -150376,6 +150388,30 @@
       "id": "journal.window.settings.importance.labels.normal.normal",
       "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e696d706f7274616e63652e6c6162656c732e6e6f726d616c2e6e6f726d616c",
       "namespace": "journal.window.settings.importance.labels.normal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.journal.language.help",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e68656c70",
+      "namespace": "journal.window.settings.journal.language",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.settings.journal.language.saved",
+      "resource": "m6a6f75726e616c2e77696e646f772e73657474696e67732e6a6f75726e616c2e6c616e67756167652e7361766564",
+      "namespace": "journal.window.settings.journal.language",
       "owner": "journal",
       "tombstone": false,
       "replacement": null,

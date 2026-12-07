@@ -1712,6 +1712,8 @@ journal.window.settings.field.label.icon.emoji = Symbol (Emoji)
 
 journal.window.settings.field.label.instructions = Anweisungen
 
+journal.window.settings.field.label.journal.language = Sprache deines Journals
+
 journal.window.settings.field.label.keep.audio.with.no.speech = Audio ohne Gesprochenes behalten
 
 journal.window.settings.field.label.keep.originals = Originale behalten
@@ -2126,6 +2128,10 @@ journal.window.settings.importance.labels.ignore.ignored = ignoriert
 journal.window.settings.importance.labels.low.low.priority = niedrige Priorität
 
 journal.window.settings.importance.labels.normal.normal = normal
+
+journal.window.settings.journal.language.help = dein Journal verwendet diese Sprache für seine Texte und Zusammenfassungen. bereits Geschriebenes bleibt, wie es ist, und Zitate und Transkripte werden nicht übersetzt. die Sprache dieser Seiten ändert sich nicht.
+
+journal.window.settings.journal.language.saved = gespeichert. was dein Journal als Nächstes schreibt, ist in dieser Sprache.
 
 journal.window.settings.link.label.confidential.setup = vertrauliche Verarbeitung einrichten
 

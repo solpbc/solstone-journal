@@ -1006,6 +1006,8 @@ journal.window.settings.field.label.icon.emoji = အိုင်ကွန် (�
 
 journal.window.settings.field.label.instructions = ညွှန်ကြားချက်များ
 
+journal.window.settings.field.label.journal.language = သင့်ဂျာနယ်၏ ဘာသာစကား
+
 journal.window.settings.field.label.keep.audio.with.no.speech = စကားသံမပါသည့် အသံကို သိမ်းထား
 
 journal.window.settings.field.label.keep.originals = မူရင်းများ သိမ်းထား
@@ -1403,6 +1405,10 @@ journal.window.settings.importance.labels.ignore.ignored = လျစ်လျူ
 journal.window.settings.importance.labels.low.low.priority = ဦးစားပေးအဆင့် နိမ့်
 
 journal.window.settings.importance.labels.normal.normal = ပုံမှန်
+
+journal.window.settings.journal.language.help = သင့်ဂျာနယ်သည် ရေးထားသည့် ဖော်ပြချက်များနှင့် အနှစ်ချုပ်များအတွက် ဤဘာသာစကားကို အသုံးပြုသည်။ ရေးပြီးသားများ မပြောင်းလဲဘဲ ကိုးကားချက်များနှင့် အသံမှ ကူးထားသည့်စာကို ဘာသာမပြန်ပါ။ ဤမျက်နှာပြင်များ၏ ဘာသာစကား မပြောင်းပါ။
+
+journal.window.settings.journal.language.saved = သိမ်းပြီး။ သင့်ဂျာနယ် နောက်ထပ်ရေးသမျှကို ဤဘာသာစကားဖြင့် ရေးမည်။
 
 journal.window.settings.link.label.confidential.setup = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု စီစဉ်သတ်မှတ်ရန်
 

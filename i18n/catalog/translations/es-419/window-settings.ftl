@@ -114,6 +114,8 @@ journal.window.settings.facet.receipt.recover.failed = no se pudo recuperar esa 
 
 journal.window.settings.facet.receipt.recovered = faceta recuperada
 
+journal.window.settings.field.label.journal.language = idioma de tu diario
+
 journal.window.settings.field.label.or.paste.any.emoji = o pegar cualquier emoji
 
 journal.window.settings.field.label.search.emoji = buscar emoji
@@ -173,6 +175,10 @@ journal.window.settings.granola.progress.meeting.count = { $quantity ->
         [many] { $meetings } reuniones hasta ahora.
        *[other] { $meetings } reuniones hasta ahora.
     }
+
+journal.window.settings.journal.language.help = tu diario usa este idioma para sus textos y resúmenes. lo que ya está escrito queda como está, y las citas y las transcripciones no se traducen. el idioma de estas pantallas no cambia.
+
+journal.window.settings.journal.language.saved = guardado. lo próximo que escriba tu diario estará en este idioma.
 
 journal.window.settings.local.access.bookmark.address = un marcador a{ $slot1 }{ $journal_address }{ $slot2 }abre una página que te pide abrir tu diario desde la app del diario o con el comando solstone journal open. este navegador conserva el acceso hasta que tu diario se reinicie. cualquier otro navegador necesita un nuevo enlace de un solo uso.
 

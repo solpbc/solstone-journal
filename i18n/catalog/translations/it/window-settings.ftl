@@ -1386,6 +1386,8 @@ journal.window.settings.field.label.icon.emoji = icona (emoji)
 
 journal.window.settings.field.label.instructions = istruzioni
 
+journal.window.settings.field.label.journal.language = lingua del tuo diario
+
 journal.window.settings.field.label.keep.audio.with.no.speech = conserva l'audio senza parlato
 
 journal.window.settings.field.label.keep.originals = conserva gli originali
@@ -1627,6 +1629,10 @@ journal.window.settings.importance.labels.ignore.ignored = ignorato
 journal.window.settings.importance.labels.low.low.priority = priorità bassa
 
 journal.window.settings.importance.labels.normal.normal = normale
+
+journal.window.settings.journal.language.help = il tuo diario usa questa lingua per i suoi resoconti e riepiloghi. ciò che è già scritto resta com'è, e citazioni e trascrizioni non vengono tradotte. la lingua di queste schermate non cambia.
+
+journal.window.settings.journal.language.saved = salvato. ciò che il tuo diario scriverà da ora in poi sarà in questa lingua.
 
 journal.window.settings.link.label.confidential.setup = configura l'elaborazione confidenziale
 

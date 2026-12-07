@@ -1,0 +1,16 @@
+{
+  "description": "Label of the setting that chooses the language the journal writes in.",
+  "context": "Journal window, settings, profile, next to home time zone. A select whose options are language names in their own scripts. \"your journal\" is the owner's journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "553dbb65711d798b0d4bb0b8bcdb98ce9b2dc7db661bcef0f429f34cac24a663",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

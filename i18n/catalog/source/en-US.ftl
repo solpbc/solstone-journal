@@ -5829,6 +5829,10 @@ journal.window.settings.timezone.scope.generic = saving updates calendar event d
 
 journal.window.settings.timezone.scope.named = saving updates calendar event dates already in your journal and search times to match { $tz }, and shifts when daily maintenance runs. nothing is removed.
 
+journal.window.settings.journal.language.help = your journal uses this language for its write-ups and summaries. what's already written stays as it is, and quotes and transcripts aren't translated. the language of these screens doesn't change.
+
+journal.window.settings.journal.language.saved = saved. what your journal writes next will be in this language.
+
 journal.window.settings.trash.backup.failed.count = { $quantity ->
         [one] couldn't remove 1 erased thing from your backups this time.
        *[other] couldn't remove { $erased } erased things from your backups this time.
@@ -17431,6 +17435,8 @@ journal.window.settings.field.label.frames.read.in.detail = frames read in detai
 journal.window.settings.field.label.full.name = full name
 
 journal.window.settings.field.label.home.timezone = home time zone
+
+journal.window.settings.field.label.journal.language = your journal's language
 
 journal.window.settings.field.label.hourly.sync = hourly sync
 

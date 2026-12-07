@@ -38,6 +38,60 @@ pub async fn get(locale: &str, journal_root: PathBuf) -> Response {
     }
 }
 
+/// `GET /app/settings/api/journal-language`: what the language picker offers.
+pub async fn journal_language(journal_root: PathBuf) -> Response {
+    let config = solstone_core_journal_config::read_journal_config(&journal_root)
+        .ok()
+        .and_then(|read| read.config)
+        .unwrap_or_default();
+    json_response(journal_language_choice(
+        &config,
+        solstone_core_journal_config::packaged_locales(),
+    ))
+}
+
+/// Languages the "your journal's language" picker offers, each in its own name
+/// and script. They aren't translated: an owner finds their language by the
+/// name they read it in.
+const JOURNAL_LANGUAGE_NAMES: [(&str, &str); 10] = [
+    ("en-US", "English"),
+    ("de", "Deutsch"),
+    ("es-419", "español (Latinoamérica)"),
+    ("fr", "français"),
+    ("it", "italiano"),
+    ("hi", "हिन्दी"),
+    ("te", "తెలుగు"),
+    ("th", "ไทย"),
+    ("my", "မြန်မာ"),
+    ("zh-Hans", "中文（简体）"),
+];
+
+/// The picker's options and current choice. A language is offered only when
+/// the journal would write in it: packaged in this build and not held to
+/// English output. With nothing beyond English to offer, there are no options
+/// and the picker stays hidden. An unset journal reads as English.
+fn journal_language_choice(config: &Map<String, Value>, packaged: &[&'static str]) -> Value {
+    let writes_in = |tag: &str| {
+        let probe = json!({ "identity": { "language": tag } });
+        probe.as_object().and_then(|probe| {
+            solstone_core_journal_config::output_language_from_config_for(probe, packaged)
+        })
+    };
+    let others: Vec<Value> = JOURNAL_LANGUAGE_NAMES
+        .iter()
+        .filter(|(tag, _)| *tag != "en-US" && writes_in(tag) == Some(*tag))
+        .map(|(tag, name)| json!({ "tag": tag, "name": name }))
+        .collect();
+    if others.is_empty() {
+        return json!({ "options": [], "selected": "en-US" });
+    }
+    let mut options = vec![json!({ "tag": "en-US", "name": "English" })];
+    options.extend(others);
+    let selected = solstone_core_journal_config::output_language_from_config_for(config, packaged)
+        .unwrap_or("en-US");
+    json!({ "options": options, "selected": selected })
+}
+
 fn processing_validation_detail(
     locale: &str,
     error: solstone_core_journal_config::processing::ProcessingValidationError,
@@ -1586,6 +1640,40 @@ mod tests {
             serde_json::from_str(&std::fs::read_to_string(&config_path).unwrap()).unwrap();
         let projected = super::project_public_config(saved).expect("public projection succeeds");
         assert_eq!(projected["identity"]["language"], json!("th"));
+    }
+
+    #[test]
+    fn the_language_picker_offers_only_languages_the_journal_writes_in() {
+        let all_ten = &[
+            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+        ];
+        let empty = serde_json::Map::new();
+        let english_only = super::journal_language_choice(&empty, &["en-US"]);
+        assert_eq!(english_only["options"], json!([]));
+        assert_eq!(english_only["selected"], json!("en-US"));
+
+        let choice = super::journal_language_choice(&empty, all_ten);
+        let tags: Vec<&str> = choice["options"]
+            .as_array()
+            .expect("options")
+            .iter()
+            .map(|option| option["tag"].as_str().expect("tag"))
+            .collect();
+        assert_eq!(
+            tags,
+            [
+                "en-US", "de", "es-419", "fr", "it", "hi", "te", "th", "zh-Hans"
+            ]
+        );
+        assert_eq!(choice["selected"], json!("en-US"));
+
+        let thai = json!({ "identity": { "language": "th" } });
+        let thai = super::journal_language_choice(thai.as_object().expect("object"), all_ten);
+        assert_eq!(thai["selected"], json!("th"));
+        // Burmese write-ups stay English, so a Burmese journal reads as English.
+        let burmese = json!({ "identity": { "language": "my" } });
+        let burmese = super::journal_language_choice(burmese.as_object().expect("object"), all_ten);
+        assert_eq!(burmese["selected"], json!("en-US"));
     }
 
     #[tokio::test]
