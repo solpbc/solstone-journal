@@ -4967,7 +4967,7 @@ journal.window.import.daylio.row.time = no se pudo leer la hora en la entrada { 
 
 journal.window.import.daylio.row.gap = el cambio de horario saltó la hora de la entrada { $record } en la zona horaria seleccionada.
 
-journal.window.import.daylio.fold.ask = { $when } ocurrió dos veces. ¿cuál quisiste decir?
+journal.window.import.daylio.fold.ask = { $when } pasó dos veces. ¿cuál de las dos?
 
 journal.window.import.daylio.page = página
 

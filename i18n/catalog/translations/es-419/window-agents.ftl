@@ -3708,4 +3708,4 @@ journal.window.thinking.spare.step3.heading = 3. vincular tu computadora de uso 
 
 journal.window.thinking.spare.step3.body = cuando la otra computadora esté funcionando, abre red en esa computadora para vincular la que usas a diario. así podrás leer, buscar y compartir con tu diario por tu red.
 
-journal.window.thinking.pressure.local.body.gpu = la GPU no tuvo suficiente memoria disponible para iniciar el modelo local. puedes mover el procesamiento a otro horario, cambiar a una opción fuera de esta computadora o ejecutar tu diario en otra computadora.
+journal.window.thinking.pressure.local.body.gpu = la GPU no tuvo suficiente memoria disponible para iniciar el modelo local. puedes mover el procesamiento fuera de horario, cambiar a una opción fuera de esta computadora o ejecutar tu diario en una computadora de repuesto.

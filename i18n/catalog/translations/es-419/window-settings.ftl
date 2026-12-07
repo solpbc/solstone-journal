@@ -5238,11 +5238,11 @@ journal.window.sources.email.files.found.note = puedes agregar desde su mensaje 
 
 journal.window.sources.email.files.originals.label = conservar también los archivos originales
 
-journal.window.sources.email.files.originals.desc = tu diario siempre guarda lo que leyó de cada archivo. esta opción también conserva el archivo mismo.
+journal.window.sources.email.files.originals.desc = tu diario siempre guarda lo que leyó de cada archivo. esta opción también conserva el archivo mismo, en lugar de quitar cada copia guardada cuando tu diario termina con él.
 
 journal.window.sources.email.files.originals.later = de los archivos que ya están en tu diario solo se conserva lo que se leyó.
 
-journal.window.sources.email.files.narrow.note = los archivos que ya están en tu diario se quedan. los que todavía no se leyeron siguen tu nueva selección.
+journal.window.sources.email.files.narrow.note = los archivos que ya están en tu diario se quedan. los que todavía no se agregaron siguen tu nueva elección.
 
 journal.window.sources.email.files.estimate.heading = qué se agregará con los archivos
 
@@ -5254,7 +5254,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
 
 journal.window.sources.email.files.estimate.zero = no hay archivos nuevos para leer
 
-journal.window.sources.email.files.estimate.gloss = cada imagen puede requerir un pensamiento. tu diario lee por sí mismo las capturas de pantalla y las páginas escaneadas de archivos PDF, sin usar pensamientos. cuando se agreguen, esta página mostrará cuántos se usaron.
+journal.window.sources.email.files.estimate.gloss = los archivos se guardan durante la sincronización y se leen en segundo plano. las fotos y otras imágenes pueden usar un pensamiento cada una, aparte de los mensajes de arriba. tu diario hace buscable el texto de las capturas de pantalla y de las páginas escaneadas de archivos PDF, sin pensamientos.
 
 journal.window.sources.email.files.confirm = agregar los archivos
 
@@ -5268,7 +5268,7 @@ journal.window.sources.email.steady.fact.files.history = archivos del correo ant
 
 journal.window.sources.email.steady.fact.files.history.value = { $done } de { $total } mensajes revisados
 
-journal.window.sources.email.steady.fact.files.history.sub = del más reciente al más antiguo, después de la actividad de hoy
+journal.window.sources.email.steady.fact.files.history.sub = primero los más recientes
 
 journal.window.sources.email.file.state.ambiguous = en el mensaje mismo, se conserva solo el nombre
 
@@ -5281,6 +5281,12 @@ journal.window.sources.email.file.state.unsupported = un tipo de archivo que tu 
 journal.window.sources.email.file.state.unavailable = ya no está en tu buzón
 
 journal.window.sources.email.file.state.pending = en espera de lectura
+
+journal.window.sources.email.file.state.pending.pdf = guardado, en espera hasta que tu diario pueda leer archivos PDF
+
+journal.window.sources.email.file.state.pending.reader = guardado, en espera hasta que tu diario pueda leer este tipo de archivo
+
+journal.window.sources.email.file.state.pending.thinking = guardado, en espera hasta que se active el razonamiento
 
 journal.window.sources.email.file.state.failed = tu diario no pudo leer este archivo
 
@@ -6553,7 +6559,7 @@ journal.window.sources.waiting.count = {
 
 journal.window.sources.waiting.load.failed = no se pudieron revisar las importaciones pendientes en este momento.
 
-journal.window.sources.waiting.retry = volver a intentarlo
+journal.window.sources.waiting.retry = reintentar
 
 journal.window.sources.waiting.repair.title = { $source } necesita atención
 
@@ -6686,7 +6692,7 @@ journal.window.sources.catalog.sync.status.setting.up = configurando
 
 journal.window.sources.catalog.sync.status.paused = en pausa
 
-journal.window.sources.catalog.sync.status.attention = necesita reconectarse
+journal.window.sources.catalog.sync.status.attention = necesita reconectar
 
 journal.window.sources.catalog.sync.status.attention.check = necesita atención
 
@@ -6740,7 +6746,7 @@ journal.window.sources.discovery.heading = agregar a tu diario
 
 journal.window.sources.discovery.lede = conecta una sincronización del diario, suelta un archivo o explora importadores de una sola vez.
 
-journal.window.sources.discovery.search.placeholder = buscar sincronizaciones, importadores o dispositivos…
+journal.window.sources.discovery.search.placeholder = sincronizaciones, importadores o fuentes del dispositivo…
 
 journal.window.sources.discovery.search.aria = buscar fuentes para agregar
 

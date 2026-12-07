@@ -4766,7 +4766,7 @@ journal.window.dashboard.lock.prompt = ingresa el PIN de tu diario
 
 journal.window.dashboard.lock.recover = en el dispositivo donde vive tu diario, elige "borrar PIN del panel" en la app del diario. si tu diario vive en una computadora, puedes ejecutar este comando ahí.
 
-journal.window.dashboard.lock.retry = volver a intentarlo
+journal.window.dashboard.lock.retry = reintentar
 
 journal.window.dashboard.lock.retry.detail = revisa la conexión con tu diario y vuelve a intentarlo.
 
@@ -4807,7 +4807,7 @@ journal.window.items.source.import = importación
 
 journal.window.items.source.email = correo
 
-journal.window.items.response.error.owner.required = esta vista solo está disponible para quien es titular del diario.
+journal.window.items.response.error.owner.required = esta vista solo está disponible para el titular del diario.
 
 journal.window.items.response.error.invalid.scope = no se reconoció ese filtro de fuente.
 
@@ -4930,4 +4930,4 @@ journal.window.items.error.list = no se pudieron cargar los elementos.
 
 journal.window.items.error.item = no se pudo cargar ese elemento.
 
-journal.window.items.retry = volver a intentarlo
+journal.window.items.retry = reintentar
