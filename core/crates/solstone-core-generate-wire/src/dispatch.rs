@@ -1736,8 +1736,6 @@ mod tests {
 
     #[test]
     fn output_language_reaches_all_seven_lanes_and_single_injects_over_broker() {
-        use std::sync::Mutex;
-
         const ALL_TEN: &[&str] = &[
             "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
         ];
@@ -1770,8 +1768,7 @@ mod tests {
             }
         }
 
-        static SERIAL: Mutex<()> = Mutex::new(());
-        let _serial = SERIAL
+        let _serial = crate::broker::TEST_SERIAL
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let _guard = CaptureGuard::start();

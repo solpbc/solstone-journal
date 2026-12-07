@@ -35,6 +35,10 @@ static SERVING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::n
 #[cfg(all(test, any(unix, windows)))]
 static SERVED: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
+/// Brokers and serving-flag overrides in one test process share `SERVING`/`SERVED`; take turns.
+#[cfg(test)]
+pub(crate) static TEST_SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 #[cfg(all(test, any(unix, windows)))]
 pub(crate) fn set_serving_for_test(value: bool) {
     SERVING.store(value, std::sync::atomic::Ordering::Release);
@@ -554,9 +558,6 @@ fn read_frame(stream: &mut impl std::io::Read) -> std::io::Result<Vec<u8>> {
 mod tests {
     use super::*;
 
-    /// Brokers in one test process share its serving flag; take turns.
-    static SERIAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
-
     #[test]
     fn frames_round_trip_and_refuse_oversize_lengths() {
         let mut wire = Vec::new();
@@ -569,7 +570,7 @@ mod tests {
 
     #[test]
     fn a_handed_over_call_is_answered_by_the_supervisor_as_it_would_answer_directly() {
-        let _serial = SERIAL
+        let _serial = TEST_SERIAL
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let journal = tempfile::tempdir().unwrap();
@@ -671,7 +672,7 @@ mod tests {
 
     #[test]
     fn a_full_broker_reads_the_call_then_answers_busy() {
-        let _serial = SERIAL
+        let _serial = TEST_SERIAL
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         let journal = tempfile::tempdir().unwrap();
@@ -721,7 +722,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn the_socket_admits_the_owner_alone_and_leaves_with_the_server() {
-        let _serial = SERIAL
+        let _serial = TEST_SERIAL
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner);
         use std::os::unix::fs::PermissionsExt;
