@@ -750,7 +750,7 @@ mod tests {
     }
 }
 
-#[cfg(all(test, feature = "full-tests"))]
+#[cfg(all(test, unix, feature = "full-tests"))]
 mod full_tests {
     use super::*;
 
