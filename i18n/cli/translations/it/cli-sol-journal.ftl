@@ -1598,7 +1598,7 @@ journal.cli.journal.process.body = avvio del processo nativo del diario non rius
 
 journal.cli.journal.process.launch = avvio del processo nativo del diario non riuscito: { $error }
 
-journal.cli.journal.recovery.error.creds.field = al file delle credenziali di archiviazione manca o non è valido il campo '{ $field }'.
+journal.cli.journal.recovery.error.creds.field = il campo '{ $field }' nel file delle credenziali di archiviazione manca o non è valido.
 
 journal.cli.journal.recovery.error.creds.json = non è stato possibile leggere il file delle credenziali di archiviazione come oggetto { $json }.
 
@@ -3829,7 +3829,7 @@ journal.cli.sol.update.argument.lane.value = canale di rilascio '{ $lane }' non 
 
 journal.cli.sol.update.argument.mode.conflict = scegli solo uno tra { $check_flag }, { $hold_flag }, { $unhold_flag } o { $rollback_flag }
 
-journal.cli.sol.update.argument.unknown = unrecognized flag: { $flag }
+journal.cli.sol.update.argument.unknown = flag non riconosciuto: { $flag }
 
 journal.cli.sol.update.argument.utf8 = gli argomenti devono essere { $encoding } validi
 

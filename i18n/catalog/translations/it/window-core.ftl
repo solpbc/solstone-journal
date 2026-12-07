@@ -4670,7 +4670,7 @@ journal.window.view.export.description = prepara uno ZIP portatile del tuo diari
 
 journal.window.view.export.source = tutto quello che si trova ora in questo diario
 
-journal.window.dashboard.lock.delete = elimina
+journal.window.dashboard.lock.delete = cancella
 
 journal.window.dashboard.lock.demo = per pubblicare questo pannello, prepara una copia separata del diario senza PIN.
 
@@ -4853,3 +4853,65 @@ journal.window.view.items.description = documenti, note, trascrizioni, foto e sc
 journal.window.view.items.label = elementi
 
 journal.window.view.items.source = dalle tue cartelle, importazioni e dispositivi
+
+journal.window.tiles.err.assetcorrupt = un file salvato per questo riquadro non corrispondeva alla sua somma di controllo.
+
+journal.window.tiles.err.assettoolarge = un file in questo riquadro è troppo grande da aggiungere.
+
+journal.window.tiles.err.blobsizemismatch = un file in questo riquadro aveva una dimensione diversa da quella indicata, quindi non è stato aggiunto.
+
+journal.window.tiles.err.cidmismatch = questo riquadro non corrispondeva alla sua somma di controllo, quindi non è stato aggiunto.
+
+journal.window.tiles.err.didresolutionfailed = il tuo diario non ha potuto cercare l'editore di quell'indirizzo di riquadro.
+
+journal.window.tiles.err.duplicatetile = questo riquadro è già nel tuo diario.
+
+journal.window.tiles.err.invalidaturi = quello non è un indirizzo pubblico valido per un riquadro.
+
+journal.window.tiles.err.invalidcar = questo non è un file .tile valido.
+
+journal.window.tiles.err.invaliddrisl = non è stato possibile leggere i metadati di questo riquadro.
+
+journal.window.tiles.err.invalidpath = questo riquadro elenca un percorso file non valido, quindi non è stato aggiunto.
+
+journal.window.tiles.err.invalidrootmime = la pagina iniziale di questo riquadro non è HTML, quindi non è stato aggiunto.
+
+journal.window.tiles.err.invalidstate = quell'azione non è disponibile per questo riquadro in questo momento.
+
+journal.window.tiles.err.libraryquotaexceeded = hai raggiunto il limite di riquadri nel tuo diario. rimuovi un riquadro prima di aggiungerne un altro.
+
+journal.window.tiles.err.makermismatch = un agente può suggerire aggiornamenti solo per un riquadro che ha suggerito.
+
+journal.window.tiles.err.manifestcidmismatch = l'intestazione di questo riquadro non corrispondeva alla sua somma di controllo, quindi non è stato aggiunto.
+
+journal.window.tiles.err.missingresource = a questo riquadro manca un file elencato, quindi non è stato aggiunto.
+
+journal.window.tiles.err.missingroot = a questo riquadro manca la pagina iniziale, quindi non è stato aggiunto.
+
+journal.window.tiles.err.packagetoolarge = questo riquadro è troppo grande da aggiungere.
+
+journal.window.tiles.err.payloadtoolarge = quel messaggio è troppo grande per una vista riquadro.
+
+journal.window.tiles.err.pdsfetchfailed = il tuo diario non ha potuto scaricare quel riquadro in questo momento. riprova più tardi.
+
+journal.window.tiles.err.registrycorrupt = il tuo diario non ha potuto leggere l'elenco dei riquadri. il file è rimasto invariato.
+
+journal.window.tiles.err.reservedpath = questo riquadro usa un percorso file riservato, quindi non è stato aggiunto.
+
+journal.window.tiles.err.sessionlimit = ci sono troppi riquadri aperti in questo momento. chiudine uno e riprova.
+
+journal.window.tiles.err.sessionnotfound = questa vista del riquadro è terminata. riapri il riquadro per continuare.
+
+journal.window.tiles.err.ssrfblocked = il tuo diario ha rifiutato quell'indirizzo perché non punta a un indirizzo HTTPS pubblico standard.
+
+journal.window.tiles.err.storeunavailable = il tuo diario non ha potuto leggere o salvare dati per questo riquadro.
+
+journal.window.tiles.err.tilenotfound = quel riquadro non è stato trovato nel tuo diario.
+
+journal.window.tiles.err.toomanyresources = questo riquadro ha troppi file da aggiungere.
+
+journal.window.tiles.err.unreferencedblock = questo riquadro contiene altri dati non elencati, quindi non è stato aggiunto.
+
+journal.window.tiles.err.unsupportedheader = questo riquadro include un'intestazione file non supportata, quindi non è stato aggiunto.
+
+journal.window.tiles.err.wasmhint = questo riquadro sembra usare WebAssembly, che non è supportato nella vista del riquadro.

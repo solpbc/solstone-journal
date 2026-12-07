@@ -208,7 +208,7 @@ journal.windows.location.start.new.journal = avvia un nuovo diario
 
 journal.windows.location.start.new.journal.confirm = il tuo diario in { $path } si ferma e resta lì, invariato. poi inizia la configurazione iniziale, dove puoi ripristinare da un backup.
 
-journal.windows.location.start.new.journal.confirm.title = avvia un nuovo diario?
+journal.windows.location.start.new.journal.confirm.title = avviare un nuovo diario?
 
 journal.windows.location.start.new.journal.help = il tuo diario si ferma e resta invariato nella sua cartella. durante la configurazione iniziale puoi ripristinare da un backup. puoi tornare a questo diario da qui.
 
@@ -216,7 +216,7 @@ journal.windows.location.switch.button = passa
 
 journal.windows.location.switch.confirm = il tuo diario in { $path } si ferma e resta lì, invariato. puoi tornare a questo diario da qui.
 
-journal.windows.location.switch.confirm.title = passa al diario in { $path }?
+journal.windows.location.switch.confirm.title = passare al diario in { $path }?
 
 journal.windows.location.switch.to.journal = passa a questo diario
 

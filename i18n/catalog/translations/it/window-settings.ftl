@@ -5238,11 +5238,11 @@ journal.window.sources.email.files.found.note = puoi importare dal messaggio i f
 
 journal.window.sources.email.files.originals.label = conserva anche i file originali
 
-journal.window.sources.email.files.originals.desc = il diario conserva sempre ciò che ha letto da ogni file. questa opzione conserva anche il file stesso.
+journal.window.sources.email.files.originals.desc = il tuo diario conserva sempre ciò che ha letto da ogni file. questa opzione conserva anche il file stesso, invece di rimuovere ogni copia salvata quando il tuo diario ha finito.
 
 journal.window.sources.email.files.originals.later = per i file già nel diario resta solo ciò che è stato letto.
 
-journal.window.sources.email.files.narrow.note = i file già nel diario restano. quelli non ancora letti seguono la nuova scelta.
+journal.window.sources.email.files.narrow.note = i file già nel diario restano. quelli non ancora importati seguono la nuova scelta.
 
 journal.window.sources.email.files.estimate.heading = cosa aggiungeranno i file
 
@@ -5254,7 +5254,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
 
 journal.window.sources.email.files.estimate.zero = nessun nuovo file da leggere
 
-journal.window.sources.email.files.estimate.gloss = ogni immagine può richiedere un ragionamento. il diario legge da sé gli screenshot e le pagine PDF scansionate, senza ragionamenti. dopo l'importazione, questa pagina mostra quanto è servito.
+journal.window.sources.email.files.estimate.gloss = i file vengono salvati durante la sincronizzazione e letti in secondo piano. le foto e le altre immagini possono richiedere un ragionamento ciascuna, oltre a quelli dei messaggi sopra. il testo negli screenshot e nelle pagine PDF scansionate viene reso ricercabile dal tuo diario senza ragionamenti.
 
 journal.window.sources.email.files.confirm = importa i file
 
@@ -5268,7 +5268,7 @@ journal.window.sources.email.steady.fact.files.history = file delle email meno r
 
 journal.window.sources.email.steady.fact.files.history.value = { $done } messaggi controllati su { $total }
 
-journal.window.sources.email.steady.fact.files.history.sub = dai più recenti, dopo le attività di oggi
+journal.window.sources.email.steady.fact.files.history.sub = dai più recenti
 
 journal.window.sources.email.file.state.ambiguous = nel corpo del messaggio, conservato solo il nome
 
@@ -6609,6 +6609,28 @@ journal.window.sources.catalog.sync.status.setting.up = configurazione in corso
 
 journal.window.sources.devices.heading = dispositivi
 
+journal.window.sources.devices.kind.label = { $kind ->
+        [mac] mac
+        [iphone] iphone
+        [ipad] ipad
+        [phone] telefono
+        [tablet] tablet
+        [computer] computer
+        [watch] orologio
+       *[other] dispositivo
+    }
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+        [mac] cambia ciò che è condiviso nell'app di solstone sul tuo mac.
+        [iphone] cambia ciò che è condiviso nell'app di solstone sul tuo iphone.
+        [ipad] cambia ciò che è condiviso nell'app di solstone sul tuo ipad.
+        [phone] cambia ciò che è condiviso nell'app di solstone sul tuo telefono.
+        [tablet] cambia ciò che è condiviso nell'app di solstone sul tuo tablet.
+        [computer] cambia ciò che è condiviso nell'app di solstone sul tuo computer.
+        [watch] cambia ciò che è condiviso nell'app di solstone sul tuo orologio.
+       *[other] cambia ciò che è condiviso nell'app di solstone su quel dispositivo.
+    }
+
 journal.window.sources.devices.lede = ogni dispositivo mostra solo le fonti che ha condiviso.
 
 journal.window.sources.devices.scope.generic = cambia ciò che è condiviso nell'app di solstone su quel dispositivo.
@@ -6699,11 +6721,11 @@ journal.window.sources.oura.disconnect = disconnettere Oura? il tuo diario dimen
 
 journal.window.sources.oura.expired = questo accesso è terminato. accedi di nuovo per ricominciare.
 
-journal.window.sources.oura.failed = al tuo diario non è stato possibile connettersi a Oura. controlla i dettagli dell'app e riprova.
+journal.window.sources.oura.failed = il tuo diario non ha potuto connettersi a Oura. controlla i dettagli dell'app e riprova.
 
 journal.window.sources.oura.invalid = quell'indirizzo non corrisponde a questo accesso. copia l'intero indirizzo dal browser e riprova.
 
-journal.window.sources.oura.load = al tuo diario non è stato possibile leggere la tua connessione Oura.
+journal.window.sources.oura.load = il tuo diario non ha potuto leggere la tua connessione Oura.
 
 journal.window.sources.oura.manual = usa invece l'indirizzo del browser
 
@@ -6713,7 +6735,7 @@ journal.window.sources.oura.open = apri Oura nel browser
 
 journal.window.sources.oura.paste = dopo aver consentito l'accesso, copia l'intero indirizzo dal browser e incollalo qui. la pagina potrebbe dire che non si apre.
 
-journal.window.sources.oura.port = all'app non è stato possibile aprire la porta 8765 per l'accesso Oura. riprova.
+journal.window.sources.oura.port = l'app non ha potuto aprire la porta 8765 per l'accesso Oura. riprova.
 
 journal.window.sources.oura.portal = apri il portale sviluppatori Oura
 

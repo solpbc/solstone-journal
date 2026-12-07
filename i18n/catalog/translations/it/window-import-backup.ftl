@@ -4729,7 +4729,7 @@ journal.window.import.drop.override.error = non è stato possibile cambiare impo
 
 journal.window.import.drop.override.label = importatore sbagliato?
 
-journal.window.import.drop.override.saving = aggiornamento dell'importatore in corso…
+journal.window.import.drop.override.saving = cambio dell'importatore in corso…
 
 journal.window.import.drop.paste = incolla testo
 

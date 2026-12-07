@@ -1565,53 +1565,53 @@ journal.cli.reprocess.owed.only = { $owed_flag } riporta soltanto; non è stato 
 journal.cli.reprocess.owed.summary = { $owed_quantity ->
     [one] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuto su { $days } giorno passato; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuto su { $days } giorno passato; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuto su { $days } giorno passato; { $unreadable } giorni illeggibili
         }
         [many] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuto su { $days } di giorni passati; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuto su { $days } di giorni passati; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuto su { $days } di giorni passati; { $unreadable } giorni illeggibili
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuto su { $days } giorni passati; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuto su { $days } giorni passati; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuto su { $days } giorni passati; { $unreadable } giorni illeggibili
         }
     }
     [many] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } di output dovuti su { $days } giorno passato; { $unreadable } giorno illeggibile
+            [many] { $owed } di output dovuti su { $days } giorno passato; { $unreadable } di giorni illeggibili
+           *[other] { $owed } di output dovuti su { $days } giorno passato; { $unreadable } giorni illeggibili
         }
         [many] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } di output dovuti su { $days } di giorni passati; { $unreadable } giorno illeggibile
+            [many] { $owed } di output dovuti su { $days } di giorni passati; { $unreadable } di giorni illeggibili
+           *[other] { $owed } di output dovuti su { $days } di giorni passati; { $unreadable } giorni illeggibili
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } di output dovuti su { $days } giorni passati; { $unreadable } giorno illeggibile
+            [many] { $owed } di output dovuti su { $days } giorni passati; { $unreadable } di giorni illeggibili
+           *[other] { $owed } di output dovuti su { $days } giorni passati; { $unreadable } giorni illeggibili
         }
     }
    *[other] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuti su { $days } giorno passato; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuti su { $days } giorno passato; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuti su { $days } giorno passato; { $unreadable } giorni illeggibili
         }
         [many] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuti su { $days } di giorni passati; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuti su { $days } di giorni passati; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuti su { $days } di giorni passati; { $unreadable } giorni illeggibili
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuti su { $days } giorni passati; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuti su { $days } giorni passati; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuti su { $days } giorni passati; { $unreadable } giorni illeggibili
         }
     }
 }
@@ -1619,53 +1619,53 @@ journal.cli.reprocess.owed.summary = { $owed_quantity ->
 journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
     [one] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuto su { $days } giorno passato: { $summary }; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuto su { $days } giorno passato: { $summary }; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuto su { $days } giorno passato: { $summary }; { $unreadable } giorni illeggibili
         }
         [many] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuto su { $days } di giorni passati: { $summary }; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuto su { $days } di giorni passati: { $summary }; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuto su { $days } di giorni passati: { $summary }; { $unreadable } giorni illeggibili
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuto su { $days } giorni passati: { $summary }; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuto su { $days } giorni passati: { $summary }; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuto su { $days } giorni passati: { $summary }; { $unreadable } giorni illeggibili
         }
     }
     [many] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } di output dovuti su { $days } giorno passato: { $summary }; { $unreadable } giorno illeggibile
+            [many] { $owed } di output dovuti su { $days } giorno passato: { $summary }; { $unreadable } di giorni illeggibili
+           *[other] { $owed } di output dovuti su { $days } giorno passato: { $summary }; { $unreadable } giorni illeggibili
         }
         [many] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } di output dovuti su { $days } di giorni passati: { $summary }; { $unreadable } giorno illeggibile
+            [many] { $owed } di output dovuti su { $days } di giorni passati: { $summary }; { $unreadable } di giorni illeggibili
+           *[other] { $owed } di output dovuti su { $days } di giorni passati: { $summary }; { $unreadable } giorni illeggibili
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } di output dovuti su { $days } giorni passati: { $summary }; { $unreadable } giorno illeggibile
+            [many] { $owed } di output dovuti su { $days } giorni passati: { $summary }; { $unreadable } di giorni illeggibili
+           *[other] { $owed } di output dovuti su { $days } giorni passati: { $summary }; { $unreadable } giorni illeggibili
         }
     }
    *[other] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuti su { $days } giorno passato: { $summary }; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuti su { $days } giorno passato: { $summary }; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuti su { $days } giorno passato: { $summary }; { $unreadable } giorni illeggibili
         }
         [many] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuti su { $days } di giorni passati: { $summary }; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuti su { $days } di giorni passati: { $summary }; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuti su { $days } di giorni passati: { $summary }; { $unreadable } giorni illeggibili
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-            [many] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } output dovuti su { $days } giorni passati: { $summary }; { $unreadable } giorno illeggibile
+            [many] { $owed } output dovuti su { $days } giorni passati: { $summary }; { $unreadable } di giorni illeggibili
+           *[other] { $owed } output dovuti su { $days } giorni passati: { $summary }; { $unreadable } giorni illeggibili
         }
     }
 }
