@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a pasted ATProto tile URI is malformed or uses the wrong collection.",
+  "context": "Journal window, tiles view. Refusal when a pasted ATProto tile URI is malformed or uses the wrong collection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aa824c9a1475a841e6f371cbef633e86cbd60b886a0442d3d7790c4e8f5bc3d3",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

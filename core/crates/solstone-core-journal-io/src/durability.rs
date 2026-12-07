@@ -119,6 +119,7 @@ pub enum ArtifactId {
     IntegrityReceipt,
     FacetExperiences,
     ExperienceCandidates,
+    TilesRegistry,
 }
 
 /// One artifact the journal reads, with its declared class and path glob.
@@ -211,6 +212,13 @@ pub const JOURNAL_ARTIFACTS: &[DurableArtifact] = &[
         class: DurabilityClass::MustBeValid,
         parser: ParserKind::WholeJson,
         rationale: "the names the owner hid in a facet, written under the facet trust lock with atomic replace; nothing can rebuild what the owner hid, so a damaged one is kept as it is, its facet's detections are shown and indexed as none, and a hide or unhide refuses",
+    },
+    DurableArtifact {
+        id: ArtifactId::TilesRegistry,
+        path: "tiles/registry.json",
+        class: DurabilityClass::MustBeValid,
+        parser: ParserKind::WholeJson,
+        rationale: "the owner's installed, pinned, and suggested tiles registry, written under tiles/registry.json.lock with atomic replace and read strictly without following symlinks; a damaged, empty, or symlinked file is kept untouched and tile mutations refuse",
     },
     // Healable
     DurableArtifact {
@@ -1331,6 +1339,7 @@ mod tests {
                 "solstone/apps/body/hidden-days.json",
                 // Names the owner hid in a facet.
                 "facets/*/hidden-names.json",
+                "tiles/registry.json",
                 "health/parent-loss/generations/*/census-obligation.json",
                 "health/parent-loss/generations/*/census-started.json",
                 "health/parent-loss/generations/*/census-refusal.json",

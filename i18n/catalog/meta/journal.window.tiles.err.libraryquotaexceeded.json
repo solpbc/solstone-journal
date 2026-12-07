@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when the journal reaches its tile count or storage limit.",
+  "context": "Journal window, tiles view. Refusal when the journal reaches its tile count or storage limit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "20d3a4570b358733075596e2f2aeac5a3a67da07ebac91517b4c4c4ec69677fe",
+  "max_length": 128,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

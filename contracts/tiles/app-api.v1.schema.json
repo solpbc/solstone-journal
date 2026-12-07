@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "auth": {
+    "allowed_access_basis": [
+      "localhost",
+      "linked_device"
+    ],
+    "denied_access_basis": [
+      "pairing_peer"
+    ],
+    "denied_status": 403,
+    "read_only_reason_code": "read_only",
+    "read_only_status": 405
+  },
+  "bounds": {
+    "default_page_bytes": 49152,
+    "max_asset_bytes": 8388608,
+    "max_car_upload_bytes": 35651584,
+    "max_library_bytes": 536870912,
+    "max_library_tiles": 128,
+    "max_manifest_bytes": 1048576,
+    "max_mcp_chunk_bytes": 131072,
+    "max_mcp_daily_saves_per_agent": 50,
+    "max_mcp_open_uploads_global": 32,
+    "max_mcp_open_uploads_per_agent": 4,
+    "max_mcp_pending_per_agent": 20,
+    "max_mcp_total_bytes": 4194304,
+    "max_message_bytes": 65536,
+    "max_resource_count": 256,
+    "max_sessions": 16,
+    "max_store_key_bytes": 128,
+    "max_store_keys": 64,
+    "max_store_total_bytes": 65536,
+    "max_store_value_bytes": 4096,
+    "max_thumbnail_raw_bytes": 45056,
+    "max_total_bytes": 33554432,
+    "mcp_staging_ttl_ms": 1800000,
+    "session_idle_ttl_ms": 1800000
+  },
+  "client_requirements": {
+    "cache_packages_by_cid_only": true,
+    "close_tile_on_app_lock_or_dashboard_lock_revision": true,
+    "never_cache_journal_data": true,
+    "reject_intra_tile_query_strings": true,
+    "strip_host_action_before_webview": true
+  },
+  "contract": "solstone.tiles.app-api",
+  "error_envelope": {
+    "additionalProperties": false,
+    "properties": {
+      "detail": {
+        "type": "string"
+      },
+      "error": {
+        "type": "string"
+      },
+      "meta": {
+        "type": "object"
+      },
+      "reason_code": {
+        "enum": [
+          "cid_mismatch",
+          "asset_corrupt",
+          "manifest_cid_mismatch",
+          "blob_size_mismatch",
+          "missing_resource",
+          "unreferenced_block",
+          "missing_root",
+          "invalid_root_mime",
+          "reserved_path",
+          "invalid_path",
+          "invalid_drisl",
+          "invalid_car",
+          "too_many_resources",
+          "asset_too_large",
+          "package_too_large",
+          "library_quota_exceeded",
+          "invalid_at_uri",
+          "did_resolution_failed",
+          "pds_fetch_failed",
+          "ssrf_blocked",
+          "unsupported_header",
+          "duplicate_tile",
+          "maker_mismatch",
+          "tile_not_found",
+          "invalid_state",
+          "registry_corrupt",
+          "store_unavailable",
+          "session_not_found",
+          "session_limit",
+          "payload_too_large"
+        ],
+        "type": "string"
+      }
+    },
+    "required": [
+      "error",
+      "reason_code",
+      "detail"
+    ],
+    "type": "object"
+  },
+  "reason_codes": [
+    "cid_mismatch",
+    "asset_corrupt",
+    "manifest_cid_mismatch",
+    "blob_size_mismatch",
+    "missing_resource",
+    "unreferenced_block",
+    "missing_root",
+    "invalid_root_mime",
+    "reserved_path",
+    "invalid_path",
+    "invalid_drisl",
+    "invalid_car",
+    "too_many_resources",
+    "asset_too_large",
+    "package_too_large",
+    "library_quota_exceeded",
+    "invalid_at_uri",
+    "did_resolution_failed",
+    "pds_fetch_failed",
+    "ssrf_blocked",
+    "unsupported_header",
+    "duplicate_tile",
+    "maker_mismatch",
+    "tile_not_found",
+    "invalid_state",
+    "registry_corrupt",
+    "store_unavailable",
+    "session_not_found",
+    "session_limit",
+    "payload_too_large"
+  ],
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/app/tiles/api/list"
+    },
+    {
+      "etag": true,
+      "method": "GET",
+      "path": "/app/tiles/api/pins"
+    },
+    {
+      "method": "GET",
+      "path": "/app/tiles/api/tiles/{id}"
+    },
+    {
+      "accepted_content_types": [
+        "application/vnd.ipld.car",
+        "application/octet-stream"
+      ],
+      "method": "POST",
+      "path": "/app/tiles/api/import/file",
+      "raw_car_body": true
+    },
+    {
+      "method": "POST",
+      "path": "/app/tiles/api/import/atproto"
+    },
+    {
+      "method": "POST",
+      "path": "/app/tiles/api/tiles/{id}/approve"
+    },
+    {
+      "method": "POST",
+      "path": "/app/tiles/api/tiles/{id}/dismiss"
+    },
+    {
+      "method": "PUT",
+      "path": "/app/tiles/api/tiles/{id}/pin"
+    },
+    {
+      "method": "POST",
+      "path": "/app/tiles/api/tiles/{id}/update/check"
+    },
+    {
+      "accepted_content_types": [
+        "application/vnd.ipld.car",
+        "application/octet-stream"
+      ],
+      "method": "POST",
+      "path": "/app/tiles/api/tiles/{id}/update/file",
+      "raw_car_body": true
+    },
+    {
+      "method": "POST",
+      "path": "/app/tiles/api/tiles/{id}/update/approve"
+    },
+    {
+      "method": "POST",
+      "path": "/app/tiles/api/tiles/{id}/update/dismiss"
+    },
+    {
+      "method": "DELETE",
+      "path": "/app/tiles/api/tiles/{id}"
+    },
+    {
+      "method": "GET",
+      "path": "/app/tiles/api/tiles/{id}/package"
+    },
+    {
+      "content_type": "application/cbor",
+      "etag": true,
+      "method": "GET",
+      "path": "/app/tiles/api/manifests/{cid}",
+      "x_content_type_options": "nosniff"
+    },
+    {
+      "content_disposition": "attachment",
+      "content_type": "application/octet-stream",
+      "etag": true,
+      "method": "GET",
+      "path": "/app/tiles/api/blobs/{cid}",
+      "x_content_type_options": "nosniff"
+    },
+    {
+      "method": "POST",
+      "path": "/app/tiles/api/sessions/open"
+    },
+    {
+      "method": "POST",
+      "path": "/app/tiles/api/sessions/{sid}/close"
+    },
+    {
+      "method": "POST",
+      "path": "/app/tiles/api/sessions/{sid}/data"
+    },
+    {
+      "method": "GET",
+      "path": "/app/tiles/api/sessions/{sid}/store"
+    },
+    {
+      "method": "PUT",
+      "path": "/app/tiles/api/sessions/{sid}/store"
+    },
+    {
+      "method": "DELETE",
+      "path": "/app/tiles/api/sessions/{sid}/store"
+    },
+    {
+      "method": "GET",
+      "path": "/app/tiles/api/sessions/{sid}/store/{key}"
+    },
+    {
+      "method": "PUT",
+      "path": "/app/tiles/api/sessions/{sid}/store/{key}"
+    },
+    {
+      "method": "DELETE",
+      "path": "/app/tiles/api/sessions/{sid}/store/{key}"
+    }
+  ],
+  "status_integration": {
+    "absent_when_dark": true,
+    "capability_token": "tiles",
+    "revision_field": "tiles_pins_rev",
+    "revision_on_corrupt": null,
+    "route": "GET /api/system/status"
+  },
+  "version": 1
+}

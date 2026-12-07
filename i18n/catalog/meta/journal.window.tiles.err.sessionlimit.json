@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when the maximum concurrent tile session limit is reached.",
+  "context": "Journal window, tiles view. Refusal when the maximum concurrent tile session limit is reached.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a46d696f29688a39302061687ba651c4bd07671c5d258b9d23be82c18044e2a8",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -39,6 +39,7 @@ windows-sys = { workspace = true, features = ["Win32_Foundation", "Win32_System_
 unsafe_code = "deny"
 
 [dev-dependencies]
+solstone-core-tiles.workspace = true
 tempfile = "3.24.0"
 
 [features]

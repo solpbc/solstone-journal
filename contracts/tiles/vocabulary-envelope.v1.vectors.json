@@ -1,0 +1,83 @@
+{
+  "contract": "solstone.tiles.vocabulary-envelope",
+  "vectors": {
+    "discover_request": {
+      "id": "d-1",
+      "op": "sys.discover",
+      "params": {},
+      "proto": "solstone.journal.tile",
+      "v": 1
+    },
+    "open_record_ok_relay": {
+      "host_action": {
+        "dashboard_path": "/app/transcripts/20261206?stream=_default#120000_60",
+        "kind": "open_record",
+        "target_kind": "recording"
+      },
+      "tile_reply": {
+        "id": "o-1",
+        "ok": true,
+        "proto": "solstone.journal.tile",
+        "result": {
+          "opened": true
+        },
+        "v": 1
+      }
+    },
+    "open_record_refused_relay": {
+      "tile_reply": {
+        "error": {
+          "code": "not_available",
+          "message": "record handle is not available for this tile session"
+        },
+        "id": "o-1",
+        "ok": false,
+        "proto": "solstone.journal.tile",
+        "v": 1
+      }
+    },
+    "open_record_request": {
+      "id": "o-1",
+      "op": "host.openRecord",
+      "params": {
+        "handle": "<opaque-aead-handle>"
+      },
+      "proto": "solstone.journal.tile",
+      "v": 1
+    },
+    "quota_error_reply": {
+      "error": {
+        "code": "quota",
+        "message": "store total byte limit (65536) exceeded"
+      },
+      "id": 3,
+      "ok": false,
+      "proto": "solstone.journal.tile",
+      "v": 1
+    },
+    "store_put_reply": {
+      "tile_reply": {
+        "id": 2,
+        "ok": true,
+        "proto": "solstone.journal.tile",
+        "result": {
+          "ok": true,
+          "used_bytes": 13,
+          "used_keys": 1
+        },
+        "v": 1
+      }
+    },
+    "store_put_request": {
+      "id": 2,
+      "op": "store.put",
+      "params": {
+        "key": "step_goal",
+        "value": "8000"
+      },
+      "proto": "solstone.journal.tile",
+      "v": 1
+    }
+  },
+  "version": 1
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile exceeds the total package size limit.",
+  "context": "Journal window, tiles view. Refusal when a tile exceeds the total package size limit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b71bb52e63fd902d2ae66f6dfde312f35db03fd473db9fec705b5ac27f7ee3ea",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

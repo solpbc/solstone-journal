@@ -105,8 +105,9 @@ window.solstoneJournalWebHost = {{\n\
     let import = import_contract();
     let auth = auth_contract();
     let export = export_contract();
+    let tile = tile_contract();
     let js_text = format!(
-        "{js_text}\nwindow.solstoneImportContract = Object.freeze({import});\nwindow.solstoneAuthContract = Object.freeze({auth});\nwindow.solstoneExportContract = Object.freeze({export});\n"
+        "{js_text}\nwindow.solstoneImportContract = Object.freeze({import});\nwindow.solstoneAuthContract = Object.freeze({auth});\nwindow.solstoneExportContract = Object.freeze({export});\nwindow.solstoneTileContract = Object.freeze({tile});\n"
     );
     (host_bytes, js_text.into_bytes())
 }
@@ -114,6 +115,7 @@ window.solstoneJournalWebHost = {{\n\
 const IMPORT_CONTRACT: &str = "contracts/journal-web-host/import-host-contract.json";
 const AUTH_CONTRACT: &str = "contracts/journal-web-host/auth-host-contract.json";
 const EXPORT_CONTRACT: &str = "contracts/journal-web-host/export-host-contract.json";
+const TILE_CONTRACT: &str = "contracts/journal-web-host/tile-host-contract.json";
 
 fn import_contract() -> Value {
     let mut contract: Value = serde_json::from_str(include_str!(
@@ -216,6 +218,58 @@ fn export_bytes() -> Vec<u8> {
     bytes
 }
 
+fn tile_contract() -> Value {
+    let mut contract: Value = serde_json::from_str(include_str!(
+        "../../../../../contracts/journal-web-host/tile.json"
+    ))
+    .expect("parse tile definition");
+    assert_eq!(
+        contract.get("version").and_then(Value::as_i64),
+        Some(2),
+        "tile contract must target version 2"
+    );
+    assert_eq!(
+        contract.get("capability").and_then(Value::as_str),
+        Some("solstoneJournalHost"),
+        "tile contract must ride on solstoneJournalHost"
+    );
+    assert_eq!(
+        contract.get("topFrameOnly").and_then(Value::as_bool),
+        Some(true),
+        "tile bridge must require topFrameOnly"
+    );
+    for key in ["open", "result", "unsupported"] {
+        assert!(
+            contract
+                .get(key)
+                .and_then(Value::as_str)
+                .is_some_and(|value| !value.is_empty()),
+            "tile contract missing string token for {key}"
+        );
+    }
+    let statuses = contract
+        .get("statuses")
+        .and_then(Value::as_array)
+        .expect("tile contract statuses array");
+    let expected_statuses = ["opened", "unsupported", "unavailable"];
+    assert_eq!(
+        statuses
+            .iter()
+            .filter_map(Value::as_str)
+            .collect::<Vec<_>>(),
+        expected_statuses,
+        "tile contract statuses must stay closed"
+    );
+    contract.sort_all_objects();
+    contract
+}
+
+fn tile_bytes() -> Vec<u8> {
+    let mut bytes = serde_json::to_vec_pretty(&tile_contract()).expect("serialize tile definition");
+    bytes.push(b'\n');
+    bytes
+}
+
 #[test]
 fn generated_journal_web_host_artifacts_match_committed() {
     let root = repository_root();
@@ -232,6 +286,11 @@ fn generated_journal_web_host_artifacts_match_committed() {
         fs::read(root.join(EXPORT_CONTRACT)).unwrap(),
         export_bytes(),
         "committed {EXPORT_CONTRACT} differs from generated"
+    );
+    assert_eq!(
+        fs::read(root.join(TILE_CONTRACT)).unwrap(),
+        tile_bytes(),
+        "committed {TILE_CONTRACT} differs from generated"
     );
     let (expected_host_json, expected_client_js) = generate_artifacts(SOURCE_JSON_STR);
 
@@ -312,6 +371,7 @@ fn regenerate_journal_web_host_contract() {
     fs::write(root.join(IMPORT_CONTRACT), import_bytes()).unwrap();
     fs::write(root.join(AUTH_CONTRACT), auth_bytes()).unwrap();
     fs::write(root.join(EXPORT_CONTRACT), export_bytes()).unwrap();
+    fs::write(root.join(TILE_CONTRACT), tile_bytes()).unwrap();
     let (host_json, client_js) = generate_artifacts(SOURCE_JSON_STR);
 
     let host_path = root.join(HOST_CONTRACT_REL_PATH);

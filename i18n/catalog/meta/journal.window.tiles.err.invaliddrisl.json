@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile's deterministic CBOR metadata is malformed.",
+  "context": "Journal window, tiles view. Refusal when a tile's deterministic CBOR metadata is malformed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6adaf0dcc220cb77bbedb7f310c3104012d0bd81c3b85663e83d849939099bdd",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

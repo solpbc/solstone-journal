@@ -829,7 +829,8 @@ mod tests {
                 entry.wire_name
             );
         }
-        assert_eq!(crate::registry::TOOLS.len(), 13);
+        let expected_tools = if cfg!(feature = "tiles-dev") { 17 } else { 13 };
+        assert_eq!(crate::registry::TOOLS.len(), expected_tools);
         assert!(crate::registry::tool_by_wire_name("get_week").is_some());
         assert!(crate::registry::tool_by_wire_name("list_activity").is_none());
         assert!(crate::registry::tool_by_wire_name("read_activity").is_none());

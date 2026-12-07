@@ -84,6 +84,10 @@ pub enum ToolName {
     GetActivitySources,
     SuggestCorrection,
     ReadResource,
+    SaveTile,
+    StageTileResource,
+    ListMyTiles,
+    SubmitTileVersion,
 }
 
 impl ToolName {
@@ -105,6 +109,10 @@ impl ToolName {
             Self::GetActivitySources => "get_activity_sources",
             Self::SuggestCorrection => "suggest_correction",
             Self::ReadResource => "read_resource",
+            Self::SaveTile => "save_tile",
+            Self::StageTileResource => "stage_tile_resource",
+            Self::ListMyTiles => "list_my_tiles",
+            Self::SubmitTileVersion => "submit_tile_version",
         }
     }
 
@@ -127,6 +135,10 @@ impl ToolName {
             Self::GetActivitySources,
             Self::SuggestCorrection,
             Self::ReadResource,
+            Self::SaveTile,
+            Self::StageTileResource,
+            Self::ListMyTiles,
+            Self::SubmitTileVersion,
         ]
         .into_iter()
         .find(|tool| tool.token() == value)
@@ -964,6 +976,10 @@ mod tests {
             ToolName::GetActivitySources,
             ToolName::SuggestCorrection,
             ToolName::ReadResource,
+            ToolName::SaveTile,
+            ToolName::StageTileResource,
+            ToolName::ListMyTiles,
+            ToolName::SubmitTileVersion,
         ] {
             assert_eq!(ToolName::from_token(tool.token()), Some(tool));
         }

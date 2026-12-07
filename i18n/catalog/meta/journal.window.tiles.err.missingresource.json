@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile omits a declared resource file.",
+  "context": "Journal window, tiles view. Refusal when a tile omits a declared resource file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4e32080244d99aa5db355dd70701b8a30bc8896329df21e99dd3406b13e40104",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

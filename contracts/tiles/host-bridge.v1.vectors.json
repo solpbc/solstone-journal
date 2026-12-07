@@ -1,0 +1,32 @@
+{
+  "contract": "solstone.tiles.host-bridge",
+  "vectors": {
+    "host_unsupported": {
+      "requestId": "req-1",
+      "type": "unsupported"
+    },
+    "open_request": {
+      "requestId": "req-1",
+      "tileId": "tl_000000000000000000000001",
+      "type": "tile.open"
+    },
+    "result_opened": {
+      "requestId": "req-1",
+      "status": "opened",
+      "type": "tile.result"
+    },
+    "result_unavailable": {
+      "reason": "journal_offline",
+      "requestId": "req-1",
+      "status": "unavailable",
+      "type": "tile.result"
+    },
+    "result_unsupported": {
+      "reason": "platform_gate",
+      "requestId": "req-1",
+      "status": "unsupported",
+      "type": "tile.result"
+    }
+  },
+  "version": 1
+}

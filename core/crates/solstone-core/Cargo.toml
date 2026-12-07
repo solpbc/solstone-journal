@@ -22,6 +22,9 @@ social-memory-dev = ["solstone-core-system/social-memory-dev", "solstone-core-fa
 # Social memory against a local rehearsal rig named by SOLSTONE_SOCIAL_RIG.
 # For rehearsals only; never add it to shipped-core-features.txt.
 social-memory-rig = ["social-memory-dev", "solstone-core-social-memory/rig"]
+# Journal tile storage, HTTP API, status revision, and MCP suggestion tools.
+# Omitted from core/distribution/shipped-core-features.txt while dark.
+tiles-dev = ["dep:solstone-core-tiles", "solstone-core-convey-shell/tiles-dev", "solstone-core-mcp-endpoint?/tiles-dev"]
 
 [lib]
 path = "src/lib.rs"
@@ -186,6 +189,7 @@ solstone-core-journal-config.workspace = true
 solstone-core-journal-config-write.workspace = true
 solstone-core-mcp-endpoint = { workspace = true, optional = true }
 solstone-core-social-memory = { workspace = true, optional = true }
+solstone-core-tiles = { workspace = true, optional = true }
 solstone-core-local.workspace = true
 solstone-core-location.workspace = true
 solstone-core-assets.workspace = true

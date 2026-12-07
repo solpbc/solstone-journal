@@ -97,6 +97,7 @@ fn is_exempt_with_agents(path: &str, include_agents: bool) -> bool {
                             && name != "agents"
                             && name != "status"
                             && name != "today"
+                            && (!cfg!(feature = "tiles-dev") || name != "tiles")
                             && served_app(name, include_agents).is_none()
                     })
             }

@@ -1,0 +1,40 @@
+# SPDX-License-Identifier: AGPL-3.0-only
+# Copyright (c) 2026 sol pbc
+
+[package]
+name = "solstone-core-tiles"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+full-tests = []
+
+[dependencies]
+base64 = "0.22.1"
+cid = "0.11.3"
+data-encoding = "2.11.1"
+ipld-core = "0.4.3"
+jiff.workspace = true
+ring.workspace = true
+serde.workspace = true
+serde_ipld_dagcbor = "0.6.4"
+serde_json.workspace = true
+sha2.workspace = true
+solstone-core-dns.workspace = true
+solstone-core-format.workspace = true
+solstone-core-journal-config.workspace = true
+solstone-core-journal-io.workspace = true
+solstone-core-oauth.workspace = true
+solstone-core-time.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+nix = { workspace = true, features = ["fs"] }
+
+[dev-dependencies]
+tempfile = "3.24.0"

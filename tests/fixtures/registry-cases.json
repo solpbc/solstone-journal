@@ -400,6 +400,11 @@
     "condition": "Path"
   },
   {
+    "path": "tiles/sample",
+    "pattern": "tiles/**",
+    "condition": "Path"
+  },
+  {
     "path": "awareness/sample",
     "pattern": "awareness/**",
     "condition": "Path"

@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a downloaded tile asset size differs from its declared size.",
+  "context": "Journal window, tiles view. Refusal when a downloaded tile asset size differs from its declared size.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5f114a6f938f73255b1f84f0d029e2b71421759722718d91b2efa8cf5c05a765",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

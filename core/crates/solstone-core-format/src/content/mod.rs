@@ -1904,6 +1904,21 @@ pub(crate) const INDEX_FAMILY_PATTERNS: &[FilePattern] = &[
         segment: None,
     },
     FilePattern {
+        // Journal tiles: content-addressed DASL Web Tile packages, registry,
+        // isolated per-tile key-value stores, and ephemeral upload staging.
+        // Excluded from content indexing, talents, and default readers.
+        pattern: "tiles/**",
+        root: PatternRoot::Structural,
+        format: FileFormat::NotContent,
+        classification: ContentResolution::Unrecognized,
+        disposition: IndexDisposition::Excluded,
+        kind: KindAssignment::NotContent,
+        unit: ContentUnit::Record,
+        offered_to: OfferedTo::NONE,
+        condition: FileCondition::Path,
+        segment: None,
+    },
+    FilePattern {
         pattern: "awareness/**",
         root: PatternRoot::Structural,
         format: FileFormat::NotContent,

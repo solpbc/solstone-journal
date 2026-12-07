@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile declares a file under the reserved host prefix.",
+  "context": "Journal window, tiles view. Refusal when a tile declares a file under the reserved host prefix.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "58505330268b85bf2f961b0b8c841b243b2050f7d7afdc5d58aa6e545362b9e2",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

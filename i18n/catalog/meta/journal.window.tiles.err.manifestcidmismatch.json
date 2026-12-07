@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile header or record fails checksum verification.",
+  "context": "Journal window, tiles view. Refusal when a tile header or record fails checksum verification.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "be3d97c1512176f909ddfaf4f25a8beae2517871a0a32de006328b711408b200",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

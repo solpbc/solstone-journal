@@ -82,6 +82,11 @@ impl<'a> MemoryAuthority<'a> {
     pub(crate) fn source(&self) -> &SourceKey {
         &self.source
     }
+
+    #[cfg(all(test, feature = "tiles-dev"))]
+    pub(crate) fn verified_for_test(journal: &Path, verified: &'a VerifiedToken) -> Self {
+        Self::verified(journal, verified).expect("test MemoryAuthority")
+    }
 }
 
 /// Failure while running the stream accept loop.
@@ -949,7 +954,14 @@ fn post_json_rpc(
             };
             if pause.is_some() {
                 let decision = permissions::evaluate_connection_read(journal_root, &verified.id);
-                let tools = crate::registry::advertised_tools_list_with_facet_ids(&decision, &[]);
+                let include_tiles = cfg!(feature = "tiles-dev")
+                    && crate::agent_state::tile_suggestions_enabled(journal_root, &verified.id)
+                        .unwrap_or(false);
+                let tools = crate::registry::advertised_tools_list_with_options(
+                    &decision,
+                    &[],
+                    include_tiles,
+                );
                 if let Some(session_id) = session_id {
                     sessions.record_listed_while_paused(session_id);
                 }
@@ -960,7 +972,11 @@ fn post_json_rpc(
             }
             let decision = permissions::evaluate_connection_read(journal_root, &verified.id);
             let generation = decision_generation(&decision);
-            let tools = crate::registry::advertised_tools_list(journal_root, &decision);
+            let tools = crate::registry::advertised_tools_list_for_connection(
+                journal_root,
+                &verified.id,
+                &decision,
+            );
             // Remember which grant these schemas describe, so the next call can
             // tell the client its cached list is out of date.
             if let Some(session_id) = session_id {
@@ -985,6 +1001,18 @@ fn post_json_rpc(
                     .find(|t| t.tool_name == tool_name)
                     .map(|t| t.audit_name)
                     .unwrap_or(solstone_core_mcp_audit::ToolName::RecallMemory);
+                #[cfg(feature = "tiles-dev")]
+                let arguments = if tool_name.is_tile() {
+                    crate::tile_tools::redacted_tile_audit_arguments(
+                        tool_name,
+                        tool_arguments(&json_request),
+                    )
+                } else {
+                    tool_arguments(&json_request)
+                        .and_then(|v| v.as_object().cloned())
+                        .unwrap_or_default()
+                };
+                #[cfg(not(feature = "tiles-dev"))]
                 let arguments = tool_arguments(&json_request)
                     .and_then(|v| v.as_object().cloned())
                     .unwrap_or_default();
@@ -1046,6 +1074,41 @@ fn post_json_rpc(
                 tools_list_changed,
                 protocol_version,
             )
+        }
+        #[cfg(feature = "tiles-dev")]
+        Ok(McpMethod::DeniedTileAction(verb)) => {
+            let pause = match check_connection_pause(journal_root, verified) {
+                Ok(p) => p,
+                Err(_) => {
+                    return json_rpc_response(JsonRpcResponse::permission_denied(
+                        json_request.id.as_ref(),
+                        "no_permission",
+                    ));
+                }
+            };
+            if let Some(pause) = pause {
+                let now = crate::oauth::current_time();
+                let stamp = match pause {
+                    ConnectionPause::Owner { pause_id } => pause_id,
+                    ConnectionPause::Idle { refresh_expires_at } => refresh_expires_at.to_string(),
+                };
+                let _ = crate::agent_state::bump_attempts(journal_root, &verified.id, &stamp, now);
+                return json_rpc_response(JsonRpcResponse::success(
+                    json_request.id.as_ref(),
+                    serde_json::json!({
+                        "isError": true,
+                        "paused": true,
+                        "content": [{
+                            "type": "text",
+                            "text": "this connection is paused. the owner can resume it in their journal's agents app. nothing was read or saved."
+                        }]
+                    }),
+                ));
+            }
+            json_rpc_response(crate::tile_tools::owner_action_required_response(
+                json_request.id.as_ref(),
+                verb,
+            ))
         }
         Err(response) => json_rpc_response(*response),
     }
@@ -1191,6 +1254,26 @@ fn execute_tool_call(
             }
         };
         return crate::memory_tools::execute(
+            journal_root,
+            &authority,
+            request,
+            tool_name,
+            jiff::Timestamp::now(),
+            tools_list_changed,
+        );
+    }
+    #[cfg(feature = "tiles-dev")]
+    if tool_name.is_tile() {
+        let authority = match MemoryAuthority::verified(journal_root, verified) {
+            Ok(auth) => auth,
+            Err(_) => {
+                return json_rpc_response(JsonRpcResponse::permission_denied(
+                    request.id.as_ref(),
+                    "no_permission",
+                ));
+            }
+        };
+        return crate::tile_tools::execute(
             journal_root,
             &authority,
             request,
@@ -4805,7 +4888,8 @@ mod tests {
         )
         .await;
         let tools = list_resp["result"]["tools"].as_array().unwrap();
-        assert_eq!(tools.len(), 2);
+        let expected_zero_read = if cfg!(feature = "tiles-dev") { 6 } else { 2 };
+        assert_eq!(tools.len(), expected_zero_read);
         assert_eq!(tools[0]["name"], "save_memory");
         assert_eq!(tools[1]["name"], "recall_memory");
 

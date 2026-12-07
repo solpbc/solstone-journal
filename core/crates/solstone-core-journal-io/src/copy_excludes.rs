@@ -136,6 +136,12 @@ pub const COPY_EXCLUDES: &[&str] = &[
     // Uncommitted upload staging is rebuilt or resumed from the sending device.
     "imports/.save-tmp",
     "imports/.uploads",
+    // Durable tiles registry, manifests, blobs, and per-tile stores travel with
+    // the journal. Exclude ephemeral upload staging, locks, and atomic temps.
+    "tiles/staging",
+    "tiles/**/*.lock",
+    "tiles/**/*.tmp",
+    "tiles/**/.tmp*",
 ];
 
 /// Whether a slash-separated journal-relative path is operational copy state.
@@ -467,6 +473,34 @@ mod tests {
             "chronicle/202610031/health/daily-units/owner.execution.lock",
         ] {
             assert!(!copy_excluded(path), "owner path excluded: {path}");
+        }
+    }
+
+    #[test]
+    fn tiles_durable_state_travels_and_staging_locks_temps_are_excluded() {
+        for excluded in [
+            "tiles/staging",
+            "tiles/staging/staging.lock",
+            "tiles/staging/tu_000000000000000000000001/meta.json",
+            "tiles/staging/tu_000000000000000000000001/files/abcd",
+            "tiles/registry.json.lock",
+            "tiles/.tmp_1_2.tmp",
+            "tiles/blobs/.tmp_1_2.tmp",
+            "tiles/manifests/.stage_1_2.tmp",
+            "tiles/stores/tl_000000000000000000000001.json.tmp",
+            "tiles/.removing_old/x",
+        ] {
+            assert!(copy_excluded(excluded), "should be excluded: {excluded}");
+        }
+        for kept in [
+            "tiles",
+            "tiles/registry.json",
+            "tiles/manifests/bafyreiei43iqqdbyvllk4uwt72k3lippamhgodlnlxuyapttkouvx4umq4.cbor",
+            "tiles/blobs/bafkreie2grvv6epokcwlxyj3dexqf2hkhuwxop2pg4p7koagzmg3frn4xi",
+            "tiles/stores/tl_000000000000000000000001.json",
+            "imports/item/tiles/staging/meta.json",
+        ] {
+            assert!(!copy_excluded(kept), "should be kept: {kept}");
         }
     }
 }

@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile lifecycle action does not apply to its current state.",
+  "context": "Journal window, tiles view. Refusal when a tile lifecycle action does not apply to its current state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7f3c80a46aa45726a3305c7575bf7cd8a00c65f336dee43d384ac39a0c1d9a78",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile exceeds the maximum resource file count.",
+  "context": "Journal window, tiles view. Refusal when a tile exceeds the maximum resource file count.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "02c128fd2e43769974378eec0acb8ff8232a4d751656c916b26e9f073e01a924",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

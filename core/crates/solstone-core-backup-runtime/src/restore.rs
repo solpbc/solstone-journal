@@ -392,17 +392,31 @@ pub(crate) fn restore_args(snapshot_id: &str, tree_path: &str, target: &str) -> 
 
 /// Narrow restored `mcp-endpoint/` entries to `0o700` dirs / `0o600` regular
 /// files so backups created on Windows satisfy Unix's owner-only mode checks.
-/// Skips absent trees, symlinks, special files, and live excluded runtime paths.
 #[cfg(unix)]
 fn tighten_restored_endpoint_permissions(journal: &Path) -> std::io::Result<()> {
+    tighten_restored_subtree_permissions(journal, "mcp-endpoint")
+}
+
+/// Narrow restored `tiles/` entries to `0o700` dirs / `0o600` regular files so
+/// backups created on Windows satisfy Unix's owner-only mode checks.
+#[cfg(unix)]
+fn tighten_restored_tiles_permissions(journal: &Path) -> std::io::Result<()> {
+    tighten_restored_subtree_permissions(journal, "tiles")
+}
+
+/// Narrow restored journal-owned subtree entries to `0o700` dirs / `0o600`
+/// regular files. Skips absent trees, symlinks, special files, and excluded
+/// runtime paths.
+#[cfg(unix)]
+fn tighten_restored_subtree_permissions(journal: &Path, subtree: &str) -> std::io::Result<()> {
     use nix::errno::Errno;
     use nix::fcntl::{AT_FDCWD, OFlag, openat};
     use nix::sys::stat::{Mode, SFlag, fchmod, fstat};
     use std::os::fd::AsFd;
 
-    let endpoint_path = journal.join("mcp-endpoint");
+    let subtree_path = journal.join(subtree);
     let dir_flags = OFlag::O_RDONLY | OFlag::O_DIRECTORY | OFlag::O_NOFOLLOW | OFlag::O_CLOEXEC;
-    let root_fd = match openat(AT_FDCWD, &endpoint_path, dir_flags, Mode::empty()) {
+    let root_fd = match openat(AT_FDCWD, &subtree_path, dir_flags, Mode::empty()) {
         Ok(fd) => fd,
         Err(Errno::ENOENT | Errno::ENOTDIR | Errno::ELOOP) => return Ok(()),
         Err(err) => return Err(std::io::Error::from(err)),
@@ -455,7 +469,7 @@ fn tighten_restored_endpoint_permissions(journal: &Path) -> std::io::Result<()> 
         Ok(())
     }
 
-    walk(&root_fd, &endpoint_path, "mcp-endpoint")
+    walk(&root_fd, &subtree_path, subtree)
 }
 
 #[cfg(not(target_os = "ios"))]
@@ -1471,6 +1485,21 @@ fn restore_journal_with(
     #[cfg(unix)]
     if let Err(error) = tighten_restored_endpoint_permissions(target_path) {
         log::warn!("restore: failed to tighten mcp-endpoint permissions: {error}");
+        return finish(
+            journal,
+            services.clock,
+            recorder,
+            counters.into_draft(
+                "error",
+                Some(RESTORE_REASON_RESTORE_IO_FAILED.to_owned()),
+                false,
+                false,
+            ),
+        );
+    }
+    #[cfg(unix)]
+    if let Err(error) = tighten_restored_tiles_permissions(target_path) {
+        log::warn!("restore: failed to tighten tiles permissions: {error}");
         return finish(
             journal,
             services.clock,
@@ -3337,6 +3366,69 @@ mod tests {
                 "missing {pattern} in {args:?}"
             );
         }
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn tighten_restored_tiles_permissions_normalizes_durable_entries_only() {
+        use std::os::unix::fs::{PermissionsExt, symlink};
+
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        tighten_restored_tiles_permissions(root).unwrap();
+
+        let tiles = root.join("tiles");
+        let blobs = tiles.join("blobs");
+        let manifests = tiles.join("manifests");
+        let stores = tiles.join("stores");
+        let staging = tiles.join("staging");
+        for d in [&blobs, &manifests, &stores, &staging] {
+            std::fs::create_dir_all(d).unwrap();
+        }
+        let reg = tiles.join("registry.json");
+        let blob = blobs.join("bafkreiexample");
+        let staged_file = staging.join("meta.json");
+        let outside = root.join("outside.txt");
+        let link = tiles.join("escape");
+        std::fs::write(&reg, b"{}").unwrap();
+        std::fs::write(&blob, b"b").unwrap();
+        std::fs::write(&staged_file, b"s").unwrap();
+        std::fs::write(&outside, b"o").unwrap();
+        symlink(&outside, &link).unwrap();
+
+        for d in [&tiles, &blobs, &manifests, &stores, &staging] {
+            std::fs::set_permissions(d, std::fs::Permissions::from_mode(0o755)).unwrap();
+        }
+        for f in [&reg, &blob, &staged_file, &outside] {
+            std::fs::set_permissions(f, std::fs::Permissions::from_mode(0o644)).unwrap();
+        }
+
+        tighten_restored_tiles_permissions(root).unwrap();
+        for d in [&tiles, &blobs, &manifests, &stores] {
+            assert_eq!(
+                std::fs::metadata(d).unwrap().permissions().mode() & 0o777,
+                0o700
+            );
+        }
+        for f in [&reg, &blob] {
+            assert_eq!(
+                std::fs::metadata(f).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+        }
+        // Excluded staging and symlink targets untouched.
+        assert_eq!(
+            std::fs::metadata(&staged_file)
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777,
+            0o644
+        );
+        assert_eq!(
+            std::fs::metadata(&outside).unwrap().permissions().mode() & 0o777,
+            0o644
+        );
     }
 
     #[cfg(unix)]

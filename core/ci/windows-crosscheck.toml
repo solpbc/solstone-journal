@@ -86,8 +86,12 @@ target = "x86_64-pc-windows-msvc"
 # (151/144 -> 154/147). None of them depend on ring, libsqlite3-sys,
 # ffmpeg-sys-next, or aws-lc-sys, so all three compile under the Linux
 # Windows cross-check.
-workspace_packages = 154
-library_packages = 147
+# Re-derived on 2026-12-06: solstone-core-tiles adds one member and one library
+# (154/147 -> 155/148). It depends on ring (and aws-lc-sys via
+# solstone-core-oauth), so native Windows CI covers it alongside ring's other
+# dependents.
+workspace_packages = 155
+library_packages = 148
 
 [[exclusions]]
 package = "ring"

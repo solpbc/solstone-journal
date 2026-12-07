@@ -95,6 +95,8 @@ pub(crate) enum McpMethod {
     Initialize,
     ToolsList,
     ToolsCall(ToolName),
+    #[cfg(feature = "tiles-dev")]
+    DeniedTileAction(&'static str),
     ResourcesList,
     ResourcesTemplatesList,
     ResourcesRead,
@@ -116,11 +118,37 @@ pub(crate) enum ToolName {
     ListActivities,
     GetActivitySources,
     SuggestCorrection,
+    #[cfg(feature = "tiles-dev")]
+    SaveTile,
+    #[cfg(feature = "tiles-dev")]
+    StageTileResource,
+    #[cfg(feature = "tiles-dev")]
+    ListMyTiles,
+    #[cfg(feature = "tiles-dev")]
+    SubmitTileVersion,
 }
 
 impl ToolName {
     pub(crate) const fn is_memory(self) -> bool {
         matches!(self, Self::SaveMemory | Self::RecallMemory)
+    }
+
+    pub(crate) const fn is_tile(self) -> bool {
+        #[cfg(feature = "tiles-dev")]
+        {
+            matches!(
+                self,
+                Self::SaveTile
+                    | Self::StageTileResource
+                    | Self::ListMyTiles
+                    | Self::SubmitTileVersion
+            )
+        }
+        #[cfg(not(feature = "tiles-dev"))]
+        {
+            let _ = self;
+            false
+        }
     }
 }
 
@@ -191,6 +219,16 @@ impl JsonRpcResponse {
 
     pub(crate) fn kind_denied(id: Option<&Value>, message: String) -> Self {
         Self::error_with_data(id, -32001, message, json!({ "reason": "no_permission" }))
+    }
+
+    #[cfg(feature = "tiles-dev")]
+    pub(crate) fn custom_error(
+        id: Option<&Value>,
+        code: i32,
+        message: impl Into<Cow<'static, str>>,
+        data: Value,
+    ) -> Self {
+        Self::error_with_data(id, code, message, data)
     }
 
     /// Standard MCP error `-32002` when a requested resource URI cannot be
@@ -351,6 +389,10 @@ pub(crate) fn initialize_result_with_language(
             instructions.push_str(" you can suggest that two people in the journal are the same person. give both person references and let the owner decide.");
         }
     }
+    #[cfg(feature = "tiles-dev")]
+    {
+        instructions.push_str(crate::tile_tools::TILE_INSTRUCTIONS);
+    }
     if let Some(tag) = output_language {
         let label = solstone_core_journal_config::format_language_label(tag);
         instructions.push_str(&format!(
@@ -489,6 +531,10 @@ fn classify_tool_call(request: &JsonRpcRequest) -> Result<McpMethod, JsonRpcFail
         }
         Ok(McpMethod::ToolsCall(entry.tool_name))
     } else {
+        #[cfg(feature = "tiles-dev")]
+        if let Some(verb) = crate::tile_tools::match_denied_tile_verb(name) {
+            return Ok(McpMethod::DeniedTileAction(verb));
+        }
         Err(Box::new(JsonRpcResponse::tool_not_found(
             request.id.as_ref(),
         )))
@@ -660,6 +706,14 @@ mod tests {
                 "get_week",
                 "list_activities",
                 "get_activity_sources",
+                #[cfg(feature = "tiles-dev")]
+                "save_tile",
+                #[cfg(feature = "tiles-dev")]
+                "stage_tile_resource",
+                #[cfg(feature = "tiles-dev")]
+                "list_my_tiles",
+                #[cfg(feature = "tiles-dev")]
+                "submit_tile_version",
             ]
         );
         assert!(result.to_string().contains("additionalProperties"));

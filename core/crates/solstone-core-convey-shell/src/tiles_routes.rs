@@ -1,0 +1,1759 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+//! Convey HTTP API for DASL Web Tiles (`/app/tiles/api/*`, `#[cfg(feature = "tiles-dev")]`).
+//!
+//! - Every route requires `AccessBasis::Localhost | AccessBasis::LinkedDevice`
+//!   (`PairingPeer` and missing basis return `403`).
+//! - Blocking disk, DRISL/CAR cryptographic verification, and outbound SSRF-safe
+//!   ATProto fetches run on `tokio::task::spawn_blocking` (returning
+//!   `owner_read::join_failed()` on panic) so Convey's two-worker async runtime
+//!   never stalls SPL keepalives.
+//! - ATProto network fetches complete BEFORE acquiring `tiles/registry.json.lock`.
+//! - `GET /app/tiles/api/blobs/{cid}` always responds with
+//!   `Content-Type: application/octet-stream`, `X-Content-Type-Options: nosniff`,
+//!   and `Content-Disposition: attachment` — never `text/html` or `image/svg+xml`.
+//! - `host.openRecord` delegates live validation and route resolution directly to
+//!   [`crate::open_link::resolve_place_location`].
+
+use std::path::{Path, PathBuf};
+use std::sync::{Arc, Mutex};
+
+use axum::Router;
+use axum::body::{Body, Bytes};
+use axum::extract::{DefaultBodyLimit, Extension, Path as RoutePath, Query, State};
+use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
+use axum::response::{IntoResponse, Response};
+use axum::routing::{get, post, put};
+use jiff::Timestamp;
+use serde::Deserialize;
+use serde_json::{Value, json};
+use solstone_core_convey_http::coalesce::ResponseLocale;
+use solstone_core_convey_http::gate::require_access;
+use solstone_core_convey_http::identity::AccessBasis;
+use solstone_core_convey_http::owner_read::join_failed;
+use solstone_core_journal_link::Place;
+use solstone_core_tiles::atproto::fetch_public_tile;
+use solstone_core_tiles::envelope::{
+    EmptyOpHandler, EnvelopeErrorCode, RecordOpenResolver, TileOpContext, dispatch_raw_message,
+    ready_payload,
+};
+use solstone_core_tiles::handles::{TileHandleCodec, TileRecordTarget};
+use solstone_core_tiles::kv::{KvError, TileKvStore};
+use solstone_core_tiles::manifest::validate_car_package;
+use solstone_core_tiles::model::{TileOrigin, sanitize_filename_hint};
+use solstone_core_tiles::pins::PinRevisionCache;
+use solstone_core_tiles::session::TileSessionTable;
+use solstone_core_tiles::store::{OwnerUpdateOutcome, RegistryStore};
+use solstone_core_tiles::{
+    MAX_CAR_UPLOAD_BYTES, MAX_MESSAGE_BYTES, MAX_TOTAL_BYTES, TileError, TileReasonCode,
+};
+
+use crate::window_catalog::{response_locale, text};
+
+const JSON_BODY_LIMIT: usize = 64 * 1024;
+
+#[derive(Clone)]
+pub(crate) struct TilesAppState {
+    journal_root: PathBuf,
+    pins_cache: Arc<Mutex<PinRevisionCache>>,
+    sessions: Arc<Mutex<TileSessionTable>>,
+    codec: Arc<TileHandleCodec>,
+}
+
+impl TilesAppState {
+    pub(crate) fn new(journal_root: PathBuf, pins_cache: Arc<Mutex<PinRevisionCache>>) -> Self {
+        let codec = TileHandleCodec::ephemeral().expect("tile handle CSPRNG initializes");
+        Self {
+            journal_root,
+            pins_cache,
+            sessions: Arc::new(Mutex::new(TileSessionTable::new())),
+            codec: Arc::new(codec),
+        }
+    }
+
+    fn invalidate_pins(&self) {
+        if let Ok(mut guard) = self.pins_cache.lock() {
+            guard.invalidate();
+        }
+    }
+
+    fn invalidate_tile_sessions(&self, tile_id: &str) {
+        if let Ok(mut guard) = self.sessions.lock() {
+            guard.invalidate_tile(tile_id);
+        }
+    }
+}
+
+/// Production `host.openRecord` resolver delegating to `open_link.rs`.
+struct ConveyRecordOpenResolver;
+
+impl RecordOpenResolver for ConveyRecordOpenResolver {
+    fn resolve_live(
+        &self,
+        journal_root: &Path,
+        target: &TileRecordTarget,
+        now: Timestamp,
+    ) -> Result<Option<String>, String> {
+        let (place, moment) = match target {
+            TileRecordTarget::Day { day } => (Place::Day { day: day.clone() }, None),
+            TileRecordTarget::Recording {
+                day,
+                stream,
+                segment,
+                moment,
+            } => (
+                Place::Recording {
+                    day: day.clone(),
+                    stream: stream.clone(),
+                    segment: segment.clone(),
+                },
+                moment.as_deref(),
+            ),
+            TileRecordTarget::Activity { facet, day, id } => (
+                Place::Activity {
+                    facet: facet.clone(),
+                    day: day.clone(),
+                    id: id.clone(),
+                },
+                None,
+            ),
+            TileRecordTarget::Person { id } => (Place::Person { id: id.clone() }, None),
+        };
+        crate::open_link::resolve_place_location(journal_root, &place, moment, now)
+    }
+}
+
+/// Mount all `/app/tiles/api/*` endpoints.
+pub(crate) fn router(journal_root: PathBuf, pins_cache: Arc<Mutex<PinRevisionCache>>) -> Router {
+    let state = TilesAppState::new(journal_root, pins_cache);
+    let upload_routes = Router::new()
+        .route("/app/tiles/api/import/file", post(import_file))
+        .route("/app/tiles/api/tiles/{id}/update/file", post(update_file))
+        .layer(DefaultBodyLimit::max(MAX_CAR_UPLOAD_BYTES));
+
+    let data_routes = Router::new()
+        .route("/app/tiles/api/sessions/{sid}/data", post(session_data))
+        .layer(DefaultBodyLimit::max(MAX_MESSAGE_BYTES));
+
+    let standard_routes = Router::new()
+        .route("/app/tiles/api/list", get(list_tiles))
+        .route("/app/tiles/api/pins", get(list_pins))
+        .route(
+            "/app/tiles/api/tiles/{id}",
+            get(get_tile).delete(delete_tile),
+        )
+        .route("/app/tiles/api/import/atproto", post(import_atproto))
+        .route("/app/tiles/api/tiles/{id}/approve", post(approve_tile))
+        .route("/app/tiles/api/tiles/{id}/dismiss", post(dismiss_tile))
+        .route("/app/tiles/api/tiles/{id}/pin", put(set_pin))
+        .route("/app/tiles/api/tiles/{id}/update/check", post(update_check))
+        .route(
+            "/app/tiles/api/tiles/{id}/update/approve",
+            post(update_approve),
+        )
+        .route(
+            "/app/tiles/api/tiles/{id}/update/dismiss",
+            post(update_dismiss),
+        )
+        .route("/app/tiles/api/tiles/{id}/package", get(get_package))
+        .route("/app/tiles/api/manifests/{cid}", get(get_manifest))
+        .route("/app/tiles/api/blobs/{cid}", get(get_blob))
+        .route("/app/tiles/api/sessions/open", post(session_open))
+        .route("/app/tiles/api/sessions/{sid}/close", post(session_close))
+        .route(
+            "/app/tiles/api/sessions/{sid}/store",
+            get(store_get_or_list)
+                .put(store_put_query)
+                .delete(store_delete_query),
+        )
+        .route(
+            "/app/tiles/api/sessions/{sid}/store/{key}",
+            get(store_get_path)
+                .put(store_put_path)
+                .delete(store_delete_path),
+        )
+        .layer(DefaultBodyLimit::max(JSON_BODY_LIMIT));
+
+    Router::new()
+        .merge(upload_routes)
+        .merge(data_routes)
+        .merge(standard_routes)
+        .with_state(state)
+}
+
+fn check_basis(basis: Option<Extension<AccessBasis>>) -> Result<(), Box<Response>> {
+    let Some(Extension(basis)) = basis else {
+        return Err(Box::new(error_json(
+            StatusCode::FORBIDDEN,
+            "forbidden",
+            "access basis required",
+            "",
+            None,
+        )));
+    };
+    if !require_access(&basis) {
+        return Err(Box::new(error_json(
+            StatusCode::FORBIDDEN,
+            "forbidden",
+            "owner access is required",
+            "",
+            None,
+        )));
+    }
+    Ok(())
+}
+
+fn error_json(
+    status: StatusCode,
+    reason_code: &str,
+    message: &str,
+    detail: &str,
+    meta: Option<Value>,
+) -> Response {
+    let mut body = json!({
+        "error": message,
+        "reason_code": reason_code,
+        "detail": detail,
+    });
+    if let Some(meta) = meta {
+        body["meta"] = meta;
+    }
+    (status, axum::Json(body)).into_response()
+}
+
+fn tile_error_response(locale: &str, err: TileError) -> Response {
+    let status = StatusCode::from_u16(err.code.http_status_code())
+        .unwrap_or(StatusCode::INTERNAL_SERVER_ERROR);
+    let message = text(locale, err.code.i18n_key());
+    error_json(status, err.code.as_wire(), &message, &err.detail, err.meta)
+}
+
+fn etag_matches(headers: &HeaderMap, etag: &str) -> bool {
+    let Some(raw) = headers
+        .get(header::IF_NONE_MATCH)
+        .and_then(|v| v.to_str().ok())
+    else {
+        return false;
+    };
+    raw.split(',')
+        .map(str::trim)
+        .any(|tag| tag == "*" || tag == etag || tag.strip_prefix("W/") == Some(etag))
+}
+
+async fn run_blocking<F>(f: F) -> Response
+where
+    F: FnOnce() -> Response + Send + 'static,
+{
+    match tokio::task::spawn_blocking(f).await {
+        Ok(resp) => resp,
+        Err(_) => join_failed(),
+    }
+}
+
+async fn list_tiles(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let reg = match store.read_registry_strict() {
+            Ok(r) => r,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let snap = solstone_core_tiles::pins::snapshot_from_registry(&reg);
+        let mut suggested = Vec::new();
+        let mut installed = Vec::new();
+        for tile in reg.tiles {
+            if tile.is_suggested() {
+                suggested.push(tile);
+            } else {
+                installed.push(tile);
+            }
+        }
+        axum::Json(json!({
+            "pins_rev": snap.pins_rev,
+            "suggested": suggested,
+            "installed": installed,
+        }))
+        .into_response()
+    })
+    .await
+}
+
+async fn list_pins(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    headers: HeaderMap,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let snap = {
+            let Ok(mut guard) = state.pins_cache.lock() else {
+                return tile_error_response(
+                    &locale,
+                    TileError::new(TileReasonCode::StoreUnavailable, "pins cache lock poisoned"),
+                );
+            };
+            match guard.snapshot(&state.journal_root) {
+                Ok(s) => s,
+                Err(err) => return tile_error_response(&locale, err),
+            }
+        };
+        let etag = format!("\"{}\"", snap.pins_rev);
+        if etag_matches(&headers, &etag) {
+            return Response::builder()
+                .status(StatusCode::NOT_MODIFIED)
+                .header(header::ETAG, etag)
+                .header(header::CACHE_CONTROL, "private, no-cache")
+                .body(Body::empty())
+                .expect("304 response builds");
+        }
+        let mut resp = axum::Json(snap).into_response();
+        if let Ok(val) = HeaderValue::from_str(&etag) {
+            resp.headers_mut().insert(header::ETAG, val);
+        }
+        resp.headers_mut().insert(
+            header::CACHE_CONTROL,
+            HeaderValue::from_static("private, no-cache"),
+        );
+        resp
+    })
+    .await
+}
+
+async fn get_tile(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let tile = match store.get_tile(&id) {
+            Ok(t) => t,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let kv_stats = match TileKvStore::new(&state.journal_root).stats(&id) {
+            Ok(s) => s,
+            Err(err) => return tile_error_response(&locale, err.into_tile_error()),
+        };
+        axum::Json(json!({
+            "tile": tile,
+            "store": kv_stats,
+        }))
+        .into_response()
+    })
+    .await
+}
+
+#[derive(Debug, Default, Deserialize)]
+struct ImportFileQuery {
+    #[serde(default)]
+    pin: bool,
+    #[serde(default)]
+    stage: Option<String>,
+}
+
+async fn import_file(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    Query(query): Query<ImportFileQuery>,
+    headers: HeaderMap,
+    body: Bytes,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    let stage_only = matches!(query.stage.as_deref(), Some("1" | "true"));
+    let filename_hint = headers
+        .get("x-tile-filename")
+        .and_then(|v| v.to_str().ok())
+        .and_then(sanitize_filename_hint);
+    run_blocking(move || {
+        let pkg = match validate_car_package(&body, MAX_TOTAL_BYTES) {
+            Ok(p) => p,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let now_ms = Timestamp::now().as_millisecond();
+        let store = RegistryStore::new(&state.journal_root);
+        let res = match store.import_owner_package(
+            pkg,
+            TileOrigin::OwnerFile { filename_hint },
+            stage_only,
+            query.pin && !stage_only,
+            now_ms,
+        ) {
+            Ok(r) => r,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        state.invalidate_pins();
+        (
+            StatusCode::CREATED,
+            axum::Json(json!({ "tile": res.record })),
+        )
+            .into_response()
+    })
+    .await
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ImportAtprotoBody {
+    uri: String,
+    #[serde(default)]
+    pin: bool,
+    #[serde(default)]
+    stage: bool,
+}
+
+async fn import_atproto(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    body: Bytes,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    let parsed: ImportAtprotoBody = match serde_json::from_slice(&body) {
+        Ok(b) => b,
+        Err(err) => {
+            return tile_error_response(
+                &locale,
+                TileError::new(
+                    TileReasonCode::InvalidAtUri,
+                    format!("invalid JSON body: {err}"),
+                ),
+            );
+        }
+    };
+    run_blocking(move || {
+        // Complete all DNS/HTTP fetches strictly BEFORE acquiring tiles/registry.json.lock.
+        let fetched = match fetch_public_tile(&parsed.uri) {
+            Ok(f) => f,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let now_ms = Timestamp::now().as_millisecond();
+        let origin = TileOrigin::AtprotoRecord {
+            uri: fetched.canonical_uri,
+            did: fetched.did,
+            handle_hint: fetched.handle_hint,
+            rkey: fetched.rkey,
+            record_cid: fetched.record_cid,
+            fetched_at_ms: now_ms,
+        };
+        let store = RegistryStore::new(&state.journal_root);
+        let res = match store.import_owner_package(
+            fetched.package,
+            origin,
+            parsed.stage,
+            parsed.pin && !parsed.stage,
+            now_ms,
+        ) {
+            Ok(r) => r,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        state.invalidate_pins();
+        (
+            StatusCode::CREATED,
+            axum::Json(json!({ "tile": res.record })),
+        )
+            .into_response()
+    })
+    .await
+}
+
+#[derive(Debug, Default, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ApproveBody {
+    #[serde(default)]
+    pin: bool,
+}
+
+async fn approve_tile(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+    body: Bytes,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    let parsed: ApproveBody = if body.trim_ascii().is_empty() {
+        ApproveBody::default()
+    } else {
+        match serde_json::from_slice(&body) {
+            Ok(b) => b,
+            Err(err) => {
+                return tile_error_response(
+                    &locale,
+                    TileError::new(
+                        TileReasonCode::InvalidState,
+                        format!("invalid JSON body: {err}"),
+                    ),
+                );
+            }
+        }
+    };
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let rec = match store.approve_suggested(&id, parsed.pin, Timestamp::now().as_millisecond())
+        {
+            Ok(r) => r,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        state.invalidate_pins();
+        axum::Json(json!({ "tile": rec })).into_response()
+    })
+    .await
+}
+
+async fn dismiss_tile(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        if let Err(err) = store.dismiss_suggested(&id) {
+            return tile_error_response(&locale, err);
+        }
+        state.invalidate_pins();
+        axum::Json(json!({ "ok": true, "tile_id": id })).into_response()
+    })
+    .await
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct PinBody {
+    pinned: bool,
+}
+
+async fn set_pin(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+    body: Bytes,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    let parsed: PinBody = match serde_json::from_slice(&body) {
+        Ok(b) => b,
+        Err(err) => {
+            return tile_error_response(
+                &locale,
+                TileError::new(
+                    TileReasonCode::InvalidState,
+                    format!("invalid JSON body: {err}"),
+                ),
+            );
+        }
+    };
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let rec = match store.set_pinned(&id, parsed.pinned, Timestamp::now().as_millisecond()) {
+            Ok(r) => r,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        state.invalidate_pins();
+        let pins_rev = state
+            .pins_cache
+            .lock()
+            .ok()
+            .and_then(|mut c| c.revision(&state.journal_root));
+        axum::Json(json!({
+            "tile_id": rec.tile_id,
+            "pinned": rec.is_pinned(),
+            "pins_rev": pins_rev,
+        }))
+        .into_response()
+    })
+    .await
+}
+
+async fn update_check(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let tile = match store.get_tile(&id) {
+            Ok(t) => t,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let uri = match &tile.origin {
+            TileOrigin::AtprotoRecord { did, rkey, .. } => {
+                format!("at://{did}/ing.dasl.masl/{rkey}")
+            }
+            _ => {
+                return tile_error_response(
+                    &locale,
+                    TileError::new(
+                        TileReasonCode::InvalidState,
+                        "only tiles added by public tile address can check for remote updates",
+                    ),
+                );
+            }
+        };
+        // Fetch strictly outside tiles/registry.json.lock.
+        let fetched = match fetch_public_tile(&uri) {
+            Ok(f) => f,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let now_ms = Timestamp::now().as_millisecond();
+        match store.stage_owner_update(
+            &id,
+            fetched.package,
+            Some(fetched.record_cid),
+            fetched.handle_hint,
+            now_ms,
+        ) {
+            Ok(OwnerUpdateOutcome::Unchanged { record }) => axum::Json(json!({
+                "updated": false,
+                "already_current": true,
+                "active_manifest_cid": record.active.manifest_cid,
+                "tile": record,
+            }))
+            .into_response(),
+            Ok(OwnerUpdateOutcome::Staged { record }) => {
+                state.invalidate_pins();
+                axum::Json(json!({
+                    "updated": true,
+                    "status": "pending",
+                    "tile": record,
+                }))
+                .into_response()
+            }
+            Ok(OwnerUpdateOutcome::ReplacedSuggested { record }) => {
+                state.invalidate_pins();
+                axum::Json(json!({
+                    "updated": true,
+                    "status": "suggested",
+                    "tile": record,
+                }))
+                .into_response()
+            }
+            Err(err) => tile_error_response(&locale, err),
+        }
+    })
+    .await
+}
+
+async fn update_file(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+    body: Bytes,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let pkg = match validate_car_package(&body, MAX_TOTAL_BYTES) {
+            Ok(p) => p,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let store = RegistryStore::new(&state.journal_root);
+        match store.stage_owner_update(&id, pkg, None, None, Timestamp::now().as_millisecond()) {
+            Ok(OwnerUpdateOutcome::Unchanged { record }) => axum::Json(json!({
+                "status": "unchanged",
+                "tile_id": record.tile_id,
+                "manifest_cid": record.active.manifest_cid,
+                "tile": record,
+            }))
+            .into_response(),
+            Ok(OwnerUpdateOutcome::Staged { record }) => {
+                state.invalidate_pins();
+                axum::Json(json!({
+                    "status": "pending",
+                    "tile": record,
+                }))
+                .into_response()
+            }
+            Ok(OwnerUpdateOutcome::ReplacedSuggested { record }) => {
+                state.invalidate_pins();
+                axum::Json(json!({
+                    "status": "suggested",
+                    "tile": record,
+                }))
+                .into_response()
+            }
+            Err(err) => tile_error_response(&locale, err),
+        }
+    })
+    .await
+}
+
+async fn update_approve(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let rec = match store.approve_update(&id, Timestamp::now().as_millisecond()) {
+            Ok(r) => r,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        state.invalidate_tile_sessions(&id);
+        state.invalidate_pins();
+        axum::Json(json!({ "tile": rec })).into_response()
+    })
+    .await
+}
+
+async fn update_dismiss(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let rec = match store.dismiss_update(&id, Timestamp::now().as_millisecond()) {
+            Ok(r) => r,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        state.invalidate_pins();
+        axum::Json(json!({ "tile": rec })).into_response()
+    })
+    .await
+}
+
+async fn delete_tile(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        if let Err(err) = store.remove_tile(&id) {
+            return tile_error_response(&locale, err);
+        }
+        state.invalidate_tile_sessions(&id);
+        state.invalidate_pins();
+        axum::Json(json!({ "ok": true, "tile_id": id })).into_response()
+    })
+    .await
+}
+
+async fn get_package(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(id): RoutePath<String>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let tile = match store.get_tile(&id) {
+            Ok(t) => t,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        if !tile.is_installed() {
+            return tile_error_response(
+                &locale,
+                TileError::new(
+                    TileReasonCode::InvalidState,
+                    "suggested tiles have no active runtime package",
+                ),
+            );
+        }
+        axum::Json(json!({
+            "tile_id": tile.tile_id,
+            "manifest_cid": tile.active.manifest_cid,
+            "manifest_url": format!("/app/tiles/api/manifests/{}", tile.active.manifest_cid),
+            "name": tile.active.name,
+            "short_name": tile.active.short_name,
+            "sizing": tile.active.sizing,
+            "theme_color": tile.active.theme_color,
+            "background_color": tile.active.background_color,
+            "icons": tile.active.icons,
+            "has_wasm_asset": tile.active.has_wasm_asset,
+            "resources": tile.active.resources,
+        }))
+        .into_response()
+    })
+    .await
+}
+
+async fn get_manifest(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(cid): RoutePath<String>,
+    headers: HeaderMap,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let bytes = match store.read_manifest_bytes(&cid) {
+            Ok(b) => b,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let etag = format!("\"{cid}\"");
+        if etag_matches(&headers, &etag) {
+            return Response::builder()
+                .status(StatusCode::NOT_MODIFIED)
+                .header(header::ETAG, etag)
+                .header(
+                    header::CACHE_CONTROL,
+                    "private, max-age=31536000, immutable",
+                )
+                .body(Body::empty())
+                .expect("304 builds");
+        }
+        Response::builder()
+            .status(StatusCode::OK)
+            .header(header::CONTENT_TYPE, "application/cbor")
+            .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+            .header(
+                header::CACHE_CONTROL,
+                "private, max-age=31536000, immutable",
+            )
+            .header(header::ETAG, etag)
+            .body(Body::from(bytes))
+            .expect("manifest response builds")
+    })
+    .await
+}
+
+async fn get_blob(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(cid): RoutePath<String>,
+    headers: HeaderMap,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let store = RegistryStore::new(&state.journal_root);
+        let bytes = match store.read_blob_bytes(&cid) {
+            Ok(b) => b,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let etag = format!("\"{cid}\"");
+        if etag_matches(&headers, &etag) {
+            return Response::builder()
+                .status(StatusCode::NOT_MODIFIED)
+                .header(header::ETAG, etag)
+                .header(
+                    header::CACHE_CONTROL,
+                    "private, max-age=31536000, immutable",
+                )
+                .body(Body::empty())
+                .expect("304 builds");
+        }
+        // Always serve raw blobs as non-rendered attachments (never text/html or image/svg+xml).
+        let disposition = format!("attachment; filename=\"{cid}.bin\"");
+        Response::builder()
+            .status(StatusCode::OK)
+            .header(header::CONTENT_TYPE, "application/octet-stream")
+            .header(header::X_CONTENT_TYPE_OPTIONS, "nosniff")
+            .header(header::CONTENT_DISPOSITION, disposition)
+            .header(
+                header::CACHE_CONTROL,
+                "private, max-age=31536000, immutable",
+            )
+            .header(header::ETAG, etag)
+            .body(Body::from(bytes))
+            .expect("blob response builds")
+    })
+    .await
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct OpenSessionBody {
+    tile_id: String,
+}
+
+async fn session_open(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    body: Bytes,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    let parsed: OpenSessionBody = match serde_json::from_slice(&body) {
+        Ok(b) => b,
+        Err(err) => {
+            return tile_error_response(
+                &locale,
+                TileError::new(
+                    TileReasonCode::InvalidState,
+                    format!("invalid JSON body: {err}"),
+                ),
+            );
+        }
+    };
+    run_blocking(move || {
+        let now = Timestamp::now();
+        let sess = {
+            let Ok(mut guard) = state.sessions.lock() else {
+                return tile_error_response(
+                    &locale,
+                    TileError::new(
+                        TileReasonCode::StoreUnavailable,
+                        "session table lock poisoned",
+                    ),
+                );
+            };
+            match guard.open(&state.journal_root, &parsed.tile_id, now.as_millisecond()) {
+                Ok(s) => s,
+                Err(err) => return tile_error_response(&locale, err),
+            }
+        };
+        let ready = ready_payload(&state.journal_root, now, &[]);
+        axum::Json(json!({
+            "session_id": sess.session_id,
+            "tile_id": sess.tile_id,
+            "manifest_cid": sess.manifest_cid,
+            "ready": ready,
+        }))
+        .into_response()
+    })
+    .await
+}
+
+async fn session_close(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    RoutePath(sid): RoutePath<String>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let closed = state
+        .sessions
+        .lock()
+        .map(|mut guard| guard.close(&sid))
+        .unwrap_or(false);
+    axum::Json(json!({ "ok": true, "closed": closed })).into_response()
+}
+
+async fn session_data(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(sid): RoutePath<String>,
+    body: Bytes,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    if body.len() > MAX_MESSAGE_BYTES {
+        return tile_error_response(
+            &locale,
+            TileError::new(
+                TileReasonCode::PayloadTooLarge,
+                format!("message exceeds {MAX_MESSAGE_BYTES} bytes"),
+            ),
+        );
+    }
+    run_blocking(move || {
+        let now = Timestamp::now();
+        let sess = match verify_session_live(&state, &sid, now.as_millisecond()) {
+            Ok(s) => s,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let ctx = TileOpContext {
+            journal_root: &state.journal_root,
+            session: &sess,
+            codec: &state.codec,
+            now,
+        };
+        match dispatch_raw_message(&body, &ctx, &EmptyOpHandler, &ConveyRecordOpenResolver) {
+            Ok(result) => axum::Json(result).into_response(),
+            Err(err) => {
+                let code = if err.code == EnvelopeErrorCode::Invalid {
+                    StatusCode::BAD_REQUEST
+                } else {
+                    StatusCode::INTERNAL_SERVER_ERROR
+                };
+                error_json(code, err.code.as_wire(), &err.message, "", None)
+            }
+        }
+    })
+    .await
+}
+
+#[derive(Debug, Default, Deserialize)]
+struct StoreQuery {
+    #[serde(default)]
+    key: Option<String>,
+    #[serde(default)]
+    prefix: Option<String>,
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct StorePutBody {
+    value: String,
+}
+
+async fn store_get_or_list(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(sid): RoutePath<String>,
+    Query(query): Query<StoreQuery>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let now_ms = Timestamp::now().as_millisecond();
+        let sess = match verify_session_live(&state, &sid, now_ms) {
+            Ok(s) => s,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let kv = TileKvStore::new(&state.journal_root);
+        if let Some(key) = query.key {
+            return match kv.get(&sess.tile_id, Some(&sess.manifest_cid), &key) {
+                Ok(value) => axum::Json(json!({ "key": key, "value": value })).into_response(),
+                Err(err) => kv_http_error(&state, &sid, &locale, err),
+            };
+        }
+        match kv.list(
+            &sess.tile_id,
+            Some(&sess.manifest_cid),
+            query.prefix.as_deref(),
+        ) {
+            Ok((keys, stats)) => axum::Json(json!({
+                "keys": keys,
+                "used_keys": stats.used_keys,
+                "used_bytes": stats.used_bytes,
+            }))
+            .into_response(),
+            Err(err) => kv_http_error(&state, &sid, &locale, err),
+        }
+    })
+    .await
+}
+
+async fn store_get_path(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath((sid, key)): RoutePath<(String, String)>,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let sess = match verify_session_live(&state, &sid, Timestamp::now().as_millisecond()) {
+            Ok(s) => s,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let kv = TileKvStore::new(&state.journal_root);
+        match kv.get(&sess.tile_id, Some(&sess.manifest_cid), &key) {
+            Ok(value) => axum::Json(json!({ "key": key, "value": value })).into_response(),
+            Err(err) => kv_http_error(&state, &sid, &locale, err),
+        }
+    })
+    .await
+}
+
+async fn store_put_query(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(sid): RoutePath<String>,
+    Query(query): Query<StoreQuery>,
+    body: Bytes,
+) -> Response {
+    let Some(key) = query.key else {
+        return error_json(
+            StatusCode::BAD_REQUEST,
+            "invalid",
+            "missing query parameter 'key'",
+            "",
+            None,
+        );
+    };
+    store_put_inner(state, basis, locale, sid, key, body).await
+}
+
+async fn store_put_path(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath((sid, key)): RoutePath<(String, String)>,
+    body: Bytes,
+) -> Response {
+    store_put_inner(state, basis, locale, sid, key, body).await
+}
+
+async fn store_put_inner(
+    state: TilesAppState,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    sid: String,
+    key: String,
+    body: Bytes,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    let parsed: StorePutBody = match serde_json::from_slice(&body) {
+        Ok(b) => b,
+        Err(err) => {
+            return error_json(
+                StatusCode::BAD_REQUEST,
+                "invalid",
+                &format!("invalid store put JSON: {err}"),
+                "",
+                None,
+            );
+        }
+    };
+    run_blocking(move || {
+        let sess = match verify_session_live(&state, &sid, Timestamp::now().as_millisecond()) {
+            Ok(s) => s,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let kv = TileKvStore::new(&state.journal_root);
+        match kv.put(&sess.tile_id, Some(&sess.manifest_cid), &key, &parsed.value) {
+            Ok(stats) => axum::Json(json!({
+                "ok": true,
+                "used_keys": stats.used_keys,
+                "used_bytes": stats.used_bytes,
+            }))
+            .into_response(),
+            Err(err) => kv_http_error(&state, &sid, &locale, err),
+        }
+    })
+    .await
+}
+
+async fn store_delete_query(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath(sid): RoutePath<String>,
+    Query(query): Query<StoreQuery>,
+) -> Response {
+    let Some(key) = query.key else {
+        return error_json(
+            StatusCode::BAD_REQUEST,
+            "invalid",
+            "missing query parameter 'key'",
+            "",
+            None,
+        );
+    };
+    store_delete_inner(state, basis, locale, sid, key).await
+}
+
+async fn store_delete_path(
+    State(state): State<TilesAppState>,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    RoutePath((sid, key)): RoutePath<(String, String)>,
+) -> Response {
+    store_delete_inner(state, basis, locale, sid, key).await
+}
+
+async fn store_delete_inner(
+    state: TilesAppState,
+    basis: Option<Extension<AccessBasis>>,
+    locale: Option<Extension<ResponseLocale>>,
+    sid: String,
+    key: String,
+) -> Response {
+    if let Err(resp) = check_basis(basis) {
+        return *resp;
+    }
+    let locale = response_locale(locale).to_owned();
+    run_blocking(move || {
+        let sess = match verify_session_live(&state, &sid, Timestamp::now().as_millisecond()) {
+            Ok(s) => s,
+            Err(err) => return tile_error_response(&locale, err),
+        };
+        let kv = TileKvStore::new(&state.journal_root);
+        match kv.delete(&sess.tile_id, Some(&sess.manifest_cid), &key) {
+            Ok((deleted, stats)) => axum::Json(json!({
+                "deleted": deleted,
+                "used_keys": stats.used_keys,
+                "used_bytes": stats.used_bytes,
+            }))
+            .into_response(),
+            Err(err) => kv_http_error(&state, &sid, &locale, err),
+        }
+    })
+    .await
+}
+
+fn verify_session_live(
+    state: &TilesAppState,
+    sid: &str,
+    now_ms: i64,
+) -> Result<solstone_core_tiles::TileSession, TileError> {
+    let Ok(mut guard) = state.sessions.lock() else {
+        return Err(TileError::new(
+            TileReasonCode::StoreUnavailable,
+            "session table lock poisoned",
+        ));
+    };
+    guard.verify_live(&state.journal_root, sid, now_ms)
+}
+
+fn kv_http_error(state: &TilesAppState, sid: &str, locale: &str, err: KvError) -> Response {
+    match err {
+        KvError::Invalid(msg) => error_json(StatusCode::BAD_REQUEST, "invalid", &msg, "", None),
+        KvError::Quota(msg) => error_json(StatusCode::PAYLOAD_TOO_LARGE, "quota", &msg, "", None),
+        KvError::SessionStale => {
+            if let Ok(mut guard) = state.sessions.lock() {
+                guard.close(sid);
+            }
+            tile_error_response(locale, KvError::SessionStale.into_tile_error())
+        }
+        other => tile_error_response(locale, other.into_tile_error()),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::BTreeMap;
+    use std::sync::{Arc, Mutex};
+
+    use axum::body::{Body, to_bytes};
+    use axum::http::{Request, StatusCode, header};
+    use serde_json::{Value, json};
+    use solstone_core_convey_http::identity::{AccessBasis, Carrier};
+    use solstone_core_tiles::manifest::{
+        InlineManifestInput, InlineResourceInput, encode_car_v1_from_inline,
+    };
+    use solstone_core_tiles::pins::PinRevisionCache;
+    use tower::ServiceExt;
+
+    fn make_car(name: &str, html: &[u8]) -> (Vec<u8>, String) {
+        let (car, pkg) = encode_car_v1_from_inline(
+            InlineManifestInput {
+                name: name.into(),
+                ..Default::default()
+            },
+            vec![InlineResourceInput {
+                path: "/".into(),
+                content_type: "text/html; charset=utf-8".into(),
+                headers: BTreeMap::new(),
+                bytes: html.to_vec(),
+            }],
+        )
+        .unwrap();
+        let html_cid = pkg.meta.resources[0].cid.clone();
+        (car, html_cid)
+    }
+
+    fn setup_journal() -> tempfile::TempDir {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(tmp.path().join("config")).unwrap();
+        std::fs::create_dir_all(tmp.path().join("chronicle/20261206")).unwrap();
+        std::fs::write(
+            tmp.path().join("config/journal.json"),
+            json!({
+                "setup": { "completed_at": 1 },
+                "identity": { "name": "Test", "timezone": "UTC" },
+                "providers": { "active": { "provider": "test" } }
+            })
+            .to_string(),
+        )
+        .unwrap();
+        tmp
+    }
+
+    fn with_localhost(mut req: Request<Body>) -> Request<Body> {
+        req.extensions_mut().insert(AccessBasis::Localhost);
+        req
+    }
+
+    #[tokio::test]
+    async fn tiles_http_lifecycle_blob_xss_headers_etag_pairing_403_and_status_rev() {
+        let tmp = setup_journal();
+        let app = crate::router(tmp.path().to_path_buf());
+
+        // Missing AccessBasis fails closed with 403.
+        let nobasis = app
+            .clone()
+            .oneshot(
+                Request::get("/app/tiles/api/list")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(nobasis.status(), StatusCode::FORBIDDEN);
+
+        // PairingPeer is refused with 403 on every tile route.
+        let mut pair_req = Request::get("/app/tiles/api/list")
+            .body(Body::empty())
+            .unwrap();
+        pair_req.extensions_mut().insert(AccessBasis::PairingPeer {
+            carrier: Carrier::Direct,
+        });
+        let pair_resp = app.clone().oneshot(pair_req).await.unwrap();
+        assert_eq!(pair_resp.status(), StatusCode::FORBIDDEN);
+
+        // Status carries "tiles" capability and non-null tiles_pins_rev.
+        let status_resp = app
+            .clone()
+            .oneshot(
+                Request::get("/api/system/status")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(status_resp.status(), StatusCode::OK);
+        let status_body: Value = serde_json::from_slice(
+            &to_bytes(status_resp.into_body(), 1024 * 1024)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert!(
+            status_body["capabilities"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|c| c == "tiles")
+        );
+        let rev0 = status_body["tiles_pins_rev"].as_str().unwrap().to_owned();
+
+        // Import HTML .tile package pinned.
+        let (car, html_cid) = make_car("XSS Check", b"<!doctype html><script>alert(1)</script>");
+        let imp = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/import/file?pin=true")
+                    .header(header::CONTENT_TYPE, "application/vnd.ipld.car")
+                    .header("x-tile-filename", "../../evil/demo.tile")
+                    .body(Body::from(car.clone()))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(imp.status(), StatusCode::CREATED);
+        let imp_json: Value =
+            serde_json::from_slice(&to_bytes(imp.into_body(), 1024 * 1024).await.unwrap()).unwrap();
+        let tile_id = imp_json["tile"]["tile_id"].as_str().unwrap().to_owned();
+        let manifest_cid = imp_json["tile"]["active"]["manifest_cid"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        assert_eq!(imp_json["tile"]["origin"]["filename_hint"], "demo.tile");
+
+        // Duplicate import -> 409 duplicate_tile with localized error + meta.existing_tile_id.
+        let dup = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/import/file")
+                    .header(header::CONTENT_TYPE, "application/octet-stream")
+                    .body(Body::from(car))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(dup.status(), StatusCode::CONFLICT);
+        let dup_json: Value =
+            serde_json::from_slice(&to_bytes(dup.into_body(), 1024 * 1024).await.unwrap()).unwrap();
+        assert_eq!(dup_json["reason_code"], "duplicate_tile");
+        assert!(!dup_json["error"].as_str().unwrap().is_empty());
+        assert_eq!(dup_json["meta"]["existing_tile_id"], tile_id);
+
+        // /blobs/{html_cid} MUST serve application/octet-stream + nosniff + attachment!
+        let blob_resp = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get(format!("/app/tiles/api/blobs/{html_cid}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(blob_resp.status(), StatusCode::OK);
+        assert_eq!(
+            blob_resp.headers().get(header::CONTENT_TYPE).unwrap(),
+            "application/octet-stream"
+        );
+        assert_eq!(
+            blob_resp
+                .headers()
+                .get(header::X_CONTENT_TYPE_OPTIONS)
+                .unwrap(),
+            "nosniff"
+        );
+        assert!(
+            blob_resp
+                .headers()
+                .get(header::CONTENT_DISPOSITION)
+                .unwrap()
+                .to_str()
+                .unwrap()
+                .starts_with("attachment;")
+        );
+        let blob_etag = blob_resp
+            .headers()
+            .get(header::ETAG)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_owned();
+        let blob_304 = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get(format!("/app/tiles/api/blobs/{html_cid}"))
+                    .header(header::IF_NONE_MATCH, blob_etag)
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(blob_304.status(), StatusCode::NOT_MODIFIED);
+
+        // /manifests/{cid} + 304.
+        let m_resp = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get(format!("/app/tiles/api/manifests/{manifest_cid}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(m_resp.status(), StatusCode::OK);
+        assert_eq!(
+            m_resp.headers().get(header::CONTENT_TYPE).unwrap(),
+            "application/cbor"
+        );
+
+        // /pins ETag -> 304, and revision changed from rev0.
+        let pins = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get("/app/tiles/api/pins")
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(pins.status(), StatusCode::OK);
+        let pins_etag = pins
+            .headers()
+            .get(header::ETAG)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .to_owned();
+        let pins_json: Value =
+            serde_json::from_slice(&to_bytes(pins.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        assert_ne!(pins_json["pins_rev"].as_str().unwrap(), rev0);
+        let pins_304 = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get("/app/tiles/api/pins")
+                    .header(header::IF_NONE_MATCH, pins_etag)
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(pins_304.status(), StatusCode::NOT_MODIFIED);
+
+        // Open session, use store key with '/' via ?key=, verify update preserves store & kills old session.
+        let open = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/sessions/open")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(json!({"tile_id": tile_id}).to_string()))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(open.status(), StatusCode::OK);
+        let open_json: Value =
+            serde_json::from_slice(&to_bytes(open.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        let sid = open_json["session_id"].as_str().unwrap().to_owned();
+
+        let put_slash = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::put(format!(
+                    "/app/tiles/api/sessions/{sid}/store?key=prefs%2Fgoal"
+                ))
+                .header(header::CONTENT_TYPE, "application/json")
+                .body(Body::from(json!({"value": "10000"}).to_string()))
+                .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(put_slash.status(), StatusCode::OK);
+
+        // Stage & approve v2 -> old session invalidated, store preserved!
+        let (car_v2, _) = make_car("XSS Check v2", b"<!doctype html><h1>v2</h1>");
+        let up = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post(format!("/app/tiles/api/tiles/{tile_id}/update/file"))
+                    .header(header::CONTENT_TYPE, "application/vnd.ipld.car")
+                    .body(Body::from(car_v2))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(up.status(), StatusCode::OK);
+        let app_up = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post(format!("/app/tiles/api/tiles/{tile_id}/update/approve"))
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(app_up.status(), StatusCode::OK);
+        let stale_get = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get(format!(
+                    "/app/tiles/api/sessions/{sid}/store?key=prefs%2Fgoal"
+                ))
+                .body(Body::empty())
+                .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(stale_get.status(), StatusCode::NOT_FOUND);
+
+        let open2 = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/sessions/open")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(json!({"tile_id": tile_id}).to_string()))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        let sid2 = serde_json::from_slice::<Value>(
+            &to_bytes(open2.into_body(), 1024 * 1024).await.unwrap(),
+        )
+        .unwrap()["session_id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        let got_after_update = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::get(format!(
+                    "/app/tiles/api/sessions/{sid2}/store?key=prefs%2Fgoal"
+                ))
+                .body(Body::empty())
+                .unwrap(),
+            ))
+            .await
+            .unwrap();
+        let got_json: Value = serde_json::from_slice(
+            &to_bytes(got_after_update.into_body(), 1024 * 1024)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(got_json["value"], "10000");
+
+        // Corrupt registry makes /api/system/status return 200 with tiles_pins_rev: null,
+        // and session /data return 503 registry_corrupt WITHOUT evicting sid2.
+        let reg_path = tmp.path().join("tiles/registry.json");
+        let saved_reg = std::fs::read(&reg_path).unwrap();
+        std::fs::write(&reg_path, b"").unwrap();
+        let st_corrupt = app
+            .clone()
+            .oneshot(
+                Request::get("/api/system/status")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(st_corrupt.status(), StatusCode::OK);
+        let st_c_json: Value =
+            serde_json::from_slice(&to_bytes(st_corrupt.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        assert!(st_c_json["tiles_pins_rev"].is_null());
+
+        let data_corrupt = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post(format!("/app/tiles/api/sessions/{sid2}/data"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(
+                        json!({"proto":"solstone.journal.tile","v":1,"id":"1","op":"sys.discover"})
+                            .to_string(),
+                    ))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(data_corrupt.status(), StatusCode::SERVICE_UNAVAILABLE);
+
+        // Restore and delete tile -> store unlinked and pre-remove sid2 PUT fails without resurrecting.
+        std::fs::write(&reg_path, saved_reg).unwrap();
+        let del = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::delete(format!("/app/tiles/api/tiles/{tile_id}"))
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(del.status(), StatusCode::OK);
+        let store_file = tmp.path().join(format!("tiles/stores/{tile_id}.json"));
+        assert!(!store_file.exists());
+        let post_del_put = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::put(format!("/app/tiles/api/sessions/{sid2}/store/after"))
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(json!({"value": "bad"}).to_string()))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(post_del_put.status(), StatusCode::NOT_FOUND);
+        assert!(!store_file.exists());
+
+        // Read-only router allows GET /list and returns 405 read_only on POST.
+        let ro = crate::read_only_router(tmp.path().to_path_buf(), None, Vec::new());
+        let ro_get = ro
+            .clone()
+            .oneshot(with_localhost(
+                Request::get("/app/tiles/api/list")
+                    .header(header::HOST, "localhost")
+                    .body(Body::empty())
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(ro_get.status(), StatusCode::OK);
+        let ro_post = ro
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/sessions/open")
+                    .header(header::HOST, "localhost")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(json!({"tile_id": tile_id}).to_string()))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(ro_post.status(), StatusCode::METHOD_NOT_ALLOWED);
+
+        // Production openRecord resolver routes a live day to a real non-404 Convey page.
+        let resolver = super::ConveyRecordOpenResolver;
+        let loc = solstone_core_tiles::envelope::RecordOpenResolver::resolve_live(
+            &resolver,
+            tmp.path(),
+            &solstone_core_tiles::TileRecordTarget::Day {
+                day: "20261206".into(),
+            },
+            jiff::Timestamp::now(),
+        )
+        .unwrap()
+        .expect("20261206 resolves");
+        let page = app
+            .oneshot(Request::get(&loc).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_ne!(
+            page.status(),
+            StatusCode::NOT_FOUND,
+            "resolved path {loc} must not 404"
+        );
+
+        // Absent day and missing person return None.
+        let missing = solstone_core_tiles::envelope::RecordOpenResolver::resolve_live(
+            &resolver,
+            tmp.path(),
+            &solstone_core_tiles::TileRecordTarget::Day {
+                day: "19990101".into(),
+            },
+            jiff::Timestamp::now(),
+        )
+        .unwrap();
+        assert_eq!(missing, None);
+        let _ = super::TilesAppState::new(
+            tmp.path().to_path_buf(),
+            Arc::new(Mutex::new(PinRevisionCache::new())),
+        );
+    }
+}

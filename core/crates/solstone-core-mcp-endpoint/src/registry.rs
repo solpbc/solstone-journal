@@ -283,6 +283,46 @@ pub(crate) const TOOLS: &[ToolEntry] = &[
         requires: SUGGEST_CORRECTION,
         audit_name: solstone_core_mcp_audit::ToolName::SuggestCorrection,
     },
+    #[cfg(feature = "tiles-dev")]
+    ToolEntry {
+        tool_name: crate::jsonrpc::ToolName::SaveTile,
+        wire_name: "save_tile",
+        title: "suggest a tile",
+        description: "save a DASL Web Tile package as a suggestion in the owner's journal. nothing runs until the owner reviews and adds it at /app/tiles/. supply exactly one input mode: (1) manifest + inline resources, (2) car_base64 (.tile CAR v1), or (3) manifest + staged_upload_id built with stage_tile_resource (for tiles over ~160 KiB up to 4 MiB). pass optional operation_id to retry safely without duplicating. never pass state, pin, approve, or install fields.",
+        input_schema: crate::tile_tools::save_tile_input_schema,
+        requires: NOTHING,
+        audit_name: solstone_core_mcp_audit::ToolName::SaveTile,
+    },
+    #[cfg(feature = "tiles-dev")]
+    ToolEntry {
+        tool_name: crate::jsonrpc::ToolName::StageTileResource,
+        wire_name: "stage_tile_resource",
+        title: "stage a tile file chunk",
+        description: "upload one resource file or sequential chunk (up to 128 KiB decoded per call, 4 MiB total, 256 files max, 30-minute idle TTL) into ephemeral journal staging before calling save_tile or submit_tile_version. note that the HTTP/1 request envelope is capped at 200 KiB, so keep JSON-escaped text or base64 chunks within that envelope. omit upload_id on the first call to receive a server-minted token, and pass offset matching bytes_staged for continuation chunks.",
+        input_schema: crate::tile_tools::stage_tile_resource_input_schema,
+        requires: NOTHING,
+        audit_name: solstone_core_mcp_audit::ToolName::StageTileResource,
+    },
+    #[cfg(feature = "tiles-dev")]
+    ToolEntry {
+        tool_name: crate::jsonrpc::ToolName::ListMyTiles,
+        wire_name: "list_my_tiles",
+        title: "list tiles this agent suggested",
+        description: "list the tiles suggested by this agent connection and their current status (suggested or installed, pinned flag, active and pending manifest CIDs). never lists tiles added by the owner or other agents.",
+        input_schema: crate::tile_tools::list_my_tiles_input_schema,
+        requires: NOTHING,
+        audit_name: solstone_core_mcp_audit::ToolName::ListMyTiles,
+    },
+    #[cfg(feature = "tiles-dev")]
+    ToolEntry {
+        tool_name: crate::jsonrpc::ToolName::SubmitTileVersion,
+        wire_name: "submit_tile_version",
+        title: "suggest a tile update",
+        description: "suggest a newer version for an existing tile that this same agent connection originally suggested. if still suggested, replaces the draft in place; if already added by the owner, stages the update as pending until the owner confirms it at /app/tiles/. supply exactly one input mode: (1) manifest + inline resources, (2) car_base64, or (3) manifest + staged_upload_id. pass optional operation_id to retry safely.",
+        input_schema: crate::tile_tools::submit_tile_version_input_schema,
+        requires: NOTHING,
+        audit_name: solstone_core_mcp_audit::ToolName::SubmitTileVersion,
+    },
 ];
 
 fn suggest_correction_input_schema(_context: &SchemaContext<'_>) -> Value {
@@ -437,14 +477,27 @@ pub(crate) fn requirement_refusal(
 /// ⚠ This now touches disk on the discovery path. A resolution failure omits
 /// the `facet` argument rather than guessing at one: the agent is told less,
 /// and call-time authorization is unchanged either way.
+#[cfg(test)]
 pub(crate) fn advertised_tools_list(journal_root: &Path, permission: &PermissionDecision) -> Value {
     let facet_ids = connection_facet_ids(journal_root, permission);
-    advertised_tools_list_with_facet_ids(permission, &facet_ids)
+    advertised_tools_list_with_options(permission, &facet_ids, cfg!(feature = "tiles-dev"))
 }
 
-pub(crate) fn advertised_tools_list_with_facet_ids(
+pub(crate) fn advertised_tools_list_for_connection(
+    journal_root: &Path,
+    connection: &str,
+    permission: &PermissionDecision,
+) -> Value {
+    let facet_ids = connection_facet_ids(journal_root, permission);
+    let include_tiles = cfg!(feature = "tiles-dev")
+        && crate::agent_state::tile_suggestions_enabled(journal_root, connection).unwrap_or(false);
+    advertised_tools_list_with_options(permission, &facet_ids, include_tiles)
+}
+
+pub(crate) fn advertised_tools_list_with_options(
     permission: &PermissionDecision,
     facet_ids: &[String],
+    include_tiles: bool,
 ) -> Value {
     let snapshot = match permission {
         PermissionDecision::Snapshot(snapshot) => Some(snapshot),
@@ -466,6 +519,9 @@ pub(crate) fn advertised_tools_list_with_facet_ids(
                 && !crate::suggestions::suggestions_ready()
             {
                 return false;
+            }
+            if entry.tool_name.is_tile() {
+                return include_tiles;
             }
             entry.tool_name.is_memory()
                 || snapshot.is_some_and(|snapshot| snapshot_allows(snapshot, entry))
@@ -504,8 +560,26 @@ pub(crate) fn advertised_tools_list_with_facet_ids(
 /// this journal. `save_memory` adds a note and changes nothing already there,
 /// and a retry with the same `operation_id` and content stores it once.
 fn annotations(entry: &ToolEntry) -> Value {
+    #[cfg(feature = "tiles-dev")]
+    if entry.tool_name == crate::jsonrpc::ToolName::StageTileResource {
+        return json!({
+            "title": entry.title,
+            "readOnlyHint": false,
+            "destructiveHint": false,
+            "idempotentHint": false,
+            "openWorldHint": false,
+        });
+    }
+    #[cfg(feature = "tiles-dev")]
+    let is_tile_idempotent_write = matches!(
+        entry.tool_name,
+        crate::jsonrpc::ToolName::SaveTile | crate::jsonrpc::ToolName::SubmitTileVersion
+    );
+    #[cfg(not(feature = "tiles-dev"))]
+    let is_tile_idempotent_write = false;
     if entry.tool_name == crate::jsonrpc::ToolName::SaveMemory
         || entry.tool_name == crate::jsonrpc::ToolName::SuggestCorrection
+        || is_tile_idempotent_write
     {
         json!({
             "title": entry.title,
@@ -1464,7 +1538,8 @@ mod tests {
         };
 
         let tools = advertised_tools_list(journal.path(), &PermissionDecision::Snapshot(snapshot));
-        assert_eq!(tools["tools"].as_array().unwrap().len(), 3);
+        let expected_len = if cfg!(feature = "tiles-dev") { 7 } else { 3 };
+        assert_eq!(tools["tools"].as_array().unwrap().len(), expected_len);
         assert_eq!(tools["tools"][0]["name"], "save_memory");
         assert_eq!(tools["tools"][1]["name"], "recall_memory");
         assert_eq!(tools["tools"][2]["name"], "list_facets");
@@ -1616,7 +1691,13 @@ mod tests {
                 tool["annotations"]["readOnlyHint"],
                 !matches!(
                     tool["name"].as_str(),
-                    Some("save_memory" | "suggest_correction")
+                    Some(
+                        "save_memory"
+                            | "suggest_correction"
+                            | "save_tile"
+                            | "stage_tile_resource"
+                            | "submit_tile_version"
+                    )
                 ),
                 "{} is not marked read-only",
                 tool["name"]

@@ -1,0 +1,16 @@
+{
+  "description": "Error when a stored tile asset fails checksum verification on read-back.",
+  "context": "Journal window, tiles view. Error when a stored tile asset fails checksum verification on read-back.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "46676161386a84c2ea8c3bce6b92b0543198c0ab0453d44d542efdd732dfe0cf",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

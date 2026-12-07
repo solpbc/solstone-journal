@@ -1,0 +1,90 @@
+{
+  "contract": "solstone.tiles.app-api",
+  "vectors": {
+    "blob_200_headers": {
+      "headers": {
+        "cache-control": "private, max-age=31536000, immutable",
+        "content-disposition": "attachment; filename=\"bafkreie2grvv6epokcwlxyj3dexqf2hkhuwxop2pg4p7koagzmg3frn4xi.bin\"",
+        "content-type": "application/octet-stream",
+        "etag": "\"bafkreie2grvv6epokcwlxyj3dexqf2hkhuwxop2pg4p7koagzmg3frn4xi\"",
+        "x-content-type-options": "nosniff"
+      },
+      "status": 200
+    },
+    "duplicate_tile_409": {
+      "body": {
+        "detail": "tile already present as tl_000000000000000000000001",
+        "error": "this tile is already in your journal.",
+        "meta": {
+          "existing_tile_id": "tl_000000000000000000000001"
+        },
+        "reason_code": "duplicate_tile"
+      },
+      "status": 409
+    },
+    "pins_200": {
+      "body": {
+        "items": [],
+        "pins_rev": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "headers": {
+        "etag": "\"4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945\""
+      },
+      "status": 200
+    },
+    "read_only_405": {
+      "body": {
+        "detail": "",
+        "error": "read-only mode",
+        "reason_code": "read_only"
+      },
+      "status": 405
+    },
+    "session_open_200": {
+      "body": {
+        "manifest_cid": "bafyreiei43iqqdbyvllk4uwt72k3lippamhgodlnlxuyapttkouvx4umq4",
+        "ready": {
+          "capabilities": {
+            "max_message_bytes": 65536,
+            "max_page_bytes": 49152,
+            "max_thumbnail_raw_bytes": 45056,
+            "ops": [
+              "sys.discover",
+              "store.get",
+              "store.put",
+              "store.delete",
+              "store.list",
+              "host.openRecord"
+            ],
+            "store": {
+              "max_key_bytes": 128,
+              "max_keys": 64,
+              "max_total_bytes": 65536,
+              "max_value_bytes": 4096
+            }
+          },
+          "context": {
+            "timezone": "UTC",
+            "today": "2026-12-06"
+          },
+          "proto": "solstone.journal.tile",
+          "v": 1
+        },
+        "session_id": "ts_0123456789abcdef0123456789abcdef",
+        "tile_id": "tl_000000000000000000000001"
+      },
+      "status": 200
+    },
+    "session_open_request": {
+      "tile_id": "tl_000000000000000000000001"
+    },
+    "status_corrupt_registry_200": {
+      "body_excerpt": {
+        "capabilities_includes": "tiles",
+        "tiles_pins_rev": null
+      },
+      "status": 200
+    }
+  },
+  "version": 1
+}

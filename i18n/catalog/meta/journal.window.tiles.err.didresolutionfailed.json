@@ -1,0 +1,16 @@
+{
+  "description": "Error when DID or handle resolution fails for a public tile address.",
+  "context": "Journal window, tiles view. Error when DID or handle resolution fails for a public tile address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9b26a73130e612107f6403d4f232ce8fdee20bcbd784f3a9d1a0c5e6780c7079",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

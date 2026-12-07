@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a single tile asset exceeds the per-file size limit.",
+  "context": "Journal window, tiles view. Refusal when a single tile asset exceeds the per-file size limit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e1ef09bc84eb0fcc74275292e6f2910b4bd0a3e9f47b9062777db9be85b30067",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

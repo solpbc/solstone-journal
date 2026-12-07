@@ -108,6 +108,10 @@ mod speech_search_tests;
 mod test_seam;
 #[cfg(all(test, unix, not(feature = "full-tests")))]
 mod tests;
+#[cfg(feature = "tiles-dev")]
+mod tile_tools;
+#[cfg(all(test, not(feature = "tiles-dev")))]
+mod tile_tools_absent_tests;
 mod tls;
 mod tokens;
 mod tools;

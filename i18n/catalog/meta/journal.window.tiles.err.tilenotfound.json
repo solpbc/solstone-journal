@@ -1,0 +1,16 @@
+{
+  "description": "Error when a requested tile or asset identifier is not present.",
+  "context": "Journal window, tiles view. Error when a requested tile or asset identifier is not present.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f3016077f1810b4dbff2b767337f5feadecdbc273f0e46d2c44468c33eddd83b",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

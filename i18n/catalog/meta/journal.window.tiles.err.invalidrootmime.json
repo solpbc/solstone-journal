@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile's root '/' resource is not text/html.",
+  "context": "Journal window, tiles view. Refusal when a tile's root '/' resource is not text/html.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1db766f4233d9e6697aac88302d03a6acdd964edccf91d06cc87ca76640555d7",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

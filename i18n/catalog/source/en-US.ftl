@@ -28741,3 +28741,65 @@ journal.window.sources.oura.failed = your journal couldn’t connect to Oura. ch
 journal.window.sources.oura.load = your journal couldn’t read your Oura connection.
 
 journal.window.sources.oura.disconnect = disconnect Oura? your journal will forget its sign-in and app details. the data already in your journal stays.
+
+journal.window.tiles.err.cidmismatch = this tile didn't match its checksum, so it wasn't added.
+
+journal.window.tiles.err.assetcorrupt = a saved file for this tile didn't match its checksum.
+
+journal.window.tiles.err.manifestcidmismatch = this tile's header didn't match its checksum, so it wasn't added.
+
+journal.window.tiles.err.blobsizemismatch = a file inside this tile was a different size than listed, so it wasn't added.
+
+journal.window.tiles.err.missingresource = this tile is missing a listed file, so it wasn't added.
+
+journal.window.tiles.err.unreferencedblock = this tile contains extra unlisted data, so it wasn't added.
+
+journal.window.tiles.err.missingroot = this tile is missing its starting page, so it wasn't added.
+
+journal.window.tiles.err.invalidrootmime = this tile's starting page isn't HTML, so it wasn't added.
+
+journal.window.tiles.err.reservedpath = this tile uses a reserved file path, so it wasn't added.
+
+journal.window.tiles.err.invalidpath = this tile lists an invalid file path, so it wasn't added.
+
+journal.window.tiles.err.invaliddrisl = this tile's metadata couldn't be read.
+
+journal.window.tiles.err.invalidcar = this isn't a valid .tile file.
+
+journal.window.tiles.err.toomanyresources = this tile has too many files to add.
+
+journal.window.tiles.err.assettoolarge = a file inside this tile is too large to add.
+
+journal.window.tiles.err.packagetoolarge = this tile is too large to add.
+
+journal.window.tiles.err.libraryquotaexceeded = you've reached the limit for tiles in your journal. remove a tile before adding another.
+
+journal.window.tiles.err.invalidaturi = that isn't a valid public tile address.
+
+journal.window.tiles.err.didresolutionfailed = your journal couldn't look up the publisher for that tile address.
+
+journal.window.tiles.err.pdsfetchfailed = your journal couldn't download that tile right now. try again later.
+
+journal.window.tiles.err.ssrfblocked = your journal refused that address because it doesn't point to a standard public HTTPS address.
+
+journal.window.tiles.err.unsupportedheader = this tile includes an unsupported file header, so it wasn't added.
+
+journal.window.tiles.err.duplicatetile = this tile is already in your journal.
+
+journal.window.tiles.err.makermismatch = an agent can only suggest updates for a tile it suggested.
+
+journal.window.tiles.err.tilenotfound = that tile wasn't found in your journal.
+
+journal.window.tiles.err.invalidstate = that action isn't available for this tile right now.
+
+journal.window.tiles.err.registrycorrupt = your journal couldn't read its tile list. the file was left untouched.
+
+journal.window.tiles.err.storeunavailable = your journal couldn't read or save data for this tile.
+
+journal.window.tiles.err.sessionnotfound = this tile view has ended. reopen the tile to continue.
+
+journal.window.tiles.err.sessionlimit = too many tiles are open right now. close one and try again.
+
+journal.window.tiles.err.payloadtoolarge = that message is too large for a tile view.
+
+journal.window.tiles.err.wasmhint = this tile appears to use WebAssembly, which isn't supported in the tile view.

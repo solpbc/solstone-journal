@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "builtin_ops": [
+    "sys.discover",
+    "store.get",
+    "store.put",
+    "store.delete",
+    "store.list",
+    "host.openRecord"
+  ],
+  "contract": "solstone.tiles.vocabulary-envelope",
+  "coverage_enum": [
+    "exact",
+    "lower_bound",
+    "partial",
+    "no_data"
+  ],
+  "default_page_bytes": 49152,
+  "error_codes": [
+    "invalid",
+    "not_available",
+    "expired_continuation",
+    "quota",
+    "partial",
+    "temporary_failure"
+  ],
+  "http_relay_response": {
+    "additionalProperties": false,
+    "properties": {
+      "host_action": {
+        "additionalProperties": false,
+        "properties": {
+          "dashboard_path": {
+            "pattern": "^/app/",
+            "type": "string"
+          },
+          "kind": {
+            "const": "open_record"
+          },
+          "target_kind": {
+            "enum": [
+              "day",
+              "recording",
+              "activity",
+              "person"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "target_kind",
+          "dashboard_path"
+        ],
+        "type": "object"
+      },
+      "tile_reply": {
+        "type": "object"
+      }
+    },
+    "required": [
+      "tile_reply"
+    ],
+    "type": "object"
+  },
+  "max_message_bytes": 65536,
+  "max_thumbnail_raw_bytes": 45056,
+  "page_result": {
+    "additionalProperties": false,
+    "properties": {
+      "coverage": {
+        "enum": [
+          "exact",
+          "lower_bound",
+          "partial",
+          "no_data"
+        ],
+        "type": "string"
+      },
+      "has_more": {
+        "type": "boolean"
+      },
+      "items": {
+        "type": "array"
+      },
+      "next_cursor": {
+        "type": "string"
+      },
+      "returned": {
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "items",
+      "returned",
+      "has_more",
+      "coverage"
+    ],
+    "type": "object"
+  },
+  "proto": "solstone.journal.tile",
+  "reply_error": {
+    "additionalProperties": false,
+    "properties": {
+      "error": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "enum": [
+              "invalid",
+              "not_available",
+              "expired_continuation",
+              "quota",
+              "partial",
+              "temporary_failure"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "id": {
+        "type": [
+          "string",
+          "integer"
+        ]
+      },
+      "ok": {
+        "const": false
+      },
+      "proto": {
+        "const": "solstone.journal.tile"
+      },
+      "v": {
+        "const": 1
+      }
+    },
+    "required": [
+      "proto",
+      "v",
+      "id",
+      "ok",
+      "error"
+    ],
+    "type": "object"
+  },
+  "reply_ok": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": [
+          "string",
+          "integer"
+        ]
+      },
+      "ok": {
+        "const": true
+      },
+      "proto": {
+        "const": "solstone.journal.tile"
+      },
+      "result": {},
+      "v": {
+        "const": 1
+      }
+    },
+    "required": [
+      "proto",
+      "v",
+      "id",
+      "ok",
+      "result"
+    ],
+    "type": "object"
+  },
+  "request": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": [
+          "string",
+          "integer"
+        ]
+      },
+      "op": {
+        "minLength": 1,
+        "type": "string"
+      },
+      "params": {
+        "type": "object"
+      },
+      "proto": {
+        "const": "solstone.journal.tile"
+      },
+      "v": {
+        "const": 1
+      }
+    },
+    "required": [
+      "proto",
+      "v",
+      "id",
+      "op"
+    ],
+    "type": "object"
+  },
+  "v": 1,
+  "version": 1
+}

@@ -2460,10 +2460,20 @@ mod tests {
             .unwrap()
             .iter()
             .map(|tool| {
-                assert_eq!(
-                    tool["annotations"]["readOnlyHint"],
+                let expected_read_only = if cfg!(feature = "tiles-dev") {
+                    !matches!(
+                        tool["name"].as_str(),
+                        Some(
+                            "save_memory"
+                                | "save_tile"
+                                | "stage_tile_resource"
+                                | "submit_tile_version"
+                        )
+                    )
+                } else {
                     tool["name"] != "save_memory"
-                );
+                };
+                assert_eq!(tool["annotations"]["readOnlyHint"], expected_read_only);
                 tool["name"].as_str().unwrap().to_owned()
             })
             .collect()

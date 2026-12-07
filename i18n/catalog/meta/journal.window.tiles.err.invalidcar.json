@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when an uploaded file fails CAR v1 framing checks.",
+  "context": "Journal window, tiles view. Refusal when an uploaded file fails CAR v1 framing checks.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4e57b312543ea88f529aa6bc44e07d90e14cfd96581fbcf7a30902d089f85d9a",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

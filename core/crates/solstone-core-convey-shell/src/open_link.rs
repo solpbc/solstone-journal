@@ -188,6 +188,23 @@ fn redirect(location: String) -> Landing {
     }
 }
 
+/// Resolve a typed [`Place`] (with optional `HHMMSS` moment cue) to a validated
+/// relative dashboard path, returning `Ok(None)` when absent, deleted, hidden,
+/// or unsafe to follow.
+#[cfg_attr(not(feature = "tiles-dev"), allow(dead_code))]
+pub(crate) fn resolve_place_location(
+    journal: &Path,
+    place: &Place,
+    moment_hhmmss: Option<&str>,
+    now: Timestamp,
+) -> Result<Option<String>, String> {
+    let moment = moment_hhmmss.and_then(parse_moment);
+    match resolve_place(journal, place, moment, now)? {
+        Landing::Redirect(location) => Ok(Some(location)),
+        Landing::Absent | Landing::WontFollow => Ok(None),
+    }
+}
+
 fn resolve_place(
     journal: &Path,
     place: &Place,

@@ -1,0 +1,16 @@
+{
+  "description": "Error when downloading a public tile record or asset fails.",
+  "context": "Journal window, tiles view. Error when downloading a public tile record or asset fails.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c2f0878649939d4cbd8502aeef8a8379194aaa090b0e303571b07b8c2bbd0079",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

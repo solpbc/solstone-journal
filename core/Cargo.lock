@@ -4837,6 +4837,7 @@ dependencies = [
  "solstone-core-think-cli",
  "solstone-core-thinking",
  "solstone-core-thinking-copy",
+ "solstone-core-tiles",
  "solstone-core-time",
  "solstone-core-top",
  "solstone-core-transcribe",
@@ -5318,6 +5319,7 @@ dependencies = [
  "solstone-core-talent-config",
  "solstone-core-thinking",
  "solstone-core-thinking-copy",
+ "solstone-core-tiles",
  "solstone-core-time",
  "solstone-core-transcripts",
  "solstone-core-transcripts-web",
@@ -6709,6 +6711,7 @@ dependencies = [
  "solstone-core-speaker-resolve",
  "solstone-core-system",
  "solstone-core-talent-runtime",
+ "solstone-core-tiles",
  "solstone-core-time",
  "solstone-core-transcripts",
  "solstone-core-transcripts-web",
@@ -7062,6 +7065,7 @@ dependencies = [
  "solstone-core-journal",
  "solstone-core-journal-io",
  "solstone-core-sol-link",
+ "solstone-core-tiles",
  "syn 2.0.119",
  "tempfile",
  "toml_edit",
@@ -7949,6 +7953,30 @@ dependencies = [
  "serde_json",
  "solstone-core-assets",
  "solstone-core-window-catalog",
+]
+
+[[package]]
+name = "solstone-core-tiles"
+version = "2.0.102"
+dependencies = [
+ "base64 0.22.1",
+ "cid",
+ "data-encoding",
+ "ipld-core",
+ "jiff 1.0.0",
+ "nix 0.30.1",
+ "ring",
+ "serde",
+ "serde_ipld_dagcbor",
+ "serde_json",
+ "sha2 0.10.9",
+ "solstone-core-dns",
+ "solstone-core-format",
+ "solstone-core-journal-config",
+ "solstone-core-journal-io",
+ "solstone-core-oauth",
+ "solstone-core-time",
+ "tempfile",
 ]
 
 [[package]]

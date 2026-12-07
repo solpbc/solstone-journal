@@ -173,11 +173,14 @@ fn status_body(
     rev: Option<String>,
     integrity: solstone_core_system_health::IntegritySummary,
     photos_library_enabled: bool,
+    #[cfg(feature = "tiles-dev")] tiles_pins_rev: Option<String>,
 ) -> Value {
     let mut capabilities: Vec<&'static str> = CAPABILITIES.to_vec();
     if photos_library_enabled {
         capabilities.extend(["photos_library", "photos_library_raw_receipt"]);
     }
+    #[cfg(feature = "tiles-dev")]
+    capabilities.push("tiles");
     let mut body = json!({
         "version": version,
         "capture": capture,
@@ -186,6 +189,10 @@ fn status_body(
         "integrity": integrity,
         "ok": true,
     });
+    #[cfg(feature = "tiles-dev")]
+    {
+        body["tiles_pins_rev"] = json!(tiles_pins_rev);
+    }
     // What the security advisory check last found, on a desktop journal.
     #[cfg(feature = "host")]
     if let Some(security) = crate::security_advisory::status() {
@@ -198,13 +205,24 @@ fn status_body(
 pub async fn status(
     journal_root: PathBuf,
     revisions: std::sync::Arc<std::sync::Mutex<solstone_core_ingest::known_sources::RevisionCache>>,
+    #[cfg(feature = "tiles-dev")] tiles_pins: std::sync::Arc<
+        std::sync::Mutex<solstone_core_tiles::pins::PinRevisionCache>,
+    >,
 ) -> Response {
     let registry_root = journal_root.clone();
     let integrity_root = journal_root.clone();
+    #[cfg(feature = "tiles-dev")]
+    let tiles_root = journal_root.clone();
     let rev = tokio::task::spawn_blocking(move || revisions.lock().ok()?.revision(&registry_root))
         .await
         .ok()
         .flatten();
+    #[cfg(feature = "tiles-dev")]
+    let tiles_pins_rev =
+        tokio::task::spawn_blocking(move || tiles_pins.lock().ok()?.revision(&tiles_root))
+            .await
+            .ok()
+            .flatten();
     let integrity = tokio::task::spawn_blocking(move || {
         solstone_core_system_health::read_integrity_summary(&integrity_root)
     })
@@ -262,6 +280,8 @@ pub async fn status(
             rev,
             integrity,
             photos_library,
+            #[cfg(feature = "tiles-dev")]
+            tiles_pins_rev,
         ))
         .into_response();
     }
@@ -278,6 +298,8 @@ pub async fn status(
             rev,
             integrity,
             photos_library,
+            #[cfg(feature = "tiles-dev")]
+            tiles_pins_rev,
         ))
         .into_response();
     }
@@ -926,6 +948,8 @@ mod tests {
                 Some("1".into()),
                 integrity.clone(),
                 false,
+                #[cfg(feature = "tiles-dev")]
+                Some("0".repeat(64)),
             );
             let capabilities = body["capabilities"].as_array().unwrap();
             assert!(!capabilities.iter().any(|value| value == "photos_library"));
@@ -935,6 +959,8 @@ mod tests {
                 Some("1".into()),
                 integrity,
                 true,
+                #[cfg(feature = "tiles-dev")]
+                Some("0".repeat(64)),
             );
             assert!(
                 enabled_body["capabilities"]

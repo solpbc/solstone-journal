@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when importing or approving a tile already active in the journal.",
+  "context": "Journal window, tiles view. Refusal when importing or approving a tile already active in the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "138b3c70c31a37d158d372b015932ea037dcf8a56981173e5137387e5987462f",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

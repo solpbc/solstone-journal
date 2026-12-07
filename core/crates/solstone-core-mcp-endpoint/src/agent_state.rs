@@ -79,10 +79,17 @@ pub(crate) struct MemorySourceRecord {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct TileSuggestionsRecord {
+    pub(crate) connection: String,
+    pub(crate) enabled: bool,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub(crate) enum AgentStateEntry {
     OwnerPause(OwnerPauseRecord),
     Attempts(AttemptsRecord),
     MemorySource(MemorySourceRecord),
+    TileSuggestions(TileSuggestionsRecord),
     /// An entry this binary doesn't know, kept as it was so a write here
     /// never erases what a newer binary stored.
     Unknown(Value),
@@ -215,6 +222,20 @@ fn parse_store(bytes: &[u8]) -> Result<AgentStateStore, AgentStateError> {
                     source: source.to_string(),
                 }));
             }
+            "tile_suggestions" => {
+                let connection = item_obj
+                    .get("connection")
+                    .and_then(Value::as_str)
+                    .ok_or(AgentStateError::Unreadable)?;
+                let enabled = item_obj
+                    .get("enabled")
+                    .and_then(Value::as_bool)
+                    .ok_or(AgentStateError::Unreadable)?;
+                entries.push(AgentStateEntry::TileSuggestions(TileSuggestionsRecord {
+                    connection: connection.to_string(),
+                    enabled,
+                }));
+            }
             _ => entries.push(AgentStateEntry::Unknown(item.clone())),
         }
     }
@@ -247,6 +268,13 @@ fn serialize_store(store: &AgentStateStore) -> Value {
                     "kind": "memory_source",
                     "connection": r.connection,
                     "source": r.source,
+                }));
+            }
+            AgentStateEntry::TileSuggestions(r) => {
+                entries_json.push(json!({
+                    "kind": "tile_suggestions",
+                    "connection": r.connection,
+                    "enabled": r.enabled,
                 }));
             }
             AgentStateEntry::Unknown(value) => entries_json.push(value.clone()),
@@ -301,6 +329,51 @@ pub(crate) fn memory_source(
 pub(crate) fn read_store(journal_root: &Path) -> Result<AgentStateStore, AgentStateError> {
     let path = agent_state_path(journal_root);
     read_store_from_path(&path)
+}
+
+/// Whether `connection` may advertise and invoke MCP tile suggestion tools.
+/// Defaults to `true` when absent (never written to disk until explicitly flipped).
+/// Fails closed (`Err(AgentStateError::Unreadable)`) if `agent-state.json` is corrupt.
+#[cfg_attr(not(feature = "tiles-dev"), allow(dead_code))]
+pub(crate) fn tile_suggestions_enabled(
+    journal_root: &Path,
+    connection: &str,
+) -> Result<bool, AgentStateError> {
+    let store = read_store(journal_root)?;
+    for entry in store.entries.iter().rev() {
+        if let AgentStateEntry::TileSuggestions(record) = entry
+            && record.connection == connection
+        {
+            return Ok(record.enabled);
+        }
+    }
+    Ok(true)
+}
+
+/// Persist an explicit per-connection `tile_suggestions` toggle in `agent-state.json`.
+#[cfg(all(test, feature = "tiles-dev"))]
+pub(crate) fn set_tile_suggestions_enabled(
+    journal_root: &Path,
+    connection: &str,
+    enabled: bool,
+) -> Result<(), AgentStateError> {
+    ensure_directory(journal_root)?;
+    let path = agent_state_path(journal_root);
+    let _lock = hold_lock(&path, default_lock_options()).map_err(AgentStateError::Lock)?;
+    let mut store = read_store_from_path(&path)?;
+    store.entries.retain(|entry| {
+        !matches!(
+            entry,
+            AgentStateEntry::TileSuggestions(record) if record.connection == connection
+        )
+    });
+    store
+        .entries
+        .push(AgentStateEntry::TileSuggestions(TileSuggestionsRecord {
+            connection: connection.to_owned(),
+            enabled,
+        }));
+    write_store_to_path(&path, &store)
 }
 
 pub(crate) fn is_owner_paused(

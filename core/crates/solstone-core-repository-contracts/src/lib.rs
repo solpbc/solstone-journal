@@ -115,6 +115,9 @@ mod paired_stream_allocator_governance;
 #[cfg(test)]
 #[path = "contracts/pairing_contract_bundle.rs"]
 mod pairing_contract_bundle;
+#[cfg(test)]
+#[path = "contracts/tiles_contract.rs"]
+mod tiles_contract;
 
 #[cfg(all(test, feature = "full-tests"))]
 #[path = "contracts/bound_read_race_closure.rs"]

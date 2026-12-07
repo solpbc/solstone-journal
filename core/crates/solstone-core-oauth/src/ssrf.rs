@@ -518,6 +518,18 @@ impl SsrfHttpsClient {
     pub fn new() -> Self {
         Self
     }
+
+    /// Execute an SSRF-safe HTTPS `GET` request, following up to `max_hops`
+    /// `301`/`302`/`303`/`307`/`308` redirects while stripping `Authorization`
+    /// and `Cookie` headers and re-validating HTTPS + DNS/IP rules on every hop.
+    pub fn send_following_redirects(
+        &self,
+        request: &HttpRequest,
+        max_hops: usize,
+    ) -> Result<HttpResponse, SsrfFetchError> {
+        let mut io = StdRustlsHttpsIo::new()?;
+        send_with_io_following_redirects(request, &mut io, max_hops)
+    }
 }
 
 impl OAuthHttpClient for SsrfHttpsClient {
@@ -527,15 +539,70 @@ impl OAuthHttpClient for SsrfHttpsClient {
     }
 }
 
+/// Minimum body read ceiling for non-200 error responses when following
+/// redirects, so small callers (such as content-addressed blob fetches sized to
+/// an expected byte length) observe the HTTP error status instead of `BodyCap`.
+const MIN_ERROR_BODY_BYTES: usize = 16 * 1024;
+
 /// Execute one SSRF-safe HTTPS request using a caller-provided `HttpsAttemptIo`.
+/// Always rejects `3xx` redirects.
 pub fn send_with_io<IO: HttpsAttemptIo>(
     request: &HttpRequest,
     io: &mut IO,
 ) -> Result<HttpResponse, SsrfFetchError> {
+    let deadline = Instant::now() + request.timeout;
+    match send_once_with_io(request, io, deadline, false, false)? {
+        AttemptOutcome::Response(response) => Ok(response),
+        AttemptOutcome::Redirect(_) => Err(SsrfFetchError::Redirect),
+    }
+}
+
+/// Execute an SSRF-safe HTTPS `GET` request with a caller-provided
+/// `HttpsAttemptIo`, following up to `max_hops` `301`/`302`/`303`/`307`/`308`
+/// redirects under a single shared deadline. Non-`GET` requests never follow
+/// redirects. `Authorization` and `Cookie` headers are stripped on every hop.
+/// Every hop re-runs `validate_https_url`, DNS resolution, and
+/// `classify_unusable_ip` across all returned addresses.
+pub fn send_with_io_following_redirects<IO: HttpsAttemptIo>(
+    request: &HttpRequest,
+    io: &mut IO,
+    max_hops: usize,
+) -> Result<HttpResponse, SsrfFetchError> {
+    let deadline = Instant::now() + request.timeout;
+    let allow_redirect = request.method == HttpMethod::Get;
+    let mut current = request.clone();
+    for hop in 0..=max_hops {
+        let can_follow = allow_redirect && hop < max_hops;
+        match send_once_with_io(&current, io, deadline, can_follow, true)? {
+            AttemptOutcome::Response(response) => return Ok(response),
+            AttemptOutcome::Redirect(next_url) => {
+                current.url = next_url;
+                current.headers.retain(|(name, _)| {
+                    !name.eq_ignore_ascii_case("authorization")
+                        && !name.eq_ignore_ascii_case("cookie")
+                });
+            }
+        }
+    }
+    Err(SsrfFetchError::Redirect)
+}
+
+enum AttemptOutcome {
+    Response(HttpResponse),
+    Redirect(String),
+}
+
+fn send_once_with_io<IO: HttpsAttemptIo>(
+    request: &HttpRequest,
+    io: &mut IO,
+    deadline: Instant,
+    follow_redirect: bool,
+    lenient_error_body_cap: bool,
+) -> Result<AttemptOutcome, SsrfFetchError> {
     let parsed = validate_https_url(&request.url).map_err(|_| SsrfFetchError::Url)?;
     validate_request_headers(&request.headers)?;
 
-    let deadline = Instant::now() + request.timeout;
+    check_deadline(deadline)?;
     let addresses = io
         .resolve(&parsed.host, 443)
         .map_err(|_| SsrfFetchError::Resolve)?;
@@ -579,7 +646,11 @@ pub fn send_with_io<IO: HttpsAttemptIo>(
     let head = read_headers(&mut reader, deadline)?;
     let (status, headers) = parse_headers(&head)?;
     if (300..400).contains(&status) {
-        return Err(SsrfFetchError::Redirect);
+        if !follow_redirect || !matches!(status, 301 | 302 | 303 | 307 | 308) {
+            return Err(SsrfFetchError::Redirect);
+        }
+        let next_url = resolve_redirect_location(&parsed.host, &headers)?;
+        return Ok(AttemptOutcome::Redirect(next_url));
     }
     if headers
         .iter()
@@ -588,24 +659,78 @@ pub fn send_with_io<IO: HttpsAttemptIo>(
         return Err(SsrfFetchError::Encoding);
     }
 
+    let body_cap = if lenient_error_body_cap && status != 200 {
+        request.max_body_bytes.max(MIN_ERROR_BODY_BYTES)
+    } else {
+        request.max_body_bytes
+    };
+
     let body = if status == 204 || status == 304 || (100..200).contains(&status) {
         Vec::new()
     } else if is_chunked(&headers)? {
-        read_chunked_body(&mut reader, deadline, request.max_body_bytes)?
+        read_chunked_body(&mut reader, deadline, body_cap)?
     } else {
-        read_body(
-            &mut reader,
-            deadline,
-            content_length(&headers)?,
-            request.max_body_bytes,
-        )?
+        read_body(&mut reader, deadline, content_length(&headers)?, body_cap)?
     };
 
-    Ok(HttpResponse {
+    Ok(AttemptOutcome::Response(HttpResponse {
         status,
         headers,
         body,
-    })
+    }))
+}
+
+fn resolve_redirect_location(
+    current_host: &str,
+    headers: &[(String, String)],
+) -> Result<String, SsrfFetchError> {
+    let locations: Vec<&str> = headers
+        .iter()
+        .filter(|(name, _)| name == "location")
+        .map(|(_, value)| value.as_str())
+        .collect();
+    if locations.len() != 1 {
+        return Err(SsrfFetchError::Redirect);
+    }
+    let raw = locations[0];
+    if raw.is_empty() || raw.bytes().any(|b| b <= 0x20 || b == 0x7f || b == b'\\') {
+        return Err(SsrfFetchError::Url);
+    }
+    let without_fragment = raw.split('#').next().unwrap_or(raw);
+    if without_fragment.is_empty() {
+        return Err(SsrfFetchError::Url);
+    }
+    if without_fragment.starts_with("//") {
+        // Protocol-relative redirect URLs are rejected explicitly.
+        return Err(SsrfFetchError::Url);
+    }
+    if without_fragment.starts_with('/') {
+        let candidate = format!("https://{current_host}{without_fragment}");
+        validate_https_url(&candidate).map_err(|_| SsrfFetchError::Url)?;
+        return Ok(candidate);
+    }
+    let Some((scheme, rest)) = without_fragment.split_once("://") else {
+        // Bare relative paths and non-hierarchical schemes are rejected.
+        return Err(SsrfFetchError::Url);
+    };
+    if !scheme.eq_ignore_ascii_case("https") {
+        return Err(SsrfFetchError::Url);
+    }
+    let split_idx = rest.find(['/', '?']).unwrap_or(rest.len());
+    let (authority, tail) = rest.split_at(split_idx);
+    if authority.is_empty() || authority.contains('@') {
+        return Err(SsrfFetchError::Url);
+    }
+    let normalized_authority = authority.to_ascii_lowercase();
+    let candidate = if tail.is_empty() {
+        format!("https://{normalized_authority}/")
+    } else if tail.starts_with('?') {
+        format!("https://{normalized_authority}/{tail}")
+    } else {
+        format!("https://{normalized_authority}{tail}")
+    };
+    validate_https_url(&candidate).map_err(|_| SsrfFetchError::Url)?;
+    Ok(candidate)
 }
 
 fn validate_request_headers(headers: &[(String, String)]) -> Result<(), SsrfFetchError> {
@@ -1132,6 +1257,290 @@ mod tests {
         assert_eq!(
             send_with_io(&req, &mut io_huge_header),
             Err(SsrfFetchError::MalformedResponse)
+        );
+    }
+
+    struct SequenceIo {
+        dns: std::collections::BTreeMap<String, Vec<SocketAddr>>,
+        responses: std::collections::VecDeque<Vec<u8>>,
+        written: Vec<String>,
+        resolved_hosts: Vec<String>,
+    }
+
+    impl SequenceIo {
+        fn new(dns: Vec<(&str, Vec<SocketAddr>)>, responses: Vec<&[u8]>) -> Self {
+            Self {
+                dns: dns.into_iter().map(|(h, a)| (h.to_owned(), a)).collect(),
+                responses: responses.into_iter().map(|r| r.to_vec()).collect(),
+                written: Vec::new(),
+                resolved_hosts: Vec::new(),
+            }
+        }
+    }
+
+    struct CaptureStream {
+        rx: std::io::Cursor<Vec<u8>>,
+        tx: std::sync::Arc<std::sync::Mutex<Vec<u8>>>,
+    }
+
+    impl Read for CaptureStream {
+        fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
+            self.rx.read(buf)
+        }
+    }
+
+    impl Write for CaptureStream {
+        fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+            self.tx.lock().unwrap().extend_from_slice(buf);
+            Ok(buf.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+
+    impl HttpsAttemptIo for SequenceIo {
+        type Stream = CaptureStream;
+
+        fn resolve(&mut self, host: &str, _port: u16) -> io::Result<Vec<SocketAddr>> {
+            self.resolved_hosts.push(host.to_owned());
+            self.dns
+                .get(host)
+                .cloned()
+                .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "unknown host"))
+        }
+
+        fn connect_tls(
+            &mut self,
+            _address: SocketAddr,
+            _server_name: &str,
+            _connect_timeout: Duration,
+            _io_timeout: Duration,
+        ) -> Result<Self::Stream, SsrfFetchError> {
+            let body = self
+                .responses
+                .pop_front()
+                .ok_or(SsrfFetchError::MalformedResponse)?;
+            let tx = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+            let idx = self.written.len();
+            self.written.push(String::new());
+            // Stash handle in a thread-local-free way: read back via wrapper below? Simpler:
+            let _ = idx;
+            Ok(CaptureStream {
+                rx: std::io::Cursor::new(body),
+                tx,
+            })
+        }
+    }
+
+    struct RecordingSequenceIo {
+        dns: std::collections::BTreeMap<String, Vec<SocketAddr>>,
+        responses: std::collections::VecDeque<Vec<u8>>,
+        captured: Vec<std::sync::Arc<std::sync::Mutex<Vec<u8>>>>,
+        resolved_hosts: Vec<String>,
+    }
+
+    impl RecordingSequenceIo {
+        fn new(dns: Vec<(&str, Vec<SocketAddr>)>, responses: Vec<&[u8]>) -> Self {
+            Self {
+                dns: dns.into_iter().map(|(h, a)| (h.to_owned(), a)).collect(),
+                responses: responses.into_iter().map(|r| r.to_vec()).collect(),
+                captured: Vec::new(),
+                resolved_hosts: Vec::new(),
+            }
+        }
+
+        fn wire_request(&self, idx: usize) -> String {
+            String::from_utf8(self.captured[idx].lock().unwrap().clone()).unwrap()
+        }
+    }
+
+    impl HttpsAttemptIo for RecordingSequenceIo {
+        type Stream = CaptureStream;
+
+        fn resolve(&mut self, host: &str, _port: u16) -> io::Result<Vec<SocketAddr>> {
+            self.resolved_hosts.push(host.to_owned());
+            self.dns
+                .get(host)
+                .cloned()
+                .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "unknown host"))
+        }
+
+        fn connect_tls(
+            &mut self,
+            _address: SocketAddr,
+            _server_name: &str,
+            _connect_timeout: Duration,
+            _io_timeout: Duration,
+        ) -> Result<Self::Stream, SsrfFetchError> {
+            let body = self
+                .responses
+                .pop_front()
+                .ok_or(SsrfFetchError::MalformedResponse)?;
+            let tx = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+            self.captured.push(tx.clone());
+            Ok(CaptureStream {
+                rx: std::io::Cursor::new(body),
+                tx,
+            })
+        }
+    }
+
+    #[test]
+    fn redirect_helper_follows_up_to_max_hops_strips_credentials_and_blocks_private_dns() {
+        let public_a: SocketAddr = "93.184.216.34:443".parse().unwrap();
+        let public_b: SocketAddr = "93.184.216.35:443".parse().unwrap();
+
+        // 3 hops: absolute uppercase host + fragment, relative /path, absolute final.
+        let mut io = RecordingSequenceIo::new(
+            vec![
+                ("pds.example.com", vec![public_a]),
+                ("cdn.example.com", vec![public_b]),
+            ],
+            vec![
+                b"HTTP/1.1 302 Found\r\nLocation: HTTPS://CDN.Example.COM/blob/1#frag\r\nContent-Length: 0\r\n\r\n",
+                b"HTTP/1.1 307 Temporary Redirect\r\nLocation: /blob/2?sig=ok\r\nContent-Length: 0\r\n\r\n",
+                b"HTTP/1.1 301 Moved Permanently\r\nLocation: https://cdn.example.com/blob/final\r\nContent-Length: 0\r\n\r\n",
+                b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\nhello",
+            ],
+        );
+        let req = HttpRequest::get("https://pds.example.com/xrpc/getBlob")
+            .with_header("Authorization", "Bearer secret")
+            .with_header("Cookie", "sid=secret")
+            .with_header("Accept", "*/*")
+            .with_max_body_bytes(16);
+        let resp = send_with_io_following_redirects(&req, &mut io, 3).expect("3 hops succeed");
+        assert_eq!(resp.status, 200);
+        assert_eq!(resp.body, b"hello");
+        assert!(io.wire_request(0).contains("Authorization: Bearer secret"));
+        assert!(!io.wire_request(1).contains("Authorization:"));
+        assert!(!io.wire_request(1).contains("Cookie:"));
+        assert!(io.wire_request(1).starts_with("GET /blob/1 HTTP/1.1\r\n"));
+        assert!(
+            io.wire_request(2)
+                .starts_with("GET /blob/2?sig=ok HTTP/1.1\r\n")
+        );
+        assert!(io.wire_request(3).contains("Accept: */*"));
+
+        // Plain send_with_io still rejects 302 (negative twin for OAuth callers).
+        let mut oauth_io = SequenceIo::new(
+            vec![("pds.example.com", vec![public_a])],
+            vec![b"HTTP/1.1 302 Found\r\nLocation: https://cdn.example.com/ok\r\nContent-Length: 0\r\n\r\n"],
+        );
+        assert_eq!(
+            send_with_io(&req, &mut oauth_io),
+            Err(SsrfFetchError::Redirect)
+        );
+
+        // 4th hop rejected when max_hops = 3.
+        let mut too_many = SequenceIo::new(
+            vec![("pds.example.com", vec![public_a])],
+            vec![
+                b"HTTP/1.1 302 Found\r\nLocation: /1\r\nContent-Length: 0\r\n\r\n",
+                b"HTTP/1.1 302 Found\r\nLocation: /2\r\nContent-Length: 0\r\n\r\n",
+                b"HTTP/1.1 302 Found\r\nLocation: /3\r\nContent-Length: 0\r\n\r\n",
+                b"HTTP/1.1 302 Found\r\nLocation: /4\r\nContent-Length: 0\r\n\r\n",
+            ],
+        );
+        assert_eq!(
+            send_with_io_following_redirects(&req, &mut too_many, 3),
+            Err(SsrfFetchError::Redirect)
+        );
+
+        // POST never follows redirects.
+        let post_req = HttpRequest::post(
+            "https://pds.example.com/p",
+            "application/json",
+            b"{}".to_vec(),
+        );
+        let mut post_io = SequenceIo::new(
+            vec![("pds.example.com", vec![public_a])],
+            vec![b"HTTP/1.1 302 Found\r\nLocation: /next\r\nContent-Length: 0\r\n\r\n"],
+        );
+        assert_eq!(
+            send_with_io_following_redirects(&post_req, &mut post_io, 3),
+            Err(SsrfFetchError::Redirect)
+        );
+
+        // Scheme downgrade, protocol-relative, bare relative -> Url error.
+        for bad_loc in [
+            "http://cdn.example.com/blob",
+            "//cdn.example.com/blob",
+            "relative/blob",
+            "https://user:pass@cdn.example.com/blob",
+            "https://cdn.example.com:8443/blob",
+        ] {
+            let raw =
+                format!("HTTP/1.1 302 Found\r\nLocation: {bad_loc}\r\nContent-Length: 0\r\n\r\n");
+            let mut bad_io = SequenceIo::new(
+                vec![("pds.example.com", vec![public_a])],
+                vec![raw.as_bytes()],
+            );
+            assert_eq!(
+                send_with_io_following_redirects(&req, &mut bad_io, 3),
+                Err(SsrfFetchError::Url),
+                "expected Url error for Location: {bad_loc}"
+            );
+        }
+
+        // Missing or duplicate Location -> Redirect error.
+        for raw in [
+            &b"HTTP/1.1 302 Found\r\nContent-Length: 0\r\n\r\n"[..],
+            &b"HTTP/1.1 302 Found\r\nLocation: /a\r\nLocation: /b\r\nContent-Length: 0\r\n\r\n"[..],
+        ] {
+            let mut bad_io = SequenceIo::new(vec![("pds.example.com", vec![public_a])], vec![raw]);
+            assert_eq!(
+                send_with_io_following_redirects(&req, &mut bad_io, 3),
+                Err(SsrfFetchError::Redirect)
+            );
+        }
+
+        // DNS hostname resolving to unusable / dual-record IPs on redirect hop.
+        for addrs in [
+            vec!["127.0.0.1:443".parse().unwrap()],
+            vec!["169.254.169.254:443".parse().unwrap()],
+            vec!["10.0.0.1:443".parse().unwrap()],
+            vec!["[::ffff:127.0.0.1]:443".parse().unwrap()],
+            vec![public_a, "127.0.0.1:443".parse().unwrap()],
+        ] {
+            let mut rebind_io = SequenceIo::new(
+                vec![
+                    ("pds.example.com", vec![public_a]),
+                    ("rebind.example.com", addrs.clone()),
+                ],
+                vec![
+                    b"HTTP/1.1 302 Found\r\nLocation: https://rebind.example.com/secret\r\nContent-Length: 0\r\n\r\n",
+                ],
+            );
+            assert_eq!(
+                send_with_io_following_redirects(&req, &mut rebind_io, 3),
+                Err(SsrfFetchError::UnusableAddress),
+                "expected UnusableAddress for {addrs:?}"
+            );
+        }
+
+        // Non-200 error body larger than small max_body_bytes returns status 404 (not BodyCap),
+        // while 200 OK larger than max_body_bytes still returns BodyCap.
+        let tiny_req = HttpRequest::get("https://pds.example.com/b").with_max_body_bytes(4);
+        let err_body = "x".repeat(256);
+        let raw_404 = format!(
+            "HTTP/1.1 404 Not Found\r\nContent-Length: {}\r\n\r\n{err_body}",
+            err_body.len()
+        );
+        let mut io_404 = SequenceIo::new(
+            vec![("pds.example.com", vec![public_a])],
+            vec![raw_404.as_bytes()],
+        );
+        let r404 = send_with_io_following_redirects(&tiny_req, &mut io_404, 3).expect("404 ok");
+        assert_eq!(r404.status, 404);
+
+        let mut io_200_big = SequenceIo::new(
+            vec![("pds.example.com", vec![public_a])],
+            vec![b"HTTP/1.1 200 OK\r\nContent-Length: 5\r\n\r\n12345"],
+        );
+        assert_eq!(
+            send_with_io_following_redirects(&tiny_req, &mut io_200_big, 3),
+            Err(SsrfFetchError::BodyCap)
         );
     }
 }

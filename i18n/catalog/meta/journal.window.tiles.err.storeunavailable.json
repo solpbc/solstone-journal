@@ -1,0 +1,16 @@
+{
+  "description": "Error when a tile's isolated key-value store cannot be read or written.",
+  "context": "Journal window, tiles view. Error when a tile's isolated key-value store cannot be read or written.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e86563afc572e27531818f3c5ff663b4453b5ecb7296e8689badd641bb8e9cb0",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

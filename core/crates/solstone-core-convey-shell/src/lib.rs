@@ -148,6 +148,10 @@ mod door;
 mod embedded_producer_tests;
 mod entities;
 mod export;
+#[cfg(all(test, not(feature = "tiles-dev")))]
+mod tiles_absent_tests;
+#[cfg(feature = "tiles-dev")]
+mod tiles_routes;
 pub use export::prepared_export_path;
 mod form_body_guard;
 mod items;
@@ -2187,6 +2191,10 @@ fn router_with_roots_and_options(
             .route("/api/shell/pins", put(pinned_write::put_pins))
             .route("/api/shell/pin-offers", put(pinned_write::put_pin_offers));
     }
+    #[cfg(feature = "tiles-dev")]
+    let tiles_pins = std::sync::Arc::new(std::sync::Mutex::new(
+        solstone_core_tiles::pins::PinRevisionCache::new(),
+    ));
     let mut routes = routes
         .route(
             "/api/system/about",
@@ -2199,7 +2207,16 @@ fn router_with_roots_and_options(
             get({
                 let journal_root = journal_root.clone();
                 let revisions = std::sync::Arc::new(std::sync::Mutex::new(Default::default()));
-                move || system::status(journal_root.clone(), revisions.clone())
+                #[cfg(feature = "tiles-dev")]
+                let tiles_pins = tiles_pins.clone();
+                move || {
+                    system::status(
+                        journal_root.clone(),
+                        revisions.clone(),
+                        #[cfg(feature = "tiles-dev")]
+                        tiles_pins.clone(),
+                    )
+                }
             }),
         )
         .route("/api/system/updates/automatic", post(system::set_automatic))
@@ -2252,6 +2269,16 @@ fn router_with_roots_and_options(
             operation_registry.clone(),
         ))
         .merge(agents_routes.unwrap_or_default())
+        .merge({
+            #[cfg(feature = "tiles-dev")]
+            {
+                tiles_routes::router(journal_root.clone(), tiles_pins.clone())
+            }
+            #[cfg(not(feature = "tiles-dev"))]
+            {
+                Router::new()
+            }
+        })
         .merge(solstone_core_ingest::api_router(journal_root.clone()))
         .merge({
             let push_portal = std::env::var("SERVICES_PORTAL_URL")

@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "contract": "solstone.tiles.host-bridge",
+  "host_capability": "solstoneJournalHost",
+  "host_version": 2,
+  "messages": {
+    "open": {
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "tileId": {
+          "pattern": "^tl_[0-9a-f]{24}$",
+          "type": "string"
+        },
+        "type": {
+          "const": "tile.open"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "tileId"
+      ],
+      "type": "object"
+    },
+    "result": {
+      "additionalProperties": false,
+      "properties": {
+        "reason": {
+          "type": "string"
+        },
+        "requestId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "opened",
+            "unsupported",
+            "unavailable"
+          ],
+          "type": "string"
+        },
+        "type": {
+          "const": "tile.result"
+        }
+      },
+      "required": [
+        "type",
+        "requestId",
+        "status"
+      ],
+      "type": "object"
+    },
+    "unsupported": {
+      "additionalProperties": false,
+      "properties": {
+        "requestId": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        },
+        "type": {
+          "const": "unsupported"
+        }
+      },
+      "required": [
+        "type",
+        "requestId"
+      ],
+      "type": "object"
+    }
+  },
+  "statuses": [
+    "opened",
+    "unsupported",
+    "unavailable"
+  ],
+  "tokens": {
+    "open": "tile.open",
+    "result": "tile.result",
+    "unsupported": "unsupported"
+  },
+  "top_frame_only": true,
+  "version": 1
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile address or redirect fails public HTTPS URL or IP validation.",
+  "context": "Journal window, tiles view. Refusal when a tile address or redirect fails public HTTPS URL or IP validation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "542962a839e98e13325d4148d515e80567d5d4fd451ab7ce9361e29277bc815d",
+  "max_length": 134,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

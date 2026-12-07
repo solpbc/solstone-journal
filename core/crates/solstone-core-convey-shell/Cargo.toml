@@ -195,6 +195,8 @@ full-tests = ["solstone-core-thinking/test-hooks", "solstone-core-sol-link/test-
 # The experiences sharing screens. Shipped journals enable it through
 # solstone-core's `social-memory-dev`.
 social-memory-dev = ["solstone-core-facets-web/social-memory-dev"]
+# Journal tile API and status revision. Omitted from shipped-core-features.txt while dark.
+tiles-dev = ["dep:solstone-core-tiles"]
 default = ["host"]
 test-hooks = [
     "solstone-core-transcripts-web/test-hooks",
@@ -268,6 +270,7 @@ solstone-core-speaker-resolve.workspace = true
 solstone-core-settings-web.workspace = true
 solstone-core-import-web.workspace = true
 solstone-core-photos-library.workspace = true
+solstone-core-tiles = { workspace = true, optional = true }
 solstone-core-ingest.workspace = true
 solstone-core-segment.workspace = true
 solstone-core-push.workspace = true

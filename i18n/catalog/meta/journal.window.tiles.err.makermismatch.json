@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when an agent attempts to suggest an update for a tile it did not suggest.",
+  "context": "Journal window, tiles view. Refusal when an agent attempts to suggest an update for a tile it did not suggest.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3dda4233c92061afedef4f846fc9fb2242163c2688165ad6cfe04a4e26791a1b",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

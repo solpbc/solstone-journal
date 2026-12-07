@@ -10,3 +10,4 @@ solstone-core-mcp-endpoint = "owner-agent endpoint compiled into produced linux,
 solstone-core-mcp-audit = "MCP interaction writer reached through the endpoint in produced journals; default-feature metadata intentionally omits the distribution-only feature edge"
 solstone-core-origin = "repository origin-artifact verify/mirror tooling; no shipped product path depends on it"
 solstone-core-social-memory = "social memory: shares an experience into an atproto space on the owner's own host and keeps received ones apart; compiled into produced linux, macOS and Windows journals through a distribution-only package-qualified feature; default-feature metadata intentionally omits that runtime edge"
+solstone-core-tiles = "journal Web Tiles foundation (storage, DRISL/CAR/ATProto verification, read-only session envelope, per-tile KV, MCP suggestion staging); gated behind the non-default tiles-dev feature on solstone-core and omitted from shipped-core-features.txt while dark"

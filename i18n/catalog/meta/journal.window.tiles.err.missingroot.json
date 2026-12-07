@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile omits the root '/' resource.",
+  "context": "Journal window, tiles view. Refusal when a tile omits the root '/' resource.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ad7d9f597cd01620f70dcc1c308dc0daf5a8e033d97bfcc5d42e42ebee1bfdbb",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

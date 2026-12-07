@@ -1,0 +1,16 @@
+{
+  "description": "Informational note when static inspection detects WebAssembly usage in a tile.",
+  "context": "Journal window, tiles view. Informational note when static inspection detects WebAssembly usage in a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b2815a274d91ea4aa0678240c1f8f9eec074991540f8b0d502ef77a37d7876bd",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

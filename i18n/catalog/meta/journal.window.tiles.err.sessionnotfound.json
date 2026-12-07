@@ -1,0 +1,16 @@
+{
+  "description": "Error when a tile session has expired, closed, or been invalidated.",
+  "context": "Journal window, tiles view. Error when a tile session has expired, closed, or been invalidated.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "940f2926d14f1eea86ebc08e34038f58a51f2b3e6e44c7bbef8d3a1daf0dc03d",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

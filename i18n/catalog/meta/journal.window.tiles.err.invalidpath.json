@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile declares a malformed or escaping resource path.",
+  "context": "Journal window, tiles view. Refusal when a tile declares a malformed or escaping resource path.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "34e6b853870f74d57c6a24cfcd983ed8633cad42a55c4faa073bd87a4b7eb472",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

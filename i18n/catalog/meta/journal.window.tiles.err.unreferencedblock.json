@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a .tile file carries extra unreferenced blocks.",
+  "context": "Journal window, tiles view. Refusal when a .tile file carries extra unreferenced blocks.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e99d08ae5efd07cda0abab0cff4f97f66a934d6ab13a04893017e7f874c7d5fc",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

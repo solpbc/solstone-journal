@@ -1,0 +1,13 @@
+{
+  "capability": "solstoneJournalHost",
+  "open": "tile.open",
+  "result": "tile.result",
+  "statuses": [
+    "opened",
+    "unsupported",
+    "unavailable"
+  ],
+  "topFrameOnly": true,
+  "unsupported": "unsupported",
+  "version": 2
+}

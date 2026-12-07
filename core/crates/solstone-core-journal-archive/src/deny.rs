@@ -261,8 +261,8 @@ fn windows_runtime_state(member: &str) -> bool {
         return false;
     };
     let root = root.to_ascii_lowercase();
-    if root == "mcp-endpoint" {
-        // Every pattern under mcp-endpoint/ is ASCII lowercase and application-owned.
+    if matches!(root.as_str(), "mcp-endpoint" | "tiles") {
+        // Every pattern under mcp-endpoint/ and tiles/ is ASCII lowercase and application-owned.
         return copy_excluded(&format!("{root}/{}", tail.to_ascii_lowercase()));
     }
     // Recognize runtime namespaces without changing shared leaf patterns.
@@ -612,6 +612,40 @@ mod tests {
                 "non-legacy symlink must be surfaced, not silently hidden: {path}"
             );
         }
+    }
+
+    #[test]
+    fn tiles_durable_entries_are_exported_and_staging_locks_temps_are_denied() {
+        for denied in [
+            "tiles/staging/staging.lock",
+            "tiles/staging/tu_000000000000000000000001/meta.json",
+            "tiles/registry.json.lock",
+            "tiles/blobs/.tmp_1_2.tmp",
+            "tiles/stores/tl_000000000000000000000001.json.tmp",
+        ] {
+            assert!(deny_member(denied, true), "should deny {denied}");
+        }
+        for kept in [
+            "tiles/registry.json",
+            "tiles/manifests/bafyreiei43iqqdbyvllk4uwt72k3lippamhgodlnlxuyapttkouvx4umq4.cbor",
+            "tiles/blobs/bafkreie2grvv6epokcwlxyj3dexqf2hkhuwxop2pg4p7koagzmg3frn4xi",
+            "tiles/stores/tl_000000000000000000000001.json",
+        ] {
+            assert!(!deny_member(kept, true), "should keep {kept}");
+        }
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn windows_mixed_case_tiles_runtime_paths_are_denied() {
+        for path in [
+            "Tiles/STAGING/tu_000000000000000000000001/meta.json",
+            "TILES/registry.json.LOCK",
+            "Tiles/Blobs/.TMP_1_2.TMP",
+        ] {
+            assert!(deny_member(path, true), "{path}");
+        }
+        assert!(!deny_member("Tiles/registry.json", true));
     }
 
     #[cfg(windows)]

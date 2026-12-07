@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile runtime message exceeds the transport size limit.",
+  "context": "Journal window, tiles view. Refusal when a tile runtime message exceeds the transport size limit.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8dce1ae8e1f12f46bf4a82d07b2326deb0b7efbfe3e540577f3bb7fb1aafdcd5",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

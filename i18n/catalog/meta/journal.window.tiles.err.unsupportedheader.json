@@ -1,0 +1,16 @@
+{
+  "description": "Refusal when a tile resource declares a disallowed HTTP header or CSP reporting directive.",
+  "context": "Journal window, tiles view. Refusal when a tile resource declares a disallowed HTTP header or CSP reporting directive.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "71813173977c0bb3d62f9818f8bf58bd78a53984a8c5a6e3a4753fb46aaddd53",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

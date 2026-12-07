@@ -1,0 +1,16 @@
+{
+  "description": "Error when tiles/registry.json is unreadable, empty, corrupt, or a symlink.",
+  "context": "Journal window, tiles view. Error when tiles/registry.json is unreadable, empty, corrupt, or a symlink.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3b193600a2e91d972f3453b204e0b8fefe2603aee8ec8d3850ff032047fb159a",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

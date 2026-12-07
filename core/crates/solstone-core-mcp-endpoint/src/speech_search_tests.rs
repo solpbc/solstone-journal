@@ -545,13 +545,14 @@ fn tools_list_preserves_13_tools_plain_object_root_schemas_and_annotations() {
         &PermissionDecision::Snapshot(snapshot),
     );
     let tools = listed["tools"].as_array().unwrap();
+    let base_tools = if cfg!(feature = "tiles-dev") { 17 } else { 13 };
     let expected_count = if crate::suggestions::suggestions_ready() {
-        13
+        base_tools
     } else {
-        12
+        base_tools - 1
     };
     assert_eq!(tools.len(), expected_count);
-    assert_eq!(crate::registry::TOOLS.len(), 13);
+    assert_eq!(crate::registry::TOOLS.len(), base_tools);
     for tool in tools {
         let schema = &tool["inputSchema"];
         assert_eq!(schema["type"], "object", "{tool}");

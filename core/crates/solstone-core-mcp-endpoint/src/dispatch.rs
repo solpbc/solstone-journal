@@ -218,7 +218,7 @@ pub fn run_mcp_probe(
     arguments: &Value,
 ) -> Result<Value, McpProbeError> {
     let entry = crate::registry::tool_by_wire_name(tool).ok_or(McpProbeError::InvalidTool)?;
-    if entry.tool_name.is_memory() {
+    if entry.tool_name.is_memory() || entry.tool_name.is_tile() {
         return Err(McpProbeError::InvalidTool);
     }
     dispatch_authenticated_tool_call(
@@ -1198,6 +1198,13 @@ fn validate(
             crate::suggestions::submit::validate(arguments).map(ValidatedTool::SuggestCorrection)
         }
         crate::jsonrpc::ToolName::SaveMemory | crate::jsonrpc::ToolName::RecallMemory => {
+            return Err(DispatchError::InvalidInput);
+        }
+        #[cfg(feature = "tiles-dev")]
+        crate::jsonrpc::ToolName::SaveTile
+        | crate::jsonrpc::ToolName::StageTileResource
+        | crate::jsonrpc::ToolName::ListMyTiles
+        | crate::jsonrpc::ToolName::SubmitTileVersion => {
             return Err(DispatchError::InvalidInput);
         }
     };
