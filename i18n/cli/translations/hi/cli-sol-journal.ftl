@@ -3060,17 +3060,17 @@ journal.cli.sol.profile.detached = हटाए गए पहलू लिंक
 
 journal.cli.sol.profile.entity.id = इकाई ID: { $value }
 
-journal.cli.sol.profile.full.interactions = { $space_2 }पिछले 30 दिनों में हालिया संपर्कों की संख्या: { $value }
+journal.cli.sol.profile.full.interactions = { $space_2 }पिछले 30 दिनों में हालिया इंटरैक्शन की संख्या: { $value }
 
 journal.cli.sol.profile.full.interval = { $space_2 }औसत अंतराल (दिन): { $value }
 
 journal.cli.sol.profile.full.last.seen = { $space_2 }पिछली बार देखा गया: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }कब से शांत: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }कितने दिन से शांत: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
-journal.cli.sol.profile.interactions = पिछले 30 दिनों में हालिया संपर्कों की संख्या: { $value }
+journal.cli.sol.profile.interactions = पिछले 30 दिनों में हालिया इंटरैक्शन की संख्या: { $value }
 
 journal.cli.sol.profile.interval = औसत अंतराल (दिन): { $value }
 
@@ -3080,7 +3080,7 @@ journal.cli.sol.profile.name = नाम: { $value }
 
 journal.cli.sol.profile.not.found = प्रोफ़ाइल नहीं मिली: { $name }
 
-journal.cli.sol.profile.quiet = कब से शांत: { $value }
+journal.cli.sol.profile.quiet = कितने दिन से शांत: { $value }
 
 journal.cli.sol.profile.type = प्रकार: { $value }
 

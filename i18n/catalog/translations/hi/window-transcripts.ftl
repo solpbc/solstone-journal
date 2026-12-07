@@ -3517,11 +3517,11 @@ journal.window.transcripts.damaged.body.none.tail =
 journal.window.transcripts.damaged.details.row =
     { $damaged_quantity ->
         [one] { $file } · 1 खराब · { $valid_quantity ->
-            [one] रखी गई सही पंक्तियाँ: { $valid }
+            [one] रखी गई पंक्तियों की संख्या: { $valid }
            *[other] { $valid } सही पंक्तियाँ रखी गईं
         }
        *[other] { $file } · { $damaged } खराब · { $valid_quantity ->
-            [one] रखी गई सही पंक्तियाँ: { $valid }
+            [one] रखी गई पंक्तियों की संख्या: { $valid }
            *[other] { $valid } सही पंक्तियाँ रखी गईं
         }
     }
@@ -3529,11 +3529,11 @@ journal.window.transcripts.damaged.details.row =
 journal.window.transcripts.damaged.details.row.tail =
     { $damaged_quantity ->
         [one] { $file } · आखिर में 1 खराब · { $valid_quantity ->
-            [one] रखी गई सही पंक्तियाँ: { $valid }
+            [one] रखी गई पंक्तियों की संख्या: { $valid }
            *[other] { $valid } सही पंक्तियाँ रखी गईं
         }
        *[other] { $file } · आखिर में { $damaged } खराब · { $valid_quantity ->
-            [one] रखी गई सही पंक्तियाँ: { $valid }
+            [one] रखी गई पंक्तियों की संख्या: { $valid }
            *[other] { $valid } सही पंक्तियाँ रखी गईं
         }
     }

@@ -4604,7 +4604,7 @@ journal.window.tiles.err.invalidstate = वह कार्रवाई अभ�
 
 journal.window.tiles.err.libraryquotaexceeded = आपके जर्नल में टाइलों की सीमा पूरी हो गई है। दूसरी जोड़ने से पहले एक टाइल हटाएँ।
 
-journal.window.tiles.err.makermismatch = कोई एजेंट सिर्फ़ उसी टाइल के लिए अपडेट सुझा सकता है जिसे उसने सुझाया था।
+journal.window.tiles.err.makermismatch = कोई एजेंट अपडेट सिर्फ़ उसी टाइल के लिए सुझा सकता है, जिसे उसने सुझाई थी।
 
 journal.window.tiles.err.manifestcidmismatch = इस टाइल का हेडर अपने चेकसम से मेल नहीं खाया, इसलिए यह जोड़ी नहीं गई।
 

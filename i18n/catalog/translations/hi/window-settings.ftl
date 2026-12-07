@@ -4752,7 +4752,7 @@ journal.window.sources.email.files.option.sent = आपके भेजे ई�
 
 journal.window.sources.email.files.option.sent.desc = आपके अटैच किए PDF, टेक्स्ट फ़ाइलें और तस्वीरें।
 
-journal.window.sources.email.files.originals.desc = आपका जर्नल हर फ़ाइल से पढ़ी सामग्री हमेशा रखता है। इससे काम पूरा होने पर हर सहेजी गई कॉपी हटाने के बजाय वह खुद फ़ाइल भी रखता है।
+journal.window.sources.email.files.originals.desc = आपका जर्नल हर फ़ाइल से पढ़ी सामग्री हमेशा रखता है। इससे वह फ़ाइल ख़ुद भी रखता है, काम पूरा होने पर हर सहेजी गई कॉपी हटाने के बजाय।
 
 journal.window.sources.email.files.originals.label = मूल फ़ाइलें भी रखें
 
