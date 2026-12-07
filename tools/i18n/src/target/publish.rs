@@ -6,7 +6,7 @@ use crate::catalog::LoadedCatalog;
 use crate::fault::Fault;
 use crate::target::android::generate_android_target;
 use crate::target::apple::generate_apple_target;
-use crate::target::cases::generate_cases;
+use crate::target::cases::{evaluate_cases, generate_cases};
 use crate::target::esm::generate_esm_target;
 use crate::target::gettext::generate_gettext_target;
 use crate::target::model::{Target, TargetBundle, TargetMessage};
@@ -68,6 +68,17 @@ pub fn publish_for_locales(
     requested_locales: &[String],
     targets: &[Target],
     out_dir: &Path,
+) -> Result<(), Vec<Fault>> {
+    publish_with_cases_option(catalog, channel, requested_locales, targets, out_dir, true)
+}
+
+pub(crate) fn publish_with_cases_option(
+    catalog: &LoadedCatalog,
+    channel: Channel,
+    requested_locales: &[String],
+    targets: &[Target],
+    out_dir: &Path,
+    include_cases: bool,
 ) -> Result<(), Vec<Fault>> {
     // Validate destination safety
     if let Ok(meta) = fs::symlink_metadata(out_dir)
@@ -266,15 +277,18 @@ pub fn publish_for_locales(
             }
         }
 
-        // Generate cases.json
-        let cases_json = generate_cases(&bundles, targets, channel)?;
-        let mut cases_str = serde_json::to_string_pretty(&cases_json)
-            .map_err(|_| vec![Fault::catalog("io-error")])?;
-        cases_str.push('\n');
+        if include_cases {
+            let cases_json = generate_cases(&bundles, targets, channel)?;
+            let mut cases_str = serde_json::to_string_pretty(&cases_json)
+                .map_err(|_| vec![Fault::catalog("io-error")])?;
+            cases_str.push('\n');
 
-        let cases_path = stage_dir.join("cases.json");
-        fs::write(&cases_path, cases_str.as_bytes())
-            .map_err(|_| vec![Fault::catalog("io-error")])?;
+            let cases_path = stage_dir.join("cases.json");
+            fs::write(&cases_path, cases_str.as_bytes())
+                .map_err(|_| vec![Fault::catalog("io-error")])?;
+        } else {
+            evaluate_cases(&bundles, targets, None)?;
+        }
 
         // Write marker file
         fs::write(

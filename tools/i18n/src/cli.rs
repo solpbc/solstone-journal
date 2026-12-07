@@ -83,7 +83,7 @@ fn print_usage() {
          status <catalog> --locale <tag> [--ids-file <path>] [--json]\n\
          import <bundle> --dest <dir>\n\
          export <catalog> --out <dir>\n\
-         targets <catalog> --channel <development|production> [--locale <tag>...] [--fallback-stale] --out <dir> --target <rust|esm|classic|apple|android|webextension|gettext> [--target ...]\n"
+         targets <catalog> --channel <development|production> [--locale <tag>...] [--fallback-stale] --out <dir> [--no-cases] --target <rust|esm|classic|apple|android|webextension|gettext> [--target ...]\n"
     );
 }
 
@@ -1336,6 +1336,7 @@ pub(crate) fn run_targets_with(args: &[String], registry: &LocaleRegistry) -> i3
     let mut locales = Vec::new();
     let mut out_dir = None;
     let mut targets = Vec::new();
+    let mut include_cases = true;
     let mut fallback_stale = false;
 
     let mut i = 0;
@@ -1358,6 +1359,10 @@ pub(crate) fn run_targets_with(args: &[String], registry: &LocaleRegistry) -> i3
             }
             "--fallback-stale" => {
                 fallback_stale = true;
+                i += 1;
+            }
+            "--no-cases" => {
+                include_cases = false;
                 i += 1;
             }
             "--out" if i + 1 < args.len() => {
@@ -1427,9 +1432,14 @@ pub(crate) fn run_targets_with(args: &[String], registry: &LocaleRegistry) -> i3
         }
     };
 
-    if let Err(faults) =
-        crate::target::publish_for_locales(&catalog, ch, &locales, &targets, &out_path)
-    {
+    if let Err(faults) = crate::target::publish::publish_with_cases_option(
+        &catalog,
+        ch,
+        &locales,
+        &targets,
+        &out_path,
+        include_cases,
+    ) {
         for f in faults {
             eprintln!("{}", f);
         }

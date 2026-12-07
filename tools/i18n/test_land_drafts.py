@@ -147,7 +147,28 @@ def init_sample_repo(compiler: Path, base: Path) -> tuple[Path, Path, dict[str, 
 class LandDraftsTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
-        cls.compiler = find_compiler()
+        cls.released_compiler = find_compiler()
+        # Compile the same tool against a fixture registry; production rollouts must
+        # not change what verify, lock, targets, and land consider a draft in these tests.
+        scratch = tempfile.TemporaryDirectory(prefix="draft-compiler-")
+        cls.addClassCleanup(scratch.cleanup)
+        root = Path(scratch.name)
+        crate = root / "i18n"
+        crate.mkdir()
+        for name in ("Cargo.toml", "Cargo.lock"):
+            shutil.copy2(TOOLS_I18N / name, crate / name)
+        for name in ("src", "vendor"):
+            shutil.copytree(TOOLS_I18N / name, crate / name)
+        registry_file = crate / "locales.json"
+        registry = json.loads((TOOLS_I18N / "locales.json").read_text())
+        for row in registry["locales"]:
+            if row["tag"] in {"es-419", "de", "it", "te", "th"}:
+                row.update(tier="draft", development="released", production="withheld")
+        registry_file.write_text(json.dumps(registry))
+        target = root / "target"
+        run(["cargo", "build", "--locked", "--offline", "--manifest-path", str(crate / "Cargo.toml"),
+             "--target-dir", str(target)], cwd=TOOLS_I18N)
+        cls.compiler = target / "debug/i18n-catalog"
 
     def test_concurrent_units_race_retry_and_staleness_after_english_edit(self) -> None:
         with tempfile.TemporaryDirectory(prefix="test-land-drafts-") as tmp_str:
@@ -232,6 +253,26 @@ class LandDraftsTests(unittest.TestCase):
                 + "\n",
                 encoding="utf-8",
             )
+
+            original_tip = run(["git", "rev-parse", "main"], cwd=remote).stdout
+            sentinel = clone_a / "untracked-sentinel"
+            sentinel.touch()
+            common = ["--compiler", str(self.released_compiler), "--locale", "es-419"]
+            for verb in ("verify", "apply", "land"):
+                if verb == "land":
+                    args = ["--repo", str(clone_a), "--entry",
+                            f"i18n/catalog:{manifest_a}:{ftl_a}:{jsonl_a}:unit-a",
+                            "--message", "translation"]
+                else:
+                    args = ["--catalog", str(clone_a / "i18n/catalog"), "--manifest", str(manifest_a),
+                            "--ftl", str(ftl_a), "--drafts-jsonl", str(jsonl_a), "--shard", "unit-a"]
+                refused = run(["python3", str(LAND_DRAFTS), verb, *common, *args], check=False)
+                self.assertNotEqual(refused.returncode, 0)
+                self.assertIn("not a draft locale", refused.stderr)
+                self.assertEqual(run(["git", "status", "--porcelain"], cwd=clone_a).stdout.strip(),
+                                 "?? untracked-sentinel")
+                self.assertEqual(run(["git", "rev-parse", "main"], cwd=remote).stdout, original_tip)
+            sentinel.unlink()
 
             # Verify Unit A with targets + production byte-identity check
             v_res = run(

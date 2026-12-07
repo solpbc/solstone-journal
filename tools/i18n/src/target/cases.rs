@@ -87,6 +87,37 @@ pub fn generate_cases(
 ) -> Result<JsonValue, Vec<Fault>> {
     let mut cases = Vec::new();
 
+    evaluate_cases(bundles, targets, Some(&mut cases))?;
+
+    // Sort cases by (target, bundle, locale, message_id, adapter_call)
+    cases.sort_by(|a, b| {
+        a.target
+            .cmp(&b.target)
+            .then_with(|| a.bundle.cmp(&b.bundle))
+            .then_with(|| a.locale.cmp(&b.locale))
+            .then_with(|| a.message_id.cmp(&b.message_id))
+            .then_with(|| a.adapter_call.cmp(&b.adapter_call))
+    });
+
+    let cases_json: Vec<JsonValue> = cases.iter().map(|c| c.to_json_value()).collect();
+
+    let channel_str = match channel {
+        Channel::Development => "development",
+        Channel::Production => "production",
+    };
+
+    Ok(json!({
+        "catalog_version": 1,
+        "channel": channel_str,
+        "cases": cases_json
+    }))
+}
+
+pub(super) fn evaluate_cases(
+    bundles: &[TargetBundle],
+    targets: &[Target],
+    mut output: Option<&mut Vec<TestCase>>,
+) -> Result<(), Vec<Fault>> {
     for &tgt in targets {
         for bundle in bundles {
             let mut rust_readers = HashMap::new();
@@ -122,13 +153,6 @@ pub fn generate_cases(
 
                     let test_inputs_list = get_test_inputs(bundle, msg, &loc.tag)?;
                     for (inputs, expected) in test_inputs_list {
-                        let adapter_call =
-                            format_adapter_call(tgt, &bundle.id, &loc.tag, msg, &inputs);
-                        let expected_exact =
-                            !matches!(tgt, Target::Esm | Target::Classic)
-                                && !msg.meta.arguments.iter().any(|a| {
-                                    a.numeric_style == Some(NumericStyle::LocaleFormatted)
-                                });
                         let expected = if tgt == Target::Rust {
                             let reader = match rust_readers.entry(loc.tag.as_str()) {
                                 Entry::Occupied(entry) => entry.into_mut(),
@@ -140,6 +164,16 @@ pub fn generate_cases(
                         } else {
                             expected
                         };
+                        let Some(cases) = output.as_deref_mut() else {
+                            continue;
+                        };
+                        let adapter_call =
+                            format_adapter_call(tgt, &bundle.id, &loc.tag, msg, &inputs);
+                        let expected_exact =
+                            !matches!(tgt, Target::Esm | Target::Classic)
+                                && !msg.meta.arguments.iter().any(|a| {
+                                    a.numeric_style == Some(NumericStyle::LocaleFormatted)
+                                });
                         let call_contract =
                             native_call_contract(tgt, &bundle.id, &loc.tag, msg, &inputs);
 
@@ -165,28 +199,7 @@ pub fn generate_cases(
         }
     }
 
-    // Sort cases by (target, bundle, locale, message_id, adapter_call)
-    cases.sort_by(|a, b| {
-        a.target
-            .cmp(&b.target)
-            .then_with(|| a.bundle.cmp(&b.bundle))
-            .then_with(|| a.locale.cmp(&b.locale))
-            .then_with(|| a.message_id.cmp(&b.message_id))
-            .then_with(|| a.adapter_call.cmp(&b.adapter_call))
-    });
-
-    let cases_json: Vec<JsonValue> = cases.iter().map(|c| c.to_json_value()).collect();
-
-    let channel_str = match channel {
-        Channel::Development => "development",
-        Channel::Production => "production",
-    };
-
-    Ok(json!({
-        "catalog_version": 1,
-        "channel": channel_str,
-        "cases": cases_json
-    }))
+    Ok(())
 }
 
 type TestInputPair = (Map<String, JsonValue>, String);

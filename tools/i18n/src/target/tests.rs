@@ -1157,6 +1157,54 @@ assert.throws(() => {
         let _ = fs::remove_dir_all(out_dir);
     }
 
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn omitting_cases_replaces_the_matrix_and_preserves_reader_validation() {
+        let mut catalog = LoadedCatalog::load_and_validate(
+            Path::new("fixtures/targets"),
+            Channel::Development,
+            None,
+        )
+        .unwrap();
+        let out = TestDirectory::new("omit-cases");
+        let locales = vec!["en-x-synth".to_owned()];
+        let publish = |catalog: &LoadedCatalog, include_cases| {
+            crate::target::publish::publish_with_cases_option(
+                catalog,
+                Channel::Development,
+                &locales,
+                &[Target::Rust],
+                out.path(),
+                include_cases,
+            )
+        };
+        publish(&catalog, true).unwrap();
+        let matrix = out.path().join("cases.json");
+        let ftl = out.path().join("rust/target-operator/en-x-synth.ftl");
+        let original = fs::read(&ftl).unwrap();
+        assert!(matrix.is_file());
+        publish(&catalog, false).unwrap();
+        assert!(!matrix.exists());
+        assert_eq!(fs::read(&ftl).unwrap(), original);
+
+        // The emitter can write an empty pattern, but the Fluent reader rejects it.
+        catalog
+            .translations
+            .get_mut("en-x-synth")
+            .unwrap()
+            .get_mut("synth.notes.anchor")
+            .unwrap()
+            .branches[0]
+            .pattern
+            .clear();
+        for include_cases in [false, true] {
+            let faults = publish(&catalog, include_cases).unwrap_err();
+            assert_eq!(faults[0].rule, "resource-format");
+            assert_eq!(fs::read(&ftl).unwrap(), original);
+            assert!(!matrix.exists());
+        }
+    }
+
     #[test]
     fn test_publish_safety_matrix_and_canary() {
         let cat_dir = Path::new("fixtures/targets");
