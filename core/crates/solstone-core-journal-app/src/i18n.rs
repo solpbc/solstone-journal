@@ -17,26 +17,46 @@ pub(crate) fn non_english_locale_for(tag: &str) -> Option<&str> {
     (tag != ENGLISH).then_some(tag)
 }
 
+fn filter_bare_zh_after_non_hans(requested: &[LanguageIdentifier]) -> Vec<LanguageIdentifier> {
+    let mut block_bare_zh = false;
+    let mut filtered = Vec::with_capacity(requested.len());
+    for id in requested {
+        if id.language.as_str() == "zh" {
+            let is_bare = id.script.is_none() && id.region.is_none();
+            if is_bare && block_bare_zh {
+                continue;
+            }
+            let mut maximized = id.clone();
+            maximized.maximize();
+            if maximized.script.is_some_and(|s| s.as_str() != "Hans") {
+                block_bare_zh = true;
+            }
+        }
+        filtered.push(id.clone());
+    }
+    filtered
+}
+
+fn negotiate(preferred: &[String], available_tags: &[&str]) -> String {
+    let parsed: Vec<LanguageIdentifier> = preferred.iter().filter_map(|s| s.parse().ok()).collect();
+    let requested = filter_bare_zh_after_non_hans(&parsed);
+    let available: Vec<LanguageIdentifier> = available_tags
+        .iter()
+        .map(|s| s.parse().expect("catalog language"))
+        .collect();
+    let fallback = ENGLISH.parse().expect("English language tag");
+    negotiate_languages(
+        &requested,
+        &available,
+        Some(&fallback),
+        NegotiationStrategy::Lookup,
+    )[0]
+    .to_string()
+}
+
 pub fn locale() -> &'static str {
     static TAG: OnceLock<String> = OnceLock::new();
-    TAG.get_or_init(|| {
-        let requested: Vec<LanguageIdentifier> = preferred_languages()
-            .iter()
-            .filter_map(|s| s.parse().ok())
-            .collect();
-        let available: Vec<LanguageIdentifier> = AVAILABLE
-            .iter()
-            .map(|s| s.parse().expect("catalog language"))
-            .collect();
-        let fallback = ENGLISH.parse().expect("English language tag");
-        negotiate_languages(
-            &requested,
-            &available,
-            Some(&fallback),
-            NegotiationStrategy::Lookup,
-        )[0]
-        .to_string()
-    })
+    TAG.get_or_init(|| negotiate(&preferred_languages(), AVAILABLE))
 }
 
 pub fn text(key: &str) -> String {
@@ -141,7 +161,36 @@ fn preferred_languages() -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{ENGLISH, compiled, is_rtl_locale, non_english_locale_for, render_for_locale};
+    use super::{
+        ENGLISH, compiled, is_rtl_locale, negotiate, non_english_locale_for, render_for_locale,
+    };
+
+    #[test]
+    fn traditional_chinese_blocks_trailing_bare_zh_fallthrough() {
+        let supported = &[
+            "en-US", "es-419", "de", "it", "te", "th", "hi", "my", "zh-Hans", "fr",
+        ];
+        let prefs = |tags: &[&str]| tags.iter().map(|t| (*t).to_string()).collect::<Vec<_>>();
+        for (input, expected) in [
+            (&["zh-TW", "zh", "en-US"][..], "en-US"),
+            (&["zh-HK", "zh-TW", "zh", "en-US"][..], "en-US"),
+            (&["zh-MO", "zh", "en-US"][..], "en-US"),
+            (&["zh-Hant", "zh", "de"][..], "de"),
+            (&["zh-Hant-CN", "zh", "en-US"][..], "en-US"),
+            (&["zh-Latn", "zh", "en-US"][..], "en-US"),
+            (&["zh-TW", "zh-CN"][..], "zh-Hans"),
+            (&["zh-CN", "zh", "en-US"][..], "zh-Hans"),
+            (&["zh-Hans-TW", "zh", "en-US"][..], "zh-Hans"),
+            (&["zh", "en-US"][..], "zh-Hans"),
+        ] {
+            assert_eq!(negotiate(&prefs(input), supported), expected, "{input:?}");
+        }
+        let with_hant = &["en-US", "zh-Hans", "zh-Hant"];
+        assert_eq!(
+            negotiate(&prefs(&["zh-TW", "zh", "en-US"]), with_hant),
+            "zh-Hant"
+        );
+    }
 
     #[test]
     fn non_english_locale_for_omits_english_and_keeps_other_tags() {

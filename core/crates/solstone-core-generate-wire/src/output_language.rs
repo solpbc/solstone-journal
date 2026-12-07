@@ -167,9 +167,20 @@ mod tests {
     fn production_gate_is_borrowed_and_byte_identical() {
         let request = req("morning_briefing", Some("existing"));
         for tag in ["th", "hi", "es-419", "zh-Hans", "en-US"] {
-            let applied = apply(&request, &cfg(Some(json!(tag))));
-            assert!(matches!(applied, Cow::Borrowed(_)), "{tag}");
+            let applied = apply_for(&request, &cfg(Some(json!(tag))), &["en-US"]);
+            assert!(matches!(applied, Cow::Borrowed(_)), "en-US only: {tag}");
             assert_eq!(applied.as_ref(), &request);
+        }
+        for tag in ["en-US", "my", "zh-TW", "pt-BR"] {
+            let applied = apply(&request, &cfg(Some(json!(tag))));
+            assert!(matches!(applied, Cow::Borrowed(_)), "prod borrowed: {tag}");
+            assert_eq!(applied.as_ref(), &request);
+        }
+        for tag in ["es-419", "de", "it", "te", "th", "hi", "zh-Hans", "fr"] {
+            let applied = apply(&request, &cfg(Some(json!(tag))));
+            assert!(matches!(applied, Cow::Owned(_)), "prod active: {tag}");
+            let sys = applied.system_instruction.as_deref().unwrap();
+            assert!(sys.contains("# output_language\n"), "{tag}: {sys:?}");
         }
     }
 

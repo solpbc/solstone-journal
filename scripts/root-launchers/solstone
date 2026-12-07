@@ -54,8 +54,27 @@ launch() {
 
 # Begin generated launcher messages
 write_launcher_error() {
-    language='en-US'
+    case ${SOLSTONE_LOCALE-} in
+        [dD][eE]) language='de' ;;
+        [eE][sS]-419) language='es-419' ;;
+        [fF][rR]) language='fr' ;;
+        [hH][iI]) language='hi' ;;
+        [iI][tT]) language='it' ;;
+        [mM][yY]) language='my' ;;
+        [tT][eE]) language='te' ;;
+        [tT][hH]) language='th' ;;
+        [zZ][hH]-[hH][aA][nN][sS]) language='zh-Hans' ;;
+        *) language='en-US' ;;
+    esac
     case "$language:$1:$2" in
+        'de:mac:cycle') printf '%s\n' 'solstone: nativer Symlink-Zyklus des Starters erkannt. Installiere die Journal-App neu.' >&2 ;;
+        'de:unix:cycle') printf '%s\n' 'solstone: nativer Symlink-Zyklus des Starters erkannt. Installiere solstone und solstone-core-sol neu.' >&2 ;;
+        'de:mac:dangling') printf '%s\n' 'solstone: der native Symlink des Starters zeigt ins Leere: '"$3"'. Installiere die Journal-App neu.' >&2 ;;
+        'de:unix:dangling') printf '%s\n' 'solstone: der native Symlink des Starters zeigt ins Leere: '"$3"'. Installiere solstone und solstone-core-sol neu.' >&2 ;;
+        'de:mac:missing') printf '%s\n' 'solstone: das native Gegenstück solstone-core-sol fehlt: '"$3"'. Installiere die Journal-App neu.' >&2 ;;
+        'de:unix:missing') printf '%s\n' 'solstone: das native Gegenstück solstone-core-sol fehlt: '"$3"'. Installiere solstone und solstone-core-sol neu.' >&2 ;;
+        'de:mac:executable') printf '%s\n' 'solstone: die native Datei solstone-core-sol ist nicht ausführbar: '"$3"'. Installiere die Journal-App neu.' >&2 ;;
+        'de:unix:executable') printf '%s\n' 'solstone: das native Gegenstück solstone-core-sol ist nicht ausführbar: '"$3"'. Installiere solstone und solstone-core-sol neu.' >&2 ;;
         'en-US:mac:cycle') printf '%s\n' 'solstone: native launcher symlink cycle detected. Reinstall the journal app.' >&2 ;;
         'en-US:unix:cycle') printf '%s\n' 'solstone: native launcher symlink cycle detected. Reinstall solstone and solstone-core-sol.' >&2 ;;
         'en-US:mac:dangling') printf '%s\n' 'solstone: native launcher symlink is dangling: '"$3"'. Reinstall the journal app.' >&2 ;;
@@ -64,6 +83,70 @@ write_launcher_error() {
         'en-US:unix:missing') printf '%s\n' 'solstone: native solstone-core-sol sibling is missing: '"$3"'. Reinstall solstone and solstone-core-sol.' >&2 ;;
         'en-US:mac:executable') printf '%s\n' 'solstone: native solstone-core-sol sibling is not executable: '"$3"'. Reinstall the journal app.' >&2 ;;
         'en-US:unix:executable') printf '%s\n' 'solstone: native solstone-core-sol sibling is not executable: '"$3"'. Reinstall solstone and solstone-core-sol.' >&2 ;;
+        'es-419:mac:cycle') printf '%s\n' 'solstone: se detectó un ciclo de enlaces simbólicos del lanzador nativo. Vuelve a instalar la app del diario.' >&2 ;;
+        'es-419:unix:cycle') printf '%s\n' 'solstone: se detectó un ciclo de enlaces simbólicos del lanzador nativo. Vuelve a instalar solstone y solstone-core-sol.' >&2 ;;
+        'es-419:mac:dangling') printf '%s\n' 'solstone: falta el destino del enlace simbólico del lanzador nativo: '"$3"'. Vuelve a instalar la app del diario.' >&2 ;;
+        'es-419:unix:dangling') printf '%s\n' 'solstone: falta el destino del enlace simbólico del lanzador nativo: '"$3"'. Vuelve a instalar solstone y solstone-core-sol.' >&2 ;;
+        'es-419:mac:missing') printf '%s\n' 'solstone: falta el binario nativo solstone-core-sol: '"$3"'. Vuelve a instalar la app del diario.' >&2 ;;
+        'es-419:unix:missing') printf '%s\n' 'solstone: falta el binario nativo solstone-core-sol: '"$3"'. Vuelve a instalar solstone y solstone-core-sol.' >&2 ;;
+        'es-419:mac:executable') printf '%s\n' 'solstone: no se puede ejecutar el binario nativo solstone-core-sol: '"$3"'. Vuelve a instalar la app del diario.' >&2 ;;
+        'es-419:unix:executable') printf '%s\n' 'solstone: no se puede ejecutar el binario nativo solstone-core-sol: '"$3"'. Vuelve a instalar solstone y solstone-core-sol.' >&2 ;;
+        'fr:mac:cycle') printf '%s\n' 'solstone : boucle de liens symboliques détectée dans le lanceur natif. Réinstalle l’app journal.' >&2 ;;
+        'fr:unix:cycle') printf '%s\n' 'solstone : boucle de liens symboliques détectée dans le lanceur natif. Réinstalle solstone et solstone-core-sol.' >&2 ;;
+        'fr:mac:dangling') printf '%s\n' 'solstone : le lien symbolique du lanceur natif ne mène à aucun fichier : '"$3"'. Réinstalle l’app journal.' >&2 ;;
+        'fr:unix:dangling') printf '%s\n' 'solstone : le lien symbolique du lanceur natif ne mène à aucun fichier : '"$3"'. Réinstalle solstone et solstone-core-sol.' >&2 ;;
+        'fr:mac:missing') printf '%s\n' 'solstone : fichier natif voisin solstone-core-sol manquant : '"$3"'. Réinstalle l’app journal.' >&2 ;;
+        'fr:unix:missing') printf '%s\n' 'solstone : fichier natif voisin solstone-core-sol manquant : '"$3"'. Réinstalle solstone et solstone-core-sol.' >&2 ;;
+        'fr:mac:executable') printf '%s\n' 'solstone : le fichier natif voisin solstone-core-sol n’est pas exécutable : '"$3"'. Réinstalle l’app journal.' >&2 ;;
+        'fr:unix:executable') printf '%s\n' 'solstone : le fichier natif voisin solstone-core-sol n’est pas exécutable : '"$3"'. Réinstalle solstone et solstone-core-sol.' >&2 ;;
+        'hi:mac:cycle') printf '%s\n' 'solstone: नेटिव लॉन्चर के सिमलिंक में चक्र मिला। जर्नल ऐप फिर इंस्टॉल करें।' >&2 ;;
+        'hi:unix:cycle') printf '%s\n' 'solstone: नेटिव लॉन्चर के सिमलिंक में चक्र मिला। solstone और solstone-core-sol फिर इंस्टॉल करें।' >&2 ;;
+        'hi:mac:dangling') printf '%s\n' 'solstone: नेटिव लॉन्चर का सिमलिंक टूटा है: '"$3"'। जर्नल ऐप फिर इंस्टॉल करें।' >&2 ;;
+        'hi:unix:dangling') printf '%s\n' 'solstone: नेटिव लॉन्चर का सिमलिंक टूटा है: '"$3"'। solstone और solstone-core-sol फिर इंस्टॉल करें।' >&2 ;;
+        'hi:mac:missing') printf '%s\n' 'solstone: साथ वाला नेटिव solstone-core-sol नहीं मिला: '"$3"'। जर्नल ऐप फिर इंस्टॉल करें।' >&2 ;;
+        'hi:unix:missing') printf '%s\n' 'solstone: साथ वाला नेटिव solstone-core-sol नहीं मिला: '"$3"'। solstone और solstone-core-sol फिर इंस्टॉल करें।' >&2 ;;
+        'hi:mac:executable') printf '%s\n' 'solstone: साथ वाला नेटिव solstone-core-sol चलाया नहीं जा सकता: '"$3"'। जर्नल ऐप फिर इंस्टॉल करें।' >&2 ;;
+        'hi:unix:executable') printf '%s\n' 'solstone: साथ वाला नेटिव solstone-core-sol चलाया नहीं जा सकता: '"$3"'। solstone और solstone-core-sol फिर इंस्टॉल करें।' >&2 ;;
+        'it:mac:cycle') printf '%s\n' 'solstone: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla l'\''app del diario.' >&2 ;;
+        'it:unix:cycle') printf '%s\n' 'solstone: rilevato un ciclo di collegamenti simbolici del programma di avvio nativo. Reinstalla solstone e solstone-core-sol.' >&2 ;;
+        'it:mac:dangling') printf '%s\n' 'solstone: il collegamento simbolico di avvio punta a una destinazione inesistente: '"$3"'. Reinstalla l'\''app del diario.' >&2 ;;
+        'it:unix:dangling') printf '%s\n' 'solstone: il collegamento simbolico di avvio punta a una destinazione inesistente: '"$3"'. Reinstalla solstone e solstone-core-sol.' >&2 ;;
+        'it:mac:missing') printf '%s\n' 'solstone: manca il file nativo solstone-core-sol: '"$3"'. Reinstalla l'\''app del diario.' >&2 ;;
+        'it:unix:missing') printf '%s\n' 'solstone: manca il file nativo solstone-core-sol: '"$3"'. Reinstalla solstone e solstone-core-sol.' >&2 ;;
+        'it:mac:executable') printf '%s\n' 'solstone: il file nativo solstone-core-sol non è eseguibile: '"$3"'. Reinstalla l'\''app del diario.' >&2 ;;
+        'it:unix:executable') printf '%s\n' 'solstone: il file nativo solstone-core-sol non è eseguibile: '"$3"'. Reinstalla solstone e solstone-core-sol.' >&2 ;;
+        'my:mac:cycle') printf '%s\n' 'solstone: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်များ အချင်းချင်း ပြန်ညွှန်းနေသည်။ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
+        'my:unix:cycle') printf '%s\n' 'solstone: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်များ အချင်းချင်း ပြန်ညွှန်းနေသည်။ solstone နှင့် solstone-core-sol ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
+        'my:mac:dangling') printf '%s\n' 'solstone: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်က မရှိသည့် နေရာကို ညွှန်းနေသည်: '"$3"'။ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
+        'my:unix:dangling') printf '%s\n' 'solstone: စတင်ပေးသည့် စက်တွင်း ပရိုဂရမ်၏ သင်္ကေတလင့်ခ်က မရှိသည့် နေရာကို ညွှန်းနေသည်: '"$3"'။ solstone နှင့် solstone-core-sol ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
+        'my:mac:missing') printf '%s\n' 'solstone: အတူပါရမည့် စက်တွင်း solstone-core-sol မရှိပါ: '"$3"'။ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
+        'my:unix:missing') printf '%s\n' 'solstone: အတူပါရမည့် စက်တွင်း solstone-core-sol မရှိပါ: '"$3"'။ solstone နှင့် solstone-core-sol ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
+        'my:mac:executable') printf '%s\n' 'solstone: အတူပါသည့် စက်တွင်း solstone-core-sol ကို ဖွင့်၍မရပါ: '"$3"'။ ဂျာနယ်အက်ပ်ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
+        'my:unix:executable') printf '%s\n' 'solstone: အတူပါသည့် စက်တွင်း solstone-core-sol ကို ဖွင့်၍မရပါ: '"$3"'။ solstone နှင့် solstone-core-sol ကို ပြန်ထည့်သွင်းပါ။' >&2 ;;
+        'te:mac:cycle') printf '%s\n' 'solstone: స్థానిక లాంచర్ సింలింక్ సైకిల్ గుర్తించబడింది. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
+        'te:unix:cycle') printf '%s\n' 'solstone: స్థానిక లాంచర్ సింలింక్ సైకిల్ గుర్తించబడింది. solstone ను, solstone-core-sol ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
+        'te:mac:dangling') printf '%s\n' 'solstone: స్థానిక లాంచర్ సింలింక్ సూచించే ఫైల్ లేదు: '"$3"'. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
+        'te:unix:dangling') printf '%s\n' 'solstone: స్థానిక లాంచర్ సింలింక్ సూచించే ఫైల్ లేదు: '"$3"'. solstone ను, solstone-core-sol ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
+        'te:mac:missing') printf '%s\n' 'solstone: స్థానిక solstone-core-sol ఫైల్ లేదు: '"$3"'. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
+        'te:unix:missing') printf '%s\n' 'solstone: స్థానిక solstone-core-sol ఫైల్ లేదు: '"$3"'. solstone ను, solstone-core-sol ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
+        'te:mac:executable') printf '%s\n' 'solstone: స్థానిక solstone-core-sol ఫైల్‌ను రన్ చేయలేం: '"$3"'. జర్నల్ యాప్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
+        'te:unix:executable') printf '%s\n' 'solstone: స్థానిక solstone-core-sol ఫైల్‌ను రన్ చేయలేం: '"$3"'. solstone ను, solstone-core-sol ను మళ్ళీ ఇన్‌స్టాల్ చేయండి.' >&2 ;;
+        'th:mac:cycle') printf '%s\n' 'solstone: พบวงวนในลิงก์สัญลักษณ์ของตัวเรียกใช้แบบเนทีฟ ให้ติดตั้งแอป journal ใหม่' >&2 ;;
+        'th:unix:cycle') printf '%s\n' 'solstone: พบวงวนในลิงก์สัญลักษณ์ของตัวเรียกใช้แบบเนทีฟ ให้ติดตั้ง solstone และ solstone-core-sol ใหม่' >&2 ;;
+        'th:mac:dangling') printf '%s\n' 'solstone: ลิงก์สัญลักษณ์ของตัวเรียกใช้แบบเนทีฟไม่มีปลายทาง: '"$3"' ให้ติดตั้งแอป journal ใหม่' >&2 ;;
+        'th:unix:dangling') printf '%s\n' 'solstone: ลิงก์สัญลักษณ์ของตัวเรียกใช้แบบเนทีฟไม่มีปลายทาง: '"$3"' ให้ติดตั้ง solstone และ solstone-core-sol ใหม่' >&2 ;;
+        'th:mac:missing') printf '%s\n' 'solstone: ไม่พบโปรแกรม solstone-core-sol แบบเนทีฟ: '"$3"' ให้ติดตั้งแอป journal ใหม่' >&2 ;;
+        'th:unix:missing') printf '%s\n' 'solstone: ไม่พบโปรแกรม solstone-core-sol แบบเนทีฟ: '"$3"' ให้ติดตั้ง solstone และ solstone-core-sol ใหม่' >&2 ;;
+        'th:mac:executable') printf '%s\n' 'solstone: เรียกใช้โปรแกรม solstone-core-sol แบบเนทีฟไม่ได้: '"$3"' ให้ติดตั้งแอป journal ใหม่' >&2 ;;
+        'th:unix:executable') printf '%s\n' 'solstone: เรียกใช้โปรแกรม solstone-core-sol แบบเนทีฟไม่ได้: '"$3"' ให้ติดตั้ง solstone และ solstone-core-sol ใหม่' >&2 ;;
+        'zh-Hans:mac:cycle') printf '%s\n' 'solstone: 检测到原生启动器符号链接循环。重新安装 journal 应用。' >&2 ;;
+        'zh-Hans:unix:cycle') printf '%s\n' 'solstone: 检测到原生启动器符号链接循环。重新安装 solstone 和 solstone-core-sol。' >&2 ;;
+        'zh-Hans:mac:dangling') printf '%s\n' 'solstone: 原生启动器符号链接悬空：'"$3"'。重新安装 journal 应用。' >&2 ;;
+        'zh-Hans:unix:dangling') printf '%s\n' 'solstone: 原生启动器符号链接悬空：'"$3"'。重新安装 solstone 和 solstone-core-sol。' >&2 ;;
+        'zh-Hans:mac:missing') printf '%s\n' 'solstone: 缺少原生 solstone-core-sol 可执行文件：'"$3"'。重新安装 journal 应用。' >&2 ;;
+        'zh-Hans:unix:missing') printf '%s\n' 'solstone: 缺少原生 solstone-core-sol 可执行文件：'"$3"'。重新安装 solstone 和 solstone-core-sol。' >&2 ;;
+        'zh-Hans:mac:executable') printf '%s\n' 'solstone: 原生 solstone-core-sol 文件无法执行：'"$3"'。重新安装 journal 应用。' >&2 ;;
+        'zh-Hans:unix:executable') printf '%s\n' 'solstone: 原生 solstone-core-sol 文件无法执行：'"$3"'。重新安装 solstone 和 solstone-core-sol。' >&2 ;;
     esac
 }
 # End generated launcher messages

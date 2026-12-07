@@ -2460,7 +2460,7 @@ fn test_draft_registry_and_formatting_locales() {
             .iter()
             .find(|l| l.tag == tag)
             .unwrap_or_else(|| panic!("{tag} registered"));
-        assert_eq!(entry.tier, crate::vocab::LocaleTier::Draft, "{tag}");
+        assert_eq!(entry.tier, crate::vocab::LocaleTier::Release, "{tag}");
         assert_eq!(
             entry.development,
             crate::vocab::ReleaseState::Released,
@@ -2468,7 +2468,7 @@ fn test_draft_registry_and_formatting_locales() {
         );
         assert_eq!(
             entry.production,
-            crate::vocab::ReleaseState::Withheld,
+            crate::vocab::ReleaseState::Released,
             "{tag}"
         );
         assert_eq!(entry.cardinal.as_deref(), Some(cardinal), "{tag}");
@@ -2487,9 +2487,9 @@ fn test_draft_registry_and_formatting_locales() {
         .iter()
         .find(|l| l.tag == "zh-Hans")
         .expect("zh-Hans registered");
-    assert_eq!(zh.tier, crate::vocab::LocaleTier::Draft);
+    assert_eq!(zh.tier, crate::vocab::LocaleTier::Release);
     assert_eq!(zh.development, crate::vocab::ReleaseState::Released);
-    assert_eq!(zh.production, crate::vocab::ReleaseState::Withheld);
+    assert_eq!(zh.production, crate::vocab::ReleaseState::Released);
     assert_eq!(zh.cardinal.as_deref(), Some("other"));
     assert_eq!(zh.android_qualifier.as_deref(), Some("b+zh+Hans"));
     assert_eq!(zh.webextension_folder.as_deref(), Some("zh_CN"));
@@ -2519,7 +2519,10 @@ fn test_draft_registry_and_formatting_locales() {
         let prod = reg
             .get_eligible_locales(Channel::Production, &bundles, None)
             .unwrap();
-        assert_eq!(prod, vec!["en-US".to_string()], "prod bundle {bundle_id}");
+        let expected_prod = vec![
+            "de", "en-US", "es-419", "fr", "hi", "it", "my", "te", "th", "zh-Hans",
+        ];
+        assert_eq!(prod, expected_prod, "prod bundle {bundle_id}");
         let dev = reg
             .get_eligible_locales(Channel::Development, &bundles, None)
             .unwrap();
@@ -2553,6 +2556,7 @@ fn test_draft_registry_and_formatting_locales() {
 #[test]
 fn test_burmese_and_hindi_development_targets() {
     let cat = build_draft_test_catalog("burmese_hindi_targets");
+    let reg = draft_registry(&["my", "hi"]);
     let meta = cat.join("meta/link.test.hello.json");
     let mut sidecar: serde_json::Value = serde_json::from_slice(&fs::read(&meta).unwrap()).unwrap();
     sidecar["webextension"] = true.into();
@@ -2560,29 +2564,25 @@ fn test_burmese_and_hindi_development_targets() {
 
     let targets = |channel: &str, locale: Option<&str>, out: &Path| {
         let mut args = vec![
-            "i18n-catalog",
-            "targets",
-            cat.to_str().unwrap(),
-            "--channel",
-            channel,
-            "--target",
-            "classic",
-            "--target",
-            "webextension",
-            "--target",
-            "android",
-            "--target",
-            "apple",
-            "--out",
-            out.to_str().unwrap(),
+            cat.to_str().unwrap().to_string(),
+            "--channel".to_string(),
+            channel.to_string(),
+            "--target".to_string(),
+            "classic".to_string(),
+            "--target".to_string(),
+            "webextension".to_string(),
+            "--target".to_string(),
+            "android".to_string(),
+            "--target".to_string(),
+            "apple".to_string(),
+            "--out".to_string(),
+            out.to_str().unwrap().to_string(),
         ];
         if let Some(locale) = locale {
-            args.extend(["--locale", locale]);
+            args.push("--locale".to_string());
+            args.push(locale.to_string());
         }
-        assert_eq!(
-            crate::cli::run(args.into_iter().map(std::ffi::OsString::from)),
-            0
-        );
+        assert_eq!(crate::cli::run_targets_with(&args, &reg), 0);
     };
     let production = unique_temp_dir("burmese_hindi_production");
     targets("production", None, &production);
@@ -2598,19 +2598,20 @@ fn test_burmese_and_hindi_development_targets() {
         ),
     ] {
         fs::write(cat.join(format!("translations/{locale}.ftl")), fixture).unwrap();
+        let mut err = Vec::new();
         assert_eq!(
-            crate::cli::run(
-                [
-                    "i18n-catalog",
-                    "lock",
-                    cat.to_str().unwrap(),
-                    "--acknowledge",
-                    locale
-                ]
-                .into_iter()
-                .map(std::ffi::OsString::from)
+            crate::cli::run_lock_with(
+                &[
+                    cat.to_str().unwrap().to_string(),
+                    "--acknowledge".to_string(),
+                    locale.to_string(),
+                ],
+                &reg,
+                &mut err,
             ),
-            0
+            0,
+            "{}",
+            String::from_utf8_lossy(&err)
         );
     }
 
@@ -2681,6 +2682,7 @@ fn test_burmese_and_hindi_development_targets() {
 #[test]
 fn test_thai_other_plural_family_no_space_placeholders_and_targets() {
     let cat = build_draft_test_catalog("thai_other_plural");
+    let reg = draft_registry(&["th"]);
     let prod_before = unique_temp_dir("thai_prod_before");
     let prod_after = unique_temp_dir("thai_prod_after");
     let dev_out = unique_temp_dir("thai_dev_out");
@@ -2689,17 +2691,18 @@ fn test_thai_other_plural_family_no_space_placeholders_and_targets() {
     let _ = fs::remove_dir_all(&dev_out);
 
     assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "targets".into(),
-            cat.to_str().unwrap().into(),
-            "--channel".into(),
-            "production".into(),
-            "--target".into(),
-            "esm".into(),
-            "--out".into(),
-            prod_before.to_str().unwrap().into(),
-        ]),
+        crate::cli::run_targets_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--channel".into(),
+                "production".into(),
+                "--target".into(),
+                "esm".into(),
+                "--out".into(),
+                prod_before.to_str().unwrap().into(),
+            ],
+            &reg,
+        ),
         0
     );
 
@@ -2710,7 +2713,8 @@ fn test_thai_other_plural_family_no_space_placeholders_and_targets() {
     )
     .unwrap();
     let th_one_bad =
-        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("th")).unwrap_err();
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("th"), reg.clone())
+            .unwrap_err();
     assert!(
         th_one_bad.iter().any(|f| f.locale == "th"
             && f.message_id == "link.test.count"
@@ -2725,7 +2729,8 @@ fn test_thai_other_plural_family_no_space_placeholders_and_targets() {
     )
     .unwrap();
     let th_bare_bad =
-        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("th")).unwrap_err();
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("th"), reg.clone())
+            .unwrap_err();
     assert!(
         th_bare_bad.iter().any(|f| f.locale == "th"
             && f.message_id == "link.test.count"
@@ -2739,41 +2744,47 @@ fn test_thai_other_plural_family_no_space_placeholders_and_targets() {
         "link.test.hello = เปิดsolstoneบนโทรศัพท์\nlink.test.count = { $count ->\n   *[other] เชื่อมต่อแล้ว{ $count }อุปกรณ์\n}\n",
     )
     .unwrap();
+    let mut th_err = Vec::new();
     assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "lock".into(),
-            cat.to_str().unwrap().into(),
-            "--acknowledge".into(),
-            "th".into(),
-        ]),
-        0
+        crate::cli::run_lock_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--acknowledge".into(),
+                "th".into(),
+            ],
+            &reg,
+            &mut th_err,
+        ),
+        0,
+        "{}",
+        String::from_utf8_lossy(&th_err)
     );
 
     assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "targets".into(),
-            cat.to_str().unwrap().into(),
-            "--channel".into(),
-            "development".into(),
-            "--locale".into(),
-            "th".into(),
-            "--target".into(),
-            "esm".into(),
-            "--target".into(),
-            "rust".into(),
-            "--target".into(),
-            "classic".into(),
-            "--target".into(),
-            "android".into(),
-            "--target".into(),
-            "apple".into(),
-            "--target".into(),
-            "gettext".into(),
-            "--out".into(),
-            dev_out.to_str().unwrap().into(),
-        ]),
+        crate::cli::run_targets_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--channel".into(),
+                "development".into(),
+                "--locale".into(),
+                "th".into(),
+                "--target".into(),
+                "esm".into(),
+                "--target".into(),
+                "rust".into(),
+                "--target".into(),
+                "classic".into(),
+                "--target".into(),
+                "android".into(),
+                "--target".into(),
+                "apple".into(),
+                "--target".into(),
+                "gettext".into(),
+                "--out".into(),
+                dev_out.to_str().unwrap().into(),
+            ],
+            &reg,
+        ),
         0
     );
     let th_esm = fs::read_to_string(dev_out.join("esm/link-host/th.ftl")).unwrap();
@@ -2792,17 +2803,18 @@ fn test_thai_other_plural_family_no_space_placeholders_and_targets() {
 
     // Production output stays byte-identical with Thai registered and drafted.
     assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "targets".into(),
-            cat.to_str().unwrap().into(),
-            "--channel".into(),
-            "production".into(),
-            "--target".into(),
-            "esm".into(),
-            "--out".into(),
-            prod_after.to_str().unwrap().into(),
-        ]),
+        crate::cli::run_targets_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--channel".into(),
+                "production".into(),
+                "--target".into(),
+                "esm".into(),
+                "--out".into(),
+                prod_after.to_str().unwrap().into(),
+            ],
+            &reg,
+        ),
         0
     );
     for rel in [
@@ -2827,6 +2839,7 @@ fn test_thai_other_plural_family_no_space_placeholders_and_targets() {
 #[test]
 fn test_simplified_chinese_other_plural_no_space_placeholders_and_targets() {
     let cat = build_draft_test_catalog("zh_hans_other_plural");
+    let reg = draft_registry(&["zh-Hans"]);
     let meta = cat.join("meta/link.test.hello.json");
     let mut sidecar: serde_json::Value = serde_json::from_slice(&fs::read(&meta).unwrap()).unwrap();
     sidecar["webextension"] = true.into();
@@ -2840,8 +2853,6 @@ fn test_simplified_chinese_other_plural_no_space_placeholders_and_targets() {
 
     let run_targets = |channel: &str, locale: Option<&str>, out: &Path| {
         let mut args = vec![
-            "i18n-catalog".to_string(),
-            "targets".to_string(),
             cat.to_str().unwrap().to_string(),
             "--channel".to_string(),
             channel.to_string(),
@@ -2865,7 +2876,7 @@ fn test_simplified_chinese_other_plural_no_space_placeholders_and_targets() {
             args.push(locale.to_string());
         }
         assert_eq!(
-            crate::cli::run(args.into_iter().map(std::ffi::OsString::from)),
+            crate::cli::run_targets_with(&args, &reg),
             0,
             "targets {channel} {locale:?}"
         );
@@ -2879,7 +2890,8 @@ fn test_simplified_chinese_other_plural_no_space_placeholders_and_targets() {
     )
     .unwrap();
     let one_bad =
-        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("zh-Hans")).unwrap_err();
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("zh-Hans"), reg.clone())
+            .unwrap_err();
     assert!(
         one_bad.iter().any(|f| f.locale == "zh-Hans"
             && f.message_id == "link.test.count"
@@ -2893,7 +2905,8 @@ fn test_simplified_chinese_other_plural_no_space_placeholders_and_targets() {
     )
     .unwrap();
     let bare_bad =
-        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("zh-Hans")).unwrap_err();
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("zh-Hans"), reg.clone())
+            .unwrap_err();
     assert!(
         bare_bad.iter().any(|f| f.locale == "zh-Hans"
             && f.message_id == "link.test.count"
@@ -2908,19 +2921,20 @@ fn test_simplified_chinese_other_plural_no_space_placeholders_and_targets() {
         ),
     )
     .unwrap();
+    let mut zh_err = Vec::new();
     assert_eq!(
-        crate::cli::run(
-            [
-                "i18n-catalog",
-                "lock",
-                cat.to_str().unwrap(),
-                "--acknowledge",
-                "zh-Hans",
-            ]
-            .into_iter()
-            .map(std::ffi::OsString::from)
+        crate::cli::run_lock_with(
+            &[
+                cat.to_str().unwrap().to_string(),
+                "--acknowledge".to_string(),
+                "zh-Hans".to_string(),
+            ],
+            &reg,
+            &mut zh_err,
         ),
-        0
+        0,
+        "{}",
+        String::from_utf8_lossy(&zh_err)
     );
 
     let assert_development = |out: &Path| {
@@ -3011,6 +3025,7 @@ fn test_simplified_chinese_other_plural_no_space_placeholders_and_targets() {
 #[test]
 fn test_multi_draft_locales_plural_families_and_fallback() {
     let cat = build_draft_test_catalog("multi_draft_locales");
+    let reg = draft_registry(&["de", "it", "te"]);
     let dev_out = unique_temp_dir("multi_draft_dev_out");
     let _ = fs::remove_dir_all(&dev_out);
 
@@ -3021,7 +3036,8 @@ fn test_multi_draft_locales_plural_families_and_fallback() {
     )
     .unwrap();
     let de_bad =
-        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("de")).unwrap_err();
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("de"), reg.clone())
+            .unwrap_err();
     assert!(
         de_bad
             .iter()
@@ -3035,7 +3051,8 @@ fn test_multi_draft_locales_plural_families_and_fallback() {
     )
     .unwrap();
     let it_bad =
-        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("it")).unwrap_err();
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("it"), reg.clone())
+            .unwrap_err();
     assert!(
         it_bad
             .iter()
@@ -3059,35 +3076,41 @@ fn test_multi_draft_locales_plural_families_and_fallback() {
     .unwrap();
 
     for loc in ["de", "it"] {
+        let mut err = Vec::new();
         assert_eq!(
-            crate::cli::run(vec![
-                "i18n-catalog".into(),
-                "lock".into(),
-                cat.to_str().unwrap().into(),
-                "--acknowledge".into(),
-                loc.into(),
-            ]),
-            0
+            crate::cli::run_lock_with(
+                &[
+                    cat.to_str().unwrap().into(),
+                    "--acknowledge".into(),
+                    loc.into(),
+                ],
+                &reg,
+                &mut err,
+            ),
+            0,
+            "{}",
+            String::from_utf8_lossy(&err)
         );
     }
 
     // All three new draft locales lower together on development; `te` falls back cleanly to English.
     assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "targets".into(),
-            cat.to_str().unwrap().into(),
-            "--channel".into(),
-            "development".into(),
-            "--target".into(),
-            "esm".into(),
-            "--target".into(),
-            "android".into(),
-            "--target".into(),
-            "apple".into(),
-            "--out".into(),
-            dev_out.to_str().unwrap().into(),
-        ]),
+        crate::cli::run_targets_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--channel".into(),
+                "development".into(),
+                "--target".into(),
+                "esm".into(),
+                "--target".into(),
+                "android".into(),
+                "--target".into(),
+                "apple".into(),
+                "--out".into(),
+                dev_out.to_str().unwrap().into(),
+            ],
+            &reg,
+        ),
         0
     );
     assert!(
@@ -3128,6 +3151,7 @@ fn test_multi_draft_locales_plural_families_and_fallback() {
 #[test]
 fn test_draft_fallback_restricted_guard_and_prod_identity() {
     let cat = build_draft_test_catalog("draft_fallback");
+    let reg = draft_registry(&["es-419"]);
     let prod_before = unique_temp_dir("draft_prod_before");
     let prod_after = unique_temp_dir("draft_prod_after");
     let dev_out = unique_temp_dir("draft_dev_out");
@@ -3137,23 +3161,25 @@ fn test_draft_fallback_restricted_guard_and_prod_identity() {
 
     // Production output before any es-419 drafts exist
     assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "targets".into(),
-            cat.to_str().unwrap().into(),
-            "--channel".into(),
-            "production".into(),
-            "--target".into(),
-            "esm".into(),
-            "--out".into(),
-            prod_before.to_str().unwrap().into(),
-        ]),
+        crate::cli::run_targets_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--channel".into(),
+                "production".into(),
+                "--target".into(),
+                "esm".into(),
+                "--out".into(),
+                prod_before.to_str().unwrap().into(),
+            ],
+            &reg,
+        ),
         0
     );
 
     // Empty es-419 compiles cleanly on development (all cells fall back to English)
     let loaded_empty =
-        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("es-419")).unwrap();
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("es-419"), reg.clone())
+            .unwrap();
     assert!(!loaded_empty.translations.contains_key("es-419"));
 
     // Writing a legal or statutory message into es-419 is refused (restricted-draft)
@@ -3163,7 +3189,8 @@ fn test_draft_fallback_restricted_guard_and_prod_identity() {
     )
     .unwrap();
     let restricted_faults =
-        LoadedCatalog::load_and_validate(&cat, Channel::Development, Some("es-419")).unwrap_err();
+        LoadedCatalog::load_with_registry(&cat, Channel::Development, Some("es-419"), reg.clone())
+            .unwrap_err();
     assert!(
         restricted_faults
             .iter()
@@ -3176,14 +3203,17 @@ fn test_draft_fallback_restricted_guard_and_prod_identity() {
             .any(|f| f.rule == "restricted-draft" && f.message_id == "link.test.statute"),
         "expected restricted-draft for statutory, got {restricted_faults:?}"
     );
+    let mut bad_err = Vec::new();
     assert_ne!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "lock".into(),
-            cat.to_str().unwrap().into(),
-            "--acknowledge".into(),
-            "es-419".into(),
-        ]),
+        crate::cli::run_lock_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--acknowledge".into(),
+                "es-419".into(),
+            ],
+            &reg,
+            &mut bad_err,
+        ),
         0
     );
 
@@ -3193,15 +3223,20 @@ fn test_draft_fallback_restricted_guard_and_prod_identity() {
         "link.test.hello = hola mundo\n",
     )
     .unwrap();
+    let mut ok_err = Vec::new();
     assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "lock".into(),
-            cat.to_str().unwrap().into(),
-            "--acknowledge".into(),
-            "es-419".into(),
-        ]),
-        0
+        crate::cli::run_lock_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--acknowledge".into(),
+                "es-419".into(),
+            ],
+            &reg,
+            &mut ok_err,
+        ),
+        0,
+        "{}",
+        String::from_utf8_lossy(&ok_err)
     );
 
     // Only the translated message receives an es-419 ack in source-lock.json
@@ -3216,25 +3251,26 @@ fn test_draft_fallback_restricted_guard_and_prod_identity() {
 
     // Development target build emits Spanish for translated cell and English fallback for omitted cells
     assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "targets".into(),
-            cat.to_str().unwrap().into(),
-            "--channel".into(),
-            "development".into(),
-            "--target".into(),
-            "esm".into(),
-            "--target".into(),
-            "rust".into(),
-            "--target".into(),
-            "android".into(),
-            "--target".into(),
-            "apple".into(),
-            "--target".into(),
-            "gettext".into(),
-            "--out".into(),
-            dev_out.to_str().unwrap().into(),
-        ]),
+        crate::cli::run_targets_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--channel".into(),
+                "development".into(),
+                "--target".into(),
+                "esm".into(),
+                "--target".into(),
+                "rust".into(),
+                "--target".into(),
+                "android".into(),
+                "--target".into(),
+                "apple".into(),
+                "--target".into(),
+                "gettext".into(),
+                "--out".into(),
+                dev_out.to_str().unwrap().into(),
+            ],
+            &reg,
+        ),
         0
     );
     let es_ftl = fs::read_to_string(dev_out.join("esm/link-host/es-419.ftl")).unwrap();
@@ -3250,17 +3286,18 @@ fn test_draft_fallback_restricted_guard_and_prod_identity() {
 
     // Production target output is byte-identical after es-419 draft lands
     assert_eq!(
-        crate::cli::run(vec![
-            "i18n-catalog".into(),
-            "targets".into(),
-            cat.to_str().unwrap().into(),
-            "--channel".into(),
-            "production".into(),
-            "--target".into(),
-            "esm".into(),
-            "--out".into(),
-            prod_after.to_str().unwrap().into(),
-        ]),
+        crate::cli::run_targets_with(
+            &[
+                cat.to_str().unwrap().into(),
+                "--channel".into(),
+                "production".into(),
+                "--target".into(),
+                "esm".into(),
+                "--out".into(),
+                prod_after.to_str().unwrap().into(),
+            ],
+            &reg,
+        ),
         0
     );
     for rel in [
@@ -3856,7 +3893,7 @@ fn other_only_locales_admit_other_only_plurals_in_draft_and_release() {
         dir
     };
 
-    let draft_registry = LocaleRegistry::embedded().unwrap();
+    let draft_registry = draft_registry(&["th", "my", "zh-Hans"]);
     let mut release_registry = draft_registry.clone();
     for entry in &mut release_registry.locales {
         if matches!(entry.tag.as_str(), "th" | "my" | "zh-Hans") {
@@ -4068,6 +4105,19 @@ fn other_only_locales_admit_other_only_plurals_in_draft_and_release() {
     }
 }
 
+fn draft_registry(tags: &[&str]) -> LocaleRegistry {
+    use crate::vocab::{LocaleTier, ReleaseState};
+    let mut reg = LocaleRegistry::embedded().unwrap();
+    for entry in &mut reg.locales {
+        if tags.contains(&entry.tag.as_str()) {
+            entry.tier = LocaleTier::Draft;
+            entry.development = ReleaseState::Released;
+            entry.production = ReleaseState::Withheld;
+        }
+    }
+    reg
+}
+
 fn promoted_registry(tags: &[&str]) -> LocaleRegistry {
     use crate::vocab::{LocaleTier, ReleaseState};
     let mut reg = LocaleRegistry::embedded().unwrap();
@@ -4219,7 +4269,7 @@ fn test_release_locale_absent_fallback_and_restricted_rules() {
     )
     .unwrap();
 
-    let draft_reg = LocaleRegistry::embedded().unwrap();
+    let draft_reg = draft_registry(&["es-419"]);
     let rel_reg = promoted_registry(&["es-419"]);
     let tr_path = cat.join("translations/es-419.ftl");
 

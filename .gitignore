@@ -70,3 +70,7 @@ tmp/
 /platforms/macos/.wrangler/
 /platforms/macos/.hop/
 /platforms/macos/**/.DS_Store
+
+# Generated synthetic test-case dumps (>100 MB with 10 locales, unused in-repo).
+/i18n/generated/window/cases.json
+/i18n/generated/cli/cases.json

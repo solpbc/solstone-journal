@@ -1776,9 +1776,11 @@ JOURNAL_WINDOW_CATALOG_DEV = CARGO_TARGET_DIR="$(RUST_TARGET_DIR)/i18n-catalog" 
 .PHONY: journal-window-catalog journal-window-catalog-dev check-journal-window-catalog
 journal-window-catalog:
 	$(JOURNAL_WINDOW_CATALOG) --out i18n/generated/window
+	rm -f i18n/generated/window/cases.json
 
 journal-window-catalog-dev:
 	$(JOURNAL_WINDOW_CATALOG_DEV) --out i18n/generated/window
+	rm -f i18n/generated/window/cases.json
 
 check-journal-window-catalog:
 	@set -eu; \
@@ -1786,6 +1788,7 @@ check-journal-window-catalog:
 	check_dir=$$(mktemp -d "$(RUST_TARGET_DIR)/journal-catalog.XXXXXX"); \
 	trap 'rm -rf "$$check_dir"' 0 1 2 15; \
 	if ! $(JOURNAL_WINDOW_CATALOG) --out "$$check_dir/window" || \
+	   ! rm -f "$$check_dir/window/cases.json" || \
 	   ! diff -qr i18n/generated/window "$$check_dir/window"; then \
 		echo "Journal window catalog is stale. Refresh source revisions if needed, then run make journal-window-catalog." >&2; \
 		exit 1; \
@@ -1800,10 +1803,12 @@ JOURNAL_CLI_CATALOG_DEV = $(JOURNAL_CLI_COMPILER) -- targets i18n/cli --channel 
 .PHONY: journal-cli-catalog journal-cli-catalog-dev check-journal-cli-catalog
 journal-cli-catalog:
 	$(JOURNAL_CLI_CATALOG) --out i18n/generated/cli
+	rm -f i18n/generated/cli/cases.json
 	$(JOURNAL_LAUNCHER_COPY)
 
 journal-cli-catalog-dev:
 	$(JOURNAL_CLI_CATALOG_DEV) --out i18n/generated/cli
+	rm -f i18n/generated/cli/cases.json
 	$(JOURNAL_LAUNCHER_COPY_DEV)
 
 check-journal-cli-catalog:
@@ -1812,6 +1817,7 @@ check-journal-cli-catalog:
 	check_dir=$$(mktemp -d "$(RUST_TARGET_DIR)/journal-catalog.XXXXXX"); \
 	trap 'rm -rf "$$check_dir"' 0 1 2 15; \
 	if ! $(JOURNAL_CLI_CATALOG) --out "$$check_dir/cli" || \
+	   ! rm -f "$$check_dir/cli/cases.json" || \
 	   ! diff -qr i18n/generated/cli "$$check_dir/cli" || \
 	   ! $(JOURNAL_LAUNCHER_COPY) --check; then \
 		echo "Journal CLI catalog is stale. Refresh source revisions if needed, then run make journal-cli-catalog." >&2; \

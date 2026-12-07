@@ -6325,6 +6325,10 @@ fn plural_category(family: Option<&str>, count: i64) -> &'static str {
     let _ = n;
     match family {
         Some("en") => if n == 1 { "one" } else { "other" },
+        Some("one-many") => if n == 1 { "one" } else if n != 0 && n % 1000000 == 0 { "many" } else { "other" },
+        Some("other") => "other",
+        Some("one-zero") => if n == 0 || n == 1 { "one" } else { "other" },
+        Some("one-zero-many") => if n == 0 || n == 1 { "one" } else if n != 0 && n % 1000000 == 0 { "many" } else { "other" },
         _ => "other",
     }
 }
@@ -12646,6 +12650,78 @@ pub fn render_with_options(locale: &str, id: MessageId, args: &[(&str, Value)], 
         ("en-US", true) => {
             static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
             (BUNDLE.get_or_init(|| load_bundle(include_str!("en-US.ftl"), true)), Some("en"))
+        }
+        ("es-419", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("es-419.ftl"), false)), Some("one-many"))
+        }
+        ("es-419", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("es-419.ftl"), true)), Some("one-many"))
+        }
+        ("de", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("de.ftl"), false)), Some("en"))
+        }
+        ("de", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("de.ftl"), true)), Some("en"))
+        }
+        ("it", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("it.ftl"), false)), Some("one-many"))
+        }
+        ("it", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("it.ftl"), true)), Some("one-many"))
+        }
+        ("te", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("te.ftl"), false)), Some("en"))
+        }
+        ("te", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("te.ftl"), true)), Some("en"))
+        }
+        ("th", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("th.ftl"), false)), Some("other"))
+        }
+        ("th", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("th.ftl"), true)), Some("other"))
+        }
+        ("my", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("my.ftl"), false)), Some("other"))
+        }
+        ("my", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("my.ftl"), true)), Some("other"))
+        }
+        ("hi", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("hi.ftl"), false)), Some("one-zero"))
+        }
+        ("hi", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("hi.ftl"), true)), Some("one-zero"))
+        }
+        ("zh-Hans", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("zh-Hans.ftl"), false)), Some("other"))
+        }
+        ("zh-Hans", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("zh-Hans.ftl"), true)), Some("other"))
+        }
+        ("fr", false) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("fr.ftl"), false)), Some("one-zero-many"))
+        }
+        ("fr", true) => {
+            static BUNDLE: OnceLock<Result<FluentBundle<FluentResource>, RenderError>> = OnceLock::new();
+            (BUNDLE.get_or_init(|| load_bundle(include_str!("fr.ftl"), true)), Some("one-zero-many"))
         }
         _ => return Err(RenderError::UnknownLocale),
     };

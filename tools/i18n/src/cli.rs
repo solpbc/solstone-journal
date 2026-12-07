@@ -1320,6 +1320,17 @@ fn parse_channel_and_locale_args(
 }
 
 fn run_targets(args: &[String]) -> i32 {
+    let registry = match LocaleRegistry::embedded() {
+        Ok(r) => r,
+        Err(fault) => {
+            eprintln!("{}", fault);
+            return 1;
+        }
+    };
+    run_targets_with(args, &registry)
+}
+
+pub(crate) fn run_targets_with(args: &[String], registry: &LocaleRegistry) -> i32 {
     let mut catalog_dir = None;
     let mut channel = None;
     let mut locales = Vec::new();
@@ -1400,17 +1411,21 @@ fn run_targets(args: &[String]) -> i32 {
         return 1;
     }
 
-    let catalog =
-        match LoadedCatalog::load_and_validate_for_locales(&cat_path, ch, &locales, fallback_stale)
-        {
-            Ok(c) => c,
-            Err(faults) => {
-                for f in faults {
-                    eprintln!("{}", f);
-                }
-                return 1;
+    let catalog = match LoadedCatalog::load_with_registry_for_locales(
+        &cat_path,
+        ch,
+        &locales,
+        registry.clone(),
+        fallback_stale,
+    ) {
+        Ok(c) => c,
+        Err(faults) => {
+            for f in faults {
+                eprintln!("{}", f);
             }
-        };
+            return 1;
+        }
+    };
 
     if let Err(faults) =
         crate::target::publish_for_locales(&catalog, ch, &locales, &targets, &out_path)

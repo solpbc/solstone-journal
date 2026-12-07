@@ -1778,13 +1778,25 @@ mod tests {
         )
         .await;
         assert_eq!(status, axum::http::StatusCode::OK);
-        let (status, body) = post_identity(
+        let (status, _) = post_identity(
             root.path(),
             json!({"section":"identity","data":{"language":"th"}}),
         )
         .await;
-        assert_eq!(status, axum::http::StatusCode::BAD_REQUEST);
-        assert_eq!(body["reason_code"], "invalid_config_value");
+        assert_eq!(status, axum::http::StatusCode::OK);
+        assert_eq!(
+            identity_field(root.path(), "language").as_deref(),
+            Some("th")
+        );
+        for rejected in ["ja", "zh-TW"] {
+            let (status, body) = post_identity(
+                root.path(),
+                json!({"section":"identity","data":{"language":rejected}}),
+            )
+            .await;
+            assert_eq!(status, axum::http::StatusCode::BAD_REQUEST, "{rejected}");
+            assert_eq!(body["reason_code"], "invalid_config_value", "{rejected}");
+        }
     }
 
     #[tokio::test]
