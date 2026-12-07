@@ -44,6 +44,22 @@ journal.mac.devices.link.expired.title = లింక్ గడువు అయ�
 
 journal.mac.devices.loading = పరికరాలు లోడ్ అవుతున్నాయి...
 
+journal.mac.devices.local.network.closed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది
+
+journal.mac.devices.local.network.closed.note = మీ ప్రైవేట్ నెట్‌వర్క్ ఆన్‌లో ఉన్నప్పుడు పరికరాలు దాని ద్వారా పెయిరింగ్ చేయగలవు. మీ సొంత నెట్‌వర్క్ ద్వారా ఫోన్ లేదా మరో కంప్యూటర్‌ను పెయిరింగ్ చేయడానికి, మీ జర్నల్‌ను దానికి తెరవండి.
+
+journal.mac.devices.local.network.closing.note = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ మూసివేస్తోంది. అదే నెట్‌వర్క్‌లోని పరికరాలు నేరుగా పెయిరింగ్ చేయాలనుకుంటే, ఇక్కడ మళ్ళీ తెరవండి.
+
+journal.mac.devices.local.network.failed = మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్ తెరిచి ఉందో లేదో మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.mac.devices.local.network.not.reachable = పరికరాలు ఇప్పుడు మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతున్నాయి.
+
+journal.mac.devices.local.network.open = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరిచి ఉంది
+
+journal.mac.devices.local.network.open.cta = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరవండి
+
+journal.mac.devices.local.network.restart.needed = మీ ఎంపిక సేవ్ అయింది, కానీ పరికరాలు ఇప్పుడు కూడా మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతున్నాయి. మీ జర్నల్‌ను రీస్టార్ట్ చేసి, మళ్ళీ తనిఖీ చేయండి.
+
 journal.mac.devices.model.last.seen = చివరిసారి కనిపించింది { $time }
 
 journal.mac.devices.model.last.seen.just.now = చివరిసారి ఇప్పుడే కనిపించింది
@@ -87,6 +103,10 @@ journal.mac.devices.pairing.failed.title = పెయిరింగ్ తెర
 journal.mac.devices.pairing.instructions = ఈ కోడ్‌ను స్కాన్ చేయండి, లేదా పెయిరింగ్ చేయాలనుకున్న పరికరంలో లింక్ తెరవండి.
 
 journal.mac.devices.pairing.link.label = పెయిరింగ్ లింక్
+
+journal.mac.devices.pairing.local.network.closed.body = మీ జర్నల్ మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది, కాబట్టి మరో పరికరం ఇంకా దానికి నేరుగా కనెక్ట్ కాలేదు. పెయిరింగ్ కొనసాగించడానికి మీ నెట్‌వర్క్‌లోని పరికరాలకు మీ జర్నల్‌ను తెరవండి, లేదా ఎక్కడి నుండైనా పెయిరింగ్ చేయడానికి మీ జర్నల్‌లో ప్రైవేట్ నెట్‌వర్క్ ఆన్ చేయండి.
+
+journal.mac.devices.pairing.local.network.closed.title = మీ నెట్‌వర్క్‌లోని పరికరాలకు మూసి ఉంది
 
 journal.mac.devices.pairing.opening = పెయిరింగ్ తెరుస్తోంది...
 
@@ -452,3 +472,15 @@ journal.mac.window.model.stopped = ఆగింది
 journal.mac.window.model.unknown = తెలియదు
 
 journal.mac.window.model.updates = అప్‌డేట్‌లు
+
+journal.mac.lock.action = డాష్‌బోర్డ్ PIN క్లియర్ చేయండి
+
+journal.mac.lock.title = డాష్‌బోర్డ్ PIN క్లియర్ చేయాలా?
+
+journal.mac.lock.body = మీ జ్ఞాపకాలు మీ జర్నల్‌లోనే ఉంటాయి. ప్రతి పరికరంలో డాష్‌బోర్డ్ PIN లేకుండానే తెరుచుకుంటుంది.
+
+journal.mac.lock.clear = PIN క్లియర్ చేయండి
+
+journal.mac.lock.off = డాష్‌బోర్డ్ PIN ఆఫ్‌లో ఉంది.
+
+journal.mac.lock.failed = డాష్‌బోర్డ్ PIN క్లియర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.

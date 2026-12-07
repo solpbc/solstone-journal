@@ -196,9 +196,9 @@ journal.windows.mark.name = { $first }, { $second } · { $words }
 
 journal.windows.mark.placeholder.words = మీ·జర్నల్
 
-journal.windows.mark.unavailable.name = మీ జర్నల్ మార్క్, ఇప్పుడు అందుబాటులో లేదు
-
 journal.windows.mark.unavailable.words = మార్క్·అందుబాటులో లేదు
+
+journal.windows.mark.unavailable.name = మీ జర్నల్ మార్క్, ఇప్పుడు అందుబాటులో లేదు
 
 journal.windows.models.downloading = డౌన్‌లోడ్ అవుతోంది…
 
@@ -498,3 +498,15 @@ journal.windows.updates.week = ప్రతి వారం
 journal.windows.what.happened = ఏమి జరిగింది
 
 journal.windows.your.devices = మీ పరికరాలు
+
+journal.windows.lock.action = డాష్‌బోర్డ్ PIN క్లియర్ చేయండి
+
+journal.windows.lock.title = డాష్‌బోర్డ్ PIN క్లియర్ చేయాలా?
+
+journal.windows.lock.body = మీ జ్ఞాపకాలు మీ జర్నల్‌లోనే ఉంటాయి. ప్రతి పరికరంలో డాష్‌బోర్డ్ PIN లేకుండానే తెరుచుకుంటుంది.
+
+journal.windows.lock.clear = PIN క్లియర్ చేయండి
+
+journal.windows.lock.off = డాష్‌బోర్డ్ PIN ఆఫ్‌లో ఉంది.
+
+journal.windows.lock.failed = డాష్‌బోర్డ్ PIN క్లియర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.

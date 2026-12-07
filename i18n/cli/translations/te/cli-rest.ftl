@@ -203,6 +203,52 @@ journal.cli.reprocess.no.engine = ఇంకా మోడల్ ఎంచుక�
 
 journal.cli.reprocess.owed.only = { $owed_flag } నివేదించడమే; ఏమీ సమర్పించబడలేదు
 
+journal.cli.reprocess.owed.summary = { $owed_quantity ->
+    [one] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+    }
+   *[other] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+    }
+}
+
+journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
+    [one] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+    }
+   *[other] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+    }
+}
+
 journal.cli.reprocess.past.only = మళ్ళీ ప్రాసెస్ గత రోజులకే (ఈ రోజు లేదా భవిష్యత్ రోజును మళ్ళీ ప్రాసెస్ చేయలేం)
 
 journal.cli.reprocess.range.plan = { $days_quantity ->
@@ -226,6 +272,12 @@ journal.cli.reprocess.range.saved = { $days_quantity ->
        *[other] మొదటి నుంచి మళ్ళీ ప్రాసెస్ చేయాలనే అభ్యర్థనలు { $days } రోజులు ({ $segments } సెగ్మెంట్‌లు) కోసం సేవ్ అయ్యాయి{ $break }ప్రోగ్రెస్ స్థితిలో కనిపిస్తుంది. నేటి పనికి ప్రాధాన్యం ఉంటుంది
     }
 }
+
+journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+
+journal.cli.reprocess.submitted.mark.updated = reprocess (mark-updated) submitted for { $day }
+
+journal.cli.reprocess.submitted.process.now = reprocess (process-now) submitted for { $day }
 
 journal.cli.reprocess.through.order = { $through_flag } ప్రారంభ రోజు నాడు లేదా ఆ తర్వాత అయి ఉండాలి
 
@@ -2356,7 +2408,7 @@ journal.cli.talent.daily.owner.relationship.changed = వైరుధ్యం: 
 
 journal.cli.talent.daily.owner.relationship.occupied = వైరుధ్యం: { $name } పేరును ఎంటిటీగా చేర్చడానికి కావలసిన సంబంధ డైరెక్టరీ { $relationship_dir } ఇప్పటికే వాడుకలో ఉంది
 
-journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }మీ జర్నల్ నుండి ఒక కార్యకలాపాన్ని మీరు ఎంచుకున్న వ్యక్తులతో, మీ సొంత atproto ఖాతాలోని space ద్వారా పంచుకోండి, మరియు ఇతరులు మీతో పంచుకునే spaces ను ఫాలో చేయండి. మీ జర్నల్ వారు పంచుకున్నదాన్ని మీ సొంత జ్ఞాపకాల నుండి వేరుగా ఉంచుతుంది. కేవలం డెవలప్‌మెంట్ బిల్డ్‌లు.
+journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }మీ జర్నల్ నుండి ఒక కార్యకలాపాన్ని మీరు ఎంచుకున్న వ్యక్తులతో, మీ సొంత Atmosphere ఖాతాలోని space ద్వారా పంచుకోండి; ఇతరులు మీతో పంచుకునే spaces ను ఫాలో చేయండి. మీ జర్నల్ వారు పంచుకున్నదాన్ని మీ సొంత జ్ఞాపకాల నుండి వేరుగా ఉంచుతుంది.
 
 journal.cli.social.signin.open = సైన్ ఇన్ చేయడానికి, ఈ చిరునామాను మీ బ్రౌజర్‌లో తెరవండి:{ $line_break }{ $address }
 

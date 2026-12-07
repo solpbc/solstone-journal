@@ -200,6 +200,38 @@ journal.cli.sol.skills.warnings = హెచ్చరికలు:
 
 journal.cli.sol.unsupported = స్థానిక { $solstone_name } కమాండ్‌కు మద్దతు లేదు.
 
+journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag }, { $unattended_flag } ఫ్లాగ్‌లను { $json_flag } తో మాత్రమే కలపగలరు
+
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } ఫ్లాగ్‌కు { $automatic_values } అవసరం
+
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } విలువ { $automatic_values } ఉండాలి, '{ $value }' కాదు
+
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } ఫ్లాగ్‌కు విలువ అవసరం
+
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } చెల్లుబాటు అయ్యే { $encoding } అయి ఉండాలి
+
+journal.cli.sol.update.argument.lane.value = చెల్లని రిలీజ్ లేన్ '{ $lane }'; { $lane_values } ఎంచుకోండి
+
+journal.cli.sol.update.argument.mode.conflict = { $check_flag }, { $hold_flag }, { $unhold_flag }, లేదా { $rollback_flag } లలో ఒకదాన్ని మాత్రమే ఎంచుకోండి
+
+journal.cli.sol.update.argument.unknown = గుర్తించని ఫ్లాగ్: { $flag }
+
+journal.cli.sol.update.argument.utf8 = ఆర్గ్యుమెంట్‌లు చెల్లుబాటు అయ్యే { $encoding } అయి ఉండాలి
+
+journal.cli.sol.update.argument.version.conflict = { $version_flag } ఫ్లాగ్‌ను { $check_flag }, { $hold_flag }, లేదా { $unhold_flag } తో కలపలేరు
+
+journal.cli.sol.update.argument.version.format = చెల్లని వెర్షన్ ఫార్మాట్ '{ $version }'; { $version_format } లేదా { $revision_format } గా ఉండాలి
+
+journal.cli.sol.update.argument.version.missing = { $version_flag } ఫ్లాగ్‌కు విలువ అవసరం
+
+journal.cli.sol.update.argument.version.numeric = చెల్లని వెర్షన్ ఫార్మాట్ '{ $version }'; భాగాలు అంకెల్లో ఉండాలి
+
+journal.cli.sol.update.argument.version.revision = '{ $version }' లో చెల్లని ప్లాట్‌ఫారమ్ రివిజన్ ఉంది; రివిజన్ అంకెల్లో ఉండాలి
+
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } చెల్లుబాటు అయ్యే { $encoding } అయి ఉండాలి
+
+journal.cli.sol.update.argument.yes.conflict = { $yes_flag } ఫ్లాగ్‌ను { $check_flag }, { $hold_flag }, లేదా { $unhold_flag } తో కలపలేరు
+
 journal.cli.sol.update.automatic.choice = మీ ఎంపికను సేవ్ చేయలేకపోయింది.
 
 journal.cli.sol.update.automatic.home = మీ డేటా డైరెక్టరీని కనుగొనలేకపోయింది.
@@ -406,6 +438,8 @@ journal.cli.sol.update.catalogue.schema.unsupported.schema = రిలీజ్ 
 journal.cli.sol.update.catalogue.signature = రిలీజ్ కేటలాగ్ సంతకం సరిచూపు విఫలమైంది.
 
 journal.cli.sol.update.catalogue.version = అడిగిన ప్లాట్‌ఫామ్ వెర్షన్ చెల్లదు.
+
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }మీ { $brand } జర్నల్, యాప్‌లను అప్‌డేట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ఏమీ మార్చకుండా అప్‌డేట్ ఉందో తనిఖీ చేయండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }అవుట్‌పుట్‌ను json గా చూపండి{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }అనుసరించాల్సిన రిలీజ్ లేన్ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ఇన్‌స్టాల్ చేయాల్సిన నిర్దిష్ట వెర్షన్{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }తర్వాతి అప్‌డేట్ ఇన్‌స్టాల్ కాకుండా హోల్డ్ చేయండి{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }అప్‌డేట్ హోల్డ్ తీసివేయండి{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }ముందటి ఇన్‌స్టాలేషన్‌కు రోల్‌బ్యాక్ చేయండి{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ప్రమేయం లేని అప్‌డేట్ అభ్యర్థనలు ఆమోదించండి{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: రోజుకోసారి దానంతట అదే అప్‌డేట్ అవుతుందా{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ఈ సహాయ సందేశం చూపండి
 
 journal.cli.sol.update.receipt.claimed.twice = tree, package రసీదులు రెండింటిలోనూ { $component } కాంపోనెంట్ నమోదైంది
 
@@ -1808,6 +1842,8 @@ journal.cli.journal.indexer.progress.stalled = వర్గీకరణ: { $path
 
 journal.cli.journal.indexer.progress.unknown = వర్గీకరణ: తెలియని పాత్ వద్ద ఇరుక్కుంది
 
+journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+
 journal.cli.journal.indexer.query.column.agent = ఏజెంట్
 
 journal.cli.journal.indexer.query.column.day = రోజు
@@ -1835,6 +1871,11 @@ journal.cli.journal.indexer.query.prompt = వెతకండి>
 journal.cli.journal.indexer.query.showing = { $total ->
     [one] { $first }-{ $last } చూపిస్తోంది, మొత్తం { $total } ఫలితం
    *[other] { $first }-{ $last } చూపిస్తోంది, మొత్తం { $total } ఫలితాలు
+    }
+
+journal.cli.journal.indexer.query.total = { $total ->
+    [one] Total: { $total } chunk
+   *[other] Total: { $total } chunks
     }
 
 journal.cli.journal.indexer.query.unreadable = జర్నల్ ఇండెక్స్ చదవలేనిది ({ $path }): { $detail }
@@ -1986,6 +2027,8 @@ journal.cli.journal.resolution.home = స్థానిక జర్నల్ �
 journal.cli.journal.root.inspect = స్థానిక జర్నల్ ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: ప్రస్తుత ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
 
 journal.cli.journal.root.package = స్థానిక జర్నల్ ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ చేసిన { $product } ప్యాకేజీని కనుగొనలేకపోయింది
+
+journal.cli.sol.dispatch.unsupported.command = unsupported command.
 
 journal.cli.sol.help.authority = మూలం: { $path }
 
@@ -3707,7 +3750,7 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
 
 journal.cli.journal.archive.export.help.v2 = Usage: { $syntax }{ $line_break }{ $line_break }సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా మీ జర్నల్‌కు తరలించగల { $token_zip } తయారు చేయండి.{ $line_break }ప్రాసెసింగ్ లాగ్‌లు, మళ్ళీ బిల్డ్ చేయగల సెర్చ్ ఇండెక్స్‌లు, కాష్‌లు, లాక్ ఫైళ్లు, తాత్కాలిక ఫైళ్లు మినహాయించబడతాయి.{ $line_break }{ $flag_without_processed_media } వాడితే ప్రాసెస్ అయిన ఆడియో, వీడియో (ఇంపోర్ట్ చేసిన ఆడియోతో సహా) మినహాయించబడతాయి. ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, మీడియా కాని ఇంపోర్ట్‌లు, ఉంచిన అసలు ప్రతులు, ప్రాసెస్ కాని లేదా విఫలమైన మీడియా ఉంటాయి.{ $line_break }తేదీ ఫిల్టర్‌తో ఎంచుకున్న రోజులు మాత్రమే ఉంటాయి (సెట్టింగ్‌లు, క్రెడెన్షియల్స్, ఎంటిటీలు, ఫాసెట్‌లు, ఇంపోర్ట్‌లు ఉండవు).
 
-journal.cli.journal.archive.offload.note =
+journal.cli.journal.archive.offload.note = 
     { $days ->
         [one] గమనిక: { $days } రోజు పాత రికార్డింగ్‌లు ({ $size }) మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి. ఈ { $token_zip }లో లేవు.
        *[other] గమనిక: { $days } రోజుల పాత రికార్డింగ్‌లు ({ $size }) మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి. ఈ { $token_zip }లో లేవు.
@@ -3715,20 +3758,164 @@ journal.cli.journal.archive.offload.note =
 
 journal.cli.journal.archive.offload.degraded = హెచ్చరిక: బయటికి తరలించిన వాటి నమోదు పూర్తిగా చదవలేకపోయింది. కొన్ని పాత రికార్డింగ్‌లు మీ బ్యాకప్‌లో మాత్రమే ఉండవచ్చు, ఈ { $token_zip }లో ఉండకపోవచ్చు.
 
-journal.cli.journal.archive.omitted.media =
+journal.cli.journal.archive.omitted.media = 
     { $files ->
         [one] ప్రాసెస్ అయిన { $size } ఆడియో, వీడియో మినహాయించబడ్డాయి ({ $files } ఫైల్)
        *[other] ప్రాసెస్ అయిన { $size } ఆడియో, వీడియో మినహాయించబడ్డాయి ({ $files } ఫైళ్లు)
     }
 
-journal.cli.journal.archive.skipped.symlinks =
+journal.cli.journal.archive.skipped.symlinks = 
     { $count ->
         [one] గమనిక: { $count } సింలింక్ దాటవేయబడింది ({ $paths }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
        *[other] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
     }
 
-journal.cli.journal.archive.skipped.symlinks.more =
+journal.cli.journal.archive.skipped.symlinks.more = 
     { $more ->
         [one] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }, ఇంకా { $more }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
        *[other] గమనిక: { $count } సింలింక్‌లు దాటవేయబడ్డాయి ({ $paths }, ఇంకా { $more }). ఎక్స్‌పోర్ట్‌లు సింలింక్‌లను అనుసరించవు.
     }
+
+journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }ఈ జర్నల్ కోసం డాష్‌బోర్డ్ PIN క్లియర్ చేయండి.
+
+journal.cli.journal.lock.off = డాష్‌బోర్డ్ PIN ఆఫ్‌లో ఉంది.
+
+journal.cli.journal.lock.failed = డాష్‌బోర్డ్ PIN క్లియర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.journal.lock.argument = ఊహించని ఆర్గ్యుమెంట్
+
+journal.cli.journal.host.status.mark = మార్క్: { $mark }
+
+journal.cli.journal.host.status.mark.unavailable = ఇప్పుడు అందుబాటులో లేదు
+
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }బ్రౌజర్ తెరవకుండానే టెర్మినల్ నుండి కొత్త జర్నల్ సెటప్ చేయండి.{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }  { $sub_status }    ప్రస్తుత సెటప్ ప్రగతి, మార్క్ చూపండి{ $line_break }  { $sub_mark }      మార్క్ ప్రతిపాదన చూపండి లేదా కొత్తది చేయండి{ $line_break }  { $sub_lock }      ప్రతిపాదిత మార్క్‌ను శాశ్వతంగా లాక్ చేయండి{ $line_break }  { $sub_thinking }  ఆలోచన ఎంపిక సేవ్ చేయండి ({ $choices }){ $line_break }  { $sub_finalize }  సెటప్ పూర్తి చేయండి ({ $flag_tz } ఐచ్ఛికం){ $line_break }{ $line_break }ఆలోచన ఎంపికలు:{ $line_break }  { $tok_local }         ఈ కంప్యూటర్‌లో మోడల్ నడపండి{ $line_break }  { $tok_byo }           మీ సొంత మోడల్ వాడండి{ $line_break }  { $tok_conf }  కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ వాడండి{ $line_break }  { $tok_later }         తర్వాత ఎంచుకోండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }  { $flag_accept }      ప్రస్తుత లేదా కొత్తగా తయారైన మార్క్ ప్రతిపాదనను లాక్ చేయండి{ $line_break }  { $flag_prop }  నిర్దిష్ట ప్రతిపాదన IDని లాక్ చేయండి{ $line_break }  { $flag_think }     ఆలోచన ఎంచుకోండి ({ $choices }){ $line_break }  { $flag_tz }     IANA టైమ్‌జోన్ పేరు సెట్ చేయండి{ $line_break }  { $flag_json }             యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
+
+journal.cli.journal.init.thinking.label.confidential = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్
+
+journal.cli.journal.init.thinking.label.byo = మీ సొంత మోడల్
+
+journal.cli.journal.init.already.done = మీ జర్నల్ ఇప్పటికే సెటప్ అయింది. సరిచూడటానికి { $cmd } నడపండి.
+
+journal.cli.journal.init.recovery.paused = మీ జర్నల్ రికవరీలో ఆగింది. తనిఖీ చేయడానికి { $cmd } నడపండి.
+
+journal.cli.journal.init.usage.flags.conflict = { $flag_a } లేదా { $flag_b } రెండింటిలో ఒకదాన్ని ఎంచుకోండి, రెండూ కాదు.
+
+journal.cli.journal.init.usage.unknown = { $cmd } కమాండ్‌కు తెలియని ఆప్షన్ లేదా ఆర్గ్యుమెంట్: { $arg }
+
+journal.cli.journal.init.usage.missing.value = { $flag } ఫ్లాగ్‌కు విలువ లేదు.
+
+journal.cli.journal.init.usage.missing.proposal = { $cmd } నుండి వచ్చిన ప్రతిపాదన ID ని ఇవ్వండి.
+
+journal.cli.journal.init.usage.missing.thinking = ఆలోచన ఎంపికను ఎంచుకోండి: { $tok_local }, { $tok_byo } (మీ సొంత మోడల్), { $tok_conf } (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్), లేదా { $tok_later }.
+
+journal.cli.journal.init.usage.invalid.thinking = తెలియని ఆలోచన ఎంపిక '{ $choice }'. చెల్లుబాటు అయ్యే ఎంపికలు: { $tok_local }, { $tok_byo } (మీ సొంత మోడల్), { $tok_conf } (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్), లేదా { $tok_later }.
+
+journal.cli.journal.init.noninteractive.mark = మీ జర్నల్ మార్క్ ఇంకా లాక్ కాలేదు. { $flag_a } లేదా { $flag_b } ఇవ్వండి, లేదా ముందు { $cmd } నడపండి.
+
+journal.cli.journal.init.noninteractive.thinking = ఇంకా ఆలోచన ఎంపిక సేవ్ కాలేదు. { $flag } ఇవ్వండి.
+
+journal.cli.journal.init.status.done = సెటప్: పూర్తయింది
+
+journal.cli.journal.init.status.pending = సెటప్: పూర్తి కాలేదు
+
+journal.cli.journal.init.status.recovery = సెటప్: రికవరీలో ఆగింది ({ $state })
+
+journal.cli.journal.init.status.mark.locked = మార్క్ (లాక్ అయింది): { $mark }
+
+journal.cli.journal.init.status.mark.proposed = మార్క్ (ప్రతిపాదితం): { $mark }
+
+journal.cli.journal.init.status.mark.uncommitted = మార్క్: ఇంకా సెటప్ కాలేదు
+
+journal.cli.journal.init.status.mark.unavailable = మార్క్: ఇప్పుడు అందుబాటులో లేదు
+
+journal.cli.journal.init.status.proposal = ప్రతిపాదన ID: { $id }
+
+journal.cli.journal.init.status.thinking.saved = ఆలోచన: { $choice }
+
+journal.cli.journal.init.status.thinking.unset = ఆలోచన: ఇంకా ఎంచుకోలేదు
+
+journal.cli.journal.init.mark.locked = లాక్ చేసిన మార్క్: { $mark }
+
+journal.cli.journal.init.mark.conflict = ఆ మార్క్ ప్రతిపాదన ఇప్పుడు చెల్లుబాటులో లేదు. ప్రస్తుత ప్రతిపాదన ID చూడటానికి { $cmd } నడపండి.
+
+journal.cli.journal.init.mark.locked.mismatch = మీ జర్నల్ మార్క్ ఇప్పటికే వేరే ID ({ $current }) కు లాక్ అయింది.
+
+journal.cli.journal.init.mark.already.locked = మీ జర్నల్ మార్క్ ఇప్పటికే లాక్ అయింది, మళ్ళీ తయారు చేయలేరు.
+
+journal.cli.journal.init.thinking.saved = ఆలోచన ఎంపిక సేవ్ అయింది: { $choice }
+
+journal.cli.journal.init.thinking.local.unavailable = ఈ కంప్యూటర్‌లో లోకల్ ఆలోచన అందుబాటులో లేదు. వీటిలో ఒకదాన్ని ఎంచుకోండి: { $tok_byo } (మీ సొంత మోడల్), { $tok_conf } (కాన్ఫిడెన్షియల్ ప్రాసెసింగ్), లేదా { $tok_later }.
+
+journal.cli.journal.init.thinking.download.failed = ఆలోచన ఎంపిక { $local } సేవ్ అయింది, కానీ మోడల్ డౌన్‌లోడ్ ప్రారంభం కాలేదు: { $detail }
+
+journal.cli.journal.init.finalized = సెటప్ పూర్తయింది.
+
+journal.cli.journal.init.partial.mark.locked = గమనిక: మీ జర్నల్ మార్క్ ఇప్పటికే శాశ్వతంగా లాక్ అయింది ({ $mark }).
+
+journal.cli.journal.init.prompt.mark = ఈ మార్క్‌ను లాక్ చేయాలా, కొత్తది తయారు చేయాలా, లేక నిష్క్రమించాలా? { $keys }:
+
+journal.cli.journal.init.prompt.mark.invalid = లాక్ చేయడానికి { $lock }, కొత్తది తయారు చేయడానికి { $regen }, నిష్క్రమించడానికి { $quit } ఎంటర్ చేయండి.
+
+journal.cli.journal.init.prompt.thinking = ఆలోచన ఎంచుకోండి ({ $tok_local }, { $tok_byo }, { $tok_conf }, { $tok_later }):
+
+journal.cli.journal.init.prompt.timezone = టైమ్‌జోన్ (IANA పేరు, ప్రస్తుతది అలాగే ఉంచడానికి Enter నొక్కండి):
+
+journal.cli.journal.init.cancelled = సెటప్ రద్దయింది.
+
+journal.cli.journal.init.error.utf8 = { $cmd } కమాండ్ ఆర్గ్యుమెంట్‌లు చెల్లుబాటు అయ్యే UTF-8 లో ఉండాలి.
+
+journal.cli.journal.init.error.request = సెటప్ అభ్యర్థన విఫలమైంది: { $message }
+
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }పెయిర్ చేసిన పరికరం లేకుండా ఈ కంప్యూటర్‌లో ఆగిన జర్నల్ రికవరీని చూడండి, మళ్ళీ ప్రయత్నించండి, లేదా ఆపండి.{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }  { $sub_status }  మీ జర్నల్ రికవరీలో ఆగిందో లేదో చూపండి{ $line_break }  { $sub_retry }   పెండింగ్‌లో ఉన్న రికవరీ రీస్టోర్‌ను మళ్ళీ ప్రయత్నించండి{ $line_break }  { $sub_stop }    నడుస్తున్న రికవరీ రీస్టోర్‌ను ఆపండి{ $line_break }{ $line_break }మళ్ళీ ప్రయత్నించే ఆప్షన్‌లు:{ $line_break }  { $flag_file }     ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }           స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }              ఆశించిన స్నాప్‌షాట్ ID సరిచూడండి{ $line_break }  { $flag_sub }          ఆశించిన సబ్‌ట్రీ సరిచూడండి{ $line_break }  { $flag_byo }  ఫైల్ నుండి సొంత-నిల్వ క్రెడెన్షియల్స్ చదవండి{ $line_break }  { $flag_broker }       సేవ్ చేసిన బ్యాకప్ క్రెడెన్షియల్స్ రిఫ్రెష్ చేయడానికి సేవల పోర్టల్ URL నిర్ధారించండి{ $line_break }  { $flag_json }                         యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
+
+journal.cli.journal.recovery.not.paused = మీ జర్నల్ రికవరీలో ఆగలేదు.
+
+journal.cli.journal.recovery.status.state = రికవరీ: { $state }
+
+journal.cli.journal.recovery.status.active.yes = జరుగుతోంది: అవును
+
+journal.cli.journal.recovery.status.active.no = జరుగుతోంది: కాదు
+
+journal.cli.journal.recovery.status.active.unknown = జరుగుతోంది: తెలియదు
+
+journal.cli.journal.recovery.status.snapshot = స్నాప్‌షాట్: { $snapshot }
+
+journal.cli.journal.recovery.status.subtree = సబ్‌ట్రీ: { $subtree }
+
+journal.cli.journal.recovery.status.source.hosted = మూలం: ఎన్‌క్రిప్టెడ్ బ్యాకప్ ({ $company } నడుపుతోంది)
+
+journal.cli.journal.recovery.status.source.byo = మూలం: మీ సొంత నిల్వ ({ $backend }, { $repository })
+
+journal.cli.journal.recovery.retry.accepted = రికవరీ రీస్టోర్ పూర్తయింది.
+
+journal.cli.journal.recovery.retry.prompt = రికవరీ కీ:
+
+journal.cli.journal.recovery.stop.done = రికవరీ ఆగిపోయింది.
+
+journal.cli.journal.recovery.usage.unknown = { $cmd } కమాండ్‌కు తెలియని ఆప్షన్ లేదా ఆర్గ్యుమెంట్: { $arg }
+
+journal.cli.journal.recovery.usage.missing.value = { $flag } ఫ్లాగ్‌కు విలువ లేదు.
+
+journal.cli.journal.recovery.usage.key.conflict = { $flag_a } లేదా { $flag_b } రెండింటిలో ఒకదాన్ని ఎంచుకోండి, రెండూ కాదు.
+
+journal.cli.journal.recovery.usage.key.argv = కమాండ్ లైన్‌లో కాకుండా { $flag_a }, { $flag_b }, లేదా దాచిన ప్రాంప్ట్ ద్వారా రికవరీ కీని ఇవ్వండి.
+
+journal.cli.journal.recovery.error.utf8 = { $cmd } కమాండ్ ఆర్గ్యుమెంట్‌లు చెల్లుబాటు అయ్యే UTF-8 లో ఉండాలి.
+
+journal.cli.journal.recovery.error.key.empty = రికవరీ కీ ఖాళీగా ఉండకూడదు.
+
+journal.cli.journal.recovery.error.key.large = రికవరీ కీ ఇన్‌పుట్ చాలా పెద్దదిగా ఉంది.
+
+journal.cli.journal.recovery.error.key.tty = దాచిన రికవరీ-కీ ప్రాంప్ట్ కోసం ఇంటరాక్టివ్ టెర్మినల్ అందుబాటులో లేదు. { $flag_a } లేదా { $flag_b } ఇవ్వండి.
+
+journal.cli.journal.recovery.error.key.cancelled = రికవరీ-కీ నమోదు రద్దయింది.
+
+journal.cli.journal.recovery.error.key.read = రికవరీ కీ చదవలేకపోయింది ({ $reason }).
+
+journal.cli.journal.recovery.error.creds.json = నిల్వ క్రెడెన్షియల్స్ ఫైల్‌ను { $json } ఆబ్జెక్ట్‌గా చదవలేకపోయింది.
+
+journal.cli.journal.recovery.error.creds.field = నిల్వ క్రెడెన్షియల్స్ ఫైల్‌లో '{ $field }' ఫీల్డ్ లేదు లేదా చెల్లదు.
+
+journal.cli.journal.recovery.error.creds.read = నిల్వ క్రెడెన్షియల్స్ ఫైల్ చదవలేకపోయింది ({ $reason }).
+
+journal.cli.journal.recovery.error.request = రికవరీ అభ్యర్థన విఫలమైంది: { $message }

@@ -190,6 +190,10 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist లో { $plist
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plist లేని ఎగ్జిక్యూటబుల్‌ను చూపుతోంది: { $path }
 
+journal.cli.doctor.launchd.stale.plist.repair.managed = పాతబడిన ఈ plist తీసివేయడానికి { $uninstall_command } నడపండి, తర్వాత జర్నల్ యాప్ తెరవండి
+
+journal.cli.doctor.launchd.stale.plist.repair.manual = { $path } పాత్‌ను పరిశీలించి, దాన్ని ఏది సృష్టించిందో స్పష్టంగా తెలియకపోతే అక్కడే ఉంచండి; ఆశించిన ఫార్మాట్‌కు సరిపోయే సాధారణ XML plist లను మాత్రమే { $uninstall_command } తొలగిస్తుంది
+
 journal.cli.doctor.local.bin.solstone.reachable.file.missing = { $path } లేదు
 
 journal.cli.doctor.local.bin.solstone.reachable.file.invalid = { $path } ఫైల్ కాదు
@@ -224,7 +228,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = కాన్ఫ
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = { $runtime_file } ఇచ్చే సిస్టమ్ { $openmp } రన్‌టైమ్ ఇన్‌స్టాల్ చేయండి, తర్వాత { $doctor_command } మళ్ళీ నడపండి
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } ఆర్టిఫ్యాక్ట్‌లు ఇన్‌స్టాల్ కాలేదు — దీనితో తీసుకురండి: { $provider_command }
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } సిద్ధంగా లేదు: { $provider_command } తో మాట మోడల్ డౌన్‌లోడ్ చేయండి, లేదా బండిల్ చేసిన సహాయకం లేకపోతే జర్నల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name } బైనరీ స్టార్ట్ కాలేదు
 
@@ -232,9 +236,17 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name 
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } కు linux మరియు windows మీద మాత్రమే మద్దతు ఉంది
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } సిద్ధంగా ఉంది (బైనరీలు + మోడల్ ఇన్‌స్టాల్ అయి ఉన్నాయి, సర్వర్ చేరుతోంది)
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } సిద్ధంగా ఉంది (బండిల్ చేసిన సహాయకం ఉంది, మోడల్ ఇన్‌స్టాల్ అయింది, సహాయకం అందుబాటులో ఉంది)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } సిద్ధంగా ఉంది (సర్వర్ + మోడల్ సంతకం చేసిన ప్యాకేజీతో సరిపోతున్నాయి, సర్వర్ చేరుతోంది)
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } సిద్ధంగా ఉంది (సహాయకం, మోడల్ సంతకం చేసిన ప్యాకేజీతో సరిపోతున్నాయి; సహాయకం అందుబాటులో ఉంది)
+
+journal.cli.doctor.parakeet.helper.start = { $parakeet } సహాయకం అందుబాటులో లేదు; మీ జర్నల్ స్టార్ట్ చేయండి: { $start_command }
+
+journal.cli.doctor.parakeet.helper.unreachable = { $parakeet } సహాయకం అందుబాటులో లేదు: { $error }
+
+journal.cli.doctor.parakeet.helper.missing = { $parakeet } సహాయకం అందుబాటులో లేదు: మీ జర్నల్ నడుస్తోంది, కానీ సహాయకం నడవడం లేదు
+
+journal.cli.doctor.parakeet.helper.offline = { $parakeet } సహాయకం అందుబాటులో లేదు: మీ జర్నల్ నడవడం లేదు
 
 journal.cli.doctor.path.repair = { $path } యొక్క ఓనర్‌షిప్/అనుమతులు సరిచేయండి
 
@@ -471,6 +483,14 @@ journal.cli.doctor.supervisor.conflict.report = { $quantity ->
 journal.cli.doctor.supervisor.conflict.resolve = { $quantity ->
     [one] ముందు macOS సూపర్‌వైజర్ సంఘర్షణను పరిష్కరించండి: బయటి లాంచర్‌ను తీసివేయండి, టార్గెట్ { $app_path }: { $commands }; తర్వాత { $doctor_command } మళ్ళీ నడపండి
    *[other] ముందు macOS సూపర్‌వైజర్ సంఘర్షణను పరిష్కరించండి: బయటి లాంచర్‌లను తీసివేయండి, టార్గెట్ { $app_path }: { $commands }; తర్వాత { $doctor_command } మళ్ళీ నడపండి
+}
+
+journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
+    [absent] { $parakeet } సహాయకం అందుబాటులో లేదు: ఏ ప్రాసెస్ లిజన్ చేయడం లేదు
+    [unknown] { $parakeet } సహాయకం అందుబాటులో లేదు: ఏదైనా లిజన్ చేస్తోందో చెప్పలేం
+    [runtime] { $parakeet } సహాయకం అందుబాటులో లేదు: ఏదీ సమాధానం ఇవ్వలేదు
+    [timeout] { $parakeet } సహాయకం అందుబాటులో లేదు: సమాధానం రావడానికి ఎక్కువ సేపు పట్టింది
+   *[transport] { $parakeet } సహాయకం అందుబాటులో లేదు: కనెక్షన్ తెగిపోయింది
 }
 
 journal.cli.doctor.sense.dispatch.capped.reason = చివరి విజయవంతమైన హ్యాండ్లర్ సింక్ నుండి కనీసం 99 Sense డిస్పాచ్ లోపాలు; ఇటీవలి కారణం: { $reason }
@@ -854,6 +874,10 @@ journal.cli.doctor.delivery.rejected.sources = { $quantity ->
 journal.cli.doctor.devices.more = { $devices }{ $separator }+{ $extra } ఇంకా
 
 journal.cli.doctor.executable.directory = ఎగ్జిక్యూటబుల్ డైరెక్టరీ తేల్చలేకపోయింది: { $path }
+
+journal.cli.doctor.parakeet.helper.phase = { $parakeet } సహాయకం అందుబాటులో లేదు: మీ జర్నల్ దాని స్థితిని { $phase } గా చూపుతోంది
+
+journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet } సహాయకం అందుబాటులో లేదు: మీ జర్నల్ దాని స్థితిని తనిఖీ చేస్తోందని చూపుతోంది
 
 journal.cli.doctor.parakeet.reinstall = జర్నల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి
 
@@ -1686,7 +1710,7 @@ journal.cli.host.health.queue.hold = { $space_2 }వరుస-నిలుపు
 
 journal.cli.host.health.rfdetr.assets = ఆబ్జెక్ట్‌లను గుర్తించే సామర్థ్యం తగ్గింది, ఎందుకంటే దాని RF-DETR Asset ఫైల్‌లు అందుబాటులో లేవు. స్క్రీన్ వివరణలు కొనసాగుతాయి. RF-DETR Asset ఫైల్‌లను సరిచూడటానికి లేదా బాగుచేయడానికి `{ $command }` వాడండి.
 
-journal.cli.host.health.rfdetr.package =వస్తువు గుర్తించడం అందుబాటులో లేదు. మీ జర్నల్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి.
+journal.cli.host.health.rfdetr.package = వస్తువు గుర్తించడం అందుబాటులో లేదు. మీ జర్నల్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి.
 
 journal.cli.host.health.rfdetr.ready = rf-detr.cpp ఆబ్జెక్ట్-గుర్తించే ఇంజిన్ మరియు మోడల్ సిద్ధంగా ఉన్నాయి
 
@@ -1829,6 +1853,8 @@ journal.cli.host.install.provider.global.local.thinking.downloads.model.apache =
 journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $literal_2 } మరియు దాని మాట మోడల్ windowsలో జర్నల్‌తో పాటు వస్తాయి, కాబట్టి ఇన్‌స్టాల్ చేయాల్సింది ఏమీ లేదు. { $literal_1 } చూడండి.
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } macపై నడవలేదు. mac బదులుగా తన { $literal_2 } మోడల్‌తో లిప్యంతరం చేస్తుంది.
+
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } జర్నల్‌తోనే వస్తుంది. అది నడవడానికి ముందు, మీ జర్నల్ { $literal_2 } నుండి మాట మోడల్‌ను ({ $literal_4 }) ఈ జర్నల్ ప్రొవైడర్ క్యాష్‌లోకి తెస్తుంది. { $literal_1 } చూడండి.
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }ప్రొవైడర్ రన్‌టైమ్‌ను ఇన్‌స్టాల్ చేయండి లేదా మళ్ళీ ప్రయత్నించండి.{ $line_break }{ $line_break }స్థాన ఆర్గ్యుమెంట్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }ఇన్‌స్టాల్ చేయాల్సిన ప్రొవైడర్: '{ $literal }' లేదా '{ $literal_7 }'.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }
 
@@ -2033,6 +2059,12 @@ journal.cli.host.mcp.permission.generation = జనరేషన్: { $generatio
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }కనెక్షన్ చదివే అనుమతులను నిర్వహించండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }చదివే అనుమతులు చూపండి, ప్రతి కనెక్షన్‌కు లేదా ఒకదానికి{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }ఒక కనెక్షన్ ఏమి చదవవచ్చో పెట్టండి{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }ఒక కనెక్షన్‌కు ఇచ్చిన చదివే అనుమతిని తీసివేయండి{ $line_break }
 
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }మూల్యాంకనం: { $evaluation }{ $tab }చదవడం: ఫాసెట్‌లు ({ $facets })
+
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }మూల్యాంకనం: { $evaluation }{ $tab }చదివే అనుమతి లేదు
+
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }జనరేషన్: { $generation }{ $tab }మూల్యాంకనం: { $evaluation }{ $tab }చదవడం: { $literal_whole_journal }
+
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = { $literal_mcp } కనెక్షన్ అనుమతులు కాన్ఫిగర్ కాలేదు.
 
 journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = కనెక్షన్ { $connection } కు అనుమతి కాన్ఫిగర్ కాలేదు.
@@ -2054,6 +2086,12 @@ journal.cli.host.mcp.permission.permission.set.places.precision.requires.places 
 journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mcp_permission_show }: { $error }
 
 journal.cli.host.mcp.permission.places.precision = ప్రదేశ వివరం: { $precision }
+
+journal.cli.host.mcp.permission.read.no.read.permission.configured = చదవడం:{ $space_7 }చదివే అనుమతి కాన్ఫిగర్ కాలేదు
+
+journal.cli.host.mcp.permission.scope.facets = చదివే పరిధి: ఫాసెట్‌లు ({ $facets })
+
+journal.cli.host.mcp.permission.scope.whole = చదివే పరిధి: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }ఒక కనెక్షన్ ఏమి చదవవచ్చో సెట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }bearer టోకెన్ కనెక్షన్, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }{ $term } కనెక్షన్, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }ఒక క్లయింట్ ఐడీకి ఒకటి కంటే ఎక్కువ అనుమతులు ఉంటే, { $flag }తో దాన్ని ఎంచుకోండి{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }ఈ కనెక్షన్ చదవగల ఒక రకం (ప్రతి రకానికి ఆప్షన్‌ను మళ్లీ ఇవ్వండి){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }ఈ ఫాసెట్ మాత్రమే, పేరుతో; మరిన్ని ఫాసెట్‌ల కోసం ఆప్షన్‌ను మళ్లీ ఇవ్వండి (డిఫాల్ట్: జర్నల్ మొత్తం){ $line_break }
 
@@ -3409,13 +3447,13 @@ journal.cli.install.fit.header = { $artifact } అనుకూలత తని�
 
 journal.cli.install.fit.row = [{ $severity }] { $name }: { $detail }
 
-journal.cli.install.fit.artifact.parakeet = parakeet.cpp ఆర్టిఫ్యాక్ట్‌లు
+journal.cli.install.fit.artifact.parakeet = parakeet.cpp మాట మోడల్
 
 journal.cli.install.fit.artifact.rfdetr = rf-detr.cpp ఆర్టిఫ్యాక్ట్‌లు
 
 journal.cli.install.fit.artifact.local = లోకల్ ప్రొవైడర్ ఆర్టిఫ్యాక్ట్‌లు
 
-journal.cli.install.fit.platform.parakeet.ok = { $key } కు పిన్ చేసిన parakeet.cpp ఆర్టిఫ్యాక్ట్‌లు అందుబాటులో ఉన్నాయి
+journal.cli.install.fit.platform.parakeet.ok = { $key } కోసం పిన్ చేసిన parakeet.cpp మాట మోడల్ అందుబాటులో ఉంది
 
 journal.cli.install.fit.platform.rfdetr.windows.ok = సంతకం చేసిన rf-detr.cpp ప్యాకేజీ పేలోడ్‌కు { $os }/{ $arch } మీద మద్దతు ఉంది
 

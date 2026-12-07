@@ -1,5 +1,7 @@
 journal.cli.client.error.malformed = జర్నల్ స్పందనను చదవడం సాధ్యం కాలేదు.
 
+journal.cli.client.error.target.unavailable = ఎంచుకున్న జర్నల్‌ను చేరుకోలేకపోయింది. అది నడుస్తోందని, సాకెట్ లేదా పోర్ట్ దానికే చెందినవని సరిచూడండి. TCP పోర్ట్ ఎంచుకోవడానికి, { $variable } సెట్ చేయండి.
+
 journal.cli.client.error.timeout = జర్నల్ సమయానికి సమాధానం ఇవ్వలేదు.
 
 journal.cli.client.error.unreachable = మీ జర్నల్‌తో { $http } ద్వారా కనెక్ట్ కాలేదు.
@@ -789,6 +791,8 @@ journal.cli.think.log.provider = { $left ->
    *[other] ఆలోచన ప్రొవైడర్ అందుబాటులో లేదు; { $left } సెగ్మెంట్‌లు తర్వాతి రన్ కోసం వేచి ఉన్నాయి
 }
 
+journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
+
 journal.cli.think.preflight.disk = మీ జర్నల్ డిస్క్‌లో ఖాళీ లేదు ({ $detail }). ఆ డిస్క్‌లో చోటు ఖాళీ చేసి, మీ జర్నల్‌ను మళ్ళీ ప్రారంభించండి.
 
 journal.cli.think.preflight.held = { $reason }: { $role_key }{ $role } { $pid_key }{ $pid } { $time_key }{ $started } { $generation_key }{ $generation } { $age_key }{ $age }; పర్యవేక్షిత పాత్ ఉపయోగించండి లేదా ఆ ప్రాసెస్‌ను శుభ్రంగా ఆపండి
@@ -1425,7 +1429,7 @@ journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: {
 
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } కు linux మరియు windows లో మాత్రమే మద్దతు ఉంది
 
-journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } సర్వర్ ఇంకా సిద్ధంగా లేదు.
+journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } సహాయకం ఇంకా సిద్ధంగా లేదు.
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = జవాబులో వచనం ఉంది, కానీ ఒక్కో పదానికి టైమింగ్‌లు లేవు
 
@@ -3172,3 +3176,187 @@ journal.cli.importer.summary.image.none = చదవగలిగే చిత్�
 journal.cli.importer.summary.archive = జర్నల్ ఎక్స్‌పోర్ట్: { $days }, { $entities }, { $facets } ({ $warnings })
 
 journal.cli.importer.force.pdf.day.notice = గమనిక: ఈ ఫైల్ పేరు { $fresh } తేదీని సూచిస్తుంది. మునుపటి ఇంపోర్ట్ { $stored } తేదీని వాడింది. PDFలోని తేదీల వల్ల వేరే రోజును ఎంచుకోవచ్చు. తేదీ పెట్టడానికి --timestamp వాడండి. ఇప్పటికే ఉన్న సెగ్మెంట్‌లు తరలించబడవు.
+
+journal.cli.importer.list.desc.apple.journal = Apple Journal ఎక్స్‌పోర్ట్ నుండి ఎంట్రీలు
+
+journal.cli.importer.list.desc.day.one = { $slot1 } { $slot2 } ఎక్స్‌పోర్ట్ నుండి ఎంట్రీలు, జోడింపులు
+
+journal.cli.importer.keep.description = Google Takeout ZIP నుండి Google Keep నోట్‌లను తీసుకురండి
+
+journal.cli.importer.keep.product = Google Keep ను చేర్చండి
+
+journal.cli.importer.keep.archived = ఆర్కైవ్ చేసిన నోట్‌లను చేర్చండి
+
+journal.cli.importer.keep.trash = ట్రాష్‌లోని నోట్‌లను చేర్చండి
+
+journal.cli.importer.keep.keep.attachments = జోడింపుల కాపీని ఉంచండి
+
+journal.cli.importer.keep.retention = ఈ ఎంపిక ఈ ఇంపోర్ట్‌లో చేర్చిన నోట్‌లలోని జోడింపులకు వర్తిస్తుంది. ZIP లోని ఇతర ఫైల్‌లను జర్నల్ వదిలేస్తుంది.
+
+journal.cli.importer.keep.yes = అవును
+
+journal.cli.importer.keep.no = కాదు
+
+journal.cli.importer.keep.separate = వేరే నోట్‌గా చేర్చండి
+
+journal.cli.importer.keep.untitled = శీర్షిక లేని నోట్
+
+journal.cli.importer.keep.revision.of = { $value } నోట్‌కు సవరణగా చేర్చండి
+
+journal.cli.importer.keep.match = జర్నల్ { $value } నోట్‌ను ఎలా చేర్చాలి?
+
+journal.cli.importer.keep.missing = ఈ ఫైల్‌లను తీసుకురాలేకపోయింది: { $value }
+
+journal.cli.importer.keep.partial = అందుబాటులో ఉన్న నోట్‌లు, జోడింపులతో కొనసాగించండి
+
+journal.cli.importer.keep.already = మీ జర్నల్‌లో ఇప్పటికే ఉన్న నోట్‌లు: { $value }
+
+journal.cli.importer.keep.labels = ఈ ఎక్స్‌పోర్ట్‌లోని లేబుల్‌లు: { $value }
+
+journal.cli.importer.keep.other = ఈ ఇంపోర్ట్ నుండి వదిలేసిన ఇతర ఫోల్డర్‌లు: { $value }
+
+journal.cli.importer.keep.calendar = క్యాలెండర్‌లను తీసుకురావడానికి, క్యాలెండర్ ఇంపోర్ట్ ఎంచుకోండి.
+
+journal.cli.importer.keep.stale = మీ ఇంపోర్ట్ మారింది. ప్రారంభించే ముందు దాన్ని మళ్ళీ సమీక్షించండి.
+
+journal.cli.importer.keep.pending = ముందటి ఇంపోర్ట్ ఇంకా పూర్తవుతోంది. అది ముగిశాక మళ్ళీ ప్రయత్నించండి.
+
+journal.cli.importer.keep.added = చేర్చిన నోట్‌లు, ఎంట్రీలు: { $value }
+
+journal.cli.importer.keep.retained = ఉంచిన అసలు జోడింపులు: { $value }
+
+journal.cli.importer.keep.media.failed = { $value } ఫైల్‌ను చదవలేకపోయింది. మీ అప్‌లోడ్ ఇంకా అందుబాటులో ఉంది.
+
+journal.cli.importer.keep.additional = ఈ నోట్‌లలో కనిపించిన ఇతర వివరాలు: { $value }
+
+journal.cli.importer.blog.kept = మీ జర్నల్ మీ బ్లాగ్ ఎక్స్‌పోర్ట్ కాపీని ఉంచింది
+
+journal.cli.importer.blog.platform = ఈ జర్నల్ ఎక్కడి నుండి వచ్చింది?
+
+journal.cli.importer.blog.livejournal = LiveJournal
+
+journal.cli.importer.blog.dreamwidth = Dreamwidth
+
+journal.cli.importer.blog.other = మరో జర్నల్ సైట్
+
+journal.cli.importer.blog.description = పాత బ్లాగ్ నుండి పోస్ట్‌లు, వ్యాఖ్యలను మీ జర్నల్‌లోకి తీసుకురండి
+
+journal.cli.importer.blog.yes = అవును
+
+journal.cli.importer.blog.no = కాదు
+
+journal.cli.importer.blog.name = ఈ బ్లాగ్ పేరు (దాని ఇతర ఎక్స్‌పోర్ట్‌లకు కూడా ఇదే పేరు వాడండి)
+
+journal.cli.importer.blog.zone = బ్లాగ్ వాడిన టైమ్‌జోన్
+
+journal.cli.importer.blog.comments = వ్యాఖ్యలను వాటి రచయితలతో సహా చేర్చండి
+
+journal.cli.importer.blog.originals = జోడించిన మీడియా కాపీలను ఉంచండి
+
+journal.cli.importer.blog.clock = గడియారాలు వెనక్కి తిరిగినప్పుడు, ఈ ఎంట్రీలు ఏ సమయాన్ని వాడాలి?
+
+journal.cli.importer.blog.choose = ఎంచుకోండి…
+
+journal.cli.importer.blog.earlier = మొదటిసారి వచ్చిన సమయం
+
+journal.cli.importer.blog.later = రెండోసారి వచ్చిన సమయం
+
+journal.cli.importer.blog.skip = ఈ వెర్షన్‌ను వదిలేయండి
+
+journal.cli.importer.blog.revision = ఈ వెర్షన్‌ను చేర్చండి
+
+journal.cli.importer.blog.conflict = మీ జర్నల్‌లో { $value } ఎంట్రీ ఈ వెర్షన్‌ను కూడా చేర్చాలా?
+
+journal.cli.importer.blog.missingid = ID లేని ఎంట్రీలు
+
+journal.cli.importer.blog.missingdate = వాడగల తేదీ లేని ఎంట్రీలు
+
+journal.cli.importer.blog.future = భవిష్యత్ తేదీతో ఉన్న ఎంట్రీలు
+
+journal.cli.importer.blog.unplacedmedia = సరిపోయే పోస్ట్ లేని మీడియా
+
+journal.cli.importer.blog.links = లింక్‌లుగా ఉంచిన మీడియా సూచనలు: { $value }
+
+journal.cli.importer.blog.orphans = ఈ ఎక్స్‌పోర్ట్‌లో సరిపోయే పోస్ట్ లేని రిప్లైలు: { $value }
+
+journal.cli.importer.blog.reply = రిప్లై
+
+journal.cli.importer.blog.untitled = శీర్షిక లేని పోస్ట్
+
+journal.cli.importer.blog.by = { $value } రాసినది
+
+journal.cli.importer.blog.on = { $value } పోస్ట్‌కు రిప్లై
+
+journal.cli.importer.blog.undated = రిప్లై తేదీ తెలియదు, పోస్ట్ తేదీన కనిపిస్తుంది
+
+journal.cli.importer.blog.revised = ఈ ఎంట్రీ మరో వెర్షన్
+
+journal.cli.importer.blog.current.music = సంగీతం: { $value }
+
+journal.cli.importer.blog.current.mood = నమోదైన మూడ్: { $value }
+
+journal.cli.importer.blog.partial = పైన జాబితా చేసిన అంశాలు లేకుండా కొనసాగించాలా?
+
+journal.cli.importer.blog.skipped = వదిలేసిన ఎంట్రీలు: { $value }
+
+journal.cli.importer.list.desc.daylio = { $slot1 } { $slot2 } ఎక్స్‌పోర్ట్ నుండి మూడ్‌లు, కార్యకలాపాలు, నోట్‌లు
+
+journal.cli.client.network.pair.mark = మార్క్: { $mark }
+
+journal.cli.client.qr.too.large = టెర్మినల్ { $qr } కోడ్‌గా చూపించడానికి లింక్ చాలా పొడవుగా ఉంది; పైన ఉన్న లింక్ కాపీ చేయండి.
+
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }సెటప్ సమయంలో లేదా ఆ బ్యాకప్ రికవరీ ఆగినప్పుడు, నడుస్తున్న జర్నల్ స్థానిక కనెక్షన్ ద్వారా { $company } నడిపే ఎన్‌క్రిప్టెడ్ బ్యాకప్‌ను రీస్టోర్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }  { $flag_file }  ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }        స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }           రీస్టోర్ చేయాల్సిన (లేదా రికవరీలో సరిచూడాల్సిన) స్నాప్‌షాట్ ID{ $line_break }  { $flag_sub }       ఆశించిన సబ్‌ట్రీ సరిచూడండి{ $line_break }  { $flag_wait }       సేవల పోర్టల్ ఆమోదం కోసం వేచి చూడాల్సిన సెకన్లు (డిఫాల్ట్ 900){ $line_break }  { $flag_poll }      స్థితి తనిఖీల మధ్య సెకన్లు (డిఫాల్ట్ 2){ $line_break }  { $flag_no_qr }                     టెర్మినల్ QR కోడ్ ప్రింట్ చేయవద్దు{ $line_break }  { $flag_ascii }                  టెర్మినల్ QR కోడ్‌ను సాదా ASCII తో గీయండి{ $line_break }  { $flag_json }                      ఒక JSON ఫలితం ప్రింట్ చేయండి (ఆమోద లింక్ stderr కు వెళ్తుంది)
+
+journal.cli.backup.restore.hosted.prompt.key = రికవరీ కీ:
+
+journal.cli.backup.restore.hosted.portal = సేవల పోర్టల్‌లో రీస్టోర్‌ను ఆమోదించండి (ఏ బ్రౌజర్‌లోనైనా): { $url }
+
+journal.cli.backup.restore.hosted.waiting = సేవల పోర్టల్‌లో ఆమోదం కోసం వేచి చూస్తోంది…
+
+journal.cli.backup.restore.hosted.done = రీస్టోర్ పూర్తయింది.
+
+journal.cli.backup.restore.hosted.done.snapshot = { $snapshot } బ్యాకప్ రీస్టోర్ అయింది.
+
+journal.cli.backup.restore.hosted.choose.heading = అందుబాటులో ఉన్న బ్యాకప్‌లు:
+
+journal.cli.backup.restore.hosted.choose.prompt = బ్యాకప్ సంఖ్య లేదా స్నాప్‌షాట్ ID ఎంటర్ చేయండి (లేదా రద్దు చేయడానికి { $quit }):
+
+journal.cli.backup.restore.hosted.choose.invalid = జాబితాలోని సంఖ్యను, స్నాప్‌షాట్ ID ని, లేదా రద్దు చేయడానికి { $quit } ని ఎంటర్ చేయండి.
+
+journal.cli.backup.restore.hosted.choose.noninteractive = ఒకటి కంటే ఎక్కువ బ్యాకప్‌లు అందుబాటులో ఉన్నాయి. ఒకదాన్ని ఎంచుకోవడానికి { $flag } తో మళ్ళీ నడపండి.
+
+journal.cli.backup.restore.hosted.choose.empty = ఈ రీస్టోర్ కోసం బ్యాకప్‌లేవీ కనిపించలేదు.
+
+journal.cli.backup.restore.hosted.choose.missing = '{ $snapshot }' స్నాప్‌షాట్ కోసం సరిపోయే బ్యాకప్ ఏదీ కనిపించలేదు.
+
+journal.cli.backup.restore.hosted.choose.ambiguous = '{ $snapshot }' స్నాప్‌షాట్ ఒకటి కంటే ఎక్కువ బ్యాకప్‌లకు సరిపోయింది, రీస్టోర్ కోసం ఎంచుకోలేరు.
+
+journal.cli.backup.restore.hosted.choose.cancelled = బ్యాకప్ ఎంచుకోకముందే రీస్టోర్ రద్దయింది.
+
+journal.cli.backup.restore.hosted.error.recovery.state = మీ జర్నల్ రికవరీలో ఆగింది ({ $state }), ప్రస్తుతం { $company } నడిపే ఎన్‌క్రిప్టెడ్ బ్యాకప్ రీస్టోర్ ప్రారంభించలేదు. తనిఖీ చేయడానికి { $cmd } నడపండి.
+
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = మీ జర్నల్ మీ సొంత నిల్వ నుండి రికవరీలో ఆగింది, { $company } నడిపే ఎన్‌క్రిప్టెడ్ బ్యాకప్ నుండి కాదు. బదులుగా { $cmd } నడపండి.
+
+journal.cli.backup.restore.hosted.error.recovery.mismatch = అడిగిన స్నాప్‌షాట్ లేదా సబ్‌ట్రీ పెండింగ్‌లో ఉన్న రికవరీతో సరిపోలడం లేదు ({ $snapshot }, { $subtree }).
+
+journal.cli.backup.restore.hosted.error.portal.url = మీ జర్నల్ అసురక్షితమైన లేదా లేని ఆమోద URL ను ఇచ్చింది.
+
+journal.cli.backup.restore.hosted.error.capability = మీ జర్నల్ రీస్టోర్ సెషన్‌ను ప్రారంభించలేకపోయింది.
+
+journal.cli.backup.restore.hosted.error.operation.missing = రీస్టోర్ పూర్తి కాకముందే స్థితిని నివేదించడం ఆగింది.
+
+journal.cli.backup.restore.hosted.error.degraded = రీస్టోర్ సమస్యతో ముగిసింది, దీనిపై శ్రద్ధ అవసరం.
+
+journal.cli.backup.restore.hosted.error.subscription = ఎన్‌క్రిప్టెడ్ బ్యాకప్ ఇంకా ఆన్‌లో లేదు. సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేసి, తర్వాత మళ్ళీ రీస్టోర్ ప్రయత్నించండి.
+
+journal.cli.backup.restore.hosted.error.refused = రీస్టోర్ తిరస్కరణకు గురైంది.
+
+journal.cli.backup.restore.hosted.error.failed = రీస్టోర్ విఫలమైంది.
+
+journal.cli.backup.restore.hosted.error.timeout = రీస్టోర్ ఆమోదం కోసం వేచి చూస్తూ సమయం ముగిసింది.
+
+journal.cli.backup.restore.hosted.usage.unknown = { $cmd } కమాండ్‌కు తెలియని ఆప్షన్ లేదా ఆర్గ్యుమెంట్: { $arg }
+
+journal.cli.backup.restore.hosted.usage.missing.value = { $flag } ఫ్లాగ్‌కు విలువ లేదు.
+
+journal.cli.backup.restore.hosted.usage.positive.int = { $flag } విలువ ధనాత్మక పూర్ణాంక సెకన్లలో ఉండాలి.
