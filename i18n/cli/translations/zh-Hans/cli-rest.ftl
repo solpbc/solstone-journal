@@ -1527,7 +1527,7 @@ journal.cli.reprocess.owed.only = { $owed_flag } 只报告；没有提交任何�
 journal.cli.reprocess.owed.summary = { $owed_quantity ->
        *[other] { $days_quantity ->
            *[other] { $unreadable_quantity ->
-               *[other] 过去 { $days } 天中有 { $owed } 项仍欠产出；{ $unreadable } 天无法读取
+               *[other] { $days } 个过去的日期上有 { $owed } 项仍欠产出；{ $unreadable } 天无法读取
             }
         }
     }
@@ -1535,7 +1535,7 @@ journal.cli.reprocess.owed.summary = { $owed_quantity ->
 journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
        *[other] { $days_quantity ->
            *[other] { $unreadable_quantity ->
-               *[other] 过去 { $days } 天中有 { $owed } 项仍欠产出：{ $summary }；{ $unreadable } 天无法读取
+               *[other] { $days } 个过去的日期上有 { $owed } 项仍欠产出：{ $summary }；{ $unreadable } 天无法读取
             }
         }
     }
@@ -1620,7 +1620,7 @@ journal.cli.reprocess.unit.failed = 重新处理单元失败：{ $error }
 
 journal.cli.reprocess.unit.saved = 已为 { $day } 的 { $unit } 保存重试请求
 
-journal.cli.reprocess.unreadable = { $day }  (无法读取：{ $error })
+journal.cli.reprocess.unreadable = { $day }  （无法读取：{ $error }）
 
 journal.cli.reprocess.usage.conflict = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: error: argument { $option }: 不能与参数 { $previous } 同时使用
 
