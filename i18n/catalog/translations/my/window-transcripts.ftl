@@ -180,6 +180,8 @@ journal.window.health.backlog.search.review.integrity = ဂျာနယ် ပ�
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }စောင့်နေသည်များကို ကြည့်ရန် →{ $waiting_link_end }
+
 journal.window.health.brain.brain.record.unavailable = ခွဲခြမ်းစိတ်ဖြာမှု မှတ်တမ်း မရနိုင်ပါ
 
 journal.window.health.brain.check.again = ပြန်စစ်
@@ -1430,6 +1432,28 @@ journal.window.health.work.backfill.progress = { $quantity ->
 
 journal.window.health.work.backfill.resume = ဆက်လုပ်
 
+journal.window.health.work.backfill.wait.battery = ဂျာနယ်လည်ပတ်နေသည့် ကွန်ပျူတာသည် ဘက်ထရီအားဖြင့် သုံးနေသောကြောင့် စီမံလုပ်ဆောင်မှုကို ခဏရပ်ထားသည်။
+
+journal.window.health.work.backfill.wait.daily = အရာအချို့သည် သက်ဆိုင်ရာ နေ့၏ အကျဉ်းချုပ်ရေးသားမှုကို စောင့်နေသည်။
+
+journal.window.health.work.backfill.wait.email = အီးမေးလ် ထပ်တူညှိချိန်တွင် ဂျာနယ်က အီးမေးလ်ဟောင်း အပြန်အလှန် စာများထဲရှိ ဖိုင်များကို စစ်ဆေးသည်။
+
+journal.window.health.work.backfill.wait.emailaction = စစ်ဆေးရန် လိုအပ်သည်များကို ကြည့်ရန် အီးမေးလ် ရင်းမြစ်ကို ဖွင့်ပါ။
+
+journal.window.health.work.backfill.wait.model = စီမံလုပ်ဆောင်မှု ဆက်လုပ်ရန် စဉ်းစားမှုတွင် မော်ဒယ်တစ်ခု ရွေးပါ။
+
+journal.window.health.work.backfill.wait.offhours = အရာဟောင်းများသည် အားလပ်ချိန် စီမံလုပ်ဆောင်မှုကို စောင့်နေသည်။
+
+journal.window.health.work.backfill.wait.restore = ဂျာနယ် ပြန်လည်ရယူမှု ပြီးဆုံးရန် စီမံလုပ်ဆောင်မှုက စောင့်နေသည်။
+
+journal.window.health.work.backfill.wait.retry = ခဏစောင့်ပြီးနောက် ဂျာနယ်က အရာအချို့ကို ထပ်စမ်းမည်။
+
+journal.window.health.work.backfill.wait.schedule = ဂျာနယ်က အရာဟောင်းများကို မည်သည့်အချိန်တွင် စီမံလုပ်ဆောင်နိုင်ကြောင်း ရွေးပါ။
+
+journal.window.health.work.backfill.wait.sleep = ဂျာနယ်လည်ပတ်နေသည့် ကွန်ပျူတာ ပြန်နိုးလာရန် စီမံလုပ်ဆောင်မှုက စောင့်နေသည်။
+
+journal.window.health.work.backfill.wait.unreadable = ဂျာနယ်သည် ၎င်း၏ စီမံလုပ်ဆောင်မှု ဆက်တင်များကို မဖတ်နိုင်ခဲ့ပါ။
+
 journal.window.health.work.band.activities = { $quantity ->
        *[other] လုပ်ဆောင်ချက် { $count } ခု ကျန်သည်
     }
@@ -1468,6 +1492,8 @@ journal.window.health.work.band.recordings = { $quantity ->
        *[other] အပိုင်းများကို စောင့်နေသည် { $count } ခု
     }
 
+journal.window.health.work.hold.allow.older.work = အလုပ်ဟောင်းများကို ခွင့်ပြုရန် →
+
 journal.window.health.work.hold.backfill.consolidation.failed = အပ်ဒိတ်အချို့ အပြီး မလုပ်နိုင်ခဲ့ပါ။
 
 journal.window.health.work.hold.backfill.consolidation.label = ယခင်မှတ်တမ်းများမှ မှတ်သားထားသည့် အရာများ
@@ -1483,6 +1509,40 @@ journal.window.health.work.hold.reason = { $item }: { $reason }
 journal.window.health.work.hold.reason.count = { $quantity ->
        *[other] { $item } · { $count } ခု: { $reason }
     }
+
+journal.window.health.work.hold.retry.all.body = {
+    $quantity ->
+    *[other] သီးသန့်ထားသည့် အရာ { $count } ခုကို ထပ်စမ်းမည်။ ထပ်မလုပ်ဆောင်နိုင်သေးသည့် အရာများသည် သီးသန့်ထားမြဲ ဆက်ရှိမည်။
+    }
+
+journal.window.health.work.hold.retry.all.cancel = သီးသန့် ဆက်ထား
+
+journal.window.health.work.hold.retry.all.charge = ဝန်ဆောင်မှုပေးသူက လုပ်ဆောင်သည့် တစ်ခုချင်းစီအတွက် အခကြေးငွေ ကောက်ခံနိုင်သည်။
+
+journal.window.health.work.hold.retry.all.confirm = {
+    $quantity ->
+    *[other] { $count } ခု ထပ်စမ်း
+    }
+
+journal.window.health.work.hold.retry.all.open = {
+    $quantity ->
+    *[other] { $count } ခုလုံး ထပ်စမ်း
+    }
+
+journal.window.health.work.hold.retry.all.progress = {
+    $quantity ->
+    *[other] စုစုပေါင်း { $total } ခုအနက် { $done } ခု စစ်နေသည်…
+    }
+
+journal.window.health.work.hold.retry.all.result = {
+    $total_quantity ->
+    *[other] {
+        $saved_quantity ->
+       *[other] စုစုပေါင်း { $total } ခုအနက် { $saved } ခုကို ထပ်စမ်းရန် သိမ်းပြီး။
+    }
+    }
+
+journal.window.health.work.hold.see.what.went.wrong = ဘာမှားယွင်းကြောင်း ကြည့်ရန် →
 
 journal.window.health.work.hold.stale = သီးသန့်ထားသည့် အလုပ်ကို နောက်ဆုံး စစ်ခဲ့သည်မှာ { $checked_at } ဖြစ်သည်။ အခြေအနေကို ထပ်စစ်နေသည်။
 
@@ -2305,7 +2365,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = ထိုအပိုင်း သို့မဟုတ် ဆက်တိုက်ဝင်လာသည့် ဒေတာကို သုံး၍မရပါ။
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = ထိုအတည်ပြုရန် အသံသည် လက်ရှိ ဖြစ်နိုင်ခြေစာရင်းတွင် မပါဝင်တော့ပါ။
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = ထိုပြောသူ အကြံပြုချက်သည် ဟောင်းနေပြီဖြစ်သည်။
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = သတ်မှတ်ထားသည့် ဂျာနယ်ပိုင်ရှင် အထောက်အထားကို စစ်ဆေးရန်လိုသောကြောင့် ထိုပြောသူ ညွှန်ကြားချက်ကို လုပ်ဆောင်၍မရပါ။
 
@@ -2531,7 +2591,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = ဤ�
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = ဤအပိုင်းတွင် သုံးနိုင်သည့် စာကြောင်း မရှိသေးပါ
 
-journal.window.speakers.window.state.text.attribution.confirmed = ပြောသူ သတ်မှတ်ချက် အတည်ပြုပြီး
+journal.window.speakers.window.state.text.attribution.confirmed = ပြောသူ အတည်ပြုပြီး
 
 journal.window.speakers.window.state.text.context.match = အကြောင်းအရာ ကိုက်ညီသည်
 

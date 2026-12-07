@@ -1077,7 +1077,7 @@ journal.window.chrome.view.status.document.title = { $view ->
     [curation] အကြံပြုချက်များ - journal
     [entities] မှတ်သားထားသည့် အရာများ - journal
     [health] အခြေအနေ - journal
-    [home] ပင်မ - journal
+    [home] ယနေ့ - journal
     [import] ထည့်သွင်းခြင်း - journal
     [map] မြေပုံ - journal
     [more] နောက်ထပ် - journal
@@ -1091,7 +1091,7 @@ journal.window.chrome.view.status.document.title = { $view ->
     [thinking] စဉ်းစားမှု - journal
     [transcripts] အသံမှ ကူးထားသည့်စာ - journal
     [year] နှစ် - journal
-   *[other] { $fallback_label } - journal
+    *[other] { $fallback_label } - journal
     }
 
 journal.window.chrome.zone.time = { $label } အချိန်
@@ -1421,6 +1421,38 @@ journal.window.content.workout.power.weighted = အလေးချိန်ပ�
 journal.window.content.workout.recorded = Strava မှတ်တမ်းအတိုင်း — { $details }
 
 journal.window.content.workout.started = စတင်ချိန် { $time }
+
+journal.window.dashboard.lock.delete = ဖျက်
+
+journal.window.dashboard.lock.demo = ဤဒက်ရှ်ဘုတ်ကို ထုတ်ဝေရန် PIN မပါသည့် သီးခြား ဂျာနယ်မိတ္တူတစ်ခု ပြင်ဆင်ပါ။
+
+journal.window.dashboard.lock.enter = ဝင်
+
+journal.window.dashboard.lock.forgot = PIN မေ့သွားပါသလား။
+
+journal.window.dashboard.lock.heading = ဂျာနယ် ဒက်ရှ်ဘုတ်ကို လော့ခ်ချထားသည်
+
+journal.window.dashboard.lock.import.hint = လော့ခ်ဖွင့်ပြီးနောက် ထည့်သွင်းခြင်းစာမျက်နှာ ပွင့်မည်။
+
+journal.window.dashboard.lock.memories = မှတ်ဉာဏ်များသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။
+
+journal.window.dashboard.lock.now = လော့ခ်ချ
+
+journal.window.dashboard.lock.now.hint = ဒက်ရှ်ဘုတ်ကို ယခု လော့ခ်ချ
+
+journal.window.dashboard.lock.prompt = ဂျာနယ် PIN ကို ထည့်ပါ
+
+journal.window.dashboard.lock.recover = ဂျာနယ် သိမ်းထားသည့် စက်ပေါ်ရှိ ဂျာနယ်အက်ပ်တွင် 'clear dashboard PIN' ကို ရွေးပါ။ ဂျာနယ်သည် ကွန်ပျူတာပေါ်တွင် ရှိပါက ထိုစက်၌ ဤညွှန်ကြားချက်ကို လုပ်ဆောင်နိုင်သည်။
+
+journal.window.dashboard.lock.retry = ထပ်စမ်း
+
+journal.window.dashboard.lock.retry.detail = ဂျာနယ်နှင့် ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
+
+journal.window.dashboard.lock.unavailable = ဂျာနယ်သို့ ချိတ်ဆက်၍မရပါ
+
+journal.window.dashboard.lock.wait = မှားယွင်းသည့် အကြိမ်ရေ များလွန်းသည်။ ထပ်မစမ်းမီ စောင့်ပါ။
+
+journal.window.dashboard.lock.wrong = PIN မှားနေသည်။ ထပ်စမ်းပါ။
 
 journal.window.home.accessible.name.days.of.the.week = တစ်ပတ်၏ ရက်များ
 
@@ -2611,6 +2643,143 @@ journal.window.home.yesterday.activities.heading = လုပ်ဆောင်�
 
 journal.window.home.yesterday.experiences.heading = အတွေ့အကြုံများ
 
+journal.window.items.action.clear.filter = စစ်ထုတ်မှု ရှင်း
+
+journal.window.items.action.show.all = အားလုံး ပြ
+
+journal.window.items.audio.player.label = အသံဖမ်းချက် အသံ
+
+journal.window.items.count.pages = {
+    $quantity ->
+    *[other] စာမျက်နှာ { $count } မျက်နှာ
+    }
+
+journal.window.items.empty.action.import = ထည့်သွင်းခြင်း ဖွင့်
+
+journal.window.items.empty.action.sources = ရင်းမြစ်များ ဖွင့်
+
+journal.window.items.empty.filter = ထိုစစ်ထုတ်မှုနှင့် ကိုက်ညီသည့် အရာ မရှိပါ။
+
+journal.window.items.empty.folder.kind.off = { $folder } အတွက် { $kind } ကို ပိတ်ထားသည်။ ထိုစက်ပေါ်ရှိ solstone အက်ပ်တွင် ဤဖိုင်တွဲအတွက် ဖွင့်ပါ။
+
+journal.window.items.empty.journal.body = ဖိုင်တွဲများ၊ ထည့်သွင်းမှုများနှင့် စက်များမှ စာရွက်စာတမ်းများ၊ မှတ်စုများ၊ အသံမှ ကူးထားသည့်စာများ၊ ဓာတ်ပုံများနှင့် မျက်နှာပြင် ဓာတ်ပုံများသည် ဂျာနယ်ထဲ ရောက်ပြီးသည်နှင့် ဤနေရာတွင် ပေါ်မည်။
+
+journal.window.items.empty.journal.heading = အမျိုးအစားအလိုက် ရှာကြည့်ရန် မရှိသေးပါ
+
+journal.window.items.empty.kind = ဂျာနယ်ထဲတွင် { $kind } မရှိသေးပါ။
+
+journal.window.items.empty.scope.kind = { $scope } မှ { $kind } မရှိသေးပါ။
+
+journal.window.items.empty.sub = { $sub } အောက်တွင် မရှိသေးပါ။
+
+journal.window.items.error.item = ထိုအရာကို ဖွင့်၍မရပါ။
+
+journal.window.items.error.list = အရာများကို ဖွင့်၍မရပါ။
+
+journal.window.items.filter.label = အရာများ စစ်ထုတ်
+
+journal.window.items.filter.placeholder = ခေါင်းစဉ်၊ ဖိုင် သို့မဟုတ် အကြိုမြင်ကွင်းဖြင့် စစ်ထုတ်
+
+journal.window.items.kind.documents = စာရွက်စာတမ်းများ
+
+journal.window.items.kind.notes = မှတ်စုများ
+
+journal.window.items.kind.photos = ဓာတ်ပုံများ
+
+journal.window.items.kind.screenshots = မျက်နှာပြင် ဓာတ်ပုံများ
+
+journal.window.items.kind.transcripts = အသံမှ ကူးထားသည့်စာများ
+
+journal.window.items.list.label = အရာများ စာရင်း
+
+journal.window.items.loading = အရာများ ဖွင့်နေသည်…
+
+journal.window.items.loading.detail = အရာ ဖွင့်နေသည်…
+
+journal.window.items.notice.degraded = အရာအချို့ကို ယခု မဖတ်နိုင်သောကြောင့် ဤစာရင်း မစုံလင်နိုင်ပါ။
+
+journal.window.items.notice.scope.missing = ထိုဖိုင်တွဲ သို့မဟုတ် ထည့်သွင်းမှုသည် စာရင်းတွင် မရှိတော့ပါ။
+
+journal.window.items.reader.ai.description = ဖန်တီးထားသည့် ဖော်ပြချက်
+
+journal.window.items.reader.choose = ဤနေရာတွင် ဖတ်ရန် အရာတစ်ခု ရွေးပါ။
+
+journal.window.items.reader.close = ပိတ်
+
+journal.window.items.reader.jump.to = သို့သွား
+
+journal.window.items.reader.merged.fallback = ဤမှတ်တမ်းထဲမှ အရာများစွာကို ခွဲထုတ်၍မရသဖြင့် ဤနေရာတွင် အတူတကွ ပြထားသည်။
+
+journal.window.items.reader.no.description = ဤပုံအတွက် ဖော်ပြချက် မသိမ်းထားသေးပါ။
+
+journal.window.items.reader.open.day = အသံမှ ကူးထားသည့်စာထဲ ဖွင့်
+
+journal.window.items.reader.screen.text = မျက်နှာပြင်ပေါ်ရှိ စာသား
+
+journal.window.items.reader.truncated = ဤအရာသည် ကြီးမားသောကြောင့် အစပိုင်းကိုသာ ဤနေရာတွင် ပြထားသည်။ ကျန်အပိုင်းကို ကြည့်ရန် အသံမှ ကူးထားသည့်စာထဲ ဖွင့်ပါ။
+
+journal.window.items.response.error.invalid.item = ထိုအရာ၏ လိပ်စာကို မှတ်မိသိရှိနိုင်ခြင်း မရှိပါ။
+
+journal.window.items.response.error.invalid.kind = ထိုအရာ အမျိုးအစားကို မှတ်မိသိရှိနိုင်ခြင်း မရှိပါ။
+
+journal.window.items.response.error.invalid.scope = ထိုရင်းမြစ် စစ်ထုတ်မှုကို မှတ်မိသိရှိနိုင်ခြင်း မရှိပါ။
+
+journal.window.items.response.error.item.not.found = ထိုအရာသည် ဂျာနယ်ထဲတွင် မရှိတော့ပါ။
+
+journal.window.items.response.error.owner.required = ဤမြင်ကွင်းကို ဂျာနယ်ပိုင်ရှင်သာ ကြည့်နိုင်သည်။
+
+journal.window.items.retry = ထပ်စမ်း
+
+journal.window.items.scope.all = အားလုံး
+
+journal.window.items.scope.group.folders = ဖိုင်တွဲများ
+
+journal.window.items.scope.group.imports = ထည့်သွင်းမှုများ
+
+journal.window.items.scope.label = ရင်းမြစ်
+
+journal.window.items.show.more = ထပ်ပြ ({ $remaining } ခု ကျန်)
+
+journal.window.items.source.email = အီးမေးလ်
+
+journal.window.items.source.import = ထည့်သွင်းမှု
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = Photos
+
+journal.window.items.source.recording = အသံဖမ်းချက်
+
+journal.window.items.source.screenshots = မျက်နှာပြင် ဓာတ်ပုံများ
+
+journal.window.items.sub.all = အားလုံး
+
+journal.window.items.sub.audio = အသံ
+
+journal.window.items.sub.devices = စက်များ
+
+journal.window.items.sub.folders = ဖိုင်တွဲများ
+
+journal.window.items.sub.imported = ထည့်သွင်းထားသည်များ
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.pdf = PDF ဖိုင်များ
+
+journal.window.items.sub.text = စာသား
+
+journal.window.items.sub.text.transcripts = အသံမှ ကူးထားသည့်စာ
+
+journal.window.items.sub.word.other = Word နှင့် အခြား
+
+journal.window.items.subtitle = ဂျာနယ်တစ်ခုလုံးရှိ စာရွက်စာတမ်းများ၊ မှတ်စုများ၊ အသံမှ ကူးထားသည့်စာများ၊ ဓာတ်ပုံများနှင့် မျက်နှာပြင် ဓာတ်ပုံများ။
+
+journal.window.items.tabs.kind.label = အရာ အမျိုးအစား
+
+journal.window.items.tabs.sub.label = အမျိုးအစားအတွင်း စစ်ထုတ်မှု
+
+journal.window.items.title = အရာများ
+
 journal.window.loading.activities = လုပ်ဆောင်ချက်များ ဖွင့်နေသည်…
 
 journal.window.loading.agents = အေးဂျင့်များ ဖွင့်နေသည်…
@@ -2681,6 +2850,11 @@ journal.window.more.imports.count = { $quantity ->
    *[other] ထည့်သွင်းမှု { $count } ခု
 }
 
+journal.window.more.items.count = {
+    $quantity ->
+    *[other] အရာ { $count } ခု
+    }
+
 journal.window.more.page.heading.more = နောက်ထပ်
 
 journal.window.more.pin.action.pin = { $view ->
@@ -2741,7 +2915,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [curation] အကြံပြုချက်များကို ဘေးဘားတွင် တွယ်ထား
     [entities] မှတ်သားထားသည့် အရာများကို ဘေးဘားတွင် တွယ်ထား
     [health] အခြေအနေကို ဘေးဘားတွင် တွယ်ထား
-    [home] ပင်မကို ဘေးဘားတွင် တွယ်ထား
+    [home] ယနေ့ကို ဘေးဘားတွင် တွယ်ထား
     [import] ထည့်သွင်းခြင်းကို ဘေးဘားတွင် တွယ်ထား
     [map] မြေပုံကို ဘေးဘားတွင် တွယ်ထား
     [more] နောက်ထပ်ကို ဘေးဘားတွင် တွယ်ထား
@@ -2755,7 +2929,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [thinking] စဉ်းစားမှုကို ဘေးဘားတွင် တွယ်ထား
     [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားတွင် တွယ်ထား
     [year] နှစ်ကို ဘေးဘားတွင် တွယ်ထား
-   *[other] { $view_name } ကို ဘေးဘားတွင် တွယ်ထား
+    *[other] { $view_name } ကို ဘေးဘားတွင် တွယ်ထား
     }
 
 journal.window.more.pin.status.action.unpin = { $view ->
@@ -2766,7 +2940,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [curation] အကြံပြုချက်များကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [entities] မှတ်သားထားသည့် အရာများကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [health] အခြေအနေကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-    [home] ပင်မကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    [home] ယနေ့ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [import] ထည့်သွင်းခြင်းကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [map] မြေပုံကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [more] နောက်ထပ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
@@ -2780,7 +2954,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [thinking] စဉ်းစားမှုကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [transcripts] အသံမှ ကူးထားသည့်စာကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     [year] နှစ်ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
-   *[other] { $view_name } ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
+    *[other] { $view_name } ကို ဘေးဘားမှ တွယ်ထားမှု ဖြုတ်
     }
 
 journal.window.more.review.count = { $quantity ->
@@ -2829,6 +3003,8 @@ journal.window.pin.offer.experiences.text = ဂျာနယ်တွင် အ�
 journal.window.pin.offer.import.apple.text = Apple Health ထုတ်ယူဖိုင်မှ ခန္ဓာကိုယ်ထဲကို ထည့်သွင်းချက်များ ဝင်လာပြီ။
 
 journal.window.pin.offer.import.strava.text = Strava ထုတ်ယူဖိုင်မှ ခန္ဓာကိုယ်ထဲကို ထည့်သွင်းချက်များ ဝင်လာပြီ။
+
+journal.window.pin.offer.items.text = ဂျာနယ်တွင် အမျိုးအစားအလိုက် ရှာကြည့်နိုင်သည့် အရာများ ယခု ရှိနေပြီ။
 
 journal.window.pin.offer.map.location.text = ဂျာနယ်၏ မြေပုံတွင် တည်နေရာ အချက်အလက် ရှိလာပြီ။
 
@@ -3955,7 +4131,7 @@ journal.window.view.health.source = ဂျာနယ်၏ ကိုယ်ပိ�
 
 journal.window.view.home.description = ရေးထားသည့် ယနေ့နှင့် မနေ့က အကြောင်း၊ လုပ်ပေးရန် ဂျာနယ်က စောင့်နေသည့် အရာများ
 
-journal.window.view.home.label = ပင်မ
+journal.window.view.home.label = ယနေ့
 
 journal.window.view.home.source = ဂျာနယ်ထဲရှိ အရာအားလုံးကို အခြေခံပြီး ဂျာနယ်က ရေးထားသည်
 
@@ -3964,6 +4140,12 @@ journal.window.view.import.description = စကားပြောစာမျာ
 journal.window.view.import.label = ထည့်သွင်းခြင်း
 
 journal.window.view.import.source = ကိုယ်တိုင် ထည့်သွင်းသည့် ဖိုင်များ
+
+journal.window.view.items.description = ဂျာနယ်တစ်ခုလုံးရှိ စာရွက်စာတမ်းများ၊ မှတ်စုများ၊ အသံမှ ကူးထားသည့်စာများ၊ ဓာတ်ပုံများနှင့် မျက်နှာပြင် ဓာတ်ပုံများ
+
+journal.window.view.items.label = အရာများ
+
+journal.window.view.items.source = ဖိုင်တွဲများ၊ ထည့်သွင်းမှုများနှင့် စက်များမှ
 
 journal.window.view.map.date.count = { $quantity ->
    *[other] သိမ်းထားသည့် အချက်အလက် { $count } ခု

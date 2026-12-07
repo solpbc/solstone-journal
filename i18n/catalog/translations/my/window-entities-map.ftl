@@ -2992,6 +2992,12 @@ journal.window.facets.experiences.error.finish.signing.out = ဂျာနယ်�
 
 journal.window.facets.experiences.error.forget.sign = ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ်က မဖယ်ရှားနိုင်ပါ။
 
+journal.window.facets.experiences.error.group.choose.space = ဤအဖွဲ့တွင် မျှဝေထားသည့် မှတ်ဉာဏ်နေရာ တစ်ခုထက်ပို၍ စာရင်းပြထားသည်။ လိုချင်သည့် နေရာအတွက် လင့်ခ်ကို သုံးပါ။
+
+journal.window.facets.experiences.error.group.no.listing = ဤအဖွဲ့တွင် မျှဝေထားသည့် မှတ်ဉာဏ်နေရာကို စာရင်းမထည့်ရသေးပါ။
+
+journal.window.facets.experiences.error.group.sign.in = ဤအဖွဲ့၏ မှတ်ဉာဏ်များကို မည်သူ ဖတ်နိုင်ကြောင်း ဂျာနယ်က စစ်ဆေးနိုင်ရန် Atmosphere ထဲသို့ ထပ်မံ လက်မှတ်ထိုးဝင်ပါ။
+
 journal.window.facets.experiences.error.invalid.experience.time = အတွေ့အကြုံ၏ အချိန် မမှန်ပါ။
 
 journal.window.facets.experiences.error.invalid.experience.time.range = အတွေ့အကြုံ၏ အချိန်အပိုင်းအခြား မမှန်ပါ။
@@ -3174,11 +3180,11 @@ journal.window.facets.experiences.join.later = ယခု မလုပ်သေ�
 
 journal.window.facets.experiences.join.open = "သင့်ထံ မျှဝေထားသည်များ" ကို ဖွင့်
 
-journal.window.facets.experiences.join.paste.help = ပေးပို့ထားသည့် အရာကို ကူးထည့်ပါ။ { $invite_prefix } သို့မဟုတ် { $space_prefix } ဖြင့် စတင်သည်။
+journal.window.facets.experiences.join.paste.help = ပေးပို့ထားသည်ကို ကူးထည့်ပါ — { $invite_prefix } ဖြင့် စသည့် ဖိတ်စာလင့်ခ်၊ { $space_prefix } ဖြင့် စသည့် မျှဝေရာနေရာ လိပ်စာ၊ သို့မဟုတ် အဖွဲ့၏ သုံးစွဲသူလိပ်စာ သို့မဟုတ် DID ဖြစ်သည်။
 
-journal.window.facets.experiences.join.paste.invalid = ဤအရာသည် ဖိတ်စာလင့်ခ် သို့မဟုတ် မျှဝေရာနေရာ လိပ်စာ မဟုတ်ပါ။ ပေးပို့ထားသည်ကို စစ်ဆေးပါ။
+journal.window.facets.experiences.join.paste.invalid = ဤအရာသည် ဖိတ်စာလင့်ခ်၊ မျှဝေရာနေရာ လိပ်စာ၊ သို့မဟုတ် အဖွဲ့၏ သုံးစွဲသူလိပ်စာ သို့မဟုတ် DID မဟုတ်ပါ။ ပေးပို့ထားသည်ကို စစ်ဆေးပါ။
 
-journal.window.facets.experiences.join.paste.label = ဖိတ်စာလင့်ခ် သို့မဟုတ် မျှဝေရာနေရာ လိပ်စာ
+journal.window.facets.experiences.join.paste.label = ဖိတ်စာလင့်ခ်၊ မျှဝေရာနေရာ လိပ်စာ သို့မဟုတ် အဖွဲ့၏ သုံးစွဲသူလိပ်စာ
 
 journal.window.facets.experiences.join.paste.open = ဖိတ်စာကို ဖွင့်
 

@@ -336,6 +336,8 @@ journal.window.agents.connection.domain = သင့်ဒိုမိန်း
 
 journal.window.agents.connection.former.heading = { $agent_name } ၏ ချိတ်ဆက်မှုကို ဖြတ်လိုက်သည်။
 
+journal.window.agents.connection.label.unnamed = ချိတ်ဆက်ထားသည့် အေးဂျင့်
+
 journal.window.agents.connection.memory.again.instructions = { $agent_name } ကို ဤနေရာမှ ပြန်ချိတ်ဆက်လျှင် ဤအမှတ်တရများကို ပြန်ရှာနိုင်မည်။ ချိတ်ဆက်ချိန်တွင် ကြည့်နိုင်သည့်အရာကို ရွေးပါ။
 
 journal.window.agents.connection.network = သင့်ကွန်ရက်
@@ -1770,6 +1772,10 @@ journal.window.network.local.network.open.note = ကွန်ရက်တူပ�
 
 journal.window.network.local.network.other.devices.note = သီးသန့်ကွန်ရက် ဖွင့်ထားလျှင် စက်များက ထိုမှတစ်ဆင့် တွဲချိတ်နိုင်သည်။ တိုက်ရိုက် တွဲချိတ်ရန် ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်ပါ။
 
+journal.window.network.local.network.paired.change.note = ဂျာနယ်ကို လည်ပတ်နေသည့် ကွန်ပျူတာပေါ်တွင် စက်တွင်းကွန်ရက် ဝင်ရောက်ခွင့်ကို ပြောင်းနိုင်သည်။
+
+journal.window.network.local.network.paired.closed.note = သီးသန့်ကွန်ရက် ဖွင့်ထားချိန်တွင် စက်များကို ထိုကွန်ရက်မှတစ်ဆင့် တွဲချိတ်နိုင်သည်။ တိုက်ရိုက်တွဲချိတ်ရန် ဂျာနယ်လည်ပတ်နေသည့် ကွန်ပျူတာပေါ်တွင် စက်တွင်းကွန်ရက် ဝင်ရောက်ခွင့်ကို ဖွင့်ပါ။
+
 journal.window.network.local.network.this.pc = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်
 
 journal.window.network.local.network.this.pc.note = ဤကွန်ပျူတာပေါ်ရှိ solstone အက်ပ်က "စက် တွဲချိတ်" တွင် တွဲချိတ်နိုင်သေးသည်။ သီးသန့်ကွန်ရက် ဖွင့်ပြီးလျှင် အခြားစက်လည်း တွဲချိတ်နိုင်သည်။ ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ ဖုန်း သို့မဟုတ် အခြားကွန်ပျူတာကို တွဲချိတ်ရန် ထိုစက်အတွက် ဂျာနယ်ကို ဖွင့်ပါ။
@@ -1817,6 +1823,8 @@ journal.window.network.pair.link.copy.success.toast = တွဲချိတ်�
 journal.window.network.pair.link.field.label = တွဲချိတ်လင့်ခ်
 
 journal.window.network.pair.local.network.closed.body = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသဖြင့် ဖုန်း သို့မဟုတ် အခြားကွန်ပျူတာက တွဲချိတ်ရန် မရောက်နိုင်သေးပါ။ ဖွင့်ပေးလျှင် wifi သို့မဟုတ် VPN တူပေါ်ရှိ စက်များ ဂျာနယ်နှင့် တိုက်ရိုက် တွဲချိတ်နိုင်သည်။ ဤကွန်ပျူတာပေါ်ရှိ solstone အက်ပ်ကိုလည်း တွဲချိတ်နိုင်သည်။ မည်သည့်နေရာမှမဆို တွဲချိတ်ရန် { $company } လည်ပတ်ပေးသည့် ရီလေးကို စီစဉ်သတ်မှတ်နိုင်သည်။
+
+journal.window.network.pair.local.network.closed.paired.body = ဂျာနယ်သည် ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်။ တူညီသော wifi သို့မဟုတ် VPN ပေါ်ရှိ စက်များကို တွဲချိတ်ရန် ဂျာနယ်လည်ပတ်နေသည့် ကွန်ပျူတာတွင် စက်တွင်းကွန်ရက် ဝင်ရောက်ခွင့်ကို ဖွင့်ပါ၊ သို့မဟုတ် မည်သည့်နေရာမှမဆို တွဲချိတ်ရန် { $company } လည်ပတ်ပေးသည့် relay ကို စီစဉ်သတ်မှတ်ပါ။
 
 journal.window.network.pair.local.network.closed.without.local.body = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်။ wifi သို့မဟုတ် VPN တူပေါ်ရှိ စက်များကို တွဲချိတ်ရန် ဂျာနယ်ကို ဖွင့်ပါ။ မည်သည့်နေရာမှမဆို တွဲချိတ်ရန် { $company } လည်ပတ်ပေးသည့် ရီလေးကို စီစဉ်သတ်မှတ်ပါ။
 
@@ -3499,6 +3507,8 @@ journal.window.thinking.pace.unfinished.share = ဂျာနယ် လုပ်�
 journal.window.thinking.pressure.dismiss = ပိတ်
 
 journal.window.thinking.pressure.local.body = မကြာသေးမီက စက်တွင်း စဉ်းစားမှု အချို့ မပြီးခဲ့ပါ။ နားချိန်သို့ စီမံလုပ်ဆောင်မှု ရွှေ့နိုင်သည်၊ ဤစက်အပြင်တွင် စဉ်းစားသည့် နည်းလမ်းတစ်ခုကို သုံးနိုင်သည်၊ သို့မဟုတ် အပိုကွန်ပျူတာတစ်လုံးတွင် ဂျာနယ်ကို ဖွင့်နိုင်သည်။
+
+journal.window.thinking.pressure.local.body.gpu = စက်တွင်း မော်ဒယ်ကို စတင်ရန် GPU တွင် လွတ်နေသည့် မမ်မိုရီ မလုံလောက်ပါ။ စီမံလုပ်ဆောင်မှုကို အားလပ်ချိန်သို့ ရွှေ့နိုင်သည်၊ စက်ပြင်ပ ရွေးချယ်မှုသို့ ပြောင်းနိုင်သည်၊ သို့မဟုတ် အပိုကွန်ပျူတာတစ်လုံးပေါ်တွင် ဂျာနယ်ကို လည်ပတ်နိုင်သည်။
 
 journal.window.thinking.pressure.local.heading = စက်တွင်း စဉ်းစားမှုက ဂျာနယ် ဖွင့်ထားသည့် ကွန်ပျူတာကို အလုပ်များစေသည်
 

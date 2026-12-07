@@ -634,6 +634,10 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = သ�
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = အတည်ပြုမှု အချိန်ကြာလွန်းသည်။ ထပ်စမ်းပါ။
 
+journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = အရန်မိတ္တူ စာရင်းကို မဖတ်နိုင်ပါ၊ သို့မဟုတ် ထိုအရန်မိတ္တူသည် စာရင်းထဲတွင် မရှိတော့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = ကိုက်ညီသည့် အရန်မိတ္တူ တစ်ခုထက်ပိုနေသဖြင့် မည်သည့်အရာမျှ ပြန်မယူခဲ့ပါ။ ထပ်စမ်းပါ။
+
 journal.window.backup.copy.operation.reason.labels.storage.unreached = အရန်သိမ်းခြင်း ပိတ်ပြီး ဖျက်နေစဉ် ဘာမှ မဖျက်ရမီ ရပ်သွားသည်။ စိတ်ချစွာ ထပ်စမ်းနိုင်သည်။
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ဂျာနယ်နှင့်ပါသည့် အရန်သိမ်းပရိုဂရမ် မရှိ၍ အရန်မိတ္တူကို မပြောင်းခဲ့ပါ။
@@ -1737,6 +1741,14 @@ journal.window.import.body.status.upload.limit.mac = ထုတ်ယူထား
 
 journal.window.import.body.status.upload.limit.other = ထုတ်ယူထားသည့်ဖိုင်သည် ဤစာမျက်နှာတွင် တင်နိုင်သည့် အများဆုံး 4.3 { $slot1 } ထက် ကြီးသည်။ ဂျာနယ် လည်ပတ်နေသည့် ကွန်ပျူတာ၏ တာမီနယ်တွင် ဤအမိန့်ကို သုံးပါ။ { $slot2 }
 
+journal.window.import.bulk.keep.file = ဤဖိုင်၏ မိတ္တူတစ်ခု သိမ်းထား
+
+journal.window.import.bulk.keep.zip = { $slot1 } တစ်ခုလုံး၏ မိတ္တူတစ်ခု သိမ်းထား
+
+journal.window.import.bulk.paused = ယခင်ရက်များကို စီမံလုပ်ဆောင်ခြင်းအား ခဏရပ်ထားသည်။ ဆက်မလုပ်မချင်း ထိုရက်များသည် စောင့်နေမည်။
+
+journal.window.import.bulk.thoughts.zero = အတွေး 0 ခု
+
 journal.window.import.button.label.check.status = အခြေအနေ စစ်ဆေး
 
 journal.window.import.button.label.choose.folder = ဖိုင်တွဲ ရွေး
@@ -1748,6 +1760,20 @@ journal.window.import.button.label.prev = နောက်သို့
 journal.window.import.button.label.preview.import = ထည့်သွင်းမှု အစမ်းကြည့်
 
 journal.window.import.button.label.validate = မှန်ကန်မှု စစ်
+
+journal.window.import.catalog.empty = "{ $query }" နှင့် ကိုက်ညီသည့် ထည့်သွင်းကိရိယာ မရှိပါ။
+
+journal.window.import.catalog.facets.aria = ထည့်သွင်းကိရိယာများကို အမျိုးအစားအလိုက် စစ်
+
+journal.window.import.catalog.heading = အက်ပ် သို့မဟုတ် ထုတ်ယူထားသည့် ဖိုင်မှ ထည့်သွင်းရန်
+
+journal.window.import.catalog.reset = ထည့်သွင်းကိရိယာ အားလုံး ပြ
+
+journal.window.import.catalog.search.aria = ထည့်သွင်းကိရိယာများ ရှာဖွေ
+
+journal.window.import.catalog.search.clear = ရှာဖွေမှု ရှင်း
+
+journal.window.import.catalog.search.placeholder = အက်ပ် သို့မဟုတ် ဖိုင်ပုံစံ ရှာဖွေရန်…
 
 journal.window.import.column.heading.entries = ထည့်သွင်းချက်များ
 
@@ -1881,6 +1907,131 @@ journal.window.import.content.type.note = မှတ်စု
 
 journal.window.import.content.type.pdf = pdf
 
+journal.window.import.day.one.conflicts = ဗားရှင်း ကွဲလွဲနေသည့် မှတ်တမ်းများ
+
+journal.window.import.day.one.damaged = ဖတ်၍မရသည့် ပူးတွဲဖိုင်များ
+
+journal.window.import.day.one.files = ဤ { $slot2 } ထဲရှိ ဖိုင်များကို ဂျာနယ်က မဖတ်နိုင်ခဲ့ပါ။ { $slot1 } မှ ထုတ်ယူဖိုင်အသစ်ဖြင့် ထပ်စမ်းပါ။
+
+journal.window.import.day.one.future = ယနေ့နောက်ပိုင်း ရက်စွဲတပ်ထားသည့် မှတ်တမ်းများ
+
+journal.window.import.day.one.identity = { $slot1 } ID မပါသည့် မှတ်တမ်းများ
+
+journal.window.import.day.one.invalid = ဤထုတ်ယူဖိုင်ထဲရှိ မှတ်တမ်းများကို ဂျာနယ်က မဖတ်နိုင်ခဲ့ပါ။ { $slot1 } မှ ထုတ်ယူဖိုင်အသစ်ဖြင့် ထပ်စမ်းပါ။
+
+journal.window.import.day.one.matched = ဂျာနယ်ထဲ ရှိပြီးသား မှတ်တမ်းများ
+
+journal.window.import.day.one.missing = ထုတ်ယူဖိုင်ထဲတွင် ပျောက်ဆုံးနေသည့် ပူးတွဲဖိုင်များ
+
+journal.window.import.day.one.removed = ယခင်က ဖယ်ရှားထားသည့် မှတ်တမ်းများ
+
+journal.window.import.day.one.saved = { $slot1 } မှတ်တမ်းတစ်ခုကို မည်သည့်နေရာတွင် သိမ်းထားခဲ့ကြောင်း ဂျာနယ်က မခွဲခြားနိုင်ခဲ့ပါ။
+
+journal.window.import.day.one.size = ဤထုတ်ယူဖိုင်သည် ဖတ်ရန် အလွန်ကြီးမားသည်။ ပိုသေးသည့် { $slot1 } ထုတ်ယူဖိုင်ဖြင့် စမ်းကြည့်ပါ။
+
+journal.window.import.day.one.unlinked = ကိုက်ညီသည့် မှတ်တမ်း မရှိသော ဖိုင်များ
+
+journal.window.import.day.one.unplaced = သုံး၍ရသည့် ရက်စွဲ မပါသော မှတ်တမ်းများ
+
+journal.window.import.day.one.unsupported = ဂျာနယ် မဖတ်နိုင်သည့် ဖိုင်ပုံစံဖြင့် ရှိနေသော ပူးတွဲဖိုင်များ
+
+journal.window.import.day.one.verify = ဤထုတ်ယူဖိုင်ထဲရှိ ပူးတွဲဖိုင်တစ်ခုကို ဂျာနယ်က အတည်မပြုနိုင်ခဲ့ပါ။
+
+journal.window.import.day.one.version = ဂျာနယ်သည် ဗားရှင်း 1.0 ပုံစံရှိ { $slot1 } { $slot2 } ထုတ်ယူဖိုင်များကို ဖတ်နိုင်သည်။
+
+journal.window.import.daylio.added = {
+    $count ->
+    *[other] မှတ်တမ်း { $count } ခု ထည့်ပြီး။
+    }
+
+journal.window.import.daylio.choice.add = { $sample } ကို သီးခြား မှတ်တမ်းတစ်ခုအဖြစ် ထည့်
+
+journal.window.import.daylio.choice.edit = ဤ Daylio မှတ်တမ်းဖြင့် { $sample } ကို အပ်ဒိတ်လုပ်
+
+journal.window.import.daylio.choice.include = { $sample } ကို ထည့်သွင်း
+
+journal.window.import.daylio.choice.keep = { $sample } အတွက် ဂျာနယ်ထဲ ရှိပြီးသား မှတ်တမ်းကို ဆက်သိမ်း
+
+journal.window.import.daylio.choice.keep.on = { $when } ရှိ ဤမှတ်တမ်းကို ဆက်သိမ်း
+
+journal.window.import.daylio.choice.move.to = ဤမှတ်တမ်းကို { $when } သို့ ရွှေ့
+
+journal.window.import.daylio.choice.omit = { $sample } ကို ချန်ထား
+
+journal.window.import.daylio.choice.replace = { $sample } ကို ဤအကြိုမြင်ကွင်းတွင် ပြထားသည့် အချိန်သို့ ရွှေ့ပါ။
+
+journal.window.import.daylio.conflict = ထိုရက်များ ပြောင်းလဲသွားသည်။ မည်သည့်အရာမျှ မရေးသွင်းခဲ့ပါ။
+
+journal.window.import.daylio.days = {
+    $count ->
+    *[other] { $count } ရက်။
+    }
+
+journal.window.import.daylio.edited = {
+    $count ->
+    *[other] မှတ်တမ်း { $count } ခု အပ်ဒိတ်လုပ်ပြီး။
+    }
+
+journal.window.import.daylio.fold.ask = { $when } သည် နှစ်ကြိမ် ဖြစ်ပွားခဲ့သည်။ မည်သည့်အချိန်ကို ဆိုလိုပါသနည်း။
+
+journal.window.import.daylio.fold.earlier = အစောပိုင်း တစ်ခု
+
+journal.window.import.daylio.fold.later = နောက်ပိုင်း တစ်ခု
+
+journal.window.import.daylio.interrupted = ထည့်သွင်းမှု မပြီးမီ ရပ်သွားသည်။ ထပ်စမ်းရန် ဖိုင်သည် ဤနေရာတွင် ရှိနေဆဲဖြစ်သည်။
+
+journal.window.import.daylio.kept = မူရင်းဖိုင်သည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။
+
+journal.window.import.daylio.moved = {
+    $count ->
+    *[other] မှတ်တမ်း { $count } ခု ရွှေ့ပြီး။
+    }
+
+journal.window.import.daylio.page = စာမျက်နှာ
+
+journal.window.import.daylio.review.add = {
+    $count ->
+    *[other] ထည့်မည့် မှတ်တမ်း { $count } ခု။
+    }
+
+journal.window.import.daylio.review.move = {
+    $count ->
+    *[other] ရွှေ့မည့် မှတ်တမ်း { $count } ခု။
+    }
+
+journal.window.import.daylio.review.omit = {
+    $count ->
+    *[other] ချန်ထားမည့် မှတ်တမ်း { $count } ခု။
+    }
+
+journal.window.import.daylio.review.update = {
+    $count ->
+    *[other] အပ်ဒိတ်လုပ်မည့် မှတ်တမ်း { $count } ခု။
+    }
+
+journal.window.import.daylio.row.date = မှတ်တမ်း { $record } ရှိ ရက်စွဲကို မဖတ်နိုင်ခဲ့ပါ။
+
+journal.window.import.daylio.row.fields = မှတ်တမ်း { $record } တွင် CSV ခေါင်းစီးထက် ကော်လံအရေအတွက် ကွဲလွဲနေသည်။
+
+journal.window.import.daylio.row.gap = ရွေးထားသည့် အချိန်ဇုန်တွင် နာရီက မှတ်တမ်း { $record } ရှိ အချိန်ကို ကျော်သွားခဲ့သည်။
+
+journal.window.import.daylio.row.time = မှတ်တမ်း { $record } ရှိ အချိန်ကို မဖတ်နိုင်ခဲ့ပါ။
+
+journal.window.import.daylio.selection = ထည့်သွင်းရန် ရွေးချယ်မှုတစ်ခုကို မရနိုင်တော့ပါ။ ရွေးချယ်မှုများကို ပြန်စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.window.import.daylio.skipped = {
+    $count ->
+    *[other] မှတ်တမ်း { $count } ခု ချန်ထားခဲ့သည်။
+    }
+
+journal.window.import.daylio.stale = ဤအကြိုမြင်ကွင်းသည် ဂျာနယ်နှင့် မကိုက်ညီတော့ပါ။ ထည့်သွင်းမှုကို ထပ်မံ စစ်ဆေးပါ။
+
+journal.window.import.daylio.unchanged = မှတ်တမ်းအသစ် မထည့်ခဲ့ပါ။
+
+journal.window.import.daylio.zone = အချိန်ဇုန်
+
+journal.window.import.daylio.zone.unknown = အချိန်ဇုန် { $zone } ကို မှတ်မိသိရှိနိုင်ခြင်း မရှိပါ။
+
 journal.window.import.detail.content.attendees = { $quantity ->
     *[other] တက်ရောက်သူ { $count } ယောက်
 }
@@ -2003,6 +2154,50 @@ journal.window.import.detail.provenance.importer = { $source_type } ထည့်
 
 journal.window.import.detail.provenance.processed = { $finished_at } တွင် စီမံလုပ်ဆောင်ပြီး
 
+journal.window.import.drop.already.imported = ဂျာနယ်ထဲတွင် ရှိပြီးဖြစ်သည်။
+
+journal.window.import.drop.analyzing = { $filename } ကို စစ်ဆေးနေသည်…
+
+journal.window.import.drop.aria = ထည့်သွင်းရန် ဖိုင်များ ဆွဲချပါ
+
+journal.window.import.drop.choose = ဖိုင်များ ရွေးပါ…
+
+journal.window.import.drop.clear = ရှင်း
+
+journal.window.import.drop.confirm.cta = အသေးစိတ် အတည်ပြု
+
+journal.window.import.drop.continue.cta = { $source } ဖြင့် ဆက်လုပ်
+
+journal.window.import.drop.error.generic = ဤဖိုင်ကို မဖတ်နိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.window.import.drop.fallback = { $source } · { $filename }
+
+journal.window.import.drop.heading = ဤနေရာတွင် ဖိုင်များ ချပါ
+
+journal.window.import.drop.open.existing = ရှိပြီးသား ထည့်သွင်းမှု ဖွင့်
+
+journal.window.import.drop.override.error = ထည့်သွင်းကိရိယာ ပြောင်း၍မရပါ။ ထပ်စမ်းပါ။
+
+journal.window.import.drop.override.label = ထည့်သွင်းကိရိယာ မှားနေပါသလား။
+
+journal.window.import.drop.override.saving = ထည့်သွင်းကိရိယာ ပြောင်းနေသည်…
+
+journal.window.import.drop.paste = စာသား ကူးထည့်
+
+journal.window.import.drop.recognized = { $source } · { $filename } ကို မှတ်မိသိရှိပြီး
+
+journal.window.import.drop.review.cta = မထည့်သွင်းမီ ပြန်စစ်
+
+journal.window.import.drop.subtitle = Day One၊ Google Takeout၊ ChatGPT၊ PDF၊ အသံ သို့မဟုတ် ပုံများ — မည်သည့်အရာဖြစ်ကြောင်း ဂျာနယ်က ခွဲခြားပေးသည်။
+
+journal.window.import.drop.sync.prompt.ics.body = iphone၊ ipad သို့မဟုတ် android ပေါ်ရှိ solstone အက်ပ်မှ ပြက္ခဒိန် အစီအစဉ်များကို အဆက်မပြတ် ထည့်သွင်းနိုင်သည်၊ သို့မဟုတ် ဤဖိုင်ကို တစ်ကြိမ်သာ ထည့်သွင်းနိုင်သည်။
+
+journal.window.import.drop.sync.prompt.ics.heading = ပြက္ခဒိန် အစီအစဉ်များကို အဆက်မပြတ် ထည့်မည်လား၊ သို့မဟုတ် ဤဖိုင်ကို တစ်ကြိမ်သာ ထည့်မည်လား။
+
+journal.window.import.drop.sync.prompt.ics.once = ဤဖိုင်ကို တစ်ကြိမ်သာ ထည့်သွင်း
+
+journal.window.import.drop.sync.prompt.ics.sync = ရင်းမြစ်များတွင် ပြက္ခဒိန် ကြည့်
+
 journal.window.import.field.label.context = ဆက်စပ်အကြောင်းအရာ
 
 journal.window.import.field.label.date = ရက်စွဲ
@@ -2045,6 +2240,20 @@ journal.window.import.guide.apple.health.line7 = ဤနေရာတွင် အ
 
 journal.window.import.guide.apple.health.line9 = ချက်ချင်းနီးပါး ပြီးသွားပြီး ဖိုင် အလွန်သေးလျှင် ထုတ်ယူမှု မအောင်မြင်ပါ။ ထပ်ထုတ်ယူပါ။
 
+journal.window.import.guide.apple.journal.line1 = { $slot1 } ထုတ်ယူဖိုင် ရယူပါ
+
+journal.window.import.guide.apple.journal.line11 = တူညီသည့် ထုတ်ယူဖိုင်ကို ထပ်မံ ထည့်သွင်းပါက ဤနေရာတွင် ရှိပြီးသား မှတ်တမ်းများ၊ ဓာတ်ပုံများနှင့် အသံဖမ်းချက်များကို ကျော်သွားပြီး ပိုသစ်သည့် ထုတ်ယူဖိုင်က ပြောင်းလဲသည် သို့မဟုတ် အသစ်များကို ထည့်ပေးသည်။ ထည့်သွင်းပြီးနောက် ထုတ်ယူဖိုင် ကိုယ်တိုင်ကို မသိမ်းထားပါ။
+
+journal.window.import.guide.apple.journal.line3 = iphone သို့မဟုတ် ipad တွင် { $slot1 } ဖွင့်ပါ၊ { $slot2 }၊ { $slot3 }၊ ထို့နောက် { $slot4 } ကို နှိပ်ပြီး { $slot5 } ဖိုင်တွဲကို { $slot6 } တွင် သိမ်းပါ။
+
+journal.window.import.guide.apple.journal.line4 = mac တွင် { $slot1 } ကို ဖွင့်ပါ၊ { $slot2 } ကို ရွေးပြီး { $slot3 } ဖိုင်တွဲကို သိမ်းပါ။
+
+journal.window.import.guide.apple.journal.line5 = ဤနေရာတွင် တင်ရန် { $slot1 } ဖိုင်တွဲကို .zip ချုံ့ပါ၊ သို့မဟုတ် mac ရှိ solstone အက်ပ်တွင် ဖိုင်တွဲ ရွေးပါ သို့မဟုတ် ဆွဲချပါ။
+
+journal.window.import.guide.apple.journal.line7 = မထည့်သွင်းမီ
+
+journal.window.import.guide.apple.journal.line9 = ဤထည့်သွင်းမှုသည် မှတ်တမ်းများ၊ မေးခွန်းများ၊ စိတ်ခံစားချက်များ၊ နေရာများ၊ ကိုယ်လက်လေ့ကျင့်ခန်း ကတ်များ၊ ဓာတ်ပုံများနှင့် အသံဖမ်းချက်များကို ဖတ်သည်။ အသံဖမ်းချက်များကို နောက်ကွယ်တွင် စာသားပြောင်းသည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ထည့်သွင်းပါ — ၎င်းက ဂျာနယ်ထဲ မထည့်မီ JPEG သို့ ပြောင်းပေးသည်။ တိုက်ရိုက်တင်ပါက HEIC ဓာတ်ပုံများကို ကျော်သွားပြီး မည်မျှ ချန်ထားခဲ့ကြောင်း ပြောပြမည်။
+
 journal.window.import.guide.chatgpt.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
 journal.window.import.guide.chatgpt.line10 = { $slot1 } ဖိုင်ကို ဤနေရာတွင် အပ်လုဒ်တင်ပါ
@@ -2080,6 +2289,20 @@ journal.window.import.guide.claude.line7 = { $slot1 } ကို နှိပ်�
 journal.window.import.guide.claude.line8 = ဒေါင်းလုဒ်လင့်ခ်ပါသည့် အီးမေးလ် ရောက်လာမည်
 
 journal.window.import.guide.claude.line9 = အီးမေးလ်ထဲမှ { $slot1 } ဖိုင်ကို ဒေါင်းလုဒ်လုပ်ပါ
+
+journal.window.import.guide.day.one.copy = မူရင်းကို ဆက်သိမ်းထားပါက ရွေးထားသည့် ရက်စွဲများ ပြင်ပရှိ မှတ်တမ်းများအပါအဝင် { $slot1 } တစ်ခုလုံးကို သိမ်းပေးမည်။
+
+journal.window.import.guide.day.one.export = { $slot1 } တွင် ဂျာနယ်ကို { $slot2 } အဖြစ် ထုတ်ယူပြီး ထည့်သွင်းလိုသည့် မီဒီယာများ ထည့်ပါ။ ထုတ်ယူဖိုင်ကို zip ချုံ့ထားမြဲ ထားပါ။
+
+journal.window.import.guide.day.one.review = { $slot1 } ကို solstone အက်ပ်တွင် ဖွင့်ပါ။ ဂျာနယ်က စစ်ဆေးပြီးသည်နှင့် ထည့်သွင်းမှုကြောင့် ပြောင်းလဲမည့် ရက်အရေအတွက်နှင့် လိုအပ်မည့် အတွေးအရေအတွက် ခန့်မှန်းချက်ကို ကြည့်ရန် ရက်စွဲအပိုင်းအခြား ရွေးပါ။
+
+journal.window.import.guide.daylio.export = { $slot1 } တွင် { $slot2 } ကို ဖွင့်ပြီး { $slot3 }၊ ထို့နောက် { $slot4 } ကို ရွေးပါ။
+
+journal.window.import.guide.daylio.media = ဓာတ်ပုံများနှင့် အသံမှတ်စုများသည် { $slot1 } တွင် ကျန်ရှိမည်။ { $slot2 } တွင် မှတ်တမ်းများကို စာသားအဖြစ် ပါဝင်သည်။
+
+journal.window.import.guide.daylio.share = ဖိုင်ကို solstone အက်ပ်သို့ မျှဝေပါ သို့မဟုတ် ဤနေရာတွင် ရွေးပါ။
+
+journal.window.import.guide.daylio.title = { $slot1 } ထုတ်ယူဖိုင် ရယူပါ
 
 journal.window.import.guide.gemini.line1 = { $slot1 } မှ မှတ်တမ်းကို ထုတ်ယူပါ
 
@@ -2399,6 +2622,14 @@ journal.window.import.journal.archive.confirm.title = ထုတ်ယူထာ�
 
 journal.window.import.journal.archive.start.merge = ပေါင်းစည်းမှု စတင်
 
+journal.window.import.keep.description = Google Keep မှတ်စုများ၊ စစ်ဆေးရန်စာရင်းများနှင့် ပူးတွဲဖိုင်များကို ထည့်သွင်းပါ
+
+journal.window.import.keep.guide = Google Takeout တွင် Keep ကို ရွေးပြီး ZIP အဖြစ် ထုတ်ယူပါ။ ထို ZIP ကို ဤနေရာတွင် ရွေးပါ။ မည်သည့်မှတ်စုများ ထည့်ဝင်မည်ကို ပြန်စစ်နိုင်ပြီး ၎င်းတို့၏ ပူးတွဲဖိုင် မိတ္တူများကို သိမ်းထားမည်လား ရွေးနိုင်သည်။
+
+journal.window.import.keep.name = Google Takeout
+
+journal.window.import.keep.pick = Google Takeout ZIP ကို ရွေးပါ
+
 journal.window.import.label.source.obsidian = { $slot1 }
 
 journal.window.import.label.source.oura = { $slot1 }
@@ -2408,6 +2639,8 @@ journal.window.import.label.source.plaud = { $slot1 }
 journal.window.import.link.label.back.to.imports = ← ထည့်သွင်းမှုများသို့
 
 journal.window.import.link.label.back.to.sources = ← ရင်းမြစ်များသို့
+
+journal.window.import.link.label.browse.by.kind = အမျိုးအစားအလိုက် ကြည့်
 
 journal.window.import.link.label.browse.what.was.imported = ထည့်သွင်းထားသည်များ လှန်ကြည့် →
 
@@ -2825,6 +3058,11 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = စနစ်အရ ဤထည့်သွင်းမှုအတွက်{ $slot1 }{ $need }{ $slot2 }ခန့် လွတ်ရန်လိုပြီး ဒစ်တွင်{ $slot3 }{ $free }{ $slot4 }လွတ်နေသည်။{ $slot5 }{ $difference } ခန့် လွတ်အောင်လုပ်ပြီးမှ စတင်ပါ။
 
+journal.window.import.response.apple.journal.heic.skipped = {
+    $quantity ->
+    *[other] HEIC ဓာတ်ပုံ { $count } ပုံကို ချန်ထားခဲ့သည်။ HEIC ဓာတ်ပုံများ ပါဝင်စေရန် mac ပေါ်ရှိ solstone အက်ပ်မှတစ်ဆင့် ထည့်သွင်းပါ။
+    }
+
 journal.window.import.response.error.a.required.field.is.missing = လိုအပ်သည့် အကွက်တစ်ခု မပါပါ။
 
 journal.window.import.response.error.could.not.read.progress = ထည့်သွင်းမှု ပြီးစီးမှုအခြေအနေကို ဖတ်မရပါ
@@ -2965,6 +3203,32 @@ journal.window.import.response.removal.set.not.allowed = ဤထည့်သွ�
 
 journal.window.import.response.removal.set.unreadable = ဤထည့်သွင်းမှု၏ အစိတ်အပိုင်းတစ်ခုကို ဖတ်မရ၍ ဘာမှ မဖျက်ခဲ့ပါ
 
+journal.window.import.scope.audio.video = အသံ သို့မဟုတ် ဗီဒီယို
+
+journal.window.import.scope.blog.export = ဘလော့ဂ် ထုတ်ယူဖိုင်
+
+journal.window.import.scope.calendar.file = ပြက္ခဒိန် ဖိုင်
+
+journal.window.import.scope.desktop.export.zip = ထုတ်ယူ ZIP · ကွန်ပျူတာသာ
+
+journal.window.import.scope.document.file = စာရွက်စာတမ်း
+
+journal.window.import.scope.export.csv = CSV ထုတ်ယူဖိုင်
+
+journal.window.import.scope.export.zip = ZIP ထုတ်ယူဖိုင်
+
+journal.window.import.scope.export.zip.csv = ZIP သို့မဟုတ် CSV ဖိုင်
+
+journal.window.import.scope.export.zip.json = ZIP သို့မဟုတ် JSON ဖိုင်
+
+journal.window.import.scope.image.file = ပုံ
+
+journal.window.import.scope.local.folder = စက်တွင်း ဖိုင်တွဲ
+
+journal.window.import.scope.notebook.file = မှတ်စုစာအုပ် ဖိုင်
+
+journal.window.import.scope.paste.text = ကူးထည့်ထားသည့် စာသား
+
 journal.window.import.section.heading.confirm.import.details = ထည့်သွင်းမှု အသေးစိတ် အတည်ပြု
 
 journal.window.import.section.heading.import.history = ထည့်သွင်းမှုမှတ်တမ်း
@@ -2989,11 +3253,25 @@ journal.window.import.source.apple.health.name = { $slot1 }
 
 journal.window.import.source.apple.health.upload.prompt = iphone ရှိ Health အက်ပ်မှ export.zip ကို အပ်လုဒ်တင်ပါ
 
+journal.window.import.source.apple.journal.description = { $slot1 } ထုတ်ယူဖိုင်မှ မှတ်တမ်းများ၊ ဓာတ်ပုံများနှင့် အသံဖမ်းချက်များ ထည့်သွင်းပါ
+
+journal.window.import.source.apple.journal.name = { $slot1 }
+
+journal.window.import.source.apple.journal.upload.prompt = iphone၊ ipad သို့မဟုတ် mac မှ { $slot1 } ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.apple.notes.name = { $slot1 }
+
 journal.window.import.source.audio.archive.description = { $slot1 } အသံဖိုင်များကို မူရင်းအသံသွင်းချိန်နှင့်အတူ ထည့်သွင်းပါ
 
 journal.window.import.source.audio.archive.name = အသံမှတ်တမ်းစု
 
 journal.window.import.source.audio.archive.upload.prompt = အသံဖိုင်တွဲ၏ လမ်းကြောင်းအပြည့်အစုံကို ကူးထည့်ပါ
+
+journal.window.import.source.blog.description = ဘလော့ဂ်ဟောင်းမှ ပို့စ်များနှင့် မှတ်ချက်များကို ဂျာနယ်ထဲ ထည့်
+
+journal.window.import.source.blog.name = ဘလော့ဂ်ဟောင်းများ
+
+journal.window.import.source.blog.upload.prompt = ဘလော့ဂ် ထုတ်ယူဖိုင်ကို ရွေးပါ
 
 journal.window.import.source.chatgpt.description = { $slot1 } မှ စကားပြောဆိုမှု မှတ်တမ်းကို ထည့်သွင်းပါ
 
@@ -3006,6 +3284,18 @@ journal.window.import.source.claude.description = { $slot1 } မှ စကား
 journal.window.import.source.claude.name = { $slot1 }
 
 journal.window.import.source.claude.upload.prompt = { $slot1 } မှ ထုတ်ယူထားသည့် { $slot2 } ဖိုင်ကို အပ်လုဒ်တင်ပါ
+
+journal.window.import.source.day.one.description = { $slot1 } ဂျာနယ်မှ မှတ်တမ်းများနှင့် ပူးတွဲဖိုင်များ
+
+journal.window.import.source.day.one.name = { $slot1 }
+
+journal.window.import.source.day.one.upload.prompt = { $slot1 } { $slot2 } ထုတ်ယူဖိုင်မှ { $slot3 } ကို ရွေးပါ
+
+journal.window.import.source.daylio.choose = { $slot1 } { $slot2 } ဖိုင်ကို ရွေးပါ
+
+journal.window.import.source.daylio.description = { $slot1 } တွင် သိမ်းထားသည့် စိတ်ခံစားချက်များ၊ လုပ်ဆောင်ချက်များနှင့် မှတ်စုများ ထည့်သွင်းပါ
+
+journal.window.import.source.daylio.name = { $slot1 }
 
 journal.window.import.source.document.description = { $slot1 } စာရွက်စာတမ်း ထည့်သွင်းပါ
 
@@ -3509,6 +3799,10 @@ journal.window.import.visible.text.validate = မှန်ကန်မှု စ
 
 journal.window.import.visible.text.validating = မှန်ကန်မှု စစ်နေသည်
 
+journal.window.import.waiting.heading = ပြန်စစ်ရန် စောင့်နေသည်
+
+journal.window.import.waiting.review = ပြန်စစ်
+
 journal.window.import.window.explanation.could.not.preview.this.import = ဤထည့်သွင်းမှုကို အစမ်းကြည့်မရပါ
 
 journal.window.import.window.explanation.failed.to.save.import = ထည့်သွင်းမှုကို မသိမ်းနိုင်ခဲ့ပါ
@@ -3558,6 +3852,12 @@ journal.window.link.unsupported = ဤရင်းမြစ် အမျိုး
 journal.window.link.wrong.journal.detail = အခြားဂျာနယ်အတွက် ဖြစ်နိုင်သည်၊ သို့မဟုတ် လင့်ခ် ပြောင်းသွားနိုင်သည်။
 
 journal.window.link.wrong.journal.heading = ဤလင့်ခ်ကို ဤနေရာတွင် ဖွင့်မရပါ။
+
+journal.window.stored.attachment.entry.numbered.audio = { $title } (အသံဖမ်းချက် { $index })
+
+journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index })
+
+journal.window.stored.attachment.entry.numbered.video = { $title } (ဗီဒီယို { $index })
 
 journal.window.stored.body.summary.activities.no.facet = { $quantity ->
     *[other] ကိုယ်လက်လေ့ကျင့်ခန်း၊ အိပ်စက်ခဲ့သည့်ညနှင့် သတိကပ် လေ့ကျင့်မှုတို့ထဲမှ { $count } ခုကို လုပ်ဆောင်ချက်များ စာမျက်နှာတွင် မပြပါ။ သက်ဆိုင်ရာ ဂျာနယ် အပိုင်းများတွင် ကဏ္ဍမရှိပါ။
@@ -3919,6 +4219,12 @@ journal.window.stored.body.summary.windows.count = { $quantity ->
     *[other] ဂျာနယ်၏ အပိုင်း { $count } ခု
 }
 
+journal.window.stored.daylio.activities.line = { $daylio } ထဲရှိ လုပ်ဆောင်ချက်များ · { $activities }
+
+journal.window.stored.daylio.field = { $name }: { $value }
+
+journal.window.stored.daylio.mood.line = { $daylio } ထဲရှိ စိတ်ခံစားချက် · { $mood }
+
 journal.window.stored.document.calls.count = { $quantity ->
     *[other] မော်ဒယ် ခေါ်သုံးမှု { $count } ကြိမ်
 }
@@ -4074,6 +4380,10 @@ journal.window.stored.image.description.header = > [ပုံဖော်ပြ�
 journal.window.stored.image.description.unavailable = > မရနိုင်ပါ — { $reason }
 
 journal.window.stored.image.dimensions = **အတိုင်းအတာ:** { $width }×{ $height }
+
+journal.window.stored.image.entry.numbered = { $title } (ဓာတ်ပုံ { $index })
+
+journal.window.stored.image.entry.untitled = { $source } · { $date }
 
 journal.window.stored.image.format = **ဖိုင်ပုံစံ:** { $format }
 
