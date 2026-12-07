@@ -1507,7 +1507,7 @@ journal.window.dashboard.lock.heading = आपका जर्नल डैश�
 
 journal.window.dashboard.lock.import.hint = अनलॉक करने के बाद आपका इंपोर्ट पेज खुलेगा।
 
-journal.window.dashboard.lock.memories = आपकी यादें आपके जर्नल में सुरक्षित रहती हैं।
+journal.window.dashboard.lock.memories = आपकी यादें आपके जर्नल में रहती हैं।
 
 journal.window.dashboard.lock.now = लॉक करें
 
@@ -1521,7 +1521,7 @@ journal.window.dashboard.lock.retry = फिर कोशिश करें
 
 journal.window.dashboard.lock.retry.detail = अपने जर्नल से कनेक्शन जाँचें और फिर कोशिश करें।
 
-journal.window.dashboard.lock.unavailable = आपके जर्नल तक नहीं पहुँचा जा सका
+journal.window.dashboard.lock.unavailable = आपके जर्नल से कनेक्शन नहीं बन सका
 
 journal.window.dashboard.lock.wait = बहुत ज़्यादा गलत प्रयास। फिर कोशिश करने से पहले थोड़ा रुकें।
 
@@ -2954,7 +2954,7 @@ journal.window.items.sub.pdf = PDF
 
 journal.window.items.sub.text = टेक्स्ट
 
-journal.window.items.sub.text.transcripts = लिखे हुए टेक्स्ट
+journal.window.items.sub.text.transcripts = बातचीत का टेक्स्ट
 
 journal.window.items.sub.word.other = Word और अन्य
 
@@ -3118,7 +3118,7 @@ journal.window.more.pin.status.action.pin =
         [stats] "आँकड़े" को साइडबार में पिन करें
         [support] सहायता को साइडबार में पिन करें
         [thinking] विश्लेषण को साइडबार में पिन करें
-        [transcripts] बातचीत का टेक्स्ट को साइडबार में पिन करें
+        [transcripts] बातचीत के टेक्स्ट को साइडबार में पिन करें
         [year] साल को साइडबार में पिन करें
        *[other] { $view_name } को साइडबार में पिन करें
     }
@@ -3144,7 +3144,7 @@ journal.window.more.pin.status.action.unpin =
         [stats] "आँकड़े" को साइडबार से अनपिन करें
         [support] सहायता को साइडबार से अनपिन करें
         [thinking] विश्लेषण को साइडबार से अनपिन करें
-        [transcripts] बातचीत का टेक्स्ट को साइडबार से अनपिन करें
+        [transcripts] बातचीत के टेक्स्ट को साइडबार से अनपिन करें
         [year] साल को साइडबार से अनपिन करें
        *[other] { $view_name } को साइडबार से अनपिन करें
     }

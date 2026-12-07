@@ -1624,7 +1624,7 @@ journal.window.health.work.backfill.wait.daily = कुछ आइटम अप�
 
 journal.window.health.work.backfill.wait.email = ईमेल सिंक होने पर आपका जर्नल पुराने ईमेल संवादों की फ़ाइलें जाँचता है।
 
-journal.window.health.work.backfill.wait.emailaction = ईमेल स्रोत खोलें और देखें कि कहाँ आपके ध्यान की ज़रूरत है।
+journal.window.health.work.backfill.wait.emailaction = ईमेल स्रोत खोलें और देखें कि किस पर आपके ध्यान की ज़रूरत है।
 
 journal.window.health.work.backfill.wait.model = प्रोसेसिंग जारी रखने के लिए "विश्लेषण" में मॉडल चुनें।
 
@@ -1632,11 +1632,11 @@ journal.window.health.work.backfill.wait.offhours = पुराने आइट
 
 journal.window.health.work.backfill.wait.restore = प्रोसेसिंग आपके जर्नल के रीस्टोर पूरा होने का इंतज़ार कर रही है।
 
-journal.window.health.work.backfill.wait.retry = थोड़ी देर इंतज़ार के बाद आपका जर्नल कुछ आइटम के लिए फिर कोशिश करेगा।
+journal.window.health.work.backfill.wait.retry = थोड़ी देर इंतज़ार के बाद आपका जर्नल कुछ आइटम पर फिर कोशिश करेगा।
 
 journal.window.health.work.backfill.wait.schedule = चुनें कि आपका जर्नल पुराने आइटम कब प्रोसेस कर सकता है।
 
-journal.window.health.work.backfill.wait.sleep = जिस कंप्यूटर पर आपका जर्नल चल रहा है, उसके जागने तक प्रोसेसिंग रुकी है।
+journal.window.health.work.backfill.wait.sleep = प्रोसेसिंग उस कंप्यूटर के जागने का इंतज़ार कर रही है जिस पर आपका जर्नल चल रहा है।
 
 journal.window.health.work.backfill.wait.unreadable = आपका जर्नल अपनी प्रोसेसिंग सेटिंग्स नहीं पढ़ सका।
 
@@ -1736,7 +1736,7 @@ journal.window.health.work.hold.reason.count =
 
 journal.window.health.work.hold.retry.all.body =
     { $quantity ->
-        [one] अलग रखे गए { $count } आइटम को फिर से चलाने की कोशिश होगी। अगर वह अब भी नहीं चल सका, तो अलग ही रखा रहेगा।
+        [one] अलग रखे गए { $count } आइटम को फिर से चलाने की कोशिश होगी। जो अब भी नहीं चल सकेंगे, वे अलग ही रखे रहेंगे।
        *[other] अलग रखे गए { $count } आइटम को फिर से चलाने की कोशिश होगी। जो अब भी नहीं चल सकेंगे, वे अलग ही रखे रहेंगे।
     }
 

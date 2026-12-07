@@ -1810,7 +1810,7 @@ journal.window.network.local.network.other.devices.note = निजी नेट
 
 journal.window.network.local.network.paired.change.note = जिस कंप्यूटर पर आपका जर्नल चल रहा है, वहाँ आप स्थानीय नेटवर्क की पहुँच बदल सकते हैं।
 
-journal.window.network.local.network.paired.closed.note = निजी नेटवर्क चालू होने पर डिवाइस उसके ज़रिए जोड़ी बना सकते हैं। सीधे जोड़ी बनाने के लिए जिस कंप्यूटर पर आपका जर्नल चल रहा है, वहाँ स्थानीय नेटवर्क की पहुँच खोलें।
+journal.window.network.local.network.paired.closed.note = आपका निजी नेटवर्क चालू होने पर डिवाइस उसके ज़रिए जोड़ी बना सकते हैं। सीधे जोड़ी बनाने के लिए जिस कंप्यूटर पर आपका जर्नल चल रहा है, वहाँ स्थानीय नेटवर्क की पहुँच खोलें।
 
 journal.window.network.local.network.this.pc = आपके नेटवर्क के डिवाइसों के लिए बंद
 

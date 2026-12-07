@@ -3252,7 +3252,7 @@ journal.window.facets.experiences.error.finish.signing.out = आपका जर
 
 journal.window.facets.experiences.error.forget.sign = आपका जर्नल आपकी सहेजी हुई साइन-इन जानकारी नहीं हटा सका।
 
-journal.window.facets.experiences.error.group.choose.space = इस समूह में साझा यादों के एक से ज़्यादा स्पेस सूचीबद्ध हैं। जिस स्पेस को आप चाहते हैं, उसका लिंक इस्तेमाल करें।
+journal.window.facets.experiences.error.group.choose.space = इस समूह में साझा यादों के एक से ज़्यादा स्पेस सूचीबद्ध हैं। जो स्पेस आपको चाहिए, उसका लिंक इस्तेमाल करें।
 
 journal.window.facets.experiences.error.group.no.listing = इस समूह ने अभी साझा यादों का कोई स्पेस सूचीबद्ध नहीं किया है।
 

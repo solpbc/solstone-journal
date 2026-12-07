@@ -1947,7 +1947,7 @@ journal.window.import.content.type.note = नोट
 
 journal.window.import.content.type.pdf = PDF
 
-journal.window.import.day.one.conflicts = अलग-अलग वर्शन वाली प्रविष्टियाँ
+journal.window.import.day.one.conflicts = परस्पर विरोधी वर्शन वाली प्रविष्टियाँ
 
 journal.window.import.day.one.damaged = वे अटैचमेंट जिन्हें पढ़ा नहीं जा सका
 
@@ -2061,7 +2061,7 @@ journal.window.import.daylio.row.date = प्रविष्टि { $record } 
 
 journal.window.import.daylio.row.fields = प्रविष्टि { $record } में कॉलम की संख्या CSV हेडर से अलग है।
 
-journal.window.import.daylio.row.gap = चुने गए टाइम ज़ोन में घड़ियों ने प्रविष्टि { $record } का समय आगे बढ़ा दिया था।
+journal.window.import.daylio.row.gap = चुने गए टाइम ज़ोन में घड़ियाँ प्रविष्टि { $record } का समय छोड़कर आगे बढ़ गई थीं।
 
 journal.window.import.daylio.row.time = प्रविष्टि { $record } का समय पढ़ा नहीं जा सका।
 
@@ -2241,7 +2241,7 @@ journal.window.import.drop.aria = इंपोर्ट करने के ल�
 
 journal.window.import.drop.choose = फ़ाइलें चुनें…
 
-journal.window.import.drop.clear = हटाएँ
+journal.window.import.drop.clear = बंद करें
 
 journal.window.import.drop.confirm.cta = विवरण की पुष्टि करें
 
