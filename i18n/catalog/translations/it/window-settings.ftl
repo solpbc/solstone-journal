@@ -1138,7 +1138,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = i suoi contenuti originali nel cestino vengono cancellati con questo.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = il ripristino lo rimette nel suo segmento. se le impostazioni di conservazione lo contrassegnano ancora, riappare nell'elenco di inizio al prossimo aggiornamento.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = il ripristino lo rimette nel suo segmento. se le impostazioni di conservazione lo contrassegnano ancora, torna nella pagina degli originali al prossimo aggiornamento.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = il suo segmento non è più nel tuo diario, quindi questo non si può recuperare.
 
@@ -1891,10 +1891,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella schermata "inizio" dai tuoi backup
-     [home-erasing] rimosso nella schermata "inizio" dai tuoi backup, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella schermata "inizio" dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella schermata "inizio" dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella pagina "oggi" dai tuoi backup
+     [home-erasing] rimosso nella pagina "oggi" dai tuoi backup, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella pagina "oggi" dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella pagina "oggi" dai tuoi backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso dai tuoi backup
      [backup-erasing] rimosso dai tuoi backup, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, tranne le note in faccette che non sono più nel tuo diario
@@ -1942,10 +1942,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella schermata "inizio" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
-     [home-erasing] rimosso nella schermata "inizio" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella schermata "inizio" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella schermata "inizio" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella pagina "oggi" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
+     [home-erasing] rimosso nella pagina "oggi" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella pagina "oggi" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella pagina "oggi" dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora
      [backup-erasing] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, tranne alcuni più vecchi che lo contengono ancora, tranne le note in faccette che non sono più nel tuo diario
@@ -1993,10 +1993,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
      [settings-except] rimosso nelle impostazioni dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
      [settings-both] rimosso nelle impostazioni dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
-     [home-plain] rimosso nella schermata "inizio" dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
-     [home-erasing] rimosso nella schermata "inizio" dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
-     [home-except] rimosso nella schermata "inizio" dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
-     [home-both] rimosso nella schermata "inizio" dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [home-plain] rimosso nella pagina "oggi" dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [home-erasing] rimosso nella pagina "oggi" dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [home-except] rimosso nella pagina "oggi" dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
+     [home-both] rimosso nella pagina "oggi" dai tuoi backup. è stato cancellato ciò che era d'intralcio. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
      [backup-plain] rimosso dai tuoi backup · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
      [backup-erasing] rimosso dai tuoi backup. è stato cancellato ciò che era d'intralcio · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
      [backup-except] rimosso dai tuoi backup. restano escluse le note nelle faccette che non sono più nel tuo diario · una parte identica a qualcosa che hai conservato resta, come parte di ciò che hai conservato.
@@ -2044,10 +2044,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [settings-erasing] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella schermata "inizio" dai tuoi backup, ma delle copie possono restare in archiviazione
-     [home-erasing] rimosso nella schermata "inizio" dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella schermata "inizio" dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella schermata "inizio" dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella pagina "oggi" dai tuoi backup, ma delle copie possono restare in archiviazione
+     [home-erasing] rimosso nella pagina "oggi" dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella pagina "oggi" dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella pagina "oggi" dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione
      [backup-erasing] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, cancellando ciò che era d'intralcio
      [backup-except] rimosso dai tuoi backup, ma delle copie possono restare in archiviazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2095,10 +2095,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [settings-erasing] eliminato nelle impostazioni quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [settings-except] eliminato nelle impostazioni quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] eliminato nelle impostazioni quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] eliminato nella schermata "inizio" quando hai disattivato il backup
-     [home-erasing] eliminato nella schermata "inizio" quando hai disattivato il backup, cancellando ciò che era d'intralcio
-     [home-except] eliminato nella schermata "inizio" quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] eliminato nella schermata "inizio" quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] eliminato nella pagina "oggi" quando hai disattivato il backup
+     [home-erasing] eliminato nella pagina "oggi" quando hai disattivato il backup, cancellando ciò che era d'intralcio
+     [home-except] eliminato nella pagina "oggi" quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] eliminato nella pagina "oggi" quando hai disattivato il backup, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] eliminato quando hai disattivato il backup
      [backup-erasing] eliminato quando hai disattivato il backup, cancellando ciò che era d'intralcio
      [backup-except] eliminato quando hai disattivato il backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2146,10 +2146,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [settings-erasing] unita nelle impostazioni a un'altra faccetta, cancellando ciò che era d'intralcio
      [settings-except] unita nelle impostazioni a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] unita nelle impostazioni a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] unita nella schermata "inizio" a un'altra faccetta
-     [home-erasing] unita nella schermata "inizio" a un'altra faccetta, cancellando ciò che era d'intralcio
-     [home-except] unita nella schermata "inizio" a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] unita nella schermata "inizio" a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] unita nella pagina "oggi" a un'altra faccetta
+     [home-erasing] unita nella pagina "oggi" a un'altra faccetta, cancellando ciò che era d'intralcio
+     [home-except] unita nella pagina "oggi" a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] unita nella pagina "oggi" a un'altra faccetta, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] unita nel backup a un'altra faccetta
      [backup-erasing] unita nel backup a un'altra faccetta, cancellando ciò che era d'intralcio
      [backup-except] unita nel backup a un'altra faccetta, tranne le note in faccette che non sono più nel tuo diario
@@ -2197,10 +2197,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [settings-erasing] eliminazione terminata nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] eliminazione terminata nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] eliminazione terminata nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] eliminazione terminata nella schermata "inizio"
-     [home-erasing] eliminazione terminata nella schermata "inizio", cancellando ciò che era d'intralcio
-     [home-except] eliminazione terminata nella schermata "inizio", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] eliminazione terminata nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] eliminazione terminata nella pagina degli originali
+     [home-erasing] eliminazione terminata nella pagina degli originali, cancellando ciò che era d'intralcio
+     [home-except] eliminazione terminata nella pagina degli originali, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] eliminazione terminata nella pagina degli originali, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] eliminazione terminata nel backup
      [backup-erasing] eliminazione terminata nel backup, cancellando ciò che era d'intralcio
      [backup-except] eliminazione terminata nel backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2248,10 +2248,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [settings-erasing] rimosso nelle impostazioni dopo la tua approvazione, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella schermata "inizio" dopo la tua approvazione
-     [home-erasing] rimosso nella schermata "inizio" dopo la tua approvazione, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella schermata "inizio" dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella schermata "inizio" dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella pagina degli originali dopo la tua approvazione
+     [home-erasing] rimosso nella pagina degli originali dopo la tua approvazione, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella pagina degli originali dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella pagina degli originali dopo la tua approvazione, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso nel backup dopo la tua approvazione
      [backup-erasing] rimosso nel backup dopo la tua approvazione, cancellando ciò che era d'intralcio
      [backup-except] rimosso nel backup dopo la tua approvazione, tranne le note in faccette che non sono più nel tuo diario
@@ -2299,10 +2299,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [settings-erasing] rimosso nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella schermata "inizio"
-     [home-erasing] rimosso nella schermata "inizio", cancellando ciò che era d'intralcio
-     [home-except] rimosso nella schermata "inizio", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella pagina "oggi"
+     [home-erasing] rimosso nella pagina "oggi", cancellando ciò che era d'intralcio
+     [home-except] rimosso nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso nel backup
      [backup-erasing] rimosso nel backup, cancellando ciò che era d'intralcio
      [backup-except] rimosso nel backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2350,10 +2350,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [settings-erasing] eliminato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] eliminato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] eliminato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] eliminato nella schermata "inizio"
-     [home-erasing] eliminato nella schermata "inizio", cancellando ciò che era d'intralcio
-     [home-except] eliminato nella schermata "inizio", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] eliminato nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] eliminato nella pagina "oggi"
+     [home-erasing] eliminato nella pagina "oggi", cancellando ciò che era d'intralcio
+     [home-except] eliminato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
+     [home-both] eliminato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] eliminato nel backup
      [backup-erasing] eliminato nel backup, cancellando ciò che era d'intralcio
      [backup-except] eliminato nel backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2401,10 +2401,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [settings-erasing] svuotato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] svuotato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] svuotato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] svuotato nella schermata "inizio"
-     [home-erasing] svuotato nella schermata "inizio", cancellando ciò che era d'intralcio
-     [home-except] svuotato nella schermata "inizio", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] svuotato nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] svuotato nella pagina "oggi"
+     [home-erasing] svuotato nella pagina "oggi", cancellando ciò che era d'intralcio
+     [home-except] svuotato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
+     [home-both] svuotato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] svuotato nel backup
      [backup-erasing] svuotato nel backup, cancellando ciò che era d'intralcio
      [backup-except] svuotato nel backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2452,10 +2452,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [settings-erasing] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [settings-except] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] rimosso nelle impostazioni perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] rimosso nella schermata "inizio" perché "lascia fuori le altre voci" era attivo
-     [home-erasing] rimosso nella schermata "inizio" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
-     [home-except] rimosso nella schermata "inizio" perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] rimosso nella schermata "inizio" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo
+     [home-erasing] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
+     [home-except] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] rimosso nella pagina "oggi" perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] rimosso nel backup perché "lascia fuori le altre voci" era attivo
      [backup-erasing] rimosso nel backup perché "lascia fuori le altre voci" era attivo, cancellando ciò che era d'intralcio
      [backup-except] rimosso nel backup perché "lascia fuori le altre voci" era attivo, tranne le note in faccette che non sono più nel tuo diario
@@ -2503,10 +2503,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [settings-erasing] cancellato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] cancellato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] cancellato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] cancellato nella schermata "inizio"
-     [home-erasing] cancellato nella schermata "inizio", cancellando ciò che era d'intralcio
-     [home-except] cancellato nella schermata "inizio", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] cancellato nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] cancellato nella pagina "oggi"
+     [home-erasing] cancellato nella pagina "oggi", cancellando ciò che era d'intralcio
+     [home-except] cancellato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
+     [home-both] cancellato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] cancellato nel backup
      [backup-erasing] cancellato nel backup, cancellando ciò che era d'intralcio
      [backup-except] cancellato nel backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2554,10 +2554,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [settings-erasing] cancellato nelle impostazioni alla data prevista, cancellando ciò che era d'intralcio
      [settings-except] cancellato nelle impostazioni alla data prevista, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] cancellato nelle impostazioni alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] cancellato nella schermata "inizio" alla data prevista
-     [home-erasing] cancellato nella schermata "inizio" alla data prevista, cancellando ciò che era d'intralcio
-     [home-except] cancellato nella schermata "inizio" alla data prevista, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] cancellato nella schermata "inizio" alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] cancellato nella pagina "oggi" alla data prevista
+     [home-erasing] cancellato nella pagina "oggi" alla data prevista, cancellando ciò che era d'intralcio
+     [home-except] cancellato nella pagina "oggi" alla data prevista, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] cancellato nella pagina "oggi" alla data prevista, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] cancellato nel backup alla data prevista
      [backup-erasing] cancellato nel backup alla data prevista, cancellando ciò che era d'intralcio
      [backup-except] cancellato nel backup alla data prevista, tranne le note in faccette che non sono più nel tuo diario
@@ -2605,10 +2605,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [settings-erasing] recuperato nelle impostazioni, cancellando ciò che era d'intralcio
      [settings-except] recuperato nelle impostazioni, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] recuperato nelle impostazioni, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] recuperato nella schermata "inizio"
-     [home-erasing] recuperato nella schermata "inizio", cancellando ciò che era d'intralcio
-     [home-except] recuperato nella schermata "inizio", tranne le note in faccette che non sono più nel tuo diario
-     [home-both] recuperato nella schermata "inizio", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] recuperato nella pagina "oggi"
+     [home-erasing] recuperato nella pagina "oggi", cancellando ciò che era d'intralcio
+     [home-except] recuperato nella pagina "oggi", tranne le note in faccette che non sono più nel tuo diario
+     [home-both] recuperato nella pagina "oggi", cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] recuperato nel backup
      [backup-erasing] recuperato nel backup, cancellando ciò che era d'intralcio
      [backup-except] recuperato nel backup, tranne le note in faccette che non sono più nel tuo diario
@@ -2656,10 +2656,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [settings-erasing] spostato nelle impostazioni nel cestino, cancellando ciò che era d'intralcio
      [settings-except] spostato nelle impostazioni nel cestino, tranne le note in faccette che non sono più nel tuo diario
      [settings-both] spostato nelle impostazioni nel cestino, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
-     [home-plain] spostato nella schermata "inizio" nel cestino
-     [home-erasing] spostato nella schermata "inizio" nel cestino, cancellando ciò che era d'intralcio
-     [home-except] spostato nella schermata "inizio" nel cestino, tranne le note in faccette che non sono più nel tuo diario
-     [home-both] spostato nella schermata "inizio" nel cestino, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
+     [home-plain] spostato nella pagina degli originali nel cestino
+     [home-erasing] spostato nella pagina degli originali nel cestino, cancellando ciò che era d'intralcio
+     [home-except] spostato nella pagina degli originali nel cestino, tranne le note in faccette che non sono più nel tuo diario
+     [home-both] spostato nella pagina degli originali nel cestino, cancellando ciò che era d'intralcio, tranne le note in faccette che non sono più nel tuo diario
      [backup-plain] spostato nel backup nel cestino
      [backup-erasing] spostato nel backup nel cestino, cancellando ciò che era d'intralcio
      [backup-except] spostato nel backup nel cestino, tranne le note in faccette che non sono più nel tuo diario
@@ -3184,9 +3184,9 @@ journal.window.settings.tooltip.remove = rimuovi
 
 journal.window.settings.tooltip.show.token = mostra il token
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = Riconoscimento vocale sul dispositivo tramite { $slot1 }: un programma di supporto { $slot2 } su mac e il server { $slot3 } su linux e windows.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = riconoscimento vocale sul dispositivo tramite { $slot1 }: un ausiliario { $slot2 } su mac e l'ausiliario { $slot3 } incluso su linux e windows.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = Riconoscimento vocale sul dispositivo tramite il server { $slot1 } (mudler/{ $slot2 }), su linux e windows. `{ $slot3 }` lo scarica insieme al suo modello vocale su linux; su windows arrivano con il diario.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = riconoscimento vocale sul dispositivo tramite l'ausiliario { $slot1 } (mudler/{ $slot2 }), incluso su linux e windows. `{ $slot3 }` scarica il modello del parlato su linux; su windows il modello arriva con il diario.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } è in esecuzione su questo dispositivo con il modello vocale incluso nell'app.
 
@@ -3826,7 +3826,7 @@ journal.window.settings.visible.text.facet.description.appearance.hint = dice al
 
 journal.window.settings.visible.text.facet.description.hint = dice al tuo diario che cosa appartiene qui e che cosa no, così può suddividere la tua giornata tra le faccette.
 
-journal.window.settings.visible.text.facet.icon.hint = visibile in impostazioni, attività, inizio, entità e agenti.
+journal.window.settings.visible.text.facet.icon.hint = visibile in impostazioni, attività, oggi, entità e agenti.
 
 journal.window.settings.visible.text.facet.no.description.detail.note = aggiungi una descrizione per aiutare il tuo diario a distinguere "{ $facet_name }" dalle altre faccette.
 
@@ -3946,7 +3946,6 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } non può girare su un mac. scegli "{ $slot2 } - elaborazione locale" per{ $slot3 }{ $slot4 }trascrivere su questo mac.
 
-
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } gira su questo dispositivo. il suo modello del parlato arriva con l'app.
 
 journal.window.settings.visible.text.personal.notes.covers.the.notes.you = Note personali comprende le note che ti appartengono e quelle condivise con te. su { $slot1 }, un amministratore può dover consentire prima l'accesso API.
@@ -3973,7 +3972,7 @@ journal.window.settings.visible.text.retry = riprova
 
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = preferenza di ambiente di esecuzione per { $slot1 } su questo host
 
-journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = preferenza di ambiente di esecuzione per il server { $slot1 } su questo host
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = preferenza di ambiente di esecuzione per l'ausiliario { $slot1 } su questo computer
 
 journal.window.settings.visible.text.saved = salvato
 
@@ -6450,3 +6449,379 @@ journal.window.settings.clues.state.no.match = nessun nome corrisponde a "{ $que
 journal.window.settings.config.detail.processing.unload.when.idle.boolean = processing unload_when_idle deve essere un valore booleano
 
 journal.window.settings.config.detail.processing.pause.on.battery.boolean = processing pause_on_battery deve essere un valore booleano
+
+journal.window.network.local.network.paired.change.note = puoi modificare l'accesso alla rete locale sul computer che esegue il tuo diario.
+
+journal.window.network.local.network.paired.closed.note = i dispositivi possono abbinarsi tramite la tua rete privata quando è attiva. per abbinarli direttamente, apri l'accesso alla rete locale sul computer che esegue il tuo diario.
+
+journal.window.network.pair.local.network.closed.paired.body = il tuo diario è chiuso ai dispositivi sulla tua rete. apri l'accesso alla rete locale sul computer che esegue il tuo diario per abbinare i dispositivi sulla stessa rete wifi o VPN, oppure configura il relay gestito da { $company } per abbinarti da qualsiasi luogo.
+
+journal.window.settings.pin.boundary = questo blocco non aggiunge cifratura. ciò che condividi va comunque nel tuo diario. i dispositivi abbinati continuano a sincronizzarsi e gli agenti connessi continuano a funzionare.
+
+journal.window.settings.pin.change = cambia PIN
+
+journal.window.settings.pin.changetitle = cambia PIN del diario
+
+journal.window.settings.pin.choose = scegli un PIN usando solo cifre.
+
+journal.window.settings.pin.confirm = inserisci di nuovo il nuovo PIN
+
+journal.window.settings.pin.conflict = le impostazioni di blocco sono cambiate. controllale e riprova.
+
+journal.window.settings.pin.current = PIN attuale
+
+journal.window.settings.pin.deviceon = il PIN è attivo. in questa app, il pannello usa invece lo sblocco del dispositivo.
+
+journal.window.settings.pin.deviceonly = il PIN è disattivo. il tuo pannello usa lo sblocco del dispositivo in questa app. nei browser e in altre app, si apre senza PIN.
+
+journal.window.settings.pin.devicesettings = apri impostazioni di sblocco del dispositivo
+
+journal.window.settings.pin.digits = inserisci un PIN usando solo cifre.
+
+journal.window.settings.pin.disable = disattiva PIN
+
+journal.window.settings.pin.disableinfo = i tuoi ricordi restano nel tuo diario. il pannello si aprirà senza PIN su ogni dispositivo.
+
+journal.window.settings.pin.disabletitle = disattivare il PIN del diario?
+
+journal.window.settings.pin.failed = non è stato possibile salvare questa modifica. riprova.
+
+journal.window.settings.pin.fifteen = dopo 15 minuti
+
+journal.window.settings.pin.five = dopo 5 minuti
+
+journal.window.settings.pin.group = accesso
+
+journal.window.settings.pin.loaderror = non è stato possibile leggere le impostazioni di blocco del pannello. riprova.
+
+journal.window.settings.pin.mismatch = i due PIN non corrispondono. riprova.
+
+journal.window.settings.pin.new = nuovo PIN
+
+journal.window.settings.pin.off = il PIN è disattivo. il pannello si apre senza PIN.
+
+journal.window.settings.pin.oldtab = se un pannello era aperto prima dell'aggiornamento che ha aggiunto i PIN, ricaricalo una volta su quel dispositivo.
+
+journal.window.settings.pin.on = il PIN è attivo. il tuo pannello chiede un PIN nei browser e nelle app.
+
+journal.window.settings.pin.one = dopo 1 minuto
+
+journal.window.settings.pin.purpose = un PIN scoraggia chi usa il tuo dispositivo sbloccato dall'aprire il pannello.
+
+journal.window.settings.pin.save = salva nuovo PIN
+
+journal.window.settings.pin.savetime = salva tempo di blocco
+
+journal.window.settings.pin.set = imposta un PIN
+
+journal.window.settings.pin.settitle = imposta un PIN per il diario
+
+journal.window.settings.pin.time = blocca di nuovo
+
+journal.window.settings.pin.timedesc = inserisci il tuo PIN attuale per lasciare aperto il pannello più a lungo.
+
+journal.window.settings.pin.timetitle = cambia tempo di blocco
+
+journal.window.settings.pin.timing = il timer parte quando esci dal pannello o smetti di usarlo. con "subito", si blocca quando esci o dopo un minuto senza attività qui.
+
+journal.window.settings.pin.title = blocco del pannello
+
+journal.window.settings.pin.turnon = attiva PIN
+
+journal.window.settings.pin.wait = { $seconds ->
+    [one] troppi tentativi errati. attendi 1 secondo e riprova.
+    [many] troppi tentativi errati. attendi { $seconds } di secondi e riprova.
+   *[other] troppi tentativi errati. attendi { $seconds } secondi e riprova.
+}
+
+journal.window.settings.pin.wrong = non era il tuo PIN attuale.
+
+journal.window.settings.pin.zero = subito
+
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } è incluso nel diario. prima che possa avviarsi, il diario scarica il modello del parlato ({ $slot2 }) da { $slot3 } nella cache dei fornitori di questo diario. vedi { $slot4 }. installa con
+
+journal.window.sources.catalog.category.ai.chats = chat di IA
+
+journal.window.sources.catalog.category.all = tutto
+
+journal.window.sources.catalog.category.blogs = blog
+
+journal.window.sources.catalog.category.calendar.audio = calendario e audio
+
+journal.window.sources.catalog.category.fitness = allenamenti e corpo
+
+journal.window.sources.catalog.category.journals = diari
+
+journal.window.sources.catalog.category.notes = note
+
+journal.window.sources.catalog.category.popular = popolari
+
+journal.window.sources.catalog.device.audio.desc = audio dal microfono, più suono del computer su windows (con schermo su linux)
+
+journal.window.sources.catalog.device.browsers.desc = pagine dai siti che scegli con l'estensione di solstone
+
+journal.window.sources.catalog.device.calendar.desc = eventi del calendario dal tuo dispositivo
+
+journal.window.sources.catalog.device.camera.desc = foto periodiche dalla fotocamera posteriore
+
+journal.window.sources.catalog.device.folders.desc = file dalle cartelle che scegli
+
+journal.window.sources.catalog.device.location.desc = luoghi che visiti
+
+journal.window.sources.catalog.device.obsidian.desc = note dal tuo vault Obsidian
+
+journal.window.sources.catalog.device.safari.desc = pagine dai siti che scegli in Safari
+
+journal.window.sources.catalog.device.safari.name = Safari
+
+journal.window.sources.catalog.device.screen.desc = schermate e app attive su desktop (con audio del computer su mac e audio su linux); schermo condiviso su mobile
+
+journal.window.sources.catalog.device.screenshots.desc = screenshot dal tuo dispositivo
+
+journal.window.sources.catalog.device.terminal.desc = sessioni tmux
+
+journal.window.sources.catalog.device.watch.desc = registrazioni vocali dall'orologio
+
+journal.window.sources.catalog.scope.all.apps = l'app di solstone su tutti i dispositivi
+
+journal.window.sources.catalog.scope.android = l'app di solstone su android
+
+journal.window.sources.catalog.scope.desktop = l'app di solstone su mac, windows e linux
+
+journal.window.sources.catalog.scope.ios = l'app di solstone su iphone e ipad
+
+journal.window.sources.catalog.scope.iphone.android = l'app di solstone su iphone e android
+
+journal.window.sources.catalog.scope.mac.linux = l'app di solstone su mac e linux
+
+journal.window.sources.catalog.scope.mobile = l'app di solstone su iphone, ipad e android
+
+journal.window.sources.catalog.sync.email.desc = email Gmail o IMAP
+
+journal.window.sources.catalog.sync.garmin.desc = allenamenti, sonno e misurazioni corporee da Garmin
+
+journal.window.sources.catalog.sync.granola.desc = note di riunioni e trascrizioni da Granola
+
+journal.window.sources.catalog.sync.photos.desc = foto scelte dal diario dalla tua libreria Foto su iphone o ipad
+
+journal.window.sources.catalog.sync.plaud.desc = registrazioni vocali da Plaud
+
+journal.window.sources.catalog.sync.status.attention = va riconnesso
+
+journal.window.sources.catalog.sync.status.attention.check = richiede attenzione
+
+journal.window.sources.catalog.sync.status.attention.expiring = chiave in scadenza
+
+journal.window.sources.catalog.sync.status.available = non connesso
+
+journal.window.sources.catalog.sync.status.connected = connesso
+
+journal.window.sources.catalog.sync.status.disconnected = disconnesso
+
+journal.window.sources.catalog.sync.status.paused = in pausa
+
+journal.window.sources.catalog.sync.status.setting.up = configurazione
+
+journal.window.sources.devices.heading = dispositivi
+
+journal.window.sources.devices.lede = ogni dispositivo mostra solo le fonti che ha condiviso.
+
+journal.window.sources.devices.scope.generic = cambia ciò che è condiviso nell'app di solstone su quel dispositivo.
+
+journal.window.sources.devices.scope.kind = cambia ciò che è condiviso nell'app di solstone su { $kind }.
+
+journal.window.sources.discovery.device.active = usato su { $devices }
+
+journal.window.sources.discovery.drop.action = trascina un file
+
+journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, audio o immagini.
+
+journal.window.sources.discovery.drop.title = trascina un file o incolla testo
+
+journal.window.sources.discovery.empty = nulla corrisponde a "{ $query }".
+
+journal.window.sources.discovery.fallback.import = importa file da altre app
+
+journal.window.sources.discovery.group.devices = sui tuoi dispositivi
+
+journal.window.sources.discovery.group.devices.note = attivali nell'app di solstone su ogni dispositivo o nell'estensione solstone per browser desktop.
+
+journal.window.sources.discovery.group.importers = importatori singoli
+
+journal.window.sources.discovery.group.syncs = sincronizzazioni diario
+
+journal.window.sources.discovery.heading = aggiungi al tuo diario
+
+journal.window.sources.discovery.importers.show.all = mostra tutti gli importatori ({ $count })
+
+journal.window.sources.discovery.importers.show.fewer = mostra gli importatori popolari
+
+journal.window.sources.discovery.lede = collega una sincronizzazione del diario, trascina un file o sfoglia gli importatori singoli.
+
+journal.window.sources.discovery.load.failed = non è stato possibile caricare l'intero catalogo delle fonti ora.
+
+journal.window.sources.discovery.reset = mostra tutto
+
+journal.window.sources.discovery.search.aria = cerca fonti da aggiungere
+
+journal.window.sources.discovery.search.placeholder = cerca sincronizzazioni, importatori o fonti…
+
+journal.window.sources.folders.browse.link = sfoglia elementi
+
+journal.window.sources.garmin.disconnect.modal.body = questo rimuove la tua chiave { $garmin } e ferma l'arrivo di nuovi dati. tutto ciò che è già nel tuo diario resta.
+
+journal.window.sources.garmin.disconnect.modal.title = disconnettere { $garmin }?
+
+journal.window.sources.garmin.expires.note = se inserisci la data scelta su { $garmin_connect }, il tuo diario mostra un avviso qui una settimana prima. altrimenti ne mostra comunque uno nelle ultime 24 ore.
+
+journal.window.sources.garmin.load.failed = non è stato possibile caricare lo stato di { $garmin }. riprova.
+
+journal.window.sources.garmin.row.off = { $quantity ->
+    [one] disconnesso. 1 giorno di dati { $garmin } già nel diario resta.
+    [many] disconnesso. { $count } di giorni di dati { $garmin } già nel diario restano.
+   *[other] disconnesso. { $count } giorni di dati { $garmin } già nel diario restano.
+}
+
+journal.window.sources.garmin.row.off.none = disconnesso.
+
+journal.window.sources.garmin.row.ready = connettiti con una chiave API personale di { $garmin } per importare allenamenti, sonno e dati corporei nel diario.
+
+journal.window.sources.garmin.runs.preview.failed = non è stato possibile caricare ciò che ha aggiunto questa sincronizzazione. riprova.
+
+journal.window.sources.granola.disconnect.modal.body = questo rimuove la tua chiave API { $granola } e ferma i controlli futuri. le riunioni già nel tuo diario restano.
+
+journal.window.sources.granola.disconnect.modal.title = disconnettere { $granola }?
+
+journal.window.sources.granola.load.failed = non è stato possibile caricare lo stato di { $granola }. riprova.
+
+journal.window.sources.granola.row.off = { $quantity ->
+    [one] disconnesso. 1 riunione già nel tuo diario resta.
+    [many] disconnesso. { $count } di riunioni già nel tuo diario restano.
+   *[other] disconnesso. { $count } riunioni già nel tuo diario restano.
+}
+
+journal.window.sources.granola.row.ready = connettiti con una chiave API personale di { $granola } per importare le riunioni nel diario.
+
+journal.window.sources.oura.busy = un altro accesso a Oura è aperto. completalo o riprova tra cinque minuti.
+
+journal.window.sources.oura.client = ID client
+
+journal.window.sources.oura.connect = accedi con Oura
+
+journal.window.sources.oura.declined = Oura non ha completato l'accesso. riprova.
+
+journal.window.sources.oura.description = collega il tuo account Oura al tuo diario.
+
+journal.window.sources.oura.disconnect = disconnettere Oura? il diario dimenticherà l'accesso e i dettagli dell'app. i dati già nel tuo diario restano.
+
+journal.window.sources.oura.expired = questo accesso è terminato. accedi di nuovo per ricominciare.
+
+journal.window.sources.oura.failed = al tuo diario non è stato possibile connettersi a Oura. controlla i dettagli dell'app e riprova.
+
+journal.window.sources.oura.invalid = quell'indirizzo non corrisponde a questo accesso. copia l'intero indirizzo dal browser e riprova.
+
+journal.window.sources.oura.load = al tuo diario non è stato possibile leggere la tua connessione Oura.
+
+journal.window.sources.oura.manual = usa invece l'indirizzo del browser
+
+journal.window.sources.oura.name = Oura
+
+journal.window.sources.oura.open = apri Oura nel browser
+
+journal.window.sources.oura.paste = dopo aver consentito l'accesso, copia l'intero indirizzo dal browser e incollalo qui. la pagina potrebbe dire che non si apre.
+
+journal.window.sources.oura.port = all'app non è stato possibile aprire la porta 8765 per l'accesso Oura. riprova.
+
+journal.window.sources.oura.portal = apri il portale sviluppatori Oura
+
+journal.window.sources.oura.register = registra una tua app su Oura. aggiungi entrambi gli indirizzi sotto come URI di reindirizzamento.
+
+journal.window.sources.oura.secret = segreto client
+
+journal.window.sources.oura.waiting = termina l'accesso con Oura nel tuo browser.
+
+journal.window.sources.photos.transfer.kept = totale foto conservate da questa fonte
+
+journal.window.sources.photos.transfer.pending = in attesa della decisione del tuo diario
+
+journal.window.sources.photos.transfer.received = copie ricevute dal tuo diario per le date scelte
+
+journal.window.sources.plaud.disconnect.modal.body = questo cancella il tuo accesso a { $plaud } e ferma i controlli futuri. le registrazioni già nel tuo diario restano.
+
+journal.window.sources.plaud.disconnect.modal.title = disconnettere { $plaud }?
+
+journal.window.sources.plaud.load.failed = non è stato possibile caricare lo stato di { $plaud }. riprova.
+
+journal.window.sources.plaud.row.off = { $quantity ->
+    [one] disconnesso. 1 registrazione già nel tuo diario resta.
+    [many] disconnesso. { $count } di registrazioni già nel tuo diario restano.
+   *[other] disconnesso. { $count } registrazioni già nel tuo diario restano.
+}
+
+journal.window.sources.plaud.row.ready = accedi con { $plaud } per importare le registrazioni nel diario.
+
+journal.window.sources.plaud.settings.load.failed = non è stato possibile caricare le preferenze di sincronizzazione. riprova prima di cambiare questi selettori.
+
+journal.window.sources.plaud.toggle.failed = non è stato possibile salvare quella modifica. riprova.
+
+journal.window.sources.plaud.toggle.saved = salvato.
+
+journal.window.sources.syncs.action.connect = connetti
+
+journal.window.sources.syncs.action.fix = sistema
+
+journal.window.sources.syncs.action.manage = gestisci
+
+journal.window.sources.syncs.action.new.key = usa una nuova chiave
+
+journal.window.sources.syncs.action.open = apri { $source }
+
+journal.window.sources.syncs.action.reconnect = riconnetti
+
+journal.window.sources.syncs.action.sign.in.again = accedi di nuovo
+
+journal.window.sources.syncs.lede = connessioni che portano elementi nel tuo diario.
+
+journal.window.sources.waiting.count = { $quantity ->
+    [one] 1 elemento
+    [many] { $count } di elementi
+   *[other] { $count } elementi
+}
+
+journal.window.sources.waiting.heading = in attesa di te
+
+journal.window.sources.waiting.heading.active = in corso
+
+journal.window.sources.waiting.heading.check = importazioni
+
+journal.window.sources.waiting.lede = sincronizzazioni che richiedono attenzione, importazioni in attesa di revisione e caricamenti in corso.
+
+journal.window.sources.waiting.load.failed = non è stato possibile controllare le importazioni in attesa ora.
+
+journal.window.sources.waiting.repair.expiring = la chiave { $source } scade a breve
+
+journal.window.sources.waiting.repair.title = { $source } richiede attenzione
+
+journal.window.sources.waiting.retry = riprova
+
+journal.window.sources.waiting.staged.action = rivedi importazione
+
+journal.window.sources.waiting.staged.title = importazione { $source } in attesa di revisione
+
+journal.window.sources.waiting.staged.title.generic = importazione in attesa di revisione
+
+journal.window.sources.waiting.upload.action = apri importazioni
+
+journal.window.sources.waiting.upload.checking = controllo di { $name }
+
+journal.window.sources.waiting.upload.from = da { $device }
+
+journal.window.sources.waiting.upload.from.browser = da un browser
+
+journal.window.sources.waiting.upload.leave = puoi lasciare questa pagina
+
+journal.window.sources.waiting.upload.paused = caricamento in pausa: { $name }
+
+journal.window.sources.waiting.upload.progress = { $sent } su { $total }
+
+journal.window.sources.waiting.upload.sending = caricamento di { $name }

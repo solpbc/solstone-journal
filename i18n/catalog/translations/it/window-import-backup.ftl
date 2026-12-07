@@ -4542,3 +4542,323 @@ journal.window.export.err.copy.unconfirmed.title = impossibile confermare la cop
 journal.window.export.err.copy.unconfirmed.body = non è stato possibile confermare che fosse ancora la stessa copia preparata. il salvataggio incompleto è stato cancellato e i file già presenti in quella posizione sono rimasti intatti. controlla la copia attuale prima di riprovare.
 
 journal.window.export.err.copy.unconfirmed.action = controlla la copia attuale
+
+journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = non è stato possibile leggere l'elenco dei backup o quel backup non è più presente. riprova.
+
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = più backup corrispondevano alla scelta, quindi nessuno è stato ripristinato. riprova.
+
+journal.window.import.bulk.keep.file = conserva una copia di questo file
+
+journal.window.import.bulk.keep.zip = conserva una copia dell'intero file { $slot1 }
+
+journal.window.import.bulk.paused = l'elaborazione dei giorni meno recenti è in pausa. quei giorni attenderanno finché non la riprendi.
+
+journal.window.import.bulk.thoughts.zero = 0 pensieri
+
+journal.window.import.catalog.empty = nessun importatore corrisponde a "{ $query }".
+
+journal.window.import.catalog.facets.aria = filtra importatori per categoria
+
+journal.window.import.catalog.heading = importa da un'app o esportazione
+
+journal.window.import.catalog.reset = mostra tutti gli importatori
+
+journal.window.import.catalog.search.aria = cerca importatori
+
+journal.window.import.catalog.search.clear = svuota ricerca
+
+journal.window.import.catalog.search.placeholder = cerca app o formati…
+
+journal.window.import.day.one.conflicts = voci con versioni in conflitto
+
+journal.window.import.day.one.damaged = allegati che non è stato possibile leggere
+
+journal.window.import.day.one.files = al tuo diario non è stato possibile leggere i file in questo { $slot2 }. prova una nuova esportazione di { $slot1 }.
+
+journal.window.import.day.one.future = voci con data successiva a oggi
+
+journal.window.import.day.one.identity = voci senza un ID di { $slot1 }
+
+journal.window.import.day.one.invalid = al tuo diario non è stato possibile leggere le voci in questa esportazione. prova una nuova esportazione di { $slot1 }.
+
+journal.window.import.day.one.matched = voci già nel tuo diario
+
+journal.window.import.day.one.missing = allegati mancanti dall'esportazione
+
+journal.window.import.day.one.removed = voci che hai rimosso in precedenza
+
+journal.window.import.day.one.saved = il tuo diario non ha potuto stabilire dove aveva salvato una voce di { $slot1 }.
+
+journal.window.import.day.one.size = questa esportazione è troppo grande da leggere. prova un'esportazione di { $slot1 } più piccola.
+
+journal.window.import.day.one.unlinked = file senza una voce corrispondente
+
+journal.window.import.day.one.unplaced = voci senza una data utilizzabile
+
+journal.window.import.day.one.unsupported = allegati in un formato che il tuo diario non può leggere
+
+journal.window.import.day.one.verify = al tuo diario non è stato possibile verificare un allegato in questa esportazione.
+
+journal.window.import.day.one.version = il tuo diario può leggere esportazioni { $slot1 } { $slot2 } nel formato versione 1.0.
+
+journal.window.import.daylio.added = { $count ->
+    [one] { $count } voce aggiunta.
+    [many] { $count } di voci aggiunte.
+   *[other] { $count } voci aggiunte.
+}
+
+journal.window.import.daylio.choice.add = aggiungi { $sample } come voce a sé
+
+journal.window.import.daylio.choice.edit = aggiorna { $sample } con questa voce di Daylio
+
+journal.window.import.daylio.choice.include = includi { $sample }
+
+journal.window.import.daylio.choice.keep = conserva la voce già presente nel diario per { $sample }
+
+journal.window.import.daylio.choice.keep.on = lascia questa voce a { $when }
+
+journal.window.import.daylio.choice.move.to = sposta questa voce a { $when }
+
+journal.window.import.daylio.choice.omit = lascia fuori { $sample }
+
+journal.window.import.daylio.choice.replace = sposta { $sample } all'orario mostrato in questa anteprima.
+
+journal.window.import.daylio.conflict = quei giorni sono cambiati. non è stato scritto nulla.
+
+journal.window.import.daylio.days = { $count ->
+    [one] { $count } giorno.
+    [many] { $count } di giorni.
+   *[other] { $count } giorni.
+}
+
+journal.window.import.daylio.edited = { $count ->
+    [one] { $count } voce aggiornata.
+    [many] { $count } di voci aggiornate.
+   *[other] { $count } voci aggiornate.
+}
+
+journal.window.import.daylio.fold.ask = { $when } si è ripetuto due volte. quale intendevi?
+
+journal.window.import.daylio.fold.earlier = quello prima
+
+journal.window.import.daylio.fold.later = quello dopo
+
+journal.window.import.daylio.interrupted = l'importazione si è fermata prima di finire. il file è ancora qui per riprovare.
+
+journal.window.import.daylio.kept = il file originale resta nel tuo diario.
+
+journal.window.import.daylio.moved = { $count ->
+    [one] { $count } voce spostata.
+    [many] { $count } di voci spostate.
+   *[other] { $count } voci spostate.
+}
+
+journal.window.import.daylio.page = pagina
+
+journal.window.import.daylio.review.add = { $count ->
+    [one] { $count } voce da aggiungere.
+    [many] { $count } di voci da aggiungere.
+   *[other] { $count } voci da aggiungere.
+}
+
+journal.window.import.daylio.review.move = { $count ->
+    [one] { $count } voce da spostare.
+    [many] { $count } di voci da spostare.
+   *[other] { $count } voci da spostare.
+}
+
+journal.window.import.daylio.review.omit = { $count ->
+    [one] { $count } voce da lasciare fuori.
+    [many] { $count } di voci da lasciare fuori.
+   *[other] { $count } voci da lasciare fuori.
+}
+
+journal.window.import.daylio.review.update = { $count ->
+    [one] { $count } voce da aggiornare.
+    [many] { $count } di voci da aggiornare.
+   *[other] { $count } voci da aggiornare.
+}
+
+journal.window.import.daylio.row.date = non è stato possibile leggere la data nella voce { $record }.
+
+journal.window.import.daylio.row.fields = la voce { $record } ha un numero di colonne diverso dall'intestazione del CSV.
+
+journal.window.import.daylio.row.gap = gli orologi hanno saltato l'orario nella voce { $record } nel fuso orario selezionato.
+
+journal.window.import.daylio.row.time = non è stato possibile leggere l'ora nella voce { $record }.
+
+journal.window.import.daylio.selection = una delle tue scelte di importazione non è più disponibile. rivedi le tue scelte e riprova.
+
+journal.window.import.daylio.skipped = { $count ->
+    [one] { $count } voce lasciata fuori.
+    [many] { $count } di voci lasciate fuori.
+   *[other] { $count } voci lasciate fuori.
+}
+
+journal.window.import.daylio.stale = questa anteprima non corrisponde più al tuo diario. rivedi di nuovo l'importazione.
+
+journal.window.import.daylio.unchanged = non è stata aggiunta alcuna nuova voce.
+
+journal.window.import.daylio.zone = fuso orario
+
+journal.window.import.daylio.zone.unknown = il fuso orario { $zone } non è riconosciuto.
+
+journal.window.import.drop.already.imported = già nel tuo diario.
+
+journal.window.import.drop.analyzing = controllo di { $filename }…
+
+journal.window.import.drop.aria = trascina qui i file da importare
+
+journal.window.import.drop.choose = scegli file…
+
+journal.window.import.drop.clear = svuota
+
+journal.window.import.drop.confirm.cta = conferma i dettagli
+
+journal.window.import.drop.continue.cta = continua con { $source }
+
+journal.window.import.drop.error.generic = non è stato possibile leggere questo file. riprova.
+
+journal.window.import.drop.fallback = { $source } · { $filename }
+
+journal.window.import.drop.heading = trascina qui i file
+
+journal.window.import.drop.open.existing = apri importazione esistente
+
+journal.window.import.drop.override.error = non è stato possibile cambiare importatore. riprova.
+
+journal.window.import.drop.override.label = importatore sbagliato?
+
+journal.window.import.drop.override.saving = aggiornamento importatore…
+
+journal.window.import.drop.paste = incolla testo
+
+journal.window.import.drop.recognized = riconosciuto { $source } · { $filename }
+
+journal.window.import.drop.review.cta = rivedi prima di importare
+
+journal.window.import.drop.subtitle = Day One, Google Takeout, ChatGPT, PDF, audio o immagini. il tuo diario capisce di cosa si tratta.
+
+journal.window.import.drop.sync.prompt.ics.body = puoi importare gli eventi del calendario in modo continuo dall'app di solstone su iphone, ipad o android, oppure importare questo file una volta.
+
+journal.window.import.drop.sync.prompt.ics.heading = vuoi importare gli eventi del calendario in continuo o solo questa volta?
+
+journal.window.import.drop.sync.prompt.ics.once = importa questo file una sola volta
+
+journal.window.import.drop.sync.prompt.ics.sync = vedi calendario in fonti
+
+journal.window.import.guide.apple.journal.line1 = ottieni la tua esportazione di { $slot1 }
+
+journal.window.import.guide.apple.journal.line11 = importare di nuovo la stessa esportazione salta voci, foto e registrazioni già presenti, mentre un'esportazione più recente aggiunge ciò che è nuovo o cambiato. l'esportazione non viene conservata dopo l'importazione.
+
+journal.window.import.guide.apple.journal.line3 = su iphone o ipad, apri { $slot1 }, tocca { $slot2 }, tocca { $slot3 }, poi tocca { $slot4 } e salva la cartella { $slot5 } in { $slot6 }.
+
+journal.window.import.guide.apple.journal.line4 = sul tuo mac, apri { $slot1 }, scegli { $slot2 } e salva la cartella { $slot3 }.
+
+journal.window.import.guide.apple.journal.line5 = comprimi la cartella { $slot1 } in .zip per caricarla qui, o scegli o trascina la cartella nell'app di solstone su mac.
+
+journal.window.import.guide.apple.journal.line7 = prima di importare
+
+journal.window.import.guide.apple.journal.line9 = questa importazione legge voci, spunti, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere foto HEIC, importa dall'app di solstone su un mac, che le converte in JPEG prima che entrino nel diario. il caricamento diretto salta le foto HEIC e ti dice quante ne sono rimaste fuori.
+
+journal.window.import.guide.day.one.copy = conservando l'originale salvi l'intero file { $slot1 }, incluse le voci fuori dalle date scelte.
+
+journal.window.import.guide.day.one.export = in { $slot1 }, esporta il tuo diario come { $slot2 } e includi i file multimediali da importare. lascia l'esportazione compressa.
+
+journal.window.import.guide.day.one.review = apri il file { $slot1 } nell'app di solstone. una volta controllato dal diario, scegli un intervallo di date per vedere quanti giorni cambierà l'importazione e circa quanti pensieri richiederà.
+
+journal.window.import.guide.daylio.export = in { $slot1 }, apri { $slot2 }, poi { $slot3 }, e scegli { $slot4 }.
+
+journal.window.import.guide.daylio.media = foto e memo vocali restano in { $slot1 }. il file { $slot2 } include le tue voci come testo.
+
+journal.window.import.guide.daylio.share = condividi il file con l'app di solstone oppure sceglilo qui.
+
+journal.window.import.guide.daylio.title = ottieni la tua esportazione { $slot1 }
+
+journal.window.import.keep.description = importa note, elenchi di controllo e allegati da Google Keep
+
+journal.window.import.keep.guide = in Google Takeout, seleziona Keep ed esportalo come ZIP. scegli lo ZIP qui. puoi rivedere quali note verranno importate e scegliere se conservare copie dei relativi allegati.
+
+journal.window.import.keep.name = Google Takeout
+
+journal.window.import.keep.pick = scegli lo ZIP di Google Takeout
+
+journal.window.import.link.label.browse.by.kind = sfoglia per tipo
+
+journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
+    [one] 1 foto HEIC è rimasta fuori. importa tramite l'app di solstone su mac per includere le foto HEIC.
+    [many] { $count } di foto HEIC sono rimaste fuori. importa tramite l'app di solstone su mac per includere le foto HEIC.
+   *[other] { $count } foto HEIC sono rimaste fuori. importa tramite l'app di solstone su mac per includere le foto HEIC.
+}
+
+journal.window.import.scope.audio.video = audio o video
+
+journal.window.import.scope.blog.export = esportazione blog
+
+journal.window.import.scope.calendar.file = file di calendario
+
+journal.window.import.scope.desktop.export.zip = export ZIP · solo computer
+
+journal.window.import.scope.document.file = documento
+
+journal.window.import.scope.export.csv = export CSV
+
+journal.window.import.scope.export.zip = export ZIP
+
+journal.window.import.scope.export.zip.csv = export ZIP o CSV
+
+journal.window.import.scope.export.zip.json = export ZIP o JSON
+
+journal.window.import.scope.image.file = immagine
+
+journal.window.import.scope.local.folder = cartella locale
+
+journal.window.import.scope.notebook.file = file di blocco appunti
+
+journal.window.import.scope.paste.text = testo incollato
+
+journal.window.import.source.apple.journal.description = importa voci, foto e registrazioni vocali da un'esportazione di { $slot1 }
+
+journal.window.import.source.apple.journal.name = { $slot1 }
+
+journal.window.import.source.apple.journal.upload.prompt = carica { $slot1 } da iphone, ipad o mac
+
+journal.window.import.source.apple.notes.name = { $slot1 }
+
+journal.window.import.source.blog.description = porta post e commenti di un vecchio blog nel tuo diario
+
+journal.window.import.source.blog.name = vecchi blog
+
+journal.window.import.source.blog.upload.prompt = scegli l'esportazione del blog
+
+journal.window.import.source.day.one.description = voci e allegati di un diario di { $slot1 }
+
+journal.window.import.source.day.one.name = { $slot1 }
+
+journal.window.import.source.day.one.upload.prompt = scegli il file { $slot3 } da un'esportazione { $slot2 } di { $slot1 }
+
+journal.window.import.source.daylio.choose = scegli il tuo file { $slot2 } di { $slot1 }
+
+journal.window.import.source.daylio.description = importa umori, attività e note salvati in { $slot1 }
+
+journal.window.import.source.daylio.name = { $slot1 }
+
+journal.window.import.waiting.heading = in attesa della tua revisione
+
+journal.window.import.waiting.review = rivedi
+
+journal.window.stored.attachment.entry.numbered.audio = { $title } (registrazione { $index })
+
+journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index })
+
+journal.window.stored.attachment.entry.numbered.video = { $title } (video { $index })
+
+journal.window.stored.daylio.activities.line = attività in { $daylio } · { $activities }
+
+journal.window.stored.daylio.field = { $name }: { $value }
+
+journal.window.stored.daylio.mood.line = umore in { $daylio } · { $mood }
+
+journal.window.stored.image.entry.numbered = { $title } (foto { $index })
+
+journal.window.stored.image.entry.untitled = { $source } · { $date }

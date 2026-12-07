@@ -4008,7 +4008,7 @@ journal.window.view.health.source = i controlli del tuo diario
 
 journal.window.view.home.description = il resoconto di oggi e ieri e tutto ciò che il tuo diario ti chiede
 
-journal.window.view.home.label = inizio
+journal.window.view.home.label = oggi
 
 journal.window.view.home.source = scritto dal tuo diario da tutto ciò che contiene
 
@@ -4442,7 +4442,7 @@ journal.window.chrome.view.status.document.title = { $view ->
     [curation] suggerimenti - journal
     [entities] entità - journal
     [health] stato - journal
-    [home] inizio - journal
+    [home] oggi - journal
     [import] importa - journal
     [map] mappa - journal
     [more] altro - journal
@@ -4467,7 +4467,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [curation] fissa suggerimenti nella barra laterale
     [entities] fissa entità nella barra laterale
     [health] fissa stato nella barra laterale
-    [home] fissa inizio nella barra laterale
+    [home] fissa oggi nella barra laterale
     [import] fissa importa nella barra laterale
     [map] fissa mappa nella barra laterale
     [more] fissa altro nella barra laterale
@@ -4492,7 +4492,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [curation] togli suggerimenti dalla barra laterale
     [entities] togli entità dalla barra laterale
     [health] togli stato dalla barra laterale
-    [home] togli inizio dalla barra laterale
+    [home] togli oggi dalla barra laterale
     [import] togli importa dalla barra laterale
     [map] togli mappa dalla barra laterale
     [more] togli altro dalla barra laterale
@@ -4744,3 +4744,187 @@ journal.window.view.export.label = esporta
 journal.window.view.export.description = prepara uno ZIP portatile del tuo diario da conservare o spostare su un altro computer
 
 journal.window.view.export.source = tutto quello che si trova ora in questo diario
+
+journal.window.dashboard.lock.delete = elimina
+
+journal.window.dashboard.lock.demo = per pubblicare questo pannello, prepara una copia separata del diario senza PIN.
+
+journal.window.dashboard.lock.enter = conferma
+
+journal.window.dashboard.lock.forgot = hai dimenticato il PIN?
+
+journal.window.dashboard.lock.heading = il pannello del tuo diario è bloccato
+
+journal.window.dashboard.lock.import.hint = la tua pagina di importazione si apre dopo lo sblocco.
+
+journal.window.dashboard.lock.memories = i tuoi ricordi restano nel tuo diario.
+
+journal.window.dashboard.lock.now = blocca
+
+journal.window.dashboard.lock.now.hint = blocca subito il pannello
+
+journal.window.dashboard.lock.prompt = inserisci il PIN del tuo diario
+
+journal.window.dashboard.lock.recover = sul dispositivo in cui si trova il tuo diario, scegli 'rimuovi PIN del pannello' nell'app del diario. se il diario è su un computer, puoi eseguire questo comando lì.
+
+journal.window.dashboard.lock.retry = riprova
+
+journal.window.dashboard.lock.retry.detail = controlla la connessione al tuo diario e riprova.
+
+journal.window.dashboard.lock.unavailable = non è possibile raggiungere il tuo diario
+
+journal.window.dashboard.lock.wait = troppi tentativi errati. attendi prima di riprovare.
+
+journal.window.dashboard.lock.wrong = PIN errato. riprova.
+
+journal.window.items.action.clear.filter = azzera il filtro
+
+journal.window.items.action.show.all = mostra tutto
+
+journal.window.items.audio.player.label = audio della registrazione
+
+journal.window.items.count.pages = { $quantity ->
+    [one] 1 pagina
+    [many] { $count } di pagine
+   *[other] { $count } pagine
+}
+
+journal.window.items.empty.action.import = apri importazione
+
+journal.window.items.empty.action.sources = apri fonti
+
+journal.window.items.empty.filter = nulla qui corrisponde a quel filtro.
+
+journal.window.items.empty.folder.kind.off = il tipo { $kind } è disattivo per { $folder }. attivalo per questa cartella nell'app di solstone su quel dispositivo.
+
+journal.window.items.empty.journal.body = documenti, note, trascrizioni, foto e screenshot dalle tue cartelle, importazioni e dispositivi compaiono qui una volta entrati nel tuo diario.
+
+journal.window.items.empty.journal.heading = ancora nulla da sfogliare per tipo
+
+journal.window.items.empty.kind = non ci sono ancora { $kind } nel tuo diario.
+
+journal.window.items.empty.scope.kind = non ci sono ancora { $kind } da { $scope }.
+
+journal.window.items.empty.sub = ancora nulla in { $sub }.
+
+journal.window.items.error.item = non è stato possibile caricare questo elemento.
+
+journal.window.items.error.list = non è stato possibile caricare gli elementi.
+
+journal.window.items.filter.label = filtra elementi
+
+journal.window.items.filter.placeholder = filtra per titolo, file o anteprima
+
+journal.window.items.kind.documents = documenti
+
+journal.window.items.kind.notes = note
+
+journal.window.items.kind.photos = foto
+
+journal.window.items.kind.screenshots = screenshot
+
+journal.window.items.kind.transcripts = trascrizioni
+
+journal.window.items.list.label = elenco degli elementi
+
+journal.window.items.loading = caricamento degli elementi…
+
+journal.window.items.loading.detail = caricamento dell'elemento…
+
+journal.window.items.notice.degraded = non è stato possibile leggere alcuni elementi in questo momento, quindi questo elenco potrebbe essere incompleto.
+
+journal.window.items.notice.scope.missing = quella cartella o importazione non è più elencata.
+
+journal.window.items.reader.ai.description = descrizione generata
+
+journal.window.items.reader.choose = scegli un elemento per leggerlo qui.
+
+journal.window.items.reader.close = chiudi
+
+journal.window.items.reader.jump.to = vai a
+
+journal.window.items.reader.merged.fallback = non è stato possibile separare più elementi di questa voce, quindi qui sono mostrati insieme.
+
+journal.window.items.reader.no.description = nessuna descrizione salvata per questa immagine.
+
+journal.window.items.reader.open.day = apri in trascrizioni
+
+journal.window.items.reader.screen.text = testo sullo schermo
+
+journal.window.items.reader.truncated = questo elemento è lungo, quindi qui viene mostrata solo la prima parte. aprilo in trascrizioni per vedere il resto.
+
+journal.window.items.response.error.invalid.item = l'indirizzo dell'elemento non è stato riconosciuto.
+
+journal.window.items.response.error.invalid.kind = quel tipo di elemento non è stato riconosciuto.
+
+journal.window.items.response.error.invalid.scope = quel filtro di fonte non è stato riconosciuto.
+
+journal.window.items.response.error.item.not.found = quell'elemento non è più nel tuo diario.
+
+journal.window.items.response.error.owner.required = questa vista è disponibile solo per chi gestisce il diario.
+
+journal.window.items.retry = riprova
+
+journal.window.items.scope.all = tutto
+
+journal.window.items.scope.group.folders = cartelle
+
+journal.window.items.scope.group.imports = importazioni
+
+journal.window.items.scope.label = fonte
+
+journal.window.items.show.more = mostra altri ({ $remaining } rimasti)
+
+journal.window.items.source.email = email
+
+journal.window.items.source.import = importazione
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = Foto
+
+journal.window.items.source.recording = registrazione
+
+journal.window.items.source.screenshots = screenshot
+
+journal.window.items.sub.all = tutto
+
+journal.window.items.sub.audio = audio
+
+journal.window.items.sub.devices = dispositivi
+
+journal.window.items.sub.folders = cartelle
+
+journal.window.items.sub.imported = importazioni
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.pdf = PDF
+
+journal.window.items.sub.text = testo
+
+journal.window.items.sub.text.transcripts = trascrizioni di testo
+
+journal.window.items.sub.word.other = Word e altri
+
+journal.window.items.subtitle = documenti, note, trascrizioni, foto e screenshot in tutto il diario.
+
+journal.window.items.tabs.kind.label = tipo di elemento
+
+journal.window.items.tabs.sub.label = filtra nel tipo
+
+journal.window.items.title = elementi
+
+journal.window.more.items.count = { $quantity ->
+    [one] 1 elemento
+    [many] { $count } di elementi
+   *[other] { $count } elementi
+}
+
+journal.window.pin.offer.items.text = ora il tuo diario ha elementi da sfogliare per tipo.
+
+journal.window.view.items.description = documenti, note, trascrizioni, foto e screenshot in tutto il diario
+
+journal.window.view.items.label = elementi
+
+journal.window.view.items.source = dalle tue cartelle, importazioni e dispositivi

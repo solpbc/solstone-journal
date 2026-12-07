@@ -2228,7 +2228,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = non è stato possibile usare quel segmento o quel flusso.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = quella voce proposta non è più quella attuale.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = quel suggerimento di parlante non è aggiornato.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = il comando per i parlanti non è stato eseguito perché l'identità configurata va controllata.
 
@@ -2560,7 +2560,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = quest
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = questo segmento non ha ancora frasi su cui lavorare
 
-journal.window.speakers.window.state.text.attribution.confirmed = Attribuzione confermata
+journal.window.speakers.window.state.text.attribution.confirmed = parlante confermato
 
 journal.window.speakers.window.state.text.context.match = corrispondenza di contesto
 
@@ -4915,3 +4915,77 @@ journal.window.health.work.hold.backfill.consolidation.label = entità della cro
 journal.window.health.work.hold.backfill.consolidation.failed = alcuni aggiornamenti non sono terminati.
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = non è stato possibile leggere lo stato dell'aggiornamento.
+
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }vedi cosa è in attesa →{ $waiting_link_end }
+
+journal.window.health.work.backfill.wait.battery = il computer che esegue il tuo diario è a batteria, quindi l'elaborazione è in pausa.
+
+journal.window.health.work.backfill.wait.daily = alcuni elementi sono in attesa del resoconto del proprio giorno.
+
+journal.window.health.work.backfill.wait.email = il tuo diario controlla i file negli scambi email meno recenti quando l'email si sincronizza.
+
+journal.window.health.work.backfill.wait.emailaction = apri la fonte email per vedere cosa richiede la tua attenzione.
+
+journal.window.health.work.backfill.wait.model = scegli un modello in ragionamento per continuare l'elaborazione.
+
+journal.window.health.work.backfill.wait.offhours = gli elementi meno recenti sono in attesa dell'elaborazione fuori orario.
+
+journal.window.health.work.backfill.wait.restore = l'elaborazione è in attesa che il tuo diario termini il ripristino.
+
+journal.window.health.work.backfill.wait.retry = il tuo diario riproverà alcuni elementi dopo una breve attesa.
+
+journal.window.health.work.backfill.wait.schedule = scegli quando il tuo diario può elaborare gli elementi meno recenti.
+
+journal.window.health.work.backfill.wait.sleep = l'elaborazione è in attesa che il computer che esegue il tuo diario si riattivi.
+
+journal.window.health.work.backfill.wait.unreadable = al tuo diario non è stato possibile leggere le impostazioni di elaborazione.
+
+journal.window.health.work.hold.allow.older.work = consenti lavoro meno recente →
+
+journal.window.health.work.hold.retry.all.body = { $quantity ->
+    [one] { $count } elemento messo da parte verrà riprovato. se non può ancora essere eseguito, resta da parte.
+    [many] { $count } di elementi messi da parte verranno riprovati. quelli che non possono ancora essere eseguiti restano da parte.
+   *[other] { $count } elementi messi da parte verranno riprovati. quelli che non possono ancora essere eseguiti restano da parte.
+}
+
+journal.window.health.work.hold.retry.all.cancel = lasciali messi da parte
+
+journal.window.health.work.hold.retry.all.charge = il tuo fornitore potrebbe addebitare ogni elemento eseguito.
+
+journal.window.health.work.hold.retry.all.confirm = { $quantity ->
+    [one] riprova { $count }
+    [many] riprova { $count }
+   *[other] riprova { $count }
+}
+
+journal.window.health.work.hold.retry.all.open = { $quantity ->
+    [one] riprova { $count }
+    [many] riprova tutti e { $count }
+   *[other] riprova tutti e { $count }
+}
+
+journal.window.health.work.hold.retry.all.progress = { $quantity ->
+    [one] controllo di { $done } su { $total }…
+    [many] controllo di { $done } su { $total }…
+   *[other] controllo di { $done } su { $total }…
+}
+
+journal.window.health.work.hold.retry.all.result = { $total_quantity ->
+    [one] { $saved_quantity ->
+        [one] { $saved } su { $total } salvato per riprovare.
+        [many] { $saved } su { $total } salvati per riprovare.
+       *[other] { $saved } su { $total } salvati per riprovare.
+    }
+    [many] { $saved_quantity ->
+        [one] { $saved } su { $total } salvato per riprovare.
+        [many] { $saved } su { $total } salvati per riprovare.
+       *[other] { $saved } su { $total } salvati per riprovare.
+    }
+   *[other] { $saved_quantity ->
+        [one] { $saved } su { $total } salvato per riprovare.
+        [many] { $saved } su { $total } salvati per riprovare.
+       *[other] { $saved } su { $total } salvati per riprovare.
+    }
+}
+
+journal.window.health.work.hold.see.what.went.wrong = vedi cosa è andato storto →
