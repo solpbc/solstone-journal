@@ -3361,5 +3361,5 @@ journal.cli.backup.restore.hosted.usage.missing.value = { $flag } ఫ్లా�
 
 journal.cli.backup.restore.hosted.usage.positive.int = { $flag } విలువ ధనాత్మక పూర్ణాంక సెకన్లలో ఉండాలి.
 
-journal.cli.setup.retarget.config.unreadable = సేవ్ అయిన జర్నల్ సెట్టింగ్‌లు చదవలేకపోయాయి: { $error }
+journal.cli.setup.retarget.config.unreadable = సేవ్ అయిన జర్నల్ సెట్టింగ్‌లను చదవలేకపోయాం: { $error }
 journal.cli.setup.retarget.rollback.failed = సెటప్ విఫలమైంది, మునుపటి సేవ్ అయిన జర్నల్ బైండింగ్‌ను రీస్టోర్ చేయలేకపోయాం: { $error }

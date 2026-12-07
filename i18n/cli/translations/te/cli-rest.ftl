@@ -72,7 +72,7 @@ journal.cli.describe.usage.file.required = usage: { $syntax }{ $line_break }{ $c
 
 journal.cli.describe.usage.frames.repeated = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $frames_only_flag } ఒకటి కంటే ఎక్కువసార్లు ఇవ్వబడింది
 
-journal.cli.describe.usage.help = usage: { $syntax }
+journal.cli.describe.usage.help = వాడుక: { $syntax }
 
 journal.cli.describe.usage.help.extra = usage: { $syntax }{ $line_break }{ $command }: లోపం: { $help_flag } ఇతర ఆర్గ్యుమెంట్‌లు తీసుకోదు
 
@@ -206,22 +206,22 @@ journal.cli.reprocess.owed.only = { $owed_flag } నివేదించడమ�
 journal.cli.reprocess.owed.summary = { $owed_quantity ->
     [one] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] గత { $days } రోజులో { $owed } బాకీ ఉన్న అవుట్‌పుట్; చదవలేని { $unreadable } రోజు
+           *[other] గత { $days } రోజులో { $owed } బాకీ ఉన్న అవుట్‌పుట్; చదవలేని { $unreadable } రోజులు
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] గత { $days } రోజుల్లో { $owed } బాకీ ఉన్న అవుట్‌పుట్; చదవలేని { $unreadable } రోజు
+           *[other] గత { $days } రోజుల్లో { $owed } బాకీ ఉన్న అవుట్‌పుట్; చదవలేని { $unreadable } రోజులు
         }
     }
    *[other] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] గత { $days } రోజులో { $owed } బాకీ ఉన్న అవుట్‌పుట్‌లు; చదవలేని { $unreadable } రోజు
+           *[other] గత { $days } రోజులో { $owed } బాకీ ఉన్న అవుట్‌పుట్‌లు; చదవలేని { $unreadable } రోజులు
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] గత { $days } రోజుల్లో { $owed } బాకీ ఉన్న అవుట్‌పుట్‌లు; చదవలేని { $unreadable } రోజు
+           *[other] గత { $days } రోజుల్లో { $owed } బాకీ ఉన్న అవుట్‌పుట్‌లు; చదవలేని { $unreadable } రోజులు
         }
     }
 }
@@ -229,22 +229,22 @@ journal.cli.reprocess.owed.summary = { $owed_quantity ->
 journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
     [one] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] గత { $days } రోజులో { $owed } బాకీ ఉన్న అవుట్‌పుట్: { $summary }; చదవలేని { $unreadable } రోజు
+           *[other] గత { $days } రోజులో { $owed } బాకీ ఉన్న అవుట్‌పుట్: { $summary }; చదవలేని { $unreadable } రోజులు
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] గత { $days } రోజుల్లో { $owed } బాకీ ఉన్న అవుట్‌పుట్: { $summary }; చదవలేని { $unreadable } రోజు
+           *[other] గత { $days } రోజుల్లో { $owed } బాకీ ఉన్న అవుట్‌పుట్: { $summary }; చదవలేని { $unreadable } రోజులు
         }
     }
    *[other] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] గత { $days } రోజులో { $owed } బాకీ ఉన్న అవుట్‌పుట్‌లు: { $summary }; చదవలేని { $unreadable } రోజు
+           *[other] గత { $days } రోజులో { $owed } బాకీ ఉన్న అవుట్‌పుట్‌లు: { $summary }; చదవలేని { $unreadable } రోజులు
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] గత { $days } రోజుల్లో { $owed } బాకీ ఉన్న అవుట్‌పుట్‌లు: { $summary }; చదవలేని { $unreadable } రోజు
+           *[other] గత { $days } రోజుల్లో { $owed } బాకీ ఉన్న అవుట్‌పుట్‌లు: { $summary }; చదవలేని { $unreadable } రోజులు
         }
     }
 }
@@ -275,9 +275,9 @@ journal.cli.reprocess.range.saved = { $days_quantity ->
 
 journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
 
-journal.cli.reprocess.submitted.mark.updated = reprocess (mark-updated) submitted for { $day }
+journal.cli.reprocess.submitted.mark.updated = { $day } కోసం మళ్ళీ ప్రాసెస్ (mark-updated) సమర్పించాము
 
-journal.cli.reprocess.submitted.process.now = reprocess (process-now) submitted for { $day }
+journal.cli.reprocess.submitted.process.now = { $day } కోసం మళ్ళీ ప్రాసెస్ (process-now) సమర్పించాము
 
 journal.cli.reprocess.through.order = { $through_flag } ప్రారంభ రోజు నాడు లేదా ఆ తర్వాత అయి ఉండాలి
 

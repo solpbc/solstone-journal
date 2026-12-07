@@ -1490,7 +1490,7 @@ journal.window.content.workout.recorded = Strava నమోదు చేసిన
 
 journal.window.content.workout.started = { $time }కు స్టార్ట్ అయింది
 
-journal.window.dashboard.lock.delete = తొలగించండి
+journal.window.dashboard.lock.delete = తీసివేయండి
 
 journal.window.dashboard.lock.demo = ఈ డాష్‌బోర్డ్‌ను పబ్లిష్ చేయడానికి, PIN లేకుండా ప్రత్యేక జర్నల్ కాపీని సిద్ధం చేయండి.
 
@@ -1674,7 +1674,7 @@ journal.window.home.connections.events.count = { $quantity ->
     *[other] { $count } ఈవెంట్‌లు
 }
 
-journal.window.home.connections.evidence.transcription = “{ $label }” అని ట్రాన్స్క్రైబ్ అయింది
+journal.window.home.connections.evidence.transcription = "{ $label }" అని ట్రాన్స్క్రైబ్ అయింది
 
 journal.window.home.connections.horizon.day = ఒకే ప్రదేశంలో గడిపిన సమయం ఆధారంగా ఏర్పడిన కనెక్షన్‌లు { $day } వరకే ఉన్నాయి.
 
@@ -4610,3 +4610,65 @@ journal.window.year.view.empty = { $year } సంవత్సరానికి 
 journal.window.year.year.invalid = ఆ సంవత్సరాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.year.year.invalid.detail = చెల్లని సంవత్సరం. YYYY ఫార్మాట్‌లో ఇవ్వండి
+
+journal.window.tiles.err.assetcorrupt = ఈ టైల్ కోసం సేవ్ చేసిన ఫైల్ దాని చెక్‌సమ్‌తో సరిపోలలేదు.
+
+journal.window.tiles.err.assettoolarge = ఈ టైల్‌లోని ఒక ఫైల్ చేర్చడానికి మరీ పెద్దది.
+
+journal.window.tiles.err.blobsizemismatch = ఈ టైల్‌లోని ఒక ఫైల్ పరిమాణం జాబితాలో ఉన్నదానికంటే వేరుగా ఉంది, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.cidmismatch = ఈ టైల్ దాని చెక్‌సమ్‌తో సరిపోలలేదు, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.didresolutionfailed = ఆ టైల్ చిరునామా ప్రచురణకర్తను మీ జర్నల్ కనుగొనలేకపోయింది.
+
+journal.window.tiles.err.duplicatetile = ఈ టైల్ ఇప్పటికే మీ జర్నల్‌లో ఉంది.
+
+journal.window.tiles.err.invalidaturi = అది చెల్లుబాటు అయ్యే పబ్లిక్ టైల్ చిరునామా కాదు.
+
+journal.window.tiles.err.invalidcar = ఇది చెల్లుబాటు అయ్యే .tile ఫైల్ కాదు.
+
+journal.window.tiles.err.invaliddrisl = ఈ టైల్ మెటాడేటాను చదవలేకపోయింది.
+
+journal.window.tiles.err.invalidpath = ఈ టైల్ చెల్లని ఫైల్ పాత్‌ను పేర్కొంది, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.invalidrootmime = ఈ టైల్ ప్రారంభ పేజీ HTML కాదు, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.invalidstate = ఈ టైల్‌కు ఆ చర్య ఇప్పుడు అందుబాటులో లేదు.
+
+journal.window.tiles.err.libraryquotaexceeded = మీ జర్నల్‌లో టైల్‌ల పరిమితికి చేరుకున్నారు. మరో టైల్‌ను చేర్చే ముందు ఒకదాన్ని తీసివేయండి.
+
+journal.window.tiles.err.makermismatch = ఏజెంట్ తాను సూచించిన టైల్‌కు మాత్రమే అప్‌డేట్‌లను సూచించగలదు.
+
+journal.window.tiles.err.manifestcidmismatch = ఈ టైల్ హెడర్ దాని చెక్‌సమ్‌తో సరిపోలలేదు, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.missingresource = జాబితాలోని ఒక ఫైల్ ఈ టైల్‌లో లేదు, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.missingroot = ఈ టైల్‌లో ప్రారంభ పేజీ లేదు, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.packagetoolarge = ఈ టైల్ చేర్చడానికి మరీ పెద్దది.
+
+journal.window.tiles.err.payloadtoolarge = ఆ సందేశం టైల్ వ్యూకు మరీ పెద్దది.
+
+journal.window.tiles.err.pdsfetchfailed = మీ జర్నల్ ఆ టైల్‌ను ఇప్పుడు డౌన్‌లోడ్ చేయలేకపోయింది. తర్వాత మళ్ళీ ప్రయత్నించండి.
+
+journal.window.tiles.err.registrycorrupt = మీ జర్నల్ తన టైల్ జాబితాను చదవలేకపోయింది. ఫైల్‌లో ఏమీ మార్చలేదు.
+
+journal.window.tiles.err.reservedpath = ఈ టైల్ రిజర్వ్ చేసిన ఫైల్ పాత్‌ను వాడుతోంది, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.sessionlimit = ఇప్పుడు చాలా టైల్‌లు తెరిచి ఉన్నాయి. ఒకదాన్ని మూసివేసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.tiles.err.sessionnotfound = ఈ టైల్ వ్యూ ముగిసింది. కొనసాగడానికి టైల్‌ను మళ్ళీ తెరవండి.
+
+journal.window.tiles.err.ssrfblocked = అది సాధారణ పబ్లిక్ HTTPS చిరునామాను చూపడం లేదు కాబట్టి మీ జర్నల్ ఆ చిరునామాను నిరాకరించింది.
+
+journal.window.tiles.err.storeunavailable = ఈ టైల్ కోసం డేటాను మీ జర్నల్ చదవలేకపోయింది లేదా సేవ్ చేయలేకపోయింది.
+
+journal.window.tiles.err.tilenotfound = ఆ టైల్ మీ జర్నల్‌లో దొరకలేదు.
+
+journal.window.tiles.err.toomanyresources = ఈ టైల్‌లో ఫైల్‌లు మరీ ఎక్కువగా ఉన్నందున చేర్చలేం.
+
+journal.window.tiles.err.unreferencedblock = ఈ టైల్‌లో జాబితాలో లేని అదనపు డేటా ఉంది, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.unsupportedheader = ఈ టైల్‌లో మద్దతు లేని ఫైల్ హెడర్ ఉంది, కాబట్టి దీన్ని చేర్చలేదు.
+
+journal.window.tiles.err.wasmhint = ఈ టైల్ WebAssembly ని వాడుతున్నట్టు కనిపిస్తోంది, దీనికి టైల్ వ్యూలో మద్దతు లేదు.

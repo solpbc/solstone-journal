@@ -188,7 +188,7 @@ journal.cli.sol.skills.tree.reference = బండిల్ skill రిఫరె
 
 journal.cli.sol.skills.tree.special = మీ skill డైరెక్టరీ ట్రీలలో ప్రత్యేక ఎంట్రీలు అనుమతించబడవు
 
-journal.cli.sol.skills.usage = Usage: { $syntax }
+journal.cli.sol.skills.usage = వాడుక: { $syntax }
 
 journal.cli.sol.skills.warning.existing = హెచ్చరిక { $agent } { $skill } -> { $path } (టార్గెట్‌లో ఉన్న కంటెంట్ కాపాడబడింది)
 
@@ -575,7 +575,7 @@ journal.cli.sol.update.summary.route = మార్గం: { $value }
 
 journal.cli.sol.update.summary.target = అందుబాటులో: { $available } (జర్నల్ { $journal })
 
-journal.cli.sol.usage = Usage: { $syntax }
+journal.cli.sol.usage = వాడుక: { $syntax }
 
 journal.cli.journal.archive.argument = ఊహించని ఆర్గ్యుమెంట్
 
@@ -792,7 +792,7 @@ journal.cli.journal.archive.incomplete = చేర్చినవి: { $committ
 
 journal.cli.journal.archive.ios = { $token_ios } లో అందుబాటులో లేదు
 
-journal.cli.journal.archive.merge.help = Usage: { $syntax }
+journal.cli.journal.archive.merge.help = వాడుక: { $syntax }
 
 journal.cli.journal.archive.metadata.reason.invalid.calendar.date.or.time = చెల్లని క్యాలెండర్ తేదీ లేదా సమయం
 
@@ -1087,7 +1087,7 @@ journal.cli.journal.facet.doctor.group.ambiguous = { $members }: { $facets } ల
 
 journal.cli.journal.facet.doctor.group.damaged = { $members }: { $facets } లాగా పేరు, దాని { $declaration } ను ముందు బాగుచేయాలి
 
-journal.cli.journal.facet.doctor.help = Usage: { $syntax }{ $line_break }{ $retire_syntax }
+journal.cli.journal.facet.doctor.help = వాడుక: { $syntax }{ $line_break }{ $retire_syntax }
 
 journal.cli.journal.facet.doctor.history.failed = చర్యల లాగ్‌ను సరిచూడడం సాధ్యం కాలేదు: { $error }
 
@@ -1327,7 +1327,7 @@ journal.cli.journal.facet.merge.detections.failed = దాని గుర్త
 
 journal.cli.journal.facet.merge.failed = ఫాసెట్ జత విఫలమైంది
 
-journal.cli.journal.facet.merge.help = Usage: { $syntax }
+journal.cli.journal.facet.merge.help = వాడుక: { $syntax }
 
 journal.cli.journal.facet.merge.preview.empty = ఏమీ లేదు.
 
@@ -1467,11 +1467,11 @@ journal.cli.journal.help.path = usage: { $syntax }{ $line_break }{ $line_break }
 
 journal.cli.journal.help.root = usage: { $syntax }{ $line_break }{ $line_break }ప్రాజెక్ట్ రూట్‌ను ముద్రించండి.
 
-journal.cli.journal.help.setup.copy = usage: { $syntax }
+journal.cli.journal.help.setup.copy = వాడుక: { $syntax }
 
 journal.cli.journal.help.status = usage: { $syntax }{ $line_break }{ $line_break }జర్నల్ ఉందో లేదో, అందులో ఎన్ని రోజులు ఉన్నాయో చూపండి.
 
-journal.cli.journal.help.usage = Usage: { $syntax }
+journal.cli.journal.help.usage = వాడుక: { $syntax }
 
 journal.cli.journal.helper.inspect = { $code }: స్థానిక జర్నల్ ఎగ్జిక్యూటబుల్‌ను పరిశీలించలేకపోయింది: { $error }
 
@@ -1774,11 +1774,11 @@ journal.cli.journal.indexer.generation.writable = జనరేషన్: { $gene
 
 journal.cli.journal.indexer.help.drain = Usage: { $syntax }{ $line_break }వరుసలో ఉన్న సెర్చ్ అప్‌డేట్‌లను అమలు చేస్తుంది. { $force_flag } ఆలస్యమైన మళ్ళీ ప్రయత్నాలను చేర్చుతుంది.{ $line_break }{ $budget_seconds_flag } N సెకన్ల తర్వాత వరుసను ఖాళీ చేయడం ఆపుతుంది. 300 సెకన్ల కంటే తక్కువ మిగిలి ఉంటే మొత్తం జర్నల్ అప్‌డేట్ ప్రారంభం కాదు, అది వరుసలోనే ఉంటుంది.
 
-journal.cli.journal.indexer.help.main = Usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
+journal.cli.journal.indexer.help.main = వాడుక: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
-journal.cli.journal.indexer.help.path = Usage: { $syntax }
+journal.cli.journal.indexer.help.path = వాడుక: { $syntax }
 
-journal.cli.journal.indexer.help.status = Usage: { $syntax }
+journal.cli.journal.indexer.help.status = వాడుక: { $syntax }
 
 journal.cli.journal.indexer.hidden.activity = ఈ కార్యకలాపం దాచబడిందో లేదో చెప్పలేకపోయింది: { $rel } చదవలేకపోయింది: { $error }
 
@@ -2028,7 +2028,7 @@ journal.cli.journal.root.inspect = స్థానిక జర్నల్ ప�
 
 journal.cli.journal.root.package = స్థానిక జర్నల్ ప్రాజెక్ట్ రూట్ రిజల్వ్ సాధ్యం కాలేదు: { $path } నుండి సోర్స్ చెక్‌అవుట్ లేదా ఇన్‌స్టాల్ చేసిన { $product } ప్యాకేజీని కనుగొనలేకపోయింది
 
-journal.cli.sol.dispatch.unsupported.command = unsupported command.
+journal.cli.sol.dispatch.unsupported.command = మద్దతు లేని కమాండ్.
 
 journal.cli.sol.help.authority = మూలం: { $path }
 
@@ -3380,29 +3380,29 @@ journal.cli.sol.profile.description = వివరణ: { $value }
 
 journal.cli.sol.profile.detached = విడిపోయిన ఫాసెట్‌లు: { $detached_label }
 
-journal.cli.sol.profile.entity.id = entity_id: { $value }
+journal.cli.sol.profile.entity.id = ఎంటిటీ ID: { $value }
 
-journal.cli.sol.profile.full.interactions = { $space_2 }recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.full.interactions = { $space_2 }30 రోజుల ఇటీవలి పరస్పర చర్యలు: { $value }
 
-journal.cli.sol.profile.full.interval = { $space_2 }avg_interval_days: { $value }
+journal.cli.sol.profile.full.interval = { $space_2 }సగటు విరామ రోజులు: { $value }
 
-journal.cli.sol.profile.full.last.seen = { $space_2 }last_seen: { $value }
+journal.cli.sol.profile.full.last.seen = { $space_2 }చివరిగా కనిపించింది: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_since: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }నిశ్శబ్దంగా ఉన్నప్పటి నుండి: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
-journal.cli.sol.profile.interactions = recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.interactions = 30 రోజుల ఇటీవలి పరస్పర చర్యలు: { $value }
 
-journal.cli.sol.profile.interval = avg_interval_days: { $value }
+journal.cli.sol.profile.interval = సగటు విరామ రోజులు: { $value }
 
-journal.cli.sol.profile.last.seen = last_seen: { $value }
+journal.cli.sol.profile.last.seen = చివరిగా కనిపించింది: { $value }
 
 journal.cli.sol.profile.name = పేరు: { $value }
 
 journal.cli.sol.profile.not.found = ప్రొఫైల్ దొరకలేదు: { $name }
 
-journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
+journal.cli.sol.profile.quiet = నిశ్శబ్దంగా ఉన్నప్పటి నుండి: { $value }
 
 journal.cli.sol.profile.type = రకం: { $value }
 
@@ -3914,7 +3914,7 @@ journal.cli.journal.recovery.error.key.read = రికవరీ కీ చద�
 
 journal.cli.journal.recovery.error.creds.json = నిల్వ క్రెడెన్షియల్స్ ఫైల్‌ను { $json } ఆబ్జెక్ట్‌గా చదవలేకపోయింది.
 
-journal.cli.journal.recovery.error.creds.field = నిల్వ క్రెడెన్షియల్స్ ఫైల్ లేదు, లేదా '{ $field }' ఫీల్డ్ చెల్లదు.
+journal.cli.journal.recovery.error.creds.field = నిల్వ క్రెడెన్షియల్స్ ఫైల్‌లోని '{ $field }' ఫీల్డ్ లేదు లేదా చెల్లదు.
 
 journal.cli.journal.recovery.error.creds.read = నిల్వ క్రెడెన్షియల్స్ ఫైల్ చదవలేకపోయింది ({ $reason }).
 

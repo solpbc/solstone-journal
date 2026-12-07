@@ -2328,7 +2328,7 @@ journal.window.import.drop.override.error = ఇంపోర్టర్‌ను
 
 journal.window.import.drop.override.label = తప్పు ఇంపోర్టరా?
 
-journal.window.import.drop.override.saving = ఇంపోర్టర్ అప్‌డేట్ అవుతోంది…
+journal.window.import.drop.override.saving = ఇంపోర్టర్ మారుతోంది…
 
 journal.window.import.drop.paste = టెక్స్ట్ పేస్ట్ చేయండి
 

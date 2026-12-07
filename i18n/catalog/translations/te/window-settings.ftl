@@ -2238,7 +2238,7 @@ journal.window.settings.maintenance.time.invalid = గంట, నిమిషం
 
 journal.window.settings.maintenance.time.label = రోజువారీ నిర్వహణ సమయం
 
-journal.window.settings.maintenance.time.zone = మీ జర్నల్ టైమ్ జోన్‌ను ఉపయోగిస్తుంది.
+journal.window.settings.maintenance.time.zone = మీ జర్నల్ టైమ్‌జోన్‌ను ఉపయోగిస్తుంది.
 
 journal.window.settings.option.label.about = గురించి
 
@@ -5263,7 +5263,7 @@ journal.window.sources.email.files.estimate.files =
        *[other] ~{ $count } ఫైళ్లు
     }
 
-journal.window.sources.email.files.estimate.gloss = మీ జర్నల్ సింక్ సమయంలో ఫైల్‌లను సేవ్ చేసి నేపథ్యంలో చదువుతుంది. ఫోటోలు, ఇతర చిత్రాలు పై సందేశాలకు వేరుగా ఒక్కోటికి ఒక ఆలోచన పట్టవచ్చు. స్క్రీన్‌షాట్‌లలోని టెక్స్ట్‌ను, స్కాన్ చేసిన PDF పేజీల టెక్స్ట్‌ను మీ జర్నల్ ఆలోచనలు లేకుండా వెతకగలిగేలా చేస్తుంది.
+journal.window.sources.email.files.estimate.gloss = మీ జర్నల్ సింక్ సమయంలో ఫైల్‌లను సేవ్ చేసి నేపథ్యంలో చదువుతుంది. ఫోటోలు, ఇతర చిత్రాలు పై సందేశాల నుండి వేరుగా ఒక్కోదానికి ఒక ఆలోచన పట్టవచ్చు. స్క్రీన్‌షాట్‌లలోని టెక్స్ట్‌ను, స్కాన్ చేసిన PDF పేజీల టెక్స్ట్‌ను మీ జర్నల్ ఆలోచనలు లేకుండా వెతకగలిగేలా చేస్తుంది.
 
 journal.window.sources.email.files.estimate.heading = ఫైళ్లు చేర్చేవి
 
@@ -6646,3 +6646,25 @@ journal.window.system.health.unfinished.template.many.days = { $slot1 } కా�
 journal.window.system.health.unfinished.template.many.one.day = { $slot2 } నుండి { $slot1 } కార్యకలాపాల ప్రాసెసింగ్ పూర్తి చేయలేకపోయింది
 
 journal.window.system.health.unfinished.template.one = { $slot1 } నుండి ఒక కార్యకలాపం ప్రాసెసింగ్ పూర్తి చేయలేకపోయింది
+
+journal.window.sources.devices.kind.label = { $kind ->
+        [mac] mac
+        [iphone] iphone
+        [ipad] ipad
+        [phone] ఫోన్
+        [tablet] టాబ్లెట్
+        [computer] కంప్యూటర్
+        [watch] వాచ్
+       *[other] పరికరం
+    }
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+        [mac] మీ mac లోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
+        [iphone] మీ iphone లోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
+        [ipad] మీ ipad లోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
+        [phone] మీ ఫోన్‌లోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
+        [tablet] మీ టాబ్లెట్‌లోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
+        [computer] మీ కంప్యూటర్‌లోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
+        [watch] మీ వాచ్‌లోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
+       *[other] ఆ పరికరంలోని solstone యాప్‌లో ఏవి పంచుకుంటారో మార్చండి.
+    }

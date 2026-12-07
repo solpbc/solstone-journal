@@ -3557,7 +3557,7 @@ journal.cli.doctor.backlog.backfill.consolidation.fix = పైన చూపి�
 
 journal.cli.host.config.overlap = solstone journal config: నిరాకరించబడింది: { $target } ప్రస్తుత జర్నల్ ఫోల్డర్ { $current } తో అతివ్యాప్తి చెందుతోంది
 journal.cli.host.windows.service.stop.before.switching = మరో ఫోల్డర్‌కు మార్చే ముందు మీ జర్నల్ ఆపండి
-journal.cli.host.windows.service.switch.config.unreadable = సేవ్ అయిన జర్నల్ సెట్టింగ్‌లు చదవలేకపోయాయి: { $error }
+journal.cli.host.windows.service.switch.config.unreadable = సేవ్ అయిన జర్నల్ సెట్టింగ్‌లను చదవలేకపోయాం: { $error }
 journal.cli.host.windows.service.switch.drift = కొత్త జర్నల్ ఫోల్డర్‌కు మారుస్తుండగా బ్యాక్‌గ్రౌండ్ మద్దతు మారింది. దాన్ని ధృవీకరించలేకపోయాం, సేవ్ చేయలేకపోయాం, రీస్టోర్ కూడా చేయలేకపోయాం
 journal.cli.host.windows.service.switch.folder.missing = ఆ జర్నల్ ఫోల్డర్ అక్కడ లేదు
 journal.cli.host.windows.service.switch.rollback.failed = జర్నల్‌లను మార్చడం పూర్తి చేయలేకపోయాం, మునుపటి సేవ్ అయిన బైండింగ్‌ను రీస్టోర్ కూడా చేయలేకపోయాం ({ $error })
