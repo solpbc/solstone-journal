@@ -5439,11 +5439,11 @@ journal.window.facets.experiences.join.later = ahora no
 
 journal.window.facets.experiences.join.open = abrir compartidas contigo
 
-journal.window.facets.experiences.join.paste.help = pega lo que te enviaron. empieza con { $invite_prefix } o { $space_prefix }.
+journal.window.facets.experiences.join.paste.help = pega lo que te enviaron: un enlace de invitación que empiece con { $invite_prefix }, una dirección de espacio que empiece con { $space_prefix }, o el identificador de un grupo o su DID.
 
-journal.window.facets.experiences.join.paste.invalid = eso no es un enlace de invitación ni una dirección de espacio. revisa lo que te enviaron.
+journal.window.facets.experiences.join.paste.invalid = eso no es un enlace de invitación, una dirección de espacio, ni el identificador de un grupo o su DID. revisa lo que te enviaron.
 
-journal.window.facets.experiences.join.paste.label = enlace de invitación o dirección del espacio
+journal.window.facets.experiences.join.paste.label = enlace de invitación, dirección del espacio o identificador del grupo
 
 journal.window.facets.experiences.join.paste.open = abrir la invitación
 
@@ -5498,3 +5498,9 @@ journal.window.facets.experiences.create.fold.summary = { $quantity ->
     [many] { $count } actividades de { $source }, de { $start } a { $end }
    *[other] { $count } actividades de { $source }, de { $start } a { $end }
 }
+
+journal.window.facets.experiences.error.group.sign.in = vuelve a iniciar sesión en Atmosphere para que tu diario pueda revisar quién puede leer los recuerdos de este grupo.
+
+journal.window.facets.experiences.error.group.no.listing = este grupo todavía no incluyó un espacio de recuerdos compartidos en su lista.
+
+journal.window.facets.experiences.error.group.choose.space = este grupo muestra más de un espacio de recuerdos compartidos. usa el enlace del espacio que quieres.

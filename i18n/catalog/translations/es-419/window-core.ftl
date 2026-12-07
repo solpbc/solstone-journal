@@ -2971,7 +2971,7 @@ journal.window.view.health.source = las revisiones que hace tu diario
 
 journal.window.view.home.description = el resumen de hoy y ayer, y lo que tu diario necesita de ti
 
-journal.window.view.home.label = inicio
+journal.window.view.home.label = hoy
 
 journal.window.view.home.source = escrito por tu diario a partir de todo lo que hay en él
 
@@ -4443,7 +4443,7 @@ journal.window.chrome.view.status.document.title = { $view ->
     [curation] sugerencias - journal
     [entities] entidades - journal
     [health] estado - journal
-    [home] inicio - journal
+    [home] hoy - journal
     [import] importaciones - journal
     [map] mapa - journal
     [more] más - journal
@@ -4458,7 +4458,7 @@ journal.window.chrome.view.status.document.title = { $view ->
     [transcripts] transcripciones - journal
     [year] año - journal
    *[other] { $fallback_label } - journal
-}
+    }
 
 journal.window.more.pin.status.action.pin = { $view ->
     [agents] anclar agentes a la barra lateral
@@ -4468,7 +4468,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [curation] anclar sugerencias a la barra lateral
     [entities] anclar entidades a la barra lateral
     [health] anclar estado a la barra lateral
-    [home] anclar inicio a la barra lateral
+    [home] anclar hoy a la barra lateral
     [import] anclar importaciones a la barra lateral
     [map] anclar mapa a la barra lateral
     [more] anclar más a la barra lateral
@@ -4483,7 +4483,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [transcripts] anclar transcripciones a la barra lateral
     [year] anclar año a la barra lateral
    *[other] anclar { $view_name } a la barra lateral
-}
+    }
 
 journal.window.more.pin.status.action.unpin = { $view ->
     [agents] desanclar agentes de la barra lateral
@@ -4493,7 +4493,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [curation] desanclar sugerencias de la barra lateral
     [entities] desanclar entidades de la barra lateral
     [health] desanclar estado de la barra lateral
-    [home] desanclar inicio de la barra lateral
+    [home] desanclar hoy de la barra lateral
     [import] desanclar importaciones de la barra lateral
     [map] desanclar mapa de la barra lateral
     [more] desanclar más de la barra lateral
@@ -4508,7 +4508,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [transcripts] desanclar transcripciones de la barra lateral
     [year] desanclar año de la barra lateral
    *[other] desanclar { $view_name } de la barra lateral
-}
+    }
 
 journal.window.loading.status = cargando estado…
 
@@ -4745,3 +4745,189 @@ journal.window.view.export.label = exportar
 journal.window.view.export.description = prepara un ZIP portátil de tu diario para conservarlo o moverlo a otra computadora
 
 journal.window.view.export.source = todo lo que está ahora en este diario
+
+journal.window.dashboard.lock.delete = borrar
+
+journal.window.dashboard.lock.enter = entrar
+
+journal.window.dashboard.lock.forgot = ¿olvidaste tu PIN?
+
+journal.window.dashboard.lock.heading = el panel de tu diario está bloqueado
+
+journal.window.dashboard.lock.import.hint = la página de importación se abre cuando desbloquees el panel.
+
+journal.window.dashboard.lock.memories = tus recuerdos se quedan en tu diario.
+
+journal.window.dashboard.lock.now = bloquear
+
+journal.window.dashboard.lock.now.hint = bloquear el panel ahora
+
+journal.window.dashboard.lock.prompt = ingresa el PIN de tu diario
+
+journal.window.dashboard.lock.recover = en el dispositivo donde vive tu diario, elige "borrar PIN del panel" en la app del diario. si tu diario vive en una computadora, puedes ejecutar este comando ahí.
+
+journal.window.dashboard.lock.retry = volver a intentarlo
+
+journal.window.dashboard.lock.retry.detail = revisa la conexión con tu diario y vuelve a intentarlo.
+
+journal.window.dashboard.lock.unavailable = no se puede conectar con tu diario
+
+journal.window.dashboard.lock.wait = demasiados intentos incorrectos. espera antes de volver a intentarlo.
+
+journal.window.dashboard.lock.wrong = PIN incorrecto. vuelve a intentarlo.
+
+journal.window.dashboard.lock.demo = para publicar este panel, prepara otra copia del diario sin PIN.
+
+journal.window.view.items.label = elementos
+
+journal.window.view.items.description = documentos, notas, transcripciones, fotos y capturas de pantalla en todo tu diario
+
+journal.window.view.items.source = de tus carpetas, importaciones y dispositivos
+
+journal.window.pin.offer.items.text = tu diario ya tiene elementos para explorar por tipo.
+
+journal.window.more.items.count = {
+        $quantity ->
+        [one] 1 elemento
+        [many] { $count } de elementos
+       *[other] { $count } elementos
+    }
+
+journal.window.items.scope.all = todo
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = Fotos
+
+journal.window.items.source.screenshots = capturas de pantalla
+
+journal.window.items.source.recording = grabación
+
+journal.window.items.source.import = importación
+
+journal.window.items.source.email = correo
+
+journal.window.items.response.error.owner.required = esta vista solo está disponible para quien es titular del diario.
+
+journal.window.items.response.error.invalid.scope = no se reconoció ese filtro de fuente.
+
+journal.window.items.response.error.invalid.kind = no se reconoció ese tipo de elemento.
+
+journal.window.items.response.error.invalid.item = no se reconoció esa dirección de elemento.
+
+journal.window.items.response.error.item.not.found = ese elemento ya no está en tu diario.
+
+journal.window.items.title = elementos
+
+journal.window.items.subtitle = documentos, notas, transcripciones, fotos y capturas de pantalla en todo tu diario.
+
+journal.window.items.scope.label = fuente
+
+journal.window.items.scope.group.folders = carpetas
+
+journal.window.items.scope.group.imports = importaciones
+
+journal.window.items.filter.label = filtrar elementos
+
+journal.window.items.filter.placeholder = filtrar por título, archivo o vista previa
+
+journal.window.items.tabs.kind.label = tipo de elemento
+
+journal.window.items.tabs.sub.label = filtrar dentro del tipo
+
+journal.window.items.kind.documents = documentos
+
+journal.window.items.kind.notes = notas
+
+journal.window.items.kind.transcripts = transcripciones
+
+journal.window.items.kind.photos = fotos
+
+journal.window.items.kind.screenshots = capturas de pantalla
+
+journal.window.items.sub.all = todo
+
+journal.window.items.sub.pdf = PDF
+
+journal.window.items.sub.word.other = Word y otros
+
+journal.window.items.sub.text = texto
+
+journal.window.items.sub.text.transcripts = transcripciones de texto
+
+journal.window.items.sub.folders = carpetas
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.imported = importados
+
+journal.window.items.sub.audio = audio
+
+journal.window.items.sub.devices = dispositivos
+
+journal.window.items.list.label = lista de elementos
+
+journal.window.items.loading = cargando elementos…
+
+journal.window.items.loading.detail = cargando elemento…
+
+journal.window.items.show.more = mostrar más (quedan { $remaining })
+
+journal.window.items.reader.open.day = abrir en transcripciones
+
+journal.window.items.reader.jump.to = ir a
+
+journal.window.items.reader.choose = elige un elemento para leerlo aquí.
+
+journal.window.items.reader.ai.description = descripción generada
+
+journal.window.items.reader.screen.text = texto en pantalla
+
+journal.window.items.reader.no.description = todavía no hay ninguna descripción guardada para esta imagen.
+
+journal.window.items.reader.truncated = este elemento es grande, así que aquí solo se muestra la primera parte. ábrelo en transcripciones para ver el resto.
+
+journal.window.items.reader.merged.fallback = no se pudieron separar varios elementos de esta entrada, así que se muestran juntos aquí.
+
+journal.window.items.reader.close = cerrar
+
+journal.window.items.audio.player.label = audio de la grabación
+
+journal.window.items.count.pages = {
+        $quantity ->
+        [one] 1 página
+        [many] { $count } de páginas
+       *[other] { $count } páginas
+    }
+
+journal.window.items.notice.degraded = no se pudieron leer algunos elementos en este momento, así que esta lista puede estar incompleta.
+
+journal.window.items.notice.scope.missing = esa carpeta o importación ya no aparece en la lista.
+
+journal.window.items.action.show.all = mostrar todo
+
+journal.window.items.empty.journal.heading = todavía no hay nada para explorar por tipo
+
+journal.window.items.empty.journal.body = los documentos, notas, transcripciones, fotos y capturas de pantalla de tus carpetas, importaciones y dispositivos aparecen aquí cuando llegan a tu diario.
+
+journal.window.items.empty.action.sources = abrir fuentes
+
+journal.window.items.empty.action.import = abrir importación
+
+journal.window.items.empty.kind = todavía no hay { $kind } en tu diario.
+
+journal.window.items.empty.scope.kind = todavía no hay { $kind } de { $scope }.
+
+journal.window.items.empty.sub = todavía no hay nada en { $sub }.
+
+journal.window.items.empty.folder.kind.off = la opción de { $kind } está desactivada en { $folder }. actívala para esta carpeta en la app de solstone en ese dispositivo.
+
+journal.window.items.empty.filter = nada aquí coincide con ese filtro.
+
+journal.window.items.action.clear.filter = limpiar filtro
+
+journal.window.items.error.list = no se pudieron cargar los elementos.
+
+journal.window.items.error.item = no se pudo cargar ese elemento.
+
+journal.window.items.retry = volver a intentarlo

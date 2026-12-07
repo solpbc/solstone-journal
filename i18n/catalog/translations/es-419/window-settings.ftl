@@ -305,10 +305,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [settings-erasing] se quitó de tus copias de seguridad en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó de tus copias de seguridad en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se quitó de tus copias de seguridad en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se quitó de tus copias de seguridad en el inicio
-     [home-erasing] se quitó de tus copias de seguridad en el inicio, borrando lo que estaba en el camino
-     [home-except] se quitó de tus copias de seguridad en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se quitó de tus copias de seguridad en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se quitó de tus copias de seguridad en la página de hoy
+     [home-erasing] se quitó de tus copias de seguridad en la página de hoy, borrando lo que estaba en el camino
+     [home-except] se quitó de tus copias de seguridad en la página de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se quitó de tus copias de seguridad en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se quitó de tus copias de seguridad
      [backup-erasing] se quitó de tus copias de seguridad, borrando lo que estaba en el camino
      [backup-except] se quitó de tus copias de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -329,7 +329,7 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
      [cli-erasing] se quitó de tus copias de seguridad desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se quitó de tus copias de seguridad desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se quitó de tus copias de seguridad desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
     *[none-plain] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
@@ -356,10 +356,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [settings-erasing] desde "configuración" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [settings-except] desde "configuración" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
      [settings-both] desde "configuración" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-plain] desde "inicio" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
-     [home-erasing] desde "inicio" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
-     [home-except] desde "inicio" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-both] desde "inicio" se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-plain] se quitó de tus copias de seguridad en la página de hoy, excepto de algunas copias más antiguas que todavía lo conservan
+     [home-erasing] se quitó de tus copias de seguridad en la página de hoy, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
+     [home-except] se quitó de tus copias de seguridad en la página de hoy, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-both] se quitó de tus copias de seguridad en la página de hoy, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [backup-plain] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan
      [backup-erasing] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [backup-except] se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -380,7 +380,7 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
      [cli-erasing] desde la línea de comandos se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación
      [cli-except] desde la línea de comandos se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. quedan fuera las notas de las facetas que ya no están en tu diario
      [cli-both] desde la línea de comandos se quitó de tus copias de seguridad, excepto de algunas copias más antiguas que todavía lo conservan. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
     *[none-plain] se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
@@ -407,10 +407,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [settings-erasing] desde "configuración" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
      [settings-except] desde "configuración" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
      [settings-both] desde "configuración" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
-     [home-plain] desde "inicio" se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
-     [home-erasing] desde "inicio" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
-     [home-except] desde "inicio" se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
-     [home-both] desde "inicio" se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
+     [home-plain] se quitó de tus copias de seguridad en la página de hoy · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
+     [home-erasing] se quitó de tus copias de seguridad en la página de hoy. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
+     [home-except] se quitó de tus copias de seguridad en la página de hoy. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
+     [home-both] se quitó de tus copias de seguridad en la página de hoy. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
      [backup-plain] se quitó de tus copias de seguridad · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
      [backup-erasing] se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
      [backup-except] se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
@@ -431,7 +431,7 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
      [cli-erasing] desde la línea de comandos se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
      [cli-except] desde la línea de comandos se quitó de tus copias de seguridad. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
      [cli-both] desde la línea de comandos se quitó de tus copias de seguridad. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario · una parte idéntica a algo que conservaste se queda como parte de ese contenido.
-}
+    }
 
 journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
     *[none-plain] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
@@ -458,10 +458,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [settings-erasing] desde "configuración" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [settings-except] desde "configuración" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
      [settings-both] desde "configuración" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-plain] desde "inicio" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
-     [home-erasing] desde "inicio" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
-     [home-except] desde "inicio" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-both] desde "inicio" se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-plain] se quitó de tus copias de seguridad en la página de hoy, pero puede que queden copias en el almacenamiento
+     [home-erasing] se quitó de tus copias de seguridad en la página de hoy, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
+     [home-except] se quitó de tus copias de seguridad en la página de hoy, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-both] se quitó de tus copias de seguridad en la página de hoy, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [backup-plain] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento
      [backup-erasing] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [backup-except] se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -482,7 +482,7 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
      [cli-erasing] desde la línea de comandos se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación
      [cli-except] desde la línea de comandos se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. quedan fuera las notas de las facetas que ya no están en tu diario
      [cli-both] desde la línea de comandos se quitó de tus copias de seguridad, pero puede que queden copias en el almacenamiento. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.backup.off = { $presentation ->
     *[none-plain] se eliminó cuando desactivaste la copia de seguridad
@@ -509,10 +509,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [settings-erasing] se eliminó cuando desactivaste la copia de seguridad en la configuración, borrando lo que estaba en el camino
      [settings-except] se eliminó cuando desactivaste la copia de seguridad en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se eliminó cuando desactivaste la copia de seguridad en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se eliminó cuando desactivaste la copia de seguridad en el inicio
-     [home-erasing] se eliminó cuando desactivaste la copia de seguridad en el inicio, borrando lo que estaba en el camino
-     [home-except] se eliminó cuando desactivaste la copia de seguridad en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se eliminó cuando desactivaste la copia de seguridad en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se eliminó cuando desactivaste la copia de seguridad en la página de hoy
+     [home-erasing] se eliminó cuando desactivaste la copia de seguridad en la página de hoy, borrando lo que estaba en el camino
+     [home-except] se eliminó cuando desactivaste la copia de seguridad en la página de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se eliminó cuando desactivaste la copia de seguridad en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se eliminó cuando desactivaste la copia de seguridad
      [backup-erasing] se eliminó cuando desactivaste la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se eliminó cuando desactivaste la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -533,7 +533,7 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
      [cli-erasing] se eliminó cuando desactivaste la copia de seguridad desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se eliminó cuando desactivaste la copia de seguridad desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se eliminó cuando desactivaste la copia de seguridad desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.facet.merge = { $presentation ->
     *[none-plain] se fusionó en otra faceta
@@ -560,10 +560,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [settings-erasing] se fusionó en otra faceta en la configuración, borrando lo que estaba en el camino
      [settings-except] se fusionó en otra faceta en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se fusionó en otra faceta en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se fusionó en otra faceta en el inicio
-     [home-erasing] se fusionó en otra faceta en el inicio, borrando lo que estaba en el camino
-     [home-except] se fusionó en otra faceta en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se fusionó en otra faceta en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se fusionó en otra faceta en la página de hoy
+     [home-erasing] se fusionó en otra faceta en la página de hoy, borrando lo que estaba en el camino
+     [home-except] se fusionó en otra faceta en la página de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se fusionó en otra faceta en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se fusionó en otra faceta en la copia de seguridad
      [backup-erasing] se fusionó en otra faceta en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se fusionó en otra faceta en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -584,7 +584,7 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
      [cli-erasing] se fusionó en otra faceta desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se fusionó en otra faceta desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se fusionó en otra faceta desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.finish.stopped = { $presentation ->
     *[none-plain] se terminó de eliminar
@@ -611,10 +611,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [settings-erasing] se terminó de eliminar en la configuración, borrando lo que estaba en el camino
      [settings-except] se terminó de eliminar en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se terminó de eliminar en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se terminó de eliminar en el inicio
-     [home-erasing] se terminó de eliminar en el inicio, borrando lo que estaba en el camino
-     [home-except] se terminó de eliminar en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se terminó de eliminar en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se terminó de eliminar en la página de originales
+     [home-erasing] se terminó de eliminar en la página de originales, borrando lo que estaba en el camino
+     [home-except] se terminó de eliminar en la página de originales, excepto notas en facetas que ya no están en tu diario
+     [home-both] se terminó de eliminar en la página de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se terminó de eliminar en la copia de seguridad
      [backup-erasing] se terminó de eliminar en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se terminó de eliminar en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -635,7 +635,7 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
      [cli-erasing] se terminó de eliminar desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se terminó de eliminar desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se terminó de eliminar desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.originals.release = { $presentation ->
     *[none-plain] se quitó después de que lo aprobaste
@@ -662,10 +662,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [settings-erasing] se quitó después de que lo aprobaste en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó después de que lo aprobaste en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se quitó después de que lo aprobaste en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se quitó después de que lo aprobaste en el inicio
-     [home-erasing] se quitó después de que lo aprobaste en el inicio, borrando lo que estaba en el camino
-     [home-except] se quitó después de que lo aprobaste en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se quitó después de que lo aprobaste en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se quitó después de que lo aprobaste en la página de originales
+     [home-erasing] se quitó después de que lo aprobaste en la página de originales, borrando lo que estaba en el camino
+     [home-except] se quitó después de que lo aprobaste en la página de originales, excepto notas en facetas que ya no están en tu diario
+     [home-both] se quitó después de que lo aprobaste en la página de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se quitó después de que lo aprobaste en la copia de seguridad
      [backup-erasing] se quitó después de que lo aprobaste en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se quitó después de que lo aprobaste en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -686,7 +686,7 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
      [cli-erasing] se quitó después de que lo aprobaste desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se quitó después de que lo aprobaste desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se quitó después de que lo aprobaste desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.other = { $presentation ->
     *[none-plain] se quitó
@@ -713,10 +713,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [settings-erasing] se quitó en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se quitó en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se quitó en el inicio
-     [home-erasing] se quitó en el inicio, borrando lo que estaba en el camino
-     [home-except] se quitó en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se quitó en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se quitó en la página de hoy
+     [home-erasing] se quitó en la página de hoy, borrando lo que estaba en el camino
+     [home-except] se quitó en la página de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se quitó en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se quitó en la copia de seguridad
      [backup-erasing] se quitó en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se quitó en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -737,7 +737,7 @@ journal.window.settings.removal.history.action.other = { $presentation ->
      [cli-erasing] se quitó desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se quitó desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se quitó desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.segment.delete = { $presentation ->
     *[none-plain] se eliminó
@@ -764,10 +764,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [settings-erasing] se eliminó en la configuración, borrando lo que estaba en el camino
      [settings-except] se eliminó en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se eliminó en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se eliminó en el inicio
-     [home-erasing] se eliminó en el inicio, borrando lo que estaba en el camino
-     [home-except] se eliminó en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se eliminó en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se eliminó en la página de hoy
+     [home-erasing] se eliminó en la página de hoy, borrando lo que estaba en el camino
+     [home-except] se eliminó en la página de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se eliminó en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se eliminó en la copia de seguridad
      [backup-erasing] se eliminó en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se eliminó en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -788,7 +788,7 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
      [cli-erasing] se eliminó desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se eliminó desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se eliminó desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.speakers.wipe = { $presentation ->
     *[none-plain] se vació
@@ -815,10 +815,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [settings-erasing] se vació en la configuración, borrando lo que estaba en el camino
      [settings-except] se vació en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se vació en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se vació en el inicio
-     [home-erasing] se vació en el inicio, borrando lo que estaba en el camino
-     [home-except] se vació en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se vació en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se vació en la página de hoy
+     [home-erasing] se vació en la página de hoy, borrando lo que estaba en el camino
+     [home-except] se vació en la página de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se vació en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se vació en la copia de seguridad
      [backup-erasing] se vació en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se vació en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -839,7 +839,7 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
      [cli-erasing] se vació desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se vació desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se vació desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
     *[none-plain] se quitó porque "dejar fuera otras voces" estaba activado
@@ -866,10 +866,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [settings-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, borrando lo que estaba en el camino
      [settings-except] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se quitó porque "dejar fuera otras voces" estaba activado en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se quitó porque "dejar fuera otras voces" estaba activado en el inicio
-     [home-erasing] se quitó porque "dejar fuera otras voces" estaba activado en el inicio, borrando lo que estaba en el camino
-     [home-except] se quitó porque "dejar fuera otras voces" estaba activado en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se quitó porque "dejar fuera otras voces" estaba activado en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado
+     [home-erasing] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino
+     [home-except] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado, excepto notas en facetas que ya no están en tu diario
+     [home-both] se quitó en la página de hoy porque "dejar fuera otras voces" estaba activado, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se quitó porque "dejar fuera otras voces" estaba activado en la copia de seguridad
      [backup-erasing] se quitó porque "dejar fuera otras voces" estaba activado en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se quitó porque "dejar fuera otras voces" estaba activado en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -890,7 +890,7 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
      [cli-erasing] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se quitó porque "dejar fuera otras voces" estaba activado desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
     *[none-plain] se borró
@@ -917,10 +917,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [settings-erasing] se borró en la configuración, borrando lo que estaba en el camino
      [settings-except] se borró en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se borró en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se borró en el inicio
-     [home-erasing] se borró en el inicio, borrando lo que estaba en el camino
-     [home-except] se borró en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se borró en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se borró en la página de hoy
+     [home-erasing] se borró en la página de hoy, borrando lo que estaba en el camino
+     [home-except] se borró en la página de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se borró en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se borró en la copia de seguridad
      [backup-erasing] se borró en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se borró en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -941,7 +941,7 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
      [cli-erasing] se borró desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se borró desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se borró desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
     *[none-plain] se borró en la fecha programada
@@ -968,10 +968,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [settings-erasing] desde "configuración" se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [settings-except] desde "configuración" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
      [settings-both] desde "configuración" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-plain] desde "inicio" se borró en la fecha programada
-     [home-erasing] desde "inicio" se borró en la fecha programada. se borró el contenido que impedía la recuperación
-     [home-except] desde "inicio" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
-     [home-both] desde "inicio" se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-plain] se borró en la fecha programada en la página de hoy
+     [home-erasing] se borró en la fecha programada en la página de hoy. se borró el contenido que impedía la recuperación
+     [home-except] se borró en la fecha programada en la página de hoy. quedan fuera las notas de las facetas que ya no están en tu diario
+     [home-both] se borró en la fecha programada en la página de hoy. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
      [backup-plain] desde "copia de seguridad" se borró en la fecha programada
      [backup-erasing] desde "copia de seguridad" se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [backup-except] desde "copia de seguridad" se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
@@ -992,7 +992,7 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
      [cli-erasing] desde la línea de comandos se borró en la fecha programada. se borró el contenido que impedía la recuperación
      [cli-except] desde la línea de comandos se borró en la fecha programada. quedan fuera las notas de las facetas que ya no están en tu diario
      [cli-both] desde la línea de comandos se borró en la fecha programada. se borró el contenido que impedía la recuperación. quedan fuera las notas de las facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
     *[none-plain] se recuperó
@@ -1019,10 +1019,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [settings-erasing] se recuperó en la configuración, borrando lo que estaba en el camino
      [settings-except] se recuperó en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se recuperó en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se recuperó en el inicio
-     [home-erasing] se recuperó en el inicio, borrando lo que estaba en el camino
-     [home-except] se recuperó en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se recuperó en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se recuperó en la página de hoy
+     [home-erasing] se recuperó en la página de hoy, borrando lo que estaba en el camino
+     [home-except] se recuperó en la página de hoy, excepto notas en facetas que ya no están en tu diario
+     [home-both] se recuperó en la página de hoy, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se recuperó en la copia de seguridad
      [backup-erasing] se recuperó en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se recuperó en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -1043,7 +1043,7 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
      [cli-erasing] se recuperó desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se recuperó desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se recuperó desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.event.trashed = { $presentation ->
     *[none-plain] se movió a la papelera
@@ -1070,10 +1070,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [settings-erasing] se movió a la papelera en la configuración, borrando lo que estaba en el camino
      [settings-except] se movió a la papelera en la configuración, excepto notas en facetas que ya no están en tu diario
      [settings-both] se movió a la papelera en la configuración, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-     [home-plain] se movió a la papelera en el inicio
-     [home-erasing] se movió a la papelera en el inicio, borrando lo que estaba en el camino
-     [home-except] se movió a la papelera en el inicio, excepto notas en facetas que ya no están en tu diario
-     [home-both] se movió a la papelera en el inicio, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
+     [home-plain] se movió a la papelera en la página de originales
+     [home-erasing] se movió a la papelera en la página de originales, borrando lo que estaba en el camino
+     [home-except] se movió a la papelera en la página de originales, excepto notas en facetas que ya no están en tu diario
+     [home-both] se movió a la papelera en la página de originales, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
      [backup-plain] se movió a la papelera en la copia de seguridad
      [backup-erasing] se movió a la papelera en la copia de seguridad, borrando lo que estaba en el camino
      [backup-except] se movió a la papelera en la copia de seguridad, excepto notas en facetas que ya no están en tu diario
@@ -1094,7 +1094,7 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
      [cli-erasing] se movió a la papelera desde la línea de comandos, borrando lo que estaba en el camino
      [cli-except] se movió a la papelera desde la línea de comandos, excepto notas en facetas que ya no están en tu diario
      [cli-both] se movió a la papelera desde la línea de comandos, borrando lo que estaba en el camino, excepto notas en facetas que ya no están en tu diario
-}
+    }
 
 journal.window.settings.removal.history.group.backup.count = { $quantity ->
     [one] { $count } copia de seguridad
@@ -1752,7 +1752,7 @@ journal.window.settings.visible.text.facet.description.appearance.hint = le dice
 
 journal.window.settings.visible.text.facet.description.hint = le dice a tu diario qué pertenece aquí y qué no, para que pueda clasificar tu día entre facetas.
 
-journal.window.settings.visible.text.facet.icon.hint = se muestra en configuración, actividades, inicio, entidades y agentes.
+journal.window.settings.visible.text.facet.icon.hint = se muestra en configuración, actividades, hoy, entidades y agentes.
 
 journal.window.settings.visible.text.facet.no.description.detail.note = agrega una descripción para ayudar a tu diario a distinguir "{ $facet_name }" de tus otras facetas.
 
@@ -2892,7 +2892,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = su contenido multimedia original en la papelera se borra con eso.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = al recuperarlo, vuelve a su segmento. si la configuración de retención todavía lo marca, vuelve a la lista de inicio cuando se vuelva a generar.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = al recuperarlo, vuelve a su segmento. si la configuración de retención todavía lo marca, vuelve a la página de originales la próxima vez que su lista se genere.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = su segmento ya no está en tu diario, así que esto no se puede recuperar.
 
@@ -3742,9 +3742,9 @@ journal.window.settings.tooltip.remove = quitar
 
 journal.window.settings.tooltip.show.token = mostrar el token
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = Reconocimiento de voz en el dispositivo mediante { $slot1 }: un auxiliar { $slot2 } en una mac, el servidor { $slot3 } en linux y windows.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = reconocimiento de voz en el dispositivo mediante { $slot1 }: un auxiliar { $slot2 } en mac y el auxiliar { $slot3 } incluido en linux y windows.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = Reconocimiento de voz en el dispositivo mediante el servidor { $slot1 } (mudler/{ $slot2 }), en linux y windows. `{ $slot3 }` lo descarga junto con su modelo de habla en linux; en windows vienen con el diario.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = reconocimiento de voz en el dispositivo mediante el auxiliar { $slot1 } (mudler/{ $slot2 }), incluido en linux y windows. `{ $slot3 }` descarga el modelo de habla en linux; en windows el modelo viene con el diario.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } se ejecuta en este dispositivo con el modelo de habla incluido en la app.
 
@@ -4054,7 +4054,6 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } no puede correr en una mac. elige "{ $slot2 } - procesamiento local" para{ $slot3 }{ $slot4 }transcribir en esta mac.
 
-
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } corre en este dispositivo. su modelo de habla viene con la app.
 
 journal.window.settings.visible.text.personal.notes.covers.the.notes.you = Notas personales cubre las notas tuyas y las compartidas contigo. en { $slot1 }, puede que un administrador tenga que permitir el acceso a la API primero.
@@ -4081,7 +4080,7 @@ journal.window.settings.visible.text.retry = reintentar
 
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = preferencia de entorno de ejecución para { $slot1 } en esta máquina
 
-journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = preferencia de entorno de ejecución para el servidor { $slot1 } en esta máquina
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = preferencia de entorno de ejecución para el auxiliar { $slot1 } en esta computadora
 
 journal.window.settings.visible.text.saved = se guardó
 
@@ -6450,3 +6449,383 @@ journal.window.settings.clues.state.no.match = ningún nombre coincide con "{ $q
 journal.window.settings.config.detail.processing.unload.when.idle.boolean = unload_when_idle de procesamiento debe tener un valor booleano
 
 journal.window.settings.config.detail.processing.pause.on.battery.boolean = pause_on_battery de procesamiento debe tener un valor booleano
+
+journal.window.network.local.network.paired.change.note = puedes cambiar el acceso a la red local en la computadora donde funciona tu diario.
+
+journal.window.network.local.network.paired.closed.note = los dispositivos pueden vincularse por tu red privada cuando está activada. para vincular directamente, abre el acceso a la red local en la computadora donde funciona tu diario.
+
+journal.window.network.pair.local.network.closed.paired.body = tu diario está cerrado a los dispositivos de tu red. abre el acceso a la red local en la computadora donde funciona tu diario para vincular dispositivos en el mismo wifi o VPN, o configura el servidor de retransmisión que { $company } opera para vincular desde cualquier lugar.
+
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } viene con el diario. antes de poder ejecutarse, tu diario descarga el modelo de habla ({ $slot2 }) desde { $slot3 } en la caché de proveedores de este diario. consulta { $slot4 }. instálalo con
+
+journal.window.sources.photos.transfer.received = copias que tu diario recibió para las fechas elegidas
+
+journal.window.sources.photos.transfer.pending = en espera de la decisión de tu diario
+
+journal.window.sources.photos.transfer.kept = total de fotos conservadas de esta fuente
+
+journal.window.settings.pin.boundary = este bloqueo no agrega cifrado. lo que compartes sigue entrando en tu diario. los dispositivos vinculados siguen sincronizándose y los agentes conectados siguen funcionando.
+
+journal.window.settings.pin.change = cambiar PIN
+
+journal.window.settings.pin.changetitle = cambiar el PIN del diario
+
+journal.window.settings.pin.choose = elige un PIN usando solo dígitos.
+
+journal.window.settings.pin.confirm = vuelve a ingresar el nuevo PIN
+
+journal.window.settings.pin.conflict = tu configuración de bloqueo cambió. revísala y vuelve a intentarlo.
+
+journal.window.settings.pin.current = PIN actual
+
+journal.window.settings.pin.deviceon = el PIN está activado. en esta app, tu panel usa el desbloqueo del dispositivo en su lugar.
+
+journal.window.settings.pin.deviceonly = el PIN está desactivado. tu panel usa el desbloqueo del dispositivo en esta app. en navegadores y otras apps, se abre sin PIN.
+
+journal.window.settings.pin.devicesettings = abrir configuración de desbloqueo del dispositivo
+
+journal.window.settings.pin.digits = ingresa un PIN usando solo dígitos.
+
+journal.window.settings.pin.disable = desactivar PIN
+
+journal.window.settings.pin.disableinfo = tus recuerdos se quedan en tu diario. el panel se abrirá sin PIN en todos los dispositivos.
+
+journal.window.settings.pin.disabletitle = ¿desactivar el PIN del diario?
+
+journal.window.settings.pin.failed = no se pudo guardar este cambio. vuelve a intentarlo.
+
+journal.window.settings.pin.fifteen = después de 15 minutos
+
+journal.window.settings.pin.five = después de 5 minutos
+
+journal.window.settings.pin.group = acceso
+
+journal.window.settings.pin.loaderror = no se pudo leer la configuración de bloqueo del panel. vuelve a intentarlo.
+
+journal.window.settings.pin.mismatch = esos dos PIN no coinciden. vuelve a intentarlo.
+
+journal.window.settings.pin.new = PIN nuevo
+
+journal.window.settings.pin.off = el PIN está desactivado. tu panel se abre sin PIN.
+
+journal.window.settings.pin.oldtab = si un panel estaba abierto antes de la actualización que agregó los PIN, recárgalo una vez en ese dispositivo.
+
+journal.window.settings.pin.on = el PIN está activado. tu panel pide un PIN en navegadores y apps.
+
+journal.window.settings.pin.one = después de 1 minuto
+
+journal.window.settings.pin.purpose = un PIN dificulta que alguien que use tu dispositivo desbloqueado abra tu panel.
+
+journal.window.settings.pin.save = guardar PIN nuevo
+
+journal.window.settings.pin.savetime = guardar tiempo de bloqueo
+
+journal.window.settings.pin.set = configurar un PIN
+
+journal.window.settings.pin.settitle = configurar un PIN del diario
+
+journal.window.settings.pin.time = volver a bloquear
+
+journal.window.settings.pin.timedesc = ingresa tu PIN actual para mantener el panel abierto más tiempo.
+
+journal.window.settings.pin.timetitle = cambiar tiempo de bloqueo
+
+journal.window.settings.pin.timing = el temporizador corre cuando sales del panel o dejas de usarlo. con "de inmediato", se bloquea al salir o después de un minuto sin actividad aquí.
+
+journal.window.settings.pin.title = bloqueo del panel
+
+journal.window.settings.pin.turnon = activar PIN
+
+journal.window.settings.pin.wait = { $seconds ->
+        [one] demasiados intentos incorrectos. espera 1 segundo y vuelve a intentarlo.
+        [many] demasiados intentos incorrectos. espera { $seconds } de segundos y vuelve a intentarlo.
+       *[other] demasiados intentos incorrectos. espera { $seconds } segundos y vuelve a intentarlo.
+    }
+
+journal.window.settings.pin.wrong = ese no era tu PIN actual.
+
+journal.window.settings.pin.zero = de inmediato
+
+journal.window.sources.folders.browse.link = explorar elementos
+
+journal.window.sources.devices.heading = dispositivos
+
+journal.window.sources.devices.lede = cada dispositivo muestra solo las fuentes que compartió.
+
+journal.window.sources.devices.scope.kind = cambia lo que se comparte en la app de solstone en tu { $kind }.
+
+journal.window.sources.devices.scope.generic = cambia lo que se comparte en la app de solstone en ese dispositivo.
+
+journal.window.sources.waiting.heading = en espera de tu acción
+
+journal.window.sources.waiting.heading.active = en curso
+
+journal.window.sources.waiting.heading.check = importaciones
+
+journal.window.sources.waiting.lede = sincronizaciones que necesitan atención, importaciones en espera de revisión y subidas en curso.
+
+journal.window.sources.waiting.count = {
+        $quantity ->
+            [one] 1 elemento
+            [many] { $count } de elementos
+           *[other] { $count } elementos
+    }
+
+journal.window.sources.waiting.load.failed = no se pudieron revisar las importaciones pendientes en este momento.
+
+journal.window.sources.waiting.retry = volver a intentarlo
+
+journal.window.sources.waiting.repair.title = { $source } necesita atención
+
+journal.window.sources.waiting.repair.expiring = la clave de { $source } vence pronto
+
+journal.window.sources.waiting.staged.title = importación de { $source } en espera de revisión
+
+journal.window.sources.waiting.staged.title.generic = importación en espera de revisión
+
+journal.window.sources.waiting.staged.action = revisar importación
+
+journal.window.sources.waiting.upload.sending = subiendo { $name }
+
+journal.window.sources.waiting.upload.paused = subida en pausa: { $name }
+
+journal.window.sources.waiting.upload.checking = revisando { $name }
+
+journal.window.sources.waiting.upload.progress = { $sent } de { $total }
+
+journal.window.sources.waiting.upload.from = desde tu { $device }
+
+journal.window.sources.waiting.upload.from.browser = desde un navegador
+
+journal.window.sources.waiting.upload.leave = puedes salir de esta página
+
+journal.window.sources.waiting.upload.action = abrir importaciones
+
+journal.window.sources.syncs.lede = conexiones que traen elementos a tu diario.
+
+journal.window.sources.syncs.action.connect = conectar
+
+journal.window.sources.syncs.action.manage = administrar
+
+journal.window.sources.syncs.action.reconnect = reconectar
+
+journal.window.sources.syncs.action.fix = corregir
+
+journal.window.sources.syncs.action.new.key = usar una clave nueva
+
+journal.window.sources.syncs.action.sign.in.again = volver a iniciar sesión
+
+journal.window.sources.syncs.action.open = abrir { $source }
+
+journal.window.sources.granola.row.ready = conéctate con una clave de API personal de { $granola } para traer reuniones a tu diario.
+
+journal.window.sources.granola.row.off = {
+        $quantity ->
+            [one] desconectado. 1 reunión que ya está en tu diario se conserva.
+            [many] desconectado. { $count } de reuniones que ya están en tu diario se conservan.
+           *[other] desconectado. { $count } reuniones que ya están en tu diario se conservan.
+    }
+
+journal.window.sources.granola.load.failed = no se pudo cargar el estado de { $granola }. vuelve a intentarlo.
+
+journal.window.sources.granola.disconnect.modal.title = ¿desconectar { $granola }?
+
+journal.window.sources.granola.disconnect.modal.body = esto quita tu clave de API de { $granola } y detiene las revisiones futuras. las reuniones que ya están en tu diario se conservan.
+
+journal.window.sources.plaud.row.ready = inicia sesión con { $plaud } para traer grabaciones a tu diario.
+
+journal.window.sources.plaud.row.off = {
+        $quantity ->
+            [one] desconectado. 1 grabación que ya está en tu diario se conserva.
+            [many] desconectado. { $count } de grabaciones que ya están en tu diario se conservan.
+           *[other] desconectado. { $count } grabaciones que ya están en tu diario se conservan.
+    }
+
+journal.window.sources.plaud.load.failed = no se pudo cargar el estado de { $plaud }. vuelve a intentarlo.
+
+journal.window.sources.plaud.settings.load.failed = no se pudieron cargar las preferencias de sincronización. vuelve a intentarlo antes de cambiar estas opciones.
+
+journal.window.sources.plaud.toggle.saved = guardado.
+
+journal.window.sources.plaud.toggle.failed = no se pudo guardar ese cambio. vuelve a intentarlo.
+
+journal.window.sources.plaud.disconnect.modal.title = ¿desconectar { $plaud }?
+
+journal.window.sources.plaud.disconnect.modal.body = esto borra tu inicio de sesión de { $plaud } y detiene las revisiones futuras. las grabaciones que ya están en tu diario se conservan.
+
+journal.window.sources.garmin.row.ready = conéctate con una clave de API personal de { $garmin } para traer entrenamientos, sueño y datos del cuerpo a tu diario.
+
+journal.window.sources.garmin.row.off = {
+        $quantity ->
+            [one] desconectado. 1 día de datos de { $garmin } que ya está en tu diario se conserva.
+            [many] desconectado. { $count } de días de datos de { $garmin } que ya están en tu diario se conservan.
+           *[other] desconectado. { $count } días de datos de { $garmin } que ya están en tu diario se conservan.
+    }
+
+journal.window.sources.garmin.row.off.none = desconectado.
+
+journal.window.sources.garmin.load.failed = no se pudo cargar el estado de { $garmin }. vuelve a intentarlo.
+
+journal.window.sources.garmin.expires.note = si ingresas la fecha que elegiste en { $garmin_connect }, tu diario muestra un aviso aquí una semana antes. si no, igual muestra uno durante las últimas 24 horas.
+
+journal.window.sources.garmin.runs.preview.failed = no se pudo cargar lo que agregó esta ejecución de sincronización. vuelve a intentarlo.
+
+journal.window.sources.garmin.disconnect.modal.title = ¿desconectar { $garmin }?
+
+journal.window.sources.garmin.disconnect.modal.body = esto quita tu clave de { $garmin } y detiene la llegada de datos nuevos. todo lo que ya está en tu diario se conserva.
+
+journal.window.sources.catalog.category.popular = populares
+
+journal.window.sources.catalog.category.journals = diarios
+
+journal.window.sources.catalog.category.ai.chats = chats de IA
+
+journal.window.sources.catalog.category.notes = notas
+
+journal.window.sources.catalog.category.fitness = entrenamientos y cuerpo
+
+journal.window.sources.catalog.category.blogs = blogs
+
+journal.window.sources.catalog.category.calendar.audio = calendario y audio
+
+journal.window.sources.catalog.category.all = todo
+
+journal.window.sources.catalog.sync.email.desc = correo de Gmail o IMAP
+
+journal.window.sources.catalog.sync.photos.desc = fotos que tu diario elige de tu fototeca en iphone o ipad
+
+journal.window.sources.catalog.sync.granola.desc = notas de reuniones y transcripciones de Granola
+
+journal.window.sources.catalog.sync.plaud.desc = grabaciones de voz de Plaud
+
+journal.window.sources.catalog.sync.garmin.desc = entrenamientos, sueño y mediciones corporales de Garmin
+
+journal.window.sources.catalog.sync.status.connected = conectado
+
+journal.window.sources.catalog.sync.status.setting.up = configurando
+
+journal.window.sources.catalog.sync.status.paused = en pausa
+
+journal.window.sources.catalog.sync.status.attention = necesita reconectarse
+
+journal.window.sources.catalog.sync.status.attention.check = necesita atención
+
+journal.window.sources.catalog.sync.status.attention.expiring = la clave vence pronto
+
+journal.window.sources.catalog.sync.status.disconnected = desconectado
+
+journal.window.sources.catalog.sync.status.available = sin conectar
+
+journal.window.sources.catalog.device.safari.name = Safari
+
+journal.window.sources.catalog.device.audio.desc = audio del micrófono y sonido de computadora en windows (incluido con pantalla en linux)
+
+journal.window.sources.catalog.device.screen.desc = fotogramas de pantalla y apps activas (sonido de computadora en mac; sonido en linux); compartir pantalla en móvil
+
+journal.window.sources.catalog.device.location.desc = lugares que visitas
+
+journal.window.sources.catalog.device.calendar.desc = eventos de calendario de tu dispositivo
+
+journal.window.sources.catalog.device.camera.desc = fotos periódicas de tu cámara trasera
+
+journal.window.sources.catalog.device.safari.desc = páginas de sitios que eliges en Safari
+
+journal.window.sources.catalog.device.watch.desc = grabaciones de voz de tu reloj
+
+journal.window.sources.catalog.device.terminal.desc = sesiones de tmux
+
+journal.window.sources.catalog.device.browsers.desc = páginas de sitios que eliges con la extensión de solstone
+
+journal.window.sources.catalog.device.obsidian.desc = notas de tu bóveda de Obsidian
+
+journal.window.sources.catalog.device.screenshots.desc = capturas de pantalla de tu dispositivo
+
+journal.window.sources.catalog.device.folders.desc = archivos de carpetas que eliges
+
+journal.window.sources.catalog.scope.all.apps = la app de solstone en todos los dispositivos
+
+journal.window.sources.catalog.scope.mobile = la app de solstone en iphone, ipad y android
+
+journal.window.sources.catalog.scope.android = la app de solstone en android
+
+journal.window.sources.catalog.scope.ios = la app de solstone en iphone y ipad
+
+journal.window.sources.catalog.scope.iphone.android = la app de solstone en iphone y android
+
+journal.window.sources.catalog.scope.mac.linux = la app de solstone en mac y linux
+
+journal.window.sources.catalog.scope.desktop = la app de solstone en mac, windows y linux
+
+journal.window.sources.discovery.heading = agregar a tu diario
+
+journal.window.sources.discovery.lede = conecta una sincronización del diario, suelta un archivo o explora importadores de una sola vez.
+
+journal.window.sources.discovery.search.placeholder = buscar sincronizaciones, importadores o dispositivos…
+
+journal.window.sources.discovery.search.aria = buscar fuentes para agregar
+
+journal.window.sources.discovery.drop.title = suelta un archivo o pega texto
+
+journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, audio o imágenes.
+
+journal.window.sources.discovery.drop.action = soltar un archivo
+
+journal.window.sources.discovery.group.syncs = sincronizaciones del diario
+
+journal.window.sources.discovery.group.importers = importadores de una sola vez
+
+journal.window.sources.discovery.group.devices = en tus dispositivos
+
+journal.window.sources.discovery.group.devices.note = actívalas en la app de solstone de cada dispositivo o en la extensión de solstone para navegadores de escritorio.
+
+journal.window.sources.discovery.importers.show.all = ver todos los importadores ({ $count })
+
+journal.window.sources.discovery.importers.show.fewer = mostrar importadores populares
+
+journal.window.sources.discovery.device.active = usado en { $devices }
+
+journal.window.sources.discovery.empty = nada coincide con "{ $query }".
+
+journal.window.sources.discovery.reset = mostrar todo
+
+journal.window.sources.discovery.fallback.import = importar archivos de otras apps
+
+journal.window.sources.discovery.load.failed = no se pudo cargar todo el catálogo de fuentes en este momento.
+
+journal.window.sources.oura.name = Oura
+
+journal.window.sources.oura.description = conecta tu cuenta de Oura a tu diario.
+
+journal.window.sources.oura.register = registra tu propia app en Oura. agrega ambas direcciones de abajo como URI de redirección.
+
+journal.window.sources.oura.manual = usar la dirección del navegador en su lugar
+
+journal.window.sources.oura.portal = abrir el portal para desarrolladores de Oura
+
+journal.window.sources.oura.client = ID de cliente
+
+journal.window.sources.oura.secret = secreto de cliente
+
+journal.window.sources.oura.connect = iniciar sesión con Oura
+
+journal.window.sources.oura.waiting = termina de iniciar sesión con Oura en tu navegador.
+
+journal.window.sources.oura.paste = después de conceder acceso, copia toda la dirección del navegador y pégala aquí. puede que la página diga que no se puede abrir.
+
+journal.window.sources.oura.open = abrir Oura en tu navegador
+
+journal.window.sources.oura.invalid = esa dirección no coincide con este inicio de sesión. copia toda la dirección de tu navegador y vuelve a intentarlo.
+
+journal.window.sources.oura.busy = hay otro inicio de sesión de Oura abierto. termínalo o vuelve a intentarlo en cinco minutos.
+
+journal.window.sources.oura.port = la app no pudo abrir el puerto 8765 para iniciar sesión en Oura. vuelve a intentarlo.
+
+journal.window.sources.oura.expired = este inicio de sesión terminó. vuelve a iniciar sesión para empezar de nuevo.
+
+journal.window.sources.oura.declined = Oura no completó el inicio de sesión. vuelve a intentarlo.
+
+journal.window.sources.oura.failed = tu diario no pudo conectar con Oura. revisa los detalles de tu app y vuelve a intentarlo.
+
+journal.window.sources.oura.load = tu diario no pudo leer tu conexión con Oura.
+
+journal.window.sources.oura.disconnect = ¿desconectar Oura? tu diario olvidará su inicio de sesión y los detalles de la app. los datos que ya están en tu diario se conservan.

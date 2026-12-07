@@ -2319,7 +2319,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = ese segmento o flujo no se pudo usar.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = esa voz candidata ya no es la actual.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = esa sugerencia de hablante está desactualizada.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = ese comando de hablante no se pudo ejecutar porque tu identidad de propietario configurada necesita atención.
 
@@ -2669,7 +2669,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = este 
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = este segmento todavía no tiene oraciones con las que trabajar
 
-journal.window.speakers.window.state.text.attribution.confirmed = Atribución confirmada
+journal.window.speakers.window.state.text.attribution.confirmed = hablante confirmado
 
 journal.window.speakers.window.state.text.context.match = coincidencia de contexto
 
@@ -5053,3 +5053,77 @@ journal.window.health.work.hold.backfill.consolidation.label = entidades del his
 journal.window.health.work.hold.backfill.consolidation.failed = no se pudieron terminar algunas actualizaciones.
 
 journal.window.health.work.hold.backfill.consolidation.unreadable = no se pudo leer el estado de actualización.
+
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }ver qué está en espera →{ $waiting_link_end }
+
+journal.window.health.work.hold.see.what.went.wrong = ver qué falló →
+
+journal.window.health.work.hold.allow.older.work = permitir trabajo anterior →
+
+journal.window.health.work.hold.retry.all.open = { $quantity ->
+        [one] reintentar { $count }
+        [many] reintentar todos los { $count }
+       *[other] reintentar todos los { $count }
+    }
+
+journal.window.health.work.hold.retry.all.body = { $quantity ->
+        [one] se volverá a intentar { $count } elemento apartado. si sigue sin poder ejecutarse, quedará apartado.
+        [many] se volverán a intentar { $count } de elementos apartados. los que sigan sin poder ejecutarse quedarán apartados.
+       *[other] se volverán a intentar { $count } elementos apartados. los que sigan sin poder ejecutarse quedarán apartados.
+    }
+
+journal.window.health.work.hold.retry.all.charge = tu proveedor puede cobrar por cada elemento que se ejecute.
+
+journal.window.health.work.hold.retry.all.confirm = { $quantity ->
+        [one] reintentar { $count }
+        [many] reintentar { $count }
+       *[other] reintentar { $count }
+    }
+
+journal.window.health.work.hold.retry.all.cancel = mantenerlos apartados
+
+journal.window.health.work.hold.retry.all.progress = { $quantity ->
+        [one] revisando { $done } de { $total }…
+        [many] revisando { $done } de { $total }…
+       *[other] revisando { $done } de { $total }…
+    }
+
+journal.window.health.work.hold.retry.all.result = { $total_quantity ->
+        [one] { $saved_quantity ->
+            [one] se guardó { $saved } de { $total } para reintentar.
+            [many] se guardaron { $saved } de { $total } para reintentar.
+           *[other] se guardaron { $saved } de { $total } para reintentar.
+        }
+        [many] { $saved_quantity ->
+            [one] se guardó { $saved } de { $total } para reintentar.
+            [many] se guardaron { $saved } de { $total } para reintentar.
+           *[other] se guardaron { $saved } de { $total } para reintentar.
+        }
+       *[other] { $saved_quantity ->
+            [one] se guardó { $saved } de { $total } para reintentar.
+            [many] se guardaron { $saved } de { $total } para reintentar.
+           *[other] se guardaron { $saved } de { $total } para reintentar.
+        }
+    }
+
+journal.window.health.work.backfill.wait.daily = algunos elementos esperan el resumen de su día.
+
+journal.window.health.work.backfill.wait.retry = tu diario volverá a intentar algunos elementos después de una breve espera.
+
+journal.window.health.work.backfill.wait.model = elige un modelo en razonamiento para continuar procesando.
+
+journal.window.health.work.backfill.wait.schedule = elige cuándo puede procesar elementos anteriores tu diario.
+
+journal.window.health.work.backfill.wait.offhours = los elementos anteriores esperan al procesamiento fuera de horario.
+
+journal.window.health.work.backfill.wait.battery = la computadora donde funciona tu diario está usando la batería, así que el procesamiento está en pausa.
+
+journal.window.health.work.backfill.wait.restore = el procesamiento espera a que tu diario termine de restaurarse.
+
+journal.window.health.work.backfill.wait.sleep = el procesamiento espera a que despierte la computadora donde funciona tu diario.
+
+journal.window.health.work.backfill.wait.unreadable = tu diario no pudo leer su configuración de procesamiento.
+
+journal.window.health.work.backfill.wait.email = tu diario revisa archivos de correos más antiguos cuando se sincroniza el correo.
+
+journal.window.health.work.backfill.wait.emailaction = abre la fuente de correo para ver qué necesita tu atención.
