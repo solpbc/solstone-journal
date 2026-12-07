@@ -2825,6 +2825,99 @@ asyncCase('screen lock supersedes a PIN receipt in flight and an earlier PIN adm
   assert.strictEqual(h.gate.covered, false);
 });
 
+asyncCase('lock-engaged fires on a real lock and never on a cover, an idle expiry or a policy change', async () => {
+  const count = h => {
+    const seen = { locked: 0, engaged: 0 };
+    h.window.addEventListener('sol-dashboard-locked', () => seen.locked++);
+    h.window.addEventListener('sol-dashboard-lock-engaged', () => seen.engaged++);
+    return seen;
+  };
+  const enter = h => { h.pin.value = '06'; return h.form.listeners.submit[0](event('submit')); };
+  const lockNow = h => h.document.dispatchEvent(event('click', {
+    target: addStaticElement(h.document, 'button', { 'data-sol-lock-now': '' }) }));
+  const pinTab = async storage => {
+    const h = dashboardLockHarness(true, { storage });
+    const seen = count(h);
+    await h.window.solDashboardLock.refresh();
+    return { h, seen, gate: h.window.solDashboardLock };
+  };
+
+  // Covers are not locks: navigation and page hide, PIN mode.
+  const a = await pinTab(mapStorage());
+  await enter(a.h);
+  assert.strictEqual(a.gate.covered, false);
+  await a.gate.beforeNavigation();
+  a.h.window.dispatchEvent(event('pagehide'));
+  assert.ok(a.seen.locked >= 2, 'positive control: navigation and page hide both cover');
+  assert.strictEqual(a.seen.engaged, 0, 'a cover is not a lock');
+
+  // A PIN grant expiring is an idle cover, not a lock.
+  const e = await pinTab(mapStorage());
+  await enter(e.h);
+  assert.strictEqual(e.gate.covered, false);
+  const eBefore = e.seen.locked;
+  e.h.advance(300000);
+  e.gate.heartbeat(e.h.policy.revision);
+  assert.ok(e.gate.covered && e.seen.locked === eBefore + 1, 'positive control: the expired grant covers');
+  assert.strictEqual(e.seen.engaged, 0, 'idle expiry is not a lock');
+
+  // Lock-now in tab B; sibling C hears the grant removal first, then the lock notice.
+  const shared = mapStorage();
+  const b = await pinTab(shared);
+  assert.ok(b.gate.covered);
+  await enter(b.h);
+  assert.strictEqual(b.gate.covered, false);
+  const c = await pinTab(shared);
+  assert.strictEqual(c.gate.covered, false, 'the sibling shares B\'s grant');
+  lockNow(b.h);
+  assert.ok(b.gate.covered);
+  assert.strictEqual(b.seen.engaged, 1, 'PIN lock-now engages');
+  c.h.window.dispatchEvent({ type: 'storage', key: 'solstone:dashboard-grant:one' });
+  assert.ok(c.gate.covered, 'the grant removal already covers the sibling');
+  assert.strictEqual(c.seen.engaged, 0, 'losing the grant alone is not the lock');
+  c.h.window.dispatchEvent({ type: 'storage', key: 'solstone:dashboard-policy' });
+  assert.strictEqual(c.seen.engaged, 1, 'the lock notice engages a sibling that is already covered');
+
+  // A policy change notice covers but does not engage.
+  const gStorage = mapStorage();
+  const g = await pinTab(gStorage);
+  await enter(g.h);
+  assert.strictEqual(g.gate.covered, false);
+  const gBefore = g.seen.locked;
+  gStorage.setItem('solstone:dashboard-policy',
+    JSON.stringify({ journal: 'one', revision: 'new', action: 'changed', event: 1 }));
+  g.h.window.dispatchEvent({ type: 'storage', key: 'solstone:dashboard-policy' });
+  assert.ok(g.gate.covered && g.seen.locked === gBefore + 1, 'positive control: the change notice covers');
+  assert.strictEqual(g.seen.engaged, 0, 'a policy change is not a lock');
+
+  // Device mode: page hide covers without engaging.
+  const dh = deviceHarness(false);
+  const seenDh = count(dh);
+  await Promise.resolve();
+  await dh.gate.refresh();
+  dh.state(true, true);
+  assert.ok(!dh.gate.covered);
+  const dhBefore = seenDh.locked;
+  dh.window.dispatchEvent(event('pagehide'));
+  assert.ok(dh.gate.covered && seenDh.locked === dhBefore + 1, 'positive control: device page hide covers');
+  assert.strictEqual(seenDh.engaged, 0, 'a device-mode cover is not a lock');
+
+  // Device mode: lock-now and the idle deadline both engage.
+  const d = deviceHarness(false);
+  const seenD = count(d);
+  await Promise.resolve();
+  await d.gate.refresh();
+  d.state(true, true);
+  assert.ok(!d.gate.covered);
+  lockNow(d);
+  assert.strictEqual(seenD.engaged, 1, 'device lock-now engages');
+  d.state(true, true);
+  d.advance(300000);
+  d.gate.heartbeat('off');
+  assert.ok(d.gate.covered);
+  assert.strictEqual(seenD.engaged, 2, 'the device idle deadline engages');
+});
+
 asyncCase('an import-only v2 adapter keeps ordinary PIN admission', async () => {
   const host = { version: 2, types: ['import.pick'], send() { assert.fail('unexpected host message'); } };
   const h = dashboardLockHarness(true, { host });

@@ -334,11 +334,16 @@
     }, 5000);
   }
   function supersede() { sequence++; pending = null; clearEntry(); }
+  // sol-dashboard-locked fires on every cover, navigation and page hide
+  // included. Hosts that must end something only on a real lock (a native
+  // tile window) listen for this one instead.
+  function engaged() { window.dispatchEvent(new Event('sol-dashboard-lock-engaged')); }
   function lock() {
     if (deviceEnabled) {
       deviceActivity = null;
       pinRequiredHere = true;
       supersede(); cover(); render();
+      engaged();
       sendDevice('dashboardLock.lock');
       return;
     }
@@ -346,6 +351,7 @@
     supersede();
     saveGrant(null);
     announce('lock'); cover(); render();
+    engaged();
   }
   // The journal can broadcast its commit before the Settings POST returns.
   // Let the saving tab apply its own receipt first. Other tabs react as usual.
@@ -488,7 +494,7 @@
     if (event.key === signalKey) {
       const notice = stored(signalKey);
       if (!notice || (policy?.journal_id && policy.journal_id !== notice.journal)) return;
-      if (notice.action === 'lock' && policy?.enabled) { supersede(); localGrant = null; assess(); }
+      if (notice.action === 'lock' && policy?.enabled) { supersede(); localGrant = null; assess(); engaged(); }
       else if (notice.action === 'changed') { supersede(); cover(); refresh(); }
     } else if (policy?.enabled && event.key === grantKey()) {
       const value = grant();
