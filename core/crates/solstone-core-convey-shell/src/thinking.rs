@@ -638,6 +638,7 @@ async fn state(
                     "detail": detail,
                 },
                 "pressure": pressure,
+                "output_language": solstone_core_journal_config::read_output_language(&journal.0),
             });
             if derive_active_brain_lane(&config).lane.as_deref() == Some("spp") {
                 let access_snapshot = match override_runtime {
@@ -3141,6 +3142,47 @@ mod tests {
         // The pair-a-device invitation joined the copy after the capture.
         expected_copy["devices_invite"] = live["devices_invite"].clone();
         assert_eq!(body["copy"], expected_copy);
+        let _ = fs::remove_dir_all(root);
+    }
+
+    #[tokio::test]
+    async fn the_language_lines_stay_away_until_summaries_follow_the_journal_language() {
+        // The lane lines on how well each model writes in each language show
+        // only where generated text follows the journal's own language. A
+        // build that packages only English never turns that on, whatever the
+        // journal's language.
+        let root = temporary_journal("output-language");
+        for language in ["th", "en-US"] {
+            fs::write(
+                root.join("config/journal.json"),
+                serde_json::to_vec(&json!({
+                    "identity": { "language": language },
+                    "setup": { "completed_at": 1767225600 }
+                }))
+                .expect("config serializes"),
+            )
+            .expect("config writes");
+            let response = crate::router(root.clone())
+                .oneshot(
+                    Request::get("/app/thinking/api/state")
+                        .body(Body::empty())
+                        .expect("request builds"),
+                )
+                .await
+                .expect("router responds");
+            assert_eq!(response.status(), StatusCode::OK);
+            let body: Value = serde_json::from_slice(
+                &to_bytes(response.into_body(), usize::MAX)
+                    .await
+                    .expect("body reads"),
+            )
+            .expect("state is JSON");
+            let expected = solstone_core_journal_config::read_output_language(&root);
+            assert_eq!(body["output_language"], json!(expected));
+            if solstone_core_journal_config::packaged_locales() == ["en-US"] {
+                assert_eq!(body["output_language"], Value::Null);
+            }
+        }
         let _ = fs::remove_dir_all(root);
     }
 

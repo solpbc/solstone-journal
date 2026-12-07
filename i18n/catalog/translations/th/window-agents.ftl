@@ -3364,6 +3364,10 @@ journal.window.thinking.lane.label.local = บนเครื่อง
 
 journal.window.thinking.lane.label.your.own.model = โมเดลของคุณเอง
 
+journal.window.thinking.lane.languages.confidential = confidential processing ใช้โมเดลเดียวกัน และมีจุดแข็งเหมือนกันในแต่ละภาษา
+
+journal.window.thinking.lane.languages.local = โมเดลบนเครื่องเขียนได้ดีที่สุดในภาษาอังกฤษ สเปน ฝรั่งเศส อิตาลี และจีน ในภาษาอื่นจะผิดพลาดมากกว่า และในภาษาไทยกับพม่ามักเขียนผิด โมเดลของคุณเองก็มีจุดแข็งในแบบของตัวเอง
+
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } ใช้งานโมเดลเองบน GPU สำหรับการประมวลผลแบบเป็นความลับใน Microsoft Azure ขอบเขตที่ฮาร์ดแวร์บังคับใช้กันผู้ให้บริการคลาวด์ออกจากข้อมูลที่ประมวลผล ไม่มีผู้ให้บริการ AI ภายนอกอยู่ในเส้นทางนี้
 
 journal.window.thinking.lane.retry.or.use.active = ลองอีกครั้งหรือใช้ { $active_lane }

@@ -68,6 +68,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     localCapability: null,
     hostCapabilities: null,
     pressure: null,
+    outputLanguage: null,
     schedule: null,
     scheduleDraft: null,
     scheduleDirty: false,
@@ -1322,6 +1323,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
         state.localCapability = payload.local_capability || null;
         state.hostCapabilities = payload.host_capabilities || null;
         state.pressure = payload.pressure || null;
+        state.outputLanguage = payload.output_language || null;
         applyCopy(payload.copy || {});
         renderAll();
       } catch (_err) {}
@@ -1339,6 +1341,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
       state.localCapability = payload.local_capability || null;
       state.hostCapabilities = payload.host_capabilities || null;
       state.pressure = payload.pressure || null;
+      state.outputLanguage = payload.output_language || null;
       applyCopy(payload.copy || {});
       scheduleAccessUnknownReread();
       revealThinkingApp();
@@ -4645,6 +4648,16 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     writeText($('switchCancel'), window.JournalI18n.render('journal.window.thinking.lane.switch.keep.current', [['current_setup', String(currentLabel)]]));
   }
 
+  // The lines on how well each built-in model writes in each language show
+  // only once summaries follow the journal's own language.
+  function renderLaneLanguages() {
+    const shown = Boolean(state.outputLanguage);
+    for (const id of ['localLaneLanguages', 'confidentialLaneLanguages']) {
+      const line = $(id);
+      if (line && line.hidden === shown) line.hidden = !shown;
+    }
+  }
+
   function renderAll() {
     return drawn(() => renderAllNow());
   }
@@ -4653,6 +4666,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     if (ctx.disposed) return;
     renderGlance();
     renderMainLanes();
+    renderLaneLanguages();
     renderByo();
     renderLocalEndpoint();
     renderConfidentialSetup();

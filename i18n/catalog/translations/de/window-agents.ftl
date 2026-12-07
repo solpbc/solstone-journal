@@ -2746,6 +2746,10 @@ journal.window.thinking.lane.label.local = lokal
 
 journal.window.thinking.lane.label.your.own.model = dein eigenes Modell
 
+journal.window.thinking.lane.languages.confidential = die vertrauliche Verarbeitung nutzt dasselbe Modell, mit denselben Stärken in jeder Sprache.
+
+journal.window.thinking.lane.languages.local = das lokale Modell schreibt am besten auf Englisch, Spanisch, Französisch, Italienisch und Chinesisch. in anderen Sprachen macht es mehr Fehler, auf Thai und Birmanisch liegt es oft falsch. dein eigenes Modell hat eigene Stärken.
+
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } führt das Modell selbst auf vertraulichen GPUs in Microsoft Azure aus. die Hardware schirmt die verarbeiteten Daten vom Cloud-Host ab. kein KI-Drittanbieter ist beteiligt.
 
 journal.window.thinking.lane.retry.or.use.active = versuch es noch einmal, oder nutze { $active_lane }.

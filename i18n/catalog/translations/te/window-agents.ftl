@@ -2532,6 +2532,10 @@ journal.window.thinking.lane.label.local = లోకల్
 
 journal.window.thinking.lane.label.your.own.model = మీ సొంత మోడల్
 
+journal.window.thinking.lane.languages.confidential = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ అదే మోడల్‌ను ఉపయోగిస్తుంది, ప్రతి భాషలో దానికి అవే బలాలు ఉంటాయి.
+
+journal.window.thinking.lane.languages.local = లోకల్ మోడల్ ఇంగ్లీష్, స్పానిష్, ఫ్రెంచ్, ఇటాలియన్, చైనీస్‌లో అత్యుత్తమంగా రాస్తుంది. ఇతర భాషల్లో ఎక్కువ తప్పులు చేస్తుంది, థాయ్, బర్మీస్‌లో తరచుగా తప్పుగా రాస్తుంది. మీ సొంత మోడల్‌కు దాని సొంత బలాలు ఉంటాయి.
+
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azureలోని కాన్ఫిడెన్షియల్ GPUలపై మోడల్‌ను తానే నడుపుతుంది. హార్డ్‌వేర్ ప్రాసెస్ అయ్యే డేటాను క్లౌడ్ హోస్ట్‌కు దూరంగా ఉంచుతుంది. ఇందులో మూడో పక్షం AI ప్రొవైడర్ లేరు.
 
 journal.window.thinking.lane.retry.or.use.active = మళ్ళీ ప్రయత్నించండి, లేదా { $active_lane } వాడండి.

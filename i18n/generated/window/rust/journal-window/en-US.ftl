@@ -27020,6 +27020,10 @@ m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e6c6162656c2e6c6f63616
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e6c6162656c2e796f75722e6f776e2e6d6f64656c = your own model
 
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e6c616e6775616765732e636f6e666964656e7469616c = confidential processing uses the same model, with the same strengths in each language.
+
+m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e6c616e6775616765732e6c6f63616c = the local model writes best in English, Spanish, French, Italian and Chinese. in other languages it makes more mistakes, and in Thai and Burmese it often gets things wrong. your own model has its own strengths.
+
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e6d656368616e69736d2e736f6c2e7062632e72756e732e7468652e6d6f64656c2e697473656c66 = { "sol pbc" } runs the model itself on confidential GPUs in Microsoft Azure. the hardware boundary keeps the cloud host excluded from what's processed. no third-party AI provider is in the path.
 
 m6a6f75726e616c2e77696e646f772e7468696e6b696e672e6c616e652e72657472792e6f722e7573652e616374697665 = try again, or use { $active_lane }.

@@ -1,0 +1,16 @@
+{
+  "description": "Line under the confidential processing lane in the thinking app.",
+  "context": "Journal window, thinking app, confidential processing lane card. Shown only when the journal's summaries are written in its own non-English language. Confidential processing runs the same model as the local lane, operated by sol pbc. \"confidential processing\" is the existing lane name and must match its translation.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "11633c33c0dac9027e9a315e21994bbbba0595fd748a5a07dc65efa5d1274f2b",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

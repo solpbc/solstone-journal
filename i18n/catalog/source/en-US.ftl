@@ -15038,6 +15038,10 @@ journal.window.thinking.lane.label.local = local
 
 journal.window.thinking.lane.label.your.own.model = your own model
 
+journal.window.thinking.lane.languages.confidential = confidential processing uses the same model, with the same strengths in each language.
+
+journal.window.thinking.lane.languages.local = the local model writes best in English, Spanish, French, Italian and Chinese. in other languages it makes more mistakes, and in Thai and Burmese it often gets things wrong. your own model has its own strengths.
+
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } runs the model itself on confidential GPUs in Microsoft Azure. the hardware boundary keeps the cloud host excluded from what's processed. no third-party AI provider is in the path.
 
 journal.window.thinking.lane.retry.or.use.active = try again, or use { $active_lane }.

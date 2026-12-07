@@ -1021,6 +1021,8 @@ fn replay_full_recorded_case(
                 && map.remove("local_capability").is_some()
             {
                 map.remove("pressure");
+                // the journal-language switch postdates the captured corpus.
+                map.remove("output_language");
                 remove_host_capabilities(map);
                 remove_confidential_fallback(map);
                 sha256(canonical_json(&value).as_bytes())
@@ -1036,6 +1038,8 @@ fn replay_full_recorded_case(
                 && map.remove("local_capability").is_some()
             {
                 map.remove("pressure");
+                // the journal-language switch postdates the captured corpus.
+                map.remove("output_language");
                 remove_host_capabilities(map);
                 remove_confidential_fallback(map);
                 sha256(canonical_json(&value).as_bytes())
@@ -1057,6 +1061,8 @@ fn replay_full_recorded_case(
             {
                 map.remove("local_capability");
                 map.remove("pressure");
+                // the journal-language switch postdates the captured corpus.
+                map.remove("output_language");
                 remove_host_capabilities(map);
             }
             if let Some(map) = value.as_object_mut() {

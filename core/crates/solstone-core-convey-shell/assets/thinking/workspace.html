@@ -208,6 +208,13 @@
       margin: 0;
     }
 
+    .thinking-workspace .lane-languages {
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.45;
+      margin: 0;
+    }
+
     .thinking-workspace .lane-schedule-chip {
       background: var(--cream);
       border: 1px solid var(--hairline);
@@ -1583,6 +1590,7 @@
               <dd>{{journal.window.thinking.lane.fact.local.where}}</dd>
             </div>
           </dl>
+          <p class="lane-languages" id="localLaneLanguages" hidden>{{journal.window.thinking.lane.languages.local}}</p>
           <span class="activetag" id="localActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
           <button type="button" class="trail" data-open-view="local-setup" id="localLaneStatus"></button>
         </article>
@@ -1603,6 +1611,7 @@
               <dd>{{journal.window.thinking.lane.fact.confidential.where}}</dd>
             </div>
           </dl>
+          <p class="lane-languages" id="confidentialLaneLanguages" hidden>{{journal.window.thinking.lane.languages.confidential}}</p>
           <span class="activetag" id="confidentialActiveTag" hidden>{{journal.window.thinking.visible.text.active}}</span>
           <button type="button" class="trail" data-open-view="confidential-setup" id="confidentialLaneStatus"></button>
         </article>

@@ -3364,6 +3364,10 @@ journal.window.thinking.lane.label.local = 本机
 
 journal.window.thinking.lane.label.your.own.model = 你自己的模型
 
+journal.window.thinking.lane.languages.confidential = confidential processing 使用同一个模型，在每种语言上的长处也相同。
+
+journal.window.thinking.lane.languages.local = 本机模型最擅长用英语、西班牙语、法语、意大利语和中文写作。用其他语言时错误更多，用泰语和缅甸语时经常出错。你自己的模型有它自己的长处。
+
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } 自行在 Microsoft Azure 的机密 GPU 上运行模型。硬件边界隔离了云主机，使其无法接触正在处理的内容。处理不经过任何第三方 AI 提供商。
 
 journal.window.thinking.lane.retry.or.use.active = 重试，或使用 { $active_lane }。

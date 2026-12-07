@@ -3412,6 +3412,10 @@ journal.window.thinking.lane.label.local = स्थानीय
 
 journal.window.thinking.lane.label.your.own.model = आपका अपना मॉडल
 
+journal.window.thinking.lane.languages.confidential = गोपनीय प्रोसेसिंग भी यही मॉडल इस्तेमाल करती है, हर भाषा में उन्हीं खूबियों के साथ।
+
+journal.window.thinking.lane.languages.local = स्थानीय मॉडल अंग्रेज़ी, स्पेनिश, फ़्रेंच, इतालवी और चीनी में सबसे अच्छा लिखता है। दूसरी भाषाओं में यह ज़्यादा गलतियाँ करता है, और थाई और बर्मी में अक्सर गलत लिखता है। आपका अपना मॉडल अपनी अलग खूबियाँ रखता है।
+
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azure के गोपनीय GPU पर मॉडल खुद चलाता है। हार्डवेयर की सीमा क्लाउड होस्ट को प्रोसेस होने वाली सामग्री तक पहुँचने से रोकती है। इस प्रक्रिया में कोई तीसरा AI प्रदाता शामिल नहीं है।
 
 journal.window.thinking.lane.retry.or.use.active = फिर कोशिश करें या { $active_lane } इस्तेमाल करें।

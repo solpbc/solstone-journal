@@ -1,0 +1,16 @@
+{
+  "description": "Line under the local lane in the thinking app, about the languages the local model writes summaries in.",
+  "context": "Journal window, thinking app, local lane card. Shown only when the journal's summaries are written in its own non-English language. \"your own model\" is the existing lane label in this view (a ChatGPT account, a provider key, a custom endpoint) and must match its translation. Not a recommendation of any vendor. Language names are translated normally.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1d3333cd8f52b35fb3fb0dd7970f4c97aef25d05413b6692da11adc401ff7fe5",
+  "max_length": 230,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

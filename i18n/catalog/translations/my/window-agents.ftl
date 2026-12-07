@@ -3362,6 +3362,10 @@ journal.window.thinking.lane.label.local = စက်တွင်း
 
 journal.window.thinking.lane.label.your.own.model = ကိုယ်ပိုင်မော်ဒယ်
 
+journal.window.thinking.lane.languages.confidential = လျှို့ဝှက် စီမံလုပ်ဆောင်မှုသည် တူညီသော မော်ဒယ်ကို အသုံးပြုပြီး ဘာသာစကားတိုင်းတွင် အားသာချက်များ တူညီသည်။
+
+journal.window.thinking.lane.languages.local = စက်တွင်း မော်ဒယ်သည် အင်္ဂလိပ်၊ စပိန်၊ ပြင်သစ်၊ အီတလီနှင့် တရုတ်ဘာသာဖြင့် အကောင်းဆုံး ရေးသည်။ အခြားဘာသာစကားများတွင် အမှားပိုများပြီး ထိုင်းနှင့် မြန်မာဘာသာတွင် မကြာခဏ မှားတတ်သည်။ ကိုယ်ပိုင်မော်ဒယ်တွင် ၎င်း၏ အားသာချက်များ ရှိသည်။
+
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } က Microsoft Azure ရှိ လျှို့ဝှက် စီမံလုပ်ဆောင်မှုသုံး GPU ပေါ်တွင် မော်ဒယ်ကို ကိုယ်တိုင် လည်ပတ်သည်။ ဟာ့ဒ်ဝဲကာရံမှုကြောင့် cloud လက်ခံစက်က စီမံလုပ်ဆောင်သမျှကို မရောက်နိုင်ပါ။ ပြင်ပ AI ဝန်ဆောင်မှုပေးသူ မပါပါ။
 
 journal.window.thinking.lane.retry.or.use.active = ထပ်စမ်းပါ သို့မဟုတ် { $active_lane } ကို သုံးပါ။

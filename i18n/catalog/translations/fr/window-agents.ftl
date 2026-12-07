@@ -3456,6 +3456,10 @@ journal.window.thinking.lane.label.local = local
 
 journal.window.thinking.lane.label.your.own.model = ton propre modèle
 
+journal.window.thinking.lane.languages.confidential = le traitement confidentiel utilise le même modèle, avec les mêmes points forts dans chaque langue.
+
+journal.window.thinking.lane.languages.local = le modèle local écrit le mieux en anglais, espagnol, français, italien et chinois. dans les autres langues, il fait plus d’erreurs, et en thaï et en birman, il se trompe souvent. ton propre modèle a ses propres points forts.
+
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } exploite lui-même le modèle sur des GPU confidentiels dans Microsoft Azure. la frontière matérielle tient l’hébergeur cloud à l’écart de ce qui est traité. aucun fournisseur d’IA tiers n’est sur le chemin.
 
 journal.window.thinking.lane.retry.or.use.active = réessaie ou utilise { $active_lane }.
