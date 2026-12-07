@@ -3000,15 +3000,15 @@ journal.cli.host.supervisor.binding.owner.storage = almacenamiento del propietar
 
 journal.cli.host.supervisor.binding.root.token = token raíz: { $error }
 
-journal.cli.host.supervisor.binding.saved.binding = vinculación guardada: { $error }
+journal.cli.host.supervisor.binding.saved.binding = asociación guardada: { $error }
 
-journal.cli.host.supervisor.binding.unreadable = no se pudo cargar la vinculación de instalación guardada
+journal.cli.host.supervisor.binding.unreadable = no se pudo cargar la asociación de instalación guardada
 
 journal.cli.host.supervisor.help = uso: { $syntax }{ $line_break }{ $spaces_26 }{ $syntax_4 }{ $line_break }{ $spaces_26 }{ $syntax_5 }{ $line_break }{ $spaces_26 }{ $syntax_6 }{ $line_break }{ $spaces_26 }{ $syntax_7 }{ $line_break }{ $line_break }Supervisa el estado del sistema del diario{ $line_break }{ $line_break }argumentos posicionales:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_15 }Puerto de { $term } (0 = seleccionar automáticamente un puerto disponible){ $line_break }{ $line_break }opciones:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_9 }muestra esta ayuda y termina{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_9 }Desactiva el procesamiento diario de medianoche{ $line_break }{ $spaces_2 }{ $option_15 }{ $spaces_8 }No inicies el servidor { $term_17 } (ejecútalo a mano para{ $line_break }{ $spaces_21 }depurarlo){ $line_break }{ $spaces_2 }{ $option_19 }{ $spaces_11 }No inicies el servidor de retransmisión de la red privada{ $line_break }{ $spaces_2 }{ $option_21 }{ $spaces_8 }No inicies la aplicación web { $term }{ $line_break }{ $spaces_2 }{ $option_22 }{ $spaces_6 }No inicialices ni ejecutes el motor de programación{ $line_break }{ $spaces_2 }{ $option_24 }{ $spaces_2 }Usa esta ruta como raíz del diario en lugar de la{ $line_break }{ $spaces_21 }resolución normal del diario.{ $line_break }{ $spaces_2 }{ $flag } { $argument }{ $line_break }{ $spaces_21 }Puerto de conexión para dispositivos vinculados (predeterminado: 7657){ $line_break }{ $spaces_2 }{ $option_27 }{ $spaces_6 }Activa la salida detallada{ $line_break }{ $spaces_2 }{ $option_28 }{ $spaces_8 }Activa el registro de depuración{ $line_break }
 
 journal.cli.host.supervisor.journal.program.folder = Al reinstalar o desinstalar se elimina esta carpeta del programa. Elige una ubicación del diario fuera de ella. Si tu diario ya está ahí, cierra la app del diario. Si la configuración inicial terminó, ejecuta `{ $stop }`, luego `{ $uninstall }` y espera a que termine correctamente. Mueve toda la carpeta del diario fuera de la carpeta del programa antes de reinstalar o desinstalar, y luego selecciona su nueva ubicación con `{ $setup }`, reemplazando { $path } por su nueva ubicación.
 
-journal.cli.host.supervisor.journal.token.mismatch = no se pudo verificar esta instalación.{ $line_break }ejecuta `{ $setup }` para revisarla. si la configuración inicial termina con éxito, vuelve a intentarlo.{ $line_break }detalles: la vinculación de instalación guardada es para otro diario
+journal.cli.host.supervisor.journal.token.mismatch = no se pudo verificar esta instalación.{ $line_break }ejecuta `{ $setup }` para revisarla. si la configuración inicial termina con éxito, vuelve a intentarlo.{ $line_break }detalles: la asociación de instalación guardada es para otro diario
 
 journal.cli.host.supervisor.lifecycle.redirect = { $supervisor } es el comando de arranque del servidor (toma un puerto). Para el ciclo de vida, usa: { $service_verb }. ¿Quisiste decir: { $requested } ?
 
@@ -3186,7 +3186,7 @@ journal.cli.host.windows.service.could.not.consume.update.intent = no se pudo co
 
 journal.cli.host.windows.service.could.not.inspect.current.executable = no se pudo inspeccionar el ejecutable actual: { $error }
 
-journal.cli.host.windows.service.could.not.load.installation.binding = no se pudo cargar la vinculación de instalación: { $error }
+journal.cli.host.windows.service.could.not.load.installation.binding = no se pudo cargar la asociación de instalación: { $error }
 
 journal.cli.host.windows.service.could.not.locate.owner.base = no se pudo localizar el directorio base del usuario: { $error }
 
@@ -3242,13 +3242,13 @@ journal.cli.host.windows.service.scheduler.returned.no.task.run.instance = el pl
 
 journal.cli.host.windows.service.scheduler.rpc.may.have.changed.state.re.inspection.required = { $reason }; { $observation }; el RPC del planificador puede haber cambiado el estado; hace falta revisar de nuevo
 
-journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = el diario seleccionado difiere de la vinculación de instalación guardada
+journal.cli.host.windows.service.selected.journal.differs.from.the.saved.installation.binding = el diario seleccionado difiere de la asociación de instalación guardada
 
 journal.cli.host.windows.service.service.exited.abnormally.cleanup.remains.unverified = el servicio terminó de forma anómala; todavía no se ha verificado la limpieza
 
 journal.cli.host.windows.service.service.forwarder.admission.is.invalid = la admisión del reenviador del servicio no es válida
 
-journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = la protección de instalación del servicio no coincide con la vinculación guardada
+journal.cli.host.windows.service.service.installation.guard.differs.from.the.saved.binding = la protección de instalación del servicio no coincide con la asociación guardada
 
 journal.cli.host.windows.service.service.readiness.has.no.exact.native.identity = al indicar que está listo, el servicio no incluyó la identidad exacta de su proceso nativo
 
@@ -3272,7 +3272,7 @@ journal.cli.host.windows.service.service.task.changed.while.recording.its.state 
 
 journal.cli.host.windows.service.service.task.deletion.was.not.observed = no se observó la eliminación de la tarea del servicio
 
-journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = la tarea del servicio difiere de la vinculación de la instalación actual
+journal.cli.host.windows.service.service.task.differs.from.the.current.installation.binding = la tarea del servicio difiere de la asociación de la instalación actual
 
 journal.cli.host.windows.service.service.task.instance.changed.during.stop = la instancia de la tarea del servicio cambió durante la detención
 
@@ -3330,9 +3330,9 @@ journal.cli.host.windows.service.windows.run.key.was.not.opened = no se abrió l
 
 journal.cli.host.windows.service.windows.service.action.contains.non.unicode.text = la acción del servicio de windows contiene texto que no es Unicode
 
-journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = la acción del servicio de windows no coincide con la vinculación guardada completa
+journal.cli.host.windows.service.windows.service.action.differs.from.the.complete.saved.binding = la acción del servicio de windows no coincide con la asociación guardada completa
 
-journal.cli.host.windows.service.windows.service.binding.unavailable = la vinculación del servicio de windows no está disponible
+journal.cli.host.windows.service.windows.service.binding.unavailable = la asociación del servicio de windows no está disponible
 
 journal.cli.host.windows.service.windows.sign.in.resume.command.exceeds.the.run.key.limit = el comando para reanudar el servicio al iniciar sesión en { $literal_windows } supera el límite de la clave Run o tiene una ruta no válida
 

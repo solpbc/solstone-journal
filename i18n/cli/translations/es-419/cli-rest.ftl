@@ -1488,7 +1488,7 @@ journal.cli.talent.hook.resolution.hidden = la ambigüedad resuelta { $ambiguity
 
 journal.cli.depict.admission = no se pudo admitir el proceso del diario: { $detail }
 
-journal.cli.depict.admission.binding.mismatch = discrepancia de enlace de la instalación de lanzamiento
+journal.cli.depict.admission.binding.mismatch = discrepancia de la asociación de instalación de lanzamiento
 
 journal.cli.depict.admission.birth.invalid = los datos de inicio del proceso de { $linux } tienen un { $boot } no válido
 

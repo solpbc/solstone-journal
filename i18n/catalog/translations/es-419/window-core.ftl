@@ -4865,7 +4865,7 @@ journal.window.tiles.err.blobsizemismatch = un archivo de este mosaico tenía un
 
 journal.window.tiles.err.cidmismatch = este mosaico no coincidió con su suma de verificación, así que no se agregó.
 
-journal.window.tiles.err.didresolutionfailed = tu diario no pudo buscar al editor de esa dirección de mosaico.
+journal.window.tiles.err.didresolutionfailed = tu diario no pudo buscar a quien publicó esa dirección de mosaico.
 
 journal.window.tiles.err.duplicatetile = este mosaico ya está en tu diario.
 
