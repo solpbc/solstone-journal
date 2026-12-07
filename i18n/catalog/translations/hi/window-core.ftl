@@ -4578,3 +4578,64 @@ journal.window.year.view.empty = { $year } के लिए यहाँ दि�
 journal.window.year.year.invalid = उस साल का इस्तेमाल नहीं हो सका।
 
 journal.window.year.year.invalid.detail = साल अमान्य है। YYYY फ़ॉर्मैट चाहिए।
+journal.window.tiles.err.assetcorrupt = इस टाइल की एक सहेजी गई फ़ाइल अपने चेकसम से मेल नहीं खाई।
+
+journal.window.tiles.err.assettoolarge = इस टाइल के अंदर की एक फ़ाइल जोड़ने के लिए बहुत बड़ी है।
+
+journal.window.tiles.err.blobsizemismatch = इस टाइल के अंदर की एक फ़ाइल का आकार सूची में दिए आकार से अलग था, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.cidmismatch = यह टाइल अपने चेकसम से मेल नहीं खाई, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.didresolutionfailed = आपका जर्नल उस टाइल पते का प्रकाशक खोज नहीं सका।
+
+journal.window.tiles.err.duplicatetile = यह टाइल आपके जर्नल में पहले से है।
+
+journal.window.tiles.err.invalidaturi = वह मान्य सार्वजनिक टाइल पता नहीं है।
+
+journal.window.tiles.err.invalidcar = यह मान्य .tile फ़ाइल नहीं है।
+
+journal.window.tiles.err.invaliddrisl = इस टाइल का मेटाडेटा पढ़ा नहीं जा सका।
+
+journal.window.tiles.err.invalidpath = इस टाइल में अमान्य फ़ाइल पाथ सूचीबद्ध है, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.invalidrootmime = इस टाइल का शुरुआती पेज HTML नहीं है, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.invalidstate = वह कार्रवाई अभी इस टाइल के लिए उपलब्ध नहीं है।
+
+journal.window.tiles.err.libraryquotaexceeded = आपके जर्नल में टाइलों की सीमा पूरी हो गई है। दूसरी जोड़ने से पहले एक टाइल हटाएँ।
+
+journal.window.tiles.err.makermismatch = कोई एजेंट सिर्फ़ उसी टाइल के लिए अपडेट सुझा सकता है जिसे उसने सुझाया था।
+
+journal.window.tiles.err.manifestcidmismatch = इस टाइल का हेडर अपने चेकसम से मेल नहीं खाया, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.missingresource = इस टाइल में सूचीबद्ध एक फ़ाइल गायब है, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.missingroot = इस टाइल में उसका शुरुआती पेज गायब है, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.packagetoolarge = यह टाइल जोड़ने के लिए बहुत बड़ी है।
+
+journal.window.tiles.err.payloadtoolarge = वह संदेश टाइल व्यू के लिए बहुत बड़ा है।
+
+journal.window.tiles.err.pdsfetchfailed = आपका जर्नल अभी वह टाइल डाउनलोड नहीं कर सका। बाद में फिर कोशिश करें।
+
+journal.window.tiles.err.registrycorrupt = आपका जर्नल अपनी टाइल सूची पढ़ नहीं सका। फ़ाइल में कोई बदलाव नहीं किया गया।
+
+journal.window.tiles.err.reservedpath = यह टाइल आरक्षित फ़ाइल पाथ का इस्तेमाल करती है, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.sessionlimit = अभी बहुत ज़्यादा टाइलें खुली हैं। एक बंद करें और फिर कोशिश करें।
+
+journal.window.tiles.err.sessionnotfound = यह टाइल व्यू समाप्त हो गया है। जारी रखने के लिए टाइल फिर से खोलें।
+
+journal.window.tiles.err.ssrfblocked = आपके जर्नल ने वह पता स्वीकार नहीं किया क्योंकि वह किसी मानक सार्वजनिक HTTPS पते पर नहीं ले जाता।
+
+journal.window.tiles.err.storeunavailable = आपका जर्नल इस टाइल के लिए डेटा पढ़ या सहेज नहीं सका।
+
+journal.window.tiles.err.tilenotfound = वह टाइल आपके जर्नल में नहीं मिली।
+
+journal.window.tiles.err.toomanyresources = इस टाइल में जोड़ने के लिए बहुत ज़्यादा फ़ाइलें हैं।
+
+journal.window.tiles.err.unreferencedblock = इस टाइल में सूची से बाहर का अतिरिक्त डेटा है, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.unsupportedheader = इस टाइल में एक असमर्थित फ़ाइल हेडर शामिल है, इसलिए यह जोड़ी नहीं गई।
+
+journal.window.tiles.err.wasmhint = ऐसा लगता है कि यह टाइल WebAssembly का इस्तेमाल करती है, जो टाइल व्यू में समर्थित नहीं है।

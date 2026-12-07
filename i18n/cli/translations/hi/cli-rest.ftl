@@ -910,7 +910,7 @@ journal.cli.describe.usage.file.required = इस्तेमाल: { $syntax }
 
 journal.cli.describe.usage.frames.repeated = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $frames_only_flag } एक से ज़्यादा बार दिया गया।
 
-journal.cli.describe.usage.help = usage: { $syntax }
+journal.cli.describe.usage.help = इस्तेमाल: { $syntax }
 
 journal.cli.describe.usage.help.extra = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $help_flag } के साथ अन्य आर्ग्युमेंट नहीं दे सकते।
 

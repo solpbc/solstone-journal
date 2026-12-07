@@ -3555,16 +3555,16 @@ journal.cli.path.home = journal-path विफल: होम डायरेक�
 
 journal.cli.path.utf8 = journal-path विफल: कॉन्फ़िगरेशन मान्य { $encoding } में नहीं है
 
-journal.cli.host.config.overlap = solstone journal config: मना किया गया: { $target } मौजूदा जर्नल फ़ोल्डर { $current } से टकराता है
+journal.cli.host.config.overlap = solstone journal config: अस्वीकार: { $target } मौजूदा जर्नल फ़ोल्डर { $current } से टकराता है
 
 journal.cli.host.windows.service.stop.before.switching = दूसरे फ़ोल्डर पर जाने से पहले अपना जर्नल रोकें
 
-journal.cli.host.windows.service.switch.config.unreadable = सहेजी जर्नल सेटिंग पढ़ी नहीं जा सकी: { $error }
+journal.cli.host.windows.service.switch.config.unreadable = सहेजी गई जर्नल सेटिंग्स पढ़ी नहीं जा सकीं: { $error }
 
-journal.cli.host.windows.service.switch.drift = नए जर्नल फ़ोल्डर पर जाते समय बैकग्राउंड सहायता बदल गई, उसकी जाँच या सेव नहीं हो सकी, और उसे वापस नहीं लाया जा सका
+journal.cli.host.windows.service.switch.drift = नए जर्नल फ़ोल्डर पर जाते समय बैकग्राउंड सुविधा बदल गई, उसकी जाँच नहीं हो सकी या उसे सहेजा नहीं जा सका, और उसे वापस नहीं लाया जा सका
 
 journal.cli.host.windows.service.switch.folder.missing = वह जर्नल फ़ोल्डर वहाँ नहीं है
 
-journal.cli.host.windows.service.switch.rollback.failed = जर्नल बदलना पूरा नहीं हो सका, और पहले सहेजी बाइंडिंग वापस नहीं आ सकी ({ $error })
+journal.cli.host.windows.service.switch.rollback.failed = जर्नल बदलना पूरा नहीं हो सका और पहले सहेजी गई बाइंडिंग वापस नहीं लाई जा सकी ({ $error })
 
-journal.cli.host.windows.service.task.profile.unconfirmed = सहेजी सेवा टास्क प्रोफ़ाइल की पुष्टि नहीं हो सकी
+journal.cli.host.windows.service.task.profile.unconfirmed = सेवा के शेड्यूल किए गए काम की सहेजी गई प्रोफ़ाइल की पुष्टि नहीं हो सकी

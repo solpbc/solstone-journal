@@ -1581,7 +1581,7 @@ journal.cli.journal.process.body = नेटिव जर्नल प्रक�
 
 journal.cli.journal.process.launch = नेटिव जर्नल प्रक्रिया शुरू नहीं हुई: { $error }
 
-journal.cli.journal.recovery.error.creds.field = स्टोरेज क्रेडेंशियल फ़ाइल गायब है या उसमें अमान्य '{ $field }' फ़ील्ड है।
+journal.cli.journal.recovery.error.creds.field = स्टोरेज क्रेडेंशियल फ़ाइल में '{ $field }' फ़ील्ड गायब या अमान्य है।
 
 journal.cli.journal.recovery.error.creds.json = स्टोरेज क्रेडेंशियल फ़ाइल को { $json } ऑब्जेक्ट के रूप में नहीं पढ़ा जा सका।
 
@@ -3058,29 +3058,29 @@ journal.cli.sol.profile.description = विवरण: { $value }
 
 journal.cli.sol.profile.detached = हटाए गए पहलू लिंक: { $detached_label }
 
-journal.cli.sol.profile.entity.id = entity_id: { $value }
+journal.cli.sol.profile.entity.id = इकाई ID: { $value }
 
-journal.cli.sol.profile.full.interactions = { $space_2 }recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.full.interactions = { $space_2 }पिछले 30 दिनों में हालिया संपर्कों की संख्या: { $value }
 
-journal.cli.sol.profile.full.interval = { $space_2 }avg_interval_days: { $value }
+journal.cli.sol.profile.full.interval = { $space_2 }औसत अंतराल (दिन): { $value }
 
-journal.cli.sol.profile.full.last.seen = { $space_2 }last_seen: { $value }
+journal.cli.sol.profile.full.last.seen = { $space_2 }पिछली बार देखा गया: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_since: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }कब से शांत: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
-journal.cli.sol.profile.interactions = recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.interactions = पिछले 30 दिनों में हालिया संपर्कों की संख्या: { $value }
 
-journal.cli.sol.profile.interval = avg_interval_days: { $value }
+journal.cli.sol.profile.interval = औसत अंतराल (दिन): { $value }
 
-journal.cli.sol.profile.last.seen = last_seen: { $value }
+journal.cli.sol.profile.last.seen = पिछली बार देखा गया: { $value }
 
 journal.cli.sol.profile.name = नाम: { $value }
 
 journal.cli.sol.profile.not.found = प्रोफ़ाइल नहीं मिली: { $name }
 
-journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
+journal.cli.sol.profile.quiet = कब से शांत: { $value }
 
 journal.cli.sol.profile.type = प्रकार: { $value }
 

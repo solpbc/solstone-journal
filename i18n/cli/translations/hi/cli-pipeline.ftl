@@ -3361,6 +3361,6 @@ journal.cli.transcribe.summary.failed = प्रोसेस हुए: { $proc
 
 journal.cli.transcribe.usage.error = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: त्रुटि: { $message }
 
-journal.cli.setup.retarget.config.unreadable = सहेजी जर्नल सेटिंग पढ़ी नहीं जा सकी: { $error }
+journal.cli.setup.retarget.config.unreadable = सहेजी गई जर्नल सेटिंग्स पढ़ी नहीं जा सकीं: { $error }
 
-journal.cli.setup.retarget.rollback.failed = सेटअप विफल रहा और पहले सहेजी जर्नल बाइंडिंग वापस नहीं आ सकी: { $error }
+journal.cli.setup.retarget.rollback.failed = सेटअप विफल रहा और पहले सहेजी गई जर्नल बाइंडिंग वापस नहीं लाई जा सकी: { $error }

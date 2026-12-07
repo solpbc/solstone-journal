@@ -4296,6 +4296,28 @@ journal.window.sources.devices.heading = डिवाइस
 
 journal.window.sources.devices.lede = हर डिवाइस पर सिर्फ़ वही डेटा स्रोत दिखते हैं जो उसने साझा किए हैं।
 
+journal.window.sources.devices.kind.label = { $kind ->
+        [mac] Mac
+        [iphone] iPhone
+        [ipad] iPad
+        [phone] फ़ोन
+        [tablet] टैबलेट
+        [computer] कंप्यूटर
+        [watch] घड़ी
+       *[other] डिवाइस
+    }
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+        [mac] अपने Mac पर solstone ऐप में बदलें कि क्या साझा किया जाए।
+        [iphone] अपने iPhone पर solstone ऐप में बदलें कि क्या साझा किया जाए।
+        [ipad] अपने iPad पर solstone ऐप में बदलें कि क्या साझा किया जाए।
+        [phone] अपने फ़ोन पर solstone ऐप में बदलें कि क्या साझा किया जाए।
+        [tablet] अपने टैबलेट पर solstone ऐप में बदलें कि क्या साझा किया जाए।
+        [computer] अपने कंप्यूटर पर solstone ऐप में बदलें कि क्या साझा किया जाए।
+        [watch] अपनी घड़ी पर solstone ऐप में बदलें कि क्या साझा किया जाए।
+       *[other] उस डिवाइस पर solstone ऐप में बदलें कि क्या साझा किया जाए।
+    }
+
 journal.window.sources.devices.scope.generic = उस डिवाइस पर solstone ऐप में बदलें कि क्या साझा किया जाए।
 
 journal.window.sources.discovery.device.active = { $devices } पर इस्तेमाल में
@@ -4662,11 +4684,11 @@ journal.window.sources.email.file.state.partial = इस फ़ाइल का 
 
 journal.window.sources.email.file.state.pending = पढ़े जाने का इंतज़ार है
 
-journal.window.sources.email.file.state.pending.pdf = सहेजा गया, जब तक आपका जर्नल PDF न पढ़ सके
+journal.window.sources.email.file.state.pending.pdf = सहेजा गया, आपके जर्नल के PDF पढ़ सकने का इंतज़ार है
 
-journal.window.sources.email.file.state.pending.reader = सहेजा गया, जब तक आपका जर्नल इस तरह की फ़ाइल न पढ़ सके
+journal.window.sources.email.file.state.pending.reader = सहेजा गया, आपके जर्नल के इस तरह की फ़ाइल पढ़ सकने का इंतज़ार है
 
-journal.window.sources.email.file.state.pending.thinking = सहेजा गया, जब तक विश्लेषण चालू न हो
+journal.window.sources.email.file.state.pending.thinking = सहेजा गया, विश्लेषण चालू होने का इंतज़ार है
 
 journal.window.sources.email.file.state.reader.unavailable = जब तक जर्नल PDF पढ़ न सके, सिर्फ़ नाम रखा जाता है
 
@@ -4688,7 +4710,7 @@ journal.window.sources.email.files.estimate.files =
        *[other] ~{ $count } फ़ाइलें
     }
 
-journal.window.sources.email.files.estimate.gloss = हर तस्वीर में एक विचार लग सकता है। स्क्रीनशॉट और स्कैन किए PDF पेज जर्नल खुद पढ़ता है, बिना विचारों के। इनके आने के बाद यह पेज दिखाता है कि असल में कितना काम लगा।
+journal.window.sources.email.files.estimate.gloss = सिंक के दौरान फ़ाइलें सहेजी जाती हैं और बैकग्राउंड में पढ़ी जाती हैं। ऊपर के संदेशों से अलग, हर फ़ोटो और अन्य तस्वीर में एक विश्लेषण चरण लग सकता है। स्क्रीनशॉट और स्कैन किए गए PDF पेजों का टेक्स्ट आपका जर्नल बिना विश्लेषण चरण के खोजने लायक बनाता है।
 
 journal.window.sources.email.files.estimate.heading = इन फ़ाइलों से क्या जुड़ेगा
 
@@ -4710,7 +4732,7 @@ journal.window.sources.email.files.names.uncertain = संदेश में �
 
 journal.window.sources.email.files.names.unsupported = सिर्फ़ नाम: वे फ़ाइल प्रकार जिन्हें आपका जर्नल नहीं पढ़ता
 
-journal.window.sources.email.files.narrow.note = जर्नल में पहले से मौजूद फ़ाइलें बनी रहती हैं। अभी तक न पढ़ी गई फ़ाइलों पर नया विकल्प लागू होता है।
+journal.window.sources.email.files.narrow.note = आपके जर्नल में पहले से मौजूद फ़ाइलें बनी रहती हैं। अभी तक न लाई गई फ़ाइलों पर आपका नया विकल्प लागू होता है।
 
 journal.window.sources.email.files.option.both = दोनों तरफ़ की फ़ाइलें
 
@@ -4730,7 +4752,7 @@ journal.window.sources.email.files.option.sent = आपके भेजे ई�
 
 journal.window.sources.email.files.option.sent.desc = आपके अटैच किए PDF, टेक्स्ट फ़ाइलें और तस्वीरें।
 
-journal.window.sources.email.files.originals.desc = आपका जर्नल हर फ़ाइल से पढ़ी सामग्री हमेशा रखता है। इस विकल्प से वह फ़ाइल भी रखता है।
+journal.window.sources.email.files.originals.desc = आपका जर्नल हर फ़ाइल से पढ़ी सामग्री हमेशा रखता है। इससे काम पूरा होने पर हर सहेजी गई कॉपी हटाने के बजाय वह खुद फ़ाइल भी रखता है।
 
 journal.window.sources.email.files.originals.label = मूल फ़ाइलें भी रखें
 
@@ -5092,7 +5114,7 @@ journal.window.sources.email.steady.fact.files = अटैच की गई फ�
 
 journal.window.sources.email.steady.fact.files.history = पुराने ईमेल की फ़ाइलें
 
-journal.window.sources.email.steady.fact.files.history.sub = आज की गतिविधि के बाद, सबसे नए पहले
+journal.window.sources.email.steady.fact.files.history.sub = सबसे नए पहले
 
 journal.window.sources.email.steady.fact.files.history.value = { $total } में से { $done } संदेश जाँचे गए
 
