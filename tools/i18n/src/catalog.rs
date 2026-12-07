@@ -210,6 +210,13 @@ impl LoadedCatalog {
 
     pub(crate) fn load_source(catalog_dir: &Path) -> Result<Self, Vec<Fault>> {
         let registry = LocaleRegistry::embedded().map_err(|fault| vec![fault])?;
+        Self::load_source_with_registry(catalog_dir, registry)
+    }
+
+    pub(crate) fn load_source_with_registry(
+        catalog_dir: &Path,
+        registry: LocaleRegistry,
+    ) -> Result<Self, Vec<Fault>> {
         Self::load_internal(
             catalog_dir,
             Channel::Production,
@@ -256,11 +263,7 @@ impl LoadedCatalog {
         }
 
         let namespace_owners = registry.get_namespace_owners();
-        if !registry
-            .locales
-            .iter()
-            .any(|locale| locale.tag == config.source_locale)
-        {
+        if !registry.contains_locale(&config.source_locale) {
             return Err(vec![Fault::new(
                 "unknown-locale",
                 &config.source_locale,

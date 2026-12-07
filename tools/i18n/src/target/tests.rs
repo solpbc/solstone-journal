@@ -1401,7 +1401,7 @@ assert.throws(() => {
         )
         .unwrap();
         let registry = LocaleRegistry::load(r#"{
-            "locales":[{"tag":"es-419","tier":"source","purpose":"ordinary",
+            "locales":[{"tag":"es-419","tier":"source","purpose":"ordinary","cardinal":"one-many",
                 "development":"released","production":"released","description":"Synthetic locale projection",
                 "android_qualifier":"b+es+419","webextension_folder":"es_419"}],
             "namespaces":[{"namespace":"synth.notes","owner":"synth"}],

@@ -3517,3 +3517,521 @@ fn test_journal_dev_bundles_exclude_uncommitted_pseudo_and_repeatable_locale_fil
     let _ = fs::remove_dir_all(&cat);
     let _ = fs::remove_dir_all(&out);
 }
+
+#[test]
+fn locale_registry_requires_cardinal_for_ordinary_non_private_locales() {
+    let missing_cardinal = LocaleRegistry::load(
+        r#"{
+            "locales": [{
+                "tag": "th",
+                "tier": "draft",
+                "purpose": "ordinary",
+                "development": "released",
+                "production": "withheld",
+                "description": "Missing plural family"
+            }],
+            "namespaces": [],
+            "bundles": []
+        }"#,
+    );
+    assert_eq!(
+        missing_cardinal.unwrap_err().to_string(),
+        "*:*:plural-family"
+    );
+
+    let private_use = LocaleRegistry::load(
+        r#"{
+            "locales": [{
+                "tag": "en-x-custom",
+                "tier": "draft",
+                "purpose": "ordinary",
+                "development": "released",
+                "production": "withheld",
+                "description": "Private-use locale may omit cardinal"
+            }],
+            "namespaces": [],
+            "bundles": []
+        }"#,
+    );
+    assert!(private_use.is_ok());
+}
+
+#[test]
+fn status_and_lock_reject_unregistered_and_non_bundle_locales() {
+    let registry = LocaleRegistry::embedded().unwrap();
+    let cat = build_draft_test_catalog("reject_unknown_locales");
+    let cat_str = cat.to_str().unwrap().to_string();
+    let lock_path = cat.join("source-lock.json");
+
+    let run_status_cap = |args: Vec<String>| -> (i32, String, String) {
+        let mut out = Vec::new();
+        let mut err = Vec::new();
+        let code = crate::cli::run_status_with(&args, &registry, &mut out, &mut err);
+        (
+            code,
+            String::from_utf8(out).unwrap(),
+            String::from_utf8(err).unwrap(),
+        )
+    };
+    let run_lock_cap = |args: Vec<String>| -> (i32, String) {
+        let mut err = Vec::new();
+        let code = crate::cli::run_lock_with(&args, &registry, &mut err);
+        (code, String::from_utf8(err).unwrap())
+    };
+
+    let ids_path = cat.join("plain.ids");
+    fs::write(&ids_path, "link.test.hello\n").unwrap();
+    let missing_ids = cat.join("does-not-exist.ids");
+
+    // 1. Absent source-lock.json must not be created when rejecting unregistered tags.
+    let _ = fs::remove_file(&lock_path);
+    for tag in ["ja", "zh-hans"] {
+        let expected = format!("*:{tag}:unknown-locale\n");
+        let (code, err) = run_lock_cap(vec![
+            cat_str.clone(),
+            "--acknowledge".into(),
+            tag.into(),
+            "--ids-file".into(),
+            missing_ids.to_str().unwrap().into(),
+        ]);
+        assert_eq!(code, 1);
+        assert_eq!(err, expected);
+        assert!(!lock_path.exists());
+    }
+
+    // Create a valid source-lock.json and snapshot its bytes.
+    let (init_code, init_err) = run_lock_cap(vec![cat_str.clone()]);
+    assert_eq!(init_code, 0, "unexpected lock error: {init_err}");
+    let orig_lock = fs::read(&lock_path).unwrap();
+
+    // 2. Unregistered ("ja") and case-mismatched ("zh-hans") across:
+    //    (a) absent translation file, (b) valid plain-text negative twin,
+    //    (c) other-only plural translation.
+    for tag in ["ja", "zh-hans"] {
+        let expected = format!("*:{tag}:unknown-locale\n");
+        let tr_path = cat.join(format!("translations/{tag}.ftl"));
+        for fixture in [
+            None,
+            Some("link.test.hello = plain text\n"),
+            Some("link.test.count = { $count ->\n   *[other] { $count } items\n}\n"),
+        ] {
+            match fixture {
+                Some(content) => fs::write(&tr_path, content).unwrap(),
+                None => {
+                    let _ = fs::remove_file(&tr_path);
+                }
+            }
+            for extra in [vec![], vec!["--json".into()]] {
+                let mut args = vec![cat_str.clone(), "--locale".into(), tag.into()];
+                args.extend(extra);
+                let (code, out, err) = run_status_cap(args);
+                assert_eq!(code, 1);
+                assert_eq!(out, "");
+                assert_eq!(err, expected);
+            }
+        }
+
+        // Plain-text negative twin for lock --acknowledge (unscoped, --id, --ids-file).
+        fs::write(&tr_path, "link.test.hello = plain text\n").unwrap();
+        for lock_args in [
+            vec![cat_str.clone(), "--acknowledge".into(), tag.into()],
+            vec![
+                cat_str.clone(),
+                "--acknowledge".into(),
+                tag.into(),
+                "--id".into(),
+                "link.test.hello".into(),
+            ],
+            vec![
+                cat_str.clone(),
+                "--acknowledge".into(),
+                tag.into(),
+                "--ids-file".into(),
+                ids_path.to_str().unwrap().into(),
+            ],
+        ] {
+            let (code, err) = run_lock_cap(lock_args);
+            assert_eq!(code, 1);
+            assert_eq!(err, expected);
+            assert_eq!(fs::read(&lock_path).unwrap(), orig_lock);
+        }
+
+        // status rejects unregistered locale even before reading missing --ids-file.
+        let (code, out, err) = run_status_cap(vec![
+            cat_str.clone(),
+            "--locale".into(),
+            tag.into(),
+            "--ids-file".into(),
+            missing_ids.to_str().unwrap().into(),
+            "--json".into(),
+        ]);
+        assert_eq!(code, 1);
+        assert_eq!(out, "");
+        assert_eq!(err, expected);
+    }
+
+    // 3. Globally registered locale absent from catalog bundle ("en-GB" is not in "link-host").
+    assert!(registry.contains_locale("en-GB"));
+    fs::write(
+        cat.join("translations/en-GB.ftl"),
+        "link.test.hello = hello\n",
+    )
+    .unwrap();
+    for extra in [vec![], vec!["--json".into()]] {
+        let mut args = vec![cat_str.clone(), "--locale".into(), "en-GB".into()];
+        args.extend(extra);
+        let (code, out, err) = run_status_cap(args);
+        assert_eq!(code, 1);
+        assert_eq!(out, "");
+        assert_eq!(err, "*:en-GB:locale-channel\n");
+    }
+    let (code, err) = run_lock_cap(vec![
+        cat_str.clone(),
+        "--acknowledge".into(),
+        "en-GB".into(),
+    ]);
+    assert_eq!(code, 1);
+    assert_eq!(err, "*:en-GB:locale-channel\n");
+    assert_eq!(fs::read(&lock_path).unwrap(), orig_lock);
+
+    // 4. status rejects unregistered locale even on a catalog with broken source.
+    let broken_src = fs::read_to_string(cat.join("source/en-US.ftl")).unwrap();
+    fs::write(cat.join("source/en-US.ftl"), "not valid fluent {{{\n").unwrap();
+    let (code, out, err) = run_status_cap(vec![
+        cat_str.clone(),
+        "--locale".into(),
+        "ja".into(),
+        "--json".into(),
+    ]);
+    assert_eq!(code, 1);
+    assert_eq!(out, "");
+    assert_eq!(err, "*:ja:unknown-locale\n");
+    fs::write(cat.join("source/en-US.ftl"), broken_src).unwrap();
+
+    // 5. Unregistered source_locale rejected by both lock and update_history.
+    let bad_src_cat = unique_temp_dir("reject_unknown_source");
+    fs::create_dir_all(bad_src_cat.join("source")).unwrap();
+    fs::create_dir_all(bad_src_cat.join("meta")).unwrap();
+    fs::write(
+        bad_src_cat.join("catalog.json"),
+        serde_json::to_string_pretty(&serde_json::json!({
+            "catalog_version": 1,
+            "label": "Unknown source locale",
+            "history": true,
+            "source_locale": "ja"
+        }))
+        .unwrap(),
+    )
+    .unwrap();
+    fs::write(bad_src_cat.join("source/ja.ftl"), "link.test.hello = hi\n").unwrap();
+    let (code, err) = run_lock_cap(vec![bad_src_cat.to_str().unwrap().into()]);
+    assert_eq!(code, 1);
+    assert_eq!(err, "*:ja:unknown-locale\n");
+    assert!(!bad_src_cat.join("source-lock.json").exists());
+
+    let hist_err = update_history(&bad_src_cat).unwrap_err();
+    assert_eq!(
+        hist_err.iter().map(ToString::to_string).collect::<Vec<_>>(),
+        vec!["*:ja:unknown-locale"]
+    );
+    assert!(!bad_src_cat.join("history.json").exists());
+
+    let _ = fs::remove_dir_all(&cat);
+    let _ = fs::remove_dir_all(&bad_src_cat);
+}
+
+#[test]
+fn other_only_locales_admit_other_only_plurals_in_draft_and_release() {
+    use crate::target::{Target, publish};
+    use crate::vocab::{LocaleTier, ReleaseState};
+
+    let build_cat = |name: &str, inline: bool| -> PathBuf {
+        let dir = unique_temp_dir(name);
+        fs::create_dir_all(dir.join("source")).unwrap();
+        fs::create_dir_all(dir.join("meta")).unwrap();
+        fs::create_dir_all(dir.join("translations")).unwrap();
+        let write_config = |history: bool| {
+            fs::write(
+                dir.join("catalog.json"),
+                serde_json::to_string_pretty(&serde_json::json!({
+                    "catalog_version": 1,
+                    "label": "Other-only plural test catalog",
+                    "history": history,
+                    "source_locale": "en-US"
+                }))
+                .unwrap(),
+            )
+            .unwrap();
+        };
+        write_config(false);
+        let (msg_id, src_ftl) = if inline {
+            (
+                "link.test.inline",
+                "link.test.inline = { $count ->\n    [one] { $count } item on { $days ->\n        [one] { $days } day\n       *[other] { $days } days\n    }\n   *[other] { $count } items on { $days ->\n        [one] { $days } day\n       *[other] { $days } days\n    }\n}\n",
+            )
+        } else {
+            (
+                "link.test.count",
+                "link.test.count = { $count ->\n    [one] { $count } item\n   *[other] { $count } items\n}\n",
+            )
+        };
+        fs::write(dir.join("source/en-US.ftl"), src_ftl).unwrap();
+        let parsed = parse_ftl_resource(src_ftl, "en-US").unwrap();
+        let rev = crate::freshness::compute_source_hash(&parsed.messages[msg_id]);
+        let mut arguments = vec![serde_json::json!({
+            "name": "count",
+            "type": "cardinal",
+            "numeric_style": "ungrouped",
+            "min": 0,
+            "max": 1000
+        })];
+        if inline {
+            arguments.push(serde_json::json!({
+                "name": "days",
+                "type": "cardinal",
+                "numeric_style": "ungrouped",
+                "min": 0,
+                "max": 1000
+            }));
+        }
+        let meta = serde_json::json!({
+            "description": "cardinal test message",
+            "context": "test context",
+            "surfaces": ["link-host"],
+            "bundles": ["link-host"],
+            "arguments": arguments,
+            "format_intent": "cardinal",
+            "selector": {
+                "name": "count",
+                "type": "cardinal"
+            },
+            "max_length": 160,
+            "source_revision": rev,
+            "risk": "routine",
+            "auto_merge": true
+        });
+        fs::write(
+            dir.join(format!("meta/{msg_id}.json")),
+            serde_json::to_string_pretty(&meta).unwrap(),
+        )
+        .unwrap();
+        update_history(&dir).unwrap();
+        write_config(true);
+        dir
+    };
+
+    let draft_registry = LocaleRegistry::embedded().unwrap();
+    let mut release_registry = draft_registry.clone();
+    for entry in &mut release_registry.locales {
+        if matches!(entry.tag.as_str(), "th" | "my" | "zh-Hans") {
+            entry.tier = LocaleTier::Release;
+            entry.production = ReleaseState::Released;
+        }
+    }
+
+    for (label, registry, channel, expect_draft) in [
+        ("draft", &draft_registry, Channel::Development, true),
+        ("release", &release_registry, Channel::Production, false),
+    ] {
+        for inline in [false, true] {
+            let msg_id = if inline {
+                "link.test.inline"
+            } else {
+                "link.test.count"
+            };
+            let cat = build_cat(&format!("other_only_{label}_{inline}"), inline);
+            let cat_str = cat.to_str().unwrap().to_string();
+            let lock_path = cat.join("source-lock.json");
+
+            let mut init_err = Vec::new();
+            assert_eq!(
+                crate::cli::run_lock_with(std::slice::from_ref(&cat_str), registry, &mut init_err),
+                0,
+                "init lock failed: {}",
+                String::from_utf8_lossy(&init_err)
+            );
+
+            for (loc, ok_body, bad_body) in [
+                (
+                    "th",
+                    if inline {
+                        "link.test.inline = { $count ->\n   *[other] { $count } รายการใน { $days ->\n       *[other] { $days } วัน\n    }\n}\n"
+                    } else {
+                        "link.test.count = { $count ->\n   *[other] { $count } รายการ\n}\n"
+                    },
+                    if inline {
+                        "link.test.inline = { $count ->\n   *[other] { $count } รายการใน { $days ->\n        [one] { $days } วัน\n       *[other] { $days } วัน\n    }\n}\n"
+                    } else {
+                        "link.test.count = { $count ->\n    [one] { $count } รายการ\n   *[other] { $count } รายการ\n}\n"
+                    },
+                ),
+                (
+                    "my",
+                    if inline {
+                        "link.test.inline = { $count ->\n   *[other] { $count } ခု { $days ->\n       *[other] { $days } ရက်\n    }\n}\n"
+                    } else {
+                        "link.test.count = { $count ->\n   *[other] { $count } ခု\n}\n"
+                    },
+                    if inline {
+                        "link.test.inline = { $count ->\n   *[other] { $count } ခု { $days ->\n        [one] { $days } ရက်\n       *[other] { $days } ရက်\n    }\n}\n"
+                    } else {
+                        "link.test.count = { $count ->\n    [one] { $count } ခု\n   *[other] { $count } ခု\n}\n"
+                    },
+                ),
+                (
+                    "zh-Hans",
+                    if inline {
+                        "link.test.inline = { $count ->\n   *[other] { $count } 项，共 { $days ->\n       *[other] { $days } 天\n    }\n}\n"
+                    } else {
+                        "link.test.count = { $count ->\n   *[other] { $count } 项\n}\n"
+                    },
+                    if inline {
+                        "link.test.inline = { $count ->\n   *[other] { $count } 项，共 { $days ->\n        [one] { $days } 天\n       *[other] { $days } 天\n    }\n}\n"
+                    } else {
+                        "link.test.count = { $count ->\n    [one] { $count } 项\n   *[other] { $count } 项\n}\n"
+                    },
+                ),
+            ] {
+                let tr_path = cat.join(format!("translations/{loc}.ftl"));
+
+                // First assert [one] fails closed in status, unscoped lock, scoped lock, and compile.
+                fs::write(&tr_path, bad_body).unwrap();
+                let before_bad_lock = fs::read(&lock_path).unwrap();
+                let mut st_out = Vec::new();
+                let mut st_err = Vec::new();
+                let st_code = crate::cli::run_status_with(
+                    &[
+                        cat_str.clone(),
+                        "--locale".into(),
+                        loc.into(),
+                        "--json".into(),
+                    ],
+                    registry,
+                    &mut st_out,
+                    &mut st_err,
+                );
+                assert_eq!(st_code, 1);
+                assert_eq!(st_err, b"");
+                let st_json: serde_json::Value = serde_json::from_slice(&st_out).unwrap();
+                assert_eq!(st_json["draft"], serde_json::json!(expect_draft));
+                assert_eq!(
+                    st_json["invalid"],
+                    serde_json::json!([format!("{msg_id}:{loc}:cardinal-branch-unreachable")])
+                );
+
+                for lock_args in [
+                    vec![cat_str.clone(), "--acknowledge".into(), loc.into()],
+                    vec![
+                        cat_str.clone(),
+                        "--acknowledge".into(),
+                        loc.into(),
+                        "--id".into(),
+                        msg_id.into(),
+                    ],
+                ] {
+                    let mut l_err = Vec::new();
+                    let l_code = crate::cli::run_lock_with(&lock_args, registry, &mut l_err);
+                    assert_eq!(
+                        l_code, 1,
+                        "{label}/{loc} inline={inline} should reject [one]"
+                    );
+                    assert_eq!(
+                        String::from_utf8(l_err).unwrap(),
+                        format!("{msg_id}:{loc}:cardinal-branch-unreachable\n")
+                    );
+                    assert_eq!(fs::read(&lock_path).unwrap(), before_bad_lock);
+                }
+
+                let bad_load =
+                    LoadedCatalog::load_with_registry(&cat, channel, Some(loc), registry.clone())
+                        .unwrap_err();
+                assert_eq!(
+                    bad_load.iter().map(ToString::to_string).collect::<Vec<_>>(),
+                    vec![
+                        format!("{msg_id}:{loc}:cardinal-branch-unreachable"),
+                        format!("{msg_id}:{loc}:stale"),
+                    ],
+                    "expected cardinal-branch-unreachable + stale for {label}/{loc}"
+                );
+
+                // Now write valid *[other]-only plural; admit via scoped and unscoped lock, status, compile, and targets.
+                fs::write(&tr_path, ok_body).unwrap();
+                for lock_args in [
+                    vec![
+                        cat_str.clone(),
+                        "--acknowledge".into(),
+                        loc.into(),
+                        "--id".into(),
+                        msg_id.into(),
+                    ],
+                    vec![cat_str.clone(), "--acknowledge".into(), loc.into()],
+                ] {
+                    let mut l_err = Vec::new();
+                    let l_code = crate::cli::run_lock_with(&lock_args, registry, &mut l_err);
+                    assert_eq!(
+                        l_code,
+                        0,
+                        "{label}/{loc} inline={inline} lock failed: {}",
+                        String::from_utf8_lossy(&l_err)
+                    );
+                }
+
+                let mut ok_out = Vec::new();
+                let mut ok_err = Vec::new();
+                let ok_code = crate::cli::run_status_with(
+                    &[
+                        cat_str.clone(),
+                        "--locale".into(),
+                        loc.into(),
+                        "--json".into(),
+                    ],
+                    registry,
+                    &mut ok_out,
+                    &mut ok_err,
+                );
+                assert_eq!(ok_code, 0, "stderr: {}", String::from_utf8_lossy(&ok_err));
+                let ok_json: serde_json::Value = serde_json::from_slice(&ok_out).unwrap();
+                assert_eq!(ok_json["draft"], serde_json::json!(expect_draft));
+                assert_eq!(ok_json["invalid"], serde_json::json!([]));
+                assert_eq!(ok_json["fresh"], serde_json::json!([msg_id]));
+
+                let loaded =
+                    LoadedCatalog::load_with_registry(&cat, channel, Some(loc), registry.clone())
+                        .unwrap_or_else(|e| {
+                            panic!("{label}/{loc} inline={inline} load failed: {e:?}")
+                        });
+
+                let targets: Vec<Target> = if inline {
+                    vec![Target::Rust, Target::Esm, Target::Classic]
+                } else if loc == "my" && !expect_draft {
+                    vec![
+                        Target::Rust,
+                        Target::Esm,
+                        Target::Classic,
+                        Target::Apple,
+                        Target::Android,
+                        Target::Gettext,
+                    ]
+                } else {
+                    vec![
+                        Target::Rust,
+                        Target::Esm,
+                        Target::Classic,
+                        Target::Apple,
+                        Target::Android,
+                        Target::Gettext,
+                        Target::Webextension,
+                    ]
+                };
+                let out_dir = unique_temp_dir(&format!("other_only_out_{label}_{loc}_{inline}"));
+                let _ = fs::remove_dir_all(&out_dir);
+                publish(&loaded, channel, Some(loc), &targets, &out_dir).unwrap_or_else(|e| {
+                    panic!("{label}/{loc} inline={inline} publish failed: {e:?}")
+                });
+                let _ = fs::remove_dir_all(&out_dir);
+            }
+
+            let _ = fs::remove_dir_all(&cat);
+        }
+    }
+}

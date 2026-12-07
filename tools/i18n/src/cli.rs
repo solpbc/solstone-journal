@@ -26,6 +26,7 @@ use serde::Serialize;
 use std::collections::{HashMap, HashSet};
 use std::ffi::OsString;
 use std::fs;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 
 pub fn run<I>(args: I) -> i32
@@ -238,6 +239,13 @@ pub fn update_history(catalog_dir: &Path) -> Result<(), Vec<Fault>> {
         Ok(r) => r,
         Err(f) => return Err(vec![f]),
     };
+    if !registry.contains_locale(&config.source_locale) {
+        return Err(vec![Fault::new(
+            "unknown-locale",
+            &config.source_locale,
+            "*",
+        )]);
+    }
     let namespace_owners = registry.get_namespace_owners();
 
     let source_path = catalog_dir
@@ -473,9 +481,26 @@ fn load_ids_file(path: &Path) -> Result<HashSet<String>, String> {
 }
 
 fn run_lock(args: &[String]) -> i32 {
+    let mut stderr = io::stderr();
+    let registry = match LocaleRegistry::embedded() {
+        Ok(r) => r,
+        Err(f) => {
+            let _ = writeln!(stderr, "{}", f);
+            return 1;
+        }
+    };
+    run_lock_with(args, &registry, &mut stderr)
+}
+
+pub(crate) fn run_lock_with(
+    args: &[String],
+    registry: &LocaleRegistry,
+    stderr: &mut dyn Write,
+) -> i32 {
     let mut catalog_dir = None;
     let mut ack_locale = None;
     let mut scoped_ids: Option<HashSet<String>> = None;
+    let mut ids_files: Vec<PathBuf> = Vec::new();
 
     let mut i = 0;
     while i < args.len() {
@@ -488,21 +513,14 @@ fn run_lock(args: &[String]) -> i32 {
                 .insert(args[i + 1].clone());
             i += 2;
         } else if args[i] == "--ids-file" && i + 1 < args.len() {
-            match load_ids_file(Path::new(&args[i + 1])) {
-                Ok(file_ids) => {
-                    scoped_ids.get_or_insert_with(HashSet::new).extend(file_ids);
-                }
-                Err(err) => {
-                    eprintln!("{}", err);
-                    return 1;
-                }
-            }
+            ids_files.push(PathBuf::from(&args[i + 1]));
             i += 2;
         } else if catalog_dir.is_none() && !args[i].starts_with("--") {
             catalog_dir = Some(PathBuf::from(&args[i]));
             i += 1;
         } else {
-            eprintln!(
+            let _ = writeln!(
+                stderr,
                 "Usage: i18n-catalog lock <catalog> [--acknowledge <locale> [--id <id> | --ids-file <path>]]"
             );
             return 1;
@@ -512,54 +530,71 @@ fn run_lock(args: &[String]) -> i32 {
     let catalog_dir = match catalog_dir {
         Some(d) => d,
         None => {
-            eprintln!(
+            let _ = writeln!(
+                stderr,
                 "Usage: i18n-catalog lock <catalog> [--acknowledge <locale> [--id <id> | --ids-file <path>]]"
             );
             return 1;
         }
     };
 
-    if scoped_ids.is_some() && ack_locale.is_none() {
-        eprintln!("--id and --ids-file require --acknowledge <locale>");
+    if (scoped_ids.is_some() || !ids_files.is_empty()) && ack_locale.is_none() {
+        let _ = writeln!(stderr, "--id and --ids-file require --acknowledge <locale>");
         return 1;
     }
 
-    if let Some(ref loc) = ack_locale
-        && !crate::locale::validate_locale_tag(loc)
-    {
-        eprintln!("{}:*:locale-tag", loc);
-        return 1;
-    }
-
-    let registry = match LocaleRegistry::embedded() {
-        Ok(r) => r,
-        Err(f) => {
-            eprintln!("{}", f);
+    if let Some(ref loc) = ack_locale {
+        if !crate::locale::validate_locale_tag(loc) {
+            let _ = writeln!(stderr, "{}:*:locale-tag", loc);
             return 1;
         }
-    };
+        if !registry.contains_locale(loc) {
+            let _ = writeln!(stderr, "{}", Fault::new("unknown-locale", loc, "*"));
+            return 1;
+        }
+    }
+
+    for path in &ids_files {
+        match load_ids_file(path) {
+            Ok(file_ids) => {
+                scoped_ids.get_or_insert_with(HashSet::new).extend(file_ids);
+            }
+            Err(err) => {
+                let _ = writeln!(stderr, "{}", err);
+                return 1;
+            }
+        }
+    }
 
     let config_path = catalog_dir.join("catalog.json");
     let config_str = match fs::read_to_string(&config_path) {
         Ok(s) => s,
         Err(_) => {
-            eprintln!("*:*:missing-catalog");
+            let _ = writeln!(stderr, "*:*:missing-catalog");
             return 1;
         }
     };
     let config: CatalogConfig = match serde_json::from_str(&config_str) {
         Ok(c) => c,
         Err(_) => {
-            eprintln!("*:*:missing-catalog");
+            let _ = writeln!(stderr, "*:*:missing-catalog");
             return 1;
         }
     };
     if config.catalog_version != 1 {
-        eprintln!("*:*:unsupported-version");
+        let _ = writeln!(stderr, "*:*:unsupported-version");
         return 1;
     }
     if !crate::locale::validate_locale_tag(&config.source_locale) {
-        eprintln!("{}:*:locale-tag", config.source_locale);
+        let _ = writeln!(stderr, "{}:*:locale-tag", config.source_locale);
+        return 1;
+    }
+    if !registry.contains_locale(&config.source_locale) {
+        let _ = writeln!(
+            stderr,
+            "{}",
+            Fault::new("unknown-locale", &config.source_locale, "*")
+        );
         return 1;
     }
 
@@ -569,7 +604,7 @@ fn run_lock(args: &[String]) -> i32 {
     let source_content = match fs::read_to_string(&source_path) {
         Ok(s) => s,
         Err(_) => {
-            eprintln!("*:*:source-missing");
+            let _ = writeln!(stderr, "*:*:source-missing");
             return 1;
         }
     };
@@ -577,7 +612,7 @@ fn run_lock(args: &[String]) -> i32 {
         Ok(f) => f,
         Err(faults) => {
             for f in faults {
-                eprintln!("{}", f);
+                let _ = writeln!(stderr, "{}", f);
             }
             return 1;
         }
@@ -590,7 +625,7 @@ fn run_lock(args: &[String]) -> i32 {
         match SourceLock::load_from_file(&lock_path) {
             Ok(lock) => Some(lock),
             Err(fault) => {
-                eprintln!("{}", fault);
+                let _ = writeln!(stderr, "{}", fault);
                 return 1;
             }
         }
@@ -608,14 +643,14 @@ fn run_lock(args: &[String]) -> i32 {
         let meta_content = match fs::read_to_string(&meta_path) {
             Ok(s) => s,
             Err(_) => {
-                eprintln!("*:*:metadata-missing");
+                let _ = writeln!(stderr, "*:*:metadata-missing");
                 return 1;
             }
         };
         let meta = match MessageMetadata::parse(id, &meta_content) {
             Ok(m) => m,
             Err(f) => {
-                eprintln!("{}", f);
+                let _ = writeln!(stderr, "{}", f);
                 return 1;
             }
         };
@@ -629,83 +664,90 @@ fn run_lock(args: &[String]) -> i32 {
             registry.cardinal_family(&config.source_locale),
         ) {
             for f in faults {
-                eprintln!("{}", f);
+                let _ = writeln!(stderr, "{}", f);
             }
             return 1;
         }
         meta_map.insert(id.clone(), meta);
     }
 
-    // Determine which IDs should receive a locale acknowledgment.
-    // For draft locales or when explicit --id / --ids-file is given, require
-    // an admitted, non-restricted translation to be present for each acknowledged ID.
+    // Require an admitted, non-restricted translation for every acknowledged ID,
+    // across both draft and release locales (unscoped acknowledges all present
+    // translations; --id / --ids-file acknowledges the requested subset).
     let ack_targets: Option<HashSet<String>> = if let Some(ref ack_loc) = ack_locale {
+        if !meta_map.is_empty()
+            && !registry.any_bundle_contains_locale(
+                meta_map
+                    .values()
+                    .flat_map(|m| m.bundles.iter().map(String::as_str)),
+                ack_loc,
+            )
+        {
+            let _ = writeln!(stderr, "{}", Fault::new("locale-channel", ack_loc, "*"));
+            return 1;
+        }
         let is_draft = registry.is_draft(ack_loc);
-        if is_draft || scoped_ids.is_some() {
-            let mut tr_msgs =
-                match load_locale_translations(&catalog_dir.join("translations"), ack_loc) {
-                    Ok(Some(parsed)) => parsed.messages,
-                    Ok(None) => HashMap::new(),
-                    Err(faults) => {
-                        for f in faults {
-                            eprintln!("{}", f);
-                        }
-                        return 1;
-                    }
-                };
-            let target_ids: Vec<String> = if let Some(ref explicit) = scoped_ids {
-                let mut list: Vec<String> = explicit.iter().cloned().collect();
-                list.sort();
-                list
-            } else {
-                let mut list: Vec<String> = tr_msgs.keys().cloned().collect();
-                list.sort();
-                list
-            };
-
-            let mut faults = Vec::new();
-            let mut validated = HashSet::new();
-            for id in target_ids {
-                let Some(src_msg) = source_file.messages.get(&id) else {
-                    faults.push(Fault::new("unknown-message", ack_loc, &id));
-                    continue;
-                };
-                let Some(meta) = meta_map.get(&id) else {
-                    faults.push(Fault::new("metadata-missing", ack_loc, &id));
-                    continue;
-                };
-                let Some(tr_msg) = tr_msgs.get_mut(&id) else {
-                    faults.push(Fault::new("missing-translation", ack_loc, &id));
-                    continue;
-                };
-                if is_restricted_draft_message(meta, ack_loc, is_draft) {
-                    faults.push(Fault::new("restricted-draft", ack_loc, &id));
-                    continue;
-                }
-                if let Err(mut f) = crate::admit::validate_admitted_message(
-                    tr_msg,
-                    meta,
-                    ack_loc,
-                    false,
-                    Some(src_msg),
-                    registry.cardinal_family(ack_loc),
-                ) {
-                    faults.append(&mut f);
-                    continue;
-                }
-                validated.insert(id);
-            }
-            if !faults.is_empty() {
-                sort_faults(&mut faults);
+        let mut tr_msgs = match load_locale_translations(&catalog_dir.join("translations"), ack_loc)
+        {
+            Ok(Some(parsed)) => parsed.messages,
+            Ok(None) => HashMap::new(),
+            Err(faults) => {
                 for f in faults {
-                    eprintln!("{}", f);
+                    let _ = writeln!(stderr, "{}", f);
                 }
                 return 1;
             }
-            Some(validated)
+        };
+        let target_ids: Vec<String> = if let Some(ref explicit) = scoped_ids {
+            let mut list: Vec<String> = explicit.iter().cloned().collect();
+            list.sort();
+            list
         } else {
-            None
+            let mut list: Vec<String> = tr_msgs.keys().cloned().collect();
+            list.sort();
+            list
+        };
+
+        let mut faults = Vec::new();
+        let mut validated = HashSet::new();
+        for id in target_ids {
+            let Some(src_msg) = source_file.messages.get(&id) else {
+                faults.push(Fault::new("unknown-message", ack_loc, &id));
+                continue;
+            };
+            let Some(meta) = meta_map.get(&id) else {
+                faults.push(Fault::new("metadata-missing", ack_loc, &id));
+                continue;
+            };
+            let Some(tr_msg) = tr_msgs.get_mut(&id) else {
+                faults.push(Fault::new("missing-translation", ack_loc, &id));
+                continue;
+            };
+            if is_restricted_draft_message(meta, ack_loc, is_draft) {
+                faults.push(Fault::new("restricted-draft", ack_loc, &id));
+                continue;
+            }
+            if let Err(mut f) = crate::admit::validate_admitted_message(
+                tr_msg,
+                meta,
+                ack_loc,
+                false,
+                Some(src_msg),
+                registry.cardinal_family(ack_loc),
+            ) {
+                faults.append(&mut f);
+                continue;
+            }
+            validated.insert(id);
         }
+        if !faults.is_empty() {
+            sort_faults(&mut faults);
+            for f in faults {
+                let _ = writeln!(stderr, "{}", f);
+            }
+            return 1;
+        }
+        Some(validated)
     } else {
         None
     };
@@ -728,11 +770,9 @@ fn run_lock(args: &[String]) -> i32 {
             None => Vec::new(),
         };
 
-        let should_ack = match (&ack_locale, &ack_targets) {
-            (Some(_), Some(targets)) => targets.contains(id),
-            (Some(_), None) => true,
-            (None, _) => false,
-        };
+        let should_ack = ack_targets
+            .as_ref()
+            .is_some_and(|targets| targets.contains(id));
 
         if should_ack && let Some(ref ack_loc) = ack_locale {
             if let Some(ack) = locales.iter_mut().find(|a| &a.locale == ack_loc) {
@@ -767,7 +807,7 @@ fn run_lock(args: &[String]) -> i32 {
     };
 
     if let Err(f) = lock.save_to_file(&lock_path) {
-        eprintln!("{}", f);
+        let _ = writeln!(stderr, "{}", f);
         return 1;
     }
 
@@ -919,6 +959,24 @@ struct LocaleStatusReport {
 }
 
 fn run_status(args: &[String]) -> i32 {
+    let mut stdout = io::stdout();
+    let mut stderr = io::stderr();
+    let registry = match LocaleRegistry::embedded() {
+        Ok(r) => r,
+        Err(f) => {
+            let _ = writeln!(stderr, "{}", f);
+            return 1;
+        }
+    };
+    run_status_with(args, &registry, &mut stdout, &mut stderr)
+}
+
+pub(crate) fn run_status_with(
+    args: &[String],
+    registry: &LocaleRegistry,
+    stdout: &mut dyn Write,
+    stderr: &mut dyn Write,
+) -> i32 {
     let mut catalog_dir = None;
     let mut locale = None;
     let mut ids_file = None;
@@ -944,24 +1002,29 @@ fn run_status(args: &[String]) -> i32 {
                 i += 1;
             }
             other => {
-                eprintln!("Unknown argument: {}", other);
+                let _ = writeln!(stderr, "Unknown argument: {}", other);
                 return 1;
             }
         }
     }
 
     let Some(cat_path) = catalog_dir else {
-        eprintln!(
+        let _ = writeln!(
+            stderr,
             "Usage: i18n-catalog status <catalog> --locale <tag> [--ids-file <path>] [--json]"
         );
         return 1;
     };
     let Some(loc) = locale else {
-        eprintln!("Missing required --locale argument");
+        let _ = writeln!(stderr, "Missing required --locale argument");
         return 1;
     };
     if !crate::locale::validate_locale_tag(&loc) {
-        eprintln!("{}:*:locale-tag", loc);
+        let _ = writeln!(stderr, "{}:*:locale-tag", loc);
+        return 1;
+    }
+    if !registry.contains_locale(&loc) {
+        let _ = writeln!(stderr, "{}", Fault::new("unknown-locale", &loc, "*"));
         return 1;
     }
 
@@ -969,22 +1032,35 @@ fn run_status(args: &[String]) -> i32 {
         Some(ref p) => match load_ids_file(p) {
             Ok(ids) => Some(ids),
             Err(err) => {
-                eprintln!("{}", err);
+                let _ = writeln!(stderr, "{}", err);
                 return 1;
             }
         },
         None => None,
     };
 
-    let source_cat = match LoadedCatalog::load_source(&cat_path) {
+    let source_cat = match LoadedCatalog::load_source_with_registry(&cat_path, registry.clone()) {
         Ok(c) => c,
         Err(faults) => {
             for f in faults {
-                eprintln!("{}", f);
+                let _ = writeln!(stderr, "{}", f);
             }
             return 1;
         }
     };
+
+    if !source_cat.metadata.is_empty()
+        && !source_cat.registry.any_bundle_contains_locale(
+            source_cat
+                .metadata
+                .values()
+                .flat_map(|m| m.bundles.iter().map(String::as_str)),
+            &loc,
+        )
+    {
+        let _ = writeln!(stderr, "{}", Fault::new("locale-channel", &loc, "*"));
+        return 1;
+    }
 
     let loc_is_draft = source_cat.registry.is_draft(&loc);
     let mut tr_msgs = match load_locale_translations(&cat_path.join("translations"), &loc) {
@@ -992,7 +1068,7 @@ fn run_status(args: &[String]) -> i32 {
         Ok(None) => HashMap::new(),
         Err(faults) => {
             for f in faults {
-                eprintln!("{}", f);
+                let _ = writeln!(stderr, "{}", f);
             }
             return 1;
         }
@@ -1090,14 +1166,17 @@ fn run_status(args: &[String]) -> i32 {
 
     if as_json {
         match serde_json::to_string_pretty(&report) {
-            Ok(out) => println!("{}", out),
+            Ok(out) => {
+                let _ = writeln!(stdout, "{}", out);
+            }
             Err(err) => {
-                eprintln!("Serialization error: {}", err);
+                let _ = writeln!(stderr, "Serialization error: {}", err);
                 return 1;
             }
         }
     } else {
-        println!(
+        let _ = writeln!(
+            stdout,
             "Locale: {} (draft={})\nTotal: {}\nFresh: {}\nStale: {}\nInvalid: {}\nUnknown: {}\nExcluded (legal/statutory): {}\nMissing: {}",
             report.locale,
             report.draft,
@@ -1110,13 +1189,13 @@ fn run_status(args: &[String]) -> i32 {
             report.missing.len(),
         );
         for id in &report.stale {
-            println!("  stale: {}", id);
+            let _ = writeln!(stdout, "  stale: {}", id);
         }
         for item in &report.invalid {
-            println!("  invalid: {}", item);
+            let _ = writeln!(stdout, "  invalid: {}", item);
         }
         for id in &report.unknown_in_translation {
-            println!("  unknown: {}", id);
+            let _ = writeln!(stdout, "  unknown: {}", id);
         }
     }
 

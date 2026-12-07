@@ -213,6 +213,23 @@ pub struct LocaleRegistry {
 }
 
 impl LocaleRegistry {
+    /// Returns true if the registry declares `tag`.
+    pub fn contains_locale(&self, tag: &str) -> bool {
+        self.locales.iter().any(|locale| locale.tag == tag)
+    }
+
+    /// Returns true if any bundle named in `bundle_ids` lists `tag`.
+    pub fn any_bundle_contains_locale<'a>(
+        &self,
+        bundle_ids: impl IntoIterator<Item = &'a str>,
+        tag: &str,
+    ) -> bool {
+        let wanted: HashSet<&str> = bundle_ids.into_iter().collect();
+        self.bundles.iter().any(|bundle| {
+            wanted.contains(bundle.id.as_str()) && bundle.locales.iter().any(|loc| loc == tag)
+        })
+    }
+
     /// Returns true if the registry declares `tag` at `tier: "draft"`.
     pub fn is_draft(&self, tag: &str) -> bool {
         self.locales
@@ -259,6 +276,8 @@ impl LocaleRegistry {
                 {
                     return Err(Fault::catalog("plural-family"));
                 }
+            } else if locale.purpose == LocalePurpose::Ordinary && !locale.tag.contains("-x-") {
+                return Err(Fault::catalog("plural-family"));
             }
             if let Some(folder) = &locale.webextension_folder
                 && !validate_webextension_folder(folder)
