@@ -20,7 +20,6 @@ const TCP_BINDS: &[&str] = &[
 ];
 
 const PORT_FILES: &[&str] = &[
-    "solstone-core/src/facet_candidates.rs",
     "solstone-core/src/settings.rs",
     "solstone-core/src/supervisor/runtime.rs",
     "solstone-core-convey-shell/src/lib.rs", // publishes and removes the file

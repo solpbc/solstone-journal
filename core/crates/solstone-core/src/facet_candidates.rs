@@ -5,58 +5,9 @@
 //! and durable upsert. CLI grammar lives in `solstone_core_cli`; this module
 //! runs only after successful parsing.
 
-use std::env;
-use std::fs;
-use std::net::{IpAddr, Ipv4Addr, SocketAddr, TcpStream};
+use solstone_core_segment::{SupervisorRefusal, require_solstone};
 use std::path::Path;
 use std::process::ExitCode;
-use std::time::Duration;
-
-const SUPERVISOR_TIMEOUT: Duration = Duration::from_millis(200);
-
-#[derive(Debug, PartialEq, Eq)]
-enum SupervisorGate {
-    Ready,
-    SpawnedUnavailable,
-    Unavailable,
-}
-
-fn require_solstone(journal_path: &Path) -> SupervisorGate {
-    require_solstone_with(|name| env::var(name).ok(), || is_solstone_up(journal_path))
-}
-
-fn require_solstone_with<E, C>(lookup_env: E, connectivity: C) -> SupervisorGate
-where
-    E: Fn(&str) -> Option<String>,
-    C: FnOnce() -> bool,
-{
-    if lookup_env("SOL_SKIP_SUPERVISOR_CHECK").as_deref() == Some("1") || connectivity() {
-        return SupervisorGate::Ready;
-    }
-    if lookup_env("SOL_SUPERVISOR_SPAWNED").as_deref() == Some("1") {
-        return SupervisorGate::SpawnedUnavailable;
-    }
-    SupervisorGate::Unavailable
-}
-
-fn is_solstone_up(journal_path: &Path) -> bool {
-    let Some(port) = read_convey_port(journal_path) else {
-        return false;
-    };
-    TcpStream::connect_timeout(
-        &SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port),
-        SUPERVISOR_TIMEOUT,
-    )
-    .is_ok()
-}
-
-fn read_convey_port(journal_path: &Path) -> Option<u16> {
-    fs::read_to_string(journal_path.join("health/convey.port"))
-        .ok()?
-        .trim()
-        .parse()
-        .ok()
-}
 
 /// Run `journal facet-candidates` against the process-resolved journal root.
 pub(crate) fn run(journal_path: &Path) -> ExitCode {
@@ -73,9 +24,9 @@ pub(crate) fn run(journal_path: &Path) -> ExitCode {
     }
 
     match require_solstone(journal_path) {
-        SupervisorGate::Ready => {}
-        SupervisorGate::SpawnedUnavailable => return ExitCode::from(75),
-        SupervisorGate::Unavailable => {
+        Ok(()) => {}
+        Err(SupervisorRefusal::SpawnedUnavailable) => return ExitCode::from(75),
+        Err(SupervisorRefusal::Unavailable) => {
             eprintln!(
                 "{}",
                 solstone_core_cli_copy::render_for(
@@ -145,36 +96,5 @@ pub(crate) fn run(journal_path: &Path) -> ExitCode {
             );
             ExitCode::from(1)
         }
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn supervisor_gate_accepts_skip_or_connectivity_and_distinguishes_failures() {
-        assert_eq!(
-            require_solstone_with(
-                |name| (name == "SOL_SKIP_SUPERVISOR_CHECK").then(|| "1".to_string()),
-                || false,
-            ),
-            SupervisorGate::Ready
-        );
-        assert_eq!(
-            require_solstone_with(|_| None, || true),
-            SupervisorGate::Ready
-        );
-        assert_eq!(
-            require_solstone_with(
-                |name| (name == "SOL_SUPERVISOR_SPAWNED").then(|| "1".to_string()),
-                || false,
-            ),
-            SupervisorGate::SpawnedUnavailable
-        );
-        assert_eq!(
-            require_solstone_with(|_| None, || false),
-            SupervisorGate::Unavailable
-        );
     }
 }

@@ -206,6 +206,32 @@ fn supervisor_gate_blocks_before_any_candidate_write() {
     assert!(!journal.path().join("facets").exists());
 }
 
+#[cfg(all(feature = "full-tests", any(target_os = "linux", target_os = "macos")))]
+#[test]
+fn an_unrelated_listener_on_the_recorded_port_cannot_admit_a_candidate_write() {
+    let journal = two_candidate_fixture();
+    let listener = std::net::TcpListener::bind(("127.0.0.1", 0)).unwrap();
+    fs::create_dir_all(journal.path().join("health")).unwrap();
+    fs::write(
+        journal.path().join("health/convey.port"),
+        listener.local_addr().unwrap().port().to_string(),
+    )
+    .unwrap();
+    // An open listener alone used to admit the job. It has no journal runtime record.
+    let output = native_command(journal.path())
+        .env_remove("SOL_SKIP_SUPERVISOR_CHECK")
+        .env_remove("SOL_SUPERVISOR_SPAWNED")
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        !journal
+            .path()
+            .join("facets/review-candidates.jsonl")
+            .exists()
+    );
+}
+
 #[test]
 fn spawned_supervisor_gate_returns_tempfail_without_writes() {
     let journal = TempJournal::new();
