@@ -2850,7 +2850,7 @@ journal.cli.host.windows.service.background.service.stopped = 后台服务已停
 
 journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.changed.run = 无法更改你的 journal 的后台支持。{ $break_line }运行 "{ $command_solstone_journal_service_status }" 来检查它。{ $break_line }详细信息：{ $reason }
 
-journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = 无法检查你的 journal 的后台支持。{ $break_line }稍后再试。如果仍然失败，把下面的详细信息放进支持求。{ $break_line }详细信息：{ $reason }
+journal.cli.host.windows.service.background.support.for.your.journal.couldn.t.be.checked.try = 无法检查你的 journal 的后台支持。{ $break_line }稍后再试。如果仍然失败，把下面的详细信息放进支持请求。{ $break_line }详细信息：{ $reason }
 
 journal.cli.host.windows.service.before.uninstall.deadline.is.out.of.range = 卸载前截止时间超出范围
 
@@ -3487,9 +3487,15 @@ journal.cli.path.home = journal-path 失败：无法确定主目录
 journal.cli.path.utf8 = journal-path 失败：配置文件不是有效的 { $encoding }
 
 journal.cli.host.config.overlap = solstone journal config: 被拒绝：{ $target } 与当前 journal 文件夹 { $current } 重叠
+
 journal.cli.host.windows.service.stop.before.switching = 切换到另一个文件夹之前，先停止你的 journal
+
 journal.cli.host.windows.service.switch.config.unreadable = 无法读取已保存的 journal 设置：{ $error }
+
 journal.cli.host.windows.service.switch.drift = 切换到新的 journal 文件夹时，后台支持已变化，无法核实或保存，也无法还原
+
 journal.cli.host.windows.service.switch.folder.missing = 那个 journal 文件夹不存在
+
 journal.cli.host.windows.service.switch.rollback.failed = 无法完成 journal 切换，也无法还原之前保存的绑定（{ $error }）
+
 journal.cli.host.windows.service.task.profile.unconfirmed = 无法确认已保存的服务计划任务配置
