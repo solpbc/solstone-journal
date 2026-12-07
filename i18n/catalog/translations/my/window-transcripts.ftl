@@ -1434,7 +1434,7 @@ journal.window.health.work.backfill.resume = ဆက်လုပ်
 
 journal.window.health.work.backfill.wait.battery = ဂျာနယ်လည်ပတ်နေသည့် ကွန်ပျူတာသည် ဘက်ထရီအားဖြင့် သုံးနေသောကြောင့် စီမံလုပ်ဆောင်မှုကို ခဏရပ်ထားသည်။
 
-journal.window.health.work.backfill.wait.daily = အရာအချို့သည် သက်ဆိုင်ရာ နေ့၏ အကျဉ်းချုပ်ရေးသားမှုကို စောင့်နေသည်။
+journal.window.health.work.backfill.wait.daily = အရာအချို့သည် နေ့စဉ် ရေးထားသည့် ဖော်ပြချက်ကို စောင့်နေသည်။
 
 journal.window.health.work.backfill.wait.email = အီးမေးလ် ထပ်တူညှိချိန်တွင် ဂျာနယ်က အီးမေးလ်ဟောင်း အပြန်အလှန် စာများထဲရှိ ဖိုင်များကို စစ်ဆေးသည်။
 

@@ -2992,11 +2992,11 @@ journal.window.facets.experiences.error.finish.signing.out = ဂျာနယ်�
 
 journal.window.facets.experiences.error.forget.sign = ဝင်ရောက်ရန် မှတ်ပုံတင်ထားမှုကို ဂျာနယ်က မဖယ်ရှားနိုင်ပါ။
 
-journal.window.facets.experiences.error.group.choose.space = ဤအဖွဲ့တွင် မျှဝေထားသည့် မှတ်ဉာဏ်နေရာ တစ်ခုထက်ပို၍ စာရင်းပြထားသည်။ လိုချင်သည့် နေရာအတွက် လင့်ခ်ကို သုံးပါ။
+journal.window.facets.experiences.error.group.choose.space = ဤအဖွဲ့တွင် မျှဝေရာနေရာ တစ်ခုထက်ပို၍ စာရင်းပြထားသည်။ လိုချင်သည့် နေရာအတွက် လင့်ခ်ကို သုံးပါ။
 
-journal.window.facets.experiences.error.group.no.listing = ဤအဖွဲ့တွင် မျှဝေထားသည့် မှတ်ဉာဏ်နေရာကို စာရင်းမထည့်ရသေးပါ။
+journal.window.facets.experiences.error.group.no.listing = ဤအဖွဲ့တွင် မျှဝေရာနေရာကို စာရင်းမထည့်ရသေးပါ။
 
-journal.window.facets.experiences.error.group.sign.in = ဤအဖွဲ့၏ မှတ်ဉာဏ်များကို မည်သူ ဖတ်နိုင်ကြောင်း ဂျာနယ်က စစ်ဆေးနိုင်ရန် Atmosphere ထဲသို့ ထပ်မံ လက်မှတ်ထိုးဝင်ပါ။
+journal.window.facets.experiences.error.group.sign.in = ဤအဖွဲ့၏ အမှတ်တရများကို မည်သူ ဖတ်နိုင်ကြောင်း ဂျာနယ်က စစ်ဆေးနိုင်ရန် Atmosphere ထဲသို့ ထပ်မံ လက်မှတ်ထိုးဝင်ပါ။
 
 journal.window.facets.experiences.error.invalid.experience.time = အတွေ့အကြုံ၏ အချိန် မမှန်ပါ။
 

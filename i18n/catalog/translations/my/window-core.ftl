@@ -1434,7 +1434,7 @@ journal.window.dashboard.lock.heading = ဂျာနယ် ဒက်ရှ်ဘ
 
 journal.window.dashboard.lock.import.hint = လော့ခ်ဖွင့်ပြီးနောက် ထည့်သွင်းခြင်းစာမျက်နှာ ပွင့်မည်။
 
-journal.window.dashboard.lock.memories = မှတ်ဉာဏ်များသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။
+journal.window.dashboard.lock.memories = အမှတ်တရများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။
 
 journal.window.dashboard.lock.now = လော့ခ်ချ
 
@@ -1442,13 +1442,13 @@ journal.window.dashboard.lock.now.hint = ဒက်ရှ်ဘုတ်ကို
 
 journal.window.dashboard.lock.prompt = ဂျာနယ် PIN ကို ထည့်ပါ
 
-journal.window.dashboard.lock.recover = ဂျာနယ် သိမ်းထားသည့် စက်ပေါ်ရှိ ဂျာနယ်အက်ပ်တွင် 'clear dashboard PIN' ကို ရွေးပါ။ ဂျာနယ်သည် ကွန်ပျူတာပေါ်တွင် ရှိပါက ထိုစက်၌ ဤညွှန်ကြားချက်ကို လုပ်ဆောင်နိုင်သည်။
+journal.window.dashboard.lock.recover = ဂျာနယ် သိမ်းထားသည့် စက်ပေါ်ရှိ ဂျာနယ်အက်ပ်တွင် 'clear dashboard PIN' ကို ရွေးပါ။ ဂျာနယ်သည် ကွန်ပျူတာပေါ်တွင် ရှိပါက ထိုစက်၌ ဤကွန်မန်းကို လုပ်ဆောင်နိုင်သည်။
 
 journal.window.dashboard.lock.retry = ထပ်စမ်း
 
 journal.window.dashboard.lock.retry.detail = ဂျာနယ်နှင့် ချိတ်ဆက်မှုကို စစ်ဆေးပြီး ထပ်စမ်းပါ။
 
-journal.window.dashboard.lock.unavailable = ဂျာနယ်သို့ ချိတ်ဆက်၍မရပါ
+journal.window.dashboard.lock.unavailable = သင့်ဂျာနယ်ကို ချိတ်ဆက်မရပါ
 
 journal.window.dashboard.lock.wait = မှားယွင်းသည့် အကြိမ်ရေ များလွန်းသည်။ ထပ်မစမ်းမီ စောင့်ပါ။
 

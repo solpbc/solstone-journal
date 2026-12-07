@@ -1558,7 +1558,7 @@ journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
 
 journal.window.settings.option.label.vision = ပုံဖော်သိရှိမှု
 
-journal.window.settings.pin.boundary = ဤလော့ခ်တွင် ကုဒ်ဝှက်မှု မပါဝင်ပါ။ မျှဝေထားသည့် အရာများသည် ဂျာနယ်ထဲသို့ ဆက်လက် ရောက်ရှိမည်။ ချိတ်ဆက်ထားသည့် စက်များသည် ဆက်လက် ထပ်တူညှိမည်ဖြစ်ပြီး ချိတ်ဆက်ထားသည့် အေးဂျင့်များသည် ဆက်လက် အလုပ်လုပ်မည်။
+journal.window.settings.pin.boundary = ဤလော့ခ်တွင် ကုဒ်ဝှက်မှု မပါဝင်ပါ။ မျှဝေထားသည့် အရာများသည် ဂျာနယ်ထဲသို့ ဆက်လက် ရောက်ရှိမည်။ တွဲချိတ်ထားသည့် စက်များသည် ဆက်လက် ထပ်တူညှိမည်ဖြစ်ပြီး ချိတ်ဆက်ထားသည့် အေးဂျင့်များသည် ဆက်လက် အလုပ်လုပ်မည်။
 
 journal.window.settings.pin.change = PIN ပြောင်း
 
@@ -1582,7 +1582,7 @@ journal.window.settings.pin.digits = ဂဏန်းများသာ သုံ
 
 journal.window.settings.pin.disable = PIN ပိတ်
 
-journal.window.settings.pin.disableinfo = မှတ်ဉာဏ်များသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ ဒက်ရှ်ဘုတ်သည် စက်တိုင်းတွင် PIN မပါဘဲ ပွင့်မည်။
+journal.window.settings.pin.disableinfo = အမှတ်တရများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ ဒက်ရှ်ဘုတ်သည် စက်တိုင်းတွင် PIN မပါဘဲ ပွင့်မည်။
 
 journal.window.settings.pin.disabletitle = ဂျာနယ် PIN ကို ပိတ်မည်လား။
 
@@ -3727,7 +3727,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } သည် mac တွင် မလည်ပတ်နိုင်ပါ။ ဤ mac တွင်{ $slot3 }{ $slot4 }စာသားပြောင်းရန် "{ $slot2 } — စက်တွင်း စီမံလုပ်ဆောင်မှု" ရွေးပါ။
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } သည် ဂျာနယ်နှင့်အတူ ပါလာသည်။ မလည်ပတ်မီ ဂျာနယ်က စကားသံမော်ဒယ် ({ $slot2 }) ကို { $slot3 } မှ ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ cache ထဲသို့ ရယူသည်။ { $slot4 } ကို ကြည့်ပါ။ ထည့်သွင်းရန် —
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } သည် ဂျာနယ်နှင့်အတူ ပါလာသည်။ မလည်ပတ်မီ ဂျာနယ်က စကားသံမော်ဒယ် ({ $slot2 }) ကို { $slot3 } မှ ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ် ထဲသို့ ရယူသည်။ { $slot4 } ကို ကြည့်ပါ။ ထည့်သွင်းရန် —
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } သည် ဤစက်တွင် လည်ပတ်သည်။ ၎င်း၏ စကားသံမော်ဒယ်က အက်ပ်နှင့်အတူ ပါလာသည်။
 
@@ -3917,7 +3917,7 @@ journal.window.sources.catalog.category.popular = လူသုံးများ
 
 journal.window.sources.catalog.device.audio.desc = မိုက်ခရိုဖုန်း အသံနှင့် windows ပေါ်တွင် ကွန်ပျူတာအသံ (linux တွင် မျက်နှာပြင်၌ ပါဝင်သည်)
 
-journal.window.sources.catalog.device.browsers.desc = solstone extension ဖြင့် ရွေးထားသည့် ဝဘ်ဆိုက်များမှ စာမျက်နှာများ
+journal.window.sources.catalog.device.browsers.desc = solstone အက်ပ်တိုးချဲ့ချက် ဖြင့် ရွေးထားသည့် ဝဘ်ဆိုက်များမှ စာမျက်နှာများ
 
 journal.window.sources.catalog.device.calendar.desc = စက်ပေါ်ရှိ ပြက္ခဒိန် အစီအစဉ်များ
 
@@ -3937,7 +3937,7 @@ journal.window.sources.catalog.device.screen.desc = ကွန်ပျူတာ�
 
 journal.window.sources.catalog.device.screenshots.desc = စက်ပေါ်မှ မျက်နှာပြင် ဓာတ်ပုံများ
 
-journal.window.sources.catalog.device.terminal.desc = tmux အစီအစဉ်များ
+journal.window.sources.catalog.device.terminal.desc = tmux ဆက်ရှင်များ
 
 journal.window.sources.catalog.device.watch.desc = နာရီမှ အသံဖမ်းချက်များ
 
@@ -4019,7 +4019,7 @@ journal.window.sources.discovery.fallback.import = အခြားအက်ပ�
 
 journal.window.sources.discovery.group.devices = သင့်စက်များပေါ်တွင်
 
-journal.window.sources.discovery.group.devices.note = စက်တစ်လုံးစီရှိ solstone အက်ပ်တွင် သို့မဟုတ် ကွန်ပျူတာ ဘရောက်ဇာများအတွက် solstone extension တွင် ဤအရာများကို ဖွင့်ပါ။
+journal.window.sources.discovery.group.devices.note = စက်တစ်လုံးစီရှိ solstone အက်ပ်တွင် သို့မဟုတ် ကွန်ပျူတာ ဘရောက်ဇာများအတွက် solstone အက်ပ်တိုးချဲ့ချက် တွင် ဤအရာများကို ဖွင့်ပါ။
 
 journal.window.sources.discovery.group.importers = တစ်ကြိမ်သုံး ထည့်သွင်းကိရိယာများ
 
@@ -4360,6 +4360,12 @@ journal.window.sources.email.file.state.over.limit = ဂျာနယ် ဖတ�
 journal.window.sources.email.file.state.partial = ဤဖိုင်၏ အစိတ်အပိုင်းတစ်ခုသာ ဖတ်နိုင်ခဲ့သည်
 
 journal.window.sources.email.file.state.pending = ဖတ်ရန် စောင့်နေသည်
+
+journal.window.sources.email.file.state.pending.pdf = သိမ်းထားပြီး၊ ဂျာနယ်က PDF များ ဖတ်နိုင်သည်အထိ စောင့်နေသည်
+
+journal.window.sources.email.file.state.pending.reader = သိမ်းထားပြီး၊ ဂျာနယ်က ဤဖိုင်အမျိုးအစားကို ဖတ်နိုင်သည်အထိ စောင့်နေသည်
+
+journal.window.sources.email.file.state.pending.thinking = သိမ်းထားပြီး၊ စဉ်းစားမှု ဖွင့်ထားသည်အထိ စောင့်နေသည်
 
 journal.window.sources.email.file.state.reader.unavailable = ဂျာနယ်က PDF များ ဖတ်နိုင်သည်အထိ အမည်သာ သိမ်းထားသည်
 
@@ -4935,7 +4941,7 @@ journal.window.sources.oura.open = ဘရောက်ဇာတွင် Oura က
 
 journal.window.sources.oura.paste = ဝင်ရောက်ခွင့် ပြုပြီးနောက် ဘရောက်ဇာမှ လိပ်စာအပြည့်အစုံကို ကူးယူပြီး ဤနေရာတွင် ထည့်ပါ။ စာမျက်နှာကို ဖွင့်၍မရဟု ပြနိုင်သည်။
 
-journal.window.sources.oura.port = အက်ပ်သည် Oura လက်မှတ်ထိုးဝင်ရန် port 8765 ကို မဖွင့်နိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
+journal.window.sources.oura.port = အက်ပ်သည် Oura လက်မှတ်ထိုးဝင်ရန် ပေါ့တ် 8765 ကို မဖွင့်နိုင်ခဲ့ပါ။ ထပ်စမ်းပါ။
 
 journal.window.sources.oura.portal = Oura developer portal ကို ဖွင့်
 
