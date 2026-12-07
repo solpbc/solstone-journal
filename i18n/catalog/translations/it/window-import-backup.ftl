@@ -4559,7 +4559,7 @@ journal.window.import.catalog.empty = nessun importatore corrisponde a "{ $query
 
 journal.window.import.catalog.facets.aria = filtra importatori per categoria
 
-journal.window.import.catalog.heading = importa da un'app o esportazione
+journal.window.import.catalog.heading = importa da un'app o da un'esportazione
 
 journal.window.import.catalog.reset = mostra tutti gli importatori
 
@@ -4599,7 +4599,7 @@ journal.window.import.day.one.unsupported = allegati in un formato che il tuo di
 
 journal.window.import.day.one.verify = al tuo diario non è stato possibile verificare un allegato in questa esportazione.
 
-journal.window.import.day.one.version = il tuo diario può leggere esportazioni { $slot1 } { $slot2 } nel formato versione 1.0.
+journal.window.import.day.one.version = il tuo diario può leggere esportazioni { $slot1 } { $slot2 } nella versione di formato 1.0.
 
 journal.window.import.daylio.added = { $count ->
     [one] { $count } voce aggiunta.
@@ -4613,7 +4613,7 @@ journal.window.import.daylio.choice.edit = aggiorna { $sample } con questa voce 
 
 journal.window.import.daylio.choice.include = includi { $sample }
 
-journal.window.import.daylio.choice.keep = conserva la voce già presente nel diario per { $sample }
+journal.window.import.daylio.choice.keep = conserva la voce già presente nel tuo diario per { $sample }
 
 journal.window.import.daylio.choice.keep.on = lascia questa voce a { $when }
 
@@ -4637,11 +4637,11 @@ journal.window.import.daylio.edited = { $count ->
    *[other] { $count } voci aggiornate.
 }
 
-journal.window.import.daylio.fold.ask = { $when } si è ripetuto due volte. quale intendevi?
+journal.window.import.daylio.fold.ask = { $when } è successo due volte. quale intendevi?
 
-journal.window.import.daylio.fold.earlier = quello prima
+journal.window.import.daylio.fold.earlier = quello di prima
 
-journal.window.import.daylio.fold.later = quello dopo
+journal.window.import.daylio.fold.later = quello di dopo
 
 journal.window.import.daylio.interrupted = l'importazione si è fermata prima di finire. il file è ancora qui per riprovare.
 
@@ -4705,9 +4705,9 @@ journal.window.import.daylio.zone.unknown = il fuso orario { $zone } non è rico
 
 journal.window.import.drop.already.imported = già nel tuo diario.
 
-journal.window.import.drop.analyzing = controllo di { $filename }…
+journal.window.import.drop.analyzing = controllo di { $filename } in corso…
 
-journal.window.import.drop.aria = trascina qui i file da importare
+journal.window.import.drop.aria = rilascia i file da importare
 
 journal.window.import.drop.choose = scegli file…
 
@@ -4721,7 +4721,7 @@ journal.window.import.drop.error.generic = non è stato possibile leggere questo
 
 journal.window.import.drop.fallback = { $source } · { $filename }
 
-journal.window.import.drop.heading = trascina qui i file
+journal.window.import.drop.heading = rilascia i file qui
 
 journal.window.import.drop.open.existing = apri importazione esistente
 
@@ -4729,7 +4729,7 @@ journal.window.import.drop.override.error = non è stato possibile cambiare impo
 
 journal.window.import.drop.override.label = importatore sbagliato?
 
-journal.window.import.drop.override.saving = aggiornamento importatore…
+journal.window.import.drop.override.saving = aggiornamento dell'importatore in corso…
 
 journal.window.import.drop.paste = incolla testo
 
@@ -4741,7 +4741,7 @@ journal.window.import.drop.subtitle = Day One, Google Takeout, ChatGPT, PDF, aud
 
 journal.window.import.drop.sync.prompt.ics.body = puoi importare gli eventi del calendario in modo continuo dall'app di solstone su iphone, ipad o android, oppure importare questo file una volta.
 
-journal.window.import.drop.sync.prompt.ics.heading = vuoi importare gli eventi del calendario in continuo o solo questa volta?
+journal.window.import.drop.sync.prompt.ics.heading = importare gli eventi del calendario in continuo, o importare questo file una volta?
 
 journal.window.import.drop.sync.prompt.ics.once = importa questo file una sola volta
 
@@ -4755,19 +4755,19 @@ journal.window.import.guide.apple.journal.line3 = su iphone o ipad, apri { $slot
 
 journal.window.import.guide.apple.journal.line4 = sul tuo mac, apri { $slot1 }, scegli { $slot2 } e salva la cartella { $slot3 }.
 
-journal.window.import.guide.apple.journal.line5 = comprimi la cartella { $slot1 } in .zip per caricarla qui, o scegli o trascina la cartella nell'app di solstone su mac.
+journal.window.import.guide.apple.journal.line5 = comprimi la cartella { $slot1 } in .zip per caricarla qui, o scegli o rilascia la cartella nell'app di solstone su mac.
 
 journal.window.import.guide.apple.journal.line7 = prima di importare
 
-journal.window.import.guide.apple.journal.line9 = questa importazione legge voci, spunti, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere foto HEIC, importa dall'app di solstone su un mac, che le converte in JPEG prima che entrino nel diario. il caricamento diretto salta le foto HEIC e ti dice quante ne sono rimaste fuori.
+journal.window.import.guide.apple.journal.line9 = questa importazione legge voci, spunti, umori, luoghi, schede di allenamento, foto e registrazioni vocali. le registrazioni vocali vengono trascritte in secondo piano. per includere foto HEIC, importa su un mac tramite l'app di solstone, che le converte in JPEG prima che entrino nel tuo diario. il caricamento diretto salta le foto HEIC e ti dice quante ne sono rimaste fuori.
 
 journal.window.import.guide.day.one.copy = conservando l'originale salvi l'intero file { $slot1 }, incluse le voci fuori dalle date scelte.
 
-journal.window.import.guide.day.one.export = in { $slot1 }, esporta il tuo diario come { $slot2 } e includi i file multimediali da importare. lascia l'esportazione compressa.
+journal.window.import.guide.day.one.export = in { $slot1 }, esporta il tuo diario come { $slot2 } e includi i contenuti multimediali che vuoi importare. lascia l'esportazione compressa.
 
-journal.window.import.guide.day.one.review = apri il file { $slot1 } nell'app di solstone. una volta controllato dal diario, scegli un intervallo di date per vedere quanti giorni cambierà l'importazione e circa quanti pensieri richiederà.
+journal.window.import.guide.day.one.review = apri il file { $slot1 } nell'app di solstone. una volta controllato dal tuo diario, scegli un intervallo di date per vedere quanti giorni cambierà l'importazione e circa quanti pensieri richiederà.
 
-journal.window.import.guide.daylio.export = in { $slot1 }, apri { $slot2 }, poi { $slot3 }, e scegli { $slot4 }.
+journal.window.import.guide.daylio.export = in { $slot1 }, apri { $slot2 }, poi { $slot3 } e scegli { $slot4 }.
 
 journal.window.import.guide.daylio.media = foto e memo vocali restano in { $slot1 }. il file { $slot2 } include le tue voci come testo.
 
@@ -4786,9 +4786,9 @@ journal.window.import.keep.pick = scegli lo ZIP di Google Takeout
 journal.window.import.link.label.browse.by.kind = sfoglia per tipo
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-    [one] 1 foto HEIC è rimasta fuori. importa tramite l'app di solstone su mac per includere le foto HEIC.
-    [many] { $count } di foto HEIC sono rimaste fuori. importa tramite l'app di solstone su mac per includere le foto HEIC.
-   *[other] { $count } foto HEIC sono rimaste fuori. importa tramite l'app di solstone su mac per includere le foto HEIC.
+    [one] 1 foto HEIC è rimasta fuori. importa tramite l'app di solstone su un mac per includere le foto HEIC.
+    [many] { $count } di foto HEIC sono rimaste fuori. importa tramite l'app di solstone su un mac per includere le foto HEIC.
+   *[other] { $count } foto HEIC sono rimaste fuori. importa tramite l'app di solstone su un mac per includere le foto HEIC.
 }
 
 journal.window.import.scope.audio.video = audio o video
@@ -4797,23 +4797,23 @@ journal.window.import.scope.blog.export = esportazione blog
 
 journal.window.import.scope.calendar.file = file di calendario
 
-journal.window.import.scope.desktop.export.zip = export ZIP · solo computer
+journal.window.import.scope.desktop.export.zip = esportazione ZIP · solo computer
 
 journal.window.import.scope.document.file = documento
 
-journal.window.import.scope.export.csv = export CSV
+journal.window.import.scope.export.csv = esportazione CSV
 
-journal.window.import.scope.export.zip = export ZIP
+journal.window.import.scope.export.zip = esportazione ZIP
 
-journal.window.import.scope.export.zip.csv = export ZIP o CSV
+journal.window.import.scope.export.zip.csv = esportazione ZIP o CSV
 
-journal.window.import.scope.export.zip.json = export ZIP o JSON
+journal.window.import.scope.export.zip.json = esportazione ZIP o JSON
 
 journal.window.import.scope.image.file = immagine
 
 journal.window.import.scope.local.folder = cartella locale
 
-journal.window.import.scope.notebook.file = file di blocco appunti
+journal.window.import.scope.notebook.file = file di taccuino
 
 journal.window.import.scope.paste.text = testo incollato
 

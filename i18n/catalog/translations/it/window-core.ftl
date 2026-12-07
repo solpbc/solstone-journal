@@ -4443,11 +4443,11 @@ journal.window.chrome.view.status.document.title = { $view ->
     [entities] entità - journal
     [health] stato - journal
     [home] oggi - journal
-    [import] importa - journal
+    [import] importazione - journal
     [map] mappa - journal
     [more] altro - journal
     [network] rete - journal
-    [search] cerca - journal
+    [search] ricerca - journal
     [settings] impostazioni - journal
     [sources] fonti - journal
     [speakers] parlanti - journal
@@ -4460,54 +4460,54 @@ journal.window.chrome.view.status.document.title = { $view ->
     }
 
 journal.window.more.pin.status.action.pin = { $view ->
-    [agents] fissa agenti nella barra laterale
-    [activities] fissa attività nella barra laterale
-    [backup] fissa backup nella barra laterale
-    [body] fissa corpo nella barra laterale
-    [curation] fissa suggerimenti nella barra laterale
-    [entities] fissa entità nella barra laterale
-    [health] fissa stato nella barra laterale
-    [home] fissa oggi nella barra laterale
-    [import] fissa importa nella barra laterale
-    [map] fissa mappa nella barra laterale
-    [more] fissa altro nella barra laterale
-    [network] fissa rete nella barra laterale
-    [search] fissa cerca nella barra laterale
-    [settings] fissa impostazioni nella barra laterale
-    [sources] fissa fonti nella barra laterale
-    [speakers] fissa parlanti nella barra laterale
-    [stats] fissa statistiche nella barra laterale
-    [support] fissa supporto nella barra laterale
-    [thinking] fissa ragionamento nella barra laterale
-    [transcripts] fissa trascrizioni nella barra laterale
-    [year] fissa anno nella barra laterale
-   *[other] fissa { $view_name } nella barra laterale
-    }
+    [agents] fissa gli agenti alla barra laterale
+    [activities] fissa le attività alla barra laterale
+    [backup] fissa il backup alla barra laterale
+    [body] fissa il corpo alla barra laterale
+    [curation] fissa i suggerimenti alla barra laterale
+    [entities] fissa le entità alla barra laterale
+    [health] fissa lo stato alla barra laterale
+    [home] fissa oggi alla barra laterale
+    [import] fissa l'importazione alla barra laterale
+    [map] fissa la mappa alla barra laterale
+    [more] fissa altro alla barra laterale
+    [network] fissa la rete alla barra laterale
+    [search] fissa la ricerca alla barra laterale
+    [settings] fissa le impostazioni alla barra laterale
+    [sources] fissa le fonti alla barra laterale
+    [speakers] fissa i parlanti alla barra laterale
+    [stats] fissa le statistiche alla barra laterale
+    [support] fissa il supporto alla barra laterale
+    [thinking] fissa il ragionamento alla barra laterale
+    [transcripts] fissa le trascrizioni alla barra laterale
+    [year] fissa l'anno alla barra laterale
+   *[other] fissa { $view_name } alla barra laterale
+}
 
 journal.window.more.pin.status.action.unpin = { $view ->
-    [agents] togli agenti dalla barra laterale
-    [activities] togli attività dalla barra laterale
-    [backup] togli backup dalla barra laterale
-    [body] togli corpo dalla barra laterale
-    [curation] togli suggerimenti dalla barra laterale
-    [entities] togli entità dalla barra laterale
-    [health] togli stato dalla barra laterale
+    [agents] togli gli agenti dalla barra laterale
+    [activities] togli le attività dalla barra laterale
+    [backup] togli il backup dalla barra laterale
+    [body] togli il corpo dalla barra laterale
+    [curation] togli i suggerimenti dalla barra laterale
+    [entities] togli le entità dalla barra laterale
+    [health] togli lo stato dalla barra laterale
     [home] togli oggi dalla barra laterale
-    [import] togli importa dalla barra laterale
-    [map] togli mappa dalla barra laterale
+    [import] togli l'importazione dalla barra laterale
+    [map] togli la mappa dalla barra laterale
     [more] togli altro dalla barra laterale
-    [network] togli rete dalla barra laterale
-    [search] togli cerca dalla barra laterale
-    [settings] togli impostazioni dalla barra laterale
-    [sources] togli fonti dalla barra laterale
-    [speakers] togli parlanti dalla barra laterale
-    [stats] togli statistiche dalla barra laterale
-    [support] togli supporto dalla barra laterale
-    [thinking] togli ragionamento dalla barra laterale
-    [transcripts] togli trascrizioni dalla barra laterale
-    [year] togli anno dalla barra laterale
+    [network] togli la rete dalla barra laterale
+    [search] togli la ricerca dalla barra laterale
+    [settings] togli le impostazioni dalla barra laterale
+    [sources] togli le fonti dalla barra laterale
+    [speakers] togli i parlanti dalla barra laterale
+    [stats] togli le statistiche dalla barra laterale
+    [support] togli il supporto dalla barra laterale
+    [thinking] togli il ragionamento dalla barra laterale
+    [transcripts] togli le trascrizioni dalla barra laterale
+    [year] togli l'anno dalla barra laterale
    *[other] togli { $view_name } dalla barra laterale
-    }
+}
 
 journal.window.loading.status = caricamento dello stato…
 
@@ -4765,13 +4765,13 @@ journal.window.dashboard.lock.now.hint = blocca subito il pannello
 
 journal.window.dashboard.lock.prompt = inserisci il PIN del tuo diario
 
-journal.window.dashboard.lock.recover = sul dispositivo in cui si trova il tuo diario, scegli 'rimuovi PIN del pannello' nell'app del diario. se il diario è su un computer, puoi eseguire questo comando lì.
+journal.window.dashboard.lock.recover = sul dispositivo in cui si trova il tuo diario, scegli 'clear dashboard PIN' nell'app del diario. se il diario è su un computer, puoi eseguire questo comando lì.
 
 journal.window.dashboard.lock.retry = riprova
 
 journal.window.dashboard.lock.retry.detail = controlla la connessione al tuo diario e riprova.
 
-journal.window.dashboard.lock.unavailable = non è possibile raggiungere il tuo diario
+journal.window.dashboard.lock.unavailable = non è stato possibile connettersi al tuo diario
 
 journal.window.dashboard.lock.wait = troppi tentativi errati. attendi prima di riprovare.
 
@@ -4845,7 +4845,7 @@ journal.window.items.reader.jump.to = vai a
 
 journal.window.items.reader.merged.fallback = non è stato possibile separare più elementi di questa voce, quindi qui sono mostrati insieme.
 
-journal.window.items.reader.no.description = nessuna descrizione salvata per questa immagine.
+journal.window.items.reader.no.description = ancora nessuna descrizione salvata per questa immagine.
 
 journal.window.items.reader.open.day = apri in trascrizioni
 
@@ -4861,7 +4861,7 @@ journal.window.items.response.error.invalid.scope = quel filtro di fonte non è 
 
 journal.window.items.response.error.item.not.found = quell'elemento non è più nel tuo diario.
 
-journal.window.items.response.error.owner.required = questa vista è disponibile solo per chi gestisce il diario.
+journal.window.items.response.error.owner.required = questa vista è disponibile solo per il titolare del diario.
 
 journal.window.items.retry = riprova
 
@@ -4873,7 +4873,7 @@ journal.window.items.scope.group.imports = importazioni
 
 journal.window.items.scope.label = fonte
 
-journal.window.items.show.more = mostra altri ({ $remaining } rimasti)
+journal.window.items.show.more = mostra altro (ancora { $remaining })
 
 journal.window.items.source.email = email
 

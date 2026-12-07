@@ -1138,7 +1138,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = i suoi contenuti originali nel cestino vengono cancellati con questo.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = il ripristino lo rimette nel suo segmento. se le impostazioni di conservazione lo contrassegnano ancora, torna nella pagina degli originali al prossimo aggiornamento.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = il ripristino lo rimette nel suo segmento. se le impostazioni di conservazione lo segnano ancora, torna nella pagina degli originali quando il suo elenco si ricostruisce.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = il suo segmento non è più nel tuo diario, quindi questo non si può recuperare.
 
@@ -5282,6 +5282,12 @@ journal.window.sources.email.file.state.unavailable = non più nella tua casella
 
 journal.window.sources.email.file.state.pending = in attesa di lettura
 
+
+journal.window.sources.email.file.state.pending.pdf = salvato, in attesa che il diario possa leggere i PDF
+
+journal.window.sources.email.file.state.pending.reader = salvato, in attesa che il diario possa leggere questo tipo di file
+
+journal.window.sources.email.file.state.pending.thinking = salvato, in attesa che il ragionamento sia attivo
 journal.window.sources.email.file.state.failed = il diario non ha potuto leggere questo file
 
 journal.window.sources.email.file.state.removed = rimosso dal tuo diario
@@ -6434,7 +6440,7 @@ journal.window.network.local.network.paired.change.note = puoi modificare l'acce
 
 journal.window.network.local.network.paired.closed.note = i dispositivi possono abbinarsi tramite la tua rete privata quando è attiva. per abbinarli direttamente, apri l'accesso alla rete locale sul computer che esegue il tuo diario.
 
-journal.window.network.pair.local.network.closed.paired.body = il tuo diario è chiuso ai dispositivi sulla tua rete. apri l'accesso alla rete locale sul computer che esegue il tuo diario per abbinare i dispositivi sulla stessa rete wifi o VPN, oppure configura il relay gestito da { $company } per abbinarti da qualsiasi luogo.
+journal.window.network.pair.local.network.closed.paired.body = il tuo diario è chiuso ai dispositivi sulla tua rete. apri l'accesso alla rete locale sul computer che esegue il tuo diario per abbinare i dispositivi sulla stessa rete wifi o VPN, oppure configura il relay gestito da { $company } per abbinare da qualsiasi luogo.
 
 journal.window.settings.pin.boundary = questo blocco non aggiunge cifratura. ciò che condividi va comunque nel tuo diario. i dispositivi abbinati continuano a sincronizzarsi e gli agenti connessi continuano a funzionare.
 
@@ -6518,7 +6524,7 @@ journal.window.settings.pin.wrong = non era il tuo PIN attuale.
 
 journal.window.settings.pin.zero = subito
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } è incluso nel diario. prima che possa avviarsi, il diario scarica il modello del parlato ({ $slot2 }) da { $slot3 } nella cache dei fornitori di questo diario. vedi { $slot4 }. installa con
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } è incluso nel diario. prima che possa avviarsi, il tuo diario scarica il modello del parlato ({ $slot2 }) da { $slot3 } nella cache dei fornitori di questo diario. vedi { $slot4 }. installa con
 
 journal.window.sources.catalog.category.ai.chats = chat di IA
 
@@ -6536,7 +6542,7 @@ journal.window.sources.catalog.category.notes = note
 
 journal.window.sources.catalog.category.popular = popolari
 
-journal.window.sources.catalog.device.audio.desc = audio dal microfono, più suono del computer su windows (con schermo su linux)
+journal.window.sources.catalog.device.audio.desc = audio dal microfono, più suono del computer su windows (incluso con lo schermo su linux)
 
 journal.window.sources.catalog.device.browsers.desc = pagine dai siti che scegli con l'estensione di solstone
 
@@ -6554,7 +6560,7 @@ journal.window.sources.catalog.device.safari.desc = pagine dai siti che scegli i
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = schermate e app attive su desktop (con audio del computer su mac e audio su linux); schermo condiviso su mobile
+journal.window.sources.catalog.device.screen.desc = fotogrammi e app attive su desktop (con audio del computer su mac e audio su linux); schermo condiviso su mobile
 
 journal.window.sources.catalog.device.screenshots.desc = screenshot dal tuo dispositivo
 
@@ -6600,7 +6606,7 @@ journal.window.sources.catalog.sync.status.disconnected = disconnesso
 
 journal.window.sources.catalog.sync.status.paused = in pausa
 
-journal.window.sources.catalog.sync.status.setting.up = configurazione
+journal.window.sources.catalog.sync.status.setting.up = configurazione in corso
 
 journal.window.sources.devices.heading = dispositivi
 
@@ -6608,15 +6614,15 @@ journal.window.sources.devices.lede = ogni dispositivo mostra solo le fonti che 
 
 journal.window.sources.devices.scope.generic = cambia ciò che è condiviso nell'app di solstone su quel dispositivo.
 
-journal.window.sources.devices.scope.kind = cambia ciò che è condiviso nell'app di solstone su { $kind }.
+journal.window.sources.devices.scope.kind = cambia ciò che è condiviso nell'app di solstone sul tuo { $kind }.
 
 journal.window.sources.discovery.device.active = usato su { $devices }
 
-journal.window.sources.discovery.drop.action = trascina un file
+journal.window.sources.discovery.drop.action = rilascia un file
 
 journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, audio o immagini.
 
-journal.window.sources.discovery.drop.title = trascina un file o incolla testo
+journal.window.sources.discovery.drop.title = rilascia un file o incolla testo
 
 journal.window.sources.discovery.empty = nulla corrisponde a "{ $query }".
 
@@ -6636,7 +6642,7 @@ journal.window.sources.discovery.importers.show.all = mostra tutti gli importato
 
 journal.window.sources.discovery.importers.show.fewer = mostra gli importatori popolari
 
-journal.window.sources.discovery.lede = collega una sincronizzazione del diario, trascina un file o sfoglia gli importatori singoli.
+journal.window.sources.discovery.lede = connetti una sincronizzazione del diario, rilascia un file o sfoglia gli importatori singoli.
 
 journal.window.sources.discovery.load.failed = non è stato possibile caricare l'intero catalogo delle fonti ora.
 
@@ -6644,7 +6650,7 @@ journal.window.sources.discovery.reset = mostra tutto
 
 journal.window.sources.discovery.search.aria = cerca fonti da aggiungere
 
-journal.window.sources.discovery.search.placeholder = cerca sincronizzazioni, importatori o fonti…
+journal.window.sources.discovery.search.placeholder = cerca sincronizzazioni, importatori o fonti dei dispositivi…
 
 journal.window.sources.folders.browse.link = sfoglia elementi
 
@@ -6652,7 +6658,7 @@ journal.window.sources.garmin.disconnect.modal.body = questo rimuove la tua chia
 
 journal.window.sources.garmin.disconnect.modal.title = disconnettere { $garmin }?
 
-journal.window.sources.garmin.expires.note = se inserisci la data scelta su { $garmin_connect }, il tuo diario mostra un avviso qui una settimana prima. altrimenti ne mostra comunque uno nelle ultime 24 ore.
+journal.window.sources.garmin.expires.note = se inserisci la data scelta su { $garmin_connect }, il tuo diario mostra un avviso qui una settimana prima. altrimenti ne mostra comunque uno nelle 24 ore finali.
 
 journal.window.sources.garmin.load.failed = non è stato possibile caricare lo stato di { $garmin }. riprova.
 
@@ -6666,7 +6672,7 @@ journal.window.sources.garmin.row.off.none = disconnesso.
 
 journal.window.sources.garmin.row.ready = connettiti con una chiave API personale di { $garmin } per importare allenamenti, sonno e dati corporei nel diario.
 
-journal.window.sources.garmin.runs.preview.failed = non è stato possibile caricare ciò che ha aggiunto questa sincronizzazione. riprova.
+journal.window.sources.garmin.runs.preview.failed = non è stato possibile caricare ciò che ha aggiunto questa esecuzione di sincronizzazione. riprova.
 
 journal.window.sources.granola.disconnect.modal.body = questo rimuove la tua chiave API { $granola } e ferma i controlli futuri. le riunioni già nel tuo diario restano.
 
@@ -6690,9 +6696,9 @@ journal.window.sources.oura.connect = accedi con Oura
 
 journal.window.sources.oura.declined = Oura non ha completato l'accesso. riprova.
 
-journal.window.sources.oura.description = collega il tuo account Oura al tuo diario.
+journal.window.sources.oura.description = connetti il tuo account Oura al tuo diario.
 
-journal.window.sources.oura.disconnect = disconnettere Oura? il diario dimenticherà l'accesso e i dettagli dell'app. i dati già nel tuo diario restano.
+journal.window.sources.oura.disconnect = disconnettere Oura? il tuo diario dimenticherà l'accesso e i dettagli dell'app. i dati già nel tuo diario restano.
 
 journal.window.sources.oura.expired = questo accesso è terminato. accedi di nuovo per ricominciare.
 
@@ -6740,7 +6746,7 @@ journal.window.sources.plaud.row.off = { $quantity ->
 
 journal.window.sources.plaud.row.ready = accedi con { $plaud } per importare le registrazioni nel diario.
 
-journal.window.sources.plaud.settings.load.failed = non è stato possibile caricare le preferenze di sincronizzazione. riprova prima di cambiare questi selettori.
+journal.window.sources.plaud.settings.load.failed = non è stato possibile caricare le preferenze di sincronizzazione. riprova prima di cambiare questi interruttori.
 
 journal.window.sources.plaud.toggle.failed = non è stato possibile salvare quella modifica. riprova.
 
@@ -6794,7 +6800,7 @@ journal.window.sources.waiting.upload.action = apri importazioni
 
 journal.window.sources.waiting.upload.checking = controllo di { $name }
 
-journal.window.sources.waiting.upload.from = da { $device }
+journal.window.sources.waiting.upload.from = dal tuo { $device }
 
 journal.window.sources.waiting.upload.from.browser = da un browser
 

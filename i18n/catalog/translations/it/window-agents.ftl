@@ -3708,4 +3708,4 @@ journal.window.thinking.spare.step3.heading = 3. abbina il computer che usi ogni
 
 journal.window.thinking.spare.step3.body = quando l'altro computer è in funzione, apri rete su quel computer per abbinare quello che usi ogni giorno. potrai leggere, cercare e condividere con il tuo diario tramite la tua rete.
 
-journal.window.thinking.pressure.local.body.gpu = la GPU non aveva abbastanza memoria disponibile per avviare il modello in locale. puoi spostare l'elaborazione fuori orario, passare a un'opzione esterna al computer oppure eseguire il diario su un computer di riserva.
+journal.window.thinking.pressure.local.body.gpu = la GPU non aveva abbastanza memoria disponibile per avviare il modello in locale. puoi spostare l'elaborazione fuori orario, passare a un'opzione che gira altrove o eseguire il diario su un altro computer.

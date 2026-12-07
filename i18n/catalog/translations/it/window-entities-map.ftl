@@ -5293,7 +5293,7 @@ journal.window.facets.experiences.join.open = apri condivisi con te
 
 journal.window.facets.experiences.join.paste.help = incolla ciò che ti hanno inviato: un link di invito che inizia con { $invite_prefix }, l'indirizzo di uno spazio che inizia con { $space_prefix } o l'handle o il DID di un gruppo.
 
-journal.window.facets.experiences.join.paste.invalid = non è un link di invito, l'indirizzo di uno spazio né l'handle o il DID di un gruppo. controlla ciò che ti hanno inviato.
+journal.window.facets.experiences.join.paste.invalid = non è un link di invito, né l'indirizzo di uno spazio, né l'handle o il DID di un gruppo. controlla ciò che ti hanno inviato.
 
 journal.window.facets.experiences.join.paste.label = link di invito, indirizzo dello spazio o handle del gruppo
 
@@ -5355,4 +5355,4 @@ journal.window.facets.experiences.error.group.choose.space = questo gruppo elenc
 
 journal.window.facets.experiences.error.group.no.listing = questo gruppo non ha ancora elencato uno spazio di ricordi condivisi.
 
-journal.window.facets.experiences.error.group.sign.in = accedi di nuovo ad Atmosphere così il tuo diario potrà verificare chi può leggere i ricordi di questo gruppo.
+journal.window.facets.experiences.error.group.sign.in = accedi di nuovo ad Atmosphere così il tuo diario potrà controllare chi può leggere i ricordi di questo gruppo.
