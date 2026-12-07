@@ -22,6 +22,38 @@ pub fn literal_text(text: &str) -> String {
     escaped
 }
 
+/// Recover the plain text [`literal_text`] escaped, for showing it outside
+/// Markdown, such as in a caption set as an element's text.
+///
+/// Drops the backslash before ASCII punctuation and decodes the three entities
+/// [`literal_text`] writes. Any other text keeps its bytes.
+pub fn plain_text_from_literal(text: &str) -> String {
+    let mut plain = String::with_capacity(text.len());
+    let mut rest = text;
+    while let Some(ch) = rest.chars().next() {
+        if ch == '\\'
+            && let Some(next) = rest[1..].chars().next()
+            && next.is_ascii_punctuation()
+        {
+            plain.push(next);
+            rest = &rest[1 + next.len_utf8()..];
+            continue;
+        }
+        if ch == '&'
+            && let Some((entity, decoded)) = [("&amp;", '&'), ("&lt;", '<'), ("&gt;", '>')]
+                .into_iter()
+                .find(|(entity, _)| rest.starts_with(entity))
+        {
+            plain.push(decoded);
+            rest = &rest[entity.len()..];
+            continue;
+        }
+        plain.push(ch);
+        rest = &rest[ch.len_utf8()..];
+    }
+    plain
+}
+
 /// Render one untrusted value literally, leaving it as written when it cannot
 /// carry a link, image or HTML.
 ///
@@ -63,7 +95,7 @@ pub fn literal_json_syntax(json: &str) -> String {
 mod tests {
     use pulldown_cmark::{Event, Options, Parser, Tag};
 
-    use super::literal_text;
+    use super::{literal_text, plain_text_from_literal};
 
     #[test]
     fn literal_text_preserves_visible_content_without_active_markup() {
@@ -96,5 +128,20 @@ mod tests {
             );
         }
         assert_eq!(literal_text(""), "");
+    }
+
+    #[test]
+    fn plain_text_from_literal_inverts_literal_text() {
+        for text in [
+            "Three willow-bark boats, children's hands at the frame's edge. No faces.",
+            "a & b < c > d; (x) [y] {z} \\ ! ? # * _ ~ ` | @ $ % ^ + = / \" :",
+            "&amp; written out stays &amp;",
+            "ordinary words 日本語 ✓",
+            "",
+        ] {
+            assert_eq!(plain_text_from_literal(&literal_text(text)), text);
+        }
+        assert_eq!(plain_text_from_literal("a\\nb \\é"), "a\\nb \\é");
+        assert_eq!(plain_text_from_literal("trailing\\"), "trailing\\");
     }
 }

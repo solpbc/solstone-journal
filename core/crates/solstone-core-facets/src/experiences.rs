@@ -859,11 +859,7 @@ pub fn extract_compact_image_caption(text: &str) -> String {
             .collect::<Vec<_>>()
             .join(" ")
     };
-    let unescaped = joined
-        .replace("\\,", ",")
-        .replace("\\-", "-")
-        .replace("\\'", "'");
-    unescaped
+    solstone_core_format::markdown::plain_text_from_literal(&joined)
         .chars()
         .take(260)
         .collect::<String>()
@@ -950,5 +946,14 @@ mod tests {
             .expect("evidence serializes");
         assert_eq!(wire[0]["summary"], "You and Maya ordered dinner.");
         assert!(wire[1].get("summary").is_none());
+    }
+
+    #[test]
+    fn compact_image_caption_shows_the_description_as_written() {
+        let transcript = "# Three boats in the reeds\n\n**Type:** Image\n\n---\n\n> [image description — model-derived]\n> Three willow\\-bark boats\\, children\\'s hands at the frame\\'s edge\\. No faces\\. Tom &amp; Ann \\(left\\)\\!\n";
+        assert_eq!(
+            extract_compact_image_caption(transcript),
+            "Three willow-bark boats, children's hands at the frame's edge. No faces. Tom & Ann (left)!"
+        );
     }
 }

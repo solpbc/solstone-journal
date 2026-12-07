@@ -75,6 +75,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - during first-run restore from an encrypted backup operated by sol pbc, choosing a backup when the backup list can't be read, that backup isn't in it anymore, or it matches more than one copy now stays on the backup list with a specific message instead of hiding the list and saying the restore stopped partway. other refusals while checking that choice or fetching its backup access before restore runs also no longer say it stopped partway.
 - `solstone journal backup restore --hosted` now shows the reason a restore was refused or failed in plain terminal output, instead of printing only a generic failure line.
 - on windows, hidden recovery-key prompts in the terminal now reject keys over the size limit instead of silently dropping extra characters, cancel with Ctrl+C or Ctrl+D even when Caps Lock or Shift is on, and ignore other Ctrl key combinations instead of typing them into the key, while keeping AltGr characters.
+- photo descriptions under an experience's moments no longer show stray backslashes, such as `edge\. No faces\.`, and now read as written.
 
 ### Removed
 
