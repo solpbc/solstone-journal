@@ -251,7 +251,7 @@ journal.mac.location.switch.to.journal = यह जर्नल इस्ते�
 
 journal.mac.lock.action = डैशबोर्ड PIN साफ़ करें
 
-journal.mac.lock.body = आपकी यादें आपके जर्नल में सुरक्षित रहती हैं। हर डिवाइस पर डैशबोर्ड बिना PIN के खुलेगा।
+journal.mac.lock.body = आपकी यादें आपके जर्नल में रहती हैं। हर डिवाइस पर डैशबोर्ड बिना PIN के खुलेगा।
 
 journal.mac.lock.clear = PIN साफ़ करें
 
@@ -484,3 +484,5 @@ journal.mac.window.model.stopped = बंद है
 journal.mac.window.model.unknown = मालूम नहीं
 
 journal.mac.window.model.updates = अपडेट
+
+journal.mac.location.show.in.finder = Finder में दिखाएँ

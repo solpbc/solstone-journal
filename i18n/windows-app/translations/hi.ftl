@@ -192,7 +192,7 @@ journal.windows.location.title = आइए, इस PC पर आपका जर
 
 journal.windows.lock.action = डैशबोर्ड PIN साफ़ करें
 
-journal.windows.lock.body = आपकी यादें आपके जर्नल में सुरक्षित रहती हैं। हर डिवाइस पर डैशबोर्ड बिना PIN के खुलेगा।
+journal.windows.lock.body = आपकी यादें आपके जर्नल में रहती हैं। हर डिवाइस पर डैशबोर्ड बिना PIN के खुलेगा।
 
 journal.windows.lock.clear = PIN साफ़ करें
 
@@ -510,3 +510,41 @@ journal.windows.updates.week = हर हफ़्ते
 journal.windows.what.happened = क्या हुआ
 
 journal.windows.your.devices = आपके डिवाइस
+
+journal.windows.error.operation.busy = कोई और काम पहले से चल रहा है। इसके खत्म होने का इंतज़ार करें, फिर कोशिश करें।
+
+journal.windows.error.prefs.unreadable = आपकी जर्नल सूची सहेजी नहीं जा सकी। ऐप की सेटिंग फ़ाइल जाँचें और फिर कोशिश करें।
+
+journal.windows.error.setup.continuation = जर्नल बदलने से पहले solstone ऐप में सेटअप पूरा करें।
+
+journal.windows.location.leave.setup.confirm = सेटअप रुक जाता है।
+
+journal.windows.location.new.journal.hosted.share = वहाँ इस जर्नल का बैकअप रीस्टोर करने पर नया जर्नल वह बैकअप अपने इस्तेमाल में ले लेगा। इस जर्नल का बैकअप तब तक रुक जाएगा, जब तक आप इसे फिर चालू नहीं करते।
+
+journal.windows.location.other.journals = इस PC पर दूसरे जर्नल
+
+journal.windows.location.same.mark = दोनों का निशान एक ही है, इसलिए आपके डिवाइस उस जर्नल तक पहुँचेंगे जो चल रहा होगा।
+
+journal.windows.location.shared.hosted = { $path } वाला जर्नल भी sol pbc के संचालन में चल रहे इस एन्क्रिप्टेड बैकअप का इस्तेमाल करता है। दोनों में से एक ही इसका इस्तेमाल कर सकता है। अगर इस जर्नल का बैकअप रुक जाए, तो बैकअप में इसे फिर चालू करें।
+
+journal.windows.location.start.new.journal = नया जर्नल शुरू करें
+
+journal.windows.location.start.new.journal.confirm = { $path } में आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के वहीं रहेगा। इसके बाद सेटअप शुरू होगा, जहाँ आप बैकअप से रीस्टोर कर सकते हैं।
+
+journal.windows.location.start.new.journal.confirm.title = नया जर्नल शुरू करें?
+
+journal.windows.location.start.new.journal.help = आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के अपने फ़ोल्डर में रहेगा। सेटअप में आप बैकअप से रीस्टोर कर सकते हैं और यहाँ से इस जर्नल पर लौट सकते हैं।
+
+journal.windows.location.switch.button = बदलें
+
+journal.windows.location.switch.confirm = { $path } में आपका जर्नल बंद हो जाएगा और बिना किसी बदलाव के वहीं रहेगा। यहाँ से आप उस पर लौट सकते हैं।
+
+journal.windows.location.switch.confirm.title = { $path } वाला जर्नल इस्तेमाल करें?
+
+journal.windows.location.switch.to.journal = यह जर्नल इस्तेमाल करें
+
+journal.windows.setup.folder.overlaps = यह फ़ोल्डर इस PC के किसी दूसरे जर्नल से टकराता है। कोई दूसरा फ़ोल्डर चुनें।
+
+journal.windows.setup.go.back.to.journal = { $path } वाले जर्नल पर वापस जाएँ
+
+journal.windows.setup.restore.from.backup = बैकअप से रीस्टोर करें

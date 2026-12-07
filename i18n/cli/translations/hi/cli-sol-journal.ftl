@@ -1471,11 +1471,11 @@ journal.cli.journal.init.error.utf8 = { $cmd } के आर्ग्युम�
 
 journal.cli.journal.init.finalized = सेटअप पूरा हो गया।
 
-journal.cli.journal.init.help = इस्तेमाल: { $cmd_flow }{ $line_break }         { $cmd_sub }{ $line_break }{ $line_break }ब्राउज़र खोले बिना टर्मिनल से नया जर्नल सेट अप करें।{ $line_break }{ $line_break }उप-कमांड:{ $line_break }  { $sub_status }    मौजूदा सेटअप स्थिति और निशान दिखाएँ{ $line_break }  { $sub_mark }      निशान का प्रस्ताव दिखाएँ या फिर बनाएँ{ $line_break }  { $sub_lock }      प्रस्तावित निशान को स्थायी रूप से लॉक करें{ $line_break }  { $sub_thinking }  विश्लेषण का विकल्प सहेजें ({ $choices }){ $line_break }  { $sub_finalize }  सेटअप पूरा करें (वैकल्पिक { $flag_tz }){ $line_break }{ $line_break }विश्लेषण के विकल्प:{ $line_break }  { $tok_local }         इस कंप्यूटर पर मॉडल चलाएँ{ $line_break }  { $tok_byo }           अपना खुद का मॉडल इस्तेमाल करें{ $line_break }  { $tok_conf }  गोपनीय प्रोसेसिंग इस्तेमाल करें{ $line_break }  { $tok_later }         बाद में चुनें{ $line_break }{ $line_break }विकल्प:{ $line_break }  { $flag_accept }      मौजूदा या नए बने निशान के प्रस्ताव को लॉक करें{ $line_break }  { $flag_prop }  किसी खास प्रस्ताव ID को लॉक करें{ $line_break }  { $flag_think }     विश्लेषण चुनें ({ $choices }){ $line_break }  { $flag_tz }     IANA समय क्षेत्र का नाम सेट करें{ $line_break }  { $flag_json }             मशीन-पठनीय आउटपुट दें
+journal.cli.journal.init.help = इस्तेमाल: { $cmd_flow }{ $line_break }         { $cmd_sub }{ $line_break }{ $line_break }ब्राउज़र खोले बिना टर्मिनल से नया जर्नल सेट अप करें।{ $line_break }{ $line_break }उप-कमांड:{ $line_break }  { $sub_status }    मौजूदा सेटअप स्थिति और निशान दिखाएँ{ $line_break }  { $sub_mark }      निशान का प्रस्ताव दिखाएँ या फिर से बनाएँ{ $line_break }  { $sub_lock }      प्रस्तावित निशान को स्थायी रूप से लॉक करें{ $line_break }  { $sub_thinking }  विश्लेषण का विकल्प सहेजें ({ $choices }){ $line_break }  { $sub_finalize }  सेटअप पूरा करें (वैकल्पिक { $flag_tz }){ $line_break }{ $line_break }विश्लेषण के विकल्प:{ $line_break }  { $tok_local }         इस कंप्यूटर पर मॉडल चलाएँ{ $line_break }  { $tok_byo }           अपना खुद का मॉडल इस्तेमाल करें{ $line_break }  { $tok_conf }  गोपनीय प्रोसेसिंग इस्तेमाल करें{ $line_break }  { $tok_later }         बाद में चुनें{ $line_break }{ $line_break }विकल्प:{ $line_break }  { $flag_accept }      मौजूदा या नए बने निशान के प्रस्ताव को लॉक करें{ $line_break }  { $flag_prop }  किसी खास प्रस्ताव ID को लॉक करें{ $line_break }  { $flag_think }     विश्लेषण चुनें ({ $choices }){ $line_break }  { $flag_tz }     IANA समय क्षेत्र का नाम सेट करें{ $line_break }  { $flag_json }             मशीन-पठनीय आउटपुट दें
 
 journal.cli.journal.init.mark.already.locked = आपके जर्नल का निशान पहले से लॉक है और उसे फिर से नहीं बनाया जा सकता।
 
-journal.cli.journal.init.mark.conflict = निशान का वह प्रस्ताव अब मौजूद नहीं है। मौजूदा प्रस्ताव ID देखने के लिए { $cmd } चलाएँ।
+journal.cli.journal.init.mark.conflict = निशान का वह प्रस्ताव अब मौजूदा नहीं रहा। मौजूदा प्रस्ताव ID देखने के लिए { $cmd } चलाएँ।
 
 journal.cli.journal.init.mark.locked = लॉक किया गया निशान: { $mark }
 
@@ -1581,7 +1581,7 @@ journal.cli.journal.process.body = नेटिव जर्नल प्रक�
 
 journal.cli.journal.process.launch = नेटिव जर्नल प्रक्रिया शुरू नहीं हुई: { $error }
 
-journal.cli.journal.recovery.error.creds.field = स्टोरेज क्रेडेंशियल फ़ाइल में '{ $field }' फ़ील्ड गायब है या अमान्य है।
+journal.cli.journal.recovery.error.creds.field = स्टोरेज क्रेडेंशियल फ़ाइल गायब है या उसमें अमान्य '{ $field }' फ़ील्ड है।
 
 journal.cli.journal.recovery.error.creds.json = स्टोरेज क्रेडेंशियल फ़ाइल को { $json } ऑब्जेक्ट के रूप में नहीं पढ़ा जा सका।
 
@@ -1619,7 +1619,7 @@ journal.cli.journal.recovery.status.snapshot = स्नैपशॉट: { $snap
 
 journal.cli.journal.recovery.status.source.byo = स्रोत: आपका अपना स्टोरेज ({ $backend }, { $repository })
 
-journal.cli.journal.recovery.status.source.hosted = स्रोत: एन्क्रिप्टेड बैकअप ({ $company } द्वारा संचालित)
+journal.cli.journal.recovery.status.source.hosted = स्रोत: एन्क्रिप्टेड बैकअप ({ $company } के संचालन में)
 
 journal.cli.journal.recovery.status.state = रिकवरी: { $state }
 
@@ -1813,7 +1813,7 @@ journal.cli.sol.call.typer.missing.option = विकल्प '{ $option }' न
 
 journal.cli.sol.call.typer.try = मदद के लिए '{ $command } { $literal_1 }' चलाकर देखें।
 
-journal.cli.sol.dispatch.unsupported.command = unsupported command.
+journal.cli.sol.dispatch.unsupported.command = असमर्थित कमांड।
 
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for =
     { $source_slug } -> { $target_slug } को स्वीकार करने का नतीजा: { $status }
@@ -3618,37 +3618,37 @@ journal.cli.sol.speakers.wipe.total.files.b =
 
 journal.cli.sol.unsupported = नेटिव { $solstone_name } कमांड समर्थित नहीं है।
 
-journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } and { $unattended_flag } can only be combined with { $json_flag }
+journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } और { $unattended_flag } को सिर्फ़ { $json_flag } के साथ जोड़ा जा सकता है
 
-journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } requires { $automatic_values }
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } के लिए { $automatic_values } ज़रूरी है
 
-journal.cli.sol.update.argument.automatic.value = { $automatic_flag } takes { $automatic_values }, not '{ $value }'
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } { $automatic_values } लेता है, '{ $value }' नहीं
 
-journal.cli.sol.update.argument.lane.missing = { $lane_flag } requires a value
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } के लिए एक मान ज़रूरी है
 
-journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } must be valid { $encoding }
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } मान्य { $encoding } होना चाहिए
 
-journal.cli.sol.update.argument.lane.value = invalid release lane '{ $lane }'; choose { $lane_values }
+journal.cli.sol.update.argument.lane.value = रिलीज़ लेन '{ $lane }' मान्य नहीं है; { $lane_values } में से चुनें
 
-journal.cli.sol.update.argument.mode.conflict = choose only one of { $check_flag }, { $hold_flag }, { $unhold_flag }, or { $rollback_flag }
+journal.cli.sol.update.argument.mode.conflict = { $check_flag }, { $hold_flag }, { $unhold_flag } या { $rollback_flag } में से सिर्फ़ एक चुनें
 
-journal.cli.sol.update.argument.unknown = unrecognized flag: { $flag }
+journal.cli.sol.update.argument.unknown = पहचाना नहीं गया फ़्लैग: { $flag }
 
-journal.cli.sol.update.argument.utf8 = arguments must be valid { $encoding }
+journal.cli.sol.update.argument.utf8 = आर्ग्युमेंट मान्य { $encoding } होने चाहिए
 
-journal.cli.sol.update.argument.version.conflict = { $version_flag } cannot be combined with { $check_flag }, { $hold_flag }, or { $unhold_flag }
+journal.cli.sol.update.argument.version.conflict = { $version_flag } को { $check_flag }, { $hold_flag } या { $unhold_flag } के साथ नहीं जोड़ा जा सकता
 
-journal.cli.sol.update.argument.version.format = invalid version format '{ $version }'; must be { $version_format } or { $revision_format }
+journal.cli.sol.update.argument.version.format = वर्ज़न का फ़ॉर्मैट '{ $version }' मान्य नहीं है; यह { $version_format } या { $revision_format } होना चाहिए
 
-journal.cli.sol.update.argument.version.missing = { $version_flag } requires a value
+journal.cli.sol.update.argument.version.missing = { $version_flag } के लिए एक मान ज़रूरी है
 
-journal.cli.sol.update.argument.version.numeric = invalid version format '{ $version }'; components must be numeric
+journal.cli.sol.update.argument.version.numeric = वर्ज़न का फ़ॉर्मैट '{ $version }' मान्य नहीं है; हिस्से अंक होने चाहिए
 
-journal.cli.sol.update.argument.version.revision = invalid platform revision in '{ $version }'; revision must be numeric digits
+journal.cli.sol.update.argument.version.revision = '{ $version }' में प्लेटफ़ॉर्म रिवीज़न मान्य नहीं है; रिवीज़न अंकों में होना चाहिए
 
-journal.cli.sol.update.argument.version.utf8 = { $version_flag } must be valid { $encoding }
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } मान्य { $encoding } होना चाहिए
 
-journal.cli.sol.update.argument.yes.conflict = { $yes_flag } cannot be combined with { $check_flag }, { $hold_flag }, or { $unhold_flag }
+journal.cli.sol.update.argument.yes.conflict = { $yes_flag } को { $check_flag }, { $hold_flag } या { $unhold_flag } के साथ नहीं जोड़ा जा सकता
 
 journal.cli.sol.update.automatic.choice = आपकी पसंद सहेजी नहीं जा सकी।
 
@@ -3868,7 +3868,7 @@ journal.cli.sol.update.catalogue.signature = रिलीज़ कैटलॉ�
 
 journal.cli.sol.update.catalogue.version = माँगा गया प्लेटफ़ॉर्म वर्शन अमान्य है।
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }update your installed { $brand } journal and apps.{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }check whether an update is available without changing anything{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emit output as json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }release lane to track ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }specific target version to install{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }hold updates so a later update does not install them{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }release update hold{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }roll back to an earlier retained installation{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accept unattended update prompts{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: whether your journal updates itself once a day{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }show this help message
+journal.cli.sol.update.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }इंस्टॉल किया हुआ { $brand } जर्नल और ऐप अपडेट करें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }कुछ बदले बिना जाँचें कि अपडेट उपलब्ध है या नहीं{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }आउटपुट json में दें{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }किस रिलीज़ लेन पर चलना है ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }इंस्टॉल करने के लिए कोई खास वर्ज़न{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }अपडेट रोक कर रखें, ताकि बाद का अपडेट उन्हें इंस्टॉल न करे{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }अपडेट की रोक हटाएँ{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }पहले रखे गए इंस्टॉलेशन पर वापस जाएँ{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }बिना उपस्थिति वाले अपडेट अनुरोध स्वीकार करें{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: आपका जर्नल दिन में एक बार खुद अपडेट हो या नहीं{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }यह मदद दिखाएँ
 
 journal.cli.sol.update.receipt.claimed.twice = ट्री और पैकेज, दोनों की रसीदों में कंपोनेंट { $component } दर्ज है
 

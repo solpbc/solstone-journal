@@ -811,9 +811,9 @@ journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name }
 
 journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } तैयार नहीं है: { $provider_command } से वाक् मॉडल डाउनलोड करें, या साथ आने वाला सहायक प्रोग्राम न होने पर जर्नल फिर से इंस्टॉल करें
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } तैयार है (सहायक प्रोग्राम और मॉडल हस्ताक्षर वाले पैकेज से मेल खाते हैं, सहायक उपलब्ध है)।
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } तैयार है (सहायक प्रोग्राम और मॉडल हस्ताक्षर वाले पैकेज से मेल खाते हैं, सहायक प्रोग्राम पहुँच में है)।
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } तैयार है (साथ आने वाला सहायक प्रोग्राम मौजूद है, मॉडल इंस्टॉल है, सहायक उपलब्ध है)।
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } तैयार है (साथ आने वाला सहायक प्रोग्राम मौजूद है, मॉडल इंस्टॉल है, सहायक प्रोग्राम पहुँच में है)।
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = { $runtime_file } देने वाला सिस्टम { $openmp } रनटाइम इंस्टॉल करें, फिर { $doctor_command } दोबारा चलाएँ।
 
@@ -832,8 +832,8 @@ journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet } सहाय�
 journal.cli.doctor.parakeet.helper.start = { $parakeet } सहायक प्रोग्राम से संपर्क नहीं हो सका; अपना जर्नल शुरू करें: { $start_command }
 
 journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
-    [absent] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: कुछ सुन नहीं रहा
-    [unknown] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: पता नहीं कुछ सुन रहा है या नहीं
+    [absent] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: कोई कनेक्शन स्वीकार नहीं कर रहा
+    [unknown] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: पता नहीं कोई कनेक्शन स्वीकार कर रहा है या नहीं
     [runtime] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: कोई जवाब नहीं मिला
     [timeout] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: जवाब में देर लगी
    *[transport] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: कनेक्शन टूट गया
@@ -1920,11 +1920,11 @@ journal.cli.host.mcp.permission.generation = पीढ़ी: { $generation }
 
 journal.cli.host.mcp.permission.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }कनेक्शन के लिए पढ़ने की अनुमतियाँ सँभालें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $line_break }सबकमांड:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }सभी या एक कनेक्शन की पढ़ने की अनुमतियाँ दिखाएँ{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }सेट करें कि एक कनेक्शन क्या पढ़ सकता है{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }एक कनेक्शन की पढ़ने की अनुमति हटाएँ{ $line_break }
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: facets ({ $facets })
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }जनरेशन: { $generation }{ $tab }मूल्यांकन: { $evaluation }{ $tab }पढ़ना: पहलू ({ $facets })
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }no read permission
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }जनरेशन: { $generation }{ $tab }मूल्यांकन: { $evaluation }{ $tab }पढ़ने की अनुमति नहीं
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }जनरेशन: { $generation }{ $tab }मूल्यांकन: { $evaluation }{ $tab }पढ़ना: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = { $literal_mcp } कनेक्शन की कोई अनुमति सेट नहीं है।
 
@@ -1948,11 +1948,11 @@ journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mc
 
 journal.cli.host.mcp.permission.places.precision = जगहों का विवरण: { $precision }
 
-journal.cli.host.mcp.permission.read.no.read.permission.configured = Read:{ $space_7 }no read permission configured
+journal.cli.host.mcp.permission.read.no.read.permission.configured = पढ़ना:{ $space_7 }पढ़ने की कोई अनुमति सेट नहीं है
 
-journal.cli.host.mcp.permission.scope.facets = Read scope: facets ({ $facets })
+journal.cli.host.mcp.permission.scope.facets = पढ़ने का दायरा: पहलू ({ $facets })
 
-journal.cli.host.mcp.permission.scope.whole = Read scope: { $literal_whole_journal }
+journal.cli.host.mcp.permission.scope.whole = पढ़ने का दायरा: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }{ $flag } सेट होने पर जगह की जानकारी का स्तर: { $values } (डिफ़ॉल्ट: { $default }){ $line_break }
 
@@ -3554,3 +3554,17 @@ journal.cli.path.create = जर्नल की डायरेक्टरी 
 journal.cli.path.home = journal-path विफल: होम डायरेक्टरी का पता नहीं चल सका
 
 journal.cli.path.utf8 = journal-path विफल: कॉन्फ़िगरेशन मान्य { $encoding } में नहीं है
+
+journal.cli.host.config.overlap = solstone journal config: मना किया गया: { $target } मौजूदा जर्नल फ़ोल्डर { $current } से टकराता है
+
+journal.cli.host.windows.service.stop.before.switching = दूसरे फ़ोल्डर पर जाने से पहले अपना जर्नल रोकें
+
+journal.cli.host.windows.service.switch.config.unreadable = सहेजी जर्नल सेटिंग पढ़ी नहीं जा सकी: { $error }
+
+journal.cli.host.windows.service.switch.drift = नए जर्नल फ़ोल्डर पर जाते समय बैकग्राउंड सहायता बदल गई, उसकी जाँच या सेव नहीं हो सकी, और उसे वापस नहीं लाया जा सका
+
+journal.cli.host.windows.service.switch.folder.missing = वह जर्नल फ़ोल्डर वहाँ नहीं है
+
+journal.cli.host.windows.service.switch.rollback.failed = जर्नल बदलना पूरा नहीं हो सका, और पहले सहेजी बाइंडिंग वापस नहीं आ सकी ({ $error })
+
+journal.cli.host.windows.service.task.profile.unconfirmed = सहेजी सेवा टास्क प्रोफ़ाइल की पुष्टि नहीं हो सकी

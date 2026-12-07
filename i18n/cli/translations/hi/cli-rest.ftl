@@ -1211,11 +1211,11 @@ journal.cli.maintenance.health.prune.args.unexpected = इस्तेमाल:
 journal.cli.maintenance.health.prune.class = { $files_quantity ->
     [one] { $dirs_quantity ->
         [one] { $indent }{ $class }: { $files } फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes }
-       *[other] { $indent }{ $class }: { $files } फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes }
+       *[other] { $indent }{ $class }: { $files } फ़ाइल, { $dirs } कैश डायरेक्टरियाँ, { $bytes }
     }
    *[other] { $dirs_quantity ->
         [one] { $indent }{ $class }: { $files } फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes }
-       *[other] { $indent }{ $class }: { $files } फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes }
+       *[other] { $indent }{ $class }: { $files } फ़ाइलें, { $dirs } कैश डायरेक्टरियाँ, { $bytes }
     }
 }
 
@@ -1228,11 +1228,11 @@ journal.cli.maintenance.health.prune.missing = जर्नल डायरे�
 journal.cli.maintenance.health.prune.preview = { $files_quantity ->
     [one] { $dirs_quantity ->
         [one] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरियाँ, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
     }
    *[other] { $dirs_quantity ->
         [one] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरियाँ, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
     }
 }
 
@@ -1245,11 +1245,11 @@ journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: कुछ �
 journal.cli.maintenance.health.prune.result = { $files_quantity ->
     [one] { $dirs_quantity ->
         [one] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरियाँ, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
     }
    *[other] { $dirs_quantity ->
         [one] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
-       *[other] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरियाँ, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
     }
 }
 
@@ -1544,22 +1544,22 @@ journal.cli.reprocess.owed.only = { $owed_flag } सिर्फ़ रिपो
 journal.cli.reprocess.owed.summary = { $owed_quantity ->
     [one] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } बाकी आउटपुट, पिछले { $days } दिन में; { $unreadable } दिन नहीं पढ़े जा सके
+           *[other] { $owed } बाकी आउटपुट, पिछले { $days } दिन में; { $unreadable } दिन नहीं पढ़े जा सके
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } बाकी आउटपुट, पिछले { $days } दिन में; { $unreadable } दिन नहीं पढ़े जा सके
+           *[other] { $owed } बाकी आउटपुट, पिछले { $days } दिन में; { $unreadable } दिन नहीं पढ़े जा सके
         }
     }
    *[other] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } बाकी आउटपुट, पिछले { $days } दिन में; { $unreadable } दिन नहीं पढ़े जा सके
+           *[other] { $owed } बाकी आउटपुट, पिछले { $days } दिन में; { $unreadable } दिन नहीं पढ़े जा सके
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } बाकी आउटपुट, पिछले { $days } दिन में; { $unreadable } दिन नहीं पढ़े जा सके
+           *[other] { $owed } बाकी आउटपुट, पिछले { $days } दिन में; { $unreadable } दिन नहीं पढ़े जा सके
         }
     }
 }
@@ -1567,22 +1567,22 @@ journal.cli.reprocess.owed.summary = { $owed_quantity ->
 journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
     [one] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } बाकी आउटपुट, पिछले { $days } दिन में: { $summary }; { $unreadable } दिन नहीं पढ़े जा सके
+           *[other] { $owed } बाकी आउटपुट, पिछले { $days } दिन में: { $summary }; { $unreadable } दिन नहीं पढ़े जा सके
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } बाकी आउटपुट, पिछले { $days } दिन में: { $summary }; { $unreadable } दिन नहीं पढ़े जा सके
+           *[other] { $owed } बाकी आउटपुट, पिछले { $days } दिन में: { $summary }; { $unreadable } दिन नहीं पढ़े जा सके
         }
     }
    *[other] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } बाकी आउटपुट, पिछले { $days } दिन में: { $summary }; { $unreadable } दिन नहीं पढ़े जा सके
+           *[other] { $owed } बाकी आउटपुट, पिछले { $days } दिन में: { $summary }; { $unreadable } दिन नहीं पढ़े जा सके
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } बाकी आउटपुट, पिछले { $days } दिन में: { $summary }; { $unreadable } दिन नहीं पढ़े जा सके
+           *[other] { $owed } बाकी आउटपुट, पिछले { $days } दिन में: { $summary }; { $unreadable } दिन नहीं पढ़े जा सके
         }
     }
 }
@@ -1665,7 +1665,7 @@ journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitte
 
 journal.cli.reprocess.submitted.mark.updated = दिन { $day } के लिए reprocess (mark-updated) भेजा गया
 
-journal.cli.reprocess.submitted.process.now = reprocess (process-now) submitted for { $day }
+journal.cli.reprocess.submitted.process.now = रीप्रोसेस (process-now) { $day } के लिए भेजा गया
 
 journal.cli.reprocess.talent.overrides = { $path } से प्रोसेसिंग के काम की ओवरराइड सेटिंग नहीं पढ़ी जा सकीं।
 
@@ -1679,7 +1679,7 @@ journal.cli.reprocess.unit.failed = दोबारा प्रोसेस क
 
 journal.cli.reprocess.unit.saved = दिन { $day } पर { $unit } का दोबारा प्रयास करने का अनुरोध सहेजा गया।
 
-journal.cli.reprocess.unreadable = { $day }  (unreadable: { $error })
+journal.cli.reprocess.unreadable = { $day }  (पढ़ा नहीं जा सका: { $error })
 
 journal.cli.reprocess.usage.conflict = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: आर्ग्युमेंट { $option } को आर्ग्युमेंट { $previous } के साथ नहीं दे सकते।
 
@@ -2289,7 +2289,7 @@ journal.cli.social.unshare.done = वह गतिविधि साझा क�
 
 journal.cli.social.unshare.unknown = वह गतिविधि साझा नहीं की गई है।
 
-journal.cli.social.usage = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }अपने Atmosphere खाते के स्पेस से अपने जर्नल की गतिविधि चुने हुए लोगों के साथ साझा करें और दूसरों के साझा किए स्पेस फ़ॉलो करें। वे जो साझा करते हैं, आपका जर्नल उसे आपकी अपनी यादों से अलग रखता है।
+journal.cli.social.usage = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }अपने Atmosphere खाते के एक स्पेस के ज़रिए अपने जर्नल की गतिविधि चुने हुए लोगों के साथ साझा करें, और जो स्पेस दूसरे आपके साथ साझा करें उन्हें फ़ॉलो करें। वे जो साझा करते हैं, आपका जर्नल उसे आपकी अपनी यादों से अलग रखता है।
 
 journal.cli.speakers.backfill.error.flags.mismatch = काम { $operation_id } के लिए पिछली जानकारी भरने के अपरिवर्तनीय फ़्लैग मेल नहीं खाते: अपेक्षित commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation }, मिले commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation }
 

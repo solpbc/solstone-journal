@@ -348,9 +348,9 @@ journal.cli.backup.restore.hosted.error.portal.url = आपके जर्न�
 
 journal.cli.backup.restore.hosted.error.recovery.mismatch = माँगा गया स्नैपशॉट या सबट्री लंबित रिकवरी ({ $snapshot }, { $subtree }) से मेल नहीं खाता।
 
-journal.cli.backup.restore.hosted.error.recovery.not.hosted = आपका जर्नल आपके अपने स्टोरेज से रिकवरी में रुका है, { $company } द्वारा संचालित एन्क्रिप्टेड बैकअप से नहीं। इसके बजाय { $cmd } चलाएँ।
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = आपका जर्नल आपके अपने स्टोरेज से रिकवरी में रुका है, { $company } के संचालन में एन्क्रिप्टेड बैकअप से नहीं। इसके बजाय { $cmd } चलाएँ।
 
-journal.cli.backup.restore.hosted.error.recovery.state = आपका जर्नल रिकवरी ({ $state }) में रुका है और अभी { $company } द्वारा संचालित एन्क्रिप्टेड बैकअप रीस्टोर करना शुरू नहीं कर सकता। जाँचने के लिए { $cmd } चलाएँ।
+journal.cli.backup.restore.hosted.error.recovery.state = आपका जर्नल रिकवरी ({ $state }) में रुका है और अभी { $company } के संचालन में एन्क्रिप्टेड बैकअप रीस्टोर करना शुरू नहीं कर सकता। जाँचने के लिए { $cmd } चलाएँ।
 
 journal.cli.backup.restore.hosted.error.refused = रीस्टोर अस्वीकार कर दिया गया।
 
@@ -358,7 +358,7 @@ journal.cli.backup.restore.hosted.error.subscription = एन्क्रिप�
 
 journal.cli.backup.restore.hosted.error.timeout = रीस्टोर मंज़ूरी की प्रतीक्षा में समय समाप्त हो गया।
 
-journal.cli.backup.restore.hosted.help = इस्तेमाल: { $cmd }{ $line_break }{ $line_break }सेटअप के दौरान या बैकअप की रुकी हुई रिकवरी के समय, चल रहे जर्नल के स्थानीय कनेक्शन से { $company } द्वारा संचालित एन्क्रिप्टेड बैकअप रीस्टोर करें।{ $line_break }{ $line_break }विकल्प:{ $line_break }  { $flag_file }  फ़ाइल से रिकवरी कुंजी पढ़ें{ $line_break }  { $flag_stdin }        मानक इनपुट से रिकवरी कुंजी पढ़ें{ $line_break }  { $flag_snap }           रीस्टोर के लिए स्नैपशॉट ID (या रिकवरी में सत्यापित करें){ $line_break }  { $flag_sub }       अपेक्षित सबट्री की पुष्टि करें{ $line_break }  { $flag_wait }       सेवा पोर्टल की मंज़ूरी के लिए प्रतीक्षा सेकंड (डिफ़ॉल्ट 900){ $line_break }  { $flag_poll }      स्थिति जाँच के बीच के सेकंड (डिफ़ॉल्ट 2){ $line_break }  { $flag_no_qr }                     टर्मिनल QR कोड दिखाना छोड़ें{ $line_break }  { $flag_ascii }                  सादे ASCII से टर्मिनल QR कोड बनाएँ{ $line_break }  { $flag_json }                      एक JSON परिणाम दें (मंज़ूरी लिंक stderr पर जाएगा)
+journal.cli.backup.restore.hosted.help = इस्तेमाल: { $cmd }{ $line_break }{ $line_break }सेटअप के दौरान या बैकअप की रुकी हुई रिकवरी के समय, चल रहे जर्नल के स्थानीय कनेक्शन से { $company } के संचालन में एन्क्रिप्टेड बैकअप रीस्टोर करें।{ $line_break }{ $line_break }विकल्प:{ $line_break }  { $flag_file }  फ़ाइल से रिकवरी कुंजी पढ़ें{ $line_break }  { $flag_stdin }        मानक इनपुट से रिकवरी कुंजी पढ़ें{ $line_break }  { $flag_snap }           रीस्टोर के लिए स्नैपशॉट ID (या रिकवरी में सत्यापित करें){ $line_break }  { $flag_sub }       अपेक्षित सबट्री की पुष्टि करें{ $line_break }  { $flag_wait }       सेवा पोर्टल की मंज़ूरी के लिए प्रतीक्षा सेकंड (डिफ़ॉल्ट 900){ $line_break }  { $flag_poll }      स्थिति जाँच के बीच के सेकंड (डिफ़ॉल्ट 2){ $line_break }  { $flag_no_qr }                     टर्मिनल QR कोड दिखाना छोड़ें{ $line_break }  { $flag_ascii }                  सादे ASCII से टर्मिनल QR कोड बनाएँ{ $line_break }  { $flag_json }                      एक JSON परिणाम दें (मंज़ूरी लिंक stderr पर जाएगा)
 
 journal.cli.backup.restore.hosted.portal = किसी भी ब्राउज़र से सेवा पोर्टल में रीस्टोर को मंज़ूरी दें: { $url }
 
@@ -758,7 +758,7 @@ journal.cli.client.option.unknown = त्रुटि: अज्ञात व�
 
 journal.cli.client.option.value = त्रुटि: विकल्प { $option } के लिए एक आर्ग्युमेंट चाहिए।
 
-journal.cli.client.port.invalid = { $variable } must be an integer from 1 to 65535.
+journal.cli.client.port.invalid = { $variable } 1 से 65535 तक का पूर्णांक होना चाहिए।
 
 journal.cli.client.qr.too.large = लिंक टर्मिनल { $qr } कोड के रूप में दिखाने के लिए बहुत लंबा है; ऊपर दिया लिंक कॉपी करें।
 
@@ -864,7 +864,7 @@ journal.cli.importer.blog.by = लेखक: { $value }
 
 journal.cli.importer.blog.choose = चुनें…
 
-journal.cli.importer.blog.clock = घड़ी पीछे किए जाने पर, इन प्रविष्टियों के लिए कौन-सा समय इस्तेमाल करें?
+journal.cli.importer.blog.clock = घड़ियाँ पीछे हो जाने पर, इन प्रविष्टियों के लिए उस समय की कौन-सी बार इस्तेमाल करें?
 
 journal.cli.importer.blog.comments = लेखकों के साथ टिप्पणियाँ शामिल करें
 
@@ -878,13 +878,13 @@ journal.cli.importer.blog.description = किसी पुराने ब्�
 
 journal.cli.importer.blog.dreamwidth = Dreamwidth
 
-journal.cli.importer.blog.earlier = पहला समय
+journal.cli.importer.blog.earlier = पहली बार
 
 journal.cli.importer.blog.future = भविष्य की तारीख वाली प्रविष्टियाँ
 
 journal.cli.importer.blog.kept = आपके जर्नल ने आपके ब्लॉग एक्सपोर्ट की एक प्रति रख ली
 
-journal.cli.importer.blog.later = दूसरा समय
+journal.cli.importer.blog.later = दूसरी बार
 
 journal.cli.importer.blog.links = लिंक के रूप में रखे गए मीडिया संदर्भ: { $value }
 
@@ -920,7 +920,7 @@ journal.cli.importer.blog.skip = यह रूप छोड़ें
 
 journal.cli.importer.blog.skipped = छोड़ी गई प्रविष्टियाँ: { $value }
 
-journal.cli.importer.blog.undated = जवाब की तारीख मालूम नहीं, पोस्ट की तारीख पर दिख रही है
+journal.cli.importer.blog.undated = जवाब की तारीख मालूम नहीं, जवाब पोस्ट की तारीख पर दिख रहा है
 
 journal.cli.importer.blog.unplacedmedia = बिना मेल खाने वाली पोस्ट का मीडिया
 
@@ -928,7 +928,7 @@ journal.cli.importer.blog.untitled = बिना शीर्षक वाल�
 
 journal.cli.importer.blog.yes = हाँ
 
-journal.cli.importer.blog.zone = ब्लॉग का इस्तेमाल किया गया समय क्षेत्र
+journal.cli.importer.blog.zone = ब्लॉग ने जो समय क्षेत्र इस्तेमाल किया
 
 journal.cli.importer.body.apple.already.ran = यह इंपोर्ट पहले ही चल चुका है, इसलिए कोई डेटा नहीं लिया गया। Apple Health कार्ड से नया इंपोर्ट शुरू करें।
 
@@ -3360,3 +3360,7 @@ journal.cli.transcribe.summary.deferred.failed = प्रोसेस हुए
 journal.cli.transcribe.summary.failed = प्रोसेस हुए: { $processed }, छोड़े गए: { $skipped } (बोली पहले ही टेक्स्ट में बदली जा चुकी है), विफल रहे: { $failed }
 
 journal.cli.transcribe.usage.error = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: त्रुटि: { $message }
+
+journal.cli.setup.retarget.config.unreadable = सहेजी जर्नल सेटिंग पढ़ी नहीं जा सकी: { $error }
+
+journal.cli.setup.retarget.rollback.failed = सेटअप विफल रहा और पहले सहेजी जर्नल बाइंडिंग वापस नहीं आ सकी: { $error }
