@@ -669,6 +669,10 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist 缺少 { $plist
 
 journal.cli.doctor.launchd.stale.plist.invalid = 无法解析 plist：{ $plist_error }：{ $error }
 
+journal.cli.doctor.launchd.stale.plist.repair.managed = 运行 { $uninstall_command } 移除这个已过时的 plist，然后打开 journal 应用
+
+journal.cli.doctor.launchd.stale.plist.repair.manual = 检查 { $path }，如果不确定是什么创建了它，就把它留在原处；{ $uninstall_command } 只移除符合其预期格式的常规 XML plist
+
 journal.cli.doctor.launchd.stale.plist.target.exists = launchd plist 目标已存在（{ $path }）
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plist 指向缺失的可执行文件：{ $path }
@@ -749,17 +753,38 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = 已配置的后
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name } 二进制文件无法启动
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } 产物尚未安装——用以下命令获取：{ $provider_command }
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } 尚未就绪：用 { $provider_command } 下载语音模型；如果随包提供的辅助程序缺失，就重新安装 journal
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } 就绪（服务器和模型与已签名软件包一致，服务器可以连接）
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } 就绪（辅助程序和模型与已签名软件包一致，辅助程序可以连接）
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } 就绪（二进制文件和模型已安装，服务器可以连接）
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } 就绪（随包提供的辅助程序存在，模型已安装，辅助程序可以连接）
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = 安装提供 { $runtime_file } 的系统 { $openmp } 运行时，然后重新运行 { $doctor_command }
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } 无法启动：{ $openmp } 运行时不可用（{ $runtime_file }）
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } 只支持 linux 和 windows
+
+journal.cli.doctor.parakeet.helper.missing = { $parakeet } 辅助程序无法连接：你的 journal 正在运行，但辅助程序未运行
+
+journal.cli.doctor.parakeet.helper.offline = { $parakeet } 辅助程序无法连接：你的 journal 未在运行
+
+journal.cli.doctor.parakeet.helper.phase = { $parakeet } 辅助程序无法连接：你的 journal 报告其状态为 { $phase }
+
+journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet } 辅助程序无法连接：你的 journal 报告其状态为正在检查
+
+journal.cli.doctor.parakeet.helper.start = { $parakeet } 辅助程序无法连接；启动你的 journal：{ $start_command }
+
+journal.cli.doctor.parakeet.helper.status.unreachable =
+    { $cause ->
+        [absent] { $parakeet } 辅助程序无法连接：没有程序正在侦听
+        [unknown] { $parakeet } 辅助程序无法连接：无法判断是否有程序正在侦听
+        [runtime] { $parakeet } 辅助程序无法连接：没有任何回应
+        [timeout] { $parakeet } 辅助程序无法连接：响应超时
+       *[transport] { $parakeet } 辅助程序无法连接：连接已断开
+    }
+
+journal.cli.doctor.parakeet.helper.unreachable = { $parakeet } 辅助程序无法连接：{ $error }
 
 journal.cli.doctor.parakeet.reinstall = 重新安装 journal
 
@@ -1610,6 +1635,8 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } 无法在 mac 上运行。mac 改用其 { $literal_2 } 模型进行转写。
 
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } 随 journal 提供。在它能运行之前，你的 journal 会从 { $literal_2 } 获取语音模型（{ $literal_4 }）并存入这个 journal 的提供商缓存。见 { $literal_1 }。
+
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }安装或重试一个提供商运行时。{ $line_break }{ $line_break }位置参数：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }要安装的提供商：'{ $literal }' 或 '{ $literal_7 }'。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = 本地指纹派发省略了 target_fingerprint_sha256
@@ -1813,6 +1840,12 @@ journal.cli.host.mcp.permission.generation = 第 { $generation } 代
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }管理连接的读取权限。{ $line_break }{ $line_break }选项：{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }显示此帮助信息并退出{ $line_break }{ $line_break }子命令：{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }显示读取权限，可以是每一个连接，或一个{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }设置一个连接可以读取的内容{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }清除一个连接的读取权限{ $line_break }
 
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }第 { $generation } 代{ $tab }评估：{ $evaluation }{ $tab }读取：分面（{ $facets }）
+
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }第 { $generation } 代{ $tab }评估：{ $evaluation }{ $tab }无读取权限
+
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }第 { $generation } 代{ $tab }评估：{ $evaluation }{ $tab }读取：{ $literal_whole_journal }
+
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = 尚未配置任何 { $literal_mcp } 连接的权限。
 
 journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = 未给连接 { $connection } 配置权限。
@@ -1834,6 +1867,12 @@ journal.cli.host.mcp.permission.permission.set.places.precision.requires.places 
 journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mcp_permission_show }: { $error }
 
 journal.cli.host.mcp.permission.places.precision = 地点详细程度：{ $precision }
+
+journal.cli.host.mcp.permission.read.no.read.permission.configured = 读取：{ $space_7 }未配置读取权限
+
+journal.cli.host.mcp.permission.scope.facets = 读取范围：分面（{ $facets }）
+
+journal.cli.host.mcp.permission.scope.whole = Read scope: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }设置 { $flag } 时的地点详细程度：{ $values }（默认：{ $default }）{ $line_break }
 
@@ -3061,7 +3100,7 @@ journal.cli.install.fingerprint.runtime = 缺少运行时产物键
 
 journal.cli.install.fit.artifact.local = 本地提供商产物
 
-journal.cli.install.fit.artifact.parakeet = parakeet.cpp 产物
+journal.cli.install.fit.artifact.parakeet = parakeet.cpp 语音模型
 
 journal.cli.install.fit.artifact.rfdetr = rf-detr.cpp 产物
 
@@ -3153,7 +3192,7 @@ journal.cli.install.fit.platform.mlx.blocked = MLX 需要 Apple silicon 上的 m
 
 journal.cli.install.fit.platform.mlx.ok = MLX 运行时随 journal 提供
 
-journal.cli.install.fit.platform.parakeet.ok = 已有固定的 parakeet.cpp 产物，平台是 { $key }
+journal.cli.install.fit.platform.parakeet.ok = 已有固定的 parakeet.cpp 语音模型，平台是 { $key }
 
 journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp 需要 darwin/arm64、linux/x86_64 或 linux/arm64；实际是 { $os }/{ $arch }
 
@@ -3400,6 +3439,40 @@ journal.cli.install.windows.executable.read = 无法确定正在运行的 journa
 journal.cli.install.windows.package.root = 软件包的 bin 目录没有软件包根目录
 
 journal.cli.install.windows.package.runtime = Windows 本地思考软件包校验需要 Windows 运行时
+
+journal.cli.install.windows.payload.bytes = bytes{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.case.collision = case-collision{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.digest = digest{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.empty = empty{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.lock.digest = cargo-lock-sha256{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.manifest = manifest{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.missing = missing{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.missing.member = missing-member{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.not.regular = not-regular{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.reparse.or.symlink = reparse-or-symlink{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.schema = schema{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.signature = signature{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.source.commit = source-commit{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.target = target{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unexpected.member = unexpected-member{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unsafe.path = unsafe-path{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unsorted.or.duplicate = unsorted-or-duplicate{ $line_break }  { $detail }
 
 journal.cli.install.windows.platform = 不受支持的 Windows 平台：{ $key }
 

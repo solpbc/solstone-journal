@@ -190,6 +190,18 @@ journal.windows.location = 存储位置
 
 journal.windows.location.title = 在这台 PC 上创建你的 journal
 
+journal.windows.lock.action = 清除仪表盘 PIN 码
+
+journal.windows.lock.body = 你的记忆会留在你的 journal 中。每台设备上的仪表盘都将直接打开，无需 PIN 码。
+
+journal.windows.lock.clear = 清除 PIN 码
+
+journal.windows.lock.failed = 无法清除仪表盘 PIN 码。重试。
+
+journal.windows.lock.off = 仪表盘 PIN 码已关闭。
+
+journal.windows.lock.title = 清除仪表盘 PIN 码？
+
 journal.windows.mark.empty.name = 你的 journal，还没设置好
 
 journal.windows.mark.name = { $first }, { $second } · { $words }

@@ -910,6 +910,8 @@ journal.cli.describe.usage.file.required = usage: { $syntax }{ $line_break }{ $c
 
 journal.cli.describe.usage.frames.repeated = usage: { $syntax }{ $line_break }{ $command }: error: { $frames_only_flag } 提供了不止一次
 
+journal.cli.describe.usage.help = usage: { $syntax }
+
 journal.cli.describe.usage.help.extra = usage: { $syntax }{ $line_break }{ $command }: error: { $help_flag } 不接受其他参数
 
 journal.cli.describe.usage.jobs.positive = usage: { $syntax }{ $line_break }{ $command }: error: { $jobs_flag } 需要一个正整数
@@ -1102,13 +1104,25 @@ journal.cli.maintenance.backup.erase.error.detail = 备份抹掉：错误 { $rea
 
 journal.cli.maintenance.backup.erase.reason = 备份抹掉：{ $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending } { $reason_field }{ $reason }
 
+journal.cli.maintenance.backup.error = backup: error { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.error.detail = 备份：错误 { $reason_field }{ $reason } { $detail_field }{ $detail }
+
+journal.cli.maintenance.backup.ok = backup: ok { $field }{ $snapshot }
 
 journal.cli.maintenance.backup.paused = 备份：已跳过。备份已暂停，因此什么都没有运行。运行 `{ $resume }` 即可重新开始。
 
+journal.cli.maintenance.backup.prune.error = backup prune: error { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.prune.error.detail = 备份清理：错误 { $reason_field }{ $reason } { $detail_field }{ $detail }
 
+journal.cli.maintenance.backup.prune.ok = backup prune: ok
+
 journal.cli.maintenance.backup.prune.paused = 备份清理：已跳过。备份已暂停，因此什么都没有运行。运行 `{ $resume }` 即可重新开始。
+
+journal.cli.maintenance.backup.prune.skipped = backup prune: skipped
+
+journal.cli.maintenance.backup.skipped = backup: skipped
 
 journal.cli.maintenance.backup.superseded = 备份：已被另一台设备接管；本机设置已清除。运行 `{ $enable }` 以在这里建立新的备份。
 
@@ -1118,9 +1132,15 @@ journal.cli.maintenance.backup.usage.offload = usage: { $command } { $id }{ $opt
 
 journal.cli.maintenance.backup.usage.routine = usage: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: error: 无法识别的参数：{ $args }
 
+journal.cli.maintenance.backup.verify.error = backup verify: error { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.verify.error.detail = 备份校验：错误 { $reason_field }{ $reason } { $detail_field }{ $detail }
 
+journal.cli.maintenance.backup.verify.ok = backup verify: ok { $field }{ $subset }
+
 journal.cli.maintenance.backup.verify.paused = 备份校验：已跳过。备份已暂停，因此什么都没有运行。运行 `{ $resume }` 即可重新开始。
+
+journal.cli.maintenance.backup.verify.skipped = backup verify: skipped
 
 journal.cli.maintenance.description.backup.erase = 也从备份中移除你选择一并抹掉的内容。
 
@@ -1176,6 +1196,8 @@ journal.cli.maintenance.health.mark.entry = { $indent }{ $id }: { $reason }
 
 journal.cli.maintenance.health.mark.refused = { $routine }: 部分项目无法列出：
 
+journal.cli.maintenance.health.mark.summary = { $routine }: new items: { $new }.{ $line_break }  standing total: { $total }.
+
 journal.cli.maintenance.health.mark.unavailable = { $routine }: 无法生成列表：{ $error }
 
 journal.cli.maintenance.health.prune.args.integer = usage: { $command } { $syntax }{ $line_break }{ $command }: error: argument { $flag }: 无效的整数值：'{ $value }'
@@ -1192,15 +1214,31 @@ journal.cli.maintenance.health.prune.class = { $files_quantity ->
     }
     }
 
+journal.cli.maintenance.health.prune.disabled = { $routine }: disabled
+
 journal.cli.maintenance.health.prune.halted = { $routine }: { $message }
 
 journal.cli.maintenance.health.prune.missing = journal 目录不可用
+
+journal.cli.maintenance.health.prune.preview =
+    { $files_quantity ->
+       *[other] { $dirs_quantity ->
+           *[other] { $routine }: would prune { $files } operational-log file(s), { $dirs } cache dir(s), { $bytes } { $cutoff_field }{ $cutoff }
+        }
+    }
 
 journal.cli.maintenance.health.prune.queue = 有一条日志已移除，但其搜索更新无法入队：{ $error }
 
 journal.cli.maintenance.health.prune.refused = { $routine }: 部分日志无法清理：{ $summary }
 
 journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: 部分日志无法清理：保留工具拒绝了，且没有指出是哪一条。
+
+journal.cli.maintenance.health.prune.result =
+    { $files_quantity ->
+       *[other] { $dirs_quantity ->
+           *[other] { $routine }: pruned { $files } operational-log file(s), { $dirs } cache dir(s), { $bytes } { $cutoff_field }{ $cutoff }
+        }
+    }
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: 无法清理日志：{ $error }
 
@@ -1219,6 +1257,8 @@ journal.cli.maintenance.help.root = usage: { $syntax }
 journal.cli.maintenance.help.run = usage: { $syntax }
 
 journal.cli.maintenance.help.sync = usage: { $syntax }
+
+journal.cli.maintenance.list.empty = No maintenance routines found.
 
 journal.cli.maintenance.list.heading.description = 说明
 
@@ -1486,6 +1526,24 @@ journal.cli.reprocess.owed.internal = { $flag } 只报告；使用 { $function }
 
 journal.cli.reprocess.owed.only = { $owed_flag } 只报告；没有提交任何内容
 
+journal.cli.reprocess.owed.summary =
+    { $owed_quantity ->
+       *[other] { $days_quantity ->
+           *[other] { $unreadable_quantity ->
+               *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            }
+        }
+    }
+
+journal.cli.reprocess.owed.summary.causes =
+    { $owed_quantity ->
+       *[other] { $days_quantity ->
+           *[other] { $unreadable_quantity ->
+               *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            }
+        }
+    }
+
 journal.cli.reprocess.past.only = 重新处理只针对过去（不能重新处理今天或未来的一天）
 
 journal.cli.reprocess.path.utf8 = 非 { $encoding } 来源路径
@@ -1548,7 +1606,11 @@ journal.cli.reprocess.source.symlink = 每日来源是符号链接：{ $path }
 
 journal.cli.reprocess.source.utf8 = 非 { $encoding } 的每日来源路径
 
+journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+
 journal.cli.reprocess.submitted.mark.updated = 已提交 { $day } 的重新处理 (mark-updated)
+
+journal.cli.reprocess.submitted.process.now = reprocess (process-now) submitted for { $day }
 
 journal.cli.reprocess.talent.overrides = 读取 { $path } 的 talent 覆盖失败
 
@@ -1561,6 +1623,8 @@ journal.cli.reprocess.through.required = { $through_flag } 需要 { $from_scratc
 journal.cli.reprocess.unit.failed = 重新处理单元失败：{ $error }
 
 journal.cli.reprocess.unit.saved = 已为 { $day } 的 { $unit } 保存重试请求
+
+journal.cli.reprocess.unreadable = { $day }  (unreadable: { $error })
 
 journal.cli.reprocess.usage.conflict = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: error: argument { $option }: 不能与参数 { $previous } 同时使用
 
@@ -2138,7 +2202,7 @@ journal.cli.social.unshare.done = 已停止共享该活动。它已从你曾共�
 
 journal.cli.social.unshare.unknown = 该活动未共享。
 
-journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }通过你自己的 atproto 账户上的空间，把你 journal 中的一项活动共享给你选择的人，并关注别人与你共享的空间。你的 journal 把他们共享的内容与你自己的记忆分开保留。仅限开发构建。
+journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }通过你自己的 Atmosphere 账户上的空间，把你 journal 中的一项活动共享给你选择的人，并关注别人与你共享的空间。你的 journal 把他们共享的内容与你自己的记忆分开保留。
 
 journal.cli.speakers.backfill.error.flags.mismatch = 操作 { $operation_id } 的不可变回填旗标不匹配：预期 commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation }，实际 commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation }
 

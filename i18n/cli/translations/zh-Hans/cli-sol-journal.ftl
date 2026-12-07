@@ -914,6 +914,10 @@ journal.cli.journal.host.status.exists = journal：{ $path }{ $line_break }来�
 
 journal.cli.journal.host.status.inspect = 原生 journal 状态失败：无法查看 { $path }：{ $error }
 
+journal.cli.journal.host.status.mark = 标记：{ $mark }
+
+journal.cli.journal.host.status.mark.unavailable = 目前不可用
+
 journal.cli.journal.host.status.utf8 = 原生 journal 状态失败：解析得到的 journal 路径不是有效的 UTF-8
 
 journal.cli.journal.indexer.argument.argument = 不应出现的参数
@@ -1256,6 +1260,8 @@ journal.cli.journal.indexer.progress.stalled = 分类：在 { $path } 已停滞
 
 journal.cli.journal.indexer.progress.unknown = 分类：在未知路径已停滞
 
+journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+
 journal.cli.journal.indexer.query.column.agent = 智能体
 
 journal.cli.journal.indexer.query.column.day = 日期
@@ -1282,6 +1288,11 @@ journal.cli.journal.indexer.query.prompt = 搜索>
 
 journal.cli.journal.indexer.query.showing = { $total ->
    *[other] 显示第 { $first } 至第 { $last } 条结果，共 { $total } 条
+    }
+
+journal.cli.journal.indexer.query.total =
+    { $total ->
+       *[other] Total: { $total } chunks
     }
 
 journal.cli.journal.indexer.query.unreadable = journal 索引无法读取（{ $path }）：{ $detail }
@@ -1388,6 +1399,84 @@ journal.cli.journal.indexer.stream.read = 为 { $path } 读取数据流记号失
 
 journal.cli.journal.indexer.warning = 警告：{ $warning }
 
+journal.cli.journal.init.already.done = 你的 journal 已设置完成。运行 { $cmd } 查看它。
+
+journal.cli.journal.init.cancelled = 设置已取消。
+
+journal.cli.journal.init.error.request = 设置请求失败：{ $message }
+
+journal.cli.journal.init.error.utf8 = 传给 { $cmd } 的参数必须是有效的 UTF-8。
+
+journal.cli.journal.init.finalized = 设置已完成。
+
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }不用打开浏览器，直接在终端设置一个新 journal。{ $line_break }{ $line_break }子命令：{ $line_break }  { $sub_status }    显示当前设置进度和标记{ $line_break }  { $sub_mark }      显示或重新生成一个标记提议{ $line_break }  { $sub_lock }      永久锁定标记提议{ $line_break }  { $sub_thinking }  保存思考选择（{ $choices }）{ $line_break }  { $sub_finalize }  完成设置（可选 { $flag_tz }）{ $line_break }{ $line_break }思考选择：{ $line_break }  { $tok_local }         在这台电脑上运行模型{ $line_break }  { $tok_byo }           使用你自己的模型{ $line_break }  { $tok_conf }  使用 confidential processing{ $line_break }  { $tok_later }         稍后选择{ $line_break }{ $line_break }选项：{ $line_break }  { $flag_accept }      锁定当前或新生成的标记提议{ $line_break }  { $flag_prop }  锁定指定的提议 ID{ $line_break }  { $flag_think }     选择思考方式（{ $choices }）{ $line_break }  { $flag_tz }     设置 IANA 时区名称{ $line_break }  { $flag_json }             打印机器可读输出
+
+journal.cli.journal.init.mark.already.locked = 你的 journal 的标记已锁定，无法重新生成。
+
+journal.cli.journal.init.mark.conflict = 那个标记提议已不再是当前的。运行 { $cmd } 查看当前提议 ID。
+
+journal.cli.journal.init.mark.locked = 已锁定标记：{ $mark }
+
+journal.cli.journal.init.mark.locked.mismatch = 你的 journal 的标记已锁定为另一个 ID（{ $current }）。
+
+journal.cli.journal.init.noninteractive.mark = 你的 journal 的标记尚未锁定。传入 { $flag_a } 或 { $flag_b }，或先运行 { $cmd }。
+
+journal.cli.journal.init.noninteractive.thinking = 尚未保存思考选项。传入 { $flag }。
+
+journal.cli.journal.init.partial.mark.locked = 注意：你的 journal 的标记已永久锁定（{ $mark }）。
+
+journal.cli.journal.init.prompt.mark = 锁定这个标记、重新生成一个，还是退出？{ $keys }：
+
+journal.cli.journal.init.prompt.mark.invalid = 输入 { $lock } 以锁定、{ $regen } 以重新生成，或 { $quit } 以退出。
+
+journal.cli.journal.init.prompt.thinking = 选择思考方式（{ $tok_local }、{ $tok_byo }、{ $tok_conf }、{ $tok_later }）：
+
+journal.cli.journal.init.prompt.timezone = 时区（IANA 名称，按回车保留当前设置）：
+
+journal.cli.journal.init.recovery.paused = 你的 journal 正暂停在恢复状态。运行 { $cmd } 查看它。
+
+journal.cli.journal.init.status.done = 设置：已完成
+
+journal.cli.journal.init.status.mark.locked = 标记（已锁定）：{ $mark }
+
+journal.cli.journal.init.status.mark.proposed = 标记（提议）：{ $mark }
+
+journal.cli.journal.init.status.mark.unavailable = 标记：目前不可用
+
+journal.cli.journal.init.status.mark.uncommitted = 标记：尚未设置
+
+journal.cli.journal.init.status.pending = 设置：未完成
+
+journal.cli.journal.init.status.proposal = 提议 ID：{ $id }
+
+journal.cli.journal.init.status.recovery = 设置：正暂停在恢复状态（{ $state }）
+
+journal.cli.journal.init.status.thinking.saved = 思考：{ $choice }
+
+journal.cli.journal.init.status.thinking.unset = 思考：尚未选择
+
+journal.cli.journal.init.thinking.download.failed = 已保存思考选择 { $local }，但模型下载未能启动：{ $detail }
+
+journal.cli.journal.init.thinking.label.byo = 你自己的模型
+
+journal.cli.journal.init.thinking.label.confidential = confidential processing
+
+journal.cli.journal.init.thinking.local.unavailable = 这台电脑不支持本地思考。任选其一：{ $tok_byo }（你自己的模型）、{ $tok_conf }（confidential processing）或 { $tok_later }。
+
+journal.cli.journal.init.thinking.saved = 已保存思考选择：{ $choice }
+
+journal.cli.journal.init.usage.flags.conflict = 只选 { $flag_a } 或 { $flag_b } 之一，不要两个都选。
+
+journal.cli.journal.init.usage.invalid.thinking = 未知的思考选项“{ $choice }”。有效选项：{ $tok_local }、{ $tok_byo }（你自己的模型）、{ $tok_conf }（confidential processing）或 { $tok_later }。
+
+journal.cli.journal.init.usage.missing.proposal = 传入来自 { $cmd } 的提议 ID。
+
+journal.cli.journal.init.usage.missing.thinking = 选择一个思考选项：{ $tok_local }、{ $tok_byo }（你自己的模型）、{ $tok_conf }（confidential processing）或 { $tok_later }。
+
+journal.cli.journal.init.usage.missing.value = 缺少 { $flag } 的值。
+
+journal.cli.journal.init.usage.unknown = 无法识别用于 { $cmd } 的选项或参数：{ $arg }
+
 journal.cli.journal.local.directory = 不是真实目录：{ $path }
 
 journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
@@ -1397,6 +1486,14 @@ journal.cli.journal.local.resolution.config = journal 定位失败：配置解�
 journal.cli.journal.local.resolution.home = journal 定位失败：主目录不可用
 
 journal.cli.journal.local.unknown = 未知的本机操作
+
+journal.cli.journal.lock.argument = 意外的参数
+
+journal.cli.journal.lock.failed = 无法清除仪表盘 PIN 码。重试。
+
+journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }清除这个 journal 的仪表盘 PIN 码。
+
+journal.cli.journal.lock.off = 仪表盘 PIN 码已关闭。
 
 journal.cli.journal.notify.error.facet = { $invocation }: 错误：不再支持 { $option }。把分面选择放进 { $action_flag }；例如 { $action_flag } { $example }。
 
@@ -1421,6 +1518,60 @@ journal.cli.journal.process.admission = journal 进程准入失败：{ $detail }
 journal.cli.journal.process.body = 原生 journal 进程启动失败：{ $token } 没有原生实现
 
 journal.cli.journal.process.launch = 原生 journal 进程启动失败：{ $error }
+
+journal.cli.journal.recovery.error.creds.field = 存储凭据文件缺少“{ $field }”字段，或该字段无效。
+
+journal.cli.journal.recovery.error.creds.json = 无法将存储凭据文件读取为 { $json } 对象。
+
+journal.cli.journal.recovery.error.creds.read = 无法读取存储凭据文件（{ $reason }）。
+
+journal.cli.journal.recovery.error.key.cancelled = 已取消输入恢复密钥。
+
+journal.cli.journal.recovery.error.key.empty = 恢复密钥不能为空。
+
+journal.cli.journal.recovery.error.key.large = 输入的恢复密钥过长。
+
+journal.cli.journal.recovery.error.key.read = 无法读取恢复密钥（{ $reason }）。
+
+journal.cli.journal.recovery.error.key.tty = 没有可用于隐藏输入恢复密钥的交互式终端。传入 { $flag_a } 或 { $flag_b }。
+
+journal.cli.journal.recovery.error.request = 恢复请求失败：{ $message }
+
+journal.cli.journal.recovery.error.utf8 = 传给 { $cmd } 的参数必须是有效的 UTF-8。
+
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }在这台电脑上无需已配对设备，直接查看、重试或停止暂停的 journal 恢复。{ $line_break }{ $line_break }子命令：{ $line_break }  { $sub_status }  显示你的 journal 是否正暂停在恢复状态{ $line_break }  { $sub_retry }   重试待处理的恢复{ $line_break }  { $sub_stop }    停止进行中的恢复{ $line_break }{ $line_break }重试选项：{ $line_break }  { $flag_file }     从文件读取恢复密钥{ $line_break }  { $flag_stdin }           从标准输入读取恢复密钥{ $line_break }  { $flag_snap }              核对预期的快照 ID{ $line_break }  { $flag_sub }          核对预期的子树{ $line_break }  { $flag_byo }  从文件读取你自己的存储空间凭据{ $line_break }  { $flag_broker }       确认服务门户 URL 以刷新已保存的备份凭据{ $line_break }  { $flag_json }                         打印机器可读输出
+
+journal.cli.journal.recovery.not.paused = 你的 journal 目前没有暂停在恢复状态。
+
+journal.cli.journal.recovery.retry.accepted = 恢复已完成。
+
+journal.cli.journal.recovery.retry.prompt = 恢复密钥：
+
+journal.cli.journal.recovery.status.active.no = 进行中：否
+
+journal.cli.journal.recovery.status.active.unknown = 进行中：未知
+
+journal.cli.journal.recovery.status.active.yes = 进行中：是
+
+journal.cli.journal.recovery.status.snapshot = 快照：{ $snapshot }
+
+journal.cli.journal.recovery.status.source.byo = 来源：你自己的存储空间（{ $backend }，{ $repository }）
+
+journal.cli.journal.recovery.status.source.hosted = 来源：加密备份（由 { $company } 运营）
+
+journal.cli.journal.recovery.status.state = 恢复：{ $state }
+
+journal.cli.journal.recovery.status.subtree = 子树：{ $subtree }
+
+journal.cli.journal.recovery.stop.done = 恢复已停止。
+
+journal.cli.journal.recovery.usage.key.argv = 用 { $flag_a }、{ $flag_b } 或隐藏提示词传入恢复密钥，不要放在命令行参数中。
+
+journal.cli.journal.recovery.usage.key.conflict = 只选 { $flag_a } 或 { $flag_b } 之一，不要两个都选。
+
+journal.cli.journal.recovery.usage.missing.value = 缺少 { $flag } 的值。
+
+journal.cli.journal.recovery.usage.unknown = 无法识别用于 { $cmd } 的选项或参数：{ $arg }
 
 journal.cli.journal.resolution.config = 原生 journal 定位失败：配置解码失败
 
@@ -1595,6 +1746,8 @@ journal.cli.sol.call.typer.missing.argument = 缺少参数 '{ $name }'。
 journal.cli.sol.call.typer.missing.option = 缺少选项 '{ $option }'。
 
 journal.cli.sol.call.typer.try = 试试 '{ $command } { $literal_1 }' 查看帮助。
+
+journal.cli.sol.dispatch.unsupported.command = unsupported command.
 
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for = { $source_slug } -> { $target_slug } 的接受结果：{ $status }
 
@@ -3205,6 +3358,38 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
 
 journal.cli.sol.unsupported = 不支持的原生 { $solstone_name } 命令。
 
+journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } 和 { $unattended_flag } 只能与 { $json_flag } 一起使用
+
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } 需要 { $automatic_values }
+
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } 接受 { $automatic_values }，而不是“{ $value }”
+
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } 需要一个值
+
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } 必须是有效的 { $encoding }
+
+journal.cli.sol.update.argument.lane.value = 无效的发布途径“{ $lane }”；选择 { $lane_values }
+
+journal.cli.sol.update.argument.mode.conflict = 只选 { $check_flag }、{ $hold_flag }、{ $unhold_flag } 或 { $rollback_flag } 之一
+
+journal.cli.sol.update.argument.unknown = unrecognized flag: { $flag }
+
+journal.cli.sol.update.argument.utf8 = 参数必须是有效的 { $encoding }
+
+journal.cli.sol.update.argument.version.conflict = { $version_flag } 不能与 { $check_flag }、{ $hold_flag } 或 { $unhold_flag } 一起使用
+
+journal.cli.sol.update.argument.version.format = 无效的版本格式“{ $version }”；必须是 { $version_format } 或 { $revision_format }
+
+journal.cli.sol.update.argument.version.missing = { $version_flag } 需要一个值
+
+journal.cli.sol.update.argument.version.numeric = 无效的版本格式“{ $version }”；各部分必须是数字
+
+journal.cli.sol.update.argument.version.revision = “{ $version }”中的平台修订号无效；修订号必须是数字
+
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } 必须是有效的 { $encoding }
+
+journal.cli.sol.update.argument.yes.conflict = { $yes_flag } 不能与 { $check_flag }、{ $hold_flag } 或 { $unhold_flag } 一起使用
+
 journal.cli.sol.update.automatic.choice = 无法保存你的选择。
 
 journal.cli.sol.update.automatic.home = 无法找到你的数据目录。
@@ -3411,6 +3596,8 @@ journal.cli.sol.update.catalogue.schema.unsupported.schema = 发布清单无效�
 journal.cli.sol.update.catalogue.signature = 发布清单未通过签名检查。
 
 journal.cli.sol.update.catalogue.version = 请求的平台版本无效。
+
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }更新你已安装的 { $brand } journal 和应用。{ $line_break }{ $line_break }选项：{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }检查是否有可用更新，而不改动任何内容{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }以 JSON 格式输出结果{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }使用的发布途径（{ $lane_values }）{ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }要安装的指定目标版本{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }暂停更新，使后续更新不会安装它们{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }解除更新暂停{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }回退到较早保留的安装{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }自动同意无人值守更新提示{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }：你的 journal 是否每天自动更新{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }显示此帮助信息
 
 journal.cli.sol.update.receipt.claimed.twice = 组件 { $component } 被目录树回执和软件包回执同时声明
 

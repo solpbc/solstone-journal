@@ -44,6 +44,22 @@ journal.mac.devices.link.expired.title = 链接已过期
 
 journal.mac.devices.loading = 正在加载设备…
 
+journal.mac.devices.local.network.closed = 不对你的网络上的设备开放
+
+journal.mac.devices.local.network.closed.note = 你的专用网络开启时，设备仍可通过它配对。要通过你自己的网络配对手机或另一台电脑，就把你的 journal 对它开放。
+
+journal.mac.devices.local.network.closing.note = 你的 journal 正在停止对你的网络上的设备开放。如果希望同一网络上的设备能直接配对，在这里重新对它们开放。
+
+journal.mac.devices.local.network.failed = 无法更改你的 journal 是否对你的网络上的设备开放。重试。
+
+journal.mac.devices.local.network.not.reachable = 设备现在连不上你的 journal。
+
+journal.mac.devices.local.network.open = 对你的网络上的设备开放
+
+journal.mac.devices.local.network.open.cta = 对你的网络上的设备开放
+
+journal.mac.devices.local.network.restart.needed = 你的选择已保存，但设备现在仍连不上你的 journal。重新启动你的 journal，然后再检查。
+
 journal.mac.devices.model.last.seen = 上次出现 { $time }
 
 journal.mac.devices.model.last.seen.just.now = 上次出现：刚刚
@@ -87,6 +103,10 @@ journal.mac.devices.pairing.failed.title = 无法打开配对
 journal.mac.devices.pairing.instructions = 扫描此码，或在要配对的设备上打开链接。
 
 journal.mac.devices.pairing.link.label = 配对链接
+
+journal.mac.devices.pairing.local.network.closed.body = 你的 journal 不对你的网络上的设备开放，因此其他设备还无法直接连上它。将你的 journal 对你的网络上的设备开放以继续配对，或在你的 journal 中开启专用网络，以便从任何地方配对。
+
+journal.mac.devices.pairing.local.network.closed.title = 不对你的网络上的设备开放
 
 journal.mac.devices.pairing.opening = 正在打开配对…
 
@@ -227,6 +247,18 @@ journal.mac.location.switch.confirm.template = 位于 { $path } 的 journal 会�
 journal.mac.location.switch.confirm.title.template = 切换到 { $path } 里的 journal？
 
 journal.mac.location.switch.to.journal = 切换到这个 journal
+
+journal.mac.lock.action = 清除仪表盘 PIN 码
+
+journal.mac.lock.body = 你的记忆会留在你的 journal 中。每台设备上的仪表盘都将直接打开，无需 PIN 码。
+
+journal.mac.lock.clear = 清除 PIN 码
+
+journal.mac.lock.failed = 无法清除仪表盘 PIN 码。重试。
+
+journal.mac.lock.off = 仪表盘 PIN 码已关闭。
+
+journal.mac.lock.title = 清除仪表盘 PIN 码？
 
 journal.mac.restart.journal.path.unreadable = 重启失败：无法读取 journal 路径
 

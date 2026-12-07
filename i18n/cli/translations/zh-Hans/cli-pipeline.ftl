@@ -316,6 +316,62 @@ journal.cli.backup.restore.failure.snapshot.selection.ambiguous = 恢复失败�
 
 journal.cli.backup.restore.failure.unknown.code = 恢复失败：无原因停止（{ $code }）；{ $counters }。
 
+journal.cli.backup.restore.hosted.choose.ambiguous = 快照“{ $snapshot }”匹配到不止一份备份，无法选定用于恢复。
+
+journal.cli.backup.restore.hosted.choose.cancelled = 在选择备份前已取消恢复。
+
+journal.cli.backup.restore.hosted.choose.empty = 未找到可用于这次恢复的备份。
+
+journal.cli.backup.restore.hosted.choose.heading = 可用备份：
+
+journal.cli.backup.restore.hosted.choose.invalid = 输入列表中的序号、快照 ID，或输入 { $quit } 以取消。
+
+journal.cli.backup.restore.hosted.choose.missing = 未找到与快照“{ $snapshot }”匹配的备份。
+
+journal.cli.backup.restore.hosted.choose.noninteractive = 有多个备份可用。用 { $flag } 重新运行以选择一个。
+
+journal.cli.backup.restore.hosted.choose.prompt = 输入备份序号或快照 ID（或输入 { $quit } 以取消）：
+
+journal.cli.backup.restore.hosted.done = 恢复完成。
+
+journal.cli.backup.restore.hosted.done.snapshot = 已恢复备份 { $snapshot }。
+
+journal.cli.backup.restore.hosted.error.capability = 你的 journal 无法启动恢复会话。
+
+journal.cli.backup.restore.hosted.error.degraded = 恢复已完成，但存在问题，需要处理。
+
+journal.cli.backup.restore.hosted.error.failed = 恢复失败。
+
+journal.cli.backup.restore.hosted.error.operation.missing = 恢复在完成前停止了状态上报。
+
+journal.cli.backup.restore.hosted.error.portal.url = 你的 journal 返回的批准 URL 缺失或不安全。
+
+journal.cli.backup.restore.hosted.error.recovery.mismatch = 请求的快照或子树与待处理的恢复不匹配（{ $snapshot }，{ $subtree }）。
+
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = 你的 journal 正暂停在从你自己的存储空间恢复的状态，而不是由 { $company } 运营的加密备份。改为运行 { $cmd }。
+
+journal.cli.backup.restore.hosted.error.recovery.state = 你的 journal 正暂停在恢复状态（{ $state }），目前无法开始恢复由 { $company } 运营的加密备份。运行 { $cmd } 以查看它。
+
+journal.cli.backup.restore.hosted.error.refused = 恢复被拒绝。
+
+journal.cli.backup.restore.hosted.error.subscription = 加密备份尚未开启。在服务门户里完成开启，然后再试一次恢复。
+
+journal.cli.backup.restore.hosted.error.timeout = 等待恢复批准超时。
+
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }在运行中的 journal 本机连接上，在首次设置期间或在暂停恢复该备份时，恢复由 { $company } 运营的加密备份。{ $line_break }{ $line_break }选项：{ $line_break }  { $flag_file }  从文件读取恢复密钥{ $line_break }  { $flag_stdin }        从标准输入读取恢复密钥{ $line_break }  { $flag_snap }           要恢复（或在恢复中核对）的快照 ID{ $line_break }  { $flag_sub }       核对预期的子树{ $line_break }  { $flag_wait }       等待服务门户批准的秒数（默认 900）{ $line_break }  { $flag_poll }      两次状态检查之间的秒数（默认 2）{ $line_break }  { $flag_no_qr }                     跳过打印终端二维码{ $line_break }  { $flag_ascii }                  用纯 ASCII 绘制终端二维码{ $line_break }  { $flag_json }                      打印一条 JSON 结果（批准链接输出到 stderr）
+
+journal.cli.backup.restore.hosted.portal = 在服务门户中批准这次恢复（任意浏览器）：{ $url }
+
+journal.cli.backup.restore.hosted.prompt.key = 恢复密钥：
+
+journal.cli.backup.restore.hosted.usage.missing.value = 缺少 { $flag } 的值。
+
+journal.cli.backup.restore.hosted.usage.positive.int = { $flag } 必须是正整数秒数。
+
+journal.cli.backup.restore.hosted.usage.unknown = 无法识别用于 { $cmd } 的选项或参数：{ $arg }
+
+journal.cli.backup.restore.hosted.waiting = 正在等待服务门户中的批准…
+
 journal.cli.backup.restore.recording.failure.body.rebuild.failed = 写入结果记录也失败：无法根据已恢复的文件重新构建你的 journal。
 
 journal.cli.backup.restore.recording.failure.destination.admission.failed = 写入结果记录也失败：无法连上备份目的地。
@@ -524,6 +580,8 @@ journal.cli.client.error.malformed = 无法读取 journal 的响应。
 
 journal.cli.client.error.not.set.up = 你的 journal 还没有设置。完成首次设置，然后重试。
 
+journal.cli.client.error.target.unavailable = 无法连接到选定的 journal。检查它是否正在运行，以及套接字或端口是否属于它。要选择 TCP 端口，设置 { $variable }。
+
 journal.cli.client.error.timeout = journal 没有及时响应。
 
 journal.cli.client.error.unreachable = 无法通过 { $http } 连上你的 journal。
@@ -593,6 +651,8 @@ journal.cli.client.network.pair.expired = 已超时。配对码已过期。
 journal.cli.client.network.pair.fingerprint = { $ca } 密钥指纹：{ $algorithm }{ $fingerprint }
 
 journal.cli.client.network.pair.link = { $token }: { $link }
+
+journal.cli.client.network.pair.mark = 标记：{ $mark }
 
 journal.cli.client.network.pair.paired = 已配对：{ $label }
 
@@ -687,6 +747,10 @@ journal.cli.client.option.required = 错误：必须提供选项 { $option }。
 journal.cli.client.option.unknown = 错误：未知选项 { $option }。
 
 journal.cli.client.option.value = 错误：选项 { $option } 需要一个参数。
+
+journal.cli.client.port.invalid = { $variable } must be an integer from 1 to 65535.
+
+journal.cli.client.qr.too.large = 链接太长，无法显示为终端 { $qr } 码；复制上面的链接。
 
 journal.cli.client.stdin.read = 原生 { $brand } { $input } 读取失败：{ $error }
 
@@ -785,6 +849,76 @@ journal.cli.importer.audio.processing.stalled = 导入器停止等待时，音�
 journal.cli.importer.audio.runtime.failed = 音频导入运行时失败：{ $error }
 
 journal.cli.importer.backends.header = 可同步的后端：
+
+journal.cli.importer.blog.by = 作者：{ $value }
+
+journal.cli.importer.blog.choose = 选择…
+
+journal.cli.importer.blog.clock = 在时钟回拨时，这些条目应采用哪一次出现的时间？
+
+journal.cli.importer.blog.comments = 包含评论及其作者
+
+journal.cli.importer.blog.conflict = 也要把 { $value } 的这个版本添加到你的 journal 吗？
+
+journal.cli.importer.blog.current.mood = 记录的心情：{ $value }
+
+journal.cli.importer.blog.current.music = 音乐：{ $value }
+
+journal.cli.importer.blog.description = 把旧博客里的文章和评论导入你的 journal
+
+journal.cli.importer.blog.dreamwidth = Dreamwidth
+
+journal.cli.importer.blog.earlier = 第一次出现
+
+journal.cli.importer.blog.future = 日期在未来的条目
+
+journal.cli.importer.blog.kept = 你的 journal 保留了你的博客导出副本
+
+journal.cli.importer.blog.later = 第二次出现
+
+journal.cli.importer.blog.links = 作为链接保留的媒体引用：{ $value }
+
+journal.cli.importer.blog.livejournal = LiveJournal
+
+journal.cli.importer.blog.missingdate = 没有可用日期的条目
+
+journal.cli.importer.blog.missingid = 没有 ID 的条目
+
+journal.cli.importer.blog.name = 这个博客的名称（同一博客的其他导出使用相同名称）
+
+journal.cli.importer.blog.no = 否
+
+journal.cli.importer.blog.on = 回复文章 { $value }
+
+journal.cli.importer.blog.originals = 保留所附媒体的副本
+
+journal.cli.importer.blog.orphans = 此导出中没有对应文章的回复：{ $value }
+
+journal.cli.importer.blog.other = 其他博客网站
+
+journal.cli.importer.blog.partial = 不包含上面列出的项而继续？
+
+journal.cli.importer.blog.platform = 这个博客来自哪里？
+
+journal.cli.importer.blog.reply = 回复
+
+journal.cli.importer.blog.revised = 此条目的另一个版本
+
+journal.cli.importer.blog.revision = 添加这个版本
+
+journal.cli.importer.blog.skip = 跳过这个版本
+
+journal.cli.importer.blog.skipped = 已跳过的条目：{ $value }
+
+journal.cli.importer.blog.undated = 回复日期未知，显示在文章所在日期
+
+journal.cli.importer.blog.unplacedmedia = 没有对应文章的媒体
+
+journal.cli.importer.blog.untitled = 无标题文章
+
+journal.cli.importer.blog.yes = 是
+
+journal.cli.importer.blog.zone = 这个博客使用的时区
 
 journal.cli.importer.body.apple.already.ran = 这次导入已经运行过，所以没有迁入任何内容。从 Apple Health 卡片重新开始一次。
 
@@ -1080,11 +1214,65 @@ journal.cli.importer.help.summary = 把媒体文件导入 journal
 
 journal.cli.importer.help.usage = usage: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
+journal.cli.importer.keep.added = 已添加的笔记和条目：{ $value }
+
+journal.cli.importer.keep.additional = 在这些笔记中发现的其他详细信息：{ $value }
+
+journal.cli.importer.keep.already = 你的 journal 里已有的笔记：{ $value }
+
+journal.cli.importer.keep.archived = 包含已归档的笔记
+
+journal.cli.importer.keep.calendar = 要导入日历，选择日历导入。
+
+journal.cli.importer.keep.description = 从 Google Takeout ZIP 导入 Google Keep 笔记
+
+journal.cli.importer.keep.keep.attachments = 保留附件的副本
+
+journal.cli.importer.keep.labels = 这份导出中的标签：{ $value }
+
+journal.cli.importer.keep.match = journal 应如何添加 { $value }？
+
+journal.cli.importer.keep.media.failed = 无法读取 { $value }。你上传的文件仍然可用。
+
+journal.cli.importer.keep.missing = 无法导入这些文件：{ $value }
+
+journal.cli.importer.keep.no = 否
+
+journal.cli.importer.keep.other = 这次导入未包含的其他文件夹：{ $value }
+
+journal.cli.importer.keep.partial = 继续导入可用的笔记和附件
+
+journal.cli.importer.keep.pending = 上一次导入仍在完成中。等它结束后再重试。
+
+journal.cli.importer.keep.product = 包含 Google Keep
+
+journal.cli.importer.keep.retained = 保留的附件原始文件：{ $value }
+
+journal.cli.importer.keep.retention = 此选择适用于这次导入所包含笔记中的附件。journal 不会导入这个 ZIP 中的其他文件。
+
+journal.cli.importer.keep.revision.of = 作为对 { $value } 的修改添加
+
+journal.cli.importer.keep.separate = 作为单独的笔记添加
+
+journal.cli.importer.keep.stale = 你的导入内容已变化。开始前先重新查看。
+
+journal.cli.importer.keep.trash = 包含回收站中的笔记
+
+journal.cli.importer.keep.untitled = 无标题笔记
+
+journal.cli.importer.keep.yes = 是
+
 journal.cli.importer.list.desc.apple.health = 预览 Apple Health 的 export.xml 数据，不写入 journal
+
+journal.cli.importer.list.desc.apple.journal = 来自 Apple Journal 导出的条目
 
 journal.cli.importer.list.desc.chatgpt = 从 ChatGPT 导出导入对话
 
 journal.cli.importer.list.desc.claude = 从 Claude 聊天导出导入对话
+
+journal.cli.importer.list.desc.day.one = 来自 { $slot1 } { $slot2 } 导出的条目和附件
+
+journal.cli.importer.list.desc.daylio = 来自 { $slot1 } { $slot2 } 导出的心情、活动和笔记
 
 journal.cli.importer.list.desc.document = 导入文档，文本和栅格由工作进程提取
 
@@ -1842,6 +2030,8 @@ journal.cli.think.log.reconciliation = 重试核对失败：{ $error }
 
 journal.cli.think.log.segment.turn = 未取得处理锁，仍对 { $day }/{ $segment } 进行思考：{ $error }
 
+journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
+
 journal.cli.think.markdown.entities = Sense 实体
 
 journal.cli.think.markdown.entity = { $kind } — { $name } (role={ $role }, source={ $source }) — { $context }
@@ -2538,7 +2728,7 @@ journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: {
 
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } 仅支持 linux 和 windows
 
-journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } 服务器尚未就绪。
+journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } 辅助程序尚未就绪。
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = 响应有文本，但没有逐词时间
 
