@@ -5045,7 +5045,7 @@ journal.window.import.drop.recognized = se reconoció { $source } · { $filename
 
 journal.window.import.drop.override.label = ¿importador incorrecto?
 
-journal.window.import.drop.override.saving = actualizando importador…
+journal.window.import.drop.override.saving = cambiando de importador…
 
 journal.window.import.drop.override.error = no se pudo cambiar de importador. vuelve a intentarlo.
 

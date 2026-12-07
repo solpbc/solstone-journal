@@ -5254,7 +5254,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
 
 journal.window.sources.email.files.estimate.zero = no hay archivos nuevos para leer
 
-journal.window.sources.email.files.estimate.gloss = los archivos se guardan durante la sincronización y se leen en segundo plano. las fotos y otras imágenes pueden usar un pensamiento cada una, aparte de los mensajes de arriba. tu diario hace buscable el texto de las capturas de pantalla y de las páginas escaneadas de archivos PDF, sin pensamientos.
+journal.window.sources.email.files.estimate.gloss = los archivos se guardan durante la sincronización y se leen en segundo plano. las fotos y otras imágenes pueden usar un pensamiento cada una, aparte de los mensajes de arriba. tu diario habilita la búsqueda del texto de las capturas de pantalla y de las páginas escaneadas de archivos PDF, sin pensamientos.
 
 journal.window.sources.email.files.confirm = agregar los archivos
 
@@ -6536,7 +6536,29 @@ journal.window.sources.folders.browse.link = explorar elementos
 
 journal.window.sources.devices.heading = dispositivos
 
+journal.window.sources.devices.kind.label = { $kind ->
+        [mac] mac
+        [iphone] iphone
+        [ipad] ipad
+        [phone] teléfono
+        [tablet] tableta
+        [computer] computadora
+        [watch] reloj
+       *[other] dispositivo
+    }
+
 journal.window.sources.devices.lede = cada dispositivo muestra solo las fuentes que compartió.
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+        [mac] cambia lo que se comparte en la app de solstone en tu mac.
+        [iphone] cambia lo que se comparte en la app de solstone en tu iphone.
+        [ipad] cambia lo que se comparte en la app de solstone en tu ipad.
+        [phone] cambia lo que se comparte en la app de solstone en tu teléfono.
+        [tablet] cambia lo que se comparte en la app de solstone en tu tableta.
+        [computer] cambia lo que se comparte en la app de solstone en tu computadora.
+        [watch] cambia lo que se comparte en la app de solstone en tu reloj.
+       *[other] cambia lo que se comparte en la app de solstone en ese dispositivo.
+    }
 
 journal.window.sources.devices.scope.generic = cambia lo que se comparte en la app de solstone en ese dispositivo.
 

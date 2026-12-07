@@ -4856,3 +4856,65 @@ journal.window.items.error.list = no se pudieron cargar los elementos.
 journal.window.items.error.item = no se pudo cargar ese elemento.
 
 journal.window.items.retry = reintentar
+
+journal.window.tiles.err.assetcorrupt = un archivo guardado de este mosaico no coincidió con su suma de verificación.
+
+journal.window.tiles.err.assettoolarge = un archivo dentro de este mosaico es demasiado grande para agregarlo.
+
+journal.window.tiles.err.blobsizemismatch = un archivo de este mosaico tenía un tamaño distinto al indicado, así que no se agregó.
+
+journal.window.tiles.err.cidmismatch = este mosaico no coincidió con su suma de verificación, así que no se agregó.
+
+journal.window.tiles.err.didresolutionfailed = tu diario no pudo buscar al editor de esa dirección de mosaico.
+
+journal.window.tiles.err.duplicatetile = este mosaico ya está en tu diario.
+
+journal.window.tiles.err.invalidaturi = esa no es una dirección pública de mosaico válida.
+
+journal.window.tiles.err.invalidcar = este no es un archivo .tile válido.
+
+journal.window.tiles.err.invaliddrisl = no se pudieron leer los metadatos de este mosaico.
+
+journal.window.tiles.err.invalidpath = este mosaico indica una ruta de archivo no válida, así que no se agregó.
+
+journal.window.tiles.err.invalidrootmime = la página inicial de este mosaico no es HTML, así que no se agregó.
+
+journal.window.tiles.err.invalidstate = esa acción no está disponible para este mosaico ahora mismo.
+
+journal.window.tiles.err.libraryquotaexceeded = llegaste al límite de mosaicos en tu diario. quita un mosaico antes de agregar otro.
+
+journal.window.tiles.err.makermismatch = un agente solo puede sugerir actualizaciones para un mosaico que él mismo sugirió.
+
+journal.window.tiles.err.manifestcidmismatch = el encabezado de este mosaico no coincidió con su suma de verificación, así que no se agregó.
+
+journal.window.tiles.err.missingresource = a este mosaico le falta un archivo de la lista, así que no se agregó.
+
+journal.window.tiles.err.missingroot = a este mosaico le falta su página inicial, así que no se agregó.
+
+journal.window.tiles.err.packagetoolarge = este mosaico es demasiado grande para agregarlo.
+
+journal.window.tiles.err.payloadtoolarge = ese mensaje es demasiado grande para una vista de mosaico.
+
+journal.window.tiles.err.pdsfetchfailed = tu diario no pudo descargar ese mosaico ahora mismo. vuelve a intentarlo más tarde.
+
+journal.window.tiles.err.registrycorrupt = tu diario no pudo leer su lista de mosaicos. el archivo quedó sin cambios.
+
+journal.window.tiles.err.reservedpath = este mosaico usa una ruta de archivo reservada, así que no se agregó.
+
+journal.window.tiles.err.sessionlimit = hay demasiados mosaicos abiertos ahora mismo. cierra uno y vuelve a intentarlo.
+
+journal.window.tiles.err.sessionnotfound = esta vista de mosaico terminó. vuelve a abrir el mosaico para continuar.
+
+journal.window.tiles.err.ssrfblocked = tu diario rechazó esa dirección porque no apunta a una dirección HTTPS pública estándar.
+
+journal.window.tiles.err.storeunavailable = tu diario no pudo leer ni guardar datos de este mosaico.
+
+journal.window.tiles.err.tilenotfound = no se encontró ese mosaico en tu diario.
+
+journal.window.tiles.err.toomanyresources = este mosaico tiene demasiados archivos para agregarlo.
+
+journal.window.tiles.err.unreferencedblock = este mosaico contiene datos adicionales que no están en la lista, así que no se agregó.
+
+journal.window.tiles.err.unsupportedheader = este mosaico incluye un encabezado de archivo no compatible, así que no se agregó.
+
+journal.window.tiles.err.wasmhint = este mosaico parece usar WebAssembly, que no es compatible con la vista de mosaico.

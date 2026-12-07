@@ -4102,7 +4102,7 @@ journal.cli.journal.lock.help = Uso: { $syntax }{ $line_break }{ $line_break }Bo
 
 journal.cli.journal.lock.off = el PIN del panel está desactivado.
 
-journal.cli.journal.recovery.error.creds.field = al archivo de credenciales de almacenamiento le falta el campo '{ $field }' o no es válido.
+journal.cli.journal.recovery.error.creds.field = el campo '{ $field }' del archivo de credenciales de almacenamiento falta o no es válido.
 
 journal.cli.journal.recovery.error.creds.json = no se pudo leer el archivo de credenciales de almacenamiento como un objeto { $json }.
 
@@ -4156,7 +4156,7 @@ journal.cli.journal.recovery.usage.missing.value = falta un valor para { $flag }
 
 journal.cli.journal.recovery.usage.unknown = opción o argumento desconocido para { $cmd }: { $arg }
 
-journal.cli.sol.dispatch.unsupported.command = unsupported command.
+journal.cli.sol.dispatch.unsupported.command = comando no admitido.
 
 journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } y { $unattended_flag } solo se pueden combinar con { $json_flag }
 
