@@ -190,6 +190,18 @@ journal.windows.location = posizione
 
 journal.windows.location.title = creiamo il tuo diario su questo PC
 
+journal.windows.lock.action = rimuovi PIN del pannello
+
+journal.windows.lock.body = i tuoi ricordi restano nel tuo diario. il pannello si aprirà senza PIN su ogni dispositivo.
+
+journal.windows.lock.clear = rimuovi PIN
+
+journal.windows.lock.failed = non è stato possibile rimuovere il PIN del pannello. riprova.
+
+journal.windows.lock.off = il PIN del pannello è disattivo.
+
+journal.windows.lock.title = rimuovere il PIN del pannello?
+
 journal.windows.mark.empty.name = il tuo diario, non ancora configurato
 
 journal.windows.mark.name = { $first }, { $second } · { $words }

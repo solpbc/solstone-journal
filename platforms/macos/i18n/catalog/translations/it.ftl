@@ -44,6 +44,22 @@ journal.mac.devices.link.expired.title = link scaduto
 
 journal.mac.devices.loading = caricamento dei dispositivi...
 
+journal.mac.devices.local.network.closed = chiuso ai dispositivi sulla tua rete
+
+journal.mac.devices.local.network.closed.note = i dispositivi possono comunque abbinarsi tramite la tua rete privata quando è attiva. per abbinare un telefono o un altro computer tramite la tua rete, apri il tuo diario ai dispositivi su quella rete.
+
+journal.mac.devices.local.network.closing.note = il tuo diario si sta chiudendo ai dispositivi sulla tua rete. riaprilo qui se vuoi che i dispositivi sulla stessa rete si abbinino direttamente.
+
+journal.mac.devices.local.network.failed = non è stato possibile modificare l'accesso al tuo diario per i dispositivi sulla tua rete. riprova.
+
+journal.mac.devices.local.network.not.reachable = i dispositivi non possono connettersi al tuo diario in questo momento.
+
+journal.mac.devices.local.network.open = aperto ai dispositivi sulla tua rete
+
+journal.mac.devices.local.network.open.cta = apri ai dispositivi sulla tua rete
+
+journal.mac.devices.local.network.restart.needed = la tua scelta è stata salvata, ma i dispositivi non possono ancora connettersi al tuo diario in questo momento. riavvia il tuo diario, poi controlla di nuovo.
+
 journal.mac.devices.model.last.seen = ultima attività rilevata { $time }
 
 journal.mac.devices.model.last.seen.just.now = ultima attività rilevata proprio ora
@@ -87,6 +103,10 @@ journal.mac.devices.pairing.failed.title = non è stato possibile aprire la sche
 journal.mac.devices.pairing.instructions = scansiona questo codice oppure apri il link sul dispositivo che vuoi abbinare.
 
 journal.mac.devices.pairing.link.label = link di abbinamento
+
+journal.mac.devices.pairing.local.network.closed.body = il tuo diario è chiuso ai dispositivi sulla tua rete, quindi un altro dispositivo non può ancora connettersi direttamente. apri il tuo diario ai dispositivi sulla tua rete per continuare l'abbinamento, oppure attiva la tua rete privata nel diario per abbinare da qualsiasi luogo.
+
+journal.mac.devices.pairing.local.network.closed.title = chiuso ai dispositivi sulla tua rete
 
 journal.mac.devices.pairing.opening = apertura dell'abbinamento...
 
@@ -229,6 +249,18 @@ journal.mac.location.switch.confirm.template = il tuo diario in { $path } si fer
 journal.mac.location.switch.confirm.title.template = passa al diario in { $path }?
 
 journal.mac.location.switch.to.journal = passa a questo diario
+
+journal.mac.lock.action = rimuovi PIN del pannello
+
+journal.mac.lock.body = i tuoi ricordi restano nel tuo diario. il pannello si aprirà senza PIN su ogni dispositivo.
+
+journal.mac.lock.clear = rimuovi PIN
+
+journal.mac.lock.failed = non è stato possibile rimuovere il PIN del pannello. riprova.
+
+journal.mac.lock.off = il PIN del pannello è disattivo.
+
+journal.mac.lock.title = rimuovere il PIN del pannello?
 
 journal.mac.restart.journal.path.unreadable = riavvio non riuscito: non è stato possibile leggere il percorso del diario
 
