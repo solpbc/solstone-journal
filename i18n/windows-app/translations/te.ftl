@@ -510,3 +510,23 @@ journal.windows.lock.clear = PIN క్లియర్ చేయండి
 journal.windows.lock.off = డాష్‌బోర్డ్ PIN ఆఫ్‌లో ఉంది.
 
 journal.windows.lock.failed = డాష్‌బోర్డ్ PIN క్లియర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.windows.error.operation.busy = మరో చర్య ఇప్పటికే నడుస్తోంది. అది పూర్తయ్యే వరకు వేచి ఉండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.windows.error.prefs.unreadable = మీ జర్నల్ జాబితాను సేవ్ చేయలేకపోయాం. యాప్ సెట్టింగ్‌ల ఫైల్‌ను సరిచూడండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
+journal.windows.error.setup.continuation = జర్నల్‌లు మార్చే ముందు solstone యాప్‌లో సెటప్ పూర్తి చేయండి.
+journal.windows.location.leave.setup.confirm = సెటప్ ఆగుతుంది.
+journal.windows.location.new.journal.hosted.share = అక్కడ ఈ జర్నల్ బ్యాకప్‌ను రీస్టోర్ చేస్తే, కొత్త జర్నల్ ఆ బ్యాకప్‌ను చూసుకుంటుంది. మీరు బ్యాకప్‌ను మళ్ళీ ఆన్ చేసే వరకు ఈ జర్నల్ బ్యాకప్ చేయడం ఆపుతుంది.
+journal.windows.location.other.journals = ఈ PC లోని ఇతర జర్నల్‌లు
+journal.windows.location.same.mark = రెండింటికీ ఒకే మార్క్ ఉంది. కాబట్టి ఏ జర్నల్ నడుస్తుంటే మీ పరికరాలు దానికే కనెక్ట్ అవుతాయి.
+journal.windows.location.shared.hosted = { $path } లోనిది sol pbc నడిపే ఈ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను పంచుకుంటుంది, ఒకటే దాన్ని వాడగలదు. ఈ జర్నల్ బ్యాకప్ ఆగితే, బ్యాకప్‌లో మళ్ళీ ఆన్ చేయండి.
+journal.windows.location.start.new.journal = కొత్త జర్నల్ స్టార్ట్ చేయండి
+journal.windows.location.start.new.journal.confirm = { $path } లోని మీ జర్నల్ ఆగి, అక్కడ మారకుండా ఉంటుంది. తర్వాత సెటప్ మొదలవుతుంది, అక్కడ బ్యాకప్ నుండి రీస్టోర్ చేయవచ్చు.
+journal.windows.location.start.new.journal.confirm.title = కొత్త జర్నల్ స్టార్ట్ చేయాలా?
+journal.windows.location.start.new.journal.help = మీ జర్నల్ ఆగి, దాని ఫోల్డర్‌లో మారకుండా ఉంటుంది. సెటప్ లో బ్యాకప్ నుండి రీస్టోర్ చేయవచ్చు, ఈ దానికి ఇక్కడ తిరిగి రావచ్చు.
+journal.windows.location.switch.button = మార్చండి
+journal.windows.location.switch.confirm = { $path } లోని మీ జర్నల్ ఆగి, అక్కడ మారకుండా ఉంటుంది. దానికి ఇక్కడ తిరిగి రావచ్చు.
+journal.windows.location.switch.confirm.title = { $path } లోని జర్నల్‌కు మార్చాలా?
+journal.windows.location.switch.to.journal = ఈ జర్నల్‌కు మార్చండి
+journal.windows.setup.folder.overlaps = ఈ ఫోల్డర్ ఈ PC లోని మరో జర్నల్ ఉన్న చోటుతో అతివ్యాప్తి చెందుతోంది. వేరే ఫోల్డర్‌ను ఎంచుకోండి.
+journal.windows.setup.go.back.to.journal = { $path } లోని జర్నల్‌కు వెనక్కి వెళ్ళండి
+journal.windows.setup.restore.from.backup = బ్యాకప్ నుండి రీస్టోర్ చేయండి

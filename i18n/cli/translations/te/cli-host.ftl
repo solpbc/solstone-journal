@@ -877,7 +877,7 @@ journal.cli.doctor.executable.directory = ఎగ్జిక్యూటబు�
 
 journal.cli.doctor.parakeet.helper.phase = { $parakeet } సహాయకం అందుబాటులో లేదు: మీ జర్నల్ దాని స్థితిని { $phase } గా చూపుతోంది
 
-journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet } సహాయకం అందుబాటులో లేదు: మీ జర్నల్ దాని స్థితిని తనిఖీ చేస్తోందని చూపుతోంది
+journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet } సహాయకం అందుబాటులో లేదు: మీ జర్నల్ దాని స్థితిని సరిచూస్తోంది గా చూపుతోంది
 
 journal.cli.doctor.parakeet.reinstall = జర్నల్‌ను మళ్ళీ ఇన్‌స్టాల్ చేయండి
 
@@ -2089,9 +2089,9 @@ journal.cli.host.mcp.permission.places.precision = ప్రదేశ వివ�
 
 journal.cli.host.mcp.permission.read.no.read.permission.configured = చదవడం:{ $space_7 }చదివే అనుమతి కాన్ఫిగర్ కాలేదు
 
-journal.cli.host.mcp.permission.scope.facets = చదివే పరిధి: ఫాసెట్‌లు ({ $facets })
+journal.cli.host.mcp.permission.scope.facets = చదివే స్కోప్: ఫాసెట్‌లు ({ $facets })
 
-journal.cli.host.mcp.permission.scope.whole = చదివే పరిధి: { $literal_whole_journal }
+journal.cli.host.mcp.permission.scope.whole = చదివే స్కోప్: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.v2 = usage: { $syntax }{ $line_break }{ $spaces_43 }{ $syntax_4 }{ $line_break }{ $spaces_43 }{ $syntax_5 }{ $line_break }{ $line_break }ఒక కనెక్షన్ ఏమి చదవవచ్చో సెట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_11 }ఈ సహాయ సందేశం చూపి నిష్క్రమించండి{ $line_break }{ $spaces_2 }{ $option_9 }{ $spaces_8 }bearer టోకెన్ కనెక్షన్, దాని లేబుల్‌తో{ $line_break }{ $spaces_2 }{ $option_11 }{ $spaces_4 }{ $term } కనెక్షన్, దాని క్లయింట్ ఐడితో{ $line_break }{ $spaces_2 }{ $option_14 }{ $spaces_2 }ఒక క్లయింట్ ఐడీకి ఒకటి కంటే ఎక్కువ అనుమతులు ఉంటే, { $flag }తో దాన్ని ఎంచుకోండి{ $line_break }{ $spaces_2 }{ $option_16 }{ $spaces_2 }ఈ కనెక్షన్ చదవగల ఒక రకం (ప్రతి రకానికి ఆప్షన్‌ను మళ్లీ ఇవ్వండి){ $line_break }{ $spaces_2 }{ $option_17 }{ $spaces_8 }ఈ ఫాసెట్ మాత్రమే, పేరుతో; మరిన్ని ఫాసెట్‌ల కోసం ఆప్షన్‌ను మళ్లీ ఇవ్వండి (డిఫాల్ట్: జర్నల్ మొత్తం){ $line_break }
 
@@ -3554,3 +3554,11 @@ journal.cli.doctor.backlog.backfill.consolidation.failed = పాత చరి�
 journal.cli.doctor.backlog.backfill.consolidation.unreadable = పాత చరిత్రలోని ఎంటిటీల అప్‌డేట్ స్థితిని చదవలేకపోయింది: { $error }
 
 journal.cli.doctor.backlog.backfill.consolidation.fix = పైన చూపిన లోపానికి కారణాన్ని సరిచేయండి. { $path } ఉంటే తీసివేసి, మళ్ళీ ప్రయత్నించడానికి మీ జర్నల్‌ను రీస్టార్ట్ చేయండి
+
+journal.cli.host.config.overlap = solstone journal config: నిరాకరించబడింది: { $target } ప్రస్తుత జర్నల్ ఫోల్డర్ { $current } తో అతివ్యాప్తి చెందుతోంది
+journal.cli.host.windows.service.stop.before.switching = మరో ఫోల్డర్‌కు మార్చే ముందు మీ జర్నల్ ఆపండి
+journal.cli.host.windows.service.switch.config.unreadable = సేవ్ అయిన జర్నల్ సెట్టింగ్‌లు చదవలేకపోయాయి: { $error }
+journal.cli.host.windows.service.switch.drift = కొత్త జర్నల్ ఫోల్డర్‌కు మారుస్తుండగా బ్యాక్‌గ్రౌండ్ మద్దతు మారింది. దాన్ని ధృవీకరించలేకపోయాం, సేవ్ చేయలేకపోయాం, రీస్టోర్ కూడా చేయలేకపోయాం
+journal.cli.host.windows.service.switch.folder.missing = ఆ జర్నల్ ఫోల్డర్ అక్కడ లేదు
+journal.cli.host.windows.service.switch.rollback.failed = జర్నల్‌లను మార్చడం పూర్తి చేయలేకపోయాం, మునుపటి సేవ్ అయిన బైండింగ్‌ను రీస్టోర్ కూడా చేయలేకపోయాం ({ $error })
+journal.cli.host.windows.service.task.profile.unconfirmed = సేవ్ అయిన సర్వీస్ పని ప్రొఫైల్‌ను నిర్ధారించలేకపోయాం

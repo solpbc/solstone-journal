@@ -3191,7 +3191,7 @@ journal.cli.importer.keep.trash = ట్రాష్‌లోని నోట్
 
 journal.cli.importer.keep.keep.attachments = జోడింపుల కాపీని ఉంచండి
 
-journal.cli.importer.keep.retention = ఈ ఎంపిక ఈ ఇంపోర్ట్‌లో చేర్చిన నోట్‌లలోని జోడింపులకు వర్తిస్తుంది. ZIP లోని ఇతర ఫైల్‌లను జర్నల్ వదిలేస్తుంది.
+journal.cli.importer.keep.retention = ఈ ఎంపిక ఈ ఇంపోర్ట్‌లో చేర్చిన నోట్‌లలోని జోడింపులకు వర్తిస్తుంది. ZIP లోని ఇతర ఫైల్‌లను జర్నల్ ఈ ఇంపోర్ట్‌లో చేర్చదు.
 
 journal.cli.importer.keep.yes = అవును
 
@@ -3213,7 +3213,7 @@ journal.cli.importer.keep.already = మీ జర్నల్‌లో ఇప్
 
 journal.cli.importer.keep.labels = ఈ ఎక్స్‌పోర్ట్‌లోని లేబుల్‌లు: { $value }
 
-journal.cli.importer.keep.other = ఈ ఇంపోర్ట్ నుండి వదిలేసిన ఇతర ఫోల్డర్‌లు: { $value }
+journal.cli.importer.keep.other = ఈ ఇంపోర్ట్‌లో చేర్చని ఇతర ఫోల్డర్‌లు: { $value }
 
 journal.cli.importer.keep.calendar = క్యాలెండర్‌లను తీసుకురావడానికి, క్యాలెండర్ ఇంపోర్ట్ ఎంచుకోండి.
 
@@ -3231,13 +3231,13 @@ journal.cli.importer.keep.additional = ఈ నోట్‌లలో కనిప
 
 journal.cli.importer.blog.kept = మీ జర్నల్ మీ బ్లాగ్ ఎక్స్‌పోర్ట్ కాపీని ఉంచింది
 
-journal.cli.importer.blog.platform = ఈ జర్నల్ ఎక్కడి నుండి వచ్చింది?
+journal.cli.importer.blog.platform = ఈ బ్లాగ్ ఎక్కడి నుండి వచ్చింది?
 
 journal.cli.importer.blog.livejournal = LiveJournal
 
 journal.cli.importer.blog.dreamwidth = Dreamwidth
 
-journal.cli.importer.blog.other = మరో జర్నల్ సైట్
+journal.cli.importer.blog.other = మరో బ్లాగ్ సైట్
 
 journal.cli.importer.blog.description = పాత బ్లాగ్ నుండి పోస్ట్‌లు, వ్యాఖ్యలను మీ జర్నల్‌లోకి తీసుకురండి
 
@@ -3253,7 +3253,7 @@ journal.cli.importer.blog.comments = వ్యాఖ్యలను వాటి
 
 journal.cli.importer.blog.originals = జోడించిన మీడియా కాపీలను ఉంచండి
 
-journal.cli.importer.blog.clock = గడియారాలు వెనక్కి తిరిగినప్పుడు, ఈ ఎంట్రీలు ఏ సమయాన్ని వాడాలి?
+journal.cli.importer.blog.clock = గడియారాలు వెనక్కి తిరిగినప్పుడు, ఈ ఎంట్రీలు ఏ సారిని వాడాలి?
 
 journal.cli.importer.blog.choose = ఎంచుకోండి…
 
@@ -3261,7 +3261,7 @@ journal.cli.importer.blog.earlier = మొదటిసారి వచ్చి�
 
 journal.cli.importer.blog.later = రెండోసారి వచ్చిన సమయం
 
-journal.cli.importer.blog.skip = ఈ వెర్షన్‌ను వదిలేయండి
+journal.cli.importer.blog.skip = ఈ వెర్షన్‌ను దాటవేయండి
 
 journal.cli.importer.blog.revision = ఈ వెర్షన్‌ను చేర్చండి
 
@@ -3297,7 +3297,7 @@ journal.cli.importer.blog.current.mood = నమోదైన మూడ్: { $val
 
 journal.cli.importer.blog.partial = పైన జాబితా చేసిన అంశాలు లేకుండా కొనసాగించాలా?
 
-journal.cli.importer.blog.skipped = వదిలేసిన ఎంట్రీలు: { $value }
+journal.cli.importer.blog.skipped = దాటవేసిన ఎంట్రీలు: { $value }
 
 journal.cli.importer.list.desc.daylio = { $slot1 } { $slot2 } ఎక్స్‌పోర్ట్ నుండి మూడ్‌లు, కార్యకలాపాలు, నోట్‌లు
 
@@ -3305,7 +3305,7 @@ journal.cli.client.network.pair.mark = మార్క్: { $mark }
 
 journal.cli.client.qr.too.large = టెర్మినల్ { $qr } కోడ్‌గా చూపించడానికి లింక్ చాలా పొడవుగా ఉంది; పైన ఉన్న లింక్ కాపీ చేయండి.
 
-journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }సెటప్ సమయంలో లేదా ఆ బ్యాకప్ రికవరీ ఆగినప్పుడు, నడుస్తున్న జర్నల్ స్థానిక కనెక్షన్ ద్వారా { $company } నడిపే ఎన్‌క్రిప్టెడ్ బ్యాకప్‌ను రీస్టోర్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }  { $flag_file }  ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }        స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }           రీస్టోర్ చేయాల్సిన (లేదా రికవరీలో సరిచూడాల్సిన) స్నాప్‌షాట్ ID{ $line_break }  { $flag_sub }       ఆశించిన సబ్‌ట్రీ సరిచూడండి{ $line_break }  { $flag_wait }       సేవల పోర్టల్ ఆమోదం కోసం వేచి చూడాల్సిన సెకన్లు (డిఫాల్ట్ 900){ $line_break }  { $flag_poll }      స్థితి తనిఖీల మధ్య సెకన్లు (డిఫాల్ట్ 2){ $line_break }  { $flag_no_qr }                     టెర్మినల్ QR కోడ్ ప్రింట్ చేయవద్దు{ $line_break }  { $flag_ascii }                  టెర్మినల్ QR కోడ్‌ను సాదా ASCII తో గీయండి{ $line_break }  { $flag_json }                      ఒక JSON ఫలితం ప్రింట్ చేయండి (ఆమోద లింక్ stderr కు వెళ్తుంది)
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }సెటప్ సమయంలో లేదా ఆ బ్యాకప్ రికవరీ ఆగినప్పుడు, నడుస్తున్న జర్నల్ స్థానిక కనెక్షన్ ద్వారా { $company } నడిపే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను రీస్టోర్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }  { $flag_file }  ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }        స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }           రీస్టోర్ చేయాల్సిన (లేదా రికవరీలో సరిచూడాల్సిన) స్నాప్‌షాట్ ID{ $line_break }  { $flag_sub }       ఆశించిన సబ్‌ట్రీ సరిచూడండి{ $line_break }  { $flag_wait }       సేవల పోర్టల్ ఆమోదం కోసం వేచి చూడాల్సిన సెకన్లు (డిఫాల్ట్ 900){ $line_break }  { $flag_poll }      స్థితి సరిచూపుల మధ్య సెకన్లు (డిఫాల్ట్ 2){ $line_break }  { $flag_no_qr }                     టెర్మినల్ QR కోడ్ ప్రింట్ చేయవద్దు{ $line_break }  { $flag_ascii }                  టెర్మినల్ QR కోడ్‌ను సాదా ASCII తో గీయండి{ $line_break }  { $flag_json }                      ఒక JSON ఫలితం ప్రింట్ చేయండి (ఆమోద లింక్ stderr కు వెళ్తుంది)
 
 journal.cli.backup.restore.hosted.prompt.key = రికవరీ కీ:
 
@@ -3333,11 +3333,11 @@ journal.cli.backup.restore.hosted.choose.ambiguous = '{ $snapshot }' స్న�
 
 journal.cli.backup.restore.hosted.choose.cancelled = బ్యాకప్ ఎంచుకోకముందే రీస్టోర్ రద్దయింది.
 
-journal.cli.backup.restore.hosted.error.recovery.state = మీ జర్నల్ రికవరీలో ఆగింది ({ $state }), ప్రస్తుతం { $company } నడిపే ఎన్‌క్రిప్టెడ్ బ్యాకప్ రీస్టోర్ ప్రారంభించలేదు. తనిఖీ చేయడానికి { $cmd } నడపండి.
+journal.cli.backup.restore.hosted.error.recovery.state = మీ జర్నల్ రికవరీలో ఆగింది ({ $state }), ప్రస్తుతం { $company } నడిపే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ రీస్టోర్ ప్రారంభించడం సాధ్యం కాలేదు. సరిచూడటానికి { $cmd } నడపండి.
 
-journal.cli.backup.restore.hosted.error.recovery.not.hosted = మీ జర్నల్ మీ సొంత నిల్వ నుండి రికవరీలో ఆగింది, { $company } నడిపే ఎన్‌క్రిప్టెడ్ బ్యాకప్ నుండి కాదు. బదులుగా { $cmd } నడపండి.
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = మీ జర్నల్ మీ సొంత నిల్వ నుండి రికవరీలో ఆగింది, { $company } నడిపే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ నుండి కాదు. బదులుగా { $cmd } నడపండి.
 
-journal.cli.backup.restore.hosted.error.recovery.mismatch = అడిగిన స్నాప్‌షాట్ లేదా సబ్‌ట్రీ పెండింగ్‌లో ఉన్న రికవరీతో సరిపోలడం లేదు ({ $snapshot }, { $subtree }).
+journal.cli.backup.restore.hosted.error.recovery.mismatch = అడిగిన స్నాప్‌షాట్ లేదా సబ్‌ట్రీ వేచి ఉన్న రికవరీతో సరిపోలడం లేదు ({ $snapshot }, { $subtree }).
 
 journal.cli.backup.restore.hosted.error.portal.url = మీ జర్నల్ అసురక్షితమైన లేదా లేని ఆమోద URL ను ఇచ్చింది.
 
@@ -3347,7 +3347,7 @@ journal.cli.backup.restore.hosted.error.operation.missing = రీస్టో�
 
 journal.cli.backup.restore.hosted.error.degraded = రీస్టోర్ సమస్యతో ముగిసింది, దీనిపై శ్రద్ధ అవసరం.
 
-journal.cli.backup.restore.hosted.error.subscription = ఎన్‌క్రిప్టెడ్ బ్యాకప్ ఇంకా ఆన్‌లో లేదు. సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేసి, తర్వాత మళ్ళీ రీస్టోర్ ప్రయత్నించండి.
+journal.cli.backup.restore.hosted.error.subscription = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఇంకా ఆన్‌లో లేదు. సేవల పోర్టల్‌లో దాన్ని ఆన్ చేయడం పూర్తి చేసి, తర్వాత మళ్ళీ రీస్టోర్ ప్రయత్నించండి.
 
 journal.cli.backup.restore.hosted.error.refused = రీస్టోర్ తిరస్కరణకు గురైంది.
 
@@ -3360,3 +3360,6 @@ journal.cli.backup.restore.hosted.usage.unknown = { $cmd } కమాండ్‌
 journal.cli.backup.restore.hosted.usage.missing.value = { $flag } ఫ్లాగ్‌కు విలువ లేదు.
 
 journal.cli.backup.restore.hosted.usage.positive.int = { $flag } విలువ ధనాత్మక పూర్ణాంక సెకన్లలో ఉండాలి.
+
+journal.cli.setup.retarget.config.unreadable = సేవ్ అయిన జర్నల్ సెట్టింగ్‌లు చదవలేకపోయాయి: { $error }
+journal.cli.setup.retarget.rollback.failed = సెటప్ విఫలమైంది, మునుపటి సేవ్ అయిన జర్నల్ బైండింగ్‌ను రీస్టోర్ చేయలేకపోయాం: { $error }

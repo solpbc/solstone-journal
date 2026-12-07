@@ -439,7 +439,7 @@ journal.cli.sol.update.catalogue.signature = రిలీజ్ కేటలా�
 
 journal.cli.sol.update.catalogue.version = అడిగిన ప్లాట్‌ఫామ్ వెర్షన్ చెల్లదు.
 
-journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }మీ { $brand } జర్నల్, యాప్‌లను అప్‌డేట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ఏమీ మార్చకుండా అప్‌డేట్ ఉందో తనిఖీ చేయండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }అవుట్‌పుట్‌ను json గా చూపండి{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }అనుసరించాల్సిన రిలీజ్ లేన్ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ఇన్‌స్టాల్ చేయాల్సిన నిర్దిష్ట వెర్షన్{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }తర్వాతి అప్‌డేట్ ఇన్‌స్టాల్ కాకుండా హోల్డ్ చేయండి{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }అప్‌డేట్ హోల్డ్ తీసివేయండి{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }ముందటి ఇన్‌స్టాలేషన్‌కు రోల్‌బ్యాక్ చేయండి{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ప్రమేయం లేని అప్‌డేట్ అభ్యర్థనలు ఆమోదించండి{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: రోజుకోసారి దానంతట అదే అప్‌డేట్ అవుతుందా{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ఈ సహాయ సందేశం చూపండి
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }మీ { $brand } జర్నల్, యాప్‌లను అప్‌డేట్ చేయండి.{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ఏమీ మార్చకుండా అప్‌డేట్ ఉందో సరిచూడండి{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }అవుట్‌పుట్‌ను json గా చూపండి{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }అనుసరించాల్సిన రిలీజ్ లేన్ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ఇన్‌స్టాల్ చేయాల్సిన నిర్దిష్ట వెర్షన్{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }తర్వాతి అప్‌డేట్ ఇన్‌స్టాల్ కాకుండా హోల్డ్ చేయండి{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }అప్‌డేట్ హోల్డ్ తీసివేయండి{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }ముందటి ఇన్‌స్టాలేషన్‌కు రోల్‌బ్యాక్ చేయండి{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ప్రమేయం లేని అప్‌డేట్ అభ్యర్థనలు ఆమోదించండి{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: రోజుకోసారి దానంతట అదే అప్‌డేట్ అవుతుందా{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ఈ సహాయ సందేశం చూపండి
 
 journal.cli.sol.update.receipt.claimed.twice = tree, package రసీదులు రెండింటిలోనూ { $component } కాంపోనెంట్ నమోదైంది
 
@@ -3788,7 +3788,7 @@ journal.cli.journal.host.status.mark = మార్క్: { $mark }
 
 journal.cli.journal.host.status.mark.unavailable = ఇప్పుడు అందుబాటులో లేదు
 
-journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }బ్రౌజర్ తెరవకుండానే టెర్మినల్ నుండి కొత్త జర్నల్ సెటప్ చేయండి.{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }  { $sub_status }    ప్రస్తుత సెటప్ ప్రగతి, మార్క్ చూపండి{ $line_break }  { $sub_mark }      మార్క్ ప్రతిపాదన చూపండి లేదా కొత్తది చేయండి{ $line_break }  { $sub_lock }      ప్రతిపాదిత మార్క్‌ను శాశ్వతంగా లాక్ చేయండి{ $line_break }  { $sub_thinking }  ఆలోచన ఎంపిక సేవ్ చేయండి ({ $choices }){ $line_break }  { $sub_finalize }  సెటప్ పూర్తి చేయండి ({ $flag_tz } ఐచ్ఛికం){ $line_break }{ $line_break }ఆలోచన ఎంపికలు:{ $line_break }  { $tok_local }         ఈ కంప్యూటర్‌లో మోడల్ నడపండి{ $line_break }  { $tok_byo }           మీ సొంత మోడల్ వాడండి{ $line_break }  { $tok_conf }  కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ వాడండి{ $line_break }  { $tok_later }         తర్వాత ఎంచుకోండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }  { $flag_accept }      ప్రస్తుత లేదా కొత్తగా తయారైన మార్క్ ప్రతిపాదనను లాక్ చేయండి{ $line_break }  { $flag_prop }  నిర్దిష్ట ప్రతిపాదన IDని లాక్ చేయండి{ $line_break }  { $flag_think }     ఆలోచన ఎంచుకోండి ({ $choices }){ $line_break }  { $flag_tz }     IANA టైమ్‌జోన్ పేరు సెట్ చేయండి{ $line_break }  { $flag_json }             యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }బ్రౌజర్ తెరవకుండానే టెర్మినల్ నుండి కొత్త జర్నల్ సెటప్ చేయండి.{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }  { $sub_status }    ప్రస్తుత సెటప్ ప్రోగ్రెస్, మార్క్ చూపండి{ $line_break }  { $sub_mark }      మార్క్ ప్రతిపాదన చూపండి లేదా కొత్తది చేయండి{ $line_break }  { $sub_lock }      ప్రతిపాదిత మార్క్‌ను శాశ్వతంగా లాక్ చేయండి{ $line_break }  { $sub_thinking }  ఆలోచన ఎంపిక సేవ్ చేయండి ({ $choices }){ $line_break }  { $sub_finalize }  సెటప్ పూర్తి చేయండి ({ $flag_tz } ఐచ్ఛికం){ $line_break }{ $line_break }ఆలోచన ఎంపికలు:{ $line_break }  { $tok_local }         ఈ కంప్యూటర్‌లో మోడల్ నడపండి{ $line_break }  { $tok_byo }           మీ సొంత మోడల్ వాడండి{ $line_break }  { $tok_conf }  కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ వాడండి{ $line_break }  { $tok_later }         తర్వాత ఎంచుకోండి{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }  { $flag_accept }      ప్రస్తుత లేదా కొత్తగా తయారైన మార్క్ ప్రతిపాదనను లాక్ చేయండి{ $line_break }  { $flag_prop }  నిర్దిష్ట ప్రతిపాదన IDని లాక్ చేయండి{ $line_break }  { $flag_think }     ఆలోచన ఎంచుకోండి ({ $choices }){ $line_break }  { $flag_tz }     IANA టైమ్‌జోన్ పేరు సెట్ చేయండి{ $line_break }  { $flag_json }             యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
 
 journal.cli.journal.init.thinking.label.confidential = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్
 
@@ -3796,7 +3796,7 @@ journal.cli.journal.init.thinking.label.byo = మీ సొంత మోడల�
 
 journal.cli.journal.init.already.done = మీ జర్నల్ ఇప్పటికే సెటప్ అయింది. సరిచూడటానికి { $cmd } నడపండి.
 
-journal.cli.journal.init.recovery.paused = మీ జర్నల్ రికవరీలో ఆగింది. తనిఖీ చేయడానికి { $cmd } నడపండి.
+journal.cli.journal.init.recovery.paused = మీ జర్నల్ రికవరీలో ఆగింది. సరిచూడటానికి { $cmd } నడపండి.
 
 journal.cli.journal.init.usage.flags.conflict = { $flag_a } లేదా { $flag_b } రెండింటిలో ఒకదాన్ని ఎంచుకోండి, రెండూ కాదు.
 
@@ -3836,7 +3836,7 @@ journal.cli.journal.init.status.thinking.unset = ఆలోచన: ఇంకా �
 
 journal.cli.journal.init.mark.locked = లాక్ చేసిన మార్క్: { $mark }
 
-journal.cli.journal.init.mark.conflict = ఆ మార్క్ ప్రతిపాదన ఇప్పుడు చెల్లుబాటులో లేదు. ప్రస్తుత ప్రతిపాదన ID చూడటానికి { $cmd } నడపండి.
+journal.cli.journal.init.mark.conflict = ఆ మార్క్ ప్రతిపాదన ఇక ప్రస్తుతది కాదు. ప్రస్తుత ప్రతిపాదన ID చూడటానికి { $cmd } నడపండి.
 
 journal.cli.journal.init.mark.locked.mismatch = మీ జర్నల్ మార్క్ ఇప్పటికే వేరే ID ({ $current }) కు లాక్ అయింది.
 
@@ -3866,7 +3866,7 @@ journal.cli.journal.init.error.utf8 = { $cmd } కమాండ్ ఆర్గ�
 
 journal.cli.journal.init.error.request = సెటప్ అభ్యర్థన విఫలమైంది: { $message }
 
-journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }పెయిర్ చేసిన పరికరం లేకుండా ఈ కంప్యూటర్‌లో ఆగిన జర్నల్ రికవరీని చూడండి, మళ్ళీ ప్రయత్నించండి, లేదా ఆపండి.{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }  { $sub_status }  మీ జర్నల్ రికవరీలో ఆగిందో లేదో చూపండి{ $line_break }  { $sub_retry }   పెండింగ్‌లో ఉన్న రికవరీ రీస్టోర్‌ను మళ్ళీ ప్రయత్నించండి{ $line_break }  { $sub_stop }    నడుస్తున్న రికవరీ రీస్టోర్‌ను ఆపండి{ $line_break }{ $line_break }మళ్ళీ ప్రయత్నించే ఆప్షన్‌లు:{ $line_break }  { $flag_file }     ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }           స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }              ఆశించిన స్నాప్‌షాట్ ID సరిచూడండి{ $line_break }  { $flag_sub }          ఆశించిన సబ్‌ట్రీ సరిచూడండి{ $line_break }  { $flag_byo }  ఫైల్ నుండి సొంత-నిల్వ క్రెడెన్షియల్స్ చదవండి{ $line_break }  { $flag_broker }       సేవ్ చేసిన బ్యాకప్ క్రెడెన్షియల్స్ రిఫ్రెష్ చేయడానికి సేవల పోర్టల్ URL నిర్ధారించండి{ $line_break }  { $flag_json }                         యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }పెయిర్ చేసిన పరికరం లేకుండా ఈ కంప్యూటర్‌లో ఆగిన జర్నల్ రికవరీని చూడండి, మళ్ళీ ప్రయత్నించండి, లేదా ఆపండి.{ $line_break }{ $line_break }సబ్‌కమాండ్‌లు:{ $line_break }  { $sub_status }  మీ జర్నల్ రికవరీలో ఆగిందో లేదో చూపండి{ $line_break }  { $sub_retry }   వేచి ఉన్న రికవరీ రీస్టోర్‌ను మళ్ళీ ప్రయత్నించండి{ $line_break }  { $sub_stop }    నడుస్తున్న రికవరీ రీస్టోర్‌ను ఆపండి{ $line_break }{ $line_break }మళ్ళీ ప్రయత్నించే ఆప్షన్‌లు:{ $line_break }  { $flag_file }     ఫైల్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_stdin }           స్టాండర్డ్ ఇన్‌పుట్ నుండి రికవరీ కీ చదవండి{ $line_break }  { $flag_snap }              ఆశించిన స్నాప్‌షాట్ ID సరిచూడండి{ $line_break }  { $flag_sub }          ఆశించిన సబ్‌ట్రీ సరిచూడండి{ $line_break }  { $flag_byo }  ఫైల్ నుండి సొంత-నిల్వ క్రెడెన్షియల్స్ చదవండి{ $line_break }  { $flag_broker }       సేవ్ చేసిన బ్యాకప్ క్రెడెన్షియల్స్ రిఫ్రెష్ చేయడానికి సేవల పోర్టల్ URL నిర్ధారించండి{ $line_break }  { $flag_json }                         యంత్రం చదవగల అవుట్‌పుట్ ప్రింట్ చేయండి
 
 journal.cli.journal.recovery.not.paused = మీ జర్నల్ రికవరీలో ఆగలేదు.
 
@@ -3882,7 +3882,7 @@ journal.cli.journal.recovery.status.snapshot = స్నాప్‌షాట్
 
 journal.cli.journal.recovery.status.subtree = సబ్‌ట్రీ: { $subtree }
 
-journal.cli.journal.recovery.status.source.hosted = మూలం: ఎన్‌క్రిప్టెడ్ బ్యాకప్ ({ $company } నడుపుతోంది)
+journal.cli.journal.recovery.status.source.hosted = మూలం: ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ({ $company } నడుపుతోంది)
 
 journal.cli.journal.recovery.status.source.byo = మూలం: మీ సొంత నిల్వ ({ $backend }, { $repository })
 
@@ -3914,7 +3914,7 @@ journal.cli.journal.recovery.error.key.read = రికవరీ కీ చద�
 
 journal.cli.journal.recovery.error.creds.json = నిల్వ క్రెడెన్షియల్స్ ఫైల్‌ను { $json } ఆబ్జెక్ట్‌గా చదవలేకపోయింది.
 
-journal.cli.journal.recovery.error.creds.field = నిల్వ క్రెడెన్షియల్స్ ఫైల్‌లో '{ $field }' ఫీల్డ్ లేదు లేదా చెల్లదు.
+journal.cli.journal.recovery.error.creds.field = నిల్వ క్రెడెన్షియల్స్ ఫైల్ లేదు, లేదా '{ $field }' ఫీల్డ్ చెల్లదు.
 
 journal.cli.journal.recovery.error.creds.read = నిల్వ క్రెడెన్షియల్స్ ఫైల్ చదవలేకపోయింది ({ $reason }).
 

@@ -58,7 +58,7 @@ journal.mac.devices.local.network.open = మీ నెట్‌వర్క్�
 
 journal.mac.devices.local.network.open.cta = మీ నెట్‌వర్క్‌లోని పరికరాలకు తెరవండి
 
-journal.mac.devices.local.network.restart.needed = మీ ఎంపిక సేవ్ అయింది, కానీ పరికరాలు ఇప్పుడు కూడా మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతున్నాయి. మీ జర్నల్‌ను రీస్టార్ట్ చేసి, మళ్ళీ తనిఖీ చేయండి.
+journal.mac.devices.local.network.restart.needed = మీ ఎంపిక సేవ్ అయింది, కానీ పరికరాలు ఇప్పుడు కూడా మీ జర్నల్‌కు కనెక్ట్ కాలేకపోతున్నాయి. మీ జర్నల్‌ను రీస్టార్ట్ చేసి, మళ్ళీ సరిచూడండి.
 
 journal.mac.devices.model.last.seen = చివరిసారి కనిపించింది { $time }
 
@@ -484,3 +484,5 @@ journal.mac.lock.clear = PIN క్లియర్ చేయండి
 journal.mac.lock.off = డాష్‌బోర్డ్ PIN ఆఫ్‌లో ఉంది.
 
 journal.mac.lock.failed = డాష్‌బోర్డ్ PIN క్లియర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.mac.location.show.in.finder = Finder లో చూపండి

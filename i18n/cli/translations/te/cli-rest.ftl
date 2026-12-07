@@ -2408,7 +2408,7 @@ journal.cli.talent.daily.owner.relationship.changed = వైరుధ్యం: 
 
 journal.cli.talent.daily.owner.relationship.occupied = వైరుధ్యం: { $name } పేరును ఎంటిటీగా చేర్చడానికి కావలసిన సంబంధ డైరెక్టరీ { $relationship_dir } ఇప్పటికే వాడుకలో ఉంది
 
-journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }మీ జర్నల్ నుండి ఒక కార్యకలాపాన్ని మీరు ఎంచుకున్న వ్యక్తులతో, మీ సొంత Atmosphere ఖాతాలోని space ద్వారా పంచుకోండి; ఇతరులు మీతో పంచుకునే spaces ను ఫాలో చేయండి. మీ జర్నల్ వారు పంచుకున్నదాన్ని మీ సొంత జ్ఞాపకాల నుండి వేరుగా ఉంచుతుంది.
+journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }మీ జర్నల్ నుండి కార్యకలాపాన్ని మీరు ఎంచుకున్న వ్యక్తులతో, మీ సొంత Atmosphere ఖాతాలోని space ద్వారా పంచుకోండి; ఇతరులు మీతో పంచుకునే spaces ను ఫాలో చేయండి. మీ జర్నల్ వారు పంచుకున్నదాన్ని మీ సొంత జ్ఞాపకాల నుండి వేరుగా ఉంచుతుంది.
 
 journal.cli.social.signin.open = సైన్ ఇన్ చేయడానికి, ఈ చిరునామాను మీ బ్రౌజర్‌లో తెరవండి:{ $line_break }{ $address }
 
