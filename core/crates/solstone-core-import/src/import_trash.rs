@@ -2053,7 +2053,30 @@ mod tests {
             )
             .unwrap();
         assert_eq!(names(root), vec!["8".to_owned()]);
-        // An import of Strava running holds it.
+    }
+
+    // Waits out the source lock's two seconds, so it runs in the full gate.
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn a_running_strava_import_holds_its_workouts() {
+        let root = TempDir::new().unwrap();
+        let root = root.path();
+        write(
+            root,
+            "config/journal.json",
+            br#"{"setup":{"completed_at":1700000000000}}"#,
+        );
+        write(
+            root,
+            "imports/20261002_090000/manifest.json",
+            br#"{"source_type": "strava"}"#,
+        );
+        let tile = "chronicle/20261002/import.strava/090000_300/workout.json";
+        write(
+            root,
+            tile,
+            br#"{"import_id": "20261002_090000", "activity_id": 8}"#,
+        );
         let held = crate::body_trash::hold_source_lock(root, "strava").unwrap();
         let refused = Imports::new(&NoIndex, &solstone_core_retention::made_from::NothingMade)
             .trash_workout(
@@ -2062,11 +2085,12 @@ mod tests {
                 Action::WorkoutDelete,
                 Surface::Web { page: Page::Body },
             );
+        drop(held);
         assert!(
             matches!(&refused, Err(TrashError::Held(reason)) if reason == SOURCE_IMPORTING),
             "{refused:?}"
         );
-        drop(held);
+        assert!(root.join(tile).is_file());
     }
 
     /// An item of `source` stopped part way, as a stop leaves one.

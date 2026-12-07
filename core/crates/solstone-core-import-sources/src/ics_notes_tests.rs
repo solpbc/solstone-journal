@@ -1375,8 +1375,10 @@ fn series_expand_as_recorded() {
 
 #[test]
 fn a_rule_whose_set_position_never_picks_ends_quickly() {
-    // Each second-long period has one candidate, so position 2 never picks.
-    let event = "UID:never\nSUMMARY:never\nDTSTART:20261020T090000Z\nRRULE:FREQ=SECONDLY;BYSECOND=0;BYSETPOS=2\nLAST-MODIFIED:20261019T154200Z";
+    // Each minute-long period has one candidate (its second 0), so position 2
+    // never picks. With nothing to give, the walk ends at the empty-period limit
+    // rather than stepping minute by minute to the year 10000.
+    let event = "UID:never\nSUMMARY:never\nDTSTART:20261020T090000Z\nRRULE:FREQ=MINUTELY;BYSECOND=0;BYSETPOS=2\nLAST-MODIFIED:20261019T154200Z";
     let started = std::time::Instant::now();
     let rendered = render(&calendar(None, &[event]), &denver(), &october());
     assert!(

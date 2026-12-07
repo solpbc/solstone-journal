@@ -2277,6 +2277,113 @@ mod tests {
     }
 
     #[test]
+    fn a_lost_cache_still_lands_a_copy_a_noop_delta_writes_nothing_and_a_bad_receipt_fails_closed()
+    {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let device = "sha256:small-device";
+        let catalog = std_catalog();
+        scan_start(
+            journal,
+            device,
+            "Small Phone",
+            "iphone",
+            "authorized",
+            2,
+            catalog.clone(),
+        )
+        .unwrap();
+        let rows: Vec<ScanAssetRow> = ["2026-11-19T18:00:00Z", "2026-11-12T18:00:00Z"]
+            .iter()
+            .enumerate()
+            .map(|(i, at)| {
+                let mut row = make_row(&format!("own-{i}"), at, &[SMART_CAPTURED_BY_ME]);
+                row.cloud_id = Some(format!("cloud-own-{i}"));
+                row
+            })
+            .collect();
+        let unchanged = rows[0].clone();
+        scan_batch(journal, device, 0, rows, Some(2)).unwrap();
+        let summary =
+            scan_finish(journal, device, Some(2), None, Some("authorized"), Some(0)).unwrap();
+        assert_eq!(summary.kept, 2);
+        choose_range(journal, &RangeSpec::Preset("all".to_owned())).unwrap();
+
+        // With the SQLite cache gone, a copy falls back to the plain JSON,
+        // rebuilds the cache and still lands.
+        let db_path = sqlite_cache_path(journal);
+        fs::remove_file(&db_path).unwrap();
+        let no_faces = StubDetector {
+            encoder: Encoder {
+                id: "opencv-sface-2021dec".to_owned(),
+                sha256: "test-sface-sha256".to_owned(),
+                width: faceprints::WIDTH,
+            },
+            faces: vec![],
+        };
+        let landed = ingest_photo_copy_with(
+            journal,
+            device,
+            "own-0",
+            Some("cloud-own-0"),
+            &distinct_jpeg(10),
+            None,
+            &SeqWire::new(Vec::new()),
+            &no_faces,
+            &NativePublicationOperations,
+        )
+        .unwrap();
+        assert!(
+            matches!(landed, CopyIngestOutcome::Landed { .. }),
+            "{landed:?}"
+        );
+        assert!(db_path.is_file());
+
+        // A delta that changes nothing leaves the decisions file alone.
+        let dec_path = holding_root(journal).join("selection/decisions.json");
+        let marked = std::time::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
+        fs::File::options()
+            .write(true)
+            .open(&dec_path)
+            .unwrap()
+            .set_modified(marked)
+            .unwrap();
+        let noop = scan_changes(
+            journal,
+            device,
+            vec![unchanged],
+            vec![],
+            Some(catalog),
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+        assert_eq!(noop.decisions_sha256, summary.decisions_sha256);
+        assert_eq!(
+            fs::metadata(&dec_path).unwrap().modified().unwrap(),
+            marked,
+            "a no-op scan_changes must not rewrite decisions.json"
+        );
+
+        // A matched receipt that can't be read fails the lease closed.
+        let hash = received::id_hash("asset", "own-0");
+        fs::write(
+            journal
+                .join("config/photos/received")
+                .join(&hash[..2])
+                .join(format!("{hash}.json")),
+            b"{not valid json",
+        )
+        .unwrap();
+        let refused = lease_wanted(journal, device, 20, Some(300))
+            .expect_err("a corrupt received receipt must fail lease_wanted closed");
+        assert!(refused.contains("photos received ledger"), "{refused}");
+    }
+
+    // A scale and timing test over a 40,000-asset library, so it runs in the
+    // full gate.
+    #[cfg(feature = "full-tests")]
+    #[test]
     fn large_synthetic_40k_library_choose_all_state_wanted_copy_and_noop_delta_stay_fast() {
         let dir = tempfile::tempdir().unwrap();
         let journal = dir.path();

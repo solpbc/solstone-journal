@@ -477,13 +477,14 @@ full_date,date,weekday,time,mood,activities,note_title,note
     );
 }
 
-#[test]
-fn daylio_trash_and_recompose_shared_segment() {
-    let journal = test_journal();
-    let (_scan, seams) = null_seams(journal.path());
+/// Two Daylio imports whose occurrences share the segment
+/// `20260407/import.daylio/091500_300`: the first import's id, that segment and
+/// its note while both are live.
+fn two_imports_sharing_a_segment(journal: &Path) -> (String, std::path::PathBuf, String) {
+    let (_scan, seams) = null_seams(journal);
 
     // Import 1: occurrence in 20260407/091500_300
-    let media1 = journal.path().join("import1.csv");
+    let media1 = journal.join("import1.csv");
     fs::write(
         &media1,
         "\
@@ -507,14 +508,14 @@ full_date,date,weekday,time,mood,activities,note_title,note
             listed_moves_shown: None,
             bulk_selection: Default::default(),
         },
-        journal.path(),
+        journal,
         &seams,
     );
     assert_eq!(run1.exit_code, 0);
     let id1 = sel1.unwrap();
 
     // Import 2: occurrence in same window 20260407/091500_300
-    let media2 = journal.path().join("import2.csv");
+    let media2 = journal.join("import2.csv");
     fs::write(
         &media2,
         "\
@@ -538,21 +539,69 @@ full_date,date,weekday,time,mood,activities,note_title,note
             listed_moves_shown: None,
             bulk_selection: Default::default(),
         },
-        journal.path(),
+        journal,
         &seams,
     );
     assert_eq!(run2.exit_code, 0);
     let _id2 = sel2.unwrap();
 
-    let seg_dir = journal
-        .path()
-        .join("chronicle/20260407/import.daylio/091500_300");
+    let seg_dir = journal.join("chronicle/20260407/import.daylio/091500_300");
     assert!(seg_dir.is_dir());
     let note_before = fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap();
     assert!(note_before.contains("First Occ"));
     assert!(note_before.contains("Second Occ"));
 
+    (id1, seg_dir, note_before)
+}
+
+#[test]
+fn daylio_trash_and_recompose_shared_segment() {
+    let journal = test_journal();
+    let (id1, seg_dir, _) = two_imports_sharing_a_segment(journal.path());
+
     // Move import 1 to trash
+    let imports = solstone_core_import::import_trash::Imports::new(
+        &solstone_core_retention::NoIndex,
+        &solstone_core_retention::made_from::NothingMade,
+    );
+    let item1 = imports
+        .trash(
+            journal.path(),
+            &id1,
+            solstone_core_removals::Action::ImportDelete,
+            solstone_core_removals::Surface::Cli,
+        )
+        .unwrap();
+
+    // Segment directory remains live because import 2 has an occurrence in it!
+    assert!(seg_dir.is_dir());
+    let note_after = fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap();
+    assert!(!note_after.contains("First Occ"));
+    assert!(note_after.contains("Second Occ"));
+
+    // Restore import 1 from trash
+    solstone_core_trash::attach(
+        journal.path(),
+        &[&imports],
+        &item1.id,
+        solstone_core_removals::Action::Recover,
+        solstone_core_removals::Surface::Cli,
+    )
+    .unwrap();
+
+    // Recomposed note has both occurrences again
+    let note_restored = fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap();
+    assert!(note_restored.contains("First Occ"));
+    assert!(note_restored.contains("Second Occ"));
+}
+
+// Waits out the source lock's two seconds for each refusal, so it runs in the
+// full gate.
+#[cfg(feature = "full-tests")]
+#[test]
+fn daylio_removals_wait_for_a_publisher_holding_the_source_lock() {
+    let journal = test_journal();
+    let (id1, seg_dir, note_before) = two_imports_sharing_a_segment(journal.path());
     let imports = solstone_core_import::import_trash::Imports::new(
         &solstone_core_retention::NoIndex,
         &solstone_core_retention::made_from::NothingMade,
@@ -610,35 +659,6 @@ full_date,date,weekday,time,mood,activities,note_title,note
         fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap(),
         note_before
     );
-    let item1 = imports
-        .trash(
-            journal.path(),
-            &id1,
-            solstone_core_removals::Action::ImportDelete,
-            solstone_core_removals::Surface::Cli,
-        )
-        .unwrap();
-
-    // Segment directory remains live because import 2 has an occurrence in it!
-    assert!(seg_dir.is_dir());
-    let note_after = fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap();
-    assert!(!note_after.contains("First Occ"));
-    assert!(note_after.contains("Second Occ"));
-
-    // Restore import 1 from trash
-    solstone_core_trash::attach(
-        journal.path(),
-        &[&imports],
-        &item1.id,
-        solstone_core_removals::Action::Recover,
-        solstone_core_removals::Surface::Cli,
-    )
-    .unwrap();
-
-    // Recomposed note has both occurrences again
-    let note_restored = fs::read_to_string(seg_dir.join("note_transcript.md")).unwrap();
-    assert!(note_restored.contains("First Occ"));
-    assert!(note_restored.contains("Second Occ"));
 }
 
 #[test]
