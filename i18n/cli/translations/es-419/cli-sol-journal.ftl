@@ -4050,7 +4050,7 @@ journal.cli.journal.init.prompt.thinking = elige el razonamiento ({ $tok_local }
 
 journal.cli.journal.init.prompt.timezone = zona horaria (nombre IANA; presiona Enter para mantener la actual):
 
-journal.cli.journal.init.recovery.paused = tu diario está en pausa durante la recuperación. ejecuta { $cmd } para revisarlo.
+journal.cli.journal.init.recovery.paused = tu diario está en pausa por recuperación. ejecuta { $cmd } para revisarlo.
 
 journal.cli.journal.init.status.done = Configuración inicial: completa
 
@@ -4122,7 +4122,7 @@ journal.cli.journal.recovery.error.request = falló la solicitud de recuperació
 
 journal.cli.journal.recovery.error.utf8 = los argumentos de { $cmd } deben estar en UTF-8 válido.
 
-journal.cli.journal.recovery.help = uso: { $cmd }{ $line_break }{ $line_break }inspecciona, reintenta o detiene una recuperación del diario en pausa en esta computadora sin un dispositivo vinculado.{ $line_break }{ $line_break }subcomandos:{ $line_break }  { $sub_status }  muestra si tu diario está en pausa por recuperación{ $line_break }  { $sub_retry }   reintenta una restauración de recuperación pendiente{ $line_break }  { $sub_stop }    detiene una restauración de recuperación activa{ $line_break }{ $line_break }opciones de retry:{ $line_break }  { $flag_file }     lee la clave de recuperación desde un archivo{ $line_break }  { $flag_stdin }           lee la clave de recuperación desde la entrada estándar{ $line_break }  { $flag_snap }              verifica el ID de instantánea esperado{ $line_break }  { $flag_sub }          verifica el subárbol esperado{ $line_break }  { $flag_byo }  lee credenciales de tu propio almacenamiento desde un archivo{ $line_break }  { $flag_broker }       confirma la URL del portal de servicios para actualizar las credenciales de copia de seguridad guardadas{ $line_break }  { $flag_json }                         imprime la salida en formato legible por máquina
+journal.cli.journal.recovery.help = uso: { $cmd }{ $line_break }{ $line_break }inspecciona, reintenta o detiene una recuperación del diario en pausa en esta computadora sin un dispositivo vinculado.{ $line_break }{ $line_break }subcomandos:{ $line_break }  { $sub_status }  muestra si tu diario está en pausa por recuperación{ $line_break }  { $sub_retry }   reintenta una restauración de recuperación pendiente{ $line_break }  { $sub_stop }    detiene una restauración de recuperación activa{ $line_break }{ $line_break }opciones de reintento:{ $line_break }  { $flag_file }     lee la clave de recuperación desde un archivo{ $line_break }  { $flag_stdin }           lee la clave de recuperación desde la entrada estándar{ $line_break }  { $flag_snap }              verifica el ID de instantánea esperado{ $line_break }  { $flag_sub }          verifica el subárbol esperado{ $line_break }  { $flag_byo }  lee credenciales de tu propio almacenamiento desde un archivo{ $line_break }  { $flag_broker }       confirma la URL del portal de servicios para actualizar las credenciales de copia de seguridad guardadas{ $line_break }  { $flag_json }                         imprime la salida en formato legible por máquina
 
 journal.cli.journal.recovery.not.paused = tu diario no está en pausa por recuperación.
 
@@ -4148,7 +4148,7 @@ journal.cli.journal.recovery.status.subtree = Subárbol: { $subtree }
 
 journal.cli.journal.recovery.stop.done = recuperación detenida.
 
-journal.cli.journal.recovery.usage.key.argv = pasa la clave de recuperación con { $flag_a }, { $flag_b } o mediante la solicitud oculta en lugar de hacerlo en la línea de comandos.
+journal.cli.journal.recovery.usage.key.argv = pasa la clave de recuperación con { $flag_a }, { $flag_b } o pidiéndola de forma oculta en lugar de hacerlo en la línea de comandos.
 
 journal.cli.journal.recovery.usage.key.conflict = elige { $flag_a } o { $flag_b }, no ambos.
 
@@ -4190,4 +4190,4 @@ journal.cli.sol.update.argument.version.utf8 = { $version_flag } debe estar en {
 
 journal.cli.sol.update.argument.yes.conflict = { $yes_flag } no se puede combinar con { $check_flag }, { $hold_flag } ni { $unhold_flag }
 
-journal.cli.sol.update.help = uso: { $syntax }{ $line_break }{ $line_break }actualiza tu diario y apps de { $brand }.{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }revisa si hay actualizaciones sin cambiar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emite la salida en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canal de lanzamiento ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versión específica a instalar{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }retiene actualizaciones para que otra posterior no las instale{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }quita la retención de actualizaciones{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }vuelve a una versión anterior conservada{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }acepta indicaciones de actualización sin intervención{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: actualización automática una vez al día{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }muestra este mensaje de ayuda
+journal.cli.sol.update.help = uso: { $syntax }{ $line_break }{ $line_break }actualiza tu diario de { $brand } instalado y apps.{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }busca si hay una actualización sin cambiar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emite la salida en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canal de lanzamiento ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versión específica a instalar{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }retiene actualizaciones para que una posterior no las instale{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }quita la retención de actualizaciones{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }vuelve a una instalación anterior conservada{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }acepta indicaciones de actualización sin intervención{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: actualización automática una vez al día{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }muestra este mensaje de ayuda

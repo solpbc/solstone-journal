@@ -522,6 +522,10 @@ journal.cli.backup.offload.media.byte.overflow = desbordamiento del total de byt
 
 journal.cli.backup.offload.media.file.overflow = desbordamiento del total de archivos multimedia
 
+journal.cli.setup.retarget.config.unreadable = no se pudo leer la configuración guardada del diario: { $error }
+
+journal.cli.setup.retarget.rollback.failed = la configuración inicial falló y no se pudo restaurar la asociación guardada anterior del diario: { $error }
+
 journal.cli.think.argument.integer = argumento { $option }: valor entero no válido
 
 journal.cli.think.argument.unknown = argumentos no reconocidos: { $argument }
@@ -3351,7 +3355,7 @@ journal.cli.backup.restore.hosted.error.recovery.mismatch = la instantánea o el
 
 journal.cli.backup.restore.hosted.error.recovery.not.hosted = tu diario está en pausa recuperándose desde tu propio almacenamiento, no desde una copia de seguridad cifrada operada por { $company }. ejecuta { $cmd } en su lugar.
 
-journal.cli.backup.restore.hosted.error.recovery.state = tu diario está en pausa durante la recuperación ({ $state }) y no puede empezar a restaurar una copia de seguridad cifrada operada por { $company } ahora. ejecuta { $cmd } para revisarlo.
+journal.cli.backup.restore.hosted.error.recovery.state = tu diario está en pausa por recuperación ({ $state }) y no puede empezar a restaurar una copia de seguridad cifrada operada por { $company } ahora. ejecuta { $cmd } para revisarlo.
 
 journal.cli.backup.restore.hosted.error.refused = se rechazó la restauración.
 
@@ -3359,7 +3363,7 @@ journal.cli.backup.restore.hosted.error.subscription = la copia de seguridad cif
 
 journal.cli.backup.restore.hosted.error.timeout = se agotó el tiempo de espera para aprobar la restauración.
 
-journal.cli.backup.restore.hosted.help = uso: { $cmd }{ $line_break }{ $line_break }restaura una copia de seguridad cifrada operada por { $company } durante la configuración inicial o una recuperación en pausa de esa copia, por la conexión local del diario en ejecución.{ $line_break }{ $line_break }opciones:{ $line_break }  { $flag_file }  lee la clave de recuperación desde un archivo{ $line_break }  { $flag_stdin }        lee la clave de recuperación desde la entrada estándar{ $line_break }  { $flag_snap }           ID de instantánea a restaurar (o verificar en recuperación){ $line_break }  { $flag_sub }       verifica el subárbol esperado{ $line_break }  { $flag_wait }       segundos de espera para aprobar en el portal de servicios (predeterminado: 900){ $line_break }  { $flag_poll }      segundos entre revisiones de estado (predeterminado: 2){ $line_break }  { $flag_no_qr }                     omite imprimir un código QR en la terminal{ $line_break }  { $flag_ascii }                  dibuja el código QR en ASCII sin formato{ $line_break }  { $flag_json }                      imprime un resultado JSON (el enlace de aprobación va a stderr)
+journal.cli.backup.restore.hosted.help = uso: { $cmd }{ $line_break }{ $line_break }restaura una copia de seguridad cifrada operada por { $company } durante la configuración inicial o una recuperación en pausa de esa copia, por la conexión local del diario en ejecución.{ $line_break }{ $line_break }opciones:{ $line_break }  { $flag_file }  lee la clave de recuperación desde un archivo{ $line_break }  { $flag_stdin }        lee la clave de recuperación desde la entrada estándar{ $line_break }  { $flag_snap }           ID de instantánea a restaurar (o verificar en recuperación){ $line_break }  { $flag_sub }       verifica el subárbol esperado{ $line_break }  { $flag_wait }       segundos de espera para aprobar en el portal de servicios (predeterminado: 900){ $line_break }  { $flag_poll }      segundos entre revisiones de estado (predeterminado: 2){ $line_break }  { $flag_no_qr }                     omite imprimir un código QR en la terminal{ $line_break }  { $flag_ascii }                  dibuja el código QR de la terminal con ASCII simple{ $line_break }  { $flag_json }                      imprime un resultado JSON (el enlace de aprobación va a stderr)
 
 journal.cli.backup.restore.hosted.portal = aprueba la restauración en el portal de servicios (cualquier navegador): { $url }
 
@@ -3383,7 +3387,7 @@ journal.cli.importer.blog.by = por { $value }
 
 journal.cli.importer.blog.choose = elegir…
 
-journal.cli.importer.blog.clock = cuando se atrasó el reloj, ¿qué ocurrencia de esa hora deben usar estas entradas?
+journal.cli.importer.blog.clock = cuando se atrasó el reloj, ¿cuál de las dos deben usar estas entradas?
 
 journal.cli.importer.blog.comments = incluir comentarios con sus autores
 
@@ -3397,13 +3401,13 @@ journal.cli.importer.blog.description = traer publicaciones y comentarios de un 
 
 journal.cli.importer.blog.dreamwidth = Dreamwidth
 
-journal.cli.importer.blog.earlier = la primera ocurrencia
+journal.cli.importer.blog.earlier = la primera
 
 journal.cli.importer.blog.future = entradas con fecha futura
 
 journal.cli.importer.blog.kept = tu diario guardó una copia de tu exportación del blog
 
-journal.cli.importer.blog.later = la segunda ocurrencia
+journal.cli.importer.blog.later = la segunda
 
 journal.cli.importer.blog.links = referencias multimedia guardadas como enlaces: { $value }
 

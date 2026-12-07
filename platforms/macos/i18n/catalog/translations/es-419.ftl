@@ -214,6 +214,8 @@ journal.mac.location.same.mark.template = ambos tienen la misma marca, así que 
 
 journal.mac.location.shared.hosted.template = el que está en { $path } comparte esta copia de seguridad cifrada operada por { $company }, y solo uno puede usarla. si este diario deja de hacer la copia de seguridad, vuelve a activarla en el panel de copia de seguridad.
 
+journal.mac.location.show.in.finder = mostrar en el Finder
+
 journal.mac.location.start.new.journal = iniciar un diario nuevo
 
 journal.mac.location.start.new.journal.confirm.template = tu diario en { $path } se detiene y se queda ahí, sin cambios. después empieza la configuración inicial, donde puedes restaurar desde una copia de seguridad.

@@ -1180,6 +1180,20 @@ journal.cli.about.usage.journal = uso: { $syntax }
 
 journal.cli.about.usage.remote = uso: { $syntax }
 
+journal.cli.host.config.overlap = solstone journal config: rechazado: { $target } se superpone a la carpeta actual del diario { $current }
+
+journal.cli.host.windows.service.stop.before.switching = detén tu diario antes de cambiar a otra carpeta
+
+journal.cli.host.windows.service.switch.config.unreadable = no se pudo leer la configuración guardada del diario: { $error }
+
+journal.cli.host.windows.service.switch.drift = el soporte en segundo plano cambió al pasar a la nueva carpeta del diario, no se pudo verificar ni guardar, y no se pudo restaurar
+
+journal.cli.host.windows.service.switch.folder.missing = esa carpeta del diario no existe
+
+journal.cli.host.windows.service.switch.rollback.failed = no se pudo terminar de cambiar de diario ni restaurar la asociación guardada anterior ({ $error })
+
+journal.cli.host.windows.service.task.profile.unconfirmed = no se pudo confirmar el perfil guardado de la tarea del servicio
+
 journal.cli.path.home = falló journal-path: no se pudo determinar el directorio personal
 
 journal.cli.path.utf8 = falló journal-path: codificación { $encoding } no válida en la configuración
@@ -3664,13 +3678,13 @@ journal.cli.doctor.parakeet.helper.offline = no se puede conectar con el auxilia
 
 journal.cli.doctor.parakeet.helper.phase = no se puede conectar con el auxiliar { $parakeet }: tu diario informa su estado como { $phase }
 
-journal.cli.doctor.parakeet.helper.phase.checking = no se puede conectar con el auxiliar { $parakeet }: tu diario informa que está en revisión
+journal.cli.doctor.parakeet.helper.phase.checking = no se puede conectar con el auxiliar { $parakeet }: tu diario informa su estado como revisando
 
 journal.cli.doctor.parakeet.helper.start = no se puede conectar con el auxiliar { $parakeet }; inicia tu diario: { $start_command }
 
 journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
-    [absent] no se puede conectar con el auxiliar { $parakeet }: no hay nada escuchando
-    [unknown] no se puede conectar con el auxiliar { $parakeet }: no se sabe si hay algo escuchando
+    [absent] no se puede conectar con el auxiliar { $parakeet }: no hay nada aceptando conexiones
+    [unknown] no se puede conectar con el auxiliar { $parakeet }: no se sabe si hay algo aceptando conexiones
     [runtime] no se puede conectar con el auxiliar { $parakeet }: nada respondió
     [timeout] no se puede conectar con el auxiliar { $parakeet }: tardó demasiado en responder
    *[transport] no se puede conectar con el auxiliar { $parakeet }: se cortó la conexión

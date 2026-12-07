@@ -112,11 +112,15 @@ journal.windows.error.journal.response = tu diario respondió { $status }
 
 journal.windows.error.mark.changed = esa marca no es la que está en pantalla
 
+journal.windows.error.operation.busy = ya hay otra acción en curso. espera a que termine y vuelve a intentarlo.
+
 journal.windows.error.page.unsupported = la app no abre esa página
 
 journal.windows.error.pairing.link = ese no es un enlace de vinculación
 
 journal.windows.error.parameter.missing = falta el parámetro on
+
+journal.windows.error.prefs.unreadable = no se pudo guardar la lista de tus diarios. revisa el archivo de configuración de la app y vuelve a intentarlo.
 
 journal.windows.error.redirect = destino de redirección inesperado
 
@@ -127,6 +131,8 @@ journal.windows.error.route.unknown = { $method } { $path } no es una ruta del d
 journal.windows.error.runtime.missing = a esta PC le falta Microsoft Edge WebView2 Runtime. instala WebView2 Runtime desde Microsoft y luego abre journal de nuevo.
 
 journal.windows.error.setup.actions = las acciones nativas de configuración inicial no están disponibles en esta compilación
+
+journal.windows.error.setup.continuation = termina la configuración inicial en la app de solstone antes de cambiar de diario.
 
 journal.windows.error.setup.copy = JSON de textos de configuración no válido: { $error }
 
@@ -187,6 +193,32 @@ journal.windows.link.expired.body = abre un enlace de vinculación nuevo para vi
 journal.windows.link.expired.title = enlace de vinculación vencido
 
 journal.windows.location = ubicación
+
+journal.windows.location.leave.setup.confirm = la configuración inicial se detiene.
+
+journal.windows.location.new.journal.hosted.share = si restauras ahí la copia de seguridad de este diario, el diario nuevo se hace cargo de ella, y este deja de hacer la copia de seguridad hasta que la vuelvas a activar.
+
+journal.windows.location.other.journals = otros diarios en esta PC
+
+journal.windows.location.same.mark = ambos tienen la misma marca, así que tus dispositivos se conectan con el que esté en ejecución.
+
+journal.windows.location.shared.hosted = el que está en { $path } comparte esta copia de seguridad cifrada operada por sol pbc, y solo uno puede usarla. si este diario deja de hacer la copia de seguridad, vuelve a activarla en copia de seguridad.
+
+journal.windows.location.start.new.journal = iniciar un diario nuevo
+
+journal.windows.location.start.new.journal.confirm = tu diario en { $path } se detiene y se queda ahí, sin cambios. después empieza la configuración inicial, donde puedes restaurar desde una copia de seguridad.
+
+journal.windows.location.start.new.journal.confirm.title = ¿iniciar un diario nuevo?
+
+journal.windows.location.start.new.journal.help = tu diario se detiene y se queda en su carpeta, sin cambios. durante la configuración inicial puedes restaurar desde una copia de seguridad, y puedes volver a este desde aquí.
+
+journal.windows.location.switch.button = cambiar
+
+journal.windows.location.switch.confirm = tu diario en { $path } se detiene y se queda ahí, sin cambios. puedes volver a él desde aquí.
+
+journal.windows.location.switch.confirm.title = ¿cambiar al diario en { $path }?
+
+journal.windows.location.switch.to.journal = cambiar a este diario
 
 journal.windows.location.title = vamos a crear tu diario en esta PC
 
@@ -328,9 +360,13 @@ journal.windows.setup.fits.title = qué configura esto
 
 journal.windows.setup.folder.label = carpeta del diario
 
+journal.windows.setup.folder.overlaps = esta carpeta se superpone con otro diario en esta PC. elige una carpeta distinta.
+
 journal.windows.setup.folder.text = todo lo que tu diario guarda se queda en esta carpeta, en esta PC.
 
 journal.windows.setup.folder.title = dónde vive tu diario
+
+journal.windows.setup.go.back.to.journal = volver al diario en { $path }
 
 journal.windows.setup.journal.term = tu diario
 
@@ -339,6 +375,8 @@ journal.windows.setup.journal.text = vive en esta PC y guarda todo lo que entra 
 journal.windows.setup.local.desc = las solicitudes al modelo se quedan en esta PC. "continuar" inicia la descarga.
 
 journal.windows.setup.on.this.pc = en esta PC
+
+journal.windows.setup.restore.from.backup = restaurar desde una copia de seguridad
 
 journal.windows.setup.sign.in = iniciar automáticamente después de que inicies sesión en esta PC.
 
