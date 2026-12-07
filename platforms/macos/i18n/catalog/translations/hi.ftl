@@ -44,6 +44,22 @@ journal.mac.devices.link.expired.title = लिंक की समय सीम
 
 journal.mac.devices.loading = डिवाइस लोड हो रहे हैं…
 
+journal.mac.devices.local.network.closed = आपके नेटवर्क के डिवाइसों के लिए बंद है
+
+journal.mac.devices.local.network.closed.note = निजी नेटवर्क चालू होने पर डिवाइस उसके ज़रिए अब भी जोड़ी बना सकते हैं। अपने नेटवर्क पर किसी फ़ोन या दूसरे कंप्यूटर की जोड़ी बनाने के लिए, अपना जर्नल उसके लिए खोलें।
+
+journal.mac.devices.local.network.closing.note = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद हो रहा है। अगर आप चाहते हैं कि इसी नेटवर्क के डिवाइस सीधे जोड़ी बना सकें, तो इसे यहाँ फिर से खोलें।
+
+journal.mac.devices.local.network.failed = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए खुला है या नहीं, यह सेटिंग बदली नहीं जा सकी। फिर कोशिश करें।
+
+journal.mac.devices.local.network.not.reachable = डिवाइस अभी आपके जर्नल तक नहीं पहुँच सकते।
+
+journal.mac.devices.local.network.open = आपके नेटवर्क के डिवाइसों के लिए खुला है
+
+journal.mac.devices.local.network.open.cta = अपने नेटवर्क के डिवाइसों के लिए खोलें
+
+journal.mac.devices.local.network.restart.needed = आपकी पसंद सहेजी गई, लेकिन डिवाइस अब भी आपके जर्नल तक नहीं पहुँच सकते। अपना जर्नल रीस्टार्ट करें, फिर जाँचें।
+
 journal.mac.devices.model.last.seen = आखिरी बार { $time } दिखा
 
 journal.mac.devices.model.last.seen.just.now = आखिरी बार अभी दिखा
@@ -87,6 +103,10 @@ journal.mac.devices.pairing.failed.title = जोड़ी बनाने क�
 journal.mac.devices.pairing.instructions = इस कोड को स्कैन करें या जिस डिवाइस की जोड़ी बनानी है, उस पर लिंक खोलें।
 
 journal.mac.devices.pairing.link.label = जोड़ी बनाने का लिंक
+
+journal.mac.devices.pairing.local.network.closed.body = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है, इसलिए दूसरा डिवाइस अभी सीधे उस तक नहीं पहुँच सकता। जोड़ी बनाना जारी रखने के लिए अपने जर्नल को नेटवर्क के डिवाइसों के लिए खोलें, या कहीं से भी जोड़ी बनाने के लिए जर्नल में अपना निजी नेटवर्क चालू करें।
+
+journal.mac.devices.pairing.local.network.closed.title = आपके नेटवर्क के डिवाइसों के लिए बंद है
 
 journal.mac.devices.pairing.opening = जोड़ी बनाने का पेज खुल रहा है…
 
@@ -228,6 +248,18 @@ journal.mac.location.switch.confirm.template = { $path } में आपका 
 journal.mac.location.switch.confirm.title.template = { $path } वाला जर्नल इस्तेमाल करें?
 
 journal.mac.location.switch.to.journal = यह जर्नल इस्तेमाल करें
+
+journal.mac.lock.action = डैशबोर्ड PIN साफ़ करें
+
+journal.mac.lock.body = आपकी यादें आपके जर्नल में सुरक्षित रहती हैं। हर डिवाइस पर डैशबोर्ड बिना PIN के खुलेगा।
+
+journal.mac.lock.clear = PIN साफ़ करें
+
+journal.mac.lock.failed = डैशबोर्ड PIN साफ़ नहीं हो सका। फिर कोशिश करें।
+
+journal.mac.lock.off = डैशबोर्ड PIN बंद है।
+
+journal.mac.lock.title = डैशबोर्ड PIN साफ़ करें?
 
 journal.mac.restart.journal.path.unreadable = फिर से शुरू नहीं हो सका: जर्नल का पाथ नहीं पढ़ा जा सका
 

@@ -132,6 +132,8 @@ journal.cli.journal.archive.import.handling = { $path } पर काम कर�
 
 journal.cli.journal.archive.import.hidden.archive = आर्काइव में शरीर के डेटा वाले छिपाए गए दिन पढ़े नहीं जा सके, इसलिए आर्काइव इंपोर्ट नहीं हो सकता
 
+journal.cli.journal.archive.import.hidden.details = { $detail }; { $warning }
+
 journal.cli.journal.archive.import.hidden.target = यह जर्नल नहीं पढ़ सका कि आपने शरीर का डेटा किन दिनों के लिए छिपाया था, इसलिए आर्काइव इंपोर्ट नहीं हो सकता
 
 journal.cli.journal.archive.import.hidden.warning =
@@ -153,6 +155,8 @@ journal.cli.journal.archive.import.log = { $path } पर फ़ैसलों 
 journal.cli.journal.archive.import.magic = आर्काइव का मैजिक नंबर पहचाना नहीं गया
 
 journal.cli.journal.archive.import.marker = आर्काइव की सामग्री प्रकाशित होने के बाद डेटा स्ट्रीम का संकेतक अपडेट नहीं हो सका: { $detail }। प्रकाशित सामग्री वापस नहीं ली गई।
+
+journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
 
 journal.cli.journal.archive.import.merge = { $path } पर इंपोर्ट की सामग्री नहीं मिल सकी: { $detail }
 
@@ -305,6 +309,8 @@ journal.cli.journal.archive.source.changed = { $member } पर जर्नल 
 journal.cli.journal.archive.source.io.list.journal.directory = जर्नल डायरेक्टरी की सूची पढ़ना: { $detail }
 
 journal.cli.journal.archive.source.io.list.journal.directory.member = जर्नल डायरेक्टरी { $member } की सूची पढ़ना: { $detail }
+
+journal.cli.journal.archive.source.io.member = { $operation } { $member }: { $detail }
 
 journal.cli.journal.archive.source.io.open.journal.directory.for.listing = सूची बनाने के लिए जर्नल डायरेक्टरी खोलना: { $detail }
 
@@ -950,6 +956,10 @@ journal.cli.journal.host.status.exists = जर्नल: { $path }{ $line_break
 
 journal.cli.journal.host.status.inspect = नेटिव जर्नल की स्थिति नहीं मिली: { $path } की जाँच नहीं हो सकी: { $error }
 
+journal.cli.journal.host.status.mark = निशान: { $mark }
+
+journal.cli.journal.host.status.mark.unavailable = अभी उपलब्ध नहीं
+
 journal.cli.journal.host.status.utf8 = नेटिव जर्नल की स्थिति नहीं मिली: मिला हुआ जर्नल पाथ वैध UTF-8 नहीं है
 
 journal.cli.journal.indexer.argument.argument = अनपेक्षित आर्ग्युमेंट
@@ -1302,6 +1312,8 @@ journal.cli.journal.indexer.progress.stalled = वर्गीकरण: { $path
 
 journal.cli.journal.indexer.progress.unknown = वर्गीकरण: अज्ञात पाथ पर रुका
 
+journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+
 journal.cli.journal.indexer.query.column.agent = एजेंट
 
 journal.cli.journal.indexer.query.column.day = दिन
@@ -1309,6 +1321,8 @@ journal.cli.journal.indexer.query.column.day = दिन
 journal.cli.journal.indexer.query.column.facet = पहलू
 
 journal.cli.journal.indexer.query.empty = जर्नल का इंडेक्स खाली है: { $path }
+
+journal.cli.journal.indexer.query.error = { $command }: { $detail }
 
 journal.cli.journal.indexer.query.input = stdin पढ़ना विफल: { $error }
 
@@ -1328,6 +1342,11 @@ journal.cli.journal.indexer.query.showing =
     { $total ->
         [one] { $total } में से { $first }-{ $last } नतीजा दिख रहा है
        *[other] { $total } में से { $first }-{ $last } नतीजे दिख रहे हैं
+    }
+
+journal.cli.journal.indexer.query.total = { $total ->
+    [one] Total: { $total } chunk
+   *[other] Total: { $total } chunks
     }
 
 journal.cli.journal.indexer.query.unreadable = जर्नल का इंडेक्स पढ़ा नहीं जा सका ({ $path }): { $detail }
@@ -1426,6 +1445,8 @@ journal.cli.journal.indexer.store.encoding = पाथ वैध { $encoding } �
 
 journal.cli.journal.indexer.store.generation = खोज इंडेक्स { $brand } के नए वर्शन ने लिखा था (इंडेक्स जनरेशन { $found }, यह वर्शन { $known } तक पढ़ सकता है)। इसलिए यह वर्शन उसे वैसे ही छोड़ता है।
 
+journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }
+
 journal.cli.journal.indexer.store.missing = फ़ाइल नहीं मिली: { $path }
 
 journal.cli.journal.indexer.store.original = { $path } पर याद की मूल प्रति की जाँच नहीं हो सकी। कैश किया इंडेक्स रखा गया। मूल पढ़ा जा सके तो फिर कोशिश करें: { $detail }
@@ -1440,13 +1461,101 @@ journal.cli.journal.indexer.stream.read = { $path } का डेटा स्�
 
 journal.cli.journal.indexer.warning = चेतावनी: { $warning }
 
+journal.cli.journal.init.already.done = आपका जर्नल पहले से सेट अप है। इसे जाँचने के लिए { $cmd } चलाएँ।
+
+journal.cli.journal.init.cancelled = सेटअप रद्द कर दिया गया।
+
+journal.cli.journal.init.error.request = सेटअप अनुरोध विफल रहा: { $message }
+
+journal.cli.journal.init.error.utf8 = { $cmd } के आर्ग्युमेंट मान्य UTF-8 होने चाहिए।
+
+journal.cli.journal.init.finalized = सेटअप पूरा हो गया।
+
+journal.cli.journal.init.help = इस्तेमाल: { $cmd_flow }{ $line_break }         { $cmd_sub }{ $line_break }{ $line_break }ब्राउज़र खोले बिना टर्मिनल से नया जर्नल सेट अप करें।{ $line_break }{ $line_break }उप-कमांड:{ $line_break }  { $sub_status }    मौजूदा सेटअप स्थिति और निशान दिखाएँ{ $line_break }  { $sub_mark }      निशान का प्रस्ताव दिखाएँ या फिर बनाएँ{ $line_break }  { $sub_lock }      प्रस्तावित निशान को स्थायी रूप से लॉक करें{ $line_break }  { $sub_thinking }  विश्लेषण का विकल्प सहेजें ({ $choices }){ $line_break }  { $sub_finalize }  सेटअप पूरा करें (वैकल्पिक { $flag_tz }){ $line_break }{ $line_break }विश्लेषण के विकल्प:{ $line_break }  { $tok_local }         इस कंप्यूटर पर मॉडल चलाएँ{ $line_break }  { $tok_byo }           अपना खुद का मॉडल इस्तेमाल करें{ $line_break }  { $tok_conf }  गोपनीय प्रोसेसिंग इस्तेमाल करें{ $line_break }  { $tok_later }         बाद में चुनें{ $line_break }{ $line_break }विकल्प:{ $line_break }  { $flag_accept }      मौजूदा या नए बने निशान के प्रस्ताव को लॉक करें{ $line_break }  { $flag_prop }  किसी खास प्रस्ताव ID को लॉक करें{ $line_break }  { $flag_think }     विश्लेषण चुनें ({ $choices }){ $line_break }  { $flag_tz }     IANA समय क्षेत्र का नाम सेट करें{ $line_break }  { $flag_json }             मशीन-पठनीय आउटपुट दें
+
+journal.cli.journal.init.mark.already.locked = आपके जर्नल का निशान पहले से लॉक है और उसे फिर से नहीं बनाया जा सकता।
+
+journal.cli.journal.init.mark.conflict = निशान का वह प्रस्ताव अब मौजूद नहीं है। मौजूदा प्रस्ताव ID देखने के लिए { $cmd } चलाएँ।
+
+journal.cli.journal.init.mark.locked = लॉक किया गया निशान: { $mark }
+
+journal.cli.journal.init.mark.locked.mismatch = आपके जर्नल का निशान पहले से एक अलग ID ({ $current }) पर लॉक है।
+
+journal.cli.journal.init.noninteractive.mark = आपके जर्नल का निशान अभी लॉक नहीं है। { $flag_a } या { $flag_b } दें, या पहले { $cmd } चलाएँ।
+
+journal.cli.journal.init.noninteractive.thinking = अभी विश्लेषण का कोई विकल्प सहेजा नहीं गया है। { $flag } दें।
+
+journal.cli.journal.init.partial.mark.locked = ध्यान दें: आपके जर्नल का निशान पहले से स्थायी रूप से लॉक है ({ $mark })।
+
+journal.cli.journal.init.prompt.mark = यह निशान लॉक करें, नया बनाएँ, या बाहर निकलें? { $keys }:
+
+journal.cli.journal.init.prompt.mark.invalid = लॉक करने के लिए { $lock }, फिर बनाने के लिए { $regen }, या बाहर निकलने के लिए { $quit } दर्ज करें।
+
+journal.cli.journal.init.prompt.thinking = विश्लेषण चुनें ({ $tok_local }, { $tok_byo }, { $tok_conf }, { $tok_later }):
+
+journal.cli.journal.init.prompt.timezone = समय क्षेत्र (IANA नाम, मौजूदा बनाए रखने के लिए Enter दबाएँ):
+
+journal.cli.journal.init.recovery.paused = आपका जर्नल रिकवरी में रुका है। इसे जाँचने के लिए { $cmd } चलाएँ।
+
+journal.cli.journal.init.status.done = सेटअप: पूरा
+
+journal.cli.journal.init.status.mark.locked = निशान (लॉक): { $mark }
+
+journal.cli.journal.init.status.mark.proposed = निशान (प्रस्तावित): { $mark }
+
+journal.cli.journal.init.status.mark.unavailable = निशान: अभी उपलब्ध नहीं
+
+journal.cli.journal.init.status.mark.uncommitted = निशान: अभी सेट अप नहीं हुआ
+
+journal.cli.journal.init.status.pending = सेटअप: अधूरा
+
+journal.cli.journal.init.status.proposal = प्रस्ताव ID: { $id }
+
+journal.cli.journal.init.status.recovery = सेटअप: रिकवरी में रुका है ({ $state })
+
+journal.cli.journal.init.status.thinking.saved = विश्लेषण: { $choice }
+
+journal.cli.journal.init.status.thinking.unset = विश्लेषण: अभी चुना नहीं गया
+
+journal.cli.journal.init.thinking.download.failed = विश्लेषण विकल्प { $local } सहेजा गया, पर मॉडल डाउनलोड शुरू नहीं हुआ: { $detail }
+
+journal.cli.journal.init.thinking.label.byo = आपका अपना मॉडल
+
+journal.cli.journal.init.thinking.label.confidential = गोपनीय प्रोसेसिंग
+
+journal.cli.journal.init.thinking.local.unavailable = इस कंप्यूटर पर स्थानीय विश्लेषण उपलब्ध नहीं है। इनमें से एक चुनें: { $tok_byo } (आपका अपना मॉडल), { $tok_conf } (गोपनीय प्रोसेसिंग), या { $tok_later }।
+
+journal.cli.journal.init.thinking.saved = विश्लेषण विकल्प सहेजा गया: { $choice }
+
+journal.cli.journal.init.usage.flags.conflict = { $flag_a } या { $flag_b } में से कोई एक चुनें, दोनों नहीं।
+
+journal.cli.journal.init.usage.invalid.thinking = अज्ञात विश्लेषण विकल्प '{ $choice }'। मान्य विकल्प: { $tok_local }, { $tok_byo } (आपका अपना मॉडल), { $tok_conf } (गोपनीय प्रोसेसिंग), या { $tok_later }।
+
+journal.cli.journal.init.usage.missing.proposal = { $cmd } से मिला प्रस्ताव ID दें।
+
+journal.cli.journal.init.usage.missing.thinking = विश्लेषण का विकल्प चुनें: { $tok_local }, { $tok_byo } (आपका अपना मॉडल), { $tok_conf } (गोपनीय प्रोसेसिंग), या { $tok_later }।
+
+journal.cli.journal.init.usage.missing.value = { $flag } के लिए मान गायब है।
+
+journal.cli.journal.init.usage.unknown = { $cmd } के लिए अज्ञात विकल्प या आर्ग्युमेंट: { $arg }
+
 journal.cli.journal.local.directory = वास्तविक डायरेक्टरी नहीं है: { $path }
+
+journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
 
 journal.cli.journal.local.resolution.config = जर्नल नहीं मिला: कॉन्फ़िगरेशन डिकोड नहीं हो सका
 
 journal.cli.journal.local.resolution.home = जर्नल नहीं मिला: होम डायरेक्टरी उपलब्ध नहीं है
 
 journal.cli.journal.local.unknown = अज्ञात स्थानीय कार्रवाई
+
+journal.cli.journal.lock.argument = अनपेक्षित आर्ग्युमेंट
+
+journal.cli.journal.lock.failed = डैशबोर्ड PIN साफ़ नहीं हो सका। फिर कोशिश करें।
+
+journal.cli.journal.lock.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }इस जर्नल का डैशबोर्ड PIN साफ़ करें।
+
+journal.cli.journal.lock.off = डैशबोर्ड PIN बंद है।
 
 journal.cli.journal.notify.error.facet = { $invocation }: त्रुटि: { $option } अब समर्थित नहीं है। पहलू का चुनाव { $action_flag } में दें। उदाहरण: { $action_flag } { $example }।
 
@@ -1471,6 +1580,60 @@ journal.cli.journal.process.admission = जर्नल की प्रक्�
 journal.cli.journal.process.body = नेटिव जर्नल प्रक्रिया शुरू नहीं हुई: { $token } के लिए कोई नेटिव कार्यान्वयन नहीं है
 
 journal.cli.journal.process.launch = नेटिव जर्नल प्रक्रिया शुरू नहीं हुई: { $error }
+
+journal.cli.journal.recovery.error.creds.field = स्टोरेज क्रेडेंशियल फ़ाइल में '{ $field }' फ़ील्ड गायब है या अमान्य है।
+
+journal.cli.journal.recovery.error.creds.json = स्टोरेज क्रेडेंशियल फ़ाइल को { $json } ऑब्जेक्ट के रूप में नहीं पढ़ा जा सका।
+
+journal.cli.journal.recovery.error.creds.read = स्टोरेज क्रेडेंशियल फ़ाइल पढ़ी नहीं जा सकी ({ $reason })।
+
+journal.cli.journal.recovery.error.key.cancelled = रिकवरी कुंजी दर्ज करना रद्द हो गया।
+
+journal.cli.journal.recovery.error.key.empty = रिकवरी कुंजी खाली नहीं हो सकती।
+
+journal.cli.journal.recovery.error.key.large = रिकवरी कुंजी का इनपुट बहुत बड़ा है।
+
+journal.cli.journal.recovery.error.key.read = रिकवरी कुंजी पढ़ी नहीं जा सकी ({ $reason })।
+
+journal.cli.journal.recovery.error.key.tty = छिपे हुए रिकवरी-कुंजी प्रॉम्प्ट के लिए कोई इंटरैक्टिव टर्मिनल उपलब्ध नहीं है। { $flag_a } या { $flag_b } दें।
+
+journal.cli.journal.recovery.error.request = रिकवरी अनुरोध विफल रहा: { $message }
+
+journal.cli.journal.recovery.error.utf8 = { $cmd } के आर्ग्युमेंट मान्य UTF-8 होने चाहिए।
+
+journal.cli.journal.recovery.help = इस्तेमाल: { $cmd }{ $line_break }{ $line_break }जोड़ी बने डिवाइस के बिना इस कंप्यूटर पर रुकी हुई जर्नल रिकवरी जाँचें, फिर कोशिश करें, या रोकें।{ $line_break }{ $line_break }उप-कमांड:{ $line_break }  { $sub_status }  दिखाएँ कि आपका जर्नल रिकवरी में रुका है या नहीं{ $line_break }  { $sub_retry }   लंबित रिकवरी रीस्टोर की फिर कोशिश करें{ $line_break }  { $sub_stop }    सक्रिय रिकवरी रीस्टोर रोकें{ $line_break }{ $line_break }फिर कोशिश के विकल्प:{ $line_break }  { $flag_file }     फ़ाइल से रिकवरी कुंजी पढ़ें{ $line_break }  { $flag_stdin }           मानक इनपुट से रिकवरी कुंजी पढ़ें{ $line_break }  { $flag_snap }              अपेक्षित स्नैपशॉट ID सत्यापित करें{ $line_break }  { $flag_sub }          अपेक्षित सबट्री सत्यापित करें{ $line_break }  { $flag_byo }  फ़ाइल से अपने स्टोरेज के क्रेडेंशियल पढ़ें{ $line_break }  { $flag_broker }       सहेजे गए बैकअप क्रेडेंशियल ताज़ा करने के लिए सेवा पोर्टल URL की पुष्टि करें{ $line_break }  { $flag_json }                         मशीन-पठनीय आउटपुट दें
+
+journal.cli.journal.recovery.not.paused = आपका जर्नल रिकवरी में नहीं रुका है।
+
+journal.cli.journal.recovery.retry.accepted = रिकवरी रीस्टोर पूरा हुआ।
+
+journal.cli.journal.recovery.retry.prompt = रिकवरी कुंजी:
+
+journal.cli.journal.recovery.status.active.no = प्रगति में है: नहीं
+
+journal.cli.journal.recovery.status.active.unknown = प्रगति में है: अज्ञात
+
+journal.cli.journal.recovery.status.active.yes = प्रगति में है: हाँ
+
+journal.cli.journal.recovery.status.snapshot = स्नैपशॉट: { $snapshot }
+
+journal.cli.journal.recovery.status.source.byo = स्रोत: आपका अपना स्टोरेज ({ $backend }, { $repository })
+
+journal.cli.journal.recovery.status.source.hosted = स्रोत: एन्क्रिप्टेड बैकअप ({ $company } द्वारा संचालित)
+
+journal.cli.journal.recovery.status.state = रिकवरी: { $state }
+
+journal.cli.journal.recovery.status.subtree = सबट्री: { $subtree }
+
+journal.cli.journal.recovery.stop.done = रिकवरी रोक दी गई।
+
+journal.cli.journal.recovery.usage.key.argv = कमांड लाइन के बजाय { $flag_a }, { $flag_b }, या छिपे प्रॉम्प्ट से रिकवरी कुंजी दें।
+
+journal.cli.journal.recovery.usage.key.conflict = { $flag_a } या { $flag_b } में से कोई एक चुनें, दोनों नहीं।
+
+journal.cli.journal.recovery.usage.missing.value = { $flag } के लिए मान गायब है।
+
+journal.cli.journal.recovery.usage.unknown = { $cmd } के लिए अज्ञात विकल्प या आर्ग्युमेंट: { $arg }
 
 journal.cli.journal.resolution.config = नेटिव जर्नल नहीं मिला: कॉन्फ़िगरेशन डिकोड नहीं हो सका
 
@@ -1560,11 +1723,23 @@ journal.cli.sol.call.facets.already.accepted = पहलू का प्रस�
 
 journal.cli.sol.call.facets.already.dismissed = पहलू का प्रस्ताव '{ $name_key }' पहले से बंद है।
 
+journal.cli.sol.call.facets.candidate = { $name }  [{ $status }]  count={ $count }  last={ $day }
+
 journal.cli.sol.call.facets.dismissed = पहलू का प्रस्ताव '{ $name_key }' बंद किया गया।
 
 journal.cli.sol.call.facets.empty = पहलू का कोई प्रस्ताव नहीं मिला।
 
+journal.cli.sol.call.thinking.attestation.expires = { $field_key }: { $value }
+
+journal.cli.sol.call.thinking.attestation.observed = { $field_key }: { $value }
+
+journal.cli.sol.call.thinking.attestation.reason = { $field_key }: { $value }
+
+journal.cli.sol.call.thinking.attestation.state = { $field_key }: { $value }
+
 journal.cli.sol.call.thinking.continuing = कार्रवाई सर्वर पर जारी है। { $literal_1 } उसकी प्रगति दिखाता है।
+
+journal.cli.sol.call.thinking.enabled = { $field_key }: { $value }
 
 journal.cli.sol.call.thinking.ended = गोपनीय प्रोसेसिंग चालू हुए बिना कार्रवाई पूरी हुई। { $literal_1 } देखें।
 
@@ -1578,7 +1753,11 @@ journal.cli.sol.call.thinking.operation = ऑपरेशन: { $operation_phase
 
 journal.cli.sol.call.thinking.portal = ब्राउज़र में आगे बढ़ें { $arrow } { $url }
 
+journal.cli.sol.call.thinking.provenance = { $field_key }: { $value }
+
 journal.cli.sol.call.thinking.ready = तैयार
+
+journal.cli.sol.call.thinking.subscribe = { $field_key }: { $url }
 
 journal.cli.sol.call.transcripts.actionable = { $marker } इस पर कार्रवाई हो सकती है: { $literal_1 }
 
@@ -1634,6 +1813,8 @@ journal.cli.sol.call.typer.missing.option = विकल्प '{ $option }' न
 
 journal.cli.sol.call.typer.try = मदद के लिए '{ $command } { $literal_1 }' चलाकर देखें।
 
+journal.cli.sol.dispatch.unsupported.command = unsupported command.
+
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for =
     { $source_slug } -> { $target_slug } को स्वीकार करने का नतीजा: { $status }
 
@@ -1654,6 +1835,10 @@ journal.cli.sol.entities.ambiguities.error.status.must.be.open = त्रुट
 journal.cli.sol.entities.ambiguities.from = { $spacing_2 }मूल: { $sources }
 
 journal.cli.sol.entities.ambiguities.no.entity.ambiguities.found = पहचानी गई इकाइयों का कोई अस्पष्ट मेल नहीं मिला।
+
+journal.cli.sol.entities.ambiguities.scope.tier = { $ambiguity_id }{ $spacing_2 }{ $name }{ $spacing_2 }[{ $status }]{ $spacing_2 }scope={ $scope }{ $spacing_2 }tier={ $tier }
+
+journal.cli.sol.entities.ambiguities.score = { $spacing_2 }- { $candidate } score={ $score }
 
 journal.cli.sol.entities.attach.entity.already.attached = पहचानी गई इकाई '{ $entity }' पहले से जुड़ी है।
 
@@ -1694,11 +1879,15 @@ journal.cli.sol.entities.entity.error.error.entity.not.found = त्रुट�
 
 journal.cli.sol.entities.entity.error.error.invalid.entity.type = त्रुटि: पहचानी गई इकाई का प्रकार '{ $entity_type }' अमान्य है।
 
+journal.cli.sol.entities.entity.versions.merge = { $spacing_2 }merge={ $merge_id } ({ $description })
+
 journal.cli.sol.entities.entity.versions.no.identity.history.for = { $entity } के लिए पहचान का इतिहास नहीं है।
 
 journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity = पहचानी गई इकाई के लिए पहचान का इतिहास नहीं है।
 
 journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = त्रुटि: पहचानी गई इकाई 'entity' छिपी है।
+
+journal.cli.sol.entities.evidence.default.day.unknown.day = अज्ञात दिन
 
 journal.cli.sol.entities.evidence.kind.missing.unknown = मालूम नहीं
 
@@ -1738,7 +1927,11 @@ journal.cli.sol.entities.list.hidden.hidden = { $spacing_2 }- { $name } छि�
 
 journal.cli.sol.entities.list.no.entities.found = कोई पहचानी गई इकाई नहीं मिली।
 
+journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
+
 journal.cli.sol.entities.merge.approval = मिलाना वापस नहीं लिया जा सकता। { $option_commit } के बिना प्रीव्यू देखें। जर्नल के मालिक की मंज़ूरी मिलने पर { $option_commit } { $option_yes } के साथ फिर चलाएँ।
+
+journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
 
 journal.cli.sol.entities.merge.candidates.no.merge.candidates.found = मिलाने का कोई प्रस्ताव नहीं मिला।
 
@@ -1778,11 +1971,23 @@ journal.cli.sol.entities.move.entity.error.facet.to.does.not = त्रुट�
 
 journal.cli.sol.entities.move.entity.moved.entity.from.to = पहचानी गई इकाई '{ $entity_name }' को '{ $from_facet }' से '{ $to_facet }' में ले गए।
 
+journal.cli.sol.entities.neighbor.count = count={ $count }
+
+journal.cli.sol.entities.neighbor.kinds = kinds={ $kinds }
+
+journal.cli.sol.entities.neighbor.score = score={ $score }
+
 journal.cli.sol.entities.network.all.recorded.connections.for =
     { $quantity ->
         [one] { $entity_id } के लिए { $total } दर्ज कनेक्शन:
        *[other] { $entity_id } के लिए { $total } दर्ज कनेक्शन:
     }
+
+journal.cli.sol.entities.network.directed.both.directed.out.in = directed=out:{ $out_count }, in:{ $in_count }
+
+journal.cli.sol.entities.network.directed.in.directed.in = directed=in:{ $in_count }
+
+journal.cli.sol.entities.network.directed.out.directed.out = directed=out:{ $out_count }
 
 journal.cli.sol.entities.network.limited.recorded.connections.for.showing =
     { $quantity ->
@@ -1791,6 +1996,10 @@ journal.cli.sol.entities.network.limited.recorded.connections.for.showing =
     }
 
 journal.cli.sol.entities.network.no.recorded.connections.for = { $entity_id } के लिए कोई दर्ज कनेक्शन नहीं है।
+
+journal.cli.sol.entities.network.seen.range.seen = seen={ $first }..{ $last }
+
+journal.cli.sol.entities.network.seen.seen = seen={ $day }
 
 journal.cli.sol.entities.observation.error.couldn.t.read.the.moments = '{ $name }' के सहेजे गए पल पढ़े नहीं जा सके: फ़ाइल की लाइन { $line_str } अमान्य है। कोई बदलाव नहीं हुआ।
 
@@ -1847,6 +2056,8 @@ journal.cli.sol.entities.overview.limited.network.overview.edges.across.entities
     }
 
 journal.cli.sol.entities.overview.no.recorded.connections.in.the = लिंक इंडेक्स में कोई दर्ज कनेक्शन नहीं है।
+
+journal.cli.sol.entities.overview.type = type={ $entity_type }
 
 journal.cli.sol.entities.record.merge.candidate.merge.candidate.recorded = मिलाने का प्रस्ताव दर्ज हुआ: { $source } -> { $target }
 
@@ -1943,6 +2154,14 @@ journal.cli.sol.entities.sweep.review.refusing.to.run.review.sweep = { $option_y
 journal.cli.sol.entities.update.entity.updated = पहचानी गई इकाई '{ $resolved_name }' अपडेट हुई।
 
 journal.cli.sol.entities.update.entity.updated.for = { $day } के लिए पहचानी गई इकाई '{ $entity }' अपडेट हुई।
+
+journal.cli.sol.health.activities.count = { $space_2 }{ $activities_count }: { $value }
+
+journal.cli.sol.health.activities.user.edited = { $space_2 }{ $activities_user_edited }: { $value }
+
+journal.cli.sol.health.activities.with.participation = { $space_2 }{ $activities_with_participation }: { $value }
+
+journal.cli.sol.health.activities.with.story = { $space_2 }{ $activities_with_story }: { $value }
 
 journal.cli.sol.health.argument.unexpected = त्रुटि: अनपेक्षित आर्ग्युमेंट { $token }।
 
@@ -2058,19 +2277,39 @@ journal.cli.sol.health.backlog.unavailable = { $space_2 }खंड के वि
 
 journal.cli.sol.health.consumer = डेटा लेने वाले घटकों के संकेत
 
+journal.cli.sol.health.coverage.ratio = { $space_2 }{ $coverage_ratio }: { $value }
+
+journal.cli.sol.health.facets.silent.past.day = { $space_2 }{ $facets_silent_24h }: { $value }
+
+journal.cli.sol.health.facets.with.recent.capture = { $space_2 }{ $facets_with_recent_capture }: { $value }
+
+journal.cli.sol.health.hours.total = { $space_2 }{ $hours_total }: { $value }
+
+journal.cli.sol.health.hours.with.capture = { $space_2 }{ $hours_with_capture }: { $value }
+
 journal.cli.sol.health.index = { $space_2 }search_index: { $state } (पुराने { $stale }, गायब { $missing }, बिना मूल के { $orphaned }, विफल { $failed })
 
+journal.cli.sol.health.index.activity.at = { $space_2 }{ $index_activity_at }: { $value }
+
 journal.cli.sol.health.intake = डेटा लेना
+
+journal.cli.sol.health.last.segment.at = { $space_2 }{ $last_segment_at }: { $value }
 
 journal.cli.sol.health.none = { $space_2 }कोई नहीं
 
 journal.cli.sol.health.notes = नोट
+
+journal.cli.sol.health.profile.entities.total = { $space_2 }{ $profile_entities_total }: { $value }
 
 journal.cli.sol.health.range = सीमा: { $start } -> { $end }
 
 journal.cli.sol.health.silent = जिन पहलुओं में कोई नई गतिविधि नहीं है, उनका विवरण
 
 journal.cli.sol.health.synthesis = जानकारी का संयोजन
+
+journal.cli.sol.health.talent.degraded.outputs.past.day = { $space_2 }{ $talent_degraded_outputs_24h }: { $value }
+
+journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_failures_24h }: { $value }
 
 journal.cli.sol.help.apps = ऐप ({ $invocation }):
 
@@ -2819,9 +3058,29 @@ journal.cli.sol.profile.description = विवरण: { $value }
 
 journal.cli.sol.profile.detached = हटाए गए पहलू लिंक: { $detached_label }
 
+journal.cli.sol.profile.entity.id = entity_id: { $value }
+
+journal.cli.sol.profile.full.interactions = { $space_2 }recent_interactions_count_30d: { $value }
+
+journal.cli.sol.profile.full.interval = { $space_2 }avg_interval_days: { $value }
+
+journal.cli.sol.profile.full.last.seen = { $space_2 }last_seen: { $value }
+
+journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_since: { $value }
+
+journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
+
+journal.cli.sol.profile.interactions = recent_interactions_count_30d: { $value }
+
+journal.cli.sol.profile.interval = avg_interval_days: { $value }
+
+journal.cli.sol.profile.last.seen = last_seen: { $value }
+
 journal.cli.sol.profile.name = नाम: { $value }
 
 journal.cli.sol.profile.not.found = प्रोफ़ाइल नहीं मिली: { $name }
+
+journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
 
 journal.cli.sol.profile.type = प्रकार: { $value }
 
@@ -3153,6 +3412,8 @@ journal.cli.sol.speakers.discover.found.unknown.speaker.cluster.s =
 
 journal.cli.sol.speakers.discover.no.recurring.unknown.speakers.found = बार-बार आने वाला कोई अज्ञात वक्ता नहीं मिला।
 
+journal.cli.sol.speakers.discover.sid = { $spacing_4 }- { $day }/{ $stream }/{ $segment } sid={ $sentence_id }: { $text }
+
 journal.cli.sol.speakers.discovery.error.try.again = फिर कोशिश करें
 
 journal.cli.sol.speakers.discovery.warnings.warning = चेतावनी: { $reason_code }: { $message }
@@ -3178,6 +3439,14 @@ journal.cli.sol.speakers.identify.error.retry.with.the.same.request = उसी 
 journal.cli.sol.speakers.identify.name.required.usage = इस्तेमाल: { $command } { $syntax }{ $line_break }मदद के लिए '{ $help_command }' चलाकर देखें।{ $line_break }{ $box_left } त्रुटि { $box_top }{ $line_break }{ $box_edge } अमान्य मान: नाम या { $entity_option } चाहिए{ $box_padding }{ $box_edge }{ $line_break }{ $box_bottom }{ $line_break }
 
 journal.cli.sol.speakers.parse.stream.layout.option.error.invalid.value.for.stream = त्रुटि: { $option_stream_layout } के लिए अमान्य मान
+
+journal.cli.sol.speakers.presence.candidate.meeting.unvoiced.screen.meeting.days.voice.no = { $spacing_2 }{ $name } ({ $entity }): screen={ $first_count }, meeting_days={ $second_count }, voice=no
+
+journal.cli.sol.speakers.presence.candidate.meeting.voiced.screen.meeting.days.voice.yes = { $spacing_2 }{ $name } ({ $entity }): screen={ $first_count }, meeting_days={ $second_count }, voice=yes
+
+journal.cli.sol.speakers.presence.candidate.mention.unvoiced.setting.speakers.voice.no = { $spacing_2 }{ $name } ({ $entity }): setting={ $first_count }, speakers={ $second_count }, voice=no
+
+journal.cli.sol.speakers.presence.candidate.mention.voiced.setting.speakers.voice.yes = { $spacing_2 }{ $name } ({ $entity }): setting={ $first_count }, speakers={ $second_count }, voice=yes
 
 journal.cli.sol.speakers.presence.cluster.statements.segments.conversations =
     { $quantity ->
@@ -3348,6 +3617,38 @@ journal.cli.sol.speakers.wipe.total.files.b =
     }
 
 journal.cli.sol.unsupported = नेटिव { $solstone_name } कमांड समर्थित नहीं है।
+
+journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } and { $unattended_flag } can only be combined with { $json_flag }
+
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } requires { $automatic_values }
+
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } takes { $automatic_values }, not '{ $value }'
+
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } requires a value
+
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } must be valid { $encoding }
+
+journal.cli.sol.update.argument.lane.value = invalid release lane '{ $lane }'; choose { $lane_values }
+
+journal.cli.sol.update.argument.mode.conflict = choose only one of { $check_flag }, { $hold_flag }, { $unhold_flag }, or { $rollback_flag }
+
+journal.cli.sol.update.argument.unknown = unrecognized flag: { $flag }
+
+journal.cli.sol.update.argument.utf8 = arguments must be valid { $encoding }
+
+journal.cli.sol.update.argument.version.conflict = { $version_flag } cannot be combined with { $check_flag }, { $hold_flag }, or { $unhold_flag }
+
+journal.cli.sol.update.argument.version.format = invalid version format '{ $version }'; must be { $version_format } or { $revision_format }
+
+journal.cli.sol.update.argument.version.missing = { $version_flag } requires a value
+
+journal.cli.sol.update.argument.version.numeric = invalid version format '{ $version }'; components must be numeric
+
+journal.cli.sol.update.argument.version.revision = invalid platform revision in '{ $version }'; revision must be numeric digits
+
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } must be valid { $encoding }
+
+journal.cli.sol.update.argument.yes.conflict = { $yes_flag } cannot be combined with { $check_flag }, { $hold_flag }, or { $unhold_flag }
 
 journal.cli.sol.update.automatic.choice = आपकी पसंद सहेजी नहीं जा सकी।
 
@@ -3567,6 +3868,8 @@ journal.cli.sol.update.catalogue.signature = रिलीज़ कैटलॉ�
 
 journal.cli.sol.update.catalogue.version = माँगा गया प्लेटफ़ॉर्म वर्शन अमान्य है।
 
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }update your installed { $brand } journal and apps.{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }check whether an update is available without changing anything{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emit output as json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }release lane to track ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }specific target version to install{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }hold updates so a later update does not install them{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }release update hold{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }roll back to an earlier retained installation{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accept unattended update prompts{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: whether your journal updates itself once a day{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }show this help message
+
 journal.cli.sol.update.receipt.claimed.twice = ट्री और पैकेज, दोनों की रसीदों में कंपोनेंट { $component } दर्ज है
 
 journal.cli.sol.update.receipt.duplicate.roles = जर्नल और cli, दोनों कंपोनेंट दर्ज हैं
@@ -3682,6 +3985,8 @@ journal.cli.sol.update.rollback.retained = यह बिल्ड रखा न�
 journal.cli.sol.update.rollback.state = इंस्टॉलर आपके जर्नल की स्थिति तय नहीं कर सका। कोई बदलाव नहीं हुआ।
 
 journal.cli.sol.update.rollback.version = लक्ष्य वर्शन { $target_version }, इंस्टॉल किए गए { $installed_version } से पुराना नहीं है
+
+journal.cli.sol.update.summary.failure = { $code }: { $message }
 
 journal.cli.sol.update.summary.hold.held = अपडेट पर रोक: लगी है
 

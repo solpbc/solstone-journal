@@ -906,7 +906,11 @@ journal.cli.describe.usage.describe.repeated = इस्तेमाल: { $synt
 
 journal.cli.describe.usage.file.extra = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: वीडियो का सिर्फ़ एक पाथ दे सकते हैं।
 
+journal.cli.describe.usage.file.required = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: ये आर्ग्युमेंट ज़रूरी हैं: { $file }
+
 journal.cli.describe.usage.frames.repeated = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $frames_only_flag } एक से ज़्यादा बार दिया गया।
+
+journal.cli.describe.usage.help = usage: { $syntax }
 
 journal.cli.describe.usage.help.extra = इस्तेमाल: { $syntax }{ $line_break }{ $command }: त्रुटि: { $help_flag } के साथ अन्य आर्ग्युमेंट नहीं दे सकते।
 
@@ -1100,13 +1104,25 @@ journal.cli.maintenance.backup.erase.error.detail = बैकअप से म�
 
 journal.cli.maintenance.backup.erase.reason = बैकअप से मिटाना: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending } { $reason_field }{ $reason }
 
+journal.cli.maintenance.backup.error = बैकअप: त्रुटि { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.error.detail = बैकअप: त्रुटि { $reason_field }{ $reason } { $detail_field }{ $detail }
+
+journal.cli.maintenance.backup.ok = बैकअप: ठीक है { $field }{ $snapshot }
 
 journal.cli.maintenance.backup.paused = बैकअप: छोड़ा गया। बैकअप रुका है, इसलिए कोई काम नहीं चला। फिर शुरू करने के लिए `{ $resume }` चलाएँ।
 
+journal.cli.maintenance.backup.prune.error = बैकअप की छँटाई: त्रुटि { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.prune.error.detail = बैकअप की छँटाई: त्रुटि { $reason_field }{ $reason } { $detail_field }{ $detail }
 
+journal.cli.maintenance.backup.prune.ok = बैकअप की छँटाई: ठीक है
+
 journal.cli.maintenance.backup.prune.paused = बैकअप की छँटाई: छोड़ा गया। बैकअप रुका है, इसलिए कोई काम नहीं चला। फिर शुरू करने के लिए `{ $resume }` चलाएँ।
+
+journal.cli.maintenance.backup.prune.skipped = बैकअप की छँटाई: छोड़ा गया
+
+journal.cli.maintenance.backup.skipped = बैकअप: छोड़ा गया
 
 journal.cli.maintenance.backup.superseded = बैकअप: किसी दूसरे डिवाइस ने इसे अपने लिए ले लिया। स्थानीय सेटिंग साफ़ कर दी गईं। यहाँ नया बैकअप सेट अप करने के लिए `{ $enable }` चलाएँ।
 
@@ -1116,9 +1132,15 @@ journal.cli.maintenance.backup.usage.offload = इस्तेमाल: { $comm
 
 journal.cli.maintenance.backup.usage.routine = इस्तेमाल: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: त्रुटि: अपरिचित आर्ग्युमेंट: { $args }
 
+journal.cli.maintenance.backup.verify.error = बैकअप का सत्यापन: त्रुटि { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.verify.error.detail = बैकअप का सत्यापन: त्रुटि { $reason_field }{ $reason } { $detail_field }{ $detail }
 
+journal.cli.maintenance.backup.verify.ok = बैकअप का सत्यापन: ठीक है { $field }{ $subset }
+
 journal.cli.maintenance.backup.verify.paused = बैकअप का सत्यापन: छोड़ा गया। बैकअप रुका है, इसलिए कोई काम नहीं चला। फिर शुरू करने के लिए `{ $resume }` चलाएँ।
+
+journal.cli.maintenance.backup.verify.skipped = बैकअप का सत्यापन: छोड़ा गया
 
 journal.cli.maintenance.description.backup.erase = अगर आपने चुना था, तो जो सामग्री मिटाई थी उसे अपने बैकअप से भी हटाएँ।
 
@@ -1174,7 +1196,11 @@ journal.cli.maintenance.health.mark.entry = { $indent }{ $id }: { $reason }
 
 journal.cli.maintenance.health.mark.refused = { $routine }: कुछ आइटम सूची में नहीं आ सके:
 
+journal.cli.maintenance.health.mark.summary = { $routine }: नए आइटम: { $new }।{ $line_break }  मौजूदा कुल: { $total }।
+
 journal.cli.maintenance.health.mark.unavailable = { $routine }: सूची नहीं बन सकी: { $error }
+
+journal.cli.maintenance.health.prune.args.integer = इस्तेमाल: { $command } { $syntax }{ $line_break }{ $command }: त्रुटि: आर्ग्युमेंट { $flag }: अमान्य पूर्णांक मान: '{ $value }'
 
 journal.cli.maintenance.health.prune.args.missing = इस्तेमाल: { $command } { $syntax }{ $line_break }{ $command }: त्रुटि: { $flag } के लिए एक आर्ग्युमेंट चाहिए।
 
@@ -1182,15 +1208,50 @@ journal.cli.maintenance.health.prune.args.positive = { $routine }: { $flag } क
 
 journal.cli.maintenance.health.prune.args.unexpected = इस्तेमाल: { $command } { $syntax }{ $line_break }{ $command }: त्रुटि: अपरिचित आर्ग्युमेंट: { $value }
 
+journal.cli.maintenance.health.prune.class = { $files_quantity ->
+    [one] { $dirs_quantity ->
+        [one] { $indent }{ $class }: { $files } फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes }
+       *[other] { $indent }{ $class }: { $files } फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes }
+    }
+   *[other] { $dirs_quantity ->
+        [one] { $indent }{ $class }: { $files } फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes }
+       *[other] { $indent }{ $class }: { $files } फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes }
+    }
+}
+
+journal.cli.maintenance.health.prune.disabled = { $routine }: बंद है
+
 journal.cli.maintenance.health.prune.halted = { $routine }: { $message }
 
 journal.cli.maintenance.health.prune.missing = जर्नल डायरेक्टरी उपलब्ध नहीं है।
+
+journal.cli.maintenance.health.prune.preview = { $files_quantity ->
+    [one] { $dirs_quantity ->
+        [one] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
+    }
+   *[other] { $dirs_quantity ->
+        [one] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई जाएँगी { $cutoff_field }{ $cutoff }
+    }
+}
 
 journal.cli.maintenance.health.prune.queue = एक लॉग हटा दिया गया, लेकिन उसका सर्च अपडेट कतार में नहीं जोड़ा जा सका: { $error }
 
 journal.cli.maintenance.health.prune.refused = { $routine }: कुछ लॉग नहीं हटाए जा सके: { $summary }
 
 journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: कुछ लॉग नहीं हटाए जा सके। डेटा रखने के टूल ने किसी प्रविष्टि का नाम दिए बिना मना कर दिया।
+
+journal.cli.maintenance.health.prune.result = { $files_quantity ->
+    [one] { $dirs_quantity ->
+        [one] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } संचालन लॉग फ़ाइल, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
+    }
+   *[other] { $dirs_quantity ->
+        [one] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
+       *[other] { $routine }: { $files } संचालन लॉग फ़ाइलें, { $dirs } कैश डायरेक्टरी, { $bytes } हटाई गईं { $cutoff_field }{ $cutoff }
+    }
+}
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: लॉग नहीं हटाए जा सके: { $error }
 
@@ -1209,6 +1270,8 @@ journal.cli.maintenance.help.root = इस्तेमाल: { $syntax }
 journal.cli.maintenance.help.run = इस्तेमाल: { $syntax }
 
 journal.cli.maintenance.help.sync = इस्तेमाल: { $syntax }
+
+journal.cli.maintenance.list.empty = रखरखाव का कोई काम नहीं मिला।
 
 journal.cli.maintenance.list.heading.description = विवरण
 
@@ -1478,6 +1541,52 @@ journal.cli.reprocess.owed.internal = { $flag } सिर्फ़ रिपो�
 
 journal.cli.reprocess.owed.only = { $owed_flag } सिर्फ़ रिपोर्ट देता है। कोई काम नहीं भेजा गया।
 
+journal.cli.reprocess.owed.summary = { $owed_quantity ->
+    [one] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+    }
+   *[other] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+    }
+}
+
+journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
+    [one] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+    }
+   *[other] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+    }
+}
+
 journal.cli.reprocess.past.only = reprocess सिर्फ़ बीते दिनों के लिए है (आज या आने वाले दिन की प्रोसेसिंग फिर नहीं कर सकते)।
 
 journal.cli.reprocess.path.utf8 = स्रोत पाथ { $encoding } में नहीं है।
@@ -1552,7 +1661,11 @@ journal.cli.reprocess.source.symlink = दैनिक स्रोत एक �
 
 journal.cli.reprocess.source.utf8 = दैनिक स्रोत पाथ { $encoding } में नहीं है।
 
+journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+
 journal.cli.reprocess.submitted.mark.updated = दिन { $day } के लिए reprocess (mark-updated) भेजा गया
+
+journal.cli.reprocess.submitted.process.now = reprocess (process-now) submitted for { $day }
 
 journal.cli.reprocess.talent.overrides = { $path } से प्रोसेसिंग के काम की ओवरराइड सेटिंग नहीं पढ़ी जा सकीं।
 
@@ -1565,6 +1678,8 @@ journal.cli.reprocess.through.required = { $through_flag } के लिए { $f
 journal.cli.reprocess.unit.failed = दोबारा प्रोसेस करने की इकाई विफल रही: { $error }
 
 journal.cli.reprocess.unit.saved = दिन { $day } पर { $unit } का दोबारा प्रयास करने का अनुरोध सहेजा गया।
+
+journal.cli.reprocess.unreadable = { $day }  (unreadable: { $error })
 
 journal.cli.reprocess.usage.conflict = इस्तेमाल: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: त्रुटि: आर्ग्युमेंट { $option } को आर्ग्युमेंट { $previous } के साथ नहीं दे सकते।
 
@@ -2174,7 +2289,7 @@ journal.cli.social.unshare.done = वह गतिविधि साझा क�
 
 journal.cli.social.unshare.unknown = वह गतिविधि साझा नहीं की गई है।
 
-journal.cli.social.usage = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }अपने atproto खाते के स्पेस से अपने जर्नल की गतिविधि चुने हुए लोगों के साथ साझा करें। दूसरे लोग जो स्पेस आपके साथ साझा करें, उन्हें फ़ॉलो करें। वे जो साझा करते हैं, आपका जर्नल उसे आपकी अपनी यादों से अलग रखता है। सिर्फ़ डेवलपमेंट बिल्ड में।
+journal.cli.social.usage = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }अपने Atmosphere खाते के स्पेस से अपने जर्नल की गतिविधि चुने हुए लोगों के साथ साझा करें और दूसरों के साझा किए स्पेस फ़ॉलो करें। वे जो साझा करते हैं, आपका जर्नल उसे आपकी अपनी यादों से अलग रखता है।
 
 journal.cli.speakers.backfill.error.flags.mismatch = काम { $operation_id } के लिए पिछली जानकारी भरने के अपरिवर्तनीय फ़्लैग मेल नहीं खाते: अपेक्षित commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation }, मिले commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation }
 

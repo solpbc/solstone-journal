@@ -190,6 +190,18 @@ journal.windows.location = स्टोरेज की जगह
 
 journal.windows.location.title = आइए, इस PC पर आपका जर्नल बनाएँ
 
+journal.windows.lock.action = डैशबोर्ड PIN साफ़ करें
+
+journal.windows.lock.body = आपकी यादें आपके जर्नल में सुरक्षित रहती हैं। हर डिवाइस पर डैशबोर्ड बिना PIN के खुलेगा।
+
+journal.windows.lock.clear = PIN साफ़ करें
+
+journal.windows.lock.failed = डैशबोर्ड PIN साफ़ नहीं हो सका। फिर कोशिश करें।
+
+journal.windows.lock.off = डैशबोर्ड PIN बंद है।
+
+journal.windows.lock.title = डैशबोर्ड PIN साफ़ करें?
+
 journal.windows.mark.empty.name = आपका जर्नल, सेटअप अभी बाकी है
 
 journal.windows.mark.name = { $first }, { $second } · { $words }

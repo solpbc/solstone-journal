@@ -316,6 +316,62 @@ journal.cli.backup.restore.failure.snapshot.selection.ambiguous = रीस्�
 
 journal.cli.backup.restore.failure.unknown.code = रीस्टोर विफल रहा। काम रुक गया। कारण नहीं बताया गया ({ $code })। { $counters }।
 
+journal.cli.backup.restore.hosted.choose.ambiguous = स्नैपशॉट '{ $snapshot }' एक से ज़्यादा बैकअप से मेल खाता है, इसलिए रीस्टोर के लिए इसे चुना नहीं जा सकता।
+
+journal.cli.backup.restore.hosted.choose.cancelled = बैकअप चुनने से पहले रीस्टोर रद्द कर दिया गया।
+
+journal.cli.backup.restore.hosted.choose.empty = इस रीस्टोर के लिए कोई बैकअप नहीं मिला।
+
+journal.cli.backup.restore.hosted.choose.heading = उपलब्ध बैकअप:
+
+journal.cli.backup.restore.hosted.choose.invalid = सूची में से कोई संख्या, स्नैपशॉट ID, या रद्द करने के लिए { $quit } दर्ज करें।
+
+journal.cli.backup.restore.hosted.choose.missing = स्नैपशॉट '{ $snapshot }' से मेल खाने वाला कोई बैकअप नहीं मिला।
+
+journal.cli.backup.restore.hosted.choose.noninteractive = कई बैकअप उपलब्ध हैं। किसी एक को चुनने के लिए { $flag } के साथ फिर चलाएँ।
+
+journal.cli.backup.restore.hosted.choose.prompt = बैकअप संख्या या स्नैपशॉट ID (या रद्द करने के लिए { $quit }) दर्ज करें:
+
+journal.cli.backup.restore.hosted.done = रीस्टोर पूरा हुआ।
+
+journal.cli.backup.restore.hosted.done.snapshot = बैकअप { $snapshot } रीस्टोर हो गया।
+
+journal.cli.backup.restore.hosted.error.capability = आपका जर्नल रीस्टोर सत्र शुरू नहीं कर सका।
+
+journal.cli.backup.restore.hosted.error.degraded = रीस्टोर एक समस्या के साथ पूरा हुआ और ध्यान देने की ज़रूरत है।
+
+journal.cli.backup.restore.hosted.error.failed = रीस्टोर विफल रहा।
+
+journal.cli.backup.restore.hosted.error.operation.missing = रीस्टोर ने पूरा होने से पहले स्थिति बताना बंद कर दिया।
+
+journal.cli.backup.restore.hosted.error.portal.url = आपके जर्नल ने एक असुरक्षित या गायब मंज़ूरी URL लौटाया।
+
+journal.cli.backup.restore.hosted.error.recovery.mismatch = माँगा गया स्नैपशॉट या सबट्री लंबित रिकवरी ({ $snapshot }, { $subtree }) से मेल नहीं खाता।
+
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = आपका जर्नल आपके अपने स्टोरेज से रिकवरी में रुका है, { $company } द्वारा संचालित एन्क्रिप्टेड बैकअप से नहीं। इसके बजाय { $cmd } चलाएँ।
+
+journal.cli.backup.restore.hosted.error.recovery.state = आपका जर्नल रिकवरी ({ $state }) में रुका है और अभी { $company } द्वारा संचालित एन्क्रिप्टेड बैकअप रीस्टोर करना शुरू नहीं कर सकता। जाँचने के लिए { $cmd } चलाएँ।
+
+journal.cli.backup.restore.hosted.error.refused = रीस्टोर अस्वीकार कर दिया गया।
+
+journal.cli.backup.restore.hosted.error.subscription = एन्क्रिप्टेड बैकअप अभी चालू नहीं है। सेवा पोर्टल में इसे चालू करना पूरा करें, फिर रीस्टोर करने की फिर कोशिश करें।
+
+journal.cli.backup.restore.hosted.error.timeout = रीस्टोर मंज़ूरी की प्रतीक्षा में समय समाप्त हो गया।
+
+journal.cli.backup.restore.hosted.help = इस्तेमाल: { $cmd }{ $line_break }{ $line_break }सेटअप के दौरान या बैकअप की रुकी हुई रिकवरी के समय, चल रहे जर्नल के स्थानीय कनेक्शन से { $company } द्वारा संचालित एन्क्रिप्टेड बैकअप रीस्टोर करें।{ $line_break }{ $line_break }विकल्प:{ $line_break }  { $flag_file }  फ़ाइल से रिकवरी कुंजी पढ़ें{ $line_break }  { $flag_stdin }        मानक इनपुट से रिकवरी कुंजी पढ़ें{ $line_break }  { $flag_snap }           रीस्टोर के लिए स्नैपशॉट ID (या रिकवरी में सत्यापित करें){ $line_break }  { $flag_sub }       अपेक्षित सबट्री की पुष्टि करें{ $line_break }  { $flag_wait }       सेवा पोर्टल की मंज़ूरी के लिए प्रतीक्षा सेकंड (डिफ़ॉल्ट 900){ $line_break }  { $flag_poll }      स्थिति जाँच के बीच के सेकंड (डिफ़ॉल्ट 2){ $line_break }  { $flag_no_qr }                     टर्मिनल QR कोड दिखाना छोड़ें{ $line_break }  { $flag_ascii }                  सादे ASCII से टर्मिनल QR कोड बनाएँ{ $line_break }  { $flag_json }                      एक JSON परिणाम दें (मंज़ूरी लिंक stderr पर जाएगा)
+
+journal.cli.backup.restore.hosted.portal = किसी भी ब्राउज़र से सेवा पोर्टल में रीस्टोर को मंज़ूरी दें: { $url }
+
+journal.cli.backup.restore.hosted.prompt.key = रिकवरी कुंजी:
+
+journal.cli.backup.restore.hosted.usage.missing.value = { $flag } के लिए मान गायब है।
+
+journal.cli.backup.restore.hosted.usage.positive.int = { $flag } सेकंड की एक धनात्मक पूर्ण संख्या होनी चाहिए।
+
+journal.cli.backup.restore.hosted.usage.unknown = { $cmd } के लिए अज्ञात विकल्प या आर्ग्युमेंट: { $arg }
+
+journal.cli.backup.restore.hosted.waiting = सेवा पोर्टल में मंज़ूरी की प्रतीक्षा है…
+
 journal.cli.backup.restore.recording.failure.body.rebuild.failed = नतीजा दर्ज करना भी विफल रहा। रीस्टोर हुई फ़ाइलों से आपका जर्नल फिर नहीं बन सका।
 
 journal.cli.backup.restore.recording.failure.destination.admission.failed = नतीजा दर्ज करना भी विफल रहा। बैकअप के गंतव्य तक नहीं पहुँचा जा सका।
@@ -528,6 +584,8 @@ journal.cli.client.error.malformed = जर्नल का जवाब पढ�
 
 journal.cli.client.error.not.set.up = आपका जर्नल अभी सेट अप नहीं है। शुरुआती सेटअप पूरा करें, फिर कोशिश करें।
 
+journal.cli.client.error.target.unavailable = चुने हुए जर्नल से संपर्क नहीं हो सका। जाँचें कि वह चल रहा है और सॉकेट या पोर्ट उसी का है। TCP पोर्ट चुनने के लिए { $variable } सेट करें।
+
 journal.cli.client.error.timeout = जर्नल ने समय पर जवाब नहीं दिया।
 
 journal.cli.client.error.unreachable = { $http } से आपके जर्नल तक नहीं पहुँचा जा सका।
@@ -597,6 +655,8 @@ journal.cli.client.network.pair.expired = समय सीमा पार ह�
 journal.cli.client.network.pair.fingerprint = { $ca } फ़िंगरप्रिंट: { $algorithm }{ $fingerprint }
 
 journal.cli.client.network.pair.link = { $token }: { $link }
+
+journal.cli.client.network.pair.mark = निशान: { $mark }
 
 journal.cli.client.network.pair.paired = जोड़ी बनी: { $label }
 
@@ -698,6 +758,10 @@ journal.cli.client.option.unknown = त्रुटि: अज्ञात व�
 
 journal.cli.client.option.value = त्रुटि: विकल्प { $option } के लिए एक आर्ग्युमेंट चाहिए।
 
+journal.cli.client.port.invalid = { $variable } must be an integer from 1 to 65535.
+
+journal.cli.client.qr.too.large = लिंक टर्मिनल { $qr } कोड के रूप में दिखाने के लिए बहुत लंबा है; ऊपर दिया लिंक कॉपी करें।
+
 journal.cli.client.stdin.read = नेटिव { $brand } का { $input } पढ़ा नहीं जा सका: { $error }
 
 journal.cli.client.transport.timeout = { $method } { $path } ने स्थानीय { $service } की समय सीमा पार की (connect={ $connect }s, read={ $read }s, total={ $total }s)
@@ -795,6 +859,76 @@ journal.cli.importer.audio.processing.stalled = इंपोर्टर ने 
 journal.cli.importer.audio.runtime.failed = ऑडियो इंपोर्ट के रनटाइम में त्रुटि: { $error }
 
 journal.cli.importer.backends.header = सिंक के लिए समर्थित बैकएंड:
+
+journal.cli.importer.blog.by = लेखक: { $value }
+
+journal.cli.importer.blog.choose = चुनें…
+
+journal.cli.importer.blog.clock = घड़ी पीछे किए जाने पर, इन प्रविष्टियों के लिए कौन-सा समय इस्तेमाल करें?
+
+journal.cli.importer.blog.comments = लेखकों के साथ टिप्पणियाँ शामिल करें
+
+journal.cli.importer.blog.conflict = क्या { $value } का यह रूप भी अपने जर्नल में जोड़ना है?
+
+journal.cli.importer.blog.current.mood = दर्ज मूड: { $value }
+
+journal.cli.importer.blog.current.music = संगीत: { $value }
+
+journal.cli.importer.blog.description = किसी पुराने ब्लॉग की पोस्ट और टिप्पणियाँ अपने जर्नल में लाएँ
+
+journal.cli.importer.blog.dreamwidth = Dreamwidth
+
+journal.cli.importer.blog.earlier = पहला समय
+
+journal.cli.importer.blog.future = भविष्य की तारीख वाली प्रविष्टियाँ
+
+journal.cli.importer.blog.kept = आपके जर्नल ने आपके ब्लॉग एक्सपोर्ट की एक प्रति रख ली
+
+journal.cli.importer.blog.later = दूसरा समय
+
+journal.cli.importer.blog.links = लिंक के रूप में रखे गए मीडिया संदर्भ: { $value }
+
+journal.cli.importer.blog.livejournal = LiveJournal
+
+journal.cli.importer.blog.missingdate = बिना उपयोगी तारीख वाली प्रविष्टियाँ
+
+journal.cli.importer.blog.missingid = बिना ID वाली प्रविष्टियाँ
+
+journal.cli.importer.blog.name = इस ब्लॉग का नाम (इसके अन्य एक्सपोर्ट के लिए यही नाम इस्तेमाल करें)
+
+journal.cli.importer.blog.no = नहीं
+
+journal.cli.importer.blog.on = पोस्ट { $value } पर जवाब
+
+journal.cli.importer.blog.originals = जुड़े मीडिया की प्रतियाँ रखें
+
+journal.cli.importer.blog.orphans = इस एक्सपोर्ट में बिना मेल खाने वाली पोस्ट के जवाब: { $value }
+
+journal.cli.importer.blog.other = कोई दूसरी जर्नल साइट
+
+journal.cli.importer.blog.partial = ऊपर सूचीबद्ध आइटमों के बिना आगे बढ़ें?
+
+journal.cli.importer.blog.platform = यह जर्नल कहाँ से आया?
+
+journal.cli.importer.blog.reply = जवाब
+
+journal.cli.importer.blog.revised = इस प्रविष्टि का एक और रूप
+
+journal.cli.importer.blog.revision = यह रूप जोड़ें
+
+journal.cli.importer.blog.skip = यह रूप छोड़ें
+
+journal.cli.importer.blog.skipped = छोड़ी गई प्रविष्टियाँ: { $value }
+
+journal.cli.importer.blog.undated = जवाब की तारीख मालूम नहीं, पोस्ट की तारीख पर दिख रही है
+
+journal.cli.importer.blog.unplacedmedia = बिना मेल खाने वाली पोस्ट का मीडिया
+
+journal.cli.importer.blog.untitled = बिना शीर्षक वाली पोस्ट
+
+journal.cli.importer.blog.yes = हाँ
+
+journal.cli.importer.blog.zone = ब्लॉग का इस्तेमाल किया गया समय क्षेत्र
 
 journal.cli.importer.body.apple.already.ran = यह इंपोर्ट पहले ही चल चुका है, इसलिए कोई डेटा नहीं लिया गया। Apple Health कार्ड से नया इंपोर्ट शुरू करें।
 
@@ -1118,11 +1252,65 @@ journal.cli.importer.help.summary = जर्नल में मीडिया
 
 journal.cli.importer.help.usage = इस्तेमाल: solstone journal importer [-h] [--timestamp TIMESTAMP] [--facet FACET] [--no-facet]
 
+journal.cli.importer.keep.added = जोड़े गए नोट और प्रविष्टियाँ: { $value }
+
+journal.cli.importer.keep.additional = इन नोटों में मिले अन्य विवरण: { $value }
+
+journal.cli.importer.keep.already = आपके जर्नल में पहले से मौजूद नोट: { $value }
+
+journal.cli.importer.keep.archived = आर्काइव किए गए नोट शामिल करें
+
+journal.cli.importer.keep.calendar = कैलेंडर लाने के लिए, कैलेंडर इंपोर्ट चुनें।
+
+journal.cli.importer.keep.description = Google Takeout ZIP से Google Keep के नोट लाएँ
+
+journal.cli.importer.keep.keep.attachments = अटैचमेंट की एक प्रति रखें
+
+journal.cli.importer.keep.labels = इस एक्सपोर्ट में लेबल: { $value }
+
+journal.cli.importer.keep.match = जर्नल को { $value } कैसे जोड़ना चाहिए?
+
+journal.cli.importer.keep.media.failed = { $value } पढ़ा नहीं जा सका। आपका अपलोड अब भी उपलब्ध है।
+
+journal.cli.importer.keep.missing = ये फ़ाइलें नहीं लाई जा सकीं: { $value }
+
+journal.cli.importer.keep.no = नहीं
+
+journal.cli.importer.keep.other = इस इंपोर्ट से बाहर रखे गए अन्य फ़ोल्डर: { $value }
+
+journal.cli.importer.keep.partial = उपलब्ध नोटों और अटैचमेंट के साथ आगे बढ़ें
+
+journal.cli.importer.keep.pending = पिछला इंपोर्ट अभी पूरा हो रहा है। पूरा होने पर फिर कोशिश करें।
+
+journal.cli.importer.keep.product = Google Keep शामिल करें
+
+journal.cli.importer.keep.retained = रखी गई अटैचमेंट की मूल प्रतियाँ: { $value }
+
+journal.cli.importer.keep.retention = यह विकल्प इस इंपोर्ट में शामिल नोटों के अटैचमेंट पर लागू होता है। जर्नल ZIP की बाकी फ़ाइलों को बाहर रखता है।
+
+journal.cli.importer.keep.revision.of = { $value } के संपादन के रूप में जोड़ें
+
+journal.cli.importer.keep.separate = अलग नोट के रूप में जोड़ें
+
+journal.cli.importer.keep.stale = आपका इंपोर्ट बदल गया है। शुरू करने से पहले इसकी फिर समीक्षा करें।
+
+journal.cli.importer.keep.trash = ट्रैश से नोट शामिल करें
+
+journal.cli.importer.keep.untitled = बिना शीर्षक वाला नोट
+
+journal.cli.importer.keep.yes = हाँ
+
 journal.cli.importer.list.desc.apple.health = जर्नल में लिखे बिना Apple Health की export.xml का प्रीव्यू देखें
+
+journal.cli.importer.list.desc.apple.journal = Apple Journal एक्सपोर्ट से प्रविष्टियाँ
 
 journal.cli.importer.list.desc.chatgpt = ChatGPT एक्सपोर्ट से बातचीत इंपोर्ट करें
 
 journal.cli.importer.list.desc.claude = Claude चैट एक्सपोर्ट से बातचीत इंपोर्ट करें
+
+journal.cli.importer.list.desc.day.one = { $slot1 } { $slot2 } एक्सपोर्ट से प्रविष्टियाँ और अटैचमेंट
+
+journal.cli.importer.list.desc.daylio = { $slot1 } { $slot2 } एक्सपोर्ट से मूड, गतिविधियाँ और नोट
 
 journal.cli.importer.list.desc.document = अलग वर्कर से टेक्स्ट और रास्टर इमेज निकालकर दस्तावेज़ इंपोर्ट करें
 
@@ -1889,6 +2077,8 @@ journal.cli.think.log.reconciliation = दोबारा कोशिशों 
 
 journal.cli.think.log.segment.turn = { $day }/{ $segment } का विश्लेषण अपनी बारी (लॉक) के बिना चल रहा है: { $error }
 
+journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
+
 journal.cli.think.markdown.entities = Sense की पहचानी गई इकाइयाँ
 
 journal.cli.think.markdown.entity = { $kind } — { $name } (role={ $role }, source={ $source }) — { $context }
@@ -2623,7 +2813,7 @@ journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: {
 
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } सिर्फ़ Linux और Windows पर समर्थित है
 
-journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } सर्वर अभी तैयार नहीं है।
+journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } सहायक प्रोग्राम अभी तैयार नहीं है।
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = जवाब में टेक्स्ट है, लेकिन शब्दों के समय नहीं हैं
 

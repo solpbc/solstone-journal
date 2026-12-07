@@ -724,6 +724,10 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist में { $pl
 
 journal.cli.doctor.launchd.stale.plist.invalid = plist का फ़ॉर्मैट नहीं पढ़ा जा सका: { $plist_error }: { $error }
 
+journal.cli.doctor.launchd.stale.plist.repair.managed = यह पुरानी plist हटाने के लिए { $uninstall_command } चलाएँ, फिर जर्नल ऐप खोलें
+
+journal.cli.doctor.launchd.stale.plist.repair.manual = { $path } की जाँच करें और अगर पक्का न हो कि इसे किसने बनाया, तो वहीं रहने दें; { $uninstall_command } सिर्फ़ अपेक्षित फ़ॉर्मैट वाली सामान्य XML plist हटाता है
+
 journal.cli.doctor.launchd.stale.plist.target.exists = launchd plist का लक्ष्य मौजूद है ({ $path })।
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plist जिस प्रोग्राम की ओर इशारा करती है, वह मौजूद नहीं है: { $path }
@@ -805,17 +809,37 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = सेट क�
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name } बाइनरी शुरू नहीं हो सकता।
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } की ज़रूरी फ़ाइलें इंस्टॉल नहीं हैं। इन्हें इससे डाउनलोड करें: { $provider_command }
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } तैयार नहीं है: { $provider_command } से वाक् मॉडल डाउनलोड करें, या साथ आने वाला सहायक प्रोग्राम न होने पर जर्नल फिर से इंस्टॉल करें
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } तैयार है (सर्वर और मॉडल हस्ताक्षर वाले पैकेज से मेल खाते हैं, सर्वर से कनेक्शन बन सकता है)।
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } तैयार है (सहायक प्रोग्राम और मॉडल हस्ताक्षर वाले पैकेज से मेल खाते हैं, सहायक उपलब्ध है)।
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } तैयार है (बाइनरी और मॉडल इंस्टॉल हैं, सर्वर से कनेक्शन बन सकता है)।
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } तैयार है (साथ आने वाला सहायक प्रोग्राम मौजूद है, मॉडल इंस्टॉल है, सहायक उपलब्ध है)।
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = { $runtime_file } देने वाला सिस्टम { $openmp } रनटाइम इंस्टॉल करें, फिर { $doctor_command } दोबारा चलाएँ।
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } शुरू नहीं हो सकता: { $openmp } रनटाइम उपलब्ध नहीं है ({ $runtime_file })।
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } सिर्फ़ Linux और Windows पर समर्थित है।
+
+journal.cli.doctor.parakeet.helper.missing = { $parakeet } सहायक प्रोग्राम से संपर्क नहीं: आपका जर्नल चल रहा है, पर सहायक प्रोग्राम नहीं
+
+journal.cli.doctor.parakeet.helper.offline = { $parakeet } सहायक प्रोग्राम से संपर्क नहीं हो सका: आपका जर्नल नहीं चल रहा है
+
+journal.cli.doctor.parakeet.helper.phase = { $parakeet } सहायक प्रोग्राम से संपर्क नहीं हो सका: जर्नल अपनी स्थिति { $phase } बता रहा है
+
+journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet } सहायक प्रोग्राम से संपर्क नहीं: जर्नल अपनी स्थिति checking बता रहा है
+
+journal.cli.doctor.parakeet.helper.start = { $parakeet } सहायक प्रोग्राम से संपर्क नहीं हो सका; अपना जर्नल शुरू करें: { $start_command }
+
+journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
+    [absent] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: कुछ सुन नहीं रहा
+    [unknown] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: पता नहीं कुछ सुन रहा है या नहीं
+    [runtime] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: कोई जवाब नहीं मिला
+    [timeout] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: जवाब में देर लगी
+   *[transport] { $parakeet } सहायक प्रोग्राम तक पहुँच नहीं: कनेक्शन टूट गया
+}
+
+journal.cli.doctor.parakeet.helper.unreachable = { $parakeet } सहायक प्रोग्राम से संपर्क नहीं हो सका: { $error }
 
 journal.cli.doctor.parakeet.reinstall = जर्नल फिर से इंस्टॉल करें।
 
@@ -1691,6 +1715,8 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = Windows �
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } Mac पर नहीं चल सकता। Mac अपने { $literal_2 } मॉडल से बोली को टेक्स्ट में बदलता है।
 
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } जर्नल के साथ आता है। चलने से पहले, आपका जर्नल { $literal_2 } से वाक् मॉडल ({ $literal_4 }) इस जर्नल के प्रदाता कैश में लाता है। { $literal_1 } देखें।
+
 journal.cli.host.install.provider.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }प्रदाता का रनटाइम इंस्टॉल करें या फिर कोशिश करें।{ $line_break }{ $line_break }स्थान के हिसाब से आर्ग्युमेंट:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }इंस्टॉल करने का प्रदाता: '{ $literal }' या '{ $literal_7 }'।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = local फ़िंगरप्रिंट अनुरोध में target_fingerprint_sha256 नहीं भेजा गया।
@@ -1894,6 +1920,12 @@ journal.cli.host.mcp.permission.generation = पीढ़ी: { $generation }
 
 journal.cli.host.mcp.permission.help = इस्तेमाल: { $syntax }{ $line_break }{ $line_break }कनेक्शन के लिए पढ़ने की अनुमतियाँ सँभालें।{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }यह मदद दिखाएँ और बाहर निकलें{ $line_break }{ $line_break }सबकमांड:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }सभी या एक कनेक्शन की पढ़ने की अनुमतियाँ दिखाएँ{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }सेट करें कि एक कनेक्शन क्या पढ़ सकता है{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }एक कनेक्शन की पढ़ने की अनुमति हटाएँ{ $line_break }
 
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: facets ({ $facets })
+
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }no read permission
+
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: { $literal_whole_journal }
+
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = { $literal_mcp } कनेक्शन की कोई अनुमति सेट नहीं है।
 
 journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = कनेक्शन { $connection } के लिए कोई अनुमति सेट नहीं थी।
@@ -1915,6 +1947,12 @@ journal.cli.host.mcp.permission.permission.set.places.precision.requires.places 
 journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mcp_permission_show }: { $error }
 
 journal.cli.host.mcp.permission.places.precision = जगहों का विवरण: { $precision }
+
+journal.cli.host.mcp.permission.read.no.read.permission.configured = Read:{ $space_7 }no read permission configured
+
+journal.cli.host.mcp.permission.scope.facets = Read scope: facets ({ $facets })
+
+journal.cli.host.mcp.permission.scope.whole = Read scope: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }{ $flag } सेट होने पर जगह की जानकारी का स्तर: { $values } (डिफ़ॉल्ट: { $default }){ $line_break }
 
@@ -3130,7 +3168,7 @@ journal.cli.install.fingerprint.runtime = रनटाइम फ़ाइल क
 
 journal.cli.install.fit.artifact.local = local प्रदाता की फ़ाइलें
 
-journal.cli.install.fit.artifact.parakeet = parakeet.cpp की फ़ाइलें
+journal.cli.install.fit.artifact.parakeet = parakeet.cpp वाक् मॉडल
 
 journal.cli.install.fit.artifact.rfdetr = rf-detr.cpp की फ़ाइलें
 
@@ -3222,7 +3260,7 @@ journal.cli.install.fit.platform.mlx.blocked = MLX के लिए Apple Silico
 
 journal.cli.install.fit.platform.mlx.ok = MLX रनटाइम जर्नल के साथ आता है।
 
-journal.cli.install.fit.platform.parakeet.ok = { $key } के लिए पिन की गई parakeet.cpp फ़ाइलें उपलब्ध हैं।
+journal.cli.install.fit.platform.parakeet.ok = { $key } के लिए पिन किया गया parakeet.cpp वाक् मॉडल उपलब्ध है।
 
 journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp के लिए darwin/arm64, linux/x86_64 या linux/arm64 चाहिए। मिला { $os }/{ $arch }।
 
@@ -3470,6 +3508,40 @@ journal.cli.install.windows.executable.read = चल रहे जर्नल �
 journal.cli.install.windows.package.root = पैकेज की bin डायरेक्टरी का पैकेज रूट नहीं है।
 
 journal.cli.install.windows.package.runtime = Windows के स्थानीय विश्लेषण पैकेज की पुष्टि के लिए Windows रनटाइम चाहिए।
+
+journal.cli.install.windows.payload.bytes = bytes{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.case.collision = case-collision{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.digest = digest{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.empty = empty{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.lock.digest = cargo-lock-sha256{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.manifest = manifest{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.missing = missing{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.missing.member = missing-member{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.not.regular = not-regular{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.reparse.or.symlink = reparse-or-symlink{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.schema = schema{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.signature = signature{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.source.commit = source-commit{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.target = target{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unexpected.member = unexpected-member{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unsafe.path = unsafe-path{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unsorted.or.duplicate = unsorted-or-duplicate{ $line_break }  { $detail }
 
 journal.cli.install.windows.platform = Windows प्लेटफ़ॉर्म समर्थित नहीं है: { $key }
 
