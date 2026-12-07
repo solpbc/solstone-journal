@@ -1432,7 +1432,7 @@ journal.window.health.work.backfill.progress = { $quantity ->
 
 journal.window.health.work.backfill.resume = ทำต่อ
 
-journal.window.health.work.backfill.wait.battery = คอมพิวเตอร์ที่รัน journal ของคุณใช้แบตเตอรี่อยู่ จึงพักการประมวลผลไว้
+journal.window.health.work.backfill.wait.battery = เครื่องที่เปิด journal ของคุณใช้แบตเตอรี่อยู่ จึงพักการประมวลผลไว้
 
 journal.window.health.work.backfill.wait.daily = บางรายการกำลังรอสรุปรายวันของวันนั้น
 
@@ -1450,7 +1450,7 @@ journal.window.health.work.backfill.wait.retry = journal ของคุณจ�
 
 journal.window.health.work.backfill.wait.schedule = เลือกเวลาที่ journal ของคุณประมวลผลรายการเก่าได้
 
-journal.window.health.work.backfill.wait.sleep = การประมวลผลกำลังรอให้คอมพิวเตอร์ที่รัน journal ของคุณตื่นจากโหมดพักเครื่อง
+journal.window.health.work.backfill.wait.sleep = การประมวลผลกำลังรอให้เครื่องที่เปิด journal ของคุณตื่นจากโหมดพักเครื่อง
 
 journal.window.health.work.backfill.wait.unreadable = journal ของคุณอ่านการตั้งค่าการประมวลผลของตัวเองไม่ได้
 
@@ -1519,7 +1519,7 @@ journal.window.health.work.hold.retry.all.cancel = พักไว้ตาม�
 journal.window.health.work.hold.retry.all.charge = ผู้ให้บริการของคุณอาจคิดค่าบริการสำหรับแต่ละรายการที่รัน
 
 journal.window.health.work.hold.retry.all.confirm = { $quantity ->
-       *[other] ลองทั้ง { $count } รายการอีกครั้ง
+       *[other] ลอง { $count } รายการอีกครั้ง
     }
 
 journal.window.health.work.hold.retry.all.open = { $quantity ->
@@ -2360,7 +2360,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = ใช้ช่วงหรือสตรีมข้อมูลนั้นไม่ได้
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = ผู้พูดที่แนะนำนั้นไม่ใช่รายการล่าสุดแล้ว
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = คำแนะนำผู้พูดนั้นไม่เป็นปัจจุบันแล้ว
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = ใช้คำสั่งจัดการผู้พูดนั้นไม่ได้ เพราะข้อมูลระบุเจ้าของที่ตั้งไว้ต้องตรวจสอบ
 

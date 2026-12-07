@@ -3182,7 +3182,7 @@ journal.window.facets.experiences.join.open = เปิด "แชร์กั�
 
 journal.window.facets.experiences.join.paste.help = วางสิ่งที่ได้รับมา: ลิงก์คำเชิญที่ขึ้นต้นด้วย { $invite_prefix } ที่อยู่พื้นที่ที่ขึ้นต้นด้วย { $space_prefix } หรือแฮนเดิลหรือ DID ของกลุ่ม
 
-journal.window.facets.experiences.join.paste.invalid = รายการนั้นไม่ใช่ลิงก์คำเชิญ ที่อยู่พื้นที่ แฮนเดิลหรือ DID ของกลุ่ม ตรวจสอบสิ่งที่ได้รับมา
+journal.window.facets.experiences.join.paste.invalid = รายการนั้นไม่ใช่ลิงก์คำเชิญ ที่อยู่พื้นที่ หรือแฮนเดิลหรือ DID ของกลุ่ม ตรวจสอบสิ่งที่ได้รับมา
 
 journal.window.facets.experiences.join.paste.label = ลิงก์คำเชิญ ที่อยู่พื้นที่ หรือแฮนเดิลของกลุ่ม
 

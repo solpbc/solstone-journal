@@ -1745,7 +1745,7 @@ journal.window.import.bulk.keep.file = เก็บสำเนาของไ�
 
 journal.window.import.bulk.keep.zip = เก็บสำเนาของ { $slot1 } ทั้งหมด
 
-journal.window.import.bulk.paused = พักการประมวลผลวันเก่าไว้แล้ว วันเหล่านั้นจะรอจนกว่าคุณจะสั่งทำต่อ
+journal.window.import.bulk.paused = พักการประมวลผลวันเก่าไว้แล้ว วันเหล่านั้นจะรอจนกว่าคุณจะทำต่อ
 
 journal.window.import.bulk.thoughts.zero = งานคิด 0 งาน
 
@@ -1907,7 +1907,7 @@ journal.window.import.content.type.note = โน้ต
 
 journal.window.import.content.type.pdf = pdf
 
-journal.window.import.day.one.conflicts = รายการที่มีหลายรุ่นขัดแย้งกัน
+journal.window.import.day.one.conflicts = รายการที่มีเวอร์ชันขัดแย้งกัน
 
 journal.window.import.day.one.damaged = ไฟล์แนบที่อ่านไม่ได้
 
@@ -1915,7 +1915,7 @@ journal.window.import.day.one.files = journal ของคุณอ่านไ�
 
 journal.window.import.day.one.future = รายการที่ลงวันที่หลังวันนี้
 
-journal.window.import.day.one.identity = รายการที่ไม่มีรหัส { $slot1 }
+journal.window.import.day.one.identity = รายการที่ไม่มี { $slot1 } ID
 
 journal.window.import.day.one.invalid = journal ของคุณอ่านรายการในไฟล์ส่งออกนี้ไม่ได้ ลองส่งออกจาก { $slot1 } ใหม่อีกครั้ง
 
@@ -1937,7 +1937,7 @@ journal.window.import.day.one.unsupported = ไฟล์แนบในรูป
 
 journal.window.import.day.one.verify = journal ของคุณตรวจสอบไฟล์แนบหนึ่งในไฟล์ส่งออกนี้ไม่ได้
 
-journal.window.import.day.one.version = journal ของคุณอ่านไฟล์ส่งออก { $slot1 } { $slot2 } รูปแบบรุ่น 1.0 ได้
+journal.window.import.day.one.version = journal ของคุณอ่านไฟล์ส่งออก { $slot1 } { $slot2 } ในรูปแบบเวอร์ชัน 1.0 ได้
 
 journal.window.import.daylio.added = { $count ->
        *[other] เพิ่มแล้ว { $count } รายการ
@@ -1959,7 +1959,7 @@ journal.window.import.daylio.choice.omit = เว้น { $sample } ไว้
 
 journal.window.import.daylio.choice.replace = ย้าย { $sample } ไปยังเวลาที่แสดงในตัวอย่างนี้
 
-journal.window.import.daylio.conflict = วันเหล่านั้นมีการเปลี่ยนแปลง จึงยังไม่ได้บันทึกอะไร
+journal.window.import.daylio.conflict = วันเหล่านั้นมีการเปลี่ยนแปลง จึงไม่ได้บันทึกอะไร
 
 journal.window.import.daylio.days = { $count ->
        *[other] { $count } วัน
@@ -1971,9 +1971,9 @@ journal.window.import.daylio.edited = { $count ->
 
 journal.window.import.daylio.fold.ask = { $when } เกิดขึ้นสองครั้ง คุณหมายถึงเวลาไหน?
 
-journal.window.import.daylio.fold.earlier = ครั้งที่เร็วกว่า
+journal.window.import.daylio.fold.earlier = ครั้งที่มาก่อน
 
-journal.window.import.daylio.fold.later = ครั้งที่ช้ากว่า
+journal.window.import.daylio.fold.later = ครั้งที่มาทีหลัง
 
 journal.window.import.daylio.interrupted = การนำเข้าหยุดก่อนเสร็จสิ้น ไฟล์ยังคงอยู่ที่นี่เพื่อให้ลองอีกครั้ง
 
@@ -2012,7 +2012,7 @@ journal.window.import.daylio.row.time = อ่านเวลาในราย�
 journal.window.import.daylio.selection = ตัวเลือกการนำเข้าอย่างหนึ่งใช้ไม่ได้แล้ว ตรวจทานตัวเลือกของคุณแล้วลองอีกครั้ง
 
 journal.window.import.daylio.skipped = { $count ->
-       *[other] เว้นไว้ { $count } รายการ
+       *[other] เว้นไว้แล้ว { $count } รายการ
     }
 
 journal.window.import.daylio.stale = ตัวอย่างนี้ไม่ตรงกับ journal ของคุณแล้ว ตรวจทานการนำเข้าอีกครั้ง
@@ -2165,7 +2165,7 @@ journal.window.import.drop.fallback = { $source } · { $filename }
 
 journal.window.import.drop.heading = วางไฟล์ที่นี่
 
-journal.window.import.drop.open.existing = เปิดรายการนำเข้าที่มีอยู่
+journal.window.import.drop.open.existing = เปิดการนำเข้าที่มีอยู่
 
 journal.window.import.drop.override.error = สลับตัวนำเข้าไม่ได้ ลองอีกครั้ง
 
@@ -2233,7 +2233,7 @@ journal.window.import.guide.apple.health.line9 = หากส่งออกเ�
 
 journal.window.import.guide.apple.journal.line1 = รับไฟล์ส่งออกจาก { $slot1 }
 
-journal.window.import.guide.apple.journal.line11 = การนำเข้าไฟล์ส่งออกเดิมอีกครั้งจะข้ามรายการ รูปภาพ และเสียงบันทึกที่มีอยู่ที่นี่แล้ว ส่วนไฟล์ส่งออกใหม่จะเพิ่มสิ่งที่เปลี่ยนไปหรือรายการใหม่ ทั้งนี้จะไม่เก็บไฟล์ส่งออกไว้หลังนำเข้าเสร็จ
+journal.window.import.guide.apple.journal.line11 = การนำเข้าไฟล์ส่งออกเดิมอีกครั้งจะข้ามรายการ รูปภาพ และเสียงบันทึก ที่มีอยู่ที่นี่แล้ว ส่วนไฟล์ส่งออกใหม่จะเพิ่มสิ่งที่เปลี่ยนไปหรือสิ่งใหม่ จะไม่เก็บไฟล์ส่งออกไว้หลังนำเข้าเสร็จ
 
 journal.window.import.guide.apple.journal.line3 = บน iphone หรือ ipad เปิด { $slot1 } แตะ { $slot2 } แตะ { $slot3 } จากนั้นแตะ { $slot4 } แล้วบันทึกโฟลเดอร์ { $slot5 } ลงใน { $slot6 }
 
@@ -2243,7 +2243,7 @@ journal.window.import.guide.apple.journal.line5 = บีบอัดโฟลเ
 
 journal.window.import.guide.apple.journal.line7 = ก่อนนำเข้า
 
-journal.window.import.guide.apple.journal.line9 = การนำเข้านี้อ่านบันทึก คำแนะนำ อารมณ์ สถานที่ การ์ดออกกำลังกาย รูปภาพ และเสียงบันทึก โดยเสียงบันทึกจะถอดเสียงในเบื้องหลัง หากต้องการรวมรูปภาพ HEIC ให้นำเข้าผ่านแอป solstone บน mac ซึ่งจะแปลงเป็น JPEG ก่อนเก็บเข้า journal การอัปโหลดโดยตรงจะข้ามรูปภาพ HEIC และแจ้งจำนวนที่เว้นไว้
+journal.window.import.guide.apple.journal.line9 = การนำเข้านี้อ่านรายการ ข้อความแจ้ง อารมณ์ สถานที่ การ์ดออกกำลังกาย รูปภาพ และเสียงบันทึก โดยจะถอดเสียงบันทึกในเบื้องหลัง หากต้องการรวมรูปภาพ HEIC ให้นำเข้าผ่านแอป solstone บน mac ซึ่งจะแปลงเป็น JPEG ก่อนรูปเข้า journal ของคุณ การอัปโหลดโดยตรงจะข้ามรูปภาพ HEIC และแจ้งจำนวนที่เว้นไว้แล้ว
 
 journal.window.import.guide.chatgpt.line1 = ส่งออกประวัติจาก { $slot1 }
 
@@ -2283,7 +2283,7 @@ journal.window.import.guide.claude.line9 = ดาวน์โหลดไฟล�
 
 journal.window.import.guide.day.one.copy = การเก็บไฟล์ต้นฉบับจะบันทึก { $slot1 } ทั้งไฟล์ รวมทั้งรายการนอกช่วงวันที่ที่คุณเลือก
 
-journal.window.import.guide.day.one.export = ใน { $slot1 } ให้ส่งออกบันทึกของคุณเป็น { $slot2 } และรวมสื่อที่ต้องการนำเข้า เก็บไฟล์ส่งออกไว้เป็นไฟล์ ZIP
+journal.window.import.guide.day.one.export = ใน { $slot1 } ให้ส่งออก journal ของคุณเป็น { $slot2 } และรวมสื่อที่ต้องการนำเข้า เก็บไฟล์ส่งออกไว้เป็นไฟล์ ZIP
 
 journal.window.import.guide.day.one.review = เปิด { $slot1 } ในแอป solstone เมื่อ journal ตรวจสอบแล้ว ให้เลือกช่วงวันที่เพื่อดูว่ามีกี่วันที่จะเปลี่ยนและต้องใช้งานคิดประมาณกี่งาน
 
@@ -2615,7 +2615,7 @@ journal.window.import.journal.archive.start.merge = เริ่มการร�
 
 journal.window.import.keep.description = นำเข้าโน้ต เช็กลิสต์ และไฟล์แนบจาก Google Keep
 
-journal.window.import.keep.guide = ใน Google Takeout เลือก Keep แล้วส่งออกเป็น ZIP จากนั้นเลือกไฟล์ ZIP ที่นี่ คุณตรวจทานได้ว่าจะนำเข้าโน้ตใดบ้างและจะเก็บสำเนาไฟล์แนบหรือไม่
+journal.window.import.keep.guide = ใน Google Takeout เลือก Keep แล้วส่งออกเป็น ZIP จากนั้นเลือกไฟล์ ZIP ที่นี่ คุณตรวจทานได้ว่าจะนำเข้าโน้ตใดบ้าง และเลือกได้ว่าจะเก็บสำเนาไฟล์แนบหรือไม่
 
 journal.window.import.keep.name = Google Takeout
 
@@ -3275,7 +3275,7 @@ journal.window.import.source.claude.name = { $slot1 }
 
 journal.window.import.source.claude.upload.prompt = อัปโหลดไฟล์ส่งออก { $slot2 } จาก { $slot1 }
 
-journal.window.import.source.day.one.description = รายการและไฟล์แนบจากบันทึก { $slot1 }
+journal.window.import.source.day.one.description = รายการและไฟล์แนบจาก journal { $slot1 }
 
 journal.window.import.source.day.one.name = { $slot1 }
 

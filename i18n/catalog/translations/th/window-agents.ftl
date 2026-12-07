@@ -1772,9 +1772,9 @@ journal.window.network.local.network.open.note = อุปกรณ์ในเ�
 
 journal.window.network.local.network.other.devices.note = อุปกรณ์จับคู่ผ่านเครือข่ายส่วนตัวได้เมื่อเปิดใช้ หากต้องการจับคู่โดยตรง ให้เปิด journal ให้อุปกรณ์บนเครือข่ายของคุณเข้าถึง
 
-journal.window.network.local.network.paired.change.note = คุณเปลี่ยนการเข้าถึงจากเครือข่ายท้องถิ่นได้บนคอมพิวเตอร์ที่รัน journal ของคุณ
+journal.window.network.local.network.paired.change.note = คุณเปลี่ยนการเข้าถึงผ่านเครือข่ายภายในได้บนเครื่องที่เปิด journal ของคุณ
 
-journal.window.network.local.network.paired.closed.note = อุปกรณ์จับคู่ผ่านเครือข่ายส่วนตัวได้เมื่อเปิดใช้ หากต้องการจับคู่โดยตรง ให้เปิดการเข้าถึงจากเครือข่ายท้องถิ่นบนคอมพิวเตอร์ที่รัน journal ของคุณ
+journal.window.network.local.network.paired.closed.note = อุปกรณ์จับคู่ผ่านเครือข่ายส่วนตัวได้เมื่อเปิดใช้ หากต้องการจับคู่โดยตรง ให้เปิดการเข้าถึงผ่านเครือข่ายภายในบนเครื่องที่เปิด journal ของคุณ
 
 journal.window.network.local.network.this.pc = ปิดการเข้าถึงจากอุปกรณ์ในเครือข่ายของคุณแล้ว
 
@@ -1824,7 +1824,7 @@ journal.window.network.pair.link.field.label = ลิงก์จับคู่
 
 journal.window.network.pair.local.network.closed.body = journal ปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ โทรศัพท์หรือเครื่องอื่นจึงยังเข้าถึงเพื่อจับคู่ไม่ได้ เมื่อเปิดให้อุปกรณ์เข้าถึง อุปกรณ์บน wifi หรือ VPN เดียวกันจะจับคู่ได้โดยตรง คุณยังจับคู่แอป solstone บนเครื่องนี้ได้ หรือตั้งค่ารีเลย์ที่ { $company } ดำเนินการเพื่อจับคู่จากที่ไหนก็ได้
 
-journal.window.network.pair.local.network.closed.paired.body = journal ปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ เปิดการเข้าถึงจากเครือข่ายท้องถิ่นบนคอมพิวเตอร์ที่รัน journal ของคุณเพื่อจับคู่อุปกรณ์บน wifi หรือ VPN เดียวกัน หรือตั้งค่ารีเลย์ที่ { $company } ดำเนินการเพื่อจับคู่จากที่ไหนก็ได้
+journal.window.network.pair.local.network.closed.paired.body = journal ปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ เปิดการเข้าถึงผ่านเครือข่ายภายในบนเครื่องที่เปิด journal ของคุณเพื่อจับคู่อุปกรณ์บน wifi หรือ VPN เดียวกัน หรือตั้งค่ารีเลย์ที่ { $company } ดำเนินการเพื่อจับคู่จากที่ไหนก็ได้
 
 journal.window.network.pair.local.network.closed.without.local.body = journal ปิดการเข้าถึงจากอุปกรณ์บนเครือข่ายของคุณ เปิดให้อุปกรณ์บน wifi หรือ VPN เดียวกันจับคู่ หรือตั้งค่ารีเลย์ที่ { $company } ดำเนินการเพื่อจับคู่จากที่ไหนก็ได้
 

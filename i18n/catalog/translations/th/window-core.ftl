@@ -1428,9 +1428,9 @@ journal.window.dashboard.lock.demo = หากต้องการเผยแ�
 
 journal.window.dashboard.lock.enter = ยืนยัน
 
-journal.window.dashboard.lock.forgot = ลืม PIN หรือ?
+journal.window.dashboard.lock.forgot = ลืม PIN ไหม?
 
-journal.window.dashboard.lock.heading = แดชบอร์ด journal ของคุณถูกล็อกอยู่
+journal.window.dashboard.lock.heading = แดชบอร์ด journal ของคุณล็อกอยู่
 
 journal.window.dashboard.lock.import.hint = หน้านำเข้าของคุณจะเปิดขึ้นหลังปลดล็อก
 
@@ -2689,13 +2689,13 @@ journal.window.items.kind.screenshots = ภาพหน้าจอ
 
 journal.window.items.kind.transcripts = ข้อความถอดเสียง
 
-journal.window.items.list.label = รายการทั้งหมด
+journal.window.items.list.label = รายการ
 
 journal.window.items.loading = กำลังโหลดรายการ…
 
 journal.window.items.loading.detail = กำลังโหลดรายการ…
 
-journal.window.items.notice.degraded = อ่านบางรายการตอนนี้ไม่ได้ รายการนี้จึงอาจแสดงไม่ครบ
+journal.window.items.notice.degraded = อ่านบางรายการตอนนี้ไม่ได้ จึงอาจไม่ครบทุกรายการ
 
 journal.window.items.notice.scope.missing = โฟลเดอร์หรือการนำเข้าดังกล่าวไม่ได้แสดงในรายการแล้ว
 
@@ -2707,7 +2707,7 @@ journal.window.items.reader.close = ปิด
 
 journal.window.items.reader.jump.to = ข้ามไปยัง
 
-journal.window.items.reader.merged.fallback = แยกรายการย่อยหลายรายการออกจากกันไม่ได้ จึงแสดงรวมกันไว้ที่นี่
+journal.window.items.reader.merged.fallback = หลายรายการจากรายการนี้แยกออกจากกันไม่ได้ จึงแสดงรวมกันไว้ที่นี่
 
 journal.window.items.reader.no.description = ยังไม่มีคำอธิบายที่บันทึกไว้สำหรับรูปภาพนี้
 
@@ -2767,7 +2767,7 @@ journal.window.items.sub.pdf = PDF
 
 journal.window.items.sub.text = ข้อความ
 
-journal.window.items.sub.text.transcripts = ไฟล์ข้อความถอดเสียง
+journal.window.items.sub.text.transcripts = ข้อความถอดเสียง
 
 journal.window.items.sub.word.other = Word และอื่น ๆ
 
@@ -2913,7 +2913,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [curation] ปักหมุดข้อเสนอแนะในแถบด้านข้าง
     [entities] ปักหมุดเอนทิตีในแถบด้านข้าง
     [health] ปักหมุดสถานะในแถบด้านข้าง
-    [home] ปักหมุดหน้าวันนี้ในแถบด้านข้าง
+    [home] ปักหมุดวันนี้ในแถบด้านข้าง
     [import] ปักหมุดนำเข้าในแถบด้านข้าง
     [map] ปักหมุดแผนที่ในแถบด้านข้าง
     [more] ปักหมุดเพิ่มเติมในแถบด้านข้าง
@@ -2938,7 +2938,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [curation] เลิกปักหมุดข้อเสนอแนะในแถบด้านข้าง
     [entities] เลิกปักหมุดเอนทิตีในแถบด้านข้าง
     [health] เลิกปักหมุดสถานะในแถบด้านข้าง
-    [home] เลิกปักหมุดหน้าวันนี้ในแถบด้านข้าง
+    [home] เลิกปักหมุดวันนี้ในแถบด้านข้าง
     [import] เลิกปักหมุดนำเข้าในแถบด้านข้าง
     [map] เลิกปักหมุดแผนที่ในแถบด้านข้าง
     [more] เลิกปักหมุดเพิ่มเติมในแถบด้านข้าง

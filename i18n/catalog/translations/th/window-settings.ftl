@@ -3066,9 +3066,9 @@ journal.window.settings.tooltip.remove = นำออก
 
 journal.window.settings.tooltip.show.token = แสดงโทเค็น
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = รู้จำคำพูดบนเครื่องผ่าน { $slot1 }: โปรแกรมช่วย { $slot2 } บน mac และโปรแกรมช่วย { $slot3 } ที่มาพร้อม journal บน linux และ windows
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = การรู้จำเสียงพูดบนเครื่องผ่าน { $slot1 }: โปรแกรมช่วย { $slot2 } บน mac และโปรแกรมช่วย { $slot3 } ที่มาพร้อม journal บน linux และ windows
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = รู้จำคำพูดบนเครื่องผ่านโปรแกรมช่วย { $slot1 } (mudler/{ $slot2 }) ที่มาพร้อม journal บน linux และ windows บน linux คำสั่ง `{ $slot3 }` จะดาวน์โหลดโมเดลคำพูด ส่วนบน windows โมเดลจะมาพร้อม journal
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = การรู้จำเสียงพูดบนเครื่องผ่านโปรแกรมช่วย { $slot1 } (mudler/{ $slot2 }) ที่มาพร้อม journal บน linux และ windows บน linux คำสั่ง `{ $slot3 }` จะดาวน์โหลดโมเดลคำพูด ส่วนบน windows โมเดลจะมาพร้อม journal
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } ทำงานบนอุปกรณ์นี้ด้วยโมเดลคำพูดที่มาพร้อมแอป
 
@@ -3584,7 +3584,7 @@ journal.window.settings.visible.text.facet.description.appearance.hint = บอ�
 
 journal.window.settings.visible.text.facet.description.hint = บอก journal ของคุณว่าสิ่งใดควรหรือไม่ควรอยู่ที่นี่ เพื่อจัดสิ่งที่เกิดขึ้นในแต่ละวันลงใน facet ต่าง ๆ
 
-journal.window.settings.visible.text.facet.icon.hint = แสดงในการตั้งค่า กิจกรรม หน้าวันนี้ เอนทิตี และเอเจนต์
+journal.window.settings.visible.text.facet.icon.hint = แสดงในการตั้งค่า กิจกรรม วันนี้ เอนทิตี และเอเจนต์
 
 journal.window.settings.visible.text.facet.no.description.detail.note = เพิ่มคำอธิบายเพื่อช่วยให้ journal ของคุณแยก "{ $facet_name }" จาก facet อื่น
 
@@ -3704,7 +3704,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ใช้บน mac ไม่ได้ เลือก "{ $slot2 } - ประมวลผลบนเครื่อง" เพื่อ{ $slot3 }{ $slot4 }ถอดเสียงบน mac เครื่องนี้
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } มาพร้อม journal แต่ก่อนใช้งาน journal ของคุณจะดึงโมเดลคำพูด ({ $slot2 }) จาก { $slot3 } มาเก็บในแคชผู้ให้บริการของ journal นี้ ดู { $slot4 } ติดตั้งด้วย
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } มาพร้อม journal ก่อนใช้งานได้ journal ของคุณจะดึงโมเดลคำพูด ({ $slot2 }) จาก { $slot3 } มาเก็บในแคชผู้ให้บริการของ journal นี้ ดู { $slot4 } ติดตั้งด้วย
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } ทำงานบนอุปกรณ์นี้ โมเดลคำพูดมาพร้อมแอป
 
@@ -3910,7 +3910,7 @@ journal.window.sources.catalog.device.safari.desc = หน้าจากเว�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = ภาพหน้าจอและแอปที่ใช้งานบนเดสก์ท็อป (พร้อมเสียงคอมพิวเตอร์บน mac และเสียงบน linux) หรือแชร์หน้าจอบนมือถือ
+journal.window.sources.catalog.device.screen.desc = เฟรมภาพหน้าจอและแอปที่ใช้งานบนเดสก์ท็อป (พร้อมเสียงคอมพิวเตอร์บน mac และเสียงบน linux) บนมือถือเป็นการแชร์หน้าจอ
 
 journal.window.sources.catalog.device.screenshots.desc = ภาพหน้าจอจากอุปกรณ์ของคุณ
 
@@ -3978,9 +3978,9 @@ journal.window.sources.devices.heading = อุปกรณ์
 
 journal.window.sources.devices.lede = แต่ละอุปกรณ์แสดงเฉพาะแหล่งข้อมูลที่แชร์ไว้
 
-journal.window.sources.devices.scope.generic = เปลี่ยนสิ่งที่แชร์ได้ในแอป solstone บนอุปกรณ์นั้น
+journal.window.sources.devices.scope.generic = เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนอุปกรณ์นั้น
 
-journal.window.sources.devices.scope.kind = เปลี่ยนสิ่งที่แชร์ได้ในแอป solstone บน { $kind } ของคุณ
+journal.window.sources.devices.scope.kind = เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บน { $kind } ของคุณ
 
 journal.window.sources.discovery.device.active = ใช้อยู่บน { $devices }
 
@@ -4338,6 +4338,12 @@ journal.window.sources.email.file.state.partial = อ่านไฟล์นี
 
 journal.window.sources.email.file.state.pending = รออ่าน
 
+journal.window.sources.email.file.state.pending.pdf = บันทึกแล้ว รอจนกว่า journal ของคุณจะอ่าน PDF ได้
+
+journal.window.sources.email.file.state.pending.reader = บันทึกแล้ว รอจนกว่า journal ของคุณจะอ่านไฟล์ประเภทนี้ได้
+
+journal.window.sources.email.file.state.pending.thinking = บันทึกแล้ว รอจนกว่าจะเปิดการคิด
+
 journal.window.sources.email.file.state.reader.unavailable = เก็บไว้เฉพาะชื่อจนกว่า journal ของคุณจะอ่าน PDF ได้
 
 journal.window.sources.email.file.state.removed = นำออกจาก journal ของคุณแล้ว
@@ -4356,7 +4362,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
        *[other] ประมาณ { $count } ไฟล์
     }
 
-journal.window.sources.email.files.estimate.gloss = รูปภาพแต่ละรูปอาจใช้ 1 งานคิด journal ของคุณอ่านภาพหน้าจอและหน้า PDF ที่สแกนเองโดยไม่ใช้งานคิด เมื่อนำเข้าแล้ว หน้านี้จะแสดงงานคิดที่ใช้จริง
+journal.window.sources.email.files.estimate.gloss = ระหว่างซิงก์ journal บันทึกไฟล์ไว้ แล้วอ่านในเบื้องหลัง รูปภาพและภาพอื่นอาจใช้ 1 งานคิดต่อรายการ แยกจากข้อความด้านบน ส่วนข้อความในภาพหน้าจอและหน้า PDF ที่สแกน journal ทำให้ค้นหาได้โดยไม่ใช้งานคิด
 
 journal.window.sources.email.files.estimate.heading = งานที่เพิ่มจากไฟล์
 
@@ -4376,7 +4382,7 @@ journal.window.sources.email.files.names.uncertain = ไฟล์ในเนื
 
 journal.window.sources.email.files.names.unsupported = เฉพาะชื่อ: ประเภทไฟล์ที่ journal ของคุณไม่อ่าน
 
-journal.window.sources.email.files.narrow.note = ไฟล์ที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ไฟล์ที่ยังไม่ได้อ่านจะใช้ตัวเลือกใหม่ของคุณ
+journal.window.sources.email.files.narrow.note = ไฟล์ที่อยู่ใน journal ของคุณแล้วจะยังอยู่ ไฟล์ที่ยังไม่ได้นำเข้าจะใช้ตัวเลือกใหม่ของคุณ
 
 journal.window.sources.email.files.option.both = ไฟล์ทั้งสองฝั่ง
 
@@ -4394,7 +4400,7 @@ journal.window.sources.email.files.option.sent = ไฟล์แนบในอ�
 
 journal.window.sources.email.files.option.sent.desc = PDF ไฟล์ข้อความ และภาพที่คุณแนบ
 
-journal.window.sources.email.files.originals.desc = journal ของคุณเก็บสิ่งที่อ่านจากแต่ละไฟล์ไว้เสมอ ตัวเลือกนี้จะเก็บตัวไฟล์ไว้ด้วย
+journal.window.sources.email.files.originals.desc = journal ของคุณเก็บสิ่งที่อ่านจากแต่ละไฟล์ไว้เสมอ ตัวเลือกนี้เก็บตัวไฟล์ไว้ด้วย แทนที่จะนำสำเนาที่บันทึกไว้ของแต่ละไฟล์ออกเมื่อ journal ทำกับไฟล์นั้นเสร็จ
 
 journal.window.sources.email.files.originals.label = เก็บไฟล์ต้นฉบับไว้ด้วย
 
@@ -4742,7 +4748,7 @@ journal.window.sources.email.steady.fact.files = ไฟล์แนบ
 
 journal.window.sources.email.steady.fact.files.history = ไฟล์แนบในอีเมลเก่า
 
-journal.window.sources.email.steady.fact.files.history.sub = จากใหม่ไปเก่า หลังจากกิจกรรมของวันนี้
+journal.window.sources.email.steady.fact.files.history.sub = ใหม่สุดก่อน
 
 journal.window.sources.email.steady.fact.files.history.value = ตรวจสอบแล้ว { $done } จาก { $total } ข้อความ
 
@@ -4826,7 +4832,7 @@ journal.window.sources.folders.segments = { $quantity ->
        *[other] { $count } ช่วง
     }
 
-journal.window.sources.garmin.disconnect.modal.body = การดำเนินการนี้จะลบคีย์ { $garmin } ของคุณและหยุดรับข้อมูลใหม่ ทุกอย่างที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.garmin.disconnect.modal.body = การดำเนินการนี้จะนำคีย์ { $garmin } ของคุณออกและหยุดรับข้อมูลใหม่ ทุกอย่างที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.garmin.disconnect.modal.title = ตัดการเชื่อมต่อ { $garmin } ไหม?
 
@@ -4835,16 +4841,16 @@ journal.window.sources.garmin.expires.note = หากคุณป้อนว�
 journal.window.sources.garmin.load.failed = โหลดสถานะ { $garmin } ไม่ได้ ลองอีกครั้ง
 
 journal.window.sources.garmin.row.off = { $quantity ->
-       *[other] ตัดการเชื่อมต่อแล้ว ข้อมูล { $garmin } จำนวน { $count } วันที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+       *[other] ตัดการเชื่อมต่อแล้ว ข้อมูล { $count } วันของ { $garmin } ที่อยู่ใน journal ของคุณแล้วจะยังอยู่
     }
 
 journal.window.sources.garmin.row.off.none = ตัดการเชื่อมต่อแล้ว
 
-journal.window.sources.garmin.row.ready = เชื่อมต่อด้วยคีย์ { $garmin } Personal API เพื่อนำข้อมูลการออกกำลังกาย การนอน และร่างกายเข้าสู่ journal ของคุณ
+journal.window.sources.garmin.row.ready = เชื่อมต่อด้วยคีย์ { $garmin } Personal API เพื่อนำการออกกำลังกาย การนอน และข้อมูลร่างกายเข้าสู่ journal ของคุณ
 
 journal.window.sources.garmin.runs.preview.failed = โหลดข้อมูลที่รอบซิงก์นี้เพิ่มเข้ามาไม่ได้ ลองอีกครั้ง
 
-journal.window.sources.granola.disconnect.modal.body = การดำเนินการนี้จะลบคีย์ API ของ { $granola } และหยุดการตรวจสอบในอนาคต การประชุมที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.granola.disconnect.modal.body = การดำเนินการนี้จะนำคีย์ API { $granola } ของคุณออกและหยุดการตรวจสอบในอนาคต การประชุมที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.granola.disconnect.modal.title = ตัดการเชื่อมต่อ { $granola } ไหม?
 
@@ -4892,7 +4898,7 @@ journal.window.sources.oura.declined = Oura ไม่ได้ดำเนิน
 
 journal.window.sources.oura.description = เชื่อมต่อบัญชี Oura เข้ากับ journal ของคุณ
 
-journal.window.sources.oura.disconnect = ตัดการเชื่อมต่อ Oura ไหม? journal ของคุณจะล้างข้อมูลลงชื่อเข้าใช้และรายละเอียดแอป ข้อมูลที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+journal.window.sources.oura.disconnect = ตัดการเชื่อมต่อ Oura ไหม? journal ของคุณจะลืมการลงชื่อเข้าใช้และรายละเอียดแอป ข้อมูลที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
 journal.window.sources.oura.expired = การลงชื่อเข้าใช้นี้หมดอายุแล้ว ลงชื่อเข้าใช้อีกครั้งเพื่อเริ่มใหม่
 
@@ -4900,7 +4906,7 @@ journal.window.sources.oura.failed = journal ของคุณเชื่อ�
 
 journal.window.sources.oura.invalid = ที่อยู่นั้นไม่ตรงกับการลงชื่อเข้าใช้นี้ คัดลอกที่อยู่ทั้งหมดจากเบราว์เซอร์แล้วลองอีกครั้ง
 
-journal.window.sources.oura.load = journal ของคุณอ่านการเชื่อมต่อ Oura ของคุณไม่ได้
+journal.window.sources.oura.load = journal ของคุณอ่านการเชื่อมต่อ Oura ไม่ได้
 
 journal.window.sources.oura.manual = ใช้ที่อยู่ในเบราว์เซอร์แทน
 
@@ -5466,7 +5472,7 @@ journal.window.sources.waiting.load.failed = ตอนนี้ตรวจส�
 
 journal.window.sources.waiting.repair.expiring = คีย์ของ { $source } ใกล้หมดอายุ
 
-journal.window.sources.waiting.repair.title = { $source } ต้องได้รับการตรวจสอบ
+journal.window.sources.waiting.repair.title = { $source } ต้องตรวจสอบ
 
 journal.window.sources.waiting.retry = ลองอีกครั้ง
 
