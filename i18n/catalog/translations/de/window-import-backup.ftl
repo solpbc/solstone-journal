@@ -662,6 +662,10 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = das 
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = die Freigabe hat zu lange gedauert. versuch es noch einmal.
 
+journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = die Sicherungsliste konnte nicht gelesen werden, oder diese Sicherung fehlt dort. versuch es erneut.
+
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = mehr als eine Sicherung traf zu, daher wurde keine wiederhergestellt. versuch es erneut.
+
 journal.window.backup.copy.operation.reason.labels.storage.unreached = das Ausschalten und Löschen deiner Sicherung ist gestoppt, bevor etwas gelöscht wurde, deshalb ist ein erneuter Versuch sicher.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = das Sicherungsprogramm, das zu deinem Journal gehört, fehlt, deshalb wurde an der Sicherung nichts geändert.
@@ -1776,6 +1780,14 @@ journal.window.import.body.status.upload.limit.mac = dieser Export überschreite
 
 journal.window.import.body.status.upload.limit.other = dieser Export überschreitet das Uploadlimit von 4,3 { $slot1 }. führe stattdessen im Terminal auf dem Computer mit deinem Journal Folgendes aus: { $slot2 }
 
+journal.window.import.bulk.keep.file = Kopie dieser Datei behalten
+
+journal.window.import.bulk.keep.zip = Kopie der ganzen { $slot1 }-Datei behalten
+
+journal.window.import.bulk.paused = das Verarbeiten älterer Tage ist pausiert. diese Tage warten, bis du es fortsetzt.
+
+journal.window.import.bulk.thoughts.zero = 0 Gedanken
+
 journal.window.import.button.label.check.status = Status prüfen
 
 journal.window.import.button.label.choose.folder = Ordner wählen
@@ -1787,6 +1799,20 @@ journal.window.import.button.label.prev = zurück
 journal.window.import.button.label.preview.import = Importvorschau
 
 journal.window.import.button.label.validate = überprüfen
+
+journal.window.import.catalog.empty = keine Importer passen zu "{ $query }".
+
+journal.window.import.catalog.facets.aria = Importer nach Kategorie filtern
+
+journal.window.import.catalog.heading = aus einer App oder einem Export importieren
+
+journal.window.import.catalog.reset = alle Importer anzeigen
+
+journal.window.import.catalog.search.aria = Importer suchen
+
+journal.window.import.catalog.search.clear = Suche leeren
+
+journal.window.import.catalog.search.placeholder = Apps oder Formate suchen…
 
 journal.window.import.column.heading.entries = Einträge
 
@@ -1922,6 +1948,140 @@ journal.window.import.content.type.image = Bild
 journal.window.import.content.type.note = Notiz
 
 journal.window.import.content.type.pdf = pdf
+
+journal.window.import.day.one.conflicts = Einträge mit widersprüchlichen Versionen
+
+journal.window.import.day.one.damaged = Anhänge, die nicht gelesen werden konnten
+
+journal.window.import.day.one.files = dein Journal konnte die Dateien in dieser { $slot2 }-Datei nicht lesen. versuch einen neuen { $slot1 }-Export.
+
+journal.window.import.day.one.future = Einträge mit Datum nach heute
+
+journal.window.import.day.one.identity = Einträge ohne { $slot1 }-ID
+
+journal.window.import.day.one.invalid = dein Journal konnte die Einträge in diesem Export nicht lesen. versuch einen neuen { $slot1 }-Export.
+
+journal.window.import.day.one.matched = Einträge, die schon in deinem Journal sind
+
+journal.window.import.day.one.missing = im Export fehlende Anhänge
+
+journal.window.import.day.one.removed = Einträge, die du zuvor entfernt hast
+
+journal.window.import.day.one.saved = dein Journal konnte nicht erkennen, wo ein { $slot1 }-Eintrag gespeichert war.
+
+journal.window.import.day.one.size = dieser Export ist zum Lesen zu groß. versuch einen kleineren { $slot1 }-Export.
+
+journal.window.import.day.one.unlinked = Dateien ohne passenden Eintrag
+
+journal.window.import.day.one.unplaced = Einträge ohne nutzbares Datum
+
+journal.window.import.day.one.unsupported = Anhänge in einem Format, das dein Journal nicht lesen kann
+
+journal.window.import.day.one.verify = dein Journal konnte einen Anhang in diesem Export nicht überprüfen.
+
+journal.window.import.day.one.version = dein Journal kann { $slot1 }-{ $slot2 }-Exporte in Formatversion 1.0 lesen.
+
+journal.window.import.daylio.added = {
+        $count ->
+        [one] { $count } Eintrag hinzugefügt.
+       *[other] { $count } Einträge hinzugefügt.
+    }
+
+journal.window.import.daylio.choice.add = { $sample } als eigenen Eintrag hinzufügen
+
+journal.window.import.daylio.choice.edit = { $sample } mit diesem Daylio-Eintrag aktualisieren
+
+journal.window.import.daylio.choice.include = { $sample } übernehmen
+
+journal.window.import.daylio.choice.keep = bereits vorhandenen Eintrag für { $sample } in deinem Journal behalten
+
+journal.window.import.daylio.choice.keep.on = diesen Eintrag am { $when } behalten
+
+journal.window.import.daylio.choice.move.to = diesen Eintrag auf { $when } verschieben
+
+journal.window.import.daylio.choice.omit = { $sample } auslassen
+
+journal.window.import.daylio.choice.replace = { $sample } auf die in dieser Vorschau gezeigte Uhrzeit verschieben.
+
+journal.window.import.daylio.conflict = diese Tage haben sich geändert. nichts wurde geschrieben.
+
+journal.window.import.daylio.days = {
+        $count ->
+        [one] { $count } Tag.
+       *[other] { $count } Tage.
+    }
+
+journal.window.import.daylio.edited = {
+        $count ->
+        [one] { $count } Eintrag aktualisiert.
+       *[other] { $count } Einträge aktualisiert.
+    }
+
+journal.window.import.daylio.fold.ask = { $when } kam zweimal vor. welcher Eintrag war gemeint?
+
+journal.window.import.daylio.fold.earlier = der frühere
+
+journal.window.import.daylio.fold.later = der spätere
+
+journal.window.import.daylio.interrupted = der Import hat vor dem Ende angehalten. die Datei ist noch hier, um es erneut zu versuchen.
+
+journal.window.import.daylio.kept = die Originaldatei bleibt in deinem Journal.
+
+journal.window.import.daylio.moved = {
+        $count ->
+        [one] { $count } Eintrag verschoben.
+       *[other] { $count } Einträge verschoben.
+    }
+
+journal.window.import.daylio.page = Seite
+
+journal.window.import.daylio.review.add = {
+        $count ->
+        [one] { $count } Eintrag zum Hinzufügen.
+       *[other] { $count } Einträge zum Hinzufügen.
+    }
+
+journal.window.import.daylio.review.move = {
+        $count ->
+        [one] { $count } Eintrag zum Verschieben.
+       *[other] { $count } Einträge zum Verschieben.
+    }
+
+journal.window.import.daylio.review.omit = {
+        $count ->
+        [one] { $count } Eintrag zum Auslassen.
+       *[other] { $count } Einträge zum Auslassen.
+    }
+
+journal.window.import.daylio.review.update = {
+        $count ->
+        [one] { $count } Eintrag zum Aktualisieren.
+       *[other] { $count } Einträge zum Aktualisieren.
+    }
+
+journal.window.import.daylio.row.date = das Datum in Eintrag { $record } konnte nicht gelesen werden.
+
+journal.window.import.daylio.row.fields = Eintrag { $record } hat eine andere Spaltenanzahl als die CSV-Kopfzeile.
+
+journal.window.import.daylio.row.gap = die Uhren haben die Uhrzeit in Eintrag { $record } in der gewählten Zeitzone übersprungen.
+
+journal.window.import.daylio.row.time = die Uhrzeit in Eintrag { $record } konnte nicht gelesen werden.
+
+journal.window.import.daylio.selection = eine deiner Importauswahlen ist nicht mehr verfügbar. prüfe deine Auswahl und versuch es noch einmal.
+
+journal.window.import.daylio.skipped = {
+        $count ->
+        [one] { $count } Eintrag ausgelassen.
+       *[other] { $count } Einträge ausgelassen.
+    }
+
+journal.window.import.daylio.stale = diese Vorschau passt nicht mehr zu deinem Journal. prüfe den Import noch einmal.
+
+journal.window.import.daylio.unchanged = keine neuen Einträge hinzugefügt.
+
+journal.window.import.daylio.zone = Zeitzone
+
+journal.window.import.daylio.zone.unknown = die Zeitzone { $zone } wird nicht erkannt.
 
 journal.window.import.detail.content.attendees = { $quantity ->
         [one] { $count } teilnehmende Person
@@ -2074,6 +2234,50 @@ journal.window.import.detail.provenance.importer = { $source_type }-Importer
 
 journal.window.import.detail.provenance.processed = verarbeitet { $finished_at }
 
+journal.window.import.drop.already.imported = schon in deinem Journal.
+
+journal.window.import.drop.analyzing = { $filename } wird geprüft…
+
+journal.window.import.drop.aria = Dateien zum Importieren ablegen
+
+journal.window.import.drop.choose = Dateien wählen…
+
+journal.window.import.drop.clear = leeren
+
+journal.window.import.drop.confirm.cta = Details bestätigen
+
+journal.window.import.drop.continue.cta = mit { $source } fortfahren
+
+journal.window.import.drop.error.generic = diese Datei konnte nicht gelesen werden. versuch es noch einmal.
+
+journal.window.import.drop.fallback = { $source } · { $filename }
+
+journal.window.import.drop.heading = Dateien hier ablegen
+
+journal.window.import.drop.open.existing = bestehenden Import öffnen
+
+journal.window.import.drop.override.error = der Importer konnte nicht gewechselt werden. versuch es noch einmal.
+
+journal.window.import.drop.override.label = falscher Importer?
+
+journal.window.import.drop.override.saving = Importer wird aktualisiert…
+
+journal.window.import.drop.paste = Text einfügen
+
+journal.window.import.drop.recognized = erkannt: { $source } · { $filename }
+
+journal.window.import.drop.review.cta = vor dem Importieren prüfen
+
+journal.window.import.drop.subtitle = Day One, Google Takeout, ChatGPT, PDF, Audio oder Bilder. dein Journal erkennt selbst, was es ist.
+
+journal.window.import.drop.sync.prompt.ics.body = du kannst Kalendertermine fortlaufend über die solstone-App auf iPhone, iPad oder Android übernehmen oder diese Datei einmalig importieren.
+
+journal.window.import.drop.sync.prompt.ics.heading = Kalendertermine fortlaufend übernehmen oder diese Datei einmalig importieren?
+
+journal.window.import.drop.sync.prompt.ics.once = diese Datei einmalig importieren
+
+journal.window.import.drop.sync.prompt.ics.sync = Kalender unter Quellen ansehen
+
 journal.window.import.field.label.context = Kontext
 
 journal.window.import.field.label.date = Datum
@@ -2116,6 +2320,20 @@ journal.window.import.guide.apple.health.line7 = lade es hier hoch
 
 journal.window.import.guide.apple.health.line9 = wenn der Export fast sofort fertig ist und die Datei winzig ist, hat es nicht geklappt. exportiere ihn erneut.
 
+journal.window.import.guide.apple.journal.line1 = hol dir deinen { $slot1 }-Export
+
+journal.window.import.guide.apple.journal.line11 = denselben Export erneut zu importieren überspringt Einträge, Fotos und Aufnahmen, die schon da sind, und ein neuerer Export fügt hinzu, was neu ist oder sich geändert hat. der Export selbst bleibt nach dem Import nicht erhalten.
+
+journal.window.import.guide.apple.journal.line3 = öffne auf deinem iPhone oder iPad { $slot1 }, tippe auf { $slot2 }, { $slot3 }, dann auf { $slot4 } und sichere { $slot5 } in { $slot6 }.
+
+journal.window.import.guide.apple.journal.line4 = öffne auf deinem Mac { $slot1 }, wähle { $slot2 } und sichere den Ordner { $slot3 }.
+
+journal.window.import.guide.apple.journal.line5 = komprimiere { $slot1 } als .zip zum Hochladen oder wähle den Ordner in der solstone-App auf deinem Mac.
+
+journal.window.import.guide.apple.journal.line7 = bevor du importierst
+
+journal.window.import.guide.apple.journal.line9 = dieser Import liest Einträge, Impulse, Stimmungen, Orte, Trainingskarten, Fotos und Sprachaufnahmen. Sprachaufnahmen werden im Hintergrund transkribiert. um HEIC-Fotos einzubeziehen, importiere über die solstone-App auf einem Mac, die sie vorher in JPEG umwandelt. direktes Hochladen überspringt HEIC-Fotos und zeigt, wie viele ausgelassen wurden.
+
 journal.window.import.guide.chatgpt.line1 = exportiere deinen { $slot1 }-Verlauf
 
 journal.window.import.guide.chatgpt.line10 = lade die { $slot1 }-Datei hier hoch
@@ -2151,6 +2369,20 @@ journal.window.import.guide.claude.line7 = klicke auf { $slot1 }
 journal.window.import.guide.claude.line8 = du erhältst eine E-Mail mit einem Link zum Herunterladen
 
 journal.window.import.guide.claude.line9 = lade die { $slot1 }-Datei aus der E-Mail herunter
+
+journal.window.import.guide.day.one.copy = das Original zu behalten speichert das ganze { $slot1 }-Archiv, auch Einträge außerhalb deines Zeitraums.
+
+journal.window.import.guide.day.one.export = exportiere in { $slot1 } dein Journal als { $slot2 } samt gewünschten Medien. lass den Export gezippt.
+
+journal.window.import.guide.day.one.review = öffne die { $slot1 }-Datei in der solstone-App. nach der Prüfung wählst du einen Zeitraum, um geänderte Tage und geschätzte Gedanken zu sehen.
+
+journal.window.import.guide.daylio.export = öffne in { $slot1 } { $slot2 }, dann { $slot3 }, und wähle { $slot4 }.
+
+journal.window.import.guide.daylio.media = Fotos und Sprachmemos bleiben in { $slot1 }. die { $slot2 }-Datei enthält deine Einträge als Text.
+
+journal.window.import.guide.daylio.share = teile die Datei mit der solstone-App oder wähle sie hier.
+
+journal.window.import.guide.daylio.title = hol dir deinen { $slot1 }-Export
 
 journal.window.import.guide.gemini.line1 = exportiere deinen { $slot1 }-Verlauf
 
@@ -2489,6 +2721,14 @@ journal.window.import.journal.archive.confirm.title = diesen Export mit deinem J
 
 journal.window.import.journal.archive.start.merge = Zusammenführen starten
 
+journal.window.import.keep.description = Notizen, Checklisten und Anhänge aus Google Keep übernehmen
+
+journal.window.import.keep.guide = wähle in Google Takeout "Notizen" bzw. Keep und exportiere als ZIP. wähle die ZIP-Datei hier aus. du kannst vorab prüfen, welche Notizen übernommen werden und ob Kopien ihrer Anhänge behalten werden.
+
+journal.window.import.keep.name = Google Takeout
+
+journal.window.import.keep.pick = Google Takeout-ZIP wählen
+
 journal.window.import.label.source.obsidian = { $slot1 }
 
 journal.window.import.label.source.oura = { $slot1 }
@@ -2498,6 +2738,8 @@ journal.window.import.label.source.plaud = { $slot1 }
 journal.window.import.link.label.back.to.imports = ← zurück zu den Importen
 
 journal.window.import.link.label.back.to.sources = ← zurück zu den Quellen
+
+journal.window.import.link.label.browse.by.kind = nach Art durchsuchen
 
 journal.window.import.link.label.browse.what.was.imported = durchsehen, was importiert wurde →
 
@@ -2989,6 +3231,12 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = dieser Import braucht etwa{ $slot1 }{ $need }{ $slot2 }frei, und diese Festplatte hat{ $slot3 }{ $free }{ $slot4 }frei, wie das System es meldet. gib etwa{ $slot5 }{ $difference } frei, dann starte ihn.
 
+journal.window.import.response.apple.journal.heic.skipped = {
+        $quantity ->
+        [one] 1 HEIC-Foto wurde ausgelassen. importiere über die solstone-App auf einem Mac, um HEIC-Fotos einzubeziehen.
+       *[other] { $count } HEIC-Fotos wurden ausgelassen. importiere über die solstone-App auf einem Mac, um HEIC-Fotos einzubeziehen.
+    }
+
 journal.window.import.response.error.a.required.field.is.missing = ein erforderliches Feld fehlt.
 
 journal.window.import.response.error.could.not.read.progress = das Lesen des Importfortschritts ist nicht gelungen
@@ -3139,6 +3387,32 @@ journal.window.import.response.removal.set.not.allowed = dieser Import lässt si
 
 journal.window.import.response.removal.set.unreadable = ein Teil dieses Imports ließ sich nicht lesen, also wurde nichts davon gelöscht
 
+journal.window.import.scope.audio.video = Audio oder Video
+
+journal.window.import.scope.blog.export = Blog-Export
+
+journal.window.import.scope.calendar.file = Kalenderdatei
+
+journal.window.import.scope.desktop.export.zip = Export-ZIP · nur Computer
+
+journal.window.import.scope.document.file = Dokument
+
+journal.window.import.scope.export.csv = Export-CSV
+
+journal.window.import.scope.export.zip = Export-ZIP
+
+journal.window.import.scope.export.zip.csv = Export-ZIP oder CSV
+
+journal.window.import.scope.export.zip.json = Export-ZIP oder JSON
+
+journal.window.import.scope.image.file = Bild
+
+journal.window.import.scope.local.folder = lokaler Ordner
+
+journal.window.import.scope.notebook.file = Notizbuch-Datei
+
+journal.window.import.scope.paste.text = eingefügter Text
+
 journal.window.import.section.heading.confirm.import.details = Importdetails bestätigen
 
 journal.window.import.section.heading.import.history = Importverlauf
@@ -3165,11 +3439,25 @@ journal.window.import.source.apple.health.name = { $slot1 }
 
 journal.window.import.source.apple.health.upload.prompt = lade export.zip aus der Health-App auf deinem iPhone hoch
 
+journal.window.import.source.apple.journal.description = Einträge, Fotos und Sprachaufnahmen aus einem { $slot1 }-Export übernehmen
+
+journal.window.import.source.apple.journal.name = { $slot1 }
+
+journal.window.import.source.apple.journal.upload.prompt = { $slot1 } von deinem iPhone, iPad oder Mac hochladen
+
+journal.window.import.source.apple.notes.name = { $slot1 }
+
 journal.window.import.source.audio.archive.description = importiere { $slot1 }-Aufnahmen mit ihrer ursprünglichen Aufnahmezeit
 
 journal.window.import.source.audio.archive.name = Audio-Archiv
 
 journal.window.import.source.audio.archive.upload.prompt = füge den vollständigen Pfad zu deinem Aufnahmeordner ein
+
+journal.window.import.source.blog.description = Beiträge und Kommentare aus einem alten Blog übernehmen
+
+journal.window.import.source.blog.name = alte Blogs
+
+journal.window.import.source.blog.upload.prompt = Blog-Export wählen
 
 journal.window.import.source.chatgpt.description = importiere deinen Gesprächsverlauf aus { $slot1 }
 
@@ -3182,6 +3470,18 @@ journal.window.import.source.claude.description = importiere deinen Gesprächsve
 journal.window.import.source.claude.name = { $slot1 }
 
 journal.window.import.source.claude.upload.prompt = lade deine { $slot1 }-Export-{ $slot2 }-Datei hoch
+
+journal.window.import.source.day.one.description = Einträge und Anhänge aus einem { $slot1 }-Journal
+
+journal.window.import.source.day.one.name = { $slot1 }
+
+journal.window.import.source.day.one.upload.prompt = { $slot3 } aus einem { $slot1 }-{ $slot2 }-Export wählen
+
+journal.window.import.source.daylio.choose = { $slot1 }-{ $slot2 }-Datei wählen
+
+journal.window.import.source.daylio.description = in { $slot1 } gespeicherte Stimmungen, Aktivitäten und Notizen übernehmen
+
+journal.window.import.source.daylio.name = { $slot1 }
 
 journal.window.import.source.document.description = importiere ein { $slot1 }-Dokument
 
@@ -3685,6 +3985,10 @@ journal.window.import.visible.text.validate = überprüfen
 
 journal.window.import.visible.text.validating = wird überprüft
 
+journal.window.import.waiting.heading = wartet auf deine Prüfung
+
+journal.window.import.waiting.review = prüfen
+
 journal.window.import.window.explanation.could.not.preview.this.import = dieser Import ließ sich nicht in der Vorschau anzeigen
 
 journal.window.import.window.explanation.failed.to.save.import = Import ließ sich nicht speichern
@@ -3734,6 +4038,12 @@ journal.window.link.unsupported = dein Journal kann diese Art von Quelle nicht a
 journal.window.link.wrong.journal.detail = es kann für ein anderes Journal bestimmt sein, oder der Link kann sich geändert haben.
 
 journal.window.link.wrong.journal.heading = dieser Link lässt sich hier nicht öffnen.
+
+journal.window.stored.attachment.entry.numbered.audio = { $title } (Aufnahme { $index })
+
+journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index })
+
+journal.window.stored.attachment.entry.numbered.video = { $title } (Video { $index })
 
 journal.window.stored.body.summary.activities.no.facet =     { $quantity ->
         [one] 1 Training, eine Schlafnacht oder eine Achtsamkeitssitzung ist nicht auf der Seite Aktivitäten aufgeführt, weil dieser Teil deines Journals keine Facette hat.
@@ -4147,6 +4457,12 @@ journal.window.stored.body.summary.windows.count =     { $quantity ->
        *[other] { $count } Teile deines Journals
     }
 
+journal.window.stored.daylio.activities.line = Aktivitäten in { $daylio } · { $activities }
+
+journal.window.stored.daylio.field = { $name }: { $value }
+
+journal.window.stored.daylio.mood.line = Stimmung in { $daylio } · { $mood }
+
 journal.window.stored.document.calls.count =     { $quantity ->
         [one] 1 Modellaufruf
        *[other] { $count } Modellaufrufe
@@ -4307,6 +4623,10 @@ journal.window.stored.image.description.header = > [Bildbeschreibung — vom Mod
 journal.window.stored.image.description.unavailable = > nicht verfügbar — { $reason }
 
 journal.window.stored.image.dimensions = **Abmessungen:** { $width }×{ $height }
+
+journal.window.stored.image.entry.numbered = { $title } (Foto { $index })
+
+journal.window.stored.image.entry.untitled = { $source } · { $date }
 
 journal.window.stored.image.format = **Format:** { $format }
 

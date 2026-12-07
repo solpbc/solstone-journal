@@ -183,6 +183,8 @@ journal.window.health.backlog.search.review.integrity = unter Journalintegrität
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }wartende Elemente ansehen →{ $waiting_link_end }
+
 journal.window.health.brain.brain.record.unavailable = Datensatz zum Denken nicht verfügbar
 
 journal.window.health.brain.check.again = erneut prüfen
@@ -1590,6 +1592,28 @@ journal.window.health.work.backfill.progress =
 
 journal.window.health.work.backfill.resume = fortsetzen
 
+journal.window.health.work.backfill.wait.battery = der Computer mit deinem Journal läuft im Akkubetrieb, daher pausiert die Verarbeitung.
+
+journal.window.health.work.backfill.wait.daily = einige Elemente warten auf ihre Tageszusammenfassung.
+
+journal.window.health.work.backfill.wait.email = dein Journal prüft Dateien aus älteren E-Mail-Verläufen beim E-Mail-Abgleich.
+
+journal.window.health.work.backfill.wait.emailaction = öffne die E-Mail-Quelle, um zu sehen, was deine Aufmerksamkeit braucht.
+
+journal.window.health.work.backfill.wait.model = wähle auf der Seite Denken ein Modell, um die Verarbeitung fortzusetzen.
+
+journal.window.health.work.backfill.wait.offhours = ältere Elemente warten auf die Verarbeitung in Ruhezeiten.
+
+journal.window.health.work.backfill.wait.restore = die Verarbeitung wartet auf den Abschluss der Wiederherstellung.
+
+journal.window.health.work.backfill.wait.retry = dein Journal versucht einige Elemente nach kurzer Wartezeit erneut.
+
+journal.window.health.work.backfill.wait.schedule = wähle, wann dein Journal ältere Elemente verarbeiten darf.
+
+journal.window.health.work.backfill.wait.sleep = die Verarbeitung wartet darauf, dass der Computer mit deinem Journal aufwacht.
+
+journal.window.health.work.backfill.wait.unreadable = dein Journal konnte seine Verarbeitungseinstellungen nicht lesen.
+
 journal.window.health.work.band.activities = { $quantity ->
         [one] { $count } Aktivität übrig
        *[other] { $count } Aktivitäten übrig
@@ -1658,6 +1682,8 @@ journal.window.health.work.band.recordings = { $quantity ->
        *[other] { $count } warten auf Segmente
     }
 
+journal.window.health.work.hold.allow.older.work = ältere Arbeit zulassen →
+
 journal.window.health.work.hold.backfill.consolidation.failed = einige Aktualisierungen konnten nicht abgeschlossen werden.
 
 journal.window.health.work.hold.backfill.consolidation.label = Entitäten aus dem älteren Verlauf
@@ -1674,6 +1700,50 @@ journal.window.health.work.hold.reason.count = { $quantity ->
         [one] { $item } · { $count } Element: { $reason }
        *[other] { $item } · { $count } Elemente: { $reason }
     }
+
+journal.window.health.work.hold.retry.all.body = {
+        $quantity ->
+        [one] { $count } zurückgestelltes Element wird erneut versucht. wenn es weiterhin nicht läuft, bleibt es zurückgestellt.
+       *[other] { $count } zurückgestellte Elemente werden erneut versucht. alles, was weiterhin nicht läuft, bleibt zurückgestellt.
+    }
+
+journal.window.health.work.hold.retry.all.cancel = zurückgestellt lassen
+
+journal.window.health.work.hold.retry.all.charge = dein Anbieter kann jedes ausgeführte Element berechnen.
+
+journal.window.health.work.hold.retry.all.confirm = {
+        $quantity ->
+        [one] { $count } erneut versuchen
+       *[other] { $count } erneut versuchen
+    }
+
+journal.window.health.work.hold.retry.all.open = {
+        $quantity ->
+        [one] { $count } erneut versuchen
+       *[other] alle { $count } erneut versuchen
+    }
+
+journal.window.health.work.hold.retry.all.progress = {
+        $quantity ->
+        [one] Element { $done } von { $total } wird geprüft…
+       *[other] Element { $done } von { $total } wird geprüft…
+    }
+
+journal.window.health.work.hold.retry.all.result = {
+        $total_quantity ->
+        [one] {
+            $saved_quantity ->
+            [one] { $saved } von { $total } für neuen Versuch gespeichert.
+           *[other] { $saved } von { $total } für neuen Versuch gespeichert.
+        }
+       *[other] {
+            $saved_quantity ->
+            [one] { $saved } von { $total } für neuen Versuch gespeichert.
+           *[other] { $saved } von { $total } für neuen Versuch gespeichert.
+        }
+    }
+
+journal.window.health.work.hold.see.what.went.wrong = sehen, was schiefgelaufen ist →
 
 journal.window.health.work.hold.stale = zurückgestellte Arbeit wurde zuletzt { $checked_at } geprüft. ihr Status wird erneut geprüft.
 
@@ -2577,7 +2647,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = dieses Segment oder dieser Datenstrom konnte nicht verwendet werden.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = dieser Sprecherkandidat ist nicht mehr aktuell.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = dieser Sprechervorschlag ist veraltet.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = dieser Sprecherbefehl konnte nicht ausgeführt werden, weil deine eingerichtete Identität Aufmerksamkeit braucht.
 
@@ -2849,7 +2919,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = diese
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = dieses Segment hat noch keine Sätze zum Bearbeiten
 
-journal.window.speakers.window.state.text.attribution.confirmed = Zuordnung bestätigt
+journal.window.speakers.window.state.text.attribution.confirmed = Sprecher bestätigt
 
 journal.window.speakers.window.state.text.context.match = Kontexttreffer
 

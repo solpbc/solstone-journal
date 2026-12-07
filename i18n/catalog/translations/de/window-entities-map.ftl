@@ -3264,6 +3264,12 @@ journal.window.facets.experiences.error.finish.signing.out = dein Journal konnte
 
 journal.window.facets.experiences.error.forget.sign = dein Journal konnte deine Anmeldung nicht entfernen.
 
+journal.window.facets.experiences.error.group.choose.space = diese Gruppe listet mehr als einen geteilten Erinnerungs-Space. verwende den Link für den gewünschten Space.
+
+journal.window.facets.experiences.error.group.no.listing = diese Gruppe hat noch keinen geteilten Erinnerungs-Space angegeben.
+
+journal.window.facets.experiences.error.group.sign.in = melde dich erneut bei Atmosphere an, damit dein Journal prüfen kann, wer die Erinnerungen dieser Gruppe lesen darf.
+
 journal.window.facets.experiences.error.invalid.experience.time = ungültige Uhrzeit für das Erlebnis.
 
 journal.window.facets.experiences.error.invalid.experience.time.range = ungültiger Zeitraum für das Erlebnis.
@@ -3450,11 +3456,11 @@ journal.window.facets.experiences.join.later = jetzt nicht
 
 journal.window.facets.experiences.join.open = "mit dir geteilt" öffnen
 
-journal.window.facets.experiences.join.paste.help = füge ein, was dir geschickt wurde. Es beginnt mit { $invite_prefix } oder { $space_prefix }.
+journal.window.facets.experiences.join.paste.help = füge ein, was dir geschickt wurde: einen Einladungslink, der mit { $invite_prefix } beginnt, eine Space-Adresse, die mit { $space_prefix } beginnt, oder den Handle oder die DID einer Gruppe.
 
-journal.window.facets.experiences.join.paste.invalid = das ist weder ein Einladungslink noch eine Space-Adresse. Prüfe, was dir geschickt wurde.
+journal.window.facets.experiences.join.paste.invalid = das ist weder ein Einladungslink noch eine Space-Adresse noch Handle oder DID einer Gruppe. prüfe, was dir geschickt wurde.
 
-journal.window.facets.experiences.join.paste.label = Einladungslink oder Space-Adresse
+journal.window.facets.experiences.join.paste.label = Einladungslink, Space-Adresse oder Handle einer Gruppe
 
 journal.window.facets.experiences.join.paste.open = Einladung öffnen
 

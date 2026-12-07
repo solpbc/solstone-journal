@@ -2907,6 +2907,8 @@ journal.window.thinking.pressure.dismiss = verwerfen
 
 journal.window.thinking.pressure.local.body = mehrere Läufe des lokalen Denkens wurden zuletzt nicht abgeschlossen. Du kannst die Verarbeitung auf Ruhezeiten verschieben, zu einer Option außerhalb dieses Computers wechseln oder dein Journal auf einem anderen Computer betreiben.
 
+journal.window.thinking.pressure.local.body.gpu = der GPU-Speicher reichte nicht aus, um das lokale Modell zu starten. du kannst die Verarbeitung auf Ruhezeiten verschieben, zu einer Option außerhalb dieses Computers wechseln oder dein Journal auf einem anderen Computer betreiben.
+
 journal.window.thinking.pressure.local.heading = lokales Denken beansprucht den Computer deines Journals stark
 
 journal.window.thinking.pressure.local.primary = Ruhezeiten einplanen

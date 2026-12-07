@@ -376,6 +376,10 @@ journal.window.network.local.network.open.note = Geräte im selben Netzwerk kön
 
 journal.window.network.local.network.other.devices.note = Geräte können über dein privates Netzwerk koppeln, wenn es an ist. öffne dein Journal für Geräte in deinem Netzwerk, um direkt zu koppeln.
 
+journal.window.network.local.network.paired.change.note = du kannst den Zugriff über das lokale Netzwerk auf dem Computer ändern, auf dem dein Journal läuft.
+
+journal.window.network.local.network.paired.closed.note = Geräte können über dein privates Netzwerk koppeln, wenn es an ist. um direkt zu koppeln, öffne den Zugriff über das lokale Netzwerk auf dem Computer, auf dem dein Journal läuft.
+
 journal.window.network.local.network.this.pc = für Geräte in deinem Netzwerk geschlossen
 
 journal.window.network.local.network.this.pc.note = die solstone-App auf diesem Computer kann weiterhin von "Gerät koppeln" aus koppeln, und ein anderes Gerät auch, sobald dein privates Netzwerk an ist. um ein Telefon oder einen anderen Computer über dein eigenes Netzwerk zu koppeln, öffne dein Journal dafür.
@@ -423,6 +427,8 @@ journal.window.network.pair.link.copy.success.toast = Kopplungslink kopiert
 journal.window.network.pair.link.field.label = Kopplungslink
 
 journal.window.network.pair.local.network.closed.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen, deshalb kann ein Telefon oder ein anderer Computer es zum Koppeln noch nicht erreichen. wenn du es öffnest, können Geräte im selben WLAN oder VPN direkt mit deinem Journal koppeln. du kannst auch die solstone-App auf diesem Computer koppeln oder das Relay einrichten, das { $company } betreibt, um von überall zu koppeln.
+
+journal.window.network.pair.local.network.closed.paired.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen. öffne den Zugriff über das lokale Netzwerk auf dem Computer, auf dem dein Journal läuft, um Geräte im selben WLAN oder VPN zu koppeln, oder richte das von { $company } betriebene Relay ein, um von überall zu koppeln.
 
 journal.window.network.pair.local.network.closed.without.local.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen. öffne es, um Geräte im selben WLAN oder VPN zu koppeln, oder richte das Relay ein, das { $company } betreibt, um von überall zu koppeln.
 
@@ -1448,7 +1454,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = seine Originalmedien im Papierkorb werden mit ihm endgültig gelöscht.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = es wird in seinem Segment wiederhergestellt. ist es laut Aufbewahrungseinstellungen weiter markiert, erscheint es beim nächsten Aufbau wieder in der Liste auf Start.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = es wird in seinem Segment wiederhergestellt. ist es laut Aufbewahrungseinstellungen weiter markiert, erscheint es beim nächsten Aufbau wieder auf der Seite Originale.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = sein Segment ist nicht mehr in deinem Journal, also kann das nicht wiederhergestellt werden.
 
@@ -2284,6 +2290,88 @@ journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
 
 journal.window.settings.option.label.vision = Sehen
 
+journal.window.settings.pin.boundary = diese Sperre fügt keine Verschlüsselung hinzu. was du teilst, gelangt weiter in dein Journal. gekoppelte Geräte gleichen weiter ab, und verbundene Agenten arbeiten weiter.
+
+journal.window.settings.pin.change = PIN ändern
+
+journal.window.settings.pin.changetitle = Journal-PIN ändern
+
+journal.window.settings.pin.choose = wähle eine PIN nur aus Ziffern.
+
+journal.window.settings.pin.confirm = neue PIN noch einmal eingeben
+
+journal.window.settings.pin.conflict = deine Sperreinstellungen haben sich geändert. prüfe sie und versuch es noch einmal.
+
+journal.window.settings.pin.current = aktuelle PIN
+
+journal.window.settings.pin.deviceon = PIN ist an. in dieser App nutzt dein Dashboard stattdessen die Geräteentsperrung.
+
+journal.window.settings.pin.deviceonly = PIN ist aus. in dieser App nutzt dein Dashboard die Geräteentsperrung. in Browsern und anderen Apps öffnet es sich ohne PIN.
+
+journal.window.settings.pin.devicesettings = Einstellungen für Geräteentsperrung öffnen
+
+journal.window.settings.pin.digits = gib eine PIN nur aus Ziffern ein.
+
+journal.window.settings.pin.disable = PIN ausschalten
+
+journal.window.settings.pin.disableinfo = deine Erinnerungen bleiben in deinem Journal. das Dashboard öffnet sich auf jedem Gerät ohne PIN.
+
+journal.window.settings.pin.disabletitle = Journal-PIN ausschalten?
+
+journal.window.settings.pin.failed = diese Änderung konnte nicht gespeichert werden. versuch es noch einmal.
+
+journal.window.settings.pin.fifteen = nach 15 Minuten
+
+journal.window.settings.pin.five = nach 5 Minuten
+
+journal.window.settings.pin.group = Zugriff
+
+journal.window.settings.pin.loaderror = deine Dashboard-Sperreinstellungen konnten nicht gelesen werden. versuch es noch einmal.
+
+journal.window.settings.pin.mismatch = die beiden PINs stimmten nicht überein. versuch es noch einmal.
+
+journal.window.settings.pin.new = neue PIN
+
+journal.window.settings.pin.off = PIN ist aus. dein Dashboard öffnet sich ohne PIN.
+
+journal.window.settings.pin.oldtab = wenn ein Dashboard vor der Aktualisierung geöffnet war, die PINs hinzugefügt hat, lade es auf diesem Gerät einmal neu.
+
+journal.window.settings.pin.on = PIN ist an. dein Dashboard fragt in Browsern und Apps nach einer PIN.
+
+journal.window.settings.pin.one = nach 1 Minute
+
+journal.window.settings.pin.purpose = eine PIN hält jemanden, der dein entsperrtes Gerät nutzt, davon ab, dein Dashboard zu öffnen.
+
+journal.window.settings.pin.save = neue PIN speichern
+
+journal.window.settings.pin.savetime = Sperrzeit speichern
+
+journal.window.settings.pin.set = PIN festlegen
+
+journal.window.settings.pin.settitle = Journal-PIN festlegen
+
+journal.window.settings.pin.time = erneut sperren
+
+journal.window.settings.pin.timedesc = gib deine aktuelle PIN ein, damit das Dashboard länger offen bleibt.
+
+journal.window.settings.pin.timetitle = Sperrzeit ändern
+
+journal.window.settings.pin.timing = der Timer läuft, wenn du das Dashboard verlässt oder nicht mehr nutzt. bei "sofort" sperrt es beim Verlassen oder nach einer Minute ohne Aktivität hier.
+
+journal.window.settings.pin.title = Dashboard-Sperre
+
+journal.window.settings.pin.turnon = PIN einschalten
+
+journal.window.settings.pin.wait = {
+        $seconds ->
+        [one] zu viele falsche Versuche. warte 1 Sekunde und versuch es noch einmal.
+       *[other] zu viele falsche Versuche. warte { $seconds } Sekunden und versuch es noch einmal.
+    }
+
+journal.window.settings.pin.wrong = das war nicht deine aktuelle PIN.
+
+journal.window.settings.pin.zero = sofort
+
 journal.window.settings.plaud.action.finish = Anmeldung abschließen
 
 journal.window.settings.plaud.action.open.again = { $provider }-Anmeldung erneut öffnen
@@ -2407,10 +2495,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
         [settings-erasing] aus deinen Sicherungen in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war
         [settings-except] aus deinen Sicherungen in den Einstellungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] aus deinen Sicherungen in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] aus deinen Sicherungen in Start entfernt
-        [home-erasing] aus deinen Sicherungen in Start entfernt, wobei gelöscht wird, was im Weg war
-        [home-except] aus deinen Sicherungen in Start entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] aus deinen Sicherungen in Start entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] aus deinen Sicherungen auf der Seite Heute entfernt
+        [home-erasing] aus deinen Sicherungen auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war
+        [home-except] aus deinen Sicherungen auf der Seite Heute entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] aus deinen Sicherungen auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] aus deinen Sicherungen entfernt
         [backup-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war
         [backup-except] aus deinen Sicherungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2458,10 +2546,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
         [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
         [settings-both] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [home-plain] auf Start aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [home-erasing] auf Start aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [home-except] auf Start aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [home-both] auf Start aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
+        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
         [backup-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
         [backup-erasing] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
@@ -2509,10 +2597,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
         [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [settings-both] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [home-plain] auf Start aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [home-erasing] auf Start aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [home-except] auf Start aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [home-both] auf Start aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [backup-plain] aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [backup-erasing] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
@@ -2560,10 +2648,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
         [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
         [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
         [settings-both] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [home-plain] auf Start aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [home-erasing] auf Start aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [home-except] auf Start aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [home-both] auf Start aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
+        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
+        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
         [backup-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
         [backup-erasing] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
@@ -2611,10 +2699,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
         [settings-erasing] in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start gelöscht, als du die Sicherung ausgeschaltet hast
-        [home-erasing] in Start gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
-        [home-except] in Start gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast
+        [home-erasing] auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] gelöscht, als du die Sicherung ausgeschaltet hast
         [backup-erasing] gelöscht, als du die Sicherung ausgeschaltet hast, wobei gelöscht wird, was im Weg war
         [backup-except] gelöscht, als du die Sicherung ausgeschaltet hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2662,10 +2750,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
         [settings-erasing] in den Einstellungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start in eine andere Facette zusammengeführt
-        [home-erasing] in Start in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
-        [home-except] in Start in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute in eine andere Facette zusammengeführt
+        [home-erasing] auf der Seite Heute in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung in eine andere Facette zusammengeführt
         [backup-erasing] in der Sicherung in eine andere Facette zusammengeführt, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung in eine andere Facette zusammengeführt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2713,10 +2801,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
         [settings-erasing] Löschen in den Einstellungen abgeschlossen, wobei gelöscht wird, was im Weg war
         [settings-except] Löschen in den Einstellungen abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] Löschen in den Einstellungen abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] Löschen in Start abgeschlossen
-        [home-erasing] Löschen in Start abgeschlossen, wobei gelöscht wird, was im Weg war
-        [home-except] Löschen in Start abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] Löschen in Start abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] Löschen auf der Seite Originale abgeschlossen
+        [home-erasing] Löschen auf der Seite Originale abgeschlossen, wobei gelöscht wird, was im Weg war
+        [home-except] Löschen auf der Seite Originale abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] Löschen auf der Seite Originale abgeschlossen, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] Löschen in der Sicherung abgeschlossen
         [backup-erasing] Löschen in der Sicherung abgeschlossen, wobei gelöscht wird, was im Weg war
         [backup-except] Löschen in der Sicherung abgeschlossen, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2770,10 +2858,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
         [settings-erasing] in den Einstellungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start entfernt, nachdem du es freigegeben hast
-        [home-erasing] in Start entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
-        [home-except] in Start entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Originale entfernt, nachdem du es freigegeben hast
+        [home-erasing] auf der Seite Originale entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Originale entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Originale entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung entfernt, nachdem du es freigegeben hast
         [backup-erasing] in der Sicherung entfernt, nachdem du es freigegeben hast, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung entfernt, nachdem du es freigegeben hast, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2821,10 +2909,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
         [settings-erasing] in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start entfernt
-        [home-erasing] in Start entfernt, wobei gelöscht wird, was im Weg war
-        [home-except] in Start entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute entfernt
+        [home-erasing] auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute entfernt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung entfernt
         [backup-erasing] in der Sicherung entfernt, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung entfernt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2872,10 +2960,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
         [settings-erasing] in den Einstellungen gelöscht, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start gelöscht
-        [home-erasing] in Start gelöscht, wobei gelöscht wird, was im Weg war
-        [home-except] in Start gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute gelöscht
+        [home-erasing] auf der Seite Heute gelöscht, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung gelöscht
         [backup-erasing] in der Sicherung gelöscht, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2923,10 +3011,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
         [settings-erasing] in den Einstellungen geleert, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start geleert
-        [home-erasing] in Start geleert, wobei gelöscht wird, was im Weg war
-        [home-except] in Start geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute geleert
+        [home-erasing] auf der Seite Heute geleert, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute geleert, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung geleert
         [backup-erasing] in der Sicherung geleert, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung geleert, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -2974,10 +3062,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
         [settings-erasing] in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start entfernt, weil "andere Stimmen auslassen" an war
-        [home-erasing] in Start entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
-        [home-except] in Start entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war
+        [home-erasing] auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung entfernt, weil "andere Stimmen auslassen" an war
         [backup-erasing] in der Sicherung entfernt, weil "andere Stimmen auslassen" an war, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung entfernt, weil "andere Stimmen auslassen" an war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3025,10 +3113,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
         [settings-erasing] in den Einstellungen endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start endgültig gelöscht
-        [home-erasing] in Start endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [home-except] in Start endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute endgültig gelöscht
+        [home-erasing] auf der Seite Heute endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung endgültig gelöscht
         [backup-erasing] in der Sicherung endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3076,10 +3164,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
         [settings-erasing] in den Einstellungen zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start zum vorgesehenen Termin endgültig gelöscht
-        [home-erasing] in Start zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [home-except] in Start zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute zum vorgesehenen Termin endgültig gelöscht
+        [home-erasing] auf der Seite Heute zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung zum vorgesehenen Termin endgültig gelöscht
         [backup-erasing] in der Sicherung zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3127,10 +3215,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
         [settings-erasing] in den Einstellungen wiederhergestellt, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start wiederhergestellt
-        [home-erasing] in Start wiederhergestellt, wobei gelöscht wird, was im Weg war
-        [home-except] in Start wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute wiederhergestellt
+        [home-erasing] auf der Seite Heute wiederhergestellt, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute wiederhergestellt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung wiederhergestellt
         [backup-erasing] in der Sicherung wiederhergestellt, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung wiederhergestellt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3178,10 +3266,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
         [settings-erasing] in den Einstellungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
         [settings-except] in den Einstellungen in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [settings-both] in den Einstellungen in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] in Start in den Papierkorb gelegt
-        [home-erasing] in Start in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
-        [home-except] in Start in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] in Start in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Originale in den Papierkorb gelegt
+        [home-erasing] auf der Seite Originale in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Originale in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Originale in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
         [backup-plain] in der Sicherung in den Papierkorb gelegt
         [backup-erasing] in der Sicherung in den Papierkorb gelegt, wobei gelöscht wird, was im Weg war
         [backup-except] in der Sicherung in den Papierkorb gelegt, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
@@ -3776,9 +3864,9 @@ journal.window.settings.tooltip.remove = entfernen
 
 journal.window.settings.tooltip.show.token = Token anzeigen
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = Spracherkennung auf dem Gerät über { $slot1 }: ein { $slot2 }-Hilfsprogramm auf dem Mac, der { $slot3 }-Server unter Linux und Windows.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = Spracherkennung auf dem Gerät über { $slot1 }: ein { $slot2 }-Hilfsprogramm auf dem Mac, das mitgelieferte { $slot3 }-Hilfsprogramm unter Linux und Windows.
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = Spracherkennung auf dem Gerät über den { $slot1 }-Server (mudler/{ $slot2 }), auf Linux und Windows. `{ $slot3 }` lädt ihn und sein Sprachmodell unter Linux herunter; unter Windows kommen sie mit dem Journal.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = Spracherkennung auf dem Gerät über das { $slot1 }-Hilfsprogramm (mudler/{ $slot2 }), unter Linux und Windows mitgeliefert. `{ $slot3 }` lädt das Sprachmodell unter Linux herunter; unter Windows kommt es mit dem Journal.
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } läuft auf diesem Gerät mit dem Sprachmodell, das in der App enthalten ist.
 
@@ -4370,7 +4458,7 @@ journal.window.settings.visible.text.facet.description.appearance.hint = zeigt d
 
 journal.window.settings.visible.text.facet.description.hint = sagt deinem Journal, was hierher gehört und was nicht, damit es deinen Tag nach Facetten einordnen kann.
 
-journal.window.settings.visible.text.facet.icon.hint = angezeigt in Einstellungen, Aktivitäten, Start, Entitäten und Agenten.
+journal.window.settings.visible.text.facet.icon.hint = angezeigt in Einstellungen, Aktivitäten, Heute, Entitäten und Agenten.
 
 journal.window.settings.visible.text.facet.no.description.detail.note = füge eine Beschreibung hinzu, damit dein Journal "{ $facet_name }" von deinen anderen Facetten unterscheiden kann.
 
@@ -4490,6 +4578,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } läuft auf einem Mac nicht. wähle "{ $slot2 } - lokale Verarbeitung", um{ $slot3 }{ $slot4 }auf diesem Mac zu transkribieren.
 
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } wird mit dem Journal geliefert. bevor es laufen kann, lädt dein Journal das Sprachmodell ({ $slot2 }) von { $slot3 } in den Anbieter-Zwischenspeicher dieses Journals. siehe { $slot4 }. installiere es mit
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } läuft auf diesem Gerät. sein Sprachmodell wird mit der App geliefert.
 
@@ -4517,7 +4606,7 @@ journal.window.settings.visible.text.retry = erneut versuchen
 
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = bevorzugte Laufzeitumgebung für { $slot1 } auf diesem Host
 
-journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = bevorzugte Laufzeitumgebung für den { $slot1 }-Server auf diesem Host
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = bevorzugte Laufzeitumgebung für das { $slot1 }-Hilfsprogramm auf diesem Computer
 
 journal.window.settings.visible.text.saved = gespeichert
 
@@ -4661,6 +4750,88 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact muss ein
 
 journal.window.settings.vision.detail.unknown.category = Unbekannte Kategorie:{ $slot1 }{ $name }
 
+journal.window.sources.catalog.category.ai.chats = KI-Chats
+
+journal.window.sources.catalog.category.all = alle
+
+journal.window.sources.catalog.category.blogs = Blogs
+
+journal.window.sources.catalog.category.calendar.audio = Kalender & Audio
+
+journal.window.sources.catalog.category.fitness = Trainings & Körper
+
+journal.window.sources.catalog.category.journals = Journale
+
+journal.window.sources.catalog.category.notes = Notizen
+
+journal.window.sources.catalog.category.popular = beliebt
+
+journal.window.sources.catalog.device.audio.desc = Mikrofon plus Computer-Ton unter Windows (unter Linux beim Bildschirm enthalten)
+
+journal.window.sources.catalog.device.browsers.desc = Seiten von dir gewählter Websites über die solstone-Erweiterung
+
+journal.window.sources.catalog.device.calendar.desc = Kalendereinträge von deinem Gerät
+
+journal.window.sources.catalog.device.camera.desc = regelmäßige Fotos von deiner Rückkamera
+
+journal.window.sources.catalog.device.folders.desc = Dateien aus von dir gewählten Ordnern
+
+journal.window.sources.catalog.device.location.desc = Orte, die du besuchst
+
+journal.window.sources.catalog.device.obsidian.desc = Notizen aus deinem Obsidian-Vault
+
+journal.window.sources.catalog.device.safari.desc = Seiten von dir gewählter Websites in Safari
+
+journal.window.sources.catalog.device.safari.name = Safari
+
+journal.window.sources.catalog.device.screen.desc = Bildschirmbilder und aktive Apps am Computer (mit Computer-Ton auf Mac, Ton unter Linux); Bildschirmfreigabe mobil
+
+journal.window.sources.catalog.device.screenshots.desc = Bildschirmfotos von deinem Gerät
+
+journal.window.sources.catalog.device.terminal.desc = tmux-Sitzungen
+
+journal.window.sources.catalog.device.watch.desc = Sprachaufnahmen von deiner Uhr
+
+journal.window.sources.catalog.scope.all.apps = die solstone-App auf allen Geräten
+
+journal.window.sources.catalog.scope.android = die solstone-App auf Android
+
+journal.window.sources.catalog.scope.desktop = die solstone-App auf Mac, Windows und Linux
+
+journal.window.sources.catalog.scope.ios = die solstone-App auf iPhone und iPad
+
+journal.window.sources.catalog.scope.iphone.android = die solstone-App auf iPhone und Android
+
+journal.window.sources.catalog.scope.mac.linux = die solstone-App auf Mac und Linux
+
+journal.window.sources.catalog.scope.mobile = die solstone-App auf iPhone, iPad und Android
+
+journal.window.sources.catalog.sync.email.desc = Gmail- oder IMAP-E-Mail
+
+journal.window.sources.catalog.sync.garmin.desc = Trainings, Schlaf und Körpermesswerte von Garmin
+
+journal.window.sources.catalog.sync.granola.desc = Besprechungsnotizen und Transkripte von Granola
+
+journal.window.sources.catalog.sync.photos.desc = Fotos, die dein Journal aus deiner Fotos-Mediathek auf iPhone oder iPad auswählt
+
+journal.window.sources.catalog.sync.plaud.desc = Sprachaufnahmen von Plaud
+
+journal.window.sources.catalog.sync.status.attention = neu verbinden nötig
+
+journal.window.sources.catalog.sync.status.attention.check = braucht Aufmerksamkeit
+
+journal.window.sources.catalog.sync.status.attention.expiring = Schlüssel läuft bald ab
+
+journal.window.sources.catalog.sync.status.available = nicht verbunden
+
+journal.window.sources.catalog.sync.status.connected = verbunden
+
+journal.window.sources.catalog.sync.status.disconnected = getrennt
+
+journal.window.sources.catalog.sync.status.paused = pausiert
+
+journal.window.sources.catalog.sync.status.setting.up = wird eingerichtet
+
 journal.window.sources.copy.empty.no.devices.are.paired.yet = es sind noch keine Geräte gekoppelt.
 
 journal.window.sources.copy.error.this.didn.t.load = das wurde nicht geladen.
@@ -4676,6 +4847,50 @@ journal.window.sources.copy.pair.pair.a.device = Gerät koppeln
 journal.window.sources.copy.retry.try.again = erneut versuchen
 
 journal.window.sources.copy.title.sources = Quellen
+
+journal.window.sources.devices.heading = Geräte
+
+journal.window.sources.devices.lede = jedes Gerät zeigt nur die Quellen, die es geteilt hat.
+
+journal.window.sources.devices.scope.generic = ändere in der solstone-App auf diesem Gerät, was geteilt wird.
+
+journal.window.sources.devices.scope.kind = ändere in der solstone-App auf deinem { $kind }, was geteilt wird.
+
+journal.window.sources.discovery.device.active = verwendet auf { $devices }
+
+journal.window.sources.discovery.drop.action = Datei ablegen
+
+journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, Audio oder Bilder.
+
+journal.window.sources.discovery.drop.title = Datei ablegen oder Text einfügen
+
+journal.window.sources.discovery.empty = nichts passt zu "{ $query }".
+
+journal.window.sources.discovery.fallback.import = Dateien aus anderen Apps importieren
+
+journal.window.sources.discovery.group.devices = auf deinen Geräten
+
+journal.window.sources.discovery.group.devices.note = schalte diese in der solstone-App auf jedem Gerät oder in der solstone-Erweiterung für Desktop-Browser ein.
+
+journal.window.sources.discovery.group.importers = einmalige Importer
+
+journal.window.sources.discovery.group.syncs = Journal-Abgleiche
+
+journal.window.sources.discovery.heading = zu deinem Journal hinzufügen
+
+journal.window.sources.discovery.importers.show.all = alle Importer anzeigen ({ $count })
+
+journal.window.sources.discovery.importers.show.fewer = beliebte Importer anzeigen
+
+journal.window.sources.discovery.lede = verbinde einen Journal-Abgleich, leg eine Datei ab oder durchsuche einmalige Importer.
+
+journal.window.sources.discovery.load.failed = der vollständige Quellenkatalog konnte gerade nicht geladen werden.
+
+journal.window.sources.discovery.reset = alles anzeigen
+
+journal.window.sources.discovery.search.aria = Quellen zum Hinzufügen suchen
+
+journal.window.sources.discovery.search.placeholder = Abgleiche, Importer oder Gerätequellen suchen…
 
 journal.window.sources.email.attention.password.alert = Gmail akzeptiert dieses App-Passwort nicht mehr. wenn du dein Google-Passwort änderst, werden App-Passwörter automatisch widerrufen. erstelle bei Google ein neues App-Passwort und speichere es hier, um den Abgleich fortzusetzen. Nachrichten, die schon in deinem Journal sind, bleiben erhalten.
 
@@ -5515,6 +5730,8 @@ journal.window.sources.folders.attention = öffne die solstone-App auf { $device
 
 journal.window.sources.folders.backfill.link = ältere Dateien werden übernommen · unter "Status" verfolgen
 
+journal.window.sources.folders.browse.link = Elemente durchsuchen
+
 journal.window.sources.folders.heading = Ordner
 
 journal.window.sources.folders.items =
@@ -5543,6 +5760,40 @@ journal.window.sources.folders.segments =
        *[other] { $count } Segmente
     }
 
+journal.window.sources.garmin.disconnect.modal.body = dadurch wird dein { $garmin }-Schlüssel entfernt und es kommen keine neuen Daten mehr herein. alles, was schon in deinem Journal ist, bleibt.
+
+journal.window.sources.garmin.disconnect.modal.title = { $garmin } trennen?
+
+journal.window.sources.garmin.expires.note = wenn du das auf { $garmin_connect } gewählte Datum eingibst, zeigt dein Journal hier eine Woche vorher einen Hinweis an. sonst erscheint trotzdem in den letzten 24 Stunden einer.
+
+journal.window.sources.garmin.load.failed = { $garmin }-Status konnte nicht geladen werden. versuch es noch einmal.
+
+journal.window.sources.garmin.row.off = {
+        $quantity ->
+        [one] getrennt. 1 Tag an { $garmin }-Daten, der schon in deinem Journal ist, bleibt.
+       *[other] getrennt. { $count } Tage an { $garmin }-Daten, die schon in deinem Journal sind, bleiben.
+    }
+
+journal.window.sources.garmin.row.off.none = getrennt.
+
+journal.window.sources.garmin.row.ready = mit einem { $garmin } Personal-API-Schlüssel verbinden, um Trainings, Schlaf und Körperdaten in dein Journal zu holen.
+
+journal.window.sources.garmin.runs.preview.failed = was dieser Abgleichslauf hinzugefügt hat, konnte nicht geladen werden. versuch es noch einmal.
+
+journal.window.sources.granola.disconnect.modal.body = dadurch wird dein { $granola }-API-Schlüssel entfernt und künftige Prüfungen stoppen. Besprechungen, die schon in deinem Journal sind, bleiben.
+
+journal.window.sources.granola.disconnect.modal.title = { $granola } trennen?
+
+journal.window.sources.granola.load.failed = { $granola }-Status konnte nicht geladen werden. versuch es noch einmal.
+
+journal.window.sources.granola.row.off = {
+        $quantity ->
+        [one] getrennt. 1 Besprechung, die schon in deinem Journal ist, bleibt.
+       *[other] getrennt. { $count } Besprechungen, die schon in deinem Journal sind, bleiben.
+    }
+
+journal.window.sources.granola.row.ready = mit einem persönlichen { $granola }-API-Schlüssel verbinden, um Besprechungen in dein Journal zu holen.
+
 journal.window.sources.lede.when.your.devices.last.added.something = wann deine Geräte zuletzt etwas zu deinem Journal hinzugefügt haben.
 
 journal.window.sources.months.label.april = April
@@ -5568,6 +5819,44 @@ journal.window.sources.months.label.november = November
 journal.window.sources.months.label.october = Oktober
 
 journal.window.sources.months.label.september = September
+
+journal.window.sources.oura.busy = eine andere Oura-Anmeldung ist offen. schließ sie ab oder versuch es in fünf Minuten noch einmal.
+
+journal.window.sources.oura.client = Client-ID
+
+journal.window.sources.oura.connect = mit Oura anmelden
+
+journal.window.sources.oura.declined = Oura hat die Anmeldung nicht abgeschlossen. versuch es noch einmal.
+
+journal.window.sources.oura.description = dein Oura-Konto mit deinem Journal verbinden.
+
+journal.window.sources.oura.disconnect = Oura trennen? dein Journal vergisst seine Anmelde- und App-Daten. die Daten, die schon in deinem Journal sind, bleiben.
+
+journal.window.sources.oura.expired = diese Anmeldung ist beendet. melde dich erneut an, um von vorn zu beginnen.
+
+journal.window.sources.oura.failed = dein Journal konnte keine Verbindung zu Oura herstellen. prüfe deine App-Daten und versuch es noch einmal.
+
+journal.window.sources.oura.invalid = diese Adresse passt nicht zu dieser Anmeldung. kopiere die ganze Adresse aus deinem Browser und versuch es noch einmal.
+
+journal.window.sources.oura.load = dein Journal konnte deine Oura-Verbindung nicht lesen.
+
+journal.window.sources.oura.manual = stattdessen die Browser-Adresse verwenden
+
+journal.window.sources.oura.name = Oura
+
+journal.window.sources.oura.open = Oura in deinem Browser öffnen
+
+journal.window.sources.oura.paste = nachdem du den Zugriff erlaubt hast, kopiere die ganze Adresse aus dem Browser und füge sie hier ein. die Seite meldet eventuell, dass sie nicht geöffnet werden kann.
+
+journal.window.sources.oura.port = die App konnte Port 8765 für die Oura-Anmeldung nicht öffnen. versuch es noch einmal.
+
+journal.window.sources.oura.portal = Oura-Entwicklerportal öffnen
+
+journal.window.sources.oura.register = registriere deine eigene App bei Oura. füge beide Adressen unten als Weiterleitungs-URIs hinzu.
+
+journal.window.sources.oura.secret = Client-Secret
+
+journal.window.sources.oura.waiting = schließe die Anmeldung bei Oura in deinem Browser ab.
 
 journal.window.sources.photos.action.pause = pausieren
 
@@ -5935,6 +6224,12 @@ journal.window.sources.photos.scan.stat.earliest = ältestes bisher geprüftes O
 
 journal.window.sources.photos.title = Fotos
 
+journal.window.sources.photos.transfer.kept = Fotos insgesamt von dieser Quelle behalten
+
+journal.window.sources.photos.transfer.pending = wartet auf die Entscheidung deines Journals
+
+journal.window.sources.photos.transfer.received = Kopien, die dein Journal für die gewählten Daten erhalten hat
+
 journal.window.sources.photos.trash.modal.body =
     { $quantity ->
         [one] dieses Foto wird jetzt aus deinem Journal in den Papierkorb verschoben und später endgültig gelöscht. bis dahin kannst du es wiederherstellen. mit dem Foto werden auch seine Analyse und seine Ortsdaten verschoben, falls vorhanden. Aktivitäten, die daraus entstanden sind, enthalten es ab jetzt nicht mehr. die Zusammenfassungen seines Tages und seiner Woche verschwinden aus der Suche. dein Journal schreibt diese Zusammenfassungen mit dem gewählten Modell fürs Denken aus dem neu, was übrig bleibt. die Entitäten, um die du dich kümmerst, bleiben erhalten. was dein Journal über sie geschrieben hat, kann das Foto weiterhin erwähnen. in deiner Fotomediathek ändert sich nichts. ein gelöschtes Foto kommt bei einem späteren Abgleich nicht zurück.
@@ -5986,6 +6281,26 @@ journal.window.sources.photos.widen.heading = Zeitraum erweitern
 journal.window.sources.photos.widen.intro = übernimm auch ältere Fotos aus deiner Fotomediathek. Fotos, die schon in deinem Journal sind, werden nicht erneut übernommen.
 
 journal.window.sources.photos.widen.total = insgesamt { $count }
+
+journal.window.sources.plaud.disconnect.modal.body = dadurch wird deine { $plaud }-Anmeldung entfernt und künftige Prüfungen stoppen. Aufnahmen, die schon in deinem Journal sind, bleiben.
+
+journal.window.sources.plaud.disconnect.modal.title = { $plaud } trennen?
+
+journal.window.sources.plaud.load.failed = { $plaud }-Status konnte nicht geladen werden. versuch es noch einmal.
+
+journal.window.sources.plaud.row.off = {
+        $quantity ->
+        [one] getrennt. 1 Aufnahme, die schon in deinem Journal ist, bleibt.
+       *[other] getrennt. { $count } Aufnahmen, die schon in deinem Journal sind, bleiben.
+    }
+
+journal.window.sources.plaud.row.ready = mit { $plaud } anmelden, um Aufnahmen in dein Journal zu holen.
+
+journal.window.sources.plaud.settings.load.failed = Abgleichseinstellungen konnten nicht geladen werden. versuch es vor dem Ändern dieser Schalter noch einmal.
+
+journal.window.sources.plaud.toggle.failed = diese Änderung konnte nicht gespeichert werden. versuch es noch einmal.
+
+journal.window.sources.plaud.toggle.saved = gespeichert.
 
 journal.window.sources.selective.action.cancel = abbrechen
 
@@ -6097,6 +6412,20 @@ journal.window.sources.switcher.lede = wann deine Geräte und Abgleichverbindung
 
 journal.window.sources.switcher.tab.imports = Importe
 
+journal.window.sources.syncs.action.connect = verbinden
+
+journal.window.sources.syncs.action.fix = beheben
+
+journal.window.sources.syncs.action.manage = verwalten
+
+journal.window.sources.syncs.action.new.key = neuen Schlüssel verwenden
+
+journal.window.sources.syncs.action.open = { $source } öffnen
+
+journal.window.sources.syncs.action.reconnect = neu verbinden
+
+journal.window.sources.syncs.action.sign.in.again = erneut anmelden
+
 journal.window.sources.syncs.empty.hint = { $plaud } und { $granola } erscheinen hier, sobald du sie in den Einstellungen verbunden hast.
 
 journal.window.sources.syncs.empty.hint.with.garmin = { $plaud }, { $granola } und { $garmin } erscheinen hier, sobald du sie in den Einstellungen verbunden hast.
@@ -6108,6 +6437,8 @@ journal.window.sources.syncs.heading = Abgleichverbindungen
 journal.window.sources.syncs.last.added = zuletzt hinzugefügt: { $when }
 
 journal.window.sources.syncs.last.checked = zuletzt geprüft: { $when }
+
+journal.window.sources.syncs.lede = Verbindungen, die Elemente in dein Journal bringen.
 
 journal.window.sources.syncs.manage = Abgleichverbindungen in den Einstellungen verwalten
 
@@ -6122,6 +6453,50 @@ journal.window.sources.syncs.state.paused = stündlicher Abgleich aus
 journal.window.sources.syncs.state.syncing = wird abgeglichen
 
 journal.window.sources.syncs.unavailable = Status konnte nicht geladen werden
+
+journal.window.sources.waiting.count = {
+        $quantity ->
+        [one] 1 Element
+       *[other] { $count } Elemente
+    }
+
+journal.window.sources.waiting.heading = wartet auf dich
+
+journal.window.sources.waiting.heading.active = läuft
+
+journal.window.sources.waiting.heading.check = Importe
+
+journal.window.sources.waiting.lede = Abgleiche, die Aufmerksamkeit brauchen, Importe, die auf Prüfung warten, und laufende Uploads.
+
+journal.window.sources.waiting.load.failed = ausstehende Importe konnten gerade nicht geprüft werden.
+
+journal.window.sources.waiting.repair.expiring = Schlüssel für { $source } läuft bald ab
+
+journal.window.sources.waiting.repair.title = { $source } braucht Aufmerksamkeit
+
+journal.window.sources.waiting.retry = erneut versuchen
+
+journal.window.sources.waiting.staged.action = Import prüfen
+
+journal.window.sources.waiting.staged.title = { $source }-Import wartet auf Prüfung
+
+journal.window.sources.waiting.staged.title.generic = Import wartet auf Prüfung
+
+journal.window.sources.waiting.upload.action = Importe öffnen
+
+journal.window.sources.waiting.upload.checking = { $name } wird geprüft
+
+journal.window.sources.waiting.upload.from = von deinem { $device }
+
+journal.window.sources.waiting.upload.from.browser = aus einem Browser
+
+journal.window.sources.waiting.upload.leave = du kannst diese Seite verlassen
+
+journal.window.sources.waiting.upload.paused = pausierter Upload: { $name }
+
+journal.window.sources.waiting.upload.progress = { $sent } von { $total }
+
+journal.window.sources.waiting.upload.sending = { $name } wird hochgeladen
 
 journal.window.support.report.automatic.disclosure = das Journal sendet von sich aus keinen Bericht und registriert dich nicht von sich aus beim Support.
 

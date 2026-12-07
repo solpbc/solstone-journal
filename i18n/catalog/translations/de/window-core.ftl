@@ -1158,8 +1158,7 @@ journal.window.chrome.view.document.title = { $view ->
        *[other] { $fallback_label } - journal
     }
 
-journal.window.chrome.view.status.document.title =
-    { $view ->
+journal.window.chrome.view.status.document.title =     { $view ->
        [agents] Agenten - journal
        [activities] Aktivitäten - journal
        [backup] Sicherung - journal
@@ -1167,7 +1166,7 @@ journal.window.chrome.view.status.document.title =
        [curation] Vorschläge - journal
        [entities] Entitäten - journal
        [health] Status - journal
-       [home] Start - journal
+       [home] Heute - journal
        [import] Import - journal
        [map] Karte - journal
        [more] mehr - journal
@@ -1513,6 +1512,38 @@ journal.window.content.workout.power.weighted = gewichtete Leistung { $weighted 
 journal.window.content.workout.recorded = wie Strava es aufgezeichnet hat: { $details }
 
 journal.window.content.workout.started = gestartet { $time }
+
+journal.window.dashboard.lock.delete = löschen
+
+journal.window.dashboard.lock.demo = um dieses Dashboard zu veröffentlichen, bereite eine separate Kopie des Journals ohne PIN vor.
+
+journal.window.dashboard.lock.enter = eingeben
+
+journal.window.dashboard.lock.forgot = PIN vergessen?
+
+journal.window.dashboard.lock.heading = dein Journal-Dashboard ist gesperrt
+
+journal.window.dashboard.lock.import.hint = deine Importseite öffnet sich nach dem Entsperren.
+
+journal.window.dashboard.lock.memories = deine Erinnerungen bleiben in deinem Journal.
+
+journal.window.dashboard.lock.now = sperren
+
+journal.window.dashboard.lock.now.hint = Dashboard jetzt sperren
+
+journal.window.dashboard.lock.prompt = Journal-PIN eingeben
+
+journal.window.dashboard.lock.recover = wähle auf dem Gerät, auf dem dein Journal liegt, in der Journal-App "clear dashboard PIN". wenn dein Journal auf einem Computer liegt, kannst du diesen Befehl dort ausführen.
+
+journal.window.dashboard.lock.retry = erneut versuchen
+
+journal.window.dashboard.lock.retry.detail = prüfe die Verbindung zu deinem Journal und versuch es noch einmal.
+
+journal.window.dashboard.lock.unavailable = dein Journal ist nicht erreichbar
+
+journal.window.dashboard.lock.wait = zu viele falsche Versuche. warte vor dem nächsten Versuch.
+
+journal.window.dashboard.lock.wrong = falsche PIN. versuch es noch einmal.
 
 journal.window.home.accessible.name.days.of.the.week = Wochentage
 
@@ -2823,6 +2854,144 @@ journal.window.home.yesterday.activities.heading = Aktivitäten
 
 journal.window.home.yesterday.experiences.heading = Erlebnisse
 
+journal.window.items.action.clear.filter = Filter zurücksetzen
+
+journal.window.items.action.show.all = alles anzeigen
+
+journal.window.items.audio.player.label = Audio der Aufnahme
+
+journal.window.items.count.pages = {
+        $quantity ->
+        [one] 1 Seite
+       *[other] { $count } Seiten
+    }
+
+journal.window.items.empty.action.import = Import öffnen
+
+journal.window.items.empty.action.sources = Quellen öffnen
+
+journal.window.items.empty.filter = hier passt nichts zu diesem Filter.
+
+journal.window.items.empty.folder.kind.off = { $kind } sind für { $folder } ausgeschaltet. schalte sie für diesen Ordner in der solstone-App auf diesem Gerät ein.
+
+journal.window.items.empty.journal.body = Dokumente, Notizen, Transkripte, Fotos und Bildschirmfotos aus deinen Ordnern, Importen und von deinen Geräten erscheinen hier, sobald sie in deinem Journal sind.
+
+journal.window.items.empty.journal.heading = noch nichts nach Art zum Durchsuchen
+
+journal.window.items.empty.kind = noch keine { $kind } in deinem Journal.
+
+journal.window.items.empty.scope.kind = noch keine { $kind } aus { $scope }.
+
+journal.window.items.empty.sub = noch nichts unter { $sub }.
+
+journal.window.items.error.item = dieses Element konnte nicht geladen werden.
+
+journal.window.items.error.list = Elemente konnten nicht geladen werden.
+
+journal.window.items.filter.label = Elemente filtern
+
+journal.window.items.filter.placeholder = nach Titel, Datei oder Vorschau filtern
+
+journal.window.items.kind.documents = Dokumente
+
+journal.window.items.kind.notes = Notizen
+
+journal.window.items.kind.photos = Fotos
+
+journal.window.items.kind.screenshots = Bildschirmfotos
+
+journal.window.items.kind.transcripts = Transkripte
+
+journal.window.items.list.label = Elementliste
+
+journal.window.items.loading = Elemente werden geladen…
+
+journal.window.items.loading.detail = Element wird geladen…
+
+journal.window.items.notice.degraded = einige Elemente konnten gerade nicht gelesen werden, daher ist diese Liste möglicherweise unvollständig.
+
+journal.window.items.notice.scope.missing = dieser Ordner oder Import ist nicht mehr aufgeführt.
+
+journal.window.items.reader.ai.description = erstellte Beschreibung
+
+journal.window.items.reader.choose = wähle ein Element, um es hier zu lesen.
+
+journal.window.items.reader.close = schließen
+
+journal.window.items.reader.jump.to = springen zu
+
+journal.window.items.reader.merged.fallback = mehrere Elemente aus diesem Eintrag konnten nicht getrennt werden und werden daher hier zusammen angezeigt.
+
+journal.window.items.reader.no.description = für dieses Bild ist noch keine Beschreibung gespeichert.
+
+journal.window.items.reader.open.day = in Transkripten öffnen
+
+journal.window.items.reader.screen.text = Bildschirmtext
+
+journal.window.items.reader.truncated = dieses Element ist groß, daher wird hier nur der erste Teil gezeigt. öffne es in Transkripten, um den Rest zu sehen.
+
+journal.window.items.response.error.invalid.item = diese Elementadresse wurde nicht erkannt.
+
+journal.window.items.response.error.invalid.kind = diese Elementart wurde nicht erkannt.
+
+journal.window.items.response.error.invalid.scope = dieser Quellenfilter wurde nicht erkannt.
+
+journal.window.items.response.error.item.not.found = dieses Element ist nicht mehr in deinem Journal.
+
+journal.window.items.response.error.owner.required = diese Ansicht steht nur der Person zur Verfügung, der das Journal gehört.
+
+journal.window.items.retry = erneut versuchen
+
+journal.window.items.scope.all = alles
+
+journal.window.items.scope.group.folders = Ordner
+
+journal.window.items.scope.group.imports = Importe
+
+journal.window.items.scope.label = Quelle
+
+journal.window.items.show.more = mehr anzeigen ({ $remaining } übrig)
+
+journal.window.items.source.email = E-Mail
+
+journal.window.items.source.import = Import
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = Fotos
+
+journal.window.items.source.recording = Aufnahme
+
+journal.window.items.source.screenshots = Bildschirmfotos
+
+journal.window.items.sub.all = alle
+
+journal.window.items.sub.audio = Audio
+
+journal.window.items.sub.devices = Geräte
+
+journal.window.items.sub.folders = Ordner
+
+journal.window.items.sub.imported = importiert
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.pdf = PDFs
+
+journal.window.items.sub.text = Text
+
+journal.window.items.sub.text.transcripts = Texttranskripte
+
+journal.window.items.sub.word.other = Word und andere
+
+journal.window.items.subtitle = Dokumente, Notizen, Transkripte, Fotos und Bildschirmfotos in deinem Journal.
+
+journal.window.items.tabs.kind.label = Elementart
+
+journal.window.items.tabs.sub.label = innerhalb der Art filtern
+
+journal.window.items.title = Elemente
+
 journal.window.loading.activities = Aktivitäten werden geladen…
 
 journal.window.loading.agents = Agenten werden geladen…
@@ -2896,6 +3065,12 @@ journal.window.more.imports.count = { $quantity ->
        *[other] { $count } Importe
     }
 
+journal.window.more.items.count = {
+        $quantity ->
+        [one] 1 Element
+       *[other] { $count } Elemente
+    }
+
 journal.window.more.page.heading.more = mehr
 
 journal.window.more.pin.action.pin = { $view ->
@@ -2948,8 +3123,7 @@ journal.window.more.pin.action.unpin = { $view ->
        *[other] { $view_name } von der Seitenleiste losheften
     }
 
-journal.window.more.pin.status.action.pin =
-    { $view ->
+journal.window.more.pin.status.action.pin =     { $view ->
        [agents] Agenten an die Seitenleiste anheften
        [activities] Aktivitäten an die Seitenleiste anheften
        [backup] Sicherung an die Seitenleiste anheften
@@ -2957,7 +3131,7 @@ journal.window.more.pin.status.action.pin =
        [curation] Vorschläge an die Seitenleiste anheften
        [entities] Entitäten an die Seitenleiste anheften
        [health] Status an die Seitenleiste anheften
-       [home] Start an die Seitenleiste anheften
+       [home] Heute an die Seitenleiste anheften
        [import] Import an die Seitenleiste anheften
        [map] Karte an die Seitenleiste anheften
        [more] Mehr an die Seitenleiste anheften
@@ -2974,8 +3148,7 @@ journal.window.more.pin.status.action.pin =
        *[other] { $view_name } an die Seitenleiste anheften
     }
 
-journal.window.more.pin.status.action.unpin =
-    { $view ->
+journal.window.more.pin.status.action.unpin =     { $view ->
        [agents] Agenten von der Seitenleiste losheften
        [activities] Aktivitäten von der Seitenleiste losheften
        [backup] Sicherung von der Seitenleiste losheften
@@ -2983,7 +3156,7 @@ journal.window.more.pin.status.action.unpin =
        [curation] Vorschläge von der Seitenleiste losheften
        [entities] Entitäten von der Seitenleiste losheften
        [health] Status von der Seitenleiste losheften
-       [home] Start von der Seitenleiste losheften
+       [home] Heute von der Seitenleiste losheften
        [import] Import von der Seitenleiste losheften
        [map] Karte von der Seitenleiste losheften
        [more] Mehr von der Seitenleiste losheften
@@ -3048,6 +3221,8 @@ journal.window.pin.offer.experiences.text = dein Journal hat jetzt Erlebnisse.
 journal.window.pin.offer.import.apple.text = dein Apple Health-Export hat Einträge zu Körper hinzugefügt.
 
 journal.window.pin.offer.import.strava.text = dein Strava-Export hat Einträge zu Körper hinzugefügt.
+
+journal.window.pin.offer.items.text = dein Journal hat jetzt Elemente nach Art zum Durchsuchen.
 
 journal.window.pin.offer.map.location.text = dein Journal hat jetzt Ortsdaten unter Karte.
 
@@ -4246,7 +4421,7 @@ journal.window.view.health.source = die eigenen Prüfungen deines Journals
 
 journal.window.view.home.description = was heute und gestern passiert ist und was dein Journal von dir braucht
 
-journal.window.view.home.label = Start
+journal.window.view.home.label = Heute
 
 journal.window.view.home.source = dein Journal schreibt es aus allem, was es enthält
 
@@ -4255,6 +4430,12 @@ journal.window.view.import.description = Chats, Kalender, Notizen, Audio und Tra
 journal.window.view.import.label = Import
 
 journal.window.view.import.source = Dateien, die du importierst
+
+journal.window.view.items.description = Dokumente, Notizen, Transkripte, Fotos und Bildschirmfotos in deinem Journal
+
+journal.window.view.items.label = Elemente
+
+journal.window.view.items.source = aus deinen Ordnern, Importen und von deinen Geräten
 
 journal.window.view.map.date.count = { $quantity ->
         [one] 1 Datensatz
