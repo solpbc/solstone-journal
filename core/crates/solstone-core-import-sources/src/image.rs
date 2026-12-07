@@ -1469,7 +1469,21 @@ fn finish_claimed_photo(
         } else {
             crate::photo_faces::PhotoFacePassOutcome::default()
         };
-        let obs = build_photo_observation(
+        let existing_obs =
+            match solstone_core_journal_io::durability::observe_json_durable::<PhotoObservation>(
+                solstone_core_journal_io::durability::ArtifactId::SegmentPhotoObservation,
+                &claimed
+                    .directory
+                    .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+            ) {
+                solstone_core_journal_io::durability::DurableObservation::Present(existing)
+                    if existing.schema == PHOTO_OBSERVATION_SCHEMA =>
+                {
+                    Some(existing)
+                }
+                _ => None,
+            };
+        let mut obs = build_photo_observation(
             prepared,
             &claimed.day,
             stream,
@@ -1480,6 +1494,23 @@ fn finish_claimed_photo(
             face_outcome.links,
             face_outcome.checked,
         );
+        if let Some(existing) = existing_obs {
+            let same_source = existing.source.artifact_selector == obs.source.artifact_selector
+                && existing.source.source_sha256.is_some()
+                && existing.source.source_sha256 == obs.source.source_sha256;
+            if same_source {
+                obs.retry_count = existing.retry_count;
+                if !obs.faces_checked && existing.faces_checked {
+                    obs.faces = existing.faces.clone();
+                    obs.faces_checked = true;
+                }
+            }
+            obs.observation_revision = if same_source && !observation_changed(&existing, &obs) {
+                existing.observation_revision
+            } else {
+                existing.observation_revision.saturating_add(1)
+            };
+        }
         write_photo_observation(&claimed.directory, &obs).map_err(|error| {
             ImageImportError::JournalIo {
                 path: claimed
@@ -2190,10 +2221,7 @@ fn interpret_generate_vision(
             } else if refusal.retryable
                 || matches!(
                     refusal.reason,
-                    RefusalReason::AttestationStale
-                        | RefusalReason::ConfidentialChannelClosed
-                        | RefusalReason::IncompleteJson
-                        | RefusalReason::IncompleteText
+                    RefusalReason::AttestationStale | RefusalReason::ConfidentialChannelClosed
                 )
             {
                 PhotoVisionOutcome::TransientFailure { reason }
@@ -2377,6 +2405,143 @@ pub fn retry_photo_observation(
     )
 }
 
+fn observation_changed(before: &PhotoObservation, after: &PhotoObservation) -> bool {
+    let mut normalized = after.clone();
+    normalized.observation_revision = before.observation_revision;
+    normalized.updated_at = before.updated_at.clone();
+    normalized != *before
+}
+
+#[allow(clippy::too_many_arguments)]
+fn settle_photo_observation_unavailable(
+    journal_root: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    expected_revision: u64,
+    expected_source: &solstone_core_segment::photo_observation::PhotoObservationSource,
+    reason_override: Option<&str>,
+    require_exhausted: bool,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<Option<PhotoObservation>, ImageImportError> {
+    if cancelled() {
+        return Ok(None);
+    }
+    let seg_dir = contained_path(journal_root, &format!("chronicle/{day}/{stream}/{segment}"))
+        .map_err(|error| ImageImportError::JournalIo {
+            path: journal_root.to_path_buf(),
+            detail: error.to_string(),
+        })?;
+    let transcript_path = seg_dir.join(TRANSCRIPT_FILENAME);
+    let claims = solstone_core_segment::output_attempt::OutputClaims::acquire(
+        [transcript_path.with_extension("jsonl")],
+        solstone_core_journal_io::LockOptions::default(),
+    )
+    .map_err(|error| ImageImportError::JournalIo {
+        path: transcript_path.clone(),
+        detail: error.to_string(),
+    })?;
+    let commit = claims
+        .commit(&seg_dir)
+        .map_err(|error| ImageImportError::JournalIo {
+            path: transcript_path,
+            detail: error.to_string(),
+        })?;
+    if !matches!(
+        solstone_core_segment::owner_deletion_state(&seg_dir),
+        Ok(solstone_core_segment::OwnerDeletionState::Live)
+    ) || cancelled()
+        || solstone_core_segment::photo_observation::library_photo_is_private(&seg_dir)
+    {
+        return Ok(None);
+    }
+    let Some(mut obs) = solstone_core_segment::photo_observation::read_photo_observation(&seg_dir)
+    else {
+        return Ok(None);
+    };
+    if obs.observation_revision != expected_revision || obs.source != *expected_source {
+        return Ok(None);
+    }
+    let eligible = if require_exhausted {
+        matches!(
+            obs.state,
+            PhotoObservationState::Pending | PhotoObservationState::TransientFailure
+        ) && obs.retry_count
+            >= solstone_core_segment::photo_observation::MAX_PHOTO_OBSERVATION_RETRIES
+    } else {
+        obs.state.is_retryable()
+    };
+    if !eligible {
+        return Ok(None);
+    }
+    obs.state = PhotoObservationState::AnalysisUnavailable;
+    if let Some(reason) = reason_override {
+        obs.state_reason = Some(reason.to_owned());
+    }
+    obs.observation_revision = obs.observation_revision.saturating_add(1);
+    obs.updated_at = solstone_core_time::utc_rfc3339(jiff::Timestamp::now());
+    write_photo_observation(&seg_dir, &obs).map_err(|error| ImageImportError::JournalIo {
+        path: seg_dir.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+        detail: error.to_string(),
+    })?;
+    drop(commit);
+    Ok(Some(obs))
+}
+
+/// Settle an exhausted `Pending` or `TransientFailure` photo observation
+/// (`retry_count >= MAX_PHOTO_OBSERVATION_RETRIES`) to `AnalysisUnavailable`
+/// with zero wire calls and zero face-detector calls, preserving `state_reason`,
+/// `retry_count`, and existing `image_transcript.md` bytes.
+#[allow(clippy::too_many_arguments)]
+pub fn settle_exhausted_photo_observation(
+    journal_root: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    expected_revision: u64,
+    expected_source: &solstone_core_segment::photo_observation::PhotoObservationSource,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<Option<PhotoObservation>, ImageImportError> {
+    settle_photo_observation_unavailable(
+        journal_root,
+        day,
+        stream,
+        segment,
+        expected_revision,
+        expected_source,
+        None,
+        true,
+        cancelled,
+    )
+}
+
+/// Settle any retryable photo observation (including `ThinkingOff` and
+/// observations below the retry cap) to `AnalysisUnavailable` when its source
+/// pixels are undecodable/replaced or permanent custody provenance failed.
+#[allow(clippy::too_many_arguments)]
+pub fn settle_damaged_photo_observation(
+    journal_root: &Path,
+    day: &str,
+    stream: &str,
+    segment: &str,
+    expected_revision: u64,
+    expected_source: &solstone_core_segment::photo_observation::PhotoObservationSource,
+    reason: &str,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<Option<PhotoObservation>, ImageImportError> {
+    settle_photo_observation_unavailable(
+        journal_root,
+        day,
+        stream,
+        segment,
+        expected_revision,
+        expected_source,
+        Some(reason),
+        false,
+        cancelled,
+    )
+}
+
 /// Retry a managed observation, fencing a late result against replacement,
 /// deletion, and cancellation. A face-only retry never repeats vision.
 #[allow(clippy::too_many_arguments)]
@@ -2390,10 +2555,35 @@ pub fn retry_photo_observation_checked(
     retry_faces: bool,
     cancelled: &(dyn Fn() -> bool + Send + Sync),
 ) -> Result<Option<PhotoRetryOutcome>, ImageImportError> {
+    if cancelled() {
+        return Ok(None);
+    }
     let Some(mut obs) = read_or_project_photo_observation(journal_root, day, stream, segment)
     else {
         return Ok(None);
     };
+    if matches!(
+        obs.state,
+        PhotoObservationState::Pending | PhotoObservationState::TransientFailure
+    ) && obs.retry_count
+        >= solstone_core_segment::photo_observation::MAX_PHOTO_OBSERVATION_RETRIES
+    {
+        return settle_exhausted_photo_observation(
+            journal_root,
+            day,
+            stream,
+            segment,
+            obs.observation_revision,
+            &obs.source,
+            cancelled,
+        )
+        .map(|settled| {
+            settled.map(|observation| PhotoRetryOutcome {
+                observation,
+                retried: false,
+            })
+        });
+    }
     if !obs.state.is_retryable() && !(retry_faces && !obs.faces_checked) {
         return Ok(Some(PhotoRetryOutcome {
             observation: obs,
@@ -2405,13 +2595,13 @@ pub fn retry_photo_observation_checked(
             path: journal_root.to_path_buf(),
             detail: error.to_string(),
         })?;
-    let pixel_path = seg_dir.join(&obs.source.artifact_selector);
-    if !pixel_path.is_file() || obs.source.artifact_selector == "image_source.json" {
+    if !solstone_core_segment::photo_observation::has_retryable_pixel_file(&seg_dir, &obs) {
         return Ok(Some(PhotoRetryOutcome {
             observation: obs,
             retried: false,
         }));
     }
+    let pixel_path = seg_dir.join(&obs.source.artifact_selector);
     let (image, format, _, orientation, _, _) = read_image(&pixel_path, false)?;
     let (format_name, _) =
         format_details(format).ok_or_else(|| ImageImportError::UndecodableSource {
@@ -2431,6 +2621,9 @@ pub fn retry_photo_observation_checked(
         .as_ref()
         .is_some_and(|sha| sha != &live_sha)
     {
+        return Ok(None);
+    }
+    if cancelled() {
         return Ok(None);
     }
     let vision = if obs.state.is_retryable() {
@@ -2477,12 +2670,12 @@ pub fn retry_photo_observation_checked(
     {
         return Ok(None);
     }
+    let before = obs.clone();
     let previous_state = obs.state;
     let still_thinking_off = previous_state == PhotoObservationState::ThinkingOff
         && vision
             .as_ref()
             .is_some_and(|outcome| outcome.state() == PhotoObservationState::ThinkingOff);
-    obs.observation_revision = obs.observation_revision.saturating_add(1);
     obs.source.source_sha256 = Some(live_sha);
     obs.width = Some(image.width());
     obs.height = Some(image.height());
@@ -2523,6 +2716,15 @@ pub fn retry_photo_observation_checked(
     if (!still_thinking_off || retry_faces) && !busy_only {
         obs.retry_count = obs.retry_count.saturating_add(1);
     }
+    if obs.state == PhotoObservationState::TransientFailure
+        && obs.retry_count
+            >= solstone_core_segment::photo_observation::MAX_PHOTO_OBSERVATION_RETRIES
+    {
+        obs.state = PhotoObservationState::AnalysisUnavailable;
+    }
+    if observation_changed(&before, &obs) {
+        obs.observation_revision = obs.observation_revision.saturating_add(1);
+    }
     obs.updated_at = solstone_core_time::utc_rfc3339(jiff::Timestamp::now());
 
     let mut wrote_transcript = false;
@@ -2530,18 +2732,22 @@ pub fn retry_photo_observation_checked(
         let should_write_transcript = !transcript_path.is_file()
             || previous_state == PhotoObservationState::Pending
             || matches!(
-                vision.state(),
+                obs.state,
                 PhotoObservationState::Ready | PhotoObservationState::AnalysisUnavailable
             );
         if should_write_transcript {
-            let existing_title = fs::read_to_string(&transcript_path).ok().and_then(|raw| {
-                raw.lines()
-                    .next()
-                    .and_then(|line| line.strip_prefix("# "))
-                    .map(str::trim)
-                    .filter(|s| !s.is_empty())
-                    .map(ToOwned::to_owned)
-            });
+            let existing_raw = fs::read(&transcript_path).ok();
+            let existing_title = existing_raw
+                .as_deref()
+                .and_then(|bytes| std::str::from_utf8(bytes).ok())
+                .and_then(|raw| {
+                    raw.lines()
+                        .next()
+                        .and_then(|line| line.strip_prefix("# "))
+                        .map(str::trim)
+                        .filter(|s| !s.is_empty())
+                        .map(ToOwned::to_owned)
+                });
             let title = existing_title.as_deref().unwrap_or_else(|| {
                 obs.source
                     .original_filename
@@ -2565,20 +2771,23 @@ pub fn retry_photo_observation_checked(
                 &desc_outcome,
                 obs.visible_text.as_ref().map(|v| v.text.as_str()),
             );
-            let _ = solstone_core_format::stored_markdown::remove_display_receipt(&transcript_path);
-            write_text(
-                &transcript_path,
-                &transcript,
-                AtomicWriteOptions {
-                    mode: Some(PRIVATE_IMPORT_FILE_MODE),
-                },
-            )
-            .map_err(|error| ImageImportError::JournalIo {
-                path: transcript_path.clone(),
-                detail: error.to_string(),
-            })?;
-            let _ = transcript.save_display_receipt_private(&transcript_path);
-            wrote_transcript = true;
+            if existing_raw.as_deref() != Some(transcript.as_bytes()) {
+                let _ =
+                    solstone_core_format::stored_markdown::remove_display_receipt(&transcript_path);
+                write_text(
+                    &transcript_path,
+                    &transcript,
+                    AtomicWriteOptions {
+                        mode: Some(PRIVATE_IMPORT_FILE_MODE),
+                    },
+                )
+                .map_err(|error| ImageImportError::JournalIo {
+                    path: transcript_path.clone(),
+                    detail: error.to_string(),
+                })?;
+                let _ = transcript.save_display_receipt_private(&transcript_path);
+                wrote_transcript = true;
+            }
         }
     }
     write_photo_observation(&seg_dir, &obs).map_err(|error| ImageImportError::JournalIo {
@@ -2604,58 +2813,6 @@ fn read_photo_observation_revision_changed(dir: &Path, expected: &PhotoObservati
     solstone_core_segment::photo_observation::read_photo_observation(dir).is_some_and(|obs| {
         obs.observation_revision != expected.observation_revision || obs.source != expected.source
     })
-}
-
-/// Scan all live photo segments on `day` and retry any `Pending`,
-/// `TransientFailure`, or `ThinkingOff` observations whose pixels remain.
-pub fn retry_pending_photo_observations_for_day(
-    journal_root: &Path,
-    day: &str,
-    wire: &dyn WireClient,
-    face_detector: &dyn crate::photo_faces::PhotoFaceDetector,
-) -> Vec<PhotoRetryOutcome> {
-    let mut outcomes = Vec::new();
-    let Ok(segments) = solstone_core_journal_io::iter_segments(
-        journal_root,
-        solstone_core_journal_io::PathOrDay::Day(day),
-    ) else {
-        return outcomes;
-    };
-    for seg in segments {
-        let Some(stream) = seg
-            .stream()
-            .directory()
-            .and_then(|s| s.to_str())
-            .map(ToOwned::to_owned)
-        else {
-            continue;
-        };
-        let Some(seg_key) = seg.name().to_str().map(ToOwned::to_owned) else {
-            continue;
-        };
-        if seg
-            .path()
-            .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
-            .is_file()
-        {
-            // The media Sense registry owns retries for managed library revisions.
-            continue;
-        }
-        if !seg
-            .path()
-            .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
-            .is_file()
-        {
-            continue;
-        }
-        if let Ok(Some(outcome)) =
-            retry_photo_observation(journal_root, day, &stream, &seg_key, wire, face_detector)
-            && outcome.retried
-        {
-            outcomes.push(outcome);
-        }
-    }
-    outcomes
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -6282,5 +6439,423 @@ mod tests {
         assert!(retried3.retried);
         let after3 = fs::read_to_string(&tx3).unwrap();
         assert_eq!(after3.lines().next(), Some("# photo"), "{after3}");
+    }
+
+    #[test]
+    fn interpret_generate_vision_honors_retryable_on_incomplete_refusals() {
+        let make_refusal = |reason: RefusalReason, code: Option<&str>, retryable: bool| {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason,
+                reason_code: code.map(|c| {
+                    solstone_core_generate::ReasonCodeValue::Known(
+                        solstone_core_generate::ReasonCode::new(c).unwrap(),
+                    )
+                }),
+                retryable,
+                blocking: false,
+                reset_at_ms: None,
+                provider: None,
+                detail: "ceiling".to_owned(),
+            }))
+        };
+        assert_eq!(
+            interpret_generate_vision(make_refusal(
+                RefusalReason::IncompleteJson,
+                Some("incomplete_json_length"),
+                true,
+            ))
+            .state(),
+            PhotoObservationState::TransientFailure
+        );
+        assert_eq!(
+            interpret_generate_vision(make_refusal(
+                RefusalReason::IncompleteJson,
+                Some("thinking_consumed_budget"),
+                false,
+            ))
+            .state(),
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert_eq!(
+            interpret_generate_vision(make_refusal(RefusalReason::IncompleteJson, None, false))
+                .state(),
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert_eq!(
+            interpret_generate_vision(make_refusal(RefusalReason::IncompleteText, None, false))
+                .state(),
+            PhotoObservationState::AnalysisUnavailable
+        );
+    }
+
+    #[test]
+    fn reimport_and_noop_retries_preserve_revision_and_exhaustion_avoids_transcript_churn() {
+        use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+        struct CountingSeqWire {
+            calls: AtomicUsize,
+            inner: SequenceWire,
+        }
+        impl WireClient for CountingSeqWire {
+            fn execute(&self, request: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                self.inner.execute(request)
+            }
+        }
+        struct NoopFaceDetector;
+        impl crate::photo_faces::PhotoFaceDetector for NoopFaceDetector {
+            fn detect_photo(
+                &self,
+                _path: &Path,
+                _journal: Option<&Path>,
+                _with_crops: bool,
+            ) -> Result<crate::photo_faces::DetectedPhotoFaces, crate::photo_faces::PhotoFaceError>
+            {
+                Err(crate::photo_faces::PhotoFaceError::Failed(
+                    "disabled".to_owned(),
+                ))
+            }
+        }
+        struct BusyFaceDetector(AtomicUsize);
+        impl crate::photo_faces::PhotoFaceDetector for BusyFaceDetector {
+            fn detect_photo(
+                &self,
+                _path: &Path,
+                _journal: Option<&Path>,
+                _with_crops: bool,
+            ) -> Result<crate::photo_faces::DetectedPhotoFaces, crate::photo_faces::PhotoFaceError>
+            {
+                self.0.fetch_add(1, Ordering::SeqCst);
+                Err(crate::photo_faces::PhotoFaceError::Busy)
+            }
+        }
+        let make_refusal = |reason: RefusalReason, retryable: bool, detail: &str| {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason,
+                reason_code: None,
+                retryable,
+                blocking: false,
+                reset_at_ms: None,
+                provider: None,
+                detail: detail.to_owned(),
+            }))
+        };
+        let backdate = |path: &Path, secs: u64| {
+            fs::File::options()
+                .write(true)
+                .open(path)
+                .unwrap()
+                .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs))
+                .unwrap();
+        };
+
+        let journal = tempfile::tempdir().unwrap();
+        let src_dir = tempfile::tempdir().unwrap();
+        let publication = TestPublication::new();
+        // Disable faces initially so apply_photo_face_pass returns checked: false
+        // (desktop defaults faces.enabled to true and an empty index returns checked: true).
+        fs::create_dir_all(journal.path().join("config")).unwrap();
+        fs::write(
+            journal.path().join("config/journal.json"),
+            r#"{"faces":{"enabled":false}}"#,
+        )
+        .unwrap();
+        let src = src_dir.path().join("reimport.jpg");
+        fs::write(&src, distinct_jpeg(31)).unwrap();
+
+        let ready_json = r#"{"description":"Red barn in fog.","visible_text":null,"belonging_class":"lived_moment"}"#;
+        let prep = prepare_manual_image_with_options(
+            &src,
+            &SequenceWire::new(vec![Ok(generated(ready_json))]),
+            &TimeZone::UTC,
+            None,
+            None,
+            ImageImportOptions {
+                client_captured_at: Some("2026-11-20T09:00:00Z".to_owned()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let first =
+            install_and_publish_image(&prep, journal.path(), "imp-same", &publication, None)
+                .unwrap();
+        let mut obs = first.observation.unwrap();
+        let seg_dir = journal
+            .path()
+            .join("chronicle")
+            .join(&obs.source.day)
+            .join(&obs.source.stream)
+            .join(&obs.source.segment);
+        obs.observation_revision = 4;
+        obs.retry_count = 3;
+        obs.faces_checked = true;
+        obs.faces = vec![solstone_core_segment::photo_observation::PhotoFaceLink {
+            entity_id: "ent-1".to_owned(),
+            face_idx: 0,
+            bbox: [1.0, 2.0, 20.0, 20.0],
+            det_score: 0.95,
+            similarity: 0.85,
+            margin: 0.12,
+            crop: None,
+            face_key: None,
+        }];
+        obs.updated_at = "2020-01-01T00:00:00Z".to_owned();
+        write_photo_observation(&seg_dir, &obs).unwrap();
+
+        // Identical re-import (even with failing/noop face detector) preserves rev, retry_count, and faces.
+        let second =
+            install_and_publish_image(&prep, journal.path(), "imp-same", &publication, None)
+                .unwrap()
+                .observation
+                .unwrap();
+        assert_eq!(second.observation_revision, 4);
+        assert_eq!(second.retry_count, 3);
+        assert!(second.faces_checked);
+        assert_eq!(second.faces.len(), 1);
+
+        // Changed semantic field (new import_id) increments rev 4 -> 5 without resetting to 1.
+        let third = install_and_publish_image(&prep, journal.path(), "imp-new", &publication, None)
+            .unwrap()
+            .observation
+            .unwrap();
+        assert_eq!(third.observation_revision, 5);
+        assert_eq!(third.retry_count, 3);
+        assert!(third.faces_checked);
+
+        // Negative twin: existing source_sha256: None does NOT match as identical bytes.
+        let mut no_sha = third.clone();
+        no_sha.source.source_sha256 = None;
+        write_photo_observation(&seg_dir, &no_sha).unwrap();
+        let fourth =
+            install_and_publish_image(&prep, journal.path(), "imp-new", &publication, None)
+                .unwrap()
+                .observation
+                .unwrap();
+        assert_eq!(fourth.observation_revision, 6);
+        assert_eq!(fourth.retry_count, 0);
+        assert!(!fourth.faces_checked);
+        assert!(fourth.faces.is_empty());
+
+        // No-op busy_only face retry on Ready keeps revision flat while advancing updated_at.
+        let _encoder = seed_meeting_person_with_looks(journal.path(), "ent-busy", "Busy", 2, 3);
+        fs::create_dir_all(journal.path().join("config")).unwrap();
+        fs::write(
+            journal.path().join("config/journal.json"),
+            r#"{"faces":{"enabled":true,"photo_match_enabled":true}}"#,
+        )
+        .unwrap();
+        let mut busy_obs = fourth.clone();
+        busy_obs.updated_at = "2020-01-01T00:00:00Z".to_owned();
+        write_photo_observation(&seg_dir, &busy_obs).unwrap();
+        let busy_det = BusyFaceDetector(AtomicUsize::new(0));
+        let busy_out = retry_photo_observation_checked(
+            journal.path(),
+            &busy_obs.source.day,
+            &busy_obs.source.stream,
+            &busy_obs.source.segment,
+            &SequenceWire::new(vec![]),
+            &busy_det,
+            true,
+            &|| false,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(busy_det.0.load(Ordering::SeqCst), 1);
+        assert_eq!(busy_out.observation.observation_revision, 6);
+        assert_eq!(busy_out.observation.retry_count, 0);
+        assert!(busy_out.observation.updated_at.as_str() > "2020-01-01T00:00:00Z");
+
+        // No-op ThinkingOff -> ThinkingOff same reason keeps revision flat while advancing updated_at;
+        // changed state_reason increments revision.
+        let mut off_obs = busy_out.observation;
+        off_obs.state = PhotoObservationState::ThinkingOff;
+        off_obs.state_reason = Some("no-engine-configured: off".to_owned());
+        off_obs.updated_at = "2020-01-01T00:00:00Z".to_owned();
+        write_photo_observation(&seg_dir, &off_obs).unwrap();
+        let off_same = retry_photo_observation_checked(
+            journal.path(),
+            &off_obs.source.day,
+            &off_obs.source.stream,
+            &off_obs.source.segment,
+            &SequenceWire::new(vec![make_refusal(
+                RefusalReason::NoEngineConfigured,
+                false,
+                "off",
+            )]),
+            &NoopFaceDetector,
+            false,
+            &|| false,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(off_same.observation.observation_revision, 6);
+        assert!(off_same.observation.updated_at.as_str() > "2020-01-01T00:00:00Z");
+
+        let off_changed = retry_photo_observation_checked(
+            journal.path(),
+            &off_obs.source.day,
+            &off_obs.source.stream,
+            &off_obs.source.segment,
+            &SequenceWire::new(vec![make_refusal(
+                RefusalReason::NoEngineConfigured,
+                false,
+                "paused",
+            )]),
+            &NoopFaceDetector,
+            false,
+            &|| false,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(off_changed.observation.observation_revision, 7);
+
+        // Pre-cancelled retry makes 0 wire calls.
+        let pre_wire = CountingSeqWire {
+            calls: AtomicUsize::new(0),
+            inner: SequenceWire::new(vec![]),
+        };
+        let cancelled_flag = AtomicBool::new(true);
+        assert!(
+            retry_photo_observation_checked(
+                journal.path(),
+                &off_obs.source.day,
+                &off_obs.source.stream,
+                &off_obs.source.segment,
+                &pre_wire,
+                &NoopFaceDetector,
+                false,
+                &|| cancelled_flag.load(Ordering::SeqCst),
+            )
+            .unwrap()
+            .is_none()
+        );
+        assert_eq!(pre_wire.calls.load(Ordering::SeqCst), 0);
+
+        // Unsafe selector is rejected with 0 wire calls.
+        let mut unsafe_obs = off_changed.observation.clone();
+        unsafe_obs.source.artifact_selector = "../outside.jpg".to_owned();
+        write_photo_observation(&seg_dir, &unsafe_obs).unwrap();
+        let unsafe_wire = CountingSeqWire {
+            calls: AtomicUsize::new(0),
+            inner: SequenceWire::new(vec![]),
+        };
+        let unsafe_out = retry_photo_observation_checked(
+            journal.path(),
+            &unsafe_obs.source.day,
+            &unsafe_obs.source.stream,
+            &unsafe_obs.source.segment,
+            &unsafe_wire,
+            &NoopFaceDetector,
+            false,
+            &|| false,
+        )
+        .unwrap()
+        .unwrap();
+        assert!(!unsafe_out.retried);
+        assert_eq!(unsafe_wire.calls.load(Ordering::SeqCst), 0);
+
+        // Attempt 6 exhaustion: identical refusal preserves transcript mtime & skips stream.updated;
+        // different refusal updates transcript & bumps stream.updated.
+        let src_ex = src_dir.path().join("exhaust_same.jpg");
+        fs::write(&src_ex, distinct_jpeg(32)).unwrap();
+        let inc_same = || {
+            make_refusal(
+                RefusalReason::IncompleteJson,
+                true,
+                "the model reached its output ceiling before its JSON answer was complete",
+            )
+        };
+        let prep_ex = prepare_manual_image_with_options(
+            &src_ex,
+            &SequenceWire::new(vec![inc_same()]),
+            &TimeZone::UTC,
+            None,
+            None,
+            ImageImportOptions {
+                client_captured_at: Some("2026-11-21T09:00:00Z".to_owned()),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        let mut ex_obs =
+            install_and_publish_image(&prep_ex, journal.path(), "imp-ex1", &publication, None)
+                .unwrap()
+                .observation
+                .unwrap();
+        let ex_dir = journal
+            .path()
+            .join("chronicle")
+            .join(&ex_obs.source.day)
+            .join(&ex_obs.source.stream)
+            .join(&ex_obs.source.segment);
+        ex_obs.retry_count = 5;
+        ex_obs.faces_checked = true;
+        write_photo_observation(&ex_dir, &ex_obs).unwrap();
+        let tx_ex = ex_dir.join(TRANSCRIPT_FILENAME);
+        let tx_ex_bytes = fs::read(&tx_ex).unwrap();
+        backdate(&tx_ex, 400);
+        let marker_ex = journal
+            .path()
+            .join("chronicle")
+            .join(&ex_obs.source.day)
+            .join("health/stream.updated");
+        let _ = fs::remove_file(&marker_ex);
+
+        let ex_out = retry_photo_observation_checked(
+            journal.path(),
+            &ex_obs.source.day,
+            &ex_obs.source.stream,
+            &ex_obs.source.segment,
+            &SequenceWire::new(vec![inc_same()]),
+            &NoopFaceDetector,
+            false,
+            &|| false,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(
+            ex_out.observation.state,
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert_eq!(ex_out.observation.retry_count, 6);
+        assert_eq!(fs::read(&tx_ex).unwrap(), tx_ex_bytes);
+        assert_eq!(
+            fs::metadata(&tx_ex).unwrap().modified().unwrap(),
+            std::time::UNIX_EPOCH + std::time::Duration::from_secs(400)
+        );
+        assert!(!marker_ex.exists());
+
+        // Different refusal reason on attempt 6 updates transcript and bumps stream.updated.
+        let mut ex2 = ex_obs;
+        ex2.observation_revision = ex_out.observation.observation_revision;
+        ex2.state = PhotoObservationState::TransientFailure;
+        ex2.retry_count = 5;
+        write_photo_observation(&ex_dir, &ex2).unwrap();
+        let ex2_out = retry_photo_observation_checked(
+            journal.path(),
+            &ex2.source.day,
+            &ex2.source.stream,
+            &ex2.source.segment,
+            &SequenceWire::new(vec![make_refusal(
+                RefusalReason::IncompleteJson,
+                true,
+                "different final failure detail",
+            )]),
+            &NoopFaceDetector,
+            false,
+            &|| false,
+        )
+        .unwrap()
+        .unwrap();
+        assert_eq!(
+            ex2_out.observation.state,
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert_eq!(ex2_out.observation.retry_count, 6);
+        let updated_tx = fs::read_to_string(&tx_ex).unwrap();
+        assert!(updated_tx.contains("different final failure detail"));
+        assert!(marker_ex.is_file());
     }
 }

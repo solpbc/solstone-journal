@@ -3,8 +3,10 @@
 
 //! Common media Sense handler for received library stills.
 use super::{
-    Disposition, Input, SavedRead, cancel_revision, eligible_directory, read_json,
-    rollback_publication, segment_dir, sync_directory, unlink, write_json, write_result,
+    CustodyMode, Disposition, Input, RebuildError, RebuildOutcome, SavedRead, cancel_revision,
+    eligible_directory, finished_keep_matches, matching_ingest_cid, read_image_meta_optional,
+    read_json, rebuild_kept_result_if_absent, retire_missing_result_keep, rollback_publication,
+    segment_dir, sync_directory, unlink, write_json, write_result,
 };
 use crate::holding::{
     WantedAssetStatus, load_holding_state, load_wanted_state, lock_holding, lookup_asset_for_copy,
@@ -36,7 +38,10 @@ use solstone_core_import_sources::photo_faces::{
 use solstone_core_journal_io::locking::{LockOptions, hold_lock};
 use solstone_core_journal_io::{contained_path, create_directory_with_mode, same_directory};
 use solstone_core_segment::photo_observation::{
-    BelongingClass, PhotoObservationResolution, PhotoObservationState, resolve_photo_observation,
+    BelongingClass, MAX_PHOTO_OBSERVATION_RETRIES, PhotoObservationResolution,
+    PhotoObservationState, THINKING_OFF_RETRY_DELAY_SECS, has_retryable_pixel_file,
+    library_photo_processing_files_absent, photo_observation_needs_retry_at,
+    photo_observation_retry_delay_secs, resolve_photo_observation,
 };
 use solstone_core_segment::{PHOTOS_SOURCE, SegmentDir};
 use std::collections::HashMap;
@@ -45,11 +50,6 @@ use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
 use std::time::Duration;
 
-/// Maximum automatic failure retries for a kept library photo before clearing
-/// `retry_after` (matches the 6-step exponential backoff 1m..32m = 63m span).
-const MAX_LIBRARY_PHOTO_RETRIES: u32 = 6;
-/// Calm poll interval (64 minutes) while a kept photo waits on `ThinkingOff`.
-const THINKING_OFF_RETRY_DELAY_SECS: i64 = 60 << 6;
 /// Longest wait for the entity trust lock while holding the Photos lock, which
 /// receipts and leases also take. A longer hold defers the photo to a later pass.
 const TRUST_WAIT_UNDER_HOLDING: Duration = Duration::from_millis(250);
@@ -61,16 +61,18 @@ fn kept(
     let retry_vision = match observation.state {
         PhotoObservationState::ThinkingOff => true,
         PhotoObservationState::Pending | PhotoObservationState::TransientFailure => {
-            observation.retry_count < MAX_LIBRARY_PHOTO_RETRIES
+            observation.retry_count < MAX_PHOTO_OBSERVATION_RETRIES
         }
         PhotoObservationState::Ready | PhotoObservationState::AnalysisUnavailable => false,
     };
-    let retry_faces = failed_faces && observation.retry_count < MAX_LIBRARY_PHOTO_RETRIES;
+    let retry_faces = failed_faces && observation.retry_count < MAX_PHOTO_OBSERVATION_RETRIES;
     let retry = retry_vision || retry_faces;
     let delay = if observation.state == PhotoObservationState::ThinkingOff && !retry_faces {
         THINKING_OFF_RETRY_DELAY_SECS
-    } else {
+    } else if observation.state == PhotoObservationState::ThinkingOff {
         60i64.saturating_mul(1i64 << observation.retry_count.min(6))
+    } else {
+        photo_observation_retry_delay_secs(observation.state, observation.retry_count)
     };
     Disposition::Kept {
         retry_after: retry.then(|| Timestamp::now().as_second().saturating_add(delay)),
@@ -517,7 +519,7 @@ fn complete_kept_faces(
     .map_err(|e| e.to_string())?;
     if cancelled()
         || !eligible_directory(dir)
-        || !super::custody_present(journal, &input.receipt, false)?
+        || !super::custody_present(journal, &input.receipt, CustodyMode::CachedStrict)?
     {
         return Ok(());
     }
@@ -591,6 +593,133 @@ fn write_kept_result_checked(
     Ok(true)
 }
 
+fn repair_legacy_photo(
+    journal: &Path,
+    dir: &Path,
+    wire: &dyn WireClient,
+    detector: &dyn PhotoFaceDetector,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<bool, String> {
+    let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(dir) else {
+        return Ok(false);
+    };
+    if !obs.state.is_retryable() {
+        return Ok(true);
+    }
+    if matches!(
+        obs.state,
+        PhotoObservationState::Pending | PhotoObservationState::TransientFailure
+    ) && obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES
+    {
+        if cancelled() || load_holding_state(journal)?.paused {
+            return Ok(false);
+        }
+        let settled = solstone_core_import_sources::image::settle_exhausted_photo_observation(
+            journal,
+            &obs.source.day,
+            PHOTOS_SOURCE,
+            &obs.source.segment,
+            obs.observation_revision,
+            &obs.source,
+            cancelled,
+        )
+        .map_err(|e| e.to_string())?;
+        return Ok(settled.is_some());
+    }
+    if !has_retryable_pixel_file(dir, &obs)
+        || !photo_observation_needs_retry_at(&obs, Timestamp::now().as_second())
+    {
+        return Ok(true);
+    }
+    if cancelled() || load_holding_state(journal)?.paused {
+        return Ok(false);
+    }
+    match solstone_core_import_sources::image::retry_photo_observation_checked(
+        journal,
+        &obs.source.day,
+        PHOTOS_SOURCE,
+        &obs.source.segment,
+        wire,
+        detector,
+        false,
+        cancelled,
+    ) {
+        Ok(Some(_)) => Ok(true),
+        Ok(None) => {
+            if !cancelled()
+                && matches!(
+                    resolve_photo_observation(journal, &obs.reference()),
+                    PhotoObservationResolution::Replaced
+                )
+            {
+                let settled =
+                    solstone_core_import_sources::image::settle_damaged_photo_observation(
+                        journal,
+                        &obs.source.day,
+                        PHOTOS_SOURCE,
+                        &obs.source.segment,
+                        obs.observation_revision,
+                        &obs.source,
+                        "source image replaced",
+                        cancelled,
+                    )
+                    .map_err(|e| e.to_string())?;
+                return Ok(settled.is_some());
+            }
+            Ok(false)
+        }
+        Err(ImageImportError::UndecodableSource { detail, .. }) => {
+            if cancelled() {
+                return Ok(false);
+            }
+            let reason = format!("undecodable source image: {detail}");
+            let settled = solstone_core_import_sources::image::settle_damaged_photo_observation(
+                journal,
+                &obs.source.day,
+                PHOTOS_SOURCE,
+                &obs.source.segment,
+                obs.observation_revision,
+                &obs.source,
+                &reason,
+                cancelled,
+            )
+            .map_err(|e| e.to_string())?;
+            Ok(settled.is_some())
+        }
+        Err(error) => Err(error.to_string()),
+    }
+}
+
+fn settle_provenance_failure_if_retryable(
+    journal: &Path,
+    dir: &Path,
+    detail: &str,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) {
+    if cancelled() {
+        return;
+    }
+    if let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(dir)
+        && obs.state.is_retryable()
+        && let Err(error) = solstone_core_import_sources::image::settle_damaged_photo_observation(
+            journal,
+            &obs.source.day,
+            PHOTOS_SOURCE,
+            &obs.source.segment,
+            obs.observation_revision,
+            &obs.source,
+            detail,
+            cancelled,
+        )
+    {
+        log::warn!(
+            "failed settling photo observation after custody provenance error: day={} segment={} error={error}",
+            obs.source.day,
+            obs.source.segment
+        );
+    }
+}
+
 fn repair_kept(
     journal: &Path,
     dir: &Path,
@@ -612,30 +741,163 @@ fn repair_kept(
     if !same_directory(segment.path(), dir).map_err(|e| e.to_string())? {
         return Err("photo repair identity changed".into());
     }
-    let _job = job_lock(
-        journal,
-        obs.source
-            .asset_id
-            .as_deref()
-            .ok_or("missing library photo id")?,
-    )?;
-    let (at, retry_faces) = match read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)? {
+    let initial_result = read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)?;
+    let lock_key = match (&obs.source.asset_id, &initial_result) {
+        (Some(id), _) => id.clone(),
+        (None, None) => format!(
+            "coord:{}:{}:{}",
+            obs.source.day, PHOTOS_SOURCE, obs.source.segment
+        ),
+        (None, Some(_)) => return Err("missing library photo id".into()),
+    };
+    let _job = job_lock(journal, &lock_key)?;
+    let mut disposition = read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)?;
+    if disposition.is_none() {
+        if !library_photo_processing_files_absent(dir) {
+            return Ok(false);
+        }
+        let Some(live_obs) = solstone_core_segment::photo_observation::read_photo_observation(dir)
+        else {
+            return Ok(false);
+        };
+        let (asset_rec, cloud_rec) = if let Some(asset_id) = live_obs.source.asset_id.as_deref() {
+            let cloud_id = match read_image_meta_optional(dir) {
+                Ok(Some(meta)) => meta
+                    .get("cloud_id")
+                    .and_then(|v| v.as_str())
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty())
+                    .map(ToOwned::to_owned),
+                Ok(None) => None,
+                Err(RebuildError::Provenance(detail)) => {
+                    log::warn!(
+                        "ignoring malformed image_meta.json during cloud alias lookup: day={} segment={} detail={detail}",
+                        live_obs.source.day,
+                        live_obs.source.segment
+                    );
+                    None
+                }
+                Err(RebuildError::Transient(detail)) => return Err(detail),
+            };
+            crate::received::lookup_raw_receipts(journal, asset_id, cloud_id.as_deref())
+                .map_err(|e| e.to_string())?
+        } else {
+            (None, None)
+        };
+        let same_coord = |rec: &crate::received::PhotoReceipt| {
+            rec.day == live_obs.source.day
+                && rec.stream == PHOTOS_SOURCE
+                && rec.segment == live_obs.source.segment
+        };
+        let cloud_superseded = cloud_rec.as_ref().is_some_and(|cloud| {
+            cloud.receipt_id.is_some()
+                && !same_coord(cloud)
+                && asset_rec
+                    .as_ref()
+                    .is_none_or(|a| a.receipt_id.is_some() && a.receipt_id != cloud.receipt_id)
+                && (cloud.owner_suppressed
+                    || super::custody_present(journal, cloud, CustodyMode::CachedLedgerKeep)
+                        .unwrap_or(false)
+                    || asset_rec
+                        .as_ref()
+                        .is_none_or(|a| a.received_at <= cloud.received_at))
+        });
+        if cloud_superseded {
+            if cancelled() || load_holding_state(journal)?.paused {
+                return Ok(false);
+            }
+            retire_missing_result_keep(dir, None)?;
+            return Ok(false);
+        }
+        match asset_rec.or(cloud_rec).filter(|r| r.receipt_id.is_some()) {
+            Some(rec) => {
+                if cancelled() || load_holding_state(journal)?.paused {
+                    return Ok(false);
+                }
+                if !same_coord(&rec) {
+                    retire_missing_result_keep(dir, None)?;
+                    return Ok(false);
+                }
+                match rebuild_kept_result_if_absent(journal, dir, &rec, cancelled) {
+                    Ok(RebuildOutcome::Rebuilt | RebuildOutcome::AlreadyPresent(_)) => {
+                        disposition = read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)?;
+                    }
+                    Ok(RebuildOutcome::NotFinished) => {
+                        if cancelled() {
+                            return Ok(false);
+                        }
+                        if let Some(existing) = read_json::<Disposition>(dir, LIBRARY_PHOTO_RESULT)?
+                        {
+                            disposition = Some(existing);
+                        } else {
+                            match matching_ingest_cid(dir, &rec) {
+                                Err(RebuildError::Transient(detail)) => return Err(detail),
+                                Err(RebuildError::Provenance(detail)) => {
+                                    settle_provenance_failure_if_retryable(
+                                        journal, dir, &detail, cancelled,
+                                    );
+                                    return Err(detail);
+                                }
+                                Ok(_) => {
+                                    if !finished_keep_matches(dir, &rec, true)? {
+                                        retire_missing_result_keep(dir, rec.receipt_id.as_deref())?;
+                                    }
+                                    return Ok(false);
+                                }
+                            }
+                        }
+                    }
+                    Err(RebuildError::Provenance(detail)) => {
+                        settle_provenance_failure_if_retryable(journal, dir, &detail, cancelled);
+                        return Err(detail);
+                    }
+                    Err(RebuildError::Transient(detail)) => return Err(detail),
+                }
+            }
+            None => return repair_legacy_photo(journal, dir, wire, detector, cancelled),
+        }
+    }
+    let (at, retry_faces) = match disposition {
         Some(Disposition::Kept {
             retry_after: Some(at),
             retry_faces,
         }) => (at, retry_faces),
-        Some(
-            Disposition::Kept {
-                retry_after: None, ..
+        Some(Disposition::Kept {
+            retry_after: None, ..
+        }) => {
+            if let Some(live_obs) =
+                solstone_core_segment::photo_observation::read_photo_observation(dir)
+                && matches!(
+                    live_obs.state,
+                    PhotoObservationState::Pending | PhotoObservationState::TransientFailure
+                )
+                && live_obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES
+            {
+                if cancelled() || load_holding_state(journal)?.paused {
+                    return Ok(false);
+                }
+                let settled =
+                    solstone_core_import_sources::image::settle_exhausted_photo_observation(
+                        journal,
+                        &live_obs.source.day,
+                        PHOTOS_SOURCE,
+                        &live_obs.source.segment,
+                        live_obs.observation_revision,
+                        &live_obs.source,
+                        cancelled,
+                    )
+                    .map_err(|e| e.to_string())?;
+                return Ok(settled.is_some());
             }
-            | Disposition::LeftOut { .. },
-        ) => return Ok(true),
+            return Ok(true);
+        }
+        Some(Disposition::LeftOut { .. }) => return Ok(true),
         Some(Disposition::Pending | Disposition::CopyUnavailable) | None => return Ok(false),
     };
     if Timestamp::now().as_second() < at {
         return Ok(true);
     }
-    if cancelled() || crate::holding::load_holding_state(journal)?.paused {
+    if cancelled() || load_holding_state(journal)?.paused {
         return Ok(false);
     }
     let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(dir) else {
@@ -646,10 +908,31 @@ fn repair_kept(
         retry_faces: false,
     };
     if obs.state != PhotoObservationState::ThinkingOff
-        && obs.retry_count >= MAX_LIBRARY_PHOTO_RETRIES
+        && obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES
     {
-        let updated =
-            write_kept_result_checked(dir, &cleared, Some(obs.observation_revision), cancelled)?;
+        let expected_rev = if matches!(
+            obs.state,
+            PhotoObservationState::Pending | PhotoObservationState::TransientFailure
+        ) {
+            let Some(settled) =
+                solstone_core_import_sources::image::settle_exhausted_photo_observation(
+                    journal,
+                    &obs.source.day,
+                    PHOTOS_SOURCE,
+                    &obs.source.segment,
+                    obs.observation_revision,
+                    &obs.source,
+                    cancelled,
+                )
+                .map_err(|e| e.to_string())?
+            else {
+                return Ok(false);
+            };
+            settled.observation_revision
+        } else {
+            obs.observation_revision
+        };
+        let updated = write_kept_result_checked(dir, &cleared, Some(expected_rev), cancelled)?;
         if updated {
             log::warn!(
                 "library photo automatic retry limit already reached: day={} segment={} state={:?} retries={}",
@@ -661,8 +944,14 @@ fn repair_kept(
         }
         return Ok(updated);
     }
-    let retry_faces =
-        retry_faces && obs.retry_count < MAX_LIBRARY_PHOTO_RETRIES && photo_faces_active(journal)?;
+    if obs.state == PhotoObservationState::AnalysisUnavailable
+        && (!retry_faces || obs.faces_checked)
+    {
+        return write_kept_result_checked(dir, &cleared, Some(obs.observation_revision), cancelled);
+    }
+    let retry_faces = retry_faces
+        && obs.retry_count < MAX_PHOTO_OBSERVATION_RETRIES
+        && photo_faces_active(journal)?;
     let outcome = match solstone_core_import_sources::image::retry_photo_observation_checked(
         journal,
         &obs.source.day,
@@ -860,7 +1149,7 @@ fn process_with_index(
             if !eligible_directory(dir) || !dir.join(LIBRARY_PHOTO_INPUT).is_file() {
                 return Ok(false);
             }
-            if !super::custody_present(journal, &input.receipt, false)? {
+            if !super::custody_present(journal, &input.receipt, CustodyMode::CachedStrict)? {
                 return Err("incomplete or replaced photo verdict".into());
             }
             finish(journal, dir, &input, &result)?;

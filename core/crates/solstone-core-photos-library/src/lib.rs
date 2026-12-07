@@ -2962,7 +2962,11 @@ mod tests {
             assert_eq!(after["status"], "kept");
             assert_meta_preserved(&initial_meta1, &after);
             let obs = read_photo_observation(&dir1).unwrap();
-            assert_eq!(obs.state, PhotoObservationState::TransientFailure);
+            if attempt < 6 {
+                assert_eq!(obs.state, PhotoObservationState::TransientFailure);
+            } else {
+                assert_eq!(obs.state, PhotoObservationState::AnalysisUnavailable);
+            }
             assert_eq!(obs.retry_count, attempt);
             if attempt < 6 {
                 assert!(after.get("retry_after").and_then(|v| v.as_i64()).is_some());
@@ -3014,6 +3018,9 @@ mod tests {
         assert!(after2.get("retry_after").is_none());
         assert_eq!(after2["retry_faces"], false);
         assert_meta_preserved(&before2, &after2);
+        let obs2_after = read_photo_observation(&dir2).unwrap();
+        assert_eq!(obs2_after.state, PhotoObservationState::AnalysisUnavailable);
+        assert_eq!(obs2_after.retry_count, 9);
         assert!(!library_photo_is_pending(&dir2));
         assert!(library_photo_has_outcome(&dir2));
 
@@ -3782,5 +3789,1192 @@ mod tests {
         )
         .unwrap_err();
         assert!(is_smart_album_contract_error(&err));
+    }
+    #[test]
+    fn missing_result_custody_rebuild_retirement_and_negative_twins() {
+        use crate::holding::{WantedAssetStatus, load_wanted_state, save_wanted_state};
+        use crate::received::{PhotoReceipt, lookup_raw_receipts, record_received};
+        use sha2::{Digest, Sha256};
+        use solstone_core_format::content::{
+            IMAGE_META_FILENAME, LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ,
+            LIBRARY_PHOTO_RESULT, PHOTO_OBSERVATION_FILENAME,
+        };
+        const EVENTS_FILE: &str = "events.jsonl";
+        use solstone_core_generate::{
+            ClientError, GenerateResponse, RefusalReason, RefusedResponse,
+        };
+        use solstone_core_segment::photo_observation::{
+            PhotoObservationState, THINKING_OFF_RETRY_DELAY_SECS, library_photo_is_pending,
+            library_photo_is_private, read_photo_observation, write_photo_observation,
+        };
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let encoder = seed_meeting_person(journal, "ent-p", "Person", 0);
+        let detector = StubDetector {
+            encoder: encoder.clone(),
+            faces: vec![],
+        };
+        let ready = || {
+            Ok(generated(
+                r#"{"description":"Mountain trail.","visible_text":null,"belonging_class":"lived_moment"}"#,
+            ))
+        };
+        let transient = || {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason: RefusalReason::IncompleteJson,
+                reason_code: Some(solstone_core_generate::ReasonCodeValue::Known(
+                    solstone_core_generate::ReasonCode::new("incomplete_json_length").unwrap(),
+                )),
+                retryable: true,
+                blocking: false,
+                reset_at_ms: None,
+                provider: None,
+                detail: "the model reached its output ceiling before its JSON answer was complete"
+                    .into(),
+            }))
+        };
+        let thinking_off = || {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason: RefusalReason::NoEngineConfigured,
+                reason_code: None,
+                retryable: false,
+                blocking: false,
+                reset_at_ms: None,
+                provider: None,
+                detail: "no-engine-configured".into(),
+            }))
+        };
+
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        let ids = [
+            ("intact", Some("c-intact"), "2026-12-03T10:00:00Z"),
+            ("no-events", Some("c-no-events"), "2026-12-03T10:05:00Z"),
+            ("no-cid", Some("c-no-cid"), "2026-12-03T10:10:00Z"),
+            ("bad-events", Some("c-bad-events"), "2026-12-03T10:15:00Z"),
+            ("think-off", Some("c-think-off"), "2026-12-03T10:20:00Z"),
+            (
+                "repair-cloud",
+                Some("c-repair-cloud"),
+                "2026-12-03T10:25:00Z",
+            ),
+            ("damaged-sense", Some("c-dmg-s"), "2026-12-03T10:30:00Z"),
+            ("damaged-lease", Some("c-dmg-l"), "2026-12-03T10:35:00Z"),
+            ("foreign-coord", Some("c-foreign"), "2026-12-03T10:40:00Z"),
+            ("unledgered", Some("c-unled"), "2026-12-03T10:45:00Z"),
+            ("neg-others", Some("c-neg-o"), "2026-12-03T10:50:00Z"),
+            ("sup-a", Some("c-sup"), "2026-12-03T10:55:00Z"),
+            ("sup-new", Some("c-partial"), "2026-12-03T11:00:00Z"),
+            ("lock-busy", Some("c-lock"), "2026-12-03T11:05:00Z"),
+            ("legacy-kept", None, "2026-11-28T10:00:00Z"),
+            ("hist-others", None, "2026-11-28T10:05:00Z"),
+            ("hist-noise", None, "2026-11-28T10:10:00Z"),
+        ];
+        let rows: Vec<_> = ids
+            .iter()
+            .map(|(id, cloud, ts)| {
+                let mut r = make_row(id, ts, &[SMART_CAPTURED_BY_ME]);
+                r.favorite = true;
+                r.cloud_id = cloud.map(str::to_owned);
+                r
+            })
+            .collect();
+        scan_batch(journal, "phone", 0, rows, None).unwrap();
+        scan_finish(journal, "phone", None, None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+        let land = |id: &str,
+                    cloud: Option<&str>,
+                    seed: u8,
+                    resp: Result<GenerateResponse, ClientError>| {
+            let jpeg = distinct_jpeg(seed);
+            let CopyIngestOutcome::Received {
+                day,
+                segment,
+                receipt_id,
+                ..
+            } = receive_photo_copy(journal, "phone", id, cloud, &jpeg, None).unwrap()
+            else {
+                panic!("expected received for {id}");
+            };
+            let dir = journal
+                .join("chronicle")
+                .join(&day)
+                .join(PHOTOS_SOURCE)
+                .join(&segment);
+            assert!(
+                process_raw_photo_with(
+                    journal,
+                    &dir.join(LIBRARY_PHOTO_RAW),
+                    &SeqWire::new(vec![resp]),
+                    &detector,
+                    &|| false,
+                )
+                .unwrap()
+            );
+            (day, segment, receipt_id, dir, jpeg)
+        };
+
+        // 1. Intact post-rollout missing-result: lease_wanted skips, receive_photo_copy rebuilds duplicate.
+        let (day1, seg1, rid1, dir1, jpeg1) = land("intact", Some("c-intact"), 10, ready());
+        let segs_before = fs::read_dir(dir1.parent().unwrap()).unwrap().count();
+        fs::remove_file(dir1.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        assert!(
+            !lease_wanted(journal, "phone", 50, None)
+                .unwrap()
+                .wanted
+                .iter()
+                .any(|w| w.asset_id == "intact")
+        );
+        // Fail-closed twin: processing sidecars present block custody.
+        for sidecar in [LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ] {
+            fs::write(dir1.join(sidecar), b"{}").unwrap();
+            let rec = lookup_raw_receipts(journal, "intact", None)
+                .unwrap()
+                .0
+                .unwrap();
+            assert!(
+                !crate::raw::custody_present(
+                    journal,
+                    &rec,
+                    crate::raw::CustodyMode::CachedLedgerKeep
+                )
+                .unwrap()
+            );
+            fs::remove_file(dir1.join(sidecar)).unwrap();
+        }
+        // Fail-closed twin: source_bytes == None or mismatched photo_observation.json fails custody.
+        let mut rec_nobytes = lookup_raw_receipts(journal, "intact", None)
+            .unwrap()
+            .0
+            .unwrap();
+        rec_nobytes.source_bytes = None;
+        assert!(
+            !crate::raw::custody_present(
+                journal,
+                &rec_nobytes,
+                crate::raw::CustodyMode::CachedLedgerKeep
+            )
+            .unwrap()
+        );
+        let saved_obs1 = fs::read(dir1.join(PHOTO_OBSERVATION_FILENAME)).unwrap();
+        let mut bad_obs1 = read_photo_observation(&dir1).unwrap();
+        bad_obs1.source.segment = "999999_9".into();
+        write_photo_observation(&dir1, &bad_obs1).unwrap();
+        let rec1 = lookup_raw_receipts(journal, "intact", None)
+            .unwrap()
+            .0
+            .unwrap();
+        assert!(
+            !crate::raw::custody_present(journal, &rec1, crate::raw::CustodyMode::CachedLedgerKeep)
+                .unwrap()
+        );
+        fs::write(dir1.join(PHOTO_OBSERVATION_FILENAME), saved_obs1).unwrap();
+
+        let dup =
+            receive_photo_copy(journal, "phone", "intact", Some("c-intact"), &jpeg1, None).unwrap();
+        assert!(matches!(
+            dup,
+            CopyIngestOutcome::Received {
+                duplicate: true,
+                ref receipt_id,
+                settled: Some(ref inner),
+                ..
+            } if receipt_id == &rid1 && matches!(inner.as_ref(), CopyIngestOutcome::AlreadyReceived { day, segment, .. } if day == &day1 && segment == &seg1)
+        ));
+        assert_eq!(
+            fs::read_dir(dir1.parent().unwrap()).unwrap().count(),
+            segs_before
+        );
+        let rebuilt: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir1.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(rebuilt["status"], "kept");
+        assert_eq!(rebuilt["receipt_id"], rid1);
+        assert_eq!(rebuilt["ingest_cid"], "phone");
+        assert!(rebuilt["original_file"].is_object());
+        assert!(rebuilt["input_received_at"].is_string());
+
+        // 2. Missing result AND missing events.jsonl rebuilt via image_meta.json["device_cid"].
+        let (_, _, _, dir2, jpeg2) = land("no-events", Some("c-no-events"), 11, ready());
+        fs::remove_file(dir2.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        fs::remove_file(dir2.join(EVENTS_FILE)).unwrap();
+        assert!(matches!(
+            receive_photo_copy(
+                journal,
+                "phone",
+                "no-events",
+                Some("c-no-events"),
+                &jpeg2,
+                None
+            )
+            .unwrap(),
+            CopyIngestOutcome::Received {
+                duplicate: true,
+                ..
+            }
+        ));
+        assert!(dir2.join(LIBRARY_PHOTO_RESULT).is_file());
+        assert!(dir2.join(EVENTS_FILE).is_file());
+
+        // 3. Missing result, events.jsonl, AND device_cid -> Err(Retry("missing photo sending-device provenance")), neither written;
+        //    repair_kept settles retryable obs to AnalysisUnavailable (!is_pending) and leaves result absent.
+        let (_, _, _, dir3, jpeg3) = land("no-cid", Some("c-no-cid"), 12, transient());
+        let mut obs3 = read_photo_observation(&dir3).unwrap();
+        obs3.updated_at = "2020-01-01T00:00:00Z".into();
+        write_photo_observation(&dir3, &obs3).unwrap();
+        fs::remove_file(dir3.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        fs::remove_file(dir3.join(EVENTS_FILE)).unwrap();
+        let mut meta3: serde_json::Map<String, serde_json::Value> =
+            serde_json::from_slice(&fs::read(dir3.join(IMAGE_META_FILENAME)).unwrap()).unwrap();
+        meta3.remove("device_cid");
+        fs::write(
+            dir3.join(IMAGE_META_FILENAME),
+            serde_json::to_vec(&meta3).unwrap(),
+        )
+        .unwrap();
+        let err3 = receive_photo_copy(journal, "phone", "no-cid", Some("c-no-cid"), &jpeg3, None)
+            .unwrap_err();
+        assert!(
+            matches!(err3, PhotoCopyError::Retry(ref m) if m.contains("missing photo sending-device provenance")),
+            "unexpected error: {err3:?}"
+        );
+        assert!(!dir3.join(LIBRARY_PHOTO_RESULT).exists());
+        assert!(!dir3.join(EVENTS_FILE).exists());
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir3.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &detector,
+                &|| false,
+            )
+            .is_err()
+        );
+        assert!(!dir3.join(LIBRARY_PHOTO_RESULT).exists());
+        assert_eq!(
+            read_photo_observation(&dir3).unwrap().state,
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert!(!library_photo_is_pending(&dir3));
+
+        // 4. Corrupt/unparseable line in events.jsonl -> permanent Provenance failure (never silently appends).
+        let (_, _, _, dir4, jpeg4) = land("bad-events", Some("c-bad-events"), 13, transient());
+        let mut obs4 = read_photo_observation(&dir4).unwrap();
+        obs4.updated_at = "2020-01-01T00:00:00Z".into();
+        write_photo_observation(&dir4, &obs4).unwrap();
+        fs::remove_file(dir4.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        let events_before = b"{truncated-json-line\n";
+        fs::write(dir4.join(EVENTS_FILE), events_before).unwrap();
+        assert!(matches!(
+            receive_photo_copy(
+                journal,
+                "phone",
+                "bad-events",
+                Some("c-bad-events"),
+                &jpeg4,
+                None
+            ),
+            Err(PhotoCopyError::Retry(_))
+        ));
+        assert_eq!(fs::read(dir4.join(EVENTS_FILE)).unwrap(), events_before);
+        assert!(!dir4.join(LIBRARY_PHOTO_RESULT).exists());
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir4.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &detector,
+                &|| false,
+            )
+            .is_err()
+        );
+        assert_eq!(
+            read_photo_observation(&dir4).unwrap().state,
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert!(!library_photo_is_pending(&dir4));
+
+        // 5. ThinkingOff with retry_count >= 6 rebuilds retry_after: Some(base + 64m), never None.
+        let (_, _, _, dir5, jpeg5) = land("think-off", Some("c-think-off"), 14, thinking_off());
+        let mut obs5 = read_photo_observation(&dir5).unwrap();
+        obs5.retry_count = 8;
+        obs5.updated_at = "2026-12-03T12:00:00Z".into();
+        let base5 = obs5
+            .updated_at
+            .parse::<jiff::Timestamp>()
+            .unwrap()
+            .as_second();
+        write_photo_observation(&dir5, &obs5).unwrap();
+        fs::remove_file(dir5.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        receive_photo_copy(
+            journal,
+            "phone",
+            "think-off",
+            Some("c-think-off"),
+            &jpeg5,
+            None,
+        )
+        .unwrap();
+        let res5: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir5.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(
+            res5["retry_after"].as_i64(),
+            Some(base5 + THINKING_OFF_RETRY_DELAY_SECS)
+        );
+
+        // 6. repair_kept rebuilds missing result + missing events.jsonl via cloud_id alias.
+        let (_, _, _, dir6, _) = land("repair-cloud", Some("c-repair-cloud"), 15, ready());
+        let asset_hash6 = crate::received::id_hash("asset", "repair-cloud");
+        fs::remove_file(
+            journal
+                .join("config/photos/received")
+                .join(&asset_hash6[..2])
+                .join(format!("{asset_hash6}.json")),
+        )
+        .unwrap();
+        fs::remove_file(dir6.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        fs::remove_file(dir6.join(EVENTS_FILE)).unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir6.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &detector,
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert!(dir6.join(LIBRARY_PHOTO_RESULT).is_file());
+        assert!(dir6.join(EVENTS_FILE).is_file());
+
+        // 7. Damaged missing-result keep in repair_kept -> copy_unavailable, Ok(false), !is_pending, is_private.
+        let (_, _, _, dir7, _) = land("damaged-sense", Some("c-dmg-s"), 16, transient());
+        let mut obs7 = read_photo_observation(&dir7).unwrap();
+        obs7.updated_at = "2020-01-01T00:00:00Z".into();
+        write_photo_observation(&dir7, &obs7).unwrap();
+        fs::remove_file(dir7.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        fs::write(dir7.join("original.jpg"), b"truncated").unwrap();
+        assert!(library_photo_is_pending(&dir7));
+        assert!(
+            !process_raw_photo_with(
+                journal,
+                &dir7.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &detector,
+                &|| false,
+            )
+            .unwrap()
+        );
+        let res7: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir7.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(res7["status"], "copy_unavailable");
+        assert!(!library_photo_is_pending(&dir7));
+        assert!(library_photo_is_private(&dir7));
+
+        // 8. Damaged missing-result keep retired by retire_unavailable_keep during lease_wanted (no lock deadlock).
+        let (_, _, _, dir8, _) = land("damaged-lease", Some("c-dmg-l"), 17, ready());
+        fs::remove_file(dir8.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        fs::write(dir8.join("original.jpg"), b"short").unwrap();
+        let leases = lease_wanted(journal, "phone", 50, None).unwrap().wanted;
+        assert!(leases.iter().any(|w| w.asset_id == "damaged-lease"));
+        let res8: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir8.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(res8["status"], "copy_unavailable");
+        assert!(library_photo_is_private(&dir8));
+
+        // 9. retire_unavailable_keep negative twin: foreign asset_id without matching events.jsonl is untouched.
+        let (_, _, _, dir9, _) = land("foreign-coord", Some("c-foreign"), 18, ready());
+        fs::remove_file(dir9.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        fs::remove_file(dir9.join(EVENTS_FILE)).unwrap();
+        fs::write(dir9.join("original.jpg"), b"other-bytes").unwrap();
+        let mut obs9 = read_photo_observation(&dir9).unwrap();
+        obs9.source.asset_id = Some("different-asset".into());
+        write_photo_observation(&dir9, &obs9).unwrap();
+        let rec9 = lookup_raw_receipts(journal, "foreign-coord", None)
+            .unwrap()
+            .0
+            .unwrap();
+        crate::raw::retire_unavailable_keep(journal, "foreign-coord", &rec9).unwrap();
+        assert!(!dir9.join(LIBRARY_PHOTO_RESULT).exists());
+
+        // 10. Unledgered WantedAssetStatus::Received missing result + sidecars is NOT treated as committed.
+        let (_, _, _, dir10, jpeg10) = land("unledgered", Some("c-unled"), 19, ready());
+        let rec10 = lookup_raw_receipts(journal, "unledgered", None)
+            .unwrap()
+            .0
+            .unwrap();
+        for (ns, key) in [("asset", "unledgered"), ("cloud", "c-unled")] {
+            let h = crate::received::id_hash(ns, key);
+            let _ = fs::remove_file(
+                journal
+                    .join("config/photos/received")
+                    .join(&h[..2])
+                    .join(format!("{h}.json")),
+            );
+        }
+        fs::remove_file(dir10.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        let mut ws = load_wanted_state(journal).unwrap();
+        ws.set(
+            "unledgered".into(),
+            WantedAssetStatus::Received {
+                receipt: rec10.clone(),
+                bytes: jpeg10.len() as u64,
+                conditional: false,
+                cloud_id: Some("c-unled".into()),
+            },
+        );
+        save_wanted_state(journal, &ws).unwrap();
+        assert!(!crate::raw::raw_committed(journal, &rec10));
+        assert!(
+            lease_wanted(journal, "phone", 50, None)
+                .unwrap()
+                .wanted
+                .iter()
+                .any(|w| w.asset_id == "unledgered")
+        );
+
+        // 11. Negative receipt with receipt: Some missing result (even with stale pixels) fails closed and writes no kept.
+        let (_, _, _, dir11, jpeg11) = land("neg-others", Some("c-neg-o"), 20, ready());
+        let rec11 = lookup_raw_receipts(journal, "neg-others", None)
+            .unwrap()
+            .0
+            .unwrap();
+        for (ns, key) in [("asset", "neg-others"), ("cloud", "c-neg-o")] {
+            let h = crate::received::id_hash(ns, key);
+            let _ = fs::remove_file(
+                journal
+                    .join("config/photos/received")
+                    .join(&h[..2])
+                    .join(format!("{h}.json")),
+            );
+        }
+        fs::remove_file(dir11.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        let mut ws = load_wanted_state(journal).unwrap();
+        ws.set(
+            "neg-others".into(),
+            WantedAssetStatus::OthersNoFaceMatch {
+                at: "2026-12-03T10:50:00Z".into(),
+                cloud_id: Some("c-neg-o".into()),
+                reason: Some("others_no_face_match".into()),
+                receipt: Some(rec11),
+            },
+        );
+        save_wanted_state(journal, &ws).unwrap();
+        assert!(
+            receive_photo_copy(
+                journal,
+                "phone",
+                "neg-others",
+                Some("c-neg-o"),
+                &jpeg11,
+                None
+            )
+            .is_err()
+        );
+        assert!(!dir11.join(LIBRARY_PHOTO_RESULT).exists());
+
+        // 12. Two-device cloud_id supersession retires older seg1, while partial record_received crash rebuilds newer seg2.
+        let (_, _, _, dir_sup, _) = land("sup-a", Some("c-sup"), 21, transient());
+        fs::remove_file(dir_sup.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        let newer_cloud = PhotoReceipt {
+            schema: 1,
+            day: "20261204".into(),
+            stream: PHOTOS_SOURCE.into(),
+            segment: "090000_0".into(),
+            received_at: "2099-01-01T00:00:00Z".into(),
+            receipt_id: Some("rcpt-newer".into()),
+            source_sha256: Some("00".repeat(32)),
+            source_bytes: Some(12),
+            owner_suppressed: false,
+        };
+        record_received(journal, "sup-b", Some("c-sup"), &newer_cloud).unwrap();
+        assert!(
+            !process_raw_photo_with(
+                journal,
+                &dir_sup.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &detector,
+                &|| false,
+            )
+            .unwrap()
+        );
+        let sup_res: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir_sup.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(sup_res["status"], "copy_unavailable");
+        assert!(!library_photo_is_pending(&dir_sup));
+
+        let (_, _, _, dir_new, _) = land("sup-new", Some("c-partial"), 22, ready());
+        fs::remove_file(dir_new.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        let stale_cloud = PhotoReceipt {
+            schema: 1,
+            day: "20261201".into(),
+            stream: PHOTOS_SOURCE.into(),
+            segment: "010000_0".into(),
+            received_at: "2020-01-01T00:00:00Z".into(),
+            receipt_id: Some("rcpt-stale".into()),
+            source_sha256: Some("11".repeat(32)),
+            source_bytes: Some(12),
+            owner_suppressed: false,
+        };
+        record_received(journal, "sup-old", Some("c-partial"), &stale_cloud).unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir_new.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &detector,
+                &|| false,
+            )
+            .unwrap()
+        );
+        let new_res: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir_new.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert_eq!(new_res["status"], "kept");
+
+        // 13. Transient SegmentMutation error leaves retryable observation in TransientFailure (never settles).
+        let (_, _, _, dir_lock, _) = land("lock-busy", Some("c-lock"), 23, transient());
+        let mut obs_lock = read_photo_observation(&dir_lock).unwrap();
+        obs_lock.updated_at = "2020-01-01T00:00:00Z".into();
+        write_photo_observation(&dir_lock, &obs_lock).unwrap();
+        fs::remove_file(dir_lock.join(LIBRARY_PHOTO_RESULT)).unwrap();
+        // Replace events.jsonl with a directory to force a fast CallosumReadError::Io (Transient) without waiting 10s on flock.
+        fs::remove_file(dir_lock.join(EVENTS_FILE)).unwrap();
+        fs::create_dir(dir_lock.join(EVENTS_FILE)).unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir_lock.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &detector,
+                &|| false,
+            )
+            .is_err()
+        );
+        assert_eq!(
+            read_photo_observation(&dir_lock).unwrap().state,
+            PhotoObservationState::TransientFailure
+        );
+        assert!(!dir_lock.join(LIBRARY_PHOTO_RESULT).exists());
+        // On a damaged copy too, Transient events error returns Err without writing copy_unavailable.
+        fs::write(dir_lock.join("original.jpg"), b"short").unwrap();
+        let rec_lock = lookup_raw_receipts(journal, "lock-busy", None)
+            .unwrap()
+            .0
+            .unwrap();
+        assert!(crate::raw::retire_unavailable_keep(journal, "lock-busy", &rec_lock).is_err());
+        assert!(!dir_lock.join(LIBRARY_PHOTO_RESULT).exists());
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir_lock.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &detector,
+                &|| false,
+            )
+            .is_err()
+        );
+        assert!(!dir_lock.join(LIBRARY_PHOTO_RESULT).exists());
+        fs::remove_dir(dir_lock.join(EVENTS_FILE)).unwrap();
+
+        // 14. Legacy receipt_id: None copy stays suppressed, AlreadyReceived, listed with serve_file thumb_url, unsafe selector sanitized.
+        let leg_dir = journal.join("chronicle/20261128/photos/100000_0");
+        fs::create_dir_all(&leg_dir).unwrap();
+        let leg_jpeg = distinct_jpeg(24);
+        fs::write(leg_dir.join("original.jpg"), &leg_jpeg).unwrap();
+        let leg_sha = format!("{:x}", Sha256::digest(&leg_jpeg));
+        fs::write(
+            leg_dir.join(PHOTO_OBSERVATION_FILENAME),
+            serde_json::json!({
+                "schema": 1,
+                "observation_revision": 1,
+                "source": {
+                    "day": "20261128",
+                    "stream": "photos",
+                    "segment": "100000_0",
+                    "artifact_selector": "../secret.jpg",
+                    "source_sha256": leg_sha,
+                    "asset_id": "legacy-kept"
+                },
+                "time": {
+                    "placed_at": "2026-11-28T10:00:00",
+                    "precision": "second",
+                    "provenance": "library_metadata",
+                    "time_source": "capture"
+                },
+                "state": "ready",
+                "retry_count": 0,
+                "updated_at": "2026-11-28T10:00:00Z"
+            })
+            .to_string(),
+        )
+        .unwrap();
+        record_received(
+            journal,
+            "legacy-kept",
+            None,
+            &PhotoReceipt {
+                schema: 1,
+                day: "20261128".into(),
+                stream: PHOTOS_SOURCE.into(),
+                segment: "100000_0".into(),
+                received_at: "2026-11-28T10:00:00Z".into(),
+                receipt_id: None,
+                source_sha256: None,
+                source_bytes: None,
+                owner_suppressed: false,
+            },
+        )
+        .unwrap();
+        assert!(matches!(
+            receive_photo_copy(journal, "phone", "legacy-kept", None, &leg_jpeg, None).unwrap(),
+            CopyIngestOutcome::AlreadyReceived { ref day, ref segment, .. } if day == "20261128" && segment == "100000_0"
+        ));
+        assert!(!leg_dir.join(LIBRARY_PHOTO_RESULT).exists());
+        let listed = list_landed_photos(journal, None, None, Some(200)).unwrap();
+        let leg_item = listed
+            .items
+            .iter()
+            .find(|i| i.day == "20261128" && i.segment == "100000_0")
+            .expect("legacy photo listed");
+        assert_eq!(
+            leg_item.thumb_url,
+            "/app/transcripts/api/serve_file/20261128/photos/100000_0/original.jpg"
+        );
+        assert!(
+            listed
+                .items
+                .iter()
+                .all(|i| i.thumb_url.starts_with("/app/transcripts/api/serve_file/"))
+        );
+
+        // 15. Historical receipt: None negative rows return LeftOut without error and are skipped by lease_wanted.
+        let mut ws = load_wanted_state(journal).unwrap();
+        ws.set(
+            "hist-others".into(),
+            WantedAssetStatus::OthersNoFaceMatch {
+                at: "2026-11-28T10:05:00Z".into(),
+                cloud_id: None,
+                reason: None,
+                receipt: None,
+            },
+        );
+        ws.set(
+            "hist-noise".into(),
+            WantedAssetStatus::NoiseDropped {
+                at: "2026-11-28T10:10:00Z".into(),
+                cloud_id: None,
+                receipt: None,
+            },
+        );
+        save_wanted_state(journal, &ws).unwrap();
+        assert!(matches!(
+            receive_photo_copy(journal, "phone", "hist-others", None, &distinct_jpeg(25), None)
+                .unwrap(),
+            CopyIngestOutcome::LeftOut { ref reason } if reason == "others_no_face_match"
+        ));
+        assert!(matches!(
+            receive_photo_copy(journal, "phone", "hist-noise", None, &distinct_jpeg(26), None)
+                .unwrap(),
+            CopyIngestOutcome::LeftOut { ref reason } if reason == "noise"
+        ));
+        let leases_after = lease_wanted(journal, "phone", 50, None).unwrap().wanted;
+        assert!(
+            !leases_after
+                .iter()
+                .any(|w| w.asset_id == "hist-others" || w.asset_id == "hist-noise")
+        );
+    }
+
+    #[test]
+    fn shape_a_deferred_faces_and_legacy_shape_b_retry_and_settlement() {
+        use crate::holding::set_paused;
+        use sha2::{Digest, Sha256};
+        use solstone_core_format::content::{
+            LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RESULT, PHOTO_OBSERVATION_FILENAME,
+        };
+        use solstone_core_generate::{
+            ClientError, GenerateRequest, GenerateResponse, RefusalReason, RefusedResponse,
+        };
+        use solstone_core_segment::photo_observation::{
+            PhotoObservationState, library_photo_has_outcome, library_photo_is_pending,
+            read_photo_observation, write_photo_observation,
+        };
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        struct CountingWire<F: Fn() -> Result<GenerateResponse, ClientError> + Send + Sync> {
+            calls: AtomicUsize,
+            f: F,
+        }
+        impl<F: Fn() -> Result<GenerateResponse, ClientError> + Send + Sync> WireClient
+            for CountingWire<F>
+        {
+            fn execute(&self, _request: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                (self.f)()
+            }
+        }
+        struct CountingDetector {
+            inner: StubDetector,
+            calls: AtomicUsize,
+        }
+        impl PhotoFaceDetector for CountingDetector {
+            fn detect_photo(
+                &self,
+                path: &Path,
+                journal: Option<&Path>,
+                with_crops: bool,
+            ) -> Result<DetectedPhotoFaces, solstone_core_import_sources::photo_faces::PhotoFaceError>
+            {
+                self.calls.fetch_add(1, Ordering::SeqCst);
+                self.inner.detect_photo(path, journal, with_crops)
+            }
+        }
+
+        let inc_json = || {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason: RefusalReason::IncompleteJson,
+                reason_code: Some(solstone_core_generate::ReasonCodeValue::Known(
+                    solstone_core_generate::ReasonCode::new("incomplete_json_length").unwrap(),
+                )),
+                retryable: true,
+                blocking: false,
+                reset_at_ms: None,
+                provider: None,
+                detail: "the model reached its output ceiling before its JSON answer was complete"
+                    .into(),
+            }))
+        };
+        let non_retryable_inc = || {
+            Ok(GenerateResponse::Refused(RefusedResponse {
+                id: None,
+                reason: RefusalReason::IncompleteJson,
+                reason_code: Some(solstone_core_generate::ReasonCodeValue::Known(
+                    solstone_core_generate::ReasonCode::new("thinking_consumed_budget").unwrap(),
+                )),
+                retryable: false,
+                blocking: false,
+                reset_at_ms: None,
+                provider: None,
+                detail: "budget exhausted".into(),
+            }))
+        };
+        let ready = || {
+            Ok(generated(
+                r#"{"description":"Recovered caption.","visible_text":null,"belonging_class":"lived_moment"}"#,
+            ))
+        };
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let encoder = seed_meeting_person(journal, "ent-face", "Face", 1);
+        fs::create_dir_all(journal.join("config")).unwrap();
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"photos_library":{"enabled":true},"faces":{"enabled":true,"photo_match_enabled":true}}"#,
+        )
+        .unwrap();
+        scan_start(
+            journal,
+            "phone",
+            "Phone",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        let rows: Vec<_> = [
+            ("shape-a", "2026-12-03T09:00:00Z"),
+            ("unavail-faces", "2026-12-03T09:05:00Z"),
+            ("unavail-crash", "2026-12-03T09:10:00Z"),
+            ("ready-high", "2026-12-03T09:15:00Z"),
+        ]
+        .into_iter()
+        .map(|(id, ts)| {
+            let mut r = make_row(id, ts, &[SMART_CAPTURED_BY_ME]);
+            r.favorite = true;
+            r
+        })
+        .collect();
+        scan_batch(journal, "phone", 0, rows, None).unwrap();
+        scan_finish(journal, "phone", None, None, None, None).unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+        let ok_det = || CountingDetector {
+            inner: StubDetector {
+                encoder: encoder.clone(),
+                faces: vec![],
+            },
+            calls: AtomicUsize::new(0),
+        };
+        let land = |id: &str, seed: u8, resp: Result<GenerateResponse, ClientError>| {
+            let CopyIngestOutcome::Received { day, segment, .. } =
+                receive_photo_copy(journal, "phone", id, None, &distinct_jpeg(seed), None).unwrap()
+            else {
+                panic!("expected received");
+            };
+            let dir = journal
+                .join("chronicle")
+                .join(&day)
+                .join(PHOTOS_SOURCE)
+                .join(&segment);
+            assert!(
+                process_raw_photo_with(
+                    journal,
+                    &dir.join(LIBRARY_PHOTO_RAW),
+                    &SeqWire::new(vec![resp]),
+                    &ok_det(),
+                    &|| false,
+                )
+                .unwrap()
+            );
+            dir
+        };
+
+        // Shape A: kept with retry_after: None and retry_count >= 6 settles with 0 wire/face calls;
+        // respects paused == true and cancelled() == true.
+        let dir_a = land("shape-a", 40, inc_json());
+        let mut obs_a = read_photo_observation(&dir_a).unwrap();
+        obs_a.retry_count = 12;
+        let orig_reason = obs_a.state_reason.clone();
+        write_photo_observation(&dir_a, &obs_a).unwrap();
+        let mut res_a: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir_a.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        res_a.as_object_mut().unwrap().remove("retry_after");
+        res_a["retry_faces"] = serde_json::json!(false);
+        fs::write(
+            dir_a.join(LIBRARY_PHOTO_RESULT),
+            serde_json::to_vec(&res_a).unwrap(),
+        )
+        .unwrap();
+        let tx_a_before = fs::read(dir_a.join("image_transcript.md")).unwrap();
+        assert!(library_photo_is_pending(&dir_a));
+
+        // Cancelled returns Ok(false) untouched.
+        assert!(
+            !process_raw_photo_with(
+                journal,
+                &dir_a.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &ok_det(),
+                &|| true,
+            )
+            .unwrap()
+        );
+        assert_eq!(
+            read_photo_observation(&dir_a).unwrap().state,
+            PhotoObservationState::TransientFailure
+        );
+
+        // Paused returns Ok(false) untouched.
+        set_paused(journal, true).unwrap();
+        assert!(
+            !process_raw_photo_with(
+                journal,
+                &dir_a.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &ok_det(),
+                &|| false,
+            )
+            .unwrap()
+        );
+        set_paused(journal, false).unwrap();
+
+        let wire_a = CountingWire {
+            calls: AtomicUsize::new(0),
+            f: inc_json,
+        };
+        let det_a = ok_det();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir_a.join(LIBRARY_PHOTO_RAW),
+                &wire_a,
+                &det_a,
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert_eq!(wire_a.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(det_a.calls.load(Ordering::SeqCst), 0);
+        let obs_a_after = read_photo_observation(&dir_a).unwrap();
+        assert_eq!(
+            obs_a_after.state,
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert_eq!(obs_a_after.state_reason, orig_reason);
+        assert_eq!(obs_a_after.retry_count, 12);
+        assert_eq!(
+            fs::read(dir_a.join("image_transcript.md")).unwrap(),
+            tx_a_before
+        );
+        assert!(!library_photo_is_pending(&dir_a));
+        assert!(library_photo_has_outcome(&dir_a));
+
+        // AnalysisUnavailable at retry_count == 0 with retry_faces: true runs 0 wire calls and 1 face call!
+        let dir_uf = land("unavail-faces", 41, non_retryable_inc());
+        let mut obs_uf = read_photo_observation(&dir_uf).unwrap();
+        assert_eq!(obs_uf.state, PhotoObservationState::AnalysisUnavailable);
+        obs_uf.faces_checked = false;
+        obs_uf.retry_count = 0;
+        write_photo_observation(&dir_uf, &obs_uf).unwrap();
+        let mut res_uf: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir_uf.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        res_uf["retry_after"] = serde_json::json!(1);
+        res_uf["retry_faces"] = serde_json::json!(true);
+        fs::write(
+            dir_uf.join(LIBRARY_PHOTO_RESULT),
+            serde_json::to_vec(&res_uf).unwrap(),
+        )
+        .unwrap();
+        let wire_uf = CountingWire {
+            calls: AtomicUsize::new(0),
+            f: ready,
+        };
+        let det_uf = ok_det();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir_uf.join(LIBRARY_PHOTO_RAW),
+                &wire_uf,
+                &det_uf,
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert_eq!(wire_uf.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(det_uf.calls.load(Ordering::SeqCst), 1);
+        assert!(read_photo_observation(&dir_uf).unwrap().faces_checked);
+
+        // Crash recovery: already AnalysisUnavailable with stale due retry_after and retry_faces: false clears with 0 calls.
+        let dir_uc = land("unavail-crash", 42, non_retryable_inc());
+        let mut res_uc: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir_uc.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        res_uc["retry_after"] = serde_json::json!(1);
+        res_uc["retry_faces"] = serde_json::json!(false);
+        fs::write(
+            dir_uc.join(LIBRARY_PHOTO_RESULT),
+            serde_json::to_vec(&res_uc).unwrap(),
+        )
+        .unwrap();
+        let det_uc = ok_det();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir_uc.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &det_uc,
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert_eq!(det_uc.calls.load(Ordering::SeqCst), 0);
+        let res_uc_after: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir_uc.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        assert!(res_uc_after.get("retry_after").is_none());
+
+        // Negative twin: Ready with retry_count > 6 stays Ready.
+        let dir_rh = land("ready-high", 43, ready());
+        let mut obs_rh = read_photo_observation(&dir_rh).unwrap();
+        obs_rh.retry_count = 10;
+        write_photo_observation(&dir_rh, &obs_rh).unwrap();
+        assert!(!library_photo_is_pending(&dir_rh));
+        let mut res_rh: serde_json::Value =
+            serde_json::from_slice(&fs::read(dir_rh.join(LIBRARY_PHOTO_RESULT)).unwrap()).unwrap();
+        res_rh["retry_after"] = serde_json::json!(1);
+        fs::write(
+            dir_rh.join(LIBRARY_PHOTO_RESULT),
+            serde_json::to_vec(&res_rh).unwrap(),
+        )
+        .unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &dir_rh.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &ok_det(),
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert_eq!(
+            read_photo_observation(&dir_rh).unwrap().state,
+            PhotoObservationState::Ready
+        );
+
+        // Legacy Shape B helper (no library_photo_result.json).
+        let write_legacy =
+            |seg: &str, seed: Option<u8>, state: &str, retries: u32, asset_id: Option<&str>| {
+                let dir = journal.join("chronicle/20261129/photos").join(seg);
+                fs::create_dir_all(&dir).unwrap();
+                let sha = seed.map(|s| {
+                    let bytes = distinct_jpeg(s);
+                    fs::write(dir.join("original.jpg"), &bytes).unwrap();
+                    format!("{:x}", Sha256::digest(&bytes))
+                });
+                fs::write(
+                    dir.join(PHOTO_OBSERVATION_FILENAME),
+                    serde_json::json!({
+                        "schema": 1,
+                        "observation_revision": 1,
+                        "source": {
+                            "day": "20261129",
+                            "stream": "photos",
+                            "segment": seg,
+                            "artifact_selector": "original.jpg",
+                            "source_sha256": sha,
+                            "asset_id": asset_id
+                        },
+                        "time": {
+                            "placed_at": "2026-11-29T10:00:00",
+                            "precision": "second",
+                            "provenance": "library_metadata",
+                            "time_source": "capture"
+                        },
+                        "state": state,
+                        "state_reason": "incomplete-json: ceiling",
+                        "retry_count": retries,
+                        "faces_checked": true,
+                        "updated_at": "2020-01-01T00:00:00Z"
+                    })
+                    .to_string(),
+                )
+                .unwrap();
+                dir
+            };
+
+        // B1: legacy retry_count = 1 (with asset_id: None) recovers to Ready, bumps stream.updated, no result fabricated.
+        let leg_rec = write_legacy("100000_0", Some(50), "transient_failure", 1, None);
+        let marker = journal.join("chronicle/20261129/health/stream.updated");
+        let _ = fs::remove_file(&marker);
+        assert!(library_photo_is_pending(&leg_rec));
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &leg_rec.join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![ready()]),
+                &ok_det(),
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert_eq!(
+            read_photo_observation(&leg_rec).unwrap().state,
+            PhotoObservationState::Ready
+        );
+        assert!(!leg_rec.join(LIBRARY_PHOTO_RESULT).exists());
+        assert!(marker.is_file());
+
+        // B2: legacy repeated failure backs off (direct call during backoff makes 0 wire calls, returns Ok(true)),
+        //     and exhausts to AnalysisUnavailable at retry_count == 6 with no result file created.
+        let leg_ex = write_legacy("100100_0", Some(51), "transient_failure", 1, Some("leg-ex"));
+        for expected in 2..=6u32 {
+            let mut o = read_photo_observation(&leg_ex).unwrap();
+            o.updated_at = "2020-01-01T00:00:00Z".into();
+            write_photo_observation(&leg_ex, &o).unwrap();
+            assert!(
+                process_raw_photo_with(
+                    journal,
+                    &leg_ex.join(LIBRARY_PHOTO_RAW),
+                    &SeqWire::new(vec![inc_json()]),
+                    &ok_det(),
+                    &|| false,
+                )
+                .unwrap()
+            );
+            let after = read_photo_observation(&leg_ex).unwrap();
+            assert_eq!(after.retry_count, expected);
+            assert!(!leg_ex.join(LIBRARY_PHOTO_RESULT).exists());
+            assert!(!library_photo_is_pending(&leg_ex));
+            assert!(library_photo_has_outcome(&leg_ex));
+            if expected < 6 {
+                assert_eq!(after.state, PhotoObservationState::TransientFailure);
+                let zero_wire = CountingWire {
+                    calls: AtomicUsize::new(0),
+                    f: inc_json,
+                };
+                assert!(
+                    process_raw_photo_with(
+                        journal,
+                        &leg_ex.join(LIBRARY_PHOTO_RAW),
+                        &zero_wire,
+                        &ok_det(),
+                        &|| false,
+                    )
+                    .unwrap()
+                );
+                assert_eq!(zero_wire.calls.load(Ordering::SeqCst), 0);
+            } else {
+                assert_eq!(after.state, PhotoObservationState::AnalysisUnavailable);
+            }
+        }
+
+        // B3: legacy ThinkingOff with undecodable or replaced pixels settles to AnalysisUnavailable.
+        let leg_bad = write_legacy("100200_0", Some(52), "thinking_off", 0, Some("leg-bad"));
+        fs::write(leg_bad.join("original.jpg"), b"not-a-jpeg").unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &leg_bad.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &ok_det(),
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert_eq!(
+            read_photo_observation(&leg_bad).unwrap().state,
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert!(!library_photo_is_pending(&leg_bad));
+
+        let leg_rep = write_legacy("100300_0", Some(53), "thinking_off", 0, Some("leg-rep"));
+        fs::write(leg_rep.join("original.jpg"), distinct_jpeg(54)).unwrap();
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &leg_rep.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &ok_det(),
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert_eq!(
+            read_photo_observation(&leg_rep).unwrap().state,
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert!(!library_photo_is_pending(&leg_rep));
+
+        // B4: pre-exhausted legacy without pixel file settles with 0 wire calls.
+        let leg_nopix = write_legacy("100400_0", None, "transient_failure", 6, Some("leg-np"));
+        assert!(library_photo_is_pending(&leg_nopix));
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &leg_nopix.join(LIBRARY_PHOTO_RAW),
+                &NoWire,
+                &ok_det(),
+                &|| false,
+            )
+            .unwrap()
+        );
+        assert_eq!(
+            read_photo_observation(&leg_nopix).unwrap().state,
+            PhotoObservationState::AnalysisUnavailable
+        );
+        assert!(!library_photo_is_pending(&leg_nopix));
     }
 }

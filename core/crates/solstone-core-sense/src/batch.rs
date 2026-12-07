@@ -2445,4 +2445,85 @@ mod tests {
         names.sort();
         assert_eq!(names, vec![f_unread, f_wait, f_clean]);
     }
+
+    #[test]
+    fn scan_unprocessed_discovers_exhausted_kept_and_due_legacy_library_photos() {
+        let temp = tempfile::tempdir().unwrap();
+        let day = "20261129";
+        let make_obs = |seg: &str, state: &str, retries: u32, updated_at: &str| {
+            serde_json::json!({
+                "schema": 1,
+                "observation_revision": 1,
+                "source": {
+                    "day": day,
+                    "stream": "photos",
+                    "segment": seg,
+                    "artifact_selector": "original.jpg",
+                    "source_sha256": "deadbeef"
+                },
+                "time": {
+                    "placed_at": "2026-11-29T12:00:00",
+                    "precision": "second",
+                    "provenance": "library_metadata",
+                    "time_source": "capture"
+                },
+                "state": state,
+                "retry_count": retries,
+                "updated_at": updated_at
+            })
+            .to_string()
+        };
+
+        // Shape A: kept with retry_after: None and retry_count >= 6.
+        let shape_a = temp
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join("photos/100000_0");
+        fs::create_dir_all(&shape_a).unwrap();
+        fs::write(
+            shape_a.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            br#"{"status":"kept"}"#,
+        )
+        .unwrap();
+        fs::write(
+            shape_a.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+            make_obs("100000_0", "transient_failure", 6, "2026-12-07T00:00:00Z"),
+        )
+        .unwrap();
+
+        // Shape B: legacy no-result photos segment past backoff.
+        let shape_b = temp
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join("photos/100100_0");
+        fs::create_dir_all(&shape_b).unwrap();
+        fs::write(shape_b.join("original.jpg"), b"jpg").unwrap();
+        fs::write(
+            shape_b.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+            make_obs("100100_0", "transient_failure", 1, "2020-01-01T00:00:00Z"),
+        )
+        .unwrap();
+
+        // Settled legacy ready photo must NOT be emitted.
+        let ready = temp
+            .path()
+            .join("chronicle")
+            .join(day)
+            .join("photos/100200_0");
+        fs::create_dir_all(&ready).unwrap();
+        fs::write(ready.join("original.jpg"), b"jpg").unwrap();
+        fs::write(
+            ready.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+            make_obs("100200_0", "ready", 0, "2020-01-01T00:00:00Z"),
+        )
+        .unwrap();
+
+        let day_dir = temp.path().join("chronicle").join(day);
+        let work = scan_unprocessed(temp.path(), &day_dir, None, None, None).unwrap();
+        let mut segs: Vec<String> = work.into_iter().map(|w| w.segment).collect();
+        segs.sort();
+        assert_eq!(segs, vec!["100000_0".to_owned(), "100100_0".to_owned()]);
+    }
 }

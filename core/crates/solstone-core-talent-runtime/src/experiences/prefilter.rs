@@ -532,39 +532,41 @@ pub fn read_segment_artifacts(
             }
         }
     }
-    let img_p = sdir.join("image_transcript.md");
-    if let Ok(text) = fs::read_to_string(&img_p) {
-        let trimmed = text.trim();
-        let cap_lines: Vec<String> = trimmed
-            .lines()
-            .filter(|ln| {
-                let s = ln.trim();
-                s.starts_with('>') && !s.contains("[image description")
-            })
-            .map(|ln| ln.trim().trim_start_matches('>').trim().to_owned())
-            .filter(|s| !s.is_empty())
-            .collect();
-        let joined = cap_lines
-            .join(" ")
-            .replace("\\,", ",")
-            .replace("\\-", "-")
-            .replace("\\'", "'");
-        let caption = if joined.trim().is_empty() {
-            truncate_chars(trimmed, 320)
-        } else {
-            joined.trim().to_owned()
-        };
-        out.image_caption = caption;
-        out.has_media = true;
-    }
-    if sdir.join("original.jpg").is_file()
-        || sdir.join("original.jpeg").is_file()
-        || sdir.join("original.png").is_file()
-        || sdir.join("original.heic").is_file()
-        || sdir.join("original.webp").is_file()
-        || is_photo_stream(stream)
-    {
-        out.has_media = true;
+    if !solstone_core_segment::photo_observation::private_library_photo_segment(&sdir) {
+        let img_p = sdir.join("image_transcript.md");
+        if let Ok(text) = fs::read_to_string(&img_p) {
+            let trimmed = text.trim();
+            let cap_lines: Vec<String> = trimmed
+                .lines()
+                .filter(|ln| {
+                    let s = ln.trim();
+                    s.starts_with('>') && !s.contains("[image description")
+                })
+                .map(|ln| ln.trim().trim_start_matches('>').trim().to_owned())
+                .filter(|s| !s.is_empty())
+                .collect();
+            let joined = cap_lines
+                .join(" ")
+                .replace("\\,", ",")
+                .replace("\\-", "-")
+                .replace("\\'", "'");
+            let caption = if joined.trim().is_empty() {
+                truncate_chars(trimmed, 320)
+            } else {
+                joined.trim().to_owned()
+            };
+            out.image_caption = caption;
+            out.has_media = true;
+        }
+        if sdir.join("original.jpg").is_file()
+            || sdir.join("original.jpeg").is_file()
+            || sdir.join("original.png").is_file()
+            || sdir.join("original.heic").is_file()
+            || sdir.join("original.webp").is_file()
+            || is_photo_stream(stream)
+        {
+            out.has_media = true;
+        }
     }
     out
 }
@@ -992,13 +994,30 @@ pub fn extract_row_fallback_summary(
 
     let stream = row_stream(journal, day, row);
     let segs = row_segments(row);
-    let mut has_media = is_photo_stream(&stream);
+    let all_private_photos = if stream == solstone_core_segment::PHOTOS_SOURCE {
+        let mut saw_private = false;
+        let mut saw_public = false;
+        for seg in &segs {
+            if let Some(sdir) = live_segment_dir(journal, day, &stream, seg) {
+                if solstone_core_segment::photo_observation::private_library_photo_segment(&sdir) {
+                    saw_private = true;
+                } else {
+                    saw_public = true;
+                }
+            }
+        }
+        saw_private && !saw_public
+    } else {
+        false
+    };
+    let mut has_media = is_photo_stream(&stream) && !all_private_photos;
 
     if !story_body.is_empty() {
         let collapsed = collapse_whitespace(&story_body);
         if !has_media
             && let Some(first_seg) = segs.first()
             && let Some(sdir) = live_segment_dir(journal, day, &stream, first_seg)
+            && !solstone_core_segment::photo_observation::private_library_photo_segment(&sdir)
             && (sdir.join("image_transcript.md").is_file()
                 || sdir.join("original.jpg").is_file()
                 || sdir.join("original.jpeg").is_file()
@@ -1033,7 +1052,7 @@ pub fn extract_row_fallback_summary(
 
     if let Some(first_seg) = segs.first() {
         let seg_art = read_segment_artifacts(journal, day, &stream, first_seg, facet);
-        if seg_art.has_media {
+        if !all_private_photos && seg_art.has_media {
             has_media = true;
         }
         if !seg_art.image_caption.is_empty() {
@@ -1757,5 +1776,130 @@ mod tests {
         };
         merge_beside_location_hint(&mut hints, Some(&fresh));
         assert_eq!(hints, vec!["Cedar Park", "near Golden, Colorado"]);
+    }
+
+    #[test]
+    fn private_library_photos_are_withheld_from_artifacts_and_activity_summaries() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let day = "20261201";
+
+        let write_photo_seg = |seg: &str, marker: Option<(&str, &[u8])>, with_sense: bool| {
+            let dir = root.join("chronicle").join(day).join("photos").join(seg);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("original.jpg"), b"jpg").unwrap();
+            fs::write(
+                dir.join("image_transcript.md"),
+                "# Beach\n\n> [image description]\n> Private beach snapshot.\n",
+            )
+            .unwrap();
+            if with_sense {
+                let tdir = dir.join("talents");
+                fs::create_dir_all(&tdir).unwrap();
+                fs::write(
+                    tdir.join("sense.json"),
+                    json!({
+                        "activity_summary": "Walked near the shoreline.",
+                        "topics": ["walk", "coast"]
+                    })
+                    .to_string(),
+                )
+                .unwrap();
+            }
+            if let Some((name, bytes)) = marker {
+                fs::write(dir.join(name), bytes).unwrap();
+            }
+        };
+
+        // Mixed segment with private pending photo + audio sense.json keeps summary/topics, omits photo.
+        write_photo_seg(
+            "100000_0",
+            Some((
+                solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+                br#"{"status":"pending"}"#,
+            )),
+            true,
+        );
+        let mixed = read_segment_artifacts(root, day, "photos", "100000_0", "personal");
+        assert_eq!(mixed.summary, "Walked near the shoreline.");
+        assert_eq!(mixed.topics, vec!["walk", "coast"]);
+        assert!(mixed.image_caption.is_empty());
+        assert!(!mixed.has_media);
+
+        // Kept photo and legacy no-result photo expose caption and has_media.
+        write_photo_seg(
+            "100100_0",
+            Some((
+                solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+                br#"{"status":"kept"}"#,
+            )),
+            false,
+        );
+        let kept = read_segment_artifacts(root, day, "photos", "100100_0", "personal");
+        assert!(!kept.image_caption.is_empty());
+        assert!(kept.has_media);
+
+        write_photo_seg("100200_0", None, false);
+        let legacy = read_segment_artifacts(root, day, "photos", "100200_0", "personal");
+        assert!(!legacy.image_caption.is_empty());
+        assert!(legacy.has_media);
+
+        // Trashed sibling segment for multi-segment storyless test.
+        let trashed = root.join("chronicle").join(day).join("photos/095900_0");
+        fs::create_dir_all(&trashed).unwrap();
+        fs::write(
+            trashed.join("tombstone.json"),
+            r#"{"trashed_at":"2026-12-01T12:00:00Z"}"#,
+        )
+        .unwrap();
+
+        // Story row referencing only private photo => has_media == false.
+        let story_private = json!({
+            "stream": "photos",
+            "segments": ["100000_0"],
+            "story": {"body": "Morning walk."}
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert!(!extract_row_fallback_summary(root, &story_private, day, "personal", 200).2);
+
+        // Storyless row referencing only private photo => has_media == false.
+        let storyless_private = json!({
+            "stream": "photos",
+            "segments": ["100000_0"],
+            "description": "Morning walk"
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        let (text, _, has_media) =
+            extract_row_fallback_summary(root, &storyless_private, day, "personal", 200);
+        assert!(!has_media);
+        assert!(!text.contains("Private beach snapshot"));
+
+        // Storyless multi-segment [trashed, private] => has_media == false (no first-seg bypass).
+        let multi_trashed_private = json!({
+            "stream": "photos",
+            "segments": ["095900_0", "100000_0"],
+            "description": "Morning walk"
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert!(
+            !extract_row_fallback_summary(root, &multi_trashed_private, day, "personal", 200).2
+        );
+
+        // Multi-segment [private, kept] => has_media == true.
+        let multi_mixed = json!({
+            "stream": "photos",
+            "segments": ["100000_0", "100100_0"],
+            "story": {"body": "Morning walk."}
+        })
+        .as_object()
+        .unwrap()
+        .clone();
+        assert!(extract_row_fallback_summary(root, &multi_mixed, day, "personal", 200).2);
     }
 }

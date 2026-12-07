@@ -267,10 +267,94 @@ fn append_photo_ingest(
     Ok(())
 }
 
-fn has_ingest_event(dir: &Path, receipt: &PhotoReceipt) -> Result<bool, String> {
-    let events =
-        solstone_core_callosum::read_device_ingest_events(dir).map_err(|e| e.to_string())?;
-    let mut matched = false;
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub(super) enum CustodyMode {
+    /// Require an existing `library_photo_result.json`; use cached pixel checks.
+    CachedStrict,
+    /// Require an existing `library_photo_result.json`; re-hash pixels and verify events.
+    VerifyStrict,
+    /// Positive ledger keep: accept a finished keep whose result file is absent (read-only).
+    CachedLedgerKeep,
+    /// Positive ledger keep: re-hash pixels and rebuild an absent result file + missing event.
+    VerifyAndRebuildLedgerKeep,
+}
+
+#[derive(Debug)]
+pub(super) enum RebuildError {
+    /// Permanent custody provenance conflict, malformed log/metadata, or missing `cid`.
+    Provenance(String),
+    /// Transient lock timeout or I/O error; must never settle a healthy observation.
+    Transient(String),
+}
+
+impl RebuildError {
+    pub(super) fn into_message(self) -> String {
+        match self {
+            Self::Provenance(msg) | Self::Transient(msg) => msg,
+        }
+    }
+}
+
+pub(super) enum RebuildOutcome {
+    Rebuilt,
+    AlreadyPresent(serde_json::Value),
+    NotFinished,
+}
+
+pub(super) fn read_image_meta_optional(
+    dir: &Path,
+) -> Result<Option<serde_json::Map<String, serde_json::Value>>, RebuildError> {
+    match fs::read(dir.join(solstone_core_format::content::IMAGE_META_FILENAME)) {
+        Ok(bytes) => match serde_json::from_slice::<serde_json::Value>(&bytes) {
+            Ok(serde_json::Value::Object(map)) => Ok(Some(map)),
+            Ok(_) => Err(RebuildError::Provenance(
+                "invalid image_meta.json: expected object".into(),
+            )),
+            Err(error) => Err(RebuildError::Provenance(format!(
+                "invalid image_meta.json: {error}"
+            ))),
+        },
+        Err(error)
+            if matches!(
+                error.kind(),
+                io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+            ) =>
+        {
+            Ok(None)
+        }
+        Err(error) => Err(RebuildError::Transient(error.to_string())),
+    }
+}
+
+fn read_json_typed<T: DeserializeOwned>(dir: &Path, name: &str) -> Result<Option<T>, RebuildError> {
+    match fs::read(dir.join(name)) {
+        Ok(bytes) => serde_json::from_slice(&bytes)
+            .map(Some)
+            .map_err(|e| RebuildError::Provenance(format!("invalid {name}: {e}"))),
+        Err(e)
+            if matches!(
+                e.kind(),
+                io::ErrorKind::NotFound | io::ErrorKind::NotADirectory
+            ) =>
+        {
+            Ok(None)
+        }
+        Err(e) => Err(RebuildError::Transient(e.to_string())),
+    }
+}
+
+pub(super) fn matching_ingest_cid(
+    dir: &Path,
+    receipt: &PhotoReceipt,
+) -> Result<Option<String>, RebuildError> {
+    let events = solstone_core_callosum::read_device_ingest_events(dir)
+        .map_err(|e| RebuildError::Transient(e.to_string()))?;
+    if events.unparseable > 0 {
+        return Err(RebuildError::Provenance(
+            "photo custody event log is malformed".into(),
+        ));
+    }
+    let mut matched_cid: Option<String> = None;
     for e in &events.records {
         for f in &e.files {
             if f.written != LIBRARY_PHOTO_RAW {
@@ -284,26 +368,232 @@ fn has_ingest_event(dir: &Path, receipt: &PhotoReceipt) -> Result<bool, String> 
                 || receipt.source_sha256.as_deref() != Some(f.sha256.as_str())
                 || receipt.source_bytes.is_some_and(|n| n != f.size)
             {
-                return Err("photo custody event belongs to another revision".into());
+                return Err(RebuildError::Provenance(
+                    "photo custody event belongs to another revision".into(),
+                ));
             }
-            matched = true;
+            let cid = e.cid.trim();
+            if cid.is_empty() {
+                return Err(RebuildError::Provenance(
+                    "missing photo sending-device provenance".into(),
+                ));
+            }
+            if let Some(prev) = &matched_cid {
+                if prev != cid {
+                    return Err(RebuildError::Provenance(
+                        "photo custody event has conflicting sending-device provenance".into(),
+                    ));
+                }
+            } else {
+                matched_cid = Some(cid.to_owned());
+            }
         }
     }
-    Ok(matched)
+    Ok(matched_cid)
 }
 
-fn custody_present(
+fn has_ingest_event(dir: &Path, receipt: &PhotoReceipt) -> Result<bool, String> {
+    matching_ingest_cid(dir, receipt)
+        .map(|cid| cid.is_some())
+        .map_err(RebuildError::into_message)
+}
+
+pub(super) fn finished_keep_matches(
+    dir: &Path,
+    receipt: &PhotoReceipt,
+    force_hash: bool,
+) -> Result<bool, String> {
+    if receipt.receipt_id.is_none()
+        || receipt.source_sha256.is_none()
+        || receipt.source_bytes.is_none()
+        || !solstone_core_segment::photo_observation::library_photo_processing_files_absent(dir)
+    {
+        return Ok(false);
+    }
+    let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(dir) else {
+        return Ok(false);
+    };
+    if obs.source.day != receipt.day
+        || obs.source.stream != receipt.stream
+        || obs.source.segment != receipt.segment
+        || obs.source.artifact_selector != "original.jpg"
+        || obs.source.source_sha256 != receipt.source_sha256
+    {
+        return Ok(false);
+    }
+    kept_pixels_match(
+        &dir.join("original.jpg"),
+        &serde_json::Value::Null,
+        receipt,
+        force_hash,
+    )
+}
+
+fn rebuilt_kept_disposition(
+    obs: &solstone_core_segment::photo_observation::PhotoObservation,
+) -> Disposition {
+    use solstone_core_segment::photo_observation::{
+        MAX_PHOTO_OBSERVATION_RETRIES, PhotoObservationState, photo_observation_retry_delay_secs,
+    };
+    let retry_vision = match obs.state {
+        PhotoObservationState::ThinkingOff => true,
+        PhotoObservationState::Pending | PhotoObservationState::TransientFailure => {
+            obs.retry_count < MAX_PHOTO_OBSERVATION_RETRIES
+        }
+        PhotoObservationState::Ready | PhotoObservationState::AnalysisUnavailable => false,
+    };
+    let retry_after = retry_vision.then(|| {
+        let delay = photo_observation_retry_delay_secs(obs.state, obs.retry_count);
+        let base = obs
+            .updated_at
+            .parse::<Timestamp>()
+            .map(|ts| ts.as_second())
+            .unwrap_or_else(|_| Timestamp::now().as_second().saturating_sub(delay));
+        base.saturating_add(delay)
+    });
+    Disposition::Kept {
+        retry_after,
+        retry_faces: false,
+    }
+}
+
+pub(super) fn rebuild_kept_result_if_absent(
+    journal: &Path,
+    dir: &Path,
+    receipt: &PhotoReceipt,
+    cancelled: &(dyn Fn() -> bool + Send + Sync),
+) -> Result<RebuildOutcome, RebuildError> {
+    let coordinate = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        dir,
+        LockOptions::default(),
+    )
+    .map_err(|e| RebuildError::Transient(e.to_string()))?;
+    if !eligible_directory(dir) || cancelled() {
+        return Ok(RebuildOutcome::NotFinished);
+    }
+    if let Some(existing) = read_json_typed::<serde_json::Value>(dir, LIBRARY_PHOTO_RESULT)? {
+        return Ok(RebuildOutcome::AlreadyPresent(existing));
+    }
+    if !finished_keep_matches(dir, receipt, true).map_err(RebuildError::Transient)? {
+        return Ok(RebuildOutcome::NotFinished);
+    }
+    let Some(obs) = solstone_core_segment::photo_observation::read_photo_observation(dir) else {
+        return Ok(RebuildOutcome::NotFinished);
+    };
+    let event_cid = matching_ingest_cid(dir, receipt)?;
+    let cid = match &event_cid {
+        Some(cid) => cid.clone(),
+        None => match read_image_meta_optional(dir)? {
+            Some(meta) => meta
+                .get("device_cid")
+                .and_then(|v| v.as_str())
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+                .map(ToOwned::to_owned)
+                .ok_or_else(|| {
+                    RebuildError::Provenance("missing photo sending-device provenance".into())
+                })?,
+            None => {
+                return Err(RebuildError::Provenance(
+                    "missing photo sending-device provenance".into(),
+                ));
+            }
+        },
+    };
+    let source_bytes = receipt
+        .source_bytes
+        .ok_or_else(|| RebuildError::Provenance("missing photo size".into()))?;
+    let source_sha256 = receipt
+        .source_sha256
+        .as_deref()
+        .ok_or_else(|| RebuildError::Provenance("missing photo fingerprint".into()))?;
+    let Some(stamp) = crate::holding::file_fingerprint(&dir.join("original.jpg"))
+        .map_err(|e| RebuildError::Transient(e.to_string()))?
+    else {
+        return Ok(RebuildOutcome::NotFinished);
+    };
+    let disposition = rebuilt_kept_disposition(&obs);
+    let mut proof =
+        serde_json::to_value(&disposition).map_err(|e| RebuildError::Transient(e.to_string()))?;
+    proof["receipt_id"] = serde_json::json!(receipt.receipt_id);
+    proof["ingest_cid"] = serde_json::Value::String(cid.clone());
+    proof["original_file"] =
+        serde_json::to_value(stamp).map_err(|e| RebuildError::Transient(e.to_string()))?;
+    proof["input_received_at"] = serde_json::Value::String(receipt.received_at.clone());
+    if event_cid.is_none() {
+        append_photo_ingest(dir, receipt, &cid, source_bytes, source_sha256)
+            .map_err(RebuildError::Transient)?;
+    }
+    write_json(dir, LIBRARY_PHOTO_RESULT, &proof).map_err(RebuildError::Transient)?;
+    sync_directory(dir).map_err(RebuildError::Transient)?;
+    drop(coordinate);
+    sync_segment_ancestors(journal, dir).map_err(RebuildError::Transient)?;
+    Ok(RebuildOutcome::Rebuilt)
+}
+
+fn retire_missing_result_keep_locked(
+    _coordinate: &solstone_core_segment::output_attempt::SegmentMutation,
+    dir: &Path,
+    receipt_id: Option<&str>,
+) -> Result<(), String> {
+    if !eligible_directory(dir)
+        || !solstone_core_segment::photo_observation::library_photo_processing_files_absent(dir)
+    {
+        return Ok(());
+    }
+    let Ok(None) = read_json::<serde_json::Value>(dir, LIBRARY_PHOTO_RESULT) else {
+        return Ok(());
+    };
+    let mut proof = serde_json::json!({ "status": "copy_unavailable" });
+    if let Some(id) = receipt_id {
+        proof["receipt_id"] = serde_json::Value::String(id.to_owned());
+    }
+    write_json(dir, LIBRARY_PHOTO_RESULT, &proof)?;
+    sync_directory(dir)?;
+    Ok(())
+}
+
+pub(super) fn retire_missing_result_keep(
+    dir: &Path,
+    receipt_id: Option<&str>,
+) -> Result<(), String> {
+    let coordinate = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+        dir,
+        LockOptions::default(),
+    )
+    .map_err(|e| e.to_string())?;
+    retire_missing_result_keep_locked(&coordinate, dir, receipt_id)
+}
+
+pub(super) fn custody_present(
     journal: &Path,
     receipt: &PhotoReceipt,
-    verify_bytes: bool,
+    mode: CustodyMode,
 ) -> Result<bool, String> {
     let dir = segment_dir(journal, receipt)?;
     if !eligible_directory(&dir) {
         return Ok(false);
     }
-    let Some(proof) = read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT)? else {
-        return Ok(false);
+    let proof = match read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT)? {
+        Some(proof) => proof,
+        None => match mode {
+            CustodyMode::CachedStrict | CustodyMode::VerifyStrict => return Ok(false),
+            CustodyMode::CachedLedgerKeep => return finished_keep_matches(&dir, receipt, false),
+            CustodyMode::VerifyAndRebuildLedgerKeep => {
+                match rebuild_kept_result_if_absent(journal, &dir, receipt, &|| false)
+                    .map_err(RebuildError::into_message)?
+                {
+                    RebuildOutcome::Rebuilt => return Ok(true),
+                    RebuildOutcome::AlreadyPresent(existing) => existing,
+                    RebuildOutcome::NotFinished => return Ok(false),
+                }
+            }
+        },
     };
+    let verify_bytes = matches!(
+        mode,
+        CustodyMode::VerifyStrict | CustodyMode::VerifyAndRebuildLedgerKeep
+    );
     match proof["status"].as_str() {
         Some("pending") => {
             let Some(input) = read_json::<Input>(&dir, LIBRARY_PHOTO_INPUT)? else {
@@ -375,11 +665,12 @@ fn custody_present(
     Ok(true)
 }
 pub(crate) fn raw_committed(journal: &Path, receipt: &PhotoReceipt) -> bool {
-    custody_present(journal, receipt, false).unwrap_or(false)
+    custody_present(journal, receipt, CustodyMode::CachedStrict).unwrap_or(false)
 }
 /// Stop listing a retained verdict whose kept contents were lost or damaged.
 pub(crate) fn retire_unavailable_keep(
     journal: &Path,
+    asset_id: &str,
     receipt: &PhotoReceipt,
 ) -> Result<(), String> {
     if receipt.receipt_id.is_none() || receipt.owner_suppressed {
@@ -389,27 +680,78 @@ pub(crate) fn retire_unavailable_keep(
     if !eligible_directory(&dir) {
         return Ok(());
     }
-    let _coordinate = solstone_core_segment::output_attempt::SegmentMutation::acquire(
+    let coordinate = solstone_core_segment::output_attempt::SegmentMutation::acquire(
         &dir,
         LockOptions::default(),
     )
     .map_err(|e| e.to_string())?;
-    // Retirement can change only a readable verdict tied to this receipt.
+    // Retirement can change only a readable verdict tied to this receipt or a
+    // missing-result directory positively owned by this receipt/asset.
     // A damaged marker already withholds the photo; preserve it for recovery.
-    let Ok(Some(mut proof)) = read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT) else {
-        return Ok(());
-    };
-    if eligible_directory(&dir)
-        && proof["status"] == "kept"
-        && proof["receipt_id"].as_str() == receipt.receipt_id.as_deref()
-        && !custody_present(journal, receipt, false)?
-    {
-        proof["status"] = serde_json::json!("copy_unavailable");
-        proof
-            .as_object_mut()
-            .expect("kept disposition")
-            .remove("retry_after");
-        write_json(&dir, LIBRARY_PHOTO_RESULT, &proof)?;
+    match read_json::<serde_json::Value>(&dir, LIBRARY_PHOTO_RESULT) {
+        Ok(Some(mut proof)) => {
+            if eligible_directory(&dir)
+                && proof["status"] == "kept"
+                && proof["receipt_id"].as_str() == receipt.receipt_id.as_deref()
+                && !custody_present(journal, receipt, CustodyMode::CachedLedgerKeep)?
+            {
+                proof["status"] = serde_json::json!("copy_unavailable");
+                proof
+                    .as_object_mut()
+                    .expect("kept disposition")
+                    .remove("retry_after");
+                write_json(&dir, LIBRARY_PHOTO_RESULT, &proof)?;
+            }
+        }
+        Ok(None) => {
+            if !eligible_directory(&dir)
+                || !solstone_core_segment::photo_observation::library_photo_processing_files_absent(
+                    &dir,
+                )
+                || !(dir.join("original.jpg").is_file()
+                    || dir
+                        .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
+                        .is_file())
+                || custody_present(journal, receipt, CustodyMode::CachedLedgerKeep)?
+            {
+                return Ok(());
+            }
+            let owned = match matching_ingest_cid(&dir, receipt) {
+                Ok(Some(_)) => true,
+                Ok(None) => {
+                    let obs_matches =
+                        solstone_core_segment::photo_observation::read_photo_observation(&dir)
+                            .is_some_and(|obs| {
+                                obs.source.day == receipt.day
+                                    && obs.source.stream == PHOTOS_SOURCE
+                                    && obs.source.segment == receipt.segment
+                                    && obs.source.asset_id.as_deref() == Some(asset_id)
+                            });
+                    if !obs_matches {
+                        false
+                    } else {
+                        match read_image_meta_optional(&dir) {
+                            Ok(Some(meta)) => meta
+                                .get("asset_id")
+                                .is_none_or(|v| v.as_str() == Some(asset_id)),
+                            Ok(None) => true,
+                            Err(RebuildError::Provenance(_)) => false,
+                            Err(RebuildError::Transient(e)) => return Err(e),
+                        }
+                    }
+                }
+                Err(RebuildError::Provenance(_)) => false,
+                Err(RebuildError::Transient(e)) => return Err(e),
+            };
+            if owned {
+                retire_missing_result_keep_locked(
+                    &coordinate,
+                    &dir,
+                    receipt.receipt_id.as_deref(),
+                )?;
+            }
+        }
+        Err(_) => {}
     }
     Ok(())
 }
@@ -417,7 +759,7 @@ pub(crate) fn ledger_suppresses(journal: &Path, receipt: &PhotoReceipt) -> bool 
     receipt.receipt_id.is_none()
         || receipt.owner_suppressed
         || removed_by_owner(journal, receipt)
-        || raw_committed(journal, receipt)
+        || custody_present(journal, receipt, CustodyMode::CachedLedgerKeep).unwrap_or(false)
 }
 pub(crate) fn removed_by_owner(journal: &Path, receipt: &PhotoReceipt) -> bool {
     segment_dir(journal, receipt).ok().is_none_or(|dir| {
@@ -560,7 +902,9 @@ pub(crate) fn cancel_revision(
         return Ok(());
     }
     match read_json::<Disposition>(&dir, LIBRARY_PHOTO_RESULT)? {
-        Some(Disposition::Kept { .. }) if custody_present(journal, receipt, false)? => {
+        Some(Disposition::Kept { .. })
+            if custody_present(journal, receipt, CustodyMode::CachedStrict)? =>
+        {
             record_received(journal, asset, input.cloud_id.as_deref(), receipt)
                 .map_err(|e| e.to_string())?;
         }
@@ -611,7 +955,7 @@ pub(crate) fn reconcile_revision(
     if let Some(result @ (Disposition::Kept { .. } | Disposition::LeftOut { .. })) = finished {
         // A scan can learn the cloud alias after the verdict and before the
         // ledger/wanted transaction. Finish that receipt with its current alias.
-        if custody_present(journal, &receipt, false)? {
+        if custody_present(journal, &receipt, CustodyMode::CachedStrict)? {
             if let Some(cloud) = current.as_ref().and_then(|m| m.cloud_id.clone()) {
                 input.cloud_id = Some(cloud);
                 write_json(&dir, LIBRARY_PHOTO_INPUT, &input)?;
@@ -760,7 +1104,7 @@ fn received_before(
         if receipt.receipt_id.is_some() {
             if !receipt.owner_suppressed
                 && !removed_by_owner(journal, &receipt)
-                && !custody_present(journal, &receipt, true)?
+                && !custody_present(journal, &receipt, CustodyMode::VerifyAndRebuildLedgerKeep)?
             {
                 return Ok(None);
             }
@@ -771,7 +1115,7 @@ fn received_before(
     if let Some(status) = wanted.status(asset, cloud) {
         match status {
             WantedAssetStatus::Received { receipt, .. }
-                if custody_present(journal, receipt, true)? =>
+                if custody_present(journal, receipt, CustodyMode::VerifyStrict)? =>
             {
                 return Ok(Some(received(receipt, true, None)));
             }
@@ -783,7 +1127,7 @@ fn received_before(
                 receipt: Some(receipt),
                 ..
             } => {
-                if !custody_present(journal, receipt, true)? {
+                if !custody_present(journal, receipt, CustodyMode::VerifyStrict)? {
                     return Err("the negative photo receipt cannot be verified".into());
                 }
                 let reason = match status {

@@ -666,6 +666,12 @@ mod disk {
         .unwrap();
         assert_eq!(live_after["faces"], serde_json::json!([]));
         assert_eq!(live_after["faces_checked"], serde_json::json!(false));
+        assert_eq!(live_after["observation_revision"], serde_json::json!(2));
+        let live_updated = live_after["updated_at"].as_str().unwrap().to_owned();
+        assert!(
+            live_updated.as_str() > "2026-11-19T12:00:00Z",
+            "expected live updated_at to advance, got {live_updated}"
+        );
         assert_eq!(
             live_after["description"]["text"],
             serde_json::json!("sunny park")
@@ -681,9 +687,41 @@ mod disk {
             serde_json::from_slice(&std::fs::read(&trashed_obs).unwrap()).unwrap();
         assert_eq!(trashed_after["faces"], serde_json::json!([]));
         assert_eq!(trashed_after["faces_checked"], serde_json::json!(false));
+        assert_eq!(trashed_after["observation_revision"], serde_json::json!(2));
+        let trashed_updated = trashed_after["updated_at"].as_str().unwrap().to_owned();
+        assert!(
+            trashed_updated.as_str() > "2026-11-19T12:00:00Z",
+            "expected trashed updated_at to advance, got {trashed_updated}"
+        );
         assert_eq!(
             trashed_after["description"]["text"],
             serde_json::json!("sunny park")
+        );
+
+        // Repeat clear is a no-op: neither observation bumps past revision 2.
+        let second_count = accumulation::clear(
+            root,
+            solstone_core_removals::Surface::Web {
+                page: solstone_core_removals::Page::Settings,
+            },
+        )
+        .unwrap();
+        assert_eq!(second_count, 0);
+        let live_again: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(live_seg.join("photo_observation.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(live_again["observation_revision"], serde_json::json!(2));
+        assert_eq!(
+            live_again["updated_at"].as_str(),
+            Some(live_updated.as_str())
+        );
+        let trashed_again: serde_json::Value =
+            serde_json::from_slice(&std::fs::read(&trashed_obs).unwrap()).unwrap();
+        assert_eq!(trashed_again["observation_revision"], serde_json::json!(2));
+        assert_eq!(
+            trashed_again["updated_at"].as_str(),
+            Some(trashed_updated.as_str())
         );
     }
 

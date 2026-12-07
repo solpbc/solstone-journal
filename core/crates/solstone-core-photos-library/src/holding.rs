@@ -2527,7 +2527,7 @@ pub fn lease_wanted(
             ) => continue,
             Some(WantedAssetStatus::Landed { .. }) => {
                 if let Some(receipt) = received.local_receipt(&d.id).map_err(|e| e.to_string())? {
-                    crate::raw::retire_unavailable_keep(journal, &receipt)?;
+                    crate::raw::retire_unavailable_keep(journal, &d.id, &receipt)?;
                 }
                 None
             }
@@ -3241,8 +3241,12 @@ pub fn list_landed_photos(
                 .map(str::to_owned);
             let original_file = obs
                 .as_ref()
-                .map(|o| o.source.artifact_selector.clone())
-                .unwrap_or_else(|| "original.jpg".to_owned());
+                .map(|o| o.source.artifact_selector.as_str())
+                .filter(|selector| {
+                    solstone_core_segment::photo_observation::is_safe_photo_selector(selector)
+                })
+                .unwrap_or("original.jpg")
+                .to_owned();
             let captured_at = obs.as_ref().and_then(|o| o.time.captured_at.clone());
             let caption = obs.as_ref().and_then(|o| {
                 o.owner_caption
@@ -3266,7 +3270,7 @@ pub fn list_landed_photos(
                     segment: segment.clone(),
                     captured_at,
                     thumb_url: format!(
-                        "/app/transcripts/api/media/{day}/photos/{segment}/{original_file}"
+                        "/app/transcripts/api/serve_file/{day}/photos/{segment}/{original_file}"
                     ),
                     caption,
                     has_location,

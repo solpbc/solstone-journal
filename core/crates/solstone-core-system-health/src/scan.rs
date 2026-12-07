@@ -406,10 +406,12 @@ pub(crate) fn detect_data_state_in(
     // Include processing-only Photos in work discovery without exposing their
     // pixels through unclaimed_image_state, also used by transcript readers.
     let (image, image_raw_paths) = if stream_parent_name == solstone_core_segment::PHOTOS_SOURCE
-        && segment_path
+        && ((segment_path
             .join(solstone_core_format::content::LIBRARY_PHOTO_RESULT)
             .is_file()
-        && !solstone_core_segment::photo_observation::library_photo_is_private(segment_path)
+            && !solstone_core_segment::photo_observation::library_photo_is_private(segment_path))
+            || solstone_core_segment::photo_observation::read_photo_observation(segment_path)
+                .is_some())
     {
         // A published still remains useful while optional work, such as a
         // failed local face check, is due for another attempt.
@@ -2393,5 +2395,63 @@ mod multi_file_tests {
         assert!(with_doc > baseline_mtime);
         fs::remove_file(&raw).unwrap();
         assert_eq!(newest_segment_input_ms(&seg).unwrap(), Some(with_doc));
+    }
+
+    #[test]
+    fn legacy_photos_observation_is_analyzed_only_when_parseable() {
+        use crate::scan::detect_data_state_in;
+        let root = tempfile::tempdir().unwrap();
+        let now = Timestamp::now();
+
+        let valid_seg = root.path().join("chronicle/20261129/photos/120000_0");
+        fs::create_dir_all(&valid_seg).unwrap();
+        fs::write(valid_seg.join("original.jpg"), b"jpg").unwrap();
+        fs::write(
+            valid_seg.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+            serde_json::json!({
+                "schema": 1,
+                "observation_revision": 1,
+                "source": {
+                    "day": "20261129",
+                    "stream": "photos",
+                    "segment": "120000_0",
+                    "artifact_selector": "original.jpg",
+                    "source_sha256": "deadbeef"
+                },
+                "time": {
+                    "placed_at": "2026-11-29T12:00:00",
+                    "precision": "second",
+                    "provenance": "library_metadata",
+                    "time_source": "capture"
+                },
+                "state": "transient_failure",
+                "retry_count": 1,
+                "updated_at": "2020-01-01T00:00:00Z"
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let (valid_state, _) =
+            detect_data_state_in(Some(root.path()), &valid_seg, "photos", now).unwrap();
+        assert_eq!(
+            valid_state.0.get("image").map(String::as_str),
+            Some("analyzed")
+        );
+        assert!(segment_fully_sensed(&valid_state));
+
+        // Corrupt JSON without a transcript must not be reported analyzed.
+        let corrupt_seg = root.path().join("chronicle/20261129/photos/120500_0");
+        fs::create_dir_all(&corrupt_seg).unwrap();
+        fs::write(
+            corrupt_seg.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+            b"{bad",
+        )
+        .unwrap();
+        let (corrupt_state, _) =
+            detect_data_state_in(Some(root.path()), &corrupt_seg, "photos", now).unwrap();
+        assert_ne!(
+            corrupt_state.0.get("image").map(String::as_str),
+            Some("analyzed")
+        );
     }
 }

@@ -125,6 +125,130 @@ pub(crate) fn run_with(
     Ok(result)
 }
 
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn retry_unmanaged_photo_observation_with(
+    context: &ThinkContext,
+    segment: &str,
+    stream: Option<&str>,
+    segment_dir: &std::path::Path,
+    current: CurrentSegment,
+    refresh: bool,
+    wire: &dyn solstone_core_import_sources::image::WireClient,
+    detector: &dyn solstone_core_import_sources::photo_faces::PhotoFaceDetector,
+) -> Result<(), String> {
+    use solstone_core_import_sources::image::{
+        ImageImportError, retry_photo_observation_checked, settle_damaged_photo_observation,
+    };
+    use solstone_core_segment::photo_observation::{
+        MAX_PHOTO_OBSERVATION_RETRIES, PhotoObservationResolution, PhotoObservationState,
+        has_retryable_pixel_file, library_photo_has_outcome, library_photo_is_pending,
+        photo_observation_needs_retry_at, read_photo_observation, resolve_photo_observation,
+    };
+
+    let Some(stream_name) = stream else {
+        return Ok(());
+    };
+    if stream_name == solstone_core_segment::PHOTOS_SOURCE
+        || library_photo_has_outcome(segment_dir)
+        || library_photo_is_pending(segment_dir)
+        || !segment_dir
+            .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
+            .is_file()
+    {
+        return Ok(());
+    }
+    let Some(obs) = read_photo_observation(segment_dir) else {
+        return Ok(());
+    };
+    if !obs.state.is_retryable() {
+        return Ok(());
+    }
+    let exhausted = matches!(
+        obs.state,
+        PhotoObservationState::Pending | PhotoObservationState::TransientFailure
+    ) && obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES;
+    if current == CurrentSegment::Skip
+        && !refresh
+        && (!photo_observation_needs_retry_at(&obs, Timestamp::now().as_second())
+            || (!exhausted && !has_retryable_pixel_file(segment_dir, &obs)))
+    {
+        return Ok(());
+    }
+    if (context.cancel_checkpoint)() {
+        return Err("thinking cancelled".into());
+    }
+    let outcome = retry_photo_observation_checked(
+        &context.journal,
+        &context.day,
+        stream_name,
+        segment,
+        wire,
+        detector,
+        false,
+        context.cancel_checkpoint.as_ref(),
+    );
+    if (context.cancel_checkpoint)() {
+        return Err("thinking cancelled".into());
+    }
+    match outcome {
+        Ok(Some(_)) => {}
+        Ok(None) => {
+            if matches!(
+                resolve_photo_observation(&context.journal, &obs.reference()),
+                PhotoObservationResolution::Replaced
+            ) && let Err(error) = settle_damaged_photo_observation(
+                &context.journal,
+                &context.day,
+                stream_name,
+                segment,
+                obs.observation_revision,
+                &obs.source,
+                "source image replaced",
+                context.cancel_checkpoint.as_ref(),
+            ) {
+                log::warn!(
+                    "unmanaged photo replaced settlement failed: day={} stream={} segment={} error={error}",
+                    context.day,
+                    stream_name,
+                    segment
+                );
+            }
+        }
+        Err(ImageImportError::UndecodableSource { detail, .. }) => {
+            let reason = format!("undecodable source image: {detail}");
+            if let Err(error) = settle_damaged_photo_observation(
+                &context.journal,
+                &context.day,
+                stream_name,
+                segment,
+                obs.observation_revision,
+                &obs.source,
+                &reason,
+                context.cancel_checkpoint.as_ref(),
+            ) {
+                log::warn!(
+                    "unmanaged photo undecodable settlement failed: day={} stream={} segment={} error={error}",
+                    context.day,
+                    stream_name,
+                    segment
+                );
+            }
+        }
+        Err(error) => {
+            log::warn!(
+                "unmanaged photo observation retry failed: day={} stream={} segment={} error={error}",
+                context.day,
+                stream_name,
+                segment
+            );
+        }
+    }
+    if (context.cancel_checkpoint)() {
+        return Err("thinking cancelled".into());
+    }
+    Ok(())
+}
+
 /// After a run that succeeded, publish the segment's saved outputs if its
 /// thinking now covers its input. A failed publication is the run's failure;
 /// the segment stays owed and nothing is thought again to retry it.
@@ -292,6 +416,19 @@ fn think(
         && by_name
             .values()
             .any(|config| config.metadata.get("new_only").is_some_and(python_truthy));
+    // Retry due unmanaged photo observations (non-`photos` streams; shared
+    // Sense owns `photos`) before checking `already_thought`, so recovering a
+    // transcript makes `thinking_is_current` false in the same pass.
+    retry_unmanaged_photo_observation_with(
+        context,
+        segment,
+        stream,
+        &segment_dir,
+        current,
+        refresh,
+        &solstone_core_import_sources::image::SystemWireClient,
+        &solstone_core_import_sources::photo_faces::SystemPhotoFaceDetector,
+    )?;
     if current == CurrentSegment::Skip
         && !refresh
         && !live_only_talent
@@ -367,26 +504,6 @@ fn think(
             })?;
         write_sense_and_change(context, log, segment, stream, &segment_dir, sense)?;
         return Ok(ModeResult::default());
-    }
-    // Retry transiently failed / pending / thinking-off photo observations
-    // while the journal still holds the original pixels, before Sense runs.
-    if let Some(stream_name) = stream
-        && !solstone_core_segment::photo_observation::library_photo_has_outcome(&segment_dir)
-        && !solstone_core_segment::photo_observation::library_photo_is_pending(&segment_dir)
-        && segment_dir
-            .join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME)
-            .is_file()
-        && solstone_core_segment::photo_observation::read_photo_observation(&segment_dir)
-            .is_some_and(|obs| obs.state.is_retryable())
-    {
-        let _ = solstone_core_import_sources::image::retry_photo_observation(
-            &context.journal,
-            &context.day,
-            stream_name,
-            segment,
-            &solstone_core_import_sources::image::SystemWireClient,
-            &solstone_core_import_sources::photo_faces::SystemPhotoFaceDetector,
-        );
     }
     if solstone_core_talent_runtime::check_segment_has_no_input(
         &context.journal,
@@ -8305,4 +8422,397 @@ fn ensure_historical_day_activities_batches_photo_facet_sync_including_collision
             "seg={seg}"
         );
     }
+}
+
+#[test]
+fn unmanaged_import_image_retry_runs_before_already_thought_honors_backoff_cap_and_cancel() {
+    use sha2::{Digest, Sha256};
+    use solstone_core_generate::{
+        ClientError, GenerateRequest, GenerateResponse, GeneratedResponse,
+    };
+    use solstone_core_import_sources::image::WireClient;
+    use solstone_core_import_sources::photo_faces::{
+        DetectedPhotoFaces, PhotoFaceDetector, PhotoFaceError,
+    };
+    use solstone_core_segment::photo_observation::{
+        PhotoObservationState, read_photo_observation, write_photo_observation,
+    };
+    use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
+
+    const PNG_RED: &[u8] = &[
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44,
+        0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90,
+        0x77, 0x53, 0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0xf8,
+        0xcf, 0xc0, 0x00, 0x00, 0x03, 0x01, 0x01, 0x00, 0xc9, 0xfe, 0x92, 0xef, 0x00, 0x00, 0x00,
+        0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+    ];
+    const PNG_GREEN: &[u8] = &[
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d, 0x49, 0x48, 0x44,
+        0x52, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x01, 0x08, 0x02, 0x00, 0x00, 0x00, 0x90,
+        0x77, 0x53, 0xde, 0x00, 0x00, 0x00, 0x0c, 0x49, 0x44, 0x41, 0x54, 0x78, 0x9c, 0x63, 0x60,
+        0xf8, 0xcf, 0x00, 0x00, 0x02, 0x02, 0x01, 0x00, 0x7b, 0x09, 0x81, 0x78, 0x00, 0x00, 0x00,
+        0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42, 0x60, 0x82,
+    ];
+
+    struct CallbackWire<F: Fn() -> Result<GenerateResponse, ClientError> + Send + Sync> {
+        calls: AtomicUsize,
+        f: F,
+    }
+    impl<F: Fn() -> Result<GenerateResponse, ClientError> + Send + Sync> WireClient
+        for CallbackWire<F>
+    {
+        fn execute(&self, _request: &GenerateRequest) -> Result<GenerateResponse, ClientError> {
+            self.calls.fetch_add(1, Ordering::SeqCst);
+            (self.f)()
+        }
+    }
+    struct NoopDetector;
+    impl PhotoFaceDetector for NoopDetector {
+        fn detect_photo(
+            &self,
+            _path: &std::path::Path,
+            _journal: Option<&std::path::Path>,
+            _with_crops: bool,
+        ) -> Result<DetectedPhotoFaces, PhotoFaceError> {
+            Err(PhotoFaceError::Failed("disabled".into()))
+        }
+    }
+    let backdate = |path: &std::path::Path, secs: u64| {
+        std::fs::File::options()
+            .write(true)
+            .open(path)
+            .unwrap()
+            .set_modified(std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs))
+            .unwrap();
+    };
+    let ready_resp = || {
+        Ok(GenerateResponse::Generated(Box::new(GeneratedResponse {
+            id: None,
+            text: r#"{"description":"Fresh recovered caption.","visible_text":null,"belonging_class":"lived_moment"}"#.into(),
+            model: "test-model".into(),
+            usage: Value::Null,
+            finish_reason: "stop".into(),
+            thinking: None,
+            schema_validation: None,
+            input_budget: None,
+            request_budget: None,
+            inference: None,
+            hints_applied: Vec::new(),
+        })))
+    };
+
+    let temp = tempfile::tempdir().unwrap();
+    let journal = temp.path();
+    let day = "20261125";
+    let stream = "import.image";
+    let seg = "120000_0";
+    let seg_dir = journal.join("chronicle").join(day).join(stream).join(seg);
+    std::fs::create_dir_all(&seg_dir).unwrap();
+    let sha = format!("{:x}", Sha256::digest(PNG_RED));
+    std::fs::write(seg_dir.join("original.png"), PNG_RED).unwrap();
+    std::fs::write(
+        seg_dir.join("image_transcript.md"),
+        "# Photo\n\n> [image description]\n> unavailable — incomplete-json\n",
+    )
+    .unwrap();
+    backdate(&seg_dir.join("original.png"), 1_000);
+    backdate(&seg_dir.join("image_transcript.md"), 1_000);
+
+    // Seed health progress log so thinking_is_current == true (input mtime 1_000_000 ms < sense_input_ms 2_000_000 ms).
+    let health_dir = journal.join("chronicle").join(day).join("health");
+    std::fs::create_dir_all(&health_dir).unwrap();
+    let lines = [
+        format!(
+            r#"{{"event":"talent.dispatch","ts":2000000,"mode":"segment","day":"{day}","stream":"{stream}","segment":"{seg}","name":"sense","use_id":"s"}}"#
+        ),
+        format!(
+            r#"{{"event":"sense.complete","ts":2000050,"mode":"segment","day":"{day}","stream":"{stream}","segment":"{seg}","density":"active"}}"#
+        ),
+        format!(
+            r#"{{"event":"talent.complete","ts":2000050,"mode":"segment","day":"{day}","stream":"{stream}","segment":"{seg}","name":"sense","use_id":"s","state":"finish"}}"#
+        ),
+        format!(
+            r#"{{"event":"talent.dispatch","ts":2000060,"mode":"segment","day":"{day}","stream":"{stream}","segment":"{seg}","name":"documents","use_id":"d"}}"#
+        ),
+        format!(
+            r#"{{"event":"talent.complete","ts":2000090,"mode":"segment","day":"{day}","stream":"{stream}","segment":"{seg}","name":"documents","use_id":"d","state":"finish"}}"#
+        ),
+    ];
+    std::fs::write(health_dir.join("run.jsonl"), lines.join("\n") + "\n").unwrap();
+
+    let future_ts = jiff::Timestamp::from_second(Timestamp::now().as_second() + 3600)
+        .unwrap()
+        .to_string();
+    let seed_obs =
+        |dir: &std::path::Path, seg_key: &str, sha_val: &str, retries: u32, updated_at: &str| {
+            std::fs::write(
+                dir.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+                serde_json::json!({
+                    "schema": 1,
+                    "observation_revision": 1,
+                    "source": {
+                        "day": day,
+                        "stream": stream,
+                        "segment": seg_key,
+                        "artifact_selector": "original.png",
+                        "source_sha256": sha_val
+                    },
+                    "time": {
+                        "placed_at": "2026-11-25T12:00:00",
+                        "precision": "second",
+                        "provenance": "exif",
+                        "time_source": "capture"
+                    },
+                    "state": "transient_failure",
+                    "state_reason": "incomplete-json: ceiling",
+                    "retry_count": retries,
+                    "faces_checked": true,
+                    "updated_at": updated_at
+                })
+                .to_string(),
+            )
+            .unwrap();
+        };
+    seed_obs(&seg_dir, seg, &sha, 1, &future_ts);
+
+    let ctx = ThinkContext::new(
+        journal,
+        day.to_owned(),
+        journal.join("chronicle").join(day),
+        3_000_000,
+    )
+    .unwrap();
+    assert!(thinking_is_current(&ctx, seg, Some(stream), &seg_dir));
+
+    // 1. Not yet due under CurrentSegment::Skip => skipped (0 wire calls).
+    let wire_skip = CallbackWire {
+        calls: AtomicUsize::new(0),
+        f: ready_resp,
+    };
+    retry_unmanaged_photo_observation_with(
+        &ctx,
+        seg,
+        Some(stream),
+        &seg_dir,
+        CurrentSegment::Skip,
+        false,
+        &wire_skip,
+        &NoopDetector,
+    )
+    .unwrap();
+    assert_eq!(wire_skip.calls.load(Ordering::SeqCst), 0);
+
+    // 2. Pre-cancelled under run_with (Skip with thinking_is_current == true, and Rethink) returns Err("thinking cancelled")
+    //    with 0 wire calls and never enters publish_if_thought.
+    seed_obs(&seg_dir, seg, &sha, 1, "2020-01-01T00:00:00Z");
+    let mut cancelled_ctx = ThinkContext::new(
+        journal,
+        day.to_owned(),
+        journal.join("chronicle").join(day),
+        3_000_000,
+    )
+    .unwrap();
+    cancelled_ctx.cancel_checkpoint = std::sync::Arc::new(|| true);
+    let mut log = RunLogWriter::open(journal, day, "segment");
+    for mode in [CurrentSegment::Skip, CurrentSegment::Rethink] {
+        let err = run_with(
+            &cancelled_ctx,
+            &mut log,
+            seg,
+            false,
+            Some(stream),
+            1,
+            Some(Duration::from_secs(10)),
+            false,
+            &[],
+            mode,
+        )
+        .unwrap_err();
+        assert_eq!(err, "thinking cancelled");
+    }
+    log.finish().unwrap();
+    assert_eq!(
+        read_photo_observation(&seg_dir).unwrap().state,
+        PhotoObservationState::TransientFailure
+    );
+
+    // 3. Mid-flight cancel with replaced pixel file returns Err("thinking cancelled") and writes nothing (no damaged settlement).
+    let cancel_flag = std::sync::Arc::new(AtomicBool::new(false));
+    let mut mid_ctx = ThinkContext::new(
+        journal,
+        day.to_owned(),
+        journal.join("chronicle").join(day),
+        3_000_000,
+    )
+    .unwrap();
+    let flag_reader = std::sync::Arc::clone(&cancel_flag);
+    mid_ctx.cancel_checkpoint = std::sync::Arc::new(move || flag_reader.load(Ordering::SeqCst));
+    let seg_dir_for_wire = seg_dir.clone();
+    let mid_wire = CallbackWire {
+        calls: AtomicUsize::new(0),
+        f: move || {
+            std::fs::write(seg_dir_for_wire.join("original.png"), PNG_GREEN).unwrap();
+            cancel_flag.store(true, Ordering::SeqCst);
+            ready_resp()
+        },
+    };
+    let mid_err = retry_unmanaged_photo_observation_with(
+        &mid_ctx,
+        seg,
+        Some(stream),
+        &seg_dir,
+        CurrentSegment::Skip,
+        false,
+        &mid_wire,
+        &NoopDetector,
+    )
+    .unwrap_err();
+    assert_eq!(mid_err, "thinking cancelled");
+    assert_eq!(
+        read_photo_observation(&seg_dir).unwrap().state,
+        PhotoObservationState::TransientFailure
+    );
+    // Restore original bytes & backdate.
+    std::fs::write(seg_dir.join("original.png"), PNG_RED).unwrap();
+    backdate(&seg_dir.join("original.png"), 1_000);
+
+    // 4. Due under CurrentSegment::Skip recovers to Ready and flips thinking_is_current to false.
+    let wire_ok = CallbackWire {
+        calls: AtomicUsize::new(0),
+        f: ready_resp,
+    };
+    retry_unmanaged_photo_observation_with(
+        &ctx,
+        seg,
+        Some(stream),
+        &seg_dir,
+        CurrentSegment::Skip,
+        false,
+        &wire_ok,
+        &NoopDetector,
+    )
+    .unwrap();
+    assert_eq!(wire_ok.calls.load(Ordering::SeqCst), 1);
+    assert_eq!(
+        read_photo_observation(&seg_dir).unwrap().state,
+        PhotoObservationState::Ready
+    );
+    assert!(!thinking_is_current(&ctx, seg, Some(stream), &seg_dir));
+
+    // 5. Exhausted retry_count >= 6 settles to AnalysisUnavailable with 0 wire calls under both Skip and Rethink.
+    for (idx, mode) in [CurrentSegment::Skip, CurrentSegment::Rethink]
+        .into_iter()
+        .enumerate()
+    {
+        let s = format!("12010{idx}_0");
+        let d = journal.join("chronicle").join(day).join(stream).join(&s);
+        std::fs::create_dir_all(&d).unwrap();
+        seed_obs(&d, &s, &sha, 6, &future_ts);
+        let zero_wire = CallbackWire {
+            calls: AtomicUsize::new(0),
+            f: ready_resp,
+        };
+        retry_unmanaged_photo_observation_with(
+            &ctx,
+            &s,
+            Some(stream),
+            &d,
+            mode,
+            false,
+            &zero_wire,
+            &NoopDetector,
+        )
+        .unwrap();
+        assert_eq!(zero_wire.calls.load(Ordering::SeqCst), 0);
+        assert_eq!(
+            read_photo_observation(&d).unwrap().state,
+            PhotoObservationState::AnalysisUnavailable
+        );
+    }
+
+    // 6. Undecodable and Replaced pixels settle to AnalysisUnavailable; unsafe selector under Rethink runs 0 wire calls.
+    let d_bad = journal
+        .join("chronicle")
+        .join(day)
+        .join(stream)
+        .join("120200_0");
+    std::fs::create_dir_all(&d_bad).unwrap();
+    std::fs::write(d_bad.join("original.png"), b"corrupt").unwrap();
+    seed_obs(&d_bad, "120200_0", &sha, 1, "2020-01-01T00:00:00Z");
+    let z1 = CallbackWire {
+        calls: AtomicUsize::new(0),
+        f: ready_resp,
+    };
+    retry_unmanaged_photo_observation_with(
+        &ctx,
+        "120200_0",
+        Some(stream),
+        &d_bad,
+        CurrentSegment::Skip,
+        false,
+        &z1,
+        &NoopDetector,
+    )
+    .unwrap();
+    assert_eq!(z1.calls.load(Ordering::SeqCst), 0);
+    assert_eq!(
+        read_photo_observation(&d_bad).unwrap().state,
+        PhotoObservationState::AnalysisUnavailable
+    );
+
+    let d_rep = journal
+        .join("chronicle")
+        .join(day)
+        .join(stream)
+        .join("120300_0");
+    std::fs::create_dir_all(&d_rep).unwrap();
+    std::fs::write(d_rep.join("original.png"), PNG_GREEN).unwrap();
+    seed_obs(&d_rep, "120300_0", &sha, 1, "2020-01-01T00:00:00Z");
+    let z2 = CallbackWire {
+        calls: AtomicUsize::new(0),
+        f: ready_resp,
+    };
+    retry_unmanaged_photo_observation_with(
+        &ctx,
+        "120300_0",
+        Some(stream),
+        &d_rep,
+        CurrentSegment::Skip,
+        false,
+        &z2,
+        &NoopDetector,
+    )
+    .unwrap();
+    assert_eq!(z2.calls.load(Ordering::SeqCst), 0);
+    assert_eq!(
+        read_photo_observation(&d_rep).unwrap().state,
+        PhotoObservationState::AnalysisUnavailable
+    );
+
+    let d_unsafe = journal
+        .join("chronicle")
+        .join(day)
+        .join(stream)
+        .join("120400_0");
+    std::fs::create_dir_all(&d_unsafe).unwrap();
+    seed_obs(&d_unsafe, "120400_0", &sha, 1, "2020-01-01T00:00:00Z");
+    let mut uobs = read_photo_observation(&d_unsafe).unwrap();
+    uobs.source.artifact_selector = "../outside.png".into();
+    write_photo_observation(&d_unsafe, &uobs).unwrap();
+    let z3 = CallbackWire {
+        calls: AtomicUsize::new(0),
+        f: ready_resp,
+    };
+    retry_unmanaged_photo_observation_with(
+        &ctx,
+        "120400_0",
+        Some(stream),
+        &d_unsafe,
+        CurrentSegment::Rethink,
+        false,
+        &z3,
+        &NoopDetector,
+    )
+    .unwrap();
+    assert_eq!(z3.calls.load(Ordering::SeqCst), 0);
 }

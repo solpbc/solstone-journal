@@ -147,6 +147,9 @@ impl Uploads {
         ) else {
             return Ok(None);
         };
+        if solstone_core_segment::photo_observation::private_library_photo_segment(&dir) {
+            return Ok(None);
+        }
         let file = dir.join(name);
         let err = Error(
             500,
@@ -260,5 +263,127 @@ mod tests {
     #[test]
     fn unknown_image_bytes_omit_cleanly_instead_of_stalling_share() {
         assert!(jpeg(b"not-a-supported-image").unwrap().is_none());
+    }
+
+    #[test]
+    fn private_library_photo_returns_none_while_kept_and_legacy_resolve() {
+        use solstone_core_oauth::atproto::DpopKeyPair;
+        use solstone_core_oauth::ssrf::{
+            HttpRequest, HttpResponse, OAuthHttpClient, SsrfFetchError,
+        };
+
+        struct FailHttp;
+        impl OAuthHttpClient for FailHttp {
+            fn send(&self, _request: &HttpRequest) -> Result<HttpResponse, SsrfFetchError> {
+                panic!("unexpected HTTP call during offline cached blob test");
+            }
+        }
+
+        let temp = tempfile::tempdir().unwrap();
+        let journal = temp.path();
+        let pixels = image::RgbImage::new(8, 8);
+        let mut raw_jpeg = Vec::new();
+        JpegEncoder::new(&mut raw_jpeg)
+            .encode_image(&pixels)
+            .unwrap();
+        let (reencoded, _, _) = jpeg(&raw_jpeg).unwrap().unwrap();
+        let cid = raw_cid(&reencoded);
+        let cached_blob = json!({
+            "$type": "blob",
+            "ref": { "$link": cid },
+            "mimeType": "image/jpeg",
+            "size": reencoded.len()
+        });
+
+        let make_seg = |seg: &str, marker: Option<(&str, &[u8])>| {
+            let dir = journal.join("chronicle/20261201/photos").join(seg);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("original.jpg"), &raw_jpeg).unwrap();
+            if let Some((name, bytes)) = marker {
+                std::fs::write(dir.join(name), bytes).unwrap();
+            }
+            HydratedMedia {
+                media_ref: format!("20261201/photos/{seg}"),
+                day: "20261201".to_owned(),
+                stream: "photos".to_owned(),
+                segment: seg.to_owned(),
+                kind: "photo".to_owned(),
+                caption: "test".to_owned(),
+                live: true,
+                image_url: Some(format!(
+                    "/app/transcripts/api/serve_file/20261201/photos/{seg}/original.jpg"
+                )),
+                transcript_url: None,
+            }
+        };
+
+        let key = DpopKeyPair::generate().unwrap();
+        let session = Session {
+            http: &FailHttp,
+            did: "did:plc:example",
+            pds: "https://pds.example.test",
+            access_token: "token",
+            dpop_key: &key,
+            now_unix: 1,
+            nonce: Default::default(),
+        };
+        let mut acquired = BTreeMap::new();
+        acquired.insert(cid, cached_blob);
+        let mut uploads = Uploads {
+            record: "r".to_owned(),
+            can_upload: true,
+            bound: BTreeMap::new(),
+            acquired,
+        };
+
+        for (seg, marker) in [
+            (
+                "100000_0",
+                (
+                    solstone_core_segment::photo_observation::LIBRARY_PHOTO_RESULT,
+                    br#"{"status":"pending"}"#.as_slice(),
+                ),
+            ),
+            (
+                "100100_0",
+                (
+                    solstone_core_segment::photo_observation::LIBRARY_PHOTO_RESULT,
+                    br#"{"status":"left_out","reason":"noise"}"#.as_slice(),
+                ),
+            ),
+            (
+                "100200_0",
+                (
+                    solstone_core_segment::photo_observation::LIBRARY_PHOTO_INPUT,
+                    b"{}".as_slice(),
+                ),
+            ),
+            (
+                "100300_0",
+                (
+                    solstone_core_segment::photo_observation::LIBRARY_PHOTO_READ,
+                    b"{}".as_slice(),
+                ),
+            ),
+        ] {
+            let media = make_seg(seg, Some(marker));
+            assert_eq!(
+                uploads.photo(journal, &session, &media).unwrap(),
+                None,
+                "private seg {seg} must return Ok(None)"
+            );
+        }
+
+        let kept = make_seg(
+            "100400_0",
+            Some((
+                solstone_core_segment::photo_observation::LIBRARY_PHOTO_RESULT,
+                br#"{"status":"kept"}"#,
+            )),
+        );
+        assert!(uploads.photo(journal, &session, &kept).unwrap().is_some());
+
+        let legacy = make_seg("100500_0", None);
+        assert!(uploads.photo(journal, &session, &legacy).unwrap().is_some());
     }
 }

@@ -24,6 +24,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- photos from your Photos library whose descriptions couldn't finish, including earlier copies, now show that they couldn't be described after six failed retries instead of leaving the description blank. retries for a photo also stop right away when the model returns an incomplete reply that can't be retried. thumbnails on the photos page in sources now load, and photos awaiting your journal's decision or left out stay hidden from experiences, including shared ones. a kept photo missing only its saved decision record is still recognized without bringing in a second copy.
 - when thinking keeps failing, your journal gives each day you asked it to process a turn before it retries a day that failed. the status page and journal doctor show when your journal is waiting to try again.
 - running `solstone journal experiences detect` again on a day your journal had already grouped no longer reports 0 experiences. it now counts the experiences it found already in place and says how many, and with `--json` it lists them.
 - your journal no longer retries a past recording over and over when there is nothing left in it to process. each retry left two log files in that day's `health` folder, so one day could gather tens of thousands of them.

@@ -632,6 +632,9 @@ fn find_segment_image_url(
     segment: &str,
 ) -> Option<String> {
     let dir = live_segment_dir(journal_root, day, stream, segment)?;
+    if solstone_core_segment::photo_observation::private_library_photo_segment(&dir) {
+        return None;
+    }
     const CANDIDATES: &[&str] = &[
         "original.jpg",
         "original.jpeg",
@@ -787,7 +790,9 @@ fn hydrate_media_ref(journal_root: &Path, media_ref: &str) -> Option<HydratedMed
     if day.len() != 8 || stream.is_empty() || segment.is_empty() {
         return None;
     }
-    let live_dir = live_segment_dir(journal_root, &day, &stream, &segment);
+    let live_dir = live_segment_dir(journal_root, &day, &stream, &segment).filter(|dir| {
+        !solstone_core_segment::photo_observation::private_library_photo_segment(dir)
+    });
     let live = live_dir.is_some();
     let image_url = if live {
         find_segment_image_url(journal_root, &day, &stream, &segment)
@@ -955,5 +960,85 @@ mod tests {
             extract_compact_image_caption(transcript),
             "Three willow-bark boats, children's hands at the frame's edge. No faces. Tom & Ann (left)!"
         );
+    }
+
+    #[test]
+    fn private_library_photo_is_withheld_while_kept_and_legacy_resolve() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path();
+        let make_photo = |seg: &str, marker: Option<(&str, &[u8])>| {
+            let dir = root.join("chronicle/20261201/photos").join(seg);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("original.jpg"), b"fake-jpeg").unwrap();
+            std::fs::write(
+                dir.join("image_transcript.md"),
+                "# Sunset\n\n> [image description]\n> Warm orange sky over hills.\n",
+            )
+            .unwrap();
+            if let Some((name, bytes)) = marker {
+                std::fs::write(dir.join(name), bytes).unwrap();
+            }
+        };
+
+        make_photo(
+            "100000_0",
+            Some((
+                solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+                br#"{"status":"pending"}"#,
+            )),
+        );
+        make_photo(
+            "100100_0",
+            Some((
+                solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+                br#"{"status":"left_out","reason":"noise"}"#,
+            )),
+        );
+        make_photo(
+            "100200_0",
+            Some((solstone_core_format::content::LIBRARY_PHOTO_INPUT, b"{}")),
+        );
+        make_photo(
+            "100300_0",
+            Some((solstone_core_format::content::LIBRARY_PHOTO_READ, b"{}")),
+        );
+        make_photo(
+            "100400_0",
+            Some((
+                solstone_core_format::content::LIBRARY_PHOTO_RESULT,
+                br#"{"status":"kept"}"#,
+            )),
+        );
+        make_photo("100500_0", None);
+
+        for private_seg in ["100000_0", "100100_0", "100200_0", "100300_0"] {
+            assert_eq!(
+                find_segment_image_url(root, "20261201", "photos", private_seg),
+                None,
+                "private seg {private_seg} must return None image URL"
+            );
+            let hydrated =
+                hydrate_media_ref(root, &format!("20261201/photos/{private_seg}")).unwrap();
+            assert!(!hydrated.live, "private seg {private_seg} must not be live");
+            assert_eq!(hydrated.image_url, None);
+            assert!(hydrated.caption.is_empty());
+        }
+
+        for public_seg in ["100400_0", "100500_0"] {
+            assert_eq!(
+                find_segment_image_url(root, "20261201", "photos", public_seg).as_deref(),
+                Some(
+                    format!(
+                        "/app/transcripts/api/serve_file/20261201/photos/{public_seg}/original.jpg"
+                    )
+                    .as_str()
+                )
+            );
+            let hydrated =
+                hydrate_media_ref(root, &format!("20261201/photos/{public_seg}")).unwrap();
+            assert!(hydrated.live);
+            assert!(hydrated.image_url.is_some());
+            assert!(!hydrated.caption.is_empty());
+        }
     }
 }

@@ -398,8 +398,8 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     const photoPage = {
       months: ['2026-11', '2026-10'],
       items: [
-        { day: '20261120', stream: 'photos', segment: '091500_0', captured_at: '2026-11-20T09:15:00Z', thumb_url: '/app/transcripts/api/media/20261120/photos/091500_0/original.jpg', caption: 'coffee cup', has_location: false, device_name: 'Test Phone' },
-        { day: '20261014', stream: 'photos', segment: '140000_0', captured_at: '2026-10-14T14:00:00Z', thumb_url: '/app/transcripts/api/media/20261014/photos/140000_0/original.jpg', caption: 'trail sign', has_location: true, device_name: 'Test Phone' },
+        { day: '20261120', stream: 'photos', segment: '091500_0', captured_at: '2026-11-20T09:15:00Z', thumb_url: '/app/transcripts/api/serve_file/20261120/photos/091500_0/original.jpg', caption: 'coffee cup', has_location: false, device_name: 'Test Phone' },
+        { day: '20261014', stream: 'photos', segment: '140000_0', captured_at: '2026-10-14T14:00:00Z', thumb_url: '/app/transcripts/api/serve_file/20261014/photos/140000_0/original.jpg', caption: 'trail sign', has_location: true, device_name: 'Test Phone' },
       ],
       next_cursor: null,
     };

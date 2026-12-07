@@ -570,6 +570,19 @@ fn scrub_photo_observation_bytes(bytes: &[u8]) -> Result<Option<Vec<u8>>> {
     }
     obj.insert("faces".to_owned(), Value::Array(Vec::new()));
     obj.insert("faces_checked".to_owned(), Value::Bool(false));
+    let next_revision = obj
+        .get("observation_revision")
+        .and_then(Value::as_u64)
+        .unwrap_or(0)
+        .saturating_add(1);
+    obj.insert(
+        "observation_revision".to_owned(),
+        Value::from(next_revision),
+    );
+    obj.insert(
+        "updated_at".to_owned(),
+        Value::String(solstone_core_time::utc_rfc3339(jiff::Timestamp::now())),
+    );
     serde_json::to_vec_pretty(&value)
         .map(Some)
         .map_err(|e| format!("serialize scrubbed photo_observation.json: {e}"))

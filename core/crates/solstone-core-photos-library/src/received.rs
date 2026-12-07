@@ -105,6 +105,23 @@ fn write_hash(journal: &Path, hash: &str, receipt: &PhotoReceipt) -> io::Result<
     Ok(())
 }
 
+/// Fail-closed raw lookup by `asset_id` and optional `cloud_id` without
+/// filtering through `ledger_suppresses`. Returns `(asset_receipt, cloud_receipt)`
+/// so callers can distinguish damaged post-rollout copies and two-device
+/// `cloud_id` supersession from legacy `receipt_id: None` copies.
+pub(crate) fn lookup_raw_receipts(
+    journal: &Path,
+    asset_id: &str,
+    cloud_id: Option<&str>,
+) -> io::Result<(Option<PhotoReceipt>, Option<PhotoReceipt>)> {
+    let asset_rec = lookup_hash(journal, &id_hash("asset", asset_id))?;
+    let cloud_rec = match cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
+        Some(cid) => lookup_hash(journal, &id_hash("cloud", cid))?,
+        None => None,
+    };
+    Ok((asset_rec, cloud_rec))
+}
+
 /// Fail-closed lookup by `asset_id` and optional `cloud_id`.
 ///
 /// Returns `Ok(Some(receipt))` if either identifier was previously received

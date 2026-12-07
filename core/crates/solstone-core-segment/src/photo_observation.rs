@@ -24,17 +24,95 @@ use crate::segment_dir::{OwnerDeletionState, is_safe_stream_component, owner_del
 /// Current schema version for `photo_observation.json`.
 pub const PHOTO_OBSERVATION_SCHEMA: u32 = 1;
 
+/// Maximum automatic failure retries for a photo observation before settling
+/// to [`PhotoObservationState::AnalysisUnavailable`] (matches the 6-step
+/// exponential backoff 1m..32m = 63m span).
+pub const MAX_PHOTO_OBSERVATION_RETRIES: u32 = 6;
+
+/// Calm poll interval (64 minutes) while a photo waits on
+/// [`PhotoObservationState::ThinkingOff`].
+pub const THINKING_OFF_RETRY_DELAY_SECS: i64 = 60 << 6;
+
 /// Processing-only input and metadata on a captured library still.
 pub use solstone_core_format::content::{
-    LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RESULT,
+    LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_READ, LIBRARY_PHOTO_RESULT,
 };
 
-/// Whether a reader at a named Photos coordinate must withhold this still.
-pub fn private_library_photo_segment(dir: &Path) -> bool {
+fn is_photos_stream_dir(dir: &Path) -> bool {
     dir.parent()
         .and_then(Path::file_name)
         .is_some_and(|name| name == crate::PHOTOS_SOURCE)
-        && library_photo_is_private(dir)
+}
+
+/// Whether all processing-only library-photo sidecars are absent (fail-closed
+/// on I/O errors so a transient lookup failure never treats work as finished).
+#[must_use]
+pub fn library_photo_processing_files_absent(dir: &Path) -> bool {
+    matches!(dir.join(LIBRARY_PHOTO_INPUT).try_exists(), Ok(false))
+        && matches!(dir.join(LIBRARY_PHOTO_RAW).try_exists(), Ok(false))
+        && matches!(dir.join(LIBRARY_PHOTO_READ).try_exists(), Ok(false))
+}
+
+/// Whether a pixel filename selector is a safe single filename inside a segment.
+#[must_use]
+pub fn is_safe_photo_selector(selector: &str) -> bool {
+    validate_selector(selector)
+}
+
+/// Whether an observation points to a safe, present pixel file (excluding
+/// non-pixel `image_source.json` attachment pointers).
+#[must_use]
+pub fn has_retryable_pixel_file(dir: &Path, obs: &PhotoObservation) -> bool {
+    validate_selector(&obs.source.artifact_selector)
+        && obs.source.artifact_selector != "image_source.json"
+        && dir.join(&obs.source.artifact_selector).is_file()
+}
+
+/// Backoff delay in seconds before the next automatic retry attempt.
+#[must_use]
+pub const fn photo_observation_retry_delay_secs(
+    state: PhotoObservationState,
+    retry_count: u32,
+) -> i64 {
+    match state {
+        PhotoObservationState::ThinkingOff => THINKING_OFF_RETRY_DELAY_SECS,
+        PhotoObservationState::Ready
+        | PhotoObservationState::Pending
+        | PhotoObservationState::TransientFailure
+        | PhotoObservationState::AnalysisUnavailable => {
+            let shift = if retry_count > 6 { 6 } else { retry_count };
+            60i64.saturating_mul(1i64 << shift)
+        }
+    }
+}
+
+/// Whether a photo observation is due for automatic retry or terminal
+/// settlement at `now_secs` (Unix seconds). An unparseable `updated_at`
+/// returns `true` so one healing write restores a valid RFC 3339 timestamp.
+#[must_use]
+pub fn photo_observation_needs_retry_at(obs: &PhotoObservation, now_secs: i64) -> bool {
+    match obs.state {
+        PhotoObservationState::Ready | PhotoObservationState::AnalysisUnavailable => false,
+        PhotoObservationState::Pending | PhotoObservationState::TransientFailure
+            if obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES =>
+        {
+            true
+        }
+        PhotoObservationState::Pending
+        | PhotoObservationState::TransientFailure
+        | PhotoObservationState::ThinkingOff => {
+            let Ok(ts) = obs.updated_at.parse::<jiff::Timestamp>() else {
+                return true;
+            };
+            let delay = photo_observation_retry_delay_secs(obs.state, obs.retry_count);
+            now_secs >= ts.as_second().saturating_add(delay)
+        }
+    }
+}
+
+/// Whether a reader at a named Photos coordinate must withhold this still.
+pub fn private_library_photo_segment(dir: &Path) -> bool {
+    is_photos_stream_dir(dir) && library_photo_is_private(dir)
 }
 
 /// A receipt alone does not publish the pixels or any derived artifact.
@@ -43,8 +121,7 @@ pub fn library_photo_is_private(dir: &Path) -> bool {
         Ok(bytes) => !serde_json::from_slice::<serde_json::Value>(&bytes)
             .is_ok_and(|v| v["status"] == "kept"),
         Err(error) if error.kind() == io::ErrorKind::NotFound => {
-            dir.join(LIBRARY_PHOTO_INPUT).try_exists().unwrap_or(true)
-                || dir.join(LIBRARY_PHOTO_RAW).try_exists().unwrap_or(true)
+            !library_photo_processing_files_absent(dir)
         }
         Err(_) => true,
     }
@@ -53,20 +130,59 @@ pub fn library_photo_is_private(dir: &Path) -> bool {
 /// Sense also recovers the short interval between proving an outcome and
 /// releasing the raw files. The input manifest is the last item removed.
 pub fn library_photo_is_pending(dir: &Path) -> bool {
-    dir.join(LIBRARY_PHOTO_INPUT).is_file()
-        || std::fs::read(dir.join(LIBRARY_PHOTO_RESULT))
-            .ok()
-            .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
-            .and_then(|v| v.get("retry_after")?.as_i64())
-            .is_some_and(|at| jiff::Timestamp::now().as_second() >= at)
+    if dir.join(LIBRARY_PHOTO_INPUT).is_file() {
+        return true;
+    }
+    let now = jiff::Timestamp::now().as_second();
+    match std::fs::read(dir.join(LIBRARY_PHOTO_RESULT)) {
+        Ok(bytes) => {
+            let Ok(v) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+                return false;
+            };
+            if let Some(at) = v.get("retry_after").and_then(serde_json::Value::as_i64) {
+                now >= at
+            } else if v["status"] == "kept" {
+                read_photo_observation(dir).is_some_and(|obs| {
+                    matches!(
+                        obs.state,
+                        PhotoObservationState::Pending | PhotoObservationState::TransientFailure
+                    ) && obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES
+                })
+            } else {
+                false
+            }
+        }
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            is_photos_stream_dir(dir)
+                && library_photo_processing_files_absent(dir)
+                && read_photo_observation(dir).is_some_and(|obs| {
+                    (matches!(
+                        obs.state,
+                        PhotoObservationState::Pending | PhotoObservationState::TransientFailure
+                    ) && obs.retry_count >= MAX_PHOTO_OBSERVATION_RETRIES)
+                        || (obs.state.is_retryable()
+                            && has_retryable_pixel_file(dir, &obs)
+                            && photo_observation_needs_retry_at(&obs, now))
+                })
+        }
+        Err(_) => false,
+    }
 }
 
 pub fn library_photo_has_outcome(dir: &Path) -> bool {
-    !library_photo_is_pending(dir)
-        && std::fs::read(dir.join(LIBRARY_PHOTO_RESULT))
-            .ok()
-            .and_then(|b| serde_json::from_slice::<serde_json::Value>(&b).ok())
-            .is_some_and(|v| matches!(v["status"].as_str(), Some("kept" | "left_out")))
+    if library_photo_is_pending(dir) {
+        return false;
+    }
+    match std::fs::read(dir.join(LIBRARY_PHOTO_RESULT)) {
+        Ok(bytes) => serde_json::from_slice::<serde_json::Value>(&bytes)
+            .is_ok_and(|v| matches!(v["status"].as_str(), Some("kept" | "left_out"))),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            is_photos_stream_dir(dir)
+                && library_photo_processing_files_absent(dir)
+                && read_photo_observation(dir).is_some()
+        }
+        Err(_) => false,
+    }
 }
 
 /// Private file mode for photo observation sidecars.
@@ -781,5 +897,158 @@ mod tests {
             resolve_photo_observation(root.path(), &obs_ref),
             PhotoObservationResolution::Replaced
         );
+    }
+
+    #[test]
+    fn retry_backoff_and_due_helpers_cover_cap_thinking_off_and_bad_timestamps() {
+        assert_eq!(
+            photo_observation_retry_delay_secs(PhotoObservationState::TransientFailure, 0),
+            60
+        );
+        assert_eq!(
+            photo_observation_retry_delay_secs(PhotoObservationState::TransientFailure, 5),
+            60 * 32
+        );
+        assert_eq!(
+            photo_observation_retry_delay_secs(PhotoObservationState::TransientFailure, 12),
+            60 * 64
+        );
+        assert_eq!(
+            photo_observation_retry_delay_secs(PhotoObservationState::ThinkingOff, 0),
+            THINKING_OFF_RETRY_DELAY_SECS
+        );
+
+        let mut obs = sample_observation("abc");
+        let base: i64 = obs
+            .updated_at
+            .parse::<jiff::Timestamp>()
+            .unwrap()
+            .as_second();
+        assert!(!photo_observation_needs_retry_at(&obs, base + 99_999));
+
+        obs.state = PhotoObservationState::AnalysisUnavailable;
+        assert!(!photo_observation_needs_retry_at(&obs, base + 99_999));
+
+        obs.state = PhotoObservationState::TransientFailure;
+        obs.retry_count = 1; // 120s backoff
+        assert!(!photo_observation_needs_retry_at(&obs, base + 119));
+        assert!(photo_observation_needs_retry_at(&obs, base + 120));
+
+        // Exhausted failure is immediately due for terminal settlement.
+        obs.retry_count = MAX_PHOTO_OBSERVATION_RETRIES;
+        assert!(photo_observation_needs_retry_at(&obs, base));
+
+        // Unparseable/empty updated_at returns true to allow one healing write.
+        obs.retry_count = 1;
+        obs.updated_at = "not-a-timestamp".to_owned();
+        assert!(photo_observation_needs_retry_at(&obs, base));
+        obs.updated_at.clear();
+        assert!(photo_observation_needs_retry_at(&obs, base));
+
+        // ThinkingOff polls every 64m regardless of retry_count.
+        obs.state = PhotoObservationState::ThinkingOff;
+        obs.retry_count = 9;
+        obs.updated_at = "2026-11-19T19:00:00Z".to_owned();
+        assert!(!photo_observation_needs_retry_at(
+            &obs,
+            base + THINKING_OFF_RETRY_DELAY_SECS - 1
+        ));
+        assert!(photo_observation_needs_retry_at(
+            &obs,
+            base + THINKING_OFF_RETRY_DELAY_SECS
+        ));
+    }
+
+    #[test]
+    fn library_photo_predicates_cover_read_file_shape_a_and_legacy_shape_b() {
+        let root = crate::test_support::TempDir::new();
+        let now = jiff::Timestamp::now().as_second();
+
+        // Orphaned library_photo_read.json alone withholds the still.
+        let orphan_read = root.path().join("chronicle/20261119/photos/090000_0");
+        std::fs::create_dir_all(&orphan_read).unwrap();
+        std::fs::write(orphan_read.join(LIBRARY_PHOTO_READ), b"{}").unwrap();
+        assert!(library_photo_is_private(&orphan_read));
+        assert!(private_library_photo_segment(&orphan_read));
+        assert!(!library_photo_is_pending(&orphan_read));
+        assert!(!library_photo_has_outcome(&orphan_read));
+
+        // Shape A: kept with retry_after: None and retry_count >= 6 is pending; < 6 is not.
+        let shape_a = root.path().join("chronicle/20261119/photos/100000_0");
+        std::fs::create_dir_all(&shape_a).unwrap();
+        std::fs::write(shape_a.join(LIBRARY_PHOTO_RESULT), br#"{"status":"kept"}"#).unwrap();
+        let mut obs = sample_observation("sha");
+        obs.source.stream = crate::PHOTOS_SOURCE.to_owned();
+        obs.source.segment = "100000_0".to_owned();
+        obs.state = PhotoObservationState::TransientFailure;
+        obs.retry_count = 5;
+        write_photo_observation(&shape_a, &obs).unwrap();
+        assert!(!library_photo_is_pending(&shape_a));
+        assert!(library_photo_has_outcome(&shape_a));
+
+        obs.retry_count = MAX_PHOTO_OBSERVATION_RETRIES;
+        write_photo_observation(&shape_a, &obs).unwrap();
+        assert!(library_photo_is_pending(&shape_a));
+        assert!(!library_photo_has_outcome(&shape_a));
+
+        // Future retry_after suppresses pending even when retry_count >= 6.
+        std::fs::write(
+            shape_a.join(LIBRARY_PHOTO_RESULT),
+            format!(r#"{{"status":"kept","retry_after":{}}}"#, now + 3600),
+        )
+        .unwrap();
+        assert!(!library_photo_is_pending(&shape_a));
+        assert!(library_photo_has_outcome(&shape_a));
+
+        // Legacy Shape B: due with pixel file, backed off, non-pixel/unsafe selector, missing pixel, pre-exhausted.
+        let legacy = root.path().join("chronicle/20261119/photos/110000_0");
+        std::fs::create_dir_all(&legacy).unwrap();
+        std::fs::write(legacy.join("original.jpg"), b"jpg").unwrap();
+        let mut lobs = sample_observation("sha");
+        lobs.source.stream = crate::PHOTOS_SOURCE.to_owned();
+        lobs.source.segment = "110000_0".to_owned();
+        lobs.state = PhotoObservationState::TransientFailure;
+        lobs.retry_count = 1;
+        lobs.updated_at = "2020-01-01T00:00:00Z".to_owned();
+        write_photo_observation(&legacy, &lobs).unwrap();
+        assert!(!library_photo_is_private(&legacy));
+        assert!(library_photo_is_pending(&legacy));
+        assert!(!library_photo_has_outcome(&legacy));
+
+        // Backed off legacy still counts as having outcome (no unfinished_output failure).
+        lobs.updated_at = jiff::Timestamp::from_second(now + 60).unwrap().to_string();
+        write_photo_observation(&legacy, &lobs).unwrap();
+        assert!(!library_photo_is_pending(&legacy));
+        assert!(library_photo_has_outcome(&legacy));
+
+        // Non-pixel image_source.json and path-traversal selector are never pending.
+        lobs.updated_at = "2020-01-01T00:00:00Z".to_owned();
+        std::fs::write(legacy.join("image_source.json"), b"{}").unwrap();
+        lobs.source.artifact_selector = "image_source.json".to_owned();
+        write_photo_observation(&legacy, &lobs).unwrap();
+        assert!(!library_photo_is_pending(&legacy));
+
+        lobs.source.artifact_selector = "../escape.jpg".to_owned();
+        write_photo_observation(&legacy, &lobs).unwrap();
+        assert!(!library_photo_is_pending(&legacy));
+
+        // Missing pixel at retry_count < 6 is not pending; pre-exhausted without pixel IS pending.
+        lobs.source.artifact_selector = "original.jpg".to_owned();
+        std::fs::remove_file(legacy.join("original.jpg")).unwrap();
+        write_photo_observation(&legacy, &lobs).unwrap();
+        assert!(!library_photo_is_pending(&legacy));
+
+        lobs.retry_count = MAX_PHOTO_OBSERVATION_RETRIES;
+        write_photo_observation(&legacy, &lobs).unwrap();
+        assert!(library_photo_is_pending(&legacy));
+
+        // Non-photos stream (import.image) is never treated as a library photo.
+        let unmanaged = root.path().join("chronicle/20261119/import.image/110000_0");
+        std::fs::create_dir_all(&unmanaged).unwrap();
+        std::fs::write(unmanaged.join("original.jpg"), b"jpg").unwrap();
+        lobs.source.stream = "import.image".to_owned();
+        write_photo_observation(&unmanaged, &lobs).unwrap();
+        assert!(!library_photo_is_pending(&unmanaged));
+        assert!(!library_photo_has_outcome(&unmanaged));
     }
 }
