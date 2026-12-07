@@ -5,6 +5,8 @@
 //! Rules v2 selection, lease-based wanted list, Keep & Read pipeline into Part A
 //! `photo_observation.json`, and durable owner-trashed suppression.
 
+pub mod apple_adapter;
+pub mod folder_adapter;
 pub mod geo;
 pub mod holding;
 pub mod keep;
@@ -17,6 +19,10 @@ pub mod received;
 pub mod selection;
 pub mod types;
 
+pub use apple_adapter::{
+    SmartAlbumContractError, select_library_rows, validate_smart_album_contract,
+};
+pub use folder_adapter::{adapt_folder_candidates, select_folder_candidates};
 pub use holding::{
     DEVICE_CONNECTED_WINDOW_SECS, HOLDING_DIR_REL, PHOTOS_NO_CHOSEN_RANGE, PHOTOS_NOT_SET_UP,
     PHOTOS_SCAN_INCOMPLETE, PHOTOS_TURNED_OFF, PhotosCatalogState, PhotosCatalogStatus, SCAN_BUSY,
@@ -42,7 +48,10 @@ pub use received::{
     PhotoReceipt, ReceivedLedgerSnapshot, is_segment_live, lookup_received, record_received,
     record_suppression_for_segment,
 };
-pub use selection::{SmartAlbumContractError, run_selection, validate_smart_album_contract};
+pub use selection::{
+    CandidateCaptureTime, PhotoDecision, PhotoSelectionOutput, SelectionCandidate, UndatedPolicy,
+    select_candidates,
+};
 
 #[cfg(test)]
 mod tests {
@@ -74,6 +83,7 @@ mod tests {
 
     #[cfg(feature = "full-tests")]
     mod contention;
+    mod photo_collections;
     mod receipt;
     use crate::types::{
         ALBUM_CLOUD_SHARED, ALBUM_REGULAR, AssetAlbumRef, AssetExtended, AssetLocation,
@@ -451,7 +461,7 @@ mod tests {
         });
         rows.push(shared_near);
 
-        let out = run_selection(
+        let out = select_library_rows(
             &rows,
             &SelectionConfig::v2(),
             &OwnerCorrections::default(),

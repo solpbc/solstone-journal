@@ -15,7 +15,7 @@ use jiff::Timestamp;
 use jiff::tz::TimeZone;
 use solstone_core_location::AreaTier;
 
-use crate::types::{RoutineCluster, RoutinePlacesModel, ScanAssetRow};
+use crate::types::{RoutineCluster, RoutinePlacesModel};
 
 const ZONE1970_TAB: &str = include_str!("../data/zone1970.tab");
 const EARTH_RADIUS_M: f64 = 6_371_008.8;
@@ -297,18 +297,26 @@ pub fn parse_utc_ts(iso: Option<&str>) -> f64 {
     0.0
 }
 
-/// Convert a UTC RFC 3339 instant to local ISO-8601 with exact DST offset.
+/// Parse a strict RFC 3339 / ISO-8601 instant with an explicit offset (`Z` or `±HH:MM`).
 #[must_use]
-pub fn to_local_time(utc_iso: &str, tz_name: &str) -> Option<LocalTimeParts> {
-    let ts: Timestamp = utc_iso
-        .trim()
+pub fn parse_rfc3339_timestamp(raw: &str) -> Option<Timestamp> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        return None;
+    }
+    trimmed
         .parse::<Timestamp>()
-        .or_else(|_| solstone_core_time::parse_rfc3339(utc_iso.trim()).map(|z| z.timestamp()))
-        .ok()?;
-    let tz = TimeZone::get(tz_name).unwrap_or(TimeZone::UTC);
-    let offset = tz.to_offset(ts);
-    let offset_secs = offset.seconds();
-    let wall = offset.to_datetime(ts);
+        .or_else(|_| solstone_core_time::parse_rfc3339(trimmed).map(|z| z.timestamp()))
+        .ok()
+}
+
+/// Convert a [`Timestamp`] to UTC epoch seconds with subsecond fraction.
+#[must_use]
+pub fn timestamp_to_f64(ts: Timestamp) -> f64 {
+    ts.as_second() as f64 + f64::from(ts.subsec_nanosecond()) / 1e9
+}
+
+fn format_local_parts(wall: jiff::civil::DateTime, offset_secs: i32) -> LocalTimeParts {
     let sign = if offset_secs < 0 { '-' } else { '+' };
     let abs = offset_secs.unsigned_abs();
     let oh = abs / 3600;
@@ -323,12 +331,51 @@ pub fn to_local_time(utc_iso: &str, tz_name: &str) -> Option<LocalTimeParts> {
         t.minute(),
         t.second()
     );
-    Some(LocalTimeParts {
+    LocalTimeParts {
         local_iso,
         local_date,
         local_hm,
         utc_offset_seconds: offset_secs,
-    })
+    }
+}
+
+/// Format an exact [`Timestamp`] in an IANA timezone with exact DST offset.
+#[must_use]
+pub fn to_local_time_from_timestamp(ts: Timestamp, tz_name: &str) -> LocalTimeParts {
+    let tz = TimeZone::get(tz_name).unwrap_or(TimeZone::UTC);
+    let offset = tz.to_offset(ts);
+    let wall = offset.to_datetime(ts);
+    format_local_parts(wall, offset.seconds())
+}
+
+/// Format an exact [`Timestamp`] using a camera-recorded numeric UTC offset in seconds.
+#[must_use]
+pub fn to_local_time_with_offset(ts: Timestamp, offset_secs: i32) -> Option<LocalTimeParts> {
+    let offset = jiff::tz::Offset::from_seconds(offset_secs).ok()?;
+    let wall = offset.to_datetime(ts);
+    Some(format_local_parts(wall, offset_secs))
+}
+
+/// Resolve an unqualified civil wall-clock datetime inside a known IANA timezone
+/// using `jiff`'s compatible disambiguation rule.
+#[must_use]
+pub fn resolve_local_wall_time(
+    dt: jiff::civil::DateTime,
+    tz_name: &str,
+) -> Option<(Timestamp, LocalTimeParts)> {
+    let tz = TimeZone::get(tz_name).ok()?;
+    let zoned = tz.to_ambiguous_zoned_datetime(dt).compatible().ok()?;
+    let ts = zoned.timestamp();
+    let offset_secs = zoned.offset().seconds();
+    let parts = format_local_parts(zoned.datetime(), offset_secs);
+    Some((ts, parts))
+}
+
+/// Convert a UTC RFC 3339 instant to local ISO-8601 with exact DST offset.
+#[must_use]
+pub fn to_local_time(utc_iso: &str, tz_name: &str) -> Option<LocalTimeParts> {
+    let ts = parse_rfc3339_timestamp(utc_iso)?;
+    Some(to_local_time_from_timestamp(ts, tz_name))
 }
 
 /// Classification of one coordinate against learned routine places.
@@ -354,10 +401,18 @@ struct WorkCluster {
     photos: usize,
 }
 
-/// Deterministically learn routine places from located own-still rows.
+/// Source-neutral located capture point fed into routine-place clustering.
+#[derive(Clone, Copy, Debug)]
+pub struct LocatedCapture {
+    pub timestamp: Timestamp,
+    pub latitude: f64,
+    pub longitude: f64,
+}
+
+/// Deterministically learn routine places from located eligible still captures.
 #[must_use]
 pub fn learn_routine_places(
-    located_rows: &[&ScanAssetRow],
+    located_captures: &[LocatedCapture],
     cluster_radius_km: f64,
     window_days: i64,
     min_days: usize,
@@ -370,31 +425,17 @@ pub fn learn_routine_places(
         window_days,
         ..RoutinePlacesModel::default()
     };
-    if located_rows.is_empty() {
+    if located_captures.is_empty() {
         return empty;
     }
 
-    let mut parsed: Vec<(Timestamp, jiff::civil::Date, f64, f64)> = Vec::new();
-    for r in located_rows {
-        let Some(loc) = &r.location else {
-            continue;
-        };
-        let Some(ts_str) = r.captured_at.as_deref() else {
-            continue;
-        };
-        let Ok(ts) = ts_str
-            .trim()
-            .parse::<Timestamp>()
-            .or_else(|_| solstone_core_time::parse_rfc3339(ts_str.trim()).map(|z| z.timestamp()))
-        else {
-            continue;
-        };
-        let date = jiff::tz::Offset::UTC.to_datetime(ts).date();
-        parsed.push((ts, date, loc.latitude, loc.longitude));
-    }
-    if parsed.is_empty() {
-        return empty;
-    }
+    let parsed: Vec<(Timestamp, jiff::civil::Date, f64, f64)> = located_captures
+        .iter()
+        .map(|c| {
+            let date = jiff::tz::Offset::UTC.to_datetime(c.timestamp).date();
+            (c.timestamp, date, c.latitude, c.longitude)
+        })
+        .collect();
 
     let max_ts = parsed
         .iter()

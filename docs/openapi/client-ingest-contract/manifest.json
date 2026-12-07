@@ -18,7 +18,7 @@
     }
   ],
   "bundle_schema_identity": "solstone.client-ingest-contract-bundle.schema.v1",
-  "bundle_semver": "15.6.0",
+  "bundle_semver": "15.7.0",
   "client_protocol_version": 3,
   "component_closure": [
     "Error",
@@ -31,7 +31,32 @@
     "FolderEstimateEnvelope",
     "FolderFacetsEnvelope",
     "SegmentItem",
-    "SegmentsEnvelope"
+    "SegmentsEnvelope",
+    "PhotoCollectionRef",
+    "InventoryOwner",
+    "SourceAlias",
+    "RenditionIdentity",
+    "OriginalDigest",
+    "TypedDigest",
+    "DigestEvidence",
+    "CaptureTimeEvidence",
+    "TextFieldWithProvenance",
+    "RatedValue",
+    "CandidateLocation",
+    "FolderPhotoCandidate",
+    "CollectionWantedItem",
+    "WantedNonCopyReport",
+    "PhotoSegmentCoordinate",
+    "MetadataAck",
+    "PixelReceiptAck",
+    "PhotoCollectionCounts",
+    "CollectionRangeEstimate",
+    "CollectionAttention",
+    "PerDeviceAttention",
+    "RecognizedExportHint",
+    "PhotoCollectionStatus",
+    "PhotoReceiptRecordV1",
+    "CompatibilityMatrixRow"
   ],
   "consumer_identifiers": [
     "solstone-linux",
@@ -45,12 +70,16 @@
       "sha256": "31589211391a7feaafda6fa8514ffcf900f3acf3931a285e8712c646c6e9ab07"
     },
     {
+      "path": "fixtures/photo-collections.json",
+      "sha256": "2caf58096dd5ffb59f1a86d62a800e6ad49c91ae03ec57892f4dc8f54a82bdd7"
+    },
+    {
       "path": "fixtures/wire-behavior.json",
       "sha256": "db5c07d3de02b0004e81075005a0f0b0d6e8a57cc6d9a0b8e89d698abb631438"
     },
     {
       "path": "projection.openapi.json",
-      "sha256": "22cd8697d9ec872d783053083ae236bc8c6509590622a76850078e5d23727cd1"
+      "sha256": "8caf20b349fc763e8cd88632b8be84c1c1d44ba0562d5473a3fd2fcb419ec878"
     },
     {
       "path": "vectors.json",
@@ -63,7 +92,7 @@
       "id": "openapi.client_ingest_authority",
       "path": "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json",
       "role": "openapi_source",
-      "sha256": "6b08c509e79ce80f8336e89fd502482e881cecf7fbfd10de9213f1b91f014c11"
+      "sha256": "8626b20d0ee9f0b7ad06d8fac8499d99db4bc11a26590df890f2f249b0b2138e"
     }
   ],
   "openapi_document_version": "1.0.0",

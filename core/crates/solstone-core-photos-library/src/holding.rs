@@ -31,14 +31,15 @@ use solstone_core_journal_io::locking::{FileLock, LockOptions, hold_lock};
 use solstone_core_journal_io::{AtomicWriteOptions, atomic_replace, create_directory_with_mode};
 use solstone_core_segment::photo_observation::read_or_project_photo_observation;
 
+use crate::apple_adapter::{is_hidden_asset, select_library_rows, validate_smart_album_contract};
 use crate::geo::{GeoResolver, parse_utc_ts};
 use crate::received::{PhotoReceipt, ReceivedLedgerSnapshot};
-use crate::selection::{aggregate_left_out_buckets, run_selection, validate_smart_album_contract};
+use crate::selection::aggregate_left_out_buckets;
 use crate::types::{
     AssetDecision, ChoiceView, DecisionKind, DeviceState, LandedPhotoItem, LandedPhotosPage,
     LeftOutBreakdown, OwnerCorrections, PhotosDashboardState, ProgressView, RangeEstimate,
-    RangeSpec, SMART_HIDDEN, ScanAssetRow, ScanProgressView, SelectionConfig, SelectionOutput,
-    SelectionSummary, SmartAlbumCatalogEntry, WantedItem, WantedResponse,
+    RangeSpec, ScanAssetRow, ScanProgressView, SelectionConfig, SelectionOutput, SelectionSummary,
+    SmartAlbumCatalogEntry, WantedItem, WantedResponse,
 };
 
 pub const HOLDING_DIR_REL: &str = "config/photos-library";
@@ -644,15 +645,7 @@ struct ScanBatchFile {
 }
 
 fn filter_non_hidden(rows: Vec<ScanAssetRow>) -> Vec<ScanAssetRow> {
-    rows.into_iter()
-        .filter(|r| {
-            !r.hidden
-                && !r
-                    .albums
-                    .iter()
-                    .any(|a| a.kind == "smart" && a.subtype == SMART_HIDDEN)
-        })
-        .collect()
+    rows.into_iter().filter(|r| !is_hidden_asset(r)).collect()
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, Serialize)]
@@ -1489,7 +1482,7 @@ fn rebuild_locked_with_rows(
     let corrections = load_corrections(journal)?;
     let mut state = load_holding_state(journal)?;
 
-    match run_selection(
+    match select_library_rows(
         rows,
         config,
         &corrections,

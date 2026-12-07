@@ -1,6 +1,405 @@
 {
   "components": {
     "schemas": {
+      "CandidateLocation": {
+        "additionalProperties": false,
+        "properties": {
+          "altitude": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "horizontal_accuracy_m": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "latitude": {
+            "type": "number"
+          },
+          "longitude": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "latitude",
+          "longitude"
+        ],
+        "type": "object"
+      },
+      "CaptureTimeEvidence": {
+        "description": "Truthful capture-time evidence for a folder photo candidate. Filesystem modification time is never substituted for a missing capture date.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "instant": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "kind": {
+                "const": "exact_instant",
+                "type": "string"
+              },
+              "precision": {
+                "enum": [
+                  "second",
+                  "minute",
+                  "day"
+                ],
+                "type": "string"
+              },
+              "provenance": {
+                "enum": [
+                  "embedded_exif",
+                  "embedded_xmp",
+                  "sidecar",
+                  "container_metadata",
+                  "library_catalog"
+                ],
+                "type": "string"
+              },
+              "recorded_offset_seconds": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "kind",
+              "instant",
+              "provenance"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "local_wall_time",
+                "type": "string"
+              },
+              "local": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "precision": {
+                "enum": [
+                  "second",
+                  "minute",
+                  "day"
+                ],
+                "type": "string"
+              },
+              "provenance": {
+                "enum": [
+                  "embedded_exif",
+                  "embedded_xmp",
+                  "sidecar",
+                  "container_metadata",
+                  "library_catalog"
+                ],
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "local",
+              "provenance"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "const": "missing",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "CollectionAttention": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "code"
+        ],
+        "type": "object"
+      },
+      "CollectionRangeEstimate": {
+        "additionalProperties": false,
+        "description": "Per-range history estimate expressed strictly in photos, days, segments, and thoughts (no currency or pricing fields).",
+        "properties": {
+          "covered": {
+            "type": "boolean"
+          },
+          "days": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "delta_days": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "delta_photos": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "delta_segments": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "delta_thoughts": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "earliest_date": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "left_out": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "left_out_reasons": {
+            "additionalProperties": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "photos": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "segments": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "thoughts": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "photos",
+          "days",
+          "segments",
+          "thoughts",
+          "delta_photos",
+          "delta_days",
+          "delta_segments",
+          "delta_thoughts",
+          "covered",
+          "left_out",
+          "left_out_reasons"
+        ],
+        "type": "object"
+      },
+      "CollectionWantedItem": {
+        "additionalProperties": false,
+        "description": "Leased wanted photo item distinguishing canonical candidate_id from requester-specific submitter_local_id.",
+        "properties": {
+          "can_report_gone": {
+            "type": "boolean"
+          },
+          "candidate_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "captured_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cloud_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delivery_mode": {
+            "enum": [
+              "preview_512",
+              "original"
+            ],
+            "type": "string"
+          },
+          "lease_expires_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "max_bytes": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "max_edge": {
+            "minimum": 1,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "reason_kind": {
+            "enum": [
+              "keep",
+              "others_face_check"
+            ],
+            "type": "string"
+          },
+          "relative_path": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "selection_revision": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "submitter_local_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "wanted_revision": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_id",
+          "wanted_revision",
+          "selection_revision",
+          "delivery_mode",
+          "max_bytes",
+          "reason_kind",
+          "can_report_gone"
+        ],
+        "type": "object"
+      },
+      "CompatibilityMatrixRow": {
+        "additionalProperties": false,
+        "properties": {
+          "advertised_capabilities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "client_version": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "collection_kind": {
+            "enum": [
+              "library",
+              "folder"
+            ],
+            "type": "string"
+          },
+          "degrades_safely": {
+            "type": "boolean"
+          },
+          "expected_behavior": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "journal_version": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "client_version",
+          "journal_version",
+          "collection_kind",
+          "advertised_capabilities",
+          "expected_behavior",
+          "degrades_safely"
+        ],
+        "type": "object"
+      },
+      "DigestEvidence": {
+        "additionalProperties": false,
+        "description": "Combined digest evidence attached to a photo receipt or pixel acknowledgment. Only journal_verified_original may extend owner trash suppression across sources.",
+        "properties": {
+          "original": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OriginalDigest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "preview": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TypedDigest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "rendition": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TypedDigest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolution_state": {
+            "enum": [
+              "resolved_by_original",
+              "resolved_by_source_alias",
+              "unresolved_preview_only",
+              "unresolved_transformed_payload"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "resolution_state"
+        ],
+        "type": "object"
+      },
       "Error": {
         "additionalProperties": true,
         "properties": {
@@ -334,6 +733,193 @@
         ],
         "type": "object"
       },
+      "FolderPhotoCandidate": {
+        "additionalProperties": false,
+        "description": "Metadata-only photo candidate scanned from a watched folder (zero pixel bytes).",
+        "properties": {
+          "album_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "availability": {
+            "enum": [
+              "local_available",
+              "cloud_only",
+              "offline_referenced",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "burst_identifier": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "burst_selection": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "camera_make": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "camera_model": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "candidate_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "caption": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextFieldWithProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "capture_time": {
+            "$ref": "#/components/schemas/CaptureTimeEvidence"
+          },
+          "edited": {
+            "type": "boolean"
+          },
+          "favorite": {
+            "type": "boolean"
+          },
+          "file_bytes": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "file_modified_at": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "height": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "item_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "keywords": {
+            "items": {
+              "$ref": "#/components/schemas/TextFieldWithProvenance"
+            },
+            "type": "array"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TextFieldWithProvenance"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "location": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CandidateLocation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "media_type": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "origin_signal": {
+            "enum": [
+              "none",
+              "trusted_camera_folder"
+            ],
+            "type": "string"
+          },
+          "rating": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatedValue"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "relative_path": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "represents_burst": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "screenshot": {
+            "type": "boolean"
+          },
+          "sender_original_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sidecar": {
+            "enum": [
+              "none",
+              "unique",
+              "ambiguous"
+            ],
+            "type": "string"
+          },
+          "width": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "candidate_id",
+          "item_id",
+          "relative_path",
+          "capture_time"
+        ],
+        "type": "object"
+      },
       "FolderSupportedEnvelope": {
         "additionalProperties": true,
         "properties": {
@@ -375,6 +961,75 @@
         ],
         "type": "object"
       },
+      "InventoryOwner": {
+        "additionalProperties": false,
+        "description": "Binding of a scan inventory to its collection and mTLS-authenticated submitter device. Distinct from cross-device asset identity.",
+        "properties": {
+          "collection": {
+            "$ref": "#/components/schemas/PhotoCollectionRef"
+          },
+          "display_name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "isolation": {
+            "enum": [
+              "per_device_scan_shared_collection",
+              "device_folder_scoped"
+            ],
+            "type": "string"
+          },
+          "submitter_cid": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "submitter_cid",
+          "isolation"
+        ],
+        "type": "object"
+      },
+      "MetadataAck": {
+        "additionalProperties": false,
+        "description": "Acknowledgment for metadata-only activity uploads. Strictly sets releases_pending_pixels to false so outstanding wanted pixel work remains intact.",
+        "properties": {
+          "ack_kind": {
+            "const": "metadata_activity",
+            "type": "string"
+          },
+          "collection": {
+            "$ref": "#/components/schemas/PhotoCollectionRef"
+          },
+          "events_accepted": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "pending_pixels_remaining": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "releases_pending_pixels": {
+            "const": false,
+            "type": "boolean"
+          },
+          "segment": {
+            "$ref": "#/components/schemas/PhotoSegmentCoordinate"
+          }
+        },
+        "required": [
+          "ack_kind",
+          "releases_pending_pixels",
+          "collection",
+          "segment",
+          "events_accepted",
+          "pending_pixels_remaining"
+        ],
+        "type": "object"
+      },
       "ObsidianVaultsEnvelope": {
         "additionalProperties": true,
         "properties": {
@@ -411,6 +1066,515 @@
         ],
         "type": "object"
       },
+      "OriginalDigest": {
+        "additionalProperties": false,
+        "description": "SHA-256 digest of untouched source original bytes with explicit trust level.",
+        "properties": {
+          "bytes": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "trust": {
+            "enum": [
+              "journal_verified_original",
+              "sender_reported_original"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha256",
+          "trust"
+        ],
+        "type": "object"
+      },
+      "PerDeviceAttention": {
+        "additionalProperties": false,
+        "properties": {
+          "access_state": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "attention_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "cid": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "connected": {
+            "type": "boolean"
+          },
+          "device_kind": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "waiting_on_device": {
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cid",
+          "name",
+          "device_kind",
+          "connected",
+          "access_state",
+          "waiting_on_device"
+        ],
+        "type": "object"
+      },
+      "PhotoCollectionCounts": {
+        "additionalProperties": false,
+        "properties": {
+          "available": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "in_journal": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "left_out": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "left_out_reasons": {
+            "additionalProperties": {
+              "minimum": 0,
+              "type": "integer"
+            },
+            "type": "object"
+          },
+          "moved_to_trash_by_owner": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "pending_analysis": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "received": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "scanned_total": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "selected": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "selected_originals": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "unavailable": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "undated": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "waiting_on_device": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "waiting_on_phone": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "scanned_total",
+          "selected",
+          "received",
+          "pending_analysis",
+          "in_journal",
+          "waiting_on_device",
+          "available",
+          "left_out",
+          "left_out_reasons",
+          "undated",
+          "unavailable",
+          "selected_originals",
+          "moved_to_trash_by_owner"
+        ],
+        "type": "object"
+      },
+      "PhotoCollectionRef": {
+        "description": "Stable identifier for one photo collection. Independent libraries carry distinct collection_id and provider values; watched folders are scoped to (device_cid, folder_id).",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "collection_id": {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              "kind": {
+                "const": "library",
+                "type": "string"
+              },
+              "provider": {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "collection_id",
+              "provider"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "device_cid": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "folder_id": {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              "kind": {
+                "const": "folder",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "device_cid",
+              "folder_id"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "PhotoCollectionStatus": {
+        "additionalProperties": false,
+        "description": "Status snapshot for dashboard and compact client status views using the locked seven-word source state vocabulary.",
+        "properties": {
+          "attention": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CollectionAttention"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "collection": {
+            "$ref": "#/components/schemas/PhotoCollectionRef"
+          },
+          "contract_version": {
+            "const": 1,
+            "type": "integer"
+          },
+          "counts": {
+            "$ref": "#/components/schemas/PhotoCollectionCounts"
+          },
+          "device_attention": {
+            "items": {
+              "$ref": "#/components/schemas/PerDeviceAttention"
+            },
+            "type": "array"
+          },
+          "display_name": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "history_estimates": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/CollectionRangeEstimate"
+            },
+            "type": "object"
+          },
+          "interpretation": {
+            "enum": [
+              "personal_photo_collection",
+              "mixed",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "keep_originals": {
+            "type": "boolean"
+          },
+          "recognized_export": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecognizedExportHint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "selection_revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "on",
+              "setting_up",
+              "needs_attention",
+              "off",
+              "paused",
+              "unavailable",
+              "ready_to_set_up"
+            ],
+            "type": "string"
+          },
+          "substate": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "upgrade_state": {
+            "enum": [
+              "not_applicable",
+              "legacy_inline_only",
+              "pending_choice",
+              "shared_photo_path_active"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "contract_version",
+          "collection",
+          "display_name",
+          "state",
+          "substate",
+          "keep_originals",
+          "device_attention",
+          "counts",
+          "history_estimates",
+          "upgrade_state"
+        ],
+        "type": "object"
+      },
+      "PhotoReceiptRecordV1": {
+        "additionalProperties": true,
+        "description": "Legacy single-library erase-surviving receipt stored under config/photos/received/<hh>/<hash>.json. Omitted schema defaults to 1; additive unknown fields are permitted.",
+        "properties": {
+          "day": {
+            "pattern": "^[0-9]{8}$",
+            "type": "string"
+          },
+          "owner_suppressed": {
+            "type": "boolean"
+          },
+          "receipt_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "received_at": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "schema": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "segment": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "source_bytes": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "source_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stream": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "stream",
+          "segment",
+          "received_at"
+        ],
+        "type": "object"
+      },
+      "PhotoSegmentCoordinate": {
+        "additionalProperties": false,
+        "properties": {
+          "day": {
+            "pattern": "^[0-9]{8}$",
+            "type": "string"
+          },
+          "segment": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "stream": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "day",
+          "stream",
+          "segment"
+        ],
+        "type": "object"
+      },
+      "PixelReceiptAck": {
+        "additionalProperties": false,
+        "description": "Acknowledgment for a pixel copy upload, distinct from MetadataAck. Releases pending local pixel work only for delivered or not_wanted.",
+        "properties": {
+          "ack_kind": {
+            "const": "pixel_receipt",
+            "type": "string"
+          },
+          "candidate_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "client_class": {
+            "enum": [
+              "delivered",
+              "not_wanted",
+              "hold",
+              "attention"
+            ],
+            "type": "string"
+          },
+          "collection": {
+            "$ref": "#/components/schemas/PhotoCollectionRef"
+          },
+          "coordinate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PhotoSegmentCoordinate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "digests": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DigestEvidence"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "receipt_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rendition": {
+            "$ref": "#/components/schemas/RenditionIdentity"
+          },
+          "wanted_revision": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "ack_kind",
+          "collection",
+          "candidate_id",
+          "wanted_revision",
+          "rendition",
+          "client_class"
+        ],
+        "type": "object"
+      },
+      "RatedValue": {
+        "additionalProperties": false,
+        "properties": {
+          "provenance": {
+            "enum": [
+              "embedded_exif",
+              "embedded_xmp",
+              "sidecar_xmp",
+              "filesystem_metadata",
+              "library_catalog"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "type": "object"
+      },
+      "RecognizedExportHint": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "marker": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "note": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "marker",
+          "note"
+        ],
+        "type": "object"
+      },
       "RefusedFile": {
         "additionalProperties": true,
         "properties": {
@@ -431,6 +1595,51 @@
           "path",
           "reason_code",
           "detail"
+        ],
+        "type": "object"
+      },
+      "RenditionIdentity": {
+        "additionalProperties": false,
+        "description": "Identity of a delivered or described image rendition, distinguishing original, edited, provider_transformed, and preview bytes.",
+        "properties": {
+          "edit_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parent_original_sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rendition_kind": {
+            "enum": [
+              "original",
+              "edited",
+              "provider_transformed",
+              "preview"
+            ],
+            "type": "string"
+          },
+          "revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "transform_reason": {
+            "minLength": 1,
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "rendition_kind"
         ],
         "type": "object"
       },
@@ -521,13 +1730,224 @@
           "protocol_version"
         ],
         "type": "object"
+      },
+      "SourceAlias": {
+        "description": "Source-side alias scoped to its owning inventory or shared opaque cloud identifier. Provider cloud identifiers are opaque strings and are never split or parsed.",
+        "oneOf": [
+          {
+            "additionalProperties": false,
+            "properties": {
+              "collection_id": {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              "kind": {
+                "const": "library_asset",
+                "type": "string"
+              },
+              "local_id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "submitter_cid": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "collection_id",
+              "submitter_cid",
+              "local_id"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "cloud_id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "kind": {
+                "const": "apple_cloud",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "cloud_id"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "device_cid": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "folder_id": {
+                "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
+                "type": "string"
+              },
+              "item_id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "kind": {
+                "const": "folder_item",
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "device_cid",
+              "folder_id",
+              "item_id"
+            ],
+            "type": "object"
+          },
+          {
+            "additionalProperties": false,
+            "properties": {
+              "import_id": {
+                "minLength": 1,
+                "type": "string"
+              },
+              "kind": {
+                "const": "import_record",
+                "type": "string"
+              },
+              "member_path": {
+                "minLength": 1,
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "import_id",
+              "member_path"
+            ],
+            "type": "object"
+          }
+        ]
+      },
+      "TextFieldWithProvenance": {
+        "additionalProperties": false,
+        "properties": {
+          "provenance": {
+            "enum": [
+              "embedded_exif",
+              "embedded_xmp",
+              "sidecar_xmp",
+              "filesystem_metadata",
+              "library_catalog"
+            ],
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "value",
+          "provenance"
+        ],
+        "type": "object"
+      },
+      "TypedDigest": {
+        "additionalProperties": false,
+        "description": "SHA-256 digest of a rendition, provider-transformed payload, or preview copy.",
+        "properties": {
+          "bytes": {
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "sha256": {
+            "pattern": "^[0-9a-f]{64}$",
+            "type": "string"
+          },
+          "trust": {
+            "enum": [
+              "journal_verified_original",
+              "sender_reported_original",
+              "journal_verified_rendition",
+              "journal_verified_transformed_payload",
+              "journal_verified_preview"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "sha256",
+          "trust"
+        ],
+        "type": "object"
+      },
+      "WantedNonCopyReport": {
+        "additionalProperties": false,
+        "description": "Non-copy outcome reported when a device cannot upload pixels for a leased wanted item. icloud_waiting is a legacy Apple wire alias of cloud_waiting.",
+        "properties": {
+          "candidate_id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "collection": {
+            "$ref": "#/components/schemas/PhotoCollectionRef"
+          },
+          "current_revision": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "detail": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "enum": [
+              "gone",
+              "not_present",
+              "cloud_waiting",
+              "icloud_waiting",
+              "revision_changed",
+              "unavailable",
+              "unsupported_original"
+            ],
+            "type": "string"
+          },
+          "submitter_local_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "wanted_revision": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "collection",
+          "candidate_id",
+          "wanted_revision",
+          "status"
+        ],
+        "type": "object"
       }
     }
   },
   "info": {
     "description": "Generated from client_ingest_authority.json. Covers only the three Rust-served linked-device devices/ingest operations: upload, segment listing and the Obsidian vault list.",
     "title": "Linked-device v3 ingest client contract",
-    "version": "15.6.0",
+    "version": "15.7.0",
     "x-generated": true,
     "x-generated-by": "solstone-core-repository-contracts"
   },
@@ -1682,6 +3102,105 @@
           "client"
         ]
       }
+    }
+  },
+  "x-photo-collections": {
+    "capabilities": {
+      "active_static": [
+        "folder",
+        "photos_library_ingest"
+      ],
+      "active_when_library_enabled": [
+        "photos_library",
+        "photos_library_raw_receipt"
+      ],
+      "advertisement_rule": "Reserved capabilities must not be added to GET /api/system/status until their runtime endpoints and storage are served.",
+      "reserved_unadvertised": [
+        "folder_photos",
+        "photos_library_mac"
+      ]
+    },
+    "contract_version": 1,
+    "digest_and_suppression_rules": {
+      "cross_source_suppression_requires": "proven_source_alias OR bidirectional journal_verified_original (both stored receipt and query verified over original bytes by the journal)",
+      "edited_rendition": "Tracked distinctly via edit_id/revision and journal_verified_rendition; rendition checksums never suppress across sources.",
+      "provider_transformed": "Carries journal_verified_transformed_payload with absent original digest (unresolved_transformed_payload); never promoted to exact original identity or cross-source suppression.",
+      "sender_reported_original": "Advisory only; must never extend owner trash suppression in either lookup direction.",
+      "unmatched_preview": "Remains unresolved_preview_only; preview checksums never suppress across sources."
+    },
+    "fixtures_artifact": "fixtures/photo-collections.json",
+    "internal_receipt_interface": {
+      "atomicity": "record_photo_receipt performs check-and-record atomically and applies pending_suppresses consistently with lookup_photo_receipt.",
+      "code_owners": {
+        "direct_image_import": "solstone-core-import-sources::image",
+        "durable_ledger_and_library": "solstone-core-photos-library::received",
+        "folder_delivery_callers": "solstone-core-ingest::folder",
+        "interface_types": "solstone-core-segment::photo_receipt",
+        "wire_types": "solstone-core-format::photo_collection"
+      },
+      "fail_closed_error": "PhotoReceiptError::LedgerUnavailable",
+      "legacy_v1_omitted_schema_default": 1,
+      "methods": [
+        "lookup_photo_receipt",
+        "record_photo_receipt",
+        "attach_photo_alias",
+        "mark_owner_suppressed"
+      ],
+      "module": "solstone_core_segment::photo_receipt",
+      "privacy_invariant": "Erase-surviving records store only opaque SHA-256 hashes, segment coordinates, and optional facet slugs; never raw relative_path, original_filename, photo bytes, or locations.",
+      "schema_versions": [
+        1,
+        2
+      ],
+      "trait": "PhotoReceiptStore"
+    },
+    "inventory_and_identity_rules": {
+      "alias_key_framing": "Multi-component receipt aliases use byte-length framing (<len>:<utf8>;) before SHA-256 hashing so colon-bearing IDs cannot collide across boundaries.",
+      "cloud_id_opaqueness": "Provider cloud identifiers (including local-prefixed non-iCloud strings containing colons) are compared strictly as opaque strings and never split or parsed.",
+      "folder_isolation": "device_folder_scoped",
+      "inventory_scope": "(collection, submitter_cid) bound from mTLS client certificate at the HTTP boundary",
+      "library_isolation": "per_device_scan_shared_collection",
+      "local_id_reuse": "Identical local_id or item_id values across distinct collection_id, device_cid, folder_id, or submitter_cid values never join on local ID alone."
+    },
+    "meta_photo_additive_fields": {
+      "baseline_v1_unchanged": true,
+      "optional_additive_fields": [
+        "collection",
+        "wanted_revision",
+        "delivery_mode",
+        "rendition_kind",
+        "sender_original_sha256",
+        "submitter_local_id"
+      ]
+    },
+    "optional_platform_evidence": {
+      "os27_evidence_optional": true,
+      "rule": "Newer-OS platform signals such as PhotoKit 'Captured by Me' smart-album membership are optional evidence, never a protocol minimum or OS floor. Folder candidates and the shared source-neutral selector operate without them, and older-OS Apple libraries remain valid inputs when mapped through the Apple input adapter."
+    },
+    "receipt_ack_rules": {
+      "metadata_activity": "Must always carry ack_kind=metadata_activity and releases_pending_pixels=false; never retires pending wanted pixel uploads.",
+      "pixel_receipt": "Carries ack_kind=pixel_receipt; releases pending local pixel work only when client_class is delivered or not_wanted (hold and attention keep items queued)."
+    },
+    "schema": "solstone.photo-collections-contract.v1",
+    "status_vocabulary": {
+      "currency_fields_forbidden": true,
+      "history_estimate_units": [
+        "photos",
+        "days",
+        "segments",
+        "thoughts"
+      ],
+      "legacy_non_copy_alias": "icloud_waiting aliases cloud_waiting for existing Apple library clients.",
+      "legacy_waiting_mirror": "waiting_on_phone mirrors waiting_on_device on library status responses for existing clients.",
+      "states": [
+        "on",
+        "setting_up",
+        "needs_attention",
+        "off",
+        "paused",
+        "unavailable",
+        "ready_to_set_up"
+      ]
     }
   },
   "x-vocabularies": {

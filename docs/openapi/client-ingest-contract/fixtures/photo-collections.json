@@ -1,0 +1,4691 @@
+{
+  "apple_album_drift_negative_cases": [
+    {
+      "expected_error_substring": "1000000220",
+      "id": "missing_captured_by_me_catalog",
+      "rows": [
+        {
+          "albums": [
+            {
+              "id": "sa-209",
+              "kind": "smart",
+              "subtype": 209,
+              "title": "Recents"
+            }
+          ],
+          "capturedAt": "2026-05-01T12:00:00Z",
+          "id": "r1",
+          "mediaType": "photo"
+        }
+      ],
+      "smart_catalog": [
+        {
+          "count": 1,
+          "id": "sa-saved",
+          "subtype": 1000000218,
+          "title": "Recently Saved"
+        },
+        {
+          "count": 1,
+          "id": "sa-recents",
+          "subtype": 209,
+          "title": "Recents"
+        }
+      ]
+    },
+    {
+      "expected_error_substring": "1000000218",
+      "id": "missing_recently_saved_catalog",
+      "rows": [
+        {
+          "albums": [
+            {
+              "id": "sa-cbm",
+              "kind": "smart",
+              "subtype": 1000000220,
+              "title": "Captured by Me"
+            }
+          ],
+          "capturedAt": "2026-05-01T12:00:00Z",
+          "id": "r1",
+          "mediaType": "photo"
+        }
+      ],
+      "smart_catalog": [
+        {
+          "count": 1,
+          "id": "sa-cbm",
+          "subtype": 1000000220,
+          "title": "Captured by Me"
+        },
+        {
+          "count": 1,
+          "id": "sa-recents",
+          "subtype": 209,
+          "title": "Recents"
+        }
+      ]
+    },
+    {
+      "expected_error_substring": "1000000999",
+      "id": "title_drift_wrong_subtype",
+      "rows": [
+        {
+          "albums": [
+            {
+              "id": "sa-999",
+              "kind": "smart",
+              "subtype": 1000000999,
+              "title": "Captured by Me"
+            }
+          ],
+          "capturedAt": "2026-05-01T12:00:00Z",
+          "id": "r1",
+          "mediaType": "photo"
+        }
+      ],
+      "smart_catalog": null
+    },
+    {
+      "expected_error_substring": "matched 0 assets",
+      "id": "zero_cbm_with_unexplained_recents_still",
+      "rows": [
+        {
+          "albums": [
+            {
+              "id": "sa-209",
+              "kind": "smart",
+              "subtype": 209,
+              "title": "Recents"
+            }
+          ],
+          "capturedAt": "2026-05-01T12:00:00Z",
+          "id": "r1",
+          "mediaType": "photo"
+        }
+      ],
+      "smart_catalog": null
+    }
+  ],
+  "apple_selection_oracle": {
+    "base_commit": "32233bd407174d4c1ae8d9f5d7b7a8a6b750df24",
+    "corrections": {
+      "always_albums": [
+        "alb-always"
+      ],
+      "drop_assets": [
+        "ovr-drop"
+      ],
+      "keep_assets": [
+        "ovr-keep"
+      ],
+      "never_albums": [
+        "alb-never"
+      ],
+      "place_routine_overrides": {},
+      "version": 1
+    },
+    "expected": {
+      "decisions": [
+        {
+          "admitted_via_owner_mark": false,
+          "captured_ts": 0.0,
+          "collapsed_into": "undated-2",
+          "decision": "left_out",
+          "detail": "Collapsed into close shot (0.0s from kept shot; group of 2)",
+          "id": "undated-1",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "media_type": "photo",
+          "moment_id": "m-undated-00001",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "close_shot_collapsed",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback"
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_ts": 0.0,
+          "decision": "keep",
+          "detail": "close_group_pick",
+          "id": "undated-2",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "media_type": "photo",
+          "moment_id": "m-undated-00001",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "close_group_pick",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback"
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-01-10T18:00:00Z",
+          "captured_ts": 1768068000.0,
+          "cloud_id": "cloud-shared-001",
+          "coarse_place": "near Denver, Colorado",
+          "decision": "keep",
+          "detail": "own_photo_single",
+          "id": "home-d1",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-01-10",
+          "local_hm": "11:00",
+          "local_iso": "2026-01-10T11:00:00-07:00",
+          "media_type": "photo",
+          "moment_id": "m-20260110-00002",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "own_photo_single",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -25200
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-02-14T18:00:00Z",
+          "captured_ts": 1771092000.0,
+          "cloud_id": "A1B2C3D4-0001:001:b3BhcXVl",
+          "coarse_place": "near Denver, Colorado",
+          "decision": "keep",
+          "detail": "own_photo_single",
+          "id": "home-d2",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-02-14",
+          "local_hm": "11:00",
+          "local_iso": "2026-02-14T11:00:00-07:00",
+          "media_type": "photo",
+          "moment_id": "m-20260214-00003",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "own_photo_single",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -25200
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-03-20T18:00:00Z",
+          "captured_ts": 1774029600.0,
+          "coarse_place": "near Denver, Colorado",
+          "decision": "keep",
+          "detail": "own_photo_single",
+          "id": "home-d3",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-03-20",
+          "local_hm": "12:00",
+          "local_iso": "2026-03-20T12:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260320-00004",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "own_photo_single",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-04-05T18:00:00Z",
+          "captured_ts": 1775412000.0,
+          "coarse_place": "near Denver, Colorado",
+          "decision": "keep",
+          "detail": "own_photo_single",
+          "id": "home-d4",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-04-05",
+          "local_hm": "12:00",
+          "local_iso": "2026-04-05T12:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260405-00005",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "own_photo_single",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-04-22T18:00:00Z",
+          "captured_ts": 1776880800.0,
+          "coarse_place": "near Denver, Colorado",
+          "decision": "keep",
+          "detail": "own_photo_single",
+          "id": "home-d5",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-04-22",
+          "local_hm": "12:00",
+          "local_iso": "2026-04-22T12:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260422-00006",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "own_photo_single",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-01T15:00:00Z",
+          "captured_ts": 1777647600.0,
+          "decision": "left_out",
+          "detail": "Asset is marked hidden",
+          "id": "ex-hidden-flag",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-01",
+          "local_hm": "09:00",
+          "local_iso": "2026-05-01T09:00:00-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "hidden",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-01T15:01:00Z",
+          "captured_ts": 1777647660.0,
+          "decision": "left_out",
+          "detail": "Asset is marked hidden",
+          "id": "ex-hidden-album",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-01",
+          "local_hm": "09:01",
+          "local_iso": "2026-05-01T09:01:00-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "hidden",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-01T15:02:00Z",
+          "captured_ts": 1777647720.0,
+          "decision": "left_out",
+          "detail": "Media type is video",
+          "id": "ex-video",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-01",
+          "local_hm": "09:02",
+          "local_iso": "2026-05-01T09:02:00-06:00",
+          "media_type": "video",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "video",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-01T15:03:00Z",
+          "captured_ts": 1777647780.0,
+          "decision": "left_out",
+          "detail": "Screenshots belong to the screenshots source",
+          "id": "ex-ss-flag",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-01",
+          "local_hm": "09:03",
+          "local_iso": "2026-05-01T09:03:00-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "screenshot",
+          "screenshot": true,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-01T15:04:00Z",
+          "captured_ts": 1777647840.0,
+          "decision": "left_out",
+          "detail": "Screenshots belong to the screenshots source",
+          "id": "ex-ss-album",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-01",
+          "local_hm": "09:04",
+          "local_iso": "2026-05-01T09:04:00-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "screenshot",
+          "screenshot": true,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-01T15:05:00Z",
+          "captured_ts": 1777647900.0,
+          "decision": "left_out",
+          "detail": "Excluded by owner asset rule",
+          "id": "ovr-drop",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-01",
+          "local_hm": "09:05",
+          "local_iso": "2026-05-01T09:05:00-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "owner_rule_drop",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-01T15:06:00Z",
+          "captured_ts": 1777647960.0,
+          "decision": "left_out",
+          "detail": "Excluded by owner never-album rule",
+          "id": "ex-never-alb",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-01",
+          "local_hm": "09:06",
+          "local_iso": "2026-05-01T09:06:00-06:00",
+          "media_type": "photo",
+          "owner_marked": true,
+          "owner_marks": [
+            "user_album"
+          ],
+          "reason": "owner_rule_never_album",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-02T16:00:00Z",
+          "captured_ts": 1777737600.0,
+          "decision": "keep",
+          "detail": "owner_marked:owner_rule",
+          "id": "ovr-keep",
+          "in_cbm": false,
+          "in_cloud_shared": false,
+          "in_saved": true,
+          "local_date": "2026-05-02",
+          "local_hm": "10:00",
+          "local_iso": "2026-05-02T10:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260502-00007",
+          "owner_marked": true,
+          "owner_marks": [
+            "owner_rule"
+          ],
+          "reason": "owner_marked:owner_rule",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-02T17:00:00Z",
+          "captured_ts": 1777741200.0,
+          "decision": "keep",
+          "detail": "owner_marked:user_album,owner_rule",
+          "id": "ovr-always-alb",
+          "in_cbm": false,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-02",
+          "local_hm": "11:00",
+          "local_iso": "2026-05-02T11:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260502-00008",
+          "owner_marked": true,
+          "owner_marks": [
+            "user_album",
+            "owner_rule"
+          ],
+          "reason": "owner_marked:user_album,owner_rule",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-03T18:00:00Z",
+          "captured_ts": 1777831200.0,
+          "decision": "keep",
+          "detail": "own_photo_single",
+          "id": "burst-p1-rep",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-03",
+          "local_hm": "12:00",
+          "local_iso": "2026-05-03T12:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260503-00009",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "own_photo_single",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-03T18:00:01Z",
+          "captured_ts": 1777831201.0,
+          "collapsed_into": "burst-p1-rep",
+          "decision": "left_out",
+          "detail": "Non-representative frame of an own burst",
+          "id": "burst-p1-non",
+          "in_cbm": false,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-03",
+          "local_hm": "12:00",
+          "local_iso": "2026-05-03T12:00:01-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "burst_non_pick",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-03T18:30:00Z",
+          "captured_ts": 1777833000.0,
+          "decision": "stage_others_face_check",
+          "detail": "Within ±2 h of own moment m-20260503-00009; awaits face match",
+          "id": "saved-near",
+          "in_cbm": false,
+          "in_cloud_shared": false,
+          "in_saved": true,
+          "local_date": "2026-05-03",
+          "local_hm": "12:30",
+          "local_iso": "2026-05-03T12:30:00-06:00",
+          "media_type": "photo",
+          "near_moment_id": "m-20260503-00009",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "recently_saved",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-03T18:45:00Z",
+          "captured_ts": 1777833900.0,
+          "decision": "stage_others_face_check",
+          "detail": "Within ±2 h of own moment m-20260503-00009; awaits face match",
+          "id": "shared-near",
+          "in_cbm": false,
+          "in_cloud_shared": true,
+          "in_saved": false,
+          "local_date": "2026-05-03",
+          "local_hm": "12:45",
+          "local_iso": "2026-05-03T12:45:00-06:00",
+          "media_type": "photo",
+          "near_moment_id": "m-20260503-00009",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "cloud_shared_album",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-03T20:00:00Z",
+          "captured_ts": 1777838400.0,
+          "collapsed_into": "burst-r3-rep",
+          "decision": "left_out",
+          "detail": "Non-selected burst frame",
+          "id": "burst-r3-a",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-03",
+          "local_hm": "14:00",
+          "local_iso": "2026-05-03T14:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260503-00010",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "burst_non_pick",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-03T20:00:01Z",
+          "captured_ts": 1777838401.0,
+          "decision": "keep",
+          "detail": "close_group_pick",
+          "id": "burst-r3-rep",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-03",
+          "local_hm": "14:00",
+          "local_iso": "2026-05-03T14:00:01-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260503-00010",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "close_group_pick",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-03T20:00:02Z",
+          "captured_ts": 1777838402.0,
+          "collapsed_into": "burst-r3-rep",
+          "decision": "left_out",
+          "detail": "Non-selected burst frame",
+          "id": "burst-r3-c",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-03",
+          "local_hm": "14:00",
+          "local_iso": "2026-05-03T14:00:02-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260503-00010",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "burst_non_pick",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-04T18:00:00Z",
+          "captured_ts": 1777917600.0,
+          "collapsed_into": "edit-close-3",
+          "decision": "left_out",
+          "detail": "Collapsed into close shot (8.0s from kept shot; group of 3)",
+          "id": "edit-close-1",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-04",
+          "local_hm": "12:00",
+          "local_iso": "2026-05-04T12:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260504-00011",
+          "owner_marked": true,
+          "owner_marks": [
+            "edited"
+          ],
+          "reason": "close_shot_collapsed",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-04T18:00:04Z",
+          "captured_ts": 1777917604.0,
+          "collapsed_into": "edit-close-3",
+          "decision": "left_out",
+          "detail": "Collapsed into close shot (4.0s from kept shot; group of 3)",
+          "id": "edit-close-2",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-04",
+          "local_hm": "12:00",
+          "local_iso": "2026-05-04T12:00:04-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260504-00011",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "close_shot_collapsed",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-04T18:00:08Z",
+          "captured_ts": 1777917608.0,
+          "decision": "keep",
+          "detail": "owner_marked:edited",
+          "id": "edit-close-3",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-04",
+          "local_hm": "12:00",
+          "local_iso": "2026-05-04T12:00:08-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260504-00011",
+          "owner_marked": true,
+          "owner_marks": [
+            "edited"
+          ],
+          "reason": "owner_marked:edited",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-04T20:00:00Z",
+          "captured_ts": 1777924800.0,
+          "decision": "keep",
+          "detail": "owner_marked:favorite",
+          "id": "fav-pair-1",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-04",
+          "local_hm": "14:00",
+          "local_iso": "2026-05-04T14:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260504-00012",
+          "owner_marked": true,
+          "owner_marks": [
+            "favorite"
+          ],
+          "reason": "owner_marked:favorite",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-04T20:00:02Z",
+          "captured_ts": 1777924802.0,
+          "decision": "keep",
+          "detail": "owner_marked:favorite",
+          "id": "fav-pair-2",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-04",
+          "local_hm": "14:00",
+          "local_iso": "2026-05-04T14:00:02-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260504-00012",
+          "owner_marked": true,
+          "owner_marks": [
+            "favorite"
+          ],
+          "reason": "owner_marked:favorite",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_mark_source": "recently_saved",
+          "admitted_via_owner_mark": true,
+          "captured_at": "2026-05-05T18:00:00Z",
+          "captured_ts": 1778004000.0,
+          "decision": "keep",
+          "detail": "owner_marked:caption",
+          "id": "saved-marked",
+          "in_cbm": false,
+          "in_cloud_shared": false,
+          "in_saved": true,
+          "local_date": "2026-05-05",
+          "local_hm": "12:00",
+          "local_iso": "2026-05-05T12:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260505-00013",
+          "owner_marked": true,
+          "owner_marks": [
+            "caption"
+          ],
+          "reason": "owner_marked:caption",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-06T08:00:00Z",
+          "captured_ts": 1778054400.0,
+          "decision": "left_out",
+          "detail": "In 'Recently Saved' smart album (1000000218)",
+          "id": "saved-far",
+          "in_cbm": false,
+          "in_cloud_shared": false,
+          "in_saved": true,
+          "local_date": "2026-05-06",
+          "local_hm": "02:00",
+          "local_iso": "2026-05-06T02:00:00-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "recently_saved",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-06T09:00:00Z",
+          "captured_ts": 1778058000.0,
+          "decision": "left_out",
+          "detail": "In iCloud Shared Album (subtype 101), not Captured by Me",
+          "id": "shared-far",
+          "in_cbm": false,
+          "in_cloud_shared": true,
+          "in_saved": false,
+          "local_date": "2026-05-06",
+          "local_hm": "03:00",
+          "local_iso": "2026-05-06T03:00:00-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "cloud_shared_album",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_mark_source": "cloud_shared_album",
+          "admitted_via_owner_mark": true,
+          "captured_at": "2026-05-06T10:00:00Z",
+          "captured_ts": 1778061600.0,
+          "decision": "keep",
+          "detail": "owner_marked:keywords",
+          "id": "shared-marked",
+          "in_cbm": false,
+          "in_cloud_shared": true,
+          "in_saved": false,
+          "local_date": "2026-05-06",
+          "local_hm": "04:00",
+          "local_iso": "2026-05-06T04:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260506-00014",
+          "owner_marked": true,
+          "owner_marks": [
+            "keywords"
+          ],
+          "reason": "owner_marked:keywords",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-06T11:00:00Z",
+          "captured_ts": 1778065200.0,
+          "decision": "left_out",
+          "detail": "Not in 'Captured by Me' smart album (1000000220)",
+          "id": "other-far",
+          "in_cbm": false,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-06",
+          "local_hm": "05:00",
+          "local_iso": "2026-05-06T05:00:00-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "not_captured_by_me",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_mark_source": "not_captured_by_me",
+          "admitted_via_owner_mark": true,
+          "captured_at": "2026-05-06T12:00:00Z",
+          "captured_ts": 1778068800.0,
+          "decision": "keep",
+          "detail": "owner_marked:rating",
+          "id": "other-marked",
+          "in_cbm": false,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-06",
+          "local_hm": "06:00",
+          "local_iso": "2026-05-06T06:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260506-00015",
+          "owner_marked": true,
+          "owner_marks": [
+            "rating"
+          ],
+          "reason": "owner_marked:rating",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-08T12:00:00Z",
+          "captured_ts": 1778241600.0,
+          "decision": "left_out",
+          "detail": "In 'Recently Saved' smart album (1000000218)",
+          "id": "dual-unmarked",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": true,
+          "local_date": "2026-05-08",
+          "local_hm": "06:00",
+          "local_iso": "2026-05-08T06:00:00-06:00",
+          "media_type": "photo",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "recently_saved",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_mark_source": "recently_saved",
+          "admitted_via_owner_mark": true,
+          "captured_at": "2026-05-09T12:00:00Z",
+          "captured_ts": 1778328000.0,
+          "decision": "keep",
+          "detail": "owner_marked:favorite",
+          "id": "dual-marked",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": true,
+          "local_date": "2026-05-09",
+          "local_hm": "06:00",
+          "local_iso": "2026-05-09T06:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260509-00016",
+          "owner_marked": true,
+          "owner_marks": [
+            "favorite"
+          ],
+          "reason": "owner_marked:favorite",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-09T12:45:00Z",
+          "captured_ts": 1778330700.0,
+          "decision": "stage_others_face_check",
+          "detail": "Within ±2 h of own moment m-20260509-00016; awaits face match",
+          "id": "dual-marked-neighbor",
+          "in_cbm": false,
+          "in_cloud_shared": false,
+          "in_saved": true,
+          "local_date": "2026-05-09",
+          "local_hm": "06:45",
+          "local_iso": "2026-05-09T06:45:00-06:00",
+          "media_type": "photo",
+          "near_moment_id": "m-20260509-00016",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "recently_saved",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "home_fallback",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-05-10T18:00:00Z",
+          "captured_ts": 1778436000.0,
+          "coarse_place": "near Denver, Colorado",
+          "decision": "keep",
+          "detail": "moment_pick",
+          "id": "cap-r-1",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-10",
+          "local_hm": "12:00",
+          "local_iso": "2026-05-10T12:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260510-00017",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "moment_pick",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-05-10T18:00:30Z",
+          "captured_ts": 1778436030.0,
+          "coarse_place": "near Denver, Colorado",
+          "collapsed_into": "cap-r-1",
+          "decision": "left_out",
+          "detail": "Exceeded moment cap (3) in 5-group moment (routine)",
+          "id": "cap-r-2",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-10",
+          "local_hm": "12:00",
+          "local_iso": "2026-05-10T12:00:30-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260510-00017",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "moment_capped",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-05-10T18:01:00Z",
+          "captured_ts": 1778436060.0,
+          "coarse_place": "near Denver, Colorado",
+          "decision": "keep",
+          "detail": "moment_pick",
+          "id": "cap-r-3",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-10",
+          "local_hm": "12:01",
+          "local_iso": "2026-05-10T12:01:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260510-00017",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "moment_pick",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-05-10T18:01:30Z",
+          "captured_ts": 1778436090.0,
+          "coarse_place": "near Denver, Colorado",
+          "collapsed_into": "cap-r-3",
+          "decision": "left_out",
+          "detail": "Exceeded moment cap (3) in 5-group moment (routine)",
+          "id": "cap-r-4",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-10",
+          "local_hm": "12:01",
+          "local_iso": "2026-05-10T12:01:30-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260510-00017",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "moment_capped",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": false,
+          "captured_at": "2026-05-10T18:02:00Z",
+          "captured_ts": 1778436120.0,
+          "coarse_place": "near Denver, Colorado",
+          "decision": "keep",
+          "detail": "moment_pick",
+          "id": "cap-r-5",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-10",
+          "local_hm": "12:02",
+          "local_iso": "2026-05-10T12:02:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260510-00017",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0001",
+          "reason": "moment_pick",
+          "screenshot": false,
+          "timezone": "America/Denver",
+          "tz_source": "location",
+          "utc_offset_seconds": -21600
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": true,
+          "captured_at": "2026-05-12T04:00:00Z",
+          "captured_ts": 1778558400.0,
+          "coarse_place": "near Tokyo, Japan",
+          "decision": "keep",
+          "detail": "moment_pick",
+          "id": "cap-a-1",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-12",
+          "local_hm": "13:00",
+          "local_iso": "2026-05-12T13:00:00+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00018",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0002",
+          "reason": "moment_pick",
+          "screenshot": false,
+          "timezone": "Asia/Tokyo",
+          "tz_source": "location",
+          "utc_offset_seconds": 32400
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": true,
+          "captured_at": "2026-05-12T04:00:30Z",
+          "captured_ts": 1778558430.0,
+          "coarse_place": "near Tokyo, Japan",
+          "collapsed_into": "cap-a-1",
+          "decision": "left_out",
+          "detail": "Exceeded moment cap (5) in 7-group moment (away)",
+          "id": "cap-a-2",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-12",
+          "local_hm": "13:00",
+          "local_iso": "2026-05-12T13:00:30+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00018",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0002",
+          "reason": "moment_capped",
+          "screenshot": false,
+          "timezone": "Asia/Tokyo",
+          "tz_source": "location",
+          "utc_offset_seconds": 32400
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": true,
+          "captured_at": "2026-05-12T04:01:00Z",
+          "captured_ts": 1778558460.0,
+          "coarse_place": "near Tokyo, Japan",
+          "decision": "keep",
+          "detail": "moment_pick",
+          "id": "cap-a-3",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-12",
+          "local_hm": "13:01",
+          "local_iso": "2026-05-12T13:01:00+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00018",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0002",
+          "reason": "moment_pick",
+          "screenshot": false,
+          "timezone": "Asia/Tokyo",
+          "tz_source": "location",
+          "utc_offset_seconds": 32400
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": true,
+          "captured_at": "2026-05-12T04:01:30Z",
+          "captured_ts": 1778558490.0,
+          "coarse_place": "near Tokyo, Japan",
+          "decision": "keep",
+          "detail": "moment_pick",
+          "id": "cap-a-4",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-12",
+          "local_hm": "13:01",
+          "local_iso": "2026-05-12T13:01:30+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00018",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0002",
+          "reason": "moment_pick",
+          "screenshot": false,
+          "timezone": "Asia/Tokyo",
+          "tz_source": "location",
+          "utc_offset_seconds": 32400
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": true,
+          "captured_at": "2026-05-12T04:02:00Z",
+          "captured_ts": 1778558520.0,
+          "coarse_place": "near Tokyo, Japan",
+          "collapsed_into": "cap-a-4",
+          "decision": "left_out",
+          "detail": "Exceeded moment cap (5) in 7-group moment (away)",
+          "id": "cap-a-5",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-12",
+          "local_hm": "13:02",
+          "local_iso": "2026-05-12T13:02:00+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00018",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0002",
+          "reason": "moment_capped",
+          "screenshot": false,
+          "timezone": "Asia/Tokyo",
+          "tz_source": "location",
+          "utc_offset_seconds": 32400
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": true,
+          "captured_at": "2026-05-12T04:02:30Z",
+          "captured_ts": 1778558550.0,
+          "coarse_place": "near Tokyo, Japan",
+          "decision": "keep",
+          "detail": "moment_pick",
+          "id": "cap-a-6",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-12",
+          "local_hm": "13:02",
+          "local_iso": "2026-05-12T13:02:30+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00018",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0002",
+          "reason": "moment_pick",
+          "screenshot": false,
+          "timezone": "Asia/Tokyo",
+          "tz_source": "location",
+          "utc_offset_seconds": 32400
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "away_from_routine": true,
+          "captured_at": "2026-05-12T04:03:00Z",
+          "captured_ts": 1778558580.0,
+          "coarse_place": "near Tokyo, Japan",
+          "decision": "keep",
+          "detail": "moment_pick",
+          "id": "cap-a-7",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-12",
+          "local_hm": "13:03",
+          "local_iso": "2026-05-12T13:03:00+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00018",
+          "owner_marked": false,
+          "owner_marks": [],
+          "place_cluster_id": "place-0002",
+          "reason": "moment_pick",
+          "screenshot": false,
+          "timezone": "Asia/Tokyo",
+          "tz_source": "location",
+          "utc_offset_seconds": 32400
+        },
+        {
+          "admitted_via_owner_mark": false,
+          "captured_at": "2026-05-12T06:00:00Z",
+          "captured_ts": 1778565600.0,
+          "decision": "keep",
+          "detail": "own_photo_single",
+          "id": "nearest-tz-unlocated",
+          "in_cbm": true,
+          "in_cloud_shared": false,
+          "in_saved": false,
+          "local_date": "2026-05-12",
+          "local_hm": "15:00",
+          "local_iso": "2026-05-12T15:00:00+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00019",
+          "owner_marked": false,
+          "owner_marks": [],
+          "reason": "own_photo_single",
+          "screenshot": false,
+          "timezone": "Asia/Tokyo",
+          "tz_source": "nearest_photo",
+          "utc_offset_seconds": 32400
+        }
+      ],
+      "left_out": [
+        {
+          "collapsed_into": "undated-2",
+          "detail": "Collapsed into close shot (0.0s from kept shot; group of 2)",
+          "id": "undated-1",
+          "media_type": "photo",
+          "moment_id": "m-undated-00001",
+          "reason": "close_shot_collapsed"
+        },
+        {
+          "detail": "Media type is video",
+          "id": "ex-video",
+          "local_date": "2026-05-01",
+          "local_iso": "2026-05-01T09:02:00-06:00",
+          "media_type": "video",
+          "reason": "video"
+        },
+        {
+          "detail": "Screenshots belong to the screenshots source",
+          "id": "ex-ss-flag",
+          "local_date": "2026-05-01",
+          "local_iso": "2026-05-01T09:03:00-06:00",
+          "media_type": "photo",
+          "reason": "screenshot"
+        },
+        {
+          "detail": "Screenshots belong to the screenshots source",
+          "id": "ex-ss-album",
+          "local_date": "2026-05-01",
+          "local_iso": "2026-05-01T09:04:00-06:00",
+          "media_type": "photo",
+          "reason": "screenshot"
+        },
+        {
+          "detail": "Excluded by owner asset rule",
+          "id": "ovr-drop",
+          "local_date": "2026-05-01",
+          "local_iso": "2026-05-01T09:05:00-06:00",
+          "media_type": "photo",
+          "reason": "owner_rule_drop"
+        },
+        {
+          "detail": "Excluded by owner never-album rule",
+          "id": "ex-never-alb",
+          "local_date": "2026-05-01",
+          "local_iso": "2026-05-01T09:06:00-06:00",
+          "media_type": "photo",
+          "reason": "owner_rule_never_album"
+        },
+        {
+          "collapsed_into": "burst-p1-rep",
+          "detail": "Non-representative frame of an own burst",
+          "id": "burst-p1-non",
+          "local_date": "2026-05-03",
+          "local_iso": "2026-05-03T12:00:01-06:00",
+          "media_type": "photo",
+          "reason": "burst_non_pick"
+        },
+        {
+          "collapsed_into": "burst-r3-rep",
+          "detail": "Non-selected burst frame",
+          "id": "burst-r3-a",
+          "local_date": "2026-05-03",
+          "local_iso": "2026-05-03T14:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260503-00010",
+          "reason": "burst_non_pick"
+        },
+        {
+          "collapsed_into": "burst-r3-rep",
+          "detail": "Non-selected burst frame",
+          "id": "burst-r3-c",
+          "local_date": "2026-05-03",
+          "local_iso": "2026-05-03T14:00:02-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260503-00010",
+          "reason": "burst_non_pick"
+        },
+        {
+          "collapsed_into": "edit-close-3",
+          "detail": "Collapsed into close shot (8.0s from kept shot; group of 3)",
+          "id": "edit-close-1",
+          "local_date": "2026-05-04",
+          "local_iso": "2026-05-04T12:00:00-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260504-00011",
+          "reason": "close_shot_collapsed"
+        },
+        {
+          "collapsed_into": "edit-close-3",
+          "detail": "Collapsed into close shot (4.0s from kept shot; group of 3)",
+          "id": "edit-close-2",
+          "local_date": "2026-05-04",
+          "local_iso": "2026-05-04T12:00:04-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260504-00011",
+          "reason": "close_shot_collapsed"
+        },
+        {
+          "detail": "In 'Recently Saved' smart album (1000000218)",
+          "id": "saved-far",
+          "local_date": "2026-05-06",
+          "local_iso": "2026-05-06T02:00:00-06:00",
+          "media_type": "photo",
+          "reason": "recently_saved"
+        },
+        {
+          "detail": "In iCloud Shared Album (subtype 101), not Captured by Me",
+          "id": "shared-far",
+          "local_date": "2026-05-06",
+          "local_iso": "2026-05-06T03:00:00-06:00",
+          "media_type": "photo",
+          "reason": "cloud_shared_album"
+        },
+        {
+          "detail": "Not in 'Captured by Me' smart album (1000000220)",
+          "id": "other-far",
+          "local_date": "2026-05-06",
+          "local_iso": "2026-05-06T05:00:00-06:00",
+          "media_type": "photo",
+          "reason": "not_captured_by_me"
+        },
+        {
+          "detail": "In 'Recently Saved' smart album (1000000218)",
+          "id": "dual-unmarked",
+          "local_date": "2026-05-08",
+          "local_iso": "2026-05-08T06:00:00-06:00",
+          "media_type": "photo",
+          "reason": "recently_saved"
+        },
+        {
+          "coarse_place": "near Denver, Colorado",
+          "collapsed_into": "cap-r-1",
+          "detail": "Exceeded moment cap (3) in 5-group moment (routine)",
+          "id": "cap-r-2",
+          "local_date": "2026-05-10",
+          "local_iso": "2026-05-10T12:00:30-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260510-00017",
+          "reason": "moment_capped"
+        },
+        {
+          "coarse_place": "near Denver, Colorado",
+          "collapsed_into": "cap-r-3",
+          "detail": "Exceeded moment cap (3) in 5-group moment (routine)",
+          "id": "cap-r-4",
+          "local_date": "2026-05-10",
+          "local_iso": "2026-05-10T12:01:30-06:00",
+          "media_type": "photo",
+          "moment_id": "m-20260510-00017",
+          "reason": "moment_capped"
+        },
+        {
+          "coarse_place": "near Tokyo, Japan",
+          "collapsed_into": "cap-a-1",
+          "detail": "Exceeded moment cap (5) in 7-group moment (away)",
+          "id": "cap-a-2",
+          "local_date": "2026-05-12",
+          "local_iso": "2026-05-12T13:00:30+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00018",
+          "reason": "moment_capped"
+        },
+        {
+          "coarse_place": "near Tokyo, Japan",
+          "collapsed_into": "cap-a-4",
+          "detail": "Exceeded moment cap (5) in 7-group moment (away)",
+          "id": "cap-a-5",
+          "local_date": "2026-05-12",
+          "local_iso": "2026-05-12T13:02:00+09:00",
+          "media_type": "photo",
+          "moment_id": "m-20260512-00018",
+          "reason": "moment_capped"
+        }
+      ],
+      "moments": [
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [
+            "undated-1"
+          ],
+          "duration_seconds": 0.0,
+          "end_ts": 0.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "undated-2"
+          ],
+          "moment_id": "m-undated-00001",
+          "raw_count": 2,
+          "start_ts": 0.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "coarse_place": "near Denver, Colorado",
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-01-10T11:00:00-07:00",
+          "end_ts": 1768068000.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "home-d1"
+          ],
+          "local_date": "2026-01-10",
+          "moment_id": "m-20260110-00002",
+          "raw_count": 1,
+          "start_local_iso": "2026-01-10T11:00:00-07:00",
+          "start_ts": 1768068000.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "coarse_place": "near Denver, Colorado",
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-02-14T11:00:00-07:00",
+          "end_ts": 1771092000.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "home-d2"
+          ],
+          "local_date": "2026-02-14",
+          "moment_id": "m-20260214-00003",
+          "raw_count": 1,
+          "start_local_iso": "2026-02-14T11:00:00-07:00",
+          "start_ts": 1771092000.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "coarse_place": "near Denver, Colorado",
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-03-20T12:00:00-06:00",
+          "end_ts": 1774029600.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "home-d3"
+          ],
+          "local_date": "2026-03-20",
+          "moment_id": "m-20260320-00004",
+          "raw_count": 1,
+          "start_local_iso": "2026-03-20T12:00:00-06:00",
+          "start_ts": 1774029600.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "coarse_place": "near Denver, Colorado",
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-04-05T12:00:00-06:00",
+          "end_ts": 1775412000.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "home-d4"
+          ],
+          "local_date": "2026-04-05",
+          "moment_id": "m-20260405-00005",
+          "raw_count": 1,
+          "start_local_iso": "2026-04-05T12:00:00-06:00",
+          "start_ts": 1775412000.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "coarse_place": "near Denver, Colorado",
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-04-22T12:00:00-06:00",
+          "end_ts": 1776880800.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "home-d5"
+          ],
+          "local_date": "2026-04-22",
+          "moment_id": "m-20260422-00006",
+          "raw_count": 1,
+          "start_local_iso": "2026-04-22T12:00:00-06:00",
+          "start_ts": 1776880800.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-05-02T10:00:00-06:00",
+          "end_ts": 1777737600.0,
+          "has_owner_mark": true,
+          "kept_ids": [
+            "ovr-keep"
+          ],
+          "local_date": "2026-05-02",
+          "moment_id": "m-20260502-00007",
+          "raw_count": 1,
+          "start_local_iso": "2026-05-02T10:00:00-06:00",
+          "start_ts": 1777737600.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-05-02T11:00:00-06:00",
+          "end_ts": 1777741200.0,
+          "has_owner_mark": true,
+          "kept_ids": [
+            "ovr-always-alb"
+          ],
+          "local_date": "2026-05-02",
+          "moment_id": "m-20260502-00008",
+          "raw_count": 1,
+          "start_local_iso": "2026-05-02T11:00:00-06:00",
+          "start_ts": 1777741200.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-05-03T12:00:00-06:00",
+          "end_ts": 1777831200.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "burst-p1-rep"
+          ],
+          "local_date": "2026-05-03",
+          "moment_id": "m-20260503-00009",
+          "raw_count": 1,
+          "start_local_iso": "2026-05-03T12:00:00-06:00",
+          "start_ts": 1777831200.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [
+            "burst-r3-a",
+            "burst-r3-c"
+          ],
+          "duration_seconds": 2.0,
+          "end_local_iso": "2026-05-03T14:00:01-06:00",
+          "end_ts": 1777838402.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "burst-r3-rep"
+          ],
+          "local_date": "2026-05-03",
+          "moment_id": "m-20260503-00010",
+          "raw_count": 3,
+          "start_local_iso": "2026-05-03T14:00:01-06:00",
+          "start_ts": 1777838400.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [
+            "edit-close-1",
+            "edit-close-2"
+          ],
+          "duration_seconds": 8.0,
+          "end_local_iso": "2026-05-04T12:00:08-06:00",
+          "end_ts": 1777917608.0,
+          "has_owner_mark": true,
+          "kept_ids": [
+            "edit-close-3"
+          ],
+          "local_date": "2026-05-04",
+          "moment_id": "m-20260504-00011",
+          "raw_count": 3,
+          "start_local_iso": "2026-05-04T12:00:08-06:00",
+          "start_ts": 1777917600.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [],
+          "duration_seconds": 2.0,
+          "end_local_iso": "2026-05-04T14:00:00-06:00",
+          "end_ts": 1777924802.0,
+          "has_owner_mark": true,
+          "kept_ids": [
+            "fav-pair-1",
+            "fav-pair-2"
+          ],
+          "local_date": "2026-05-04",
+          "moment_id": "m-20260504-00012",
+          "raw_count": 2,
+          "start_local_iso": "2026-05-04T14:00:00-06:00",
+          "start_ts": 1777924800.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-05-05T12:00:00-06:00",
+          "end_ts": 1778004000.0,
+          "has_owner_mark": true,
+          "kept_ids": [
+            "saved-marked"
+          ],
+          "local_date": "2026-05-05",
+          "moment_id": "m-20260505-00013",
+          "raw_count": 1,
+          "start_local_iso": "2026-05-05T12:00:00-06:00",
+          "start_ts": 1778004000.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-05-06T04:00:00-06:00",
+          "end_ts": 1778061600.0,
+          "has_owner_mark": true,
+          "kept_ids": [
+            "shared-marked"
+          ],
+          "local_date": "2026-05-06",
+          "moment_id": "m-20260506-00014",
+          "raw_count": 1,
+          "start_local_iso": "2026-05-06T04:00:00-06:00",
+          "start_ts": 1778061600.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-05-06T06:00:00-06:00",
+          "end_ts": 1778068800.0,
+          "has_owner_mark": true,
+          "kept_ids": [
+            "other-marked"
+          ],
+          "local_date": "2026-05-06",
+          "moment_id": "m-20260506-00015",
+          "raw_count": 1,
+          "start_local_iso": "2026-05-06T06:00:00-06:00",
+          "start_ts": 1778068800.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-05-09T06:00:00-06:00",
+          "end_ts": 1778328000.0,
+          "has_owner_mark": true,
+          "kept_ids": [
+            "dual-marked"
+          ],
+          "local_date": "2026-05-09",
+          "moment_id": "m-20260509-00016",
+          "raw_count": 1,
+          "start_local_iso": "2026-05-09T06:00:00-06:00",
+          "start_ts": 1778328000.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 5,
+          "coarse_place": "near Denver, Colorado",
+          "dropped_ids": [
+            "cap-r-2",
+            "cap-r-4"
+          ],
+          "duration_seconds": 120.0,
+          "end_local_iso": "2026-05-10T12:02:00-06:00",
+          "end_ts": 1778436120.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "cap-r-1",
+            "cap-r-3",
+            "cap-r-5"
+          ],
+          "local_date": "2026-05-10",
+          "moment_id": "m-20260510-00017",
+          "raw_count": 5,
+          "start_local_iso": "2026-05-10T12:00:00-06:00",
+          "start_ts": 1778436000.0,
+          "timezone": "America/Denver"
+        },
+        {
+          "away_from_routine": true,
+          "cap_applied": 5,
+          "close_group_count": 7,
+          "coarse_place": "near Tokyo, Japan",
+          "dropped_ids": [
+            "cap-a-2",
+            "cap-a-5"
+          ],
+          "duration_seconds": 180.0,
+          "end_local_iso": "2026-05-12T13:03:00+09:00",
+          "end_ts": 1778558580.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "cap-a-1",
+            "cap-a-3",
+            "cap-a-4",
+            "cap-a-6",
+            "cap-a-7"
+          ],
+          "local_date": "2026-05-12",
+          "moment_id": "m-20260512-00018",
+          "raw_count": 7,
+          "start_local_iso": "2026-05-12T13:00:00+09:00",
+          "start_ts": 1778558400.0,
+          "timezone": "Asia/Tokyo"
+        },
+        {
+          "away_from_routine": false,
+          "cap_applied": 3,
+          "close_group_count": 1,
+          "dropped_ids": [],
+          "duration_seconds": 0.0,
+          "end_local_iso": "2026-05-12T15:00:00+09:00",
+          "end_ts": 1778565600.0,
+          "has_owner_mark": false,
+          "kept_ids": [
+            "nearest-tz-unlocated"
+          ],
+          "local_date": "2026-05-12",
+          "moment_id": "m-20260512-00019",
+          "raw_count": 1,
+          "start_local_iso": "2026-05-12T15:00:00+09:00",
+          "start_ts": 1778565600.0,
+          "timezone": "Asia/Tokyo"
+        }
+      ],
+      "routine_places": {
+        "cluster_radius_km": 1.5,
+        "clusters": [
+          {
+            "cluster_id": "place-0001",
+            "coarse_place": "near Denver, Colorado",
+            "days": 6,
+            "dist_home_km": 0.0,
+            "is_home": true,
+            "is_routine": true,
+            "lat": 39.7392,
+            "lon": -104.9903,
+            "months": 5,
+            "photos": 10,
+            "span_days": 120,
+            "timezone": "America/Denver"
+          },
+          {
+            "cluster_id": "place-0002",
+            "coarse_place": "near Tokyo, Japan",
+            "days": 1,
+            "dist_home_km": 9335.41,
+            "is_home": false,
+            "is_routine": false,
+            "lat": 35.6762,
+            "lon": 139.6503,
+            "months": 1,
+            "photos": 7,
+            "span_days": 0,
+            "timezone": "Asia/Tokyo"
+          }
+        ],
+        "data_span_days": 122,
+        "home_cluster_id": "place-0001",
+        "home_timezone": "America/Denver",
+        "routine_count": 1,
+        "total_clusters": 2,
+        "window_days": 365,
+        "window_end": "2026-05-12",
+        "window_start": "2025-05-12"
+      },
+      "summary": {
+        "close_groups": 29,
+        "config": {
+          "collapse_gap_seconds": 10.0,
+          "collapse_max_span_seconds": 10.0,
+          "collapse_pick_strategy": "middle",
+          "edited_only_collapses_in_close_group": true,
+          "moment_cap_away": 5,
+          "moment_cap_routine": 3,
+          "moment_gap_seconds": 300.0,
+          "nearest_tz_max_hours": 12.0,
+          "others_window_seconds": 7200.0,
+          "owner_marks_beat_rule1": true,
+          "routine_cluster_radius_km": 1.5,
+          "routine_min_days": 5,
+          "routine_min_months": 3,
+          "routine_min_span_days": 60,
+          "routine_window_days": 365,
+          "version": "v2"
+        },
+        "decisions_sha256": "982c11a94cbf5dadc3d2feb883e54c0ad0a94320af5542aa1b27575213de22f0",
+        "eligible_own_stills": 35,
+        "home_timezone": "America/Denver",
+        "keep_by_reason": {
+          "close_group_pick": 2,
+          "moment_pick": 8,
+          "own_photo_single": 7,
+          "owner_marked": 9
+        },
+        "kept": 26,
+        "left_out": 19,
+        "left_out_by_reason": {
+          "burst_non_pick": 3,
+          "close_shot_collapsed": 3,
+          "cloud_shared_album": 1,
+          "hidden": 2,
+          "moment_capped": 4,
+          "not_captured_by_me": 1,
+          "owner_rule_drop": 1,
+          "owner_rule_never_album": 1,
+          "recently_saved": 2,
+          "screenshot": 2,
+          "video": 1
+        },
+        "left_out_sha256": "2c61d443d486acdfdb6a4cfa6ce62acb514e0092a96e068e70d445d9860fff8f",
+        "mark_promoted_by_source": {
+          "cloud_shared_album": 1,
+          "not_captured_by_me": 1,
+          "recently_saved": 2
+        },
+        "mark_promoted_total": 4,
+        "moments": 19,
+        "moments_sha256": "ebc06e2416fbe7d5e0ce17375ab46368448cedae2d2284e7b959c27aa84e1b98",
+        "routine_places_learned": 1,
+        "staged_others_face_check": 3,
+        "total_assets": 50
+      }
+    },
+    "rows": [
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "capturedAt": "2026-01-10T18:00:00Z",
+        "cloudId": "cloud-shared-001",
+        "id": "home-d1",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "capturedAt": "2026-02-14T18:00:00Z",
+        "cloudId": "A1B2C3D4-0001:001:b3BhcXVl",
+        "id": "home-d2",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "capturedAt": "2026-03-20T18:00:00Z",
+        "id": "home-d3",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "capturedAt": "2026-04-05T18:00:00Z",
+        "id": "home-d4",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "capturedAt": "2026-04-22T18:00:00Z",
+        "id": "home-d5",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-01T15:00:00Z",
+        "hidden": true,
+        "id": "ex-hidden-flag",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-205",
+            "kind": "smart",
+            "subtype": 205,
+            "title": "Hidden"
+          }
+        ],
+        "capturedAt": "2026-05-01T15:01:00Z",
+        "id": "ex-hidden-album",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-01T15:02:00Z",
+        "duration": 12.5,
+        "id": "ex-video",
+        "mediaType": "video"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-01T15:03:00Z",
+        "id": "ex-ss-flag",
+        "mediaType": "photo",
+        "screenshot": true
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-211",
+            "kind": "smart",
+            "subtype": 211,
+            "title": "Screenshots"
+          }
+        ],
+        "capturedAt": "2026-05-01T15:04:00Z",
+        "id": "ex-ss-album",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-01T15:05:00Z",
+        "id": "ovr-drop",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "alb-never",
+            "kind": "user",
+            "subtype": 2,
+            "title": "alb-never"
+          }
+        ],
+        "capturedAt": "2026-05-01T15:06:00Z",
+        "id": "ex-never-alb",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000218",
+            "kind": "smart",
+            "subtype": 1000000218,
+            "title": "Recently Saved"
+          }
+        ],
+        "capturedAt": "2026-05-02T16:00:00Z",
+        "id": "ovr-keep",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          },
+          {
+            "id": "alb-always",
+            "kind": "user",
+            "subtype": 2,
+            "title": "alb-always"
+          }
+        ],
+        "capturedAt": "2026-05-02T17:00:00Z",
+        "id": "ovr-always-alb",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "burstIdentifier": "burst-p1",
+        "capturedAt": "2026-05-03T18:00:00Z",
+        "id": "burst-p1-rep",
+        "mediaType": "photo",
+        "representsBurst": true
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "burstIdentifier": "burst-p1",
+        "capturedAt": "2026-05-03T18:00:01Z",
+        "id": "burst-p1-non",
+        "mediaType": "photo",
+        "representsBurst": false
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "burstIdentifier": "burst-r3",
+        "capturedAt": "2026-05-03T20:00:00Z",
+        "id": "burst-r3-a",
+        "mediaType": "photo",
+        "representsBurst": false
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "burstIdentifier": "burst-r3",
+        "capturedAt": "2026-05-03T20:00:01Z",
+        "id": "burst-r3-rep",
+        "mediaType": "photo",
+        "representsBurst": true
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "burstIdentifier": "burst-r3",
+        "capturedAt": "2026-05-03T20:00:02Z",
+        "id": "burst-r3-c",
+        "mediaType": "photo",
+        "representsBurst": false
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-04T18:00:00Z",
+        "edited": true,
+        "id": "edit-close-1",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-04T18:00:04Z",
+        "edited": false,
+        "id": "edit-close-2",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-04T18:00:08Z",
+        "edited": true,
+        "id": "edit-close-3",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-04T20:00:00Z",
+        "favorite": true,
+        "id": "fav-pair-1",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-04T20:00:02Z",
+        "favorite": true,
+        "id": "fav-pair-2",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000218",
+            "kind": "smart",
+            "subtype": 1000000218,
+            "title": "Recently Saved"
+          }
+        ],
+        "capturedAt": "2026-05-05T18:00:00Z",
+        "extended": {
+          "caption": "Great hike"
+        },
+        "id": "saved-marked",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000218",
+            "kind": "smart",
+            "subtype": 1000000218,
+            "title": "Recently Saved"
+          }
+        ],
+        "capturedAt": "2026-05-03T18:30:00Z",
+        "id": "saved-near",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000218",
+            "kind": "smart",
+            "subtype": 1000000218,
+            "title": "Recently Saved"
+          }
+        ],
+        "capturedAt": "2026-05-06T08:00:00Z",
+        "id": "saved-far",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          },
+          {
+            "id": "alb-shared",
+            "kind": "user",
+            "subtype": 101,
+            "title": "alb-shared"
+          }
+        ],
+        "capturedAt": "2026-05-03T18:45:00Z",
+        "id": "shared-near",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          },
+          {
+            "id": "alb-shared",
+            "kind": "user",
+            "subtype": 101,
+            "title": "alb-shared"
+          }
+        ],
+        "capturedAt": "2026-05-06T09:00:00Z",
+        "id": "shared-far",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          },
+          {
+            "id": "alb-shared",
+            "kind": "user",
+            "subtype": 101,
+            "title": "alb-shared"
+          }
+        ],
+        "capturedAt": "2026-05-06T10:00:00Z",
+        "extended": {
+          "keywords": [
+            "family"
+          ]
+        },
+        "id": "shared-marked",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "capturedAt": "2026-05-06T11:00:00Z",
+        "id": "other-far",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-209",
+            "kind": "smart",
+            "subtype": 209,
+            "title": "Recents"
+          }
+        ],
+        "capturedAt": "2026-05-06T12:00:00Z",
+        "id": "other-marked",
+        "mediaType": "photo",
+        "rating": 4.0
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-1000000218",
+            "kind": "smart",
+            "subtype": 1000000218,
+            "title": "Recently Saved"
+          }
+        ],
+        "capturedAt": "2026-05-08T12:00:00Z",
+        "id": "dual-unmarked",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          },
+          {
+            "id": "sa-1000000218",
+            "kind": "smart",
+            "subtype": 1000000218,
+            "title": "Recently Saved"
+          }
+        ],
+        "capturedAt": "2026-05-09T12:00:00Z",
+        "favorite": true,
+        "id": "dual-marked",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000218",
+            "kind": "smart",
+            "subtype": 1000000218,
+            "title": "Recently Saved"
+          }
+        ],
+        "capturedAt": "2026-05-09T12:45:00Z",
+        "id": "dual-marked-neighbor",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-10T18:00:00Z",
+        "id": "cap-r-1",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-10T18:00:30Z",
+        "id": "cap-r-2",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-10T18:01:00Z",
+        "id": "cap-r-3",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-10T18:01:30Z",
+        "id": "cap-r-4",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-10T18:02:00Z",
+        "id": "cap-r-5",
+        "location": {
+          "latitude": 39.7392,
+          "longitude": -104.9903
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-12T04:00:00Z",
+        "id": "cap-a-1",
+        "location": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-12T04:00:30Z",
+        "id": "cap-a-2",
+        "location": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-12T04:01:00Z",
+        "id": "cap-a-3",
+        "location": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-12T04:01:30Z",
+        "id": "cap-a-4",
+        "location": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-12T04:02:00Z",
+        "id": "cap-a-5",
+        "location": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-12T04:02:30Z",
+        "id": "cap-a-6",
+        "location": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-12T04:03:00Z",
+        "id": "cap-a-7",
+        "location": {
+          "latitude": 35.6762,
+          "longitude": 139.6503
+        },
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "capturedAt": "2026-05-12T06:00:00Z",
+        "id": "nearest-tz-unlocated",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "id": "undated-1",
+        "mediaType": "photo"
+      },
+      {
+        "albums": [
+          {
+            "id": "sa-1000000220",
+            "kind": "smart",
+            "subtype": 1000000220,
+            "title": "Captured by Me"
+          }
+        ],
+        "id": "undated-2",
+        "mediaType": "photo"
+      }
+    ],
+    "smart_catalog": [
+      {
+        "count": 28,
+        "id": "sa-cbm",
+        "subtype": 1000000220,
+        "title": "Captured by Me"
+      },
+      {
+        "count": 6,
+        "id": "sa-saved",
+        "subtype": 1000000218,
+        "title": "Recently Saved"
+      },
+      {
+        "count": 40,
+        "id": "sa-recents",
+        "subtype": 209,
+        "title": "Recents"
+      },
+      {
+        "count": 2,
+        "id": "sa-ss",
+        "subtype": 211,
+        "title": "Screenshots"
+      },
+      {
+        "count": 2,
+        "id": "sa-hidden",
+        "subtype": 205,
+        "title": "Hidden"
+      }
+    ]
+  },
+  "collections": [
+    {
+      "collection_id": "apple-primary",
+      "kind": "library",
+      "provider": "apple_photokit"
+    },
+    {
+      "collection_id": "android-cloud-b",
+      "kind": "library",
+      "provider": "android_cloud_media"
+    },
+    {
+      "device_cid": "cid-linux-a",
+      "folder_id": "photos-1",
+      "kind": "folder"
+    },
+    {
+      "device_cid": "cid-linux-a",
+      "folder_id": "photos-2",
+      "kind": "folder"
+    },
+    {
+      "device_cid": "cid-linux-b",
+      "folder_id": "photos-1",
+      "kind": "folder"
+    }
+  ],
+  "compatibility_matrix": [
+    {
+      "advertised_capabilities": [
+        "photos_library",
+        "photos_library_ingest",
+        "photos_library_raw_receipt"
+      ],
+      "client_version": "legacy-ios-v1",
+      "collection_kind": "library",
+      "degrades_safely": true,
+      "expected_behavior": "Continues using existing /app/devices/photos-library/* routes, icloud_waiting status alias, waiting_on_phone mirror, and meta.photo v1 wire unchanged.",
+      "id": "old_ios_client_new_journal",
+      "journal_version": "15.7.0"
+    },
+    {
+      "advertised_capabilities": [
+        "folder"
+      ],
+      "client_version": "folder-sync-v2",
+      "collection_kind": "folder",
+      "degrades_safely": true,
+      "expected_behavior": "Checks /api/system/status capabilities; when folder_photos is absent, keeps existing watched-folder activity behavior and does not call unserved photo-folder routes.",
+      "id": "new_folder_client_journal_without_folder_photos",
+      "journal_version": "15.7.0"
+    },
+    {
+      "advertised_capabilities": [
+        "folder",
+        "folder_photos"
+      ],
+      "client_version": "folder-sync-v2",
+      "collection_kind": "folder",
+      "degrades_safely": true,
+      "expected_behavior": "Submits metadata-only candidates to scoped (device_cid, folder_id) inventory, separates metadata_activity ACK from pixel_receipt ACK, and honors preview_512 or original leases.",
+      "id": "new_folder_client_future_journal_with_folder_photos",
+      "journal_version": "future-with-folder-photos"
+    },
+    {
+      "advertised_capabilities": [
+        "photos_library",
+        "photos_library_ingest",
+        "photos_library_mac"
+      ],
+      "client_version": "macos-library-v1",
+      "collection_kind": "library",
+      "degrades_safely": true,
+      "expected_behavior": "Submits per-device scan under shared collection_id; joins cross-device assets via opaque cloud_id or journal_verified_original without overwriting another device's local inventory.",
+      "id": "new_mac_client_shared_library",
+      "journal_version": "future-with-mac-library"
+    },
+    {
+      "advertised_capabilities": [
+        "photos_library_ingest"
+      ],
+      "client_version": "android-library-v1",
+      "collection_kind": "library",
+      "degrades_safely": true,
+      "expected_behavior": "Uses distinct collection_id and provider; reused local IDs stay isolated, and provider_transformed payloads carry absent original digests without cross-source suppression.",
+      "id": "independent_android_library_provider_transformed",
+      "journal_version": "future-multi-library"
+    },
+    {
+      "advertised_capabilities": [
+        "photos_library",
+        "photos_library_ingest",
+        "photos_library_raw_receipt"
+      ],
+      "client_version": "apple-library-pre-os27",
+      "collection_kind": "library",
+      "degrades_safely": true,
+      "expected_behavior": "Operates at existing deployment floors (iOS 26+, macOS 15+) without requiring OS 27 smart-album evidence; older-OS library adaptation maps into source-neutral CandidateAuthorship inside the Apple input adapter without altering the shared selector or folder contract.",
+      "id": "older_apple_os_library_without_os27_evidence",
+      "journal_version": "15.7.0"
+    }
+  ],
+  "contract_version": 1,
+  "digest_evidence_cases": [
+    {
+      "evidence": {
+        "original": {
+          "bytes": 4123456,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "trust": "journal_verified_original"
+        },
+        "preview": {
+          "bytes": 48120,
+          "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "trust": "journal_verified_preview"
+        },
+        "resolution_state": "resolved_by_original"
+      },
+      "expected_cross_source_suppression": true,
+      "id": "verified_original_exact"
+    },
+    {
+      "evidence": {
+        "original": {
+          "bytes": 4123456,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "trust": "sender_reported_original"
+        },
+        "preview": {
+          "bytes": 48120,
+          "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "trust": "journal_verified_preview"
+        },
+        "resolution_state": "unresolved_preview_only"
+      },
+      "expected_cross_source_suppression": false,
+      "id": "sender_reported_original_with_preview"
+    },
+    {
+      "evidence": {
+        "original": null,
+        "preview": {
+          "bytes": 39200,
+          "sha256": "5555555555555555555555555555555555555555555555555555555555555555",
+          "trust": "journal_verified_preview"
+        },
+        "resolution_state": "unresolved_preview_only"
+      },
+      "expected_cross_source_suppression": false,
+      "id": "unmatched_preview_only"
+    },
+    {
+      "evidence": {
+        "original": null,
+        "preview": {
+          "bytes": 48120,
+          "sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+          "trust": "journal_verified_preview"
+        },
+        "rendition": {
+          "bytes": 3100000,
+          "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "trust": "journal_verified_rendition"
+        },
+        "resolution_state": "resolved_by_source_alias"
+      },
+      "expected_cross_source_suppression": false,
+      "id": "edited_rendition_a_with_verified_parent"
+    },
+    {
+      "evidence": {
+        "original": null,
+        "rendition": {
+          "bytes": 2950000,
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "trust": "journal_verified_rendition"
+        },
+        "resolution_state": "resolved_by_source_alias"
+      },
+      "expected_cross_source_suppression": false,
+      "id": "edited_rendition_b_distinct"
+    },
+    {
+      "evidence": {
+        "original": null,
+        "preview": null,
+        "rendition": {
+          "bytes": 1840200,
+          "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "trust": "journal_verified_transformed_payload"
+        },
+        "resolution_state": "unresolved_transformed_payload"
+      },
+      "expected_cross_source_suppression": false,
+      "id": "provider_transformed_absent_original"
+    }
+  ],
+  "folder_selection_fixtures": {
+    "mixed_folder": {
+      "candidates": [
+        {
+          "availability": "local_available",
+          "camera_make": "Canon",
+          "camera_model": "EOS R5",
+          "candidate_id": "mx-exif-only",
+          "capture_time": {
+            "instant": "2026-07-01T12:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "SHARED-LOCAL-42",
+          "label": {
+            "provenance": "embedded_xmp",
+            "value": "Red"
+          },
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/07/IMG_0100.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sender_original_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-rated-pos",
+          "capture_time": {
+            "instant": "2026-07-02T12:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-pos",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "rating": {
+            "provenance": "embedded_xmp",
+            "value": 4.0
+          },
+          "relative_path": "2026/07/IMG_0101.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-rated-zero",
+          "capture_time": {
+            "instant": "2026-07-03T12:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-zero",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "rating": {
+            "provenance": "embedded_xmp",
+            "value": 0.0
+          },
+          "relative_path": "2026/07/IMG_0102.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-trusted-cam",
+          "capture_time": {
+            "instant": "2026-07-10T18:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-cam",
+          "media_type": "photo",
+          "origin_signal": "trusted_camera_folder",
+          "relative_path": "DCIM/Camera/IMG_0200.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-trusted-cam-ss",
+          "capture_time": {
+            "instant": "2026-07-10T18:05:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-cam-ss",
+          "media_type": "photo",
+          "origin_signal": "trusted_camera_folder",
+          "relative_path": "DCIM/Camera/Screenshot_0201.PNG",
+          "represents_burst": false,
+          "screenshot": true,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-rated-neg-near",
+          "capture_time": {
+            "instant": "2026-07-10T18:10:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-neg",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "rating": {
+            "provenance": "embedded_xmp",
+            "value": -1.0
+          },
+          "relative_path": "2026/07/IMG_0202.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-near-trusted",
+          "capture_time": {
+            "instant": "2026-07-10T18:20:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-near",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/07/IMG_0203.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-ambig-pos-sidecar",
+          "caption": {
+            "provenance": "sidecar_xmp",
+            "value": "Ambiguous sidecar caption"
+          },
+          "capture_time": {
+            "instant": "2026-07-15T12:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-amb-pos",
+          "keywords": [
+            {
+              "provenance": "sidecar_xmp",
+              "value": "trip"
+            }
+          ],
+          "media_type": "photo",
+          "origin_signal": "none",
+          "rating": {
+            "provenance": "sidecar_xmp",
+            "value": 4.0
+          },
+          "relative_path": "2026/07/RAW_0300.DNG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "ambiguous"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-ambig-neg-sidecar-keep-embedded",
+          "caption": {
+            "provenance": "embedded_xmp",
+            "value": "Embedded note survives"
+          },
+          "capture_time": {
+            "instant": "2026-07-16T12:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-amb-neg",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "rating": {
+            "provenance": "sidecar_xmp",
+            "value": -1.0
+          },
+          "relative_path": "2026/07/RAW_0301.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "ambiguous"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-ambig-sidecar-date",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-07-17T12:00:00",
+            "precision": "second",
+            "provenance": "sidecar"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-amb-date",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/07/RAW_0302.DNG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "ambiguous"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "mx-unique-sidecar-pos",
+          "capture_time": {
+            "instant": "2026-07-18T12:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "mx-item-uniq",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "rating": {
+            "provenance": "sidecar_xmp",
+            "value": 3.0
+          },
+          "relative_path": "2026/07/RAW_0303.DNG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "unique"
+        }
+      ],
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-2",
+        "kind": "folder"
+      },
+      "corrections": {
+        "always_albums": [],
+        "drop_assets": [],
+        "keep_assets": [],
+        "never_albums": [],
+        "place_routine_overrides": {},
+        "version": 1
+      },
+      "interpretation": "mixed",
+      "keep_originals": true
+    },
+    "personal_collection": {
+      "candidates": [
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-home-1",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-01-10T11:00:00",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-h1",
+          "location": {
+            "latitude": 39.7392,
+            "longitude": -104.9903
+          },
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/01/IMG_0001.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-home-2",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-02-14T11:00:00",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-h2",
+          "location": {
+            "latitude": 39.7392,
+            "longitude": -104.9903
+          },
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/02/IMG_0002.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-home-3",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-03-20T12:00:00",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-h3",
+          "location": {
+            "latitude": 39.7392,
+            "longitude": -104.9903
+          },
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/03/IMG_0003.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-home-4",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-04-05T12:00:00",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-h4",
+          "location": {
+            "latitude": 39.7392,
+            "longitude": -104.9903
+          },
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/04/IMG_0004.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-home-5",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-04-22T12:00:00",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-h5",
+          "location": {
+            "latitude": 39.7392,
+            "longitude": -104.9903
+          },
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/04/IMG_0005.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-recorded-offset-rollover",
+          "capture_time": {
+            "instant": "2026-05-12T02:30:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif",
+            "recorded_offset_seconds": -14400
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-off",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/05/IMG_0010.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-tokyo-nearby",
+          "capture_time": {
+            "instant": "2026-05-12T04:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-tyo",
+          "location": {
+            "latitude": 35.6762,
+            "longitude": 139.6503
+          },
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/05/IMG_0011.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-local-pair-1",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-06-01T09:00:00",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-lp1",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/06/IMG_0020.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-exact-interleaved",
+          "capture_time": {
+            "instant": "2026-06-01T09:00:02Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-ei",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/06/IMG_0021.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-local-pair-2",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-06-01T09:00:04",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-lp2",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/06/IMG_0022.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-local-next-day",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-06-02T09:00:00",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-lnd",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/06/IMG_0023.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-minute-1",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-06-03T10:15",
+            "precision": "minute",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-m1",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/06/IMG_0030.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-minute-2",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-06-03T10:15",
+            "precision": "minute",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-m2",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/06/IMG_0031.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-day-1",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-06-04",
+            "precision": "day",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-d1",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/06/IMG_0040.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-day-2",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-06-04",
+            "precision": "day",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "item-d2",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/06/IMG_0041.JPG",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-undated-bulk-1",
+          "capture_time": {
+            "kind": "missing"
+          },
+          "edited": false,
+          "favorite": false,
+          "file_modified_at": "2026-12-01T00:00:00Z",
+          "hidden": false,
+          "item_id": "item-u1",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/05/scan_001.jpg",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-undated-bulk-2",
+          "capture_time": {
+            "kind": "missing"
+          },
+          "edited": false,
+          "favorite": false,
+          "file_modified_at": "2026-12-01T00:00:00Z",
+          "hidden": false,
+          "item_id": "item-u2",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/05/scan_002.jpg",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-undated-rated",
+          "capture_time": {
+            "kind": "missing"
+          },
+          "edited": false,
+          "favorite": false,
+          "file_modified_at": "2026-12-01T00:00:00Z",
+          "hidden": false,
+          "item_id": "item-ur",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "rating": {
+            "provenance": "embedded_xmp",
+            "value": 4.0
+          },
+          "relative_path": "2026/05/scan_003.jpg",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-undated-override",
+          "capture_time": {
+            "kind": "missing"
+          },
+          "edited": false,
+          "favorite": false,
+          "file_modified_at": "2026-12-01T00:00:00Z",
+          "hidden": false,
+          "item_id": "item-uo",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/05/scan_004.jpg",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-malformed-zeros",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "0000:00:00 00:00:00",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "file_modified_at": "2026-12-01T00:00:00Z",
+          "hidden": false,
+          "item_id": "item-mz",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/05/bad_001.jpg",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-malformed-feb30",
+          "capture_time": {
+            "kind": "local_wall_time",
+            "local": "2026-02-30T12:00:00",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "file_modified_at": "2026-12-01T00:00:00Z",
+          "hidden": false,
+          "item_id": "item-mf",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/05/bad_002.jpg",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "cloud_only",
+          "candidate_id": "pf-cloud-only",
+          "capture_time": {
+            "instant": "2026-07-15T16:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "SHARED-LOCAL-42",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/07/cloud_001.jpg",
+          "represents_burst": false,
+          "screenshot": false,
+          "sidecar": "none"
+        },
+        {
+          "availability": "local_available",
+          "candidate_id": "pf-solo-collection",
+          "capture_time": {
+            "instant": "2026-08-01T16:00:00Z",
+            "kind": "exact_instant",
+            "precision": "second",
+            "provenance": "embedded_exif"
+          },
+          "edited": false,
+          "favorite": false,
+          "hidden": false,
+          "item_id": "primary:DCIM/Camera/IMG_1.jpg",
+          "media_type": "photo",
+          "origin_signal": "none",
+          "relative_path": "2026/08/solo_001.jpg",
+          "represents_burst": false,
+          "screenshot": false,
+          "sender_original_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "sidecar": "none"
+        }
+      ],
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-1",
+        "kind": "folder"
+      },
+      "corrections": {
+        "always_albums": [],
+        "drop_assets": [],
+        "keep_assets": [
+          "pf-undated-override"
+        ],
+        "never_albums": [],
+        "place_routine_overrides": {},
+        "version": 1
+      },
+      "interpretation": "personal_photo_collection",
+      "keep_originals": false
+    }
+  },
+  "inventories": [
+    {
+      "collection": {
+        "collection_id": "apple-primary",
+        "kind": "library",
+        "provider": "apple_photokit"
+      },
+      "display_name": "Photos Library",
+      "isolation": "per_device_scan_shared_collection",
+      "submitter_cid": "cid-iphone-1"
+    },
+    {
+      "collection": {
+        "collection_id": "apple-primary",
+        "kind": "library",
+        "provider": "apple_photokit"
+      },
+      "display_name": "Photos Library",
+      "isolation": "per_device_scan_shared_collection",
+      "submitter_cid": "cid-mac-1"
+    },
+    {
+      "collection": {
+        "collection_id": "android-cloud-b",
+        "kind": "library",
+        "provider": "android_cloud_media"
+      },
+      "display_name": "Cloud Media Library",
+      "isolation": "per_device_scan_shared_collection",
+      "submitter_cid": "cid-android-1"
+    },
+    {
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-1",
+        "kind": "folder"
+      },
+      "display_name": "Photos",
+      "isolation": "device_folder_scoped",
+      "submitter_cid": "cid-linux-a"
+    },
+    {
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-2",
+        "kind": "folder"
+      },
+      "display_name": "Shared Drive Drop",
+      "isolation": "device_folder_scoped",
+      "submitter_cid": "cid-linux-a"
+    },
+    {
+      "collection": {
+        "device_cid": "cid-linux-b",
+        "folder_id": "photos-1",
+        "kind": "folder"
+      },
+      "display_name": "Photos",
+      "isolation": "device_folder_scoped",
+      "submitter_cid": "cid-linux-b"
+    }
+  ],
+  "join_expectations": [
+    {
+      "expected_inventory_isolated": true,
+      "expected_join": true,
+      "id": "two_devices_shared_library_cloud_id",
+      "left": "apple_iphone_shared_asset",
+      "reason": "Two submitters inside one shared library with different local IDs join via shared opaque cloud_id while keeping separate scan inventories.",
+      "right": "apple_mac_shared_asset",
+      "shared_cloud_alias": "apple_shared_cloud_id",
+      "verified_original_sha256": null
+    },
+    {
+      "expected_inventory_isolated": true,
+      "expected_join": false,
+      "id": "two_independent_libraries_reused_local_id",
+      "left": "apple_reused_local_id",
+      "reason": "Identical local_id SHARED-LOCAL-42 across two independent libraries never joins without shared cloud_id or journal-verified original digest.",
+      "right": "android_reused_local_id",
+      "shared_cloud_alias": null,
+      "verified_original_sha256": null
+    },
+    {
+      "expected_inventory_isolated": true,
+      "expected_join": false,
+      "id": "library_vs_folder_reused_local_id",
+      "left": "apple_reused_local_id",
+      "reason": "Library local_id and folder item_id namespaces are strictly separate even when the string value matches.",
+      "right": "folder_a1_reused_local_id",
+      "shared_cloud_alias": null,
+      "verified_original_sha256": null
+    },
+    {
+      "expected_inventory_isolated": true,
+      "expected_join": false,
+      "id": "two_folders_same_device_reused_local_id",
+      "left": "folder_a1_reused_local_id",
+      "reason": "Two picked folders on the same device have disjoint inventories and distinct alias hashes.",
+      "right": "folder_a2_reused_local_id",
+      "shared_cloud_alias": null,
+      "verified_original_sha256": null
+    },
+    {
+      "expected_inventory_isolated": true,
+      "expected_join": false,
+      "id": "same_folder_id_and_display_name_two_devices",
+      "left": "folder_a1_reused_local_id",
+      "reason": "Same folder_id, display name Photos, and item_id on two devices remain disjoint because device_cid differs.",
+      "right": "folder_b1_reused_local_id",
+      "shared_cloud_alias": null,
+      "verified_original_sha256": null
+    },
+    {
+      "expected_inventory_isolated": true,
+      "expected_join": false,
+      "id": "non_icloud_opaque_cloud_ids_do_not_join",
+      "left": "apple_local_only_cloud_iphone",
+      "reason": "Local-prefixed cloud identifiers sharing a suffix stay distinct because cloud_id is treated strictly as an opaque string.",
+      "right": "apple_local_only_cloud_mac",
+      "shared_cloud_alias": null,
+      "verified_original_sha256": null
+    },
+    {
+      "expected_inventory_isolated": true,
+      "expected_join": true,
+      "id": "byte_exact_verified_original_across_sources",
+      "left": "apple_reused_local_id",
+      "reason": "Journal-verified original bytes join across library and folders while scan inventories stay isolated.",
+      "right": "folder_a2_reused_local_id",
+      "shared_cloud_alias": null,
+      "verified_original_sha256": "1111111111111111111111111111111111111111111111111111111111111111"
+    },
+    {
+      "expected_inventory_isolated": true,
+      "expected_join": false,
+      "id": "provider_transformed_payload_does_not_join_original",
+      "left": "android_reused_local_id",
+      "reason": "A provider-transformed payload checksum with absent original digest never promotes to exact original identity or joins across inventories.",
+      "right": "folder_a1_reused_local_id",
+      "shared_cloud_alias": null,
+      "transformed_payload_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+      "verified_original_sha256": null
+    }
+  ],
+  "legacy_v1_receipts": {
+    "with_schema": {
+      "day": "20261119",
+      "owner_suppressed": false,
+      "receipt_id": "rcpt-legacy-1",
+      "received_at": "2026-11-19T18:00:05Z",
+      "schema": 1,
+      "segment": "180000_01",
+      "source_bytes": 41200,
+      "source_sha256": "7777777777777777777777777777777777777777777777777777777777777777",
+      "stream": "photos"
+    },
+    "without_schema": {
+      "day": "20261003",
+      "future_additive_field": "tolerated",
+      "owner_suppressed": true,
+      "received_at": "2026-10-03T09:15:10Z",
+      "segment": "091500_02",
+      "source_bytes": 36800,
+      "source_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+      "stream": "photos"
+    }
+  },
+  "metadata_acks": [
+    {
+      "ack_kind": "metadata_activity",
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-1",
+        "kind": "folder"
+      },
+      "events_accepted": 12,
+      "pending_pixels_remaining": 4,
+      "releases_pending_pixels": false,
+      "segment": {
+        "day": "20261207",
+        "segment": "120000_01",
+        "stream": "folder_photos"
+      }
+    }
+  ],
+  "non_copy_reports": [
+    {
+      "candidate_id": "pf-solo-collection",
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-1",
+        "kind": "folder"
+      },
+      "detail": "File removed on sole owning device",
+      "status": "gone",
+      "wanted_revision": "wrev-1"
+    },
+    {
+      "candidate_id": "IPHONE-LOCAL-100",
+      "collection": {
+        "collection_id": "apple-primary",
+        "kind": "library",
+        "provider": "apple_photokit"
+      },
+      "detail": "Absent from Mac local library snapshot; another device scanned it",
+      "status": "not_present",
+      "submitter_local_id": "MAC-LOCAL-900",
+      "wanted_revision": "wrev-2"
+    },
+    {
+      "candidate_id": "pf-cloud-only",
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-1",
+        "kind": "folder"
+      },
+      "detail": "Placeholder requires cloud download",
+      "status": "cloud_waiting",
+      "wanted_revision": "wrev-3"
+    },
+    {
+      "candidate_id": "IPHONE-LOCAL-100",
+      "collection": {
+        "collection_id": "apple-primary",
+        "kind": "library",
+        "provider": "apple_photokit"
+      },
+      "detail": "Legacy Apple client status aliasing cloud_waiting",
+      "status": "icloud_waiting",
+      "wanted_revision": "wrev-4"
+    },
+    {
+      "candidate_id": "mx-rated-pos",
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-2",
+        "kind": "folder"
+      },
+      "current_revision": "rev-new-2",
+      "detail": "Local file mtime and size changed before read",
+      "status": "revision_changed",
+      "wanted_revision": "wrev-5"
+    },
+    {
+      "candidate_id": "mx-trusted-cam",
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-2",
+        "kind": "folder"
+      },
+      "detail": "External volume not currently mounted",
+      "status": "unavailable",
+      "wanted_revision": "wrev-6"
+    },
+    {
+      "candidate_id": "mx-unique-sidecar-pos",
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-2",
+        "kind": "folder"
+      },
+      "detail": "Original exceeds 64 MiB upload part limit",
+      "status": "unsupported_original",
+      "wanted_revision": "wrev-7"
+    }
+  ],
+  "pixel_receipt_acks": [
+    {
+      "ack_kind": "pixel_receipt",
+      "candidate_id": "mx-rated-pos",
+      "client_class": "delivered",
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-2",
+        "kind": "folder"
+      },
+      "coordinate": {
+        "day": "20260702",
+        "segment": "120000_01",
+        "stream": "photos"
+      },
+      "digests": {
+        "original": {
+          "bytes": 4123456,
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "trust": "journal_verified_original"
+        },
+        "resolution_state": "resolved_by_original"
+      },
+      "receipt_id": "rcpt-folder-001",
+      "rendition": {
+        "rendition_kind": "original",
+        "revision": "rev-orig-1"
+      },
+      "wanted_revision": "wrev-folder-002"
+    },
+    {
+      "ack_kind": "pixel_receipt",
+      "candidate_id": "SHARED-LOCAL-42",
+      "client_class": "delivered",
+      "collection": {
+        "collection_id": "android-cloud-b",
+        "kind": "library",
+        "provider": "android_cloud_media"
+      },
+      "coordinate": {
+        "day": "20260810",
+        "segment": "153000_01",
+        "stream": "photos"
+      },
+      "digests": {
+        "original": null,
+        "rendition": {
+          "bytes": 1840200,
+          "sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+          "trust": "journal_verified_transformed_payload"
+        },
+        "resolution_state": "unresolved_transformed_payload"
+      },
+      "receipt_id": "rcpt-android-001",
+      "rendition": {
+        "rendition_kind": "provider_transformed",
+        "revision": "rev-provider-1",
+        "transform_reason": "provider_transcoded_heic_to_jpeg"
+      },
+      "wanted_revision": "wrev-android-001"
+    },
+    {
+      "ack_kind": "pixel_receipt",
+      "candidate_id": "saved-far",
+      "client_class": "not_wanted",
+      "collection": {
+        "collection_id": "apple-primary",
+        "kind": "library",
+        "provider": "apple_photokit"
+      },
+      "rendition": {
+        "rendition_kind": "preview"
+      },
+      "wanted_revision": "wrev-apple-009"
+    },
+    {
+      "ack_kind": "pixel_receipt",
+      "candidate_id": "pf-solo-collection",
+      "client_class": "hold",
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-1",
+        "kind": "folder"
+      },
+      "rendition": {
+        "rendition_kind": "preview"
+      },
+      "wanted_revision": "wrev-folder-010"
+    },
+    {
+      "ack_kind": "pixel_receipt",
+      "candidate_id": "pf-cloud-only",
+      "client_class": "attention",
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-1",
+        "kind": "folder"
+      },
+      "rendition": {
+        "rendition_kind": "preview"
+      },
+      "wanted_revision": "wrev-folder-011"
+    }
+  ],
+  "renditions": [
+    {
+      "id": "original_camera_file",
+      "rendition": {
+        "rendition_kind": "original",
+        "revision": "rev-orig-1"
+      }
+    },
+    {
+      "id": "edited_crop_a",
+      "rendition": {
+        "edit_id": "edit-crop-1",
+        "parent_original_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "rendition_kind": "edited",
+        "revision": "rev-edit-a"
+      }
+    },
+    {
+      "id": "edited_bw_b",
+      "rendition": {
+        "edit_id": "edit-bw-2",
+        "parent_original_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "rendition_kind": "edited",
+        "revision": "rev-edit-b"
+      }
+    },
+    {
+      "id": "provider_transformed_heic_to_jpeg",
+      "rendition": {
+        "rendition_kind": "provider_transformed",
+        "revision": "rev-provider-1",
+        "transform_reason": "provider_transcoded_heic_to_jpeg"
+      }
+    },
+    {
+      "id": "preview_512_copy",
+      "rendition": {
+        "rendition_kind": "preview",
+        "revision": "rev-prev-1"
+      }
+    }
+  ],
+  "reused_local_id": "SHARED-LOCAL-42",
+  "schema": "solstone.photo-collections-fixtures.v1",
+  "source_aliases": {
+    "android_reused_local_id": {
+      "collection_id": "android-cloud-b",
+      "kind": "library_asset",
+      "local_id": "SHARED-LOCAL-42",
+      "submitter_cid": "cid-android-1"
+    },
+    "apple_iphone_shared_asset": {
+      "collection_id": "apple-primary",
+      "kind": "library_asset",
+      "local_id": "IPHONE-LOCAL-100",
+      "submitter_cid": "cid-iphone-1"
+    },
+    "apple_local_only_cloud_iphone": {
+      "cloud_id": "A1B2C3D4-0001:001:b3BhcXVl",
+      "kind": "apple_cloud"
+    },
+    "apple_local_only_cloud_mac": {
+      "cloud_id": "E5F60718-0002:001:b3BhcXVl",
+      "kind": "apple_cloud"
+    },
+    "apple_mac_shared_asset": {
+      "collection_id": "apple-primary",
+      "kind": "library_asset",
+      "local_id": "MAC-LOCAL-900",
+      "submitter_cid": "cid-mac-1"
+    },
+    "apple_reused_local_id": {
+      "collection_id": "apple-primary",
+      "kind": "library_asset",
+      "local_id": "SHARED-LOCAL-42",
+      "submitter_cid": "cid-iphone-1"
+    },
+    "apple_shared_cloud_id": {
+      "cloud_id": "cloud-shared-001",
+      "kind": "apple_cloud"
+    },
+    "folder_a1_colon_item_id": {
+      "device_cid": "cid-linux-a",
+      "folder_id": "photos-1",
+      "item_id": "primary:DCIM/Camera/IMG_1.jpg",
+      "kind": "folder_item"
+    },
+    "folder_a1_reused_local_id": {
+      "device_cid": "cid-linux-a",
+      "folder_id": "photos-1",
+      "item_id": "SHARED-LOCAL-42",
+      "kind": "folder_item"
+    },
+    "folder_a2_reused_local_id": {
+      "device_cid": "cid-linux-a",
+      "folder_id": "photos-2",
+      "item_id": "SHARED-LOCAL-42",
+      "kind": "folder_item"
+    },
+    "folder_b1_reused_local_id": {
+      "device_cid": "cid-linux-b",
+      "folder_id": "photos-1",
+      "item_id": "SHARED-LOCAL-42",
+      "kind": "folder_item"
+    },
+    "import_member": {
+      "import_id": "imp-2026-01",
+      "kind": "import_record",
+      "member_path": "Archive/2026/IMG_0001.JPG"
+    }
+  },
+  "status_snapshots": [
+    {
+      "collection": {
+        "collection_id": "apple-primary",
+        "kind": "library",
+        "provider": "apple_photokit"
+      },
+      "contract_version": 1,
+      "counts": {
+        "available": 26,
+        "in_journal": 21,
+        "left_out": 19,
+        "left_out_reasons": {
+          "busy_moments": 4,
+          "near_duplicates": 6,
+          "saved_and_shared": 4,
+          "screenshots": 2,
+          "videos": 1
+        },
+        "moved_to_trash_by_owner": 1,
+        "pending_analysis": 2,
+        "received": 23,
+        "scanned_total": 50,
+        "selected": 26,
+        "selected_originals": 0,
+        "unavailable": 0,
+        "undated": 0,
+        "waiting_on_device": 3,
+        "waiting_on_phone": 3
+      },
+      "device_attention": [
+        {
+          "access_state": "authorized",
+          "cid": "cid-iphone-1",
+          "connected": true,
+          "device_kind": "iphone",
+          "name": "iPhone",
+          "waiting_on_device": 2
+        },
+        {
+          "access_state": "limited",
+          "attention_code": "limited_access",
+          "cid": "cid-mac-1",
+          "connected": false,
+          "device_kind": "mac",
+          "name": "MacBook",
+          "waiting_on_device": 1
+        }
+      ],
+      "display_name": "Photos Library",
+      "history_estimates": {
+        "30d": {
+          "covered": true,
+          "days": 6,
+          "delta_days": 6,
+          "delta_photos": 12,
+          "delta_segments": 8,
+          "delta_thoughts": 4,
+          "earliest_date": "2026-04-12",
+          "left_out": 9,
+          "left_out_reasons": {
+            "busy_moments": 4,
+            "near_duplicates": 5
+          },
+          "photos": 12,
+          "segments": 8,
+          "thoughts": 4
+        }
+      },
+      "keep_originals": false,
+      "selection_revision": "srev-apple-001",
+      "state": "on",
+      "substate": "syncing",
+      "upgrade_state": "not_applicable"
+    },
+    {
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-1",
+        "kind": "folder"
+      },
+      "contract_version": 1,
+      "counts": {
+        "available": 16,
+        "in_journal": 0,
+        "left_out": 6,
+        "left_out_reasons": {
+          "near_duplicates": 1,
+          "undated": 5
+        },
+        "moved_to_trash_by_owner": 0,
+        "pending_analysis": 0,
+        "received": 0,
+        "scanned_total": 23,
+        "selected": 17,
+        "selected_originals": 0,
+        "unavailable": 1,
+        "undated": 5,
+        "waiting_on_device": 1
+      },
+      "device_attention": [
+        {
+          "access_state": "authorized",
+          "cid": "cid-linux-a",
+          "connected": true,
+          "device_kind": "linux",
+          "name": "Workstation",
+          "waiting_on_device": 1
+        }
+      ],
+      "display_name": "Photos",
+      "history_estimates": {
+        "all": {
+          "covered": false,
+          "days": 12,
+          "delta_days": 12,
+          "delta_photos": 17,
+          "delta_segments": 15,
+          "delta_thoughts": 9,
+          "earliest_date": "2026-01-10",
+          "left_out": 6,
+          "left_out_reasons": {
+            "near_duplicates": 1,
+            "undated": 5
+          },
+          "photos": 17,
+          "segments": 15,
+          "thoughts": 9
+        }
+      },
+      "interpretation": "personal_photo_collection",
+      "keep_originals": false,
+      "selection_revision": "srev-folder-a1",
+      "state": "ready_to_set_up",
+      "substate": "awaiting_range",
+      "upgrade_state": "pending_choice"
+    },
+    {
+      "attention": {
+        "code": "folder_unavailable",
+        "detail": "Watched directory is not mounted"
+      },
+      "collection": {
+        "device_cid": "cid-linux-a",
+        "folder_id": "photos-2",
+        "kind": "folder"
+      },
+      "contract_version": 1,
+      "counts": {
+        "available": 0,
+        "in_journal": 0,
+        "left_out": 6,
+        "left_out_reasons": {
+          "rejected": 1,
+          "screenshots": 1,
+          "uncertain": 3,
+          "undated": 1
+        },
+        "moved_to_trash_by_owner": 0,
+        "pending_analysis": 0,
+        "received": 0,
+        "scanned_total": 11,
+        "selected": 4,
+        "selected_originals": 4,
+        "unavailable": 4,
+        "undated": 1,
+        "waiting_on_device": 4
+      },
+      "device_attention": [
+        {
+          "access_state": "unavailable",
+          "attention_code": "volume_offline",
+          "cid": "cid-linux-a",
+          "connected": true,
+          "device_kind": "linux",
+          "name": "Workstation",
+          "waiting_on_device": 4
+        }
+      ],
+      "display_name": "Shared Drive Drop",
+      "history_estimates": {
+        "1y": {
+          "covered": false,
+          "days": 4,
+          "delta_days": 4,
+          "delta_photos": 4,
+          "delta_segments": 4,
+          "delta_thoughts": 2,
+          "earliest_date": "2026-07-02",
+          "left_out": 6,
+          "left_out_reasons": {
+            "rejected": 1,
+            "screenshots": 1,
+            "uncertain": 3,
+            "undated": 1
+          },
+          "photos": 4,
+          "segments": 4,
+          "thoughts": 2
+        }
+      },
+      "interpretation": "mixed",
+      "keep_originals": true,
+      "recognized_export": {
+        "kind": "google_takeout",
+        "marker": "metadata.json",
+        "note": "Sidecar JSON export layout detected; use metadata hints only when unambiguous."
+      },
+      "selection_revision": "srev-folder-a2",
+      "state": "needs_attention",
+      "substate": "volume_offline",
+      "upgrade_state": "shared_photo_path_active"
+    }
+  ],
+  "suppression_matrix": [
+    {
+      "expected_allows_suppression": true,
+      "expected_outcome": "allow_journal_verified_original",
+      "id": "verified_vs_verified_same_original",
+      "query_kind": "original_digest",
+      "query_trust": "journal_verified_original",
+      "stored_trust": "journal_verified_original"
+    },
+    {
+      "expected_allows_suppression": false,
+      "expected_outcome": "advisory_only",
+      "id": "verified_vs_sender_reported",
+      "query_kind": "original_digest",
+      "query_trust": "sender_reported_original",
+      "stored_trust": "journal_verified_original"
+    },
+    {
+      "expected_allows_suppression": false,
+      "expected_outcome": "advisory_only",
+      "id": "sender_reported_vs_verified",
+      "query_kind": "original_digest",
+      "query_trust": "journal_verified_original",
+      "stored_trust": "sender_reported_original"
+    },
+    {
+      "expected_allows_suppression": false,
+      "expected_outcome": "advisory_only",
+      "id": "sender_reported_vs_sender_reported",
+      "query_kind": "original_digest",
+      "query_trust": "sender_reported_original",
+      "stored_trust": "sender_reported_original"
+    },
+    {
+      "expected_allows_suppression": false,
+      "expected_outcome": "no_cross_source_suppression",
+      "id": "edited_rendition_checksum",
+      "query_kind": "rendition_payload_digest",
+      "query_trust": "journal_verified_rendition",
+      "stored_trust": "journal_verified_rendition"
+    },
+    {
+      "expected_allows_suppression": false,
+      "expected_outcome": "no_cross_source_suppression",
+      "id": "provider_transformed_payload_checksum",
+      "query_kind": "rendition_payload_digest",
+      "query_trust": "journal_verified_transformed_payload",
+      "stored_trust": "journal_verified_transformed_payload"
+    },
+    {
+      "expected_allows_suppression": false,
+      "expected_outcome": "no_cross_source_suppression",
+      "id": "preview_checksum",
+      "query_kind": "preview_checksum",
+      "query_trust": "journal_verified_preview",
+      "stored_trust": "journal_verified_preview"
+    },
+    {
+      "expected_allows_suppression": true,
+      "expected_outcome": "allow_proven_source_alias",
+      "id": "proven_source_alias",
+      "query_kind": "proven_alias",
+      "query_trust": null,
+      "stored_trust": null
+    }
+  ],
+  "wanted_items": [
+    {
+      "can_report_gone": false,
+      "candidate_id": "IPHONE-LOCAL-100",
+      "captured_at": "2026-01-10T18:00:00Z",
+      "cloud_id": "cloud-shared-001",
+      "delivery_mode": "preview_512",
+      "lease_expires_at": "2026-12-07T19:30:00Z",
+      "max_bytes": 2097152,
+      "max_edge": 512,
+      "reason_kind": "keep",
+      "selection_revision": "srev-apple-001",
+      "submitter_local_id": "MAC-LOCAL-900",
+      "wanted_revision": "wrev-apple-001"
+    },
+    {
+      "can_report_gone": true,
+      "candidate_id": "mx-rated-pos",
+      "captured_at": "2026-07-02T12:00:00Z",
+      "delivery_mode": "original",
+      "lease_expires_at": "2026-12-07T19:30:00Z",
+      "max_bytes": 67108864,
+      "reason_kind": "keep",
+      "relative_path": "2026/07/IMG_0101.JPG",
+      "selection_revision": "srev-folder-001",
+      "submitter_local_id": "mx-item-pos",
+      "wanted_revision": "wrev-folder-002"
+    },
+    {
+      "can_report_gone": true,
+      "candidate_id": "mx-near-trusted",
+      "captured_at": "2026-07-10T18:20:00Z",
+      "delivery_mode": "preview_512",
+      "max_bytes": 2097152,
+      "max_edge": 512,
+      "reason_kind": "others_face_check",
+      "relative_path": "2026/07/IMG_0203.JPG",
+      "selection_revision": "srev-folder-001",
+      "wanted_revision": "wrev-folder-003"
+    }
+  ]
+}

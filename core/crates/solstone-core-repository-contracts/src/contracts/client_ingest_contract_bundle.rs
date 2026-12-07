@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-const BUNDLE_SEMVER: &str = "15.6.0";
+const BUNDLE_SEMVER: &str = "15.7.0";
 const BUNDLE_DIRECTORY: &str = "docs/openapi/client-ingest-contract";
 const AUTHORITY_PATH: &str =
     "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json";
@@ -24,13 +24,14 @@ const AUTHORITY_PATH: &str =
 /// this bundle. Regenerate committed contract artifacts with
 /// `cargo test --manifest-path core/Cargo.toml -p solstone-core-repository-contracts --lib client_ingest_contract_bundle::regenerate_client_ingest_contract_bundle -- --ignored`.
 const CLIENT_INGEST_AUTHORITY: &str = include_str!("client_ingest_authority.json");
-const ARTIFACTS: [&str; 7] = [
+const ARTIFACTS: [&str; 8] = [
     "manifest.json",
     "projection.openapi.json",
     "vectors.json",
     "fixtures/wire-behavior.json",
     "fixtures/screenshots-golden.jsonl",
     "fixtures/folder-golden.jsonl",
+    "fixtures/photo-collections.json",
     "consumer-audit.json",
 ];
 const OPERATION_SPECS: [(&str, &str, &str); 6] = [
@@ -61,7 +62,7 @@ const OPERATION_SPECS: [(&str, &str, &str); 6] = [
         "client.ingestFolderFacets",
     ),
 ];
-const COMPONENT_CLOSURE: [&str; 11] = [
+const COMPONENT_CLOSURE: &[&str] = &[
     "Error",
     "FileDescriptor",
     "SegmentFile",
@@ -73,6 +74,31 @@ const COMPONENT_CLOSURE: [&str; 11] = [
     "FolderFacetsEnvelope",
     "SegmentItem",
     "SegmentsEnvelope",
+    "PhotoCollectionRef",
+    "InventoryOwner",
+    "SourceAlias",
+    "RenditionIdentity",
+    "OriginalDigest",
+    "TypedDigest",
+    "DigestEvidence",
+    "CaptureTimeEvidence",
+    "TextFieldWithProvenance",
+    "RatedValue",
+    "CandidateLocation",
+    "FolderPhotoCandidate",
+    "CollectionWantedItem",
+    "WantedNonCopyReport",
+    "PhotoSegmentCoordinate",
+    "MetadataAck",
+    "PixelReceiptAck",
+    "PhotoCollectionCounts",
+    "CollectionRangeEstimate",
+    "CollectionAttention",
+    "PerDeviceAttention",
+    "RecognizedExportHint",
+    "PhotoCollectionStatus",
+    "PhotoReceiptRecordV1",
+    "CompatibilityMatrixRow",
 ];
 /// Upload refusals a device must handle for content it sends, each with an
 /// example detail.
@@ -209,12 +235,19 @@ fn selected_projection(authority: &Value) -> Value {
         paths.insert(path.to_owned(), Value::Object(path_item.clone()));
     }
     let mut schemas = Map::new();
-    for name in COMPONENT_CLOSURE {
+    for &name in COMPONENT_CLOSURE {
         schemas.insert(
             name.to_owned(),
             member(source_schemas, name, "authority schemas").clone(),
         );
     }
+
+    let mut photo_collections_meta = object(
+        member(root, "x-photo-collections", "authority document"),
+        "x-photo-collections",
+    )
+    .clone();
+    photo_collections_meta.remove("fixtures");
 
     json!({
         "openapi": string(member(root, "openapi", "authority document"), "openapi"),
@@ -227,6 +260,7 @@ fn selected_projection(authority: &Value) -> Value {
         },
         "paths": Value::Object(paths),
         "components": {"schemas": Value::Object(schemas)},
+        "x-photo-collections": Value::Object(photo_collections_meta),
         "x-vocabularies": {
             "FileDescriptor.disposition": file_disposition_vocabulary(),
             "SegmentFile.status": segment_file_vocabulary(),
@@ -597,6 +631,7 @@ fn wire_behavior(authority: &Value) -> Value {
 fn manifest(authority_bytes: &[u8], openapi_spec_version: &str, artifacts: &ArtifactMap) -> Value {
     let files = [
         "consumer-audit.json",
+        "fixtures/photo-collections.json",
         "fixtures/wire-behavior.json",
         "projection.openapi.json",
         "vectors.json",
@@ -665,6 +700,10 @@ fn generate_bundle(authority: &Value, authority_bytes: &[u8]) -> ArtifactMap {
         screenshots_golden(authority),
     );
     artifacts.insert("fixtures/folder-golden.jsonl", folder_golden(authority));
+    artifacts.insert(
+        "fixtures/photo-collections.json",
+        photo_collections_fixtures(authority),
+    );
     artifacts.insert("consumer-audit.json", render_json(&consumer_audit()));
     artifacts.insert(
         "manifest.json",
@@ -703,6 +742,14 @@ fn folder_golden(authority: &Value) -> Vec<u8> {
     bytes
 }
 
+/// Shared synthetic fixtures for library and watched-folder photo collections.
+fn photo_collections_fixtures(authority: &Value) -> Vec<u8> {
+    let fixtures = authority
+        .pointer("/x-photo-collections/fixtures")
+        .expect("x-photo-collections.fixtures");
+    render_json(fixtures)
+}
+
 fn expected_bundle() -> ArtifactMap {
     let authority_bytes = CLIENT_INGEST_AUTHORITY.as_bytes();
     let authority: Value =
@@ -722,11 +769,15 @@ fn artifact_mismatch(path: &str, expected: &[u8], actual: &[u8]) -> Result<(), S
 fn generated_bundle_matches_committed_files() {
     let root = repository_root();
     let expected = expected_bundle();
+    let mut diffs = Vec::new();
     for path in ARTIFACTS {
         let actual = fs::read(root.join(BUNDLE_DIRECTORY).join(path))
             .unwrap_or_else(|error| panic!("read committed {path}: {error}"));
-        artifact_mismatch(path, &expected[path], &actual).unwrap_or_else(|error| panic!("{error}"));
+        if let Err(error) = artifact_mismatch(path, &expected[path], &actual) {
+            diffs.push(error);
+        }
     }
+    assert!(diffs.is_empty(), "{}", diffs.join("\n"));
 }
 
 #[test]
@@ -950,4 +1001,445 @@ fn photos_answers_match_their_literal_table() {
     assert_eq!(ok["size"], PHOTOS_TEST_JPEG.len());
     assert_eq!(ok["sha256"], sha256(PHOTOS_TEST_JPEG));
     assert_eq!(ok["disposition"], "written");
+}
+
+fn collect_refs<'a>(value: &'a Value, out: &mut Vec<&'a str>) {
+    match value {
+        Value::Object(map) => {
+            if let Some(Value::String(r)) = map.get("$ref") {
+                out.push(r.as_str());
+            }
+            for v in map.values() {
+                collect_refs(v, out);
+            }
+        }
+        Value::Array(items) => {
+            for v in items {
+                collect_refs(v, out);
+            }
+        }
+        _ => {}
+    }
+}
+
+fn value_matches_type(value: &Value, expected: &str) -> bool {
+    match expected {
+        "null" => value.is_null(),
+        "boolean" => value.is_boolean(),
+        "integer" => value.as_i64().is_some() || value.as_u64().is_some(),
+        "number" => value.is_number(),
+        "string" => value.is_string(),
+        "array" => value.is_array(),
+        "object" => value.is_object(),
+        other => panic!("unsupported JSON schema type: {other}"),
+    }
+}
+
+fn validate_against_schema(
+    value: &Value,
+    schema: &Value,
+    all_schemas: &Map<String, Value>,
+    path: &str,
+) -> Result<(), String> {
+    let obj = schema
+        .as_object()
+        .ok_or_else(|| format!("{path}: schema must be object"))?;
+    if let Some(Value::String(ref_str)) = obj.get("$ref") {
+        let name = ref_str
+            .strip_prefix("#/components/schemas/")
+            .ok_or_else(|| format!("{path}: unexpected $ref {ref_str}"))?;
+        let target = all_schemas
+            .get(name)
+            .ok_or_else(|| format!("{path}: unresolved $ref {ref_str}"))?;
+        return validate_against_schema(value, target, all_schemas, path);
+    }
+    if let Some(Value::Array(branches)) = obj.get("oneOf") {
+        let matches = branches
+            .iter()
+            .filter(|b| validate_against_schema(value, b, all_schemas, path).is_ok())
+            .count();
+        if matches != 1 {
+            return Err(format!(
+                "{path}: expected exactly 1 oneOf match, got {matches}"
+            ));
+        }
+    }
+    if let Some(Value::Array(branches)) = obj.get("anyOf") {
+        let matched = branches
+            .iter()
+            .any(|b| validate_against_schema(value, b, all_schemas, path).is_ok());
+        if !matched {
+            return Err(format!("{path}: matched 0 anyOf branches"));
+        }
+    }
+    if let Some(type_val) = obj.get("type") {
+        let ok = match type_val {
+            Value::String(t) => value_matches_type(value, t),
+            Value::Array(ts) => ts
+                .iter()
+                .filter_map(Value::as_str)
+                .any(|t| value_matches_type(value, t)),
+            _ => false,
+        };
+        if !ok {
+            return Err(format!(
+                "{path}: value {value} does not match type {type_val}"
+            ));
+        }
+    }
+    if let Some(expected_const) = obj.get("const")
+        && value != expected_const
+    {
+        return Err(format!(
+            "{path}: expected const {expected_const}, got {value}"
+        ));
+    }
+    if let Some(Value::Array(allowed)) = obj.get("enum")
+        && !allowed.iter().any(|candidate| candidate == value)
+    {
+        return Err(format!("{path}: value {value} not in enum {allowed:?}"));
+    }
+    if let Value::String(s) = value {
+        if let Some(min_len) = obj.get("minLength").and_then(Value::as_u64)
+            && (s.chars().count() as u64) < min_len
+        {
+            return Err(format!("{path}: string shorter than minLength {min_len}"));
+        }
+        if let Some(Value::String(pat)) = obj.get("pattern") {
+            let re =
+                regex::Regex::new(pat).map_err(|e| format!("{path}: invalid regex {pat}: {e}"))?;
+            if !re.is_match(s) {
+                return Err(format!("{path}: string '{s}' fails pattern {pat}"));
+            }
+        }
+    }
+    if let Some(min_num) = obj.get("minimum").and_then(Value::as_f64)
+        && let Some(actual) = value.as_f64()
+        && actual < min_num
+    {
+        return Err(format!("{path}: {actual} < minimum {min_num}"));
+    }
+    if let Value::Array(items) = value
+        && let Some(item_schema) = obj.get("items")
+    {
+        for (idx, item) in items.iter().enumerate() {
+            validate_against_schema(item, item_schema, all_schemas, &format!("{path}[{idx}]"))?;
+        }
+    }
+    if let Value::Object(map) = value {
+        if let Some(Value::Array(reqs)) = obj.get("required") {
+            for req in reqs.iter().filter_map(Value::as_str) {
+                if !map.contains_key(req) {
+                    return Err(format!("{path}: missing required field '{req}'"));
+                }
+            }
+        }
+        let props = obj.get("properties").and_then(Value::as_object);
+        let addl = obj.get("additionalProperties");
+        for (k, v) in map {
+            let child_path = format!("{path}.{k}");
+            if let Some(prop_schema) = props.and_then(|p| p.get(k)) {
+                validate_against_schema(v, prop_schema, all_schemas, &child_path)?;
+            } else if let Some(addl_schema) = addl {
+                match addl_schema {
+                    Value::Bool(true) => {}
+                    Value::Bool(false) => {
+                        return Err(format!("{child_path}: additional property not allowed"));
+                    }
+                    Value::Object(_) => {
+                        validate_against_schema(v, addl_schema, all_schemas, &child_path)?;
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn projection_refs_resolve_and_photo_collections_extension_is_projected() {
+    let expected = expected_bundle();
+    let projection: Value =
+        serde_json::from_slice(&expected["projection.openapi.json"]).expect("parse projection");
+    let schemas = projection["components"]["schemas"]
+        .as_object()
+        .expect("projection schemas");
+    let mut refs = Vec::new();
+    collect_refs(&projection, &mut refs);
+    assert!(!refs.is_empty(), "projection must contain $ref links");
+    for r in refs {
+        let name = r
+            .strip_prefix("#/components/schemas/")
+            .unwrap_or_else(|| panic!("unexpected $ref target: {r}"));
+        assert!(
+            schemas.contains_key(name),
+            "dangling $ref in projection.openapi.json: {r}"
+        );
+    }
+    let ext = projection
+        .get("x-photo-collections")
+        .and_then(Value::as_object)
+        .expect("x-photo-collections projected into projection.openapi.json");
+    assert_eq!(ext["contract_version"], 1);
+    assert_eq!(ext["fixtures_artifact"], "fixtures/photo-collections.json");
+    assert!(
+        !ext.contains_key("fixtures"),
+        "raw fixture payload lives in fixtures/photo-collections.json"
+    );
+    let reserved = ext["capabilities"]["reserved_unadvertised"]
+        .as_array()
+        .expect("reserved capabilities");
+    assert!(reserved.iter().any(|v| v == "folder_photos"));
+    assert!(reserved.iter().any(|v| v == "photos_library_mac"));
+}
+
+#[test]
+fn photo_collection_fixtures_validate_against_openapi_schemas_and_rust_types() {
+    use std::collections::BTreeSet;
+
+    use solstone_core_format::photo_collection::{
+        CollectionWantedItem, CompatibilityMatrixRow, DigestEvidence, DigestTrust,
+        FolderPhotoCandidate, IdentityResolutionState, InventoryOwner, MetadataAck,
+        PhotoCollectionRef, PhotoCollectionStatus, PixelReceiptAck, RenditionIdentity,
+        RenditionKind, SourceAlias, WantedNonCopyReport, WantedNonCopyStatus,
+    };
+
+    let expected = expected_bundle();
+    let projection: Value =
+        serde_json::from_slice(&expected["projection.openapi.json"]).expect("parse projection");
+    let schemas = projection["components"]["schemas"]
+        .as_object()
+        .expect("projection schemas");
+    let fixtures: Value =
+        serde_json::from_slice(&expected["fixtures/photo-collections.json"]).expect("fixtures");
+
+    let check_schema = |val: &Value, name: &str, ctx: &str| {
+        let schema = schemas
+            .get(name)
+            .unwrap_or_else(|| panic!("missing schema {name}"));
+        validate_against_schema(val, schema, schemas, ctx)
+            .unwrap_or_else(|err| panic!("schema {name} failed for {ctx}: {err}"));
+    };
+
+    // Collections: 2 independent libraries + 3 folders, all distinct keys.
+    let mut collection_set = BTreeSet::new();
+    let mut library_count = 0usize;
+    let mut folder_count = 0usize;
+    for (i, v) in fixtures["collections"]
+        .as_array()
+        .expect("collections")
+        .iter()
+        .enumerate()
+    {
+        check_schema(v, "PhotoCollectionRef", &format!("collections[{i}]"));
+        let parsed: PhotoCollectionRef = serde_json::from_value(v.clone()).expect("collection");
+        parsed.validate().expect("valid collection");
+        match parsed {
+            PhotoCollectionRef::Library { .. } => library_count += 1,
+            PhotoCollectionRef::Folder { .. } => folder_count += 1,
+        }
+        assert!(collection_set.insert(parsed), "duplicate collection ref");
+    }
+    assert!(library_count >= 2, "must include two independent libraries");
+    assert!(
+        folder_count >= 3,
+        "must include disjoint folders across devices"
+    );
+
+    // Inventories: validate isolation rules and shared-display-name folders.
+    for (i, v) in fixtures["inventories"]
+        .as_array()
+        .expect("inventories")
+        .iter()
+        .enumerate()
+    {
+        check_schema(v, "InventoryOwner", &format!("inventories[{i}]"));
+        let parsed: InventoryOwner = serde_json::from_value(v.clone()).expect("inventory");
+        parsed.validate().expect("valid inventory");
+    }
+
+    // Source aliases: reused local_id across distinct inventories yields distinct keys.
+    let aliases_obj = fixtures["source_aliases"]
+        .as_object()
+        .expect("source_aliases");
+    let mut alias_set = BTreeSet::new();
+    for (k, v) in aliases_obj {
+        check_schema(v, "SourceAlias", &format!("source_aliases.{k}"));
+        let parsed: SourceAlias = serde_json::from_value(v.clone()).expect("alias");
+        parsed.validate().expect("valid alias");
+        assert!(alias_set.insert(parsed), "duplicate source alias {k}");
+    }
+    assert_ne!(
+        aliases_obj["apple_local_only_cloud_iphone"],
+        aliases_obj["apple_local_only_cloud_mac"]
+    );
+
+    // Renditions: verify distinct edits and provider-transformed rendition.
+    let mut saw_transformed = false;
+    let mut edit_ids = BTreeSet::new();
+    for entry in fixtures["renditions"].as_array().expect("renditions") {
+        let id = entry["id"].as_str().expect("id");
+        check_schema(&entry["rendition"], "RenditionIdentity", id);
+        let parsed: RenditionIdentity =
+            serde_json::from_value(entry["rendition"].clone()).expect("rendition");
+        parsed.validate().expect("valid rendition");
+        if parsed.rendition_kind == RenditionKind::ProviderTransformed {
+            assert!(parsed.parent_original_sha256.is_none());
+            assert!(parsed.transform_reason.is_some());
+            saw_transformed = true;
+        }
+        if parsed.rendition_kind == RenditionKind::Edited {
+            edit_ids.insert(parsed.edit_id.expect("edit_id"));
+        }
+    }
+    assert!(
+        saw_transformed,
+        "missing provider_transformed rendition fixture"
+    );
+    assert_eq!(edit_ids.len(), 2, "must include two distinct edits");
+
+    // Digest evidence cases (including provider-transformed with absent original).
+    let mut saw_xform_digest = false;
+    for entry in fixtures["digest_evidence_cases"]
+        .as_array()
+        .expect("digest_evidence_cases")
+    {
+        let id = entry["id"].as_str().expect("id");
+        let want_suppress = entry["expected_cross_source_suppression"]
+            .as_bool()
+            .expect("bool");
+        check_schema(&entry["evidence"], "DigestEvidence", id);
+        let ev: DigestEvidence =
+            serde_json::from_value(entry["evidence"].clone()).expect("digest evidence");
+        ev.validate().expect("valid digest evidence");
+        let can_suppress = ev
+            .original
+            .as_ref()
+            .is_some_and(|o| o.trust.may_extend_cross_source_suppression());
+        assert_eq!(can_suppress, want_suppress, "{id}");
+        if ev.resolution_state == IdentityResolutionState::UnresolvedTransformedPayload {
+            assert!(ev.original.is_none(), "{id}: original must be absent");
+            assert_eq!(ev.verified_original_sha256(), None);
+            assert_eq!(
+                ev.rendition.as_ref().map(|r| r.trust),
+                Some(DigestTrust::JournalVerifiedTransformedPayload)
+            );
+            saw_xform_digest = true;
+        }
+    }
+    assert!(saw_xform_digest, "missing provider_transformed digest case");
+
+    // Folder photo candidates.
+    for bucket in ["personal_collection", "mixed_folder"] {
+        let cands = fixtures["folder_selection_fixtures"][bucket]["candidates"]
+            .as_array()
+            .expect("candidates");
+        for (i, v) in cands.iter().enumerate() {
+            check_schema(v, "FolderPhotoCandidate", &format!("{bucket}[{i}]"));
+            let parsed: FolderPhotoCandidate =
+                serde_json::from_value(v.clone()).expect("folder candidate");
+            parsed.validate().expect("valid folder candidate");
+        }
+    }
+
+    // Wanted items & non-copy reports (all 7 statuses covered).
+    for (i, v) in fixtures["wanted_items"]
+        .as_array()
+        .expect("wanted_items")
+        .iter()
+        .enumerate()
+    {
+        check_schema(v, "CollectionWantedItem", &format!("wanted_items[{i}]"));
+        let parsed: CollectionWantedItem = serde_json::from_value(v.clone()).expect("wanted");
+        parsed.validate().expect("valid wanted item");
+    }
+    let mut seen_statuses = BTreeSet::new();
+    for (i, v) in fixtures["non_copy_reports"]
+        .as_array()
+        .expect("non_copy_reports")
+        .iter()
+        .enumerate()
+    {
+        check_schema(v, "WantedNonCopyReport", &format!("non_copy_reports[{i}]"));
+        let parsed: WantedNonCopyReport = serde_json::from_value(v.clone()).expect("report");
+        parsed.validate().expect("valid report");
+        seen_statuses.insert(format!("{:?}", parsed.status));
+        if parsed.status == WantedNonCopyStatus::IcloudWaiting {
+            assert_eq!(parsed.status.canonical(), WantedNonCopyStatus::CloudWaiting);
+        }
+    }
+    assert_eq!(seen_statuses.len(), 7, "all 7 non-copy statuses covered");
+
+    // Metadata ACKs vs Pixel receipt ACKs.
+    for (i, v) in fixtures["metadata_acks"]
+        .as_array()
+        .expect("metadata_acks")
+        .iter()
+        .enumerate()
+    {
+        check_schema(v, "MetadataAck", &format!("metadata_acks[{i}]"));
+        let parsed: MetadataAck = serde_json::from_value(v.clone()).expect("metadata ack");
+        parsed.validate().expect("valid metadata ack");
+        assert!(!parsed.releases_pending_pixels);
+    }
+    let mut saw_release = false;
+    let mut saw_keep = false;
+    for (i, v) in fixtures["pixel_receipt_acks"]
+        .as_array()
+        .expect("pixel_receipt_acks")
+        .iter()
+        .enumerate()
+    {
+        check_schema(v, "PixelReceiptAck", &format!("pixel_receipt_acks[{i}]"));
+        let parsed: PixelReceiptAck = serde_json::from_value(v.clone()).expect("pixel ack");
+        parsed.validate().expect("valid pixel ack");
+        if parsed.releases_pending_pixels() {
+            saw_release = true;
+        } else {
+            saw_keep = true;
+        }
+    }
+    assert!(saw_release && saw_keep);
+
+    // Legacy v1 receipt JSON schema check (PhotoReceiptRecord Rust round-trip lives in solstone-core-segment).
+    for key in ["with_schema", "without_schema"] {
+        check_schema(
+            &fixtures["legacy_v1_receipts"][key],
+            "PhotoReceiptRecordV1",
+            &format!("legacy_v1_receipts.{key}"),
+        );
+    }
+
+    // Status snapshots & zero-money check on history_estimates.
+    for (i, v) in fixtures["status_snapshots"]
+        .as_array()
+        .expect("status_snapshots")
+        .iter()
+        .enumerate()
+    {
+        check_schema(
+            v,
+            "PhotoCollectionStatus",
+            &format!("status_snapshots[{i}]"),
+        );
+        let parsed: PhotoCollectionStatus = serde_json::from_value(v.clone()).expect("status");
+        parsed.validate().expect("valid status snapshot");
+    }
+
+    // Compatibility matrix.
+    for (i, v) in fixtures["compatibility_matrix"]
+        .as_array()
+        .expect("compatibility_matrix")
+        .iter()
+        .enumerate()
+    {
+        check_schema(
+            v,
+            "CompatibilityMatrixRow",
+            &format!("compatibility_matrix[{i}]"),
+        );
+        let parsed: CompatibilityMatrixRow = serde_json::from_value(v.clone()).expect("compat");
+        assert!(parsed.degrades_safely, "{}", parsed.id);
+    }
 }

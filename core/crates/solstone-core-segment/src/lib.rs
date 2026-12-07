@@ -43,6 +43,7 @@ mod identity;
 mod manifest;
 pub mod output_attempt;
 pub mod photo_observation;
+pub mod photo_receipt;
 mod projection;
 mod relocate;
 mod segment_dir;

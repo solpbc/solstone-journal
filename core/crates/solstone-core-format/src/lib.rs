@@ -15,6 +15,7 @@ pub mod matcher;
 pub mod objects;
 pub mod obsidian;
 pub mod paths;
+pub mod photo_collection;
 pub mod screenshots;
 pub mod segment;
 pub mod stored_markdown;
