@@ -8,8 +8,6 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
-- in the journal app on windows, you can now start a new journal from the location pane, restore from a backup during setup (opening the restore page in your browser before your mark is locked), go back to a journal you left while setup is open, and switch back to other journals on this PC. starting a new journal refuses overlapping folders; starting and switching both stop the current journal, leave its folder untouched, keep your startup and port settings, and try to restore the previous registration if a step fails.
-- settings › transcription now says which languages transcription works in, with the full list under "which languages", and invites you to tell us how it works for yours.
 - with an updated solstone app on a paired iphone or ipad, sources now lets you bring photos from your Photos library into your journal. the solstone app scans only photo details first without bringing in any photos, then your journal shows how many photos, days and thoughts each date range adds before any photos come in. your journal chooses photos from your moments, leaves out screenshots, videos, near-duplicates and most saved or shared images, and hidden photos are never read. chosen photos come in as small copies at the time and place they were taken. you can pause, widen your range, select photos to move to trash or turn the source off anytime, and photos already in your journal stay if you delete them from Photos or turn the source off.
 - connected agents now have a separate transactions permission (off by default) on the agents page and when connecting an agent, for receipts, orders, bookings, payments and transfers. transaction entries stay out of activities, entities, places and model runs.
 - the android development app opens the dashboard after setup and keeps the screen awake while your journal runs in the foreground. a dim screen lets you leave it running; tap once to return to the controls.
@@ -19,24 +17,15 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
-- email attachments you choose now save to your journal during email sync, and your journal reads them afterward in the background without holding up sync. when keeping original files is off, your journal removes each saved copy once it finishes reading that file or finds it can't be read. files waiting on a local reader or a thinking model stay in your journal with a waiting status, including PDFs on devices where your journal can't read PDFs yet. the email page in sources no longer shows separate thought estimates or totals for attached files, and saving an email choice that is already open no longer waits or fails if a sync is running.
-- on a paired device, the network page now shows read-only local network status on windows or when your journal is closed to your network, and starting pairing from a paired device while it is closed tells you to open it on the computer running your journal.
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
 - with an updated solstone app, photos from your Photos library now show as that device's recent activity on home, as screenshots do. if one can't come in, home marks that device.
 - the import page on android and iphone development journals no longer has a Plaud row.
 
 ### Fixed
 
-- moving a recording or import to trash in a large journal could stop with "your journal couldn't be checked, so this delete stopped" when the journal check hit its entry or folder limit, without logging the reason. moving items to trash now works on much larger journals and finishes faster, and your journal logs the reason when that check stops a delete.
-- on linux, when an update check receives a newer security update notice without restarting your journal, your journal no longer says it couldn't check for security updates until the next daily check.
-- `solstone journal reprocess`, and the status page's prioritize day and redo write-ups buttons, now stop and say so when your journal can't think with the model setting it has. before, they said the request was saved or submitted, and then nothing ran.
-- when you copy your journal folder on windows, shorter names for new maintenance logs reduce the chance that a path is too long for your copy tool.
-- security fix: on linux and windows, local speech-to-text now runs through a bundled helper with no local network port, using an owner-only Unix socket on linux and an owner-only authenticated named pipe on windows. before, on linux, local speech-to-text listened on a local port without a key, so another account on the same computer could send audio to transcribe, read back those replies, and check its status; a web page open in your browser could also send audio requests to that port, and in some browsers read back those replies and check its status. your journal keeps no record of who called local speech-to-text, so it can't tell whether this happened. on linux, the speech helper now ships with your journal, so setup downloads only the speech model.
-- local CLI requests stop if the journal that answers differs from the one selected with `SOLSTONE_JOURNAL`. if your journal uses only a TCP port, set `SOLSTONE_CONVEY_PORT` to that port.
 - photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
 - photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
-- on linux, `solstone journal config journal` now refuses target folders that sit inside or enclose your current journal folder before stopping background support or changing files.
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
 - fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.
 - the iphone development journal now runs local thinking and speech-to-text one at a time to reduce memory pressure. if a local thinking request is interrupted, the same model may need to load again before the next request.
@@ -70,15 +59,40 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - on an iphone, choosing from a menu now leaves focus on that menu in more places: in settings, the pronouns, transcription backend and parakeet.cpp device menus; the level menu in health's service logs; the source menu in import; the "call it" menu on a map place; and the type menu when you edit an entity. before, focus was dropped as the menu closed.
 - on an iphone, when a priority change on the settings page can't be saved, its menu no longer opens again by itself.
 - when you choose a large photo library range, including "all of it", the dashboard stays responsive and no longer stalls while bringing photos in.
-- your journal's background thinking no longer pauses when some saved screen images from an older day can't be read. your journal marks those images as unreadable and keeps going.
-- a day your journal regroups and finds no experiences in no longer shows as unfinished, and your journal no longer retries it on every pass.
-- during first-run restore from an encrypted backup operated by sol pbc, choosing a backup when the backup list can't be read, that backup isn't in it anymore, or it matches more than one copy now stays on the backup list with a specific message instead of hiding the list and saying the restore stopped partway. other refusals while checking that choice or fetching its backup access before restore runs also no longer say it stopped partway.
-- `solstone journal backup restore --hosted` now shows the reason a restore was refused or failed in plain terminal output, instead of printing only a generic failure line.
-- on windows, hidden recovery-key prompts in the terminal now reject keys over the size limit instead of silently dropping extra characters, cancel with Ctrl+C or Ctrl+D even when Caps Lock or Shift is on, and ignore other Ctrl key combinations instead of typing them into the key, while keeping AltGr characters.
 
 ### Removed
 
 - the journal's built-in audio folder sync is gone, including its controls and scheduled sync on the android and iphone development journals. leftover audio-folder schedules are removed on startup. recordings already in your journal stay, and you can still import an audio file or an audio archive.
+
+## [2.0.103] - 2026-12-07
+
+### Added
+
+- in the journal app on windows, you can now start a new journal from the location pane, restore from a backup during setup (opening the restore page in your browser before your mark is locked), go back to a journal you left while setup is open, and switch back to other journals on this PC. starting a new journal refuses overlapping folders. starting and switching both stop the current journal, leave its folder untouched and keep your startup and port settings.
+- settings › transcription now says which languages transcription works in, with the full list under "which languages", and invites you to tell us how it works for yours.
+
+### Changed
+
+- if you use the arm64 build of the journal app on windows at 2.0.102 or older, it can't install this update itself, so download the windows arm64 setup for 2.0.103 and run it once over your current install: your journal, settings and choices stay, and later updates arrive in the app.
+- on windows, manual checks and daily automatic updates now also check a post-quantum signature (ML-DSA-65) alongside minisign before using what they download, and updates now move forward only.
+- email attachments you choose now save to your journal during email sync, and your journal reads them afterward in the background without holding up sync. when keeping original files is off, your journal removes each saved copy once it finishes reading that file or finds it can't be read. files waiting on a local reader or a thinking model stay in your journal with a waiting status, including PDFs on devices where your journal can't read PDFs yet. the email page in sources no longer shows separate thought estimates or totals for attached files, and saving your email choice, or choosing a single file to bring in, no longer waits or fails while a sync is running.
+- on a paired device, the network page now shows read-only local network status on windows or when your journal is closed to your network, and starting pairing from a paired device while it is closed tells you to open it on the computer running your journal.
+
+### Fixed
+
+- security fix: on linux and windows, local speech-to-text now runs through a bundled helper with no local network port, using an owner-only Unix socket on linux and an owner-only authenticated named pipe on windows. before, on linux, local speech-to-text listened on a local port without a key, so another account on the same computer could send audio to transcribe, read back those replies, and check its status; a web page open in your browser could also send audio requests to that port, and in some browsers read back those replies and check its status. your journal keeps no record of who called local speech-to-text, so it can't tell whether this happened. on linux, the speech helper now ships with your journal, so setup downloads only the speech model.
+- saving your storage settings could copy your journal-wide number of days onto a per-stream override that had none, which listed that stream's originals for removal after those days. saving now leaves your per-stream overrides as you set them, and a number already copied stays until you change it.
+- moving a recording or import to trash in a large journal could stop with "your journal couldn't be checked, so this delete stopped" when the journal check hit its entry or folder limit, without logging the reason. moving items to trash now works on much larger journals and finishes faster, and your journal logs the reason when that check stops a delete.
+- on linux, when an update check receives a newer security update notice without restarting your journal, your journal no longer says it couldn't check for security updates. before, it said so until the next daily check.
+- `solstone journal reprocess`, and the status page's prioritize day and redo write-ups buttons, now stop and say so when your journal has no thinking model it can use. before, they said the request was saved or submitted, and then nothing ran.
+- when you copy your journal folder on windows, shorter names for new maintenance logs reduce the chance that a path is too long for your copy tool.
+- local CLI requests stop if the journal that answers differs from the one selected with `SOLSTONE_JOURNAL`. if your journal uses only a TCP port, set `SOLSTONE_CONVEY_PORT` to that port.
+- on linux, `solstone journal config journal` now refuses target folders that sit inside or enclose your current journal folder before stopping background support or changing files.
+- your journal's background thinking no longer pauses when some saved screen images from an older day can't be read. your journal marks those images as unreadable and keeps going.
+- a day your journal regroups and finds no experiences in no longer shows as unfinished, and your journal no longer retries it on every pass.
+- during first-run restore from an encrypted backup operated by sol pbc, if the backup list can't be read, the backup you chose isn't in it anymore, or more than one copy matches it, you now stay on the backup list with a specific message. before, the list went away and setup said the restore stopped partway. other refusals while checking your choice or fetching its backup access, before the restore runs, also no longer say it stopped partway.
+- `solstone journal backup restore --hosted` now shows the reason a restore was refused or failed in plain terminal output, instead of printing only a generic failure line.
+- on windows, hidden recovery-key prompts in the terminal now reject keys over the size limit instead of silently dropping extra characters, cancel with Ctrl+C or Ctrl+D even when Caps Lock or Shift is on, and ignore other Ctrl key combinations instead of typing them into the key, while keeping AltGr characters.
 
 ## [2.0.102] - 2026-12-06
 
