@@ -4003,3 +4003,191 @@ journal.cli.journal.archive.skipped.symlinks.more = { $more ->
     [many] nota: se omitieron { $count } enlaces simbólicos ({ $paths } y { $more } más). las exportaciones no siguen enlaces simbólicos.
    *[other] nota: se omitieron { $count } enlaces simbólicos ({ $paths } y { $more } más). las exportaciones no siguen enlaces simbólicos.
 }
+
+journal.cli.journal.host.status.mark = Marca: { $mark }
+
+journal.cli.journal.host.status.mark.unavailable = no disponible ahora
+
+journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+
+journal.cli.journal.indexer.query.total = { $total ->
+    [one] Total: { $total } chunk
+    [many] Total: { $total } chunks
+   *[other] Total: { $total } chunks
+}
+
+journal.cli.journal.init.already.done = tu diario ya está configurado. ejecuta { $cmd } para revisarlo.
+
+journal.cli.journal.init.cancelled = configuración inicial cancelada.
+
+journal.cli.journal.init.error.request = falló la solicitud de configuración inicial: { $message }
+
+journal.cli.journal.init.error.utf8 = los argumentos de { $cmd } deben estar en UTF-8 válido.
+
+journal.cli.journal.init.finalized = configuración inicial completa.
+
+journal.cli.journal.init.help = uso: { $cmd_flow }{ $line_break }     { $cmd_sub }{ $line_break }{ $line_break }configura un diario nuevo desde la terminal sin abrir un navegador.{ $line_break }{ $line_break }subcomandos:{ $line_break }  { $sub_status }    muestra el avance de la configuración inicial y la marca{ $line_break }  { $sub_mark }      muestra o genera otra propuesta de marca{ $line_break }  { $sub_lock }      fija de forma permanente la marca propuesta{ $line_break }  { $sub_thinking }  guarda una opción de razonamiento ({ $choices }){ $line_break }  { $sub_finalize }  termina la configuración inicial (opcional: { $flag_tz }){ $line_break }{ $line_break }opciones de razonamiento:{ $line_break }  { $tok_local }         ejecuta un modelo en esta computadora{ $line_break }  { $tok_byo }           usa tu propio modelo{ $line_break }  { $tok_conf }  usa procesamiento confidencial{ $line_break }  { $tok_later }         decide después{ $line_break }{ $line_break }opciones:{ $line_break }  { $flag_accept }      fija la propuesta de marca actual o una recién generada{ $line_break }  { $flag_prop }  fija un ID de propuesta específico{ $line_break }  { $flag_think }     elige el razonamiento ({ $choices }){ $line_break }  { $flag_tz }     define un nombre de zona horaria IANA{ $line_break }  { $flag_json }             imprime la salida en formato legible por máquina
+
+journal.cli.journal.init.mark.already.locked = la marca de tu diario ya está fijada y no se puede generar otra.
+
+journal.cli.journal.init.mark.conflict = esa propuesta de marca ya no es la actual. ejecuta { $cmd } para ver el ID de propuesta actual.
+
+journal.cli.journal.init.mark.locked = Marca fijada: { $mark }
+
+journal.cli.journal.init.mark.locked.mismatch = la marca de tu diario ya está fijada con otro ID ({ $current }).
+
+journal.cli.journal.init.noninteractive.mark = la marca de tu diario todavía no está fijada. pasa { $flag_a } o { $flag_b }, o ejecuta { $cmd } primero.
+
+journal.cli.journal.init.noninteractive.thinking = todavía no hay ninguna opción de razonamiento guardada. pasa { $flag }.
+
+journal.cli.journal.init.partial.mark.locked = nota: la marca de tu diario ya quedó fijada de forma permanente ({ $mark }).
+
+journal.cli.journal.init.prompt.mark = ¿fijar esta marca, generar otra o salir? { $keys }:
+
+journal.cli.journal.init.prompt.mark.invalid = ingresa { $lock } para fijar, { $regen } para generar otra o { $quit } para salir.
+
+journal.cli.journal.init.prompt.thinking = elige el razonamiento ({ $tok_local }, { $tok_byo }, { $tok_conf }, { $tok_later }):
+
+journal.cli.journal.init.prompt.timezone = zona horaria (nombre IANA; presiona Enter para mantener la actual):
+
+journal.cli.journal.init.recovery.paused = tu diario está en pausa durante la recuperación. ejecuta { $cmd } para revisarlo.
+
+journal.cli.journal.init.status.done = Configuración inicial: completa
+
+journal.cli.journal.init.status.mark.locked = Marca (fijada): { $mark }
+
+journal.cli.journal.init.status.mark.proposed = Marca (propuesta): { $mark }
+
+journal.cli.journal.init.status.mark.unavailable = Marca: no disponible ahora
+
+journal.cli.journal.init.status.mark.uncommitted = Marca: sin configurar todavía
+
+journal.cli.journal.init.status.pending = Configuración inicial: incompleta
+
+journal.cli.journal.init.status.proposal = ID de propuesta: { $id }
+
+journal.cli.journal.init.status.recovery = Configuración inicial: en pausa por recuperación ({ $state })
+
+journal.cli.journal.init.status.thinking.saved = Razonamiento: { $choice }
+
+journal.cli.journal.init.status.thinking.unset = Razonamiento: sin elegir todavía
+
+journal.cli.journal.init.thinking.download.failed = se guardó la opción de razonamiento { $local }, pero no se inició la descarga del modelo: { $detail }
+
+journal.cli.journal.init.thinking.label.byo = tu propio modelo
+
+journal.cli.journal.init.thinking.label.confidential = procesamiento confidencial
+
+journal.cli.journal.init.thinking.local.unavailable = el razonamiento local no está disponible en esta computadora. elige una opción: { $tok_byo } (tu propio modelo), { $tok_conf } (procesamiento confidencial) o { $tok_later }.
+
+journal.cli.journal.init.thinking.saved = se guardó la opción de razonamiento: { $choice }
+
+journal.cli.journal.init.usage.flags.conflict = elige { $flag_a } o { $flag_b }, no ambos.
+
+journal.cli.journal.init.usage.invalid.thinking = opción de razonamiento desconocida '{ $choice }'. opciones válidas: { $tok_local }, { $tok_byo } (tu propio modelo), { $tok_conf } (procesamiento confidencial) o { $tok_later }.
+
+journal.cli.journal.init.usage.missing.proposal = pasa el ID de propuesta de { $cmd }.
+
+journal.cli.journal.init.usage.missing.thinking = elige una opción de razonamiento: { $tok_local }, { $tok_byo } (tu propio modelo), { $tok_conf } (procesamiento confidencial) o { $tok_later }.
+
+journal.cli.journal.init.usage.missing.value = falta un valor para { $flag }.
+
+journal.cli.journal.init.usage.unknown = opción o argumento desconocido para { $cmd }: { $arg }
+
+journal.cli.journal.lock.argument = argumento inesperado
+
+journal.cli.journal.lock.failed = no se pudo borrar el PIN del panel. vuelve a intentarlo.
+
+journal.cli.journal.lock.help = Uso: { $syntax }{ $line_break }{ $line_break }Borra el PIN del panel de este diario.
+
+journal.cli.journal.lock.off = el PIN del panel está desactivado.
+
+journal.cli.journal.recovery.error.creds.field = al archivo de credenciales de almacenamiento le falta el campo '{ $field }' o no es válido.
+
+journal.cli.journal.recovery.error.creds.json = no se pudo leer el archivo de credenciales de almacenamiento como un objeto { $json }.
+
+journal.cli.journal.recovery.error.creds.read = no se pudo leer el archivo de credenciales de almacenamiento ({ $reason }).
+
+journal.cli.journal.recovery.error.key.cancelled = se canceló el ingreso de la clave de recuperación.
+
+journal.cli.journal.recovery.error.key.empty = la clave de recuperación no puede estar vacía.
+
+journal.cli.journal.recovery.error.key.large = la clave de recuperación ingresada es demasiado grande.
+
+journal.cli.journal.recovery.error.key.read = no se pudo leer la clave de recuperación ({ $reason }).
+
+journal.cli.journal.recovery.error.key.tty = no hay ninguna terminal interactiva disponible para pedir la clave de recuperación de forma oculta. pasa { $flag_a } o { $flag_b }.
+
+journal.cli.journal.recovery.error.request = falló la solicitud de recuperación: { $message }
+
+journal.cli.journal.recovery.error.utf8 = los argumentos de { $cmd } deben estar en UTF-8 válido.
+
+journal.cli.journal.recovery.help = uso: { $cmd }{ $line_break }{ $line_break }inspecciona, reintenta o detiene una recuperación del diario en pausa en esta computadora sin un dispositivo vinculado.{ $line_break }{ $line_break }subcomandos:{ $line_break }  { $sub_status }  muestra si tu diario está en pausa por recuperación{ $line_break }  { $sub_retry }   reintenta una restauración de recuperación pendiente{ $line_break }  { $sub_stop }    detiene una restauración de recuperación activa{ $line_break }{ $line_break }opciones de retry:{ $line_break }  { $flag_file }     lee la clave de recuperación desde un archivo{ $line_break }  { $flag_stdin }           lee la clave de recuperación desde la entrada estándar{ $line_break }  { $flag_snap }              verifica el ID de instantánea esperado{ $line_break }  { $flag_sub }          verifica el subárbol esperado{ $line_break }  { $flag_byo }  lee credenciales de tu propio almacenamiento desde un archivo{ $line_break }  { $flag_broker }       confirma la URL del portal de servicios para actualizar las credenciales de copia de seguridad guardadas{ $line_break }  { $flag_json }                         imprime la salida en formato legible por máquina
+
+journal.cli.journal.recovery.not.paused = tu diario no está en pausa por recuperación.
+
+journal.cli.journal.recovery.retry.accepted = restauración de recuperación completada.
+
+journal.cli.journal.recovery.retry.prompt = clave de recuperación:
+
+journal.cli.journal.recovery.status.active.no = En curso: no
+
+journal.cli.journal.recovery.status.active.unknown = En curso: desconocido
+
+journal.cli.journal.recovery.status.active.yes = En curso: sí
+
+journal.cli.journal.recovery.status.snapshot = Instantánea: { $snapshot }
+
+journal.cli.journal.recovery.status.source.byo = Origen: tu propio almacenamiento ({ $backend }, { $repository })
+
+journal.cli.journal.recovery.status.source.hosted = Origen: copia de seguridad cifrada (operada por { $company })
+
+journal.cli.journal.recovery.status.state = Recuperación: { $state }
+
+journal.cli.journal.recovery.status.subtree = Subárbol: { $subtree }
+
+journal.cli.journal.recovery.stop.done = recuperación detenida.
+
+journal.cli.journal.recovery.usage.key.argv = pasa la clave de recuperación con { $flag_a }, { $flag_b } o mediante la solicitud oculta en lugar de hacerlo en la línea de comandos.
+
+journal.cli.journal.recovery.usage.key.conflict = elige { $flag_a } o { $flag_b }, no ambos.
+
+journal.cli.journal.recovery.usage.missing.value = falta un valor para { $flag }.
+
+journal.cli.journal.recovery.usage.unknown = opción o argumento desconocido para { $cmd }: { $arg }
+
+journal.cli.sol.dispatch.unsupported.command = unsupported command.
+
+journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } y { $unattended_flag } solo se pueden combinar con { $json_flag }
+
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } requiere { $automatic_values }
+
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } acepta { $automatic_values }, no '{ $value }'
+
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } requiere un valor
+
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } debe estar en { $encoding } válido
+
+journal.cli.sol.update.argument.lane.value = canal de lanzamiento no válido '{ $lane }'; elige { $lane_values }
+
+journal.cli.sol.update.argument.mode.conflict = elige solo una opción entre { $check_flag }, { $hold_flag }, { $unhold_flag } o { $rollback_flag }
+
+journal.cli.sol.update.argument.unknown = opción no reconocida: { $flag }
+
+journal.cli.sol.update.argument.utf8 = los argumentos deben estar en { $encoding } válido
+
+journal.cli.sol.update.argument.version.conflict = { $version_flag } no se puede combinar con { $check_flag }, { $hold_flag } ni { $unhold_flag }
+
+journal.cli.sol.update.argument.version.format = formato de versión no válido '{ $version }'; debe ser { $version_format } o { $revision_format }
+
+journal.cli.sol.update.argument.version.missing = { $version_flag } requiere un valor
+
+journal.cli.sol.update.argument.version.numeric = formato de versión no válido '{ $version }'; los componentes deben ser numéricos
+
+journal.cli.sol.update.argument.version.revision = revisión de plataforma no válida en '{ $version }'; la revisión debe tener dígitos numéricos
+
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } debe estar en { $encoding } válido
+
+journal.cli.sol.update.argument.yes.conflict = { $yes_flag } no se puede combinar con { $check_flag }, { $hold_flag } ni { $unhold_flag }
+
+journal.cli.sol.update.help = uso: { $syntax }{ $line_break }{ $line_break }actualiza tu diario y apps de { $brand }.{ $line_break }{ $line_break }opciones:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }revisa si hay actualizaciones sin cambiar nada{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }emite la salida en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canal de lanzamiento ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versión específica a instalar{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }retiene actualizaciones para que otra posterior no las instale{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }quita la retención de actualizaciones{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }vuelve a una versión anterior conservada{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }acepta indicaciones de actualización sin intervención{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: actualización automática una vez al día{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }muestra este mensaje de ayuda

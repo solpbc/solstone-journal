@@ -499,3 +499,15 @@ journal.windows.updates.week = cada semana
 journal.windows.what.happened = qué pasó
 
 journal.windows.your.devices = tus dispositivos
+
+journal.windows.lock.action = borrar PIN del panel
+
+journal.windows.lock.body = tus recuerdos se quedan en tu diario. el panel se abrirá sin PIN en todos los dispositivos.
+
+journal.windows.lock.clear = borrar PIN
+
+journal.windows.lock.failed = no se pudo borrar el PIN del panel. vuelve a intentarlo.
+
+journal.windows.lock.off = el PIN del panel está desactivado.
+
+journal.windows.lock.title = ¿borrar el PIN del panel?

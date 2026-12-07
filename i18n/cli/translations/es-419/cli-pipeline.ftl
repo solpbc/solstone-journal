@@ -1495,7 +1495,7 @@ journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: {
 
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } solo se admite en linux y windows
 
-journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = el servidor { $code_parakeet } todavía no está listo.
+journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = el auxiliar { $code_parakeet } todavía no está listo.
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = la respuesta tiene texto, pero no marcas de tiempo por palabra
 
@@ -3316,3 +3316,191 @@ journal.cli.importer.summary.image.none = No se encontró ninguna imagen legible
 journal.cli.importer.summary.archive = exportación del diario: { $days }, { $entities }, { $facets } ({ $warnings })
 
 journal.cli.importer.force.pdf.day.notice = nota: el nombre de este archivo indica { $fresh } y una importación anterior usó { $stored }. las fechas del PDF pueden determinar un día distinto. usa --timestamp para fijar la fecha. los segmentos existentes no se mueven.
+
+journal.cli.backup.restore.hosted.choose.ambiguous = la instantánea '{ $snapshot }' coincidió con más de una copia de seguridad y no se puede elegir para restaurar.
+
+journal.cli.backup.restore.hosted.choose.cancelled = se canceló la restauración antes de elegir una copia de seguridad.
+
+journal.cli.backup.restore.hosted.choose.empty = no se encontraron copias de seguridad para esta restauración.
+
+journal.cli.backup.restore.hosted.choose.heading = copias de seguridad disponibles:
+
+journal.cli.backup.restore.hosted.choose.invalid = ingresa un número de la lista, un ID de instantánea o { $quit } para cancelar.
+
+journal.cli.backup.restore.hosted.choose.missing = no se encontró ninguna copia de seguridad coincidente para la instantánea '{ $snapshot }'.
+
+journal.cli.backup.restore.hosted.choose.noninteractive = hay varias copias de seguridad disponibles. vuelve a ejecutar con { $flag } para elegir una.
+
+journal.cli.backup.restore.hosted.choose.prompt = ingresa el número de copia de seguridad o el ID de instantánea (o { $quit } para cancelar):
+
+journal.cli.backup.restore.hosted.done = restauración completa.
+
+journal.cli.backup.restore.hosted.done.snapshot = se restauró la copia de seguridad { $snapshot }.
+
+journal.cli.backup.restore.hosted.error.capability = tu diario no pudo iniciar la sesión de restauración.
+
+journal.cli.backup.restore.hosted.error.degraded = la restauración terminó con un problema y necesita atención.
+
+journal.cli.backup.restore.hosted.error.failed = la restauración falló.
+
+journal.cli.backup.restore.hosted.error.operation.missing = la restauración dejó de informar su estado antes de completarse.
+
+journal.cli.backup.restore.hosted.error.portal.url = tu diario devolvió una URL de aprobación faltante o no segura.
+
+journal.cli.backup.restore.hosted.error.recovery.mismatch = la instantánea o el subárbol solicitado no coincide con la recuperación pendiente ({ $snapshot }, { $subtree }).
+
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = tu diario está en pausa recuperándose desde tu propio almacenamiento, no desde una copia de seguridad cifrada operada por { $company }. ejecuta { $cmd } en su lugar.
+
+journal.cli.backup.restore.hosted.error.recovery.state = tu diario está en pausa durante la recuperación ({ $state }) y no puede empezar a restaurar una copia de seguridad cifrada operada por { $company } ahora. ejecuta { $cmd } para revisarlo.
+
+journal.cli.backup.restore.hosted.error.refused = se rechazó la restauración.
+
+journal.cli.backup.restore.hosted.error.subscription = la copia de seguridad cifrada todavía no está activada. termina de activarla en el portal de servicios y vuelve a intentar la restauración.
+
+journal.cli.backup.restore.hosted.error.timeout = se agotó el tiempo de espera para aprobar la restauración.
+
+journal.cli.backup.restore.hosted.help = uso: { $cmd }{ $line_break }{ $line_break }restaura una copia de seguridad cifrada operada por { $company } durante la configuración inicial o una recuperación en pausa de esa copia, por la conexión local del diario en ejecución.{ $line_break }{ $line_break }opciones:{ $line_break }  { $flag_file }  lee la clave de recuperación desde un archivo{ $line_break }  { $flag_stdin }        lee la clave de recuperación desde la entrada estándar{ $line_break }  { $flag_snap }           ID de instantánea a restaurar (o verificar en recuperación){ $line_break }  { $flag_sub }       verifica el subárbol esperado{ $line_break }  { $flag_wait }       segundos de espera para aprobar en el portal de servicios (predeterminado: 900){ $line_break }  { $flag_poll }      segundos entre revisiones de estado (predeterminado: 2){ $line_break }  { $flag_no_qr }                     omite imprimir un código QR en la terminal{ $line_break }  { $flag_ascii }                  dibuja el código QR en ASCII sin formato{ $line_break }  { $flag_json }                      imprime un resultado JSON (el enlace de aprobación va a stderr)
+
+journal.cli.backup.restore.hosted.portal = aprueba la restauración en el portal de servicios (cualquier navegador): { $url }
+
+journal.cli.backup.restore.hosted.prompt.key = clave de recuperación:
+
+journal.cli.backup.restore.hosted.usage.missing.value = falta un valor para { $flag }.
+
+journal.cli.backup.restore.hosted.usage.positive.int = { $flag } debe ser un número entero positivo de segundos.
+
+journal.cli.backup.restore.hosted.usage.unknown = opción o argumento desconocido para { $cmd }: { $arg }
+
+journal.cli.backup.restore.hosted.waiting = esperando aprobación en el portal de servicios…
+
+journal.cli.client.error.target.unavailable = no se pudo conectar con el diario seleccionado. revisa que esté en ejecución y que el socket o puerto le pertenezca. para elegir un puerto TCP, define { $variable }.
+
+journal.cli.client.network.pair.mark = Marca: { $mark }
+
+journal.cli.client.qr.too.large = el enlace es demasiado largo para mostrarlo como código { $qr } en la terminal; copia el enlace de arriba.
+
+journal.cli.importer.blog.by = por { $value }
+
+journal.cli.importer.blog.choose = elegir…
+
+journal.cli.importer.blog.clock = cuando se atrasó el reloj, ¿qué ocurrencia de esa hora deben usar estas entradas?
+
+journal.cli.importer.blog.comments = incluir comentarios con sus autores
+
+journal.cli.importer.blog.conflict = ¿agregar también esta versión de { $value } a tu diario?
+
+journal.cli.importer.blog.current.mood = estado de ánimo registrado: { $value }
+
+journal.cli.importer.blog.current.music = música: { $value }
+
+journal.cli.importer.blog.description = traer publicaciones y comentarios de un blog antiguo a tu diario
+
+journal.cli.importer.blog.dreamwidth = Dreamwidth
+
+journal.cli.importer.blog.earlier = la primera ocurrencia
+
+journal.cli.importer.blog.future = entradas con fecha futura
+
+journal.cli.importer.blog.kept = tu diario guardó una copia de tu exportación del blog
+
+journal.cli.importer.blog.later = la segunda ocurrencia
+
+journal.cli.importer.blog.links = referencias multimedia guardadas como enlaces: { $value }
+
+journal.cli.importer.blog.livejournal = LiveJournal
+
+journal.cli.importer.blog.missingdate = entradas sin una fecha utilizable
+
+journal.cli.importer.blog.missingid = entradas sin un ID
+
+journal.cli.importer.blog.name = nombre de este blog (usa el mismo nombre para sus otras exportaciones)
+
+journal.cli.importer.blog.no = no
+
+journal.cli.importer.blog.on = respuesta a la publicación { $value }
+
+journal.cli.importer.blog.originals = conservar copias de los medios adjuntos
+
+journal.cli.importer.blog.orphans = respuestas sin una publicación coincidente en esta exportación: { $value }
+
+journal.cli.importer.blog.other = otro sitio de diario
+
+journal.cli.importer.blog.partial = ¿continuar sin los elementos listados arriba?
+
+journal.cli.importer.blog.platform = ¿de dónde proviene este diario?
+
+journal.cli.importer.blog.reply = respuesta
+
+journal.cli.importer.blog.revised = otra versión de esta entrada
+
+journal.cli.importer.blog.revision = agregar esta versión
+
+journal.cli.importer.blog.skip = omitir esta versión
+
+journal.cli.importer.blog.skipped = entradas omitidas: { $value }
+
+journal.cli.importer.blog.undated = fecha de respuesta desconocida; se muestra en la fecha de la publicación
+
+journal.cli.importer.blog.unplacedmedia = medios sin una publicación coincidente
+
+journal.cli.importer.blog.untitled = publicación sin título
+
+journal.cli.importer.blog.yes = sí
+
+journal.cli.importer.blog.zone = zona horaria que usaba el blog
+
+journal.cli.importer.keep.added = notas y entradas agregadas: { $value }
+
+journal.cli.importer.keep.additional = otros detalles encontrados en estas notas: { $value }
+
+journal.cli.importer.keep.already = notas que ya están en tu diario: { $value }
+
+journal.cli.importer.keep.archived = incluir notas archivadas
+
+journal.cli.importer.keep.calendar = para traer calendarios, elige la importación de calendario.
+
+journal.cli.importer.keep.description = traer notas de Google Keep desde un ZIP de Google Takeout
+
+journal.cli.importer.keep.keep.attachments = conservar una copia de los archivos adjuntos
+
+journal.cli.importer.keep.labels = etiquetas en esta exportación: { $value }
+
+journal.cli.importer.keep.match = ¿cómo debe agregar el diario { $value }?
+
+journal.cli.importer.keep.media.failed = no se pudo leer { $value }. el archivo que subiste sigue disponible.
+
+journal.cli.importer.keep.missing = no se pudieron traer estos archivos: { $value }
+
+journal.cli.importer.keep.no = no
+
+journal.cli.importer.keep.other = otras carpetas que quedaron fuera de esta importación: { $value }
+
+journal.cli.importer.keep.partial = continuar con las notas y archivos adjuntos disponibles
+
+journal.cli.importer.keep.pending = una importación anterior todavía está terminando. vuelve a intentarlo cuando termine.
+
+journal.cli.importer.keep.product = incluir Google Keep
+
+journal.cli.importer.keep.retained = originales de archivos adjuntos conservados: { $value }
+
+journal.cli.importer.keep.retention = esta opción aplica a los archivos adjuntos de las notas incluidas en esta importación. el diario deja fuera los demás archivos del ZIP.
+
+journal.cli.importer.keep.revision.of = agregar como edición de { $value }
+
+journal.cli.importer.keep.separate = agregar como una nota aparte
+
+journal.cli.importer.keep.stale = tu importación cambió. revísala de nuevo antes de empezar.
+
+journal.cli.importer.keep.trash = incluir notas de la papelera
+
+journal.cli.importer.keep.untitled = nota sin título
+
+journal.cli.importer.keep.yes = sí
+
+journal.cli.importer.list.desc.apple.journal = entradas de una exportación de Apple Journal
+
+journal.cli.importer.list.desc.day.one = entradas y archivos adjuntos de una exportación { $slot2 } de { $slot1 }
+
+journal.cli.importer.list.desc.daylio = estados de ánimo, actividades y notas de una exportación { $slot2 } de { $slot1 }
+
+journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue

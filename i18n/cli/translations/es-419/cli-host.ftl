@@ -224,7 +224,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = el backend conf
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = instala el entorno de ejecución { $openmp } del sistema que provee { $runtime_file } y vuelve a ejecutar { $doctor_command }
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = los artefactos de { $backend_name } no están instalados — obténlos con: { $provider_command }
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } no está listo: descarga el modelo de habla con { $provider_command }, o reinstala el diario si falta el auxiliar incluido
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = el binario de { $backend_name } no puede iniciar
 
@@ -232,9 +232,9 @@ journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name 
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } solo es compatible con linux y windows
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } listo (binarios y modelo instalados, se puede conectar con el servidor)
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } listo (auxiliar incluido presente, modelo instalado, se puede conectar con el auxiliar)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } listo (servidor y modelo coinciden con el paquete firmado, se puede conectar con el servidor)
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } listo (auxiliar y modelo coinciden con el paquete firmado, se puede conectar con el auxiliar)
 
 journal.cli.doctor.path.repair = corrige propiedad/permisos de { $path }
 
@@ -3546,13 +3546,13 @@ journal.cli.install.fit.header = { $artifact } revisión de compatibilidad: { $o
 
 journal.cli.install.fit.row = [{ $severity }] { $name }: { $detail }
 
-journal.cli.install.fit.artifact.parakeet = artefactos de parakeet.cpp
+journal.cli.install.fit.artifact.parakeet = modelo de habla de parakeet.cpp
 
 journal.cli.install.fit.artifact.rfdetr = artefactos de rf-detr.cpp
 
 journal.cli.install.fit.artifact.local = artefactos del proveedor local
 
-journal.cli.install.fit.platform.parakeet.ok = los artefactos anclados de parakeet.cpp están disponibles para { $key }
+journal.cli.install.fit.platform.parakeet.ok = el modelo de habla anclado de parakeet.cpp está disponible para { $key }
 
 journal.cli.install.fit.platform.rfdetr.windows.ok = la carga útil firmada del paquete de rf-detr.cpp es compatible con { $os }/{ $arch }
 
@@ -3653,3 +3653,41 @@ journal.cli.doctor.backlog.backfill.consolidation.failed = falló la actualizaci
 journal.cli.doctor.backlog.backfill.consolidation.unreadable = no se pudo leer el estado de la actualización de entidades del historial anterior: { $error }
 
 journal.cli.doctor.backlog.backfill.consolidation.fix = corrige la causa del error anterior, quita { $path } si existe y reinicia tu diario para volver a intentarlo
+
+journal.cli.doctor.launchd.stale.plist.repair.managed = ejecuta { $uninstall_command } para quitar este plist obsoleto y luego abre la app del diario
+
+journal.cli.doctor.launchd.stale.plist.repair.manual = revisa { $path } y déjalo en su lugar si no tienes certeza de qué lo creó; { $uninstall_command } solo quita archivos plist XML normales que coincidan con su formato esperado
+
+journal.cli.doctor.parakeet.helper.missing = no se puede conectar con el auxiliar { $parakeet }: tu diario está en ejecución, pero el auxiliar no
+
+journal.cli.doctor.parakeet.helper.offline = no se puede conectar con el auxiliar { $parakeet }: tu diario no está en ejecución
+
+journal.cli.doctor.parakeet.helper.phase = no se puede conectar con el auxiliar { $parakeet }: tu diario informa su estado como { $phase }
+
+journal.cli.doctor.parakeet.helper.phase.checking = no se puede conectar con el auxiliar { $parakeet }: tu diario informa que está en revisión
+
+journal.cli.doctor.parakeet.helper.start = no se puede conectar con el auxiliar { $parakeet }; inicia tu diario: { $start_command }
+
+journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
+    [absent] no se puede conectar con el auxiliar { $parakeet }: no hay nada escuchando
+    [unknown] no se puede conectar con el auxiliar { $parakeet }: no se sabe si hay algo escuchando
+    [runtime] no se puede conectar con el auxiliar { $parakeet }: nada respondió
+    [timeout] no se puede conectar con el auxiliar { $parakeet }: tardó demasiado en responder
+   *[transport] no se puede conectar con el auxiliar { $parakeet }: se cortó la conexión
+}
+
+journal.cli.doctor.parakeet.helper.unreachable = no se puede conectar con el auxiliar { $parakeet }: { $error }
+
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } viene con el diario. antes de poder ejecutarse, tu diario descarga el modelo de habla ({ $literal_4 }) desde { $literal_2 } en la caché de proveedores de este diario. consulta { $literal_1 }.
+
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generación: { $generation }{ $tab }evaluación: { $evaluation }{ $tab }lectura: facetas ({ $facets })
+
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }generación: { $generation }{ $tab }evaluación: { $evaluation }{ $tab }sin permiso de lectura
+
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }generación: { $generation }{ $tab }evaluación: { $evaluation }{ $tab }lectura: { $literal_whole_journal }
+
+journal.cli.host.mcp.permission.read.no.read.permission.configured = Lectura:{ $space_7 }no hay un permiso de lectura configurado
+
+journal.cli.host.mcp.permission.scope.facets = Alcance de lectura: facetas ({ $facets })
+
+journal.cli.host.mcp.permission.scope.whole = Alcance de lectura: { $literal_whole_journal }

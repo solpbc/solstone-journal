@@ -453,3 +453,35 @@ journal.mac.window.model.stopped = detenido
 journal.mac.window.model.unknown = desconocido
 
 journal.mac.window.model.updates = actualizaciones
+
+journal.mac.devices.local.network.closed = cerrado a los dispositivos en tu red
+
+journal.mac.devices.local.network.closed.note = los dispositivos todavía pueden vincularse por tu red privada cuando esté activada. para vincular un teléfono u otra computadora por tu propia red, abre tu diario a esa red.
+
+journal.mac.devices.local.network.closing.note = tu diario se está cerrando a los dispositivos en tu red. vuelve a abrirlo aquí si quieres que los dispositivos en la misma red se vinculen directamente.
+
+journal.mac.devices.local.network.failed = no se pudo cambiar si tu diario está abierto a los dispositivos en tu red. vuelve a intentarlo.
+
+journal.mac.devices.local.network.not.reachable = los dispositivos no pueden conectarse con tu diario en este momento.
+
+journal.mac.devices.local.network.open = abierto a los dispositivos de tu red
+
+journal.mac.devices.local.network.open.cta = abrir a los dispositivos de tu red
+
+journal.mac.devices.local.network.restart.needed = se guardó tu elección, pero los dispositivos todavía no pueden conectarse con tu diario en este momento. reinicia tu diario y vuelve a revisarlo.
+
+journal.mac.devices.pairing.local.network.closed.body = tu diario está cerrado a los dispositivos en tu red, así que otro dispositivo todavía no puede conectarse con él directamente. abre tu diario a los dispositivos en tu red para continuar la vinculación, o activa tu red privada en tu diario para vincular desde cualquier lugar.
+
+journal.mac.devices.pairing.local.network.closed.title = cerrado a los dispositivos en tu red
+
+journal.mac.lock.action = borrar PIN del panel
+
+journal.mac.lock.body = tus recuerdos se quedan en tu diario. el panel se abrirá sin PIN en todos los dispositivos.
+
+journal.mac.lock.clear = borrar PIN
+
+journal.mac.lock.failed = no se pudo borrar el PIN del panel. vuelve a intentarlo.
+
+journal.mac.lock.off = el PIN del panel está desactivado.
+
+journal.mac.lock.title = ¿borrar el PIN del panel?
