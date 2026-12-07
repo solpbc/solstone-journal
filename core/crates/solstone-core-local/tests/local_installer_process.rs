@@ -358,7 +358,7 @@ fn checked_in_rfdetr_model() -> PathBuf {
 fn build_fresh_rfdetr_probe(expectation: Option<&Path>) -> PathBuf {
     let core = repository_root().join("core");
     let mut command = cargo_environment::cargo_command(
-        std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into()),
+        std::env::var_os("CARGO").unwrap_or_else(|| env!("CARGO").into()),
     );
     command
         .args([

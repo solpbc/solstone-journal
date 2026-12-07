@@ -37,7 +37,7 @@ fn build_solstone_core_binary() -> PathBuf {
         .parent()
         .expect("core")
         .join("Cargo.toml");
-    let output = cargo_environment::cargo_command("cargo")
+    let output = cargo_environment::cargo_command(env!("CARGO"))
         .args(["build", "--manifest-path"])
         .arg(workspace)
         .args([
