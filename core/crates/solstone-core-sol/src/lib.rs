@@ -1314,6 +1314,43 @@ impl Clock for SystemClock {
 struct RealFileProvider;
 
 impl FileProvider for RealFileProvider {
+    fn open_upload(
+        &self,
+        path: &Path,
+    ) -> IoResult<Option<solstone_core_sol_client::transport::UploadSource>> {
+        match fs::metadata(path) {
+            Ok(metadata) if !metadata.is_file() => return Ok(None),
+            Err(error)
+                if matches!(
+                    error.kind(),
+                    io::ErrorKind::NotFound
+                        | io::ErrorKind::NotADirectory
+                        | io::ErrorKind::InvalidFilename
+                ) =>
+            {
+                return Ok(None);
+            }
+            Err(error) => return Err(error),
+            Ok(_) => {}
+        }
+        let mut options = fs::OpenOptions::new();
+        options.read(true);
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::OpenOptionsExt;
+            // A regular file can be replaced by a FIFO between the check and open.
+            options.custom_flags(nix::libc::O_NONBLOCK);
+        }
+        let file = options.open(path)?;
+        let metadata = file.metadata()?;
+        if !metadata.is_file() {
+            return Err(std::io::ErrorKind::InvalidInput.into());
+        }
+        Ok(Some(
+            solstone_core_sol_client::transport::UploadSource::new(file, metadata.len()),
+        ))
+    }
+
     fn read(&self, path: &Path) -> IoResult<Vec<u8>> {
         fs::read(path)
     }

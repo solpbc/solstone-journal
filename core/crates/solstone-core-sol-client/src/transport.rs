@@ -7,6 +7,11 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use serde_json::Value as JsonValue;
 
+#[path = "multipart.rs"]
+mod multipart;
+use multipart::MultipartBody;
+pub use multipart::{UploadError, UploadSource, build_multipart_body};
+
 use crate::error::ClientError;
 use crate::seam::{HttpTransport, LinkStatusProbe};
 
@@ -70,6 +75,7 @@ pub enum TimeoutPolicy {
     Api,
     EntityMutation,
     Upload,
+    StreamingUpload,
     SseOpen,
 }
 
@@ -87,6 +93,10 @@ impl TimeoutPolicy {
                 read: Some(Duration::from_secs(UPLOAD_READ_SECONDS)),
                 total: Some(Duration::from_secs(UPLOAD_TOTAL_SECONDS)),
             },
+            TimeoutPolicy::StreamingUpload => TimeoutSpec {
+                total: None,
+                ..TimeoutPolicy::Upload.spec()
+            },
             TimeoutPolicy::SseOpen => TimeoutSpec {
                 connect: Duration::from_secs(SSE_CONNECT_SECONDS),
                 read: None,
@@ -101,6 +111,7 @@ impl TimeoutPolicy {
             TimeoutPolicy::Api => "api",
             TimeoutPolicy::EntityMutation => "entity-mutation",
             TimeoutPolicy::Upload => "upload",
+            TimeoutPolicy::StreamingUpload => "streaming-upload",
             TimeoutPolicy::SseOpen => "sse-open",
         }
     }
@@ -160,17 +171,17 @@ pub struct FormField {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MultipartFile {
+pub struct MultipartFile<B = Vec<u8>> {
     pub field_name: String,
     pub filename: String,
     pub content_type: Option<String>,
-    pub body: Vec<u8>,
+    pub body: B,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct UploadRequest {
+pub struct UploadRequest<B = Vec<u8>> {
     pub path: String,
-    pub files: Vec<MultipartFile>,
+    pub files: Vec<MultipartFile<B>>,
     pub data: Vec<FormField>,
     pub headers: Vec<(String, String)>,
     pub boundary: Option<String>,
@@ -478,7 +489,9 @@ impl UreqHttpTransport {
     fn agent(&self, policy: TimeoutPolicy) -> &ureq::Agent {
         match policy {
             TimeoutPolicy::Api => &self.api_agent,
-            TimeoutPolicy::EntityMutation | TimeoutPolicy::Upload => &self.upload_agent,
+            TimeoutPolicy::EntityMutation
+            | TimeoutPolicy::Upload
+            | TimeoutPolicy::StreamingUpload => &self.upload_agent,
             TimeoutPolicy::SseOpen => &self.sse_agent,
         }
     }
@@ -603,26 +616,54 @@ impl HttpTransport for UreqHttpTransport {
     }
 
     fn upload(&self, request: UploadRequest) -> Result<HttpResponse, ClientError> {
+        let request = request
+            .map_bodies(|bytes| Ok(UploadSource::from_bytes(bytes)))
+            .expect("an in-memory upload source is infallible");
+        self.upload_stream(request).map_err(|error| match error {
+            UploadError::Http(error) => error,
+            UploadError::Source(error) => ClientError::unreachable(Some(error.to_string())),
+        })
+    }
+
+    fn upload_stream(
+        &self,
+        request: UploadRequest<UploadSource>,
+    ) -> Result<HttpResponse, UploadError> {
         self.check_local_target()?;
-        assert!(
-            request.path.starts_with('/'),
-            "convey path must start with '/'"
-        );
         let boundary = request
             .boundary
-            .clone()
             .unwrap_or_else(|| self.boundary_generator.boundary());
-        let body = build_multipart_body(&request.data, &request.files, &boundary);
-        let content_type = format!("multipart/form-data; boundary={boundary}");
-        let mut headers = request.headers.clone();
-        headers.push(("Content-Type".to_string(), content_type));
+        let mut body = MultipartBody::new(&request.data, request.files, &boundary)?;
         let url = build_url(&self.base_url, &request.path, &[]);
         let policy = request.policy;
-        let builder = add_headers(self.agent(policy).post(&url), &headers);
-        let response = builder
-            .send(body)
+        let mut builder = add_headers(self.agent(policy).post(&url), &request.headers)
+            .header(
+                "Content-Type",
+                format!("multipart/form-data; boundary={boundary}"),
+            )
+            .header("Content-Length", body.length.to_string());
+        if policy == TimeoutPolicy::StreamingUpload {
+            // In pinned ureq 3.4, a header timeout also caps every body write
+            // from the instant the headers finished. The connector bounds the
+            // header write; give each subsequent body write its own budget.
+            builder = builder
+                .config()
+                .timeout_global(None)
+                .timeout_send_body(policy.spec().read)
+                .build();
+        }
+        let result = builder.send(ureq::SendBody::from_reader(&mut body));
+        if let Some(error) = body.source_error {
+            return Err(UploadError::Source(error));
+        }
+        let response = result
             .map_err(|error| map_ureq_error(error, policy, HttpMethod::Post, &request.path))?;
-        collect_response(response, policy, HttpMethod::Post, &request.path)
+        Ok(collect_response(
+            response,
+            policy,
+            HttpMethod::Post,
+            &request.path,
+        )?)
     }
 
     fn open_sse(&self, request: SseRequest) -> Result<SseStream, ClientError> {
@@ -752,6 +793,9 @@ pub(crate) fn map_ureq_error(
 
 fn request_timeout(policy: TimeoutPolicy, method: HttpMethod, path: &str) -> ClientError {
     let spec = policy.spec();
+    if policy == TimeoutPolicy::StreamingUpload {
+        return ClientError::timeout(None);
+    }
     let connect = spec.connect.as_secs();
     let message = match (spec.read, spec.total) {
         (Some(read), Some(total)) => solstone_core_cli_copy::Diagnostic::new(
@@ -834,65 +878,6 @@ fn quote_plus(value: &str) -> String {
         }
     }
     encoded
-}
-
-#[must_use]
-pub fn build_multipart_body(
-    data: &[FormField],
-    files: &[MultipartFile],
-    boundary: &str,
-) -> Vec<u8> {
-    let mut body = Vec::new();
-    for field in data {
-        push_ascii(&mut body, "--");
-        push_ascii(&mut body, boundary);
-        push_ascii(&mut body, "\r\n");
-        push_ascii(
-            &mut body,
-            &format!(
-                "Content-Disposition: form-data; name=\"{}\"\r\n\r\n",
-                escape_multipart_quoted(&field.name)
-            ),
-        );
-        body.extend_from_slice(field.value.as_bytes());
-        push_ascii(&mut body, "\r\n");
-    }
-    for file in files {
-        push_ascii(&mut body, "--");
-        push_ascii(&mut body, boundary);
-        push_ascii(&mut body, "\r\n");
-        push_ascii(
-            &mut body,
-            &format!(
-                "Content-Disposition: form-data; name=\"{}\"; filename=\"{}\"\r\n",
-                escape_multipart_quoted(&file.field_name),
-                escape_multipart_quoted(&file.filename)
-            ),
-        );
-        if let Some(content_type) = file.content_type.as_ref() {
-            push_ascii(&mut body, &format!("Content-Type: {content_type}\r\n\r\n"));
-        } else {
-            push_ascii(&mut body, "\r\n");
-        }
-        body.extend_from_slice(&file.body);
-        push_ascii(&mut body, "\r\n");
-    }
-    push_ascii(&mut body, "--");
-    push_ascii(&mut body, boundary);
-    push_ascii(&mut body, "--\r\n");
-    body
-}
-
-fn push_ascii(output: &mut Vec<u8>, value: &str) {
-    output.extend_from_slice(value.as_bytes());
-}
-
-fn escape_multipart_quoted(value: &str) -> String {
-    value
-        .replace('\\', "\\\\")
-        .replace('"', "\\\"")
-        .replace('\r', "%0D")
-        .replace('\n', "%0A")
 }
 
 #[must_use]

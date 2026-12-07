@@ -12,13 +12,25 @@ use serde::{Deserialize, Serialize};
 
 use crate::error::ClientError;
 pub use crate::transport::{
-    ApiRequest, HttpResponse, SseRequest, SseStream, TimeoutPolicy, UploadRequest,
-    memory_sse_stream, ordered_query_pairs,
+    ApiRequest, HttpResponse, SseRequest, SseStream, TimeoutPolicy, UploadError, UploadRequest,
+    UploadSource, memory_sse_stream, ordered_query_pairs,
 };
 
 pub trait HttpTransport {
     fn request(&self, request: ApiRequest) -> Result<HttpResponse, ClientError>;
     fn upload(&self, request: UploadRequest) -> Result<HttpResponse, ClientError>;
+    fn upload_stream(
+        &self,
+        request: UploadRequest<UploadSource>,
+    ) -> Result<HttpResponse, UploadError> {
+        // Compatibility for transports implementing only the byte-based seam.
+        let request = request.map_bodies(|mut source| {
+            let mut bytes = Vec::new();
+            std::io::Read::read_to_end(&mut source, &mut bytes)?;
+            Ok(bytes)
+        })?;
+        Ok(self.upload(request)?)
+    }
     fn open_sse(&self, request: SseRequest) -> Result<SseStream, ClientError>;
 }
 
@@ -378,6 +390,13 @@ pub trait LinkServeRunner: Send + Sync {
 }
 
 pub trait FileProvider {
+    fn open_upload(&self, path: &Path) -> IoResult<Option<UploadSource>> {
+        if self.is_file(path) {
+            self.read(path).map(UploadSource::from_bytes).map(Some)
+        } else {
+            Ok(None)
+        }
+    }
     fn read(&self, path: &Path) -> IoResult<Vec<u8>>;
     fn read_to_string(&self, path: &Path) -> std::io::Result<String>;
     fn exists(&self, path: &Path) -> bool;

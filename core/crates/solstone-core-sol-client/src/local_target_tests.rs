@@ -101,22 +101,27 @@ fn assert_no_request(stream: &mut impl Read) {
 }
 
 fn save(transport: &UreqHttpTransport) -> Result<HttpResponse, ClientError> {
-    transport.upload(UploadRequest {
-        path: "/import/save".into(),
-        files: vec![MultipartFile {
-            field_name: "file".into(),
-            filename: "fixture.txt".into(),
-            content_type: Some("text/plain".into()),
-            body: b"synthetic fixture payload".to_vec(),
-        }],
-        data: vec![FormField {
-            name: "source".into(),
-            value: "test".into(),
-        }],
-        headers: vec![],
-        boundary: None,
-        policy: TimeoutPolicy::Upload,
-    })
+    transport
+        .upload_stream(UploadRequest {
+            path: "/import/save".into(),
+            files: vec![MultipartFile {
+                field_name: "file".into(),
+                filename: "fixture.txt".into(),
+                content_type: Some("text/plain".into()),
+                body: UploadSource::from_bytes(b"synthetic fixture payload".to_vec()),
+            }],
+            data: vec![FormField {
+                name: "source".into(),
+                value: "test".into(),
+            }],
+            headers: vec![],
+            boundary: None,
+            policy: TimeoutPolicy::StreamingUpload,
+        })
+        .map_err(|error| match error {
+            UploadError::Http(error) => error,
+            UploadError::Source(error) => panic!("in-memory upload fixture failed: {error}"),
+        })
 }
 
 fn get_status(transport: &UreqHttpTransport) -> Result<HttpResponse, ClientError> {

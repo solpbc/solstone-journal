@@ -341,21 +341,24 @@ fn save_media(
     let media = parsed.media.as_deref().unwrap_or_default();
     let media_path = expand_user(media, ctx.env);
     let mut data = save_data(parsed, client_item_id);
-    let response = if ctx.files.is_some_and(|files| files.is_file(&media_path)) {
-        let files = ctx.files.expect("checked files provider exists");
-        let body = files
-            .read(&media_path)
-            .map_err(|error| ImportError::Client {
-                error: error.to_string(),
-                detail: None,
-            })?;
+    let local_error = |error: std::io::Error| ImportError::Client {
+        error: error.to_string(),
+        detail: None,
+    };
+    let source = ctx
+        .files
+        .map(|files| files.open_upload(&media_path))
+        .transpose()
+        .map_err(local_error)?
+        .flatten();
+    let response = if let Some(body) = source {
         let filename = media_path
             .file_name()
             .and_then(|value| value.to_str())
             .unwrap_or_default()
             .to_string();
         ctx.transport
-            .upload(UploadRequest {
+            .upload_stream(UploadRequest {
                 path: format!("{IMPORT_API}/save"),
                 files: vec![MultipartFile {
                     field_name: "file".to_string(),
@@ -369,9 +372,12 @@ fn save_media(
                     .collect(),
                 headers: crate::transport::locale_headers(locale),
                 boundary: None,
-                policy: TimeoutPolicy::Upload,
+                policy: TimeoutPolicy::StreamingUpload,
             })
-            .map_err(|e| map_transport_error(locale, e))?
+            .map_err(|error| match error {
+                crate::transport::UploadError::Http(error) => map_transport_error(locale, error),
+                crate::transport::UploadError::Source(error) => local_error(error),
+            })?
     } else {
         let mut payload = Map::new();
         for (key, value) in data.drain(..) {
@@ -987,7 +993,7 @@ mod tests {
                     ],
                     headers: vec![],
                     boundary: None,
-                    policy: TimeoutPolicy::Upload,
+                    policy: TimeoutPolicy::StreamingUpload,
                 },
                 result: Ok(json_response(
                     json!({
@@ -1099,7 +1105,7 @@ mod tests {
                     ],
                     headers: vec![],
                     boundary: None,
-                    policy: TimeoutPolicy::Upload,
+                    policy: TimeoutPolicy::StreamingUpload,
                 },
                 result: Ok(json_response(
                     json!({
