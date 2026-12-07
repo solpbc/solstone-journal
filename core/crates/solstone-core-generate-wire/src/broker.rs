@@ -750,13 +750,12 @@ mod tests {
     }
 }
 
-#[cfg(all(test, unix, feature = "full-tests"))]
+#[cfg(all(test, feature = "full-tests"))]
 mod full_tests {
-    use super::*;
-
     #[cfg(unix)]
     #[test]
     fn accept_with_skips_rejected_peer_and_bounds_flood_per_poll() {
+        use super::*;
         use std::io::Read as _;
         use std::os::unix::net::UnixStream;
 
