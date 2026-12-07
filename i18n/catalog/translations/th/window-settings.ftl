@@ -748,7 +748,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = สื่อต้นฉบับของรายการนี้ที่อยู่ในถังขยะจะถูกลบถาวรพร้อมกัน
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = การกู้คืนจะนำไฟล์กลับไปยังช่วงเดิม หากการตั้งค่าการเก็บรักษายังทำเครื่องหมายไฟล์ไว้ ไฟล์จะกลับไปอยู่ในรายการบนหน้าหลักเมื่อสร้างรายการนั้นใหม่
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = การกู้คืนจะนำไฟล์กลับไปยังช่วงเดิม หากการตั้งค่าการเก็บรักษายังทำเครื่องหมายไฟล์ไว้ ไฟล์จะกลับไปอยู่ในหน้าไฟล์ต้นฉบับเมื่อสร้างรายการนั้นใหม่
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = ช่วงของรายการนี้ไม่อยู่ใน journal ของคุณแล้ว จึงกู้คืนรายการนี้ไม่ได้
 
@@ -1548,6 +1548,86 @@ journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
 
 journal.window.settings.option.label.vision = การวิเคราะห์ภาพ
 
+journal.window.settings.pin.boundary = การล็อกนี้ไม่ได้เพิ่มการเข้ารหัส สิ่งที่คุณแชร์จะยังเข้าสู่ journal ของคุณ อุปกรณ์ที่จับคู่ไว้จะยังซิงก์ต่อ และเอเจนต์ที่เชื่อมต่อจะยังทำงานต่อ
+
+journal.window.settings.pin.change = เปลี่ยน PIN
+
+journal.window.settings.pin.changetitle = เปลี่ยน PIN ของ journal
+
+journal.window.settings.pin.choose = เลือก PIN โดยใช้ตัวเลขเท่านั้น
+
+journal.window.settings.pin.confirm = ป้อน PIN ใหม่อีกครั้ง
+
+journal.window.settings.pin.conflict = การตั้งค่าการล็อกของคุณเปลี่ยนไปแล้ว ตรวจสอบแล้วลองอีกครั้ง
+
+journal.window.settings.pin.current = PIN ปัจจุบัน
+
+journal.window.settings.pin.deviceon = PIN เปิดอยู่ แอปนี้ใช้การปลดล็อกอุปกรณ์แทนสำหรับแดชบอร์ดของคุณ
+
+journal.window.settings.pin.deviceonly = PIN ปิดอยู่ แดชบอร์ดของคุณใช้การปลดล็อกอุปกรณ์ในแอปนี้ ในเบราว์เซอร์และแอปอื่น จะเปิดได้โดยไม่ต้องใช้ PIN
+
+journal.window.settings.pin.devicesettings = เปิดการตั้งค่าการปลดล็อกอุปกรณ์
+
+journal.window.settings.pin.digits = ป้อน PIN โดยใช้ตัวเลขเท่านั้น
+
+journal.window.settings.pin.disable = ปิด PIN
+
+journal.window.settings.pin.disableinfo = ความทรงจำของคุณยังอยู่ใน journal ของคุณ แดชบอร์ดจะเปิดได้โดยไม่ต้องใช้ PIN บนทุกอุปกรณ์
+
+journal.window.settings.pin.disabletitle = ปิด PIN ของ journal ไหม?
+
+journal.window.settings.pin.failed = บันทึกการเปลี่ยนแปลงนี้ไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.pin.fifteen = หลัง 15 นาที
+
+journal.window.settings.pin.five = หลัง 5 นาที
+
+journal.window.settings.pin.group = การเข้าถึง
+
+journal.window.settings.pin.loaderror = อ่านการตั้งค่าการล็อกแดชบอร์ดของคุณไม่ได้ ลองอีกครั้ง
+
+journal.window.settings.pin.mismatch = PIN ทั้งสองครั้งไม่ตรงกัน ลองอีกครั้ง
+
+journal.window.settings.pin.new = PIN ใหม่
+
+journal.window.settings.pin.off = PIN ปิดอยู่ แดชบอร์ดของคุณเปิดได้โดยไม่ต้องใช้ PIN
+
+journal.window.settings.pin.oldtab = หากแดชบอร์ดเปิดค้างไว้ก่อนอัปเดตที่เพิ่ม PIN ให้โหลดหน้าใหม่หนึ่งครั้งบนอุปกรณ์นั้น
+
+journal.window.settings.pin.on = PIN เปิดอยู่ แดชบอร์ดของคุณจะขอ PIN ในเบราว์เซอร์และแอป
+
+journal.window.settings.pin.one = หลัง 1 นาที
+
+journal.window.settings.pin.purpose = PIN ช่วยกันไม่ให้คนที่ใช้อุปกรณ์ซึ่งปลดล็อกอยู่ของคุณเปิดแดชบอร์ด
+
+journal.window.settings.pin.save = บันทึก PIN ใหม่
+
+journal.window.settings.pin.savetime = บันทึกเวลาล็อก
+
+journal.window.settings.pin.set = ตั้ง PIN
+
+journal.window.settings.pin.settitle = ตั้ง PIN ของ journal
+
+journal.window.settings.pin.time = ล็อกอีกครั้ง
+
+journal.window.settings.pin.timedesc = ป้อน PIN ปัจจุบันของคุณเพื่อเปิดแดชบอร์ดค้างไว้ได้นานขึ้น
+
+journal.window.settings.pin.timetitle = เปลี่ยนเวลาล็อก
+
+journal.window.settings.pin.timing = ตัวจับเวลาจะเดินเมื่อคุณออกจากแดชบอร์ดหรือหยุดใช้งาน หากเลือก "ทันที" ระบบจะล็อกเมื่อคุณออกไป หรือหลังจากไม่มีการใช้งานที่นี่ครบ 1 นาที
+
+journal.window.settings.pin.title = การล็อกแดชบอร์ด
+
+journal.window.settings.pin.turnon = เปิด PIN
+
+journal.window.settings.pin.wait = { $seconds ->
+       *[other] ลองผิดหลายครั้งเกินไป รอ { $seconds } วินาทีแล้วลองอีกครั้ง
+    }
+
+journal.window.settings.pin.wrong = นั่นไม่ใช่ PIN ปัจจุบันของคุณ
+
+journal.window.settings.pin.zero = ทันที
+
 journal.window.settings.plaud.action.finish = ลงชื่อเข้าใช้ให้เสร็จ
 
 journal.window.settings.plaud.action.open.again = เปิดหน้าลงชื่อเข้าใช้ { $provider } อีกครั้ง
@@ -1669,10 +1749,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
        [settings-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก
-       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้
+       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] นำออกจากข้อมูลสำรองของคุณแล้ว
        [backup-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -1720,10 +1800,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
        [settings-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
        [settings-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
        [settings-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
-       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
-       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
-       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
-       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
+       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
        [backup-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
        [backup-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
        [backup-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว ยกเว้นข้อมูลสำรองเก่าบางชุดที่ยังเก็บรายการนี้
@@ -1771,10 +1851,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
        [settings-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
        [settings-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
        [settings-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
-       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
-       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
-       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
-       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
+       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
        [backup-plain] นำออกจากข้อมูลสำรองของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
        [backup-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
        [backup-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว · ส่วนที่เหมือนกับสิ่งที่คุณเก็บไว้ยังอยู่ในสิ่งที่คุณเก็บ
@@ -1822,10 +1902,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
        [settings-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
        [settings-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
        [settings-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
-       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
-       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
-       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
-       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [home-plain] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [home-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [home-except] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
+       [home-both] นำออกจากข้อมูลสำรองของคุณแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
        [backup-plain] นำออกจากข้อมูลสำรองของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
        [backup-erasing] นำออกจากข้อมูลสำรองของคุณแล้ว โดยลบสิ่งที่ขวางอยู่ถาวร สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
        [backup-except] นำออกจากข้อมูลสำรองของคุณแล้ว ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว สำเนาอาจยังอยู่ในพื้นที่จัดเก็บ
@@ -1873,10 +1953,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
        [settings-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าหลัก
-       [home-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าวันนี้
+       [home-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบเมื่อคุณปิดการสำรองข้อมูล ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] ลบเมื่อคุณปิดการสำรองข้อมูล
        [backup-erasing] ลบเมื่อคุณปิดการสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] ลบเมื่อคุณปิดการสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -1924,10 +2004,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
        [settings-erasing] รวมเข้า facet อื่นแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] รวมเข้า facet อื่นแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] รวมเข้า facet อื่นแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] รวมเข้า facet อื่นแล้ว ในหน้าหลัก
-       [home-erasing] รวมเข้า facet อื่นแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] รวมเข้า facet อื่นแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] รวมเข้า facet อื่นแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] รวมเข้า facet อื่นแล้ว ในหน้าวันนี้
+       [home-erasing] รวมเข้า facet อื่นแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] รวมเข้า facet อื่นแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] รวมเข้า facet อื่นแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] รวมเข้า facet อื่นแล้ว ในหน้าสำรองข้อมูล
        [backup-erasing] รวมเข้า facet อื่นแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] รวมเข้า facet อื่นแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -1975,10 +2055,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
        [settings-erasing] ลบเสร็จแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] ลบเสร็จแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] ลบเสร็จแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] ลบเสร็จแล้ว ในหน้าหลัก
-       [home-erasing] ลบเสร็จแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] ลบเสร็จแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] ลบเสร็จแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบเสร็จแล้ว ในหน้าไฟล์ต้นฉบับ
+       [home-erasing] ลบเสร็จแล้ว ในหน้าไฟล์ต้นฉบับ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบเสร็จแล้ว ในหน้าไฟล์ต้นฉบับ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบเสร็จแล้ว ในหน้าไฟล์ต้นฉบับ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] ลบเสร็จแล้ว ในหน้าสำรองข้อมูล
        [backup-erasing] ลบเสร็จแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] ลบเสร็จแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2030,10 +2110,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
        [settings-erasing] นำออกหลังจากที่คุณอนุมัติ ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] นำออกหลังจากที่คุณอนุมัติ ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] นำออกหลังจากที่คุณอนุมัติ ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าหลัก
-       [home-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] นำออกหลังจากที่คุณอนุมัติ ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าไฟล์ต้นฉบับ
+       [home-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าไฟล์ต้นฉบับ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าไฟล์ต้นฉบับ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] นำออกหลังจากที่คุณอนุมัติ ในหน้าไฟล์ต้นฉบับ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] นำออกหลังจากที่คุณอนุมัติ ในหน้าสำรองข้อมูล
        [backup-erasing] นำออกหลังจากที่คุณอนุมัติ ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] นำออกหลังจากที่คุณอนุมัติ ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2081,10 +2161,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
        [settings-erasing] นำออกแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] นำออกแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] นำออกแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] นำออกแล้ว ในหน้าหลัก
-       [home-erasing] นำออกแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] นำออกแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] นำออกแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] นำออกแล้ว ในหน้าวันนี้
+       [home-erasing] นำออกแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] นำออกแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] นำออกแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] นำออกแล้ว ในหน้าสำรองข้อมูล
        [backup-erasing] นำออกแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] นำออกแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2132,10 +2212,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
        [settings-erasing] ลบแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] ลบแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] ลบแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] ลบแล้ว ในหน้าหลัก
-       [home-erasing] ลบแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] ลบแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] ลบแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบแล้ว ในหน้าวันนี้
+       [home-erasing] ลบแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] ลบแล้ว ในหน้าสำรองข้อมูล
        [backup-erasing] ลบแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] ลบแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2183,10 +2263,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
        [settings-erasing] ล้างแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] ล้างแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] ล้างแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] ล้างแล้ว ในหน้าหลัก
-       [home-erasing] ล้างแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] ล้างแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] ล้างแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ล้างแล้ว ในหน้าวันนี้
+       [home-erasing] ล้างแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ล้างแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ล้างแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] ล้างแล้ว ในหน้าสำรองข้อมูล
        [backup-erasing] ล้างแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] ล้างแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2234,10 +2314,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
        [settings-erasing] นำออก ในการตั้งค่า เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] นำออก ในการตั้งค่า เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] นำออก ในการตั้งค่า เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] นำออก ในหน้าหลัก เพราะเปิด "เว้นเสียงของคนอื่น"
-       [home-erasing] นำออก ในหน้าหลัก เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] นำออก ในหน้าหลัก เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] นำออก ในหน้าหลัก เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] นำออก ในหน้าวันนี้ เพราะเปิด "เว้นเสียงของคนอื่น"
+       [home-erasing] นำออก ในหน้าวันนี้ เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] นำออก ในหน้าวันนี้ เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] นำออก ในหน้าวันนี้ เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] นำออก ในหน้าสำรองข้อมูล เพราะเปิด "เว้นเสียงของคนอื่น"
        [backup-erasing] นำออก ในหน้าสำรองข้อมูล เพราะเปิด "เว้นเสียงของคนอื่น" โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] นำออก ในหน้าสำรองข้อมูล เพราะเปิด "เว้นเสียงของคนอื่น" ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2285,10 +2365,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
        [settings-erasing] ลบถาวรแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] ลบถาวรแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] ลบถาวรแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] ลบถาวรแล้ว ในหน้าหลัก
-       [home-erasing] ลบถาวรแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] ลบถาวรแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] ลบถาวรแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบถาวรแล้ว ในหน้าวันนี้
+       [home-erasing] ลบถาวรแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบถาวรแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบถาวรแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] ลบถาวรแล้ว ในหน้าสำรองข้อมูล
        [backup-erasing] ลบถาวรแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] ลบถาวรแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2336,10 +2416,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
        [settings-erasing] ลบถาวรเมื่อถึงกำหนด ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] ลบถาวรเมื่อถึงกำหนด ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] ลบถาวรเมื่อถึงกำหนด ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าหลัก
-       [home-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] ลบถาวรเมื่อถึงกำหนด ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] ลบถาวรเมื่อถึงกำหนด ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าวันนี้
+       [home-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ลบถาวรเมื่อถึงกำหนด ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ลบถาวรเมื่อถึงกำหนด ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] ลบถาวรเมื่อถึงกำหนด ในหน้าสำรองข้อมูล
        [backup-erasing] ลบถาวรเมื่อถึงกำหนด ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] ลบถาวรเมื่อถึงกำหนด ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2387,10 +2467,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
        [settings-erasing] กู้คืนแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] กู้คืนแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] กู้คืนแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] กู้คืนแล้ว ในหน้าหลัก
-       [home-erasing] กู้คืนแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] กู้คืนแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] กู้คืนแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] กู้คืนแล้ว ในหน้าวันนี้
+       [home-erasing] กู้คืนแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] กู้คืนแล้ว ในหน้าวันนี้ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] กู้คืนแล้ว ในหน้าวันนี้ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] กู้คืนแล้ว ในหน้าสำรองข้อมูล
        [backup-erasing] กู้คืนแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] กู้คืนแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2438,10 +2518,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
        [settings-erasing] ย้ายไปถังขยะแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร
        [settings-except] ย้ายไปถังขยะแล้ว ในการตั้งค่า ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [settings-both] ย้ายไปถังขยะแล้ว ในการตั้งค่า โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-plain] ย้ายไปถังขยะแล้ว ในหน้าหลัก
-       [home-erasing] ย้ายไปถังขยะแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร
-       [home-except] ย้ายไปถังขยะแล้ว ในหน้าหลัก ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
-       [home-both] ย้ายไปถังขยะแล้ว ในหน้าหลัก โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-plain] ย้ายไปถังขยะแล้ว ในหน้าไฟล์ต้นฉบับ
+       [home-erasing] ย้ายไปถังขยะแล้ว ในหน้าไฟล์ต้นฉบับ โดยลบสิ่งที่ขวางอยู่ถาวร
+       [home-except] ย้ายไปถังขยะแล้ว ในหน้าไฟล์ต้นฉบับ ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
+       [home-both] ย้ายไปถังขยะแล้ว ในหน้าไฟล์ต้นฉบับ โดยลบสิ่งที่ขวางอยู่ถาวร ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
        [backup-plain] ย้ายไปถังขยะแล้ว ในหน้าสำรองข้อมูล
        [backup-erasing] ย้ายไปถังขยะแล้ว ในหน้าสำรองข้อมูล โดยลบสิ่งที่ขวางอยู่ถาวร
        [backup-except] ย้ายไปถังขยะแล้ว ในหน้าสำรองข้อมูล ยกเว้นโน้ตใน facet ที่ไม่อยู่ใน journal ของคุณแล้ว
@@ -2980,9 +3060,9 @@ journal.window.settings.tooltip.remove = นำออก
 
 journal.window.settings.tooltip.show.token = แสดงโทเค็น
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = รู้จำคำพูดบนเครื่องผ่าน { $slot1 }: ใช้โปรแกรมช่วย { $slot2 } บน mac และเซิร์ฟเวอร์ { $slot3 } บน linux และ windows
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = รู้จำคำพูดบนเครื่องผ่าน { $slot1 }: โปรแกรมช่วย { $slot2 } บน mac และโปรแกรมช่วย { $slot3 } ที่มาพร้อม journal บน linux และ windows
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = รู้จำคำพูดบนเครื่องผ่านเซิร์ฟเวอร์ { $slot1 } (mudler/{ $slot2 }) บน linux และ windows บน linux คำสั่ง `{ $slot3 }` จะดาวน์โหลดเซิร์ฟเวอร์และโมเดลคำพูด บน windows ทั้งสองอย่างมาพร้อม journal
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = รู้จำคำพูดบนเครื่องผ่านโปรแกรมช่วย { $slot1 } (mudler/{ $slot2 }) ที่มาพร้อม journal บน linux และ windows บน linux คำสั่ง `{ $slot3 }` จะดาวน์โหลดโมเดลคำพูด ส่วนบน windows โมเดลจะมาพร้อม journal
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } ทำงานบนอุปกรณ์นี้ด้วยโมเดลคำพูดที่มาพร้อมแอป
 
@@ -3498,7 +3578,7 @@ journal.window.settings.visible.text.facet.description.appearance.hint = บอ�
 
 journal.window.settings.visible.text.facet.description.hint = บอก journal ของคุณว่าสิ่งใดควรหรือไม่ควรอยู่ที่นี่ เพื่อจัดสิ่งที่เกิดขึ้นในแต่ละวันลงใน facet ต่าง ๆ
 
-journal.window.settings.visible.text.facet.icon.hint = แสดงในการตั้งค่า กิจกรรม หน้าหลัก เอนทิตี และเอเจนต์
+journal.window.settings.visible.text.facet.icon.hint = แสดงในการตั้งค่า กิจกรรม หน้าวันนี้ เอนทิตี และเอเจนต์
 
 journal.window.settings.visible.text.facet.no.description.detail.note = เพิ่มคำอธิบายเพื่อช่วยให้ journal ของคุณแยก "{ $facet_name }" จาก facet อื่น
 
@@ -3618,6 +3698,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ใช้บน mac ไม่ได้ เลือก "{ $slot2 } - ประมวลผลบนเครื่อง" เพื่อ{ $slot3 }{ $slot4 }ถอดเสียงบน mac เครื่องนี้
 
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } มาพร้อม journal แต่ก่อนใช้งาน journal ของคุณจะดึงโมเดลคำพูด ({ $slot2 }) จาก { $slot3 } มาเก็บในแคชผู้ให้บริการของ journal นี้ ดู { $slot4 } ติดตั้งด้วย
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } ทำงานบนอุปกรณ์นี้ โมเดลคำพูดมาพร้อมแอป
 
@@ -3645,7 +3726,7 @@ journal.window.settings.visible.text.retry = ลองอีกครั้ง
 
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = สภาพแวดล้อมการทำงานที่ต้องการสำหรับ { $slot1 } บนโฮสต์นี้
 
-journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = สภาพแวดล้อมการทำงานที่ต้องการสำหรับเซิร์ฟเวอร์ { $slot1 } บนโฮสต์นี้
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = สภาพแวดล้อมการทำงานที่ต้องการสำหรับโปรแกรมช่วย { $slot1 } บนคอมพิวเตอร์เครื่องนี้
 
 journal.window.settings.visible.text.saved = บันทึกแล้ว
 
@@ -3789,6 +3870,88 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact ต้�
 
 journal.window.settings.vision.detail.unknown.category = ไม่รู้จักหมวดหมู่:{ $slot1 }{ $name }
 
+journal.window.sources.catalog.category.ai.chats = แชต AI
+
+journal.window.sources.catalog.category.all = ทั้งหมด
+
+journal.window.sources.catalog.category.blogs = บล็อก
+
+journal.window.sources.catalog.category.calendar.audio = ปฏิทินและเสียง
+
+journal.window.sources.catalog.category.fitness = ออกกำลังกายและร่างกาย
+
+journal.window.sources.catalog.category.journals = บันทึกและไดอารี
+
+journal.window.sources.catalog.category.notes = โน้ต
+
+journal.window.sources.catalog.category.popular = ยอดนิยม
+
+journal.window.sources.catalog.device.audio.desc = เสียงไมโครโฟน พร้อมเสียงคอมพิวเตอร์บน windows (รวมกับหน้าจอบน linux)
+
+journal.window.sources.catalog.device.browsers.desc = หน้าจากเว็บไซต์ที่คุณเลือกด้วยส่วนขยาย solstone
+
+journal.window.sources.catalog.device.calendar.desc = กิจกรรมในปฏิทินจากอุปกรณ์ของคุณ
+
+journal.window.sources.catalog.device.camera.desc = รูปถ่ายเป็นระยะจากกล้องหลังของคุณ
+
+journal.window.sources.catalog.device.folders.desc = ไฟล์จากโฟลเดอร์ที่คุณเลือก
+
+journal.window.sources.catalog.device.location.desc = สถานที่ที่คุณไป
+
+journal.window.sources.catalog.device.obsidian.desc = โน้ตจาก vault ของ Obsidian
+
+journal.window.sources.catalog.device.safari.desc = หน้าจากเว็บไซต์ที่คุณเลือกใน Safari
+
+journal.window.sources.catalog.device.safari.name = Safari
+
+journal.window.sources.catalog.device.screen.desc = ภาพหน้าจอและแอปที่ใช้งานบนเดสก์ท็อป (พร้อมเสียงคอมพิวเตอร์บน mac และเสียงบน linux) หรือแชร์หน้าจอบนมือถือ
+
+journal.window.sources.catalog.device.screenshots.desc = ภาพหน้าจอจากอุปกรณ์ของคุณ
+
+journal.window.sources.catalog.device.terminal.desc = เซสชัน tmux
+
+journal.window.sources.catalog.device.watch.desc = เสียงบันทึกจากนาฬิกาของคุณ
+
+journal.window.sources.catalog.scope.all.apps = แอป solstone บนทุกอุปกรณ์
+
+journal.window.sources.catalog.scope.android = แอป solstone บน android
+
+journal.window.sources.catalog.scope.desktop = แอป solstone บน mac, windows และ linux
+
+journal.window.sources.catalog.scope.ios = แอป solstone บน iphone และ ipad
+
+journal.window.sources.catalog.scope.iphone.android = แอป solstone บน iphone และ android
+
+journal.window.sources.catalog.scope.mac.linux = แอป solstone บน mac และ linux
+
+journal.window.sources.catalog.scope.mobile = แอป solstone บน iphone, ipad และ android
+
+journal.window.sources.catalog.sync.email.desc = อีเมล Gmail หรือ IMAP
+
+journal.window.sources.catalog.sync.garmin.desc = การออกกำลังกาย การนอน และค่าที่วัดของร่างกายจาก Garmin
+
+journal.window.sources.catalog.sync.granola.desc = โน้ตการประชุมและข้อความถอดเสียงจาก Granola
+
+journal.window.sources.catalog.sync.photos.desc = รูปภาพที่ journal เลือกจากคลังรูปภาพบน iphone หรือ ipad
+
+journal.window.sources.catalog.sync.plaud.desc = ไฟล์เสียงบันทึกจาก Plaud
+
+journal.window.sources.catalog.sync.status.attention = ต้องเชื่อมต่อใหม่
+
+journal.window.sources.catalog.sync.status.attention.check = ต้องตรวจสอบ
+
+journal.window.sources.catalog.sync.status.attention.expiring = คีย์ใกล้หมดอายุ
+
+journal.window.sources.catalog.sync.status.available = ยังไม่เชื่อมต่อ
+
+journal.window.sources.catalog.sync.status.connected = เชื่อมต่อแล้ว
+
+journal.window.sources.catalog.sync.status.disconnected = ตัดการเชื่อมต่อแล้ว
+
+journal.window.sources.catalog.sync.status.paused = พักอยู่
+
+journal.window.sources.catalog.sync.status.setting.up = กำลังตั้งค่า
+
 journal.window.sources.copy.empty.no.devices.are.paired.yet = ยังไม่มีอุปกรณ์ที่จับคู่
 
 journal.window.sources.copy.error.this.didn.t.load = โหลดข้อมูลนี้ไม่ได้
@@ -3804,6 +3967,50 @@ journal.window.sources.copy.pair.pair.a.device = จับคู่อุปก�
 journal.window.sources.copy.retry.try.again = ลองอีกครั้ง
 
 journal.window.sources.copy.title.sources = แหล่งข้อมูล
+
+journal.window.sources.devices.heading = อุปกรณ์
+
+journal.window.sources.devices.lede = แต่ละอุปกรณ์แสดงเฉพาะแหล่งข้อมูลที่แชร์ไว้
+
+journal.window.sources.devices.scope.generic = เปลี่ยนสิ่งที่แชร์ได้ในแอป solstone บนอุปกรณ์นั้น
+
+journal.window.sources.devices.scope.kind = เปลี่ยนสิ่งที่แชร์ได้ในแอป solstone บน { $kind } ของคุณ
+
+journal.window.sources.discovery.device.active = ใช้อยู่บน { $devices }
+
+journal.window.sources.discovery.drop.action = วางไฟล์
+
+journal.window.sources.discovery.drop.desc = Day One, Google Takeout, ChatGPT, PDF, เสียง หรือรูปภาพ
+
+journal.window.sources.discovery.drop.title = วางไฟล์หรือวางข้อความ
+
+journal.window.sources.discovery.empty = ไม่มีรายการที่ตรงกับ "{ $query }"
+
+journal.window.sources.discovery.fallback.import = นำเข้าไฟล์จากแอปอื่น
+
+journal.window.sources.discovery.group.devices = บนอุปกรณ์ของคุณ
+
+journal.window.sources.discovery.group.devices.note = เปิดใช้แหล่งข้อมูลเหล่านี้ในแอป solstone บนแต่ละอุปกรณ์ หรือในส่วนขยาย solstone สำหรับเบราว์เซอร์เดสก์ท็อป
+
+journal.window.sources.discovery.group.importers = ตัวนำเข้าครั้งเดียว
+
+journal.window.sources.discovery.group.syncs = การซิงก์ journal
+
+journal.window.sources.discovery.heading = เพิ่มลงใน journal ของคุณ
+
+journal.window.sources.discovery.importers.show.all = แสดงตัวนำเข้าทั้งหมด ({ $count })
+
+journal.window.sources.discovery.importers.show.fewer = แสดงตัวนำเข้ายอดนิยม
+
+journal.window.sources.discovery.lede = เชื่อมต่อการซิงก์ journal วางไฟล์ หรือเลือกดูตัวนำเข้าครั้งเดียว
+
+journal.window.sources.discovery.load.failed = ตอนนี้โหลดแคตตาล็อกแหล่งข้อมูลทั้งหมดไม่ได้
+
+journal.window.sources.discovery.reset = แสดงทุกอย่าง
+
+journal.window.sources.discovery.search.aria = ค้นหาแหล่งข้อมูลที่จะเพิ่ม
+
+journal.window.sources.discovery.search.placeholder = ค้นหาการซิงก์ ตัวนำเข้า หรือแหล่งข้อมูลอุปกรณ์…
 
 journal.window.sources.email.attention.password.alert = Gmail ไม่ยอมรับรหัสผ่านแอปนี้แล้ว การเปลี่ยนรหัสผ่าน Google จะเพิกถอนรหัสผ่านแอปโดยอัตโนมัติ สร้างรหัสผ่านแอปใหม่ใน Google และบันทึกที่นี่เพื่อซิงก์ต่อ ข้อความที่อยู่ใน journal ของคุณแล้วจะยังอยู่
 
@@ -4607,6 +4814,8 @@ journal.window.sources.folders.attention = เปิดแอป solstone บน
 
 journal.window.sources.folders.backfill.link = กำลังนำเข้าไฟล์เก่า · ติดตามในหน้าสถานะ
 
+journal.window.sources.folders.browse.link = เลือกดูรายการ
+
 journal.window.sources.folders.heading = โฟลเดอร์
 
 journal.window.sources.folders.items = { $quantity ->
@@ -4630,6 +4839,36 @@ journal.window.sources.folders.lede = ตั้งค่าแต่ละโฟ
 journal.window.sources.folders.segments = { $quantity ->
        *[other] { $count } ช่วง
     }
+
+journal.window.sources.garmin.disconnect.modal.body = การดำเนินการนี้จะลบคีย์ { $garmin } ของคุณและหยุดรับข้อมูลใหม่ ทุกอย่างที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.garmin.disconnect.modal.title = ตัดการเชื่อมต่อ { $garmin } ไหม?
+
+journal.window.sources.garmin.expires.note = หากคุณป้อนวันที่ที่คุณเลือกใน { $garmin_connect } journal ของคุณจะแสดงแจ้งเตือนที่นี่ล่วงหน้า 1 สัปดาห์ มิฉะนั้นจะแสดงแจ้งเตือนในช่วง 24 ชั่วโมงสุดท้าย
+
+journal.window.sources.garmin.load.failed = โหลดสถานะ { $garmin } ไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.garmin.row.off = { $quantity ->
+       *[other] ตัดการเชื่อมต่อแล้ว ข้อมูล { $garmin } จำนวน { $count } วันที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.sources.garmin.row.off.none = ตัดการเชื่อมต่อแล้ว
+
+journal.window.sources.garmin.row.ready = เชื่อมต่อด้วยคีย์ { $garmin } Personal API เพื่อนำข้อมูลการออกกำลังกาย การนอน และร่างกายเข้าสู่ journal ของคุณ
+
+journal.window.sources.garmin.runs.preview.failed = โหลดข้อมูลที่รอบซิงก์นี้เพิ่มเข้ามาไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.granola.disconnect.modal.body = การดำเนินการนี้จะลบคีย์ API ของ { $granola } และหยุดการตรวจสอบในอนาคต การประชุมที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.granola.disconnect.modal.title = ตัดการเชื่อมต่อ { $granola } ไหม?
+
+journal.window.sources.granola.load.failed = โหลดสถานะ { $granola } ไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.granola.row.off = { $quantity ->
+       *[other] ตัดการเชื่อมต่อแล้ว การประชุม { $count } รายการที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.sources.granola.row.ready = เชื่อมต่อด้วยคีย์ API ส่วนตัวของ { $granola } เพื่อนำการประชุมเข้าสู่ journal ของคุณ
 
 journal.window.sources.lede.when.your.devices.last.added.something = เวลาที่อุปกรณ์ของคุณเพิ่มข้อมูลลงใน journal ของคุณล่าสุด
 
@@ -4656,6 +4895,44 @@ journal.window.sources.months.label.november = พฤศจิกายน
 journal.window.sources.months.label.october = ตุลาคม
 
 journal.window.sources.months.label.september = กันยายน
+
+journal.window.sources.oura.busy = มีการลงชื่อเข้าใช้ Oura อื่นเปิดอยู่ ทำให้เสร็จหรือลองอีกครั้งในอีก 5 นาที
+
+journal.window.sources.oura.client = รหัสไคลเอนต์
+
+journal.window.sources.oura.connect = ลงชื่อเข้าใช้ด้วย Oura
+
+journal.window.sources.oura.declined = Oura ไม่ได้ดำเนินการลงชื่อเข้าใช้ให้เสร็จ ลองอีกครั้ง
+
+journal.window.sources.oura.description = เชื่อมต่อบัญชี Oura เข้ากับ journal ของคุณ
+
+journal.window.sources.oura.disconnect = ตัดการเชื่อมต่อ Oura ไหม? journal ของคุณจะล้างข้อมูลลงชื่อเข้าใช้และรายละเอียดแอป ข้อมูลที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.oura.expired = การลงชื่อเข้าใช้นี้หมดอายุแล้ว ลงชื่อเข้าใช้อีกครั้งเพื่อเริ่มใหม่
+
+journal.window.sources.oura.failed = journal ของคุณเชื่อมต่อกับ Oura ไม่ได้ ตรวจสอบรายละเอียดแอปแล้วลองอีกครั้ง
+
+journal.window.sources.oura.invalid = ที่อยู่นั้นไม่ตรงกับการลงชื่อเข้าใช้นี้ คัดลอกที่อยู่ทั้งหมดจากเบราว์เซอร์แล้วลองอีกครั้ง
+
+journal.window.sources.oura.load = journal ของคุณอ่านการเชื่อมต่อ Oura ของคุณไม่ได้
+
+journal.window.sources.oura.manual = ใช้ที่อยู่ในเบราว์เซอร์แทน
+
+journal.window.sources.oura.name = Oura
+
+journal.window.sources.oura.open = เปิด Oura ในเบราว์เซอร์ของคุณ
+
+journal.window.sources.oura.paste = หลังอนุญาตการเข้าถึง ให้คัดลอกที่อยู่ทั้งหมดจากเบราว์เซอร์แล้ววางที่นี่ หน้าเว็บอาจแจ้งว่าเปิดไม่ได้
+
+journal.window.sources.oura.port = แอปเปิดพอร์ต 8765 สำหรับลงชื่อเข้าใช้ Oura ไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.oura.portal = เปิดพอร์ทัลนักพัฒนา Oura
+
+journal.window.sources.oura.register = ลงทะเบียนแอปของคุณเองกับ Oura เพิ่มที่อยู่ทั้งสองด้านล่างเป็น URI เปลี่ยนเส้นทาง
+
+journal.window.sources.oura.secret = รหัสลับไคลเอนต์
+
+journal.window.sources.oura.waiting = ดำเนินการลงชื่อเข้าใช้ด้วย Oura ในเบราว์เซอร์ให้เสร็จ
 
 journal.window.sources.photos.action.pause = พัก
 
@@ -4979,6 +5256,12 @@ journal.window.sources.photos.scan.stat.earliest = รายการเก่�
 
 journal.window.sources.photos.title = รูปภาพ
 
+journal.window.sources.photos.transfer.kept = จำนวนรูปภาพทั้งหมดที่เก็บจากแหล่งข้อมูลนี้
+
+journal.window.sources.photos.transfer.pending = กำลังรอการตัดสินใจของ journal ของคุณ
+
+journal.window.sources.photos.transfer.received = สำเนาที่ journal ของคุณได้รับสำหรับวันที่เลือก
+
 journal.window.sources.photos.trash.modal.body = { $quantity ->
        *[other] รูปภาพที่เลือกจะออกจาก journal ของคุณทันทีและอยู่ในถังขยะจนกว่าจะถูกลบถาวร คุณกู้คืนได้ก่อนถึงเวลานั้น ระบบจะย้ายรูป ผลการวิเคราะห์ และตำแหน่ง (ถ้ามี) กิจกรรมที่สร้างจากรูปที่เลือกจะไม่นำรูปมารวมอีก สรุปวันและสัปดาห์ของรูปจะหายจากการค้นหา journal ของคุณจะเขียนสรุปใหม่จากข้อมูลที่เหลือด้วยการคิดที่คุณเลือก เอนทิตีที่คุณดูแลจะยังอยู่ และสิ่งที่ journal เขียนเกี่ยวกับเอนทิตีเหล่านั้นอาจยังกล่าวถึงรูปที่เลือก คลังรูปภาพของคุณจะคงเดิม รูปที่ลบแล้วจะไม่กลับมาเมื่อซิงก์ครั้งถัดไป
     }
@@ -5020,6 +5303,24 @@ journal.window.sources.photos.widen.heading = ขยายช่วงย้อ�
 journal.window.sources.photos.widen.intro = ขยายช่วงย้อนหลังในคลังรูปภาพของคุณ รูปภาพที่อยู่ใน journal ของคุณแล้วจะไม่นำเข้าซ้ำ
 
 journal.window.sources.photos.widen.total = รวม { $count } รูป
+
+journal.window.sources.plaud.disconnect.modal.body = การดำเนินการนี้จะล้างการลงชื่อเข้าใช้ { $plaud } ของคุณและหยุดการตรวจสอบในอนาคต ไฟล์เสียงที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+
+journal.window.sources.plaud.disconnect.modal.title = ตัดการเชื่อมต่อ { $plaud } ไหม?
+
+journal.window.sources.plaud.load.failed = โหลดสถานะ { $plaud } ไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.plaud.row.off = { $quantity ->
+       *[other] ตัดการเชื่อมต่อแล้ว ไฟล์เสียง { $count } รายการที่อยู่ใน journal ของคุณแล้วจะยังอยู่
+    }
+
+journal.window.sources.plaud.row.ready = ลงชื่อเข้าใช้ด้วย { $plaud } เพื่อนำไฟล์เสียงเข้าสู่ journal ของคุณ
+
+journal.window.sources.plaud.settings.load.failed = โหลดค่ากำหนดการซิงก์ไม่ได้ ลองอีกครั้งก่อนเปลี่ยนสวิตช์เหล่านี้
+
+journal.window.sources.plaud.toggle.failed = บันทึกการเปลี่ยนแปลงนั้นไม่ได้ ลองอีกครั้ง
+
+journal.window.sources.plaud.toggle.saved = บันทึกแล้ว
 
 journal.window.sources.selective.action.cancel = ยกเลิก
 
@@ -5121,6 +5422,20 @@ journal.window.sources.switcher.lede = เวลาที่อุปกรณ�
 
 journal.window.sources.switcher.tab.imports = การนำเข้า
 
+journal.window.sources.syncs.action.connect = เชื่อมต่อ
+
+journal.window.sources.syncs.action.fix = แก้ไข
+
+journal.window.sources.syncs.action.manage = จัดการ
+
+journal.window.sources.syncs.action.new.key = ใช้คีย์ใหม่
+
+journal.window.sources.syncs.action.open = เปิด { $source }
+
+journal.window.sources.syncs.action.reconnect = เชื่อมต่อใหม่
+
+journal.window.sources.syncs.action.sign.in.again = ลงชื่อเข้าใช้อีกครั้ง
+
 journal.window.sources.syncs.empty.hint = { $plaud } และ { $granola } จะแสดงที่นี่เมื่อเชื่อมต่อในการตั้งค่า
 
 journal.window.sources.syncs.empty.hint.with.garmin = { $plaud }, { $granola } และ { $garmin } จะแสดงที่นี่เมื่อเชื่อมต่อในการตั้งค่า
@@ -5132,6 +5447,8 @@ journal.window.sources.syncs.heading = การซิงก์
 journal.window.sources.syncs.last.added = เพิ่มล่าสุด { $when }
 
 journal.window.sources.syncs.last.checked = ตรวจสอบล่าสุด { $when }
+
+journal.window.sources.syncs.lede = การเชื่อมต่อที่นำรายการเข้าสู่ journal ของคุณ
 
 journal.window.sources.syncs.manage = จัดการการซิงก์ในการตั้งค่า
 
@@ -5146,6 +5463,48 @@ journal.window.sources.syncs.state.paused = ปิดซิงก์ทุกช
 journal.window.sources.syncs.state.syncing = กำลังซิงก์
 
 journal.window.sources.syncs.unavailable = โหลดสถานะไม่ได้
+
+journal.window.sources.waiting.count = { $quantity ->
+       *[other] { $count } รายการ
+    }
+
+journal.window.sources.waiting.heading = รอการดำเนินการจากคุณ
+
+journal.window.sources.waiting.heading.active = กำลังดำเนินการ
+
+journal.window.sources.waiting.heading.check = รายการนำเข้า
+
+journal.window.sources.waiting.lede = การซิงก์ที่ต้องตรวจสอบ การนำเข้าที่รอตรวจทาน และการอัปโหลดที่กำลังทำงาน
+
+journal.window.sources.waiting.load.failed = ตอนนี้ตรวจสอบการนำเข้าที่รออยู่ไม่ได้
+
+journal.window.sources.waiting.repair.expiring = คีย์ของ { $source } ใกล้หมดอายุ
+
+journal.window.sources.waiting.repair.title = { $source } ต้องได้รับการตรวจสอบ
+
+journal.window.sources.waiting.retry = ลองอีกครั้ง
+
+journal.window.sources.waiting.staged.action = ตรวจทานการนำเข้า
+
+journal.window.sources.waiting.staged.title = การนำเข้าจาก { $source } รอให้ตรวจทาน
+
+journal.window.sources.waiting.staged.title.generic = การนำเข้าที่รอให้ตรวจทาน
+
+journal.window.sources.waiting.upload.action = เปิดรายการนำเข้า
+
+journal.window.sources.waiting.upload.checking = กำลังตรวจสอบ { $name }
+
+journal.window.sources.waiting.upload.from = จาก { $device } ของคุณ
+
+journal.window.sources.waiting.upload.from.browser = จากเบราว์เซอร์
+
+journal.window.sources.waiting.upload.leave = คุณออกจากหน้านี้ได้
+
+journal.window.sources.waiting.upload.paused = พักการอัปโหลด: { $name }
+
+journal.window.sources.waiting.upload.progress = { $sent } จาก { $total }
+
+journal.window.sources.waiting.upload.sending = กำลังอัปโหลด { $name }
 
 journal.window.support.report.automatic.disclosure = journal จะไม่ส่งรายงานหรือลงทะเบียนให้คุณกับฝ่ายช่วยเหลือเอง
 

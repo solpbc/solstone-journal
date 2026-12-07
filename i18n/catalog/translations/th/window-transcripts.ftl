@@ -180,6 +180,8 @@ journal.window.health.backlog.search.review.integrity = ตรวจทานใ
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }ดูงานที่รออยู่ →{ $waiting_link_end }
+
 journal.window.health.brain.brain.record.unavailable = ไม่มีข้อมูลการทำงานของสมอง
 
 journal.window.health.brain.check.again = ตรวจสอบอีกครั้ง
@@ -1430,6 +1432,28 @@ journal.window.health.work.backfill.progress = { $quantity ->
 
 journal.window.health.work.backfill.resume = ทำต่อ
 
+journal.window.health.work.backfill.wait.battery = คอมพิวเตอร์ที่รัน journal ของคุณใช้แบตเตอรี่อยู่ จึงพักการประมวลผลไว้
+
+journal.window.health.work.backfill.wait.daily = บางรายการกำลังรอสรุปรายวันของวันนั้น
+
+journal.window.health.work.backfill.wait.email = journal ของคุณจะตรวจสอบไฟล์ในการโต้ตอบอีเมลเก่าเมื่ออีเมลซิงก์
+
+journal.window.health.work.backfill.wait.emailaction = เปิดแหล่งข้อมูลอีเมลเพื่อดูสิ่งที่ต้องให้คุณตรวจสอบ
+
+journal.window.health.work.backfill.wait.model = เลือกโมเดลในหน้าการคิดเพื่อประมวลผลต่อ
+
+journal.window.health.work.backfill.wait.offhours = รายการเก่ากำลังรอการประมวลผลนอกเวลาที่ใช้เครื่อง
+
+journal.window.health.work.backfill.wait.restore = การประมวลผลกำลังรอให้ journal ของคุณกู้คืนเสร็จ
+
+journal.window.health.work.backfill.wait.retry = journal ของคุณจะลองประมวลผลบางรายการอีกครั้งหลังรอสักครู่
+
+journal.window.health.work.backfill.wait.schedule = เลือกเวลาที่ journal ของคุณประมวลผลรายการเก่าได้
+
+journal.window.health.work.backfill.wait.sleep = การประมวลผลกำลังรอให้คอมพิวเตอร์ที่รัน journal ของคุณตื่นจากโหมดพักเครื่อง
+
+journal.window.health.work.backfill.wait.unreadable = journal ของคุณอ่านการตั้งค่าการประมวลผลของตัวเองไม่ได้
+
 journal.window.health.work.band.activities = { $quantity ->
        *[other] เหลือกิจกรรม { $count } รายการ
     }
@@ -1468,6 +1492,8 @@ journal.window.health.work.band.recordings = { $quantity ->
        *[other] รอช่วงข้อมูล { $count } รายการ
     }
 
+journal.window.health.work.hold.allow.older.work = อนุญาตให้ทำงานเก่า →
+
 journal.window.health.work.hold.backfill.consolidation.failed = การอัปเดตบางรายการไม่เสร็จ
 
 journal.window.health.work.hold.backfill.consolidation.label = เอนทิตีจากประวัติย้อนหลัง
@@ -1483,6 +1509,34 @@ journal.window.health.work.hold.reason = { $item }: { $reason }
 journal.window.health.work.hold.reason.count = { $quantity ->
        *[other] { $item } · { $count } รายการ: { $reason }
     }
+
+journal.window.health.work.hold.retry.all.body = { $quantity ->
+       *[other] ระบบจะลองทำงานที่พักไว้ { $count } รายการอีกครั้ง รายการที่ยังทำงานไม่ได้จะยังคงพักไว้
+    }
+
+journal.window.health.work.hold.retry.all.cancel = พักไว้ตามเดิม
+
+journal.window.health.work.hold.retry.all.charge = ผู้ให้บริการของคุณอาจคิดค่าบริการสำหรับแต่ละรายการที่รัน
+
+journal.window.health.work.hold.retry.all.confirm = { $quantity ->
+       *[other] ลองทั้ง { $count } รายการอีกครั้ง
+    }
+
+journal.window.health.work.hold.retry.all.open = { $quantity ->
+       *[other] ลองทั้ง { $count } รายการอีกครั้ง
+    }
+
+journal.window.health.work.hold.retry.all.progress = { $quantity ->
+       *[other] กำลังตรวจสอบ { $done } จาก { $total }…
+    }
+
+journal.window.health.work.hold.retry.all.result = { $total_quantity ->
+       *[other] { $saved_quantity ->
+           *[other] บันทึกแล้ว { $saved } จาก { $total } รายการเพื่อลองอีกครั้ง
+        }
+    }
+
+journal.window.health.work.hold.see.what.went.wrong = ดูสาเหตุของปัญหา →
 
 journal.window.health.work.hold.stale = ตรวจสอบงานที่พักไว้ล่าสุด { $checked_at } กำลังตรวจสอบสถานะอีกครั้ง
 
@@ -2306,7 +2360,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = ใช้ช่วงหรือสตรีมข้อมูลนั้นไม่ได้
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = ตัวเลือกผู้พูดนั้นไม่ใช่ตัวเลือกล่าสุดแล้ว
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = ผู้พูดที่แนะนำนั้นไม่ใช่รายการล่าสุดแล้ว
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = ใช้คำสั่งจัดการผู้พูดนั้นไม่ได้ เพราะข้อมูลระบุเจ้าของที่ตั้งไว้ต้องตรวจสอบ
 
@@ -2532,7 +2586,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = ช�
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = ช่วงนี้ยังไม่มีประโยคให้ใช้
 
-journal.window.speakers.window.state.text.attribution.confirmed = ยืนยันการระบุผู้พูดแล้ว
+journal.window.speakers.window.state.text.attribution.confirmed = ยืนยันผู้พูดแล้ว
 
 journal.window.speakers.window.state.text.context.match = บริบทตรงกัน
 

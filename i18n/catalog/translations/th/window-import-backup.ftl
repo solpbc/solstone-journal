@@ -634,6 +634,10 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = ท�
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = การอนุมัติใช้เวลานานเกินไป ลองอีกครั้ง
 
+journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = อ่านรายการข้อมูลสำรองไม่ได้ หรือไม่มีข้อมูลสำรองนั้นอยู่ในรายการแล้ว ลองอีกครั้ง
+
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = มีข้อมูลสำรองที่ตรงกันมากกว่า 1 รายการ จึงไม่ได้กู้คืนรายการใด ลองอีกครั้ง
+
 journal.window.backup.copy.operation.reason.labels.storage.unreached = การปิดและลบข้อมูลสำรองหยุดก่อนที่จะลบอะไร คุณจึงลองอีกครั้งได้อย่างปลอดภัย
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = ไม่พบโปรแกรมสำรองข้อมูลที่มากับ journal จึงไม่มีการเปลี่ยนแปลงข้อมูลสำรอง
@@ -1737,6 +1741,14 @@ journal.window.import.body.status.upload.limit.mac = ไฟล์ส่งออ
 
 journal.window.import.body.status.upload.limit.other = ไฟล์ส่งออกนี้มีขนาดเกิน 4.3 { $slot1 } ซึ่งเป็นขีดจำกัดการอัปโหลดของหน้านี้ ให้เรียกใช้คำสั่งนี้จากเทอร์มินัลบนเครื่องที่ใช้ journal แทน: { $slot2 }
 
+journal.window.import.bulk.keep.file = เก็บสำเนาของไฟล์นี้ไว้
+
+journal.window.import.bulk.keep.zip = เก็บสำเนาของ { $slot1 } ทั้งหมด
+
+journal.window.import.bulk.paused = พักการประมวลผลวันเก่าไว้แล้ว วันเหล่านั้นจะรอจนกว่าคุณจะสั่งทำต่อ
+
+journal.window.import.bulk.thoughts.zero = งานคิด 0 งาน
+
 journal.window.import.button.label.check.status = ตรวจสอบสถานะ
 
 journal.window.import.button.label.choose.folder = เลือกโฟลเดอร์
@@ -1748,6 +1760,20 @@ journal.window.import.button.label.prev = ก่อนหน้า
 journal.window.import.button.label.preview.import = ดูตัวอย่างการนำเข้า
 
 journal.window.import.button.label.validate = ตรวจสอบความถูกต้อง
+
+journal.window.import.catalog.empty = ไม่มีตัวนำเข้าที่ตรงกับ "{ $query }"
+
+journal.window.import.catalog.facets.aria = กรองตัวนำเข้าตามหมวดหมู่
+
+journal.window.import.catalog.heading = นำเข้าจากแอปหรือไฟล์ส่งออก
+
+journal.window.import.catalog.reset = แสดงตัวนำเข้าทั้งหมด
+
+journal.window.import.catalog.search.aria = ค้นหาตัวนำเข้า
+
+journal.window.import.catalog.search.clear = ล้างการค้นหา
+
+journal.window.import.catalog.search.placeholder = ค้นหาแอปหรือรูปแบบไฟล์…
 
 journal.window.import.column.heading.entries = รายการ
 
@@ -1881,6 +1907,122 @@ journal.window.import.content.type.note = โน้ต
 
 journal.window.import.content.type.pdf = pdf
 
+journal.window.import.day.one.conflicts = รายการที่มีหลายรุ่นขัดแย้งกัน
+
+journal.window.import.day.one.damaged = ไฟล์แนบที่อ่านไม่ได้
+
+journal.window.import.day.one.files = journal ของคุณอ่านไฟล์ใน { $slot2 } นี้ไม่ได้ ลองส่งออกจาก { $slot1 } ใหม่อีกครั้ง
+
+journal.window.import.day.one.future = รายการที่ลงวันที่หลังวันนี้
+
+journal.window.import.day.one.identity = รายการที่ไม่มีรหัส { $slot1 }
+
+journal.window.import.day.one.invalid = journal ของคุณอ่านรายการในไฟล์ส่งออกนี้ไม่ได้ ลองส่งออกจาก { $slot1 } ใหม่อีกครั้ง
+
+journal.window.import.day.one.matched = รายการที่อยู่ใน journal ของคุณแล้ว
+
+journal.window.import.day.one.missing = ไฟล์แนบที่ขาดไปจากไฟล์ส่งออก
+
+journal.window.import.day.one.removed = รายการที่คุณนำออกไว้ก่อนหน้านี้
+
+journal.window.import.day.one.saved = journal ของคุณระบุไม่ได้ว่าบันทึกรายการของ { $slot1 } ไว้ที่ใด
+
+journal.window.import.day.one.size = ไฟล์ส่งออกนี้ใหญ่เกินกว่าจะอ่านได้ ลองส่งออกจาก { $slot1 } ด้วยขนาดที่เล็กลง
+
+journal.window.import.day.one.unlinked = ไฟล์ที่ไม่มีรายการตรงกัน
+
+journal.window.import.day.one.unplaced = รายการที่ไม่มีวันที่ที่ใช้ได้
+
+journal.window.import.day.one.unsupported = ไฟล์แนบในรูปแบบที่ journal ของคุณอ่านไม่ได้
+
+journal.window.import.day.one.verify = journal ของคุณตรวจสอบไฟล์แนบหนึ่งในไฟล์ส่งออกนี้ไม่ได้
+
+journal.window.import.day.one.version = journal ของคุณอ่านไฟล์ส่งออก { $slot1 } { $slot2 } รูปแบบรุ่น 1.0 ได้
+
+journal.window.import.daylio.added = { $count ->
+       *[other] เพิ่มแล้ว { $count } รายการ
+    }
+
+journal.window.import.daylio.choice.add = เพิ่ม { $sample } เป็นรายการแยกต่างหาก
+
+journal.window.import.daylio.choice.edit = อัปเดต { $sample } ด้วยรายการ Daylio นี้
+
+journal.window.import.daylio.choice.include = นำเข้า { $sample }
+
+journal.window.import.daylio.choice.keep = เก็บรายการที่มีอยู่ใน journal ของคุณสำหรับ { $sample } ไว้ตามเดิม
+
+journal.window.import.daylio.choice.keep.on = เก็บรายการนี้ไว้ในวันที่ { $when }
+
+journal.window.import.daylio.choice.move.to = ย้ายรายการนี้ไปวันที่ { $when }
+
+journal.window.import.daylio.choice.omit = เว้น { $sample } ไว้
+
+journal.window.import.daylio.choice.replace = ย้าย { $sample } ไปยังเวลาที่แสดงในตัวอย่างนี้
+
+journal.window.import.daylio.conflict = วันเหล่านั้นมีการเปลี่ยนแปลง จึงยังไม่ได้บันทึกอะไร
+
+journal.window.import.daylio.days = { $count ->
+       *[other] { $count } วัน
+    }
+
+journal.window.import.daylio.edited = { $count ->
+       *[other] อัปเดตแล้ว { $count } รายการ
+    }
+
+journal.window.import.daylio.fold.ask = { $when } เกิดขึ้นสองครั้ง คุณหมายถึงเวลาไหน?
+
+journal.window.import.daylio.fold.earlier = ครั้งที่เร็วกว่า
+
+journal.window.import.daylio.fold.later = ครั้งที่ช้ากว่า
+
+journal.window.import.daylio.interrupted = การนำเข้าหยุดก่อนเสร็จสิ้น ไฟล์ยังคงอยู่ที่นี่เพื่อให้ลองอีกครั้ง
+
+journal.window.import.daylio.kept = ไฟล์ต้นฉบับยังอยู่ใน journal ของคุณ
+
+journal.window.import.daylio.moved = { $count ->
+       *[other] ย้ายแล้ว { $count } รายการ
+    }
+
+journal.window.import.daylio.page = หน้า
+
+journal.window.import.daylio.review.add = { $count ->
+       *[other] รายการที่จะเพิ่ม { $count } รายการ
+    }
+
+journal.window.import.daylio.review.move = { $count ->
+       *[other] รายการที่จะย้าย { $count } รายการ
+    }
+
+journal.window.import.daylio.review.omit = { $count ->
+       *[other] รายการที่จะเว้นไว้ { $count } รายการ
+    }
+
+journal.window.import.daylio.review.update = { $count ->
+       *[other] รายการที่จะอัปเดต { $count } รายการ
+    }
+
+journal.window.import.daylio.row.date = อ่านวันที่ในรายการ { $record } ไม่ได้
+
+journal.window.import.daylio.row.fields = รายการ { $record } มีจำนวนคอลัมน์ไม่ตรงกับส่วนหัว CSV
+
+journal.window.import.daylio.row.gap = นาฬิกาข้ามเวลาในรายการ { $record } สำหรับเขตเวลาที่เลือก
+
+journal.window.import.daylio.row.time = อ่านเวลาในรายการ { $record } ไม่ได้
+
+journal.window.import.daylio.selection = ตัวเลือกการนำเข้าอย่างหนึ่งใช้ไม่ได้แล้ว ตรวจทานตัวเลือกของคุณแล้วลองอีกครั้ง
+
+journal.window.import.daylio.skipped = { $count ->
+       *[other] เว้นไว้ { $count } รายการ
+    }
+
+journal.window.import.daylio.stale = ตัวอย่างนี้ไม่ตรงกับ journal ของคุณแล้ว ตรวจทานการนำเข้าอีกครั้ง
+
+journal.window.import.daylio.unchanged = ไม่มีรายการใหม่ที่เพิ่มเข้ามา
+
+journal.window.import.daylio.zone = เขตเวลา
+
+journal.window.import.daylio.zone.unknown = ไม่รู้จักเขตเวลา { $zone }
+
 journal.window.import.detail.content.attendees = { $quantity ->
        *[other] ผู้เข้าร่วม { $count } คน
     }
@@ -2003,6 +2145,50 @@ journal.window.import.detail.provenance.importer = ตัวนำเข้า {
 
 journal.window.import.detail.provenance.processed = ประมวลผลแล้วเมื่อ { $finished_at }
 
+journal.window.import.drop.already.imported = อยู่ใน journal ของคุณแล้ว
+
+journal.window.import.drop.analyzing = กำลังตรวจสอบ { $filename }…
+
+journal.window.import.drop.aria = วางไฟล์เพื่อนำเข้า
+
+journal.window.import.drop.choose = เลือกไฟล์…
+
+journal.window.import.drop.clear = ล้าง
+
+journal.window.import.drop.confirm.cta = ยืนยันรายละเอียด
+
+journal.window.import.drop.continue.cta = ดำเนินการต่อด้วย { $source }
+
+journal.window.import.drop.error.generic = อ่านไฟล์นี้ไม่ได้ ลองอีกครั้ง
+
+journal.window.import.drop.fallback = { $source } · { $filename }
+
+journal.window.import.drop.heading = วางไฟล์ที่นี่
+
+journal.window.import.drop.open.existing = เปิดรายการนำเข้าที่มีอยู่
+
+journal.window.import.drop.override.error = สลับตัวนำเข้าไม่ได้ ลองอีกครั้ง
+
+journal.window.import.drop.override.label = ตัวนำเข้าไม่ตรงหรือ?
+
+journal.window.import.drop.override.saving = กำลังอัปเดตตัวนำเข้า…
+
+journal.window.import.drop.paste = วางข้อความ
+
+journal.window.import.drop.recognized = พบว่าเป็น { $source } · { $filename }
+
+journal.window.import.drop.review.cta = ตรวจทานก่อนนำเข้า
+
+journal.window.import.drop.subtitle = Day One, Google Takeout, ChatGPT, PDF, เสียง หรือรูปภาพ journal ของคุณจะระบุประเภทให้เอง
+
+journal.window.import.drop.sync.prompt.ics.body = คุณนำเข้ากิจกรรมในปฏิทินแบบต่อเนื่องจากแอป solstone บน iphone, ipad หรือ android หรือจะนำเข้าไฟล์นี้ครั้งเดียวก็ได้
+
+journal.window.import.drop.sync.prompt.ics.heading = นำเข้ากิจกรรมปฏิทินแบบต่อเนื่อง หรือนำเข้าไฟล์นี้ครั้งเดียว?
+
+journal.window.import.drop.sync.prompt.ics.once = นำเข้าไฟล์นี้ครั้งเดียว
+
+journal.window.import.drop.sync.prompt.ics.sync = ดูปฏิทินในแหล่งข้อมูล
+
 journal.window.import.field.label.context = บริบท
 
 journal.window.import.field.label.date = วันที่
@@ -2045,6 +2231,20 @@ journal.window.import.guide.apple.health.line7 = อัปโหลดที่�
 
 journal.window.import.guide.apple.health.line9 = หากส่งออกเสร็จแทบจะทันทีและไฟล์เล็กมาก การส่งออกไม่สำเร็จ ให้ส่งออกอีกครั้ง
 
+journal.window.import.guide.apple.journal.line1 = รับไฟล์ส่งออกจาก { $slot1 }
+
+journal.window.import.guide.apple.journal.line11 = การนำเข้าไฟล์ส่งออกเดิมอีกครั้งจะข้ามรายการ รูปภาพ และเสียงบันทึกที่มีอยู่ที่นี่แล้ว ส่วนไฟล์ส่งออกใหม่จะเพิ่มสิ่งที่เปลี่ยนไปหรือรายการใหม่ ทั้งนี้จะไม่เก็บไฟล์ส่งออกไว้หลังนำเข้าเสร็จ
+
+journal.window.import.guide.apple.journal.line3 = บน iphone หรือ ipad เปิด { $slot1 } แตะ { $slot2 } แตะ { $slot3 } จากนั้นแตะ { $slot4 } แล้วบันทึกโฟลเดอร์ { $slot5 } ลงใน { $slot6 }
+
+journal.window.import.guide.apple.journal.line4 = บน mac เปิด { $slot1 } เลือก { $slot2 } แล้วบันทึกโฟลเดอร์ { $slot3 }
+
+journal.window.import.guide.apple.journal.line5 = บีบอัดโฟลเดอร์ { $slot1 } เป็น .zip เพื่ออัปโหลดที่นี่ หรือเลือกหรือวางโฟลเดอร์ในแอป solstone บน mac ของคุณ
+
+journal.window.import.guide.apple.journal.line7 = ก่อนนำเข้า
+
+journal.window.import.guide.apple.journal.line9 = การนำเข้านี้อ่านบันทึก คำแนะนำ อารมณ์ สถานที่ การ์ดออกกำลังกาย รูปภาพ และเสียงบันทึก โดยเสียงบันทึกจะถอดเสียงในเบื้องหลัง หากต้องการรวมรูปภาพ HEIC ให้นำเข้าผ่านแอป solstone บน mac ซึ่งจะแปลงเป็น JPEG ก่อนเก็บเข้า journal การอัปโหลดโดยตรงจะข้ามรูปภาพ HEIC และแจ้งจำนวนที่เว้นไว้
+
 journal.window.import.guide.chatgpt.line1 = ส่งออกประวัติจาก { $slot1 }
 
 journal.window.import.guide.chatgpt.line10 = อัปโหลดไฟล์ { $slot1 } ที่นี่
@@ -2080,6 +2280,20 @@ journal.window.import.guide.claude.line7 = คลิก { $slot1 }
 journal.window.import.guide.claude.line8 = คุณจะได้รับอีเมลพร้อมลิงก์ดาวน์โหลด
 
 journal.window.import.guide.claude.line9 = ดาวน์โหลดไฟล์ { $slot1 } จากอีเมล
+
+journal.window.import.guide.day.one.copy = การเก็บไฟล์ต้นฉบับจะบันทึก { $slot1 } ทั้งไฟล์ รวมทั้งรายการนอกช่วงวันที่ที่คุณเลือก
+
+journal.window.import.guide.day.one.export = ใน { $slot1 } ให้ส่งออกบันทึกของคุณเป็น { $slot2 } และรวมสื่อที่ต้องการนำเข้า เก็บไฟล์ส่งออกไว้เป็นไฟล์ ZIP
+
+journal.window.import.guide.day.one.review = เปิด { $slot1 } ในแอป solstone เมื่อ journal ตรวจสอบแล้ว ให้เลือกช่วงวันที่เพื่อดูว่ามีกี่วันที่จะเปลี่ยนและต้องใช้งานคิดประมาณกี่งาน
+
+journal.window.import.guide.daylio.export = ใน { $slot1 } เปิด { $slot2 } จากนั้น { $slot3 } แล้วเลือก { $slot4 }
+
+journal.window.import.guide.daylio.media = รูปภาพและบันทึกเสียงจะยังอยู่ใน { $slot1 } ส่วน { $slot2 } จะมีรายการของคุณเป็นข้อความ
+
+journal.window.import.guide.daylio.share = แชร์ไฟล์ไปยังแอป solstone หรือเลือกที่นี่
+
+journal.window.import.guide.daylio.title = รับไฟล์ส่งออกจาก { $slot1 }
 
 journal.window.import.guide.gemini.line1 = ส่งออกประวัติจาก { $slot1 }
 
@@ -2399,6 +2613,14 @@ journal.window.import.journal.archive.confirm.title = รวมไฟล์ส�
 
 journal.window.import.journal.archive.start.merge = เริ่มการรวม
 
+journal.window.import.keep.description = นำเข้าโน้ต เช็กลิสต์ และไฟล์แนบจาก Google Keep
+
+journal.window.import.keep.guide = ใน Google Takeout เลือก Keep แล้วส่งออกเป็น ZIP จากนั้นเลือกไฟล์ ZIP ที่นี่ คุณตรวจทานได้ว่าจะนำเข้าโน้ตใดบ้างและจะเก็บสำเนาไฟล์แนบหรือไม่
+
+journal.window.import.keep.name = Google Takeout
+
+journal.window.import.keep.pick = เลือก ZIP ของ Google Takeout
+
 journal.window.import.label.source.obsidian = { $slot1 }
 
 journal.window.import.label.source.oura = { $slot1 }
@@ -2408,6 +2630,8 @@ journal.window.import.label.source.plaud = { $slot1 }
 journal.window.import.link.label.back.to.imports = ← กลับไปยังการนำเข้า
 
 journal.window.import.link.label.back.to.sources = ← กลับไปยังแหล่งข้อมูล
+
+journal.window.import.link.label.browse.by.kind = เลือกดูตามประเภท
 
 journal.window.import.link.label.browse.what.was.imported = เรียกดูข้อมูลที่นำเข้าแล้ว →
 
@@ -2825,6 +3049,10 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = ต้องใช้พื้นที่ว่างประมาณ{ $slot1 }{ $need }{ $slot2 }ระบบรายงานว่าดิสก์ว่าง{ $slot3 }{ $free }{ $slot4 }เพิ่มพื้นที่ว่างประมาณ{ $slot5 }{ $difference } แล้วเริ่มนำเข้า
 
+journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
+       *[other] เว้นรูปภาพ HEIC ไว้ { $count } รูป นำเข้าผ่านแอป solstone บน mac เพื่อรวมรูปภาพ HEIC
+    }
+
 journal.window.import.response.error.a.required.field.is.missing = ขาดช่องที่จำเป็น
 
 journal.window.import.response.error.could.not.read.progress = อ่านความคืบหน้าการนำเข้าไม่ได้
@@ -2965,6 +3193,32 @@ journal.window.import.response.removal.set.not.allowed = ลบการนำ�
 
 journal.window.import.response.removal.set.unreadable = อ่านข้อมูลบางส่วนของการนำเข้านี้ไม่ได้ จึงไม่ได้ลบอะไรจากรายการนี้
 
+journal.window.import.scope.audio.video = เสียงหรือวิดีโอ
+
+journal.window.import.scope.blog.export = ไฟล์ส่งออกจากบล็อก
+
+journal.window.import.scope.calendar.file = ไฟล์ปฏิทิน
+
+journal.window.import.scope.desktop.export.zip = ส่งออก ZIP · คอมพิวเตอร์เท่านั้น
+
+journal.window.import.scope.document.file = เอกสาร
+
+journal.window.import.scope.export.csv = ส่งออก CSV
+
+journal.window.import.scope.export.zip = ส่งออก ZIP
+
+journal.window.import.scope.export.zip.csv = ส่งออก ZIP หรือ CSV
+
+journal.window.import.scope.export.zip.json = ส่งออก ZIP หรือ JSON
+
+journal.window.import.scope.image.file = รูปภาพ
+
+journal.window.import.scope.local.folder = โฟลเดอร์บนเครื่อง
+
+journal.window.import.scope.notebook.file = ไฟล์สมุดบันทึก
+
+journal.window.import.scope.paste.text = ข้อความที่วาง
+
 journal.window.import.section.heading.confirm.import.details = ยืนยันรายละเอียดการนำเข้า
 
 journal.window.import.section.heading.import.history = ประวัติการนำเข้า
@@ -2989,11 +3243,25 @@ journal.window.import.source.apple.health.name = { $slot1 }
 
 journal.window.import.source.apple.health.upload.prompt = อัปโหลด export.zip จากแอปสุขภาพบน iphone
 
+journal.window.import.source.apple.journal.description = นำเข้ารายการ รูปภาพ และเสียงบันทึกจากไฟล์ส่งออก { $slot1 }
+
+journal.window.import.source.apple.journal.name = { $slot1 }
+
+journal.window.import.source.apple.journal.upload.prompt = อัปโหลด { $slot1 } จาก iphone, ipad หรือ mac ของคุณ
+
+journal.window.import.source.apple.notes.name = { $slot1 }
+
 journal.window.import.source.audio.archive.description = นำเข้าไฟล์ { $slot1 } พร้อมเวลาที่บันทึกไว้เดิม
 
 journal.window.import.source.audio.archive.name = คลังไฟล์เสียง
 
 journal.window.import.source.audio.archive.upload.prompt = วางพาธแบบเต็มของโฟลเดอร์ไฟล์ที่บันทึกไว้
+
+journal.window.import.source.blog.description = นำเข้าโพสต์และความคิดเห็นจากบล็อกเก่าเข้าสู่ journal ของคุณ
+
+journal.window.import.source.blog.name = บล็อกเก่า
+
+journal.window.import.source.blog.upload.prompt = เลือกไฟล์ส่งออกจากบล็อกของคุณ
 
 journal.window.import.source.chatgpt.description = นำเข้าประวัติบทสนทนาจาก { $slot1 }
 
@@ -3006,6 +3274,18 @@ journal.window.import.source.claude.description = นำเข้าประว
 journal.window.import.source.claude.name = { $slot1 }
 
 journal.window.import.source.claude.upload.prompt = อัปโหลดไฟล์ส่งออก { $slot2 } จาก { $slot1 }
+
+journal.window.import.source.day.one.description = รายการและไฟล์แนบจากบันทึก { $slot1 }
+
+journal.window.import.source.day.one.name = { $slot1 }
+
+journal.window.import.source.day.one.upload.prompt = เลือก { $slot3 } จากไฟล์ส่งออก { $slot1 } { $slot2 }
+
+journal.window.import.source.daylio.choose = เลือกไฟล์ { $slot2 } ของ { $slot1 }
+
+journal.window.import.source.daylio.description = นำเข้าอารมณ์ กิจกรรม และโน้ตที่คุณบันทึกไว้ใน { $slot1 }
+
+journal.window.import.source.daylio.name = { $slot1 }
 
 journal.window.import.source.document.description = นำเข้าเอกสาร { $slot1 }
 
@@ -3509,6 +3789,10 @@ journal.window.import.visible.text.validate = ตรวจสอบความ�
 
 journal.window.import.visible.text.validating = กำลังตรวจสอบความถูกต้อง
 
+journal.window.import.waiting.heading = รอให้คุณตรวจทาน
+
+journal.window.import.waiting.review = ตรวจทาน
+
 journal.window.import.window.explanation.could.not.preview.this.import = แสดงตัวอย่างการนำเข้านี้ไม่ได้
 
 journal.window.import.window.explanation.failed.to.save.import = บันทึกการนำเข้าไม่สำเร็จ
@@ -3558,6 +3842,12 @@ journal.window.link.unsupported = journal ของคุณแสดงแห�
 journal.window.link.wrong.journal.detail = ลิงก์นี้อาจเป็นของ journal อื่น หรืออาจเปลี่ยนไปแล้ว
 
 journal.window.link.wrong.journal.heading = เปิดลิงก์นี้จากที่นี่ไม่ได้
+
+journal.window.stored.attachment.entry.numbered.audio = { $title } (ไฟล์เสียง { $index })
+
+journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index })
+
+journal.window.stored.attachment.entry.numbered.video = { $title } (วิดีโอ { $index })
 
 journal.window.stored.body.summary.activities.no.facet = { $quantity ->
        *[other] การออกกำลังกาย คืนที่นอนหลับ หรือการฝึกสติรวม { $count } รายการไม่แสดงในหน้ากิจกรรม เพราะข้อมูลส่วนนั้นของ journal ไม่มี facet
@@ -3919,6 +4209,12 @@ journal.window.stored.body.summary.windows.count = { $quantity ->
        *[other] ข้อมูลใน journal ของคุณ { $count } ส่วน
     }
 
+journal.window.stored.daylio.activities.line = กิจกรรมใน { $daylio } · { $activities }
+
+journal.window.stored.daylio.field = { $name }: { $value }
+
+journal.window.stored.daylio.mood.line = อารมณ์ใน { $daylio } · { $mood }
+
 journal.window.stored.document.calls.count = { $quantity ->
        *[other] เรียกใช้โมเดล { $count } ครั้ง
     }
@@ -4074,6 +4370,10 @@ journal.window.stored.image.description.header = > [คำอธิบายภ�
 journal.window.stored.image.description.unavailable = > ไม่มีข้อมูล — { $reason }
 
 journal.window.stored.image.dimensions = **ขนาด:** { $width }×{ $height }
+
+journal.window.stored.image.entry.numbered = { $title } (รูปภาพ { $index })
+
+journal.window.stored.image.entry.untitled = { $source } · { $date }
 
 journal.window.stored.image.format = **รูปแบบ:** { $format }
 

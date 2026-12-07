@@ -1077,7 +1077,7 @@ journal.window.chrome.view.status.document.title = { $view ->
     [curation] ข้อเสนอแนะ - journal
     [entities] เอนทิตี - journal
     [health] สถานะ - journal
-    [home] หน้าหลัก - journal
+    [home] วันนี้ - journal
     [import] นำเข้า - journal
     [map] แผนที่ - journal
     [more] เพิ่มเติม - journal
@@ -1421,6 +1421,38 @@ journal.window.content.workout.power.weighted = กำลังถ่วงน�
 journal.window.content.workout.recorded = ตามที่ Strava บันทึกไว้: { $details }
 
 journal.window.content.workout.started = เริ่มเมื่อ { $time }
+
+journal.window.dashboard.lock.delete = ลบ
+
+journal.window.dashboard.lock.demo = หากต้องการเผยแพร่แดชบอร์ดนี้ ให้เตรียมสำเนา journal แยกต่างหากที่ไม่ได้ตั้ง PIN
+
+journal.window.dashboard.lock.enter = ยืนยัน
+
+journal.window.dashboard.lock.forgot = ลืม PIN หรือ?
+
+journal.window.dashboard.lock.heading = แดชบอร์ด journal ของคุณถูกล็อกอยู่
+
+journal.window.dashboard.lock.import.hint = หน้านำเข้าของคุณจะเปิดขึ้นหลังปลดล็อก
+
+journal.window.dashboard.lock.memories = ความทรงจำของคุณยังอยู่ใน journal ของคุณ
+
+journal.window.dashboard.lock.now = ล็อก
+
+journal.window.dashboard.lock.now.hint = ล็อกแดชบอร์ดตอนนี้
+
+journal.window.dashboard.lock.prompt = ป้อน PIN ของ journal
+
+journal.window.dashboard.lock.recover = บนอุปกรณ์ที่เก็บ journal ของคุณ ให้เลือก "ล้าง PIN แดชบอร์ด" ในแอป journal หาก journal ของคุณอยู่บนคอมพิวเตอร์ คุณรันคำสั่งนี้บนเครื่องนั้นได้
+
+journal.window.dashboard.lock.retry = ลองอีกครั้ง
+
+journal.window.dashboard.lock.retry.detail = ตรวจสอบการเชื่อมต่อกับ journal ของคุณแล้วลองอีกครั้ง
+
+journal.window.dashboard.lock.unavailable = เชื่อมต่อกับ journal ของคุณไม่ได้
+
+journal.window.dashboard.lock.wait = ลองผิดหลายครั้งเกินไป รอสักครู่แล้วลองอีกครั้ง
+
+journal.window.dashboard.lock.wrong = PIN ไม่ถูกต้อง ลองอีกครั้ง
 
 journal.window.home.accessible.name.days.of.the.week = วันในสัปดาห์
 
@@ -2611,6 +2643,142 @@ journal.window.home.yesterday.activities.heading = กิจกรรม
 
 journal.window.home.yesterday.experiences.heading = ประสบการณ์
 
+journal.window.items.action.clear.filter = ล้างตัวกรอง
+
+journal.window.items.action.show.all = แสดงทั้งหมด
+
+journal.window.items.audio.player.label = เสียงที่บันทึก
+
+journal.window.items.count.pages = { $quantity ->
+       *[other] { $count } หน้า
+    }
+
+journal.window.items.empty.action.import = เปิดหน้านำเข้า
+
+journal.window.items.empty.action.sources = เปิดหน้าแหล่งข้อมูล
+
+journal.window.items.empty.filter = ไม่มีรายการใดตรงกับตัวกรองนั้น
+
+journal.window.items.empty.folder.kind.off = ปิด{ $kind }สำหรับ { $folder } อยู่ เปิดสำหรับโฟลเดอร์นี้ได้ในแอป solstone บนอุปกรณ์นั้น
+
+journal.window.items.empty.journal.body = เอกสาร โน้ต ข้อความถอดเสียง รูปภาพ และภาพหน้าจอจากโฟลเดอร์ การนำเข้า และอุปกรณ์ของคุณจะแสดงที่นี่เมื่ออยู่ใน journal ของคุณ
+
+journal.window.items.empty.journal.heading = ยังไม่มีรายการให้เลือกดูตามประเภท
+
+journal.window.items.empty.kind = ยังไม่มี{ $kind }ใน journal ของคุณ
+
+journal.window.items.empty.scope.kind = ยังไม่มี{ $kind }จาก { $scope }
+
+journal.window.items.empty.sub = ยังไม่มีรายการภายใต้ { $sub }
+
+journal.window.items.error.item = โหลดรายการนั้นไม่ได้
+
+journal.window.items.error.list = โหลดรายการไม่ได้
+
+journal.window.items.filter.label = กรองรายการ
+
+journal.window.items.filter.placeholder = กรองตามชื่อ ไฟล์ หรือตัวอย่าง
+
+journal.window.items.kind.documents = เอกสาร
+
+journal.window.items.kind.notes = โน้ต
+
+journal.window.items.kind.photos = รูปภาพ
+
+journal.window.items.kind.screenshots = ภาพหน้าจอ
+
+journal.window.items.kind.transcripts = ข้อความถอดเสียง
+
+journal.window.items.list.label = รายการทั้งหมด
+
+journal.window.items.loading = กำลังโหลดรายการ…
+
+journal.window.items.loading.detail = กำลังโหลดรายการ…
+
+journal.window.items.notice.degraded = อ่านบางรายการตอนนี้ไม่ได้ รายการนี้จึงอาจแสดงไม่ครบ
+
+journal.window.items.notice.scope.missing = โฟลเดอร์หรือการนำเข้าดังกล่าวไม่ได้แสดงในรายการแล้ว
+
+journal.window.items.reader.ai.description = คำอธิบายที่สร้างขึ้น
+
+journal.window.items.reader.choose = เลือกรายการเพื่ออ่านที่นี่
+
+journal.window.items.reader.close = ปิด
+
+journal.window.items.reader.jump.to = ข้ามไปยัง
+
+journal.window.items.reader.merged.fallback = แยกรายการย่อยหลายรายการออกจากกันไม่ได้ จึงแสดงรวมกันไว้ที่นี่
+
+journal.window.items.reader.no.description = ยังไม่มีคำอธิบายที่บันทึกไว้สำหรับรูปภาพนี้
+
+journal.window.items.reader.open.day = เปิดในข้อความถอดเสียง
+
+journal.window.items.reader.screen.text = ข้อความบนหน้าจอ
+
+journal.window.items.reader.truncated = รายการนี้มีขนาดใหญ่ จึงแสดงเฉพาะส่วนแรกที่นี่ เปิดในข้อความถอดเสียงเพื่อดูส่วนที่เหลือ
+
+journal.window.items.response.error.invalid.item = ไม่รู้จักที่อยู่ของรายการนั้น
+
+journal.window.items.response.error.invalid.kind = ไม่รู้จักประเภทของรายการนั้น
+
+journal.window.items.response.error.invalid.scope = ไม่รู้จักตัวกรองแหล่งข้อมูลนั้น
+
+journal.window.items.response.error.item.not.found = รายการนั้นไม่อยู่ใน journal ของคุณแล้ว
+
+journal.window.items.response.error.owner.required = มุมมองนี้ใช้ได้เฉพาะเจ้าของ journal เท่านั้น
+
+journal.window.items.retry = ลองอีกครั้ง
+
+journal.window.items.scope.all = ทุกอย่าง
+
+journal.window.items.scope.group.folders = โฟลเดอร์
+
+journal.window.items.scope.group.imports = รายการนำเข้า
+
+journal.window.items.scope.label = แหล่งข้อมูล
+
+journal.window.items.show.more = แสดงเพิ่ม (เหลือ { $remaining })
+
+journal.window.items.source.email = อีเมล
+
+journal.window.items.source.import = นำเข้า
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = Photos
+
+journal.window.items.source.recording = ไฟล์บันทึกเสียง
+
+journal.window.items.source.screenshots = ภาพหน้าจอ
+
+journal.window.items.sub.all = ทั้งหมด
+
+journal.window.items.sub.audio = เสียง
+
+journal.window.items.sub.devices = อุปกรณ์
+
+journal.window.items.sub.folders = โฟลเดอร์
+
+journal.window.items.sub.imported = นำเข้าแล้ว
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.pdf = PDF
+
+journal.window.items.sub.text = ข้อความ
+
+journal.window.items.sub.text.transcripts = ไฟล์ข้อความถอดเสียง
+
+journal.window.items.sub.word.other = Word และอื่น ๆ
+
+journal.window.items.subtitle = เอกสาร โน้ต ข้อความถอดเสียง รูปภาพ และภาพหน้าจอทั่วทั้ง journal ของคุณ
+
+journal.window.items.tabs.kind.label = ประเภทรายการ
+
+journal.window.items.tabs.sub.label = กรองภายในประเภท
+
+journal.window.items.title = รายการ
+
 journal.window.loading.activities = กำลังโหลดกิจกรรม…
 
 journal.window.loading.agents = กำลังโหลดเอเจนต์…
@@ -2681,6 +2849,10 @@ journal.window.more.imports.count = { $quantity ->
    *[other] นำเข้า { $count } รายการ
 }
 
+journal.window.more.items.count = { $quantity ->
+       *[other] { $count } รายการ
+    }
+
 journal.window.more.page.heading.more = เพิ่มเติม
 
 journal.window.more.pin.action.pin = { $view ->
@@ -2741,7 +2913,7 @@ journal.window.more.pin.status.action.pin = { $view ->
     [curation] ปักหมุดข้อเสนอแนะในแถบด้านข้าง
     [entities] ปักหมุดเอนทิตีในแถบด้านข้าง
     [health] ปักหมุดสถานะในแถบด้านข้าง
-    [home] ปักหมุดหน้าหลักในแถบด้านข้าง
+    [home] ปักหมุดหน้าวันนี้ในแถบด้านข้าง
     [import] ปักหมุดนำเข้าในแถบด้านข้าง
     [map] ปักหมุดแผนที่ในแถบด้านข้าง
     [more] ปักหมุดเพิ่มเติมในแถบด้านข้าง
@@ -2766,7 +2938,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
     [curation] เลิกปักหมุดข้อเสนอแนะในแถบด้านข้าง
     [entities] เลิกปักหมุดเอนทิตีในแถบด้านข้าง
     [health] เลิกปักหมุดสถานะในแถบด้านข้าง
-    [home] เลิกปักหมุดหน้าหลักในแถบด้านข้าง
+    [home] เลิกปักหมุดหน้าวันนี้ในแถบด้านข้าง
     [import] เลิกปักหมุดนำเข้าในแถบด้านข้าง
     [map] เลิกปักหมุดแผนที่ในแถบด้านข้าง
     [more] เลิกปักหมุดเพิ่มเติมในแถบด้านข้าง
@@ -2829,6 +3001,8 @@ journal.window.pin.offer.experiences.text = ตอนนี้ journal ของ
 journal.window.pin.offer.import.apple.text = ไฟล์ที่คุณส่งออกจาก Apple Health เพิ่มรายการในหน้าร่างกายแล้ว
 
 journal.window.pin.offer.import.strava.text = ไฟล์ที่คุณส่งออกจาก Strava เพิ่มรายการในหน้าร่างกายแล้ว
+
+journal.window.pin.offer.items.text = ตอนนี้ journal ของคุณมีรายการให้เลือกดูตามประเภทแล้ว
 
 journal.window.pin.offer.map.location.text = ตอนนี้ journal ของคุณมีข้อมูลตำแหน่งในหน้าแผนที่
 
@@ -3955,7 +4129,7 @@ journal.window.view.health.source = การตรวจสอบของ jour
 
 journal.window.view.home.description = สรุปของวันนี้และเมื่อวาน รวมถึงสิ่งที่ journal รอให้คุณทำ
 
-journal.window.view.home.label = หน้าหลัก
+journal.window.view.home.label = วันนี้
 
 journal.window.view.home.source = journal ของคุณเขียนจากข้อมูลทั้งหมดที่เก็บไว้
 
@@ -3964,6 +4138,12 @@ journal.window.view.import.description = นำเข้าแชต ปฏิ�
 journal.window.view.import.label = นำเข้า
 
 journal.window.view.import.source = ไฟล์ที่คุณนำเข้า
+
+journal.window.view.items.description = เอกสาร โน้ต ข้อความถอดเสียง รูปภาพ และภาพหน้าจอทั่วทั้ง journal ของคุณ
+
+journal.window.view.items.label = รายการ
+
+journal.window.view.items.source = จากโฟลเดอร์ การนำเข้า และอุปกรณ์ของคุณ
 
 journal.window.view.map.date.count = { $quantity ->
    *[other] รายการข้อมูล { $count } รายการ

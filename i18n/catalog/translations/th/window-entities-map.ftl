@@ -2992,6 +2992,12 @@ journal.window.facets.experiences.error.finish.signing.out = journal ของ�
 
 journal.window.facets.experiences.error.forget.sign = journal ของคุณลืมข้อมูลการลงชื่อเข้าใช้ของคุณไม่ได้
 
+journal.window.facets.experiences.error.group.choose.space = กลุ่มนี้ระบุพื้นที่ความทรงจำที่แชร์มากกว่า 1 แห่ง ใช้ลิงก์ของพื้นที่ที่คุณต้องการ
+
+journal.window.facets.experiences.error.group.no.listing = กลุ่มนี้ยังไม่ได้ระบุพื้นที่ความทรงจำที่แชร์ไว้
+
+journal.window.facets.experiences.error.group.sign.in = ลงชื่อเข้าใช้ Atmosphere อีกครั้งเพื่อให้ journal ของคุณตรวจสอบได้ว่าใครอ่านความทรงจำของกลุ่มนี้ได้
+
 journal.window.facets.experiences.error.invalid.experience.time = เวลาของประสบการณ์ไม่ถูกต้อง
 
 journal.window.facets.experiences.error.invalid.experience.time.range = ช่วงเวลาของประสบการณ์ไม่ถูกต้อง
@@ -3174,11 +3180,11 @@ journal.window.facets.experiences.join.later = ไว้ทีหลัง
 
 journal.window.facets.experiences.join.open = เปิด "แชร์กับคุณ"
 
-journal.window.facets.experiences.join.paste.help = วางสิ่งที่ได้รับมา โดยจะขึ้นต้นด้วย { $invite_prefix } หรือ { $space_prefix }
+journal.window.facets.experiences.join.paste.help = วางสิ่งที่ได้รับมา: ลิงก์คำเชิญที่ขึ้นต้นด้วย { $invite_prefix } ที่อยู่พื้นที่ที่ขึ้นต้นด้วย { $space_prefix } หรือแฮนเดิลหรือ DID ของกลุ่ม
 
-journal.window.facets.experiences.join.paste.invalid = รายการนั้นไม่ใช่ลิงก์คำเชิญหรือที่อยู่พื้นที่ ตรวจสอบสิ่งที่ได้รับมา
+journal.window.facets.experiences.join.paste.invalid = รายการนั้นไม่ใช่ลิงก์คำเชิญ ที่อยู่พื้นที่ แฮนเดิลหรือ DID ของกลุ่ม ตรวจสอบสิ่งที่ได้รับมา
 
-journal.window.facets.experiences.join.paste.label = ลิงก์คำเชิญหรือที่อยู่พื้นที่
+journal.window.facets.experiences.join.paste.label = ลิงก์คำเชิญ ที่อยู่พื้นที่ หรือแฮนเดิลของกลุ่ม
 
 journal.window.facets.experiences.join.paste.open = เปิดคำเชิญ
 
