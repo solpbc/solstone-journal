@@ -1274,6 +1274,37 @@ fn metadata_http_exchange(
 }
 
 #[test]
+fn cli_metadata_clears_an_old_hostname_and_keeps_the_pairing_label() {
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let port = listener.local_addr().unwrap().port();
+    let server = std::thread::spawn(move || {
+        let mut previous = metadata_reply(1);
+        previous["reported"] = json!({
+            "name": "Old hostname", "platform": std::env::consts::OS, "device_type": null,
+            "app_id": "solstone", "app_version": env!("CARGO_PKG_VERSION"),
+        });
+        let get = metadata_http_exchange(&listener, 200, previous, || {});
+        assert!(get.0.starts_with("GET "));
+        let mut updated = metadata_reply(2);
+        updated["reported"] = json!({
+            "name": null, "platform": std::env::consts::OS, "device_type": null,
+            "app_id": "solstone", "app_version": env!("CARGO_PKG_VERSION"),
+        });
+        let put = metadata_http_exchange(&listener, 200, updated.clone(), || {});
+        assert!(put.0.starts_with("PUT "));
+        assert_eq!(put.1["expected_revision"], 1);
+        assert_eq!(put.1["reported"], updated["reported"]);
+        assert!(put.1.get("owner_label").is_none());
+        let next = metadata_http_exchange(&listener, 200, updated, || {});
+        assert!(next.0.starts_with("GET "));
+    });
+    let tracker = Arc::new(StatusTracker::new(Arc::new(SystemStatusClock)));
+    publish_device_description(tracker.clone(), port, 0);
+    publish_device_description(tracker, port, 0);
+    server.join().unwrap();
+}
+
+#[test]
 fn metadata_conflict_resamples_latest_description_through_actual_http() {
     let listener = std::net::TcpListener::bind("127.0.0.1:0").expect("listen");
     let port = listener.local_addr().unwrap().port();

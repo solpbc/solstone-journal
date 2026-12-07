@@ -1739,26 +1739,14 @@ fn is_valid_journal_version(s: &str) -> bool {
 }
 
 fn local_device_description() -> crate::client_description::ReportedDescription {
-    let name = std::env::var("HOSTNAME")
-        .or_else(|_| std::env::var("COMPUTERNAME"))
-        .ok()
-        .filter(|s| !s.trim().is_empty())
-        .or_else(|| {
-            std::fs::read_to_string("/etc/hostname")
-                .ok()
-                .map(|s| s.trim().to_owned())
-                .filter(|s| !s.is_empty())
-        });
-    let name = crate::client_description::sanitize_string(name, 80).unwrap_or(None);
-    let platform = Some(std::env::consts::OS.to_owned());
-    let app_id = Some("solstone".to_owned());
-    let app_version = Some(env!("CARGO_PKG_VERSION").to_owned());
+    // Joining already chose the CLI device label, including its hostname default.
+    // A reported name here would mask that choice and its journal-assigned ordinal.
     crate::client_description::ReportedDescription {
-        name,
-        platform,
+        name: None,
+        platform: Some(std::env::consts::OS.to_owned()),
         device_type: None,
-        app_id,
-        app_version,
+        app_id: Some("solstone".to_owned()),
+        app_version: Some(env!("CARGO_PKG_VERSION").to_owned()),
     }
 }
 
