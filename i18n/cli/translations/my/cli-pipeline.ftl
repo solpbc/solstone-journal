@@ -3086,7 +3086,7 @@ journal.cli.transcribe.summary.failed = { $processed } ခု လုပ်ဆေ
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: အမှား: { $message }
 
-journal.cli.backup.restore.hosted.choose.ambiguous = အရန်မိတ္တူ '{ $snapshot }' သည် တစ်ခုထက်ပို၍ ကိုက်ညီနေသဖြင့် ပြန်ယူရန် ရွေးချယ်၍မရပါ။
+journal.cli.backup.restore.hosted.choose.ambiguous = အရန်မိတ္တူ ID '{ $snapshot }' သည် အရန်မိတ္တူတစ်ခုထက်ပို၍ ကိုက်ညီနေသဖြင့် ပြန်ယူရန် ရွေးချယ်၍မရပါ။
 
 journal.cli.backup.restore.hosted.choose.cancelled = အရန်မိတ္တူ မရွေးမီ ပြန်ယူခြင်းကို ပယ်ဖျက်လိုက်သည်။
 
@@ -3096,7 +3096,7 @@ journal.cli.backup.restore.hosted.choose.heading = ရနိုင်သည့�
 
 journal.cli.backup.restore.hosted.choose.invalid = စာရင်းထဲမှ နံပါတ်၊ အရန်မိတ္တူ ID သို့မဟုတ် ပယ်ဖျက်ရန် { $quit } ကို ထည့်ပါ။
 
-journal.cli.backup.restore.hosted.choose.missing = အရန်မိတ္တူ '{ $snapshot }' နှင့် ကိုက်ညီသည့် မိတ္တူ မတွေ့ပါ။
+journal.cli.backup.restore.hosted.choose.missing = အရန်မိတ္တူ ID '{ $snapshot }' နှင့် ကိုက်ညီသည့် အရန်မိတ္တူ မတွေ့ပါ။
 
 journal.cli.backup.restore.hosted.choose.noninteractive = အရန်မိတ္တူ အများအပြား ရနိုင်သည်။ တစ်ခု ရွေးချယ်ရန် { $flag } ဖြင့် ပြန်လုပ်ဆောင်ပါ။
 
@@ -3106,7 +3106,7 @@ journal.cli.backup.restore.hosted.done = ပြန်ယူခြင်း ပ�
 
 journal.cli.backup.restore.hosted.done.snapshot = အရန်မိတ္တူ { $snapshot } ကို ပြန်ယူပြီး။
 
-journal.cli.backup.restore.hosted.error.capability = ဂျာနယ်သည် ပြန်ယူသည့် လုပ်ငန်းစဉ်ကို စတင်၍မရခဲ့ပါ။
+journal.cli.backup.restore.hosted.error.capability = သင့်ဂျာနယ်သည် ပြန်ယူသည့် ဆက်ရှင်ကို စတင်၍မရခဲ့ပါ။
 
 journal.cli.backup.restore.hosted.error.degraded = ပြန်ယူခြင်း ပြီးဆုံးသော်လည်း ပြဿနာတစ်ခု ရှိနေသဖြင့် စစ်ဆေးရန် လိုသည်။
 
@@ -3154,13 +3154,13 @@ journal.cli.importer.blog.by = { $value } ရေးသည်
 
 journal.cli.importer.blog.choose = ရွေးချယ်…
 
-journal.cli.importer.blog.clock = နာရီ နောက်ပြန်ဆုတ်ချိန်တွင် ဤမှတ်တမ်းများသည် မည်သည့်အချိန်ကို သုံးသင့်သနည်း။
+journal.cli.importer.blog.clock = နာရီများ နောက်သို့ ဆုတ်သောအခါ ဤမှတ်တမ်းများသည် အချိန်၏ မည်သည့်အကြိမ်ကို သုံးသင့်သနည်း။
 
 journal.cli.importer.blog.comments = မှတ်ချက်များကို ရေးသားသူများနှင့်အတူ ထည့်သွင်း
 
 journal.cli.importer.blog.conflict = { $value } ၏ ဤဗားရှင်းကိုလည်း ဂျာနယ်ထဲ ထည့်မည်လား။
 
-journal.cli.importer.blog.current.mood = မှတ်တမ်းတင်ထားသည့် စိတ်ခံစားချက်: { $value }
+journal.cli.importer.blog.current.mood = ရေးမှတ်ထားသည့် စိတ်ခံစားချက်: { $value }
 
 journal.cli.importer.blog.current.music = တေးဂီတ: { $value }
 
@@ -3194,11 +3194,11 @@ journal.cli.importer.blog.originals = ပူးတွဲမီဒီယာ မ�
 
 journal.cli.importer.blog.orphans = ဤထုတ်ယူဖိုင်တွင် ကိုက်ညီသည့် ပို့စ် မရှိသော ပြန်စာများ: { $value }
 
-journal.cli.importer.blog.other = အခြား ဂျာနယ်ဝက်ဘ်ဆိုက်
+journal.cli.importer.blog.other = အခြား ဝဘ်ဆိုက်
 
 journal.cli.importer.blog.partial = အထက်ပါ စာရင်းထဲရှိ အရာများ မပါဘဲ ဆက်လုပ်မည်လား။
 
-journal.cli.importer.blog.platform = ဤဂျာနယ်သည် မည်သည့်နေရာမှ လာသနည်း။
+journal.cli.importer.blog.platform = ဤဘလော့ဂ်သည် မည်သည့်နေရာမှ လာသနည်း။
 
 journal.cli.importer.blog.reply = ပြန်စာ
 
@@ -3275,3 +3275,7 @@ journal.cli.importer.list.desc.day.one = { $slot1 } { $slot2 } ထုတ်ယ�
 journal.cli.importer.list.desc.daylio = { $slot1 } { $slot2 } ထုတ်ယူဖိုင်မှ စိတ်ခံစားချက်များ၊ လုပ်ဆောင်ချက်များနှင့် မှတ်စုများ
 
 journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
+
+journal.cli.setup.retarget.rollback.failed = ကနဦး စီစဉ်သတ်မှတ်မှု မအောင်မြင်ပါ။ ယခင် သိမ်းထားသော ဂျာနယ် တွဲချိတ်သတ်မှတ်ချက်ကို ပြန်မထားနိုင်ပါ: { $error }
+
+journal.cli.setup.retarget.config.unreadable = သိမ်းထားသည့် ဂျာနယ် ဆက်တင်များကို ဖတ်၍မရပါ: { $error }

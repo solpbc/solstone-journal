@@ -3528,9 +3528,9 @@ journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
 
 journal.cli.journal.lock.argument = မျှော်လင့်မထားသည့် ပေးသွင်းတန်ဖိုး
 
-journal.cli.journal.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း၍မရပါ။ ထပ်စမ်းပါ။
+journal.cli.journal.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှား၍မရပါ။ ထပ်စမ်းပါ။
 
-journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }ဤဂျာနယ်အတွက် ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်းပါ။
+journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }ဤဂျာနယ်အတွက် ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှားပါ။
 
 journal.cli.journal.lock.off = ဒက်ရှ်ဘုတ် PIN ကို ပိတ်ထားသည်။
 

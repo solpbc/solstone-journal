@@ -498,14 +498,52 @@ journal.windows.what.happened = ဖြစ်ခဲ့သည့်အရာ
 
 journal.windows.your.devices = သင့်စက်များ
 
-journal.windows.lock.action = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း
+journal.windows.lock.action = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှား
 
-journal.windows.lock.body = မှတ်ဉာဏ်များသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ ဒက်ရှ်ဘုတ်သည် စက်တိုင်းတွင် PIN မပါဘဲ ပွင့်မည်။
+journal.windows.lock.body = အမှတ်တရများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ ဒက်ရှ်ဘုတ်သည် စက်တိုင်းတွင် PIN မပါဘဲ ပွင့်မည်။
 
-journal.windows.lock.clear = PIN ရှင်းလင်း
+journal.windows.lock.clear = PIN ဖယ်ရှား
 
-journal.windows.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း၍မရပါ။ ထပ်စမ်းပါ။
+journal.windows.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှား၍မရပါ။ ထပ်စမ်းပါ။
 
 journal.windows.lock.off = ဒက်ရှ်ဘုတ် PIN ကို ပိတ်ထားသည်။
 
-journal.windows.lock.title = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်းမည်လား။
+journal.windows.lock.title = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှားမည်လား။
+
+journal.windows.error.operation.busy = အခြား လုပ်ဆောင်ချက်တစ်ခု လုပ်ဆောင်နေပြီးဖြစ်သည်။ ပြီးဆုံးသည်အထိ စောင့်ပြီး ထပ်စမ်းပါ။
+
+journal.windows.error.prefs.unreadable = ဂျာနယ်စာရင်းကို သိမ်း၍မရပါ။ အက်ပ် ဆက်တင်ဖိုင်ကို စစ်ပြီး ထပ်စမ်းပါ။
+
+journal.windows.error.setup.continuation = ဂျာနယ် မပြောင်းမီ solstone အက်ပ်ထဲတွင် ကနဦး စီစဉ်သတ်မှတ်မှု အပြီးသတ်ပါ။
+
+journal.windows.location.leave.setup.confirm = ကနဦး စီစဉ်သတ်မှတ်မှု ရပ်သွားမည်။
+
+journal.windows.location.new.journal.hosted.share = ဤဂျာနယ်၏ အရန်မိတ္တူကို ထိုနေရာတွင် ပြန်ယူလျှင် ဂျာနယ်အသစ်က ယင်းမိတ္တူကို ဆက်သုံးမည်။ ဤဂျာနယ်တွင် ပြန်ဖွင့်မချင်း အရန်သိမ်းခြင်း ရပ်သွားမည်။
+
+journal.windows.location.other.journals = ဤ PC ပေါ်ရှိ အခြားဂျာနယ်များ
+
+journal.windows.location.same.mark = နှစ်ခုလုံးတွင် အမှတ်အသား တူသဖြင့် စက်များက လည်ပတ်နေသည့် ဂျာနယ်ကို ချိတ်ဆက်မည်။
+
+journal.windows.location.shared.hosted = { $path } ထဲရှိ ဂျာနယ်သည် sol pbc လည်ပတ်ပေးသည့် ဤ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မျှသုံးသည်။ တစ်ခုသာ သုံးနိုင်သည်။ ဤဂျာနယ်တွင် အရန်သိမ်းခြင်း ရပ်သွားပါက အရန်သိမ်းခြင်းတွင် ပြန်ဖွင့်ပါ။
+
+journal.windows.location.start.new.journal = ဂျာနယ်အသစ် စတင်
+
+journal.windows.location.start.new.journal.confirm = { $path } ထဲရှိ ဂျာနယ် ရပ်သွားပြီး ထိုနေရာတွင်ပင် မပြောင်းလဲဘဲ ကျန်မည်။ နောက်တစ်ဆင့်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု စတင်မည်။ ထိုအဆင့်တွင် အရန်မိတ္တူမှ ပြန်ယူနိုင်သည်။
+
+journal.windows.location.start.new.journal.confirm.title = ဂျာနယ်အသစ် စတင်မည်လား။
+
+journal.windows.location.start.new.journal.help = ဂျာနယ် ရပ်သွားပြီး ၎င်း၏ ဖိုင်တွဲထဲတွင် မပြောင်းလဲဘဲ ကျန်မည်။ ကနဦး စီစဉ်သတ်မှတ်စဉ် အရန်မိတ္တူမှ ပြန်ယူနိုင်သည်။ ဤဂျာနယ်ကို ဤနေရာမှ ပြန်သုံးနိုင်သည်။
+
+journal.windows.location.switch.button = ပြောင်းသုံး
+
+journal.windows.location.switch.confirm = { $path } ထဲရှိ ဂျာနယ် ရပ်သွားပြီး ထိုနေရာတွင်ပင် မပြောင်းလဲဘဲ ကျန်မည်။ ထိုဂျာနယ်ကို ဤနေရာမှ ပြန်သုံးနိုင်သည်။
+
+journal.windows.location.switch.confirm.title = { $path } ထဲရှိ ဂျာနယ်ကို ပြောင်းသုံးမည်လား။
+
+journal.windows.location.switch.to.journal = ဤဂျာနယ်ကို ပြောင်းသုံး
+
+journal.windows.setup.folder.overlaps = ဤဖိုင်တွဲသည် ဤ PC ပေါ်ရှိ အခြားဂျာနယ်နှင့် ထပ်နေသည်။ အခြားဖိုင်တွဲ ရွေးပါ။
+
+journal.windows.setup.go.back.to.journal = { $path } ထဲရှိ ဂျာနယ်သို့ ပြန်သွား
+
+journal.windows.setup.restore.from.backup = အရန်မိတ္တူမှ ပြန်ယူ

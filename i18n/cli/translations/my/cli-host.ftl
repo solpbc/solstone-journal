@@ -3396,7 +3396,7 @@ journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
 
 journal.cli.doctor.parakeet.helper.unreachable = { $parakeet } အကူပရိုဂရမ်သို့ ချိတ်ဆက်မရပါ: { $error }
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } သည် ဂျာနယ်နှင့်အတူ ပါလာသည်။ မလည်ပတ်မီ ဂျာနယ်သည် စကားသံမော်ဒယ် ({ $literal_4 }) ကို { $literal_2 } မှ ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ cache ထဲသို့ ရယူသည်။ { $literal_1 } ကို ကြည့်ပါ။
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } သည် ဂျာနယ်နှင့်အတူ ပါလာသည်။ မလည်ပတ်မီ သင့်ဂျာနယ်သည် စကားသံမော်ဒယ် ({ $literal_4 }) ကို { $literal_2 } မှ ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ ကက်ရှ် ထဲသို့ ရယူသည်။ { $literal_1 } ကို ကြည့်ပါ။
 
 journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }မျိုးဆက်: { $generation }{ $tab }စစ်ဆေးသုံးသပ်မှု: { $evaluation }{ $tab }ဖတ်ခွင့်: ကဏ္ဍများ ({ $facets })
 
@@ -3443,3 +3443,17 @@ journal.cli.install.windows.payload.unexpected.member = မမျှော်လ
 journal.cli.install.windows.payload.unsafe.path = စိတ်မချရသော လမ်းကြောင်း{ $line_break }  { $detail }
 
 journal.cli.install.windows.payload.unsorted.or.duplicate = အစီအစဉ်မကျ သို့မဟုတ် ထပ်နေမှု{ $line_break }  { $detail }
+
+journal.cli.host.config.overlap = solstone journal config: ငြင်းပယ်သည်။ { $target } သည် လက်ရှိ ဂျာနယ် ဖိုင်လမ်းညွှန် { $current } နှင့် ထပ်နေသည်
+
+journal.cli.host.windows.service.stop.before.switching = အခြားဖိုင်တွဲသို့ မပြောင်းမီ ဂျာနယ်ကို ရပ်ပါ။
+
+journal.cli.host.windows.service.switch.folder.missing = ထိုဂျာနယ် ဖိုင်တွဲ မရှိပါ။
+
+journal.cli.host.windows.service.switch.config.unreadable = သိမ်းထားသည့် ဂျာနယ် ဆက်တင်များကို ဖတ်၍မရပါ: { $error }
+
+journal.cli.host.windows.service.switch.rollback.failed = ဂျာနယ်ပြောင်းခြင်းကို အပြီးမသတ်နိုင်သလို ယခင် သိမ်းထားသော တွဲချိတ်သတ်မှတ်ချက်ကိုလည်း ပြန်မထားနိုင်ပါ ({ $error })။
+
+journal.cli.host.windows.service.switch.drift = ဂျာနယ်ဖိုင်တွဲအသစ်သို့ ပြောင်းနေစဉ် နောက်ခံပံ့ပိုးမှု ပြောင်းသွားသည်။ အတည်မပြုနိုင်၊ မသိမ်းနိုင်၊ ပြန်မထားနိုင်ပါ။
+
+journal.cli.host.windows.service.task.profile.unconfirmed = သိမ်းထားသည့် ဝန်ဆောင်မှု အလုပ်ပရိုဖိုင်ကို အတည်မပြုနိုင်ပါ။

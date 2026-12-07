@@ -3002,11 +3002,11 @@ journal.cli.maintenance.backup.error.detail = အရန်သိမ်းခြ�
 
 journal.cli.maintenance.backup.ok = အရန်သိမ်းခြင်း: အောင်မြင်သည် { $field }{ $snapshot }
 
-journal.cli.maintenance.backup.prune.error = အရန်မိတ္တူ ရှင်းလင်းခြင်း: အမှား { $reason_field }{ $reason }
+journal.cli.maintenance.backup.prune.error = အရန်မိတ္တူ လိုတာချန်ပြီး ဖြတ်ထုတ်ခြင်း: အမှား { $reason_field }{ $reason }
 
-journal.cli.maintenance.backup.prune.ok = အရန်မိတ္တူ ရှင်းလင်းခြင်း: အောင်မြင်သည်
+journal.cli.maintenance.backup.prune.ok = အရန်မိတ္တူ လိုတာချန်ပြီး ဖြတ်ထုတ်ခြင်း: အောင်မြင်သည်
 
-journal.cli.maintenance.backup.prune.skipped = အရန်မိတ္တူ ရှင်းလင်းခြင်း: ကျော်ထားသည်
+journal.cli.maintenance.backup.prune.skipped = အရန်မိတ္တူ လိုတာချန်ပြီး ဖြတ်ထုတ်ခြင်း: ကျော်ထားသည်
 
 journal.cli.maintenance.backup.skipped = အရန်သိမ်းခြင်း: ကျော်ထားသည်
 
@@ -3024,7 +3024,7 @@ journal.cli.maintenance.health.prune.args.positive = { $routine }: { $flag } သ
 
 journal.cli.maintenance.health.prune.class = { $files_quantity ->
    *[other] { $dirs_quantity ->
-       *[other] { $indent }{ $class }: ဖိုင် { $files } ခု၊ ယာယီသိမ်းဆည်းရာ ဖိုင်လမ်းညွှန် { $dirs } ခု၊ { $bytes }
+       *[other] { $indent }{ $class }: ဖိုင် { $files } ခု၊ ကက်ရှ် ဖိုင်လမ်းညွှန် { $dirs } ခု၊ { $bytes }
     }
 }
 
@@ -3032,13 +3032,13 @@ journal.cli.maintenance.health.prune.disabled = { $routine }: ပိတ်ထာ
 
 journal.cli.maintenance.health.prune.preview = { $files_quantity ->
    *[other] { $dirs_quantity ->
-       *[other] { $routine }: လုပ်ဆောင်မှု မှတ်တမ်းဖိုင် { $files } ခု၊ ယာယီသိမ်းဆည်းရာ ဖိုင်လမ်းညွှန် { $dirs } ခု၊ { $bytes } { $cutoff_field }{ $cutoff } ကို ရှင်းလင်းမည်
+       *[other] { $routine }: လည်ပတ်မှုမှတ်တမ်းဖိုင် { $files } ခု၊ ကက်ရှ် ဖိုင်လမ်းညွှန် { $dirs } ခု၊ { $bytes } { $cutoff_field }{ $cutoff } ကို လိုတာချန်ပြီး ဖြတ်ထုတ်မည်
     }
 }
 
 journal.cli.maintenance.health.prune.result = { $files_quantity ->
    *[other] { $dirs_quantity ->
-       *[other] { $routine }: လုပ်ဆောင်မှု မှတ်တမ်းဖိုင် { $files } ခု၊ ယာယီသိမ်းဆည်းရာ ဖိုင်လမ်းညွှန် { $dirs } ခု၊ { $bytes } { $cutoff_field }{ $cutoff } ကို ရှင်းလင်းပြီး
+       *[other] { $routine }: လည်ပတ်မှုမှတ်တမ်းဖိုင် { $files } ခု၊ ကက်ရှ် ဖိုင်လမ်းညွှန် { $dirs } ခု၊ { $bytes } { $cutoff_field }{ $cutoff } ကို လိုတာချန်ပြီး ဖြတ်ထုတ်ပြီး
     }
 }
 

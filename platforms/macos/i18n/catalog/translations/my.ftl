@@ -212,6 +212,8 @@ journal.mac.location.same.mark.template = နှစ်ခုလုံးတွ�
 
 journal.mac.location.shared.hosted.template = { $path } ထဲရှိ ဂျာနယ်သည် { $company } လည်ပတ်ပေးသည့် ဤ ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မျှသုံးသည်။ တစ်ခုသာ သုံးနိုင်သည်။ ဤဂျာနယ်တွင် အရန်သိမ်းခြင်း ရပ်သွားပါက အရန်မိတ္တူ အကန့်တွင် ပြန်ဖွင့်ပါ။
 
+journal.mac.location.show.in.finder = Finder တွင် ပြ
+
 journal.mac.location.start.new.journal = ဂျာနယ်အသစ် စတင်
 
 journal.mac.location.start.new.journal.confirm.template = { $path } ထဲရှိ ဂျာနယ် ရပ်သွားပြီး ထိုနေရာတွင်ပင် မပြောင်းလဲဘဲ ကျန်မည်။ နောက်တစ်ဆင့်တွင် ကနဦး စီစဉ်သတ်မှတ်မှု စတင်မည်။ ထိုအဆင့်တွင် အရန်မိတ္တူမှ ပြန်ယူနိုင်သည်။
@@ -466,20 +468,20 @@ journal.mac.devices.local.network.open = သင့်ကွန်ရက်ပေ
 
 journal.mac.devices.local.network.open.cta = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်
 
-journal.mac.devices.local.network.restart.needed = ရွေးချယ်မှုကို သိမ်းထားပြီးဖြစ်သော်လည်း စက်များက သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရသေးပါ။ ဂျာနယ်ကို ပြန်စပြီးနောက် ထပ်စစ်ပါ။
+journal.mac.devices.local.network.restart.needed = ရွေးချယ်မှုကို သိမ်းထားပြီးဖြစ်သော်လည်း စက်များက သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရသေးပါ။ ဂျာနယ်ကို ပြန်စပြီးနောက် ပြန်စစ်ပါ။
 
 journal.mac.devices.pairing.local.network.closed.body = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသဖြင့် အခြားစက်က တိုက်ရိုက် ချိတ်ဆက်မရသေးပါ။ ဆက်လက် တွဲချိတ်ရန် သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ်ကို ဖွင့်ပါ၊ သို့မဟုတ် မည်သည့်နေရာမှမဆို တွဲချိတ်ရန် ဂျာနယ်တွင် သီးသန့်ကွန်ရက်ကို ဖွင့်ပါ။
 
 journal.mac.devices.pairing.local.network.closed.title = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်
 
-journal.mac.lock.action = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း
+journal.mac.lock.action = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှား
 
-journal.mac.lock.body = မှတ်ဉာဏ်များသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ ဒက်ရှ်ဘုတ်သည် စက်တိုင်းတွင် PIN မပါဘဲ ပွင့်မည်။
+journal.mac.lock.body = အမှတ်တရများသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ ဒက်ရှ်ဘုတ်သည် စက်တိုင်းတွင် PIN မပါဘဲ ပွင့်မည်။
 
-journal.mac.lock.clear = PIN ရှင်းလင်း
+journal.mac.lock.clear = PIN ဖယ်ရှား
 
-journal.mac.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း၍မရပါ။ ထပ်စမ်းပါ။
+journal.mac.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှား၍မရပါ။ ထပ်စမ်းပါ။
 
 journal.mac.lock.off = ဒက်ရှ်ဘုတ် PIN ကို ပိတ်ထားသည်။
 
-journal.mac.lock.title = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်းမည်လား။
+journal.mac.lock.title = ဒက်ရှ်ဘုတ် PIN ကို ဖယ်ရှားမည်လား။
