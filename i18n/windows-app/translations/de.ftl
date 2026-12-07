@@ -112,11 +112,15 @@ journal.windows.error.journal.response = dein Journal hat mit { $status } geantw
 
 journal.windows.error.mark.changed = diese mark ist nicht die auf dem Bildschirm
 
+journal.windows.error.operation.busy = eine andere Aktion läuft bereits. warte, bis sie fertig ist, und versuch es dann noch einmal.
+
 journal.windows.error.page.unsupported = die App öffnet diese Seite nicht
 
 journal.windows.error.pairing.link = das ist kein Kopplungslink
 
 journal.windows.error.parameter.missing = Parameter on fehlt
+
+journal.windows.error.prefs.unreadable = die Liste deiner Journale konnte nicht gespeichert werden. prüfe die Einstellungsdatei der App und versuch es noch einmal.
 
 journal.windows.error.redirect = unerwartetes Weiterleitungsziel
 
@@ -127,6 +131,8 @@ journal.windows.error.route.unknown = { $method } { $path } ist keine Journal-Ro
 journal.windows.error.runtime.missing = auf diesem PC fehlt die Microsoft Edge WebView2 Runtime. installiere die WebView2 Runtime von Microsoft und öffne journal danach erneut.
 
 journal.windows.error.setup.actions = systemeigene Ersteinrichtungsaktionen sind in diesem Build nicht verfügbar
+
+journal.windows.error.setup.continuation = schließe die Ersteinrichtung in der solstone-App ab, bevor du das Journal wechselst.
 
 journal.windows.error.setup.copy = ungültiges JSON des Ersteinrichtungstexts: { $error }
 
@@ -187,6 +193,32 @@ journal.windows.link.expired.body = öffne einen neuen Kopplungslink, um ein Ger
 journal.windows.link.expired.title = Kopplungslink abgelaufen
 
 journal.windows.location = Ort
+
+journal.windows.location.leave.setup.confirm = die Ersteinrichtung stoppt.
+
+journal.windows.location.new.journal.hosted.share = wenn du die Sicherung dieses Journals dort wiederherstellst, übernimmt das neue Journal sie, und dieses sichert nicht mehr, bis du sie wieder einschaltest.
+
+journal.windows.location.other.journals = andere Journale auf diesem PC
+
+journal.windows.location.same.mark = beide haben dieselbe mark. deine Geräte erreichen also das Journal, das gerade läuft.
+
+journal.windows.location.shared.hosted = das Journal in { $path } teilt sich diese von sol pbc betriebene verschlüsselte Sicherung, und nur eines kann sie nutzen. wenn dieses Journal nicht mehr sichert, schalte sie unter Sicherung wieder ein.
+
+journal.windows.location.start.new.journal = neues Journal starten
+
+journal.windows.location.start.new.journal.confirm = dein Journal in { $path } stoppt und bleibt dort, unverändert. als Nächstes beginnt die Ersteinrichtung, in der du aus einer Sicherung wiederherstellen kannst.
+
+journal.windows.location.start.new.journal.confirm.title = ein neues Journal starten?
+
+journal.windows.location.start.new.journal.help = dein Journal stoppt und bleibt in seinem Ordner, unverändert. während der Ersteinrichtung kannst du aus einer Sicherung wiederherstellen, und du kannst hier zu diesem zurückkehren.
+
+journal.windows.location.switch.button = wechseln
+
+journal.windows.location.switch.confirm = dein Journal in { $path } stoppt und bleibt dort, unverändert. du kannst hier zu ihm zurückkehren.
+
+journal.windows.location.switch.confirm.title = zum Journal in { $path } wechseln?
+
+journal.windows.location.switch.to.journal = zu diesem Journal wechseln
 
 journal.windows.location.title = lass uns dein Journal auf diesem PC erstellen
 
@@ -340,9 +372,13 @@ journal.windows.setup.fits.title = was hier eingerichtet wird
 
 journal.windows.setup.folder.label = Journalordner
 
+journal.windows.setup.folder.overlaps = dieser Ordner überschneidet sich mit einem anderen Journal auf diesem PC. wähle einen anderen Ordner.
+
 journal.windows.setup.folder.text = alles, was dein Journal behält, bleibt in diesem Ordner, auf diesem PC.
 
 journal.windows.setup.folder.title = wo dein Journal liegt
+
+journal.windows.setup.go.back.to.journal = zum Journal in { $path } zurückgehen
 
 journal.windows.setup.journal.term = dein Journal
 
@@ -351,6 +387,8 @@ journal.windows.setup.journal.text = liegt auf diesem PC und behält alles, was 
 journal.windows.setup.local.desc = Anfragen an das Modell bleiben auf diesem PC. "fortfahren" startet den Download.
 
 journal.windows.setup.on.this.pc = auf diesem PC
+
+journal.windows.setup.restore.from.backup = aus einer Sicherung wiederherstellen
 
 journal.windows.setup.sign.in = startet automatisch, nachdem du dich an diesem PC angemeldet hast.
 

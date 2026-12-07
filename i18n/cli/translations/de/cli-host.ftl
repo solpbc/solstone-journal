@@ -809,7 +809,7 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = konfiguriertes 
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name }-Binärdatei kann nicht starten
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } ist nicht bereit: Sprachmodell mit { $provider_command } laden oder das Journal neu installieren, falls das mitgelieferte Hilfsprogramm fehlt
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } ist nicht bereit: Sprachmodell mit { $provider_command } herunterladen oder das Journal neu installieren, falls das mitgelieferte Hilfsprogramm fehlt
 
 journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } bereit (Hilfsprogramm und Modell stimmen mit dem signierten Paket überein, Hilfsprogramm erreichbar)
 
@@ -1283,6 +1283,8 @@ journal.cli.host.config.missing.current.move.source.does.not.exist = solstone jo
 
 journal.cli.host.config.missing.parent.move.target.parent.does.not = solstone journal config: abgelehnt: übergeordnetes Verzeichnis des Verschiebeziels existiert nicht: { $directory }
 
+journal.cli.host.config.overlap = solstone journal config: abgelehnt: { $target } überschneidet sich mit dem aktuellen Journal-Ordner { $current }
+
 journal.cli.host.config.plan.action.action = Aktion:  { $action }
 
 journal.cli.host.config.plan.current.left.intact.re.adopt = aktuelles Journal bleibt unverändert. später wieder übernehmen: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
@@ -1715,7 +1717,7 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } kann auf einem Mac nicht laufen. ein Mac transkribiert stattdessen mit seinem { $literal_2 }-Modell.
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } wird mit dem Journal geliefert. bevor es laufen kann, lädt dein Journal das Sprachmodell ({ $literal_4 }) von { $literal_2 } in den Anbieter-Zwischenspeicher dieses Journals. siehe { $literal_1 }.
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } wird mit dem Journal geliefert. bevor es laufen kann, lädt dein Journal das Sprachmodell ({ $literal_4 }) von { $literal_2 } in den Anbieter-Zwischenspeicher dieses Journals herunter. siehe { $literal_1 }.
 
 journal.cli.host.install.provider.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Installiere eine Anbieter-Laufzeitumgebung oder versuche es erneut.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Zu installierender Anbieter: '{ $literal }' oder '{ $literal_7 }'.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }
 
@@ -3031,6 +3033,8 @@ journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanu
 
 journal.cli.host.windows.service.service.task.is.not.installed = die Dienstaufgabe ist nicht installiert
 
+journal.cli.host.windows.service.stop.before.switching = stoppe dein Journal, bevor du zu einem anderen Ordner wechselst
+
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.starts.again.when.you = Gestoppt: der Hintergrundsupport für dein Journal startet wieder, wenn du dich das nächste Mal anmeldest.
 
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = Gestoppt: der Hintergrundsupport für dein Journal bleibt aus, bis du ihn startest oder die Journal-App öffnest.
@@ -3038,6 +3042,14 @@ journal.cli.host.windows.service.stopped.background.support.for.your.journal.sta
 journal.cli.host.windows.service.supervisor.readiness.not.ready = Supervisor-Bereitschaft: nicht bereit
 
 journal.cli.host.windows.service.supervisor.readiness.ready = Supervisor-Bereitschaft: bereit
+
+journal.cli.host.windows.service.switch.config.unreadable = gespeicherte Journal-Einstellungen konnten nicht gelesen werden: { $error }
+
+journal.cli.host.windows.service.switch.drift = die Hintergrundunterstützung hat sich beim Wechsel zum neuen Journal-Ordner geändert, konnte nicht geprüft oder gespeichert werden und konnte nicht wiederhergestellt werden
+
+journal.cli.host.windows.service.switch.folder.missing = dieser Journal-Ordner ist nicht da
+
+journal.cli.host.windows.service.switch.rollback.failed = der Journalwechsel konnte nicht abgeschlossen werden, und die vorherige gespeicherte Bindung konnte nicht wiederhergestellt werden ({ $error })
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot ist nicht verfügbar
 
@@ -3064,6 +3076,8 @@ journal.cli.host.windows.service.task.control.worker.exited = der Worker der Auf
 journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence = die Aufgabenoperation hat einen widersprüchlichen Nachweis zurückgegeben
 
 journal.cli.host.windows.service.task.operation.returned.invalid.json = die Aufgabenoperation hat ungültiges { $literal_json } zurückgegeben
+
+journal.cli.host.windows.service.task.profile.unconfirmed = das gespeicherte Profil der Dienstaufgabe konnte nicht bestätigt werden
 
 journal.cli.host.windows.service.task.request.is.not.a.json.object = die Aufgabenanfrage ist kein { $literal_json }-Objekt
 

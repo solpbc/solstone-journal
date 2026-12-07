@@ -316,7 +316,7 @@ journal.cli.backup.restore.failure.snapshot.selection.ambiguous = Wiederherstell
 
 journal.cli.backup.restore.failure.unknown.code = Wiederherstellung ist nicht gelungen: ohne Grund aufgehört ({ $code }); { $counters }.
 
-journal.cli.backup.restore.hosted.choose.ambiguous = Abbild '{ $snapshot }' traf auf mehr als eine Sicherung zu und kann nicht zur Wiederherstellung gewählt werden.
+journal.cli.backup.restore.hosted.choose.ambiguous = Abbild '{ $snapshot }' passte zu mehr als einer Sicherung und kann nicht zur Wiederherstellung gewählt werden.
 
 journal.cli.backup.restore.hosted.choose.cancelled = Wiederherstellung vor der Auswahl einer Sicherung abgebrochen.
 
@@ -370,7 +370,7 @@ journal.cli.backup.restore.hosted.usage.positive.int = { $flag } muss eine posit
 
 journal.cli.backup.restore.hosted.usage.unknown = unbekannte Option oder unbekanntes Argument für { $cmd }: { $arg }
 
-journal.cli.backup.restore.hosted.waiting = warte auf Bestätigung im Diensteportal…
+journal.cli.backup.restore.hosted.waiting = wartet auf die Bestätigung im Diensteportal…
 
 journal.cli.backup.restore.recording.failure.body.rebuild.failed = Festhalten des Ergebnisses ist ebenfalls nicht gelungen: dein Journal konnte nicht aus den wiederhergestellten Dateien neu aufgebaut werden.
 
@@ -904,11 +904,11 @@ journal.cli.importer.blog.originals = Kopien der angehängten Medien behalten
 
 journal.cli.importer.blog.orphans = Antworten ohne passenden Beitrag in diesem Export: { $value }
 
-journal.cli.importer.blog.other = eine andere Journal-Website
+journal.cli.importer.blog.other = eine andere Blog-Website
 
 journal.cli.importer.blog.partial = ohne die oben aufgeführten Einträge fortfahren?
 
-journal.cli.importer.blog.platform = woher stammt dieses Journal?
+journal.cli.importer.blog.platform = woher stammt dieses Blog?
 
 journal.cli.importer.blog.reply = Antwort
 
@@ -1890,6 +1890,10 @@ journal.cli.setup.plan.write.config = würde schreiben: { $path }
 journal.cli.setup.prompt.existing.journal = { $path } enthält schon Journaldaten; fortfahren? [y/N]:
 
 journal.cli.setup.prompt.proceed = fortfahren? [y/N]:
+
+journal.cli.setup.retarget.config.unreadable = gespeicherte Journal-Einstellungen konnten nicht gelesen werden: { $error }
+
+journal.cli.setup.retarget.rollback.failed = die Ersteinrichtung ist fehlgeschlagen, und die vorherige gespeicherte Journalbindung konnte nicht wiederhergestellt werden: { $error }
 
 journal.cli.setup.service.restart.exited = Neustart des Dienstes beendet mit { $code }
 

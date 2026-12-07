@@ -46,9 +46,9 @@ journal.mac.devices.loading = Geräte werden geladen...
 
 journal.mac.devices.local.network.closed = für Geräte in deinem Netzwerk geschlossen
 
-journal.mac.devices.local.network.closed.note = Geräte können weiterhin über dein privates Netzwerk koppeln, wenn es an ist. um ein Telefon oder einen anderen Computer über dein eigenes Netzwerk zu koppeln, öffne dein Journal dafür.
+journal.mac.devices.local.network.closed.note = Geräte können sich weiterhin über dein privates Netzwerk koppeln, wenn es an ist. um ein Telefon oder einen anderen Computer über dein eigenes Netzwerk zu koppeln, öffne dein Journal dafür.
 
-journal.mac.devices.local.network.closing.note = dein Journal schließt den Zugriff für Geräte in deinem Netzwerk. öffne es hier erneut, wenn sich Geräte im selben Netzwerk direkt koppeln sollen.
+journal.mac.devices.local.network.closing.note = dein Journal schließt sich für Geräte in deinem Netzwerk. öffne es hier erneut, wenn sich Geräte im selben Netzwerk direkt koppeln sollen.
 
 journal.mac.devices.local.network.failed = es ließ sich nicht ändern, ob dein Journal für Geräte in deinem Netzwerk offen ist. versuch es noch einmal.
 
@@ -104,7 +104,7 @@ journal.mac.devices.pairing.instructions = scanne diesen Code oder öffne den Li
 
 journal.mac.devices.pairing.link.label = Kopplungslink
 
-journal.mac.devices.pairing.local.network.closed.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen, deshalb kann ein anderes Gerät es noch nicht direkt erreichen. öffne dein Journal für Geräte in deinem Netzwerk, um weiterzukoppeln, oder schalte in deinem Journal dein privates Netzwerk ein, um von überall zu koppeln.
+journal.mac.devices.pairing.local.network.closed.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen, deshalb kann ein anderes Gerät es noch nicht direkt erreichen. öffne dein Journal für Geräte in deinem Netzwerk, um die Kopplung fortzusetzen, oder schalte in deinem Journal dein privates Netzwerk ein, um von überall Geräte zu koppeln.
 
 journal.mac.devices.pairing.local.network.closed.title = für Geräte in deinem Netzwerk geschlossen
 
@@ -232,6 +232,8 @@ journal.mac.location.other.journals = andere Journale auf diesem Mac
 journal.mac.location.same.mark.template = beide haben dieselbe mark. deine Geräte erreichen also das Journal, das gerade läuft.
 
 journal.mac.location.shared.hosted.template = das Journal in { $path } teilt sich diese von { $company } betriebene verschlüsselte Sicherung, und nur eines kann sie nutzen. wenn dieses Journal nicht mehr sichert, schalte sie unter Sicherung wieder ein.
+
+journal.mac.location.show.in.finder = im Finder zeigen
 
 journal.mac.location.start.new.journal = neues Journal starten
 
