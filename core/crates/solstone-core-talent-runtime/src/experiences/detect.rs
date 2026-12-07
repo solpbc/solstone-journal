@@ -2006,6 +2006,20 @@ pub fn commit_stage1b(
     }))
 }
 
+/// What [`apply_detected_experiences`] did with a day's accepted candidates. Each row is
+/// `(primary_facet, anchor_day, id, path)`.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AppliedDetection {
+    /// Rows created or changed by this run; each gets a compose ask.
+    pub written: Vec<(String, String, String, String)>,
+    /// Existing rows that already held a candidate whole; nothing was written for them.
+    pub current: Vec<(String, String, String, String)>,
+    /// Candidates of which nothing was written and no row detection may grow holds whole: a
+    /// muted row, an owner hold or exclusion, a row the owner edited or shared, or the
+    /// later-day guard kept them out. A candidate only partly kept out counts as written.
+    pub withheld: usize,
+}
+
 /// Commit accepted detected Experiences to `facets/<facet>/experiences/<anchor_day>.jsonl`
 /// and enqueue `experience_compose` via `OwnerAsk`.
 pub fn apply_detected_experiences(
@@ -2014,7 +2028,7 @@ pub fn apply_detected_experiences(
     examined_facets: &[String],
     inputs: &[DetectedExperienceCommit],
     now_iso: &str,
-) -> Result<Vec<(String, String, String, String)>, String> {
+) -> Result<AppliedDetection, String> {
     // Detection owns the day's untouched automatic Experiences in the facets
     // it examined: what it no longer makes is replaced, not folded into.
     let mut regrouped: BTreeMap<&str, Vec<Vec<ActivityRef>>> = examined_facets
@@ -2037,9 +2051,9 @@ pub fn apply_detected_experiences(
             Err(e) => return Err(e.to_string()),
         }
     }
-    let mut committed = Vec::new();
+    let mut applied = AppliedDetection::default();
     for input in inputs {
-        let Some(record) = solstone_core_facets::upsert_detected_experience(
+        let outcome = solstone_core_facets::upsert_detected_experience_outcome(
             journal,
             &input.primary_facet,
             &input.anchor_day,
@@ -2051,14 +2065,21 @@ pub fn apply_detected_experiences(
             &input.ended_at,
             now_iso,
         )
-        .map_err(|e| e.to_string())?
-        else {
-            continue;
+        .map_err(|e| e.to_string())?;
+        let record = match outcome {
+            solstone_core_facets::DetectedUpsert::Written(record) => record,
+            solstone_core_facets::DetectedUpsert::Current(record) => {
+                let location = experience_location(record);
+                if !applied.current.contains(&location) {
+                    applied.current.push(location);
+                }
+                continue;
+            }
+            solstone_core_facets::DetectedUpsert::Withheld => {
+                applied.withheld += 1;
+                continue;
+            }
         };
-        let path = format!(
-            "facets/{}/experiences/{}.jsonl",
-            record.primary_facet, record.anchor_day
-        );
         let _ = solstone_core_system::owner_ask::ask_experience_compose(
             journal,
             &record.primary_facet,
@@ -2066,9 +2087,29 @@ pub fn apply_detected_experiences(
             &record.id,
             Some(solstone_core_system::owner_ask::DETECT_CAUSE),
         );
-        committed.push((record.primary_facet, record.anchor_day, record.id, path));
+        let location = experience_location(record);
+        if !applied.written.contains(&location) {
+            applied.written.push(location);
+        }
     }
-    Ok(committed)
+    // A row a candidate wrote is reported once, as written; a row a later candidate
+    // absorbed is no longer there to report.
+    applied.current.retain(|cur| {
+        !applied.written.contains(cur)
+            && solstone_core_facets::get_experience(journal, &cur.0, &cur.1, &cur.2)
+                .map_or(true, |row| row.is_some())
+    });
+    Ok(applied)
+}
+
+fn experience_location(
+    record: solstone_core_facets::ExperienceRecord,
+) -> (String, String, String, String) {
+    let path = format!(
+        "facets/{}/experiences/{}.jsonl",
+        record.primary_facet, record.anchor_day
+    );
+    (record.primary_facet, record.anchor_day, record.id, path)
 }
 
 pub(crate) fn estimate_prompt_overhead(config: &Map<String, Value>) -> u32 {

@@ -776,7 +776,7 @@ pub(crate) fn publish_daily_publication_cancellable(
                     &now_iso,
                 )
                 .map_err(|e| make_error(e.into()))?;
-                for (_, _, _, rel_path) in committed {
+                for (_, _, _, rel_path) in committed.written {
                     changed_paths.push(rel_path);
                 }
                 receipt().map_err(|e| make_error(e.into()))?;

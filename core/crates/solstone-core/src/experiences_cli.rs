@@ -1215,10 +1215,16 @@ pub fn execute(
                     if as_json {
                         CliRun::ok(format_json(&json!(result)))
                     } else {
+                        let in_place = if result.already_current.is_empty() {
+                            String::new()
+                        } else {
+                            format!("{} already in place, ", result.already_current.len())
+                        };
                         CliRun::ok(format!(
-                            "Detected {} experiences on {} (stage1a={}, composed={})\n",
-                            result.committed.len(),
+                            "Detected {} experiences on {} ({}stage1a={}, composed={})\n",
+                            result.committed.len() + result.already_current.len(),
                             result.day,
+                            in_place,
                             result.stage1a_candidates,
                             result.composed.len()
                         ))

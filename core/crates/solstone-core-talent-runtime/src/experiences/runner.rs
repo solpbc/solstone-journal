@@ -36,7 +36,17 @@ pub struct DetectDayResult {
     pub stage1a_candidates: usize,
     pub stage1a_audits: Vec<(String, Stage1AAudit)>,
     pub stage1b_audit: Option<Stage1BAudit>,
+    /// Experiences this run created or changed.
     pub committed: Vec<CommittedExperienceRef>,
+    /// Existing Experiences that already held a kept candidate whole; nothing was written.
+    #[serde(default)]
+    pub already_current: Vec<CommittedExperienceRef>,
+    /// Kept candidates of which nothing was written and no Experience detection may grow
+    /// holds whole (a muted Experience, an owner hold or exclusion, an Experience the owner
+    /// edited or shared, or the cross-midnight guard). A candidate only partly kept out is in
+    /// `committed`.
+    #[serde(default)]
+    pub withheld: usize,
     pub composed: Vec<ComposeRunResult>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub compose_errors: Vec<String>,
@@ -284,6 +294,8 @@ pub fn run_detect_day(
             stage1a_audits,
             stage1b_audit: None,
             committed: Vec::new(),
+            already_current: Vec::new(),
+            withheld: 0,
             composed: Vec::new(),
             compose_errors: Vec::new(),
         });
@@ -315,19 +327,22 @@ pub fn run_detect_day(
     let now_iso =
         solstone_core_time::utc_z(jiff::Timestamp::now(), solstone_core_time::Precision::Secs);
     let upsert_inputs = candidates_to_upsert_inputs(&accepted);
-    let committed_tuples =
+    let applied =
         apply_detected_experiences(journal, day, &examined_facets, &upsert_inputs, &now_iso)?;
-    let committed: Vec<CommittedExperienceRef> = committed_tuples
-        .into_iter()
-        .map(
-            |(primary_facet, anchor_day, id, path)| CommittedExperienceRef {
-                primary_facet,
-                anchor_day,
-                id,
-                path,
-            },
-        )
-        .collect();
+    let to_refs = |rows: Vec<(String, String, String, String)>| -> Vec<CommittedExperienceRef> {
+        rows.into_iter()
+            .map(
+                |(primary_facet, anchor_day, id, path)| CommittedExperienceRef {
+                    primary_facet,
+                    anchor_day,
+                    id,
+                    path,
+                },
+            )
+            .collect()
+    };
+    let committed = to_refs(applied.written);
+    let already_current = to_refs(applied.current);
 
     let mut composed = Vec::new();
     let mut compose_errors = Vec::new();
@@ -358,6 +373,8 @@ pub fn run_detect_day(
         stage1a_audits,
         stage1b_audit: Some(stage1b_audit),
         committed,
+        already_current,
+        withheld: applied.withheld,
         composed,
         compose_errors,
     })
@@ -639,6 +656,136 @@ mod tests {
             &payload("talent"),
             &payload("apps"),
         )
+    }
+
+    #[test]
+    fn a_rerun_that_finds_the_same_experience_reports_it_already_in_place() {
+        const FOUND: &str = r#"{"experiences": [{"topic_anchor": "quarterly plan", "title_hint": "Quarterly plan calls", "category": "meeting_or_call", "extends_experience_id": null, "activity_handles": ["WO01", "WO02", "WO03", "WO04"]}]}"#;
+        const KEEP_ALL: &str = r#"{"verdicts": []}"#;
+        let (dir, _) = journal_with_whole_day();
+        let root = dir.path();
+        detect(root, r#"{"experiences": []}"#).unwrap();
+        assert!(ids(root).is_empty());
+
+        // First run: the experience is written.
+        let first = detect_with(root, &[FOUND, KEEP_ALL]).unwrap();
+        assert_eq!(first.stage1b_audit.as_ref().map(|a| a.kept), Some(1));
+        assert_eq!(first.committed.len(), 1);
+        assert!(first.already_current.is_empty());
+        assert_eq!(first.withheld, 0);
+        let id = first.committed[0].id.clone();
+        assert_eq!(ids(root), vec![id.clone()]);
+
+        // Same answer again: nothing is written, and the run says the experience is there.
+        let again = detect_with(root, &[FOUND, KEEP_ALL]).unwrap();
+        assert_eq!(again.stage1b_audit.as_ref().map(|a| a.kept), Some(1));
+        assert!(again.committed.is_empty());
+        assert_eq!(
+            again
+                .already_current
+                .iter()
+                .map(|r| r.id.clone())
+                .collect::<Vec<_>>(),
+            vec![id.clone()]
+        );
+        assert_eq!(again.withheld, 0);
+        assert_eq!(ids(root), vec![id.clone()]);
+
+        // Once the owner edits it, a candidate holding only part of it is held back.
+        // (A muted experience's activities never reach Stage 1A at all.)
+        const FOUND_THREE: &str = r#"{"experiences": [{"topic_anchor": "quarterly plan", "title_hint": "Quarterly plan calls", "category": "meeting_or_call", "extends_experience_id": null, "activity_handles": ["WO01", "WO02", "WO03"]}]}"#;
+        solstone_core_facets::update_experience_direct(
+            root,
+            "work",
+            DAY,
+            &id,
+            solstone_core_facets::ExperienceDirectPatch {
+                title: Some("Mine".to_owned()),
+                summary: None,
+                locations: None,
+                moments: None,
+                release_holds: Vec::new(),
+                note: None,
+            },
+            "owner:update",
+            "2026-07-04T23:50:00Z",
+        )
+        .unwrap();
+        let edited = detect_with(root, &[FOUND_THREE, KEEP_ALL]).unwrap();
+        assert_eq!(edited.stage1b_audit.as_ref().map(|a| a.kept), Some(1));
+        assert!(edited.committed.is_empty());
+        assert!(edited.already_current.is_empty());
+        assert_eq!(edited.withheld, 1);
+        assert_eq!(ids(root), vec![id]);
+    }
+
+    #[test]
+    fn one_row_two_candidates_reach_is_reported_once_as_written() {
+        let refs = |ids: &[&str]| -> Vec<ActivityRef> {
+            ids.iter()
+                .map(|id| ActivityRef {
+                    day: DAY.to_owned(),
+                    stream: "mobile".to_owned(),
+                    id: (*id).to_owned(),
+                    facet: None,
+                })
+                .collect()
+        };
+        let input = |ids: &[&str]| crate::experiences::detect::DetectedExperienceCommit {
+            primary_facet: "work".to_owned(),
+            anchor_day: DAY.to_owned(),
+            title_hint: "Calls".to_owned(),
+            category: None,
+            started_at: "2026-07-04T12:00:00".to_owned(),
+            ended_at: "2026-07-04T12:04:00".to_owned(),
+            activities: refs(ids),
+            extends_experience_id: None,
+        };
+        for order in [
+            vec![input(&["call-0", "call-1"]), input(&["call-0"])],
+            vec![input(&["call-0"]), input(&["call-0", "call-1"])],
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            solstone_core_facets::create_facet(dir.path(), "work", "Work", "", "", "", None)
+                .unwrap();
+            let applied =
+                apply_detected_experiences(dir.path(), DAY, &[], &order, "2026-07-04T23:00:00Z")
+                    .unwrap();
+            assert_eq!(applied.written.len(), 1, "{applied:?}");
+            assert!(applied.current.is_empty(), "{applied:?}");
+            assert_eq!(applied.withheld, 0);
+            assert_eq!(ids(dir.path()), vec![applied.written[0].2.clone()]);
+        }
+
+        // A row reported in place and then absorbed by a later candidate is not reported.
+        let dir = tempfile::tempdir().unwrap();
+        solstone_core_facets::create_facet(dir.path(), "work", "Work", "", "", "", None).unwrap();
+        let first = apply_detected_experiences(
+            dir.path(),
+            DAY,
+            &[],
+            &[input(&["call-0"]), input(&["call-1", "call-2"])],
+            "2026-07-04T23:00:00Z",
+        )
+        .unwrap();
+        assert_eq!(first.written.len(), 2);
+        // The two-activity row outranks the one-activity row and absorbs it.
+        let pair = first.written[1].clone();
+        let applied = apply_detected_experiences(
+            dir.path(),
+            DAY,
+            &[],
+            &[
+                input(&["call-0"]),
+                input(&["call-1", "call-2"]),
+                input(&["call-0", "call-1"]),
+            ],
+            "2026-07-04T23:10:00Z",
+        )
+        .unwrap();
+        assert_eq!(applied.written, vec![pair], "{applied:?}");
+        assert!(applied.current.is_empty(), "{applied:?}");
+        assert_eq!(ids(dir.path()), vec![applied.written[0].2.clone()]);
     }
 
     #[test]

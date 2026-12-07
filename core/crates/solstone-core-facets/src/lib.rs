@@ -138,17 +138,17 @@ pub use store::{
     write_body_record_with,
 };
 pub use store::{
-    ComposedExperienceUpdate, ExperienceActivitiesMutation, ExperienceCascadeResult,
-    ExperienceCompositionInputs, ExperienceDirectPatch, ExperienceStoreError,
-    STREAMLESS_REF_STREAM, adopt_moved_experience_rows, apply_composed_experience,
-    cascade_experiences_for_removed_segments, compute_activities_span, create_owner_experience,
-    day_holds_oversized_auto_experience, deterministic_experience_id,
+    ComposedExperienceUpdate, DetectedUpsert, ExperienceActivitiesMutation,
+    ExperienceCascadeResult, ExperienceCompositionInputs, ExperienceDirectPatch,
+    ExperienceStoreError, STREAMLESS_REF_STREAM, adopt_moved_experience_rows,
+    apply_composed_experience, cascade_experiences_for_removed_segments, compute_activities_span,
+    create_owner_experience, day_holds_oversized_auto_experience, deterministic_experience_id,
     experience_composition_inputs, experience_needs_composition, get_experience,
     list_experience_day_stems, list_experiences_in_range, load_experiences,
     load_experiences_overlapping_day, mutate_experience_activities, read_experience_file,
     restore_experiences_snapshot, retire_regrouped_auto_experiences, scrub_experience_edit_befores,
     set_experience_hidden, update_experience_direct, upsert_detected_experience,
-    write_experience_file,
+    upsert_detected_experience_outcome, write_experience_file,
 };
 pub use store::{DetectedNameDays, detected_name_days};
 pub use store::{

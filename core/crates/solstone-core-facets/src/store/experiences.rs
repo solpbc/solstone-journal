@@ -799,13 +799,62 @@ pub fn create_owner_experience(
     )
 }
 
+/// What [`upsert_detected_experience_outcome`] did with one detected candidate.
+#[derive(Clone, Debug, PartialEq)]
+pub enum DetectedUpsert {
+    /// A row was created, or an existing row grew or absorbed another.
+    Written(ExperienceRecord),
+    /// An existing row already holds every activity of the candidate; nothing was written.
+    Current(ExperienceRecord),
+    /// Nothing was written and no row detection may grow holds the whole candidate: a muted
+    /// row, an owner hold or exclusion, a row the owner edited or shared (even one holding
+    /// the whole candidate), or the later-day guard kept it out, or nothing usable was left.
+    /// A candidate only partly kept out is `Written`.
+    Withheld,
+}
+
 /// Upsert an auto-detected Experience while strictly respecting muted tombstones,
 /// `owner_holds`, and `excluded_activities`.
 ///
-/// Returns `Ok(Some(record))` when created or updated, or `Ok(None)` when suppressed by
-/// an existing muted Experience or owner exclusion.
+/// Returns `Ok(Some(record))` when created or updated, or `Ok(None)` when nothing was written:
+/// suppressed by a muted Experience, an owner hold or exclusion, or already held whole by an
+/// existing row. [`upsert_detected_experience_outcome`] tells those apart.
 #[allow(clippy::too_many_arguments)]
 pub fn upsert_detected_experience(
+    root: &Path,
+    primary_facet: &str,
+    anchor_day: &str,
+    extends_id: Option<&str>,
+    title_hint: &str,
+    category: Option<&str>,
+    activities: Vec<ActivityRef>,
+    started_at: &str,
+    ended_at: &str,
+    now_iso: &str,
+) -> Result<Option<ExperienceRecord>, ExperienceStoreError> {
+    Ok(
+        match upsert_detected_experience_outcome(
+            root,
+            primary_facet,
+            anchor_day,
+            extends_id,
+            title_hint,
+            category,
+            activities,
+            started_at,
+            ended_at,
+            now_iso,
+        )? {
+            DetectedUpsert::Written(record) => Some(record),
+            DetectedUpsert::Current(_) | DetectedUpsert::Withheld => None,
+        },
+    )
+}
+
+/// [`upsert_detected_experience`], saying whether the candidate was written, was already
+/// held whole by an existing row, or was withheld.
+#[allow(clippy::too_many_arguments)]
+pub fn upsert_detected_experience_outcome(
     root: &Path,
     primary_facet: &str,
     anchor_day: &str,
@@ -816,15 +865,15 @@ pub fn upsert_detected_experience(
     started_at: &str,
     ended_at: &str,
     now_iso: &str,
-) -> Result<Option<ExperienceRecord>, ExperienceStoreError> {
+) -> Result<DetectedUpsert, ExperienceStoreError> {
     if activities.is_empty() {
-        return Ok(None);
+        return Ok(DetectedUpsert::Withheld);
     }
     normalize_activity_refs(primary_facet, &mut activities)?;
     // Enforce single-facet isolation for auto-detected Experiences.
     activities.retain(|act| act.effective_facet(primary_facet) == primary_facet);
     if activities.is_empty() {
-        return Ok(None);
+        return Ok(DetectedUpsert::Withheld);
     }
     let candidate_id = extends_id
         .map(str::trim)
@@ -866,14 +915,14 @@ pub fn upsert_detected_experience(
             if !matched_indices.is_empty() {
                 // Muted Experience tombstones keep their activities covered so detection never resurrects them.
                 if matched_indices.iter().any(|&i| rows[i].hidden) {
-                    return Ok((rows, false, None));
+                    return Ok((rows, false, DetectedUpsert::Withheld));
                 }
                 // Respect owner-locked membership on any overlapping Experience.
                 if matched_indices
                     .iter()
                     .any(|&i| rows[i].owner_holds.activities)
                 {
-                    return Ok((rows, false, None));
+                    return Ok((rows, false, DetectedUpsert::Withheld));
                 }
                 // Any overlap folds in a row detection may replace. A row the owner edited or
                 // shared grows only by a true extension, a candidate holding every activity it
@@ -995,32 +1044,38 @@ pub fn upsert_detected_experience(
                 let existing = &mut rows[primary_idx];
                 let prior = ExperienceWordsSnapshot::from_record(existing);
                 let mut added_activities = Vec::new();
+                // Whether any candidate activity was left out rather than found in the row.
+                let mut skipped_any = false;
                 for act in activities.iter().chain(extra_acts.iter()) {
-                    if !allow_later_day && act.day.as_str() > anchor_day {
-                        continue;
-                    }
-                    if existing
-                        .owner_holds
-                        .excludes_activity(&existing.primary_facet, act)
-                    {
-                        continue;
-                    }
                     let key = owned_key(&existing.primary_facet, act);
-                    if kept_keys.contains(&key) {
-                        continue;
-                    }
-                    if !existing
+                    // Already in the row: nothing to add, and nothing left out.
+                    if existing
                         .activities
                         .iter()
                         .any(|cur| owned_key(&existing.primary_facet, cur) == key)
                     {
-                        existing.activities.push(act.clone());
-                        added_activities.push(act.clone());
+                        continue;
                     }
+                    if (!allow_later_day && act.day.as_str() > anchor_day)
+                        || existing
+                            .owner_holds
+                            .excludes_activity(&existing.primary_facet, act)
+                        || kept_keys.contains(&key)
+                    {
+                        skipped_any = true;
+                        continue;
+                    }
+                    existing.activities.push(act.clone());
+                    added_activities.push(act.clone());
                 }
                 let added_any = !added_activities.is_empty();
                 if !added_any && absorbed_rows.is_empty() {
-                    return Ok((rows, false, None));
+                    let outcome = if skipped_any {
+                        DetectedUpsert::Withheld
+                    } else {
+                        DetectedUpsert::Current(existing.clone())
+                    };
+                    return Ok((rows, false, outcome));
                 }
                 existing.activities.sort();
                 if allow_later_day || !incoming_has_later_day {
@@ -1064,7 +1119,7 @@ pub fn upsert_detected_experience(
                 for idx in absorbed_rows.into_iter().rev() {
                     rows.remove(idx);
                 }
-                return Ok((rows, true, Some(updated)));
+                return Ok((rows, true, DetectedUpsert::Written(updated)));
             }
 
             // Filter out any activities explicitly excluded across existing rows on this day.
@@ -1080,7 +1135,7 @@ pub fn upsert_detected_experience(
                 })
                 .collect();
             if filtered.is_empty() {
-                return Ok((rows, false, None));
+                return Ok((rows, false, DetectedUpsert::Withheld));
             }
             // What is left of a candidate that overlapped only kept rows is its own Experience.
             let id = if excluded_keys.is_empty() {
@@ -1089,7 +1144,7 @@ pub fn upsert_detected_experience(
                 deterministic_experience_id(primary_facet, anchor_day, &filtered)
             };
             if rows.iter().any(|existing| existing.id == id) {
-                return Ok((rows, false, None));
+                return Ok((rows, false, DetectedUpsert::Withheld));
             }
 
             let record = ExperienceRecord {
@@ -1119,7 +1174,7 @@ pub fn upsert_detected_experience(
                 owner_edit_revisions: OwnerEditRevisions::default(),
             };
             rows.push(record.clone());
-            Ok((rows, true, Some(record)))
+            Ok((rows, true, DetectedUpsert::Written(record)))
         },
     )
 }
@@ -2500,7 +2555,7 @@ mod tests {
             id: "act_next_noon".to_owned(),
             facet: None,
         };
-        let blocked = upsert_detected_experience(
+        let blocked = upsert_detected_experience_outcome(
             dir.path(),
             "personal",
             "20260304",
@@ -2513,7 +2568,8 @@ mod tests {
             "2026-03-05T20:00:00Z",
         )
         .expect("snowball guard");
-        assert!(blocked.is_none());
+        // The row holds a3 but the next-day activity was left out, so it is not "current".
+        assert_eq!(blocked, DetectedUpsert::Withheld);
         let final_rows = load_experiences(dir.path(), "personal", "20260304", false).unwrap();
         assert_eq!(final_rows[0].activities.len(), 3);
     }
@@ -2598,6 +2654,110 @@ mod tests {
     }
 
     #[test]
+    fn a_candidate_an_untouched_row_already_holds_is_current_and_writes_nothing() {
+        let dir = test_journal();
+        let row = detect(
+            &dir,
+            &["a1", "a2"],
+            "2026-03-04T08:00:00",
+            "2026-03-04T09:00:00",
+        );
+        let file = dir
+            .path()
+            .join("facets/personal/experiences/20260304.jsonl");
+        let before = std::fs::read(&file).unwrap();
+        let outcome = |acts: &[&str]| {
+            upsert_detected_experience_outcome(
+                dir.path(),
+                "personal",
+                "20260304",
+                None,
+                "Detected again",
+                None,
+                acts.iter().map(|id| act(id)).collect(),
+                "2026-03-04T08:00:00",
+                "2026-03-04T09:00:00",
+                "2026-03-04T23:30:00Z",
+            )
+            .unwrap()
+        };
+
+        let stored = load_experiences(dir.path(), "personal", "20260304", true).unwrap();
+        assert_eq!(stored.len(), 1);
+        assert_eq!(stored[0].id, row.id);
+        assert_eq!(
+            outcome(&["a1", "a2"]),
+            DetectedUpsert::Current(stored[0].clone())
+        );
+        assert_eq!(std::fs::read(&file).unwrap(), before);
+        assert!(
+            upsert_detected_experience(
+                dir.path(),
+                "personal",
+                "20260304",
+                None,
+                "Detected again",
+                None,
+                vec![act("a1"), act("a2")],
+                "2026-03-04T08:00:00",
+                "2026-03-04T09:00:00",
+                "2026-03-04T23:30:00Z",
+            )
+            .unwrap()
+            .is_none()
+        );
+
+        // A row already holding a next-day activity is current, though the later-day guard
+        // would keep a new next-day activity out.
+        let evening = |day: &str, id: &str| ActivityRef {
+            day: day.to_owned(),
+            stream: "watch".to_owned(),
+            id: id.to_owned(),
+            facet: None,
+        };
+        let late = || vec![evening("20260303", "e1"), evening("20260304", "e2")];
+        let late_upsert = || {
+            upsert_detected_experience_outcome(
+                dir.path(),
+                "personal",
+                "20260303",
+                None,
+                "Late night",
+                None,
+                late(),
+                "2026-03-03T23:00:00",
+                "2026-03-04T05:00:00",
+                "2026-03-04T23:30:00Z",
+            )
+            .unwrap()
+        };
+        let DetectedUpsert::Written(late_row) = late_upsert() else {
+            panic!("first upsert writes");
+        };
+        assert_eq!(late_row.activities.len(), 2);
+        let late_file = dir
+            .path()
+            .join("facets/personal/experiences/20260303.jsonl");
+        let late_before = std::fs::read(&late_file).unwrap();
+        assert!(matches!(late_upsert(), DetectedUpsert::Current(row) if row.id == late_row.id));
+        assert_eq!(std::fs::read(&late_file).unwrap(), late_before);
+
+        // A muted row withholds what it covers.
+        set_experience_hidden(
+            dir.path(),
+            "personal",
+            "20260304",
+            &row.id,
+            true,
+            "owner:mute",
+            None,
+            "2026-03-04T23:40:00Z",
+        )
+        .unwrap();
+        assert_eq!(outcome(&["a1", "a2"]), DetectedUpsert::Withheld);
+    }
+
+    #[test]
     fn redetection_never_absorbs_an_edited_or_shared_row_into_a_larger_one() {
         let dir = test_journal();
         let edited = detect(&dir, &["a1"], "2026-03-04T08:00:00", "2026-03-04T09:00:00");
@@ -2662,7 +2822,7 @@ mod tests {
         // An unreadable share record absorbs nothing.
         std::fs::write(sent.join("experience-shares.json"), b"{").unwrap();
         let untouched = detect(&dir, &["d1"], "2026-03-04T14:00:00", "2026-03-04T15:00:00");
-        let unchanged = upsert_detected_experience(
+        let unchanged = upsert_detected_experience_outcome(
             dir.path(),
             "personal",
             "20260304",
@@ -2675,7 +2835,8 @@ mod tests {
             "2026-03-04T23:20:00Z",
         )
         .unwrap();
-        assert!(unchanged.is_none());
+        // d1's row holds it, but b1 stays in a row detection may not absorb: withheld.
+        assert_eq!(unchanged, DetectedUpsert::Withheld);
         assert!(ids(&dir).contains(&untouched.id));
     }
 

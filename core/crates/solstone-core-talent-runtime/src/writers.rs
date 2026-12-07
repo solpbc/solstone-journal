@@ -634,7 +634,7 @@ fn apply_with_sources(
                     detail,
                 )
             })?;
-            Ok(if committed.is_empty() {
+            Ok(if committed.written.is_empty() {
                 CommitDisposition::CommittedNoOutput
             } else {
                 CommitDisposition::Written
