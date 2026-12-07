@@ -46,11 +46,11 @@ journal.mac.devices.loading = chargement des appareils en cours...
 
 journal.mac.devices.local.network.closed = fermé aux appareils de ton réseau
 
-journal.mac.devices.local.network.closed.note = des appareils peuvent toujours s’associer via ton réseau privé quand il est activé. pour associer un téléphone ou un autre ordinateur via ton propre réseau, ouvre-lui ton journal.
+journal.mac.devices.local.network.closed.note = des appareils peuvent toujours s’associer via ton réseau privé quand il est activé. pour associer un téléphone ou un autre ordinateur via ton propre réseau, ouvre ton journal à ton propre réseau.
 
 journal.mac.devices.local.network.closing.note = ton journal se ferme aux appareils de ton réseau. rouvre-le ici si tu veux que les appareils sur le même réseau s’associent directement.
 
-journal.mac.devices.local.network.failed = impossible de modifier l’accès à ton journal pour les appareils de ton réseau. réessaie.
+journal.mac.devices.local.network.failed = impossible de changer si ton journal est ouvert aux appareils de ton réseau. réessaie.
 
 journal.mac.devices.local.network.not.reachable = les appareils ne peuvent pas joindre ton journal pour l’instant.
 
@@ -233,6 +233,8 @@ journal.mac.location.other.journals = autres journaux sur ce mac
 journal.mac.location.same.mark.template = ils ont la même marque. tes appareils accèdent à celui qui est en cours d’exécution.
 
 journal.mac.location.shared.hosted.template = le journal dans { $path } partage cette sauvegarde chiffrée exploitée par { $company }. un seul journal peut l’utiliser. si ce journal cesse d’effectuer des sauvegardes, réactive-les dans le panneau de sauvegarde.
+
+journal.mac.location.show.in.finder = afficher dans le Finder
 
 journal.mac.location.start.new.journal = démarrer un nouveau journal
 

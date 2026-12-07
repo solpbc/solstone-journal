@@ -910,6 +910,8 @@ journal.cli.describe.usage.file.required = usage: { $syntax }{ $line_break }{ $c
 
 journal.cli.describe.usage.frames.repeated = usage: { $syntax }{ $line_break }{ $command } : erreur : { $frames_only_flag } a été fourni plusieurs fois
 
+journal.cli.describe.usage.help = usage: { $syntax }
+
 journal.cli.describe.usage.help.extra = usage: { $syntax }{ $line_break }{ $command } : erreur : { $help_flag } n’accepte aucun autre argument
 
 journal.cli.describe.usage.jobs.positive = usage: { $syntax }{ $line_break }{ $command } : erreur : { $jobs_flag } exige un entier strictement positif
@@ -1560,6 +1562,114 @@ journal.cli.reprocess.owed.internal = { $flag } produit seulement un rapport ;
 
 journal.cli.reprocess.owed.only = { $owed_flag } produit seulement un rapport ; aucune demande n’a été soumise
 
+journal.cli.reprocess.owed.summary = { $owed_quantity ->
+    [one] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } sortie due sur { $days } jour passé ; { $unreadable } jour illisible
+            [many] { $owed } sortie due sur { $days } jour passé ; { $unreadable } de jours illisibles
+           *[other] { $owed } sortie due sur { $days } jour passé ; { $unreadable } jours illisibles
+        }
+        [many] { $unreadable_quantity ->
+            [one] { $owed } sortie due sur { $days } de jours passés ; { $unreadable } jour illisible
+            [many] { $owed } sortie due sur { $days } de jours passés ; { $unreadable } de jours illisibles
+           *[other] { $owed } sortie due sur { $days } de jours passés ; { $unreadable } jours illisibles
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } sortie due sur { $days } jours passés ; { $unreadable } jour illisible
+            [many] { $owed } sortie due sur { $days } jours passés ; { $unreadable } de jours illisibles
+           *[other] { $owed } sortie due sur { $days } jours passés ; { $unreadable } jours illisibles
+        }
+    }
+    [many] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } de sorties dues sur { $days } jour passé ; { $unreadable } jour illisible
+            [many] { $owed } de sorties dues sur { $days } jour passé ; { $unreadable } de jours illisibles
+           *[other] { $owed } de sorties dues sur { $days } jour passé ; { $unreadable } jours illisibles
+        }
+        [many] { $unreadable_quantity ->
+            [one] { $owed } de sorties dues sur { $days } de jours passés ; { $unreadable } jour illisible
+            [many] { $owed } de sorties dues sur { $days } de jours passés ; { $unreadable } de jours illisibles
+           *[other] { $owed } de sorties dues sur { $days } de jours passés ; { $unreadable } jours illisibles
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } de sorties dues sur { $days } jours passés ; { $unreadable } jour illisible
+            [many] { $owed } de sorties dues sur { $days } jours passés ; { $unreadable } de jours illisibles
+           *[other] { $owed } de sorties dues sur { $days } jours passés ; { $unreadable } jours illisibles
+        }
+    }
+   *[other] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } sorties dues sur { $days } jour passé ; { $unreadable } jour illisible
+            [many] { $owed } sorties dues sur { $days } jour passé ; { $unreadable } de jours illisibles
+           *[other] { $owed } sorties dues sur { $days } jour passé ; { $unreadable } jours illisibles
+        }
+        [many] { $unreadable_quantity ->
+            [one] { $owed } sorties dues sur { $days } de jours passés ; { $unreadable } jour illisible
+            [many] { $owed } sorties dues sur { $days } de jours passés ; { $unreadable } de jours illisibles
+           *[other] { $owed } sorties dues sur { $days } de jours passés ; { $unreadable } jours illisibles
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } sorties dues sur { $days } jours passés ; { $unreadable } jour illisible
+            [many] { $owed } sorties dues sur { $days } jours passés ; { $unreadable } de jours illisibles
+           *[other] { $owed } sorties dues sur { $days } jours passés ; { $unreadable } jours illisibles
+        }
+    }
+}
+
+journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
+    [one] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } sortie due sur { $days } jour passé : { $summary } ; { $unreadable } jour illisible
+            [many] { $owed } sortie due sur { $days } jour passé : { $summary } ; { $unreadable } de jours illisibles
+           *[other] { $owed } sortie due sur { $days } jour passé : { $summary } ; { $unreadable } jours illisibles
+        }
+        [many] { $unreadable_quantity ->
+            [one] { $owed } sortie due sur { $days } de jours passés : { $summary } ; { $unreadable } jour illisible
+            [many] { $owed } sortie due sur { $days } de jours passés : { $summary } ; { $unreadable } de jours illisibles
+           *[other] { $owed } sortie due sur { $days } de jours passés : { $summary } ; { $unreadable } jours illisibles
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } sortie due sur { $days } jours passés : { $summary } ; { $unreadable } jour illisible
+            [many] { $owed } sortie due sur { $days } jours passés : { $summary } ; { $unreadable } de jours illisibles
+           *[other] { $owed } sortie due sur { $days } jours passés : { $summary } ; { $unreadable } jours illisibles
+        }
+    }
+    [many] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } de sorties dues sur { $days } jour passé : { $summary } ; { $unreadable } jour illisible
+            [many] { $owed } de sorties dues sur { $days } jour passé : { $summary } ; { $unreadable } de jours illisibles
+           *[other] { $owed } de sorties dues sur { $days } jour passé : { $summary } ; { $unreadable } jours illisibles
+        }
+        [many] { $unreadable_quantity ->
+            [one] { $owed } de sorties dues sur { $days } de jours passés : { $summary } ; { $unreadable } jour illisible
+            [many] { $owed } de sorties dues sur { $days } de jours passés : { $summary } ; { $unreadable } de jours illisibles
+           *[other] { $owed } de sorties dues sur { $days } de jours passés : { $summary } ; { $unreadable } jours illisibles
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } de sorties dues sur { $days } jours passés : { $summary } ; { $unreadable } jour illisible
+            [many] { $owed } de sorties dues sur { $days } jours passés : { $summary } ; { $unreadable } de jours illisibles
+           *[other] { $owed } de sorties dues sur { $days } jours passés : { $summary } ; { $unreadable } jours illisibles
+        }
+    }
+   *[other] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } sorties dues sur { $days } jour passé : { $summary } ; { $unreadable } jour illisible
+            [many] { $owed } sorties dues sur { $days } jour passé : { $summary } ; { $unreadable } de jours illisibles
+           *[other] { $owed } sorties dues sur { $days } jour passé : { $summary } ; { $unreadable } jours illisibles
+        }
+        [many] { $unreadable_quantity ->
+            [one] { $owed } sorties dues sur { $days } de jours passés : { $summary } ; { $unreadable } jour illisible
+            [many] { $owed } sorties dues sur { $days } de jours passés : { $summary } ; { $unreadable } de jours illisibles
+           *[other] { $owed } sorties dues sur { $days } de jours passés : { $summary } ; { $unreadable } jours illisibles
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } sorties dues sur { $days } jours passés : { $summary } ; { $unreadable } jour illisible
+            [many] { $owed } sorties dues sur { $days } jours passés : { $summary } ; { $unreadable } de jours illisibles
+           *[other] { $owed } sorties dues sur { $days } jours passés : { $summary } ; { $unreadable } jours illisibles
+        }
+    }
+}
+
 journal.cli.reprocess.past.only = reprocess traite seulement les jours passés (impossible de retraiter aujourd’hui ou un jour futur)
 
 journal.cli.reprocess.path.utf8 = chemin source hors { $encoding }
@@ -1646,6 +1756,12 @@ journal.cli.reprocess.source.symlink = la source quotidienne est un lien symboli
 
 journal.cli.reprocess.source.utf8 = chemin de la source quotidienne hors { $encoding }
 
+journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+
+journal.cli.reprocess.submitted.mark.updated = retraitement (mark-updated) soumis pour { $day }
+
+journal.cli.reprocess.submitted.process.now = retraitement (process-now) soumis pour { $day }
+
 journal.cli.reprocess.talent.overrides = échec de la lecture des remplacements de talent depuis { $path }
 
 journal.cli.reprocess.template.utf8 = nom de gabarit hors { $encoding }
@@ -1657,6 +1773,8 @@ journal.cli.reprocess.through.required = { $through_flag } exige { $from_scratch
 journal.cli.reprocess.unit.failed = échec du retraitement de l’unité : { $error }
 
 journal.cli.reprocess.unit.saved = demande de nouvelle tentative enregistrée pour { $unit } le { $day }
+
+journal.cli.reprocess.unreadable = { $day }  (illisible : { $error })
 
 journal.cli.reprocess.usage.conflict = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command } : erreur : l’argument { $option } est incompatible avec { $previous }
 

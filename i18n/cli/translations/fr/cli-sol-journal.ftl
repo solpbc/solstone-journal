@@ -1332,6 +1332,8 @@ journal.cli.journal.indexer.query.column.agent = Agent
 
 journal.cli.journal.indexer.query.column.day = Jour
 
+journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+
 journal.cli.journal.indexer.query.column.facet = Facette
 
 journal.cli.journal.indexer.query.empty = l’index du journal est vide : { $path }
@@ -1356,6 +1358,12 @@ journal.cli.journal.indexer.query.showing = { $total ->
     [one] Affichage de { $first } à { $last } sur { $total } résultat
     [many] Affichage de { $first } à { $last } sur { $total } de résultats
    *[other] Affichage de { $first } à { $last } sur { $total } résultats
+}
+
+journal.cli.journal.indexer.query.total = { $total ->
+    [one] Total: { $total } chunk
+    [many] Total: { $total } chunks
+   *[other] Total: { $total } chunks
 }
 
 journal.cli.journal.indexer.query.unreadable = l’index du journal est illisible ({ $path }) : { $detail }
@@ -1500,11 +1508,11 @@ journal.cli.journal.init.prompt.mark = verrouiller cette marque, en régénérer
 
 journal.cli.journal.init.prompt.mark.invalid = saisis { $lock } pour verrouiller, { $regen } pour régénérer ou { $quit } pour quitter.
 
-journal.cli.journal.init.prompt.thinking = choisis une réflexion ({ $tok_local }, { $tok_byo }, { $tok_conf }, { $tok_later }) :
+journal.cli.journal.init.prompt.thinking = choisis la réflexion ({ $tok_local }, { $tok_byo }, { $tok_conf }, { $tok_later }) :
 
 journal.cli.journal.init.prompt.timezone = fuseau horaire (nom IANA, appuie sur Entrée pour garder l’actuel) :
 
-journal.cli.journal.init.recovery.paused = ton journal est en pause en cours de récupération. exécute { $cmd } pour vérifier.
+journal.cli.journal.init.recovery.paused = ton journal est en pause en récupération. exécute { $cmd } pour vérifier.
 
 journal.cli.journal.init.status.done = Configuration : terminée
 
@@ -1600,7 +1608,7 @@ journal.cli.journal.recovery.error.key.cancelled = saisie de la clé de récupé
 
 journal.cli.journal.recovery.error.key.empty = la clé de récupération ne peut pas être vide.
 
-journal.cli.journal.recovery.error.key.large = la clé de récupération saisie est trop longue.
+journal.cli.journal.recovery.error.key.large = l’entrée de la clé de récupération est trop volumineuse.
 
 journal.cli.journal.recovery.error.key.read = impossible de lire la clé de récupération ({ $reason }).
 
@@ -1610,9 +1618,9 @@ journal.cli.journal.recovery.error.request = échec de la requête de récupéra
 
 journal.cli.journal.recovery.error.utf8 = les arguments de { $cmd } doivent être en UTF-8 valide.
 
-journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }inspecter, relancer ou arrêter la récupération du journal en pause sur cet ordinateur sans appareil associé.{ $line_break }{ $line_break }sous-commandes :{ $line_break }  { $sub_status }  afficher si ton journal est en pause en cours de récupération{ $line_break }  { $sub_retry }   relancer une restauration de récupération en attente{ $line_break }  { $sub_stop }    arrêter une restauration de récupération active{ $line_break }{ $line_break }options de nouvelle tentative :{ $line_break }  { $flag_file }     lire la clé de récupération depuis un fichier{ $line_break }  { $flag_stdin }           lire la clé de récupération depuis l’entrée standard{ $line_break }  { $flag_snap }              vérifier l’identifiant d’instantané attendu{ $line_break }  { $flag_sub }          vérifier le sous-arbre attendu{ $line_break }  { $flag_byo }  lire les identifiants de ton propre stockage depuis un fichier{ $line_break }  { $flag_broker }       confirmer l’URL du portail des services pour actualiser les identifiants enregistrés{ $line_break }  { $flag_json }                         afficher une sortie lisible par machine
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }inspecter, relancer ou arrêter la récupération du journal en pause sur cet ordinateur sans appareil associé.{ $line_break }{ $line_break }sous-commandes :{ $line_break }  { $sub_status }  afficher si ton journal est en pause en récupération{ $line_break }  { $sub_retry }   relancer une restauration de récupération en attente{ $line_break }  { $sub_stop }    arrêter une restauration de récupération active{ $line_break }{ $line_break }options de nouvelle tentative :{ $line_break }  { $flag_file }     lire la clé de récupération depuis un fichier{ $line_break }  { $flag_stdin }           lire la clé de récupération depuis l’entrée standard{ $line_break }  { $flag_snap }              vérifier l’identifiant d’instantané attendu{ $line_break }  { $flag_sub }          vérifier le sous-arbre attendu{ $line_break }  { $flag_byo }  lire les identifiants de ton propre stockage depuis un fichier{ $line_break }  { $flag_broker }       confirmer l’URL du portail des services pour actualiser les identifiants de sauvegarde enregistrés{ $line_break }  { $flag_json }                         afficher une sortie lisible par machine
 
-journal.cli.journal.recovery.not.paused = ton journal n’est pas en pause en cours de récupération.
+journal.cli.journal.recovery.not.paused = ton journal n’est pas en pause en récupération.
 
 journal.cli.journal.recovery.retry.accepted = restauration de récupération terminée.
 
@@ -1821,6 +1829,8 @@ journal.cli.sol.call.typer.missing.argument = Argument "{ $name }" manquant.
 journal.cli.sol.call.typer.missing.option = Option "{ $option }" manquante.
 
 journal.cli.sol.call.typer.try = Essaie "{ $command } { $literal_1 }" pour afficher l’aide.
+
+journal.cli.sol.dispatch.unsupported.command = commande non prise en charge.
 
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for = résultat de l’acceptation pour { $source_slug } -> { $target_slug } : { $status }
 
@@ -3805,6 +3815,38 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
 
 journal.cli.sol.unsupported = Commande native { $solstone_name } non prise en charge.
 
+journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } et { $unattended_flag } ne peuvent être combinés qu’avec { $json_flag }
+
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } exige { $automatic_values }
+
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } accepte { $automatic_values }, pas '{ $value }'
+
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } exige une valeur
+
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } doit être en { $encoding } valide
+
+journal.cli.sol.update.argument.lane.value = voie de publication non valide '{ $lane }' ; choisis { $lane_values }
+
+journal.cli.sol.update.argument.mode.conflict = choisis un seul parmi { $check_flag }, { $hold_flag }, { $unhold_flag } ou { $rollback_flag }
+
+journal.cli.sol.update.argument.unknown = option non reconnue : { $flag }
+
+journal.cli.sol.update.argument.utf8 = les arguments doivent être en { $encoding } valide
+
+journal.cli.sol.update.argument.version.conflict = { $version_flag } ne peut pas être combiné avec { $check_flag }, { $hold_flag } ni { $unhold_flag }
+
+journal.cli.sol.update.argument.version.format = format de version non valide '{ $version }' ; doit être { $version_format } ou { $revision_format }
+
+journal.cli.sol.update.argument.version.missing = { $version_flag } exige une valeur
+
+journal.cli.sol.update.argument.version.numeric = format de version non valide '{ $version }' ; les composants doivent être numériques
+
+journal.cli.sol.update.argument.version.revision = révision de plateforme non valide dans '{ $version }' ; la révision doit être des chiffres
+
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } doit être en { $encoding } valide
+
+journal.cli.sol.update.argument.yes.conflict = { $yes_flag } ne peut pas être combiné avec { $check_flag }, { $hold_flag } ni { $unhold_flag }
+
 journal.cli.sol.update.automatic.choice = impossible d’enregistrer ton choix.
 
 journal.cli.sol.update.automatic.home = impossible de trouver ton répertoire de données.
@@ -4011,6 +4053,8 @@ journal.cli.sol.update.catalogue.schema.unsupported.schema = le catalogue des ve
 journal.cli.sol.update.catalogue.signature = la vérification de la signature du catalogue des versions a échoué.
 
 journal.cli.sol.update.catalogue.version = la version de plateforme demandée est non valide.
+
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }mettre à jour le journal { $brand } installé et les apps.{ $line_break }{ $line_break }options :{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }vérifier si une mise à jour est disponible sans rien changer{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }afficher le résultat en json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }suivre la voie de publication ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }installer une version précise{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }suspendre les mises à jour à venir{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }lever la suspension des mises à jour{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }revenir à une installation antérieure conservée{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accepter les invites sans présence{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values } : si ton journal se met à jour une fois par jour{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }afficher cette aide
 
 journal.cli.sol.update.receipt.claimed.twice = le composant { $component } est revendiqué par le reçu d’arborescence et par celui du paquet
 

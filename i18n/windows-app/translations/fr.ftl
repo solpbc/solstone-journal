@@ -112,11 +112,15 @@ journal.windows.error.journal.response = ton journal a répondu { $status }
 
 journal.windows.error.mark.changed = cette marque diffère de celle affichée
 
+journal.windows.error.operation.busy = une autre action est déjà en cours. attends qu’elle se termine, puis réessaie.
+
 journal.windows.error.page.unsupported = l’app n’ouvre pas cette page
 
 journal.windows.error.pairing.link = ce n’est pas un lien d’association
 
 journal.windows.error.parameter.missing = paramètre on manquant
+
+journal.windows.error.prefs.unreadable = impossible d’enregistrer la liste de tes journaux. vérifie le fichier de paramètres de l’app et réessaie.
 
 journal.windows.error.redirect = destination de redirection inattendue
 
@@ -127,6 +131,8 @@ journal.windows.error.route.unknown = { $method } { $path } n’est pas une rout
 journal.windows.error.runtime.missing = le moteur d’exécution Microsoft Edge WebView2 manque sur ce PC. installe le moteur d’exécution WebView2 de Microsoft, puis rouvre journal.
 
 journal.windows.error.setup.actions = cette version ne propose pas les actions de configuration natives
+
+journal.windows.error.setup.continuation = termine la configuration dans l’app solstone avant de changer de journal.
 
 journal.windows.error.setup.copy = JSON invalide du texte de configuration : { $error }
 
@@ -187,6 +193,32 @@ journal.windows.link.expired.body = ouvre un nouveau lien d’association pour a
 journal.windows.link.expired.title = lien d’association expiré
 
 journal.windows.location = emplacement
+
+journal.windows.location.leave.setup.confirm = la configuration s’arrête.
+
+journal.windows.location.new.journal.hosted.share = si tu y restaures la sauvegarde de ce journal, le nouveau journal prend le relais. celui-ci cesse d’effectuer des sauvegardes jusqu’à ce que tu les réactives.
+
+journal.windows.location.other.journals = autres journaux sur ce PC
+
+journal.windows.location.same.mark = ils ont la même marque. tes appareils accèdent à celui qui est en cours d’exécution.
+
+journal.windows.location.shared.hosted = le journal dans { $path } partage cette sauvegarde chiffrée exploitée par sol pbc. un seul journal peut l’utiliser. si ce journal cesse d’effectuer des sauvegardes, réactive-les dans la sauvegarde.
+
+journal.windows.location.start.new.journal = démarrer un nouveau journal
+
+journal.windows.location.start.new.journal.confirm = ton journal dans { $path } s’arrête et reste sur place, sans modification. tu pourras restaurer une sauvegarde dans la configuration qui s’ouvre ensuite.
+
+journal.windows.location.start.new.journal.confirm.title = démarrer un nouveau journal ?
+
+journal.windows.location.start.new.journal.help = ton journal s’arrête et reste dans son dossier, sans modification. pendant la configuration, tu peux restaurer une sauvegarde. tu peux revenir à ce journal ici.
+
+journal.windows.location.switch.button = basculer
+
+journal.windows.location.switch.confirm = ton journal dans { $path } s’arrête et reste sur place, sans modification. tu peux y revenir ici.
+
+journal.windows.location.switch.confirm.title = basculer vers le journal dans { $path } ?
+
+journal.windows.location.switch.to.journal = basculer vers ce journal
 
 journal.windows.location.title = créons ton journal sur ce PC
 
@@ -340,9 +372,13 @@ journal.windows.setup.fits.title = ce que cette configuration met en place
 
 journal.windows.setup.folder.label = dossier du journal
 
+journal.windows.setup.folder.overlaps = ce dossier chevauche un autre journal sur ce PC. choisis un autre dossier.
+
 journal.windows.setup.folder.text = tout ce que garde ton journal reste dans ce dossier sur ce PC.
 
 journal.windows.setup.folder.title = où se trouve ton journal
+
+journal.windows.setup.go.back.to.journal = revenir au journal dans { $path }
 
 journal.windows.setup.journal.term = ton journal
 
@@ -351,6 +387,8 @@ journal.windows.setup.journal.text = réside sur ce PC et garde tout ce qui y en
 journal.windows.setup.local.desc = les requêtes au modèle restent sur ce PC. le bouton "continuer" lance le téléchargement.
 
 journal.windows.setup.on.this.pc = sur ce PC
+
+journal.windows.setup.restore.from.backup = restaurer depuis une sauvegarde
 
 journal.windows.setup.sign.in = démarre automatiquement à l’ouverture de ta session sur ce PC.
 

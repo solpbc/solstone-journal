@@ -910,7 +910,7 @@ journal.cli.doctor.parakeet.helper.offline = programme auxiliaire { $parakeet } 
 
 journal.cli.doctor.parakeet.helper.phase = programme auxiliaire { $parakeet } injoignable : ton journal indique l’état { $phase }
 
-journal.cli.doctor.parakeet.helper.phase.checking = programme auxiliaire { $parakeet } injoignable : ton journal indique être en vérification
+journal.cli.doctor.parakeet.helper.phase.checking = programme auxiliaire { $parakeet } injoignable : ton journal indique l’état vérification
 
 journal.cli.doctor.parakeet.helper.start = le programme auxiliaire { $parakeet } est injoignable ; démarre ton journal : { $start_command }
 
@@ -1404,6 +1404,8 @@ journal.cli.host.config.missing.current.move.source.does.not.exist = solstone jo
 
 journal.cli.host.config.missing.parent.move.target.parent.does.not = solstone journal config: refus : le répertoire parent de la cible n’existe pas : { $directory }
 
+journal.cli.host.config.overlap = solstone journal config: refus : { $target } chevauche le dossier du journal en cours { $current }
+
 journal.cli.host.config.plan.action.action = action :  { $action }
 
 journal.cli.host.config.plan.current.left.intact.re.adopt = le journal actuel reste intact. pour l’adopter à nouveau plus tard : { $literal_1 } { $path } { $literal_2 } { $literal_3 }
@@ -1842,7 +1844,7 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } ne fonctionne pas sur un mac. un mac transcrit plutôt avec son modèle { $literal_2 }.
 
-journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } est fourni avec le journal. avant de pouvoir fonctionner, ton journal télécharge le modèle vocal ({ $literal_4 }) depuis { $literal_2 } dans le cache des fournisseurs de ce journal. consulte { $literal_1 }.
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } est fourni avec le journal. avant qu’il puisse fonctionner, ton journal télécharge le modèle vocal ({ $literal_4 }) depuis { $literal_2 } dans le cache des fournisseurs de ce journal. consulte { $literal_1 }.
 
 journal.cli.host.install.provider.help = usage: { $syntax }{ $line_break }{ $line_break }Installer l’environnement d’exécution d’un fournisseur ou retenter son installation.{ $line_break }{ $line_break }arguments positionnels :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Fournisseur à installer : "{ $literal }" ou "{ $literal_7 }".{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }
 
@@ -2054,6 +2056,12 @@ journal.cli.host.mcp.permission.generation = Génération : { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }Gérer les autorisations de lecture des connexions.{ $line_break }{ $line_break }options :{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }afficher cette aide et quitter{ $line_break }{ $line_break }sous-commandes :{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Afficher les autorisations de lecture de toutes les connexions ou d’une seule{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }Définir ce qu’une connexion peut lire{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }Supprimer l’autorisation de lecture d’une connexion{ $line_break }
 
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }génération : { $generation }{ $tab }évaluation : { $evaluation }{ $tab }lecture : facettes ({ $facets })
+
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }génération : { $generation }{ $tab }évaluation : { $evaluation }{ $tab }aucune autorisation de lecture
+
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }génération : { $generation }{ $tab }évaluation : { $evaluation }{ $tab }lecture : { $literal_whole_journal }
+
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = Aucune autorisation configurée pour les connexions { $literal_mcp }.
 
 journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = Aucune autorisation n’était configurée pour la connexion { $connection }.
@@ -2075,6 +2083,12 @@ journal.cli.host.mcp.permission.permission.set.places.precision.requires.places 
 journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mcp_permission_show } : { $error }
 
 journal.cli.host.mcp.permission.places.precision = Détail des lieux : { $precision }
+
+journal.cli.host.mcp.permission.read.no.read.permission.configured = Lecture :{ $space_7 }aucune autorisation de lecture configurée
+
+journal.cli.host.mcp.permission.scope.facets = Portée de lecture : facettes ({ $facets })
+
+journal.cli.host.mcp.permission.scope.whole = Portée de lecture : { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }niveau de détail de la localisation avec { $flag } : { $values } (par défaut : { $default }){ $line_break }
 
@@ -3154,6 +3168,8 @@ journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanu
 
 journal.cli.host.windows.service.service.task.is.not.installed = la tâche planifiée du service n’est pas installée
 
+journal.cli.host.windows.service.stop.before.switching = arrête ton journal avant de basculer vers un autre dossier
+
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.starts.again.when.you = Arrêt : le fonctionnement en arrière-plan de ton journal reprendra à ta prochaine ouverture de session.
 
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = Arrêt : le fonctionnement en arrière-plan de ton journal reste désactivé jusqu’à ce que tu le démarres ou ouvres l’app journal.
@@ -3161,6 +3177,14 @@ journal.cli.host.windows.service.stopped.background.support.for.your.journal.sta
 journal.cli.host.windows.service.supervisor.readiness.not.ready = État de préparation du superviseur : pas prêt
 
 journal.cli.host.windows.service.supervisor.readiness.ready = État de préparation du superviseur : prêt
+
+journal.cli.host.windows.service.switch.config.unreadable = impossible de lire les paramètres de journal enregistrés : { $error }
+
+journal.cli.host.windows.service.switch.drift = le fonctionnement en arrière-plan a changé pendant le basculement vers le nouveau dossier du journal, n’a pas pu être vérifié ni enregistré, et n’a pas pu être restauré
+
+journal.cli.host.windows.service.switch.folder.missing = ce dossier de journal n’existe pas
+
+journal.cli.host.windows.service.switch.rollback.failed = impossible de terminer le basculement de journal ou de restaurer l’association enregistrée précédente ({ $error })
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot est indisponible
 
@@ -3187,6 +3211,8 @@ journal.cli.host.windows.service.task.control.worker.exited = le processus de tr
 journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence = l’opération sur la tâche planifiée a produit des éléments de preuve incohérents
 
 journal.cli.host.windows.service.task.operation.returned.invalid.json = l’opération sur la tâche planifiée a renvoyé du { $literal_json } invalide
+
+journal.cli.host.windows.service.task.profile.unconfirmed = impossible de confirmer le profil enregistré de la tâche planifiée du service
 
 journal.cli.host.windows.service.task.request.is.not.a.json.object = la requête de tâche planifiée n’est pas un objet { $literal_json }
 

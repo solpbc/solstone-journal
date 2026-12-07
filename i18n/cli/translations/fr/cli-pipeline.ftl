@@ -358,7 +358,7 @@ journal.cli.backup.restore.hosted.error.subscription = la sauvegarde chiffrée n
 
 journal.cli.backup.restore.hosted.error.timeout = délai d’attente dépassé pour l’approbation de la restauration.
 
-journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }restaurer une sauvegarde chiffrée exploitée par { $company } pendant la configuration ou une récupération en pause de cette sauvegarde, via la connexion locale du journal en cours d’exécution.{ $line_break }{ $line_break }options :{ $line_break }  { $flag_file }  lire la clé de récupération depuis un fichier{ $line_break }  { $flag_stdin }        lire la clé de récupération depuis l’entrée standard{ $line_break }  { $flag_snap }           identifiant d’instantané à restaurer (ou vérifier en récupération){ $line_break }  { $flag_sub }       vérifier le sous-arbre attendu{ $line_break }  { $flag_wait }       secondes d’attente pour l’approbation dans le portail des services (900 par défaut){ $line_break }  { $flag_poll }      secondes entre vérifications d’état (2 par défaut){ $line_break }  { $flag_no_qr }                     ne pas afficher de code QR dans le terminal{ $line_break }  { $flag_ascii }                  tracer le code QR du terminal en ASCII simple{ $line_break }  { $flag_json }                      afficher un résultat JSON unique (le lien d’approbation va sur stderr)
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }restaurer une sauvegarde chiffrée exploitée par { $company } pendant la configuration ou une récupération en pause de cette sauvegarde, via la connexion locale du journal en cours d’exécution.{ $line_break }{ $line_break }options :{ $line_break }  { $flag_file }  lire la clé de récupération depuis un fichier{ $line_break }  { $flag_stdin }        lire la clé de récupération depuis l’entrée standard{ $line_break }  { $flag_snap }           identifiant d’instantané à restaurer (ou vérifier en récupération){ $line_break }  { $flag_sub }       vérifier le sous-arbre attendu{ $line_break }  { $flag_wait }       secondes d’attente pour l’approbation dans le portail des services (900 par défaut){ $line_break }  { $flag_poll }      secondes entre vérifications d’état (2 par défaut){ $line_break }  { $flag_no_qr }                     ne pas afficher de code QR dans le terminal{ $line_break }  { $flag_ascii }                  dessiner le code QR du terminal en ASCII simple{ $line_break }  { $flag_json }                      afficher un résultat JSON unique (le lien d’approbation va sur stderr)
 
 journal.cli.backup.restore.hosted.portal = approuve la restauration dans le portail des services (dans n’importe quel navigateur) : { $url }
 
@@ -768,6 +768,8 @@ journal.cli.client.option.unknown = Erreur : option inconnue { $option }.
 
 journal.cli.client.option.value = Erreur : l’option { $option } exige un argument.
 
+journal.cli.client.port.invalid = { $variable } doit être un entier de 1 à 65535.
+
 journal.cli.client.qr.too.large = le lien est trop long pour être affiché sous forme de code { $qr } dans le terminal ; copie le lien ci-dessus.
 
 journal.cli.client.stdin.read = échec de lecture de { $input } dans { $brand } natif : { $error }
@@ -878,7 +880,7 @@ journal.cli.importer.blog.comments = inclure les commentaires avec leurs auteurs
 
 journal.cli.importer.blog.conflict = ajouter aussi cette version de { $value } à ton journal ?
 
-journal.cli.importer.blog.current.mood = humeur enregistrée : { $value }
+journal.cli.importer.blog.current.mood = humeur notée : { $value }
 
 journal.cli.importer.blog.current.music = musique : { $value }
 
@@ -1296,9 +1298,9 @@ journal.cli.importer.keep.already = notes déjà dans ton journal : { $value }
 
 journal.cli.importer.keep.archived = inclure les notes archivées
 
-journal.cli.importer.keep.calendar = pour importer des agendas, choisis l’importation d’agenda.
+journal.cli.importer.keep.calendar = pour importer des calendriers, choisis l’importation de calendrier.
 
-journal.cli.importer.keep.description = importer tes notes Google Keep depuis un ZIP Google Takeout
+journal.cli.importer.keep.description = importer des notes Google Keep depuis un ZIP Google Takeout
 
 journal.cli.importer.keep.keep.attachments = garder une copie des pièces jointes
 
@@ -1316,7 +1318,7 @@ journal.cli.importer.keep.other = autres dossiers laissés de côté dans cette 
 
 journal.cli.importer.keep.partial = continuer avec les notes et pièces jointes disponibles
 
-journal.cli.importer.keep.pending = une importation précédente finit encore. réessaie une fois terminée.
+journal.cli.importer.keep.pending = une importation précédente n’est pas encore terminée. réessaie une fois terminée.
 
 journal.cli.importer.keep.product = inclure Google Keep
 
@@ -1930,6 +1932,10 @@ journal.cli.setup.prompt.existing.journal = { $path } contient déjà des donné
 
 journal.cli.setup.prompt.proceed = continuer ? [y/N] :
 
+journal.cli.setup.retarget.config.unreadable = impossible de lire les paramètres de journal enregistrés : { $error }
+
+journal.cli.setup.retarget.rollback.failed = la configuration a échoué et n’a pas pu restaurer l’association de journal enregistrée précédente : { $error }
+
 journal.cli.setup.service.restart.exited = redémarrage du service terminé avec le code { $code }
 
 journal.cli.setup.warning.launcher.ownership = avertissement : impossible de vérifier le propriétaire du lanceur solstone : { $error }
@@ -2123,6 +2129,8 @@ journal.cli.think.log.provider.record = le fournisseur de réflexion est indispo
 journal.cli.think.log.reconciliation = échec du rapprochement des nouvelles tentatives : { $error }
 
 journal.cli.think.log.segment.turn = réflexion sur { $day }/{ $segment } hors de son tour : { $error }
+
+journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
 
 journal.cli.think.markdown.entities = Entités Sense
 
