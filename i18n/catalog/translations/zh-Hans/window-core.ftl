@@ -1424,11 +1424,11 @@ journal.window.content.workout.started = 开始于 { $time }
 
 journal.window.dashboard.lock.delete = 删除
 
-journal.window.dashboard.lock.demo = 要公开展示这个仪表盘，先准备一份不带 PIN 码的单独 journal 副本。
+journal.window.dashboard.lock.demo = 要公开展示这个仪表盘，先准备一份不带 PIN 的单独 journal 副本。
 
 journal.window.dashboard.lock.enter = 确认
 
-journal.window.dashboard.lock.forgot = 忘记 PIN 码？
+journal.window.dashboard.lock.forgot = 忘记 PIN？
 
 journal.window.dashboard.lock.heading = 你的 journal 仪表盘已锁定
 
@@ -1440,9 +1440,9 @@ journal.window.dashboard.lock.now = 锁定
 
 journal.window.dashboard.lock.now.hint = 立即锁定仪表盘
 
-journal.window.dashboard.lock.prompt = 输入你的 journal PIN 码
+journal.window.dashboard.lock.prompt = 输入你的 journal PIN
 
-journal.window.dashboard.lock.recover = 在你的 journal 所在的设备上，打开 journal 应用并选择“清除仪表盘 PIN 码”。如果是在电脑上运行，可以在那里运行这条命令。
+journal.window.dashboard.lock.recover = 在你的 journal 所在的设备上，打开 journal 应用并选择“清除仪表盘 PIN”。如果你的 journal 在电脑上，可以在那里运行这条命令。
 
 journal.window.dashboard.lock.retry = 重试
 
@@ -1452,7 +1452,7 @@ journal.window.dashboard.lock.unavailable = 连不上你的 journal
 
 journal.window.dashboard.lock.wait = 输错次数过多。稍等后再试。
 
-journal.window.dashboard.lock.wrong = PIN 码有误。再试一次。
+journal.window.dashboard.lock.wrong = PIN 有误。再试一次。
 
 journal.window.home.accessible.name.days.of.the.week = 一周的各天
 
@@ -2659,7 +2659,7 @@ journal.window.items.empty.action.sources = 打开来源
 
 journal.window.items.empty.filter = 这里没有匹配这个过滤条件的内容。
 
-journal.window.items.empty.folder.kind.off = { $folder } 的{ $kind }已关闭。在那台设备的 solstone 应用中为这个文件夹开启该类别。
+journal.window.items.empty.folder.kind.off = { $folder } 的{ $kind }已关闭。在那台设备的 solstone 应用中为这个文件夹开启{ $kind }。
 
 journal.window.items.empty.journal.body = 来自你的文件夹、导入和设备的文档、笔记、转写、照片和截图在进入你的 journal 后就会显示在这里。
 
@@ -2707,7 +2707,7 @@ journal.window.items.reader.close = 关闭
 
 journal.window.items.reader.jump.to = 跳至
 
-journal.window.items.reader.merged.fallback = 这一条记录里的多项内容无法拆开，因此在这里一并显示。
+journal.window.items.reader.merged.fallback = 这个条目里的多项内容无法拆开，因此在这里一并显示。
 
 journal.window.items.reader.no.description = 这张图像还没有保存任何描述。
 
@@ -2745,7 +2745,7 @@ journal.window.items.source.import = 导入
 
 journal.window.items.source.obsidian = Obsidian
 
-journal.window.items.source.photos = 照片
+journal.window.items.source.photos = 照片图库
 
 journal.window.items.source.recording = 录音
 
@@ -2771,7 +2771,7 @@ journal.window.items.sub.text.transcripts = 文字转写
 
 journal.window.items.sub.word.other = Word 及其他
 
-journal.window.items.subtitle = 你 journal 中的全部文档、笔记、转写、照片和截图。
+journal.window.items.subtitle = 你的 journal 中的全部文档、笔记、转写、照片和截图。
 
 journal.window.items.tabs.kind.label = 内容类别
 
@@ -4139,7 +4139,7 @@ journal.window.view.import.label = 导入
 
 journal.window.view.import.source = 你导入的文件
 
-journal.window.view.items.description = 你 journal 中的全部文档、笔记、转写、照片和截图
+journal.window.view.items.description = 你的 journal 中的全部文档、笔记、转写、照片和截图
 
 journal.window.view.items.label = 内容
 

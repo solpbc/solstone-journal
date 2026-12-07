@@ -1955,7 +1955,7 @@ journal.window.import.daylio.choice.keep.on = 将此条目保留在 { $when }
 
 journal.window.import.daylio.choice.move.to = 将此条目移到 { $when }
 
-journal.window.import.daylio.choice.omit = 略过 { $sample }
+journal.window.import.daylio.choice.omit = 排除 { $sample }
 
 journal.window.import.daylio.choice.replace = 将 { $sample } 移到这个预览所示的时间。
 
@@ -1994,7 +1994,7 @@ journal.window.import.daylio.review.move = { $count ->
     }
 
 journal.window.import.daylio.review.omit = { $count ->
-   *[other] 将略过 { $count } 条。
+   *[other] 待排除 { $count } 条。
     }
 
 journal.window.import.daylio.review.update = { $count ->
@@ -2012,7 +2012,7 @@ journal.window.import.daylio.row.time = 条目 { $record } 中的时间无法读
 journal.window.import.daylio.selection = 你有一项导入选择已不可用。检查你的选择后重试。
 
 journal.window.import.daylio.skipped = { $count ->
-   *[other] 已略过 { $count } 条。
+   *[other] 已排除 { $count } 条。
     }
 
 journal.window.import.daylio.stale = 此预览已与你的 journal 不再一致。重新检查这次导入。
@@ -2181,7 +2181,7 @@ journal.window.import.drop.review.cta = 导入前先检查
 
 journal.window.import.drop.subtitle = Day One、Google Takeout、ChatGPT、PDF、音频或图像。你的 journal 会自动识别它是什么。
 
-journal.window.import.drop.sync.prompt.ics.body = 你可以从 iphone、ipad 或 android 上的 solstone 应用持续同步日历日程，也可以只导入一次这个文件。
+journal.window.import.drop.sync.prompt.ics.body = 你可以从 iphone、ipad 或 android 上的 solstone 应用持续导入日历日程，也可以只导入一次这个文件。
 
 journal.window.import.drop.sync.prompt.ics.heading = 持续导入日历日程，还是只导入一次这个文件？
 
@@ -2243,7 +2243,7 @@ journal.window.import.guide.apple.journal.line5 = 将 { $slot1 } 文件夹压缩
 
 journal.window.import.guide.apple.journal.line7 = 导入前说明
 
-journal.window.import.guide.apple.journal.line9 = 这项导入会读取你的条目、提示、心情、地点、体能训练卡片、照片和语音录音。语音录音会在后台转写。要包含 HEIC 照片，通过 mac 上的 solstone 应用导入，它会在导入 journal 前先将照片转为 JPEG。直接上传会跳过 HEIC 照片，并告诉你有多少张未包含。
+journal.window.import.guide.apple.journal.line9 = 这项导入会读取你的条目、提示、心情、地点、体能训练卡片、照片和语音录音。语音录音会在后台转写。要包含 HEIC 照片，通过 mac 上的 solstone 应用导入，它会在照片进入你的 journal 前先将照片转为 JPEG。直接上传会跳过 HEIC 照片，并告诉你排除了多少张。
 
 journal.window.import.guide.chatgpt.line1 = 导出你的 { $slot1 } 历史
 
@@ -2631,7 +2631,7 @@ journal.window.import.link.label.back.to.imports = ← 返回导入
 
 journal.window.import.link.label.back.to.sources = ← 返回来源
 
-journal.window.import.link.label.browse.by.kind = 按类别浏览
+journal.window.import.link.label.browse.by.kind = 按种类浏览
 
 journal.window.import.link.label.browse.what.was.imported = 浏览已导入的内容 →
 
@@ -3050,7 +3050,7 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 journal.window.import.response.apple.insufficient.space = 这次导入大约需要{ $slot1 }{ $need }{ $slot2 }可用空间，而这张磁盘按系统报告有{ $slot3 }{ $free }{ $slot4 }可用空间。腾出大约{ $slot5 }{ $difference }，然后开始。
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-   *[other] 已略过 { $count } 张 HEIC 照片。通过 mac 上的 solstone 应用导入即可包含 HEIC 照片。
+   *[other] 已排除 { $count } 张 HEIC 照片。通过 mac 上的 solstone 应用导入即可包含 HEIC 照片。
     }
 
 journal.window.import.response.error.a.required.field.is.missing = 缺少必填字段。

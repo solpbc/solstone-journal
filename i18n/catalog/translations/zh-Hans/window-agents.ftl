@@ -3508,7 +3508,7 @@ journal.window.thinking.pressure.dismiss = 关闭
 
 journal.window.thinking.pressure.local.body = 最近几次本机思考运行没有完成。你可以把处理移到闲时，改用非本机选项，或在备用电脑上运行你的 journal。
 
-journal.window.thinking.pressure.local.body.gpu = GPU 可用显存不足，未能启动本机模型。你可以把处理移到闲时，改用非本机选项，或在备用电脑上运行你的 journal。
+journal.window.thinking.pressure.local.body.gpu = GPU 可用内存不足，未能启动本机模型。你可以把处理移到闲时，改用非本机选项，或在备用电脑上运行你的 journal。
 
 journal.window.thinking.pressure.local.heading = 本机思考正使你的 journal 的电脑负荷很高
 

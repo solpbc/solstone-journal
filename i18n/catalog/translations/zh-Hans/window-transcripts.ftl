@@ -1434,7 +1434,7 @@ journal.window.health.work.backfill.resume = 继续
 
 journal.window.health.work.backfill.wait.battery = 运行你的 journal 的电脑正在使用电池供电，因此处理已暂停。
 
-journal.window.health.work.backfill.wait.daily = 有些内容正在等待生成所在那一天的文稿。
+journal.window.health.work.backfill.wait.daily = 有些内容正在等待各自那天的文稿生成。
 
 journal.window.health.work.backfill.wait.email = 你的 journal 会在邮件同步时检查较早往来邮件中的文件。
 

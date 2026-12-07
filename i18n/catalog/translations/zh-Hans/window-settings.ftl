@@ -1556,31 +1556,31 @@ journal.window.settings.option.label.vision = 视觉
 
 journal.window.settings.pin.boundary = 这把锁不会增加加密。你分享的内容仍会进入你的 journal。已配对的设备会继续同步，已连接的智能体也会继续工作。
 
-journal.window.settings.pin.change = 更改 PIN 码
+journal.window.settings.pin.change = 更改 PIN
 
-journal.window.settings.pin.changetitle = 更改 journal PIN 码
+journal.window.settings.pin.changetitle = 更改 journal PIN
 
-journal.window.settings.pin.choose = 只用数字设置 PIN 码。
+journal.window.settings.pin.choose = 只用数字设置 PIN。
 
-journal.window.settings.pin.confirm = 再次输入新的 PIN 码
+journal.window.settings.pin.confirm = 再次输入新的 PIN
 
 journal.window.settings.pin.conflict = 你的锁定设置已更改。核对后再试一次。
 
-journal.window.settings.pin.current = 当前 PIN 码
+journal.window.settings.pin.current = 当前 PIN
 
-journal.window.settings.pin.deviceon = PIN 码已开启。在这个应用中，你的仪表盘改用设备解锁。
+journal.window.settings.pin.deviceon = PIN 已开启。在这个应用中，你的仪表盘改用设备解锁。
 
-journal.window.settings.pin.deviceonly = PIN 码已关闭。你的仪表盘在这个应用中使用设备解锁。在浏览器和其他应用中，无需 PIN 码即可打开。
+journal.window.settings.pin.deviceonly = PIN 已关闭。你的仪表盘在这个应用中使用设备解锁。在浏览器和其他应用中，无需 PIN 即可打开。
 
 journal.window.settings.pin.devicesettings = 打开设备解锁设置
 
-journal.window.settings.pin.digits = 输入仅包含数字的 PIN 码。
+journal.window.settings.pin.digits = 输入仅包含数字的 PIN。
 
-journal.window.settings.pin.disable = 关闭 PIN 码
+journal.window.settings.pin.disable = 关闭 PIN
 
-journal.window.settings.pin.disableinfo = 你的记忆会留在你的 journal 中。每台设备上的仪表盘都将直接打开，不再要求 PIN 码。
+journal.window.settings.pin.disableinfo = 你的记忆会留在你的 journal 中。每台设备上的仪表盘都将直接打开，不再要求 PIN。
 
-journal.window.settings.pin.disabletitle = 关闭 journal PIN 码？
+journal.window.settings.pin.disabletitle = 关闭 journal PIN？
 
 journal.window.settings.pin.failed = 未能保存这项更改。再试一次。
 
@@ -1592,31 +1592,31 @@ journal.window.settings.pin.group = 访问
 
 journal.window.settings.pin.loaderror = 无法读取仪表盘锁定设置。再试一次。
 
-journal.window.settings.pin.mismatch = 两次输入的 PIN 码不一致。再试一次。
+journal.window.settings.pin.mismatch = 两次输入的 PIN 不一致。再试一次。
 
-journal.window.settings.pin.new = 新 PIN 码
+journal.window.settings.pin.new = 新 PIN
 
-journal.window.settings.pin.off = PIN 码已关闭。你的仪表盘打开时不需要 PIN 码。
+journal.window.settings.pin.off = PIN 已关闭。你的仪表盘打开时不需要 PIN。
 
-journal.window.settings.pin.oldtab = 如果某个仪表盘在加入 PIN 码功能的更新之前就已经打开，在那台设备上重新加载一次。
+journal.window.settings.pin.oldtab = 如果某个仪表盘在加入 PIN 功能的更新之前就已经打开，在那台设备上重新加载一次。
 
-journal.window.settings.pin.on = PIN 码已开启。你的仪表盘在浏览器和应用中会要求输入 PIN 码。
+journal.window.settings.pin.on = PIN 已开启。你的仪表盘在浏览器和应用中会要求输入 PIN。
 
 journal.window.settings.pin.one = 1 分钟后
 
-journal.window.settings.pin.purpose = PIN 码有助于防止他人在你的设备处于解锁状态时打开你的仪表盘。
+journal.window.settings.pin.purpose = PIN 会劝阻使用你已解锁设备的人打开你的仪表盘。
 
-journal.window.settings.pin.save = 保存新的 PIN 码
+journal.window.settings.pin.save = 保存新的 PIN
 
 journal.window.settings.pin.savetime = 保存锁定时间
 
-journal.window.settings.pin.set = 设置 PIN 码
+journal.window.settings.pin.set = 设置 PIN
 
-journal.window.settings.pin.settitle = 设置 journal PIN 码
+journal.window.settings.pin.settitle = 设置 journal PIN
 
 journal.window.settings.pin.time = 自动锁定
 
-journal.window.settings.pin.timedesc = 输入你当前的 PIN 码，让仪表盘保持打开更长时间。
+journal.window.settings.pin.timedesc = 输入你当前的 PIN，让仪表盘保持打开更长时间。
 
 journal.window.settings.pin.timetitle = 更改锁定时间
 
@@ -1624,13 +1624,13 @@ journal.window.settings.pin.timing = 计时从你离开仪表盘或停止使用�
 
 journal.window.settings.pin.title = 仪表盘锁定
 
-journal.window.settings.pin.turnon = 开启 PIN 码
+journal.window.settings.pin.turnon = 开启 PIN
 
 journal.window.settings.pin.wait = { $seconds ->
    *[other] 输错次数过多。等待 { $seconds } 秒后再试。
     }
 
-journal.window.settings.pin.wrong = 输入的不是你当前的 PIN 码。
+journal.window.settings.pin.wrong = 输入的不是你当前的 PIN。
 
 journal.window.settings.pin.zero = 立即
 
@@ -2096,50 +2096,50 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
     [none-erasing] 在你批准之后移除了，并抹掉碍事的内容
     [none-except] 在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
     [none-both] 在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-plain] 在转写中在你批准之后移除了
-    [transcripts-erasing] 在转写中在你批准之后移除了，并抹掉碍事的内容
-    [transcripts-except] 在转写中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [transcripts-both] 在转写中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [body-plain] 在身体中在你批准之后移除了
-    [body-erasing] 在身体中在你批准之后移除了，并抹掉碍事的内容
-    [body-except] 在身体中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [body-both] 在身体中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [import-plain] 在导入中在你批准之后移除了
-    [import-erasing] 在导入中在你批准之后移除了，并抹掉碍事的内容
-    [import-except] 在导入中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [import-both] 在导入中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-plain] 在实体中在你批准之后移除了
-    [entities-erasing] 在实体中在你批准之后移除了，并抹掉碍事的内容
-    [entities-except] 在实体中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [entities-both] 在实体中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [settings-plain] 在设置中在你批准之后移除了
-    [settings-erasing] 在设置中在你批准之后移除了，并抹掉碍事的内容
-    [settings-except] 在设置中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [settings-both] 在设置中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-plain] 在你于转写中批准后移除了
+    [transcripts-erasing] 在你于转写中批准后移除了，并抹掉碍事的内容
+    [transcripts-except] 在你于转写中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [transcripts-both] 在你于转写中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [body-plain] 在你于身体中批准后移除了
+    [body-erasing] 在你于身体中批准后移除了，并抹掉碍事的内容
+    [body-except] 在你于身体中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [body-both] 在你于身体中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [import-plain] 在你于导入中批准后移除了
+    [import-erasing] 在你于导入中批准后移除了，并抹掉碍事的内容
+    [import-except] 在你于导入中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [import-both] 在你于导入中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-plain] 在你于实体中批准后移除了
+    [entities-erasing] 在你于实体中批准后移除了，并抹掉碍事的内容
+    [entities-except] 在你于实体中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [entities-both] 在你于实体中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-plain] 在你于设置中批准后移除了
+    [settings-erasing] 在你于设置中批准后移除了，并抹掉碍事的内容
+    [settings-except] 在你于设置中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [settings-both] 在你于设置中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [home-plain] 在你于原始文件页面批准后移除了
     [home-erasing] 在你于原始文件页面批准后移除了，并抹掉碍事的内容
     [home-except] 在你于原始文件页面批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
     [home-both] 在你于原始文件页面批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-plain] 在备份中在你批准之后移除了
-    [backup-erasing] 在备份中在你批准之后移除了，并抹掉碍事的内容
-    [backup-except] 在备份中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [backup-both] 在备份中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-plain] 在智能体中在你批准之后移除了
-    [agents-erasing] 在智能体中在你批准之后移除了，并抹掉碍事的内容
-    [agents-except] 在智能体中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [agents-both] 在智能体中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-plain] 在活动中在你批准之后移除了
-    [activities-erasing] 在活动中在你批准之后移除了，并抹掉碍事的内容
-    [activities-except] 在活动中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [activities-both] 在活动中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-plain] 在说话人中在你批准之后移除了
-    [speakers-erasing] 在说话人中在你批准之后移除了，并抹掉碍事的内容
-    [speakers-except] 在说话人中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [speakers-both] 在说话人中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-plain] 从命令行在你批准之后移除了
-    [cli-erasing] 从命令行在你批准之后移除了，并抹掉碍事的内容
-    [cli-except] 从命令行在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [cli-both] 从命令行在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-plain] 在你于备份中批准后移除了
+    [backup-erasing] 在你于备份中批准后移除了，并抹掉碍事的内容
+    [backup-except] 在你于备份中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [backup-both] 在你于备份中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-plain] 在你于智能体中批准后移除了
+    [agents-erasing] 在你于智能体中批准后移除了，并抹掉碍事的内容
+    [agents-except] 在你于智能体中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [agents-both] 在你于智能体中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-plain] 在你于活动中批准后移除了
+    [activities-erasing] 在你于活动中批准后移除了，并抹掉碍事的内容
+    [activities-except] 在你于活动中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [activities-both] 在你于活动中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-plain] 在你于说话人中批准后移除了
+    [speakers-erasing] 在你于说话人中批准后移除了，并抹掉碍事的内容
+    [speakers-except] 在你于说话人中批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [speakers-both] 在你于说话人中批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-plain] 在你从命令行批准后移除了
+    [cli-erasing] 在你从命令行批准后移除了，并抹掉碍事的内容
+    [cli-except] 在你从命令行批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [cli-both] 在你从命令行批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
 }
 
 journal.window.settings.removal.history.action.other = { $presentation ->
@@ -3894,9 +3894,9 @@ journal.window.sources.catalog.category.popular = 常用
 
 journal.window.sources.catalog.device.audio.desc = 麦克风音频，在 windows 上还包括电脑声音（linux 上包含在屏幕来源内）
 
-journal.window.sources.catalog.device.browsers.desc = 来自你通过 solstone 扩展程序选择的网站的页面
+journal.window.sources.catalog.device.browsers.desc = 来自你通过 solstone 扩展选择的网站的页面
 
-journal.window.sources.catalog.device.calendar.desc = 来自你设备的日历日程
+journal.window.sources.catalog.device.calendar.desc = 来自你的设备的日历日程
 
 journal.window.sources.catalog.device.camera.desc = 后置摄像头定时拍摄的照片
 
@@ -3910,13 +3910,13 @@ journal.window.sources.catalog.device.safari.desc = 来自你在 Safari 中选�
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = 桌面端的屏幕画面和活动应用（mac 上包含电脑声音，linux 上包含声音）；移动端的屏幕共享
+journal.window.sources.catalog.device.screen.desc = 桌面端的屏幕帧和活动应用（mac 上包含电脑声音，linux 上包含声音）；移动端的屏幕共享
 
-journal.window.sources.catalog.device.screenshots.desc = 来自你设备的截图
+journal.window.sources.catalog.device.screenshots.desc = 来自你的设备的截图
 
 journal.window.sources.catalog.device.terminal.desc = tmux 会话
 
-journal.window.sources.catalog.device.watch.desc = 来自你手表的语音录制
+journal.window.sources.catalog.device.watch.desc = 来自你的手表的语音录音
 
 journal.window.sources.catalog.scope.all.apps = 所有设备上的 solstone 应用
 
@@ -3934,7 +3934,7 @@ journal.window.sources.catalog.scope.mobile = iphone、ipad 和 android 上的 s
 
 journal.window.sources.catalog.sync.email.desc = Gmail 或 IMAP 电子邮件
 
-journal.window.sources.catalog.sync.garmin.desc = 来自 Garmin 的体能训练、睡眠和身体读数
+journal.window.sources.catalog.sync.garmin.desc = 来自 Garmin 的体能训练、睡眠和身体测量
 
 journal.window.sources.catalog.sync.granola.desc = 来自 Granola 的会议笔记和转写
 
@@ -3996,7 +3996,7 @@ journal.window.sources.discovery.fallback.import = 从其他应用导入文件
 
 journal.window.sources.discovery.group.devices = 在你的设备上
 
-journal.window.sources.discovery.group.devices.note = 在每台设备的 solstone 应用中开启这些来源，或通过桌面浏览器的 solstone 扩展程序开启。
+journal.window.sources.discovery.group.devices.note = 在每台设备的 solstone 应用中开启这些来源，或通过桌面浏览器的 solstone 扩展开启。
 
 journal.window.sources.discovery.group.importers = 一次性导入器
 
@@ -4338,6 +4338,12 @@ journal.window.sources.email.file.state.partial = 此文件仅能读取部分内
 
 journal.window.sources.email.file.state.pending = 等待读取
 
+journal.window.sources.email.file.state.pending.pdf = 已保存，等到你的 journal 能读取 PDF
+
+journal.window.sources.email.file.state.pending.reader = 已保存，等到你的 journal 能读取这种文件
+
+journal.window.sources.email.file.state.pending.thinking = 已保存，等到思考打开
+
 journal.window.sources.email.file.state.reader.unavailable = 在你的 journal 能读取 PDF 之前仅保留文件名
 
 journal.window.sources.email.file.state.removed = 已从你的 journal 中移除
@@ -4356,7 +4362,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
     *[other] 约 { $count } 个文件
 }
 
-journal.window.sources.email.files.estimate.gloss = 每张图像最多消耗 1 次思考。截图和扫描版 PDF 页面由你的 journal 自行读取，不消耗思考。导入完成后，此页面会显示实际消耗量。
+journal.window.sources.email.files.estimate.gloss = 文件会在同步时保存，并在后台读取。照片和其他图像可能各自消耗 1 次思考，与上方的邮件分开计算。截图和扫描版 PDF 页面中的文字由你的 journal 变为可搜索，不消耗思考。
 
 journal.window.sources.email.files.estimate.heading = 这些文件将增加的处理量
 
@@ -4376,7 +4382,7 @@ journal.window.sources.email.files.names.uncertain = 位于邮件正文中的文
 
 journal.window.sources.email.files.names.unsupported = 仅保留文件名：你的 journal 不读取的文件类型
 
-journal.window.sources.email.files.narrow.note = 已在你的 journal 中的文件会保留。尚未读取的文件将按你的新选择处理。
+journal.window.sources.email.files.narrow.note = 已在你的 journal 中的文件会保留。尚未导入的文件按你的新选择处理。
 
 journal.window.sources.email.files.option.both = 双方的附件
 
@@ -4394,7 +4400,7 @@ journal.window.sources.email.files.option.sent = 你发送的邮件中的附件
 
 journal.window.sources.email.files.option.sent.desc = 你附加的 PDF、文本文件和图像。
 
-journal.window.sources.email.files.originals.desc = 你的 journal 始终会保留从每个文件中读取的内容。打开此项还会保留文件本身。
+journal.window.sources.email.files.originals.desc = 你的 journal 始终会保留从每个文件中读取的内容。打开此项还会保留文件本身，而不是在你的 journal 用完后移除每一份已保存的副本。
 
 journal.window.sources.email.files.originals.label = 同时保留原始文件
 
@@ -4742,7 +4748,7 @@ journal.window.sources.email.steady.fact.files = 附件
 
 journal.window.sources.email.steady.fact.files.history = 较早邮件上的附件
 
-journal.window.sources.email.steady.fact.files.history.sub = 最新优先，排在今天的活动之后
+journal.window.sources.email.steady.fact.files.history.sub = 最新的在前
 
 journal.window.sources.email.steady.fact.files.history.value = 已检查 { $done } / { $total } 封邮件
 
@@ -4842,7 +4848,7 @@ journal.window.sources.garmin.row.off.none = 已断开连接。
 
 journal.window.sources.garmin.row.ready = 用 { $garmin } 个人 API 密钥连接，将体能训练、睡眠和身体数据导入你的 journal。
 
-journal.window.sources.garmin.runs.preview.failed = 未能加载这次同步运行添加的内容。再试一次。
+journal.window.sources.garmin.runs.preview.failed = 未能加载这次同步所添加的内容。再试一次。
 
 journal.window.sources.granola.disconnect.modal.body = 这会移除你的 { $granola } API 密钥并停止以后的检查。已在你的 journal 中的会议会保留。
 
@@ -4882,7 +4888,7 @@ journal.window.sources.months.label.october = 10月
 
 journal.window.sources.months.label.september = 9月
 
-journal.window.sources.oura.busy = 另一个 Oura 登录窗口正在打开。先完成它，或五分钟后再试。
+journal.window.sources.oura.busy = 另一个 Oura 登录已打开。先完成它，或五分钟后再试。
 
 journal.window.sources.oura.client = 客户端 ID
 
