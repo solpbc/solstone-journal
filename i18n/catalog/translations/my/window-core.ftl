@@ -4369,3 +4369,4 @@ journal.window.year.view.empty = { $year } ခုနှစ်အတွက် ဤ
 journal.window.year.year.invalid = ထိုနှစ်ကို သုံးမရပါ။
 
 journal.window.year.year.invalid.detail = နှစ် မမှန်ပါ။ YYYY ပုံစံ ဖြစ်ရမည်
+journal.window.chrome.portal.english.notice = ဝန်ဆောင်မှုစာမျက်နှာရှိ စည်းကမ်းချက်များနှင့် စာချုပ်အဆင့်များသည် အင်္ဂလိပ်ဘာသာဖြင့် ဖြစ်သည်။ မေးခွန်းများ ရှိပါက support.solstone.app တွင် မေးမြန်းပါ။

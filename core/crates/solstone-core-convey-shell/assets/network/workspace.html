@@ -2589,6 +2589,19 @@ systemctl --user start solstone-linux</code></div>
       maybeLandOnDevices();
     });
     every(loadClients, 30000);
+    if (window.JournalI18n && window.JournalI18n.locale && window.JournalI18n.locale !== 'en-US') {
+      const noticeText = window.JournalI18n.render('journal.window.chrome.portal.english.notice');
+      for (const id of ['link-mode-hosted-setup', 'link-mode-hosted-not-enrolled', 'link-mode-hosted-active', 'link-private-link-operation']) {
+        const host = document.getElementById(id);
+        if (host && !host.querySelector('[data-portal-english-notice]')) {
+          const note = document.createElement('p');
+          note.className = 'link-mode-note';
+          note.setAttribute('data-portal-english-notice', '');
+          note.textContent = noticeText;
+          host.appendChild(note);
+        }
+      }
+    }
     initLinkWorkspace();
   }
 

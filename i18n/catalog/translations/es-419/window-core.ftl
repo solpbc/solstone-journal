@@ -4918,3 +4918,4 @@ journal.window.tiles.err.unreferencedblock = este mosaico contiene datos adicion
 journal.window.tiles.err.unsupportedheader = este mosaico incluye un encabezado de archivo no compatible, así que no se agregó.
 
 journal.window.tiles.err.wasmhint = este mosaico parece usar WebAssembly, que no es compatible con la vista de mosaico.
+journal.window.chrome.portal.english.notice = los términos y los pasos del contrato en el portal de servicios están en inglés. si tienes preguntas, consulta en support.solstone.app.

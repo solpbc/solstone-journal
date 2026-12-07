@@ -4639,3 +4639,4 @@ journal.window.tiles.err.unreferencedblock = इस टाइल में स�
 journal.window.tiles.err.unsupportedheader = इस टाइल में एक असमर्थित फ़ाइल हेडर शामिल है, इसलिए यह जोड़ी नहीं गई।
 
 journal.window.tiles.err.wasmhint = ऐसा लगता है कि यह टाइल WebAssembly का इस्तेमाल करती है, जो टाइल व्यू में समर्थित नहीं है।
+journal.window.chrome.portal.english.notice = सेवा पोर्टल में शर्तें और अनुबंध के चरण अंग्रेज़ी में हैं। अगर आपका कोई सवाल हो, तो support.solstone.app पर पूछें।

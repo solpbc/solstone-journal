@@ -4672,3 +4672,4 @@ journal.window.tiles.err.unreferencedblock = ఈ టైల్‌లో జాబ
 journal.window.tiles.err.unsupportedheader = ఈ టైల్‌లో మద్దతు లేని ఫైల్ హెడర్ ఉంది, కాబట్టి దీన్ని చేర్చలేదు.
 
 journal.window.tiles.err.wasmhint = ఈ టైల్ WebAssemblyను వాడుతున్నట్టు కనిపిస్తోంది, టైల్ వ్యూలో దానికి మద్దతు లేదు.
+journal.window.chrome.portal.english.notice = సేవల పోర్టల్‌లోని నిబంధనలు మరియు ఒప్పంద దశలు ఇంగ్లీష్‌లో ఉన్నాయి. మీకు ప్రశ్నలు ఉంటే, support.solstone.app లో అడగండి.

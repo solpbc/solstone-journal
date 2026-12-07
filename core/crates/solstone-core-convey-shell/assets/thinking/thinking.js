@@ -4650,6 +4650,24 @@ window.SolViews.register('thinking', { mount: (ctx) => {
 
   // The lines on how well each built-in model writes in each language show
   // only once summaries follow the journal's own language.
+  function renderPortalEnglishNotice() {
+    const i18n = window.JournalI18n;
+    if (!i18n || !i18n.locale || i18n.locale === 'en-US') return;
+    const text = i18n.render('journal.window.chrome.portal.english.notice');
+    const appendTo = (host, cls) => {
+      if (!host || host.querySelector('[data-portal-english-notice]')) return;
+      const note = document.createElement('p');
+      note.className = cls;
+      note.setAttribute('data-portal-english-notice', '');
+      note.textContent = text;
+      host.appendChild(note);
+    };
+    appendTo($('confidentialOffReceipt'), 'micro');
+    const enableBtn = $('confidentialEnable');
+    const setupActions = enableBtn && enableBtn.parentElement;
+    appendTo(setupActions && setupActions.parentElement, 'micro');
+  }
+
   function renderLaneLanguages() {
     const shown = Boolean(state.outputLanguage);
     for (const id of ['localLaneLanguages', 'confidentialLaneLanguages']) {
@@ -4667,6 +4685,7 @@ window.SolViews.register('thinking', { mount: (ctx) => {
     renderGlance();
     renderMainLanes();
     renderLaneLanguages();
+    renderPortalEnglishNotice();
     renderByo();
     renderLocalEndpoint();
     renderConfidentialSetup();

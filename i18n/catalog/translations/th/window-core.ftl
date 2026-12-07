@@ -4367,3 +4367,4 @@ journal.window.year.view.empty = ไม่มีข้อมูลให้แ�
 journal.window.year.year.invalid = ใช้ปีนั้นไม่ได้
 
 journal.window.year.year.invalid.detail = ปีไม่ถูกต้อง ต้องอยู่ในรูปแบบ YYYY
+journal.window.chrome.portal.english.notice = ข้อกำหนดและขั้นตอนสัญญาในหน้าบริการเป็นภาษาอังกฤษ หากคุณมีคำถาม ถามได้ที่ support.solstone.app

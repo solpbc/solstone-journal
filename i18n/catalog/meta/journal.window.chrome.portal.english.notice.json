@@ -1,0 +1,16 @@
+{
+  "description": "One-line notice shown only in non-English locales beside journal-window links into the services portal.",
+  "context": "Thinking, Backup, Network, Agents, and Support views beside links or handoffs into services.solstone.app. Shown only when the journal window locale is not en-US. Do not summarize any term; keep support.solstone.app verbatim; do not add billing words.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c97b548a4f7d44ebcc4c2ddf34618c73b1f4598ebcdda5f9e5fad38d661b4e5f",
+  "max_length": 180,
+  "risk": "consent",
+  "auto_merge": false,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -4988,3 +4988,4 @@ journal.window.view.tiles.description = voir, ajouter et gérer les tuiles de to
 journal.window.view.tiles.label = tuiles
 
 journal.window.view.tiles.source = repose sur Web Tiles, un standard ouvert
+journal.window.chrome.portal.english.notice = les conditions et les étapes du contrat dans le portail des services sont en anglais. si tu as des questions, pose-les sur support.solstone.app.
