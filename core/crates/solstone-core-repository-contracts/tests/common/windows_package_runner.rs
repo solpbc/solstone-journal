@@ -2,6 +2,10 @@
 // Copyright (c) 2026 sol pbc
 
 use serde_json::Value;
+use solstone_core_repository_contracts::ci::cargo_environment::{
+    apply_rustup_toolchain_pin, cargo_command, prepend_path_dir,
+};
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -87,7 +91,7 @@ impl Fixture {
             fs::write(path.join("src/lib.rs"), source).unwrap();
         }
         assert!(
-            Command::new("cargo")
+            cargo_command(env!("CARGO"))
                 .args(["generate-lockfile", "--manifest-path", "core/Cargo.toml"])
                 .current_dir(&root)
                 .status()
@@ -122,11 +126,29 @@ impl Fixture {
             .env("EXPECTED_JOURNAL_COMMIT", "a".repeat(40))
             .env("EXPECTED_JOURNAL_CARGO_LOCK_SHA256", "b".repeat(64))
             .current_dir(&self.root);
+        let current_toolchain = std::env::var_os("RUSTUP_TOOLCHAIN");
+        let current_path = std::env::var_os("PATH");
+        let rustc_name = if cfg!(windows) { "rustc.exe" } else { "rustc" };
+        apply_rustup_toolchain_pin(
+            &mut command,
+            Path::new(env!("CARGO")),
+            current_toolchain.as_deref(),
+            current_path.as_deref(),
+            |bin_dir| bin_dir.join(rustc_name).is_file(),
+        );
         if let Some(mode) = &self.control_mode {
-            let mut paths = vec![self.root.join("cargo-proxy")];
-            paths.extend(std::env::split_paths(&std::env::var_os("PATH").unwrap()));
+            let base_path = command
+                .get_envs()
+                .find_map(|(key, value)| (key == "PATH").then_some(value).flatten())
+                .map(OsStr::to_os_string)
+                .or(current_path);
+            let proxy_dir = self.root.join("cargo-proxy");
+            let proxy_path = prepend_path_dir(base_path.as_deref(), &proxy_dir)
+                .unwrap()
+                .or(base_path)
+                .unwrap();
             command
-                .env("PATH", std::env::join_paths(paths).unwrap())
+                .env("PATH", proxy_path)
                 .env("REAL_CARGO", env!("CARGO"))
                 .env("CAPTURE_CONTROL_MODE", mode);
         }
@@ -174,7 +196,7 @@ fn main() {
     std::process::exit(status.code().unwrap_or(1));
 }
 "#).unwrap();
-        let build = Command::new("cargo")
+        let build = cargo_command(env!("CARGO"))
             .args([
                 "build",
                 "--manifest-path",
