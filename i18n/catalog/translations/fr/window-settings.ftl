@@ -2,7 +2,7 @@ journal.window.automatic.update.notice.paused.body = ton journal n’a pas pu in
 
 journal.window.automatic.update.notice.paused.title = mises à jour automatiques arrêtées
 
-journal.window.dashboard.lock.delete = effacer
+journal.window.dashboard.lock.delete = supprimer
 
 journal.window.dashboard.lock.demo = pour publier ce tableau de bord, prépare une copie distincte du journal sans code PIN.
 
@@ -952,7 +952,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = ses médias d’origine qui sont dans la corbeille sont effacés avec lui.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = la récupération le remet dans son segment. si tes réglages le signalent encore, il revient sur la page des fichiers d’origine à sa prochaine actualisation.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = la récupération le remet dans son segment. si tes paramètres de conservation le marquent encore, il revient à la page des fichiers d’origine à sa prochaine actualisation.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = son segment n’est plus dans ton journal. tu ne peux donc pas récupérer cet élément.
 
@@ -1836,7 +1836,7 @@ journal.window.settings.pin.deviceon = le code PIN est activé. dans cette app, 
 
 journal.window.settings.pin.deviceonly = le code PIN est désactivé. ton tableau de bord utilise le déverrouillage de l’appareil dans cette app. dans les navigateurs et d’autres apps, il s’ouvre sans code PIN.
 
-journal.window.settings.pin.devicesettings = ouvrir les réglages de déverrouillage de l’appareil
+journal.window.settings.pin.devicesettings = ouvrir les paramètres de déverrouillage de l’appareil
 
 journal.window.settings.pin.digits = saisis un code PIN composé uniquement de chiffres.
 
@@ -3440,7 +3440,7 @@ journal.window.settings.tooltip.remove = retirer
 
 journal.window.settings.tooltip.show.token = afficher le jeton
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = reconnaissance vocale sur l’appareil via { $slot1 } : un programme auxiliaire { $slot2 } sur mac, { $slot3 } intégré sur linux et windows.
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = reconnaissance vocale sur l’appareil via { $slot1 } : un programme auxiliaire { $slot2 } sur mac, l’auxiliaire { $slot3 } intégré sur linux et windows.
 
 journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = reconnaissance vocale sur l’appareil via le programme auxiliaire { $slot1 } (mudler/{ $slot2 }), intégré sur linux et windows. sur linux, `{ $slot3 }` télécharge le modèle vocal ; sur windows, il est fourni avec le journal.
 
@@ -4236,7 +4236,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } ne fonctionne pas sur mac. choisis "{ $slot2 } - traitement local" pour{ $slot3 }{ $slot4 }transcrire sur ce mac.
 
-journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } est fourni avec le journal. avant de pouvoir tourner, ton journal récupère le modèle vocal ({ $slot2 }) depuis { $slot3 } dans le cache de fournisseurs de ce journal. voir { $slot4 }. installer avec
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } est fourni avec le journal. avant de pouvoir s’exécuter, ton journal récupère le modèle vocal ({ $slot2 }) depuis { $slot3 } dans le cache de fournisseurs de ce journal. voir { $slot4 }. installer avec
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } s’exécute sur cet appareil. son modèle vocal est fourni avec l’app.
 
@@ -4424,13 +4424,13 @@ journal.window.sources.catalog.category.notes = notes
 
 journal.window.sources.catalog.category.popular = populaires
 
-journal.window.sources.catalog.device.audio.desc = audio du micro, plus son système sur windows (inclus avec l’écran sur linux)
+journal.window.sources.catalog.device.audio.desc = audio du micro, plus le son de l’ordinateur sur windows (inclus avec l’écran sur linux)
 
 journal.window.sources.catalog.device.browsers.desc = pages des sites choisis avec l’extension solstone
 
 journal.window.sources.catalog.device.calendar.desc = évènements du calendrier de ton appareil
 
-journal.window.sources.catalog.device.camera.desc = photos périodiques de ta caméra arrière
+journal.window.sources.catalog.device.camera.desc = photos périodiques de ton appareil photo arrière
 
 journal.window.sources.catalog.device.folders.desc = fichiers des dossiers que tu choisis
 
@@ -4442,13 +4442,13 @@ journal.window.sources.catalog.device.safari.desc = pages des sites choisis dans
 
 journal.window.sources.catalog.device.safari.name = Safari
 
-journal.window.sources.catalog.device.screen.desc = captures d’écran et apps actives sur ordinateur (son sur mac et linux) ; partage d’écran sur mobile
+journal.window.sources.catalog.device.screen.desc = images de l’écran et apps actives sur ordinateur (son de l’ordinateur sur mac, son sur linux) ; partage d’écran mobile
 
 journal.window.sources.catalog.device.screenshots.desc = captures d’écran de ton appareil
 
 journal.window.sources.catalog.device.terminal.desc = sessions tmux
 
-journal.window.sources.catalog.device.watch.desc = mémos vocaux de ta montre
+journal.window.sources.catalog.device.watch.desc = enregistrements vocaux de ta montre
 
 journal.window.sources.catalog.scope.all.apps = l’app solstone sur tous les appareils
 
@@ -4466,7 +4466,7 @@ journal.window.sources.catalog.scope.mobile = l’app solstone sur iphone, ipad 
 
 journal.window.sources.catalog.sync.email.desc = messagerie Gmail ou IMAP
 
-journal.window.sources.catalog.sync.garmin.desc = entraînements, sommeil et mesures Garmin
+journal.window.sources.catalog.sync.garmin.desc = entraînements, sommeil et mesures corporelles Garmin
 
 journal.window.sources.catalog.sync.granola.desc = notes et transcriptions de réunion Granola
 
@@ -4512,7 +4512,7 @@ journal.window.sources.devices.lede = chaque appareil n’affiche que les source
 
 journal.window.sources.devices.scope.generic = modifie ce qui est partagé dans l’app solstone sur cet appareil.
 
-journal.window.sources.devices.scope.kind = modifie ce qui est partagé dans l’app solstone sur cet appareil ({ $kind }).
+journal.window.sources.devices.scope.kind = modifie ce qui est partagé dans l’app solstone sur ton { $kind }.
 
 journal.window.sources.discovery.device.active = utilisée sur { $devices }
 
@@ -4524,19 +4524,19 @@ journal.window.sources.discovery.drop.title = déposer un fichier ou coller du t
 
 journal.window.sources.discovery.empty = rien ne correspond à "{ $query }".
 
-journal.window.sources.discovery.fallback.import = importer depuis d’autres apps
+journal.window.sources.discovery.fallback.import = importer des fichiers depuis d’autres apps
 
 journal.window.sources.discovery.group.devices = sur tes appareils
 
-journal.window.sources.discovery.group.devices.note = active ces sources dans l’app solstone sur chaque appareil, ou dans l’extension solstone pour navigateur.
+journal.window.sources.discovery.group.devices.note = active ces sources dans l’app solstone sur chaque appareil, ou dans l’extension solstone pour navigateur d’ordinateur.
 
-journal.window.sources.discovery.group.importers = importations ponctuelles
+journal.window.sources.discovery.group.importers = outils d’importation ponctuels
 
 journal.window.sources.discovery.group.syncs = synchronisations du journal
 
 journal.window.sources.discovery.heading = ajouter à ton journal
 
-journal.window.sources.discovery.importers.show.all = tout afficher ({ $count })
+journal.window.sources.discovery.importers.show.all = tous les outils d’importation ({ $count })
 
 journal.window.sources.discovery.importers.show.fewer = afficher les plus courants
 
@@ -4548,7 +4548,7 @@ journal.window.sources.discovery.reset = tout afficher
 
 journal.window.sources.discovery.search.aria = rechercher des sources
 
-journal.window.sources.discovery.search.placeholder = rechercher une synchro, importation ou source…
+journal.window.sources.discovery.search.placeholder = rechercher synchronisations, outils d’importation, sources…
 
 journal.window.sources.email.attention.password.alert = Gmail n’accepte plus ce mot de passe d’application. Changer ton mot de passe Google révoque automatiquement les mots de passe d’application. Crée-en un autre dans Google et enregistre-le ici pour reprendre la synchronisation. Les messages déjà dans ton journal y restent.
 
@@ -4878,6 +4878,12 @@ journal.window.sources.email.file.state.partial = seule une partie de ce fichier
 
 journal.window.sources.email.file.state.pending = en attente de lecture
 
+journal.window.sources.email.file.state.pending.pdf = enregistré, en attente que ton journal puisse lire les PDF
+
+journal.window.sources.email.file.state.pending.reader = enregistré, en attente que ton journal puisse lire ce type de fichier
+
+journal.window.sources.email.file.state.pending.thinking = enregistré, en attente que la réflexion soit activée
+
 journal.window.sources.email.file.state.reader.unavailable = seul le nom est conservé jusqu’à ce que ton journal puisse lire les PDF
 
 journal.window.sources.email.file.state.removed = retiré de ton journal
@@ -4898,7 +4904,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
        *[other] environ { $count } fichiers
     }
 
-journal.window.sources.email.files.estimate.gloss = chaque image peut demander une réflexion. ton journal lit lui-même les captures d’écran et les pages PDF numérisées, sans réflexion. à leur arrivée, cette page indique ce que cela a réellement demandé.
+journal.window.sources.email.files.estimate.gloss = les fichiers sont enregistrés pendant la synchronisation et lus en arrière-plan. les photos et les autres images peuvent prendre une réflexion chacune, séparément des messages ci-dessus. ton journal rend le texte des captures d’écran et des pages PDF numérisées recherchable, sans réflexion.
 
 journal.window.sources.email.files.estimate.heading = ce que les fichiers vont ajouter
 
@@ -4920,7 +4926,7 @@ journal.window.sources.email.files.names.uncertain = fichiers dans le corps du m
 
 journal.window.sources.email.files.names.unsupported = nom seulement : types de fichiers que ton journal ne lit pas
 
-journal.window.sources.email.files.narrow.note = les fichiers déjà dans ton journal y restent. ton nouveau choix s’applique aux fichiers encore non lus.
+journal.window.sources.email.files.narrow.note = les fichiers déjà dans ton journal y restent. les fichiers qui ne sont pas encore importés suivent ton nouveau choix.
 
 journal.window.sources.email.files.option.both = pièces jointes des deux côtés
 
@@ -4940,7 +4946,7 @@ journal.window.sources.email.files.option.sent = pièces jointes des e-mails que
 
 journal.window.sources.email.files.option.sent.desc = PDF, fichiers texte et images que tu as joints.
 
-journal.window.sources.email.files.originals.desc = ton journal conserve toujours ce qu’il a lu dans chaque fichier. cette option conserve aussi le fichier lui-même.
+journal.window.sources.email.files.originals.desc = ton journal conserve toujours ce qu’il a lu dans chaque fichier. cela conserve aussi le fichier lui-même, au lieu de retirer chaque copie enregistrée une fois que ton journal en a fini avec lui.
 
 journal.window.sources.email.files.originals.label = garder aussi les fichiers d’origine
 
@@ -5302,7 +5308,7 @@ journal.window.sources.email.steady.fact.files = pièces jointes
 
 journal.window.sources.email.steady.fact.files.history = pièces jointes aux anciens e-mails
 
-journal.window.sources.email.steady.fact.files.history.sub = du plus récent au plus ancien, après l’activité d’aujourd’hui
+journal.window.sources.email.steady.fact.files.history.sub = le plus récent d’abord
 
 journal.window.sources.email.steady.fact.files.history.value = { $done } messages vérifiés sur { $total }
 
@@ -5408,7 +5414,7 @@ journal.window.sources.garmin.row.off = { $quantity ->
 
 journal.window.sources.garmin.row.off.none = déconnectée.
 
-journal.window.sources.garmin.row.ready = connecte-toi avec une clé API personnelle { $garmin } pour importer entraînements, sommeil et mesures.
+journal.window.sources.garmin.row.ready = connecte-toi avec une clé API personnelle { $garmin } pour importer entraînements, sommeil et données corporelles dans ton journal.
 
 journal.window.sources.garmin.runs.preview.failed = impossible de charger ce que cette synchronisation a ajouté. réessaie.
 
@@ -5462,7 +5468,7 @@ journal.window.sources.oura.declined = Oura n’a pas terminé la connexion. ré
 
 journal.window.sources.oura.description = connecte ton compte Oura à ton journal.
 
-journal.window.sources.oura.disconnect = déconnecter Oura ? ton journal oubliera ses identifiants et l’app enregistrée. les données déjà dans ton journal y restent.
+journal.window.sources.oura.disconnect = déconnecter Oura ? ton journal oubliera ses identifiants et les détails de l’app. les données déjà dans ton journal y restent.
 
 journal.window.sources.oura.expired = cette session de connexion est terminée. reconnecte-toi pour recommencer.
 
@@ -5928,7 +5934,7 @@ journal.window.sources.plaud.row.off = { $quantity ->
 
 journal.window.sources.plaud.row.ready = connecte-toi avec { $plaud } pour importer tes enregistrements dans ton journal.
 
-journal.window.sources.plaud.settings.load.failed = impossible de charger les préférences de synchro. réessaie avant de modifier ces réglages.
+journal.window.sources.plaud.settings.load.failed = impossible de charger les préférences de synchronisation. réessaie avant de modifier ces interrupteurs.
 
 journal.window.sources.plaud.toggle.failed = impossible d’enregistrer ce changement. réessaie.
 
@@ -6118,7 +6124,7 @@ journal.window.sources.waiting.upload.action = ouvrir les importations
 
 journal.window.sources.waiting.upload.checking = vérification de { $name }
 
-journal.window.sources.waiting.upload.from = depuis ton appareil ({ $device })
+journal.window.sources.waiting.upload.from = depuis ton { $device }
 
 journal.window.sources.waiting.upload.from.browser = depuis un navigateur
 

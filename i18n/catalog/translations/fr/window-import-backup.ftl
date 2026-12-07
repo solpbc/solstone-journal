@@ -1997,7 +1997,7 @@ journal.window.import.day.one.matched = entrées déjà présentes dans ton jour
 
 journal.window.import.day.one.missing = pièces jointes absentes de l’export
 
-journal.window.import.day.one.removed = entrées que tu as déjà supprimées
+journal.window.import.day.one.removed = entrées que tu as déjà retirées
 
 journal.window.import.day.one.saved = ton journal n’a pas pu déterminer où il avait enregistré une entrée { $slot1 }.
 
@@ -2031,7 +2031,7 @@ journal.window.import.daylio.choice.keep.on = garder cette entrée le { $when }
 
 journal.window.import.daylio.choice.move.to = déplacer cette entrée au { $when }
 
-journal.window.import.daylio.choice.omit = laisser de côté { $sample }
+journal.window.import.daylio.choice.omit = exclure { $sample }
 
 journal.window.import.daylio.choice.replace = déplacer { $sample } à l’heure indiquée dans cet aperçu.
 
@@ -2051,9 +2051,9 @@ journal.window.import.daylio.edited = { $count ->
 
 journal.window.import.daylio.fold.ask = { $when } s’est produit deux fois. duquel s’agit-il ?
 
-journal.window.import.daylio.fold.earlier = le plus tôt
+journal.window.import.daylio.fold.earlier = le plus ancien
 
-journal.window.import.daylio.fold.later = le plus tard
+journal.window.import.daylio.fold.later = le plus récent
 
 journal.window.import.daylio.interrupted = l’importation s’est arrêtée avant la fin. le fichier reste ici pour réessayer.
 
@@ -2080,9 +2080,9 @@ journal.window.import.daylio.review.move = { $count ->
     }
 
 journal.window.import.daylio.review.omit = { $count ->
-        [one] { $count } entrée à laisser de côté.
-        [many] { $count } d’entrées à laisser de côté.
-       *[other] { $count } entrées à laisser de côté.
+        [one] { $count } entrée à exclure.
+        [many] { $count } d’entrées à exclure.
+       *[other] { $count } entrées à exclure.
     }
 
 journal.window.import.daylio.review.update = { $count ->
@@ -2102,9 +2102,9 @@ journal.window.import.daylio.row.time = impossible de lire l’heure dans l’en
 journal.window.import.daylio.selection = l’un de tes choix d’importation n’est plus disponible. vérifie tes choix et réessaie.
 
 journal.window.import.daylio.skipped = { $count ->
-        [one] { $count } entrée laissée de côté.
-        [many] { $count } d’entrées laissées de côté.
-       *[other] { $count } entrées laissées de côté.
+        [one] { $count } entrée exclue.
+        [many] { $count } d’entrées exclues.
+       *[other] { $count } entrées exclues.
     }
 
 journal.window.import.daylio.stale = cet aperçu ne correspond plus à ton journal. vérifie à nouveau l’importation.
@@ -2319,7 +2319,7 @@ journal.window.import.drop.heading = dépose des fichiers ici
 
 journal.window.import.drop.open.existing = ouvrir l’importation existante
 
-journal.window.import.drop.override.error = impossible de changer d’outil. réessaie.
+journal.window.import.drop.override.error = impossible de changer d’outil d’importation. réessaie.
 
 journal.window.import.drop.override.label = mauvais outil d’importation ?
 
@@ -2395,7 +2395,7 @@ journal.window.import.guide.apple.journal.line5 = compresse le dossier { $slot1 
 
 journal.window.import.guide.apple.journal.line7 = avant d’importer
 
-journal.window.import.guide.apple.journal.line9 = cette importation lit tes entrées, amorces, humeurs, lieux, fiches d’entraînement, photos et mémos vocaux. les mémos vocaux sont transcrits en arrière-plan. pour inclure les photos HEIC, importe via l’app solstone sur mac, qui les convertit en JPEG avant de les ajouter. le téléversement direct ignore les photos HEIC et indique combien ont été écartées.
+journal.window.import.guide.apple.journal.line9 = cette importation lit tes entrées, amorces, humeurs, lieux, fiches d’entraînement, photos et enregistrements vocaux. les enregistrements vocaux sont transcrits en arrière-plan. pour inclure les photos HEIC, importe via l’app solstone sur mac, qui les convertit en JPEG avant de les ajouter. le téléversement direct ignore les photos HEIC et indique combien ont été exclues.
 
 journal.window.import.guide.chatgpt.line1 = exporte ton historique { $slot1 }
 
@@ -3392,9 +3392,9 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 journal.window.import.response.apple.insufficient.space = il faut environ{ $slot1 }{ $need }{ $slot2 } de libre, et ce disque a{ $slot3 }{ $free }{ $slot4 } de libre, selon le système. libère environ{ $slot5 }{ $difference }, puis lance-la.
 
 journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
-        [one] { $count } photo HEIC a été laissée de côté. importe via l’app solstone sur mac pour inclure les photos HEIC.
-        [many] { $count } de photos HEIC ont été laissées de côté. importe via l’app solstone sur mac pour inclure les photos HEIC.
-       *[other] { $count } photos HEIC ont été laissées de côté. importe via l’app solstone sur mac pour inclure les photos HEIC.
+        [one] { $count } photo HEIC a été exclue. importe via l’app solstone sur mac pour inclure les photos HEIC.
+        [many] { $count } de photos HEIC ont été exclues. importe via l’app solstone sur mac pour inclure les photos HEIC.
+       *[other] { $count } photos HEIC ont été exclues. importe via l’app solstone sur mac pour inclure les photos HEIC.
     }
 
 journal.window.import.response.error.a.required.field.is.missing = il manque un champ obligatoire.
@@ -3563,7 +3563,7 @@ journal.window.import.scope.blog.export = export de blog
 
 journal.window.import.scope.calendar.file = fichier calendrier
 
-journal.window.import.scope.desktop.export.zip = export ZIP · ordi seulement
+journal.window.import.scope.desktop.export.zip = export ZIP · ordinateur seulement
 
 journal.window.import.scope.document.file = document
 
@@ -3611,7 +3611,7 @@ journal.window.import.source.apple.health.name = { $slot1 }
 
 journal.window.import.source.apple.health.upload.prompt = téléverse export.zip depuis l’app Santé sur ton iphone
 
-journal.window.import.source.apple.journal.description = importe tes entrées, photos et mémos vocaux depuis un export { $slot1 }
+journal.window.import.source.apple.journal.description = importe tes entrées, photos et enregistrements vocaux depuis un export { $slot1 }
 
 journal.window.import.source.apple.journal.name = { $slot1 }
 

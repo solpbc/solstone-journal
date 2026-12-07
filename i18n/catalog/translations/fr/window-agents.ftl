@@ -362,6 +362,8 @@ journal.window.agents.connection.domain = ton domaine
 
 journal.window.agents.connection.former.heading = { $agent_name } a été déconnecté.
 
+journal.window.agents.connection.label.unnamed = agent connecté
+
 journal.window.agents.connection.memory.again.instructions = reconnecte { $agent_name } ici pour lui permettre de retrouver ces souvenirs. choisis ce à quoi l’agent peut accéder au moment de le connecter.
 
 journal.window.agents.connection.network = ton réseau
@@ -2777,6 +2779,8 @@ journal.window.thinking.column.heading.recent.days = jours récents
 journal.window.thinking.column.heading.thoughts = réflexions
 
 journal.window.thinking.confidential.attestation.checked = le traitement confidentiel est prêt · joignable { $checked_at }
+
+journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
 
 journal.window.thinking.confidential.off.body.chatgpt.local.speech = les prochaines réflexions repassent par ton compte ChatGPT. la transcription audio reprend sur l’ordinateur de ton journal si la transcription locale est disponible. tout ce qui est déjà dans ton journal reste en place. la désactivation ici ne change rien dans le portail des services.
 
