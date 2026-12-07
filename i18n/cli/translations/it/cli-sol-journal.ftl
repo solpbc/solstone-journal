@@ -1328,6 +1328,8 @@ journal.cli.journal.indexer.progress.stalled = classificazione: in stallo a { $p
 
 journal.cli.journal.indexer.progress.unknown = classificazione: in stallo a un percorso sconosciuto
 
+journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+
 journal.cli.journal.indexer.query.column.agent = Agente
 
 journal.cli.journal.indexer.query.column.day = Giorno
@@ -1357,6 +1359,12 @@ journal.cli.journal.indexer.query.showing = { $total ->
     [many] Risultati mostrati: { $first }-{ $last } di { $total } di risultati
    *[other] Risultati mostrati: { $first }-{ $last } di { $total } risultati
     }
+
+journal.cli.journal.indexer.query.total = { $total ->
+    [one] Total: { $total } chunk
+    [many] Total: { $total } chunks
+   *[other] Total: { $total } chunks
+}
 
 journal.cli.journal.indexer.query.unreadable = l'indice del diario non è leggibile ({ $path }): { $detail }
 
@@ -1821,6 +1829,8 @@ journal.cli.sol.call.typer.missing.argument = Argomento mancante '{ $name }'.
 journal.cli.sol.call.typer.missing.option = Opzione mancante '{ $option }'.
 
 journal.cli.sol.call.typer.try = Usa '{ $command } { $literal_1 }' per vedere la guida.
+
+journal.cli.sol.dispatch.unsupported.command = comando non supportato.
 
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for = risultato dell'accettazione per { $source_slug } -> { $target_slug }: { $status }
 
@@ -3805,6 +3815,38 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
 
 journal.cli.sol.unsupported = Comando nativo { $solstone_name } non supportato.
 
+journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } e { $unattended_flag } si possono combinare solo con { $json_flag }
+
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } richiede { $automatic_values }
+
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } accetta { $automatic_values }, non '{ $value }'
+
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } richiede un valore
+
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } deve essere { $encoding } valido
+
+journal.cli.sol.update.argument.lane.value = canale di rilascio '{ $lane }' non valido; scegli { $lane_values }
+
+journal.cli.sol.update.argument.mode.conflict = scegli solo uno tra { $check_flag }, { $hold_flag }, { $unhold_flag } o { $rollback_flag }
+
+journal.cli.sol.update.argument.unknown = unrecognized flag: { $flag }
+
+journal.cli.sol.update.argument.utf8 = gli argomenti devono essere { $encoding } validi
+
+journal.cli.sol.update.argument.version.conflict = { $version_flag } non si può combinare con { $check_flag }, { $hold_flag } o { $unhold_flag }
+
+journal.cli.sol.update.argument.version.format = formato della versione '{ $version }' non valido; deve essere { $version_format } o { $revision_format }
+
+journal.cli.sol.update.argument.version.missing = { $version_flag } richiede un valore
+
+journal.cli.sol.update.argument.version.numeric = formato della versione '{ $version }' non valido; i componenti devono essere numerici
+
+journal.cli.sol.update.argument.version.revision = revisione della piattaforma non valida in '{ $version }'; la revisione deve essere composta da cifre numeriche
+
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } deve essere { $encoding } valido
+
+journal.cli.sol.update.argument.yes.conflict = { $yes_flag } non si può combinare con { $check_flag }, { $hold_flag } o { $unhold_flag }
+
 journal.cli.sol.update.automatic.choice = non è stato possibile salvare la tua scelta.
 
 journal.cli.sol.update.automatic.home = non è stato possibile trovare la tua directory dei dati.
@@ -4011,6 +4053,8 @@ journal.cli.sol.update.catalogue.schema.unsupported.schema = il catalogo delle v
 journal.cli.sol.update.catalogue.signature = il catalogo delle versioni non ha superato il controllo della firma.
 
 journal.cli.sol.update.catalogue.version = la versione della piattaforma richiesta non è valida.
+
+journal.cli.sol.update.help = uso: { $syntax }{ $line_break }{ $line_break }aggiorna il tuo diario { $brand } installato e le app.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }controlla se è disponibile un aggiornamento senza cambiare niente{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }stampa l'output come json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }canale di rilascio da seguire ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }versione di destinazione specifica da installare{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }trattieni gli aggiornamenti così un aggiornamento successivo non li installa{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }togli il blocco agli aggiornamenti{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }torna a un'installazione conservata precedente{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }accetta le conferme di aggiornamento non presidiato{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: se il tuo diario si aggiorna da solo una volta al giorno{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }mostra questo messaggio di aiuto
 
 journal.cli.sol.update.receipt.claimed.twice = componente { $component } rivendicato sia dalla ricevuta tree sia dalla ricevuta package
 

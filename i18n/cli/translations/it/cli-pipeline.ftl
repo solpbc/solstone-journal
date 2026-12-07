@@ -2126,6 +2126,8 @@ journal.cli.think.log.reconciliation = riconciliazione del nuovo tentativo non r
 
 journal.cli.think.log.segment.turn = ragionamento di { $day }/{ $segment } senza il suo turno: { $error }
 
+journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
+
 journal.cli.think.markdown.entities = Entità Sense
 
 journal.cli.think.markdown.entity = { $kind } — { $name } (ruolo={ $role }, fonte={ $source }) — { $context }

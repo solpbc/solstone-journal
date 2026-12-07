@@ -2054,6 +2054,12 @@ journal.cli.host.mcp.permission.generation = Generazione: { $generation }
 
 journal.cli.host.mcp.permission.help = uso: { $syntax }{ $line_break }{ $line_break }Gestisci i permessi di lettura delle connessioni.{ $line_break }{ $line_break }opzioni:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $line_break }sottocomandi:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Mostra i permessi di lettura, per ogni connessione o una{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }Imposta che cosa può leggere una connessione{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }Cancella il permesso di lettura di una connessione{ $line_break }
 
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generazione: { $generation }{ $tab }valutazione: { $evaluation }{ $tab }lettura: faccette ({ $facets })
+
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }generazione: { $generation }{ $tab }valutazione: { $evaluation }{ $tab }nessun permesso di lettura
+
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }generazione: { $generation }{ $tab }valutazione: { $evaluation }{ $tab }lettura: { $literal_whole_journal }
+
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = Nessun permesso di connessione { $literal_mcp } configurato.
 
 journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = Nessun permesso era configurato per la connessione { $connection }.
@@ -2075,6 +2081,12 @@ journal.cli.host.mcp.permission.permission.set.places.precision.requires.places 
 journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mcp_permission_show }: { $error }
 
 journal.cli.host.mcp.permission.places.precision = Dettaglio dei luoghi: { $precision }
+
+journal.cli.host.mcp.permission.read.no.read.permission.configured = Lettura:{ $space_7 }nessun permesso di lettura configurato
+
+journal.cli.host.mcp.permission.scope.facets = Ambito di lettura: faccette ({ $facets })
+
+journal.cli.host.mcp.permission.scope.whole = Ambito di lettura: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }dettaglio della posizione quando { $flag } è impostato: { $values } (predefinito: { $default }){ $line_break }
 
