@@ -1140,30 +1140,31 @@ journal.window.chrome.view.document.title = { $view ->
    *[other] { $fallback_label } - जर्नल
 }
 
-journal.window.chrome.view.status.document.title = { $view ->
-    [agents] एजेंट - जर्नल
-    [activities] गतिविधियाँ - जर्नल
-    [backup] बैकअप - जर्नल
-    [body] शरीर - जर्नल
-    [curation] सुझाव - जर्नल
-    [entities] पहचानी गई इकाइयाँ - जर्नल
-    [health] स्थिति - जर्नल
-    [home] होम - जर्नल
-    [import] इंपोर्ट - जर्नल
-    [map] मैप - जर्नल
-    [more] और - जर्नल
-    [network] नेटवर्क - जर्नल
-    [search] खोज - जर्नल
-    [settings] सेटिंग्स - जर्नल
-    [sources] डेटा स्रोत - जर्नल
-    [speakers] वक्ता - जर्नल
-    [stats] आँकड़े - जर्नल
-    [support] सहायता - जर्नल
-    [thinking] विश्लेषण - जर्नल
-    [transcripts] बातचीत का टेक्स्ट - जर्नल
-    [year] साल - जर्नल
-   *[other] { $fallback_label } - जर्नल
-}
+journal.window.chrome.view.status.document.title =
+    { $view ->
+        [agents] एजेंट - जर्नल
+        [activities] गतिविधियाँ - जर्नल
+        [backup] बैकअप - जर्नल
+        [body] शरीर - जर्नल
+        [curation] सुझाव - जर्नल
+        [entities] पहचानी गई इकाइयाँ - जर्नल
+        [health] स्थिति - जर्नल
+        [home] आज - जर्नल
+        [import] इंपोर्ट - जर्नल
+        [map] मैप - जर्नल
+        [more] और - जर्नल
+        [network] नेटवर्क - जर्नल
+        [search] खोज - जर्नल
+        [settings] सेटिंग्स - जर्नल
+        [sources] डेटा स्रोत - जर्नल
+        [speakers] वक्ता - जर्नल
+        [stats] आँकड़े - जर्नल
+        [support] सहायता - जर्नल
+        [thinking] विश्लेषण - जर्नल
+        [transcripts] बातचीत का टेक्स्ट - जर्नल
+        [year] साल - जर्नल
+       *[other] { $fallback_label } - जर्नल
+    }
 
 journal.window.chrome.zone.time = { $label } का समय
 
@@ -1493,6 +1494,38 @@ journal.window.content.workout.power.weighted = भारित पावर { $
 journal.window.content.workout.recorded = जैसा Strava ने दर्ज किया: { $details }
 
 journal.window.content.workout.started = शुरू होने का समय { $time }
+
+journal.window.dashboard.lock.delete = हटाएँ
+
+journal.window.dashboard.lock.demo = यह डैशबोर्ड प्रकाशित करने के लिए बिना PIN वाले जर्नल की अलग कॉपी तैयार करें।
+
+journal.window.dashboard.lock.enter = दर्ज करें
+
+journal.window.dashboard.lock.forgot = PIN भूल गए?
+
+journal.window.dashboard.lock.heading = आपका जर्नल डैशबोर्ड लॉक है
+
+journal.window.dashboard.lock.import.hint = अनलॉक करने के बाद आपका इंपोर्ट पेज खुलेगा।
+
+journal.window.dashboard.lock.memories = आपकी यादें आपके जर्नल में सुरक्षित रहती हैं।
+
+journal.window.dashboard.lock.now = लॉक करें
+
+journal.window.dashboard.lock.now.hint = डैशबोर्ड अभी लॉक करें
+
+journal.window.dashboard.lock.prompt = अपना जर्नल PIN दर्ज करें
+
+journal.window.dashboard.lock.recover = जिस डिवाइस पर आपका जर्नल है, वहाँ जर्नल ऐप में "डैशबोर्ड PIN साफ़ करें" चुनें। अगर आपका जर्नल कंप्यूटर पर है, तो वहाँ यह कमांड चला सकते हैं।
+
+journal.window.dashboard.lock.retry = फिर कोशिश करें
+
+journal.window.dashboard.lock.retry.detail = अपने जर्नल से कनेक्शन जाँचें और फिर कोशिश करें।
+
+journal.window.dashboard.lock.unavailable = आपके जर्नल तक नहीं पहुँचा जा सका
+
+journal.window.dashboard.lock.wait = बहुत ज़्यादा गलत प्रयास। फिर कोशिश करने से पहले थोड़ा रुकें।
+
+journal.window.dashboard.lock.wrong = गलत PIN। फिर कोशिश करें।
 
 journal.window.home.accessible.name.days.of.the.week = हफ़्ते के दिन
 
@@ -2795,6 +2828,144 @@ journal.window.home.yesterday.activities.heading = गतिविधिया�
 
 journal.window.home.yesterday.experiences.heading = अनुभव
 
+journal.window.items.action.clear.filter = फ़िल्टर हटाएँ
+
+journal.window.items.action.show.all = सब दिखाएँ
+
+journal.window.items.audio.player.label = रिकॉर्डिंग का ऑडियो
+
+journal.window.items.count.pages =
+    { $quantity ->
+        [one] { $count } पेज
+       *[other] { $count } पेज
+    }
+
+journal.window.items.empty.action.import = इंपोर्ट खोलें
+
+journal.window.items.empty.action.sources = डेटा स्रोत खोलें
+
+journal.window.items.empty.filter = यहाँ उस फ़िल्टर से कुछ मेल नहीं खाता।
+
+journal.window.items.empty.folder.kind.off = { $folder } के लिए { $kind } बंद हैं। उस डिवाइस पर solstone ऐप में जाकर इस फ़ोल्डर के लिए इन्हें चालू करें।
+
+journal.window.items.empty.journal.body = आपके फ़ोल्डर, इंपोर्ट और डिवाइसों से आने वाले दस्तावेज़, नोट, बातचीत के टेक्स्ट, फ़ोटो और स्क्रीनशॉट जर्नल में जुड़ने के बाद यहाँ दिखते हैं।
+
+journal.window.items.empty.journal.heading = प्रकार के हिसाब से देखने के लिए अभी कुछ नहीं है
+
+journal.window.items.empty.kind = आपके जर्नल में अभी कोई { $kind } नहीं है।
+
+journal.window.items.empty.scope.kind = { $scope } से अभी कोई { $kind } नहीं है।
+
+journal.window.items.empty.sub = { $sub } के अंतर्गत अभी कुछ नहीं है।
+
+journal.window.items.error.item = वह आइटम लोड नहीं हो सका।
+
+journal.window.items.error.list = आइटम लोड नहीं हो सके।
+
+journal.window.items.filter.label = आइटम फ़िल्टर करें
+
+journal.window.items.filter.placeholder = शीर्षक, फ़ाइल या प्रीव्यू से फ़िल्टर करें
+
+journal.window.items.kind.documents = दस्तावेज़
+
+journal.window.items.kind.notes = नोट
+
+journal.window.items.kind.photos = फ़ोटो
+
+journal.window.items.kind.screenshots = स्क्रीनशॉट
+
+journal.window.items.kind.transcripts = बातचीत का टेक्स्ट
+
+journal.window.items.list.label = आइटम की सूची
+
+journal.window.items.loading = आइटम लोड हो रहे हैं…
+
+journal.window.items.loading.detail = आइटम लोड हो रहा है…
+
+journal.window.items.notice.degraded = अभी कुछ आइटम पढ़े नहीं जा सके, इसलिए यह सूची अधूरी हो सकती है।
+
+journal.window.items.notice.scope.missing = वह फ़ोल्डर या इंपोर्ट अब सूची में नहीं है।
+
+journal.window.items.reader.ai.description = मॉडल से बना विवरण
+
+journal.window.items.reader.choose = यहाँ पढ़ने के लिए कोई आइटम चुनें।
+
+journal.window.items.reader.close = बंद करें
+
+journal.window.items.reader.jump.to = सीधे जाएँ
+
+journal.window.items.reader.merged.fallback = इस प्रविष्टि के कई आइटम अलग नहीं किए जा सके, इसलिए यहाँ एक साथ दिखाए गए हैं।
+
+journal.window.items.reader.no.description = इस इमेज के लिए अभी कोई विवरण सहेजा नहीं गया है।
+
+journal.window.items.reader.open.day = बातचीत के टेक्स्ट में खोलें
+
+journal.window.items.reader.screen.text = स्क्रीन का टेक्स्ट
+
+journal.window.items.reader.truncated = यह आइटम बड़ा है, इसलिए यहाँ सिर्फ़ शुरुआती हिस्सा दिख रहा है। बाकी देखने के लिए इसे "बातचीत का टेक्स्ट" में खोलें।
+
+journal.window.items.response.error.invalid.item = आइटम का वह पता पहचाना नहीं जा सका।
+
+journal.window.items.response.error.invalid.kind = आइटम का वह प्रकार पहचाना नहीं जा सका।
+
+journal.window.items.response.error.invalid.scope = स्रोत का वह फ़िल्टर पहचाना नहीं जा सका।
+
+journal.window.items.response.error.item.not.found = वह आइटम अब आपके जर्नल में नहीं है।
+
+journal.window.items.response.error.owner.required = यह व्यू सिर्फ़ जर्नल के मालिक के लिए उपलब्ध है।
+
+journal.window.items.retry = फिर कोशिश करें
+
+journal.window.items.scope.all = सब कुछ
+
+journal.window.items.scope.group.folders = फ़ोल्डर
+
+journal.window.items.scope.group.imports = इंपोर्ट
+
+journal.window.items.scope.label = स्रोत
+
+journal.window.items.show.more = और दिखाएँ ({ $remaining } बाकी)
+
+journal.window.items.source.email = ईमेल
+
+journal.window.items.source.import = इंपोर्ट
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = फ़ोटो
+
+journal.window.items.source.recording = रिकॉर्डिंग
+
+journal.window.items.source.screenshots = स्क्रीनशॉट
+
+journal.window.items.sub.all = सभी
+
+journal.window.items.sub.audio = ऑडियो
+
+journal.window.items.sub.devices = डिवाइस
+
+journal.window.items.sub.folders = फ़ोल्डर
+
+journal.window.items.sub.imported = इंपोर्ट किए गए
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.pdf = PDF
+
+journal.window.items.sub.text = टेक्स्ट
+
+journal.window.items.sub.text.transcripts = लिखे हुए टेक्स्ट
+
+journal.window.items.sub.word.other = Word और अन्य
+
+journal.window.items.subtitle = आपके जर्नल भर में दस्तावेज़, नोट, बातचीत के टेक्स्ट, फ़ोटो और स्क्रीनशॉट।
+
+journal.window.items.tabs.kind.label = आइटम का प्रकार
+
+journal.window.items.tabs.sub.label = प्रकार के भीतर फ़िल्टर
+
+journal.window.items.title = आइटम
+
 journal.window.loading.activities = गतिविधियाँ लोड हो रही हैं…
 
 journal.window.loading.agents = एजेंट लोड हो रहे हैं…
@@ -2868,6 +3039,12 @@ journal.window.more.imports.count = { $quantity ->
    *[other] { $count } इंपोर्ट
 }
 
+journal.window.more.items.count =
+    { $quantity ->
+        [one] { $count } आइटम
+       *[other] { $count } आइटम
+    }
+
 journal.window.more.page.heading.more = और
 
 journal.window.more.pin.action.pin = { $view ->
@@ -2920,55 +3097,57 @@ journal.window.more.pin.action.unpin = { $view ->
    *[other] { $view_name } को साइडबार से अनपिन करें
 }
 
-journal.window.more.pin.status.action.pin = { $view ->
-    [agents] एजेंट को साइडबार में पिन करें
-    [activities] "गतिविधियाँ" को साइडबार में पिन करें
-    [backup] बैकअप को साइडबार में पिन करें
-    [body] "शरीर" को साइडबार में पिन करें
-    [curation] सुझाव को साइडबार में पिन करें
-    [entities] "पहचानी गई इकाइयाँ" को साइडबार में पिन करें
-    [health] स्थिति को साइडबार में पिन करें
-    [home] होम को साइडबार में पिन करें
-    [import] इंपोर्ट को साइडबार में पिन करें
-    [map] मैप को साइडबार में पिन करें
-    [more] "और" को साइडबार में पिन करें
-    [network] नेटवर्क को साइडबार में पिन करें
-    [search] खोज को साइडबार में पिन करें
-    [settings] सेटिंग्स को साइडबार में पिन करें
-    [sources] डेटा स्रोत को साइडबार में पिन करें
-    [speakers] "वक्ता" को साइडबार में पिन करें
-    [stats] "आँकड़े" को साइडबार में पिन करें
-    [support] सहायता को साइडबार में पिन करें
-    [thinking] विश्लेषण को साइडबार में पिन करें
-    [transcripts] बातचीत का टेक्स्ट को साइडबार में पिन करें
-    [year] साल को साइडबार में पिन करें
-   *[other] { $view_name } को साइडबार में पिन करें
-}
+journal.window.more.pin.status.action.pin =
+    { $view ->
+        [agents] एजेंट को साइडबार में पिन करें
+        [activities] "गतिविधियाँ" को साइडबार में पिन करें
+        [backup] बैकअप को साइडबार में पिन करें
+        [body] "शरीर" को साइडबार में पिन करें
+        [curation] सुझाव को साइडबार में पिन करें
+        [entities] "पहचानी गई इकाइयाँ" को साइडबार में पिन करें
+        [health] स्थिति को साइडबार में पिन करें
+        [home] "आज" को साइडबार में पिन करें
+        [import] इंपोर्ट को साइडबार में पिन करें
+        [map] मैप को साइडबार में पिन करें
+        [more] "और" को साइडबार में पिन करें
+        [network] नेटवर्क को साइडबार में पिन करें
+        [search] खोज को साइडबार में पिन करें
+        [settings] सेटिंग्स को साइडबार में पिन करें
+        [sources] डेटा स्रोत को साइडबार में पिन करें
+        [speakers] "वक्ता" को साइडबार में पिन करें
+        [stats] "आँकड़े" को साइडबार में पिन करें
+        [support] सहायता को साइडबार में पिन करें
+        [thinking] विश्लेषण को साइडबार में पिन करें
+        [transcripts] बातचीत का टेक्स्ट को साइडबार में पिन करें
+        [year] साल को साइडबार में पिन करें
+       *[other] { $view_name } को साइडबार में पिन करें
+    }
 
-journal.window.more.pin.status.action.unpin = { $view ->
-    [agents] एजेंट को साइडबार से अनपिन करें
-    [activities] "गतिविधियाँ" को साइडबार से अनपिन करें
-    [backup] बैकअप को साइडबार से अनपिन करें
-    [body] "शरीर" को साइडबार से अनपिन करें
-    [curation] सुझाव को साइडबार से अनपिन करें
-    [entities] "पहचानी गई इकाइयाँ" को साइडबार से अनपिन करें
-    [health] स्थिति को साइडबार से अनपिन करें
-    [home] होम को साइडबार से अनपिन करें
-    [import] इंपोर्ट को साइडबार से अनपिन करें
-    [map] मैप को साइडबार से अनपिन करें
-    [more] "और" को साइडबार से अनपिन करें
-    [network] नेटवर्क को साइडबार से अनपिन करें
-    [search] खोज को साइडबार से अनपिन करें
-    [settings] सेटिंग्स को साइडबार से अनपिन करें
-    [sources] डेटा स्रोत को साइडबार से अनपिन करें
-    [speakers] "वक्ता" को साइडबार से अनपिन करें
-    [stats] "आँकड़े" को साइडबार से अनपिन करें
-    [support] सहायता को साइडबार से अनपिन करें
-    [thinking] विश्लेषण को साइडबार से अनपिन करें
-    [transcripts] बातचीत का टेक्स्ट को साइडबार से अनपिन करें
-    [year] साल को साइडबार से अनपिन करें
-   *[other] { $view_name } को साइडबार से अनपिन करें
-}
+journal.window.more.pin.status.action.unpin =
+    { $view ->
+        [agents] एजेंट को साइडबार से अनपिन करें
+        [activities] "गतिविधियाँ" को साइडबार से अनपिन करें
+        [backup] बैकअप को साइडबार से अनपिन करें
+        [body] "शरीर" को साइडबार से अनपिन करें
+        [curation] सुझाव को साइडबार से अनपिन करें
+        [entities] "पहचानी गई इकाइयाँ" को साइडबार से अनपिन करें
+        [health] स्थिति को साइडबार से अनपिन करें
+        [home] "आज" को साइडबार से अनपिन करें
+        [import] इंपोर्ट को साइडबार से अनपिन करें
+        [map] मैप को साइडबार से अनपिन करें
+        [more] "और" को साइडबार से अनपिन करें
+        [network] नेटवर्क को साइडबार से अनपिन करें
+        [search] खोज को साइडबार से अनपिन करें
+        [settings] सेटिंग्स को साइडबार से अनपिन करें
+        [sources] डेटा स्रोत को साइडबार से अनपिन करें
+        [speakers] "वक्ता" को साइडबार से अनपिन करें
+        [stats] "आँकड़े" को साइडबार से अनपिन करें
+        [support] सहायता को साइडबार से अनपिन करें
+        [thinking] विश्लेषण को साइडबार से अनपिन करें
+        [transcripts] बातचीत का टेक्स्ट को साइडबार से अनपिन करें
+        [year] साल को साइडबार से अनपिन करें
+       *[other] { $view_name } को साइडबार से अनपिन करें
+    }
 
 journal.window.more.review.count =
     { $quantity ->
@@ -3018,6 +3197,8 @@ journal.window.pin.offer.experiences.text = अब आपके जर्नल 
 journal.window.pin.offer.import.apple.text = आपकी Apple Health एक्सपोर्ट फ़ाइल से "शरीर" में प्रविष्टियाँ आई हैं।
 
 journal.window.pin.offer.import.strava.text = आपकी Strava एक्सपोर्ट फ़ाइल से "शरीर" में प्रविष्टियाँ आई हैं।
+
+journal.window.pin.offer.items.text = अब आपके जर्नल में प्रकार के हिसाब से देखने के लिए आइटम हैं।
 
 journal.window.pin.offer.map.location.text = अब आपके जर्नल के मैप में स्थान का डेटा है।
 
@@ -4212,7 +4393,7 @@ journal.window.view.health.source = आपके जर्नल की अप�
 
 journal.window.view.home.description = आज और बीते कल का लिखा हुआ ब्यौरा, और वह सब जिसके लिए जर्नल को आपकी मदद चाहिए
 
-journal.window.view.home.label = होम
+journal.window.view.home.label = आज
 
 journal.window.view.home.source = इसमें मौजूद सब कुछ लेकर आपके जर्नल ने लिखा
 
@@ -4221,6 +4402,12 @@ journal.window.view.import.description = चैट, कैलेंडर, न�
 journal.window.view.import.label = इंपोर्ट
 
 journal.window.view.import.source = आपकी लाई हुई फ़ाइलें
+
+journal.window.view.items.description = आपके जर्नल भर में दस्तावेज़, नोट, बातचीत के टेक्स्ट, फ़ोटो और स्क्रीनशॉट
+
+journal.window.view.items.label = आइटम
+
+journal.window.view.items.source = आपके फ़ोल्डर, इंपोर्ट और डिवाइसों से
 
 journal.window.view.map.date.count = { $quantity ->
     [one] 1 रिकॉर्ड

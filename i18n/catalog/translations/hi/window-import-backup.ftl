@@ -662,6 +662,10 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = र�
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = अनुमति मिलने में बहुत देर लगी। फिर कोशिश करें।
 
+journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = बैकअप सूची पढ़ी नहीं जा सकी, या वह बैकअप अब इसमें नहीं है। फिर कोशिश करें।
+
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = एक से ज़्यादा बैकअप मेल खाए, इसलिए कोई भी रीस्टोर नहीं हुआ। फिर कोशिश करें।
+
 journal.window.backup.copy.operation.reason.labels.storage.unreached = बैकअप बंद करने और मिटाने का काम कुछ भी मिटने से पहले रुक गया। फिर कोशिश करना सुरक्षित है।
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = जर्नल के साथ आने वाला बैकअप प्रोग्राम मौजूद नहीं है। इसलिए बैकअप में कोई बदलाव नहीं किया गया।
@@ -1774,6 +1778,14 @@ journal.window.import.body.status.upload.limit.mac = यह एक्सपो�
 
 journal.window.import.body.status.upload.limit.other = यह एक्सपोर्ट 4.3 { $slot1 } से बड़ा है। इस पेज से इससे ज़्यादा अपलोड नहीं हो सकता। इसके बजाय जर्नल वाले कंप्यूटर के टर्मिनल में चलाएँ: { $slot2 }
 
+journal.window.import.bulk.keep.file = इस फ़ाइल की एक कॉपी रखें
+
+journal.window.import.bulk.keep.zip = पूरे { $slot1 } की एक कॉपी रखें
+
+journal.window.import.bulk.paused = पुराने दिनों की प्रोसेसिंग रुकी हुई है। जब तक आप इसे फिर शुरू न करें, वे दिन प्रतीक्षा में रहेंगे।
+
+journal.window.import.bulk.thoughts.zero = 0 विचार
+
 journal.window.import.button.label.check.status = स्थिति जाँचें
 
 journal.window.import.button.label.choose.folder = फ़ोल्डर चुनें
@@ -1785,6 +1797,20 @@ journal.window.import.button.label.prev = वापस
 journal.window.import.button.label.preview.import = इंपोर्ट का प्रीव्यू देखें
 
 journal.window.import.button.label.validate = मान्य होने की जाँच करें
+
+journal.window.import.catalog.empty = "{ $query }" से कोई इंपोर्टर मेल नहीं खाता।
+
+journal.window.import.catalog.facets.aria = श्रेणी के अनुसार इंपोर्टर फ़िल्टर करें
+
+journal.window.import.catalog.heading = किसी ऐप या एक्सपोर्ट से इंपोर्ट करें
+
+journal.window.import.catalog.reset = सभी इंपोर्टर दिखाएँ
+
+journal.window.import.catalog.search.aria = इंपोर्टर खोजें
+
+journal.window.import.catalog.search.clear = खोज साफ़ करें
+
+journal.window.import.catalog.search.placeholder = ऐप या फ़ॉर्मैट खोजें…
 
 journal.window.import.column.heading.entries = प्रविष्टियाँ
 
@@ -1920,6 +1946,140 @@ journal.window.import.content.type.image = इमेज
 journal.window.import.content.type.note = नोट
 
 journal.window.import.content.type.pdf = PDF
+
+journal.window.import.day.one.conflicts = अलग-अलग वर्शन वाली प्रविष्टियाँ
+
+journal.window.import.day.one.damaged = वे अटैचमेंट जिन्हें पढ़ा नहीं जा सका
+
+journal.window.import.day.one.files = आपका जर्नल इस { $slot2 } की फ़ाइलें नहीं पढ़ सका। { $slot1 } का नया एक्सपोर्ट आज़माएँ।
+
+journal.window.import.day.one.future = आज के बाद की तारीख वाली प्रविष्टियाँ
+
+journal.window.import.day.one.identity = बिना { $slot1 } ID वाली प्रविष्टियाँ
+
+journal.window.import.day.one.invalid = आपका जर्नल इस एक्सपोर्ट की प्रविष्टियाँ नहीं पढ़ सका। { $slot1 } का नया एक्सपोर्ट आज़माएँ।
+
+journal.window.import.day.one.matched = आपके जर्नल में पहले से मौजूद प्रविष्टियाँ
+
+journal.window.import.day.one.missing = एक्सपोर्ट में गायब अटैचमेंट
+
+journal.window.import.day.one.removed = वे प्रविष्टियाँ जिन्हें आपने पहले हटाया था
+
+journal.window.import.day.one.saved = आपका जर्नल यह पता नहीं लगा सका कि उसने { $slot1 } प्रविष्टि कहाँ सहेजी थी।
+
+journal.window.import.day.one.size = यह एक्सपोर्ट पढ़ने के लिए बहुत बड़ा है। { $slot1 } का छोटा एक्सपोर्ट आज़माएँ।
+
+journal.window.import.day.one.unlinked = बिना किसी मेल खाने वाली प्रविष्टि की फ़ाइलें
+
+journal.window.import.day.one.unplaced = बिना इस्तेमाल करने लायक तारीख वाली प्रविष्टियाँ
+
+journal.window.import.day.one.unsupported = ऐसे फ़ॉर्मैट के अटैचमेंट जिन्हें आपका जर्नल नहीं पढ़ सकता
+
+journal.window.import.day.one.verify = आपका जर्नल इस एक्सपोर्ट में मौजूद एक अटैचमेंट की पुष्टि नहीं कर सका।
+
+journal.window.import.day.one.version = आपका जर्नल { $slot1 } { $slot2 } एक्सपोर्ट का फ़ॉर्मैट वर्शन 1.0 पढ़ सकता है।
+
+journal.window.import.daylio.added =
+    { $count ->
+        [one] { $count } प्रविष्टि जोड़ी गई।
+       *[other] { $count } प्रविष्टियाँ जोड़ी गईं।
+    }
+
+journal.window.import.daylio.choice.add = { $sample } को अलग प्रविष्टि के रूप में जोड़ें
+
+journal.window.import.daylio.choice.edit = { $sample } को इस Daylio प्रविष्टि से अपडेट करें
+
+journal.window.import.daylio.choice.include = { $sample } शामिल करें
+
+journal.window.import.daylio.choice.keep = { $sample } के लिए जर्नल में पहले से मौजूद प्रविष्टि रखें
+
+journal.window.import.daylio.choice.keep.on = यह प्रविष्टि { $when } पर ही रखें
+
+journal.window.import.daylio.choice.move.to = यह प्रविष्टि { $when } पर ले जाएँ
+
+journal.window.import.daylio.choice.omit = { $sample } छोड़ दें
+
+journal.window.import.daylio.choice.replace = { $sample } को इस प्रीव्यू में दिखाए गए समय पर ले जाएँ।
+
+journal.window.import.daylio.conflict = वे दिन बदल गए। कुछ भी लिखा नहीं गया।
+
+journal.window.import.daylio.days =
+    { $count ->
+        [one] { $count } दिन।
+       *[other] { $count } दिन।
+    }
+
+journal.window.import.daylio.edited =
+    { $count ->
+        [one] { $count } प्रविष्टि अपडेट की गई।
+       *[other] { $count } प्रविष्टियाँ अपडेट की गईं।
+    }
+
+journal.window.import.daylio.fold.ask = { $when } समय दो बार आया था। आपका मतलब कौन-से वाले से है?
+
+journal.window.import.daylio.fold.earlier = पहले वाला
+
+journal.window.import.daylio.fold.later = बाद वाला
+
+journal.window.import.daylio.interrupted = इंपोर्ट पूरा होने से पहले रुक गया। फिर कोशिश करने के लिए फ़ाइल अब भी यहाँ है।
+
+journal.window.import.daylio.kept = मूल फ़ाइल आपके जर्नल में बनी रहती है।
+
+journal.window.import.daylio.moved =
+    { $count ->
+        [one] { $count } प्रविष्टि दूसरी जगह ले जाई गई।
+       *[other] { $count } प्रविष्टियाँ दूसरी जगह ले जाई गईं।
+    }
+
+journal.window.import.daylio.page = पेज
+
+journal.window.import.daylio.review.add =
+    { $count ->
+        [one] { $count } प्रविष्टि जोड़ी जाएगी।
+       *[other] { $count } प्रविष्टियाँ जोड़ी जाएँगी।
+    }
+
+journal.window.import.daylio.review.move =
+    { $count ->
+        [one] { $count } प्रविष्टि दूसरी जगह जाएगी।
+       *[other] { $count } प्रविष्टियाँ दूसरी जगह जाएँगी।
+    }
+
+journal.window.import.daylio.review.omit =
+    { $count ->
+        [one] { $count } प्रविष्टि छोड़ी जाएगी।
+       *[other] { $count } प्रविष्टियाँ छोड़ी जाएँगी।
+    }
+
+journal.window.import.daylio.review.update =
+    { $count ->
+        [one] { $count } प्रविष्टि अपडेट की जाएगी।
+       *[other] { $count } प्रविष्टियाँ अपडेट की जाएँगी।
+    }
+
+journal.window.import.daylio.row.date = प्रविष्टि { $record } की तारीख पढ़ी नहीं जा सकी।
+
+journal.window.import.daylio.row.fields = प्रविष्टि { $record } में कॉलम की संख्या CSV हेडर से अलग है।
+
+journal.window.import.daylio.row.gap = चुने गए टाइम ज़ोन में घड़ियों ने प्रविष्टि { $record } का समय आगे बढ़ा दिया था।
+
+journal.window.import.daylio.row.time = प्रविष्टि { $record } का समय पढ़ा नहीं जा सका।
+
+journal.window.import.daylio.selection = आपके इंपोर्ट विकल्पों में से एक अब उपलब्ध नहीं है। अपने विकल्प जाँचें और फिर कोशिश करें।
+
+journal.window.import.daylio.skipped =
+    { $count ->
+        [one] { $count } प्रविष्टि छोड़ी गई।
+       *[other] { $count } प्रविष्टियाँ छोड़ी गईं।
+    }
+
+journal.window.import.daylio.stale = यह प्रीव्यू अब आपके जर्नल से मेल नहीं खाता। इंपोर्ट की समीक्षा फिर करें।
+
+journal.window.import.daylio.unchanged = कोई नई प्रविष्टि नहीं जोड़ी गई।
+
+journal.window.import.daylio.zone = टाइम ज़ोन
+
+journal.window.import.daylio.zone.unknown = { $zone } टाइम ज़ोन पहचाना नहीं गया।
 
 journal.window.import.detail.content.attendees = { $quantity ->
     [one] { $count } उपस्थित व्यक्ति
@@ -2073,6 +2233,50 @@ journal.window.import.detail.provenance.importer = { $source_type } इंपो
 
 journal.window.import.detail.provenance.processed = प्रोसेसिंग पूरी हुई { $finished_at }
 
+journal.window.import.drop.already.imported = पहले से आपके जर्नल में है।
+
+journal.window.import.drop.analyzing = { $filename } की जाँच हो रही है…
+
+journal.window.import.drop.aria = इंपोर्ट करने के लिए फ़ाइलें छोड़ें
+
+journal.window.import.drop.choose = फ़ाइलें चुनें…
+
+journal.window.import.drop.clear = हटाएँ
+
+journal.window.import.drop.confirm.cta = विवरण की पुष्टि करें
+
+journal.window.import.drop.continue.cta = { $source } के साथ आगे बढ़ें
+
+journal.window.import.drop.error.generic = यह फ़ाइल पढ़ी नहीं जा सकी। फिर कोशिश करें।
+
+journal.window.import.drop.fallback = { $source } · { $filename }
+
+journal.window.import.drop.heading = फ़ाइलें यहाँ छोड़ें
+
+journal.window.import.drop.open.existing = मौजूदा इंपोर्ट खोलें
+
+journal.window.import.drop.override.error = इंपोर्टर बदला नहीं जा सका। फिर कोशिश करें।
+
+journal.window.import.drop.override.label = गलत इंपोर्टर?
+
+journal.window.import.drop.override.saving = इंपोर्टर बदला जा रहा है…
+
+journal.window.import.drop.paste = टेक्स्ट पेस्ट करें
+
+journal.window.import.drop.recognized = { $source } पहचाना गया · { $filename }
+
+journal.window.import.drop.review.cta = इंपोर्ट से पहले समीक्षा करें
+
+journal.window.import.drop.subtitle = Day One, Google Takeout, ChatGPT, PDF, ऑडियो या इमेज। आपका जर्नल खुद समझ लेता है कि वह क्या है।
+
+journal.window.import.drop.sync.prompt.ics.body = आप iPhone, iPad या Android के solstone ऐप से कैलेंडर इवेंट लगातार ला सकते हैं, या यह फ़ाइल एक बार इंपोर्ट कर सकते हैं।
+
+journal.window.import.drop.sync.prompt.ics.heading = कैलेंडर इवेंट लगातार लाएँ, या यह फ़ाइल एक बार इंपोर्ट करें?
+
+journal.window.import.drop.sync.prompt.ics.once = यह फ़ाइल एक बार इंपोर्ट करें
+
+journal.window.import.drop.sync.prompt.ics.sync = डेटा स्रोत में कैलेंडर देखें
+
 journal.window.import.field.label.context = संदर्भ
 
 journal.window.import.field.label.date = तारीख
@@ -2115,6 +2319,20 @@ journal.window.import.guide.apple.health.line7 = इसे यहाँ अप�
 
 journal.window.import.guide.apple.health.line9 = अगर एक्सपोर्ट लगभग तुरंत पूरा हो और फ़ाइल बहुत छोटी हो, तो एक्सपोर्ट नहीं हुआ। फिर एक्सपोर्ट करें।
 
+journal.window.import.guide.apple.journal.line1 = अपना { $slot1 } एक्सपोर्ट लें
+
+journal.window.import.guide.apple.journal.line11 = वही एक्सपोर्ट फिर इंपोर्ट करने पर यहाँ पहले से मौजूद प्रविष्टियाँ, फ़ोटो और रिकॉर्डिंग छूट जाती हैं, और नए एक्सपोर्ट से बदला हुआ या नया डेटा जुड़ता है। इंपोर्ट के बाद यह एक्सपोर्ट खुद नहीं रखा जाता।
+
+journal.window.import.guide.apple.journal.line3 = अपने iPhone या iPad पर { $slot1 } खोलें, { $slot2 } पर टैप करें, { $slot3 } पर टैप करें, फिर { $slot4 } पर टैप करें और { $slot5 } फ़ोल्डर को { $slot6 } में सहेजें।
+
+journal.window.import.guide.apple.journal.line4 = अपने Mac पर { $slot1 } खोलें, { $slot2 } चुनें और { $slot3 } फ़ोल्डर सहेजें।
+
+journal.window.import.guide.apple.journal.line5 = यहाँ अपलोड करने के लिए { $slot1 } फ़ोल्डर को .zip में कंप्रेस करें, या Mac पर solstone ऐप में फ़ोल्डर चुनें या छोड़ें।
+
+journal.window.import.guide.apple.journal.line7 = इंपोर्ट करने से पहले
+
+journal.window.import.guide.apple.journal.line9 = यह इंपोर्ट आपकी प्रविष्टियाँ, प्रॉम्प्ट, मूड, जगहें, कसरत कार्ड, फ़ोटो और वॉइस रिकॉर्डिंग पढ़ता है। वॉइस रिकॉर्डिंग बैकग्राउंड में टेक्स्ट में बदली जाती हैं। HEIC फ़ोटो शामिल करने के लिए Mac पर solstone ऐप से इंपोर्ट करें, जो उन्हें जर्नल में जाने से पहले JPEG में बदलता है। सीधे अपलोड करने पर HEIC फ़ोटो छूट जाती हैं और यह बताया जाता है कि कितनी फ़ोटो छूट गईं।
+
 journal.window.import.guide.chatgpt.line1 = अपना { $slot1 } इतिहास एक्सपोर्ट करें
 
 journal.window.import.guide.chatgpt.line10 = { $slot1 } फ़ाइल यहाँ अपलोड करें
@@ -2150,6 +2368,20 @@ journal.window.import.guide.claude.line7 = { $slot1 } पर क्लिक क
 journal.window.import.guide.claude.line8 = डाउनलोड लिंक वाला ईमेल मिलेगा
 
 journal.window.import.guide.claude.line9 = ईमेल से { $slot1 } फ़ाइल डाउनलोड करें
+
+journal.window.import.guide.day.one.copy = मूल प्रति रखने से पूरा { $slot1 } सहेजा जाता है, जिसमें चुनी हुई तारीखों के बाहर की प्रविष्टियाँ भी शामिल हैं।
+
+journal.window.import.guide.day.one.export = { $slot1 } में अपना जर्नल { $slot2 } के रूप में एक्सपोर्ट करें और जो मीडिया लाना चाहते हैं, उसे शामिल करें। एक्सपोर्ट को ZIP ही रखें।
+
+journal.window.import.guide.day.one.review = solstone ऐप में { $slot1 } खोलें। आपके जर्नल के इसे जाँचने के बाद तारीख की सीमा चुनें, ताकि दिखे कि इंपोर्ट से कितने दिन बदलेंगे और लगभग कितने विचार लगेंगे।
+
+journal.window.import.guide.daylio.export = { $slot1 } में { $slot2 }, फिर { $slot3 } खोलें और { $slot4 } चुनें।
+
+journal.window.import.guide.daylio.media = फ़ोटो और वॉइस मेमो { $slot1 } में ही रहते हैं। { $slot2 } में आपकी प्रविष्टियाँ टेक्स्ट के रूप में आती हैं।
+
+journal.window.import.guide.daylio.share = फ़ाइल को solstone ऐप के साथ साझा करें या यहाँ चुनें।
+
+journal.window.import.guide.daylio.title = अपना { $slot1 } एक्सपोर्ट लें
 
 journal.window.import.guide.gemini.line1 = अपना { $slot1 } इतिहास एक्सपोर्ट करें
 
@@ -2487,6 +2719,14 @@ journal.window.import.journal.archive.confirm.title = यह एक्सपो�
 
 journal.window.import.journal.archive.start.merge = मिलाना शुरू करें
 
+journal.window.import.keep.description = अपने Google Keep के नोट, चेकलिस्ट और अटैचमेंट यहाँ लाएँ
+
+journal.window.import.keep.guide = Google Takeout में Keep चुनें और उसे ZIP के रूप में एक्सपोर्ट करें। यहाँ वह ZIP चुनें। आप समीक्षा कर सकते हैं कि कौन-से नोट आएँगे और चुन सकते हैं कि उनके अटैचमेंट की प्रतियाँ रखनी हैं या नहीं।
+
+journal.window.import.keep.name = Google Takeout
+
+journal.window.import.keep.pick = अपना Google Takeout ZIP चुनें
+
 journal.window.import.label.source.obsidian = { $slot1 }
 
 journal.window.import.label.source.oura = { $slot1 }
@@ -2496,6 +2736,8 @@ journal.window.import.label.source.plaud = { $slot1 }
 journal.window.import.link.label.back.to.imports = ← इंपोर्ट पर वापस
 
 journal.window.import.link.label.back.to.sources = ← डेटा स्रोतों पर वापस
+
+journal.window.import.link.label.browse.by.kind = प्रकार के हिसाब से देखें
 
 journal.window.import.link.label.browse.what.was.imported = इंपोर्ट किया गया डेटा देखें →
 
@@ -2987,6 +3229,12 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = इस इंपोर्ट के लिए लगभग{ $slot1 }{ $need }{ $slot2 }जगह खाली चाहिए। सिस्टम के मुताबिक डिस्क पर{ $slot3 }{ $free }{ $slot4 }खाली है। लगभग{ $slot5 }{ $difference } जगह खाली करें, फिर इंपोर्ट शुरू करें।
 
+journal.window.import.response.apple.journal.heic.skipped =
+    { $quantity ->
+        [one] { $count } HEIC फ़ोटो छूट गई। HEIC फ़ोटो शामिल करने के लिए Mac पर solstone ऐप से इंपोर्ट करें।
+       *[other] { $count } HEIC फ़ोटो छूट गईं। HEIC फ़ोटो शामिल करने के लिए Mac पर solstone ऐप से इंपोर्ट करें।
+    }
+
 journal.window.import.response.error.a.required.field.is.missing = एक ज़रूरी फ़ील्ड मौजूद नहीं है।
 
 journal.window.import.response.error.could.not.read.progress = इंपोर्ट की प्रगति पढ़ी नहीं जा सकी
@@ -3140,6 +3388,32 @@ journal.window.import.response.removal.set.not.allowed = यह इंपोर�
 
 journal.window.import.response.removal.set.unreadable = इस इंपोर्ट का कुछ हिस्सा पढ़ा नहीं जा सका, इसलिए इसमें से कुछ भी नहीं मिटाया गया
 
+journal.window.import.scope.audio.video = ऑडियो या वीडियो
+
+journal.window.import.scope.blog.export = ब्लॉग एक्सपोर्ट
+
+journal.window.import.scope.calendar.file = कैलेंडर फ़ाइल
+
+journal.window.import.scope.desktop.export.zip = एक्सपोर्ट ZIP · सिर्फ़ कंप्यूटर
+
+journal.window.import.scope.document.file = दस्तावेज़
+
+journal.window.import.scope.export.csv = एक्सपोर्ट CSV
+
+journal.window.import.scope.export.zip = एक्सपोर्ट ZIP
+
+journal.window.import.scope.export.zip.csv = एक्सपोर्ट ZIP या CSV
+
+journal.window.import.scope.export.zip.json = एक्सपोर्ट ZIP या JSON
+
+journal.window.import.scope.image.file = इमेज
+
+journal.window.import.scope.local.folder = स्थानीय फ़ोल्डर
+
+journal.window.import.scope.notebook.file = नोटबुक फ़ाइल
+
+journal.window.import.scope.paste.text = पेस्ट किया गया टेक्स्ट
+
 journal.window.import.section.heading.confirm.import.details = इंपोर्ट के विवरण की पुष्टि करें
 
 journal.window.import.section.heading.import.history = इंपोर्ट इतिहास
@@ -3166,11 +3440,25 @@ journal.window.import.source.apple.health.name = { $slot1 }
 
 journal.window.import.source.apple.health.upload.prompt = अपने iPhone के Health ऐप से export.zip अपलोड करें
 
+journal.window.import.source.apple.journal.description = { $slot1 } एक्सपोर्ट से प्रविष्टियाँ, फ़ोटो और वॉइस रिकॉर्डिंग लाएँ
+
+journal.window.import.source.apple.journal.name = { $slot1 }
+
+journal.window.import.source.apple.journal.upload.prompt = अपने iPhone, iPad या Mac से { $slot1 } अपलोड करें
+
+journal.window.import.source.apple.notes.name = { $slot1 }
+
 journal.window.import.source.audio.archive.description = { $slot1 } रिकॉर्डिंग उनके मूल रिकॉर्डिंग समय के साथ लाएँ
 
 journal.window.import.source.audio.archive.name = ऑडियो आर्काइव
 
 journal.window.import.source.audio.archive.upload.prompt = रिकॉर्डिंग फ़ोल्डर का पूरा पाथ पेस्ट करें
+
+journal.window.import.source.blog.description = किसी पुराने ब्लॉग की पोस्ट और टिप्पणियाँ अपने जर्नल में लाएँ
+
+journal.window.import.source.blog.name = पुराने ब्लॉग
+
+journal.window.import.source.blog.upload.prompt = अपना ब्लॉग एक्सपोर्ट चुनें
 
 journal.window.import.source.chatgpt.description = { $slot1 } से अपनी बातचीत का इतिहास इंपोर्ट करें
 
@@ -3183,6 +3471,18 @@ journal.window.import.source.claude.description = { $slot1 } से अपनी
 journal.window.import.source.claude.name = { $slot1 }
 
 journal.window.import.source.claude.upload.prompt = अपनी { $slot1 } एक्सपोर्ट { $slot2 } फ़ाइल अपलोड करें
+
+journal.window.import.source.day.one.description = { $slot1 } जर्नल की प्रविष्टियाँ और अटैचमेंट
+
+journal.window.import.source.day.one.name = { $slot1 }
+
+journal.window.import.source.day.one.upload.prompt = { $slot1 } { $slot2 } एक्सपोर्ट से { $slot3 } चुनें
+
+journal.window.import.source.daylio.choose = अपनी { $slot1 } { $slot2 } फ़ाइल चुनें
+
+journal.window.import.source.daylio.description = { $slot1 } में सहेजे गए अपने मूड, गतिविधियाँ और नोट यहाँ लाएँ
+
+journal.window.import.source.daylio.name = { $slot1 }
 
 journal.window.import.source.document.description = { $slot1 } दस्तावेज़ इंपोर्ट करें
 
@@ -3686,6 +3986,10 @@ journal.window.import.visible.text.validate = मान्य होने क�
 
 journal.window.import.visible.text.validating = मान्य होने की जाँच जारी है
 
+journal.window.import.waiting.heading = आपकी समीक्षा की प्रतीक्षा में
+
+journal.window.import.waiting.review = समीक्षा करें
+
 journal.window.import.window.explanation.could.not.preview.this.import = इस इंपोर्ट का प्रीव्यू नहीं दिखाया जा सका
 
 journal.window.import.window.explanation.failed.to.save.import = इंपोर्ट सहेजा नहीं जा सका
@@ -3735,6 +4039,12 @@ journal.window.link.unsupported = आपका जर्नल इस तरह 
 journal.window.link.wrong.journal.detail = यह किसी दूसरे जर्नल के लिए हो सकता है, या लिंक बदल गया होगा।
 
 journal.window.link.wrong.journal.heading = यह लिंक यहाँ नहीं खोला जा सकता।
+
+journal.window.stored.attachment.entry.numbered.audio = { $title } (रिकॉर्डिंग { $index })
+
+journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index })
+
+journal.window.stored.attachment.entry.numbered.video = { $title } (वीडियो { $index })
 
 journal.window.stored.body.summary.activities.no.facet =
     { $quantity ->
@@ -4153,6 +4463,12 @@ journal.window.stored.body.summary.windows.count =
        *[other] आपके जर्नल के { $count } हिस्से
     }
 
+journal.window.stored.daylio.activities.line = { $daylio } में गतिविधियाँ · { $activities }
+
+journal.window.stored.daylio.field = { $name }: { $value }
+
+journal.window.stored.daylio.mood.line = { $daylio } में मूड · { $mood }
+
 journal.window.stored.document.calls.count =
     { $quantity ->
         [one] मॉडल को { $count } कॉल
@@ -4316,6 +4632,10 @@ journal.window.stored.image.description.header = > [इमेज का वर�
 journal.window.stored.image.description.unavailable = > उपलब्ध नहीं — { $reason }
 
 journal.window.stored.image.dimensions = **आयाम:** { $width }×{ $height }
+
+journal.window.stored.image.entry.numbered = { $title } (फ़ोटो { $index })
+
+journal.window.stored.image.entry.untitled = { $source } · { $date }
 
 journal.window.stored.image.format = **फ़ॉर्मैट:** { $format }
 

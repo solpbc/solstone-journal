@@ -1808,6 +1808,10 @@ journal.window.network.local.network.open.note = उसी नेटवर्क
 
 journal.window.network.local.network.other.devices.note = निजी नेटवर्क चालू हो तो डिवाइस उसके ज़रिए जोड़ी बना सकते हैं। सीधे जोड़ी बनाने के लिए अपने जर्नल को अपने नेटवर्क के डिवाइसों के लिए खोलें।
 
+journal.window.network.local.network.paired.change.note = जिस कंप्यूटर पर आपका जर्नल चल रहा है, वहाँ आप स्थानीय नेटवर्क की पहुँच बदल सकते हैं।
+
+journal.window.network.local.network.paired.closed.note = निजी नेटवर्क चालू होने पर डिवाइस उसके ज़रिए जोड़ी बना सकते हैं। सीधे जोड़ी बनाने के लिए जिस कंप्यूटर पर आपका जर्नल चल रहा है, वहाँ स्थानीय नेटवर्क की पहुँच खोलें।
+
 journal.window.network.local.network.this.pc = आपके नेटवर्क के डिवाइसों के लिए बंद
 
 journal.window.network.local.network.this.pc.note = इस कंप्यूटर का solstone ऐप अब भी "डिवाइस की जोड़ी बनाएँ" से जोड़ी बना सकता है। निजी नेटवर्क चालू होने पर कोई दूसरा डिवाइस भी ऐसा कर सकता है। अपने नेटवर्क पर किसी फ़ोन या दूसरे कंप्यूटर की जोड़ी बनाने के लिए जर्नल को उस डिवाइस के लिए खोलें।
@@ -1855,6 +1859,8 @@ journal.window.network.pair.link.copy.success.toast = जोड़ी लिं�
 journal.window.network.pair.link.field.label = जोड़ी बनाने का लिंक
 
 journal.window.network.pair.local.network.closed.body = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है, इसलिए फ़ोन या दूसरा कंप्यूटर अभी जोड़ी बनाने के लिए उस तक नहीं पहुँच सकता। इसे खोलने पर उसी Wi‑Fi या VPN पर मौजूद डिवाइस सीधे जर्नल से जोड़ी बना सकते हैं। आप इस कंप्यूटर के solstone ऐप की जोड़ी भी बना सकते हैं, या कहीं से भी जोड़ी बनाने के लिए { $company } का रिले सेट अप कर सकते हैं।
+
+journal.window.network.pair.local.network.closed.paired.body = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है। उसी Wi‑Fi या VPN के डिवाइसों से जोड़ी बनाने के लिए जिस कंप्यूटर पर आपका जर्नल चल रहा है वहाँ स्थानीय नेटवर्क की पहुँच खोलें, या कहीं से भी जोड़ी बनाने के लिए { $company } का रिले सेट अप करें।
 
 journal.window.network.pair.local.network.closed.without.local.body = आपका जर्नल आपके नेटवर्क के डिवाइसों के लिए बंद है। उसी Wi‑Fi या VPN के डिवाइसों से जोड़ी बनाने के लिए इसे खोलें, या कहीं से भी जोड़ी बनाने के लिए { $company } का रिले सेट अप करें।
 
@@ -3572,6 +3578,8 @@ journal.window.thinking.pace.unfinished.share = आपके जर्नल न
 journal.window.thinking.pressure.dismiss = बंद करें
 
 journal.window.thinking.pressure.local.body = स्थानीय विश्लेषण के कई हाल के रन पूरे नहीं हुए। प्रोसेसिंग को इस्तेमाल के समय से बाहर के लिए तय करें, किसी दूसरी मशीन पर चलने वाला विकल्प चुनें या अलग कंप्यूटर पर अपना जर्नल चलाएँ।
+
+journal.window.thinking.pressure.local.body.gpu = स्थानीय मॉडल शुरू करने के लिए GPU में पर्याप्त खाली मेमोरी नहीं थी। आप प्रोसेसिंग को इस्तेमाल के समय से बाहर के लिए तय कर सकते हैं, किसी दूसरी मशीन पर चलने वाला विकल्प चुन सकते हैं या अपना जर्नल किसी अतिरिक्त कंप्यूटर पर चला सकते हैं।
 
 journal.window.thinking.pressure.local.heading = स्थानीय विश्लेषण आपके जर्नल के कंप्यूटर पर काफ़ी संसाधन ले रहा है
 

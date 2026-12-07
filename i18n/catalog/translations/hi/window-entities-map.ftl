@@ -3252,6 +3252,12 @@ journal.window.facets.experiences.error.finish.signing.out = आपका जर
 
 journal.window.facets.experiences.error.forget.sign = आपका जर्नल आपकी सहेजी हुई साइन-इन जानकारी नहीं हटा सका।
 
+journal.window.facets.experiences.error.group.choose.space = इस समूह में साझा यादों के एक से ज़्यादा स्पेस सूचीबद्ध हैं। जिस स्पेस को आप चाहते हैं, उसका लिंक इस्तेमाल करें।
+
+journal.window.facets.experiences.error.group.no.listing = इस समूह ने अभी साझा यादों का कोई स्पेस सूचीबद्ध नहीं किया है।
+
+journal.window.facets.experiences.error.group.sign.in = Atmosphere में फिर साइन इन करें, ताकि आपका जर्नल जाँच सके कि इस समूह की यादें कौन पढ़ सकता है।
+
 journal.window.facets.experiences.error.invalid.experience.time = अनुभव का समय अमान्य है।
 
 journal.window.facets.experiences.error.invalid.experience.time.range = अनुभव की समयावधि अमान्य है।
@@ -3436,11 +3442,11 @@ journal.window.facets.experiences.join.later = अभी नहीं
 
 journal.window.facets.experiences.join.open = "आपके साथ साझा" खोलें
 
-journal.window.facets.experiences.join.paste.help = जो भेजा गया है, उसे पेस्ट करें। वह { $invite_prefix } या { $space_prefix } से शुरू होता है।
+journal.window.facets.experiences.join.paste.help = जो भेजा गया है, उसे पेस्ट करें: { $invite_prefix } से शुरू होने वाला न्योते का लिंक, { $space_prefix } से शुरू होने वाला स्पेस का पता, या किसी समूह का हैंडल या DID।
 
-journal.window.facets.experiences.join.paste.invalid = यह न्योते का लिंक या स्पेस का पता नहीं है। जो भेजा गया है, उसे जाँचें।
+journal.window.facets.experiences.join.paste.invalid = यह न्योते का लिंक, स्पेस का पता, या किसी समूह का हैंडल या DID नहीं है। जो भेजा गया है, उसे जाँचें।
 
-journal.window.facets.experiences.join.paste.label = न्योते का लिंक या स्पेस का पता
+journal.window.facets.experiences.join.paste.label = न्योते का लिंक, स्पेस का पता या समूह का हैंडल
 
 journal.window.facets.experiences.join.paste.open = न्योता खोलें
 

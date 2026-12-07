@@ -183,6 +183,8 @@ journal.window.health.backlog.search.review.integrity = जर्नल की �
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }देखें क्या इंतज़ार में है →{ $waiting_link_end }
+
 journal.window.health.brain.brain.record.unavailable = विश्लेषण का रिकॉर्ड उपलब्ध नहीं
 
 journal.window.health.brain.check.again = फिर जाँचें
@@ -1616,6 +1618,28 @@ journal.window.health.work.backfill.progress =
 
 journal.window.health.work.backfill.resume = फिर शुरू करें
 
+journal.window.health.work.backfill.wait.battery = जिस कंप्यूटर पर आपका जर्नल चल रहा है वह बैटरी पर है, इसलिए प्रोसेसिंग रुकी है।
+
+journal.window.health.work.backfill.wait.daily = कुछ आइटम अपने दिन का ब्यौरा लिखे जाने का इंतज़ार कर रहे हैं।
+
+journal.window.health.work.backfill.wait.email = ईमेल सिंक होने पर आपका जर्नल पुराने ईमेल संवादों की फ़ाइलें जाँचता है।
+
+journal.window.health.work.backfill.wait.emailaction = ईमेल स्रोत खोलें और देखें कि कहाँ आपके ध्यान की ज़रूरत है।
+
+journal.window.health.work.backfill.wait.model = प्रोसेसिंग जारी रखने के लिए "विश्लेषण" में मॉडल चुनें।
+
+journal.window.health.work.backfill.wait.offhours = पुराने आइटम इस्तेमाल के समय से बाहर प्रोसेस होने का इंतज़ार कर रहे हैं।
+
+journal.window.health.work.backfill.wait.restore = प्रोसेसिंग आपके जर्नल के रीस्टोर पूरा होने का इंतज़ार कर रही है।
+
+journal.window.health.work.backfill.wait.retry = थोड़ी देर इंतज़ार के बाद आपका जर्नल कुछ आइटम के लिए फिर कोशिश करेगा।
+
+journal.window.health.work.backfill.wait.schedule = चुनें कि आपका जर्नल पुराने आइटम कब प्रोसेस कर सकता है।
+
+journal.window.health.work.backfill.wait.sleep = जिस कंप्यूटर पर आपका जर्नल चल रहा है, उसके जागने तक प्रोसेसिंग रुकी है।
+
+journal.window.health.work.backfill.wait.unreadable = आपका जर्नल अपनी प्रोसेसिंग सेटिंग्स नहीं पढ़ सका।
+
 journal.window.health.work.band.activities =
     { $quantity ->
         [one] { $count } गतिविधि बाकी
@@ -1690,6 +1714,8 @@ journal.window.health.work.band.recordings =
        *[other] खंडों की प्रतीक्षा में: { $count }
     }
 
+journal.window.health.work.hold.allow.older.work = पुराने काम की अनुमति दें →
+
 journal.window.health.work.hold.backfill.consolidation.failed = कुछ अपडेट पूरे नहीं हो सके।
 
 journal.window.health.work.hold.backfill.consolidation.label = पुराने इतिहास की पहचानी गई इकाइयाँ
@@ -1707,6 +1733,48 @@ journal.window.health.work.hold.reason.count =
         [one] { $item } · { $count } आइटम: { $reason }
        *[other] { $item } · { $count } आइटम: { $reason }
     }
+
+journal.window.health.work.hold.retry.all.body =
+    { $quantity ->
+        [one] अलग रखे गए { $count } आइटम को फिर से चलाने की कोशिश होगी। अगर वह अब भी नहीं चल सका, तो अलग ही रखा रहेगा।
+       *[other] अलग रखे गए { $count } आइटम को फिर से चलाने की कोशिश होगी। जो अब भी नहीं चल सकेंगे, वे अलग ही रखे रहेंगे।
+    }
+
+journal.window.health.work.hold.retry.all.cancel = अलग ही रहने दें
+
+journal.window.health.work.hold.retry.all.charge = हर चलने वाले आइटम के लिए आपका प्रदाता शुल्क ले सकता है।
+
+journal.window.health.work.hold.retry.all.confirm =
+    { $quantity ->
+        [one] { $count } की फिर कोशिश करें
+       *[other] { $count } की फिर कोशिश करें
+    }
+
+journal.window.health.work.hold.retry.all.open =
+    { $quantity ->
+        [one] { $count } की फिर कोशिश करें
+       *[other] सभी { $count } की फिर कोशिश करें
+    }
+
+journal.window.health.work.hold.retry.all.progress =
+    { $quantity ->
+        [one] { $total } में से { $done } की जाँच हो रही है…
+       *[other] { $total } में से { $done } की जाँच हो रही है…
+    }
+
+journal.window.health.work.hold.retry.all.result =
+    { $total_quantity ->
+        [one] { $saved_quantity ->
+            [one] { $total } में से { $saved } को फिर से कोशिश के लिए सहेजा गया।
+           *[other] { $total } में से { $saved } को फिर से कोशिश के लिए सहेजा गया।
+        }
+       *[other] { $saved_quantity ->
+            [one] { $total } में से { $saved } को फिर से कोशिश के लिए सहेजा गया।
+           *[other] { $total } में से { $saved } को फिर से कोशिश के लिए सहेजा गया।
+        }
+    }
+
+journal.window.health.work.hold.see.what.went.wrong = देखें क्या गड़बड़ हुई →
 
 journal.window.health.work.hold.stale = अलग रखे गए काम की आखिरी जाँच: { $checked_at }। उसकी स्थिति फिर जाँची जा रही है।
 
@@ -2638,7 +2706,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = उस खंड या डेटा स्ट्रीम का इस्तेमाल नहीं हो सका।
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = वक्ता के लिए वह सुझाव अब मौजूदा नहीं है।
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = वक्ता का वह सुझाव अब पुराना हो गया है।
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = वक्ता की यह कमांड नहीं चल सकी क्योंकि सेटअप में तय आपकी पहचान पर ध्यान देने की ज़रूरत है।
 
@@ -2928,7 +2996,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = इ�
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = इस खंड में काम करने के लिए अभी कोई वाक्य नहीं हैं
 
-journal.window.speakers.window.state.text.attribution.confirmed = वक्ता की पहचान की पुष्टि हो गई
+journal.window.speakers.window.state.text.attribution.confirmed = वक्ता की पुष्टि हो गई
 
 journal.window.speakers.window.state.text.context.match = संदर्भ का मेल
 
