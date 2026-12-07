@@ -36,6 +36,10 @@ pub fn app_api_schema_json() -> Value {
             "capability_token": "tiles",
             "revision_field": "tiles_pins_rev",
             "revision_on_corrupt": null,
+            "dashboard_lock_revision_field": "dashboard_lock_revision",
+            "dashboard_lock_revision_when_unlocked": "off",
+            "dashboard_lock_revision_on_unreadable": null,
+            "dashboard_lock_revision_null_client_rule": "treat_as_locked",
             "absent_when_dark": true
         },
         "auth": {
@@ -230,20 +234,20 @@ pub fn host_bridge_schema_json() -> Value {
         "messages": {
             "open": {
                 "type": "object",
-                "required": ["type", "requestId", "tileId"],
+                "required": ["type", "id", "tileId"],
                 "properties": {
                     "type": { "const": "tile.open" },
-                    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+                    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
                     "tileId": { "type": "string", "pattern": "^tl_[0-9a-f]{24}$" }
                 },
                 "additionalProperties": false
             },
             "result": {
                 "type": "object",
-                "required": ["type", "requestId", "status"],
+                "required": ["type", "id", "status"],
                 "properties": {
                     "type": { "const": "tile.result" },
-                    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 },
+                    "id": { "type": "string", "minLength": 1, "maxLength": 128 },
                     "status": { "type": "string", "enum": ["opened", "unsupported", "unavailable"] },
                     "reason": { "type": "string" }
                 },
@@ -251,10 +255,10 @@ pub fn host_bridge_schema_json() -> Value {
             },
             "unsupported": {
                 "type": "object",
-                "required": ["type", "requestId"],
+                "required": ["type", "id"],
                 "properties": {
                     "type": { "const": "unsupported" },
-                    "requestId": { "type": "string", "minLength": 1, "maxLength": 128 }
+                    "id": { "type": "string", "minLength": 1, "maxLength": 128 }
                 },
                 "additionalProperties": false
             }
@@ -273,29 +277,29 @@ pub fn host_bridge_vectors_json() -> Value {
         "vectors": {
             "open_request": {
                 "type": "tile.open",
-                "requestId": "req-1",
+                "id": "req-1",
                 "tileId": "tl_000000000000000000000001"
             },
             "result_opened": {
                 "type": "tile.result",
-                "requestId": "req-1",
+                "id": "req-1",
                 "status": "opened"
             },
             "result_unsupported": {
                 "type": "tile.result",
-                "requestId": "req-1",
+                "id": "req-1",
                 "status": "unsupported",
                 "reason": "platform_gate"
             },
             "result_unavailable": {
                 "type": "tile.result",
-                "requestId": "req-1",
+                "id": "req-1",
                 "status": "unavailable",
                 "reason": "journal_offline"
             },
             "host_unsupported": {
                 "type": "unsupported",
-                "requestId": "req-1"
+                "id": "req-1"
             }
         }
     });

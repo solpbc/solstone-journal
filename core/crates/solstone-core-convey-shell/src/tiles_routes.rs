@@ -839,6 +839,9 @@ async fn get_package(
             "icons": tile.active.icons,
             "has_wasm_asset": tile.active.has_wasm_asset,
             "resources": tile.active.resources,
+            // The same attribution the pin list carries, so an app's bar can
+            // show where an unpinned tile came from.
+            "origin": solstone_core_tiles::pins::PinOriginSummary::from(&tile.origin),
         }))
         .into_response()
     })
@@ -1401,6 +1404,8 @@ mod tests {
                 .any(|c| c == "tiles")
         );
         let rev0 = status_body["tiles_pins_rev"].as_str().unwrap().to_owned();
+        // With no dashboard lock, status says so for native apps.
+        assert_eq!(status_body["dashboard_lock_revision"], "off");
 
         // Import HTML .tile package pinned.
         let (car, html_cid) = make_car("XSS Check", b"<!doctype html><script>alert(1)</script>");
@@ -1896,5 +1901,106 @@ mod tests {
             .await
             .unwrap();
         assert_eq!(home.status(), StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn dashboard_lock_change_closes_sessions_and_shows_in_status() {
+        let tmp = setup_journal();
+        let app = crate::router(tmp.path().to_path_buf());
+        let get_json = |uri: String| {
+            let app = app.clone();
+            async move {
+                let resp = app
+                    .oneshot(with_localhost(
+                        Request::get(uri).body(Body::empty()).unwrap(),
+                    ))
+                    .await
+                    .unwrap();
+                let status = resp.status();
+                let body: Value =
+                    serde_json::from_slice(&to_bytes(resp.into_body(), 1024 * 1024).await.unwrap())
+                        .unwrap();
+                (status, body)
+            }
+        };
+
+        let (car, _) = make_car("Lock Check", b"<!doctype html><h1>lock</h1>");
+        let imp = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/import/file")
+                    .header(header::CONTENT_TYPE, "application/vnd.ipld.car")
+                    .body(Body::from(car))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(imp.status(), StatusCode::CREATED);
+        let imp_json: Value =
+            serde_json::from_slice(&to_bytes(imp.into_body(), 1024 * 1024).await.unwrap()).unwrap();
+        let tile_id = imp_json["tile"]["tile_id"].as_str().unwrap().to_owned();
+
+        // The descriptor names the origin for the native bar, pinned or not.
+        let (code, package) = get_json(format!("/app/tiles/api/tiles/{tile_id}/package")).await;
+        assert_eq!(code, StatusCode::OK);
+        assert_eq!(package["origin"]["kind"], "owner_file");
+
+        let open = app
+            .clone()
+            .oneshot(with_localhost(
+                Request::post("/app/tiles/api/sessions/open")
+                    .header(header::CONTENT_TYPE, "application/json")
+                    .body(Body::from(json!({ "tile_id": tile_id }).to_string()))
+                    .unwrap(),
+            ))
+            .await
+            .unwrap();
+        assert_eq!(open.status(), StatusCode::OK);
+        let open_json: Value =
+            serde_json::from_slice(&to_bytes(open.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        let sid = open_json["session_id"].as_str().unwrap().to_owned();
+        let store_uri = format!("/app/tiles/api/sessions/{sid}/store?key=k");
+
+        // Positive control: unlocked, the session reads and status says "off".
+        let (code, _) = get_json(store_uri.clone()).await;
+        assert_eq!(code, StatusCode::OK);
+        let (_, status) = get_json("/api/system/status".into()).await;
+        assert_eq!(status["dashboard_lock_revision"], "off");
+
+        // Turn the lock on the way a host CLI would: straight into the config file.
+        let revision = "0123456789abcdef0123456789abcdef";
+        let config_path = tmp.path().join("config/journal.json");
+        let mut config: Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        config["dashboard_lock"] = json!({
+            "revision": revision,
+            "timeout_seconds": 300,
+            "verifier": format!(
+                "$argon2id$v=19$m=19456,t=2,p=1${}${}",
+                "A".repeat(22),
+                "A".repeat(43)
+            ),
+        });
+        std::fs::write(&config_path, config.to_string()).unwrap();
+
+        let (_, status) = get_json("/api/system/status".into()).await;
+        assert_eq!(status["dashboard_lock_revision"], revision);
+        let (code, body) = get_json(store_uri).await;
+        assert_eq!(code, StatusCode::NOT_FOUND);
+        assert_eq!(body["reason_code"], "session_not_found");
+
+        // A malformed policy reads as null, never "off": apps treat it as locked.
+        config["dashboard_lock"] = Value::Null;
+        std::fs::write(&config_path, config.to_string()).unwrap();
+        let (_, status) = get_json("/api/system/status".into()).await;
+        assert!(status["dashboard_lock_revision"].is_null());
+        assert!(
+            status["capabilities"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|c| c == "tiles")
+        );
     }
 }

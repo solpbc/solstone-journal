@@ -54,6 +54,24 @@ pub enum PinOriginSummary {
     },
 }
 
+impl From<&TileOrigin> for PinOriginSummary {
+    /// The compact attribution a native app shows for a tile, pinned or not.
+    fn from(origin: &TileOrigin) -> Self {
+        match origin {
+            TileOrigin::Agent { label, .. } => Self::Agent {
+                label: label.clone(),
+            },
+            TileOrigin::OwnerFile { .. } => Self::OwnerFile,
+            TileOrigin::AtprotoRecord {
+                uri, handle_hint, ..
+            } => Self::AtprotoRecord {
+                uri: uri.clone(),
+                handle_hint: handle_hint.clone(),
+            },
+        }
+    }
+}
+
 /// Full response body for `GET /app/tiles/api/pins`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PinsSnapshot {
@@ -77,18 +95,7 @@ pub fn snapshot_from_registry(registry: &TilesRegistry) -> PinsSnapshot {
             else {
                 return None;
             };
-            let origin = match &record.origin {
-                TileOrigin::Agent { label, .. } => PinOriginSummary::Agent {
-                    label: label.clone(),
-                },
-                TileOrigin::OwnerFile { .. } => PinOriginSummary::OwnerFile,
-                TileOrigin::AtprotoRecord {
-                    uri, handle_hint, ..
-                } => PinOriginSummary::AtprotoRecord {
-                    uri: uri.clone(),
-                    handle_hint: handle_hint.clone(),
-                },
-            };
+            let origin = PinOriginSummary::from(&record.origin);
             Some(PinItem {
                 tile_id: record.tile_id.clone(),
                 manifest_cid: record.active.manifest_cid.clone(),

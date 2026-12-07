@@ -7,7 +7,7 @@
     "open": {
       "additionalProperties": false,
       "properties": {
-        "requestId": {
+        "id": {
           "maxLength": 128,
           "minLength": 1,
           "type": "string"
@@ -22,7 +22,7 @@
       },
       "required": [
         "type",
-        "requestId",
+        "id",
         "tileId"
       ],
       "type": "object"
@@ -30,12 +30,12 @@
     "result": {
       "additionalProperties": false,
       "properties": {
-        "reason": {
-          "type": "string"
-        },
-        "requestId": {
+        "id": {
           "maxLength": 128,
           "minLength": 1,
+          "type": "string"
+        },
+        "reason": {
           "type": "string"
         },
         "status": {
@@ -52,7 +52,7 @@
       },
       "required": [
         "type",
-        "requestId",
+        "id",
         "status"
       ],
       "type": "object"
@@ -60,7 +60,7 @@
     "unsupported": {
       "additionalProperties": false,
       "properties": {
-        "requestId": {
+        "id": {
           "maxLength": 128,
           "minLength": 1,
           "type": "string"
@@ -71,7 +71,7 @@
       },
       "required": [
         "type",
-        "requestId"
+        "id"
       ],
       "type": "object"
     }

@@ -255,6 +255,10 @@
   "status_integration": {
     "absent_when_dark": true,
     "capability_token": "tiles",
+    "dashboard_lock_revision_field": "dashboard_lock_revision",
+    "dashboard_lock_revision_null_client_rule": "treat_as_locked",
+    "dashboard_lock_revision_on_unreadable": null,
+    "dashboard_lock_revision_when_unlocked": "off",
     "revision_field": "tiles_pins_rev",
     "revision_on_corrupt": null,
     "route": "GET /api/system/status"

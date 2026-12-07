@@ -2,8 +2,8 @@
 // Copyright (c) 2026 sol pbc
 
 //! Default-build dark-switch proof: without `tiles-dev`, Convey mounts zero
-//! `/app/tiles/api/*` routes (`404`) and omits `"tiles"` and `"tiles_pins_rev"`
-//! from `GET /api/system/status`.
+//! `/app/tiles/api/*` routes (`404`) and omits `"tiles"`, `"tiles_pins_rev"` and
+//! `"dashboard_lock_revision"` from `GET /api/system/status`.
 
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, StatusCode};
@@ -129,6 +129,7 @@ async fn default_build_serves_no_tile_routes_or_status_fields() {
             .any(|v| v == "tiles")
     );
     assert!(body.get("tiles_pins_rev").is_none());
+    assert!(body.get("dashboard_lock_revision").is_none());
 
     let shell = app
         .clone()

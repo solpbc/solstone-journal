@@ -174,6 +174,7 @@ fn status_body(
     integrity: solstone_core_system_health::IntegritySummary,
     photos_library_enabled: bool,
     #[cfg(feature = "tiles-dev")] tiles_pins_rev: Option<String>,
+    #[cfg(feature = "tiles-dev")] dashboard_lock_revision: Option<String>,
 ) -> Value {
     let mut capabilities: Vec<&'static str> = CAPABILITIES.to_vec();
     if photos_library_enabled {
@@ -192,6 +193,9 @@ fn status_body(
     #[cfg(feature = "tiles-dev")]
     {
         body["tiles_pins_rev"] = json!(tiles_pins_rev);
+        // Native apps close an open tile when this changes. `"off"` with no
+        // lock, `null` when the policy can't be read.
+        body["dashboard_lock_revision"] = json!(dashboard_lock_revision);
     }
     // What the security advisory check last found, on a desktop journal.
     #[cfg(feature = "host")]
@@ -213,6 +217,8 @@ pub async fn status(
     let integrity_root = journal_root.clone();
     #[cfg(feature = "tiles-dev")]
     let tiles_root = journal_root.clone();
+    #[cfg(feature = "tiles-dev")]
+    let lock_root = journal_root.clone();
     let rev = tokio::task::spawn_blocking(move || revisions.lock().ok()?.revision(&registry_root))
         .await
         .ok()
@@ -223,6 +229,14 @@ pub async fn status(
             .await
             .ok()
             .flatten();
+    #[cfg(feature = "tiles-dev")]
+    let dashboard_lock_revision = tokio::task::spawn_blocking(move || {
+        let policy = solstone_core_journal_config::dashboard_lock::read(&lock_root).ok()?;
+        Some(solstone_core_journal_config::dashboard_lock::revision(policy.as_ref()).to_owned())
+    })
+    .await
+    .ok()
+    .flatten();
     let integrity = tokio::task::spawn_blocking(move || {
         solstone_core_system_health::read_integrity_summary(&integrity_root)
     })
@@ -282,6 +296,8 @@ pub async fn status(
             photos_library,
             #[cfg(feature = "tiles-dev")]
             tiles_pins_rev,
+            #[cfg(feature = "tiles-dev")]
+            dashboard_lock_revision,
         ))
         .into_response();
     }
@@ -300,6 +316,8 @@ pub async fn status(
             photos_library,
             #[cfg(feature = "tiles-dev")]
             tiles_pins_rev,
+            #[cfg(feature = "tiles-dev")]
+            dashboard_lock_revision,
         ))
         .into_response();
     }
@@ -950,6 +968,8 @@ mod tests {
                 false,
                 #[cfg(feature = "tiles-dev")]
                 Some("0".repeat(64)),
+                #[cfg(feature = "tiles-dev")]
+                Some("off".into()),
             );
             let capabilities = body["capabilities"].as_array().unwrap();
             assert!(!capabilities.iter().any(|value| value == "photos_library"));
@@ -961,6 +981,8 @@ mod tests {
                 true,
                 #[cfg(feature = "tiles-dev")]
                 Some("0".repeat(64)),
+                #[cfg(feature = "tiles-dev")]
+                Some("off".into()),
             );
             assert!(
                 enabled_body["capabilities"]
