@@ -183,7 +183,7 @@ journal.window.health.backlog.search.review.integrity = unter Journalintegrität
 
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
 
-journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }wartende Elemente ansehen →{ $waiting_link_end }
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }sieh, was wartet →{ $waiting_link_end }
 
 journal.window.health.brain.brain.record.unavailable = Datensatz zum Denken nicht verfügbar
 
@@ -1604,7 +1604,7 @@ journal.window.health.work.backfill.wait.model = wähle auf der Seite Denken ein
 
 journal.window.health.work.backfill.wait.offhours = ältere Elemente warten auf die Verarbeitung in Ruhezeiten.
 
-journal.window.health.work.backfill.wait.restore = die Verarbeitung wartet auf den Abschluss der Wiederherstellung.
+journal.window.health.work.backfill.wait.restore = die Verarbeitung wartet, bis dein Journal die Wiederherstellung abgeschlossen hat.
 
 journal.window.health.work.backfill.wait.retry = dein Journal versucht einige Elemente nach kurzer Wartezeit erneut.
 
@@ -1703,13 +1703,13 @@ journal.window.health.work.hold.reason.count = { $quantity ->
 
 journal.window.health.work.hold.retry.all.body = {
         $quantity ->
-        [one] { $count } zurückgestelltes Element wird erneut versucht. wenn es weiterhin nicht läuft, bleibt es zurückgestellt.
-       *[other] { $count } zurückgestellte Elemente werden erneut versucht. alles, was weiterhin nicht läuft, bleibt zurückgestellt.
+        [one] { $count } zurückgestelltes Element wird erneut versucht. wenn es weiterhin nicht laufen kann, bleibt es zurückgestellt.
+       *[other] { $count } zurückgestellte Elemente werden erneut versucht. alles, was weiterhin nicht laufen kann, bleibt zurückgestellt.
     }
 
 journal.window.health.work.hold.retry.all.cancel = zurückgestellt lassen
 
-journal.window.health.work.hold.retry.all.charge = dein Anbieter kann jedes ausgeführte Element berechnen.
+journal.window.health.work.hold.retry.all.charge = dein Anbieter kann für jedes ausgeführte Element etwas berechnen.
 
 journal.window.health.work.hold.retry.all.confirm = {
         $quantity ->
@@ -1725,21 +1725,21 @@ journal.window.health.work.hold.retry.all.open = {
 
 journal.window.health.work.hold.retry.all.progress = {
         $quantity ->
-        [one] Element { $done } von { $total } wird geprüft…
-       *[other] Element { $done } von { $total } wird geprüft…
+        [one] { $done } von { $total } wird geprüft…
+       *[other] { $done } von { $total } wird geprüft…
     }
 
 journal.window.health.work.hold.retry.all.result = {
         $total_quantity ->
         [one] {
             $saved_quantity ->
-            [one] { $saved } von { $total } für neuen Versuch gespeichert.
-           *[other] { $saved } von { $total } für neuen Versuch gespeichert.
+            [one] { $saved } von { $total } für einen neuen Versuch gespeichert.
+           *[other] { $saved } von { $total } für einen neuen Versuch gespeichert.
         }
        *[other] {
             $saved_quantity ->
-            [one] { $saved } von { $total } für neuen Versuch gespeichert.
-           *[other] { $saved } von { $total } für neuen Versuch gespeichert.
+            [one] { $saved } von { $total } für einen neuen Versuch gespeichert.
+           *[other] { $saved } von { $total } für einen neuen Versuch gespeichert.
         }
     }
 

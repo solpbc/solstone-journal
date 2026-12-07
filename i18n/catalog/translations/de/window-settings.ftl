@@ -378,7 +378,7 @@ journal.window.network.local.network.other.devices.note = Geräte können über 
 
 journal.window.network.local.network.paired.change.note = du kannst den Zugriff über das lokale Netzwerk auf dem Computer ändern, auf dem dein Journal läuft.
 
-journal.window.network.local.network.paired.closed.note = Geräte können über dein privates Netzwerk koppeln, wenn es an ist. um direkt zu koppeln, öffne den Zugriff über das lokale Netzwerk auf dem Computer, auf dem dein Journal läuft.
+journal.window.network.local.network.paired.closed.note = Geräte lassen sich über dein privates Netzwerk koppeln, wenn es an ist. um direkt zu koppeln, öffne den Zugriff über das lokale Netzwerk auf dem Computer, auf dem dein Journal läuft.
 
 journal.window.network.local.network.this.pc = für Geräte in deinem Netzwerk geschlossen
 
@@ -1454,7 +1454,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = seine Originalmedien im Papierkorb werden mit ihm endgültig gelöscht.
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = es wird in seinem Segment wiederhergestellt. ist es laut Aufbewahrungseinstellungen weiter markiert, erscheint es beim nächsten Aufbau wieder auf der Seite Originale.
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = Wiederherstellen setzt es wieder in sein Segment. bleibt es laut Aufbewahrungseinstellungen markiert, steht es nach dem Listen-Neuaufbau wieder auf der Seite Originale.
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = sein Segment ist nicht mehr in deinem Journal, also kann das nicht wiederhergestellt werden.
 
@@ -2340,13 +2340,13 @@ journal.window.settings.pin.new = neue PIN
 
 journal.window.settings.pin.off = PIN ist aus. dein Dashboard öffnet sich ohne PIN.
 
-journal.window.settings.pin.oldtab = wenn ein Dashboard vor der Aktualisierung geöffnet war, die PINs hinzugefügt hat, lade es auf diesem Gerät einmal neu.
+journal.window.settings.pin.oldtab = wenn ein Dashboard vor der Aktualisierung geöffnet war, die PINs hinzugefügt hat, lade es auf dem Gerät einmal neu.
 
 journal.window.settings.pin.on = PIN ist an. dein Dashboard fragt in Browsern und Apps nach einer PIN.
 
 journal.window.settings.pin.one = nach 1 Minute
 
-journal.window.settings.pin.purpose = eine PIN hält jemanden, der dein entsperrtes Gerät nutzt, davon ab, dein Dashboard zu öffnen.
+journal.window.settings.pin.purpose = eine PIN entmutigt jemanden, der dein entsperrtes Gerät nutzt, dein Dashboard zu öffnen.
 
 journal.window.settings.pin.save = neue PIN speichern
 
@@ -2529,155 +2529,155 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
 
 journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
        *[none-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [none-erasing] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [none-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [none-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [none-both] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [transcripts-plain] in Transkripten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [transcripts-erasing] in Transkripten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [transcripts-except] in Transkripten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [transcripts-both] in Transkripten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [body-plain] im Körper aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [body-erasing] im Körper aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [body-except] im Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [body-both] im Körper aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [import-plain] im Import aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [import-erasing] im Import aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [import-except] im Import aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [import-both] im Import aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [entities-plain] in Entitäten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [entities-erasing] in Entitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [entities-except] in Entitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [entities-both] in Entitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [settings-plain] in den Einstellungen aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [settings-both] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [none-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [transcripts-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in Transkripten weiterhin.
+        [transcripts-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in Transkripten weiterhin.
+        [transcripts-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Transkripten weiterhin.
+        [transcripts-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Transkripten weiterhin.
+        [body-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es im Körper weiterhin.
+        [body-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es im Körper weiterhin.
+        [body-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es im Körper weiterhin.
+        [body-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es im Körper weiterhin.
+        [import-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es im Import weiterhin.
+        [import-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es im Import weiterhin.
+        [import-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es im Import weiterhin.
+        [import-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es im Import weiterhin.
+        [entities-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in Entitäten weiterhin.
+        [entities-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in Entitäten weiterhin.
+        [entities-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Entitäten weiterhin.
+        [entities-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Entitäten weiterhin.
+        [settings-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in den Einstellungen weiterhin.
+        [settings-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in den Einstellungen weiterhin.
+        [settings-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in den Einstellungen weiterhin.
+        [settings-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in den Einstellungen weiterhin.
+        [home-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es auf der Seite Heute weiterhin.
+        [home-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es auf der Seite Heute weiterhin.
+        [home-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es auf der Seite Heute weiterhin.
+        [home-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es auf der Seite Heute weiterhin.
         [backup-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [backup-erasing] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
+        [backup-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [backup-both] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [agents-plain] in Agenten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [agents-erasing] in Agenten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [agents-except] in Agenten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [agents-both] in Agenten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [activities-plain] in Aktivitäten aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [activities-erasing] in Aktivitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [activities-except] in Aktivitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [activities-both] in Aktivitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [speakers-plain] bei Sprechern aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [speakers-erasing] bei Sprechern aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [speakers-except] bei Sprechern aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [speakers-both] bei Sprechern aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [cli-plain] über die Befehlszeile aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es weiterhin.
-        [cli-erasing] über die Befehlszeile aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. einige ältere Sicherungen enthalten es weiterhin.
-        [cli-except] über die Befehlszeile aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
-        [cli-both] über die Befehlszeile aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [backup-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es weiterhin.
+        [agents-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in Agenten weiterhin.
+        [agents-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in Agenten weiterhin.
+        [agents-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Agenten weiterhin.
+        [agents-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Agenten weiterhin.
+        [activities-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es in Aktivitäten weiterhin.
+        [activities-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es in Aktivitäten weiterhin.
+        [activities-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Aktivitäten weiterhin.
+        [activities-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es in Aktivitäten weiterhin.
+        [speakers-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es bei Sprechern weiterhin.
+        [speakers-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es bei Sprechern weiterhin.
+        [speakers-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es bei Sprechern weiterhin.
+        [speakers-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es bei Sprechern weiterhin.
+        [cli-plain] aus deinen Sicherungen entfernt. einige ältere Sicherungen enthalten es über die Befehlszeile weiterhin.
+        [cli-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. einige ältere Sicherungen enthalten es über die Befehlszeile weiterhin.
+        [cli-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es über die Befehlszeile weiterhin.
+        [cli-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. einige ältere Sicherungen enthalten es über die Befehlszeile weiterhin.
     }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
        *[none-plain] aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [none-erasing] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [none-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [none-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [none-both] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [none-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [transcripts-plain] in Transkripten aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [transcripts-erasing] in Transkripten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [transcripts-erasing] in Transkripten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [transcripts-except] in Transkripten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [transcripts-both] in Transkripten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [transcripts-both] in Transkripten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [body-plain] im Körper aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [body-erasing] im Körper aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [body-erasing] im Körper aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [body-except] im Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [body-both] im Körper aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [body-both] im Körper aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [import-plain] im Import aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [import-erasing] im Import aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [import-erasing] im Import aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [import-except] im Import aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [import-both] im Import aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [import-both] im Import aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [entities-plain] in Entitäten aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [entities-erasing] in Entitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [entities-erasing] in Entitäten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [entities-except] in Entitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [entities-both] in Entitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [entities-both] in Entitäten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [settings-plain] in den Einstellungen aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [settings-both] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [settings-both] in den Einstellungen aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [backup-plain] aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [backup-erasing] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [backup-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [backup-both] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [backup-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [agents-plain] in Agenten aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [agents-erasing] in Agenten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [agents-erasing] in Agenten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [agents-except] in Agenten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [agents-both] in Agenten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [agents-both] in Agenten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [activities-plain] in Aktivitäten aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [activities-erasing] in Aktivitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [activities-erasing] in Aktivitäten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [activities-except] in Aktivitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [activities-both] in Aktivitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [activities-both] in Aktivitäten aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [speakers-plain] bei Sprechern aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [speakers-erasing] bei Sprechern aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [speakers-erasing] bei Sprechern aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [speakers-except] bei Sprechern aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [speakers-both] bei Sprechern aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [speakers-both] bei Sprechern aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [cli-plain] über die Befehlszeile aus deinen Sicherungen entfernt · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [cli-erasing] über die Befehlszeile aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [cli-erasing] über die Befehlszeile aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
         [cli-except] über die Befehlszeile aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
-        [cli-both] über die Befehlszeile aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
+        [cli-both] über die Befehlszeile aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind · ein Teil, der mit etwas identisch ist, das du behalten hast, bleibt als Teil davon erhalten.
     }
 
 journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
        *[none-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [none-erasing] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
+        [none-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
         [none-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [none-both] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [transcripts-plain] in Transkripten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [transcripts-erasing] in Transkripten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [transcripts-except] in Transkripten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [transcripts-both] in Transkripten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [body-plain] im Körper aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [body-erasing] im Körper aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [body-except] im Körper aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [body-both] im Körper aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [import-plain] im Import aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [import-erasing] im Import aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [import-except] im Import aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [import-both] im Import aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [entities-plain] in Entitäten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [entities-erasing] in Entitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [entities-except] in Entitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [entities-both] in Entitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [settings-plain] in den Einstellungen aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [settings-erasing] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [settings-except] in den Einstellungen aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [settings-both] in den Einstellungen aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [home-plain] auf der Seite Heute aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [home-erasing] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [home-except] auf der Seite Heute aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [home-both] auf der Seite Heute aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [none-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [transcripts-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in Transkripten bleiben.
+        [transcripts-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in Transkripten bleiben.
+        [transcripts-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Transkripten bleiben.
+        [transcripts-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Transkripten bleiben.
+        [body-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher im Körper bleiben.
+        [body-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher im Körper bleiben.
+        [body-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher im Körper bleiben.
+        [body-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher im Körper bleiben.
+        [import-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher im Import bleiben.
+        [import-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher im Import bleiben.
+        [import-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher im Import bleiben.
+        [import-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher im Import bleiben.
+        [entities-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in Entitäten bleiben.
+        [entities-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in Entitäten bleiben.
+        [entities-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Entitäten bleiben.
+        [entities-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Entitäten bleiben.
+        [settings-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in den Einstellungen bleiben.
+        [settings-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in den Einstellungen bleiben.
+        [settings-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in den Einstellungen bleiben.
+        [settings-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in den Einstellungen bleiben.
+        [home-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher auf der Seite Heute bleiben.
+        [home-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher auf der Seite Heute bleiben.
+        [home-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher auf der Seite Heute bleiben.
+        [home-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher auf der Seite Heute bleiben.
         [backup-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [backup-erasing] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
+        [backup-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher bleiben.
         [backup-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [backup-both] aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [agents-plain] in Agenten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [agents-erasing] in Agenten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [agents-except] in Agenten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [agents-both] in Agenten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [activities-plain] in Aktivitäten aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [activities-erasing] in Aktivitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [activities-except] in Aktivitäten aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [activities-both] in Aktivitäten aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [speakers-plain] bei Sprechern aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [speakers-erasing] bei Sprechern aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [speakers-except] bei Sprechern aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [speakers-both] bei Sprechern aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [cli-plain] über die Befehlszeile aus deinen Sicherungen entfernt. Kopien können aber im Speicher bleiben.
-        [cli-erasing] über die Befehlszeile aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. Kopien können aber im Speicher bleiben.
-        [cli-except] über die Befehlszeile aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
-        [cli-both] über die Befehlszeile aus deinen Sicherungen entfernt. dabei wurde endgültig gelöscht, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [backup-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bleiben.
+        [agents-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in Agenten bleiben.
+        [agents-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in Agenten bleiben.
+        [agents-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Agenten bleiben.
+        [agents-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Agenten bleiben.
+        [activities-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher in Aktivitäten bleiben.
+        [activities-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher in Aktivitäten bleiben.
+        [activities-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Aktivitäten bleiben.
+        [activities-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher in Aktivitäten bleiben.
+        [speakers-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher bei Sprechern bleiben.
+        [speakers-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher bei Sprechern bleiben.
+        [speakers-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bei Sprechern bleiben.
+        [speakers-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher bei Sprechern bleiben.
+        [cli-plain] aus deinen Sicherungen entfernt. Kopien können aber im Speicher über die Befehlszeile bleiben.
+        [cli-erasing] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. Kopien können aber im Speicher über die Befehlszeile bleiben.
+        [cli-except] aus deinen Sicherungen entfernt. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher über die Befehlszeile bleiben.
+        [cli-both] aus deinen Sicherungen entfernt, wobei gelöscht wird, was im Weg war. ausgenommen sind Notizen in Facetten, die nicht mehr in deinem Journal sind. Kopien können aber im Speicher über die Befehlszeile bleiben.
     }
 
 journal.window.settings.removal.history.action.backup.off = { $presentation ->
@@ -3146,54 +3146,54 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     }
 
 journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
-       *[none-plain] zum vorgesehenen Termin endgültig gelöscht
-        [none-erasing] zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [none-except] zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [none-both] zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-plain] in Transkripten zum vorgesehenen Termin endgültig gelöscht
-        [transcripts-erasing] in Transkripten zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [transcripts-except] in Transkripten zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [transcripts-both] in Transkripten zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [body-plain] im Körper zum vorgesehenen Termin endgültig gelöscht
-        [body-erasing] im Körper zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [body-except] im Körper zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [body-both] im Körper zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [import-plain] im Import zum vorgesehenen Termin endgültig gelöscht
-        [import-erasing] im Import zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [import-except] im Import zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [import-both] im Import zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [entities-plain] in Entitäten zum vorgesehenen Termin endgültig gelöscht
-        [entities-erasing] in Entitäten zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [entities-except] in Entitäten zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [entities-both] in Entitäten zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [settings-plain] in den Einstellungen zum vorgesehenen Termin endgültig gelöscht
-        [settings-erasing] in den Einstellungen zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [settings-except] in den Einstellungen zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [settings-both] in den Einstellungen zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-plain] auf der Seite Heute zum vorgesehenen Termin endgültig gelöscht
-        [home-erasing] auf der Seite Heute zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [home-except] auf der Seite Heute zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [home-both] auf der Seite Heute zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [backup-plain] in der Sicherung zum vorgesehenen Termin endgültig gelöscht
-        [backup-erasing] in der Sicherung zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [backup-except] in der Sicherung zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [backup-both] in der Sicherung zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [agents-plain] in Agenten zum vorgesehenen Termin endgültig gelöscht
-        [agents-erasing] in Agenten zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [agents-except] in Agenten zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [agents-both] in Agenten zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [activities-plain] in Aktivitäten zum vorgesehenen Termin endgültig gelöscht
-        [activities-erasing] in Aktivitäten zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [activities-except] in Aktivitäten zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [activities-both] in Aktivitäten zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [speakers-plain] bei Sprechern zum vorgesehenen Termin endgültig gelöscht
-        [speakers-erasing] bei Sprechern zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [speakers-except] bei Sprechern zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [speakers-both] bei Sprechern zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [cli-plain] über die Befehlszeile zum vorgesehenen Termin endgültig gelöscht
-        [cli-erasing] über die Befehlszeile zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war
-        [cli-except] über die Befehlszeile zum vorgesehenen Termin endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
-        [cli-both] über die Befehlszeile zum vorgesehenen Termin endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+       *[none-plain] an seinem Datum endgültig gelöscht
+        [none-erasing] an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [none-except] an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [none-both] an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-plain] in Transkripten an seinem Datum endgültig gelöscht
+        [transcripts-erasing] in Transkripten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [transcripts-except] in Transkripten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [transcripts-both] in Transkripten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [body-plain] im Körper an seinem Datum endgültig gelöscht
+        [body-erasing] im Körper an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [body-except] im Körper an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [body-both] im Körper an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [import-plain] im Import an seinem Datum endgültig gelöscht
+        [import-erasing] im Import an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [import-except] im Import an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [import-both] im Import an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [entities-plain] in Entitäten an seinem Datum endgültig gelöscht
+        [entities-erasing] in Entitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [entities-except] in Entitäten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [entities-both] in Entitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [settings-plain] in den Einstellungen an seinem Datum endgültig gelöscht
+        [settings-erasing] in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [settings-except] in den Einstellungen an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [settings-both] in den Einstellungen an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-plain] auf der Seite Heute an seinem Datum endgültig gelöscht
+        [home-erasing] auf der Seite Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [home-except] auf der Seite Heute an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [home-both] auf der Seite Heute an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [backup-plain] in der Sicherung an seinem Datum endgültig gelöscht
+        [backup-erasing] in der Sicherung an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [backup-except] in der Sicherung an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [backup-both] in der Sicherung an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [agents-plain] in Agenten an seinem Datum endgültig gelöscht
+        [agents-erasing] in Agenten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [agents-except] in Agenten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [agents-both] in Agenten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [activities-plain] in Aktivitäten an seinem Datum endgültig gelöscht
+        [activities-erasing] in Aktivitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [activities-except] in Aktivitäten an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [activities-both] in Aktivitäten an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [speakers-plain] bei Sprechern an seinem Datum endgültig gelöscht
+        [speakers-erasing] bei Sprechern an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [speakers-except] bei Sprechern an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [speakers-both] bei Sprechern an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [cli-plain] über die Befehlszeile an seinem Datum endgültig gelöscht
+        [cli-erasing] über die Befehlszeile an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war
+        [cli-except] über die Befehlszeile an seinem Datum endgültig gelöscht, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
+        [cli-both] über die Befehlszeile an seinem Datum endgültig gelöscht, wobei gelöscht wird, was im Weg war, außer Notizen in Facetten, die nicht mehr in deinem Journal sind
     }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -4772,7 +4772,7 @@ journal.window.sources.catalog.category.notes = Notizen
 
 journal.window.sources.catalog.category.popular = beliebt
 
-journal.window.sources.catalog.device.audio.desc = Mikrofon plus Computer-Ton unter Windows (unter Linux beim Bildschirm enthalten)
+journal.window.sources.catalog.device.audio.desc = Mikrofon-Audio plus Computer-Ton unter Windows (unter Linux beim Bildschirm enthalten)
 
 journal.window.sources.catalog.device.browsers.desc = Seiten von dir gewählter Websites über die solstone-Erweiterung
 
@@ -4822,7 +4822,7 @@ journal.window.sources.catalog.sync.photos.desc = Fotos, die dein Journal aus de
 
 journal.window.sources.catalog.sync.plaud.desc = Sprachaufnahmen von Plaud
 
-journal.window.sources.catalog.sync.status.attention = neu verbinden nötig
+journal.window.sources.catalog.sync.status.attention = muss neu verbunden werden
 
 journal.window.sources.catalog.sync.status.attention.check = braucht Aufmerksamkeit
 
@@ -4858,7 +4858,7 @@ journal.window.sources.devices.heading = Geräte
 
 journal.window.sources.devices.lede = jedes Gerät zeigt nur die Quellen, die es geteilt hat.
 
-journal.window.sources.devices.scope.generic = ändere in der solstone-App auf diesem Gerät, was geteilt wird.
+journal.window.sources.devices.scope.generic = ändere in der solstone-App auf dem Gerät, was geteilt wird.
 
 journal.window.sources.devices.scope.kind = ändere in der solstone-App auf deinem { $kind }, was geteilt wird.
 
@@ -5226,6 +5226,12 @@ journal.window.sources.email.file.state.partial = die Datei konnte nur teilweise
 
 journal.window.sources.email.file.state.pending = wartet darauf, gelesen zu werden
 
+journal.window.sources.email.file.state.pending.pdf = gespeichert, wartet, bis dein Journal PDFs lesen kann
+
+journal.window.sources.email.file.state.pending.reader = gespeichert, wartet, bis dein Journal diese Art von Datei lesen kann
+
+journal.window.sources.email.file.state.pending.thinking = gespeichert, wartet, bis Denken eingeschaltet ist
+
 journal.window.sources.email.file.state.reader.unavailable = nur der Name bleibt, bis dein Journal PDFs lesen kann
 
 journal.window.sources.email.file.state.removed = aus deinem Journal entfernt
@@ -5246,7 +5252,7 @@ journal.window.sources.email.files.estimate.files =
        *[other] ~{ $count } Dateien
     }
 
-journal.window.sources.email.files.estimate.gloss = pro Bild kann ein Gedanke nötig sein. Bildschirmfotos und gescannte PDF-Seiten liest dein Journal selbst, ohne Gedanken. nach der Übernahme siehst du hier, wie viele Gedanken tatsächlich nötig waren.
+journal.window.sources.email.files.estimate.gloss = Dateien werden beim Abgleich gespeichert und im Hintergrund gelesen. Fotos und andere Bilder können jeweils einen Gedanken brauchen, getrennt von den Nachrichten oben. Text in Bildschirmfotos und gescannten PDF-Seiten macht dein Journal ohne Gedanken durchsuchbar.
 
 journal.window.sources.email.files.estimate.heading = was durch die Dateien hinzukommt
 
@@ -5268,7 +5274,7 @@ journal.window.sources.email.files.names.uncertain = Dateien im Nachrichtentext,
 
 journal.window.sources.email.files.names.unsupported = nur der Name: Dateitypen, die dein Journal nicht lesen kann
 
-journal.window.sources.email.files.narrow.note = Dateien, die schon in deinem Journal sind, bleiben erhalten. für Dateien, die noch nicht gelesen wurden, gilt deine neue Auswahl.
+journal.window.sources.email.files.narrow.note = Dateien, die schon in deinem Journal sind, bleiben. Dateien, die noch nicht übernommen wurden, folgen deiner neuen Auswahl.
 
 journal.window.sources.email.files.option.both = Anhänge auf beiden Seiten
 
@@ -5288,7 +5294,7 @@ journal.window.sources.email.files.option.sent = Anhänge deiner gesendeten Nach
 
 journal.window.sources.email.files.option.sent.desc = PDFs, Textdateien und Bilder, die du angehängt hast.
 
-journal.window.sources.email.files.originals.desc = dein Journal behält immer, was es aus jeder Datei gelesen hat. diese Option behält auch die Datei selbst.
+journal.window.sources.email.files.originals.desc = dein Journal behält immer, was es aus jeder Datei gelesen hat. dadurch bleibt auch die Datei selbst erhalten, statt jede gespeicherte Kopie zu entfernen, sobald dein Journal damit fertig ist.
 
 journal.window.sources.email.files.originals.label = auch die Originaldateien behalten
 
@@ -5650,7 +5656,7 @@ journal.window.sources.email.steady.fact.files = Dateianhänge
 
 journal.window.sources.email.steady.fact.files.history = Anhänge älterer Nachrichten
 
-journal.window.sources.email.steady.fact.files.history.sub = die neuesten zuerst, nach den heutigen Aktivitäten
+journal.window.sources.email.steady.fact.files.history.sub = die neuesten zuerst
 
 journal.window.sources.email.steady.fact.files.history.value = { $done } von { $total } Nachrichten geprüft
 
@@ -5744,14 +5750,14 @@ journal.window.sources.garmin.disconnect.modal.body = dadurch wird dein { $garmi
 
 journal.window.sources.garmin.disconnect.modal.title = { $garmin } trennen?
 
-journal.window.sources.garmin.expires.note = wenn du das auf { $garmin_connect } gewählte Datum eingibst, zeigt dein Journal hier eine Woche vorher einen Hinweis an. sonst erscheint trotzdem in den letzten 24 Stunden einer.
+journal.window.sources.garmin.expires.note = wenn du das auf { $garmin_connect } gewählte Datum eingibst, zeigt dein Journal hier eine Woche vorher einen Hinweis an. sonst erscheint trotzdem einer in den 24 Stunden davor.
 
 journal.window.sources.garmin.load.failed = { $garmin }-Status konnte nicht geladen werden. versuch es noch einmal.
 
 journal.window.sources.garmin.row.off = {
         $quantity ->
-        [one] getrennt. 1 Tag an { $garmin }-Daten, der schon in deinem Journal ist, bleibt.
-       *[other] getrennt. { $count } Tage an { $garmin }-Daten, die schon in deinem Journal sind, bleiben.
+        [one] getrennt. 1 Tag { $garmin }-Daten, der schon in deinem Journal ist, bleibt.
+       *[other] getrennt. { $count } Tage { $garmin }-Daten, die schon in deinem Journal sind, bleiben.
     }
 
 journal.window.sources.garmin.row.off.none = getrennt.
@@ -6204,7 +6210,7 @@ journal.window.sources.photos.scan.stat.earliest = ältestes bisher geprüftes O
 
 journal.window.sources.photos.title = Fotos
 
-journal.window.sources.photos.transfer.kept = Fotos insgesamt von dieser Quelle behalten
+journal.window.sources.photos.transfer.kept = behaltene Fotos von dieser Quelle insgesamt
 
 journal.window.sources.photos.transfer.pending = wartet auf die Entscheidung deines Journals
 

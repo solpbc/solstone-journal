@@ -664,7 +664,7 @@ journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = die
 
 journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = die Sicherungsliste konnte nicht gelesen werden, oder diese Sicherung fehlt dort. versuch es erneut.
 
-journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = mehr als eine Sicherung traf zu, daher wurde keine wiederhergestellt. versuch es erneut.
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = mehr als eine Sicherung passte, daher wurde keine wiederhergestellt. versuch es erneut.
 
 journal.window.backup.copy.operation.reason.labels.storage.unreached = das Ausschalten und Löschen deiner Sicherung ist gestoppt, bevor etwas gelöscht wurde, deshalb ist ein erneuter Versuch sicher.
 
@@ -2324,15 +2324,15 @@ journal.window.import.guide.apple.journal.line1 = hol dir deinen { $slot1 }-Expo
 
 journal.window.import.guide.apple.journal.line11 = denselben Export erneut zu importieren überspringt Einträge, Fotos und Aufnahmen, die schon da sind, und ein neuerer Export fügt hinzu, was neu ist oder sich geändert hat. der Export selbst bleibt nach dem Import nicht erhalten.
 
-journal.window.import.guide.apple.journal.line3 = öffne auf deinem iPhone oder iPad { $slot1 }, tippe auf { $slot2 }, { $slot3 }, dann auf { $slot4 } und sichere { $slot5 } in { $slot6 }.
+journal.window.import.guide.apple.journal.line3 = öffne auf deinem iPhone oder iPad { $slot1 }, tippe auf { $slot2 }, tippe auf { $slot3 }, dann auf { $slot4 } und speichere den Ordner { $slot5 } in { $slot6 }.
 
-journal.window.import.guide.apple.journal.line4 = öffne auf deinem Mac { $slot1 }, wähle { $slot2 } und sichere den Ordner { $slot3 }.
+journal.window.import.guide.apple.journal.line4 = öffne auf deinem Mac { $slot1 }, wähle { $slot2 } und speichere den Ordner { $slot3 }.
 
-journal.window.import.guide.apple.journal.line5 = komprimiere { $slot1 } als .zip zum Hochladen oder wähle den Ordner in der solstone-App auf deinem Mac.
+journal.window.import.guide.apple.journal.line5 = komprimiere den Ordner { $slot1 } als .zip, um ihn hier hochzuladen, oder wähle ihn in der solstone-App auf deinem Mac oder lege ihn dort ab.
 
 journal.window.import.guide.apple.journal.line7 = bevor du importierst
 
-journal.window.import.guide.apple.journal.line9 = dieser Import liest Einträge, Impulse, Stimmungen, Orte, Trainingskarten, Fotos und Sprachaufnahmen. Sprachaufnahmen werden im Hintergrund transkribiert. um HEIC-Fotos einzubeziehen, importiere über die solstone-App auf einem Mac, die sie vorher in JPEG umwandelt. direktes Hochladen überspringt HEIC-Fotos und zeigt, wie viele ausgelassen wurden.
+journal.window.import.guide.apple.journal.line9 = dieser Import liest Einträge, Anregungen, Stimmungen, Orte, Trainingskarten, Fotos und Sprachaufnahmen. Sprachaufnahmen werden im Hintergrund transkribiert. um HEIC-Fotos einzubeziehen, importiere über die solstone-App auf einem Mac, die sie in JPEG umwandelt, bevor sie in dein Journal kommen. direktes Hochladen überspringt HEIC-Fotos und sagt dir, wie viele ausgelassen wurden.
 
 journal.window.import.guide.chatgpt.line1 = exportiere deinen { $slot1 }-Verlauf
 
@@ -2370,11 +2370,11 @@ journal.window.import.guide.claude.line8 = du erhältst eine E-Mail mit einem Li
 
 journal.window.import.guide.claude.line9 = lade die { $slot1 }-Datei aus der E-Mail herunter
 
-journal.window.import.guide.day.one.copy = das Original zu behalten speichert das ganze { $slot1 }-Archiv, auch Einträge außerhalb deines Zeitraums.
+journal.window.import.guide.day.one.copy = das Original zu behalten speichert das ganze { $slot1 }, auch Einträge außerhalb des Zeitraums, den du wählst.
 
 journal.window.import.guide.day.one.export = exportiere in { $slot1 } dein Journal als { $slot2 } samt gewünschten Medien. lass den Export gezippt.
 
-journal.window.import.guide.day.one.review = öffne die { $slot1 }-Datei in der solstone-App. nach der Prüfung wählst du einen Zeitraum, um geänderte Tage und geschätzte Gedanken zu sehen.
+journal.window.import.guide.day.one.review = öffne { $slot1 } in der solstone-App. sobald dein Journal es geprüft hat, wähle einen Zeitraum, um zu sehen, wie viele Tage der Import ändert und ungefähr wie viele Gedanken er braucht.
 
 journal.window.import.guide.daylio.export = öffne in { $slot1 } { $slot2 }, dann { $slot3 }, und wähle { $slot4 }.
 
@@ -2723,7 +2723,7 @@ journal.window.import.journal.archive.start.merge = Zusammenführen starten
 
 journal.window.import.keep.description = Notizen, Checklisten und Anhänge aus Google Keep übernehmen
 
-journal.window.import.keep.guide = wähle in Google Takeout "Notizen" bzw. Keep und exportiere als ZIP. wähle die ZIP-Datei hier aus. du kannst vorab prüfen, welche Notizen übernommen werden und ob Kopien ihrer Anhänge behalten werden.
+journal.window.import.keep.guide = wähle in Google Takeout Keep und exportiere es als ZIP. wähle die ZIP-Datei hier aus. du kannst prüfen, welche Notizen übernommen werden, und wählen, ob Kopien ihrer Anhänge behalten werden.
 
 journal.window.import.keep.name = Google Takeout
 

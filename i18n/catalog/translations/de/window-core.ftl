@@ -2872,7 +2872,7 @@ journal.window.items.empty.action.sources = Quellen öffnen
 
 journal.window.items.empty.filter = hier passt nichts zu diesem Filter.
 
-journal.window.items.empty.folder.kind.off = { $kind } sind für { $folder } ausgeschaltet. schalte sie für diesen Ordner in der solstone-App auf diesem Gerät ein.
+journal.window.items.empty.folder.kind.off = { $kind } sind für { $folder } ausgeschaltet. schalte sie für diesen Ordner in der solstone-App auf dem Gerät ein.
 
 journal.window.items.empty.journal.body = Dokumente, Notizen, Transkripte, Fotos und Bildschirmfotos aus deinen Ordnern, Importen und von deinen Geräten erscheinen hier, sobald sie in deinem Journal sind.
 
@@ -2912,7 +2912,7 @@ journal.window.items.notice.degraded = einige Elemente konnten gerade nicht gele
 
 journal.window.items.notice.scope.missing = dieser Ordner oder Import ist nicht mehr aufgeführt.
 
-journal.window.items.reader.ai.description = erstellte Beschreibung
+journal.window.items.reader.ai.description = generierte Beschreibung
 
 journal.window.items.reader.choose = wähle ein Element, um es hier zu lesen.
 
