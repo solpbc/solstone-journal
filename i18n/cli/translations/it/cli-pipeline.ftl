@@ -316,7 +316,7 @@ journal.cli.backup.restore.failure.snapshot.selection.ambiguous = ripristino non
 
 journal.cli.backup.restore.failure.unknown.code = ripristino non riuscito: si è fermato senza un motivo ({ $code }); { $counters }.
 
-journal.cli.backup.restore.hosted.choose.ambiguous = l'istantanea '{ $snapshot }' corrispondeva a più di un backup e non può essere scelta per il ripristino.
+journal.cli.backup.restore.hosted.choose.ambiguous = l'istantanea '{ $snapshot }' corrisponde a più di un backup e non può essere scelta per il ripristino.
 
 journal.cli.backup.restore.hosted.choose.cancelled = ripristino annullato prima di scegliere un backup.
 
@@ -324,13 +324,13 @@ journal.cli.backup.restore.hosted.choose.empty = non è stato trovato nessun bac
 
 journal.cli.backup.restore.hosted.choose.heading = backup disponibili:
 
-journal.cli.backup.restore.hosted.choose.invalid = inserisci un numero dall'elenco, un ID istantanea oppure { $quit } per annullare.
+journal.cli.backup.restore.hosted.choose.invalid = inserisci un numero dall'elenco, l'ID di un'istantanea oppure { $quit } per annullare.
 
 journal.cli.backup.restore.hosted.choose.missing = nessun backup corrispondente trovato per l'istantanea '{ $snapshot }'.
 
 journal.cli.backup.restore.hosted.choose.noninteractive = sono disponibili più backup. esegui di nuovo con { $flag } per sceglierne uno.
 
-journal.cli.backup.restore.hosted.choose.prompt = inserisci il numero del backup o l'ID istantanea (oppure { $quit } per annullare):
+journal.cli.backup.restore.hosted.choose.prompt = inserisci il numero del backup o l'ID dell'istantanea (oppure { $quit } per annullare):
 
 journal.cli.backup.restore.hosted.done = ripristino completato.
 
@@ -358,7 +358,7 @@ journal.cli.backup.restore.hosted.error.subscription = il backup cifrato non è 
 
 journal.cli.backup.restore.hosted.error.timeout = tempo scaduto durante l'attesa dell'approvazione del ripristino.
 
-journal.cli.backup.restore.hosted.help = uso: { $cmd }{ $line_break }{ $line_break }ripristina un backup cifrato gestito da { $company } durante la configurazione iniziale o il ripristino in pausa di quel backup, tramite la connessione locale del diario in esecuzione.{ $line_break }{ $line_break }opzioni:{ $line_break }  { $flag_file }  leggi la chiave di ripristino da un file{ $line_break }  { $flag_stdin }        leggi la chiave di ripristino dallo standard input{ $line_break }  { $flag_snap }           ID istantanea da ripristinare (o verificare nel ripristino){ $line_break }  { $flag_sub }       verifica il sottoalbero atteso{ $line_break }  { $flag_wait }       secondi di attesa per l'approvazione nel portale dei servizi (predefinito 900){ $line_break }  { $flag_poll }      secondi tra i controlli di stato (predefinito 2){ $line_break }  { $flag_no_qr }                     salta la stampa di un codice QR nel terminale{ $line_break }  { $flag_ascii }                  disegna il codice QR nel terminale con ASCII semplice{ $line_break }  { $flag_json }                      stampa un solo risultato JSON (il link di approvazione va su stderr)
+journal.cli.backup.restore.hosted.help = uso: { $cmd }{ $line_break }{ $line_break }ripristina un backup cifrato gestito da { $company } durante la configurazione iniziale o il ripristino in pausa di quel backup, tramite la connessione locale del diario in esecuzione.{ $line_break }{ $line_break }opzioni:{ $line_break }  { $flag_file }  leggi la chiave di ripristino da un file{ $line_break }  { $flag_stdin }        leggi la chiave di ripristino dallo standard input{ $line_break }  { $flag_snap }           ID dell'istantanea da ripristinare (o verificare nel ripristino){ $line_break }  { $flag_sub }       verifica il sottoalbero atteso{ $line_break }  { $flag_wait }       secondi di attesa per l'approvazione nel portale dei servizi (predefinito 900){ $line_break }  { $flag_poll }      secondi tra i controlli di stato (predefinito 2){ $line_break }  { $flag_no_qr }                     salta la stampa di un codice QR nel terminale{ $line_break }  { $flag_ascii }                  disegna il codice QR nel terminale con ASCII semplice{ $line_break }  { $flag_json }                      stampa un solo risultato JSON (il link di approvazione va su stderr)
 
 journal.cli.backup.restore.hosted.portal = approva il ripristino nel portale dei servizi (qualsiasi browser): { $url }
 
@@ -1931,6 +1931,10 @@ journal.cli.setup.plan.write.config = scriverebbe: { $path }
 journal.cli.setup.prompt.existing.journal = { $path } contiene già dati del diario; procedi? [y/N]:
 
 journal.cli.setup.prompt.proceed = procedi? [y/N]:
+
+journal.cli.setup.retarget.config.unreadable = non è stato possibile leggere le impostazioni salvate del diario: { $error }
+
+journal.cli.setup.retarget.rollback.failed = la configurazione iniziale non è riuscita e non è stato possibile ripristinare l'associazione salvata precedente del diario: { $error }
 
 journal.cli.setup.service.restart.exited = il riavvio del servizio è terminato con codice { $code }
 

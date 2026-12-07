@@ -50,7 +50,7 @@ journal.mac.devices.local.network.closed.note = i dispositivi possono comunque a
 
 journal.mac.devices.local.network.closing.note = il tuo diario si sta chiudendo ai dispositivi sulla tua rete. riaprilo qui se vuoi che i dispositivi sulla stessa rete si abbinino direttamente.
 
-journal.mac.devices.local.network.failed = non è stato possibile modificare l'accesso al tuo diario per i dispositivi sulla tua rete. riprova.
+journal.mac.devices.local.network.failed = non è stato possibile cambiare se il tuo diario è aperto ai dispositivi sulla tua rete. riprova.
 
 journal.mac.devices.local.network.not.reachable = i dispositivi non possono connettersi al tuo diario in questo momento.
 
@@ -233,6 +233,8 @@ journal.mac.location.other.journals = altri diari su questo mac
 journal.mac.location.same.mark.template = entrambi hanno la stessa marca, così i tuoi dispositivi si connettono a quello che è in esecuzione.
 
 journal.mac.location.shared.hosted.template = quello in { $path } condivide questo backup cifrato operato da { $company }, e solo uno può usarlo. se questo diario smette di fare il backup, attivalo di nuovo nella sezione backup.
+
+journal.mac.location.show.in.finder = mostra nel Finder
 
 journal.mac.location.start.new.journal = avvia un nuovo diario
 

@@ -1404,6 +1404,8 @@ journal.cli.host.config.missing.current.move.source.does.not.exist = solstone jo
 
 journal.cli.host.config.missing.parent.move.target.parent.does.not = solstone journal config: rifiutato: la directory superiore della destinazione dello spostamento non esiste: { $directory }
 
+journal.cli.host.config.overlap = solstone journal config: rifiutato: { $target } si sovrappone alla cartella attuale del diario { $current }
+
 journal.cli.host.config.plan.action.action = azione:  { $action }
 
 journal.cli.host.config.plan.current.left.intact.re.adopt = il diario attuale resta intatto. per riadottarlo più tardi: { $literal_1 } { $path } { $literal_2 } { $literal_3 }
@@ -3166,6 +3168,8 @@ journal.cli.host.windows.service.service.task.is.absent.and.its.forwarder.cleanu
 
 journal.cli.host.windows.service.service.task.is.not.installed = l'attività pianificata di servizio non è installata
 
+journal.cli.host.windows.service.stop.before.switching = ferma il tuo diario prima di passare a un'altra cartella
+
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.starts.again.when.you = Arrestato: il supporto in secondo piano per il tuo diario riprenderà al prossimo accesso.
 
 journal.cli.host.windows.service.stopped.background.support.for.your.journal.stays.off.until.you = Arrestato: il supporto in secondo piano per il tuo diario resta disattivato finché non lo avvii o non apri l'app del diario.
@@ -3173,6 +3177,14 @@ journal.cli.host.windows.service.stopped.background.support.for.your.journal.sta
 journal.cli.host.windows.service.supervisor.readiness.not.ready = Stato del supervisore: non pronto
 
 journal.cli.host.windows.service.supervisor.readiness.ready = Stato del supervisore: pronto
+
+journal.cli.host.windows.service.switch.config.unreadable = non è stato possibile leggere le impostazioni salvate del diario: { $error }
+
+journal.cli.host.windows.service.switch.drift = il supporto in secondo piano è cambiato durante il passaggio alla nuova cartella del diario, non è stato possibile verificarlo o salvarlo, e non è stato possibile ripristinarlo
+
+journal.cli.host.windows.service.switch.folder.missing = quella cartella del diario non c'è
+
+journal.cli.host.windows.service.switch.rollback.failed = non è stato possibile finire il passaggio a un altro diario né ripristinare il vincolo salvato precedente ({ $error })
 
 journal.cli.host.windows.service.systemroot.is.unavailable = SystemRoot non è disponibile
 
@@ -3199,6 +3211,8 @@ journal.cli.host.windows.service.task.control.worker.exited = il processo di con
 journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence = l'operazione dell'attività pianificata ha restituito una prova incoerente
 
 journal.cli.host.windows.service.task.operation.returned.invalid.json = l'operazione dell'attività pianificata ha restituito { $literal_json } non valido
+
+journal.cli.host.windows.service.task.profile.unconfirmed = non è stato possibile confermare il profilo salvato dell'attività pianificata del servizio
 
 journal.cli.host.windows.service.task.request.is.not.a.json.object = la richiesta dell'attività pianificata non è un oggetto { $literal_json }
 

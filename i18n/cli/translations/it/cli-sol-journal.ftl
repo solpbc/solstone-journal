@@ -1488,11 +1488,11 @@ journal.cli.journal.init.error.utf8 = gli argomenti per { $cmd } devono essere i
 
 journal.cli.journal.init.finalized = la configurazione iniziale è completata.
 
-journal.cli.journal.init.help = uso: { $cmd_flow }{ $line_break }     { $cmd_sub }{ $line_break }{ $line_break }configura un nuovo diario dal terminale senza aprire un browser.{ $line_break }{ $line_break }sottocomandi:{ $line_break }  { $sub_status }    mostra lo stato attuale della configurazione iniziale e la marca{ $line_break }  { $sub_mark }      mostra o rigenera una proposta di marca{ $line_break }  { $sub_lock }      fissa definitivamente la marca proposta{ $line_break }  { $sub_thinking }  salva una scelta per il ragionamento ({ $choices }){ $line_break }  { $sub_finalize }  completa la configurazione iniziale (facoltativo { $flag_tz }){ $line_break }{ $line_break }scelte per il ragionamento:{ $line_break }  { $tok_local }         esegui un modello su questo computer{ $line_break }  { $tok_byo }           usa il tuo modello{ $line_break }  { $tok_conf }  usa l'elaborazione confidenziale{ $line_break }  { $tok_later }         scegli più tardi{ $line_break }{ $line_break }opzioni:{ $line_break }  { $flag_accept }      fissa la proposta di marca attuale o appena generata{ $line_break }  { $flag_prop }  fissa uno specifico ID proposta{ $line_break }  { $flag_think }     scegli il ragionamento ({ $choices }){ $line_break }  { $flag_tz }     imposta un nome di fuso orario IANA{ $line_break }  { $flag_json }             stampa output leggibile da programma
+journal.cli.journal.init.help = uso: { $cmd_flow }{ $line_break }     { $cmd_sub }{ $line_break }{ $line_break }configura un nuovo diario dal terminale senza aprire un browser.{ $line_break }{ $line_break }sottocomandi:{ $line_break }  { $sub_status }    mostra lo stato attuale della configurazione iniziale e la marca{ $line_break }  { $sub_mark }      mostra o rigenera una proposta di marca{ $line_break }  { $sub_lock }      fissa definitivamente la marca proposta{ $line_break }  { $sub_thinking }  salva una scelta per il ragionamento ({ $choices }){ $line_break }  { $sub_finalize }  completa la configurazione iniziale (facoltativo { $flag_tz }){ $line_break }{ $line_break }scelte per il ragionamento:{ $line_break }  { $tok_local }         esegui un modello su questo computer{ $line_break }  { $tok_byo }           usa il tuo modello{ $line_break }  { $tok_conf }  usa l'elaborazione confidenziale{ $line_break }  { $tok_later }         scegli più tardi{ $line_break }{ $line_break }opzioni:{ $line_break }  { $flag_accept }      fissa la proposta di marca attuale o appena generata{ $line_break }  { $flag_prop }  fissa l'ID di una proposta specifica{ $line_break }  { $flag_think }     scegli il ragionamento ({ $choices }){ $line_break }  { $flag_tz }     imposta un nome di fuso orario IANA{ $line_break }  { $flag_json }             stampa output leggibile da programma
 
 journal.cli.journal.init.mark.already.locked = la marca del tuo diario è già fissata e non può essere rigenerata.
 
-journal.cli.journal.init.mark.conflict = quella proposta di marca non è più attuale. esegui { $cmd } per vedere l'ID proposta attuale.
+journal.cli.journal.init.mark.conflict = quella proposta di marca non è più attuale. esegui { $cmd } per vedere l'ID della proposta attuale.
 
 journal.cli.journal.init.mark.locked = Marca fissata: { $mark }
 
@@ -1500,7 +1500,7 @@ journal.cli.journal.init.mark.locked.mismatch = la marca del tuo diario è già 
 
 journal.cli.journal.init.noninteractive.mark = la marca del tuo diario non è ancora fissata. passa { $flag_a } o { $flag_b }, oppure esegui prima { $cmd }.
 
-journal.cli.journal.init.noninteractive.thinking = nessuna opzione di ragionamento salvata finora. passa { $flag }.
+journal.cli.journal.init.noninteractive.thinking = nessuna opzione di ragionamento è ancora salvata. passa { $flag }.
 
 journal.cli.journal.init.partial.mark.locked = nota: la marca del tuo diario è già fissata definitivamente ({ $mark }).
 
@@ -1526,7 +1526,7 @@ journal.cli.journal.init.status.mark.uncommitted = Marca: non ancora configurata
 
 journal.cli.journal.init.status.pending = Configurazione iniziale: incompleta
 
-journal.cli.journal.init.status.proposal = ID proposta: { $id }
+journal.cli.journal.init.status.proposal = ID della proposta: { $id }
 
 journal.cli.journal.init.status.recovery = Configurazione iniziale: in pausa in ripristino ({ $state })
 
@@ -1548,7 +1548,7 @@ journal.cli.journal.init.usage.flags.conflict = scegli { $flag_a } oppure { $fla
 
 journal.cli.journal.init.usage.invalid.thinking = opzione di ragionamento sconosciuta '{ $choice }'. opzioni valide: { $tok_local }, { $tok_byo } (il tuo modello), { $tok_conf } (elaborazione confidenziale) oppure { $tok_later }.
 
-journal.cli.journal.init.usage.missing.proposal = passa l'ID proposta da { $cmd }.
+journal.cli.journal.init.usage.missing.proposal = passa l'ID della proposta da { $cmd }.
 
 journal.cli.journal.init.usage.missing.thinking = scegli un'opzione di ragionamento: { $tok_local }, { $tok_byo } (il tuo modello), { $tok_conf } (elaborazione confidenziale) oppure { $tok_later }.
 
@@ -1618,7 +1618,7 @@ journal.cli.journal.recovery.error.request = richiesta di ripristino non riuscit
 
 journal.cli.journal.recovery.error.utf8 = gli argomenti per { $cmd } devono essere in formato UTF-8 valido.
 
-journal.cli.journal.recovery.help = uso: { $cmd }{ $line_break }{ $line_break }controlla, riprova o ferma il ripristino in pausa del diario su questo computer senza un dispositivo abbinato.{ $line_break }{ $line_break }sottocomandi:{ $line_break }  { $sub_status }  mostra se il tuo diario è in pausa in ripristino{ $line_break }  { $sub_retry }   riprova un ripristino in sospeso{ $line_break }  { $sub_stop }    ferma un ripristino attivo{ $line_break }{ $line_break }opzioni per riprovare:{ $line_break }  { $flag_file }     leggi la chiave di ripristino da un file{ $line_break }  { $flag_stdin }           leggi la chiave di ripristino dallo standard input{ $line_break }  { $flag_snap }              verifica l'ID istantanea atteso{ $line_break }  { $flag_sub }          verifica il sottoalbero atteso{ $line_break }  { $flag_byo }  leggi le credenziali del tuo spazio di archiviazione da un file{ $line_break }  { $flag_broker }       conferma l'URL del portale dei servizi per aggiornare le credenziali di backup salvate{ $line_break }  { $flag_json }                         stampa output leggibile da programma
+journal.cli.journal.recovery.help = uso: { $cmd }{ $line_break }{ $line_break }controlla, riprova o ferma il ripristino in pausa del diario su questo computer senza un dispositivo abbinato.{ $line_break }{ $line_break }sottocomandi:{ $line_break }  { $sub_status }  mostra se il tuo diario è in pausa in ripristino{ $line_break }  { $sub_retry }   riprova un ripristino in sospeso{ $line_break }  { $sub_stop }    ferma un ripristino attivo{ $line_break }{ $line_break }opzioni per riprovare:{ $line_break }  { $flag_file }     leggi la chiave di ripristino da un file{ $line_break }  { $flag_stdin }           leggi la chiave di ripristino dallo standard input{ $line_break }  { $flag_snap }              verifica l'ID dell'istantanea atteso{ $line_break }  { $flag_sub }          verifica il sottoalbero atteso{ $line_break }  { $flag_byo }  leggi le credenziali del tuo spazio di archiviazione da un file{ $line_break }  { $flag_broker }       conferma l'URL del portale dei servizi per aggiornare le credenziali di backup salvate{ $line_break }  { $flag_json }                         stampa output leggibile da programma
 
 journal.cli.journal.recovery.not.paused = il tuo diario non è in pausa in ripristino.
 
