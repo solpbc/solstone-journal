@@ -298,12 +298,17 @@ fn check_persisted_floors(
     listing: &CatalogueListing,
 ) -> Result<(), (&'static str, String)> {
     let pin = auth::active_root_pin().map_err(|e| (e.code, e.detail))?;
-    let Some(state) = auth::read_state(data_dir, &pin).map_err(|e| (e.code, e.detail))? else {
+    let (state_opt, offline_opt) =
+        auth::read_state_and_offline_floor(data_dir, &pin).map_err(|e| (e.code, e.detail))?;
+    let entry = state_opt
+        .as_ref()
+        .and_then(|s| s.lane_state(auth::PRODUCT_LINUX_TREE, lane));
+    let offline = offline_opt
+        .as_ref()
+        .and_then(|f| f.lane_entry(auth::PRODUCT_LINUX_TREE, lane));
+    if entry.is_none() && offline.is_none() {
         return Ok(());
-    };
-    let Some(entry) = state.lane_state(auth::PRODUCT_LINUX_TREE, lane) else {
-        return Ok(());
-    };
+    }
     let Some(cand_key) = auth::parse_coordinate_tuple(&listing.platform_version) else {
         return Err((
             "catalogue-invalid",
@@ -320,13 +325,24 @@ fn check_persisted_floors(
         .desktop_version
         .as_deref()
         .and_then(auth::parse_semver_tuple);
-    if let Some(ref accepted) = entry.accepted_release {
-        auth::check_floor_forward(accepted, cand_key, cand_journal, cand_desktop)
-            .map_err(|e| (e.code, e.detail))?;
+    if let Some(entry) = entry {
+        if let Some(ref accepted) = entry.accepted_release {
+            auth::check_floor_forward(accepted, cand_key, cand_journal, cand_desktop)
+                .map_err(|e| (e.code, e.detail))?;
+        }
+        if let Some(ref installed) = entry.installed_release {
+            auth::check_floor_forward(installed, cand_key, cand_journal, cand_desktop)
+                .map_err(|e| (e.code, e.detail))?;
+        }
     }
-    if let Some(ref installed) = entry.installed_release {
-        auth::check_floor_forward(installed, cand_key, cand_journal, cand_desktop)
-            .map_err(|e| (e.code, e.detail))?;
+    if let Some(offline) = offline {
+        auth::check_floor_forward(
+            &offline.as_release_floor(),
+            cand_key,
+            cand_journal,
+            cand_desktop,
+        )
+        .map_err(|e| (e.code, e.detail))?;
     }
     Ok(())
 }
@@ -367,7 +383,9 @@ fn requested_version_is_below_floor(
         return Ok(true);
     }
     let pin = auth::active_root_pin().map_err(|e| (e.code, e.detail))?;
-    if let Some(state) = auth::read_state(data_dir, &pin).map_err(|e| (e.code, e.detail))?
+    let (state_opt, offline_opt) =
+        auth::read_state_and_offline_floor(data_dir, &pin).map_err(|e| (e.code, e.detail))?;
+    if let Some(ref state) = state_opt
         && let Some(entry) = state.lane_state(auth::PRODUCT_LINUX_TREE, lane)
     {
         for floor in [
@@ -383,6 +401,16 @@ fn requested_version_is_below_floor(
             if has_rev && (req_ver, req_rev) < floor.key() {
                 return Ok(true);
             }
+        }
+    }
+    if let Some(ref offline_floor) = offline_opt
+        && let Some(offline) = offline_floor.lane_entry(auth::PRODUCT_LINUX_TREE, lane)
+    {
+        if req_ver < offline.version {
+            return Ok(true);
+        }
+        if has_rev && (req_ver, req_rev) < offline.key() {
+            return Ok(true);
         }
     }
     Ok(false)
@@ -2951,6 +2979,105 @@ mod owner_context_tests {
                 Some(OsStr::new("/home/owner"))
             ),
             Some("/home/owner/.local/share/solstone".into())
+        );
+    }
+
+    #[test]
+    fn persisted_floor_helpers_enforce_offline_offer_floor_and_fail_closed() {
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path().join("owner");
+        let auth_dir = data.join("update-auth");
+        std::fs::create_dir_all(&auth_dir).unwrap();
+        let floor_path = auth_dir.join("offline-offer-floor.json");
+        let digest = "a".repeat(64);
+        let floor_json = serde_json::json!({
+            "v": 1,
+            "lanes": {
+                "solstone-linux-tree/release": {
+                    "sequence": 11,
+                    "offer_sha256": digest,
+                    "coordinate": "2.0.103-r2",
+                    "version": [2, 0, 103],
+                    "revision": 2,
+                    "target_path": "solstone-journal/release/2.0.103/solstone-journal-2.0.103-linux-x86_64.tar.gz",
+                    "target_sha256": digest,
+                    "advisory": {
+                        "path": format!("security/advisories/{digest}.json"),
+                        "sequence": 1,
+                        "length": 128,
+                        "sha256": digest,
+                    }
+                }
+            }
+        });
+        std::fs::write(&floor_path, serde_json::to_vec(&floor_json).unwrap()).unwrap();
+
+        let mk_listing = |plat: &str, jver: &str| CatalogueListing {
+            platform_version: plat.to_owned(),
+            journal_version: jver.to_owned(),
+            desktop_version: None,
+            installer: None,
+            bootstrap: None,
+            pq: None,
+        };
+        assert_eq!(
+            check_persisted_floors(&data, "release", &mk_listing("2.0.102-r9", "2.0.102"))
+                .unwrap_err()
+                .0,
+            "downgrade-refused"
+        );
+        assert_eq!(
+            check_persisted_floors(&data, "release", &mk_listing("2.0.103-r1", "2.0.103"))
+                .unwrap_err()
+                .0,
+            "downgrade-refused"
+        );
+        check_persisted_floors(&data, "release", &mk_listing("2.0.103-r2", "2.0.103")).unwrap();
+
+        let pos = PositiveOwnership {
+            route_kind: RouteKind::NativeTree,
+            prefix: Some(dir.path().join("prefix")),
+            platform_prefix: None,
+            lane: "release".to_owned(),
+            current_journal_version: "2.0.102".to_owned(),
+            current_platform_version: None,
+            pending_package_coordinate: None,
+            components: Vec::new(),
+        };
+        assert!(requested_version_is_below_floor(&pos, &data, "release", "2.0.102", None).unwrap());
+        assert!(
+            requested_version_is_below_floor(&pos, &data, "release", "2.0.103-r1", None).unwrap()
+        );
+        assert!(
+            !requested_version_is_below_floor(&pos, &data, "release", "2.0.103-r2", None).unwrap()
+        );
+        assert!(
+            !requested_version_is_below_floor(&pos, &data, "release", "2.0.103", None).unwrap()
+        );
+
+        std::fs::write(&floor_path, b"{not-valid-json").unwrap();
+        assert_eq!(
+            check_persisted_floors(&data, "release", &mk_listing("2.0.104-r1", "2.0.104"))
+                .unwrap_err()
+                .0,
+            "pq-state-corrupt"
+        );
+        assert_eq!(
+            requested_version_is_below_floor(&pos, &data, "release", "2.0.104-r1", None)
+                .unwrap_err()
+                .0,
+            "pq-state-corrupt"
+        );
+
+        let target = dir.path().join("elsewhere.json");
+        std::fs::write(&target, serde_json::to_vec(&floor_json).unwrap()).unwrap();
+        std::fs::remove_file(&floor_path).unwrap();
+        std::os::unix::fs::symlink(&target, &floor_path).unwrap();
+        assert_eq!(
+            check_persisted_floors(&data, "release", &mk_listing("2.0.104-r1", "2.0.104"))
+                .unwrap_err()
+                .0,
+            "pq-state-corrupt"
         );
     }
 }

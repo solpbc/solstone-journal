@@ -25,17 +25,19 @@ pub use profile::{
 };
 pub use state::{
     AuthenticatedCachedTrust, CachedLaneSnapshot, LaneState, MAX_ADVISORY_BYTES,
-    MAX_ADVISORY_SIG_BYTES, PendingInstall, PersistedState, ReleaseFloor, VerifiedAdvisoryCommit,
-    cached_advisory_path, cached_advisory_sig_path, cached_offer_path, cached_trust_path,
-    check_floor_forward, check_installed_payload_digest, check_watermarks_for_target,
-    commit_verified_advisory, commit_verified_offer, commit_verified_trust,
-    load_authenticated_cached_trust, load_cached_lane_snapshot, load_trusted_root,
-    load_verified_cached_trust, measure_installed_payload, parse_coordinate_tuple,
-    parse_semver_tuple, prune_staged_offers_except, read_cached_offer, read_staged_offer,
-    read_state, record_install_completed, record_installed_floor_for_product,
-    record_pending_install, remove_staged_offer, resolve_cached_auth_files,
-    restore_pending_install, stage_verified_script, staged_offer_path, try_acquire_install_lock,
-    write_staged_bytes, write_staged_offer,
+    MAX_ADVISORY_SIG_BYTES, OFFLINE_FLOOR_FILENAME, OFFLINE_OFFERS_DIR_NAME, OfflineAdvisoryRef,
+    OfflineOfferFloor, OfflineOfferFloorEntry, PendingInstall, PersistedState, ReleaseFloor,
+    VerifiedAdvisoryCommit, cached_advisory_path, cached_advisory_sig_path, cached_offer_path,
+    cached_trust_path, check_floor_forward, check_installed_payload_digest,
+    check_watermarks_for_target, commit_offline_offer, commit_verified_advisory,
+    commit_verified_offer, commit_verified_trust, load_authenticated_cached_trust,
+    load_cached_lane_snapshot, load_trusted_root, load_verified_cached_trust,
+    measure_installed_payload, offline_floor_path, offline_offer_cose_path, offline_offers_dir,
+    parse_coordinate_tuple, parse_semver_tuple, prune_staged_offers_except, read_cached_offer,
+    read_offline_floor, read_staged_offer, read_state, read_state_and_offline_floor,
+    record_install_completed, record_installed_floor_for_product, record_pending_install,
+    remove_staged_offer, resolve_cached_auth_files, restore_pending_install, stage_verified_script,
+    staged_offer_path, try_acquire_install_lock, write_staged_bytes, write_staged_offer,
 };
 
 /// Authenticated post-quantum authorization metadata attached to a verified
@@ -76,6 +78,7 @@ pub struct DelegatedPqContext {
 }
 
 const VERIFY_TARGET_USAGE: &str = "usage: solstone update --verify-target --trust FILE --offer FILE --lane LANE --arch ARCH --path REL_PATH --file FILE [--coordinate COORD] [--state-dir DIR]\n";
+const COMMIT_OFFER_USAGE: &str = "usage: solstone update --commit-offer --trust FILE --offer FILE --lane LANE --arch ARCH --path REL_PATH --file FILE --state-dir DIR [--same-version-replace --active-archive-sha256 HEX64]\n";
 const VERIFY_MINISIG_USAGE: &str =
     "usage: solstone update --verify-minisig --pubkey BASE64 --file FILE --sig FILE\n";
 const MAX_MINISIG_FILE_BYTES: usize = 16 * 1024 * 1024;
@@ -452,6 +455,183 @@ pub fn verify_target_with_pin(req: &VerifyTargetRequest, pin: &Root, now: u64) -
     check_target_file_for_arch(&offer, &req.path, &req.arch, &req.file)
 }
 
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CommitOfferRequest {
+    pub trust: PathBuf,
+    pub offer: PathBuf,
+    pub lane: String,
+    pub arch: String,
+    pub path: String,
+    pub file: PathBuf,
+    pub state_dir: PathBuf,
+    pub same_version_replace: bool,
+    pub active_archive_sha256: Option<String>,
+}
+
+/// Internal entry point `solstone update --commit-offer ...`, invoked pre-activation
+/// by the standalone Linux Journal installer after authenticating candidate bytes.
+///
+/// Exit codes:
+/// - `0`: authenticated and persisted (or already persisted identically)
+/// - `1`: refused (`refused: <code>: <detail>\n` on stderr)
+/// - `2`: usage error
+#[must_use]
+pub fn run_commit_offer_cli(args: &[OsString]) -> (i32, String, String) {
+    let parsed = match parse_commit_offer_args(args) {
+        Ok(parsed) => parsed,
+        Err(msg) => return (2, String::new(), format!("{msg}\n{COMMIT_OFFER_USAGE}")),
+    };
+    let pin = match active_root_pin() {
+        Ok(pin) => pin,
+        Err(err) => return (1, String::new(), format!("refused: {err}\n")),
+    };
+    let now = current_now_unix();
+    match commit_offline_offer_with_pin(&parsed, &pin, now) {
+        Ok(()) => (0, String::new(), String::new()),
+        Err(err) => (1, String::new(), format!("refused: {err}\n")),
+    }
+}
+
+fn parse_commit_offer_args(args: &[OsString]) -> Result<CommitOfferRequest, String> {
+    let mut trust: Option<PathBuf> = None;
+    let mut offer: Option<PathBuf> = None;
+    let mut lane: Option<String> = None;
+    let mut arch: Option<String> = None;
+    let mut path: Option<String> = None;
+    let mut file: Option<PathBuf> = None;
+    let mut state_dir: Option<PathBuf> = None;
+    let mut same_version_replace = false;
+    let mut active_archive_sha256: Option<String> = None;
+
+    let mut iter = args.iter();
+    while let Some(arg) = iter.next() {
+        let Some(s) = arg.to_str() else {
+            return Err("invalid non-utf8 argument".to_owned());
+        };
+        if s == "--commit-offer" {
+            continue;
+        }
+        if s == "--same-version-replace" {
+            if same_version_replace {
+                return Err("--same-version-replace specified more than once".to_owned());
+            }
+            same_version_replace = true;
+            continue;
+        }
+        if s.starts_with("--same-version-replace=") {
+            return Err("--same-version-replace does not take a value".to_owned());
+        }
+        let take_val = |flag: &str,
+                        inline: Option<&str>,
+                        it: &mut std::slice::Iter<'_, OsString>|
+         -> Result<String, String> {
+            let v = match inline {
+                Some(v) => v.to_owned(),
+                None => it
+                    .next()
+                    .and_then(|x| x.to_str())
+                    .map(str::to_owned)
+                    .ok_or_else(|| format!("{flag} requires a value"))?,
+            };
+            if v.is_empty() {
+                return Err(format!("{flag} requires a non-empty value"));
+            }
+            Ok(v)
+        };
+        let (flag, inline) = match s.split_once('=') {
+            Some((k, v)) => (k, Some(v)),
+            None => (s, None),
+        };
+        match flag {
+            "--trust" => trust = Some(PathBuf::from(take_val(flag, inline, &mut iter)?)),
+            "--offer" => offer = Some(PathBuf::from(take_val(flag, inline, &mut iter)?)),
+            "--lane" => lane = Some(take_val(flag, inline, &mut iter)?),
+            "--arch" => arch = Some(take_val(flag, inline, &mut iter)?),
+            "--path" => path = Some(take_val(flag, inline, &mut iter)?),
+            "--file" => file = Some(PathBuf::from(take_val(flag, inline, &mut iter)?)),
+            "--state-dir" => state_dir = Some(PathBuf::from(take_val(flag, inline, &mut iter)?)),
+            "--active-archive-sha256" => {
+                if active_archive_sha256.is_some() {
+                    return Err("--active-archive-sha256 specified more than once".to_owned());
+                }
+                let val = take_val(flag, inline, &mut iter)?;
+                if !state::is_hex64(&val) {
+                    return Err(
+                        "--active-archive-sha256 must be 64 lowercase hex characters".to_owned(),
+                    );
+                }
+                active_archive_sha256 = Some(val);
+            }
+            _ => return Err(format!("unrecognized argument {s}")),
+        }
+    }
+
+    let lane = lane.ok_or_else(|| "--lane is required".to_owned())?;
+    if !matches!(lane.as_str(), "release" | "staging" | "dev") {
+        return Err(format!("invalid lane {lane:?}"));
+    }
+    let arch = arch.ok_or_else(|| "--arch is required".to_owned())?;
+    if !matches!(arch.as_str(), "x86_64" | "aarch64") {
+        return Err(format!("invalid arch {arch:?}"));
+    }
+    if same_version_replace && active_archive_sha256.is_none() {
+        return Err("--same-version-replace requires --active-archive-sha256".to_owned());
+    }
+    if !same_version_replace && active_archive_sha256.is_some() {
+        return Err("--active-archive-sha256 requires --same-version-replace".to_owned());
+    }
+    Ok(CommitOfferRequest {
+        trust: trust.ok_or_else(|| "--trust is required".to_owned())?,
+        offer: offer.ok_or_else(|| "--offer is required".to_owned())?,
+        lane,
+        arch,
+        path: path.ok_or_else(|| "--path is required".to_owned())?,
+        file: file.ok_or_else(|| "--file is required".to_owned())?,
+        state_dir: state_dir.ok_or_else(|| "--state-dir is required".to_owned())?,
+        same_version_replace,
+        active_archive_sha256,
+    })
+}
+
+pub fn commit_offline_offer_with_pin(req: &CommitOfferRequest, pin: &Root, now: u64) -> R<()> {
+    if let Some(host_arch) = compiled_linux_arch()
+        && req.arch != host_arch
+    {
+        return profile::refuse(
+            "target-arch",
+            format!(
+                "requested arch {} does not match host {host_arch}",
+                req.arch
+            ),
+        );
+    }
+    if req.same_version_replace && req.active_archive_sha256.is_none() {
+        return profile::refuse(
+            "offer-order-unknown",
+            "same-version replacement requires active archive SHA-256",
+        );
+    }
+    let trust_bytes =
+        profile::read_bounded_regular_file(&req.trust, MAX_BUNDLE_BYTES, "trust bundle")?;
+    let offer_bytes = profile::read_bounded_regular_file(&req.offer, MAX_OFFER_BYTES, "offer")?;
+    commit_offline_offer(
+        &req.state_dir,
+        pin,
+        &req.lane,
+        &req.arch,
+        &req.path,
+        &req.file,
+        &trust_bytes,
+        &offer_bytes,
+        now,
+        if req.same_version_replace {
+            req.active_archive_sha256.as_deref()
+        } else {
+            None
+        },
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -823,5 +1003,67 @@ mod tests {
             .code,
             "policy-rollback"
         );
+    }
+
+    #[test]
+    fn commit_offer_cli_usage_errors_and_inline_flag_rejected() {
+        let base: Vec<OsString> = [
+            "--commit-offer",
+            "--trust",
+            "/var/tmp/t",
+            "--offer",
+            "/var/tmp/o",
+            "--lane",
+            "release",
+            "--arch",
+            "x86_64",
+            "--path",
+            "solstone-journal/release/2.0.103/solstone-journal-2.0.103-linux-x86_64.tar.gz",
+            "--file",
+            "/var/tmp/f",
+            "--state-dir",
+            "/var/tmp/s",
+        ]
+        .into_iter()
+        .map(OsString::from)
+        .collect();
+
+        // Missing required args.
+        let (code, _, stderr) = run_commit_offer_cli(&[OsString::from("--commit-offer")]);
+        assert_eq!(code, 2);
+        assert!(stderr.contains("usage:"));
+
+        // Inline value on boolean --same-version-replace rejected with exit 2.
+        let mut inline_svr = base.clone();
+        inline_svr.push(OsString::from("--same-version-replace=true"));
+        assert_eq!(run_commit_offer_cli(&inline_svr).0, 2);
+
+        // Unpaired --same-version-replace rejected with exit 2.
+        let mut unpaired_svr = base.clone();
+        unpaired_svr.push(OsString::from("--same-version-replace"));
+        assert_eq!(run_commit_offer_cli(&unpaired_svr).0, 2);
+
+        // Unpaired --active-archive-sha256 rejected with exit 2.
+        let mut unpaired_sha = base.clone();
+        unpaired_sha.push(OsString::from("--active-archive-sha256"));
+        unpaired_sha.push(OsString::from("a".repeat(64)));
+        assert_eq!(run_commit_offer_cli(&unpaired_sha).0, 2);
+
+        // Malformed / uppercase / short --active-archive-sha256 rejected with exit 2.
+        for bad in ["short", &"A".repeat(64), &"g".repeat(64)] {
+            let mut bad_sha = base.clone();
+            bad_sha.push(OsString::from("--same-version-replace"));
+            bad_sha.push(OsString::from("--active-archive-sha256"));
+            bad_sha.push(OsString::from(bad));
+            assert_eq!(run_commit_offer_cli(&bad_sha).0, 2, "bad={bad}");
+        }
+
+        // Duplicate --same-version-replace rejected with exit 2.
+        let mut dup_svr = base;
+        dup_svr.push(OsString::from("--same-version-replace"));
+        dup_svr.push(OsString::from("--same-version-replace"));
+        dup_svr.push(OsString::from("--active-archive-sha256"));
+        dup_svr.push(OsString::from("a".repeat(64)));
+        assert_eq!(run_commit_offer_cli(&dup_svr).0, 2);
     }
 }

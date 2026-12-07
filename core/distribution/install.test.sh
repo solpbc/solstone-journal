@@ -61,6 +61,25 @@ expect_refuse() {
 	esac
 }
 
+expect_refuse_exit2() {
+	_want=$1
+	_name=$2
+	shift 2
+	_out=$(mktemp "$BASE/solstone-install-test-output-XXXXXX")
+	_status=0
+	"$@" >"$_out" 2>&1 || _status=$?
+	_text=$(cat "$_out")
+	rm -f "$_out"
+	if [ "$_status" -ne 2 ]; then
+		fail "$_name: expected exit 2 with $_want, got exit $_status: $_text"
+		return
+	fi
+	case $_text in
+	*${_want}*) pass "$_name" ;;
+	*) fail "$_name: wanted $_want in: $_text" ;;
+	esac
+}
+
 make_release() {
 	_dest=$1
 	_version=$2
@@ -75,7 +94,7 @@ make_release() {
 		"lock_sha256=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" \
 		"upgrade_epoch=journal-v2" \
 		"retention_window=3" \
-		"min_bootstrap_revision=5" \
+		"min_bootstrap_revision=6" \
 		"bootstrap_contract_version=2" \
 		"bootstrap_filename=solstone-journal-${_version}-install.sh" \
 		"state_reader_min=${_min}" \
@@ -147,6 +166,60 @@ if [ "\${1:-}" = "--version" ]; then
 	printf 'solstone %s\n' "\$_ver"
 	exit 0
 fi
+if [ "\${1:-}" = update ]; then
+	case "\${2:-}" in
+	--verify-trust)
+		shift 2
+		_tf= _sd= _prev=
+		for _a do
+			case \$_prev in
+			--trust) _tf=\$_a ;;
+			--state-dir) _sd=\$_a ;;
+			esac
+			_prev=\$_a
+		done
+		[ -f "\$_tf" ] && [ ! -L "\$_tf" ] && [ -n "\$_sd" ] || exit 1
+		mkdir -p "\$_sd/update-auth"
+		cp -- "\$_tf" "\$_sd/update-auth/state.json"
+		exit 0
+		;;
+	--verify-target)
+		[ "\$#" -gt 2 ] || { printf 'usage: solstone update --verify-target --trust FILE --offer FILE\n' >&2; exit 2; }
+		shift 2
+		_of= _pa= _fi= _sd= _prev=
+		for _a do
+			case \$_prev in
+			--offer) _of=\$_a ;;
+			--path) _pa=\$_a ;;
+			--file) _fi=\$_a ;;
+			--state-dir) _sd=\$_a ;;
+			esac
+			_prev=\$_a
+		done
+		[ -f "\$_of" ] && [ -f "\$_fi" ] && [ ! -L "\$_fi" ] && [ -n "\$_sd" ] || { printf 'refused: target-missing\n' >&2; exit 1; }
+		_want=\$(awk -v p="\$_pa" '\$1==p{print \$2; exit}' "\$_of")
+		[ -n "\$_want" ] || { printf 'refused: target-missing: %s\n' "\$_pa" >&2; exit 1; }
+		_got=\$(sha256sum "\$_fi")
+		[ "\${_got%% *}" = "\$_want" ] || { printf 'refused: target-mismatch: %s\n' "\$_pa" >&2; exit 1; }
+		exit 0
+		;;
+	--commit-offer)
+		shift 2
+		_of= _sd= _prev=
+		for _a do
+			case \$_prev in
+			--offer) _of=\$_a ;;
+			--state-dir) _sd=\$_a ;;
+			esac
+			_prev=\$_a
+		done
+		[ -f "\$_of" ] && [ -n "\$_sd" ] || exit 1
+		mkdir -p "\$_sd/update-auth"
+		printf '%s\n' "\$(sha256sum "\$_of" | awk '{print \$1}')" >"\$_sd/update-auth/offline-offer-floor.json"
+		exit 0
+		;;
+	esac
+fi
 if [ "\${1:-}" = journal ]; then
     [ -z "\${SOLSTONE_ROOT_ARGS_LOG:-}" ] || printf "%s\n" "\$@" >"\$SOLSTONE_ROOT_ARGS_LOG"
     shift
@@ -167,6 +240,60 @@ if [ "\${1:-}" = "--version" ]; then
 	fi
 	printf 'solstone %s\n' "\$_ver"
 	exit 0
+fi
+if [ "\${1:-}" = update ]; then
+	case "\${2:-}" in
+	--verify-trust)
+		shift 2
+		_tf= _sd= _prev=
+		for _a do
+			case \$_prev in
+			--trust) _tf=\$_a ;;
+			--state-dir) _sd=\$_a ;;
+			esac
+			_prev=\$_a
+		done
+		[ -f "\$_tf" ] && [ ! -L "\$_tf" ] && [ -n "\$_sd" ] || exit 1
+		mkdir -p "\$_sd/update-auth"
+		cp -- "\$_tf" "\$_sd/update-auth/state.json"
+		exit 0
+		;;
+	--verify-target)
+		[ "\$#" -gt 2 ] || { printf 'usage: solstone update --verify-target --trust FILE --offer FILE\n' >&2; exit 2; }
+		shift 2
+		_of= _pa= _fi= _sd= _prev=
+		for _a do
+			case \$_prev in
+			--offer) _of=\$_a ;;
+			--path) _pa=\$_a ;;
+			--file) _fi=\$_a ;;
+			--state-dir) _sd=\$_a ;;
+			esac
+			_prev=\$_a
+		done
+		[ -f "\$_of" ] && [ -f "\$_fi" ] && [ ! -L "\$_fi" ] && [ -n "\$_sd" ] || { printf 'refused: target-missing\n' >&2; exit 1; }
+		_want=\$(awk -v p="\$_pa" '\$1==p{print \$2; exit}' "\$_of")
+		[ -n "\$_want" ] || { printf 'refused: target-missing: %s\n' "\$_pa" >&2; exit 1; }
+		_got=\$(sha256sum "\$_fi")
+		[ "\${_got%% *}" = "\$_want" ] || { printf 'refused: target-mismatch: %s\n' "\$_pa" >&2; exit 1; }
+		exit 0
+		;;
+	--commit-offer)
+		shift 2
+		_of= _sd= _prev=
+		for _a do
+			case \$_prev in
+			--offer) _of=\$_a ;;
+			--state-dir) _sd=\$_a ;;
+			esac
+			_prev=\$_a
+		done
+		[ -f "\$_of" ] && [ -n "\$_sd" ] || exit 1
+		mkdir -p "\$_sd/update-auth"
+		printf '%s\n' "\$(sha256sum "\$_of" | awk '{print \$1}')" >"\$_sd/update-auth/offline-offer-floor.json"
+		exit 0
+		;;
+	esac
 fi
 if [ "\${1:-}" = journal ]; then
     [ -z "\${SOLSTONE_ROOT_ARGS_LOG:-}" ] || printf "%s\n" "\$@" >"\$SOLSTONE_ROOT_ARGS_LOG"
@@ -281,55 +408,64 @@ if [ -f "$archive" ] && [ -f "$sha" ] && [ -f "$release" ]; then
 		"${release##*/}" "${release_digest%% *}" >"$fixture/manifest"
 	"$TEST_MINISIGN" -S -s "$TEST_SECRET" -m "$fixture/manifest" >/dev/null
 	set -- "$@" --manifest "$fixture/manifest" --minisig "$fixture/manifest.minisig"
-	if [ "$has_pq" -eq 0 ] && [ -n "$prefix" ] && [ -f "$prefix/install-receipt" ] && [ ! -L "$prefix/install-receipt" ]; then
-		_brev=$(/usr/bin/awk -F= '$1=="bootstrap_revision"{print $2; exit}' "$prefix/install-receipt" 2>/dev/null || true)
+	if [ "$has_pq" -eq 0 ] && [ -n "$prefix" ]; then
+		_sigv=""
+		_brev=""
+		_pqv=""
+		_mbrev=""
+		if [ -f "$prefix/install-receipt" ] && [ ! -L "$prefix/install-receipt" ]; then
+			_sigv=$(/usr/bin/awk -F= '$1=="signature_verification"{print $2; exit}' "$prefix/install-receipt" 2>/dev/null || true)
+			_brev=$(/usr/bin/awk -F= '$1=="bootstrap_revision"{print $2; exit}' "$prefix/install-receipt" 2>/dev/null || true)
+			_pqv=$(/usr/bin/awk -F= '$1=="pq_verification"{print $2; exit}' "$prefix/install-receipt" 2>/dev/null || true)
+		elif [ -n "$lane" ] && [ -f "$prefix/current/.release" ] && [ ! -L "$prefix/current/.release" ]; then
+			_mbrev=$(/usr/bin/awk -F= '$1=="min_bootstrap_revision"{print $2; exit}' "$prefix/current/.release" 2>/dev/null || true)
+		fi
+		_need_pq=0
 		case $_brev in
-		[5-9]|[1-9][0-9]*)
-			_rlane=$lane
-			if [ -z "$_rlane" ]; then
-				_rlane=$(/usr/bin/awk -F= '$1=="lane"{print $2; exit}' "$prefix/install-receipt" 2>/dev/null || true)
-			fi
-			[ -n "$_rlane" ] || _rlane=release
-			_rver=$opt_ver
-			if [ -z "$_rver" ]; then
-				_rver=$(/usr/bin/awk -F= '$1=="version"{print $2; exit}' "$release" 2>/dev/null || true)
-			fi
-			_rtgt=$(/usr/bin/awk -F= '$1=="target"{print $2; exit}' "$release" 2>/dev/null || true)
-			_m_digest=$(/usr/bin/sha256sum "$fixture/manifest")
-			_ms_digest=$(/usr/bin/sha256sum "$fixture/manifest.minisig")
-			_pfx="solstone-journal/${_rlane}/${_rver}/solstone-journal-${_rver}-${_rtgt}"
-			printf '%s %s\n%s %s\n%s %s\n%s %s\n%s %s\n' \
-				"${_pfx}.manifest.json" "${_m_digest%% *}" \
-				"${_pfx}.manifest.json.minisig" "${_ms_digest%% *}" \
-				"${_pfx}.release" "${release_digest%% *}" \
-				"${_pfx}.sha256" "${sha_digest%% *}" \
-				"${_pfx}.tar.gz" "${archive_digest%% *}" >"$fixture/offer"
-			printf 'trust-fixture\n' >"$fixture/trust"
-			cat >"$fixture/pq-verify" <<'PVEOF'
-#!/bin/sh
-set -eu
-[ "${1:-}" = update ] && [ "${2:-}" = --verify-target ] || exit 2
-shift 2
-offer= path= file= prev=
-for a do
-	case $prev in
-	--offer) offer=$a ;;
-	--path) path=$a ;;
-	--file) file=$a ;;
-	esac
-	prev=$a
-done
-[ -f "$offer" ] && [ -f "$file" ] && [ ! -L "$file" ] || { printf 'refused: target-missing\n' >&2; exit 1; }
-want=$(/usr/bin/awk -v p="$path" '$1==p{print $2; exit}' "$offer")
-[ -n "$want" ] || { printf 'refused: target-missing: %s\n' "$path" >&2; exit 1; }
-got=$(/usr/bin/sha256sum "$file")
-[ "${got%% *}" = "$want" ] || { printf 'refused: target-mismatch: %s\n' "$path" >&2; exit 1; }
-exit 0
-PVEOF
-			/bin/chmod 755 "$fixture/pq-verify"
-			set -- "$@" --pq-verifier "$fixture/pq-verify" --pq-trust "$fixture/trust" --pq-offer "$fixture/offer"
+		[5-9]|[1-9][0-9]*) _need_pq=1 ;;
+		esac
+		case $_mbrev in
+		[5-9]|[1-9][0-9]*) _need_pq=1 ;;
+		esac
+		[ "$_pqv" != verified ] || _need_pq=1
+		_odata=""
+		case ${XDG_DATA_HOME:-} in
+		/*) _odata="${XDG_DATA_HOME%/}/solstone" ;;
+		*)
+			case ${HOME:-} in
+			/*) _odata="${HOME%/}/.local/share/solstone" ;;
+			esac
 			;;
 		esac
+		if [ -n "$_odata" ] && [ -d "$prefix/current" ] && { [ -e "$_odata/update-auth/state.json" ] || [ -e "$_odata/update-auth/offline-offer-floor.json" ]; }; then
+			_need_pq=1
+		fi
+		if [ "$_sigv" != skipped ] && [ "$_need_pq" -eq 1 ]; then
+			_iv=$(/usr/bin/readlink -f -- "$prefix/current/bin/solstone" 2>/dev/null || true)
+			if [ -n "$_iv" ] && [ -f "$_iv" ] && [ -x "$_iv" ]; then
+				_rlane=$lane
+				if [ -z "$_rlane" ]; then
+					_rlane=$(/usr/bin/awk -F= '$1=="lane"{print $2; exit}' "$prefix/install-receipt" 2>/dev/null || true)
+				fi
+				[ -n "$_rlane" ] || _rlane=release
+				_rver=$opt_ver
+				if [ -z "$_rver" ]; then
+					_rver=$(/usr/bin/awk -F= '$1=="version"{print $2; exit}' "$release" 2>/dev/null || true)
+				fi
+				_rtgt=$(/usr/bin/awk -F= '$1=="target"{print $2; exit}' "$release" 2>/dev/null || true)
+				_m_digest=$(/usr/bin/sha256sum "$fixture/manifest")
+				_ms_digest=$(/usr/bin/sha256sum "$fixture/manifest.minisig")
+				_pfx="solstone-journal/${_rlane}/${_rver}/solstone-journal-${_rver}-${_rtgt}"
+				printf '%s %s\n%s %s\n%s %s\n%s %s\n%s %s\n' \
+					"${_pfx}.manifest.json" "${_m_digest%% *}" \
+					"${_pfx}.manifest.json.minisig" "${_ms_digest%% *}" \
+					"${_pfx}.release" "${release_digest%% *}" \
+					"${_pfx}.sha256" "${sha_digest%% *}" \
+					"${_pfx}.tar.gz" "${archive_digest%% *}" >"$fixture/offer"
+				printf 'trust-fixture\n' >"$fixture/trust"
+				set -- "$@" --pq-verifier "$_iv" --pq-trust "$fixture/trust" --pq-offer "$fixture/offer"
+			fi
+		fi
 	fi
 fi
 exec "$TEST_BOOTSTRAP" "$@"
@@ -649,7 +785,7 @@ if grep -F 'schema_version=1' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'origin=local' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F "architecture=$TARGET" "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'installer_revision=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' "$PREFIX/install-receipt" >/dev/null \
-	&& grep -F 'bootstrap_revision=5' "$PREFIX/install-receipt" >/dev/null \
+	&& grep -F 'bootstrap_revision=6' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'route=tree' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'signature_verification=verified' "$PREFIX/install-receipt" >/dev/null \
 	&& grep -F 'role=journal' "$PREFIX/install-receipt" >/dev/null \
@@ -1152,7 +1288,7 @@ OUTDATED_DIGEST=0000000000000000000000000000000000000000000000000000000000000000
 mkdir -p "$OUTDATED_PREFIX/versions/1.0.22-000000000000/bin"
 printf '%s\n' "$OUTDATED_DIGEST" >"$OUTDATED_PREFIX/versions/1.0.22-000000000000/.archive-sha256"
 make_release "$BASE/outdated-owned-base.release" 1.0.22 "$TARGET"
-sed 's/^min_bootstrap_revision=5$/min_bootstrap_revision=99/' "$BASE/outdated-owned-base.release" >"$OUTDATED_PREFIX/versions/1.0.22-000000000000/.release"
+sed 's/^min_bootstrap_revision=6$/min_bootstrap_revision=99/' "$BASE/outdated-owned-base.release" >"$OUTDATED_PREFIX/versions/1.0.22-000000000000/.release"
 printf '%s\n' '#!/bin/sh' 'exit 0' >"$OUTDATED_PREFIX/versions/1.0.22-000000000000/bin/journal"
 chmod 755 "$OUTDATED_PREFIX/versions/1.0.22-000000000000/bin/journal"
 ln -s versions/1.0.22-000000000000 "$OUTDATED_PREFIX/current"
@@ -1349,7 +1485,8 @@ else
 fi
 cp "$BASE/receipt.good" "$PREFIX/install-receipt"
 
-# Lane persists by default, and an explicit lane wins.
+# Lane persists by default. Under PQ_REQUIRED=1, cross-lane override is refused
+# (lane-invalid, exit 2); genuine pre-bridge legacy trees retain explicit override.
 LANE_HOME=$BASE/lane-home
 LANE_PREFIX=$BASE/lane-prefix
 mkdir -p "$LANE_HOME"
@@ -1360,11 +1497,46 @@ if grep -F 'lane=staging' "$LANE_PREFIX/install-receipt" >/dev/null; then
 else
 	fail "plain upgrade lost staging lane"
 fi
-env HOME="$LANE_HOME" "$INSTALL" --lane dev --prefix "$LANE_PREFIX" --archive "$ARCHIVE" --sha256 "$SHA" --release "$REL" >/dev/null
-if grep -F 'lane=dev' "$LANE_PREFIX/install-receipt" >/dev/null; then
-	pass "explicit lane overrides receipt"
+expect_refuse_exit2 lane-invalid pq-cross-lane-override-refused \
+	env HOME="$LANE_HOME" "$INSTALL" --lane dev --prefix "$LANE_PREFIX" --archive "$ARCHIVE" --sha256 "$SHA" --release "$REL"
+if grep -F 'lane=staging' "$LANE_PREFIX/install-receipt" >/dev/null; then
+	pass "refused cross-lane PQ upgrade keeps staging receipt"
 else
-	fail "explicit lane did not override receipt"
+	fail "refused cross-lane PQ upgrade mutated receipt"
+fi
+LANE_LEGACY_HOME=$BASE/lane-legacy-home
+LANE_LEGACY_PREFIX=$BASE/lane-legacy-prefix
+mkdir -p "$LANE_LEGACY_HOME"
+LANE_LEGACY_MAN=$BASE/lane-legacy.manifest.json
+make_manifest "$LANE_LEGACY_MAN" "$ARCHIVE" "$SHA" "$REL"
+minisign -S -s "$TEST_SECRET" -m "$LANE_LEGACY_MAN" >/dev/null
+env HOME="$LANE_LEGACY_HOME" "$TEST_BOOTSTRAP" --lane staging --prefix "$LANE_LEGACY_PREFIX" \
+	--archive "$ARCHIVE" --sha256 "$SHA" --release "$REL" \
+	--manifest "$LANE_LEGACY_MAN" --minisig "$LANE_LEGACY_MAN.minisig" >/dev/null
+_lane_leg_dest="$LANE_LEGACY_PREFIX/$(readlink "$LANE_LEGACY_PREFIX/current")"
+cat >"$_lane_leg_dest/bin/solstone" <<'LLEOF'
+#!/bin/sh
+if [ "${1:-}" = update ] && [ "${2:-}" = --verify-target ]; then
+	printf 'unrecognized flag: --verify-target\n' >&2
+	exit 64
+fi
+exit 0
+LLEOF
+chmod 755 "$_lane_leg_dest/bin/solstone"
+LANE_LEGACY_REL2=$BASE/lane-legacy-2.release
+make_tree_tar "$BASE/lane-legacy-2.tar.gz" "$BASE/lane-legacy-2-stage" "exit 0" 1.0.23
+sha_sidecar "$BASE/lane-legacy-2.tar.gz" "$BASE/lane-legacy-2.sha256"
+make_release "$LANE_LEGACY_REL2" 1.0.23 "$TARGET"
+LANE_LEGACY_MAN2=$BASE/lane-legacy-2.manifest.json
+make_manifest "$LANE_LEGACY_MAN2" "$BASE/lane-legacy-2.tar.gz" "$BASE/lane-legacy-2.sha256" "$LANE_LEGACY_REL2"
+minisign -S -s "$TEST_SECRET" -m "$LANE_LEGACY_MAN2" >/dev/null
+env HOME="$LANE_LEGACY_HOME" "$TEST_BOOTSTRAP" --lane dev --prefix "$LANE_LEGACY_PREFIX" \
+	--archive "$BASE/lane-legacy-2.tar.gz" --sha256 "$BASE/lane-legacy-2.sha256" --release "$LANE_LEGACY_REL2" \
+	--manifest "$LANE_LEGACY_MAN2" --minisig "$LANE_LEGACY_MAN2.minisig" >/dev/null
+if grep -F 'lane=dev' "$LANE_LEGACY_PREFIX/install-receipt" >/dev/null; then
+	pass "explicit lane overrides receipt on genuine pre-bridge legacy tree"
+else
+	fail "explicit lane did not override receipt on pre-bridge legacy tree"
 fi
 
 # A positively identified receipt-less tree is adopted. Its unknowable lane is
@@ -1572,7 +1744,7 @@ expect_refuse version-mismatch version-other \
 
 # installer-outdated (fresh-fetch route)
 make_release "$BASE/outdated-fetch-base.release" 1.0.22 "$TARGET"
-sed 's/^min_bootstrap_revision=5$/min_bootstrap_revision=99/' "$BASE/outdated-fetch-base.release" >"$BASE/outdated-fetch.release"
+sed 's/^min_bootstrap_revision=6$/min_bootstrap_revision=99/' "$BASE/outdated-fetch-base.release" >"$BASE/outdated-fetch.release"
 expect_refuse installer-outdated installer-outdated-fresh-fetch \
 	env HOME="$HOME" \
 	"$INSTALL" --prefix "$BASE/other" --archive "$ARCHIVE" --sha256 "$SHA" --release "$BASE/outdated-fetch.release"
@@ -2254,7 +2426,7 @@ env HOME="$ADOPTED_HOME" "$INSTALL" --prefix "$ADOPTED_PREFIX" \
 	--archive "$ARCHIVE" --sha256 "$SHA" --release "$REL" >/dev/null
 rm -f "$ADOPTED_PREFIX/install-receipt"
 expect_refuse role-conflict adopted-tree-refuses-cli \
-	env HOME="$ADOPTED_HOME" "$INSTALL" --role cli --prefix "$ADOPTED_PREFIX" \
+	env HOME="$ADOPTED_HOME" "$INSTALL" --role cli --lane release --prefix "$ADOPTED_PREFIX" \
 	--archive "$ARCHIVE" --sha256 "$SHA" --release "$REL"
 
 # Transition journal to cli with existing wrapper triggers role-conflict
@@ -2684,14 +2856,14 @@ expect_refuse pq-invalid-args pq-partial-flags \
 	--release "$BASE/pq-2.0.10.release" \
 	--manifest "$BASE/pq-2.0.10.manifest.json" --minisig "$BASE/pq-2.0.10.manifest.json.minisig"
 
-# Fresh install writes bootstrap_revision=5 without pq_verification when PQ_REQUIRED=0.
+# Fresh install writes bootstrap_revision=6 without pq_verification when PQ_REQUIRED=0.
 env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
 	--archive "$BASE/pq-2.0.10.tar.gz" --sha256 "$BASE/pq-2.0.10.sha256" \
 	--release "$BASE/pq-2.0.10.release" \
 	--manifest "$BASE/pq-2.0.10.manifest.json" --minisig "$BASE/pq-2.0.10.manifest.json.minisig" >/dev/null
-if grep -Fqx 'bootstrap_revision=5' "$PQ_PREFIX/install-receipt" \
+if grep -Fqx 'bootstrap_revision=6' "$PQ_PREFIX/install-receipt" \
 	&& ! grep -Fq 'pq_verification=' "$PQ_PREFIX/install-receipt"; then
-	pass "fresh non-PQ install writes bootstrap_revision=5 without pq_verification"
+	pass "fresh non-PQ install writes bootstrap_revision=6 without pq_verification"
 else
 	fail "unexpected receipt after fresh non-PQ install: $(cat "$PQ_PREFIX/install-receipt")"
 fi
@@ -2817,27 +2989,33 @@ expect_refuse origin-refused pq-origin-switch-refused \
 cp "$BASE/pq-receipt.orig" "$PQ_PREFIX/install-receipt"
 
 # Verifier rejecting an unoffered target aborts before mutating current.
-cat >"$BASE/pq-reject.sh" <<'EOF'
+cp "$_pq_dest_10/bin/solstone" "$BASE/pq-2.0.10-solstone.bridge"
+cat >"$_pq_dest_10/bin/solstone" <<'EOF'
 #!/bin/sh
+if [ "${1:-}" = update ] && [ "${2:-}" = --verify-trust ]; then
+	exit 0
+fi
 printf 'refused: target-missing: unoffered\n' >&2
 exit 1
 EOF
-chmod 755 "$BASE/pq-reject.sh"
+chmod 755 "$_pq_dest_10/bin/solstone"
 printf 't\n' >"$BASE/pq.trust"
 printf 'o\n' >"$BASE/pq.offer"
-expect_refuse pq-verification-failed pq-unoffered-archive-refused \
+expect_refuse_exit2 pq-verification-failed pq-unoffered-archive-refused \
 	env HOME="$PQ_HOME" "$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
-	--pq-verifier "$BASE/pq-reject.sh" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
+	--pq-verifier "$_pq_dest_10/bin/solstone" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
 	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
 	--release "$BASE/pq-2.0.11.release" \
 	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
+cp "$BASE/pq-2.0.10-solstone.bridge" "$_pq_dest_10/bin/solstone"
+chmod 755 "$_pq_dest_10/bin/solstone"
 
 # Spoofed SOLSTONE_UNAME_M refused in PQ mode.
 _other_arch=aarch64
 [ "$HOST_ARCH" = x86_64 ] || _other_arch=x86_64
-expect_refuse pq-invalid-args pq-spoofed-arch-refused \
+expect_refuse_exit2 pq-invalid-args pq-spoofed-arch-refused \
 	env HOME="$PQ_HOME" SOLSTONE_UNAME_M="$_other_arch" "$TEST_BOOTSTRAP" --prefix "$BASE/pq-spoof-prefix" \
-	--pq-verifier "$BASE/pq-reject.sh" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
+	--pq-verifier "$_pq_dest_10/bin/solstone" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
 	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
 	--release "$BASE/pq-2.0.11.release" \
 	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig"
@@ -2860,12 +3038,13 @@ for _tool in sh awk basename cat chmod cp cut date dd diff dirname env false fin
 done
 _real_minisign=$(command -v minisign)
 PQ_BUILTIN_LOG=$BASE/pq-builtin-minisig.log
-cat >"$BASE/pq-builtin-verifier.sh" <<EOF
+_pq_builtin_dest="$PQ_PREFIX/$(readlink "$PQ_PREFIX/current")"
+cat >"$_pq_builtin_dest/bin/solstone" <<EOF
 #!/bin/sh
 set -eu
 [ "\${1:-}" = update ] || exit 2
 case "\${2:-}" in
---verify-target) exit 0 ;;
+--verify-trust|--verify-target|--commit-offer) exit 0 ;;
 --verify-minisig)
 	shift 2
 	pk= f= s= prev=
@@ -2883,7 +3062,7 @@ case "\${2:-}" in
 *) exit 2 ;;
 esac
 EOF
-chmod 755 "$BASE/pq-builtin-verifier.sh"
+chmod 755 "$_pq_builtin_dest/bin/solstone"
 if env -i HOME="$PQ_HOME" PATH="$PQ_NOMS_BIN" \
 	SOLSTONE_UNAME_S=Linux \
 	SOLSTONE_LIBC_VERSION="$SOLSTONE_LIBC_VERSION" \
@@ -2892,7 +3071,7 @@ if env -i HOME="$PQ_HOME" PATH="$PQ_NOMS_BIN" \
 	SOLSTONE_LIBGCC_S="$SOLSTONE_LIBGCC_S" \
 	SOLSTONE_LIBZ="$SOLSTONE_LIBZ" \
 	"$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
-	--pq-verifier "$BASE/pq-builtin-verifier.sh" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
+	--pq-verifier "$_pq_builtin_dest/bin/solstone" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
 	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
 	--release "$BASE/pq-2.0.11.release" \
 	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.manifest.json.minisig" \
@@ -2903,8 +3082,11 @@ if env -i HOME="$PQ_HOME" PATH="$PQ_NOMS_BIN" \
 else
 	fail "PQ mode without minisign on PATH failed: $(cat "$BASE/pq-builtin.out")"
 fi
+_pq_builtin_dest11="$PQ_PREFIX/$(readlink "$PQ_PREFIX/current")"
+cp "$_pq_builtin_dest/bin/solstone" "$_pq_builtin_dest11/bin/solstone"
+chmod 755 "$_pq_builtin_dest11/bin/solstone"
 printf 'bad\n' >"$BASE/pq-2.0.11.bad.minisig"
-expect_refuse signature-invalid pq-builtin-minisig-rejects-bad-sig \
+expect_refuse_exit2 signature-invalid pq-builtin-minisig-rejects-bad-sig \
 	env -i HOME="$PQ_HOME" PATH="$PQ_NOMS_BIN" \
 	SOLSTONE_UNAME_S=Linux \
 	SOLSTONE_LIBC_VERSION="$SOLSTONE_LIBC_VERSION" \
@@ -2913,7 +3095,7 @@ expect_refuse signature-invalid pq-builtin-minisig-rejects-bad-sig \
 	SOLSTONE_LIBGCC_S="$SOLSTONE_LIBGCC_S" \
 	SOLSTONE_LIBZ="$SOLSTONE_LIBZ" \
 	"$TEST_BOOTSTRAP" --prefix "$PQ_PREFIX" \
-	--pq-verifier "$BASE/pq-builtin-verifier.sh" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
+	--pq-verifier "$_pq_builtin_dest11/bin/solstone" --pq-trust "$BASE/pq.trust" --pq-offer "$BASE/pq.offer" \
 	--archive "$BASE/pq-2.0.11.tar.gz" --sha256 "$BASE/pq-2.0.11.sha256" \
 	--release "$BASE/pq-2.0.11.release" \
 	--manifest "$BASE/pq-2.0.11.manifest.json" --minisig "$BASE/pq-2.0.11.bad.minisig"
@@ -3013,6 +3195,928 @@ if ! grep -Fq 'offer.cose' "$PQ_TF_LOG"; then
 	pass "replayed gen-1 trust refused before fetching offer.cose"
 else
 	fail "replayed gen-1 trust still fetched offer.cose: $(cat "$PQ_TF_LOG")"
+fi
+
+# ---------------------------------------------------------------------------
+# Offline archive PQ hardening (G1-G4, G6, G8) & Option C pre-activation floor
+# ---------------------------------------------------------------------------
+PQH_ROOT=$BASE/pqh
+mkdir -p "$PQH_ROOT"
+
+make_signed_archive_set() {
+	_msa_tag=$1
+	_msa_ver=$2
+	_msa_setup=${3:-"exit 0"}
+	_msa_d="$PQH_ROOT/$_msa_tag"
+	mkdir -p "$_msa_d"
+	make_tree_tar "$_msa_d/solstone-journal-${_msa_ver}-${TARGET}.tar.gz" "$_msa_d/stage" "$_msa_setup" "$_msa_ver"
+	sha_sidecar "$_msa_d/solstone-journal-${_msa_ver}-${TARGET}.tar.gz" "$_msa_d/solstone-journal-${_msa_ver}-${TARGET}.sha256"
+	make_release "$_msa_d/solstone-journal-${_msa_ver}-${TARGET}.release" "$_msa_ver" "$TARGET"
+	make_manifest "$_msa_d/solstone-journal-${_msa_ver}-${TARGET}.manifest.json" \
+		"$_msa_d/solstone-journal-${_msa_ver}-${TARGET}.tar.gz" \
+		"$_msa_d/solstone-journal-${_msa_ver}-${TARGET}.sha256" \
+		"$_msa_d/solstone-journal-${_msa_ver}-${TARGET}.release"
+	minisign -S -s "$TEST_SECRET" -m "$_msa_d/solstone-journal-${_msa_ver}-${TARGET}.manifest.json" >/dev/null
+}
+
+write_pqh_mock_core() {
+	_wmc_path=$1
+	_wmc_log=$2
+	_wmc_tag=${3:-core}
+	cat >"$_wmc_path" <<EOF
+#!/bin/sh
+set -eu
+if [ "\${1:-}" = "--version" ]; then
+	_d=\$(CDPATH= cd -- "\$(dirname "\$0")/.." && pwd)
+	printf 'solstone %s\n' "\$(awk -F= '\$1=="version"{print \$2}' "\$_d/.release")"
+	exit 0
+fi
+if [ "\${1:-}" = journal ] && [ "\${2:-}" = "--version" ]; then
+	_d=\$(CDPATH= cd -- "\$(dirname "\$0")/.." && pwd)
+	printf 'journal (solstone) %s\n' "\$(awk -F= '\$1=="version"{print \$2}' "\$_d/.release")"
+	exit 0
+fi
+if [ "\${1:-}" = journal ]; then
+	exit 0
+fi
+[ "\${1:-}" = update ] || exit 2
+_sub=\${2:-}
+shift 2
+printf 'tag=%s sub=%s lc=%s lang=%s sup=%s args=%s\n' \
+	"$_wmc_tag" "\$_sub" "\${LC_ALL:-}" "\${LANG:-}" "\${SOL_SUPERVISOR_SPAWNED:-}" "\$*" >>"$_wmc_log"
+case "\$_sub" in
+--verify-trust)
+	tf= sd= prev=
+	for a do
+		case \$prev in
+		--trust) tf=\$a ;;
+		--state-dir) sd=\$a ;;
+		esac
+		prev=\$a
+	done
+	[ -n "\$sd" ] && [ -f "\$tf" ] && [ ! -L "\$tf" ] || { printf 'refused: policy-invalid: bad trust\n' >&2; exit 1; }
+	gen=\$(cat "\$tf")
+	case \$gen in ''|*[!0-9]*) printf 'refused: policy-invalid: malformed trust\n' >&2; exit 1 ;; esac
+	st="\$sd/update-auth/state.json"
+	old=0
+	[ -f "\$st" ] && old=\$(cat "\$st")
+	if [ "\$gen" -lt "\$old" ]; then
+		printf 'refused: policy-rollback: %s < %s\n' "\$gen" "\$old" >&2
+		exit 1
+	fi
+	if [ -n "\${PQH_TOCTOU_HOOK:-}" ] && [ -x "\${PQH_TOCTOU_HOOK}" ]; then
+		"\${PQH_TOCTOU_HOOK}" trust "\$tf"
+	fi
+	mkdir -p "\$sd/update-auth"
+	printf '%s\n' "\$gen" >"\$st"
+	exit 0
+	;;
+--verify-target)
+	if [ "\$#" -eq 0 ]; then
+		printf 'usage: solstone update --verify-target --trust FILE --offer FILE\n' >&2
+		exit 2
+	fi
+	tf= of= pa= fi= sd= prev=
+	for a do
+		case \$prev in
+		--trust) tf=\$a ;;
+		--offer) of=\$a ;;
+		--path) pa=\$a ;;
+		--file) fi=\$a ;;
+		--state-dir) sd=\$a ;;
+		esac
+		prev=\$a
+	done
+	[ -n "\$sd" ] || { printf 'refused: pq-missing: no state-dir\n' >&2; exit 1; }
+	[ -f "\$of" ] && [ ! -L "\$of" ] && [ -f "\$fi" ] && [ ! -L "\$fi" ] || { printf 'refused: target-missing\n' >&2; exit 1; }
+	if [ -n "\${PQH_TOCTOU_HOOK:-}" ] && [ -x "\${PQH_TOCTOU_HOOK}" ]; then
+		"\${PQH_TOCTOU_HOOK}" target "\$tf" "\$of" "\$fi"
+	fi
+	_of_txt=\$(cat "\$of")
+	case \$_of_txt in
+	BAD*|REVOKED*) printf 'refused: signer-revoked: bad offer\n' >&2; exit 1 ;;
+	esac
+	exit 0
+	;;
+--commit-offer)
+	if [ "\${PQH_COMMIT_MODE:-ok}" = "legacy64" ]; then
+		printf 'unrecognized flag: --commit-offer\n' >&2
+		exit 64
+	fi
+	if [ "\${PQH_COMMIT_MODE:-ok}" = "bad64" ]; then
+		printf 'unexpected error 64\n' >&2
+		exit 64
+	fi
+	if [ "\${PQH_COMMIT_MODE:-ok}" = "fail1" ]; then
+		printf 'refused: offer-rollback: injected refusal\n' >&2
+		exit 1
+	fi
+	of= sd= svr=0 asha= fi= pa= prev=
+	for a do
+		if [ "\$a" = "--same-version-replace" ]; then
+			svr=1
+			prev=""
+			continue
+		fi
+		case \$prev in
+		--offer) of=\$a ;;
+		--state-dir) sd=\$a ;;
+		--active-archive-sha256) asha=\$a ;;
+		--file) fi=\$a ;;
+		--path) pa=\$a ;;
+		esac
+		prev=\$a
+	done
+	[ -n "\$sd" ] && [ -f "\$of" ] && [ -f "\$fi" ] || { printf 'refused: pq-missing\n' >&2; exit 1; }
+	seq=\$(awk -F= '\$1=="seq"{print \$2; exit}' "\$of" 2>/dev/null || true)
+	[ -n "\$seq" ] || seq=1
+	csha=\$(sha256sum "\$fi" | awk '{print \$1}')
+	ff="\$sd/update-auth/offline-offer-floor.json"
+	if [ -f "\$ff" ]; then
+		oseq=\$(awk -F= '\$1=="seq"{print \$2; exit}' "\$ff")
+		ocsha=\$(awk -F= '\$1=="target"{print \$2; exit}' "\$ff")
+		oprior=\$(awk -F= '\$1=="prior"{print \$2; exit}' "\$ff")
+		if [ "\$seq" -lt "\$oseq" ]; then
+			printf 'refused: offer-rollback: %s < %s\n' "\$seq" "\$oseq" >&2
+			exit 1
+		fi
+		if [ "\$seq" -eq "\$oseq" ] && [ "\$csha" != "\$ocsha" ]; then
+			printf 'refused: offer-conflict\n' >&2
+			exit 1
+		fi
+		if [ "\$svr" -eq 1 ]; then
+			if [ "\$seq" -eq "\$oseq" ] && [ "\$asha" != "\$oprior" ]; then
+				printf 'refused: offer-order-unknown: retry mismatch\n' >&2
+				exit 1
+			fi
+			if [ "\$seq" -gt "\$oseq" ] && [ "\$asha" != "\$ocsha" ] && [ "\$asha" != "\$oprior" ]; then
+				printf 'refused: offer-order-unknown: unanchored active\n' >&2
+				exit 1
+			fi
+		fi
+	elif [ "\$svr" -eq 1 ]; then
+		printf 'refused: offer-order-unknown: no prior floor\n' >&2
+		exit 1
+	fi
+	mkdir -p "\$sd/update-auth/offline-offers"
+	_osha=\$(sha256sum "\$of" | awk '{print \$1}')
+	cp -- "\$of" "\$sd/update-auth/offline-offers/\${_osha}.cose"
+	printf 'seq=%s\ntarget=%s\nprior=%s\npath=%s\n' "\$seq" "\$csha" "\$asha" "\$pa" >"\$ff"
+	if [ -n "\${PQH_KILL_AFTER_COMMIT:-}" ]; then
+		printf 'injected-interrupt\n' >&2
+		exit 99
+	fi
+	exit 0
+	;;
+--verify-minisig)
+	exit 0
+	;;
+*) exit 2 ;;
+esac
+EOF
+	chmod 755 "$_wmc_path"
+}
+
+make_signed_archive_set a102 2.0.102 "exit 0"
+make_signed_archive_set a103a 2.0.103 "# respin-a
+exit 0"
+make_signed_archive_set a103b 2.0.103 "# respin-b
+exit 0"
+make_signed_archive_set a103c 2.0.103 "# respin-c
+exit 0"
+make_signed_archive_set a103d 2.0.103 "# respin-d
+exit 0"
+make_signed_archive_set a104 2.0.104 "exit 0"
+make_pqh_embedded_archive() {
+	_mea_dir=$PQH_ROOT/$1
+	_mea_ver=$2
+	_mea_tag=$3
+	_mea_log=$4
+	mkdir -p "$_mea_dir/stage/bin"
+	write_pqh_mock_core "$_mea_dir/stage/bin/solstone-core-sol" "$_mea_log" "$_mea_tag"
+	cat >"$_mea_dir/stage/bin/solstone" <<MEWEOF
+#!/bin/sh
+if [ "\${1:-}" = "--version" ]; then printf 'solstone %s\n' "$_mea_ver"; exit 0; fi
+if [ "\${1:-}" = journal ] && [ "\${2:-}" = "--version" ]; then printf 'journal (solstone) %s\n' "$_mea_ver"; exit 0; fi
+_d=\$(CDPATH= cd -P -- "\$(dirname -- "\$0")" && pwd)
+exec "\$_d/solstone-core-sol" "\$@"
+MEWEOF
+	chmod 755 "$_mea_dir/stage/bin/solstone"
+	tar -C "$_mea_dir/stage" -czf "$_mea_dir/solstone-journal-${_mea_ver}-${TARGET}.tar.gz" bin
+	sha_sidecar "$_mea_dir/solstone-journal-${_mea_ver}-${TARGET}.tar.gz" "$_mea_dir/solstone-journal-${_mea_ver}-${TARGET}.sha256"
+	make_release "$_mea_dir/solstone-journal-${_mea_ver}-${TARGET}.release" "$_mea_ver" "$TARGET"
+	make_manifest "$_mea_dir/solstone-journal-${_mea_ver}-${TARGET}.manifest.json" \
+		"$_mea_dir/solstone-journal-${_mea_ver}-${TARGET}.tar.gz" \
+		"$_mea_dir/solstone-journal-${_mea_ver}-${TARGET}.sha256" \
+		"$_mea_dir/solstone-journal-${_mea_ver}-${TARGET}.release"
+	minisign -S -s "$TEST_SECRET" -m "$_mea_dir/solstone-journal-${_mea_ver}-${TARGET}.manifest.json" >/dev/null
+}
+make_pqh_embedded_archive a103c-emb 2.0.103 v103c "$PQH_ROOT/log1.txt"
+make_pqh_embedded_archive a104-emb 2.0.104 on104 "$PQH_ROOT/leg.log"
+
+A102_DIR=$PQH_ROOT/a102
+A103A_DIR=$PQH_ROOT/a103a
+A103B_DIR=$PQH_ROOT/a103b
+A103C_DIR=$PQH_ROOT/a103c-emb
+A103D_DIR=$PQH_ROOT/a103d
+A104_DIR=$PQH_ROOT/a104
+A104_EMB_DIR=$PQH_ROOT/a104-emb
+
+printf '1\n' >"$PQH_ROOT/trust-g1.cbor"
+printf '2\n' >"$PQH_ROOT/trust-g2.cbor"
+printf '3\n' >"$PQH_ROOT/trust-g3.cbor"
+printf 'not-a-number\n' >"$PQH_ROOT/trust-bad.cbor"
+printf 'seq=10\n' >"$PQH_ROOT/offer-10.cose"
+printf 'seq=11\n' >"$PQH_ROOT/offer-11.cose"
+printf 'seq=12\n' >"$PQH_ROOT/offer-12.cose"
+printf 'seq=13\n' >"$PQH_ROOT/offer-13.cose"
+printf 'REVOKED\n' >"$PQH_ROOT/offer-revoked.cose"
+
+# G1 + Row 2 / Row 3: fresh prefix with & without state.json
+PQH_H1=$PQH_ROOT/h1
+PQH_X1=$PQH_ROOT/x1
+PQH_P1=$PQH_ROOT/p1
+PQH_LOG1=$PQH_ROOT/log1.txt
+mkdir -p "$PQH_H1" "$PQH_X1/solstone/update-auth"
+printf '2\n' >"$PQH_X1/solstone/update-auth/state.json"
+_st_before=$(sha256sum "$PQH_X1/solstone/update-auth/state.json")
+# Row 3: ROUTE=fresh with explicit --pq-* beside state.json refused (exit 2), state untouched
+expect_refuse_exit2 pq-verifier-missing pqh-g1-fresh-with-explicit-pq-refused \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X1" "$TEST_BOOTSTRAP" --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier /bin/true --pq-trust "$PQH_ROOT/trust-g3.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig"
+# Row 2: ROUTE=fresh without --pq-* beside existing state.json keeps native Minisign boundary & state untouched
+env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X1" "$TEST_BOOTSTRAP" --prefix "$PQH_P1" --role cli --no-path \
+	--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" >/dev/null
+if [ "$(sha256sum "$PQH_X1/solstone/update-auth/state.json")" = "$_st_before" ] \
+	&& grep -Fqx 'origin=local' "$PQH_P1/install-receipt"; then
+	pass "Row 2 fresh archive install preserves existing state.json and origin=local"
+else
+	fail "Row 2 fresh archive install unexpectedly touched state.json or origin"
+fi
+
+# Install wrapper + solstone-core-sol into active version dir and keep an older retained version dir
+_d102="$PQH_P1/$(readlink "$PQH_P1/current")"
+write_pqh_mock_core "$_d102/bin/solstone-core-sol" "$PQH_LOG1" v102
+cat >"$_d102/bin/solstone" <<'WEOF'
+#!/bin/sh
+_d=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
+[ -z "${PQH_WRAP_SENTINEL:-}" ] || printf 'ran\n' >"$PQH_WRAP_SENTINEL"
+exec "$_d/solstone-core-sol" "$@"
+WEOF
+chmod 755 "$_d102/bin/solstone"
+mkdir -p "$PQH_P1/versions/2.0.101-111111111111/bin"
+cp "$_d102/bin/solstone-core-sol" "$PQH_P1/versions/2.0.101-111111111111/bin/solstone-core-sol"
+cp "$_d102/bin/solstone-core-sol" "$PQH_ROOT/external-copy"
+ln -s "$_d102/bin/solstone-core-sol" "$PQH_ROOT/raw-leaf-link"
+
+for _bad_v in /bin/true "$PQH_ROOT/external-copy" "$PQH_P1/versions/2.0.101-111111111111/bin/solstone-core-sol" "$PQH_ROOT/raw-leaf-link"; do
+	expect_refuse_exit2 pq-verifier-missing "pqh-g1-reject-${_bad_v##*/}" \
+		env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X1" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+		--pq-verifier "$_bad_v" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+		--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+		--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+		--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+		--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+		--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+done
+
+# Wrapper sibling checks: symlinked, non-executable, and missing sibling -> sentinel NEVER created
+_wsent=$PQH_ROOT/wrap-sentinel
+mv "$_d102/bin/solstone-core-sol" "$PQH_ROOT/core-saved"
+ln -s "$PQH_ROOT/core-saved" "$_d102/bin/solstone-core-sol"
+expect_refuse_exit2 pq-verifier-missing pqh-g1-wrapper-symlink-sibling \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X1" PQH_WRAP_SENTINEL="$_wsent" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+rm -f "$_d102/bin/solstone-core-sol"
+expect_refuse_exit2 pq-verifier-missing pqh-g1-wrapper-missing-sibling \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X1" PQH_WRAP_SENTINEL="$_wsent" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+cp "$PQH_ROOT/core-saved" "$_d102/bin/solstone-core-sol"
+chmod 644 "$_d102/bin/solstone-core-sol"
+expect_refuse_exit2 pq-verifier-missing pqh-g1-wrapper-nonexec-sibling \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X1" PQH_WRAP_SENTINEL="$_wsent" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+chmod 755 "$_d102/bin/solstone-core-sol"
+# Dangling symlink bin/solstone must NOT fall back to bin/solstone-core-sol in implicit detection
+mv "$_d102/bin/solstone" "$PQH_ROOT/wrap-saved"
+ln -s "$PQH_ROOT/does-not-exist" "$_d102/bin/solstone"
+expect_refuse_exit2 pq-verifier-missing pqh-g1-dangling-solstone-no-fallback \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X1" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+rm -f "$_d102/bin/solstone"
+mv "$PQH_ROOT/wrap-saved" "$_d102/bin/solstone"
+if [ ! -e "$_wsent" ] && [ ! -e "$PQH_LOG1" ]; then
+	pass "G1 wrapper & dangling symlink refusals execute zero verifiers"
+else
+	fail "G1 refusal unexpectedly invoked verifier"
+fi
+
+# G1 skipped tree under hard PQ refuses pq-verifier-missing without running unverified launcher
+cp "$PQH_P1/install-receipt" "$PQH_ROOT/p1.receipt.orig"
+sed 's/^signature_verification=verified$/signature_verification=skipped/' "$PQH_ROOT/p1.receipt.orig" >"$PQH_P1/install-receipt"
+expect_refuse_exit2 pq-verifier-missing pqh-g1-skipped-hard-pq-refused \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X1" PQH_WRAP_SENTINEL="$_wsent" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+[ ! -e "$_wsent" ] && pass "G1 skipped tree never executes launcher under hard PQ" || fail "G1 skipped tree ran launcher"
+mv "$PQH_ROOT/p1.receipt.orig" "$PQH_P1/install-receipt"
+
+# G2 + G3: owner state binding, diverging state-dir before mkdir, dangling/dotfile symlinks, trust-before-offer
+PQH_X2=$PQH_ROOT/x2
+PQH_ALT=$PQH_ROOT/alt-state
+mkdir -p "$PQH_ALT"
+ln -s "$PQH_ALT" "$PQH_ROOT/alt-link"
+ln -s "$PQH_P1" "$PQH_ROOT/pfx-link"
+expect_refuse_exit2 pq-verification-failed pqh-g2-diverging-state-dir \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X2" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/MISSING.cose" \
+	--pq-state-dir "$PQH_ALT" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+[ ! -e "$PQH_X2/solstone" ] && pass "G2 diverging --pq-state-dir does not create owner data dir" || fail "G2 created owner data dir on diverging --pq-state-dir"
+expect_refuse_exit2 pq-verification-failed pqh-g2-trailing-slash-symlink-state-dir \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X2" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--pq-state-dir "$PQH_ROOT/alt-link/" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+expect_refuse_exit2 route-unknown pqh-g2-trailing-slash-symlink-prefix \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_X2" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_ROOT/pfx-link/" --role cli --no-path \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+
+# G2 dangling symlink at owner_auth_data_dir() triggers hard PQ and fails closed
+PQH_XDANG=$PQH_ROOT/xdang
+mkdir -p "$PQH_XDANG"
+ln -s "$PQH_ROOT/no-such-dir" "$PQH_XDANG/solstone"
+expect_refuse_exit2 pq-verification-failed pqh-g2-dangling-owner-data-dir \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_XDANG" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+
+# G3 trust committed before missing, symlinked, oversized (>131072 B), and revoked offer
+ln -s "$PQH_ROOT/offer-10.cose" "$PQH_ROOT/offer-link.cose"
+dd if=/dev/zero of="$PQH_ROOT/offer-big.cose" bs=1024 count=130 2>/dev/null
+dd if=/dev/zero of="$PQH_ROOT/trust-big.cbor" bs=1024 count=1030 2>/dev/null
+for _bad_of in "$PQH_ROOT/MISSING.cose" "$PQH_ROOT/offer-link.cose" "$PQH_ROOT/offer-big.cose" "$PQH_ROOT/offer-revoked.cose"; do
+	_xt="$PQH_ROOT/xg3-$(printf '%s' "$_bad_of" | tr '/.' '__')"
+	expect_refuse_exit2 pq-verification-failed "pqh-g3-commit-before-${_bad_of##*/}" \
+		env HOME="$PQH_H1" XDG_DATA_HOME="$_xt" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+		--pq-verifier "$_d102/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$_bad_of" \
+		--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+		--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+		--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+		--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+		--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+	if [ -f "$_xt/solstone/update-auth/state.json" ] && [ "$(cat "$_xt/solstone/update-auth/state.json")" = "2" ]; then
+		pass "G3 persisted gen-2 trust before ${_bad_of##*/} refusal"
+	else
+		fail "G3 failed to persist gen-2 trust before ${_bad_of##*/}"
+	fi
+done
+# Gen-1 replay refused with --pq-state-dir omitted, and bad trust keeps state.json untouched
+_xg3_keep="$PQH_ROOT/xg3-$(printf '%s' "$PQH_ROOT/MISSING.cose" | tr '/.' '__')"
+expect_refuse_exit2 policy-rollback pqh-g3-gen1-replay-refused-omitted-state-dir \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g1.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+expect_refuse_exit2 pq-verification-failed pqh-g3-bad-trust-keeps-state \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-bad.cbor" --pq-offer "$PQH_ROOT/MISSING.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+[ "$(cat "$_xg3_keep/solstone/update-auth/state.json")" = "2" ] && pass "G3 malformed trust leaves state.json untouched" || fail "G3 malformed trust altered state.json"
+
+# G2 dotfile symlinks inside cache/, staging/, staged/, offline-offers/ and symlinked offline-offer-floor.json
+for _sub in cache staging staged offline-offers; do
+	mkdir -p "$_xg3_keep/solstone/update-auth/$_sub"
+	ln -s "$PQH_ROOT/trust-g2.cbor" "$_xg3_keep/solstone/update-auth/$_sub/.evil"
+	expect_refuse_exit2 pq-verification-failed "pqh-g2-dotfile-symlink-$_sub" \
+		env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+		--pq-verifier "$_d102/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+		--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+		--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+		--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+		--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+		--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+	rm -f "$_xg3_keep/solstone/update-auth/$_sub/.evil"
+done
+_xoff_sym=$PQH_ROOT/xoff-sym
+mkdir -p "$_xoff_sym/solstone/update-auth"
+ln -s "$PQH_ROOT/offer-10.cose" "$_xoff_sym/solstone/update-auth/offline-offer-floor.json"
+expect_refuse_exit2 pq-verification-failed pqh-optionc-symlink-offline-floor-hard-trigger \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xoff_sym" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+
+# G4 arg hardening: empty values, --pq-state-dir "" alone, leading '-', CR/LF, oversized trust, symlink sidecars
+expect_refuse_exit2 pq-invalid-args pqh-g4-empty-state-dir-alone \
+	env HOME="$PQH_H1" "$TEST_BOOTSTRAP" --prefix "$PQH_P1" --pq-state-dir ""
+expect_refuse_exit2 pq-invalid-args pqh-g4-empty-verifier \
+	env HOME="$PQH_H1" "$TEST_BOOTSTRAP" --prefix "$PQH_P1" --pq-verifier ""
+expect_refuse_exit2 pq-invalid-args pqh-g4-leading-dash \
+	env HOME="$PQH_H1" "$TEST_BOOTSTRAP" --prefix "$PQH_P1" --pq-trust "-bad"
+_nl_val=$(printf 'a\nb')
+_cr_val=$(printf 'a\rb')
+expect_refuse_exit2 pq-invalid-args pqh-g4-newline-arg \
+	env HOME="$PQH_H1" "$TEST_BOOTSTRAP" --prefix "$PQH_P1" --pq-offer "$_nl_val"
+expect_refuse_exit2 pq-invalid-args pqh-g4-cr-arg \
+	env HOME="$PQH_H1" "$TEST_BOOTSTRAP" --prefix "$PQH_P1" --pq-offer "$_cr_val"
+expect_refuse_exit2 pq-verification-failed pqh-g4-oversized-trust \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-big.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+ln -s "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" "$PQH_ROOT/sha-link"
+expect_refuse_exit2 digest-mismatch pqh-g4-symlink-sha-sidecar-exit2 \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$PQH_ROOT/sha-link" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+expect_refuse_exit2 release-invalid pqh-g4-missing-release-sidecar-exit2 \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$PQH_ROOT/missing.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+
+# G4 in-hook TOCTOU + G8 origin=https://updates.solstone.app continuity + omitted --pq-state-dir
+PQH_TOC=$PQH_ROOT/toctou-in
+mkdir -p "$PQH_TOC"
+cp "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" "$PQH_TOC/"
+cp "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" "$PQH_TOC/"
+cp "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" "$PQH_TOC/"
+cp "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" "$PQH_TOC/"
+cp "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig" "$PQH_TOC/"
+cp "$PQH_ROOT/trust-g2.cbor" "$PQH_TOC/trust.cbor"
+cp "$PQH_ROOT/offer-10.cose" "$PQH_TOC/offer.cose"
+_pre_tar_sha=$(sha256sum "$PQH_TOC/solstone-journal-2.0.103-${TARGET}.tar.gz" | awk '{print $1}')
+PQH_TOC_AUDIT=$PQH_ROOT/toctou-audit.txt
+cat >"$PQH_ROOT/toctou-hook.sh" <<EOF
+#!/bin/sh
+set -eu
+_kind=\$1; shift
+for _p in "\$@"; do
+	_m=\$(stat -c '%a' "\$_p")
+	_dm=\$(stat -c '%a' "\$(dirname "\$_p")")
+	printf '%s:%s:mode=%s:dir=%s\n' "\$_kind" "\$_p" "\$_m" "\$_dm" >>"$PQH_TOC_AUDIT"
+	case \$_p in
+	"$PQH_TOC"/*) printf 'caller path leaked!\n' >&2; exit 1 ;;
+	esac
+done
+if [ "\$_kind" = "target" ]; then
+	for _f in "$PQH_TOC"/*; do
+		printf 'CORRUPTED-AFTER-CAPTURE\n' >"\$_f"
+	done
+fi
+EOF
+chmod 755 "$PQH_ROOT/toctou-hook.sh"
+sed 's|^origin=local$|origin=https://updates.solstone.app|' "$PQH_P1/install-receipt" >"$PQH_P1/install-receipt.tmp"
+mv "$PQH_P1/install-receipt.tmp" "$PQH_P1/install-receipt"
+: >"$PQH_LOG1"
+env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" PQH_TOCTOU_HOOK="$PQH_ROOT/toctou-hook.sh" \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d102/bin/solstone" --pq-trust "$PQH_TOC/trust.cbor" --pq-offer "$PQH_TOC/offer.cose" \
+	--archive "$PQH_TOC/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$PQH_TOC/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$PQH_TOC/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$PQH_TOC/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$PQH_TOC/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig" >/dev/null
+_vt_sd_count=$(grep -c "sub=--verify-target.*--state-dir ${_xg3_keep}/solstone" "$PQH_LOG1" || true)
+_d103a="$PQH_P1/$(readlink "$PQH_P1/current")"
+if [ "$_vt_sd_count" -eq 5 ] \
+	&& [ "$(cat "$_d103a/.archive-sha256")" = "$_pre_tar_sha" ] \
+	&& grep -Fqx 'origin=https://updates.solstone.app' "$PQH_P1/install-receipt" \
+	&& ! grep -Ev ':mode=600:dir=700$' "$PQH_TOC_AUDIT" >/dev/null; then
+	pass "G4 in-hook TOCTOU (700/600 private copies), G2 5x --state-dir, and G8 production origin preserved"
+else
+	fail "TOCTOU/G2/G8 check failed: vt_sd=$_vt_sd_count receipt=$(cat "$PQH_P1/install-receipt")"
+fi
+
+# G6 receipt-less bridge (min_bootstrap_revision=5) probes verifier -> lane-unknown without --lane
+PQH_RL_P=$PQH_ROOT/rl-pfx
+PQH_RL_X=$PQH_ROOT/rl-xdg
+env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_RL_X" "$TEST_BOOTSTRAP" --prefix "$PQH_RL_P" --role cli --no-path \
+	--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" >/dev/null
+rm -f "$PQH_RL_P/install-receipt"
+expect_refuse_exit2 lane-unknown pqh-g6-receiptless-bridge-lane-unknown \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_RL_X" "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_RL_P" --role cli --no-path \
+	--archive "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103A_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+
+# Option C shell tests: role-conflict before commit, pre-activation commit failure keeps prior current,
+# interrupted activation before & after mv $PARTIAL $DEST (retry 11 & supersede 12), no-op floor bump,
+# legacy 2.0.102 exit-64 under German locale, wrong exit-64/exit-1 twin, dual-exit-64 w/ existing floor & same-version.
+write_pqh_mock_core "$_d103a/bin/solstone-core-sol" "$PQH_LOG1" v103a
+cat >"$_d103a/bin/solstone" <<'WEOF'
+#!/bin/sh
+_d=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
+exec "$_d/solstone-core-sol" "$@"
+WEOF
+chmod 755 "$_d103a/bin/solstone"
+_cur_before=$(readlink "$PQH_P1/current")
+_floor_before=$(cat "$_xg3_keep/solstone/update-auth/offline-offer-floor.json")
+
+# (a1) Failing --commit-offer keeps prior current & floor untouched
+expect_refuse_exit2 pq-verification-failed pqh-optionc-commit-fail-keeps-current \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" PQH_COMMIT_MODE=fail1 \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d103a/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-11.cose" \
+	--archive "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+[ "$(readlink "$PQH_P1/current")" = "$_cur_before" ] \
+	&& [ "$(cat "$_xg3_keep/solstone/update-auth/offline-offer-floor.json")" = "$_floor_before" ] \
+	&& pass "Option C commit refusal leaves current and offline floor unchanged" \
+	|| fail "Option C commit refusal mutated current or floor"
+
+# (a2) role-conflict checked BEFORE --commit-offer (floor stays at seq=10)
+mkdir -p "$PQH_H1/.config/systemd/user"
+printf 'ExecStart=%s/current/bin/solstone\n' "$PQH_P1" >"$PQH_H1/.config/systemd/user/solstone.service"
+expect_refuse_exit2 role-conflict pqh-optionc-role-conflict-before-commit \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d103a/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-11.cose" \
+	--archive "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+rm -f "$PQH_H1/.config/systemd/user/solstone.service"
+grep -Fqx 'seq=10' "$_xg3_keep/solstone/update-auth/offline-offer-floor.json" \
+	&& pass "Option C role-conflict refuses before advancing offline floor" \
+	|| fail "Option C role-conflict advanced offline floor"
+
+# (b1) Interrupted activation BEFORE mv $PARTIAL $DEST: commit writes seq=11, kill exits before flip;
+# exact retry with offer-11 succeeds; replay of offer-10 refused!
+expect_refuse_exit2 pq-verification-failed pqh-optionc-interrupt-before-mv \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" PQH_KILL_AFTER_COMMIT=1 \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d103a/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-11.cose" \
+	--archive "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+[ "$(readlink "$PQH_P1/current")" = "$_cur_before" ] \
+	&& grep -Fqx 'seq=11' "$_xg3_keep/solstone/update-auth/offline-offer-floor.json" \
+	&& pass "Option C interrupted pre-mv committed seq=11 while keeping prior current" \
+	|| fail "Option C interrupted pre-mv state unexpected"
+
+# Simulate retained $DEST with .install-transaction-* (interrupted AFTER mv $PARTIAL $DEST)
+_b_sha=$(sha256sum "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" | awk '{print $1}')
+_b_dest="$PQH_P1/versions/2.0.103-$(printf '%s' "$_b_sha" | cut -c1-12)"
+mkdir -p "$_b_dest"
+tar -xzf "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" -C "$_b_dest"
+cp "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.release" "$_b_dest/.release"
+printf '%s\n' "$_b_sha" >"$_b_dest/.archive-sha256"
+printf 'token=00000000000000000000000000000000\nrequested_role=cli\nrequested_no_start=0\n' >"$_b_dest/.install-transaction-00000000000000000000000000000000"
+env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d103a/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-11.cose" \
+	--archive "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103B_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig" >/dev/null
+[ "$(readlink "$PQH_P1/current")" = "versions/2.0.103-$(printf '%s' "$_b_sha" | cut -c1-12)" ] \
+	&& pass "Option C exact retry after post-mv interrupted activation succeeded idempotently" \
+	|| fail "Option C exact retry failed"
+
+# (b2) 11 -> (interrupted 12) -> supersede with 13 on same version while 103b stays active
+_d103b="$PQH_P1/$(readlink "$PQH_P1/current")"
+write_pqh_mock_core "$_d103b/bin/solstone-core-sol" "$PQH_LOG1" v103b
+expect_refuse_exit2 pq-verification-failed pqh-optionc-interrupt-12 \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" PQH_KILL_AFTER_COMMIT=1 \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d103b/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-12.cose" \
+	--archive "$A103D_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103D_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103D_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103D_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103D_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig"
+env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d103b/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-13.cose" \
+	--archive "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig" >/dev/null
+grep -Fqx 'seq=13' "$_xg3_keep/solstone/update-auth/offline-offer-floor.json" \
+	&& pass "Option C superseding interrupted 12 with 13 succeeded transitively" \
+	|| fail "Option C supersession failed"
+
+# (e) Exact same-digest no-op persists higher-sequence offer (a103c-emb already embeds solstone-core-sol untouched)
+_d103c="$PQH_P1/$(readlink "$PQH_P1/current")"
+printf 'seq=14\n' >"$PQH_ROOT/offer-14.cose"
+env HOME="$PQH_H1" XDG_DATA_HOME="$_xg3_keep" \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_P1" --role cli --no-path \
+	--pq-verifier "$_d103c/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-14.cose" \
+	--archive "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.tar.gz" \
+	--sha256 "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.sha256" \
+	--release "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.release" \
+	--manifest "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json" \
+	--minisig "$A103C_DIR/solstone-journal-2.0.103-${TARGET}.manifest.json.minisig" >/dev/null
+grep -Fqx 'seq=14' "$_xg3_keep/solstone/update-auth/offline-offer-floor.json" \
+	&& pass "Option C same-digest no-op persisted higher offer seq=14" \
+	|| fail "Option C same-digest no-op skipped commit-offer"
+
+# (c) Legacy 2.0.102 exit-64 transition under non-English locale + negative twins (bad64, dual-64 w/ floor, dual-64 same-ver)
+PQH_LEG_LOG=$PQH_ROOT/leg.log
+PQH_LEG_P=$PQH_ROOT/leg-p
+PQH_LEG_X=$PQH_ROOT/leg-x
+env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_LEG_X" "$TEST_BOOTSTRAP" --prefix "$PQH_LEG_P" --role cli --no-path \
+	--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" >/dev/null
+_leg_d="$PQH_LEG_P/$(readlink "$PQH_LEG_P/current")"
+write_pqh_mock_core "$_leg_d/bin/solstone-core-sol" "$PQH_LEG_LOG" leg102
+# Twin 1: exit 64 with unexpected stderr refuses WITHOUT running candidate
+expect_refuse_exit2 pq-verification-failed pqh-optionc-legacy-bad64-refused \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_LEG_X" PQH_COMMIT_MODE=bad64 \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_LEG_P" --role cli --no-path \
+	--pq-verifier "$_leg_d/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A104_DIR/solstone-journal-2.0.104-${TARGET}.tar.gz" \
+	--sha256 "$A104_DIR/solstone-journal-2.0.104-${TARGET}.sha256" \
+	--release "$A104_DIR/solstone-journal-2.0.104-${TARGET}.release" \
+	--manifest "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json" \
+	--minisig "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json.minisig"
+# Positive: German locale pinned to LC_ALL=C LANG=C SOL_SUPERVISOR_SPAWNED=1 delegates to capable 2.0.104 candidate
+: >"$PQH_LEG_LOG"
+env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_LEG_X" LC_ALL=de_DE.UTF-8 LANG=de_DE.UTF-8 PQH_COMMIT_MODE=legacy64 \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_LEG_P" --role cli --no-path \
+	--pq-verifier "$_leg_d/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$A104_DIR/solstone-journal-2.0.104-${TARGET}.tar.gz" \
+	--sha256 "$A104_DIR/solstone-journal-2.0.104-${TARGET}.sha256" \
+	--release "$A104_DIR/solstone-journal-2.0.104-${TARGET}.release" \
+	--manifest "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json" \
+	--minisig "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json.minisig" >/dev/null
+if grep -Fq 'sub=--commit-offer lc=C lang=C sup=1' "$PQH_LEG_LOG" \
+	&& [ -f "$PQH_LEG_X/solstone/update-auth/offline-offer-floor.json" ]; then
+	pass "Option C legacy exit-64 under de_DE.UTF-8 pinned to C locale and persisted via capable candidate"
+else
+	fail "Option C legacy exit-64 transition failed: $(cat "$PQH_LEG_LOG")"
+fi
+
+# Dual-exit-64 twin: build an archive whose bin/solstone also returns exit 64 unrecognized flag
+_d64_dir=$PQH_ROOT/d64-cand
+mkdir -p "$_d64_dir/stage/bin"
+cat >"$_d64_dir/stage/bin/solstone" <<'D64EOF'
+#!/bin/sh
+if [ "${1:-}" = "--version" ]; then printf 'solstone 2.0.105\n'; exit 0; fi
+if [ "${1:-}" = journal ] && [ "${2:-}" = "--version" ]; then printf 'journal (solstone) 2.0.105\n'; exit 0; fi
+if [ "${1:-}" = update ] && [ "${2:-}" = --commit-offer ]; then
+	printf 'unrecognized flag: --commit-offer\n' >&2
+	exit 64
+fi
+exit 0
+D64EOF
+chmod 755 "$_d64_dir/stage/bin/solstone"
+tar -C "$_d64_dir/stage" -czf "$_d64_dir/solstone-journal-2.0.105-${TARGET}.tar.gz" bin
+sha_sidecar "$_d64_dir/solstone-journal-2.0.105-${TARGET}.tar.gz" "$_d64_dir/solstone-journal-2.0.105-${TARGET}.sha256"
+make_release "$_d64_dir/solstone-journal-2.0.105-${TARGET}.release" 2.0.105 "$TARGET"
+make_manifest "$_d64_dir/solstone-journal-2.0.105-${TARGET}.manifest.json" \
+	"$_d64_dir/solstone-journal-2.0.105-${TARGET}.tar.gz" \
+	"$_d64_dir/solstone-journal-2.0.105-${TARGET}.sha256" \
+	"$_d64_dir/solstone-journal-2.0.105-${TARGET}.release"
+minisign -S -s "$TEST_SECRET" -m "$_d64_dir/solstone-journal-2.0.105-${TARGET}.manifest.json" >/dev/null
+_leg_d104="$PQH_LEG_P/$(readlink "$PQH_LEG_P/current")"
+write_pqh_mock_core "$_leg_d104/bin/solstone-core-sol" "$PQH_LEG_LOG" leg104
+# Existing offline-offer-floor.json blocks dual-exit-64 bypass even when VERSION > INSTALLED_VERSION!
+expect_refuse_exit2 pq-verification-failed pqh-optionc-dual-exit64-blocked-by-existing-floor \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_LEG_X" PQH_COMMIT_MODE=legacy64 \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_LEG_P" --role cli --no-path \
+	--pq-verifier "$_leg_d104/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-10.cose" \
+	--archive "$_d64_dir/solstone-journal-2.0.105-${TARGET}.tar.gz" \
+	--sha256 "$_d64_dir/solstone-journal-2.0.105-${TARGET}.sha256" \
+	--release "$_d64_dir/solstone-journal-2.0.105-${TARGET}.release" \
+	--manifest "$_d64_dir/solstone-journal-2.0.105-${TARGET}.manifest.json" \
+	--minisig "$_d64_dir/solstone-journal-2.0.105-${TARGET}.manifest.json.minisig"
+# Same-version dual-exit-64 (even with NO offline-offer-floor.json) refuses pre-activation!
+_d64s_dir=$PQH_ROOT/d64-same
+mkdir -p "$_d64s_dir/stage/bin"
+sed 's/2\.0\.105/2.0.104/g' "$_d64_dir/stage/bin/solstone" >"$_d64s_dir/stage/bin/solstone"
+chmod 755 "$_d64s_dir/stage/bin/solstone"
+tar -C "$_d64s_dir/stage" -czf "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.tar.gz" bin
+sha_sidecar "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.tar.gz" "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.sha256"
+make_release "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.release" 2.0.104 "$TARGET"
+make_manifest "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.manifest.json" \
+	"$_d64s_dir/solstone-journal-2.0.104-${TARGET}.tar.gz" \
+	"$_d64s_dir/solstone-journal-2.0.104-${TARGET}.sha256" \
+	"$_d64s_dir/solstone-journal-2.0.104-${TARGET}.release"
+minisign -S -s "$TEST_SECRET" -m "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.manifest.json" >/dev/null
+rm -rf "$PQH_LEG_X/solstone/update-auth/offline-offer-floor.json" "$PQH_LEG_X/solstone/update-auth/offline-offers"
+expect_refuse_exit2 pq-verification-failed pqh-optionc-dual-exit64-same-version-refused \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_LEG_X" PQH_COMMIT_MODE=legacy64 \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_LEG_P" --role cli --no-path \
+	--pq-verifier "$_leg_d104/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-11.cose" \
+	--archive "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.tar.gz" \
+	--sha256 "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.sha256" \
+	--release "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.release" \
+	--manifest "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.manifest.json" \
+	--minisig "$_d64s_dir/solstone-journal-2.0.104-${TARGET}.manifest.json.minisig"
+
+# (f) Direct online self-detected & delegated online install.sh persist offline-offer-floor.json
+PQH_ON_BIN=$PQH_ROOT/on-bin
+PQH_ON_X=$PQH_ROOT/on-xdg
+mkdir -p "$PQH_ON_BIN"
+cat >"$PQH_ON_BIN/curl" <<EOF
+#!/bin/sh
+headers= dest= url=
+while [ "\$#" -gt 0 ]; do
+	case \$1 in
+	-D) headers=\$2; shift 2 ;;
+	-o) dest=\$2; shift 2 ;;
+	-w) shift 2 ;;
+	-sS|--http1.1) shift ;;
+	http://*|https://*) url=\$1; shift ;;
+	*) shift ;;
+	esac
+done
+printf 'HTTP/1.1 200 OK\\r\\n' >"\$headers"
+case \$url in
+*/trust.cbor) cp "$PQH_ROOT/trust-g2.cbor" "\$dest" ;;
+*/offer.cose) cp "$PQH_ROOT/offer-11.cose" "\$dest" ;;
+*.tar.gz) cp "$A104_EMB_DIR/solstone-journal-2.0.104-${TARGET}.tar.gz" "\$dest" ;;
+*.sha256) cp "$A104_EMB_DIR/solstone-journal-2.0.104-${TARGET}.sha256" "\$dest" ;;
+*.release) cp "$A104_EMB_DIR/solstone-journal-2.0.104-${TARGET}.release" "\$dest" ;;
+*.manifest.json) cp "$A104_EMB_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json" "\$dest" ;;
+*.manifest.json.minisig) cp "$A104_EMB_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json.minisig" "\$dest" ;;
+*) printf 'HTTP/1.1 404 Not Found\\r\\n' >"\$headers"; : >"\$dest"; printf '404'; exit 0 ;;
+esac
+printf '200'
+EOF
+chmod 755 "$PQH_ON_BIN/curl"
+PQH_ON_P=$PQH_ROOT/on-p
+env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_ON_X" "$TEST_BOOTSTRAP" --prefix "$PQH_ON_P" --role cli --no-path \
+	--archive "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" >/dev/null
+_on_d="$PQH_ON_P/$(readlink "$PQH_ON_P/current")"
+write_pqh_mock_core "$_on_d/bin/solstone-core-sol" "$PQH_LEG_LOG" on102
+cat >"$_on_d/bin/solstone" <<'WEOF'
+#!/bin/sh
+_d=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
+exec "$_d/solstone-core-sol" "$@"
+WEOF
+chmod 755 "$_on_d/bin/solstone"
+env PATH="$PQH_ON_BIN:$PATH" HOME="$PQH_H1" XDG_DATA_HOME="$PQH_ON_X" \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_ON_P" --version 2.0.104 --lane release --role cli --no-path --origin http://127.0.0.1:19998 >/dev/null
+grep -Fqx 'seq=11' "$PQH_ON_X/solstone/update-auth/offline-offer-floor.json" \
+	&& pass "Option C direct online self-detected install.sh persisted offline offer floor" \
+	|| fail "Option C direct online self-detected install.sh skipped commit-offer"
+_on_d104="$PQH_ON_P/$(readlink "$PQH_ON_P/current")"
+env PATH="$PQH_ON_BIN:$PATH" HOME="$PQH_H1" XDG_DATA_HOME="$PQH_ON_X" \
+	"$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_ON_P" --version 2.0.104 --lane release --role cli --no-path --origin http://127.0.0.1:19998 \
+	--pq-verifier "$_on_d104/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-12.cose" --pq-state-dir "$PQH_ON_X/solstone" >/dev/null
+grep -Fqx 'seq=12' "$PQH_ON_X/solstone/update-auth/offline-offer-floor.json" \
+	&& pass "Option C delegated online install.sh persisted offline offer floor" \
+	|| fail "Option C delegated online install.sh skipped commit-offer"
+
+# Rev-5 -> Rev-6 transition contract:
+# 1. A rev-5 installer refuses a min_bootstrap_revision=6 archive with installer-outdated
+#    before activation, leaving the active 2.0.102 tree and trust state untouched.
+# 2. The rev-6 installer detects a shipped rev-5 2.0.102 tree (bootstrap_revision=5,
+#    min_bootstrap_revision=5), upgrades it to min_bootstrap_revision=6, writes
+#    bootstrap_revision=6 in install-receipt, and commits the offline offer floor.
+PQH_REV5_BOOT=$PQH_ROOT/install-rev5.sh
+sed 's/^BOOTSTRAP_REVISION=6$/BOOTSTRAP_REVISION=5/' "$TEST_BOOTSTRAP" >"$PQH_REV5_BOOT"
+chmod 755 "$PQH_REV5_BOOT"
+PQH_R5_P=$PQH_ROOT/rev5-pfx
+PQH_R5_X=$PQH_ROOT/rev5-xdg
+A102_R5_DIR=$PQH_ROOT/a102-r5
+mkdir -p "$A102_R5_DIR"
+cp "$A102_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" "$A102_R5_DIR/"
+cp "$A102_DIR/solstone-journal-2.0.102-${TARGET}.sha256" "$A102_R5_DIR/"
+sed 's/^min_bootstrap_revision=6$/min_bootstrap_revision=5/' \
+	"$A102_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	>"$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.release"
+make_manifest "$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	"$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	"$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	"$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.release"
+minisign -S -s "$TEST_SECRET" -m "$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" >/dev/null
+env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_R5_X" "$PQH_REV5_BOOT" --prefix "$PQH_R5_P" --role cli --no-path \
+	--archive "$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.tar.gz" \
+	--sha256 "$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.sha256" \
+	--release "$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.release" \
+	--manifest "$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json" \
+	--minisig "$A102_R5_DIR/solstone-journal-2.0.102-${TARGET}.manifest.json.minisig" >/dev/null
+_r5_cur_before=$(readlink "$PQH_R5_P/current")
+_r5_d="$PQH_R5_P/$_r5_cur_before"
+write_pqh_mock_core "$_r5_d/bin/solstone-core-sol" "$PQH_LEG_LOG" r5_102
+cat >"$_r5_d/bin/solstone" <<'WEOF'
+#!/bin/sh
+_d=$(CDPATH= cd -P -- "$(dirname -- "$0")" && pwd)
+exec "$_d/solstone-core-sol" "$@"
+WEOF
+chmod 755 "$_r5_d/bin/solstone"
+expect_refuse installer-outdated pqh-rev5-refuses-rev6-archive \
+	env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_R5_X" "$PQH_REV5_BOOT" --upgrade --prefix "$PQH_R5_P" --role cli --no-path \
+	--pq-verifier "$_r5_d/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-11.cose" \
+	--archive "$A104_DIR/solstone-journal-2.0.104-${TARGET}.tar.gz" \
+	--sha256 "$A104_DIR/solstone-journal-2.0.104-${TARGET}.sha256" \
+	--release "$A104_DIR/solstone-journal-2.0.104-${TARGET}.release" \
+	--manifest "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json" \
+	--minisig "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json.minisig"
+if [ "$(readlink "$PQH_R5_P/current")" = "$_r5_cur_before" ] \
+	&& grep -Fqx 'bootstrap_revision=5' "$PQH_R5_P/install-receipt" \
+	&& [ ! -e "$PQH_R5_X/solstone/update-auth/offline-offer-floor.json" ]; then
+	pass "rev-5 installer refuses min_bootstrap_revision=6 archive before activation"
+else
+	fail "rev-5 refusal mutated tree or state"
+fi
+env HOME="$PQH_H1" XDG_DATA_HOME="$PQH_R5_X" PQH_COMMIT_MODE=legacy64 "$TEST_BOOTSTRAP" --upgrade --prefix "$PQH_R5_P" --role cli --no-path \
+	--pq-verifier "$_r5_d/bin/solstone-core-sol" --pq-trust "$PQH_ROOT/trust-g2.cbor" --pq-offer "$PQH_ROOT/offer-11.cose" \
+	--archive "$A104_DIR/solstone-journal-2.0.104-${TARGET}.tar.gz" \
+	--sha256 "$A104_DIR/solstone-journal-2.0.104-${TARGET}.sha256" \
+	--release "$A104_DIR/solstone-journal-2.0.104-${TARGET}.release" \
+	--manifest "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json" \
+	--minisig "$A104_DIR/solstone-journal-2.0.104-${TARGET}.manifest.json.minisig" >/dev/null
+_r5_o11_sha=$(sha256sum "$PQH_ROOT/offer-11.cose" | awk '{print $1}')
+if [ "$(readlink "$PQH_R5_P/current")" != "$_r5_cur_before" ] \
+	&& grep -Fqx 'bootstrap_revision=6' "$PQH_R5_P/install-receipt" \
+	&& grep -Fqx 'pq_verification=verified' "$PQH_R5_P/install-receipt" \
+	&& grep -Fqx "$_r5_o11_sha" "$PQH_R5_X/solstone/update-auth/offline-offer-floor.json"; then
+	pass "rev-6 installer upgrades rev-5 2.0.102 tree to rev-6 archive and commits floor"
+else
+	fail "rev-6 upgrade of rev-5 2.0.102 tree failed: $(cat "$PQH_R5_P/install-receipt")"
 fi
 
 say "passed=$PASSES failed=$FAILS"

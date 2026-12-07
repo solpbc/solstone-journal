@@ -775,13 +775,18 @@ impl UnattendedRun<'_> {
         let Some(ref pq) = listing.pq else {
             return Step::failed("pq-missing");
         };
-        let persisted = match crate::auth::read_state(self.data_dir, &pin) {
-            Ok(st) => st,
-            Err(err) => return Step::failed(err.code),
-        };
-        if let Some(ref st) = persisted
-            && let Some(entry) = st.lane_state(crate::auth::PRODUCT_LINUX_TREE, &pos.lane)
-        {
+        let (persisted, offline_floor) =
+            match crate::auth::read_state_and_offline_floor(self.data_dir, &pin) {
+                Ok(pair) => pair,
+                Err(err) => return Step::failed(err.code),
+            };
+        let entry = persisted
+            .as_ref()
+            .and_then(|st| st.lane_state(crate::auth::PRODUCT_LINUX_TREE, &pos.lane));
+        let offline = offline_floor
+            .as_ref()
+            .and_then(|f| f.lane_entry(crate::auth::PRODUCT_LINUX_TREE, &pos.lane));
+        if entry.is_some() || offline.is_some() {
             let Some(cand_key) = crate::auth::parse_coordinate_tuple(&listing.platform_version)
             else {
                 return Step::failed("catalogue-invalid");
@@ -794,15 +799,31 @@ impl UnattendedRun<'_> {
                 .desktop_version
                 .as_deref()
                 .and_then(crate::auth::parse_semver_tuple);
-            if let Some(ref accepted) = entry.accepted_release
-                && let Err(err) =
-                    crate::auth::check_floor_forward(accepted, cand_key, cand_journal, cand_desktop)
-            {
-                return Step::failed(err.code);
+            if let Some(entry) = entry {
+                if let Some(ref accepted) = entry.accepted_release
+                    && let Err(err) = crate::auth::check_floor_forward(
+                        accepted,
+                        cand_key,
+                        cand_journal,
+                        cand_desktop,
+                    )
+                {
+                    return Step::failed(err.code);
+                }
+                if let Some(ref installed) = entry.installed_release
+                    && let Err(err) = crate::auth::check_floor_forward(
+                        installed,
+                        cand_key,
+                        cand_journal,
+                        cand_desktop,
+                    )
+                {
+                    return Step::failed(err.code);
+                }
             }
-            if let Some(ref installed) = entry.installed_release
+            if let Some(offline) = offline
                 && let Err(err) = crate::auth::check_floor_forward(
-                    installed,
+                    &offline.as_release_floor(),
                     cand_key,
                     cand_journal,
                     cand_desktop,

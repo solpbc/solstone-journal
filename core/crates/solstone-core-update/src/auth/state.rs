@@ -7,6 +7,10 @@
 //! - `update-auth.lock`: persistent advisory lock file (never unlinked).
 //! - `state.json`: versioned state written via temp + `sync_all` + rename +
 //!   parent-directory `sync_all`.
+//! - `offline-offer-floor.json`: sibling authenticated offline offer floor
+//!   preserved across `state.json` rewrites by older clients.
+//! - `offline-offers/<offer_sha256>.cose`: raw signed offline offer bytes
+//!   re-verified on cached advisory reads (never alters `cache/`).
 //! - `cache/trust.cbor`: last authenticated trust bundle (always re-verified on load).
 //! - `cache/<product>-<lane>-offer.cose`: last authenticated offer (always re-verified).
 //! - `cache/<product>-<lane>-advisory.json`: last authenticated bound security advisory
@@ -29,14 +33,18 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use serde::{Deserialize, Serialize};
 
 use super::profile::{
-    CLOCK_SKEW, MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, Offer, PRODUCT_LINUX_TREE, PUBLIC_KEY_LEN,
-    Policy, R, Refusal, Release, Root, authenticate_bundle_with_policy_bytes,
-    check_target_bytes_for_arch, hex, kid_of, metadata_is_symlink_or_reparse,
-    read_bounded_regular_file, refuse, sha256, stream_regular_file_sha256, unhex,
+    AdvisoryRef, CLOCK_SKEW, MAX_BUNDLE_BYTES, MAX_OFFER_BYTES, Offer, PRODUCT_LINUX_TREE,
+    PRODUCT_WINDOWS_JOURNAL_AARCH64, PRODUCT_WINDOWS_JOURNAL_X86_64, PUBLIC_KEY_LEN, Policy, R,
+    Refusal, Release, Root, authenticate_bundle_with_policy_bytes, check_advisory_ref_canonical,
+    check_target_bytes_for_arch, check_target_file_for_arch, hex, kid_of,
+    metadata_is_symlink_or_reparse, read_bounded_regular_file, refuse, sha256,
+    stream_regular_file_sha256, unhex, verify_bundle_with_policy_bytes,
 };
 
 pub const AUTH_DIR_NAME: &str = "update-auth";
 pub const STATE_FILENAME: &str = "state.json";
+pub const OFFLINE_FLOOR_FILENAME: &str = "offline-offer-floor.json";
+pub const OFFLINE_OFFERS_DIR_NAME: &str = "offline-offers";
 pub const LOCK_FILENAME: &str = "update-auth.lock";
 pub const INSTALL_LOCK_FILENAME: &str = "install.lock";
 pub const CACHE_DIR_NAME: &str = "cache";
@@ -44,6 +52,7 @@ pub const STAGED_DIR_NAME: &str = "staged";
 pub const STAGING_DIR_NAME: &str = "staging";
 pub const STATE_SCHEMA_VERSION: u64 = 1;
 const MAX_STATE_BYTES: u64 = 512 * 1024;
+const MAX_OFFLINE_FLOOR_BYTES: usize = 256 * 1024;
 pub const MAX_ADVISORY_BYTES: usize = 64 * 1024;
 pub const MAX_ADVISORY_SIG_BYTES: usize = 16 * 1024;
 
@@ -203,6 +212,222 @@ impl PersistedState {
     }
 }
 
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OfflineAdvisoryRef {
+    pub path: String,
+    pub sequence: u64,
+    pub length: u64,
+    pub sha256: String,
+}
+
+impl OfflineAdvisoryRef {
+    fn from_advisory_ref(a: &AdvisoryRef) -> Self {
+        Self {
+            path: a.path.clone(),
+            sequence: a.sequence,
+            length: a.length,
+            sha256: hex(&a.sha256),
+        }
+    }
+
+    #[must_use]
+    pub fn matches_advisory_ref(&self, a: &AdvisoryRef) -> bool {
+        self.path == a.path
+            && self.sequence == a.sequence
+            && self.length == a.length
+            && self.sha256 == hex(&a.sha256)
+    }
+
+    fn validate(&self) -> R<()> {
+        if self.sequence == 0 {
+            return refuse(
+                "pq-state-corrupt",
+                "offline advisory floor sequence must be at least 1",
+            );
+        }
+        if self.length > MAX_ADVISORY_BYTES as u64 {
+            return refuse(
+                "pq-state-corrupt",
+                "offline advisory floor length exceeds maximum size",
+            );
+        }
+        if !is_hex64(&self.sha256) {
+            return refuse(
+                "pq-state-corrupt",
+                "offline advisory floor digest is malformed",
+            );
+        }
+        let raw = unhex(&self.sha256).ok_or_else(|| Refusal {
+            code: "pq-state-corrupt",
+            detail: "offline advisory floor digest is malformed".to_owned(),
+        })?;
+        let sha: [u8; 32] = raw.try_into().map_err(|_| Refusal {
+            code: "pq-state-corrupt",
+            detail: "offline advisory floor digest has invalid length".to_owned(),
+        })?;
+        check_advisory_ref_canonical(&AdvisoryRef {
+            path: self.path.clone(),
+            length: self.length,
+            sha256: sha,
+            sequence: self.sequence,
+        })
+        .map_err(|_| Refusal {
+            code: "pq-state-corrupt",
+            detail: "offline advisory floor reference is not canonical".to_owned(),
+        })
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OfflineOfferFloorEntry {
+    pub sequence: u64,
+    pub offer_sha256: String,
+    pub coordinate: String,
+    pub version: [u64; 3],
+    pub revision: u64,
+    pub target_path: String,
+    pub target_sha256: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub prior_target_sha256: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub advisory: Option<OfflineAdvisoryRef>,
+}
+
+impl OfflineOfferFloorEntry {
+    #[must_use]
+    pub fn key(&self) -> ([u64; 3], u64) {
+        (self.version, self.revision)
+    }
+
+    #[must_use]
+    pub fn as_release_floor(&self) -> ReleaseFloor {
+        ReleaseFloor {
+            coordinate: self.coordinate.clone(),
+            version: self.version,
+            revision: self.revision,
+            journal_version: self.version,
+            desktop_version: None,
+            offer_sha256: self.offer_sha256.clone(),
+            offer_sequence: self.sequence,
+        }
+    }
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct OfflineOfferFloor {
+    pub v: u64,
+    #[serde(default)]
+    pub lanes: BTreeMap<String, OfflineOfferFloorEntry>,
+}
+
+impl OfflineOfferFloor {
+    #[must_use]
+    pub fn lane_entry(&self, product: &str, lane: &str) -> Option<&OfflineOfferFloorEntry> {
+        self.lanes.get(&lane_key(product, lane))
+    }
+
+    fn validate(&self) -> R<()> {
+        if self.v != STATE_SCHEMA_VERSION {
+            return refuse(
+                "pq-state-corrupt",
+                "unsupported offline offer floor schema version",
+            );
+        }
+        for (key, entry) in &self.lanes {
+            let Some((product, lane)) = key.split_once('/') else {
+                return refuse("pq-state-corrupt", "offline offer floor lane key malformed");
+            };
+            if !matches!(
+                product,
+                PRODUCT_LINUX_TREE
+                    | PRODUCT_WINDOWS_JOURNAL_X86_64
+                    | PRODUCT_WINDOWS_JOURNAL_AARCH64
+            ) || !matches!(lane, "release" | "staging" | "dev")
+            {
+                return refuse("pq-state-corrupt", "offline offer floor lane key invalid");
+            }
+            if entry.sequence == 0 {
+                return refuse(
+                    "pq-state-corrupt",
+                    "offline offer floor sequence must be greater than zero",
+                );
+            }
+            if !is_hex64(&entry.offer_sha256) {
+                return refuse(
+                    "pq-state-corrupt",
+                    "offline offer floor digest is malformed",
+                );
+            }
+            if entry.revision == 0 {
+                return refuse(
+                    "pq-state-corrupt",
+                    "offline offer floor revision must be at least 1",
+                );
+            }
+            let expected_coord = Release::new(entry.version, entry.revision).coordinate;
+            if entry.coordinate != expected_coord {
+                return refuse(
+                    "pq-state-corrupt",
+                    "offline offer floor coordinate disagrees with version and revision",
+                );
+            }
+            if product == PRODUCT_LINUX_TREE {
+                if entry.target_path
+                    != canonical_linux_journal_archive_path(lane, entry.version, "x86_64")
+                    && entry.target_path
+                        != canonical_linux_journal_archive_path(lane, entry.version, "aarch64")
+                {
+                    return refuse(
+                        "pq-state-corrupt",
+                        "offline offer floor target path is not a canonical journal archive",
+                    );
+                }
+            } else if !is_safe_target_rel_path(&entry.target_path) {
+                return refuse(
+                    "pq-state-corrupt",
+                    "offline offer floor target path is not canonical",
+                );
+            }
+            if !is_hex64(&entry.target_sha256) {
+                return refuse(
+                    "pq-state-corrupt",
+                    "offline offer floor target digest is malformed",
+                );
+            }
+            if let Some(ref prior) = entry.prior_target_sha256
+                && !is_hex64(prior)
+            {
+                return refuse(
+                    "pq-state-corrupt",
+                    "offline offer floor prior target digest is malformed",
+                );
+            }
+            if product == PRODUCT_LINUX_TREE && lane == "release" && entry.advisory.is_none() {
+                return refuse(
+                    "pq-state-corrupt",
+                    "release offline offer floor must record a bound advisory",
+                );
+            }
+            if let Some(ref adv) = entry.advisory {
+                adv.validate()?;
+            }
+        }
+        Ok(())
+    }
+}
+
+/// Canonical standalone Linux Journal archive target path in a `solstone-linux-tree` offer.
+#[must_use]
+pub fn canonical_linux_journal_archive_path(lane: &str, version: [u64; 3], arch: &str) -> String {
+    let [v0, v1, v2] = version;
+    format!(
+        "solstone-journal/{lane}/{v0}.{v1}.{v2}/solstone-journal-{v0}.{v1}.{v2}-linux-{arch}.tar.gz"
+    )
+}
+
 #[must_use]
 pub fn lane_key(product: &str, lane: &str) -> String {
     format!("{product}/{lane}")
@@ -216,6 +441,23 @@ pub fn auth_dir(data_dir: &Path) -> PathBuf {
 #[must_use]
 pub fn state_path(data_dir: &Path) -> PathBuf {
     auth_dir(data_dir).join(STATE_FILENAME)
+}
+
+#[must_use]
+pub fn offline_floor_path(data_dir: &Path) -> PathBuf {
+    auth_dir(data_dir).join(OFFLINE_FLOOR_FILENAME)
+}
+
+#[must_use]
+pub fn offline_offers_dir(data_dir: &Path) -> PathBuf {
+    auth_dir(data_dir).join(OFFLINE_OFFERS_DIR_NAME)
+}
+
+pub fn offline_offer_cose_path(data_dir: &Path, offer_sha256: &str) -> R<PathBuf> {
+    if !is_hex64(offer_sha256) {
+        return refuse("pq-state-corrupt", "offline offer digest is malformed");
+    }
+    Ok(offline_offers_dir(data_dir).join(format!("{offer_sha256}.cose")))
 }
 
 #[must_use]
@@ -292,6 +534,8 @@ pub struct CachedLaneSnapshot {
     pub offer_bytes: Option<Vec<u8>>,
     pub advisory_document: Option<Vec<u8>>,
     pub advisory_signature: Option<Vec<u8>>,
+    pub offline_offer_floor: Option<OfflineOfferFloorEntry>,
+    pub offline_offer_cose: Option<Vec<u8>>,
 }
 
 /// Persisted trust state paired with the authenticated `cache/trust.cbor`
@@ -305,10 +549,21 @@ pub struct AuthenticatedCachedTrust {
     pub trust_bytes: Vec<u8>,
 }
 
-fn is_hex64(s: &str) -> bool {
+pub(crate) fn is_hex64(s: &str) -> bool {
     s.len() == 64
         && s.bytes()
             .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
+}
+
+fn is_safe_target_rel_path(path: &str) -> bool {
+    !path.is_empty()
+        && !path.starts_with('/')
+        && !path.ends_with('/')
+        && !path.contains(['\\', '\0', '?', '#'])
+        && !path.bytes().any(|b| b < 0x20 || b == 0x7f)
+        && path
+            .split('/')
+            .all(|seg| !seg.is_empty() && seg != "." && seg != "..")
 }
 
 #[cfg(unix)]
@@ -538,6 +793,140 @@ fn read_state_unlocked(data_dir: &Path, pin: &Root) -> R<Option<PersistedState>>
     Ok(Some(state))
 }
 
+fn read_offline_floor_unlocked(data_dir: &Path) -> R<Option<OfflineOfferFloor>> {
+    let path = offline_floor_path(data_dir);
+    if !check_regular_if_exists(&path)? {
+        return Ok(None);
+    }
+    let bytes = read_bounded_regular_file(&path, MAX_OFFLINE_FLOOR_BYTES, OFFLINE_FLOOR_FILENAME)
+        .map_err(|err| Refusal {
+        code: "pq-state-corrupt",
+        detail: err.detail,
+    })?;
+    let floor: OfflineOfferFloor = serde_json::from_slice(&bytes).map_err(|_| Refusal {
+        code: "pq-state-corrupt",
+        detail: "offline-offer-floor.json is malformed".to_owned(),
+    })?;
+    floor.validate()?;
+    Ok(Some(floor))
+}
+
+fn read_offline_offer_cose_unlocked(data_dir: &Path, entry: &OfflineOfferFloorEntry) -> R<Vec<u8>> {
+    let dir = offline_offers_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return refuse(
+            "pq-state-corrupt",
+            "offline offer archive directory is missing",
+        );
+    }
+    let path = offline_offer_cose_path(data_dir, &entry.offer_sha256)?;
+    if !check_regular_if_exists(&path)? {
+        return refuse(
+            "pq-state-corrupt",
+            "persisted offline offer file is missing",
+        );
+    }
+    let bytes = read_bounded_regular_file(&path, MAX_OFFER_BYTES, "persisted offline offer")
+        .map_err(|err| Refusal {
+            code: "pq-state-corrupt",
+            detail: err.detail,
+        })?;
+    if hex(&sha256(&bytes)) != entry.offer_sha256 {
+        return refuse(
+            "pq-state-corrupt",
+            "persisted offline offer digest disagrees with offline-offer-floor.json",
+        );
+    }
+    Ok(bytes)
+}
+
+fn prune_unreferenced_offline_offers_unlocked(data_dir: &Path, floor: &OfflineOfferFloor) {
+    let dir = offline_offers_dir(data_dir);
+    let Ok(rd) = fs::read_dir(&dir) else {
+        return;
+    };
+    let keep: std::collections::BTreeSet<String> = floor
+        .lanes
+        .values()
+        .map(|e| format!("{}.cose", e.offer_sha256))
+        .collect();
+    for entry in rd.flatten() {
+        let path = entry.path();
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            continue;
+        };
+        if metadata_is_symlink_or_reparse(&meta) || !meta.file_type().is_file() {
+            continue;
+        }
+        let Some(name) = entry.file_name().to_str().map(str::to_owned) else {
+            continue;
+        };
+        if name.ends_with(".cose") && !keep.contains(&name) {
+            let _ = fs::remove_file(&path);
+        }
+    }
+}
+
+pub(crate) fn check_advisory_against_offline_entry(
+    offline: &OfflineOfferFloorEntry,
+    cand: Option<&AdvisoryRef>,
+) -> R<()> {
+    match (offline.advisory.as_ref(), cand) {
+        (Some(_), None) => refuse(
+            "advisory-missing",
+            "offer omitted security advisory after one was persisted in offline floor",
+        ),
+        (Some(prev), Some(c)) => match c.sequence.cmp(&prev.sequence) {
+            Ordering::Less => refuse(
+                "advisory-rollback",
+                "advisory sequence is lower than persisted offline floor",
+            ),
+            Ordering::Equal
+                if c.path != prev.path
+                    || c.length != prev.length
+                    || hex(&c.sha256) != prev.sha256 =>
+            {
+                refuse(
+                    "advisory-conflict",
+                    "advisory reference conflicts with persisted offline floor at the same sequence",
+                )
+            }
+            _ => Ok(()),
+        },
+        (None, _) => Ok(()),
+    }
+}
+
+fn check_offer_against_offline_entry(
+    offline: &OfflineOfferFloorEntry,
+    offer: &Offer,
+    offer_digest: &str,
+    check_release_floor: bool,
+) -> R<()> {
+    if offer.sequence < offline.sequence {
+        return refuse(
+            "offer-rollback",
+            "offer sequence is lower than persisted offline floor",
+        );
+    }
+    if offer.sequence == offline.sequence && offer_digest != offline.offer_sha256 {
+        return refuse(
+            "offer-conflict",
+            "offer bytes conflict with persisted offline floor at the same sequence",
+        );
+    }
+    check_advisory_against_offline_entry(offline, offer.advisories.first())?;
+    if check_release_floor
+        && (offer.release.key() < offline.key() || offer.release.version < offline.version)
+    {
+        return refuse(
+            "downgrade-refused",
+            "offer coordinate is older than persisted offline floor",
+        );
+    }
+    Ok(())
+}
+
 #[cfg(windows)]
 fn is_transient_windows_sharing_error(err: &std::io::Error) -> bool {
     err.kind() == std::io::ErrorKind::PermissionDenied
@@ -638,6 +1027,40 @@ fn rename_over_regular(tmp: &Path, dest: &Path) -> R<()> {
         );
     }
     Ok(())
+}
+
+/// Read persisted state and sibling offline offer floor together under one
+/// shared lock without creating directories when `update-auth/` does not exist.
+/// Fails closed on corrupt or symlinked files.
+pub fn read_state_and_offline_floor(
+    data_dir: &Path,
+    pin: &Root,
+) -> R<(Option<PersistedState>, Option<OfflineOfferFloor>)> {
+    if !check_existing_dir_not_symlink(data_dir)? {
+        return Ok((None, None));
+    }
+    let dir = auth_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return Ok((None, None));
+    }
+    let _guard = open_lock_file_for_read(&dir)?;
+    let state = read_state_unlocked(data_dir, pin)?;
+    let offline = read_offline_floor_unlocked(data_dir)?;
+    Ok((state, offline))
+}
+
+/// Read persisted sibling offline offer floor under a short shared lock without
+/// creating directories when `update-auth/` does not exist yet.
+pub fn read_offline_floor(data_dir: &Path) -> R<Option<OfflineOfferFloor>> {
+    if !check_existing_dir_not_symlink(data_dir)? {
+        return Ok(None);
+    }
+    let dir = auth_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return Ok(None);
+    }
+    let _guard = open_lock_file_for_read(&dir)?;
+    read_offline_floor_unlocked(data_dir)
 }
 
 /// Read persisted state under a short shared lock without creating directories
@@ -841,6 +1264,12 @@ pub fn load_cached_lane_snapshot(
         MAX_ADVISORY_SIG_BYTES,
         "cached lane advisory signature",
     )?;
+    let offline_offer_floor = read_offline_floor_unlocked(data_dir)?
+        .and_then(|mut floor| floor.lanes.remove(&lane_key(product, lane)));
+    let offline_offer_cose = match offline_offer_floor.as_ref() {
+        Some(entry) => Some(read_offline_offer_cose_unlocked(data_dir, entry)?),
+        None => None,
+    };
     Ok(CachedLaneSnapshot {
         state,
         root,
@@ -849,6 +1278,8 @@ pub fn load_cached_lane_snapshot(
         offer_bytes,
         advisory_document,
         advisory_signature,
+        offline_offer_floor,
+        offline_offer_cose,
     })
 }
 
@@ -1322,6 +1753,11 @@ pub fn commit_verified_offer(
     let cache_path = cached_offer_path(data_dir, &offer.product, lane);
     mutate_state(data_dir, pin, |state| {
         check_persisted_policy_matches(state, verified_policy.generation, &policy_digest)?;
+        if let Some(ref floor) = read_offline_floor_unlocked(data_dir)?
+            && let Some(offline) = floor.lane_entry(&offer.product, lane)
+        {
+            check_offer_against_offline_entry(offline, offer, &offer_digest, true)?;
+        }
         let entry = state
             .lanes
             .entry(lane_key(&offer.product, lane))
@@ -1460,6 +1896,11 @@ pub fn commit_verified_advisory(
     let cache_path = cached_offer_path(data_dir, &offer.product, lane);
     mutate_state(data_dir, pin, |state| {
         check_persisted_policy_matches(state, verified_policy.generation, &policy_digest)?;
+        if let Some(ref floor) = read_offline_floor_unlocked(data_dir)?
+            && let Some(offline) = floor.lane_entry(&offer.product, lane)
+        {
+            check_offer_against_offline_entry(offline, offer, &offer_digest, false)?;
+        }
         let entry = state
             .lanes
             .entry(lane_key(&offer.product, lane))
@@ -1665,11 +2106,391 @@ pub fn measure_installed_payload(prefix: &Path) -> Option<(String, String)> {
     Some((dir_name, hex(&digest)))
 }
 
+/// Pre-activation offline offer floor persistence (`solstone update --commit-offer`).
+///
+/// Re-authenticates `trust_bytes`, `offer_bytes`, host-arch grant, and candidate archive
+/// file bytes under exclusive `update-auth.lock`, reconciles against both `state.json`
+/// and `offline-offer-floor.json`, anchors `--same-version-replace` strictly to the active
+/// build's `.archive-sha256`, and atomically writes `offline-offers/<offer_sha256>.cose`
+/// followed by `offline-offer-floor.json` without mutating `state.json` or `cache/`.
+#[allow(clippy::too_many_arguments)]
+pub fn commit_offline_offer(
+    data_dir: &Path,
+    pin: &Root,
+    lane: &str,
+    arch: &str,
+    target_path: &str,
+    file_path: &Path,
+    trust_bytes: &[u8],
+    offer_bytes: &[u8],
+    now: u64,
+    same_version_active_sha256: Option<&str>,
+) -> R<()> {
+    if !matches!(lane, "release" | "staging" | "dev") {
+        return refuse("lane-invalid", format!("invalid lane {lane:?}"));
+    }
+    if !matches!(arch, "x86_64" | "aarch64") {
+        return refuse("target-arch", format!("unsupported arch {arch:?}"));
+    }
+    let Some(host_arch) = super::compiled_linux_arch() else {
+        return refuse("host-arch", "unsupported host architecture");
+    };
+    if arch != host_arch {
+        return refuse(
+            "target-arch",
+            format!("requested arch {arch} does not match host {host_arch}"),
+        );
+    }
+    if !is_safe_target_rel_path(target_path) {
+        return refuse("target-unknown", "target path is not canonical");
+    }
+    if let Some(active_sha) = same_version_active_sha256
+        && !is_hex64(active_sha)
+    {
+        return refuse(
+            "offer-order-unknown",
+            "active archive SHA-256 must be 64 lowercase hex characters",
+        );
+    }
+    // Fail closed with zero directory or lock creation on an uninitialized state dir.
+    if !check_existing_dir_not_symlink(data_dir)? {
+        return refuse(
+            "pq-missing",
+            "no authenticated trust state persisted under update-auth/",
+        );
+    }
+    let dir = auth_dir(data_dir);
+    if !check_existing_dir_not_symlink(&dir)? {
+        return refuse(
+            "pq-missing",
+            "no authenticated trust state persisted under update-auth/",
+        );
+    }
+    if !check_regular_if_exists(&state_path(data_dir))? {
+        return refuse(
+            "pq-missing",
+            "no authenticated trust state persisted under update-auth/",
+        );
+    }
+
+    let _lock = open_lock_file_for_write(data_dir)?;
+    let Some(state) = read_state_unlocked(data_dir, pin)? else {
+        return refuse(
+            "pq-missing",
+            "no authenticated trust state persisted under update-auth/",
+        );
+    };
+    if state.policy_generation == 0 || state.policy_sha256.is_empty() {
+        return refuse(
+            "pq-missing",
+            "persisted trust state has no committed policy; verify trust first",
+        );
+    }
+    let trusted_root = state.trusted_root(pin)?;
+    let (_new_root, policy, policy_bytes) =
+        verify_bundle_with_policy_bytes(trust_bytes, &trusted_root, now)?;
+    let policy_digest = hex(&sha256(&policy_bytes));
+    check_persisted_policy_matches(&state, policy.generation, &policy_digest)?;
+
+    let offer = super::verify_linux_tree_offer(offer_bytes, &policy, lane, now)?;
+    if offer.release.revision == 0 {
+        return refuse("payload-range", "offer revision must be at least 1");
+    }
+    if lane == "release" {
+        if offer.advisories.len() != 1 {
+            return refuse(
+                "advisory-missing",
+                "release offer must bind exactly one security advisory",
+            );
+        }
+    } else if offer.advisories.len() > 1 {
+        return refuse(
+            "advisory-mismatch",
+            "offer binds more than one security advisory",
+        );
+    }
+    if let Some(adv) = offer.advisories.first() {
+        check_advisory_ref_canonical(adv)?;
+        if adv.length > MAX_ADVISORY_BYTES as u64 {
+            return refuse("advisory-too-large", "bound advisory exceeds maximum size");
+        }
+    }
+    let expected_path =
+        canonical_linux_journal_archive_path(&offer.lane, offer.release.version, host_arch);
+    if target_path != expected_path {
+        return refuse(
+            "target-unknown",
+            format!("{target_path} is not the canonical journal archive {expected_path}"),
+        );
+    }
+    let Some(target_entry) = offer.targets.iter().find(|t| t.path == expected_path) else {
+        return refuse(
+            "target-unknown",
+            format!("{expected_path} is not an archive target in this offer"),
+        );
+    };
+    if target_entry.kind != "archive" {
+        return refuse(
+            "target-unknown",
+            format!(
+                "{expected_path} has target kind {:?}, want \"archive\"",
+                target_entry.kind
+            ),
+        );
+    }
+    if target_entry.arch != host_arch {
+        return refuse(
+            "target-arch",
+            format!(
+                "{expected_path} is authorized for {}, not {host_arch}",
+                target_entry.arch
+            ),
+        );
+    }
+    check_target_file_for_arch(&offer, &expected_path, host_arch, file_path)?;
+    let candidate_sha256 = hex(&target_entry.sha256);
+    let offer_digest = hex(&sha256(offer_bytes));
+
+    let mut floor = read_offline_floor_unlocked(data_dir)?.unwrap_or_else(|| OfflineOfferFloor {
+        v: STATE_SCHEMA_VERSION,
+        lanes: BTreeMap::new(),
+    });
+    let key = lane_key(&offer.product, lane);
+    let online = state.lane_state(&offer.product, lane);
+    let offline = floor.lanes.get(&key);
+
+    let matches_pending = online
+        .and_then(|e| e.pending_install.as_ref())
+        .is_some_and(|p| p.offer_sha256 == offer_digest && p.offer_sequence == offer.sequence);
+
+    // Offline floor is NEVER exempted by pending_install.
+    if let Some(off) = offline {
+        check_offer_against_offline_entry(off, &offer, &offer_digest, true)?;
+    }
+    if let Some(on) = online {
+        if !matches_pending && offer.sequence < on.highest_offer_sequence {
+            return refuse(
+                "offer-rollback",
+                "offer sequence is lower than the persisted sequence",
+            );
+        }
+        if offer.sequence == on.highest_offer_sequence
+            && on.highest_offer_sequence > 0
+            && on.highest_offer_sha256 != offer_digest
+        {
+            return refuse(
+                "offer-conflict",
+                "offer bytes conflict with the persisted sequence",
+            );
+        }
+        if !matches_pending {
+            match (
+                on.highest_advisory_sequence,
+                on.highest_advisory_sha256.as_deref(),
+                offer.advisories.first(),
+            ) {
+                (Some(_), _, None) => {
+                    return refuse(
+                        "advisory-missing",
+                        "offer omitted security advisory after one was already accepted",
+                    );
+                }
+                (Some(prev_seq), Some(prev_sha), Some(cand)) => {
+                    match cand.sequence.cmp(&prev_seq) {
+                        Ordering::Less => {
+                            return refuse(
+                                "advisory-rollback",
+                                "advisory sequence is lower than the persisted sequence",
+                            );
+                        }
+                        Ordering::Equal if hex(&cand.sha256) != prev_sha => {
+                            return refuse(
+                                "advisory-conflict",
+                                "advisory digest conflicts with the persisted sequence",
+                            );
+                        }
+                        _ => {}
+                    }
+                }
+                _ => {}
+            }
+            if let Some(ref accepted) = on.accepted_release {
+                // offer.cose does not carry desktop_version; enforce coordinate and journal floor.
+                check_floor_forward(
+                    accepted,
+                    offer.release.key(),
+                    offer.release.version,
+                    accepted.desktop_version,
+                )?;
+            }
+        }
+        if let Some(ref installed) = on.installed_release {
+            check_floor_forward(
+                installed,
+                offer.release.key(),
+                offer.release.version,
+                installed.desktop_version,
+            )?;
+        }
+    }
+
+    let new_prior = if let Some(active_sha) = same_version_active_sha256 {
+        let online_seq = online.map_or(0, |e| e.highest_offer_sequence);
+        let [v0, v1, v2] = offer.release.version;
+        let active_dir_name = format!("{v0}.{v1}.{v2}-{}", &active_sha[..12]);
+        let online_installed_has_active_dir = online.is_some_and(|on| {
+            on.installed_release.as_ref().map(|r| r.version) == Some(offer.release.version)
+                && on.installed_payload_digests.contains_key(&active_dir_name)
+        });
+        let online_anchors_active = || -> R<bool> {
+            let Some(on) = online else {
+                return Ok(false);
+            };
+            if on.highest_offer_sequence == 0 {
+                return Ok(false);
+            }
+            if on.installed_release.as_ref().map(|r| r.version) != Some(offer.release.version) {
+                return Ok(false);
+            }
+            let cp = cached_offer_path(data_dir, &offer.product, lane);
+            let Some(cbytes) = read_optional_cache_file(&cp, MAX_OFFER_BYTES, "cached lane offer")?
+            else {
+                return Ok(false);
+            };
+            if hex(&sha256(&cbytes)) != on.highest_offer_sha256 {
+                return Ok(false);
+            }
+            let Ok(prev_offer) = super::verify_linux_tree_offer(&cbytes, &policy, lane, now) else {
+                return Ok(false);
+            };
+            if prev_offer.sequence != on.highest_offer_sequence
+                || prev_offer.release.version != offer.release.version
+            {
+                return Ok(false);
+            }
+            Ok(prev_offer.targets.iter().any(|t| {
+                t.path == expected_path
+                    && t.kind == "archive"
+                    && t.arch == host_arch
+                    && hex(&t.sha256) == active_sha
+            }))
+        };
+
+        match offline {
+            Some(off) if offer.sequence == off.sequence => {
+                if offer_digest != off.offer_sha256
+                    || off.target_path != target_path
+                    || off.target_sha256 != candidate_sha256
+                    || off.prior_target_sha256.as_deref() != Some(active_sha)
+                {
+                    return refuse(
+                        "offer-order-unknown",
+                        "cannot confirm same-version replacement retry against active build",
+                    );
+                }
+                Some(active_sha.to_owned())
+            }
+            Some(off) => {
+                // Strictly higher than offline.sequence (lower already refused above).
+                let anchored_offline = off.target_path == target_path
+                    && (off.target_sha256 == active_sha
+                        || off.prior_target_sha256.as_deref() == Some(active_sha));
+                let anchored_online = online_seq >= off.sequence
+                    && ((offer.sequence > online_seq && online_anchors_active()?)
+                        || (matches_pending && online_installed_has_active_dir));
+                if !anchored_offline && !anchored_online {
+                    return refuse(
+                        "offer-order-unknown",
+                        "active build digest is not anchored to a persisted offer floor",
+                    );
+                }
+                Some(active_sha.to_owned())
+            }
+            None => {
+                if online_seq == 0 {
+                    return refuse(
+                        "offer-order-unknown",
+                        "no prior authenticated offer floor exists for same-version replacement",
+                    );
+                }
+                if offer.sequence == online_seq {
+                    if !(matches_pending && online_installed_has_active_dir) {
+                        return refuse(
+                            "offer-order-unknown",
+                            "same-version replacement cannot prove ordering from unanchored online sequence",
+                        );
+                    }
+                } else if !online_anchors_active()? {
+                    return refuse(
+                        "offer-order-unknown",
+                        "active build digest is not anchored to the persisted online offer",
+                    );
+                }
+                Some(active_sha.to_owned())
+            }
+        }
+    } else {
+        None
+    };
+
+    let new_entry = OfflineOfferFloorEntry {
+        sequence: offer.sequence,
+        offer_sha256: offer_digest.clone(),
+        coordinate: offer.release.coordinate.clone(),
+        version: offer.release.version,
+        revision: offer.release.revision,
+        target_path: target_path.to_owned(),
+        target_sha256: candidate_sha256,
+        prior_target_sha256: new_prior,
+        advisory: offer
+            .advisories
+            .first()
+            .map(OfflineAdvisoryRef::from_advisory_ref),
+    };
+
+    let offers_dir = offline_offers_dir(data_dir);
+    let offers_dir_exists = check_existing_dir_not_symlink(&offers_dir)?;
+    let cose_path = offline_offer_cose_path(data_dir, &offer_digest)?;
+    let cose_already_valid = if offers_dir_exists && check_regular_if_exists(&cose_path)? {
+        let existing =
+            read_bounded_regular_file(&cose_path, MAX_OFFER_BYTES, "persisted offline offer")
+                .map_err(|err| Refusal {
+                    code: "pq-state-corrupt",
+                    detail: err.detail,
+                })?;
+        hex(&sha256(&existing)) == offer_digest
+    } else {
+        false
+    };
+
+    if offline == Some(&new_entry) && cose_already_valid {
+        return Ok(());
+    }
+
+    ensure_private_dir(&offers_dir)?;
+    if !cose_already_valid {
+        write_private_atomic(&cose_path, offer_bytes)?;
+    }
+    floor.lanes.insert(key, new_entry);
+    floor.validate()?;
+    let encoded = serde_json::to_vec_pretty(&floor).map_err(|_| Refusal {
+        code: "pq-state-io",
+        detail: "cannot serialize offline offer floor".to_owned(),
+    })?;
+    write_private_atomic(&offline_floor_path(data_dir), &encoded)?;
+    prune_unreferenced_offline_offers_unlocked(data_dir, &floor);
+    Ok(())
+}
+
 /// Check policy and offer watermarks for `--verify-target --state-dir <dir>`
 /// under a short shared lock. If an in-flight `pending_install` matches the
 /// exact offer bytes and the offer still verifies under the current policy
 /// (so revoked leaves are still rejected), a benign concurrent sequence bump
 /// from a background refresh does not abort the running install.
+///
+/// The sibling `offline-offer-floor.json` is evaluated outside `state.json`'s
+/// lane map (and even when `state.json` is absent) and is never exempted by
+/// `pending_install`.
 pub fn check_watermarks_for_target(
     data_dir: &Path,
     pin: &Root,
@@ -1679,56 +2500,60 @@ pub fn check_watermarks_for_target(
     offer: &Offer,
     offer_bytes: &[u8],
 ) -> R<()> {
-    let Some(state) = read_state(data_dir, pin)? else {
-        return Ok(());
-    };
-    let policy_digest = hex(&sha256(policy_bytes));
-    if policy.generation < state.policy_generation {
-        return refuse(
-            "policy-rollback",
-            "policy generation is below persisted generation",
-        );
-    }
-    if policy.generation == state.policy_generation
-        && state.policy_generation > 0
-        && state.policy_sha256 != policy_digest
-    {
-        return refuse(
-            "policy-conflict",
-            "policy bytes conflict with persisted generation",
-        );
-    }
-    if let Some(entry) = state.lane_state(&offer.product, lane) {
-        let offer_digest = hex(&sha256(offer_bytes));
-        let matches_pending = entry
-            .pending_install
-            .as_ref()
-            .is_some_and(|p| p.offer_sha256 == offer_digest && p.offer_sequence == offer.sequence);
-        if !matches_pending {
-            if offer.sequence < entry.highest_offer_sequence {
-                return refuse(
-                    "offer-rollback",
-                    "offer sequence is below persisted sequence",
-                );
-            }
-            if offer.sequence == entry.highest_offer_sequence
-                && entry.highest_offer_sequence > 0
-                && entry.highest_offer_sha256 != offer_digest
-            {
-                return refuse(
-                    "offer-conflict",
-                    "offer bytes conflict with persisted sequence",
-                );
-            }
-        }
-        if let Some(ref installed) = entry.installed_release
-            && offer.release.key() < installed.key()
-        {
+    let (state_opt, offline_opt) = read_state_and_offline_floor(data_dir, pin)?;
+    let offer_digest = hex(&sha256(offer_bytes));
+    if let Some(ref state) = state_opt {
+        let policy_digest = hex(&sha256(policy_bytes));
+        if policy.generation < state.policy_generation {
             return refuse(
-                "downgrade-refused",
-                "offer coordinate is older than installed floor",
+                "policy-rollback",
+                "policy generation is below persisted generation",
             );
         }
+        if policy.generation == state.policy_generation
+            && state.policy_generation > 0
+            && state.policy_sha256 != policy_digest
+        {
+            return refuse(
+                "policy-conflict",
+                "policy bytes conflict with persisted generation",
+            );
+        }
+        if let Some(entry) = state.lane_state(&offer.product, lane) {
+            let matches_pending = entry.pending_install.as_ref().is_some_and(|p| {
+                p.offer_sha256 == offer_digest && p.offer_sequence == offer.sequence
+            });
+            if !matches_pending {
+                if offer.sequence < entry.highest_offer_sequence {
+                    return refuse(
+                        "offer-rollback",
+                        "offer sequence is below persisted sequence",
+                    );
+                }
+                if offer.sequence == entry.highest_offer_sequence
+                    && entry.highest_offer_sequence > 0
+                    && entry.highest_offer_sha256 != offer_digest
+                {
+                    return refuse(
+                        "offer-conflict",
+                        "offer bytes conflict with persisted sequence",
+                    );
+                }
+            }
+            if let Some(ref installed) = entry.installed_release
+                && offer.release.key() < installed.key()
+            {
+                return refuse(
+                    "downgrade-refused",
+                    "offer coordinate is older than installed floor",
+                );
+            }
+        }
+    }
+    if let Some(ref floor) = offline_opt
+        && let Some(offline) = floor.lane_entry(&offer.product, lane)
+    {
+        check_offer_against_offline_entry(offline, offer, &offer_digest, true)?;
     }
     Ok(())
 }
@@ -2989,5 +3814,1310 @@ mod tests {
                 set_mode(target_path, 0o600).unwrap();
             }
         }
+    }
+
+    #[test]
+    fn offline_offer_floor_lifecycle_anchoring_reconciliation_and_isolation() {
+        let now = 2_000u64;
+        let host_arch = crate::auth::profile::compiled_linux_arch().unwrap_or("x86_64");
+        let other_arch = if host_arch == "x86_64" {
+            "aarch64"
+        } else {
+            "x86_64"
+        };
+        let root = SigningKey::from_label("off-root");
+        let leaf = SigningKey::from_label("off-leaf");
+        let pin = Root::new(1, root.public_key.clone()).unwrap();
+
+        let mk_pol = |generation: u64| {
+            let pol = Policy {
+                root_generation: 1,
+                root_kid: root.kid,
+                generation,
+                issued: now - 100,
+                expires: now + 30 * DAY,
+                signers: vec![PolicySigner {
+                    kid: leaf.kid,
+                    public_key: leaf.public_key.clone(),
+                    role: "release".to_owned(),
+                    scopes: vec![
+                        Scope {
+                            product: PRODUCT_WINDOWS_JOURNAL_X86_64.to_owned(),
+                            lanes: vec!["release".to_owned()],
+                            arches: vec!["x86_64".to_owned()],
+                        },
+                        Scope {
+                            product: PRODUCT_LINUX_TREE.to_owned(),
+                            lanes: vec!["release".to_owned()],
+                            arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                        },
+                    ],
+                }],
+                revoked: vec![],
+            };
+            Bundle {
+                policy: sign1(&root, TYP_POLICY, &pol.to_payload()).unwrap(),
+                transitions: vec![],
+            }
+            .encode()
+        };
+        let mk_offer = |product: &str,
+                        pol_gen: u64,
+                        seq: u64,
+                        ver: [u64; 3],
+                        rev: u64,
+                        t_path: &str,
+                        t_arch: &str,
+                        t_bytes: &[u8],
+                        adv_seq: u64,
+                        adv_body: &[u8]| {
+            let adv_sha = sha256(adv_body);
+            let offer = Offer {
+                product: product.to_owned(),
+                lane: "release".to_owned(),
+                policy_generation: pol_gen,
+                sequence: seq,
+                issued: now - 50,
+                expires: now + 10 * DAY,
+                release: Release::new(ver, rev),
+                targets: vec![Target {
+                    path: t_path.to_owned(),
+                    kind: "archive".to_owned(),
+                    arch: t_arch.to_owned(),
+                    length: t_bytes.len() as u64,
+                    sha256: sha256(t_bytes),
+                }],
+                advisories: vec![AdvisoryRef {
+                    path: format!("security/advisories/{}.json", hex(&adv_sha)),
+                    length: adv_body.len() as u64,
+                    sha256: adv_sha,
+                    sequence: adv_seq,
+                }],
+            };
+            let bytes = sign_offer(&leaf, &offer).unwrap();
+            (bytes, offer)
+        };
+
+        let tmp = tempfile::tempdir().unwrap();
+        let files_dir = tmp.path().join("files");
+        fs::create_dir_all(&files_dir).unwrap();
+        let p_103 = format!(
+            "solstone-journal/release/2.0.103/solstone-journal-2.0.103-linux-{host_arch}.tar.gz"
+        );
+        let p_102 = format!(
+            "solstone-journal/release/2.0.102/solstone-journal-2.0.102-linux-{host_arch}.tar.gz"
+        );
+        let p_101 = format!(
+            "solstone-journal/release/2.0.101/solstone-journal-2.0.101-linux-{host_arch}.tar.gz"
+        );
+        let fa = files_dir.join("a.tar.gz");
+        let fb = files_dir.join("b.tar.gz");
+        let fc = files_dir.join("c.tar.gz");
+        let ba = b"archive-build-a";
+        let bb = b"archive-build-b";
+        let bc = b"archive-build-c";
+        fs::write(&fa, ba).unwrap();
+        fs::write(&fb, bb).unwrap();
+        fs::write(&fc, bc).unwrap();
+        let sha_a = hex(&sha256(ba));
+        let _sha_b = hex(&sha256(bb));
+        let sha_c = hex(&sha256(bc));
+
+        let b1 = mk_pol(1);
+        let b2 = mk_pol(2);
+        let (r1, pol1, pol1_b) = verify_bundle_with_policy_bytes(&b1, &pin, now).unwrap();
+        let (r2, pol2, pol2_b) = verify_bundle_with_policy_bytes(&b2, &pin, now).unwrap();
+        let (o9, vo9) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            9,
+            [2, 0, 102],
+            1,
+            &p_102,
+            host_arch,
+            ba,
+            1,
+            b"adv1",
+        );
+        let (o10, vo10) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            10,
+            [2, 0, 103],
+            1,
+            &p_103,
+            host_arch,
+            ba,
+            2,
+            b"adv2",
+        );
+        let (o10_alt, vo10_alt) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            10,
+            [2, 0, 103],
+            1,
+            &p_103,
+            host_arch,
+            bb,
+            2,
+            b"adv2",
+        );
+        let (o11, vo11) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            11,
+            [2, 0, 103],
+            2,
+            &p_103,
+            host_arch,
+            bb,
+            2,
+            b"adv2",
+        );
+        let (o11_bad_adv, vo11_bad_adv) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            11,
+            [2, 0, 103],
+            2,
+            &p_103,
+            host_arch,
+            bb,
+            1,
+            b"adv1",
+        );
+        let (o11_conflict_adv, vo11_conflict_adv) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            11,
+            [2, 0, 103],
+            2,
+            &p_103,
+            host_arch,
+            bb,
+            2,
+            b"adv2-longer",
+        );
+        let (o11_downgrade, _) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            11,
+            [2, 0, 102],
+            1,
+            &p_102,
+            host_arch,
+            bb,
+            2,
+            b"adv2",
+        );
+        let (o11_wrong_arch, _) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            11,
+            [2, 0, 103],
+            2,
+            &p_103,
+            other_arch,
+            bb,
+            2,
+            b"adv2",
+        );
+        let (o12, _vo12) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            12,
+            [2, 0, 103],
+            3,
+            &p_103,
+            host_arch,
+            bc,
+            2,
+            b"adv2",
+        );
+
+        // (b) Zero-mutation pq-missing on uninitialized state_dir.
+        let uninit = tmp.path().join("uninit");
+        assert_eq!(
+            commit_offline_offer(
+                &uninit, &pin, "release", host_arch, &p_103, &fa, &b1, &o10, now, None
+            )
+            .unwrap_err()
+            .code,
+            "pq-missing"
+        );
+        assert!(!uninit.exists());
+        fs::create_dir_all(auth_dir(&uninit)).unwrap();
+        assert_eq!(
+            commit_offline_offer(
+                &uninit, &pin, "release", host_arch, &p_103, &fa, &b1, &o10, now, None
+            )
+            .unwrap_err()
+            .code,
+            "pq-missing"
+        );
+        assert!(!auth_dir(&uninit).join(LOCK_FILENAME).exists());
+
+        // (a) Commit offer_10 on purely-offline host (state.json has lanes: {}).
+        let data = tmp.path().join("owner");
+        commit_verified_trust(&data, &pin, &b1, &r1, &pol1, &pol1_b).unwrap();
+        let state_before = fs::read(state_path(&data)).unwrap();
+        commit_offline_offer(
+            &data, &pin, "release", host_arch, &p_103, &fa, &b1, &o10, now, None,
+        )
+        .unwrap();
+        assert_eq!(fs::read(state_path(&data)).unwrap(), state_before);
+        assert!(read_state(&data, &pin).unwrap().unwrap().lanes.is_empty());
+        assert!(!cached_offer_path(&data, PRODUCT_LINUX_TREE, "release").exists());
+        let o10_sha = hex(&sha256(&o10));
+        let o10_cose = offline_offer_cose_path(&data, &o10_sha).unwrap();
+        assert!(o10_cose.is_file());
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            assert_eq!(
+                fs::metadata(offline_floor_path(&data))
+                    .unwrap()
+                    .permissions()
+                    .mode()
+                    & 0o777,
+                0o600
+            );
+            assert_eq!(
+                fs::metadata(&o10_cose).unwrap().permissions().mode() & 0o777,
+                0o600
+            );
+        }
+
+        // (g) check_watermarks_for_target enforces offline floor when state.lanes is empty!
+        assert_eq!(
+            check_watermarks_for_target(&data, &pin, "release", &pol1, &pol1_b, &vo9, &o9)
+                .unwrap_err()
+                .code,
+            "offer-rollback"
+        );
+        assert_eq!(
+            check_watermarks_for_target(
+                &data, &pin, "release", &pol1, &pol1_b, &vo10_alt, &o10_alt
+            )
+            .unwrap_err()
+            .code,
+            "offer-conflict"
+        );
+        assert_eq!(
+            check_watermarks_for_target(
+                &data,
+                &pin,
+                "release",
+                &pol1,
+                &pol1_b,
+                &vo11_bad_adv,
+                &o11_bad_adv
+            )
+            .unwrap_err()
+            .code,
+            "advisory-rollback"
+        );
+        assert_eq!(
+            check_watermarks_for_target(
+                &data,
+                &pin,
+                "release",
+                &pol1,
+                &pol1_b,
+                &vo11_conflict_adv,
+                &o11_conflict_adv
+            )
+            .unwrap_err()
+            .code,
+            "advisory-conflict"
+        );
+        check_watermarks_for_target(&data, &pin, "release", &pol1, &pol1_b, &vo10, &o10).unwrap();
+
+        // Also enforces orphaned offline-offer-floor.json when state.json is absent!
+        let orphan = tmp.path().join("orphan");
+        fs::create_dir_all(auth_dir(&orphan)).unwrap();
+        fs::copy(offline_floor_path(&data), offline_floor_path(&orphan)).unwrap();
+        assert_eq!(
+            check_watermarks_for_target(&orphan, &pin, "release", &pol1, &pol1_b, &vo9, &o9)
+                .unwrap_err()
+                .code,
+            "offer-rollback"
+        );
+
+        // (d) Negative checks in commit_offline_offer.
+        assert_eq!(
+            commit_offline_offer(
+                &data, &pin, "release", host_arch, &p_103, &fb, &b1, &o10, now, None
+            )
+            .unwrap_err()
+            .code,
+            "target-mismatch"
+        );
+        assert_eq!(
+            commit_offline_offer(
+                &data,
+                &pin,
+                "release",
+                host_arch,
+                &p_103,
+                &fb,
+                &b1,
+                &o11_wrong_arch,
+                now,
+                None
+            )
+            .unwrap_err()
+            .code,
+            "target-arch"
+        );
+        assert_eq!(
+            commit_offline_offer(
+                &data, &pin, "release", host_arch, &p_102, &fa, &b1, &o9, now, None
+            )
+            .unwrap_err()
+            .code,
+            "offer-rollback"
+        );
+        assert_eq!(
+            commit_offline_offer(
+                &data, &pin, "release", host_arch, &p_103, &fb, &b1, &o10_alt, now, None
+            )
+            .unwrap_err()
+            .code,
+            "offer-conflict"
+        );
+        assert_eq!(
+            commit_offline_offer(
+                &data,
+                &pin,
+                "release",
+                host_arch,
+                &p_103,
+                &fb,
+                &b1,
+                &o11_bad_adv,
+                now,
+                None
+            )
+            .unwrap_err()
+            .code,
+            "advisory-rollback"
+        );
+        assert_eq!(
+            commit_offline_offer(
+                &data,
+                &pin,
+                "release",
+                host_arch,
+                &p_103,
+                &fb,
+                &b1,
+                &o11_conflict_adv,
+                now,
+                None
+            )
+            .unwrap_err()
+            .code,
+            "advisory-conflict"
+        );
+        assert_eq!(
+            commit_offline_offer(
+                &data,
+                &pin,
+                "release",
+                host_arch,
+                &p_102,
+                &fb,
+                &b1,
+                &o11_downgrade,
+                now,
+                None
+            )
+            .unwrap_err()
+            .code,
+            "downgrade-refused"
+        );
+
+        // (f) Same-version respin 10 (a) -> 11 (b), pruning o10.cose, idempotent retry, and
+        // transitive supersession 10 -> (interrupted 11) -> 12 (c) while a is still active!
+        assert_eq!(
+            commit_offline_offer(
+                &data,
+                &pin,
+                "release",
+                host_arch,
+                &p_103,
+                &fb,
+                &b1,
+                &o11,
+                now,
+                Some(&sha_c)
+            )
+            .unwrap_err()
+            .code,
+            "offer-order-unknown"
+        );
+        commit_offline_offer(
+            &data,
+            &pin,
+            "release",
+            host_arch,
+            &p_103,
+            &fb,
+            &b1,
+            &o11,
+            now,
+            Some(&sha_a),
+        )
+        .unwrap();
+        assert!(
+            !o10_cose.exists(),
+            "stale offline offer cose must be pruned"
+        );
+        // Idempotent retry of interrupted 11 with sha_a still active succeeds; wrong active fails.
+        commit_offline_offer(
+            &data,
+            &pin,
+            "release",
+            host_arch,
+            &p_103,
+            &fb,
+            &b1,
+            &o11,
+            now,
+            Some(&sha_a),
+        )
+        .unwrap();
+        assert_eq!(
+            commit_offline_offer(
+                &data,
+                &pin,
+                "release",
+                host_arch,
+                &p_103,
+                &fb,
+                &b1,
+                &o11,
+                now,
+                Some(&sha_c)
+            )
+            .unwrap_err()
+            .code,
+            "offer-order-unknown"
+        );
+        // Transitive supersession with 12 while sha_a is still active succeeds.
+        commit_offline_offer(
+            &data,
+            &pin,
+            "release",
+            host_arch,
+            &p_103,
+            &fc,
+            &b1,
+            &o12,
+            now,
+            Some(&sha_a),
+        )
+        .unwrap();
+        let entry12 = read_offline_floor(&data)
+            .unwrap()
+            .unwrap()
+            .lane_entry(PRODUCT_LINUX_TREE, "release")
+            .unwrap()
+            .clone();
+        assert_eq!(entry12.sequence, 12);
+        assert_eq!(entry12.target_sha256, sha_c);
+        assert_eq!(entry12.prior_target_sha256.as_deref(), Some(sha_a.as_str()));
+
+        // (c) Simulated old 2.0.102 writer rewriting state.json preserves offline-offer-floor.json.
+        let floor_bytes_before = fs::read(offline_floor_path(&data)).unwrap();
+        mutate_state(&data, &pin, |st| {
+            let e = st
+                .lanes
+                .entry(lane_key(PRODUCT_LINUX_TREE, "release"))
+                .or_default();
+            e.pending_install = Some(PendingInstall {
+                coordinate: "2.0.103-r1".to_owned(),
+                journal_version: "2.0.103".to_owned(),
+                offer_sha256: o10_sha.clone(),
+                offer_sequence: 10,
+                started_unix: now,
+                components: vec!["journal".to_owned()],
+            });
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(
+            fs::read(offline_floor_path(&data)).unwrap(),
+            floor_bytes_before
+        );
+
+        // (g2) Older pending_install (seq 10) cannot cross offline floor (seq 12)!
+        assert_eq!(
+            check_watermarks_for_target(&data, &pin, "release", &pol1, &pol1_b, &vo10, &o10)
+                .unwrap_err()
+                .code,
+            "offer-rollback"
+        );
+
+        // (h) commit_verified_offer rejects lower Linux offer, while Windows product stays isolated!
+        let adv2_commit = VerifiedAdvisoryCommit {
+            sequence: 2,
+            document: b"adv2",
+            signature: b"sig2",
+        };
+        assert_eq!(
+            commit_verified_offer(
+                &data,
+                &pin,
+                "release",
+                &pol1,
+                &pol1_b,
+                &o11,
+                &vo11,
+                Some(adv2_commit),
+                None
+            )
+            .unwrap_err()
+            .code,
+            "offer-rollback"
+        );
+        let (owin, vowin) = mk_offer(
+            PRODUCT_WINDOWS_JOURNAL_X86_64,
+            1,
+            1,
+            [2, 0, 100],
+            1,
+            "solstone-journal/release/2.0.100/win.msi",
+            "x86_64",
+            ba,
+            1,
+            b"wadv1",
+        );
+        commit_verified_offer(
+            &data,
+            &pin,
+            "release",
+            &pol1,
+            &pol1_b,
+            &owin,
+            &vowin,
+            Some(VerifiedAdvisoryCommit {
+                sequence: 1,
+                document: b"wadv1",
+                signature: b"wsig1",
+            }),
+            None,
+        )
+        .unwrap();
+
+        // Stale policy refused under lock after gen-2 commit.
+        commit_verified_trust(&data, &pin, &b2, &r2, &pol2, &pol2_b).unwrap();
+        assert_eq!(
+            commit_offline_offer(
+                &data, &pin, "release", host_arch, &p_103, &fc, &b1, &o12, now, None
+            )
+            .unwrap_err()
+            .code,
+            "policy-stale"
+        );
+
+        // (d2) All stale-online --same-version-replace downgrade traps refused (offer-order-unknown).
+        let (o101_10, vo101_10) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            10,
+            [2, 0, 101],
+            1,
+            &p_101,
+            host_arch,
+            ba,
+            1,
+            b"a1",
+        );
+        let (o102a_10, vo102a_10) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            10,
+            [2, 0, 102],
+            1,
+            &p_102,
+            host_arch,
+            ba,
+            1,
+            b"a1",
+        );
+        let (o102b_11, _) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            11,
+            [2, 0, 102],
+            2,
+            &p_102,
+            host_arch,
+            bb,
+            1,
+            b"a1",
+        );
+        // Case 0: no floor at all.
+        let s0 = tmp.path().join("s0");
+        commit_verified_trust(&s0, &pin, &b1, &r1, &pol1, &pol1_b).unwrap();
+        assert_eq!(
+            commit_offline_offer(
+                &s0,
+                &pin,
+                "release",
+                host_arch,
+                &p_102,
+                &fb,
+                &b1,
+                &o102b_11,
+                now,
+                Some(&sha_a)
+            )
+            .unwrap_err()
+            .code,
+            "offer-order-unknown"
+        );
+        // Case 1: earlier-version 2.0.101 online floor seq=10 while unrecorded 2.0.102-B is active.
+        let s1 = tmp.path().join("s1");
+        commit_verified_trust(&s1, &pin, &b1, &r1, &pol1, &pol1_b).unwrap();
+        commit_verified_offer(
+            &s1,
+            &pin,
+            "release",
+            &pol1,
+            &pol1_b,
+            &o101_10,
+            &vo101_10,
+            Some(VerifiedAdvisoryCommit {
+                sequence: 1,
+                document: b"a1",
+                signature: b"s1",
+            }),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            commit_offline_offer(
+                &s1,
+                &pin,
+                "release",
+                host_arch,
+                &p_102,
+                &fb,
+                &b1,
+                &o102b_11,
+                now,
+                Some(&sha_c)
+            )
+            .unwrap_err()
+            .code,
+            "offer-order-unknown"
+        );
+        // Case 2 & 3: lagging --check (no installed_release) and online 2.0.102-A over unrecorded 2.0.102-C.
+        let s2 = tmp.path().join("s2");
+        commit_verified_trust(&s2, &pin, &b1, &r1, &pol1, &pol1_b).unwrap();
+        commit_verified_offer(
+            &s2,
+            &pin,
+            "release",
+            &pol1,
+            &pol1_b,
+            &o102a_10,
+            &vo102a_10,
+            Some(VerifiedAdvisoryCommit {
+                sequence: 1,
+                document: b"a1",
+                signature: b"s1",
+            }),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            commit_offline_offer(
+                &s2,
+                &pin,
+                "release",
+                host_arch,
+                &p_102,
+                &fa,
+                &b1,
+                &o102a_10,
+                now,
+                Some(&sha_c)
+            )
+            .unwrap_err()
+            .code,
+            "offer-order-unknown"
+        );
+        // Even with installed_release = 2.0.102-A, unrecorded active sha_c refuses both == and >.
+        record_installed_floor_for_product(
+            &s2,
+            &pin,
+            PRODUCT_LINUX_TREE,
+            "release",
+            [2, 0, 102],
+            1,
+        )
+        .unwrap();
+        assert_eq!(
+            commit_offline_offer(
+                &s2,
+                &pin,
+                "release",
+                host_arch,
+                &p_102,
+                &fa,
+                &b1,
+                &o102a_10,
+                now,
+                Some(&sha_c)
+            )
+            .unwrap_err()
+            .code,
+            "offer-order-unknown"
+        );
+        assert_eq!(
+            commit_offline_offer(
+                &s2,
+                &pin,
+                "release",
+                host_arch,
+                &p_102,
+                &fb,
+                &b1,
+                &o102b_11,
+                now,
+                Some(&sha_c)
+            )
+            .unwrap_err()
+            .code,
+            "offer-order-unknown"
+        );
+        // Genuine online 2.0.102-A (active == sha_a matching verified cached offer_10) -> 2.0.102-B (11) succeeds!
+        commit_offline_offer(
+            &s2,
+            &pin,
+            "release",
+            host_arch,
+            &p_102,
+            &fb,
+            &b1,
+            &o102b_11,
+            now,
+            Some(&sha_a),
+        )
+        .unwrap();
+
+        // (j) Corrupt / unknown-field / bad-coordinate / symlinked floor fails closed.
+        let bad_cases = [
+            r#"{"v":2,"lanes":{}}"#.to_owned(),
+            r#"{"v":1,"lanes":{},"extra":1}"#.to_owned(),
+            fs::read_to_string(offline_floor_path(&data))
+                .unwrap()
+                .replace("2.0.103-r3", "2.0.999-r1"),
+            fs::read_to_string(offline_floor_path(&data))
+                .unwrap()
+                .replace(".tar.gz", ".release"),
+            fs::read_to_string(offline_floor_path(&data))
+                .unwrap()
+                .replace(
+                    "solstone-journal/release/2.0.103/",
+                    "solstone/release/2.0.103-r3/",
+                ),
+        ];
+        for raw in bad_cases {
+            let bd = tmp
+                .path()
+                .join(format!("bad-{}", sha256(raw.as_bytes())[0]));
+            fs::create_dir_all(auth_dir(&bd)).unwrap();
+            fs::write(offline_floor_path(&bd), raw).unwrap();
+            assert_eq!(
+                read_offline_floor(&bd).unwrap_err().code,
+                "pq-state-corrupt"
+            );
+        }
+        #[cfg(unix)]
+        {
+            let sd = tmp.path().join("sym-floor");
+            fs::create_dir_all(auth_dir(&sd)).unwrap();
+            let decoy = tmp.path().join("decoy.json");
+            fs::write(&decoy, b"{}").unwrap();
+            std::os::unix::fs::symlink(&decoy, offline_floor_path(&sd)).unwrap();
+            assert_eq!(
+                check_watermarks_for_target(&sd, &pin, "release", &pol1, &pol1_b, &vo10, &o10)
+                    .unwrap_err()
+                    .code,
+                "pq-state-corrupt"
+            );
+        }
+
+        // Online accepted_release and installed_release carrying desktop_version must not break
+        // journal-only offer.cose commit_offline_offer (which has no parsed desktop_version),
+        // while lower coordinate/journal floors are still refused.
+        let desk = tmp.path().join("with-desktop-floor");
+        commit_verified_trust(&desk, &pin, &b1, &r1, &pol1, &pol1_b).unwrap();
+        commit_verified_offer(
+            &desk,
+            &pin,
+            "release",
+            &pol1,
+            &pol1_b,
+            &o10,
+            &vo10,
+            Some(VerifiedAdvisoryCommit {
+                sequence: 2,
+                document: b"adv2",
+                signature: b"sig2",
+            }),
+            Some([2, 0, 103]),
+        )
+        .unwrap();
+        let mut st_d: serde_json::Value =
+            serde_json::from_slice(&fs::read(state_path(&desk)).unwrap()).unwrap();
+        st_d["lanes"]["solstone-linux-tree/release"]["installed_release"] =
+            st_d["lanes"]["solstone-linux-tree/release"]["accepted_release"].clone();
+        fs::write(state_path(&desk), serde_json::to_vec(&st_d).unwrap()).unwrap();
+        // Higher-seq respin succeeds with desktop_version present on both accepted & installed.
+        commit_offline_offer(
+            &desk,
+            &pin,
+            "release",
+            host_arch,
+            &p_103,
+            &fb,
+            &b1,
+            &o11,
+            now,
+            Some(&sha_a),
+        )
+        .unwrap();
+        // Lower journal coordinate still refuses downgrade-refused.
+        let (o_102_low, _) = mk_offer(
+            PRODUCT_LINUX_TREE,
+            1,
+            15,
+            [2, 0, 102],
+            9,
+            &p_102,
+            host_arch,
+            ba,
+            2,
+            b"adv2",
+        );
+        assert_eq!(
+            commit_offline_offer(
+                &desk, &pin, "release", host_arch, &p_102, &fa, &b1, &o_102_low, now, None,
+            )
+            .unwrap_err()
+            .code,
+            "downgrade-refused"
+        );
+    }
+
+    #[test]
+    fn commit_offline_offer_binds_canonical_journal_archive_and_rejects_signed_siblings() {
+        let now: u64 = 1_800_000_000;
+        let host_arch = crate::auth::profile::compiled_linux_arch().expect("linux test host arch");
+        let other_arch = if host_arch == "x86_64" {
+            "aarch64"
+        } else {
+            "x86_64"
+        };
+        let r1_sk = SigningKey::from_label("sib-root");
+        let leaf_sk = SigningKey::from_label("sib-leaf");
+        let pin = Root::new(1, r1_sk.public_key.clone()).unwrap();
+        let pol = Policy {
+            root_generation: 1,
+            root_kid: r1_sk.kid,
+            generation: 1,
+            issued: now - 60,
+            expires: now + 30 * DAY,
+            signers: vec![PolicySigner {
+                kid: leaf_sk.kid,
+                public_key: leaf_sk.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: vec![Scope {
+                    product: PRODUCT_LINUX_TREE.to_owned(),
+                    lanes: vec!["release".to_owned(), "staging".to_owned()],
+                    arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                }],
+            }],
+            revoked: vec![],
+        };
+        let bundle = Bundle {
+            policy: sign1(&r1_sk, TYP_POLICY, &pol.to_payload()).unwrap(),
+            transitions: vec![],
+        }
+        .encode();
+        let (r1, pol1, pol1_b) = verify_bundle_with_policy_bytes(&bundle, &pin, now).unwrap();
+
+        let tmp = tempfile::tempdir().unwrap();
+        let write_f = |name: &str, bytes: &[u8]| {
+            let p = tmp.path().join(name);
+            fs::write(&p, bytes).unwrap();
+            p
+        };
+        let canon_103_bytes = b"journal-103-canonical";
+        let canon_104_bytes = b"journal-104-canonical";
+        let rel_bytes = b"product=solstone-journal\nversion=2.0.104\n";
+        let sha_bytes = b"deadbeef  solstone-journal-2.0.104.tar.gz\n";
+        let boot_bytes = b"#!/bin/sh\nBOOTSTRAP_REVISION=6\n";
+        let plat_bytes = b"{\"version\":\"2.0.104\"}";
+        let pkg_bytes = b"deb-payload";
+        let old_ver_bytes = b"journal-103-carried-in-104";
+        let wrong_lane_bytes = b"journal-staging-in-release";
+        let other_arch_bytes = b"journal-other-arch";
+        let adv_bytes = b"{\"sequence\":1}";
+        let adv_path = format!(
+            "{}{}.json",
+            crate::auth::ADVISORY_IMMUTABLE_PREFIX,
+            hex(&sha256(adv_bytes))
+        );
+
+        let f_103 = write_f("103.tar.gz", canon_103_bytes);
+        let f_104 = write_f("104.tar.gz", canon_104_bytes);
+        let f_rel = write_f("104.release", rel_bytes);
+        let f_sha = write_f("104.sha256", sha_bytes);
+        let f_boot = write_f("104-install.sh", boot_bytes);
+        let f_plat = write_f("platform.json", plat_bytes);
+        let f_pkg = write_f("104.deb", pkg_bytes);
+        let f_old = write_f("old.tar.gz", old_ver_bytes);
+        let f_wlane = write_f("wlane.tar.gz", wrong_lane_bytes);
+        let f_oarch = write_f("oarch.tar.gz", other_arch_bytes);
+        let f_adv = write_f("adv.json", adv_bytes);
+        let f_trust = write_f("trust.cbor", &bundle);
+
+        let canon_103_path =
+            canonical_linux_journal_archive_path("release", [2, 0, 103], host_arch);
+        let canon_104_path =
+            canonical_linux_journal_archive_path("release", [2, 0, 104], host_arch);
+        let p_rel = format!(
+            "solstone-journal/release/2.0.104/solstone-journal-2.0.104-linux-{host_arch}.release"
+        );
+        let p_sha = format!(
+            "solstone-journal/release/2.0.104/solstone-journal-2.0.104-linux-{host_arch}.sha256"
+        );
+        let p_boot =
+            "solstone-journal/release/2.0.104/solstone-journal-2.0.104-install.sh".to_owned();
+        let p_plat_copy = format!(
+            "solstone/release/2.0.104-r1/solstone-journal-2.0.104-linux-{host_arch}.tar.gz"
+        );
+        let p_plat_json = "solstone/release/2.0.104-r1/platform.json".to_owned();
+        let p_pkg =
+            format!("solstone/release/2.0.104-r1/solstone-journal-2.0.104-linux-{host_arch}.deb");
+        let p_old_ver = canonical_linux_journal_archive_path("release", [2, 0, 103], host_arch);
+        let p_wrong_lane = canonical_linux_journal_archive_path("staging", [2, 0, 104], host_arch);
+        let p_other_arch = canonical_linux_journal_archive_path("release", [2, 0, 104], other_arch);
+
+        let mk_t = |path: &str, kind: &str, arch: &str, bytes: &[u8]| Target {
+            path: path.to_owned(),
+            kind: kind.to_owned(),
+            arch: arch.to_owned(),
+            length: bytes.len() as u64,
+            sha256: sha256(bytes),
+        };
+        let adv_ref = AdvisoryRef {
+            path: adv_path.clone(),
+            length: adv_bytes.len() as u64,
+            sha256: sha256(adv_bytes),
+            sequence: 1,
+        };
+
+        let mut targets_104 = vec![
+            mk_t(&canon_104_path, "archive", host_arch, canon_104_bytes),
+            mk_t(&p_rel, "release", host_arch, rel_bytes),
+            mk_t(&p_sha, "checksum", host_arch, sha_bytes),
+            mk_t(&p_boot, "bootstrap", "any", boot_bytes),
+            mk_t(&p_plat_copy, "archive", host_arch, canon_104_bytes),
+            mk_t(&p_plat_json, "catalogue", "any", plat_bytes),
+            mk_t(&p_pkg, "package", host_arch, pkg_bytes),
+            mk_t(&p_old_ver, "archive", host_arch, old_ver_bytes),
+            mk_t(&p_wrong_lane, "archive", host_arch, wrong_lane_bytes),
+            mk_t(&p_other_arch, "archive", other_arch, other_arch_bytes),
+        ];
+        targets_104.sort_by(|a, b| a.path.cmp(&b.path));
+        let o_104 = sign_offer(
+            &leaf_sk,
+            &Offer {
+                product: PRODUCT_LINUX_TREE.to_owned(),
+                lane: "release".to_owned(),
+                policy_generation: 1,
+                sequence: 11,
+                issued: now - 30,
+                expires: now + 7 * DAY,
+                release: Release::new([2, 0, 104], 1),
+                targets: targets_104,
+                advisories: vec![adv_ref.clone()],
+            },
+        )
+        .unwrap();
+        let f_o104 = write_f("o104.cose", &o_104);
+
+        let o_bad_kind = sign_offer(
+            &leaf_sk,
+            &Offer {
+                product: PRODUCT_LINUX_TREE.to_owned(),
+                lane: "release".to_owned(),
+                policy_generation: 1,
+                sequence: 12,
+                issued: now - 30,
+                expires: now + 7 * DAY,
+                release: Release::new([2, 0, 104], 2),
+                targets: vec![mk_t(&canon_104_path, "release", host_arch, canon_104_bytes)],
+                advisories: vec![adv_ref.clone()],
+            },
+        )
+        .unwrap();
+        let o_arch_any = sign_offer(
+            &leaf_sk,
+            &Offer {
+                product: PRODUCT_LINUX_TREE.to_owned(),
+                lane: "release".to_owned(),
+                policy_generation: 1,
+                sequence: 13,
+                issued: now - 30,
+                expires: now + 7 * DAY,
+                release: Release::new([2, 0, 104], 3),
+                targets: vec![mk_t(&canon_104_path, "archive", "any", canon_104_bytes)],
+                advisories: vec![adv_ref.clone()],
+            },
+        )
+        .unwrap();
+        let o_103 = sign_offer(
+            &leaf_sk,
+            &Offer {
+                product: PRODUCT_LINUX_TREE.to_owned(),
+                lane: "release".to_owned(),
+                policy_generation: 1,
+                sequence: 10,
+                issued: now - 30,
+                expires: now + 7 * DAY,
+                release: Release::new([2, 0, 103], 1),
+                targets: vec![mk_t(&canon_103_path, "archive", host_arch, canon_103_bytes)],
+                advisories: vec![adv_ref],
+            },
+        )
+        .unwrap();
+
+        let siblings: Vec<(&str, &str, &Path, &[u8], &str)> = vec![
+            (host_arch, &p_rel, &f_rel, &o_104, "target-unknown"),
+            (host_arch, &p_sha, &f_sha, &o_104, "target-unknown"),
+            (host_arch, &p_boot, &f_boot, &o_104, "target-unknown"),
+            (host_arch, &p_plat_copy, &f_104, &o_104, "target-unknown"),
+            (host_arch, &p_plat_json, &f_plat, &o_104, "target-unknown"),
+            (host_arch, &p_pkg, &f_pkg, &o_104, "target-unknown"),
+            (host_arch, &p_old_ver, &f_old, &o_104, "target-unknown"),
+            (host_arch, &p_wrong_lane, &f_wlane, &o_104, "target-unknown"),
+            (host_arch, &p_other_arch, &f_oarch, &o_104, "target-unknown"),
+            (other_arch, &p_other_arch, &f_oarch, &o_104, "target-arch"),
+            (host_arch, &adv_path, &f_adv, &o_104, "target-unknown"),
+            (
+                host_arch,
+                &canon_104_path,
+                &f_104,
+                &o_bad_kind,
+                "target-unknown",
+            ),
+            (
+                host_arch,
+                &canon_104_path,
+                &f_104,
+                &o_arch_any,
+                "target-arch",
+            ),
+        ];
+
+        // Case 1: uninitialized offline floor must stay absent on every signed sibling target.
+        let empty_dir = tmp.path().join("empty-floor");
+        commit_verified_trust(&empty_dir, &pin, &bundle, &r1, &pol1, &pol1_b).unwrap();
+        let st_before = fs::read(state_path(&empty_dir)).unwrap();
+        for (req_arch, path, file, offer_bytes, want_code) in &siblings {
+            let err = commit_offline_offer(
+                &empty_dir,
+                &pin,
+                "release",
+                req_arch,
+                path,
+                file,
+                &bundle,
+                offer_bytes,
+                now,
+                None,
+            )
+            .unwrap_err();
+            assert_eq!(
+                err.code, *want_code,
+                "empty floor path={path} arch={req_arch}"
+            );
+            assert!(!offline_floor_path(&empty_dir).exists());
+            assert!(!offline_offers_dir(&empty_dir).exists());
+            assert_eq!(fs::read(state_path(&empty_dir)).unwrap(), st_before);
+        }
+
+        // Also via commit_offline_offer_with_pin CLI helper path.
+        let cli_err = crate::auth::commit_offline_offer_with_pin(
+            &crate::auth::CommitOfferRequest {
+                trust: f_trust,
+                offer: f_o104,
+                lane: "release".to_owned(),
+                arch: host_arch.to_owned(),
+                path: p_plat_copy.clone(),
+                file: f_104.clone(),
+                state_dir: empty_dir.clone(),
+                same_version_replace: false,
+                active_archive_sha256: None,
+            },
+            &pin,
+            now,
+        )
+        .unwrap_err();
+        assert_eq!(cli_err.code, "target-unknown");
+        assert!(!offline_floor_path(&empty_dir).exists());
+
+        // Case 2: populated offline floor (seq 10) must stay byte-for-byte unchanged on higher-seq siblings.
+        let pop_dir = tmp.path().join("pop-floor");
+        commit_verified_trust(&pop_dir, &pin, &bundle, &r1, &pol1, &pol1_b).unwrap();
+        commit_offline_offer(
+            &pop_dir,
+            &pin,
+            "release",
+            host_arch,
+            &canon_103_path,
+            &f_103,
+            &bundle,
+            &o_103,
+            now,
+            None,
+        )
+        .unwrap();
+        let floor_before = fs::read(offline_floor_path(&pop_dir)).unwrap();
+        let list_offers = |d: &Path| {
+            let mut names: Vec<_> = fs::read_dir(offline_offers_dir(d))
+                .unwrap()
+                .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
+                .collect();
+            names.sort();
+            names
+        };
+        let offers_before = list_offers(&pop_dir);
+        for (req_arch, path, file, offer_bytes, want_code) in &siblings {
+            let err = commit_offline_offer(
+                &pop_dir,
+                &pin,
+                "release",
+                req_arch,
+                path,
+                file,
+                &bundle,
+                offer_bytes,
+                now,
+                None,
+            )
+            .unwrap_err();
+            assert_eq!(
+                err.code, *want_code,
+                "populated floor path={path} arch={req_arch}"
+            );
+            assert_eq!(
+                fs::read(offline_floor_path(&pop_dir)).unwrap(),
+                floor_before
+            );
+            assert_eq!(list_offers(&pop_dir), offers_before);
+        }
+
+        // Canonical archive in the exact same offer advances the floor cleanly.
+        commit_offline_offer(
+            &pop_dir,
+            &pin,
+            "release",
+            host_arch,
+            &canon_104_path,
+            &f_104,
+            &bundle,
+            &o_104,
+            now,
+            None,
+        )
+        .unwrap();
+        let advanced = read_offline_floor(&pop_dir)
+            .unwrap()
+            .unwrap()
+            .lane_entry(PRODUCT_LINUX_TREE, "release")
+            .unwrap()
+            .clone();
+        assert_eq!(advanced.sequence, 11);
+        assert_eq!(advanced.target_path, canon_104_path);
+        assert_eq!(advanced.target_sha256, hex(&sha256(canon_104_bytes)));
+
+        // Case 3: staging lane requires staging canonical path and refuses release sibling.
+        let mut stg_targets = vec![
+            mk_t(&p_wrong_lane, "archive", host_arch, wrong_lane_bytes),
+            mk_t(&canon_104_path, "archive", host_arch, canon_104_bytes),
+        ];
+        stg_targets.sort_by(|a, b| a.path.cmp(&b.path));
+        let o_stg = sign_offer(
+            &leaf_sk,
+            &Offer {
+                product: PRODUCT_LINUX_TREE.to_owned(),
+                lane: "staging".to_owned(),
+                policy_generation: 1,
+                sequence: 20,
+                issued: now - 30,
+                expires: now + 7 * DAY,
+                release: Release::new([2, 0, 104], 1),
+                targets: stg_targets,
+                advisories: Vec::new(),
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            commit_offline_offer(
+                &pop_dir,
+                &pin,
+                "staging",
+                host_arch,
+                &canon_104_path,
+                &f_104,
+                &bundle,
+                &o_stg,
+                now,
+                None,
+            )
+            .unwrap_err()
+            .code,
+            "target-unknown"
+        );
+        assert!(
+            read_offline_floor(&pop_dir)
+                .unwrap()
+                .unwrap()
+                .lane_entry(PRODUCT_LINUX_TREE, "staging")
+                .is_none()
+        );
+        commit_offline_offer(
+            &pop_dir,
+            &pin,
+            "staging",
+            host_arch,
+            &p_wrong_lane,
+            &f_wlane,
+            &bundle,
+            &o_stg,
+            now,
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            read_offline_floor(&pop_dir)
+                .unwrap()
+                .unwrap()
+                .lane_entry(PRODUCT_LINUX_TREE, "staging")
+                .unwrap()
+                .target_path,
+            p_wrong_lane
+        );
     }
 }

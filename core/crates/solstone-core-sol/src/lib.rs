@@ -481,6 +481,17 @@ fn run_with_update_seams_and_floor(
     }
     if args
         .first()
+        .is_some_and(|arg| arg == OsStr::new("--commit-offer"))
+    {
+        let (exit, stdout, stderr) = solstone_core_update::auth::run_commit_offer_cli(args);
+        return CommandOutput {
+            stdout,
+            stderr,
+            exit,
+        };
+    }
+    if args
+        .first()
         .is_some_and(|arg| arg == OsStr::new("--verify-minisig"))
     {
         let (exit, stdout, stderr) = solstone_core_update::auth::run_verify_minisig_cli(args);

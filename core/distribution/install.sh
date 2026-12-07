@@ -75,7 +75,7 @@ SUPPORTED_STATE_READER_MIN=1.0.0
 # BOOTSTRAP_REVISION of the installer live at https://solstone.app/install.sh
 # at promotion time (solstone-core-distribution's inspect.rs::MIN_BOOTSTRAP_REVISION
 # mirrors this floor).
-BOOTSTRAP_REVISION=5
+BOOTSTRAP_REVISION=6
 BOOTSTRAP_CONTRACT_VERSION=2
 # Read by the platform installer before delegating a skipped tree recovery.
 # shellcheck disable=SC2034
@@ -129,11 +129,16 @@ PQ_VERIFIER=
 PQ_TRUST=
 PQ_OFFER=
 PQ_STATE_DIR=
+PQ_EXPLICIT_SEEN=0
 PQ_REQUIRED=0
+PQ_DD_IFLAGS_SUPPORTED=unknown
+TRUSTED_ROOT_PATH="/usr/sbin:/usr/bin:/sbin:/bin"
 MINISIGN_MODE=cli
 INSTALLED_LANE=
 INSTALLED_ORIGIN=
 INSTALLED_BOOTSTRAP_REV=0
+INSTALLED_MIN_BOOTSTRAP_REV=0
+INSTALLED_ARCHIVE_SHA256=
 INSTALLED_ROLE=journal
 INSTALLED_JOURNAL_STATE=unknown
 INSTALLED_SERVICE_POLICY=start
@@ -142,6 +147,7 @@ INSTALLED_SIGNATURE=unknown
 INSTALLED_PQ_VERIFIED=unknown
 INSTALLED_STATE_READER_MIN=
 INSTALLED_STATE_READER_MAX=
+RELEASE_MIN_BOOTSTRAP=0
 RELEASE_STATE_READER_MIN=
 RELEASE_STATE_READER_MAX=
 WORK=
@@ -324,43 +330,59 @@ parse_args() {
 			shift
 			;;
 		--pq-verifier)
+			PQ_EXPLICIT_SEEN=1
 			[ "$#" -ge 2 ] || refuse pq-invalid-args "--pq-verifier requires a value"
-			PQ_VERIFIER=$2
+			pq_check_safe_path_arg "$2" "--pq-verifier"
+			PQ_VERIFIER=$(strip_trailing_slashes "$2")
 			shift 2
 			;;
 		--pq-verifier=*)
-			PQ_VERIFIER=${1#--pq-verifier=}
-			[ -n "$PQ_VERIFIER" ] || refuse pq-invalid-args "--pq-verifier requires a value"
+			PQ_EXPLICIT_SEEN=1
+			_pq_v=${1#--pq-verifier=}
+			pq_check_safe_path_arg "$_pq_v" "--pq-verifier"
+			PQ_VERIFIER=$(strip_trailing_slashes "$_pq_v")
 			shift
 			;;
 		--pq-trust)
+			PQ_EXPLICIT_SEEN=1
 			[ "$#" -ge 2 ] || refuse pq-invalid-args "--pq-trust requires a value"
-			PQ_TRUST=$2
+			pq_check_safe_path_arg "$2" "--pq-trust"
+			PQ_TRUST=$(strip_trailing_slashes "$2")
 			shift 2
 			;;
 		--pq-trust=*)
-			PQ_TRUST=${1#--pq-trust=}
-			[ -n "$PQ_TRUST" ] || refuse pq-invalid-args "--pq-trust requires a value"
+			PQ_EXPLICIT_SEEN=1
+			_pq_v=${1#--pq-trust=}
+			pq_check_safe_path_arg "$_pq_v" "--pq-trust"
+			PQ_TRUST=$(strip_trailing_slashes "$_pq_v")
 			shift
 			;;
 		--pq-offer)
+			PQ_EXPLICIT_SEEN=1
 			[ "$#" -ge 2 ] || refuse pq-invalid-args "--pq-offer requires a value"
-			PQ_OFFER=$2
+			pq_check_safe_path_arg "$2" "--pq-offer"
+			PQ_OFFER=$(strip_trailing_slashes "$2")
 			shift 2
 			;;
 		--pq-offer=*)
-			PQ_OFFER=${1#--pq-offer=}
-			[ -n "$PQ_OFFER" ] || refuse pq-invalid-args "--pq-offer requires a value"
+			PQ_EXPLICIT_SEEN=1
+			_pq_v=${1#--pq-offer=}
+			pq_check_safe_path_arg "$_pq_v" "--pq-offer"
+			PQ_OFFER=$(strip_trailing_slashes "$_pq_v")
 			shift
 			;;
 		--pq-state-dir)
+			PQ_EXPLICIT_SEEN=1
 			[ "$#" -ge 2 ] || refuse pq-invalid-args "--pq-state-dir requires a value"
-			PQ_STATE_DIR=$2
+			pq_check_safe_path_arg "$2" "--pq-state-dir"
+			PQ_STATE_DIR=$(strip_trailing_slashes "$2")
 			shift 2
 			;;
 		--pq-state-dir=*)
-			PQ_STATE_DIR=${1#--pq-state-dir=}
-			[ -n "$PQ_STATE_DIR" ] || refuse pq-invalid-args "--pq-state-dir requires a value"
+			PQ_EXPLICIT_SEEN=1
+			_pq_v=${1#--pq-state-dir=}
+			pq_check_safe_path_arg "$_pq_v" "--pq-state-dir"
+			PQ_STATE_DIR=$(strip_trailing_slashes "$_pq_v")
 			shift
 			;;
 		--help | -h)
@@ -391,13 +413,25 @@ parse_args() {
 	if [ -z "$HOME" ]; then
 		refuse unsupported-platform "HOME is unset"
 	fi
+	HOME=$(strip_trailing_slashes "$HOME")
 	if [ -z "$PREFIX" ]; then
-		PREFIX=$HOME/.local/solstone-journal
+		if [ "$HOME" = "/" ]; then
+			PREFIX=/.local/solstone-journal
+		else
+			PREFIX=$HOME/.local/solstone-journal
+		fi
+	else
+		PREFIX=$(strip_trailing_slashes "$PREFIX")
 	fi
+	[ -z "$ARCHIVE" ] || ARCHIVE=$(strip_trailing_slashes "$ARCHIVE")
+	[ -z "$SHA256_FILE" ] || SHA256_FILE=$(strip_trailing_slashes "$SHA256_FILE")
+	[ -z "$RELEASE_FILE" ] || RELEASE_FILE=$(strip_trailing_slashes "$RELEASE_FILE")
+	[ -z "$MANIFEST_FILE" ] || MANIFEST_FILE=$(strip_trailing_slashes "$MANIFEST_FILE")
+	[ -z "$MINISIG_FILE" ] || MINISIG_FILE=$(strip_trailing_slashes "$MINISIG_FILE")
 	if [ -z "$ORIGIN" ]; then
 		ORIGIN=https://${ORIGIN_HOST}
 	fi
-	if [ -n "$PQ_VERIFIER" ] || [ -n "$PQ_TRUST" ] || [ -n "$PQ_OFFER" ] || [ -n "$PQ_STATE_DIR" ]; then
+	if [ "$PQ_EXPLICIT_SEEN" -eq 1 ]; then
 		[ -n "$PQ_VERIFIER" ] && [ -n "$PQ_TRUST" ] && [ -n "$PQ_OFFER" ] \
 			|| refuse pq-invalid-args "--pq-verifier, --pq-trust, and --pq-offer must all be supplied together"
 		PQ_REQUIRED=1
@@ -539,14 +573,461 @@ canonicalize_path() {
 	printf '%s/%s' "$_cp_pdir" "$_cp_base"
 }
 
+strip_trailing_slashes() {
+	_sts_p=$1
+	while :; do
+		case $_sts_p in
+		/) break ;;
+		*/) _sts_p=${_sts_p%/} ;;
+		*) break ;;
+		esac
+	done
+	printf '%s' "$_sts_p"
+}
+
+pq_path_has_dot_segments() {
+	case "/$1/" in
+	*/./* | */../*) return 0 ;;
+	esac
+	return 1
+}
+
+pq_check_safe_path_arg() {
+	_pcsp_val=$1
+	_pcsp_flag=$2
+	[ -n "$_pcsp_val" ] || refuse pq-invalid-args "${_pcsp_flag} must be a non-empty single-line path"
+	case $_pcsp_val in
+	-*) refuse pq-invalid-args "${_pcsp_flag} must not start with '-'" ;;
+	esac
+	_pcsp_cr=$(printf '\r')
+	_pcsp_nl='
+'
+	case $_pcsp_val in
+	*"$_pcsp_cr"* | *"$_pcsp_nl"*)
+		refuse pq-invalid-args "${_pcsp_flag} must be a non-empty single-line path"
+		;;
+	esac
+}
+
+pq_is_root() {
+	[ "$(PATH="$TRUSTED_ROOT_PATH" id -u 2>/dev/null || echo 0)" -eq 0 ]
+}
+
+pq_run_verifier() {
+	if pq_is_root; then
+		PATH="$TRUSTED_ROOT_PATH" LC_ALL=C LANG=C SOL_SUPERVISOR_SPAWNED=1 "$@"
+	else
+		LC_ALL=C LANG=C SOL_SUPERVISOR_SPAWNED=1 "$@"
+	fi
+}
+
+pq_check_root_mode_uid() {
+	_pcrm_path=$1
+	_pcrm_allow_sticky=${2:-0}
+	_pcrm_stat=$(PATH="$TRUSTED_ROOT_PATH" stat -c '%u %a' "$_pcrm_path" 2>/dev/null) || return 1
+	case $_pcrm_stat in
+	*' '*) ;;
+	*) return 1 ;;
+	esac
+	_pcrm_uid=${_pcrm_stat%% *}
+	_pcrm_mode=${_pcrm_stat#* }
+	[ "$_pcrm_uid" = "0" ] || return 1
+	case $_pcrm_mode in
+	'' | *[!0-7]*) return 1 ;;
+	esac
+	_pcrm_oct="0${_pcrm_mode}"
+	if [ $((_pcrm_oct & 0022)) -eq 0 ]; then
+		return 0
+	fi
+	if [ "$_pcrm_allow_sticky" -eq 1 ] && [ $((_pcrm_oct & 01000)) -ne 0 ]; then
+		return 0
+	fi
+	return 1
+}
+
+pq_check_root_dir_provenance() {
+	pq_is_root || return 0
+	_pcrd_cur=$(strip_trailing_slashes "$1")
+	_pcrd_allow_sticky_parent=${2:-0}
+	case $_pcrd_cur in
+	/*) ;;
+	*) return 1 ;;
+	esac
+	! pq_path_has_dot_segments "$_pcrd_cur" || return 1
+	_pcrd_hops=0
+	_pcrd_is_ancestor=0
+	while [ "$_pcrd_hops" -lt 64 ] && [ ! -e "$_pcrd_cur" ]; do
+		[ ! -L "$_pcrd_cur" ] || return 1
+		[ "$_pcrd_cur" != "/" ] || return 1
+		_pcrd_parent=$(dirname -- "$_pcrd_cur")
+		[ "$_pcrd_parent" != "$_pcrd_cur" ] || return 1
+		_pcrd_cur=$_pcrd_parent
+		_pcrd_is_ancestor=1
+		_pcrd_hops=$((_pcrd_hops + 1))
+	done
+	[ -e "$_pcrd_cur" ] || return 1
+	_pcrd_reached_root=0
+	while [ "$_pcrd_hops" -lt 64 ]; do
+		[ ! -L "$_pcrd_cur" ] && [ -d "$_pcrd_cur" ] || return 1
+		_pcrd_sticky_ok=0
+		if [ "$_pcrd_allow_sticky_parent" -eq 1 ] && [ "$_pcrd_is_ancestor" -eq 1 ]; then
+			_pcrd_sticky_ok=1
+		fi
+		pq_check_root_mode_uid "$_pcrd_cur" "$_pcrd_sticky_ok" || return 1
+		if [ "$_pcrd_cur" = "/" ]; then
+			_pcrd_reached_root=1
+			break
+		fi
+		_pcrd_parent=$(dirname -- "$_pcrd_cur")
+		[ "$_pcrd_parent" != "$_pcrd_cur" ] || return 1
+		_pcrd_cur=$_pcrd_parent
+		_pcrd_is_ancestor=1
+		_pcrd_hops=$((_pcrd_hops + 1))
+	done
+	[ "$_pcrd_reached_root" -eq 1 ]
+}
+
+pq_check_root_tmp_provenance() {
+	pq_is_root || return 0
+	_pcrt_cur=$(strip_trailing_slashes "$1")
+	case $_pcrt_cur in
+	/*) ;;
+	*) return 1 ;;
+	esac
+	! pq_path_has_dot_segments "$_pcrt_cur" || return 1
+	_pcrt_hops=0
+	_pcrt_reached_root=0
+	while [ "$_pcrt_hops" -lt 64 ]; do
+		[ ! -L "$_pcrt_cur" ] && [ -d "$_pcrt_cur" ] || return 1
+		pq_check_root_mode_uid "$_pcrt_cur" 1 || return 1
+		if [ "$_pcrt_cur" = "/" ]; then
+			_pcrt_reached_root=1
+			break
+		fi
+		_pcrt_parent=$(dirname -- "$_pcrt_cur")
+		[ "$_pcrt_parent" != "$_pcrt_cur" ] || return 1
+		_pcrt_cur=$_pcrt_parent
+		_pcrt_hops=$((_pcrt_hops + 1))
+	done
+	[ "$_pcrt_reached_root" -eq 1 ]
+}
+
+pq_check_root_file_provenance() {
+	pq_is_root || return 0
+	_pcrf_target=$(strip_trailing_slashes "$1")
+	case $_pcrf_target in
+	/*) ;;
+	*) return 1 ;;
+	esac
+	! pq_path_has_dot_segments "$_pcrf_target" || return 1
+	[ ! -L "$_pcrf_target" ] && [ -f "$_pcrf_target" ] && [ -x "$_pcrf_target" ] || return 1
+	pq_check_root_mode_uid "$_pcrf_target" 0 || return 1
+	pq_check_root_dir_provenance "$(dirname -- "$_pcrf_target")" 0 || return 1
+	case $_pcrf_target in
+	*/solstone)
+		_pcrf_sib="$(dirname -- "$_pcrf_target")/solstone-core-sol"
+		if [ -e "$_pcrf_sib" ] || [ -L "$_pcrf_sib" ]; then
+			[ ! -L "$_pcrf_sib" ] && [ -f "$_pcrf_sib" ] && [ -x "$_pcrf_sib" ] || return 1
+			pq_check_root_mode_uid "$_pcrf_sib" 0 || return 1
+		fi
+		;;
+	esac
+	return 0
+}
+
+pq_canonical_dir_target() {
+	_pcdt_cur=$(strip_trailing_slashes "$1")
+	[ -n "$_pcdt_cur" ] || return 1
+	case $_pcdt_cur in
+	/*) ;;
+	*) return 1 ;;
+	esac
+	! pq_path_has_dot_segments "$_pcdt_cur" || return 1
+	_pcdt_suffix=""
+	_pcdt_hops=0
+	while [ "$_pcdt_hops" -lt 64 ] && [ ! -e "$_pcdt_cur" ]; do
+		[ ! -L "$_pcdt_cur" ] || return 1
+		[ "$_pcdt_cur" != "/" ] || return 1
+		_pcdt_base=$(basename -- "$_pcdt_cur")
+		_pcdt_suffix="/${_pcdt_base}${_pcdt_suffix}"
+		_pcdt_parent=$(dirname -- "$_pcdt_cur")
+		[ "$_pcdt_parent" != "$_pcdt_cur" ] || return 1
+		_pcdt_cur=$_pcdt_parent
+		_pcdt_hops=$((_pcdt_hops + 1))
+	done
+	[ -e "$_pcdt_cur" ] && [ -d "$_pcdt_cur" ] && [ ! -L "$_pcdt_cur" ] || return 1
+	_pcdt_base_canon=$(canonicalize_path "$_pcdt_cur") || return 1
+	_pcdt_base_canon=$(strip_trailing_slashes "$_pcdt_base_canon")
+	if [ "$_pcdt_base_canon" = "/" ]; then
+		if [ -z "$_pcdt_suffix" ]; then
+			printf '/'
+		else
+			printf '%s' "$_pcdt_suffix"
+		fi
+	else
+		printf '%s%s' "$_pcdt_base_canon" "$_pcdt_suffix"
+	fi
+}
+
+pq_check_state_tree_safety() {
+	_pcst_dir=$(strip_trailing_slashes "$1")
+	_pcst_root=${2:-0}
+	case $_pcst_dir in
+	/*) ;;
+	*) return 1 ;;
+	esac
+	! pq_path_has_dot_segments "$_pcst_dir" || return 1
+	[ ! -L "$_pcst_dir" ] || return 1
+	if [ "$_pcst_root" -eq 1 ]; then
+		pq_check_root_dir_provenance "$_pcst_dir" 0 || return 1
+	fi
+	if [ -e "$_pcst_dir" ]; then
+		[ -d "$_pcst_dir" ] || return 1
+		if [ "$_pcst_root" -eq 1 ]; then
+			pq_check_root_mode_uid "$_pcst_dir" 0 || return 1
+		fi
+	fi
+	_pcst_auth="${_pcst_dir}/update-auth"
+	[ ! -L "$_pcst_auth" ] || return 1
+	if [ -e "$_pcst_auth" ]; then
+		[ -d "$_pcst_auth" ] || return 1
+		if [ "$_pcst_root" -eq 1 ]; then
+			pq_check_root_mode_uid "$_pcst_auth" 0 || return 1
+		fi
+		for _pcst_fname in state.json offline-offer-floor.json update-auth.lock install.lock; do
+			_pcst_f="${_pcst_auth}/${_pcst_fname}"
+			[ ! -L "$_pcst_f" ] || return 1
+			if [ -e "$_pcst_f" ]; then
+				[ -f "$_pcst_f" ] || return 1
+				if [ "$_pcst_root" -eq 1 ]; then
+					pq_check_root_mode_uid "$_pcst_f" 0 || return 1
+				fi
+			fi
+		done
+		for _pcst_subname in cache staging staged offline-offers; do
+			_pcst_sub="${_pcst_auth}/${_pcst_subname}"
+			[ ! -L "$_pcst_sub" ] || return 1
+			if [ -e "$_pcst_sub" ]; then
+				[ -d "$_pcst_sub" ] || return 1
+				if [ "$_pcst_root" -eq 1 ]; then
+					pq_check_root_mode_uid "$_pcst_sub" 0 || return 1
+				fi
+				for _pcst_cf in "${_pcst_sub}"/* "${_pcst_sub}"/.[!.]* "${_pcst_sub}"/..?*; do
+					[ -e "$_pcst_cf" ] || [ -L "$_pcst_cf" ] || continue
+					[ ! -L "$_pcst_cf" ] && [ -f "$_pcst_cf" ] || return 1
+					if [ "$_pcst_root" -eq 1 ]; then
+						pq_check_root_mode_uid "$_pcst_cf" 0 || return 1
+					fi
+				done
+			fi
+		done
+	fi
+	return 0
+}
+
+pq_validate_tree_verifier() {
+	_pvtv_raw=$(strip_trailing_slashes "$1")
+	_pvtv_dest=$(strip_trailing_slashes "$2")
+	[ -n "$_pvtv_raw" ] && [ -n "$_pvtv_dest" ] || return 1
+	[ ! -L "$_pvtv_dest" ] && [ -d "$_pvtv_dest" ] || return 1
+	_pvtv_bin="${_pvtv_dest}/bin"
+	[ ! -L "$_pvtv_bin" ] && [ -d "$_pvtv_bin" ] || return 1
+	[ ! -L "$_pvtv_raw" ] && [ -f "$_pvtv_raw" ] && [ -x "$_pvtv_raw" ] || return 1
+	_pvtv_canon_bin=$(canonicalize_path "$_pvtv_bin") || return 1
+	_pvtv_canon_bin=$(strip_trailing_slashes "$_pvtv_canon_bin")
+	_pvtv_canon_cand=$(canonicalize_path "$_pvtv_raw") || return 1
+	_pvtv_canon_cand=$(strip_trailing_slashes "$_pvtv_canon_cand")
+	[ ! -L "$_pvtv_canon_cand" ] && [ -f "$_pvtv_canon_cand" ] && [ -x "$_pvtv_canon_cand" ] || return 1
+	_pvtv_matched=""
+	for _pvtv_name in solstone solstone-core-sol; do
+		_pvtv_direct="${_pvtv_bin}/${_pvtv_name}"
+		if [ -L "$_pvtv_direct" ] || [ ! -f "$_pvtv_direct" ] || [ ! -x "$_pvtv_direct" ]; then
+			continue
+		fi
+		_pvtv_dcanon=$(canonicalize_path "$_pvtv_direct") || continue
+		_pvtv_dcanon=$(strip_trailing_slashes "$_pvtv_dcanon")
+		[ "$_pvtv_dcanon" = "${_pvtv_canon_bin}/${_pvtv_name}" ] || continue
+		if [ "$_pvtv_canon_cand" = "$_pvtv_dcanon" ]; then
+			_pvtv_matched=$_pvtv_name
+			break
+		fi
+	done
+	[ -n "$_pvtv_matched" ] || return 1
+	if [ "$_pvtv_matched" = "solstone" ]; then
+		_pvtv_sib="${_pvtv_bin}/solstone-core-sol"
+		_pvtv_sib_ok=0
+		if [ -e "$_pvtv_sib" ] || [ -L "$_pvtv_sib" ]; then
+			[ ! -L "$_pvtv_sib" ] && [ -f "$_pvtv_sib" ] && [ -x "$_pvtv_sib" ] || return 1
+			_pvtv_sib_canon=$(canonicalize_path "$_pvtv_sib") || return 1
+			_pvtv_sib_canon=$(strip_trailing_slashes "$_pvtv_sib_canon")
+			[ "$_pvtv_sib_canon" = "${_pvtv_canon_bin}/solstone-core-sol" ] || return 1
+			pq_check_root_file_provenance "$_pvtv_sib_canon" || return 1
+			_pvtv_sib_ok=1
+		fi
+		_pvtv_hdr=$(LC_ALL=C dd if="$_pvtv_canon_cand" bs=2 count=1 2>/dev/null | tr -d '\0' || true)
+		if [ "$_pvtv_hdr" = "#!" ] && grep -Fq 'solstone-core-sol' "$_pvtv_canon_cand" 2>/dev/null; then
+			[ "$_pvtv_sib_ok" -eq 1 ] || return 1
+		fi
+	fi
+	pq_check_root_file_provenance "$_pvtv_canon_cand" || return 1
+	printf '%s' "$_pvtv_canon_cand"
+	return 0
+}
+
+pq_stage_input_file() {
+	_psif_src=$(strip_trailing_slashes "$1")
+	_psif_dst=$2
+	_psif_max=$3
+	_psif_label=$4
+	_psif_code=$5
+	if [ -z "$_psif_src" ] || [ -L "$_psif_src" ] || [ ! -f "$_psif_src" ] || [ ! -r "$_psif_src" ]; then
+		refuse "$_psif_code" "${_psif_label} is not a readable regular file"
+	fi
+	rm -f -- "$_psif_dst"
+	if [ "$_psif_max" -gt 0 ]; then
+		if [ "$PQ_DD_IFLAGS_SUPPORTED" = "unknown" ]; then
+			if dd if=/dev/null of=/dev/null bs=1 count=0 iflag=nofollow,nonblock,fullblock 2>/dev/null; then
+				PQ_DD_IFLAGS_SUPPORTED=yes
+			else
+				PQ_DD_IFLAGS_SUPPORTED=no
+			fi
+		fi
+		if [ "$PQ_DD_IFLAGS_SUPPORTED" = "yes" ]; then
+			_psif_blocks=$(((_psif_max / 4096) + 2))
+			if ! (umask 077 && dd if="$_psif_src" of="$_psif_dst" bs=4096 count="$_psif_blocks" iflag=nofollow,nonblock,fullblock 2>/dev/null); then
+				rm -f -- "$_psif_dst"
+				refuse "$_psif_code" "cannot stage ${_psif_label}"
+			fi
+		else
+			if ! (umask 077 && cp -P -- "$_psif_src" "$_psif_dst" 2>/dev/null); then
+				rm -f -- "$_psif_dst"
+				refuse "$_psif_code" "cannot stage ${_psif_label}"
+			fi
+		fi
+	else
+		if ! (umask 077 && cp -P -- "$_psif_src" "$_psif_dst" 2>/dev/null); then
+			rm -f -- "$_psif_dst"
+			refuse "$_psif_code" "cannot stage ${_psif_label}"
+		fi
+	fi
+	if [ -L "$_psif_dst" ] || [ ! -f "$_psif_dst" ]; then
+		rm -f -- "$_psif_dst"
+		refuse "$_psif_code" "${_psif_label} is not a regular file"
+	fi
+	chmod 0600 "$_psif_dst" 2>/dev/null || {
+		rm -f -- "$_psif_dst"
+		refuse "$_psif_code" "cannot secure staged ${_psif_label}"
+	}
+	if [ "$_psif_max" -gt 0 ]; then
+		_psif_sz=$(wc -c <"$_psif_dst" 2>/dev/null | tr -d '[:space:]') || _psif_sz=""
+		case $_psif_sz in
+		'' | *[!0123456789]*)
+			rm -f -- "$_psif_dst"
+			refuse "$_psif_code" "cannot measure ${_psif_label}"
+			;;
+		esac
+		if [ "$_psif_sz" -gt "$_psif_max" ]; then
+			rm -f -- "$_psif_dst"
+			refuse "$_psif_code" "${_psif_label} exceeds size limit"
+		fi
+	fi
+}
+
+pq_extract_tar() {
+	_pet_archive=$1
+	_pet_dir=$2
+	if pq_is_root; then
+		if PATH="$TRUSTED_ROOT_PATH" tar --help 2>/dev/null | grep -Fq -- '--no-same-owner'; then
+			(umask 022 && PATH="$TRUSTED_ROOT_PATH" tar --no-same-owner -xzf "$_pet_archive" -C "$_pet_dir")
+		else
+			(umask 022 && PATH="$TRUSTED_ROOT_PATH" tar -xozf "$_pet_archive" -C "$_pet_dir")
+		fi
+	else
+		tar -xzf "$_pet_archive" -C "$_pet_dir"
+	fi
+}
+
+preflight_root_provenance() {
+	pq_is_root || return 0
+	case $PREFIX in
+	/*) ;;
+	*)
+		_prp_rel=$PREFIX
+		while :; do
+			case $_prp_rel in
+			./*) _prp_rel=${_prp_rel#./} ;;
+			*) break ;;
+			esac
+		done
+		_prp_pwd=$(pwd -P 2>/dev/null) || refuse route-unknown "cannot resolve working directory"
+		_prp_pwd=$(strip_trailing_slashes "$_prp_pwd")
+		if [ "$_prp_rel" = "." ] || [ -z "$_prp_rel" ]; then
+			PREFIX=$_prp_pwd
+		elif [ "$_prp_pwd" = "/" ]; then
+			PREFIX="/${_prp_rel}"
+		else
+			PREFIX="${_prp_pwd}/${_prp_rel}"
+		fi
+		;;
+	esac
+	PREFIX=$(strip_trailing_slashes "$PREFIX")
+	! pq_path_has_dot_segments "$PREFIX" \
+		|| refuse route-unknown "the selected prefix contains dot segments; choose a canonical --prefix"
+	[ ! -L "$PREFIX" ] \
+		|| refuse route-unknown "the selected prefix is not a real directory; leave it untouched and choose another --prefix"
+	_prp_data=$(owner_auth_data_dir)
+	_prp_strict_pq="$PQ_REQUIRED"
+	if [ -n "$_prp_data" ]; then
+		if [ -L "$_prp_data" ] || [ -L "${_prp_data}/update-auth" ] || [ -e "${_prp_data}/update-auth" ]; then
+			_prp_strict_pq=1
+		fi
+	fi
+	if [ "$_prp_strict_pq" -eq 1 ]; then
+		pq_check_root_dir_provenance "$PREFIX" 0 \
+			|| refuse pq-verification-failed "prefix failed root provenance check: ${PREFIX}"
+		[ -n "$_prp_data" ] && pq_check_state_tree_safety "$_prp_data" 1 \
+			|| refuse pq-verification-failed "trust state directory failed root safety check"
+		if [ -n "$PQ_STATE_DIR" ]; then
+			pq_check_root_dir_provenance "$PQ_STATE_DIR" 0 \
+				|| refuse pq-verification-failed "invalid --pq-state-dir under root execution"
+		fi
+		if [ -n "$PQ_VERIFIER" ]; then
+			[ ! -L "$PQ_VERIFIER" ] \
+				|| refuse pq-verifier-missing "verifier path must not be a symlink"
+			_prp_vcanon=$(canonicalize_path "$PQ_VERIFIER") \
+				|| refuse pq-verifier-missing "cannot resolve --pq-verifier"
+			pq_check_root_file_provenance "$_prp_vcanon" \
+				|| refuse pq-verifier-missing "verifier failed root provenance check"
+		fi
+	else
+		pq_check_root_dir_provenance "$PREFIX" 1 \
+			|| refuse pq-verification-failed "prefix failed root provenance check: ${PREFIX}"
+	fi
+	_prp_tmp=$(strip_trailing_slashes "${TMPDIR:-/var/tmp}")
+	pq_check_root_tmp_provenance "$_prp_tmp" \
+		|| refuse tmpdir-unusable "$_prp_tmp"
+}
+
 owner_auth_data_dir() {
 	case ${XDG_DATA_HOME:-} in
-	/) printf '/solstone' ;;
-	/*) printf '%s/solstone' "${XDG_DATA_HOME%/}" ;;
+	/*)
+		_oad_base=$(strip_trailing_slashes "$XDG_DATA_HOME")
+		if [ "$_oad_base" = "/" ]; then
+			printf '/solstone'
+		else
+			printf '%s/solstone' "$_oad_base"
+		fi
+		;;
 	*)
 		case ${HOME:-} in
-		/) printf '/.local/share/solstone' ;;
-		/*) printf '%s/.local/share/solstone' "${HOME%/}" ;;
+		/*)
+			_oad_base=$(strip_trailing_slashes "$HOME")
+			if [ "$_oad_base" = "/" ]; then
+				printf '/.local/share/solstone'
+			else
+				printf '%s/.local/share/solstone' "$_oad_base"
+			fi
+			;;
 		*) printf '' ;;
 		esac
 		;;
@@ -559,7 +1040,7 @@ owner_auth_data_dir() {
 pq_probe_verifier_capability() {
 	_pv_bin=$1
 	_pv_rc=0
-	_pv_out=$(LC_ALL=C LANG=C SOL_SUPERVISOR_SPAWNED=1 "$_pv_bin" update --verify-target 2>&1) || _pv_rc=$?
+	_pv_out=$(pq_run_verifier "$_pv_bin" update --verify-target 2>&1) || _pv_rc=$?
 	if [ "$_pv_rc" -eq 2 ]; then
 		case $_pv_out in
 		*"--verify-target --trust"*) return 0 ;;
@@ -573,35 +1054,67 @@ pq_probe_verifier_capability() {
 	return 2
 }
 
+pq_select_default_verifier() {
+	_psdv_dest=$1
+	if [ -e "${_psdv_dest}/bin/solstone" ] || [ -L "${_psdv_dest}/bin/solstone" ]; then
+		printf '%s/bin/solstone' "$_psdv_dest"
+	else
+		printf '%s/bin/solstone-core-sol' "$_psdv_dest"
+	fi
+}
+
 prepare_pq_context() {
 	_data_dir=$(owner_auth_data_dir)
+	_is_root=0
+	if pq_is_root; then
+		_is_root=1
+	fi
 	if [ "$PQ_REQUIRED" -eq 0 ] && [ "$ROUTE" = tree ]; then
 		_pq_hard=0
 		_pq_soft=0
 		if [ "$INSTALLED_PQ_VERIFIED" = verified ]; then
 			_pq_hard=1
-		elif [ -n "$_data_dir" ] && { [ -e "$_data_dir/update-auth/state.json" ] || [ -L "$_data_dir/update-auth/state.json" ]; }; then
+		elif [ -n "$_data_dir" ] && {
+			[ -L "$_data_dir" ] \
+				|| [ -L "$_data_dir/update-auth" ] \
+				|| [ -e "$_data_dir/update-auth/state.json" ] \
+				|| [ -L "$_data_dir/update-auth/state.json" ] \
+				|| [ -e "$_data_dir/update-auth/offline-offer-floor.json" ] \
+				|| [ -L "$_data_dir/update-auth/offline-offer-floor.json" ] \
+				|| [ -e "$_data_dir/update-auth/offline-offers" ] \
+				|| [ -L "$_data_dir/update-auth/offline-offers" ]
+		}; then
 			_pq_hard=1
 		fi
-		case $INSTALLED_BOOTSTRAP_REV in
-		'' | *[!0-9]*) _boot_num=0 ;;
-		*) _boot_num=$INSTALLED_BOOTSTRAP_REV ;;
-		esac
-		if [ "$_boot_num" -ge 5 ]; then
-			_pq_soft=1
+		if [ "$INSTALLED_SIGNATURE" != skipped ]; then
+			case $INSTALLED_BOOTSTRAP_REV in
+			'' | *[!0-9]*) _boot_num=0 ;;
+			*) _boot_num=$INSTALLED_BOOTSTRAP_REV ;;
+			esac
+			case $INSTALLED_MIN_BOOTSTRAP_REV in
+			'' | *[!0-9]*) _min_boot_num=0 ;;
+			*) _min_boot_num=$INSTALLED_MIN_BOOTSTRAP_REV ;;
+			esac
+			if [ "$_boot_num" -ge 5 ] || [ "$_min_boot_num" -ge 5 ]; then
+				_pq_soft=1
+			fi
 		fi
 		if [ "$_pq_hard" -eq 1 ]; then
 			PQ_REQUIRED=1
 		elif [ "$_pq_soft" -eq 1 ]; then
 			# A pre-deployed revision-5 script can install a pre-bridge binary
-			# that lacks --verify-target. Only engage PQ on a soft receipt
-			# signal when the installed binary supports it; hard triggers
-			# (pq_verification=verified or update-auth/state.json) never degrade.
-			_candidate="$PREFIX/current/bin/solstone"
-			_canon_verifier=$(canonicalize_path "$_candidate") \
-				|| refuse pq-verifier-missing "installed verifier missing at $_candidate"
-			[ -f "$_canon_verifier" ] && [ -x "$_canon_verifier" ] \
-				|| refuse pq-verifier-missing "installed verifier is not executable: $_candidate"
+			# that lacks --verify-target. Only engage PQ on a soft receipt or
+			# release signal when the installed binary supports it; hard triggers
+			# never degrade, and signature_verification=skipped never probes.
+			if [ "$_is_root" -eq 1 ]; then
+				pq_check_root_dir_provenance "$PREFIX" 0 \
+					|| refuse pq-verification-failed "prefix failed root provenance check: ${PREFIX}"
+				[ -n "$_data_dir" ] && pq_check_state_tree_safety "$_data_dir" 1 \
+					|| refuse pq-verification-failed "trust state directory failed root safety check"
+			fi
+			_candidate=$(pq_select_default_verifier "$INSTALLED_DEST")
+			_canon_verifier=$(pq_validate_tree_verifier "$_candidate" "$INSTALLED_DEST") \
+				|| refuse pq-verifier-missing "installed verifier missing or invalid at $_candidate"
 			_pv_cap=0
 			pq_probe_verifier_capability "$_canon_verifier" || _pv_cap=$?
 			case $_pv_cap in
@@ -631,64 +1144,100 @@ prepare_pq_context() {
 		esac
 		;;
 	esac
+	if [ "$LANE" = unknown ]; then
+		refuse lane-unknown "the adopted tree has no lane receipt; rerun with --lane release, staging, or dev"
+	fi
+	if [ "$ROUTE" = tree ] && [ "${RECEIPT_FOUND:-0}" -eq 1 ]; then
+		case ${RECEIPT_LANE:-} in
+		release | staging | dev)
+			if [ "$LANE" != "$RECEIPT_LANE" ]; then
+				refuse lane-invalid "explicit --lane ${LANE} does not match installed lane ${RECEIPT_LANE}"
+			fi
+			;;
+		esac
+	fi
+	if [ "$ROUTE" != tree ]; then
+		refuse pq-verifier-missing "explicit ML-DSA-65 flags require an existing verified installation at ${PREFIX}"
+	fi
+	if [ "$INSTALLED_SIGNATURE" = skipped ]; then
+		refuse pq-verifier-missing "cannot execute verifier from an unverified installation"
+	fi
+	if [ "$_is_root" -eq 1 ]; then
+		pq_check_root_dir_provenance "$PREFIX" 0 \
+			|| refuse pq-verification-failed "prefix failed root provenance check: ${PREFIX}"
+	fi
 	if [ -n "$PQ_VERIFIER" ]; then
-		_canon_verifier=$(canonicalize_path "$PQ_VERIFIER") \
-			|| refuse pq-verifier-missing "cannot resolve --pq-verifier"
-		[ -f "$_canon_verifier" ] && [ -x "$_canon_verifier" ] \
-			|| refuse pq-verifier-missing "verifier is not an executable file: $PQ_VERIFIER"
+		_canon_verifier=$(pq_validate_tree_verifier "$PQ_VERIFIER" "$INSTALLED_DEST") \
+			|| refuse pq-verifier-missing "verifier is missing, invalid, or outside the active installation at ${INSTALLED_DEST}"
 		PQ_VERIFIER=$_canon_verifier
-		[ -f "$PQ_TRUST" ] && [ ! -L "$PQ_TRUST" ] \
-			|| refuse pq-verification-failed "trust bundle is not a regular file"
-		[ -f "$PQ_OFFER" ] && [ ! -L "$PQ_OFFER" ] \
-			|| refuse pq-verification-failed "offer is not a regular file"
-		PQ_TRUST=$(canonicalize_path "$PQ_TRUST") \
-			|| refuse pq-verification-failed "cannot resolve --pq-trust"
-		PQ_OFFER=$(canonicalize_path "$PQ_OFFER") \
-			|| refuse pq-verification-failed "cannot resolve --pq-offer"
-		if [ -n "$PQ_STATE_DIR" ]; then
-			[ -d "$PQ_STATE_DIR" ] && [ ! -L "$PQ_STATE_DIR" ] \
-				|| refuse pq-verification-failed "invalid --pq-state-dir"
-			PQ_STATE_DIR=$(canonicalize_path "$PQ_STATE_DIR") \
-				|| refuse pq-verification-failed "cannot resolve --pq-state-dir"
+	else
+		_candidate=$(pq_select_default_verifier "$INSTALLED_DEST")
+		_canon_verifier=$(pq_validate_tree_verifier "$_candidate" "$INSTALLED_DEST") \
+			|| refuse pq-verifier-missing "installed verifier missing or invalid at $_candidate"
+		PQ_VERIFIER=$_canon_verifier
+		if [ -n "$ARCHIVE" ]; then
+			refuse pq-verification-failed "offline --archive over an installation with ML-DSA-65 verification enabled requires --pq-verifier, --pq-trust, and --pq-offer"
 		fi
-		return 0
 	fi
-	_candidate="$PREFIX/current/bin/solstone"
-	_canon_verifier=$(canonicalize_path "$_candidate") \
-		|| refuse pq-verifier-missing "installed verifier missing at $_candidate"
-	[ -f "$_canon_verifier" ] && [ -x "$_canon_verifier" ] \
-		|| refuse pq-verifier-missing "installed verifier is not executable: $_candidate"
-	PQ_VERIFIER=$_canon_verifier
-	if [ -n "$ARCHIVE" ]; then
-		refuse pq-verification-failed "offline --archive over an installation with ML-DSA-65 verification enabled requires --pq-verifier, --pq-trust, and --pq-offer"
+
+	# Bind durable owner state before staging trust or opening offer.
+	[ -n "$_data_dir" ] && pq_check_state_tree_safety "$_data_dir" "$_is_root" \
+		|| refuse pq-verification-failed "invalid trust state directory"
+	_canon_owner=$(pq_canonical_dir_target "$_data_dir") \
+		|| refuse pq-verification-failed "cannot resolve trust state directory"
+	if [ -n "$PQ_STATE_DIR" ]; then
+		_raw_sdir=$(strip_trailing_slashes "$PQ_STATE_DIR")
+		[ -n "$_raw_sdir" ] && [ ! -L "$_raw_sdir" ] && [ -d "$_raw_sdir" ] \
+			&& pq_check_state_tree_safety "$_raw_sdir" "$_is_root" \
+			|| refuse pq-verification-failed "invalid --pq-state-dir"
+		_canon_opt=$(canonicalize_path "$_raw_sdir") \
+			|| refuse pq-verification-failed "cannot resolve --pq-state-dir"
+		_canon_opt=$(strip_trailing_slashes "$_canon_opt")
+		[ "$_canon_opt" = "$_canon_owner" ] \
+			|| refuse pq-verification-failed "invalid --pq-state-dir"
 	fi
-	[ -n "$_data_dir" ] && [ ! -L "$_data_dir" ] \
-		|| refuse pq-verification-failed "invalid owner data directory for trust state"
 	if [ ! -e "$_data_dir" ]; then
 		(umask 077 && mkdir -p -- "$_data_dir") \
-			|| refuse pq-verification-failed "cannot create owner data directory for trust state"
+			|| refuse pq-verification-failed "cannot create trust state directory"
 	fi
-	[ -d "$_data_dir" ] && [ ! -L "$_data_dir" ] && [ ! -L "$_data_dir/update-auth" ] \
-		|| refuse pq-verification-failed "invalid owner data directory for trust state"
+	pq_check_state_tree_safety "$_data_dir" "$_is_root" \
+		|| refuse pq-verification-failed "invalid trust state directory"
 	PQ_STATE_DIR=$(canonicalize_path "$_data_dir") \
-		|| refuse pq-verification-failed "cannot resolve owner data directory for trust state"
-	_pq_origin=${ORIGIN%/}
-	fetch_url "${_pq_origin}/solstone/update-auth/v1/trust.cbor" "$WORK/pq-trust.cbor" pq-verification-failed
-	_trust_size=$(wc -c <"$WORK/pq-trust.cbor" | tr -d ' ')
-	[ "$_trust_size" -le 1048576 ] || refuse pq-verification-failed "trust bundle exceeds 1 MiB"
-	chmod 0600 "$WORK/pq-trust.cbor" 2>/dev/null || true
+		|| refuse pq-verification-failed "cannot resolve trust state directory"
+	PQ_STATE_DIR=$(strip_trailing_slashes "$PQ_STATE_DIR")
+
+	# Snapshot and durably commit trust BEFORE opening or fetching offer.
+	if [ "$PQ_EXPLICIT_SEEN" -eq 1 ]; then
+		pq_stage_input_file "$PQ_TRUST" "$WORK/pq-trust.cbor" 1048576 "trust.cbor" pq-verification-failed
+	else
+		_pq_origin=${ORIGIN%/}
+		fetch_url "${_pq_origin}/solstone/update-auth/v1/trust.cbor" "$WORK/pq-trust.cbor" pq-verification-failed
+		_trust_size=$(wc -c <"$WORK/pq-trust.cbor" | tr -d '[:space:]')
+		[ "$_trust_size" -le 1048576 ] || refuse pq-verification-failed "trust bundle exceeds 1 MiB"
+		chmod 0600 "$WORK/pq-trust.cbor" 2>/dev/null || true
+	fi
+	pq_check_root_file_provenance "$PQ_VERIFIER" \
+		|| refuse pq-verifier-missing "verifier failed root provenance check"
 	_pq_err="$WORK/pq-verify.err"
-	if ! "$PQ_VERIFIER" update --verify-trust \
+	if ! pq_run_verifier "$PQ_VERIFIER" update --verify-trust \
 		--trust "$WORK/pq-trust.cbor" \
 		--state-dir "$PQ_STATE_DIR" >/dev/null 2>"$_pq_err"; then
 		_pq_msg=$(tr '\n' ' ' <"$_pq_err" 2>/dev/null || true)
 		refuse pq-verification-failed "trust.cbor: ${_pq_msg}"
 	fi
-	fetch_url "${_pq_origin}/solstone/update-auth/v1/solstone-linux-tree/${LANE}/offer.cose" "$WORK/pq-offer.cose" pq-verification-failed
-	_offer_size=$(wc -c <"$WORK/pq-offer.cose" | tr -d ' ')
-	[ "$_offer_size" -le 131072 ] || refuse pq-verification-failed "offer exceeds 128 KiB"
-	chmod 0600 "$WORK/pq-offer.cose" 2>/dev/null || true
+	pq_check_state_tree_safety "$PQ_STATE_DIR" "$_is_root" \
+		|| refuse pq-verification-failed "invalid trust state directory"
 	PQ_TRUST=$WORK/pq-trust.cbor
+
+	# Stage offer only AFTER trust commit succeeds.
+	if [ "$PQ_EXPLICIT_SEEN" -eq 1 ]; then
+		pq_stage_input_file "$PQ_OFFER" "$WORK/pq-offer.cose" 131072 "offer.cose" pq-verification-failed
+	else
+		fetch_url "${_pq_origin}/solstone/update-auth/v1/solstone-linux-tree/${LANE}/offer.cose" "$WORK/pq-offer.cose" pq-verification-failed
+		_offer_size=$(wc -c <"$WORK/pq-offer.cose" | tr -d '[:space:]')
+		[ "$_offer_size" -le 131072 ] || refuse pq-verification-failed "offer exceeds 128 KiB"
+		chmod 0600 "$WORK/pq-offer.cose" 2>/dev/null || true
+	fi
 	PQ_OFFER=$WORK/pq-offer.cose
 }
 
@@ -697,25 +1246,123 @@ verify_pq_target() {
 	_local_file=$2
 	_pq_arch=${TARGET#linux-}
 	_pq_err="$WORK/pq-verify.err"
-	if [ -n "$PQ_STATE_DIR" ]; then
-		if ! "$PQ_VERIFIER" update --verify-target \
-			--trust "$PQ_TRUST" --offer "$PQ_OFFER" \
-			--lane "$LANE" --arch "$_pq_arch" \
-			--path "$_rel_path" --file "$_local_file" \
-			--state-dir "$PQ_STATE_DIR" >/dev/null 2>"$_pq_err"; then
-			_pq_msg=$(tr '\n' ' ' <"$_pq_err" 2>/dev/null || true)
-			refuse pq-verification-failed "${_rel_path}: ${_pq_msg}"
-		fi
-	else
-		if ! "$PQ_VERIFIER" update --verify-target \
-			--trust "$PQ_TRUST" --offer "$PQ_OFFER" \
-			--lane "$LANE" --arch "$_pq_arch" \
-			--path "$_rel_path" --file "$_local_file" \
-			>/dev/null 2>"$_pq_err"; then
-			_pq_msg=$(tr '\n' ' ' <"$_pq_err" 2>/dev/null || true)
-			refuse pq-verification-failed "${_rel_path}: ${_pq_msg}"
-		fi
+	_vpt_root=0
+	if pq_is_root; then
+		_vpt_root=1
 	fi
+	[ -n "$PQ_STATE_DIR" ] \
+		|| refuse pq-verification-failed "missing durable trust state directory"
+	[ ! -L "$_local_file" ] && [ -f "$_local_file" ] \
+		|| refuse pq-verification-failed "${_rel_path}: staged file is not regular"
+	pq_check_root_file_provenance "$PQ_VERIFIER" \
+		|| refuse pq-verifier-missing "verifier failed root provenance check"
+	pq_check_state_tree_safety "$PQ_STATE_DIR" "$_vpt_root" \
+		|| refuse pq-verification-failed "invalid trust state directory"
+	if ! pq_run_verifier "$PQ_VERIFIER" update --verify-target \
+		--trust "$PQ_TRUST" --offer "$PQ_OFFER" \
+		--lane "$LANE" --arch "$_pq_arch" \
+		--path "$_rel_path" --file "$_local_file" \
+		--state-dir "$PQ_STATE_DIR" >/dev/null 2>"$_pq_err"; then
+		_pq_msg=$(tr '\n' ' ' <"$_pq_err" 2>/dev/null || true)
+		refuse pq-verification-failed "${_rel_path}: ${_pq_msg}"
+	fi
+}
+
+commit_pq_offline_offer() {
+	[ "$PQ_REQUIRED" -eq 1 ] || return 0
+	_co_cand_dir=$(strip_trailing_slashes "$1")
+	_co_arch=${TARGET#linux-}
+	_co_rel="solstone-journal/${LANE}/${VERSION}/${PRODUCT}-${VERSION}-${TARGET}.tar.gz"
+	_co_err="$WORK/pq-commit.err"
+	_co_root=0
+	if pq_is_root; then
+		_co_root=1
+	fi
+	[ -n "$PQ_STATE_DIR" ] \
+		|| refuse pq-verification-failed "missing durable trust state directory"
+	pq_check_root_file_provenance "$PQ_VERIFIER" \
+		|| refuse pq-verifier-missing "verifier failed root provenance check"
+	pq_check_state_tree_safety "$PQ_STATE_DIR" "$_co_root" \
+		|| refuse pq-verification-failed "invalid trust state directory"
+
+	_co_same_ver=0
+	_co_active_sha=""
+	if [ "$ROUTE" = tree ] && [ "$VERSION" = "$INSTALLED_VERSION" ] && [ "$DEST" != "$INSTALLED_DEST" ]; then
+		_co_same_ver=1
+		_co_sha_file="${INSTALLED_DEST}/.archive-sha256"
+		[ ! -L "$_co_sha_file" ] && [ -f "$_co_sha_file" ] && [ -r "$_co_sha_file" ] \
+			|| refuse pq-verification-failed "active installation archive digest is not a readable regular file"
+		_co_active_sha=$(cat "$_co_sha_file" 2>/dev/null || true)
+		case $_co_active_sha in
+		'' | *[!0123456789abcdef]*)
+			refuse pq-verification-failed "active installation archive digest is malformed"
+			;;
+		esac
+		[ "${#_co_active_sha}" -eq 64 ] \
+			&& { [ -z "${INSTALLED_ARCHIVE_SHA256:-}" ] || [ "$_co_active_sha" = "$INSTALLED_ARCHIVE_SHA256" ]; } \
+			|| refuse pq-verification-failed "active installation archive digest is malformed or does not match installed tree"
+	fi
+
+	set -- update --commit-offer \
+		--trust "$PQ_TRUST" --offer "$PQ_OFFER" \
+		--lane "$LANE" --arch "$_co_arch" \
+		--path "$_co_rel" --file "$WORK/tree.tar.gz" \
+		--state-dir "$PQ_STATE_DIR"
+	if [ "$_co_same_ver" -eq 1 ]; then
+		set -- "$@" --same-version-replace --active-archive-sha256 "$_co_active_sha"
+	fi
+
+	_co_rc=0
+	pq_run_verifier "$PQ_VERIFIER" "$@" >/dev/null 2>"$_co_err" || _co_rc=$?
+	if [ "$_co_rc" -eq 0 ]; then
+		pq_check_state_tree_safety "$PQ_STATE_DIR" "$_co_root" \
+			|| refuse pq-verification-failed "invalid trust state directory"
+		return 0
+	fi
+	_co_msg=$(tr '\n' ' ' <"$_co_err" 2>/dev/null || true)
+	if [ "$_co_rc" -eq 64 ]; then
+		case $_co_msg in
+		*"unrecognized flag: --commit-offer"*) ;;
+		*) refuse pq-verification-failed "commit-offer: ${_co_msg}" ;;
+		esac
+	else
+		refuse pq-verification-failed "commit-offer: ${_co_msg}"
+	fi
+
+	# Legacy 2.0.102 bridge verifier lacks --commit-offer: delegate to the
+	# already-authenticated candidate tree verifier before activation.
+	if [ -e "${_co_cand_dir}/bin/solstone-core-sol" ] || [ -L "${_co_cand_dir}/bin/solstone-core-sol" ]; then
+		_co_cand_raw="${_co_cand_dir}/bin/solstone-core-sol"
+	else
+		_co_cand_raw="${_co_cand_dir}/bin/solstone"
+	fi
+	_co_cand_bin=$(pq_validate_tree_verifier "$_co_cand_raw" "$_co_cand_dir") \
+		|| refuse pq-verification-failed "candidate verifier invalid during offer floor commit"
+	_co_crc=0
+	pq_run_verifier "$_co_cand_bin" "$@" >/dev/null 2>"$_co_err" || _co_crc=$?
+	if [ "$_co_crc" -eq 0 ]; then
+		pq_check_state_tree_safety "$PQ_STATE_DIR" "$_co_root" \
+			|| refuse pq-verification-failed "invalid trust state directory"
+		return 0
+	fi
+	_co_cmsg=$(tr '\n' ' ' <"$_co_err" 2>/dev/null || true)
+	if [ "$_co_crc" -eq 64 ]; then
+		case $_co_cmsg in
+		*"unrecognized flag: --commit-offer"*)
+			if [ -e "${PQ_STATE_DIR}/update-auth/offline-offer-floor.json" ] \
+				|| [ -L "${PQ_STATE_DIR}/update-auth/offline-offer-floor.json" ] \
+				|| [ -e "${PQ_STATE_DIR}/update-auth/offline-offers" ] \
+				|| [ -L "${PQ_STATE_DIR}/update-auth/offline-offers" ]; then
+				refuse pq-verification-failed "legacy verifiers cannot bypass an existing offline offer floor"
+			fi
+			if [ "$_co_same_ver" -eq 1 ]; then
+				refuse pq-verification-failed "same-version replacement cannot establish offer order with legacy verifiers"
+			fi
+			return 0
+			;;
+		esac
+	fi
+	refuse pq-verification-failed "commit-offer: ${_co_cmsg}"
 }
 
 verify_pq_release_set() {
@@ -899,7 +1546,9 @@ verify_signed_release_set() {
 		refuse signature-invalid "signature missing or not a regular file"
 	fi
 	if [ "$MINISIGN_MODE" = builtin ]; then
-		if ! "$PQ_VERIFIER" update --verify-minisig \
+		pq_check_root_file_provenance "$PQ_VERIFIER" \
+			|| refuse pq-verifier-missing "verifier failed root provenance check"
+		if ! pq_run_verifier "$PQ_VERIFIER" update --verify-minisig \
 			--pubkey "$MINISIGN_PUBLIC_KEY" \
 			--file "$_manifest" \
 			--sig "$_signature" >/dev/null 2>&1; then
@@ -1106,17 +1755,18 @@ EOF
 	RELEASE_COMMIT=$_commit
 	RELEASE_EPOCH=$_epoch
 	RELEASE_RETENTION_WINDOW=$_window
+	RELEASE_MIN_BOOTSTRAP=$_min_bootstrap
 	RELEASE_STATE_READER_MIN=$_state_reader_min
 	RELEASE_STATE_READER_MAX=$_state_reader_max
 }
 
 member_has_dotdot() {
 	_path=$1
-	_oldifs=$IFS
+	_mhd_oldifs=$IFS
 	IFS=/
 	# shellcheck disable=SC2086
 	set -- $_path
-	IFS=$_oldifs
+	IFS=$_mhd_oldifs
 	for _part in "$@"; do
 		[ "$_part" = ".." ] && return 0
 	done
@@ -1408,8 +2058,10 @@ positive_tree_release() {
 	REFUSAL_HINT=
 	INSTALLED_VERSION=$RELEASE_VERSION
 	INSTALLED_DEST=$_dest
+	INSTALLED_ARCHIVE_SHA256=$_recorded_digest
 	INSTALLED_EPOCH=$RELEASE_EPOCH
 	INSTALLED_RETENTION_WINDOW=$RELEASE_RETENTION_WINDOW
+	INSTALLED_MIN_BOOTSTRAP_REV=$RELEASE_MIN_BOOTSTRAP
 	# shellcheck disable=SC2034
 	INSTALLED_STATE_READER_MIN=$RELEASE_STATE_READER_MIN
 	# shellcheck disable=SC2034
@@ -1621,9 +2273,17 @@ verify_candidate_launchers() {
 	_dest=$1
 	_ver=$2
 	[ -x "$_dest/bin/solstone" ] || refuse candidate-invalid "missing or non-executable bin/solstone"
-	_j_out=$(run_journal_at "$_dest" "$_ver" --version 2>&1) || refuse candidate-invalid "journal version command failed"
+	if pq_is_root; then
+		_j_out=$(PATH="$TRUSTED_ROOT_PATH" run_journal_at "$_dest" "$_ver" --version 2>&1) || refuse candidate-invalid "journal version command failed"
+	else
+		_j_out=$(run_journal_at "$_dest" "$_ver" --version 2>&1) || refuse candidate-invalid "journal version command failed"
+	fi
 	[ "$_j_out" = "journal (solstone) ${_ver}" ] || refuse candidate-invalid "journal version mismatch: expected 'journal (solstone) ${_ver}', got '${_j_out}'"
-	_s_out=$("$_dest/bin/solstone" --version 2>&1) || refuse candidate-invalid "bin/solstone --version failed"
+	if pq_is_root; then
+		_s_out=$(PATH="$TRUSTED_ROOT_PATH" "$_dest/bin/solstone" --version 2>&1) || refuse candidate-invalid "bin/solstone --version failed"
+	else
+		_s_out=$("$_dest/bin/solstone" --version 2>&1) || refuse candidate-invalid "bin/solstone --version failed"
+	fi
 	[ "$_s_out" = "solstone ${_ver}" ] || refuse candidate-invalid "bin/solstone version mismatch: expected 'solstone ${_ver}', got '${_s_out}'"
 }
 
@@ -1951,7 +2611,16 @@ stage_receipt() {
 	_journal_state=${5:-unknown}
 
 	_origin=${ORIGIN%/}
-	[ -n "$ARCHIVE" ] && _origin=local
+	if [ -n "$ARCHIVE" ]; then
+		case ${ROUTE}:${INSTALLED_ORIGIN:-} in
+		"tree:https://${ORIGIN_HOST}" | "tree:https://${ORIGIN_HOST}"/*)
+			_origin=${INSTALLED_ORIGIN%/}
+			;;
+		*)
+			_origin=local
+			;;
+		esac
+	fi
 	_line_count=$(printf '%s' "${VERSION}${LANE}${_origin}${TARGET}${RELEASE_COMMIT}${_role}${_journal_state}${_service_policy}${_setup_status}" | wc -l | tr -d ' ')
 	[ "$_line_count" -eq 0 ] || refuse receipt-invalid "receipt fields contain a newline"
 	RECEIPT_PARTIAL=$(mktemp "$_prefix/.install-receipt-XXXXXX") \
@@ -2181,6 +2850,10 @@ require_linux_floor() {
 }
 
 main() {
+	if pq_is_root; then
+		PATH="$TRUSTED_ROOT_PATH"
+		export PATH
+	fi
 	parse_args "$@"
 	detect_target
 	require_linux_floor
@@ -2188,6 +2861,7 @@ main() {
 	trap 'handle_signal 129' 1
 	trap 'handle_signal 130' 2
 	trap 'handle_signal 143' 15
+	preflight_root_provenance
 	acquire_route_lock
 	detect_existing_route
 	if [ "$PRUNE" -eq 1 ]; then
@@ -2203,11 +2877,12 @@ main() {
 		exit 0
 	fi
 
-TMP_ROOT=${TMPDIR:-/var/tmp}
-if [ ! -d "$TMP_ROOT" ] || [ ! -w "$TMP_ROOT" ]; then
+TMP_ROOT=$(strip_trailing_slashes "${TMPDIR:-/var/tmp}")
+if [ ! -d "$TMP_ROOT" ] || [ -L "$TMP_ROOT" ] || [ ! -w "$TMP_ROOT" ]; then
 	refuse tmpdir-unusable "$TMP_ROOT"
 fi
 WORK=$(mktemp -d "$TMP_ROOT/solstone-install-work-XXXXXX") || refuse tmpdir-unusable "$TMP_ROOT"
+chmod 0700 "$WORK" || refuse tmpdir-unusable "$TMP_ROOT"
 
 _verifier_mode=offline
 if [ -z "$ARCHIVE" ]; then
@@ -2233,19 +2908,18 @@ else
 fi
 
 if [ -n "$ARCHIVE" ]; then
-	[ -f "$ARCHIVE" ] || refuse digest-mismatch "archive missing"
+	pq_stage_input_file "$ARCHIVE" "$WORK/tree.tar.gz" 0 "archive" digest-mismatch
 	[ -n "$SHA256_FILE" ] || refuse digest-mismatch "sha256 sidecar missing"
 	[ -n "$RELEASE_FILE" ] || refuse release-invalid "release sidecar missing"
-	cp "$ARCHIVE" "$WORK/tree.tar.gz"
-	cp "$SHA256_FILE" "$WORK/tree.sha256"
-	cp "$RELEASE_FILE" "$WORK/tree.release"
+	pq_stage_input_file "$SHA256_FILE" "$WORK/tree.sha256" 16384 "sha256 sidecar" digest-mismatch
+	pq_stage_input_file "$RELEASE_FILE" "$WORK/tree.release" 65536 "release sidecar" release-invalid
 	_archive_name=${ARCHIVE##*/}
 	_sha_name=${SHA256_FILE##*/}
 	_release_name=${RELEASE_FILE##*/}
 	[ -n "$MANIFEST_FILE" ] || refuse signature-invalid "manifest sidecar missing"
 	[ -n "$MINISIG_FILE" ] || refuse signature-invalid "minisign sidecar missing"
-	cp "$MANIFEST_FILE" "$WORK/tree.manifest.json"
-	cp "$MINISIG_FILE" "$WORK/tree.manifest.json.minisig"
+	pq_stage_input_file "$MANIFEST_FILE" "$WORK/tree.manifest.json" 4194304 "manifest sidecar" signature-invalid
+	pq_stage_input_file "$MINISIG_FILE" "$WORK/tree.manifest.json.minisig" 16384 "minisign sidecar" signature-invalid
 else
 	_origin=${ORIGIN%/}
 	if [ -z "$VERSION" ]; then
@@ -2316,7 +2990,7 @@ if [ -e "$DEST" ] || [ -L "$DEST" ]; then
 		# Authenticate a retained tree before its launchers can run.
 		_checked_tree="$WORK/reverify"
 		mkdir "$_checked_tree"
-		tar -xzf "$WORK/tree.tar.gz" -C "$_checked_tree" \
+		pq_extract_tar "$WORK/tree.tar.gz" "$_checked_tree" \
 			|| refuse release-invalid "could not extract the verified archive"
 		printf '%s\n' "$RELEASE_TEXT" >"$_checked_tree/.release"
 		printf '%s\n' "$ACTUAL" >"$_checked_tree/.archive-sha256"
@@ -2377,6 +3051,7 @@ if [ -e "$DEST" ] && [ -L "$CURRENT" ]; then
 		fi
 		if [ "$ROLE" = cli ]; then
 			if [ "$INSTALLED_ROLE" = cli ] && [ "$INSTALLED_SETUP_STATUS" = not-applicable ]; then
+				commit_pq_offline_offer "$DEST"
 				if [ "$NO_PATH" -eq 0 ]; then
 					write_profile "$PREFIX"
 				fi
@@ -2386,12 +3061,14 @@ if [ -e "$DEST" ] && [ -L "$CURRENT" ]; then
 		elif [ "$ROLE" = journal ]; then
 			if [ "$INSTALLED_ROLE" = journal ] && [ "$INSTALLED_SETUP_STATUS" = complete ]; then
 				if [ "$INSTALLED_SERVICE_POLICY" = start ]; then
+					commit_pq_offline_offer "$DEST"
 					if [ "$NO_PATH" -eq 0 ]; then
 						write_profile "$PREFIX"
 					fi
 					report_success "$PREFIX"
 					exit 0
 				elif [ "$INSTALLED_SERVICE_POLICY" = no-start ] && [ "$NO_START" -eq 1 ]; then
+					commit_pq_offline_offer "$DEST"
 					if [ "$NO_PATH" -eq 0 ]; then
 						write_profile "$PREFIX"
 					fi
@@ -2406,13 +3083,24 @@ fi
 PARTIAL=$PREFIX/versions/.partial-${VERSION}-${DIGEST12}
 rm -rf "$PARTIAL"
 mkdir -p "$PARTIAL"
-if ! tar -xzf "$WORK/tree.tar.gz" -C "$PARTIAL"; then
+if ! pq_extract_tar "$WORK/tree.tar.gz" "$PARTIAL"; then
 	rm -rf "$PARTIAL"
 	PARTIAL=
 	refuse release-invalid "extract failed"
 fi
 printf '%s\n' "$RELEASE_TEXT" >"$PARTIAL/.release"
 printf '%s\n' "$ACTUAL" >"$PARTIAL/.archive-sha256"
+
+if [ "$ROLE" = cli ]; then
+	check_journal_to_cli_transition "$PREFIX"
+fi
+if [ -e "$DEST" ]; then
+	_cand_dir=$DEST
+else
+	_cand_dir=$PARTIAL
+fi
+verify_candidate_launchers "$_cand_dir" "$VERSION"
+commit_pq_offline_offer "$_cand_dir"
 
 OLD_CURRENT=
 if [ -L "$CURRENT" ]; then

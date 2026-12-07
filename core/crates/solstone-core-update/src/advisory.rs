@@ -629,6 +629,16 @@ fn verify_cached_lane_snapshot(
             ));
         }
     }
+    check_cached_advisory_against_offline_floor(
+        snap,
+        lane,
+        &offer,
+        &offer_sha256,
+        adv_ref,
+        document.len() as u64,
+        &doc_sha,
+        now_unix,
+    )?;
     Ok(VerifiedPqAdvisory {
         document: document.to_vec(),
         signature: signature.to_vec(),
@@ -822,7 +832,100 @@ fn verify_cached_pq_advisory_against_snapshot(
         }
     }
 
+    check_cached_advisory_against_offline_floor(
+        snap,
+        input.lane,
+        &offer,
+        &actual_offer_sha,
+        adv_ref,
+        input.document.len() as u64,
+        &doc_sha,
+        now_unix,
+    )?;
+
     Ok(advisory)
+}
+
+#[allow(clippy::too_many_arguments)]
+fn check_cached_advisory_against_offline_floor(
+    snap: &crate::auth::CachedLaneSnapshot,
+    lane: &str,
+    offer: &crate::auth::Offer,
+    actual_offer_sha: &str,
+    adv_ref: &crate::auth::AdvisoryRef,
+    doc_len: u64,
+    doc_sha: &[u8; 32],
+    now_unix: u64,
+) -> Result<(), (&'static str, String)> {
+    let Some(offline) = snap.offline_offer_floor.as_ref() else {
+        return Ok(());
+    };
+    if offer.sequence == offline.sequence && offline.offer_sha256 != actual_offer_sha {
+        return Err((
+            "offer-conflict",
+            "cached offer digest conflicts with persisted offline offer sequence".to_owned(),
+        ));
+    }
+    if offer.sequence < offline.sequence {
+        let Some(offline_bytes) = snap.offline_offer_cose.as_deref() else {
+            return Err((
+                "pq-state-corrupt",
+                "persisted offline offer bytes are missing".to_owned(),
+            ));
+        };
+        if crate::auth::hex(&crate::auth::sha256(offline_bytes)) != offline.offer_sha256 {
+            return Err((
+                "pq-state-corrupt",
+                "persisted offline offer bytes disagree with offline offer floor".to_owned(),
+            ));
+        }
+        let newer_offer =
+            crate::auth::verify_linux_tree_offer(offline_bytes, &snap.policy, lane, now_unix)
+                .map_err(|e| (e.code, e.detail))?;
+        if newer_offer.sequence != offline.sequence {
+            return Err((
+                "pq-state-corrupt",
+                "persisted offline offer sequence disagrees with offline offer floor".to_owned(),
+            ));
+        }
+        if lane == "release" && newer_offer.advisories.len() != 1 {
+            return Err((
+                "offer-superseded",
+                "superseded release offer's offline replacement does not bind one advisory"
+                    .to_owned(),
+            ));
+        }
+        let Some(newer_adv) = newer_offer.advisories.first() else {
+            return Err((
+                "offer-superseded",
+                "superseded offer's offline replacement does not bind an advisory".to_owned(),
+            ));
+        };
+        crate::auth::check_advisory_ref_canonical(newer_adv).map_err(|e| (e.code, e.detail))?;
+        let matches_floor = offline
+            .advisory
+            .as_ref()
+            .is_some_and(|a| a.matches_advisory_ref(newer_adv));
+        if !matches_floor {
+            return Err((
+                "pq-state-corrupt",
+                "persisted offline offer advisory disagrees with offline offer floor".to_owned(),
+            ));
+        }
+        if newer_adv.path != adv_ref.path
+            || newer_adv.sequence != adv_ref.sequence
+            || newer_adv.length != doc_len
+            || newer_adv.sha256 != *doc_sha
+        {
+            return Err((
+                "offer-superseded",
+                "cached advisory was superseded by a newer offline offer".to_owned(),
+            ));
+        }
+    }
+    crate::auth::state::check_advisory_against_offline_entry(offline, Some(adv_ref))
+        .map_err(|e| (e.code, e.detail))?;
+    Ok(())
 }
 
 /// The compiled platform release key, which signs the advisory.
@@ -2170,6 +2273,305 @@ mod tests {
                 .unwrap_err()
                 .0,
             "policy-rollback"
+        );
+    }
+
+    #[test]
+    fn cached_advisory_reconciles_offline_offer_floor_expiry_revocation_and_refresh() {
+        use crate::auth::profile::{
+            AdvisoryRef, Bundle, Offer, PRODUCT_LINUX_TREE, Policy, PolicySigner, Release, Root,
+            Scope, SigningKey, TYP_POLICY, Target, hex, sha256, sign_offer, sign1,
+            verify_bundle_with_policy_bytes, verify_offer,
+        };
+        let host_arch = crate::auth::compiled_linux_arch().unwrap_or("x86_64");
+        let t_path = format!(
+            "solstone-journal/release/2.0.103/solstone-journal-2.0.103-linux-{host_arch}.tar.gz"
+        );
+        let dir = tempfile::tempdir().unwrap();
+        let data = dir.path().join("owner");
+        let payload = dir.path().join("archive.tar.gz");
+        let payload_bytes = b"offline-journal-archive";
+        std::fs::write(&payload, payload_bytes).unwrap();
+
+        let keys = keys();
+        let root = SigningKey::from_label("adv-off-root");
+        let leaf1 = SigningKey::from_label("adv-off-leaf1");
+        let leaf2 = SigningKey::from_label("adv-off-leaf2");
+        let pin = Root::new(1, root.public_key.clone()).unwrap();
+
+        let mk_bundle = |generation: u64, revoke_leaf1: bool| {
+            let mut signers = vec![PolicySigner {
+                kid: leaf2.kid,
+                public_key: leaf2.public_key.clone(),
+                role: "release".to_owned(),
+                scopes: vec![Scope {
+                    product: PRODUCT_LINUX_TREE.to_owned(),
+                    lanes: vec!["release".to_owned()],
+                    arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                }],
+            }];
+            let mut revoked = vec![];
+            if revoke_leaf1 {
+                revoked.push(leaf1.kid);
+            } else {
+                signers.push(PolicySigner {
+                    kid: leaf1.kid,
+                    public_key: leaf1.public_key.clone(),
+                    role: "release".to_owned(),
+                    scopes: vec![Scope {
+                        product: PRODUCT_LINUX_TREE.to_owned(),
+                        lanes: vec!["release".to_owned()],
+                        arches: vec!["aarch64".to_owned(), "x86_64".to_owned()],
+                    }],
+                });
+            }
+            signers.sort_by_key(|s| s.kid);
+            let pol = Policy {
+                root_generation: 1,
+                root_kid: root.kid,
+                generation,
+                issued: NOW - 60,
+                expires: NOW + 60 * 86_400,
+                signers,
+                revoked,
+            };
+            Bundle {
+                transitions: vec![],
+                policy: sign1(&root, TYP_POLICY, &pol.to_payload()).unwrap(),
+            }
+            .encode()
+        };
+
+        let doc1 = document_with_floor(1, NOW + 30 * 86_400, "2.0.102");
+        let sig1 = sign(&keys, &doc1, &trusted_comment(1));
+        let doc1_sha = sha256(&doc1);
+        let adv1_path = format!("security/advisories/{}.json", hex(&doc1_sha));
+
+        let doc2 = document_with_floor(2, NOW + 30 * 86_400, "2.0.103");
+        let sig2 = sign(&keys, &doc2, &trusted_comment(2));
+        let doc2_sha = sha256(&doc2);
+        let adv2_path = format!("security/advisories/{}.json", hex(&doc2_sha));
+
+        let mk_o = |signer: &SigningKey,
+                    pol_gen: u64,
+                    seq: u64,
+                    expires: u64,
+                    rev: u64,
+                    adv_seq: u64,
+                    adv_doc: &[u8],
+                    adv_p: &str| {
+            let offer = Offer {
+                product: PRODUCT_LINUX_TREE.to_owned(),
+                lane: "release".to_owned(),
+                policy_generation: pol_gen,
+                sequence: seq,
+                issued: NOW - 30,
+                expires,
+                release: Release::new([2, 0, 103], rev),
+                targets: vec![Target {
+                    path: t_path.clone(),
+                    kind: "archive".to_owned(),
+                    arch: host_arch.to_owned(),
+                    length: payload_bytes.len() as u64,
+                    sha256: sha256(payload_bytes),
+                }],
+                advisories: vec![AdvisoryRef {
+                    path: adv_p.to_owned(),
+                    sequence: adv_seq,
+                    length: adv_doc.len() as u64,
+                    sha256: sha256(adv_doc),
+                }],
+            };
+            sign_offer(signer, &offer).unwrap()
+        };
+
+        let b1 = mk_bundle(1, false);
+        let (r1, p1, p1_b) = verify_bundle_with_policy_bytes(&b1, &pin, NOW).unwrap();
+        crate::auth::commit_verified_trust(&data, &pin, &b1, &r1, &p1, &p1_b).unwrap();
+
+        // Cache online offer_10 (leaf2, expires +20d) carrying adv_1.
+        let o10 = mk_o(&leaf2, 1, 10, NOW + 20 * 86_400, 1, 1, &doc1, &adv1_path);
+        let vo10 = verify_offer(&o10, &p1, PRODUCT_LINUX_TREE, "release", NOW).unwrap();
+        crate::auth::commit_verified_offer(
+            &data,
+            &pin,
+            "release",
+            &p1,
+            &p1_b,
+            &o10,
+            &vo10,
+            Some(crate::auth::VerifiedAdvisoryCommit {
+                sequence: 1,
+                document: &doc1,
+                signature: &sig1,
+            }),
+            None,
+        )
+        .unwrap();
+        let stored_10 = stored_record_json(&doc1, &sig1, "release", &adv1_path, 10, &o10);
+
+        // Commit offline offer_11 (leaf1, expires +10d) binding IDENTICAL adv_1 -> readable!
+        let o11 = mk_o(&leaf1, 1, 11, NOW + 10 * 86_400, 2, 1, &doc1, &adv1_path);
+        crate::auth::commit_offline_offer(
+            &data, &pin, "release", host_arch, &t_path, &payload, &b1, &o11, NOW, None,
+        )
+        .unwrap();
+        assert_eq!(
+            resolve_cached_pq_advisory_with_pin(&data, "release", &pin, &keys.pk, NOW, None)
+                .unwrap()
+                .sequence,
+            1
+        );
+
+        // Once offline offer_11 expires (NOW + 12d) while cached offer_10 (expires +20d) is still
+        // unexpired, re-verifying offline COSE bytes MUST refuse offer-expired!
+        assert_eq!(
+            resolve_cached_pq_advisory_with_pin(
+                &data,
+                "release",
+                &pin,
+                &keys.pk,
+                NOW + 12 * 86_400,
+                Some(&stored_10),
+            )
+            .unwrap_err()
+            .0,
+            "offer-expired"
+        );
+
+        // Policy gen 2 revoking leaf1 (offline offer_11's signer) while leaf2 stays active
+        // MUST refuse signer-revoked!
+        let b2 = mk_bundle(2, true);
+        let (r2, p2, p2_b) = verify_bundle_with_policy_bytes(&b2, &pin, NOW).unwrap();
+        crate::auth::commit_verified_trust(&data, &pin, &b2, &r2, &p2, &p2_b).unwrap();
+        assert_eq!(
+            resolve_cached_pq_advisory_with_pin(
+                &data,
+                "release",
+                &pin,
+                &keys.pk,
+                NOW,
+                Some(&stored_10),
+            )
+            .unwrap_err()
+            .0,
+            "signer-revoked"
+        );
+
+        // Offline offer_12 (leaf2) binding CHANGED adv_2 -> offer-superseded on lane cache & fallback!
+        let o12 = mk_o(&leaf2, 2, 12, NOW + 25 * 86_400, 3, 2, &doc2, &adv2_path);
+        crate::auth::commit_offline_offer(
+            &data, &pin, "release", host_arch, &t_path, &payload, &b2, &o12, NOW, None,
+        )
+        .unwrap();
+        assert_eq!(
+            resolve_cached_pq_advisory_with_pin(
+                &data,
+                "release",
+                &pin,
+                &keys.pk,
+                NOW,
+                Some(&stored_10),
+            )
+            .unwrap_err()
+            .0,
+            "offer-superseded"
+        );
+
+        // Simulated older 2.0.102 writer writing offer_13 (13 > 12) with regressed adv_1 (seq 1 < 2)
+        // into state.json + cache/ -> caught as advisory-rollback even though 13 > 12!
+        let o13_reg = mk_o(&leaf2, 2, 13, NOW + 25 * 86_400, 4, 1, &doc1, &adv1_path);
+        let state_p = crate::auth::state::state_path(&data);
+        let saved_state = std::fs::read(&state_p).unwrap();
+        let saved_offer = std::fs::read(crate::auth::cached_offer_path(
+            &data,
+            PRODUCT_LINUX_TREE,
+            "release",
+        ))
+        .unwrap();
+        let mut st_json: serde_json::Value = serde_json::from_slice(&saved_state).unwrap();
+        st_json["lanes"]["solstone-linux-tree/release"]["highest_offer_sequence"] =
+            serde_json::json!(13);
+        st_json["lanes"]["solstone-linux-tree/release"]["highest_offer_sha256"] =
+            serde_json::json!(hex(&sha256(&o13_reg)));
+        std::fs::write(&state_p, serde_json::to_vec_pretty(&st_json).unwrap()).unwrap();
+        std::fs::write(
+            crate::auth::cached_offer_path(&data, PRODUCT_LINUX_TREE, "release"),
+            &o13_reg,
+        )
+        .unwrap();
+        assert_eq!(
+            resolve_cached_pq_advisory_with_pin(&data, "release", &pin, &keys.pk, NOW, None)
+                .unwrap_err()
+                .0,
+            "advisory-rollback"
+        );
+        std::fs::write(&state_p, &saved_state).unwrap();
+        std::fs::write(
+            crate::auth::cached_offer_path(&data, PRODUCT_LINUX_TREE, "release"),
+            &saved_offer,
+        )
+        .unwrap();
+
+        // Missing persisted offline COSE archive fails closed (pq-state-corrupt).
+        let o12_cose = crate::auth::offline_offer_cose_path(&data, &hex(&sha256(&o12))).unwrap();
+        let saved_cose = std::fs::read(&o12_cose).unwrap();
+        std::fs::remove_file(&o12_cose).unwrap();
+        assert_eq!(
+            resolve_cached_pq_advisory_with_pin(&data, "release", &pin, &keys.pk, NOW, None)
+                .unwrap_err()
+                .0,
+            "pq-state-corrupt"
+        );
+        std::fs::write(&o12_cose, &saved_cose).unwrap();
+
+        // Subsequent online refresh with offer_12 + signed adv_2 clears supersession!
+        let vo12 = verify_offer(&o12, &p2, PRODUCT_LINUX_TREE, "release", NOW).unwrap();
+        crate::auth::commit_verified_offer(
+            &data,
+            &pin,
+            "release",
+            &p2,
+            &p2_b,
+            &o12,
+            &vo12,
+            Some(crate::auth::VerifiedAdvisoryCommit {
+                sequence: 2,
+                document: &doc2,
+                signature: &sig2,
+            }),
+            None,
+        )
+        .unwrap();
+        assert_eq!(
+            resolve_cached_pq_advisory_with_pin(&data, "release", &pin, &keys.pk, NOW, None)
+                .unwrap()
+                .sequence,
+            2
+        );
+
+        // Purely-offline host (state.json lanes: {}): fallback StoredAdvisoryRecord for offer_10
+        // returns offer-superseded against offline offer_12 (runs outside if let Some(entry)).
+        let pure_off = dir.path().join("pure-offline");
+        crate::auth::commit_verified_trust(&pure_off, &pin, &b2, &r2, &p2, &p2_b).unwrap();
+        crate::auth::commit_offline_offer(
+            &pure_off, &pin, "release", host_arch, &t_path, &payload, &b2, &o12, NOW, None,
+        )
+        .unwrap();
+        let in10 = CachedPqAdvisoryInput {
+            lane: "release",
+            document: &doc1,
+            signature: &sig1,
+            advisory_path: &adv1_path,
+            offer_sha256: &hex(&sha256(&o10)),
+            offer_sequence: 10,
+            offer_bytes: &o10,
+        };
+        assert_eq!(
+            verify_cached_pq_advisory_with_pin(&pure_off, &pin, &keys.pk, NOW, &in10)
+                .unwrap_err()
+                .0,
+            "offer-superseded"
         );
     }
 }
