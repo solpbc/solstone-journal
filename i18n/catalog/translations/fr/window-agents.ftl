@@ -4387,3 +4387,25 @@ journal.window.thinking.window.state.text.tool.calls = appels d’outils
 journal.window.thinking.window.state.text.under = moins de 1 %
 
 journal.window.thinking.window.state.text.your.endpoint = ton point de terminaison
+
+journal.window.agents.name.tiles.run = Tiles (tiles.run)
+
+journal.window.agents.pair.tiles.authenticate.disambiguated = avec le plugin solstone installé, Tiles (tiles.run) a déjà l’adresse. dans le chat de Tiles (tiles.run), saisis { $command } { $copy_button }
+
+journal.window.agents.pair.tiles.helper = assistant d’IA local sur tiles.run, distinct des tuiles de ton journal.
+
+journal.window.agents.tiles.disabled = on indique à { $agent_name } que les suggestions de tuiles sont désactivées. celles déjà en attente restent dans les tuiles, pour toi.
+
+journal.window.agents.tiles.enabled = { $agent_name } peut suggérer des tuiles pour ton journal. rien ne s’exécute tant que tu ne l’ajoutes pas et que tu ne l’ouvres pas.
+
+journal.window.agents.tiles.heading = tuiles suggérées
+
+journal.window.agents.tiles.open.link = ouvrir les tuiles
+
+journal.window.agents.tiles.toggle.label = autoriser les suggestions de tuiles
+
+journal.window.agents.tiles.waiting.count = { $quantity ->
+    [one] { $agent_name } a suggéré { $count } tuile
+    [many] { $agent_name } a suggéré { $count } de tuiles
+    *[other] { $agent_name } a suggéré { $count } tuiles
+}

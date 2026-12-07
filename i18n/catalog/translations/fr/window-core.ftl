@@ -4371,7 +4371,7 @@ journal.window.tiles.err.reservedpath = cette tuile utilise un chemin de fichier
 
 journal.window.tiles.err.sessionlimit = trop de tuiles sont ouvertes pour le moment. ferme une tuile et réessaie.
 
-journal.window.tiles.err.sessionnotfound = cette vue de tuile s’est fermée. rouvre la tuile pour continuer.
+journal.window.tiles.err.sessionnotfound = cette vue de tuile est terminée. rouvre la tuile pour continuer.
 
 journal.window.tiles.err.ssrfblocked = ton journal a refusé cette adresse, car elle ne mène pas à une adresse HTTPS publique standard.
 
@@ -4746,3 +4746,245 @@ journal.window.year.view.empty = rien à afficher ici pour { $year }.
 journal.window.year.year.invalid = impossible d’utiliser cette année.
 
 journal.window.year.year.invalid.detail = Année non valide, format YYYY attendu
+
+journal.window.more.tiles.state.counts = { $quantity ->
+    [one] { $count } tuile
+    [many] { $count } de tuiles
+    *[other] { $count } tuiles
+}
+
+journal.window.more.tiles.state.empty = rien pour l’instant
+
+journal.window.more.tiles.state.suggested = { $quantity ->
+    [one] { $count } en attente
+    [many] { $count } en attente
+    *[other] { $count } en attente
+}
+
+journal.window.more.tiles.state.updates = { $quantity ->
+    [one] { $count } mise à jour
+    [many] { $count } de mises à jour
+    *[other] { $count } mises à jour
+}
+
+journal.window.tiles.action.add = ajouter une tuile
+
+journal.window.tiles.action.cancel = annuler
+
+journal.window.tiles.action.check.update = chercher une mise à jour
+
+journal.window.tiles.action.checking.update = vérification en cours…
+
+journal.window.tiles.action.close = fermer
+
+journal.window.tiles.action.copied = copié
+
+journal.window.tiles.action.copy.prompt = copier le prompt
+
+journal.window.tiles.action.more.aria = autres actions pour { $name }
+
+journal.window.tiles.action.open = ouvrir
+
+journal.window.tiles.action.pin = épingler sur l’accueil
+
+journal.window.tiles.action.pin.aria = épingler { $name } sur l’accueil dans l’app solstone
+
+journal.window.tiles.action.pinned = épinglée sur l’accueil
+
+journal.window.tiles.action.remove = retirer
+
+journal.window.tiles.action.retry = réessayer
+
+journal.window.tiles.action.unpin.aria = retirer { $name } de l’accueil dans l’app solstone
+
+journal.window.tiles.action.update.file = mettre à jour depuis un fichier
+
+journal.window.tiles.add.address.helper = colle une adresse at:// pour un élément ing.dasl.masl. ton journal récupère ce paquet exact une seule fois.
+
+journal.window.tiles.add.address.invalid = saisis une adresse de tuile publique qui commence par at:// et utilise la collection ing.dasl.masl.
+
+journal.window.tiles.add.address.label = adresse de tuile publique
+
+journal.window.tiles.add.address.placeholder = at://handle/ing.dasl.masl/...
+
+journal.window.tiles.add.address.submit = récupérer et ajouter
+
+journal.window.tiles.add.address.submitting = récupération en cours…
+
+journal.window.tiles.add.duplicate.jump = afficher la tuile existante
+
+journal.window.tiles.add.error.heading = impossible d’ajouter cette tuile.
+
+journal.window.tiles.add.file.button = choisir un fichier .tile
+
+journal.window.tiles.add.file.drop = ou dépose un fichier .tile (CAR) ici (jusqu’à 32 MiB de contenu, envoi de 34 MiB).
+
+journal.window.tiles.add.file.missing = choisis d’abord un fichier .tile.
+
+journal.window.tiles.add.file.selected = sélectionné : { $filename } ({ $size })
+
+journal.window.tiles.add.file.submit = ajouter une tuile
+
+journal.window.tiles.add.file.submitting = ajout en cours…
+
+journal.window.tiles.add.file.too.large = ce fichier dépasse la limite de 34 MiB. choisis un fichier .tile plus petit.
+
+journal.window.tiles.add.heading = ajouter une tuile
+
+journal.window.tiles.add.intro = les tuiles s’exécutent en lecture seule dans l’app solstone. rien ne s’exécute tant que tu ne l’ouvres pas.
+
+journal.window.tiles.add.pin.checkbox = épingler aussi sur l’accueil dans l’app solstone
+
+journal.window.tiles.add.receipt = ajout de { $name }.
+
+journal.window.tiles.add.receipt.pinned = ajout de { $name }, épinglée sur l’accueil dans l’app solstone.
+
+journal.window.tiles.add.tab.address = adresse publique
+
+journal.window.tiles.add.tab.file = fichier .tile
+
+journal.window.tiles.add.tabs.aria = comment ajouter une tuile
+
+journal.window.tiles.added.count = { $quantity ->
+    [one] { $count } tuile
+    [many] { $count } de tuiles
+    *[other] { $count } tuiles
+}
+
+journal.window.tiles.added.heading = dans ton journal
+
+journal.window.tiles.detail.address = adresse publique : { $uri }
+
+journal.window.tiles.detail.readonly = lecture seule. ouverte dans l’app solstone, cette tuile peut lire ton journal et ne peut rien y ajouter, ni le modifier, ni le supprimer. elle conserve un petit espace pour ses propres réglages.
+
+journal.window.tiles.detail.version = version { $cid }
+
+journal.window.tiles.empty.body = demande à un agent connecté de créer une vue pour ton journal, ajoute un fichier .tile depuis ton appareil, ou colle une adresse de tuile publique.
+
+journal.window.tiles.empty.heading = pas encore de tuiles
+
+journal.window.tiles.heading = tuiles
+
+journal.window.tiles.lede = vues créées par toi ou par ton agent. ouvre une tuile, ou épingle tes préférées sur l’accueil dans l’app solstone.
+
+journal.window.tiles.load.error.fallback = impossible de joindre ton journal pour l’instant. réessaie dans un moment.
+
+journal.window.tiles.load.error.heading = impossible de charger tes tuiles
+
+journal.window.tiles.loading = chargement des tuiles…
+
+journal.window.tiles.origin.agent = faite par { $agent }
+
+journal.window.tiles.origin.atproto.handle = de @{ $handle }
+
+journal.window.tiles.origin.atproto.nohandle = une tuile publique
+
+journal.window.tiles.origin.file = ajoutée depuis un fichier
+
+journal.window.tiles.origin.file.named = ajoutée depuis { $filename }
+
+journal.window.tiles.placeholder.browser.body = tu peux encore voir tes tuiles, les épingler ou les retirer de l’accueil, chercher une mise à jour, ou les retirer depuis ici.
+
+journal.window.tiles.placeholder.browser.heading = les tuiles s’exécutent dans l’app solstone, pas dans un navigateur web.
+
+journal.window.tiles.placeholder.browser.open.mac = ouvrir dans l’app solstone
+
+journal.window.tiles.placeholder.browser.why.body = un simple navigateur web n’a pas la vue verrouillée que l’app solstone utilise pour les tuiles.
+
+journal.window.tiles.placeholder.browser.why.summary = pourquoi ça ne s’exécute pas ici ?
+
+journal.window.tiles.placeholder.offline.body = ton journal n’est pas joignable pour l’instant. reconnecte-toi pour ouvrir cette tuile.
+
+journal.window.tiles.placeholder.remove = retirer la tuile
+
+journal.window.tiles.placeholder.unavailable.body = impossible d’ouvrir la vue de la tuile dans l’app solstone à l’instant. réessaie, ou continue à gérer cette tuile ici.
+
+journal.window.tiles.placeholder.unavailable.heading = impossible d’ouvrir { $name } pour l’instant.
+
+journal.window.tiles.placeholder.unsupported.body = cet appareil ou cette version de l’app n’a pas encore la vue verrouillée des tuiles. tu peux encore épingler, mettre à jour ou retirer { $name } ici.
+
+journal.window.tiles.placeholder.unsupported.heading = cet appareil ou cette version de l’app ne peut pas encore ouvrir les tuiles.
+
+journal.window.tiles.readonly.banner = ce journal est en lecture seule pour l’instant. tu peux parcourir ta liste de tuiles ; ouvrir, ajouter, épingler, mettre à jour ou retirer des tuiles est désactivé.
+
+journal.window.tiles.receipt.opened = ouverture de { $name } dans l’app solstone.
+
+journal.window.tiles.receipt.pinned = épinglage de { $name } sur l’accueil dans l’app solstone.
+
+journal.window.tiles.receipt.unpinned = retrait de { $name } de l’accueil.
+
+journal.window.tiles.receipt.up.to.date = { $name } est déjà à jour.
+
+journal.window.tiles.receipt.update.found = une version plus récente de { $name } a été trouvée. rien n’a encore changé.
+
+journal.window.tiles.remove.body = tes souvenirs restent intacts. retirer { $name } l’enlève de l’accueil dans l’app solstone et efface ses réglages enregistrés.
+
+journal.window.tiles.remove.confirm = retirer la tuile
+
+journal.window.tiles.remove.heading = retirer cette tuile ?
+
+journal.window.tiles.remove.keep = garder la tuile
+
+journal.window.tiles.remove.receipt = retrait de { $name }. tes souvenirs n’ont pas été touchés.
+
+journal.window.tiles.standard.note = les tuiles reposent sur Web Tiles, un standard ouvert.
+
+journal.window.tiles.starter.heading = demande une tuile à ton agent
+
+journal.window.tiles.starter.prompt.people = "crée-moi une tuile qui montre à qui j’ai le plus parlé ce mois-ci."
+
+journal.window.tiles.starter.prompt.places = "crée-moi une tuile qui liste les endroits que j’ai visités cette semaine."
+
+journal.window.tiles.starter.prompt.sleep = "crée-moi une tuile qui montre mon sommeil et mes pas côte à côte sur les 14 derniers jours."
+
+journal.window.tiles.suggested.action.add = ajouter
+
+journal.window.tiles.suggested.action.add.pin = ajouter et épingler
+
+journal.window.tiles.suggested.action.dismiss = ignorer
+
+journal.window.tiles.suggested.count = { $quantity ->
+    [one] { $count } en attente
+    [many] { $count } en attente
+    *[other] { $count } en attente
+}
+
+journal.window.tiles.suggested.heading = suggérées par tes agents
+
+journal.window.tiles.suggested.meta = suggérée par { $agent } · pas encore ajoutée
+
+journal.window.tiles.suggested.note = rien ne s’exécute tant que tu ne l’ajoutes pas et ne l’ouvres pas. les agents ne peuvent pas ajouter ni épingler des tuiles tout seuls.
+
+journal.window.tiles.suggested.receipt.added = ajout de { $name }.
+
+journal.window.tiles.suggested.receipt.added.pinned = ajout de { $name }, épinglée sur l’accueil dans l’app solstone.
+
+journal.window.tiles.suggested.receipt.dismissed = suggestion de tuile ignorée. ton journal n’a pas été touché.
+
+journal.window.tiles.update.action.apply = mettre à jour
+
+journal.window.tiles.update.action.dismiss = ignorer
+
+journal.window.tiles.update.banner = une version plus récente est disponible. rien ne change tant que tu ne la mets pas à jour. tes réglages enregistrés restent.
+
+journal.window.tiles.update.file.loaded = une version plus récente de { $name } est chargée. choisis "mettre à jour" quand tu veux.
+
+journal.window.tiles.update.meta.agent = envoyée par { $agent } · version { $cid }
+
+journal.window.tiles.update.meta.atproto = nouvelle version publique · { $cid }
+
+journal.window.tiles.update.meta.file = nouvelle version depuis un fichier · { $cid }
+
+journal.window.tiles.update.receipt.applied = mise à jour de { $name }. tes réglages enregistrés sont restés.
+
+journal.window.tiles.update.receipt.dismissed = version plus récente de { $name } ignorée.
+
+journal.window.tiles.update.wasm.hint = cette version plus récente semble utiliser WebAssembly, qui n’est pas pris en charge dans la vue des tuiles de l’app solstone.
+
+journal.window.tiles.wasm.hint = semble utiliser WebAssembly, qui n’est pas pris en charge dans la vue des tuiles de l’app solstone.
+
+journal.window.view.tiles.description = voir, ajouter et gérer les tuiles de ton journal
+
+journal.window.view.tiles.label = tuiles
+
+journal.window.view.tiles.source = repose sur Web Tiles, un standard ouvert

@@ -1344,7 +1344,7 @@ journal.cli.maintenance.schedule.shape = { $path } : la configuration des tâch
 
 journal.cli.maintenance.schedule.state.shape = l’état de la planification dans { $path } doit être un objet JSON
 
-journal.cli.maintenance.speakers.discovery.helper = le processus auxiliaire de découverte des voix a échoué à l’étape { $stage } : { $reason }
+journal.cli.maintenance.speakers.discovery.helper = le programme auxiliaire de découverte des voix a échoué à l’étape { $stage } : { $reason }
 
 journal.cli.maintenance.speakers.discovery.input = échec de la découverte des voix : { $detail }
 
