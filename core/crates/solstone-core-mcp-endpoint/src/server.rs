@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! TLS-terminating TCP admission for the journal-local MCP endpoint.
+//! TLS-terminating stream admission for the journal-local MCP endpoint.
 
 use std::fmt;
 use std::io;
@@ -13,7 +13,6 @@ use std::task::{Context, Poll};
 use std::time::Duration;
 
 use tokio::io::{AsyncRead, AsyncWrite, ReadBuf};
-use tokio::net::{TcpListener, TcpStream};
 use tokio::sync::{Semaphore, watch};
 use tokio::time::timeout;
 use tokio_rustls::TlsAcceptor;
@@ -85,7 +84,7 @@ impl<'a> MemoryAuthority<'a> {
     }
 }
 
-/// Failure while running the TCP accept loop.
+/// Failure while running the stream accept loop.
 #[derive(Debug, Clone, Copy, Eq, PartialEq)]
 pub(crate) enum ServerError {
     Accept,
@@ -99,16 +98,32 @@ impl fmt::Display for ServerError {
 
 impl std::error::Error for ServerError {}
 
-/// Accept connections using an injected TLS configuration.
-pub(crate) async fn serve(
-    listener: TcpListener,
+trait StreamAcceptor {
+    type Stream: AsyncRead + AsyncWrite + Unpin + Send + 'static;
+
+    async fn accept(&mut self) -> Result<Self::Stream, ServerError>;
+}
+
+struct InProcessAcceptor(crate::bridge_forwarder::InProcessListener);
+
+impl StreamAcceptor for InProcessAcceptor {
+    type Stream = tokio::io::DuplexStream;
+
+    async fn accept(&mut self) -> Result<Self::Stream, ServerError> {
+        self.0.accept().await.ok_or(ServerError::Accept)
+    }
+}
+
+/// Accept in-process duplex connections using an injected TLS configuration.
+pub(crate) async fn serve_in_process(
+    listener: crate::bridge_forwarder::InProcessListener,
     tls_config: Arc<rustls::ServerConfig>,
     journal_root: Arc<PathBuf>,
     oauth: Arc<OAuthRuntime>,
     shutdown: watch::Receiver<bool>,
 ) -> Result<(), ServerError> {
-    serve_with_permit_pool(
-        listener,
+    serve_incoming(
+        InProcessAcceptor(listener),
         tls_config,
         journal_root,
         oauth,
@@ -119,8 +134,46 @@ pub(crate) async fn serve(
     .await
 }
 
+#[cfg(all(test, feature = "full-tests"))]
+struct TcpAcceptor(tokio::net::TcpListener);
+
+#[cfg(all(test, feature = "full-tests"))]
+impl StreamAcceptor for TcpAcceptor {
+    type Stream = tokio::net::TcpStream;
+
+    async fn accept(&mut self) -> Result<Self::Stream, ServerError> {
+        self.0
+            .accept()
+            .await
+            .map(|(socket, _)| socket)
+            .map_err(|_| ServerError::Accept)
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
 async fn serve_with_permit_pool(
-    listener: TcpListener,
+    listener: tokio::net::TcpListener,
+    tls_config: Arc<rustls::ServerConfig>,
+    journal_root: Arc<PathBuf>,
+    oauth: Arc<OAuthRuntime>,
+    shutdown: watch::Receiver<bool>,
+    sessions: Arc<SessionTable>,
+    permits: Arc<Semaphore>,
+) -> Result<(), ServerError> {
+    serve_incoming(
+        TcpAcceptor(listener),
+        tls_config,
+        journal_root,
+        oauth,
+        shutdown,
+        sessions,
+        permits,
+    )
+    .await
+}
+
+async fn serve_incoming<A: StreamAcceptor>(
+    mut acceptor: A,
     tls_config: Arc<rustls::ServerConfig>,
     journal_root: Arc<PathBuf>,
     oauth: Arc<OAuthRuntime>,
@@ -130,7 +183,7 @@ async fn serve_with_permit_pool(
 ) -> Result<(), ServerError> {
     let mut connections = tokio::task::JoinSet::new();
     let result = loop {
-        if *shutdown.borrow() {
+        if *shutdown.borrow() || shutdown.has_changed().is_err() {
             break Ok(());
         }
         tokio::select! {
@@ -140,10 +193,15 @@ async fn serve_with_permit_pool(
                 }
             }
             _ = connections.join_next(), if !connections.is_empty() => {}
-            accepted = listener.accept() => {
-                let (socket, _) = match accepted {
-                    Ok(accepted) => accepted,
-                    Err(_) => break Err(ServerError::Accept),
+            accepted = acceptor.accept() => {
+                let socket = match accepted {
+                    Ok(socket) => socket,
+                    Err(error) => {
+                        if *shutdown.borrow() || shutdown.has_changed().is_err() {
+                            break Ok(());
+                        }
+                        break Err(error);
+                    }
                 };
                 let Some(permit) = try_acquire_connection_permit(&permits) else {
                     drop(socket);
@@ -169,7 +227,7 @@ async fn serve_with_permit_pool(
             }
         }
     };
-    drop(listener);
+    drop(acceptor);
     // The embedding runtime survives this listener. Own every accepted task,
     // including peers still in their preface or TLS handshake, through teardown.
     connections.shutdown().await;
@@ -184,8 +242,8 @@ pub(crate) enum RequestGuard {
     ByoHostname { canonical_hostname: Arc<str> },
 }
 
-async fn handle_connection(
-    mut socket: TcpStream,
+async fn handle_connection<S: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+    mut socket: S,
     tls_config: Arc<rustls::ServerConfig>,
     journal_root: Arc<PathBuf>,
     oauth: Arc<OAuthRuntime>,
@@ -6680,6 +6738,242 @@ mod output_language_tests {
         assert_eq!(
             super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten),
             base
+        );
+    }
+}
+
+#[cfg(test)]
+mod in_process_duplex_tests {
+    use std::net::{IpAddr, Ipv4Addr};
+    use std::sync::Arc;
+    use std::time::Duration;
+
+    use rcgen::{CertificateParams, KeyPair, PKCS_ECDSA_P256_SHA256};
+    use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer, ServerName};
+    use rustls::{ClientConfig, RootCertStore, ServerConfig};
+    use serde_json::{Value, json};
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
+    use tokio::sync::watch;
+    use tokio::time::timeout;
+    use tokio_rustls::TlsConnector;
+
+    use crate::bridge_forwarder::in_process_channel;
+    use crate::oauth::OAuthRuntime;
+
+    use super::{ServerError, serve_in_process};
+
+    const HOSTNAME: &str = "mcp.test";
+
+    fn duplex_tls_configs() -> (Arc<ServerConfig>, Arc<ClientConfig>) {
+        let key_pair = KeyPair::generate_for(&PKCS_ECDSA_P256_SHA256).expect("fixture key");
+        let cert = CertificateParams::new(vec![HOSTNAME.to_owned()])
+            .expect("fixture params")
+            .self_signed(&key_pair)
+            .expect("fixture certificate");
+        let cert_der = CertificateDer::from(cert.der().to_vec());
+        let key_der = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(key_pair.serialize_der()));
+        let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
+        let mut server = ServerConfig::builder_with_provider(Arc::clone(&provider))
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .expect("TLS 1.3 server")
+            .with_no_client_auth()
+            .with_single_cert(vec![cert_der.clone()], key_der)
+            .expect("server cert");
+        server.alpn_protocols = vec![b"http/1.1".to_vec()];
+        let mut roots = RootCertStore::empty();
+        roots.add(cert_der).expect("root cert");
+        let mut client = ClientConfig::builder_with_provider(provider)
+            .with_protocol_versions(&[&rustls::version::TLS13])
+            .expect("TLS 1.3 client")
+            .with_root_certificates(roots)
+            .with_no_client_auth();
+        client.alpn_protocols = vec![b"http/1.1".to_vec()];
+        (Arc::new(server), Arc::new(client))
+    }
+
+    #[tokio::test]
+    async fn serve_in_process_preserves_proxy_v1_source_cohort_and_rejects_malformed_preface() {
+        let (server_tls, client_tls) = duplex_tls_configs();
+        let journal = tempfile::tempdir().expect("fixture journal");
+        let oauth = Arc::new(OAuthRuntime::new(
+            journal.path(),
+            format!("https://{HOSTNAME}"),
+        ));
+        oauth
+            .store
+            .generate_pairing_code_with_door("relay")
+            .expect("pairing code");
+
+        let (listener, connector) = in_process_channel();
+        let (shutdown_tx, shutdown_rx) = watch::channel(false);
+        let server_task = tokio::spawn(serve_in_process(
+            listener,
+            server_tls,
+            Arc::new(journal.path().to_path_buf()),
+            Arc::clone(&oauth),
+            shutdown_rx,
+        ));
+
+        // Positive: PROXY v1 source IP propagates into OAuth DCR source cohort.
+        let mut raw = connector.connect().await.expect("duplex connect");
+        raw.write_all(b"PROXY TCP4 198.51.100.12 127.0.0.1 4321 443\r\n")
+            .await
+            .unwrap();
+        let tls_connector = TlsConnector::from(Arc::clone(&client_tls));
+        let mut tls = tls_connector
+            .connect(ServerName::try_from(HOSTNAME).unwrap(), raw)
+            .await
+            .expect("TLS handshake over duplex");
+        let body = serde_json::to_vec(&json!({
+            "redirect_uris": ["http://127.0.0.1/callback"],
+            "token_endpoint_auth_method": "none",
+        }))
+        .unwrap();
+        let request = format!(
+            "POST /register HTTP/1.1\r\nHost: {HOSTNAME}\r\nConnection: close\r\nContent-Type: application/json\r\nContent-Length: {}\r\n\r\n{}",
+            body.len(),
+            std::str::from_utf8(&body).unwrap()
+        );
+        tls.write_all(request.as_bytes()).await.unwrap();
+        tls.flush().await.unwrap();
+        let mut response = Vec::new();
+        let mut chunk = [0_u8; 4096];
+        timeout(Duration::from_secs(5), async {
+            loop {
+                match tls.read(&mut chunk).await {
+                    Ok(0) => break,
+                    Ok(n) => {
+                        response.extend_from_slice(&chunk[..n]);
+                        if response.windows(4).any(|w| w == b"\r\n\r\n") {
+                            break;
+                        }
+                    }
+                    Err(err) if err.kind() == std::io::ErrorKind::UnexpectedEof => break,
+                    Err(err) => panic!("unexpected TLS read error: {err}"),
+                }
+            }
+        })
+        .await
+        .expect("HTTP response");
+        let response_text = String::from_utf8_lossy(&response);
+        assert!(
+            response_text.starts_with("HTTP/1.1 201 "),
+            "unexpected status: {response_text}"
+        );
+
+        let expected_cohort = oauth.source_cohort(IpAddr::V4(Ipv4Addr::new(198, 51, 100, 12)));
+        let loopback_cohort = oauth.source_cohort(IpAddr::V4(Ipv4Addr::LOCALHOST));
+        assert_ne!(expected_cohort, loopback_cohort);
+        let stored: Value = serde_json::from_slice(
+            &std::fs::read(journal.path().join("mcp-endpoint/oauth.json")).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            stored["clients"][0]["source"].as_str(),
+            Some(expected_cohort.as_str())
+        );
+
+        // Negative twin: missing/malformed PROXY v1 preface closes before TLS completes.
+        let mut bad_raw = connector.connect().await.expect("duplex connect");
+        bad_raw.write_all(b"NOTPROXY\r\n").await.unwrap();
+        let bad_tls = timeout(
+            Duration::from_secs(5),
+            tls_connector.connect(ServerName::try_from(HOSTNAME).unwrap(), bad_raw),
+        )
+        .await
+        .expect("malformed preface rejected promptly");
+        assert!(bad_tls.is_err());
+
+        shutdown_tx.send_replace(true);
+        drop(connector);
+        assert_eq!(
+            timeout(Duration::from_secs(5), server_task)
+                .await
+                .unwrap()
+                .unwrap(),
+            Ok(())
+        );
+    }
+
+    #[tokio::test]
+    async fn serve_in_process_teardown_polarity_distinguishes_shutdown_from_unexpected_drop() {
+        let (server_tls, _client_tls) = duplex_tls_configs();
+        let journal = tempfile::tempdir().expect("fixture journal");
+        let root = Arc::new(journal.path().to_path_buf());
+        let oauth = Arc::new(OAuthRuntime::new(
+            journal.path(),
+            format!("https://{HOSTNAME}"),
+        ));
+
+        // 1. send_replace(true) + dropped connector (even if connector drops before changed() polls) -> Ok(()).
+        let (listener, connector) = in_process_channel();
+        let (shutdown_tx, shutdown_rx) = watch::channel(false);
+        let task = tokio::spawn(serve_in_process(
+            listener,
+            Arc::clone(&server_tls),
+            Arc::clone(&root),
+            Arc::clone(&oauth),
+            shutdown_rx,
+        ));
+        tokio::task::yield_now().await;
+        shutdown_tx.send_replace(true);
+        drop(connector);
+        assert_eq!(
+            timeout(Duration::from_secs(2), task)
+                .await
+                .unwrap()
+                .unwrap(),
+            Ok(())
+        );
+
+        // 2. Dropped watch::Sender<bool> + dropped connector -> Ok(()).
+        let (listener, connector) = in_process_channel();
+        let (shutdown_tx, shutdown_rx) = watch::channel(false);
+        let task = tokio::spawn(serve_in_process(
+            listener,
+            Arc::clone(&server_tls),
+            Arc::clone(&root),
+            Arc::clone(&oauth),
+            shutdown_rx,
+        ));
+        tokio::task::yield_now().await;
+        drop(shutdown_tx);
+        drop(connector);
+        assert_eq!(
+            timeout(Duration::from_secs(2), task)
+                .await
+                .unwrap()
+                .unwrap(),
+            Ok(())
+        );
+
+        // 3. Negative twin: connector dropped without shutdown -> Err(ServerError::Accept) and active peer aborted.
+        let (listener, connector) = in_process_channel();
+        let (_keep_shutdown, shutdown_rx) = watch::channel(false);
+        let task = tokio::spawn(serve_in_process(
+            listener,
+            server_tls,
+            root,
+            oauth,
+            shutdown_rx,
+        ));
+        let mut active_peer = connector.connect().await.expect("active duplex peer");
+        tokio::task::yield_now().await;
+        drop(connector);
+        assert_eq!(
+            timeout(Duration::from_secs(2), task)
+                .await
+                .unwrap()
+                .unwrap(),
+            Err(ServerError::Accept)
+        );
+        let mut buf = [0_u8; 8];
+        assert_eq!(
+            timeout(Duration::from_secs(2), active_peer.read(&mut buf))
+                .await
+                .unwrap()
+                .unwrap(),
+            0
         );
     }
 }

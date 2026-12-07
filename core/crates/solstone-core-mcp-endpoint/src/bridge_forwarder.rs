@@ -3,17 +3,16 @@
 
 //! Journal-local forwarding for bridge-opened opaque byte streams.
 //!
-//! Each activation binds one private loopback listener. Its forwarder keeps the
-//! assigned destination through every carrier generation.
+//! Each activation pairs one in-process duplex rendezvous channel with its
+//! MCP listener. Its forwarder keeps the connector through every carrier
+//! generation.
 
-use std::net::Ipv4Addr;
 use std::path::Path;
 use std::sync::Arc;
 
 use ring::rand::{SecureRandom as _, SystemRandom};
-use tokio::io::{AsyncRead, AsyncWrite};
-use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::{Semaphore, watch};
+use tokio::io::{AsyncRead, AsyncWrite, DuplexStream};
+use tokio::sync::{Semaphore, mpsc, watch};
 use tokio::task::JoinSet;
 use tokio::time::{Duration, Instant, sleep, timeout, timeout_at};
 
@@ -22,15 +21,42 @@ use crate::{
 };
 
 const PUBLIC_STREAM_TASK_LIMIT: usize = 255;
+const HANDOFF_CHANNEL_CAPACITY: usize = 64;
+const _: () = assert!(HANDOFF_CHANNEL_CAPACITY < PUBLIC_STREAM_TASK_LIMIT);
+const DUPLEX_BUFFER_BYTES: usize = 64 * 1024;
 const LOOPBACK_CONNECT_TIMEOUT: Duration = Duration::from_secs(3);
 const COPY_BUFFER_BYTES: usize = 16 * 1024;
 const CONNECTED_BACKOFF_RESET_AFTER: Duration = Duration::from_secs(60);
 const FORWARDER_SHUTDOWN_BOUND: Duration = Duration::from_secs(2);
 
-pub(crate) async fn bind_listener() -> std::io::Result<(TcpListener, u16)> {
-    let listener = TcpListener::bind((Ipv4Addr::LOCALHOST, 0)).await?;
-    let port = listener.local_addr()?.port();
-    Ok((listener, port))
+pub(crate) struct InProcessListener(mpsc::Receiver<DuplexStream>);
+
+impl InProcessListener {
+    pub(crate) async fn accept(&mut self) -> Option<DuplexStream> {
+        self.0.recv().await
+    }
+}
+
+#[derive(Clone)]
+pub(crate) struct InProcessConnector(mpsc::Sender<DuplexStream>);
+
+impl InProcessConnector {
+    pub(crate) async fn connect(&self) -> std::io::Result<DuplexStream> {
+        let permit = self.0.reserve().await.map_err(|_| {
+            std::io::Error::new(
+                std::io::ErrorKind::ConnectionRefused,
+                "in-process MCP listener closed",
+            )
+        })?;
+        let (client_end, server_end) = tokio::io::duplex(DUPLEX_BUFFER_BYTES);
+        permit.send(server_end);
+        Ok(client_end)
+    }
+}
+
+pub(crate) fn in_process_channel() -> (InProcessListener, InProcessConnector) {
+    let (sender, receiver) = mpsc::channel(HANDOFF_CHANNEL_CAPACITY);
+    (InProcessListener(receiver), InProcessConnector(sender))
 }
 
 /// Wait out one failed reconnect. A refusal the account service explains (a
@@ -61,46 +87,6 @@ async fn wait_after_failed_connect(
     }
 }
 
-/// Run one bridge generation at a time until the supervisor requests shutdown.
-pub(crate) async fn run(
-    owner: &McpEndpointOwnerContext,
-    listener_port: u16,
-    shutdown: &mut watch::Receiver<bool>,
-) -> Result<(), McpBridgeCarrierError> {
-    let mut backoff_cap_seconds = 1_u64;
-    loop {
-        if shutdown_requested(shutdown) {
-            return Ok(());
-        }
-        let session = match owner.connect_mcp_bridge(shutdown).await {
-            Ok(session) => session,
-            Err(McpBridgeCarrierError::Cancelled) if shutdown_requested(shutdown) => return Ok(()),
-            Err(ref error) => {
-                wait_after_failed_connect(
-                    error,
-                    owner.journal_path(),
-                    None,
-                    ("waiting", "waiting", "waiting"),
-                    shutdown,
-                    &mut backoff_cap_seconds,
-                )
-                .await;
-                continue;
-            }
-        };
-        let connected_at = Instant::now();
-        let _ = forward_generation(session, listener_port, shutdown).await;
-        if shutdown_requested(shutdown) {
-            return Ok(());
-        }
-        if connected_at.elapsed() >= CONNECTED_BACKOFF_RESET_AFTER {
-            backoff_cap_seconds = 1;
-        }
-        wait_for_retry(shutdown, backoff_cap_seconds).await;
-        backoff_cap_seconds = (backoff_cap_seconds.saturating_mul(2)).min(60);
-    }
-}
-
 /// Forward the initial paired session and recover later carriers only when
 /// their account authority still names that exact TLS service.
 ///
@@ -112,7 +98,7 @@ pub(crate) async fn run_bound_session(
     owner: McpEndpointOwnerContext,
     tls: Arc<McpEndpointTlsService>,
     initial_session: McpBridgeSession,
-    listener_port: u16,
+    connector: InProcessConnector,
     shutdown: &mut watch::Receiver<bool>,
 ) -> Result<(), McpBridgeCarrierError> {
     let mut backoff_cap_seconds = 1_u64;
@@ -148,7 +134,7 @@ pub(crate) async fn run_bound_session(
             }
         };
         let connected_at = Instant::now();
-        let _ = forward_generation(session, listener_port, shutdown).await;
+        let _ = forward_generation(session, &connector, shutdown).await;
         if shutdown_requested(shutdown) {
             return Ok(());
         }
@@ -162,7 +148,7 @@ pub(crate) async fn run_bound_session(
 
 async fn forward_generation(
     session: McpBridgeSession,
-    listener_port: u16,
+    connector: &InProcessConnector,
     shutdown: &mut watch::Receiver<bool>,
 ) -> Result<(), McpBridgeCarrierError> {
     let permits = Arc::new(Semaphore::new(PUBLIC_STREAM_TASK_LIMIT));
@@ -186,10 +172,11 @@ async fn forward_generation(
                     drop(stream);
                     continue;
                 };
+                let task_connector = connector.clone();
                 let task_shutdown = generation_shutdown.clone();
                 tasks.spawn(async move {
                     let _permit = permit;
-                    forward_stream(stream, listener_port, task_shutdown).await;
+                    forward_stream(stream, task_connector, task_shutdown).await;
                 });
             }
             joined = tasks.join_next(), if !tasks.is_empty() => {
@@ -205,25 +192,24 @@ async fn forward_generation(
 
 async fn forward_stream(
     mut public: impl AsyncRead + AsyncWrite + Unpin,
-    listener_port: u16,
+    connector: InProcessConnector,
     mut shutdown: watch::Receiver<bool>,
 ) {
-    let loopback = tokio::select! {
+    let mut local = tokio::select! {
         changed = shutdown.changed() => {
             let _ = changed;
             return;
         }
-        connected = timeout(LOOPBACK_CONNECT_TIMEOUT, TcpStream::connect((Ipv4Addr::LOCALHOST, listener_port))) => {
+        connected = timeout(LOOPBACK_CONNECT_TIMEOUT, connector.connect()) => {
             match connected {
                 Ok(Ok(stream)) => stream,
                 Ok(Err(_)) | Err(_) => return,
             }
         }
     };
-    let mut loopback = loopback;
     let copy = tokio::io::copy_bidirectional_with_sizes(
         &mut public,
-        &mut loopback,
+        &mut local,
         COPY_BUFFER_BYTES,
         COPY_BUFFER_BYTES,
     );
@@ -405,43 +391,168 @@ mod tests {
     }
 }
 
-#[cfg(all(test, feature = "full-tests"))]
-mod socket_tests {
+#[cfg(test)]
+mod duplex_tests {
     use super::*;
+    use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
 
     #[tokio::test]
-    async fn hosted_streams_use_their_own_bound_port() {
-        use tokio::io::{AsyncReadExt as _, AsyncWriteExt as _};
-
-        let (first, first_port) = bind_listener().await.unwrap();
-        let (second, second_port) = bind_listener().await.unwrap();
-        assert_ne!(first_port, second_port);
+    async fn in_process_channels_isolate_stream_multi_buffer_and_stop_within_shutdown_bound() {
+        let (mut first_listener, first_connector) = in_process_channel();
+        let (mut second_listener, second_connector) = in_process_channel();
         let (stop, shutdown) = watch::channel(false);
+
         timeout(Duration::from_secs(5), async {
-            for (listener, port, tag) in [
-                (&first, first_port, 1),
-                (&second, second_port, 2),
-                (&first, first_port, 3),
-            ] {
-                assert_eq!(listener.local_addr().unwrap().ip(), Ipv4Addr::LOCALHOST);
+            for (use_first, tag) in [(true, 1_u8), (false, 2_u8), (true, 3_u8)] {
+                let (listener, connector) = if use_first {
+                    (&mut first_listener, &first_connector)
+                } else {
+                    (&mut second_listener, &second_connector)
+                };
                 let (mut caller, stream) = tokio::io::duplex(64);
-                let task = tokio::spawn(forward_stream(stream, port, shutdown.clone()));
-                let (mut server, _) = listener.accept().await.unwrap();
+                let task =
+                    tokio::spawn(forward_stream(stream, connector.clone(), shutdown.clone()));
+                let mut server = listener.accept().await.expect("paired stream");
                 caller.write_u8(tag).await.unwrap();
                 assert_eq!(server.read_u8().await.unwrap(), tag);
                 server.write_u8(tag + 1).await.unwrap();
                 assert_eq!(caller.read_u8().await.unwrap(), tag + 1);
+                // Abrupt drop closes the paired stream cleanly.
                 drop((caller, server));
                 task.await.unwrap();
             }
-            let (mut caller, stream) = tokio::io::duplex(64);
-            let task = tokio::spawn(forward_stream(stream, second_port, shutdown));
-            let (_server, _) = second.accept().await.unwrap();
-            stop.send_replace(true);
+
+            // Concurrent bidirectional transfer strictly larger than 2 * DUPLEX_BUFFER_BYTES plus half-close.
+            let total = DUPLEX_BUFFER_BYTES * 4;
+            let client_payload: Vec<u8> = (0..total).map(|i| (i.wrapping_mul(29)) as u8).collect();
+            let server_payload: Vec<u8> = (0..total)
+                .map(|i| (i.wrapping_mul(13) ^ 0x5A) as u8)
+                .collect();
+            let (caller, stream) = tokio::io::duplex(DUPLEX_BUFFER_BYTES);
+            let task = tokio::spawn(forward_stream(
+                stream,
+                first_connector.clone(),
+                shutdown.clone(),
+            ));
+            let server = first_listener.accept().await.expect("large stream");
+            let (mut caller_r, mut caller_w) = tokio::io::split(caller);
+            let (mut server_r, mut server_w) = tokio::io::split(server);
+            let c_send = client_payload.clone();
+            let s_send = server_payload.clone();
+            let cw = tokio::spawn(async move {
+                caller_w.write_all(&c_send).await.unwrap();
+                caller_w.shutdown().await.unwrap();
+            });
+            let sr = tokio::spawn(async move {
+                let mut got = Vec::with_capacity(total);
+                server_r.read_to_end(&mut got).await.unwrap();
+                got
+            });
+            let sw = tokio::spawn(async move {
+                server_w.write_all(&s_send).await.unwrap();
+                server_w.shutdown().await.unwrap();
+            });
+            let cr = tokio::spawn(async move {
+                let mut got = Vec::with_capacity(total);
+                caller_r.read_to_end(&mut got).await.unwrap();
+                got
+            });
+            cw.await.unwrap();
+            assert_eq!(sr.await.unwrap(), client_payload);
+            sw.await.unwrap();
+            assert_eq!(cr.await.unwrap(), server_payload);
             task.await.unwrap();
+
+            // Active stream shuts down strictly within FORWARDER_SHUTDOWN_BOUND.
+            let (mut caller, stream) = tokio::io::duplex(64);
+            let task = tokio::spawn(forward_stream(stream, second_connector, shutdown));
+            let _server = second_listener.accept().await.expect("active stream");
+            let started = Instant::now();
+            stop.send_replace(true);
+            timeout(FORWARDER_SHUTDOWN_BOUND, task)
+                .await
+                .expect("forward_stream must exit within shutdown bound")
+                .unwrap();
+            assert!(started.elapsed() < FORWARDER_SHUTDOWN_BOUND);
             assert_eq!(caller.read(&mut [0]).await.unwrap(), 0);
         })
         .await
-        .expect("streams reached the selected listener and stopped");
+        .expect("streams stayed isolated, transferred cleanly, and stopped");
+    }
+
+    #[tokio::test(start_paused = true)]
+    async fn stalled_accept_loop_times_out_past_handoff_capacity_and_honors_shutdown() {
+        let (_stalled_listener, connector) = in_process_channel();
+        let mut held = Vec::with_capacity(HANDOFF_CHANNEL_CAPACITY);
+        for _ in 0..HANDOFF_CHANNEL_CAPACITY {
+            held.push(connector.connect().await.expect("slot within capacity"));
+        }
+        assert_eq!(connector.0.capacity(), 0);
+
+        let (stop, shutdown) = watch::channel(false);
+        let (mut timed_out_caller, timed_out_stream) = tokio::io::duplex(64);
+        let timed_out_task = tokio::spawn(forward_stream(
+            timed_out_stream,
+            connector.clone(),
+            shutdown.clone(),
+        ));
+        for _ in 0..4 {
+            tokio::task::yield_now().await;
+        }
+        assert!(!timed_out_task.is_finished());
+        tokio::time::advance(LOOPBACK_CONNECT_TIMEOUT).await;
+        timed_out_task.await.unwrap();
+        assert_eq!(timed_out_caller.read(&mut [0]).await.unwrap(), 0);
+
+        let (mut cancelled_caller, cancelled_stream) = tokio::io::duplex(64);
+        let cancelled_task = tokio::spawn(forward_stream(cancelled_stream, connector, shutdown));
+        for _ in 0..4 {
+            tokio::task::yield_now().await;
+        }
+        assert!(!cancelled_task.is_finished());
+        stop.send_replace(true);
+        cancelled_task.await.unwrap();
+        assert_eq!(cancelled_caller.read(&mut [0]).await.unwrap(), 0);
+        drop(held);
+    }
+
+    #[tokio::test]
+    async fn dropped_listener_terminates_forward_stream_cleanly() {
+        let (listener, connector) = in_process_channel();
+        drop(listener);
+        let (_keep, shutdown) = watch::channel(false);
+        let (mut caller, stream) = tokio::io::duplex(64);
+        timeout(
+            Duration::from_secs(1),
+            forward_stream(stream, connector, shutdown),
+        )
+        .await
+        .expect("forward_stream exits immediately after listener drop");
+        assert_eq!(caller.read(&mut [0]).await.unwrap(), 0);
+    }
+
+    #[tokio::test]
+    async fn multi_generation_carrier_keeps_connector_and_listener_open() {
+        let (mut listener, connector) = in_process_channel();
+        for generation in 1_u8..=2_u8 {
+            let (gen_cancel, gen_shutdown) = watch::channel(false);
+            let mut tasks = JoinSet::new();
+            let (mut caller, stream) = tokio::io::duplex(64);
+            let task_connector = connector.clone();
+            tasks.spawn(async move {
+                forward_stream(stream, task_connector, gen_shutdown).await;
+            });
+            let mut server = listener
+                .accept()
+                .await
+                .expect("listener remains open across generations");
+            caller.write_u8(generation).await.unwrap();
+            assert_eq!(server.read_u8().await.unwrap(), generation);
+            gen_cancel.send_replace(true);
+            join_generation_tasks(&mut tasks).await;
+            drop((caller, server));
+        }
+        drop(connector);
+        assert!(listener.accept().await.is_none());
     }
 }

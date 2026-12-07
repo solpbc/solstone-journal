@@ -27,7 +27,7 @@ pub enum McpServiceError {
     Bootstrap,
     /// The account-authorized TLS tunnel could not be established.
     Tunnel,
-    /// The hosted loopback listener could not bind.
+    /// Retained error class for listener startup failure (the hosted endpoint uses an in-process channel).
     Bind,
     /// The listener ended unexpectedly.
     Listener,
@@ -100,7 +100,7 @@ pub async fn run_embedded_service(
 ///
 /// # Errors
 ///
-/// Returns a class-only error when an enabled service cannot bootstrap, bind,
+/// Returns a class-only error when an enabled service cannot bootstrap, start,
 /// or keep its listener, bridge forwarder, and certificate renewal running.
 pub fn run_native_service_with_hosted_parent(
     journal_root: PathBuf,
@@ -227,9 +227,7 @@ async fn run_endpoint_topology(
     );
     let tls_config = mcp_endpoint_server_config(&tls);
     let resource_origin = format!("https://{}", tls.authorized_hostname());
-    let (listener, listener_port) = crate::bridge_forwarder::bind_listener()
-        .await
-        .map_err(|_| McpServiceError::Bind)?;
+    let (listener, connector) = crate::bridge_forwarder::in_process_channel();
 
     let mut tasks = JoinSet::new();
     let capability_root = journal_root.clone();
@@ -272,7 +270,7 @@ async fn run_endpoint_topology(
         resource_origin,
     ));
     tasks.spawn(async move {
-        crate::server::serve(listener, tls_config, server_root, oauth, listener_shutdown)
+        crate::server::serve_in_process(listener, tls_config, server_root, oauth, listener_shutdown)
             .await
             .map_err(|_| McpServiceError::Listener)
     });
@@ -284,7 +282,7 @@ async fn run_endpoint_topology(
             forwarder_owner,
             forwarder_tls,
             forwarder_session,
-            listener_port,
+            connector,
             &mut forwarder_shutdown,
         )
         .await

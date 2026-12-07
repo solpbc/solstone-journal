@@ -385,19 +385,6 @@ impl McpEndpointOwnerContext {
             .into_tunnel()
     }
 
-    /// Keep the authenticated bridge tunnel connected and forward only its
-    /// bridge-opened public streams to the journal-local MCP listener on the supplied port.
-    ///
-    /// This never creates a listener or changes the capability gate. The
-    /// caller owns supervision and supplies its one shutdown signal.
-    pub async fn run_mcp_bridge_forwarder(
-        &self,
-        listener_port: u16,
-        shutdown: &mut watch::Receiver<bool>,
-    ) -> Result<(), McpBridgeCarrierError> {
-        bridge_forwarder::run(self, listener_port, shutdown).await
-    }
-
     pub(crate) fn renewal_owner(&self) -> Self {
         Self {
             _private: (),
