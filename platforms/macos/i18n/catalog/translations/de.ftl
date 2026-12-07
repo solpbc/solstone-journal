@@ -44,6 +44,22 @@ journal.mac.devices.link.expired.title = Link abgelaufen
 
 journal.mac.devices.loading = Geräte werden geladen...
 
+journal.mac.devices.local.network.closed = für Geräte in deinem Netzwerk geschlossen
+
+journal.mac.devices.local.network.closed.note = Geräte können weiterhin über dein privates Netzwerk koppeln, wenn es an ist. um ein Telefon oder einen anderen Computer über dein eigenes Netzwerk zu koppeln, öffne dein Journal dafür.
+
+journal.mac.devices.local.network.closing.note = dein Journal schließt den Zugriff für Geräte in deinem Netzwerk. öffne es hier erneut, wenn sich Geräte im selben Netzwerk direkt koppeln sollen.
+
+journal.mac.devices.local.network.failed = es ließ sich nicht ändern, ob dein Journal für Geräte in deinem Netzwerk offen ist. versuch es noch einmal.
+
+journal.mac.devices.local.network.not.reachable = Geräte können dein Journal gerade nicht erreichen.
+
+journal.mac.devices.local.network.open = für Geräte in deinem Netzwerk offen
+
+journal.mac.devices.local.network.open.cta = für Geräte in deinem Netzwerk öffnen
+
+journal.mac.devices.local.network.restart.needed = deine Auswahl wurde gespeichert, aber Geräte können dein Journal gerade noch nicht erreichen. starte dein Journal neu und prüfe es erneut.
+
 journal.mac.devices.model.last.seen = zuletzt gesehen { $time }
 
 journal.mac.devices.model.last.seen.just.now = zuletzt gesehen gerade eben
@@ -87,6 +103,10 @@ journal.mac.devices.pairing.failed.title = die Kopplung konnte nicht geöffnet w
 journal.mac.devices.pairing.instructions = scanne diesen Code oder öffne den Link auf dem Gerät, das du koppeln willst.
 
 journal.mac.devices.pairing.link.label = Kopplungslink
+
+journal.mac.devices.pairing.local.network.closed.body = dein Journal ist für Geräte in deinem Netzwerk geschlossen, deshalb kann ein anderes Gerät es noch nicht direkt erreichen. öffne dein Journal für Geräte in deinem Netzwerk, um weiterzukoppeln, oder schalte in deinem Journal dein privates Netzwerk ein, um von überall zu koppeln.
+
+journal.mac.devices.pairing.local.network.closed.title = für Geräte in deinem Netzwerk geschlossen
 
 journal.mac.devices.pairing.opening = Kopplung wird geöffnet...
 
@@ -228,6 +248,18 @@ journal.mac.location.switch.confirm.template = dein Journal in { $path } stoppt 
 journal.mac.location.switch.confirm.title.template = zum Journal in { $path } wechseln?
 
 journal.mac.location.switch.to.journal = zu diesem Journal wechseln
+
+journal.mac.lock.action = Dashboard-PIN löschen
+
+journal.mac.lock.body = deine Erinnerungen bleiben in deinem Journal. das Dashboard öffnet sich auf jedem Gerät ohne PIN.
+
+journal.mac.lock.clear = PIN löschen
+
+journal.mac.lock.failed = die Dashboard-PIN konnte nicht gelöscht werden. versuch es noch einmal.
+
+journal.mac.lock.off = Dashboard-PIN ist aus.
+
+journal.mac.lock.title = Dashboard-PIN löschen?
 
 journal.mac.restart.journal.path.unreadable = Neustart fehlgeschlagen: der Pfad des Journals konnte nicht gelesen werden
 

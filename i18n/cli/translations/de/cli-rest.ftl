@@ -1540,6 +1540,52 @@ journal.cli.reprocess.owed.internal = { $flag } meldet nur; verwend { $function 
 
 journal.cli.reprocess.owed.only = { $owed_flag } meldet nur; nichts wurde eingereicht
 
+journal.cli.reprocess.owed.summary = { $owed_quantity ->
+    [one] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+    }
+   *[other] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+    }
+}
+
+journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
+    [one] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+    }
+   *[other] { $days_quantity ->
+        [one] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+       *[other] { $unreadable_quantity ->
+            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+    }
+}
+
 journal.cli.reprocess.past.only = die Neuverarbeitung gilt nur für die Vergangenheit (heute oder ein zukünftiger Tag kann nicht neu verarbeitet werden)
 
 journal.cli.reprocess.path.utf8 = nicht-{ $encoding }-Ursprungspfad
@@ -1611,6 +1657,12 @@ journal.cli.reprocess.source.line.object = { $path } Zeile { $line } ist kein Ob
 journal.cli.reprocess.source.symlink = Tagesquelle ist ein symbolischer Link: { $path }
 
 journal.cli.reprocess.source.utf8 = nicht-{ $encoding }-Pfad der Tagesquelle
+
+journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+
+journal.cli.reprocess.submitted.mark.updated = Neuverarbeitung (mark-updated) für { $day } eingereicht
+
+journal.cli.reprocess.submitted.process.now = Neuverarbeitung (process-now) für { $day } eingereicht
 
 journal.cli.reprocess.talent.overrides = Talent-Überschreibungen aus { $path } konnten nicht gelesen werden
 
@@ -2218,7 +2270,7 @@ journal.cli.social.unshare.done = diese Aktivität wird nicht mehr geteilt und i
 
 journal.cli.social.unshare.unknown = diese Aktivität wird nicht geteilt.
 
-journal.cli.social.usage = Verwendung: { $syntax }{ $line_break }{ $line_break }teile eine Aktivität aus deinem Journal mit Personen, die du auswählst, über einen Space auf deinem eigenen atproto-Konto, und folge Spaces, die andere mit dir teilen. dein Journal hält, was sie teilen, getrennt von deinen eigenen Erinnerungen. nur Entwicklungs-Builds.
+journal.cli.social.usage = Verwendung: { $syntax }{ $line_break }{ $line_break }teile eine Aktivität aus deinem Journal mit Personen, die du auswählst, über einen Space auf deinem eigenen Atmosphere-Konto, und folge Spaces, die andere mit dir teilen. dein Journal hält, was sie teilen, getrennt von deinen eigenen Erinnerungen.
 
 journal.cli.speakers.backfill.error.flags.mismatch = Abweichung unveränderlicher Auffüll-Flags für Vorgang { $operation_id }: erwartet commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation }, erhalten commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation }
 

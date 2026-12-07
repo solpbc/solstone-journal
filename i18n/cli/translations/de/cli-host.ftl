@@ -724,6 +724,10 @@ journal.cli.doctor.launchd.stale.plist.arguments.missing = plist enthält { $pli
 
 journal.cli.doctor.launchd.stale.plist.invalid = plist konnte nicht ausgewertet werden: { $plist_error }: { $error }
 
+journal.cli.doctor.launchd.stale.plist.repair.managed = führe { $uninstall_command } aus, um diese veraltete plist zu entfernen, und öffne dann die Journal-App
+
+journal.cli.doctor.launchd.stale.plist.repair.manual = prüfe { $path } und belasse die Datei dort, falls du nicht sicher bist, was sie erstellt hat; { $uninstall_command } entfernt nur reguläre XML-plists im erwarteten Format
+
 journal.cli.doctor.launchd.stale.plist.target.exists = Ziel der launchd-plist vorhanden ({ $path })
 
 journal.cli.doctor.launchd.stale.plist.target.missing = plist verweist auf eine fehlende Programmdatei: { $path }
@@ -805,17 +809,37 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = konfiguriertes 
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name }-Binärdatei kann nicht starten
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name }-Artefakte sind nicht installiert — hol sie mit: { $provider_command }
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } ist nicht bereit: Sprachmodell mit { $provider_command } laden oder das Journal neu installieren, falls das mitgelieferte Hilfsprogramm fehlt
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } bereit (Server und Modell stimmen mit dem signierten Paket überein, Server erreichbar)
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } bereit (Hilfsprogramm und Modell stimmen mit dem signierten Paket überein, Hilfsprogramm erreichbar)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } bereit (Binärdateien und Modell installiert, Server erreichbar)
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } bereit (mitgeliefertes Hilfsprogramm vorhanden, Modell installiert, Hilfsprogramm erreichbar)
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = installiere die { $openmp }-Laufzeitumgebung des Systems, die { $runtime_file } bereitstellt, und führe dann { $doctor_command } erneut aus
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.unavailable = { $backend_name } kann nicht starten: { $openmp }-Laufzeitumgebung nicht verfügbar ({ $runtime_file })
 
 journal.cli.doctor.parakeet.cpp.stt.ready.unsupported = { $backend_name } wird nur auf Linux und Windows unterstützt
+
+journal.cli.doctor.parakeet.helper.missing = { $parakeet }-Hilfsprogramm nicht erreichbar: dein Journal läuft, aber das Hilfsprogramm nicht
+
+journal.cli.doctor.parakeet.helper.offline = { $parakeet }-Hilfsprogramm nicht erreichbar: dein Journal läuft nicht
+
+journal.cli.doctor.parakeet.helper.phase = { $parakeet }-Hilfsprogramm nicht erreichbar: dein Journal meldet den Zustand { $phase }
+
+journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet }-Hilfsprogramm nicht erreichbar: dein Journal meldet den Zustand "wird geprüft"
+
+journal.cli.doctor.parakeet.helper.start = das { $parakeet }-Hilfsprogramm ist nicht erreichbar; starte dein Journal: { $start_command }
+
+journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
+    [absent] { $parakeet }-Hilfsprogramm nicht erreichbar: nichts lauscht
+    [unknown] { $parakeet }-Hilfsprogramm nicht erreichbar: es lässt sich nicht feststellen, ob etwas lauscht
+    [runtime] { $parakeet }-Hilfsprogramm nicht erreichbar: nichts hat geantwortet
+    [timeout] { $parakeet }-Hilfsprogramm nicht erreichbar: die Antwort hat zu lange gedauert
+   *[transport] { $parakeet }-Hilfsprogramm nicht erreichbar: die Verbindung ist abgebrochen
+}
+
+journal.cli.doctor.parakeet.helper.unreachable = { $parakeet }-Hilfsprogramm nicht erreichbar: { $error }
 
 journal.cli.doctor.parakeet.reinstall = installiere das Journal neu
 
@@ -1691,6 +1715,8 @@ journal.cli.host.install.provider.global.parakeet.cpp.and.its.speech = { $litera
 
 journal.cli.host.install.provider.global.parakeet.cpp.can.t.run = { $literal_1 } kann auf einem Mac nicht laufen. ein Mac transkribiert stattdessen mit seinem { $literal_2 }-Modell.
 
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } wird mit dem Journal geliefert. bevor es laufen kann, lädt dein Journal das Sprachmodell ({ $literal_4 }) von { $literal_2 } in den Anbieter-Zwischenspeicher dieses Journals. siehe { $literal_1 }.
+
 journal.cli.host.install.provider.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Installiere eine Anbieter-Laufzeitumgebung oder versuche es erneut.{ $line_break }{ $line_break }Positionsargumente:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Zu installierender Anbieter: '{ $literal }' oder '{ $literal_7 }'.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }
 
 journal.cli.host.install.provider.local.target.sha.local.fingerprint.dispatch.omitted.target = lokaler Fingerabdruck-Dispatch hat target_fingerprint_sha256 ausgelassen
@@ -1894,6 +1920,12 @@ journal.cli.host.mcp.permission.generation = Generation: { $generation }
 
 journal.cli.host.mcp.permission.help = Verwendung: { $syntax }{ $line_break }{ $line_break }Leseberechtigungen von Verbindungen verwalten.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }diese Hilfenachricht anzeigen und beenden{ $line_break }{ $line_break }Unterbefehle:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }Leseberechtigungen anzeigen, für jede Verbindung oder eine{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }Festlegen, was eine Verbindung lesen darf{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }Die Leseberechtigung einer Verbindung aufheben{ $line_break }
 
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }Generation: { $generation }{ $tab }Auswertung: { $evaluation }{ $tab }Lesen: Facetten ({ $facets })
+
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }Generation: { $generation }{ $tab }Auswertung: { $evaluation }{ $tab }keine Leseberechtigung
+
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }Generation: { $generation }{ $tab }Auswertung: { $evaluation }{ $tab }Lesen: { $literal_whole_journal }
+
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = Keine { $literal_mcp }-Verbindungsberechtigungen konfiguriert.
 
 journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = Für Verbindung { $connection } war keine Berechtigung konfiguriert.
@@ -1915,6 +1947,12 @@ journal.cli.host.mcp.permission.permission.set.places.precision.requires.places 
 journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mcp_permission_show }: { $error }
 
 journal.cli.host.mcp.permission.places.precision = Detailstufe für Orte: { $precision }
+
+journal.cli.host.mcp.permission.read.no.read.permission.configured = Lesen:{ $space_7 }keine Leseberechtigung konfiguriert
+
+journal.cli.host.mcp.permission.scope.facets = Lesebereich: Facetten ({ $facets })
+
+journal.cli.host.mcp.permission.scope.whole = Lesebereich: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }Detailstufe für Orte, wenn { $flag } gesetzt ist: { $values } (Standard: { $default }){ $line_break }
 
@@ -3130,7 +3168,7 @@ journal.cli.install.fingerprint.runtime = der Artefaktschlüssel der Laufzeitumg
 
 journal.cli.install.fit.artifact.local = Artefakte des lokalen Anbieters
 
-journal.cli.install.fit.artifact.parakeet = parakeet.cpp-Artefakte
+journal.cli.install.fit.artifact.parakeet = parakeet.cpp-Sprachmodell
 
 journal.cli.install.fit.artifact.rfdetr = rf-detr.cpp-Artefakte
 
@@ -3222,7 +3260,7 @@ journal.cli.install.fit.platform.mlx.blocked = MLX braucht macOS auf Apple Silic
 
 journal.cli.install.fit.platform.mlx.ok = MLX-Laufzeitumgebung wird mit dem Journal mitgeliefert
 
-journal.cli.install.fit.platform.parakeet.ok = die per Pin festgelegten parakeet.cpp-Artefakte sind für { $key } verfügbar
+journal.cli.install.fit.platform.parakeet.ok = das per Pin festgelegte parakeet.cpp-Sprachmodell ist für { $key } verfügbar
 
 journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp braucht darwin/arm64, linux/x86_64 oder linux/arm64; erhalten { $os }/{ $arch }
 

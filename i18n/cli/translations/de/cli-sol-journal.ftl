@@ -942,6 +942,10 @@ journal.cli.journal.host.status.exists = Journal: { $path }{ $line_break }Quelle
 
 journal.cli.journal.host.status.inspect = Abfrage des nativen Journal-Status fehlgeschlagen: { $path } konnte nicht untersucht werden: { $error }
 
+journal.cli.journal.host.status.mark = mark: { $mark }
+
+journal.cli.journal.host.status.mark.unavailable = gerade nicht verfügbar
+
 journal.cli.journal.host.status.utf8 = Abfrage des nativen Journal-Status fehlgeschlagen: der ermittelte Pfad ist nicht gültig UTF-8-kodiert
 
 journal.cli.journal.indexer.argument.argument = unerwartetes Argument
@@ -1291,6 +1295,8 @@ journal.cli.journal.indexer.progress.stalled = Klassifikation: ins Stocken gerat
 
 journal.cli.journal.indexer.progress.unknown = Klassifikation: ins Stocken geraten bei unbekanntem Pfad
 
+journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+
 journal.cli.journal.indexer.query.column.agent = Agent
 
 journal.cli.journal.indexer.query.column.day = Tag
@@ -1319,6 +1325,11 @@ journal.cli.journal.indexer.query.showing = { $total ->
     [one] Angezeigt: { $first }-{ $last } von { $total } Ergebnis
    *[other] Angezeigt: { $first }-{ $last } von { $total } Ergebnissen
 }
+
+journal.cli.journal.indexer.query.total = { $total ->
+    [one] Total: { $total } chunk
+   *[other] Total: { $total } chunks
+    }
 
 journal.cli.journal.indexer.query.unreadable = Journal-Index ist nicht lesbar ({ $path }): { $detail }
 
@@ -1428,6 +1439,84 @@ journal.cli.journal.indexer.stream.read = Lesen der Stream-Markierung fehlgeschl
 
 journal.cli.journal.indexer.warning = Warnung: { $warning }
 
+journal.cli.journal.init.already.done = dein Journal ist bereits eingerichtet. führe { $cmd } aus, um es zu prüfen.
+
+journal.cli.journal.init.cancelled = Ersteinrichtung abgebrochen.
+
+journal.cli.journal.init.error.request = Anfrage der Ersteinrichtung fehlgeschlagen: { $message }
+
+journal.cli.journal.init.error.utf8 = Argumente für { $cmd } müssen gültiges UTF-8 sein.
+
+journal.cli.journal.init.finalized = Ersteinrichtung ist abgeschlossen.
+
+journal.cli.journal.init.help = Verwendung: { $cmd_flow }{ $line_break }            { $cmd_sub }{ $line_break }{ $line_break }richte ein neues Journal über das Terminal ein, ohne einen Browser zu öffnen.{ $line_break }{ $line_break }Unterbefehle:{ $line_break }  { $sub_status }    aktuellen Fortschritt der Ersteinrichtung und mark anzeigen{ $line_break }  { $sub_mark }      einen mark-Vorschlag anzeigen oder neu erzeugen{ $line_break }  { $sub_lock }      vorgeschlagene mark dauerhaft festlegen{ $line_break }  { $sub_thinking }  eine Option fürs Denken speichern ({ $choices }){ $line_break }  { $sub_finalize }  Ersteinrichtung abschließen (optional { $flag_tz }){ $line_break }{ $line_break }Optionen fürs Denken:{ $line_break }  { $tok_local }         ein Modell auf diesem Computer ausführen{ $line_break }  { $tok_byo }           dein eigenes Modell verwenden{ $line_break }  { $tok_conf }  vertrauliche Verarbeitung verwenden{ $line_break }  { $tok_later }         später wählen{ $line_break }{ $line_break }Optionen:{ $line_break }  { $flag_accept }      aktuellen oder neu erzeugten mark-Vorschlag festlegen{ $line_break }  { $flag_prop }  bestimmte Vorschlags-ID festlegen{ $line_break }  { $flag_think }     Denken wählen ({ $choices }){ $line_break }  { $flag_tz }     einen IANA-Zeitzonennamen festlegen{ $line_break }  { $flag_json }             maschinenlesbare Ausgabe ausgeben
+
+journal.cli.journal.init.mark.already.locked = die mark deines Journals ist bereits festgelegt und kann nicht neu erzeugt werden.
+
+journal.cli.journal.init.mark.conflict = dieser mark-Vorschlag ist nicht mehr aktuell. führe { $cmd } aus, um die aktuelle Vorschlags-ID zu sehen.
+
+journal.cli.journal.init.mark.locked = Festgelegte mark: { $mark }
+
+journal.cli.journal.init.mark.locked.mismatch = die mark deines Journals ist bereits auf eine andere ID festgelegt ({ $current }).
+
+journal.cli.journal.init.noninteractive.mark = die mark deines Journals ist noch nicht festgelegt. übergib { $flag_a } oder { $flag_b } oder führe zuerst { $cmd } aus.
+
+journal.cli.journal.init.noninteractive.thinking = es ist noch keine Option fürs Denken gespeichert. übergib { $flag }.
+
+journal.cli.journal.init.partial.mark.locked = Hinweis: die mark deines Journals ist bereits dauerhaft festgelegt ({ $mark }).
+
+journal.cli.journal.init.prompt.mark = diese mark festlegen, eine neue erzeugen oder beenden? { $keys }:
+
+journal.cli.journal.init.prompt.mark.invalid = gib { $lock } zum Festlegen, { $regen } für eine neue oder { $quit } zum Beenden ein.
+
+journal.cli.journal.init.prompt.thinking = wähle Denken ({ $tok_local }, { $tok_byo }, { $tok_conf }, { $tok_later }):
+
+journal.cli.journal.init.prompt.timezone = Zeitzone (IANA-Name, Eingabetaste drücken, um aktuelle zu behalten):
+
+journal.cli.journal.init.recovery.paused = dein Journal ist in der Wiederherstellung pausiert. führe { $cmd } aus, um den Status zu prüfen.
+
+journal.cli.journal.init.status.done = Ersteinrichtung: abgeschlossen
+
+journal.cli.journal.init.status.mark.locked = mark (festgelegt): { $mark }
+
+journal.cli.journal.init.status.mark.proposed = mark (vorgeschlagen): { $mark }
+
+journal.cli.journal.init.status.mark.unavailable = mark: gerade nicht verfügbar
+
+journal.cli.journal.init.status.mark.uncommitted = mark: noch nicht eingerichtet
+
+journal.cli.journal.init.status.pending = Ersteinrichtung: unvollständig
+
+journal.cli.journal.init.status.proposal = Vorschlags-ID: { $id }
+
+journal.cli.journal.init.status.recovery = Ersteinrichtung: in Wiederherstellung pausiert ({ $state })
+
+journal.cli.journal.init.status.thinking.saved = Denken: { $choice }
+
+journal.cli.journal.init.status.thinking.unset = Denken: noch nicht gewählt
+
+journal.cli.journal.init.thinking.download.failed = Option fürs Denken { $local } gespeichert, aber der Modell-Download wurde nicht gestartet: { $detail }
+
+journal.cli.journal.init.thinking.label.byo = dein eigenes Modell
+
+journal.cli.journal.init.thinking.label.confidential = vertrauliche Verarbeitung
+
+journal.cli.journal.init.thinking.local.unavailable = lokales Denken ist auf diesem Computer nicht verfügbar. wähle eine Option: { $tok_byo } (dein eigenes Modell), { $tok_conf } (vertrauliche Verarbeitung) oder { $tok_later }.
+
+journal.cli.journal.init.thinking.saved = Option fürs Denken gespeichert: { $choice }
+
+journal.cli.journal.init.usage.flags.conflict = wähle entweder { $flag_a } oder { $flag_b }, nicht beides.
+
+journal.cli.journal.init.usage.invalid.thinking = unbekannte Option fürs Denken '{ $choice }'. gültige Optionen: { $tok_local }, { $tok_byo } (dein eigenes Modell), { $tok_conf } (vertrauliche Verarbeitung) oder { $tok_later }.
+
+journal.cli.journal.init.usage.missing.proposal = übergib die Vorschlags-ID aus { $cmd }.
+
+journal.cli.journal.init.usage.missing.thinking = wähle eine Option fürs Denken: { $tok_local }, { $tok_byo } (dein eigenes Modell), { $tok_conf } (vertrauliche Verarbeitung) oder { $tok_later }.
+
+journal.cli.journal.init.usage.missing.value = Wert für { $flag } fehlt.
+
+journal.cli.journal.init.usage.unknown = unbekannte Option oder unbekanntes Argument für { $cmd }: { $arg }
+
 journal.cli.journal.local.directory = kein echtes Verzeichnis: { $path }
 
 journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
@@ -1437,6 +1526,14 @@ journal.cli.journal.local.resolution.config = Journal-Pfad nicht ermittelbar: Ko
 journal.cli.journal.local.resolution.home = Journal-Pfad nicht ermittelbar: Home-Verzeichnis nicht verfügbar
 
 journal.cli.journal.local.unknown = unbekannter lokaler Vorgang
+
+journal.cli.journal.lock.argument = unerwartetes Argument
+
+journal.cli.journal.lock.failed = die Dashboard-PIN konnte nicht gelöscht werden. versuch es noch einmal.
+
+journal.cli.journal.lock.help = Verwendung: { $syntax }{ $line_break }{ $line_break }die Dashboard-PIN für dieses Journal löschen.
+
+journal.cli.journal.lock.off = Dashboard-PIN ist aus.
 
 journal.cli.journal.notify.error.facet = { $invocation }: Fehler: { $option } wird nicht mehr unterstützt. Setze die Facettenauswahl in { $action_flag }; zum Beispiel { $action_flag } { $example }.
 
@@ -1461,6 +1558,60 @@ journal.cli.journal.process.admission = der Journal-Prozess konnte nicht zugelas
 journal.cli.journal.process.body = nativer Start des Journal-Prozesses fehlgeschlagen: keine native Implementierung für { $token }
 
 journal.cli.journal.process.launch = nativer Start des Journal-Prozesses fehlgeschlagen: { $error }
+
+journal.cli.journal.recovery.error.creds.field = in der Speicher-Zugangsdatendatei fehlt das Feld '{ $field }' oder es ist ungültig.
+
+journal.cli.journal.recovery.error.creds.json = die Speicher-Zugangsdatendatei konnte nicht als { $json }-Objekt gelesen werden.
+
+journal.cli.journal.recovery.error.creds.read = die Speicher-Zugangsdatendatei konnte nicht gelesen werden ({ $reason }).
+
+journal.cli.journal.recovery.error.key.cancelled = Eingabe des Wiederherstellungsschlüssels abgebrochen.
+
+journal.cli.journal.recovery.error.key.empty = Wiederherstellungsschlüssel darf nicht leer sein.
+
+journal.cli.journal.recovery.error.key.large = Eingabe für den Wiederherstellungsschlüssel ist zu groß.
+
+journal.cli.journal.recovery.error.key.read = der Wiederherstellungsschlüssel konnte nicht gelesen werden ({ $reason }).
+
+journal.cli.journal.recovery.error.key.tty = kein interaktives Terminal für eine verdeckte Eingabeaufforderung zum Wiederherstellungsschlüssel verfügbar. übergib { $flag_a } oder { $flag_b }.
+
+journal.cli.journal.recovery.error.request = Wiederherstellungsanfrage fehlgeschlagen: { $message }
+
+journal.cli.journal.recovery.error.utf8 = Argumente für { $cmd } müssen gültiges UTF-8 sein.
+
+journal.cli.journal.recovery.help = Verwendung: { $cmd }{ $line_break }{ $line_break }eine pausierte Wiederherstellung des Journals auf diesem Computer ohne gekoppeltes Gerät prüfen, erneut versuchen oder stoppen.{ $line_break }{ $line_break }Unterbefehle:{ $line_break }  { $sub_status }  anzeigen, ob dein Journal in der Wiederherstellung pausiert ist{ $line_break }  { $sub_retry }   ausstehende Wiederherstellung erneut versuchen{ $line_break }  { $sub_stop }    laufende Wiederherstellung stoppen{ $line_break }{ $line_break }Optionen für erneute Versuche:{ $line_break }  { $flag_file }     Wiederherstellungsschlüssel aus einer Datei lesen{ $line_break }  { $flag_stdin }           Wiederherstellungsschlüssel aus der Standardeingabe lesen{ $line_break }  { $flag_snap }              erwartete Abbild-ID prüfen{ $line_break }  { $flag_sub }          erwarteten Teilbaum prüfen{ $line_break }  { $flag_byo }  Zugangsdaten für eigenen Speicher aus einer Datei lesen{ $line_break }  { $flag_broker }       Adresse des Diensteportals bestätigen, um gespeicherte Sicherungszugangsdaten zu aktualisieren{ $line_break }  { $flag_json }                         maschinenlesbare Ausgabe ausgeben
+
+journal.cli.journal.recovery.not.paused = dein Journal ist nicht in der Wiederherstellung pausiert.
+
+journal.cli.journal.recovery.retry.accepted = Wiederherstellung abgeschlossen.
+
+journal.cli.journal.recovery.retry.prompt = Wiederherstellungsschlüssel:
+
+journal.cli.journal.recovery.status.active.no = Läuft: nein
+
+journal.cli.journal.recovery.status.active.unknown = Läuft: unbekannt
+
+journal.cli.journal.recovery.status.active.yes = Läuft: ja
+
+journal.cli.journal.recovery.status.snapshot = Abbild: { $snapshot }
+
+journal.cli.journal.recovery.status.source.byo = Quelle: dein eigener Speicher ({ $backend }, { $repository })
+
+journal.cli.journal.recovery.status.source.hosted = Quelle: verschlüsselte Sicherung (von { $company } betrieben)
+
+journal.cli.journal.recovery.status.state = Wiederherstellung: { $state }
+
+journal.cli.journal.recovery.status.subtree = Teilbaum: { $subtree }
+
+journal.cli.journal.recovery.stop.done = Wiederherstellung gestoppt.
+
+journal.cli.journal.recovery.usage.key.argv = übergib den Wiederherstellungsschlüssel mit { $flag_a }, { $flag_b } oder über die verdeckte Eingabeaufforderung statt in der Befehlszeile.
+
+journal.cli.journal.recovery.usage.key.conflict = wähle entweder { $flag_a } oder { $flag_b }, nicht beides.
+
+journal.cli.journal.recovery.usage.missing.value = Wert für { $flag } fehlt.
+
+journal.cli.journal.recovery.usage.unknown = unbekannte Option oder unbekanntes Argument für { $cmd }: { $arg }
 
 journal.cli.journal.resolution.config = nativer Journal-Pfad nicht ermittelbar: Konfiguration ließ sich nicht dekodieren
 
@@ -1637,6 +1788,8 @@ journal.cli.sol.call.typer.missing.argument = Fehlendes Argument '{ $name }'.
 journal.cli.sol.call.typer.missing.option = Fehlende Option '{ $option }'.
 
 journal.cli.sol.call.typer.try = Ruf '{ $command } { $literal_1 }' auf, um die Hilfe anzuzeigen.
+
+journal.cli.sol.dispatch.unsupported.command = nicht unterstützter Befehl.
 
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for = Annahmeergebnis für { $source_slug } -> { $target_slug }: { $status }
 
@@ -3390,6 +3543,38 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
 
 journal.cli.sol.unsupported = Nicht unterstützter nativer { $solstone_name }-Befehl.
 
+journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } und { $unattended_flag } lassen sich nur mit { $json_flag } kombinieren
+
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } erfordert { $automatic_values }
+
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } erwartet { $automatic_values }, nicht '{ $value }'
+
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } erfordert einen Wert
+
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } muss gültiges { $encoding } sein
+
+journal.cli.sol.update.argument.lane.value = ungültige Release-Lane '{ $lane }'; wähle { $lane_values }
+
+journal.cli.sol.update.argument.mode.conflict = wähle nur eine Option aus { $check_flag }, { $hold_flag }, { $unhold_flag } oder { $rollback_flag }
+
+journal.cli.sol.update.argument.unknown = unbekanntes Flag: { $flag }
+
+journal.cli.sol.update.argument.utf8 = Argumente müssen gültiges { $encoding } sein
+
+journal.cli.sol.update.argument.version.conflict = { $version_flag } lässt sich nicht mit { $check_flag }, { $hold_flag } oder { $unhold_flag } kombinieren
+
+journal.cli.sol.update.argument.version.format = ungültiges Versionsformat '{ $version }'; muss { $version_format } oder { $revision_format } sein
+
+journal.cli.sol.update.argument.version.missing = { $version_flag } erfordert einen Wert
+
+journal.cli.sol.update.argument.version.numeric = ungültiges Versionsformat '{ $version }'; Bestandteile müssen numerisch sein
+
+journal.cli.sol.update.argument.version.revision = ungültige Plattformrevision in '{ $version }'; Revision muss aus Ziffern bestehen
+
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } muss gültiges { $encoding } sein
+
+journal.cli.sol.update.argument.yes.conflict = { $yes_flag } lässt sich nicht mit { $check_flag }, { $hold_flag } oder { $unhold_flag } kombinieren
+
 journal.cli.sol.update.automatic.choice = deine Auswahl konnte nicht gespeichert werden.
 
 journal.cli.sol.update.automatic.home = dein Datenverzeichnis konnte nicht gefunden werden.
@@ -3596,6 +3781,8 @@ journal.cli.sol.update.catalogue.schema.unsupported.schema = der Release-Katalog
 journal.cli.sol.update.catalogue.signature = die Signaturprüfung des Release-Katalogs ist fehlgeschlagen.
 
 journal.cli.sol.update.catalogue.version = die angeforderte Plattformversion ist ungültig.
+
+journal.cli.sol.update.help = Verwendung: { $syntax }{ $line_break }{ $line_break }installiertes { $brand }-Journal und Apps aktualisieren.{ $line_break }{ $line_break }Optionen:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }prüfen, ob ein Update verfügbar ist, ohne etwas zu ändern{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }Ausgabe als json ausgeben{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }zu verfolgende Release-Lane ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }bestimmte zu installierende Zielversion{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }Aktualisierungen zurückhalten, damit ein späteres Update sie nicht installiert{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }Update-Halt aufheben{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }auf eine frühere behaltene Installation zurücksetzen{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }unbeaufsichtigte Update-Abfragen bestätigen{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ob sich dein Journal einmal am Tag selbst aktualisiert{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }diese Hilfenachricht anzeigen
 
 journal.cli.sol.update.receipt.claimed.twice = Komponente { $component } von den Belegen tree und package beansprucht
 

@@ -190,6 +190,18 @@ journal.windows.location = Ort
 
 journal.windows.location.title = lass uns dein Journal auf diesem PC erstellen
 
+journal.windows.lock.action = Dashboard-PIN löschen
+
+journal.windows.lock.body = deine Erinnerungen bleiben in deinem Journal. das Dashboard öffnet sich auf jedem Gerät ohne PIN.
+
+journal.windows.lock.clear = PIN löschen
+
+journal.windows.lock.failed = die Dashboard-PIN konnte nicht gelöscht werden. versuch es noch einmal.
+
+journal.windows.lock.off = Dashboard-PIN ist aus.
+
+journal.windows.lock.title = Dashboard-PIN löschen?
+
 journal.windows.mark.empty.name = dein Journal, noch nicht eingerichtet
 
 journal.windows.mark.name = { $first }, { $second } · { $words }
