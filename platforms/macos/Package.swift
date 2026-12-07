@@ -8,7 +8,7 @@ import PackageDescription
 // runtime this repository builds. The shared Mac libraries (core types, the journal mark,
 // setup chrome, updates and the watchdog) come from solstone-macos at one exact commit; bump the revision
 // and Package.resolved together, never to a branch or tag.
-let supportRevision = "e9d29a8797861c1533fcbe6385b03caa1fcd6038"
+let supportRevision = "f92ba448b2cfd71293b8636e82861b813b812504"
 
 let package = Package(
     name: "SolstoneJournalMac",

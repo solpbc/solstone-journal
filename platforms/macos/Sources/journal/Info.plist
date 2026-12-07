@@ -14,7 +14,16 @@
 	<string>app.solstone.journal</string>
 	<key>CFBundleLocalizations</key>
 	<array>
+		<string>de</string>
 		<string>en-US</string>
+		<string>es-419</string>
+		<string>fr</string>
+		<string>hi</string>
+		<string>it</string>
+		<string>my</string>
+		<string>te</string>
+		<string>th</string>
+		<string>zh-Hans</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>journal</string>
