@@ -40,6 +40,7 @@ fn test_only(attrs: &[syn::Attribute]) -> bool {
 struct Uses {
     bind: bool,
     port: bool,
+    sid_conversion: bool,
 }
 
 impl<'ast> Visit<'ast> for Uses {
@@ -80,6 +81,11 @@ impl<'ast> Visit<'ast> for Uses {
     }
     fn visit_attribute(&mut self, _: &'ast syn::Attribute) {} // includes rustdoc
     fn visit_expr_path(&mut self, expr: &'ast syn::ExprPath) {
+        self.sid_conversion |= expr
+            .path
+            .segments
+            .last()
+            .is_some_and(|s| s.ident == "ConvertSidToStringSidW");
         let mut tail = expr.path.segments.iter().rev();
         self.bind |= tail.next().is_some_and(|s| s.ident == "bind")
             && tail.next().is_some_and(|s| s.ident == "TcpListener");
@@ -128,7 +134,10 @@ fn production_local_ipc() {
                 continue;
             }
             let source = fs::read_to_string(&path).unwrap();
-            if !source.contains("TcpListener") && !source.contains("convey.port") {
+            if !source.contains("TcpListener")
+                && !source.contains("convey.port")
+                && !source.contains("ConvertSidToStringSidW")
+            {
                 continue;
             }
             let contexts =
@@ -144,6 +153,9 @@ fn production_local_ipc() {
             let uses = scan(&source);
             if uses.bind && !TCP_BINDS.contains(&rel.as_str()) {
                 findings.push(format!("{rel}: TcpListener::bind"));
+            }
+            if uses.sid_conversion && rel != "solstone-core-win-sid/src/lib.rs" {
+                findings.push(format!("{rel}: use the shared Windows SID conversion"));
             }
             if uses.port && !PORT_FILES.contains(&rel.as_str()) {
                 findings.push(format!("{rel}: convey.port"));

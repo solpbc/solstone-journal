@@ -71,6 +71,7 @@ tempfile = "3.24.0"
 nix = { workspace = true, features = ["pthread"] }
 
 [target.'cfg(windows)'.dependencies]
+solstone-core-win-sid.workspace = true
 solstone-core-installation-identity = { workspace = true, features = ["cli-copy"] }
 solstone-core-assets = { workspace = true }
 solstone-core-brain = { workspace = true }

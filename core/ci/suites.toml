@@ -2009,6 +2009,18 @@ default_full = false
 runtime = "none"
 
 [[package_suites]]
+id = "package::solstone-core-win-sid"
+package = "solstone-core-win-sid"
+set = "component"
+areas = ["platform"]
+platforms = ["windows"]
+prerequisites = ["cargo-cache"]
+timeout = "standard"
+default_full = true
+runtime = "none"
+features = ["full-tests"]
+
+[[package_suites]]
 id = "package::solstone-core-win-dll-load"
 package = "solstone-core-win-dll-load"
 set = "component"

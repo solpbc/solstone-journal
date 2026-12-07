@@ -22,5 +22,6 @@ serde_json.workspace = true
 sha2.workspace = true
 
 [target.'cfg(windows)'.dependencies]
+solstone-core-win-sid.workspace = true
 windows-sys = { workspace = true, features = ["Win32_Security_Authorization"] }
 windows = { workspace = true }

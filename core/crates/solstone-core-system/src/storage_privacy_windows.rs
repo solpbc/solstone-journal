@@ -23,8 +23,8 @@ use std::ptr::null_mut;
 
 use windows_sys::Win32::Foundation::{ERROR_SUCCESS, LocalFree};
 use windows_sys::Win32::Security::Authorization::{
-    ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW,
-    GetNamedSecurityInfoW, SDDL_REVISION_1, SE_FILE_OBJECT, SetNamedSecurityInfoW,
+    ConvertStringSecurityDescriptorToSecurityDescriptorW, GetNamedSecurityInfoW, SDDL_REVISION_1,
+    SE_FILE_OBJECT, SetNamedSecurityInfoW,
 };
 use windows_sys::Win32::Security::{
     ACE_HEADER, ACL, ACL_REVISION, DACL_SECURITY_INFORMATION, GetAce, GetSecurityDescriptorDacl,
@@ -60,22 +60,6 @@ fn may_read(sid: &str, owner: &str) -> bool {
 
 fn grants_read(mask: u32) -> bool {
     mask & (FILE_READ_DATA | GENERIC_READ | GENERIC_ALL) != 0
-}
-
-fn sid_text(sid: PSID) -> io::Result<String> {
-    let mut text = null_mut();
-    // SAFETY: sid points into a live ACE, and text points to writable storage.
-    if unsafe { ConvertSidToStringSidW(sid, &mut text) } == 0 || text.is_null() {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: a NUL-terminated UTF-16 LocalAlloc buffer, released once after the copy.
-    let result = unsafe {
-        let length = (0..).take_while(|index| *text.add(*index) != 0).count();
-        let copied = String::from_utf16(std::slice::from_raw_parts(text, length));
-        LocalFree(text.cast());
-        copied
-    };
-    result.map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "SID is not UTF-16"))
 }
 
 /// Whether anything but this account, SYSTEM and Administrators can read `path`.
@@ -140,7 +124,9 @@ fn scan_dacl(dacl: *const ACL, owner: &str) -> io::Result<bool> {
                 body.add(size_of::<ACE_HEADER>() + size_of::<u32>()).cast(),
             )
         };
-        if grants_read(mask) && !may_read(&sid_text(sid)?, owner) {
+        // SAFETY: this allowed ACE contains its trustee SID and its descriptor is live.
+        if grants_read(mask) && !may_read(&unsafe { solstone_core_win_sid::sid_text(sid) }?, owner)
+        {
             return Ok(true);
         }
     }
@@ -180,7 +166,8 @@ fn owner_sid_of(path: &Path) -> io::Result<String> {
             "directory has no owner SID",
         ))
     } else {
-        sid_text(owner_sid)
+        // SAFETY: the owner SID belongs to the still-live file security descriptor.
+        unsafe { solstone_core_win_sid::sid_text(owner_sid) }
     };
     // SAFETY: GetNamedSecurityInfoW allocated descriptor with LocalAlloc; owner_sid points into it.
     unsafe {

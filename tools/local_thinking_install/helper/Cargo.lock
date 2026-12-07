@@ -1209,6 +1209,7 @@ dependencies = [
  "solstone-core-journal",
  "solstone-core-journal-io",
  "solstone-core-local-endpoint",
+ "solstone-core-win-sid",
  "tokio",
  "widestring",
  "windows-sys 0.61.2",
@@ -1395,6 +1396,7 @@ dependencies = [
  "serde",
  "serde_json",
  "socket2",
+ "solstone-core-win-sid",
  "tokio",
  "toml_edit",
  "ureq",
@@ -1437,6 +1439,13 @@ version = "2.0.103"
 dependencies = [
  "fancy-regex",
  "flate2",
+]
+
+[[package]]
+name = "solstone-core-win-sid"
+version = "2.0.103"
+dependencies = [
+ "windows-sys 0.61.2",
 ]
 
 [[package]]

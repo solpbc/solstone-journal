@@ -25,6 +25,7 @@ members = [
     "crates/solstone-core-journal-io",
     "crates/solstone-core-journal-link",
     "crates/solstone-core-win-owner-rail",
+    "crates/solstone-core-win-sid",
     "crates/solstone-core-win-dll-load",
     "crates/solstone-core-system-health",
     "crates/solstone-core-top",
@@ -201,6 +202,7 @@ solstone-core-journal-config-write = { path = "crates/solstone-core-journal-conf
 solstone-core-journal-io = { path = "crates/solstone-core-journal-io" }
 solstone-core-journal-link = { path = "crates/solstone-core-journal-link" }
 solstone-core-mcp-audit = { path = "crates/solstone-core-mcp-audit" }
+solstone-core-win-sid = { path = "crates/solstone-core-win-sid" }
 solstone-core-win-dll-load = { path = "crates/solstone-core-win-dll-load" }
 solstone-core-win-owner-rail = { path = "crates/solstone-core-win-owner-rail" }
 solstone-core-convey-body = { path = "crates/solstone-core-convey-body" }

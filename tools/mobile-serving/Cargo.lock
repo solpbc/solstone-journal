@@ -5740,6 +5740,7 @@ dependencies = [
  "solstone-core-journal",
  "solstone-core-journal-io",
  "solstone-core-local-endpoint",
+ "solstone-core-win-sid",
  "tokio",
  "widestring",
  "windows-sys 0.61.2",
@@ -6977,6 +6978,7 @@ dependencies = [
  "serde",
  "serde_json",
  "socket2",
+ "solstone-core-win-sid",
  "tokio",
  "toml_edit",
  "ureq",
@@ -7873,6 +7875,7 @@ dependencies = [
  "solstone-core-segment",
  "solstone-core-talent-config",
  "solstone-core-time",
+ "solstone-core-win-sid",
  "solstone-core-window-catalog",
  "thiserror 2.0.21",
  "tokio",
@@ -8241,6 +8244,13 @@ name = "solstone-core-win-dll-load"
 version = "2.0.103"
 dependencies = [
  "libloading 0.8.9",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
+name = "solstone-core-win-sid"
+version = "2.0.103"
+dependencies = [
  "windows-sys 0.61.2",
 ]
 

@@ -499,102 +499,10 @@ pub(crate) fn current_user_pipe_security_descriptor()
 
 #[cfg(windows)]
 pub mod sid {
-    #![allow(unsafe_code)]
-
     use std::io;
-    use std::mem::size_of;
-    use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
-    use std::ptr::NonNull;
-
-    use windows_sys::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, GetLastError, LocalFree};
-    use windows_sys::Win32::Security::Authorization::ConvertSidToStringSidW;
-    use windows_sys::Win32::Security::{GetTokenInformation, TOKEN_QUERY, TOKEN_USER, TokenUser};
-    use windows_sys::Win32::System::Threading::{GetCurrentProcess, OpenProcessToken};
-
-    struct LocalWideString(NonNull<u16>);
-
-    impl LocalWideString {
-        fn as_ptr(&self) -> *const u16 {
-            self.0.as_ptr()
-        }
-    }
-
-    impl Drop for LocalWideString {
-        fn drop(&mut self) {
-            // SAFETY: ConvertSidToStringSidW allocated this pointer with LocalAlloc, whose
-            // documented matching release is LocalFree exactly once.
-            unsafe {
-                LocalFree(self.0.as_ptr().cast());
-            }
-        }
-    }
 
     pub fn current_user_sid() -> io::Result<String> {
-        let mut token = std::ptr::null_mut();
-        // SAFETY: GetCurrentProcess is a valid pseudo-handle and token points to writable storage.
-        if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) } == 0
-            || token.is_null()
-        {
-            return Err(io::Error::last_os_error());
-        }
-        // SAFETY: OpenProcessToken returned a non-null owned handle, transferred to OwnedHandle.
-        let token = unsafe { OwnedHandle::from_raw_handle(token) };
-        let mut required = 0_u32;
-        // SAFETY: this is the documented sizing call with a valid token and null output buffer.
-        let first = unsafe {
-            GetTokenInformation(
-                token.as_raw_handle(),
-                TokenUser,
-                std::ptr::null_mut(),
-                0,
-                &mut required,
-            )
-        };
-        // SAFETY: retrieves the error produced by the preceding sizing call.
-        if first != 0
-            || unsafe { GetLastError() } != ERROR_INSUFFICIENT_BUFFER
-            || required < size_of::<TOKEN_USER>() as u32
-        {
-            return Err(io::Error::last_os_error());
-        }
-        let mut bytes = vec![0_u8; required as usize];
-        // SAFETY: bytes has the exact capacity reported by the successful sizing call.
-        if unsafe {
-            GetTokenInformation(
-                token.as_raw_handle(),
-                TokenUser,
-                bytes.as_mut_ptr().cast(),
-                required,
-                &mut required,
-            )
-        } == 0
-        {
-            return Err(io::Error::last_os_error());
-        }
-        // SAFETY: GetTokenInformation initialized TOKEN_USER at the start of the returned buffer.
-        let user = unsafe { bytes.as_ptr().cast::<TOKEN_USER>().read_unaligned() };
-        if user.User.Sid.is_null() {
-            return Err(io::Error::new(
-                io::ErrorKind::InvalidData,
-                "TokenUser returned a null SID",
-            ));
-        }
-        let mut text = std::ptr::null_mut();
-        // SAFETY: the SID points into the still-live token-information buffer and text is writable.
-        if unsafe { ConvertSidToStringSidW(user.User.Sid, &mut text) } == 0 || text.is_null() {
-            return Err(io::Error::last_os_error());
-        }
-        let text = LocalWideString(NonNull::new(text).expect("null checked above"));
-        // SAFETY: ConvertSidToStringSidW returned a NUL-terminated UTF-16 LocalAlloc buffer.
-        let length = unsafe {
-            (0..)
-                .take_while(|index| *text.as_ptr().add(*index) != 0)
-                .count()
-        };
-        // SAFETY: length was bounded by the allocation's NUL terminator, and LocalWideString keeps
-        // that allocation alive for this conversion and releases it on every return path.
-        unsafe { String::from_utf16(std::slice::from_raw_parts(text.as_ptr(), length)) }
-            .map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "Windows SID is not UTF-16"))
+        solstone_core_win_sid::owner_sid().map(str::to_owned)
     }
 }
 

@@ -22,7 +22,7 @@ use std::io;
 use std::mem::{size_of, zeroed};
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr};
 use std::os::windows::ffi::OsStrExt;
-use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
+use std::os::windows::io::{AsHandle, AsRawHandle, FromRawHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
 use std::ptr::{null, null_mut};
 use std::sync::OnceLock;
@@ -46,11 +46,9 @@ use windows_sys::Win32::NetworkManagement::IpHelper::{
 };
 use windows_sys::Win32::Networking::WinSock::{AF_INET, AF_INET6};
 use windows_sys::Win32::Security::Authorization::{
-    ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+    ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
 };
-use windows_sys::Win32::Security::{
-    GetLengthSid, GetTokenInformation, SECURITY_ATTRIBUTES, TOKEN_QUERY, TOKEN_USER, TokenUser,
-};
+use windows_sys::Win32::Security::SECURITY_ATTRIBUTES;
 use windows_sys::Win32::Storage::FileSystem::{
     CreateFileW, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED, FlushFileBuffers,
     OPEN_EXISTING, PIPE_ACCESS_DUPLEX, ReadFile, SECURITY_IDENTIFICATION, SECURITY_SQOS_PRESENT,
@@ -65,8 +63,8 @@ use windows_sys::Win32::System::Pipes::{
     WaitNamedPipeW,
 };
 use windows_sys::Win32::System::Threading::{
-    CreateEventW, CreateMutexW, GetCurrentProcess, INFINITE, OpenMutexW, OpenProcess,
-    OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION, ResetEvent,
+    CreateEventW, CreateMutexW, INFINITE, OpenMutexW, OpenProcess,
+    PROCESS_QUERY_LIMITED_INFORMATION, ResetEvent,
 };
 use windows_sys::Win32::UI::Shell::ShellExecuteW;
 use windows_sys::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
@@ -79,99 +77,11 @@ const DEFAULT_CONNECT_TIMEOUT: Duration = Duration::from_secs(2);
 const RUNTIME_BODY_LIMIT: u64 = 16384;
 const PIPE_IO_BUFFER_BYTES: u32 = 64 * 1024;
 
-/// This account's SID in binary form, read once.
-fn owner_sid_bytes() -> io::Result<&'static [u8]> {
-    static OWNER: OnceLock<Result<Vec<u8>, i32>> = OnceLock::new();
-    OWNER
-        .get_or_init(|| {
-            // SAFETY: GetCurrentProcess returns a pseudo-handle valid for this call.
-            current_token(unsafe { GetCurrentProcess() })
-                .and_then(|token| token_sid(&token))
-                .map_err(|error| error.raw_os_error().unwrap_or(-1))
-        })
-        .as_ref()
-        .map(Vec::as_slice)
-        .map_err(|code| io::Error::from_raw_os_error(*code))
-}
-
-fn current_token(process: *mut core::ffi::c_void) -> io::Result<OwnedHandle> {
-    let mut token = null_mut();
-    // SAFETY: process is a valid process handle and token points to writable storage.
-    if unsafe { OpenProcessToken(process, TOKEN_QUERY, &mut token) } == 0 || token.is_null() {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: OpenProcessToken returned an owned, non-null handle.
-    Ok(unsafe { OwnedHandle::from_raw_handle(token) })
-}
-
-fn token_sid(token: &OwnedHandle) -> io::Result<Vec<u8>> {
-    let mut required = 0_u32;
-    // SAFETY: the documented sizing call, with a live token and a null buffer.
-    let first = unsafe {
-        GetTokenInformation(
-            token.as_raw_handle(),
-            TokenUser,
-            null_mut(),
-            0,
-            &mut required,
-        )
-    };
-    // SAFETY: reads the error from the sizing call just above.
-    if first != 0
-        || unsafe { GetLastError() } != ERROR_INSUFFICIENT_BUFFER
-        || (required as usize) < size_of::<TOKEN_USER>()
-    {
-        return Err(io::Error::last_os_error());
-    }
-    // A u64 buffer keeps TOKEN_USER's pointer field aligned.
-    let mut buffer = vec![0_u64; (required as usize).div_ceil(size_of::<u64>())];
-    // SAFETY: the buffer holds at least `required` bytes.
-    if unsafe {
-        GetTokenInformation(
-            token.as_raw_handle(),
-            TokenUser,
-            buffer.as_mut_ptr().cast(),
-            required,
-            &mut required,
-        )
-    } == 0
-    {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: GetTokenInformation wrote a TOKEN_USER at the start of the aligned buffer.
-    let user = unsafe { &*buffer.as_ptr().cast::<TOKEN_USER>() };
-    if user.User.Sid.is_null() {
-        return Err(io::Error::new(io::ErrorKind::InvalidData, "null token SID"));
-    }
-    // SAFETY: the SID points into the live buffer, and its length comes from the SID itself.
-    Ok(unsafe {
-        std::slice::from_raw_parts(
-            user.User.Sid.cast::<u8>(),
-            GetLengthSid(user.User.Sid) as usize,
-        )
-    }
-    .to_vec())
-}
+use solstone_core_win_sid::{owner_sid_bytes, process_sid};
 
 /// This account's SID as text, as a pipe name and a DACL write it.
 pub fn owner_sid() -> io::Result<String> {
-    let sid = owner_sid_bytes()?;
-    let mut text = null_mut();
-    // SAFETY: sid is a valid SID that outlives the call, and text points to writable storage.
-    if unsafe { ConvertSidToStringSidW(sid.as_ptr().cast_mut().cast(), &mut text) } == 0
-        || text.is_null()
-    {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: the call returned a NUL-terminated UTF-16 LocalAlloc buffer. Its length is bounded
-    // by that terminator, and it is released exactly once, after the copy.
-    let result = unsafe {
-        let length = (0..).take_while(|index| *text.add(*index) != 0).count();
-        let copied = String::from_utf16(std::slice::from_raw_parts(text, length));
-        LocalFree(text.cast());
-        copied
-    };
-    result.map_err(|_| io::Error::new(io::ErrorKind::InvalidData, "SID is not UTF-16"))
+    solstone_core_win_sid::owner_sid().map(str::to_owned)
 }
 
 const JOURNAL_CLAIM: &str = r"Global\solstone-journal";
@@ -411,9 +321,7 @@ fn verify_pid_owner(pid: u32, owner: &[u8]) -> bool {
     }
     // SAFETY: OpenProcess returned an owned, non-null handle.
     let process = unsafe { OwnedHandle::from_raw_handle(process) };
-    current_token(process.as_raw_handle())
-        .and_then(|token| token_sid(&token))
-        .is_ok_and(|sid| sid == owner)
+    process_sid(process.as_handle()).is_ok_and(|sid| sid == owner)
 }
 
 fn verify_pipe_server_owner_expected(handle: &OwnedHandle, expected_sid: &[u8]) -> io::Result<()> {
@@ -1231,7 +1139,8 @@ mod tests {
 
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
     use windows_sys::Win32::Security::{
-        RevertToSelf, SecurityIdentification, TokenImpersonationLevel,
+        GetTokenInformation, RevertToSelf, SecurityIdentification, TOKEN_QUERY,
+        TokenImpersonationLevel,
     };
     use windows_sys::Win32::System::Pipes::ImpersonateNamedPipeClient;
     use windows_sys::Win32::System::Threading::{GetCurrentThread, OpenThreadToken};

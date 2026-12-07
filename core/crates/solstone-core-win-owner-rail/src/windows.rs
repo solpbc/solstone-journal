@@ -46,7 +46,7 @@ use windows_sys::Win32::Foundation::{
     LocalFree,
 };
 use windows_sys::Win32::Security::Authorization::{
-    ConvertSecurityDescriptorToStringSecurityDescriptorW, ConvertSidToStringSidW,
+    ConvertSecurityDescriptorToStringSecurityDescriptorW,
     ConvertStringSecurityDescriptorToSecurityDescriptorW, GetNamedSecurityInfoW, SDDL_REVISION_1,
     SE_FILE_OBJECT, SetNamedSecurityInfoW,
 };
@@ -1010,24 +1010,10 @@ fn token_information_bytes(token: &OwnedHandle, class: i32) -> Result<Vec<u8>, S
 }
 
 fn sid_from_bytes(bytes: Vec<u8>) -> Result<Sid, String> {
-    let mut wide_sid = std::ptr::null_mut();
-    // SAFETY: bytes contains a SID produced by Windows and wide_sid receives LocalAlloc storage.
+    // SAFETY: callers copy a complete SID from a Windows token, ACE, or account lookup.
     #[allow(unsafe_code)]
-    let result = unsafe { ConvertSidToStringSidW(bytes.as_ptr().cast_mut().cast(), &mut wide_sid) };
-    if result == 0 || wide_sid.is_null() {
-        return Err(format!("format SID: {}", io::Error::last_os_error()));
-    }
-    // SAFETY: ConvertSidToStringSidW returned a NUL-terminated allocation.
-    #[allow(unsafe_code)]
-    let length = unsafe { (0..).take_while(|index| *wide_sid.add(*index) != 0).count() };
-    // SAFETY: length scans only until the allocation's NUL terminator.
-    #[allow(unsafe_code)]
-    let text = unsafe { String::from_utf16_lossy(std::slice::from_raw_parts(wide_sid, length)) };
-    // SAFETY: ConvertSidToStringSidW documentation requires LocalFree exactly once.
-    #[allow(unsafe_code)]
-    unsafe {
-        LocalFree(wide_sid.cast())
-    };
+    let text = unsafe { solstone_core_win_sid::sid_text(bytes.as_ptr().cast_mut().cast()) }
+        .map_err(|error| format!("format SID: {error}"))?;
     Ok(Sid { bytes, text })
 }
 

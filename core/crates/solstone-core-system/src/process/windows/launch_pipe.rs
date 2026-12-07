@@ -10,13 +10,12 @@ use std::time::Instant;
 
 use windows_sys::Win32::Foundation::*;
 use windows_sys::Win32::Security::Authorization::{
-    ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
+    ConvertStringSecurityDescriptorToSecurityDescriptorW, SDDL_REVISION_1,
 };
 use windows_sys::Win32::Security::*;
 use windows_sys::Win32::Storage::FileSystem::*;
 use windows_sys::Win32::System::Diagnostics::ToolHelp::*;
 use windows_sys::Win32::System::Pipes::*;
-use windows_sys::Win32::System::Threading::*;
 
 use super::identity::{SystemWindowsProcessApi, WindowsProcessProbe, sample_windows_process_with};
 use crate::process::ProcessInstance;
@@ -35,7 +34,7 @@ fn wide(value: &str) -> io::Result<Vec<u16>> {
 struct LocalAllocation(*mut std::ffi::c_void);
 impl Drop for LocalAllocation {
     fn drop(&mut self) {
-        // SAFETY: both conversion APIs return LocalAlloc-owned buffers.
+        // SAFETY: the descriptor conversion returns LocalAlloc-owned buffers.
         #[allow(unsafe_code)]
         unsafe {
             LocalFree(self.0)
@@ -43,78 +42,12 @@ impl Drop for LocalAllocation {
     }
 }
 
-fn owner_sid() -> io::Result<String> {
-    let mut token = std::ptr::null_mut();
-    // SAFETY: valid process pseudo-handle and writable output.
-    #[allow(unsafe_code)]
-    if unsafe { OpenProcessToken(GetCurrentProcess(), TOKEN_QUERY, &mut token) } == 0 {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: successful OpenProcessToken transferred unique ownership.
-    #[allow(unsafe_code)]
-    let token = unsafe { OwnedHandle::from_raw_handle(token) };
-    let mut required = 0;
-    // SAFETY: documented token-information sizing call.
-    #[allow(unsafe_code)]
-    let first = unsafe {
-        GetTokenInformation(
-            token.as_raw_handle(),
-            TokenUser,
-            std::ptr::null_mut(),
-            0,
-            &mut required,
-        )
-    };
-    if first != 0
-        || io::Error::last_os_error().raw_os_error() != Some(ERROR_INSUFFICIENT_BUFFER as i32)
-        || required < std::mem::size_of::<TOKEN_USER>() as u32
-    {
-        return Err(io::Error::other("cannot size launch owner token"));
-    }
-    // Pointer-aligned storage for TOKEN_USER and its SID.
-    let mut buffer = vec![0usize; (required as usize).div_ceil(std::mem::size_of::<usize>())];
-    // SAFETY: buffer is aligned and has at least the requested capacity.
-    #[allow(unsafe_code)]
-    if unsafe {
-        GetTokenInformation(
-            token.as_raw_handle(),
-            TokenUser,
-            buffer.as_mut_ptr().cast(),
-            required,
-            &mut required,
-        )
-    } == 0
-    {
-        return Err(io::Error::last_os_error());
-    }
-    // SAFETY: successful query initialized TOKEN_USER and its SID in this live buffer.
-    #[allow(unsafe_code)]
-    let sid = unsafe { (*buffer.as_ptr().cast::<TOKEN_USER>()).User.Sid };
-    let mut text = std::ptr::null_mut();
-    // SAFETY: SID remains valid through conversion and text is writable.
-    #[allow(unsafe_code)]
-    if unsafe { ConvertSidToStringSidW(sid, &mut text) } == 0 {
-        return Err(io::Error::last_os_error());
-    }
-    let allocation = LocalAllocation(text.cast());
-    // A Windows textual SID is bounded by its 15 subauthorities; refuse missing
-    // termination instead of scanning unbounded memory.
-    // SAFETY: converter returns a NUL-terminated UTF-16 string. Stop at its NUL.
-    #[allow(unsafe_code)]
-    let result = unsafe {
-        let length = (0..184)
-            .find(|index| *text.add(*index) == 0)
-            .ok_or_else(|| io::Error::other("launch owner SID is not terminated"))?;
-        String::from_utf16(std::slice::from_raw_parts(text, length))
-            .map_err(|_| io::Error::other("launch owner SID is not UTF-16"))
-    };
-    drop(allocation);
-    result
-}
-
 pub(super) fn create(name: &str) -> io::Result<Arc<OwnedHandle>> {
     let name = wide(name)?;
-    let sddl = wide(&format!("D:P(A;;0x{CLIENT_ACCESS:08x};;;{})", owner_sid()?))?;
+    let sddl = wide(&format!(
+        "D:P(A;;0x{CLIENT_ACCESS:08x};;;{})",
+        solstone_core_win_sid::owner_sid()?
+    ))?;
     let mut descriptor = std::ptr::null_mut();
     // SAFETY: bounded NUL-terminated SDDL, writable LocalAlloc output pointer.
     #[allow(unsafe_code)]

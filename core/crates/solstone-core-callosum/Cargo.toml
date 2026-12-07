@@ -34,6 +34,7 @@ log = { workspace = true, optional = true }
 tokio = { workspace = true, optional = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
 
 [target.'cfg(windows)'.dependencies]
+solstone-core-win-sid.workspace = true
 interprocess = { workspace = true, features = ["tokio"] }
 solstone-core-installation-identity = { workspace = true }
 solstone-core-journal = { workspace = true }
