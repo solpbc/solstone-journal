@@ -910,6 +910,8 @@ journal.cli.describe.usage.file.required = usage: { $syntax }{ $line_break }{ $c
 
 journal.cli.describe.usage.frames.repeated = usage: { $syntax }{ $line_break }{ $command }: ข้อผิดพลาด: ระบุ { $frames_only_flag } มากกว่าหนึ่งครั้ง
 
+journal.cli.describe.usage.help = usage: { $syntax }
+
 journal.cli.describe.usage.help.extra = usage: { $syntax }{ $line_break }{ $command }: ข้อผิดพลาด: { $help_flag } ไม่รับอาร์กิวเมนต์อื่น
 
 journal.cli.describe.usage.jobs.positive = usage: { $syntax }{ $line_break }{ $command }: ข้อผิดพลาด: { $jobs_flag } ต้องเป็นจำนวนเต็มบวก
@@ -1102,13 +1104,25 @@ journal.cli.maintenance.backup.erase.error.detail = ลบจากข้อม�
 
 journal.cli.maintenance.backup.erase.reason = ลบจากข้อมูลสำรอง: { $state } { $removed_field }{ $removed } { $shared_field }{ $shared } { $staying_field }{ $staying } { $unreached_field }{ $unreached } { $pending_field }{ $pending } { $reason_field }{ $reason }
 
+journal.cli.maintenance.backup.error = สำรองข้อมูล: ข้อผิดพลาด { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.error.detail = สำรองข้อมูล: ข้อผิดพลาด { $reason_field }{ $reason } { $detail_field }{ $detail }
+
+journal.cli.maintenance.backup.ok = สำรองข้อมูล: ok { $field }{ $snapshot }
 
 journal.cli.maintenance.backup.paused = สำรองข้อมูล: ข้ามการทำงาน เพราะพักการสำรองข้อมูลไว้ จึงไม่ได้ทำงานใด เรียกใช้ `{ $resume }` เพื่อเริ่มอีกครั้ง
 
+journal.cli.maintenance.backup.prune.error = ตัดข้อมูลสำรองเก่า: ข้อผิดพลาด { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.prune.error.detail = ตัดข้อมูลสำรองเก่า: ข้อผิดพลาด { $reason_field }{ $reason } { $detail_field }{ $detail }
 
+journal.cli.maintenance.backup.prune.ok = ตัดข้อมูลสำรองเก่า: ok
+
 journal.cli.maintenance.backup.prune.paused = backup prune: ข้ามการทำงาน เพราะพักการสำรองข้อมูลไว้ จึงไม่ได้ทำงานใด เรียกใช้ `{ $resume }` เพื่อเริ่มอีกครั้ง
+
+journal.cli.maintenance.backup.prune.skipped = ตัดข้อมูลสำรองเก่า: ข้าม
+
+journal.cli.maintenance.backup.skipped = สำรองข้อมูล: ข้าม
 
 journal.cli.maintenance.backup.superseded = สำรองข้อมูล: อุปกรณ์อื่นรับช่วงแล้ว ล้างการตั้งค่าบนเครื่องนี้แล้ว เรียกใช้ `{ $enable }` เพื่อตั้งค่าการสำรองข้อมูลใหม่ที่นี่
 
@@ -1118,9 +1132,15 @@ journal.cli.maintenance.backup.usage.offload = usage: { $command } { $id }{ $opt
 
 journal.cli.maintenance.backup.usage.routine = usage: { $command } { $id }{ $options }{ $line_break }{ $command } { $id }: ข้อผิดพลาด: ไม่รู้จักอาร์กิวเมนต์ { $args }
 
+journal.cli.maintenance.backup.verify.error = ตรวจสอบข้อมูลสำรอง: ข้อผิดพลาด { $reason_field }{ $reason }
+
 journal.cli.maintenance.backup.verify.error.detail = ตรวจสอบข้อมูลสำรอง: ข้อผิดพลาด { $reason_field }{ $reason } { $detail_field }{ $detail }
 
+journal.cli.maintenance.backup.verify.ok = ตรวจสอบข้อมูลสำรอง: ok { $field }{ $subset }
+
 journal.cli.maintenance.backup.verify.paused = backup verify: ข้ามการทำงาน เพราะพักการสำรองข้อมูลไว้ จึงไม่ได้ทำงานใด เรียกใช้ `{ $resume }` เพื่อเริ่มอีกครั้ง
+
+journal.cli.maintenance.backup.verify.skipped = ตรวจสอบข้อมูลสำรอง: ข้าม
 
 journal.cli.maintenance.description.backup.erase = ลบสิ่งที่คุณลบถาวรออกจากข้อมูลสำรองด้วย เมื่อคุณเลือกให้ทำเช่นนั้น
 
@@ -1176,6 +1196,8 @@ journal.cli.maintenance.health.mark.entry = { $indent }{ $id }: { $reason }
 
 journal.cli.maintenance.health.mark.refused = { $routine }: แสดงบางรายการไม่ได้:
 
+journal.cli.maintenance.health.mark.summary = { $routine }: รายการใหม่: { $new }{ $line_break }  รวมทั้งหมดที่มีอยู่: { $total }
+
 journal.cli.maintenance.health.mark.unavailable = { $routine }: สร้างรายการไม่ได้: { $error }
 
 journal.cli.maintenance.health.prune.args.integer = usage: { $command } { $syntax }{ $line_break }{ $command }: ข้อผิดพลาด: อาร์กิวเมนต์ { $flag }: "{ $value }" ไม่ใช่จำนวนเต็มที่ถูกต้อง
@@ -1192,15 +1214,29 @@ journal.cli.maintenance.health.prune.class = { $files_quantity ->
     }
 }
 
+journal.cli.maintenance.health.prune.disabled = { $routine }: ปิดใช้งาน
+
 journal.cli.maintenance.health.prune.halted = { $routine }: { $message }
 
 journal.cli.maintenance.health.prune.missing = ไดเรกทอรีของ journal ไม่พร้อมใช้งาน
+
+journal.cli.maintenance.health.prune.preview = { $files_quantity ->
+   *[other] { $dirs_quantity ->
+       *[other] { $routine }: จะลบไฟล์บันทึกการทำงาน { $files } ไฟล์ ไดเรกทอรีแคช { $dirs } แห่ง { $bytes } { $cutoff_field }{ $cutoff }
+    }
+}
 
 journal.cli.maintenance.health.prune.queue = ลบบันทึกแล้ว แต่เพิ่มการอัปเดตการค้นหาเข้าคิวไม่ได้: { $error }
 
 journal.cli.maintenance.health.prune.refused = { $routine }: ลบบันทึกบางรายการไม่ได้: { $summary }
 
 journal.cli.maintenance.health.prune.refused.unnamed = { $routine }: ลบบันทึกบางรายการไม่ได้ เครื่องมือเก็บรักษาปฏิเสธโดยไม่ระบุรายการ
+
+journal.cli.maintenance.health.prune.result = { $files_quantity ->
+   *[other] { $dirs_quantity ->
+       *[other] { $routine }: ลบไฟล์บันทึกการทำงานแล้ว { $files } ไฟล์ ไดเรกทอรีแคช { $dirs } แห่ง { $bytes } { $cutoff_field }{ $cutoff }
+    }
+}
 
 journal.cli.maintenance.health.prune.unavailable = { $routine }: ลบบันทึกไม่ได้: { $error }
 
@@ -1219,6 +1255,8 @@ journal.cli.maintenance.help.root = usage: { $syntax }
 journal.cli.maintenance.help.run = usage: { $syntax }
 
 journal.cli.maintenance.help.sync = usage: { $syntax }
+
+journal.cli.maintenance.list.empty = ไม่พบงานบำรุงรักษา
 
 journal.cli.maintenance.list.heading.description = คำอธิบาย
 
@@ -1486,6 +1524,22 @@ journal.cli.reprocess.owed.internal = { $flag } แสดงรายงาน�
 
 journal.cli.reprocess.owed.only = { $owed_flag } แสดงรายงานเท่านั้น ยังไม่ได้ส่งงาน
 
+journal.cli.reprocess.owed.summary = { $owed_quantity ->
+   *[other] { $days_quantity ->
+       *[other] { $unreadable_quantity ->
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+    }
+}
+
+journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
+   *[other] { $days_quantity ->
+       *[other] { $unreadable_quantity ->
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+    }
+}
+
 journal.cli.reprocess.past.only = reprocess ใช้กับวันที่ผ่านมาเท่านั้น (ประมวลผลวันนี้หรือวันในอนาคตอีกครั้งไม่ได้)
 
 journal.cli.reprocess.path.utf8 = พาธต้นทางไม่อยู่ในรูปแบบ { $encoding }
@@ -1548,7 +1602,11 @@ journal.cli.reprocess.source.symlink = ต้นทางของข้อม�
 
 journal.cli.reprocess.source.utf8 = พาธต้นทางรายวันไม่อยู่ในรูปแบบ { $encoding }
 
+journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+
 journal.cli.reprocess.submitted.mark.updated = ส่งคำขอ reprocess (mark-updated) สำหรับวันที่ { $day } แล้ว
+
+journal.cli.reprocess.submitted.process.now = ส่งคำขอ reprocess (process-now) สำหรับวันที่ { $day } แล้ว
 
 journal.cli.reprocess.talent.overrides = อ่านค่าที่ใช้แทนค่าเดิมของ talent จาก { $path } ไม่สำเร็จ
 
@@ -1561,6 +1619,8 @@ journal.cli.reprocess.through.required = { $through_flag } ต้องใช้
 journal.cli.reprocess.unit.failed = ประมวลผลงานอีกครั้งไม่สำเร็จ: { $error }
 
 journal.cli.reprocess.unit.saved = บันทึกคำขอให้ลอง { $unit } อีกครั้งสำหรับวันที่ { $day } แล้ว
+
+journal.cli.reprocess.unreadable = { $day }  (unreadable: { $error })
 
 journal.cli.reprocess.usage.conflict = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: ข้อผิดพลาด: ใช้อาร์กิวเมนต์ { $option } ร่วมกับ { $previous } ไม่ได้
 

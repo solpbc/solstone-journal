@@ -748,6 +748,8 @@ journal.cli.client.option.unknown = ข้อผิดพลาด: ไม่ร
 
 journal.cli.client.option.value = ข้อผิดพลาด: ตัวเลือก { $option } ต้องระบุอาร์กิวเมนต์
 
+journal.cli.client.port.invalid = { $variable } must be an integer from 1 to 65535.
+
 journal.cli.client.qr.too.large = ลิงก์ยาวเกินกว่าจะแสดงเป็นรหัส { $qr } ในเทอร์มินัล คัดลอกลิงก์ด้านบนแทน
 
 journal.cli.client.stdin.read = { $brand } แบบเนทีฟอ่าน { $input } ไม่สำเร็จ: { $error }
@@ -2027,6 +2029,8 @@ journal.cli.think.log.provider.record = ใช้งานผู้ให้บ�
 journal.cli.think.log.reconciliation = ปรับสถานะการลองอีกครั้งให้ตรงกันไม่สำเร็จ: { $error }
 
 journal.cli.think.log.segment.turn = กำลังคิดช่วง { $day }/{ $segment } โดยไม่ได้รับสิทธิ์ล็อก: { $error }
+
+journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
 
 journal.cli.think.markdown.entities = เอนทิตีจาก Sense
 

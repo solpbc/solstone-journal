@@ -1260,6 +1260,8 @@ journal.cli.journal.indexer.progress.stalled = การจัดหมวดห
 
 journal.cli.journal.indexer.progress.unknown = การจัดหมวดหมู่: ค้างที่พาธที่ไม่ทราบ
 
+journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+
 journal.cli.journal.indexer.query.column.agent = เอเจนต์
 
 journal.cli.journal.indexer.query.column.day = วัน
@@ -1287,6 +1289,10 @@ journal.cli.journal.indexer.query.prompt = ค้นหา>
 journal.cli.journal.indexer.query.showing = { $total ->
     *[other] แสดงผลลัพธ์ { $first }-{ $last } จาก { $total } รายการ
     }
+
+journal.cli.journal.indexer.query.total = { $total ->
+   *[other] Total: { $total } chunks
+}
 
 journal.cli.journal.indexer.query.unreadable = อ่านดัชนีของ journal ไม่ได้ ({ $path }): { $detail }
 
@@ -1739,6 +1745,8 @@ journal.cli.sol.call.typer.missing.argument = ไม่ได้ระบุอ�
 journal.cli.sol.call.typer.missing.option = ไม่ได้ระบุตัวเลือก "{ $option }"
 
 journal.cli.sol.call.typer.try = ลอง "{ $command } { $literal_1 }" เพื่อดูวิธีใช้
+
+journal.cli.sol.dispatch.unsupported.command = คำสั่งที่ยังไม่รองรับ
 
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for = ผลการยอมรับ { $source_slug } -> { $target_slug }: { $status }
 
@@ -3349,6 +3357,38 @@ journal.cli.sol.speakers.wipe.total.files.b = { $quantity ->
 
 journal.cli.sol.unsupported = ไม่รองรับคำสั่ง { $solstone_name } แบบเนทีฟนี้
 
+journal.cli.sol.update.argument.automatic.conflict = ใช้ { $automatic_flag } และ { $unattended_flag } ร่วมกันได้เฉพาะเมื่อระบุ { $json_flag }
+
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } ต้องระบุ { $automatic_values }
+
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } รับค่า { $automatic_values } เท่านั้น ไม่รองรับ "{ $value }"
+
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } ต้องระบุค่า
+
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } ต้องเป็น { $encoding } ที่ถูกต้อง
+
+journal.cli.sol.update.argument.lane.value = ช่องทางเผยแพร่ "{ $lane }" ไม่ถูกต้อง เลือกได้จาก { $lane_values }
+
+journal.cli.sol.update.argument.mode.conflict = เลือกใช้อย่างใดอย่างหนึ่งจาก { $check_flag }, { $hold_flag }, { $unhold_flag } หรือ { $rollback_flag }
+
+journal.cli.sol.update.argument.unknown = unrecognized flag: { $flag }
+
+journal.cli.sol.update.argument.utf8 = อาร์กิวเมนต์ต้องเป็น { $encoding } ที่ถูกต้อง
+
+journal.cli.sol.update.argument.version.conflict = ใช้ { $version_flag } ร่วมกับ { $check_flag }, { $hold_flag } หรือ { $unhold_flag } ไม่ได้
+
+journal.cli.sol.update.argument.version.format = รูปแบบรุ่น "{ $version }" ไม่ถูกต้อง ต้องเป็น { $version_format } หรือ { $revision_format }
+
+journal.cli.sol.update.argument.version.missing = { $version_flag } ต้องระบุค่า
+
+journal.cli.sol.update.argument.version.numeric = รูปแบบรุ่น "{ $version }" ไม่ถูกต้อง ส่วนประกอบต้องเป็นตัวเลข
+
+journal.cli.sol.update.argument.version.revision = หมายเลขแก้ไขของแพลตฟอร์มใน "{ $version }" ไม่ถูกต้อง ต้องเป็นตัวเลข
+
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } ต้องเป็น { $encoding } ที่ถูกต้อง
+
+journal.cli.sol.update.argument.yes.conflict = ใช้ { $yes_flag } ร่วมกับ { $check_flag }, { $hold_flag } หรือ { $unhold_flag } ไม่ได้
+
 journal.cli.sol.update.automatic.choice = บันทึกตัวเลือกของคุณไม่ได้
 
 journal.cli.sol.update.automatic.home = ไม่พบไดเรกทอรีข้อมูลของคุณ
@@ -3555,6 +3595,8 @@ journal.cli.sol.update.catalogue.schema.unsupported.schema = แคตตาล�
 journal.cli.sol.update.catalogue.signature = แคตตาล็อกรุ่นที่เผยแพร่ไม่ผ่านการตรวจลายเซ็น
 
 journal.cli.sol.update.catalogue.version = รุ่นสำหรับแพลตฟอร์มที่ขอไม่ถูกต้อง
+
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }อัปเดต { $brand } journal และแอปที่ติดตั้งไว้{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }ตรวจสอบว่ามีอัปเดตหรือไม่โดยไม่เปลี่ยนแปลงสิ่งใด{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }แสดงผลเป็น json{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }ช่องทางเผยแพร่ที่จะตรวจสอบ ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }รุ่นเป้าหมายเฉพาะที่ต้องการติดตั้ง{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }พักอัปเดตไว้เพื่อไม่ให้อัปเดตถัดไปติดตั้ง{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }ยกเลิกการพักอัปเดต{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }ย้อนกลับไปยังการติดตั้งก่อนหน้าที่เก็บไว้{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }ยืนยันพร้อมต์อัปเดตแบบอัตโนมัติ{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: ตั้งให้ journal อัปเดตตัวเองวันละครั้งหรือไม่{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }แสดงข้อความวิธีใช้นี้
 
 journal.cli.sol.update.receipt.claimed.twice = หลักฐานจากทั้งผังการติดตั้งและแพ็กเกจต่างระบุว่าเป็นผู้ติดตั้งคอมโพเนนต์ { $component }
 

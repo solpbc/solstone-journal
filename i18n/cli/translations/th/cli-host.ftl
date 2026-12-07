@@ -1812,6 +1812,12 @@ journal.cli.host.mcp.permission.generation = รุ่น: { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }จัดการสิทธิ์อ่านของการเชื่อมต่อ{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $line_break }คำสั่งย่อย:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }แสดงสิทธิ์อ่านของทุกการเชื่อมต่อหรือรายการเดียว{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }กำหนดว่าการเชื่อมต่อหนึ่งรายการอ่านอะไรได้บ้าง{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }ล้างสิทธิ์อ่านของการเชื่อมต่อหนึ่งรายการ{ $line_break }
 
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: facets ({ $facets })
+
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }no read permission
+
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: { $literal_whole_journal }
+
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = ยังไม่ได้กำหนดสิทธิ์ของการเชื่อมต่อ { $literal_mcp } ไว้
 
 journal.cli.host.mcp.permission.no.permission.was.configured.for.connection = ยังไม่ได้กำหนดสิทธิ์ของการเชื่อมต่อ { $connection } ไว้
@@ -1833,6 +1839,12 @@ journal.cli.host.mcp.permission.permission.set.places.precision.requires.places 
 journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mcp_permission_show }: { $error }
 
 journal.cli.host.mcp.permission.places.precision = รายละเอียดสถานที่: { $precision }
+
+journal.cli.host.mcp.permission.read.no.read.permission.configured = Read:{ $space_7 }no read permission configured
+
+journal.cli.host.mcp.permission.scope.facets = Read scope: facets ({ $facets })
+
+journal.cli.host.mcp.permission.scope.whole = Read scope: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }รายละเอียดตำแหน่งเมื่อระบุ { $flag }: { $values } (ค่าเริ่มต้น: { $default }){ $line_break }
 
@@ -3385,6 +3397,40 @@ journal.cli.install.windows.executable.read = ระบุไฟล์ปฏิ�
 journal.cli.install.windows.package.root = หาไดเรกทอรีรากของแพ็กเกจจากไดเรกทอรี bin ไม่ได้
 
 journal.cli.install.windows.package.runtime = การตรวจยืนยันแพ็กเกจการคิดบนเครื่องสำหรับ Windows ต้องใช้รันไทม์ Windows
+
+journal.cli.install.windows.payload.bytes = ขนาดไบต์ไม่ตรง{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.case.collision = พาธซ้ำกันเมื่อไม่แยกตัวพิมพ์เล็ก-ใหญ่{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.digest = ค่าแฮชไม่ตรง{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.empty = รายการไฟล์ว่างเปล่า{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.lock.digest = ค่าแฮช cargo-lock-sha256 ไม่ถูกต้อง{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.manifest = ข้อผิดพลาดไฟล์รายการแพ็กเกจ{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.missing = ไม่พบไฟล์หรือรายการแพ็กเกจ{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.missing.member = ไม่พบไฟล์ที่ระบุในแพ็กเกจ{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.not.regular = พาธไม่ใช่ไฟล์ทั่วไป{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.reparse.or.symlink = ไม่อนุญาตจุดเชื่อมโยงหรือซิมลิงก์{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.schema = ไม่รองรับสคีมาของรายการแพ็กเกจ{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.signature = ยืนยันลายเซ็นไม่สำเร็จ{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.source.commit = คอมมิตต้นทางไม่ถูกต้อง{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.target = เป้าหมายของรายการแพ็กเกจไม่ตรงกัน{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unexpected.member = พบไฟล์ที่ไม่คาดไว้ในแพ็กเกจ{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unsafe.path = ปฏิเสธพาธที่ไม่ปลอดภัย{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unsorted.or.duplicate = รายการไม่เรียงลำดับหรือซ้ำกัน{ $line_break }  { $detail }
 
 journal.cli.install.windows.platform = ไม่รองรับแพลตฟอร์ม Windows: { $key }
 
