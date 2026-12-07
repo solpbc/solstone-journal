@@ -191,6 +191,8 @@ journal.window.entities.copy.conn.horizon.one = ఒకే చోట గడిప
 
 journal.window.entities.copy.conn.index.action = సిస్టమ్ స్థితి సరిచూడండి →
 
+journal.window.entities.copy.conn.index.status.action = జర్నల్ స్థితిని సరిచూడండి →
+
 journal.window.entities.copy.conn.index.unavailable = కనెక్షన్‌లు ఇప్పుడు అందుబాటులో లేవు.
 
 journal.window.entities.copy.conn.kind.chip.words.mentioned = ప్రస్తావనలు
@@ -397,6 +399,8 @@ journal.window.entities.copy.faces.suggested.badge = సూచన
 
 journal.window.entities.copy.faces.suggested.lede = మీ సమావేశాల రికార్డింగ్‌ల నుంచి మీ జర్నల్ ఈ ముఖాన్ని ఎంచుకుంది. మీరు ఒప్పుకునే వరకు ఇది సూచన మాత్రమే.
 
+journal.window.entities.copy.faces.suggested.lede.photos = మీ జర్నల్ మీ సమావేశాల నుండి ఈ ప్రొఫైల్ చిత్రాన్ని ఎంచుకుంది. మీరు సరే అనే వరకు ఇది సూచన మాత్రమే.
+
 journal.window.entities.copy.faces.suggested.title = ఇది { $slot1 } అవునా?
 
 journal.window.entities.copy.faces.unconfirmed.alt = ఒక సమావేశం నుండి ఒక ముఖం, { $slot1 } కావచ్చు, నిర్ధారణ కాలేదు
@@ -515,11 +519,143 @@ journal.window.entities.copy.voice.more = మరిన్ని చూపండ�
 
 journal.window.entities.copy.voice.open = రికార్డింగ్ తెరవండి
 
+journal.window.entities.copy.voice.owner.notice = ఇతరుల గొంతు నమూనాలకు వేరుగా, మాట్లాడిన వారి పేజీలో మీ గొంతును నిర్వహించవచ్చు.
+
+journal.window.entities.copy.voice.owner.open.speakers = మాట్లాడిన వారి విభాగాన్ని తెరవండి
+
 journal.window.entities.copy.voice.remove = తీసివేయండి
+
+journal.window.entities.copy.voice.remove.cancel = నమూనాను ఉంచండి
+
+journal.window.entities.copy.voice.remove.confirm = నమూనాను తీసివేయండి
+
+journal.window.entities.copy.voice.remove.last.confirm = చివరి నమూనాను తీసివేయండి
+
+journal.window.entities.copy.voice.remove.title = ఈ గొంతు నమూనాను తీసివేయాలా?
 
 journal.window.entities.copy.voice.retry = మళ్ళీ ప్రయత్నించండి
 
 journal.window.entities.copy.voice.sentence = వాక్యం { $slot1 }
+
+journal.window.entities.curation.browse.bridge.add = ఆధారాలను చేర్చండి
+
+journal.window.entities.curation.browse.bridge.empty = { $facet_name }లో ఇంకా పేర్లు లేవు.
+
+journal.window.entities.curation.browse.bridge.listed =
+    { $quantity ->
+        [one] ఈ పేర్లలో 1, { $facet_name }లో క్షణాలను ఉంచడానికి తోడ్పడే ఆధారం.
+       *[other] ఈ పేర్లలో { $count }, { $facet_name }లో క్షణాలను ఉంచడానికి తోడ్పడే ఆధారాలు.
+    }
+
+journal.window.entities.curation.browse.bridge.review = ఆధారాలను సమీక్షించండి
+
+journal.window.entities.curation.browse.bridge.shared = { $facet_name }లోని పేర్లేవీ ఇంకా ఆధారాలుగా వాడటం లేదు.
+
+journal.window.entities.curation.browse.bridge.why = ఎందుకో చూడండి
+
+journal.window.entities.curation.facets.add.back = తిరిగి చేర్చండి
+
+journal.window.entities.curation.facets.add.back.tip.none = { $entity_name } తిరిగి { $facet_name }కు చేర్చబడుతుంది
+
+journal.window.entities.curation.facets.add.back.tip.notes =
+    { $quantity ->
+        [one] { $facet_name } నుండి సేవ్ చేసిన 1 నోట్‌ను రీస్టోర్ చేస్తుంది
+       *[other] { $facet_name } నుండి సేవ్ చేసిన { $count } నోట్‌లను రీస్టోర్ చేస్తుంది
+    }
+
+journal.window.entities.curation.facets.add.context = సందర్భాన్ని చేర్చండి
+
+journal.window.entities.curation.facets.add.submit = చేర్చండి
+
+journal.window.entities.curation.facets.add.trigger = + ఒక ఫాసెట్‌కు చేర్చండి
+
+journal.window.entities.curation.facets.clue.pill = { $facet_name } కోసం ఆధారం
+
+journal.window.entities.curation.facets.clues.link = ఆధారాల జాబితా
+
+journal.window.entities.curation.facets.context.placeholder = ఈ ఫాసెట్‌కు { $entity_name } ఎలా సంబంధించిందో ఐచ్ఛిక నోట్
+
+journal.window.entities.curation.facets.edit.context = సందర్భాన్ని ఎడిట్ చేయండి
+
+journal.window.entities.curation.facets.keep.out = మినహాయించండి
+
+journal.window.entities.curation.facets.kept.out.label = వీటిలో మినహాయించబడింది:
+
+journal.window.entities.curation.facets.move = దీనికి తరలించండి…
+
+journal.window.entities.curation.facets.none.active = ప్రస్తుతం ఏ ఫాసెట్‌లోనూ లేదు.
+
+journal.window.entities.curation.facets.subtitle = మీ జర్నల్‌లో { $entity_name } ఎక్కడ చెందుతుందో ఇక్కడ చూడండి. ఒక ఫాసెట్ { $entity_name }ను తన ముఖ్యమైన 20 ఆధారాల్లో ఒకటిగా వాడితే కింద గుర్తు ఉంటుంది.
+
+journal.window.entities.curation.lifecycle.delete.button = తొలగించండి
+
+journal.window.entities.curation.lifecycle.delete.desc = { $entity_name }, దాని సేవ్ చేసిన నోట్‌లు ట్రాష్‌కు తరలుతాయి. తుడిచివేసే వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. భవిష్యత్తు రోజుల్లో { $entity_name } మళ్ళీ కనిపిస్తే మీ జర్నల్ దాన్ని తిరిగి గుర్తించగలదు. బదులుగా మీ జర్నల్‌లో రాకుండా ఉంచాలంటే దాచండి వాడండి.
+
+journal.window.entities.curation.lifecycle.delete.hide.instead = బదులుగా దాచండి
+
+journal.window.entities.curation.lifecycle.delete.title = తొలగించి ట్రాష్‌కు పంపండి
+
+journal.window.entities.curation.lifecycle.heading = దాచండి లేదా తొలగించండి
+
+journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } దాచబడింది. మీరు మళ్ళీ చూపే వరకు దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాట, ఆధారాలు, కనెక్ట్ అయిన ఏజెంట్లకు కనిపించవు.
+
+journal.window.entities.curation.lifecycle.hide.button = దాచండి
+
+journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } అన్ని ఫాసెట్‌లు, ఆధారాల నుండి తీసివేయబడుతుంది. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్లకు ఇక కనిపించవు. మీ జర్నల్ దాన్ని తిరిగి తీసుకురాదు, ఆ ఫాసెట్‌లలో చూపదు. దాచినవి విభాగంలో ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
+
+journal.window.entities.curation.lifecycle.hide.title = మీ జర్నల్ నుండి దాచండి
+
+journal.window.entities.curation.lifecycle.unhide.button = మళ్ళీ చూపండి
+
+journal.window.entities.curation.notes.add.facet.label = దీనిలో
+
+journal.window.entities.curation.notes.add.placeholder = { $entity_name } గురించి మీ జర్నల్ గుర్తుంచుకోవడానికి ఒక నోట్ రాయండి
+
+journal.window.entities.curation.notes.add.submit = నోట్‌ను సేవ్ చేయండి
+
+journal.window.entities.curation.notes.add.trigger = + నోట్ చేర్చండి
+
+journal.window.entities.curation.notes.edit.cancel = రద్దు చేయండి
+
+journal.window.entities.curation.notes.edit.helper = మీరు ఎడిట్ చేసిన నోట్‌ను రోజువారీ అప్‌డేట్‌లు మార్చవు. పాత రోజులను మళ్ళీ చదివినా పాత మాటలు తిరిగి రావు.
+
+journal.window.entities.curation.notes.edit.save = సేవ్ చేయండి
+
+journal.window.entities.curation.notes.edited.tag = ఎడిట్ చేయబడింది
+
+journal.window.entities.curation.notes.error.hide = నోట్‌ను దాచలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.entities.curation.notes.error.move = నోట్‌ను తరలించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.entities.curation.notes.error.restore = నోట్‌ను రీస్టోర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.entities.curation.notes.error.save = నోట్‌ను సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.entities.curation.notes.filter.all = అన్నీ ({ $count })
+
+journal.window.entities.curation.notes.hidden.restore = రీస్టోర్ చేయండి
+
+journal.window.entities.curation.notes.hidden.summary =
+    { $quantity ->
+        [one] దాచిన 1 నోట్
+       *[other] దాచిన { $count } నోట్‌లు
+    }
+
+journal.window.entities.curation.notes.hide.toast = నోట్‌ల నుండి, వెతుకులాట నుండి, ఆధారాల నుండి నోట్ దాచబడింది.
+
+journal.window.entities.curation.notes.hide.undo = అన్‌డూ చేయండి
+
+journal.window.entities.curation.notes.menu.edit = ఎడిట్ చేయండి
+
+journal.window.entities.curation.notes.menu.hide = నోట్‌ను దాచండి
+
+journal.window.entities.curation.notes.menu.label = నోట్ చర్యలు
+
+journal.window.entities.curation.notes.menu.move = దీనికి తరలించండి…
+
+journal.window.entities.curation.notes.move.effect = ఈ నోట్‌ను { $to_facet }లోకి తరలిస్తుంది. { $entity_name } ఇంకా { $to_facet }లో లేకపోతే అది కూడా అక్కడ చేర్చబడుతుంది.
+
+journal.window.entities.curation.notes.move.heading = ఈ నోట్‌ను దీనికి తరలించండి
 
 journal.window.entities.delete.all.items.gone = { $removed_quantity ->
     [one] ఇది ఇక ఇక్కడ జాబితాలో లేదు.
@@ -668,6 +804,10 @@ journal.window.entities.detail.last.mentioned.date = చివరిసారి
 
 journal.window.entities.detail.last.mentioned.full.day = చివరిసారి ప్రస్తావన: { $day }
 
+journal.window.entities.detail.last.message.date = చివరి సందేశం: { $day }
+
+journal.window.entities.detail.last.spoke.or.met.date = చివరిగా మాట్లాడిన లేదా కలిసిన రోజు: { $day }
+
 journal.window.entities.detected.hidden.heading = { $facet_name } లో దాచబడింది
 
 journal.window.entities.detected.hidden.in.facet = { $hidden_quantity ->
@@ -693,6 +833,8 @@ journal.window.entities.detected.page.range = { $total_quantity ->
 }
 
 journal.window.entities.detected.unhide.failed = { $entity_name } మళ్ళీ చూపలేకపోయింది. ఏమీ మారలేదు.
+
+journal.window.entities.edit.type.leave.person.warning = ఈ ఎంట్రీని వ్యక్తి రకం నుండి మార్చితే, ఆటోమేటిక్‌గా మాట్లాడిన వారి సరిపోలిక, ప్రొఫైల్ చిత్రాల కోసం ముఖ సరిపోలిక ఆగుతాయి. మీరు తిరిగి మార్చితే సేవ్ చేసిన నమూనాలు మీ జర్నల్‌లో ఉంటాయి.
 
 journal.window.entities.entity.delete.copy.again.if.your.journal.finds.it.again = మీ జర్నల్ దీన్ని తర్వాత మళ్ళీ కనుక్కుంటే, అది కొత్త ఎంటిటీగా చేర్చబడుతుంది.
 
@@ -802,9 +944,17 @@ journal.window.entities.faces.facet.hint = { $entity_name } కోసం ప్�
 
 journal.window.entities.faces.from.day = { $day } నాటి సమావేశం నుండి
 
+journal.window.entities.faces.from.photo.day = { $day } నాటి ఫోటో నుండి
+
+journal.window.entities.faces.meeting.alt.photos = { $day } నాటి సమావేశం నుండి ప్రొఫైల్ చిత్రం. అది { $entity_name } అయి ఉండవచ్చు
+
 journal.window.entities.faces.not.them = { $entity_name } కాదు
 
+journal.window.entities.faces.photo.alt = { $day } నాటి ఫోటో నుండి ప్రొఫైల్ చిత్రం. అది { $entity_name } అయి ఉండవచ్చు
+
 journal.window.entities.faces.possible.lede = మీ సమావేశాల నుండి ఈ ముఖాలు { $entity_name } కావచ్చు. మీరు ఒకదాన్ని ఎంచుకునే వరకు ఏదీ వాడబడదు.
+
+journal.window.entities.faces.possible.lede.photos = మీ సమావేశాలు లేదా ఫోటోల నుండి వచ్చిన ఈ ప్రొఫైల్ చిత్రాలు { $entity_name }వి అయి ఉండవచ్చు. మీరు ఒకటి ఎంచుకునే వరకు దేన్నీ వాడదు.
 
 journal.window.entities.faces.possible.title = { $entity_name } కోసం ప్రొఫైల్ చిత్రం ఎంచుకోండి
 
@@ -812,9 +962,37 @@ journal.window.entities.faces.suggested.title = ఇది { $entity_name } అ�
 
 journal.window.entities.faces.unconfirmed.alt = ఒక సమావేశం నుండి ఒక ముఖం, అది { $entity_name } కావచ్చు, నిర్ధారణ కాలేదు
 
+journal.window.entities.faces.unconfirmed.alt.photos = సమావేశం లేదా ఫోటో నుండి వచ్చిన ప్రొఫైల్ చిత్రం. అది { $entity_name } అయి ఉండవచ్చు. నిర్ధారణ కాలేదు
+
 journal.window.entities.facet.detach.confirm = { $facet_name } నుండి { $entity_name } విడదీయాలా? అది మీ జర్నల్‌లో ఉంటుంది, ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
 
+journal.window.entities.facet.detach.confirm.many =
+    { $total_quantity ->
+        [one] { $facet_name } నుండి { $total } ఎంటిటీని వేరు చేయాలా? అది మీ జర్నల్‌లో ఉంటుంది, ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
+       *[other] { $facet_name } నుండి { $total } ఎంటిటీలను వేరు చేయాలా? అవి మీ జర్నల్‌లో ఉంటాయి, ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
+    }
+
 journal.window.entities.facet.detach.done = { $facet_name } నుంచి విడదీయబడింది. { $entity_name } ఇంకా మీ జర్నల్‌లో ఉంది.
+
+journal.window.entities.facet.detach.set.done =
+    { $total_quantity ->
+        [one] { $facet_name } నుండి { $total } ఎంటిటీ వేరు చేయబడింది. అది మీ జర్నల్‌లో ఇంకా ఉంది.
+       *[other] { $facet_name } నుండి { $total } ఎంటిటీలు వేరు చేయబడ్డాయి. అవి మీ జర్నల్‌లో ఇంకా ఉన్నాయి.
+    }
+
+journal.window.entities.facet.detach.set.none = { $facet_name } నుండి దేన్నీ వేరు చేయలేకపోయింది.
+
+journal.window.entities.facet.detach.set.part =
+    { $total_quantity ->
+        [one] { $facet_name } నుండి మొత్తం { $total } ఎంటిటీలో { $done } వేరు చేయబడింది.
+       *[other] { $facet_name } నుండి మొత్తం { $total } ఎంటిటీల్లో { $done } వేరు చేయబడ్డాయి.
+    }
+
+journal.window.entities.facet.detach.set.still =
+    { $remaining_quantity ->
+        [one] { $remaining } వేరు చేయలేకపోయింది. అది ఇంకా ఎంచుకోబడి ఉంది. మళ్ళీ ప్రయత్నించవచ్చు.
+       *[other] { $remaining } వేరు చేయలేకపోయింది. అవి ఇంకా ఎంచుకోబడి ఉన్నాయి. మళ్ళీ ప్రయత్నించవచ్చు.
+    }
 
 journal.window.entities.facet.empty.heading = { $facet_name } లో ఇంకా ఏమీ లేదు.
 
@@ -1036,6 +1214,12 @@ journal.window.entities.merge.confirm.selection = { $selected_quantity ->
 
 journal.window.entities.merge.evidence.meeting.photos = సమావేశాల ఫోటోలను బట్టి ఇవి ఒకే వ్యక్తివి కావచ్చని తెలుస్తోంది.
 
+journal.window.entities.merge.evidence.name.variant = పోలిక ఉన్న పేరు
+
+journal.window.entities.merge.evidence.same.email = అదే ఈమెయిల్ చిరునామా
+
+journal.window.entities.merge.evidence.shared.alias = ఉమ్మడి అలియాస్
+
 journal.window.entities.merge.keep.done = { $total_quantity ->
     [one] 1 జత వేరుగా ఉంచబడింది.
    *[other] { $total } జతలు వేరుగా ఉంచబడ్డాయి.
@@ -1096,6 +1280,8 @@ journal.window.entities.merge.pair.confirm.heading = { $pairs_quantity ->
 }
 
 journal.window.entities.merge.preview.direction = { $source_name } { $target_name } లోకి జత అవుతుంది
+
+journal.window.entities.merge.preview.direction.keep.aka = { $source_name } అనేది { $target_name }లో జత అవుతుంది · "{ $source_name }" మరో పేరుగా ఉంటుంది
 
 journal.window.entities.merge.progress = { $done_quantity ->
     [one] జత చేస్తోంది… { $total_quantity ->
@@ -1633,7 +1819,15 @@ journal.window.entities.trust.history.suggested.by = { $agent_name } సూచ�
 
 journal.window.entities.trust.identity.details = { $entity_name } · { $entity_type } · ఇలా కూడా: { $aliases }
 
+journal.window.entities.trust.merge.action.named = "{ $target_name }"లో జత చేయండి
+
+journal.window.entities.trust.merge.cancel = వేరుగా ఉంచండి
+
 journal.window.entities.trust.merge.confirm = { $source_name } ఎంటిటీని { $target_name } ఎంటిటీలో జత చేయాలా? జతను అన్‌డూ చేయలేం.
+
+journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }"ను "{ $target_name }"లో జత చేయాలా? దీన్ని అన్‌డూ చేయలేరు. పేరు "{ $target_name }"గానే ఉంటుంది. నోట్‌లు, ఫాసెట్ లింక్‌లు, గొంతు నమూనాలు, ఫోటోలు "{ $target_name }" కింద చేరతాయి. "{ $source_name }" మరో పేరుగా ఉంచబడుతుంది.
+
+journal.window.entities.trust.merge.preview.also.joins = నోట్‌లు, ఫాసెట్ లింక్‌లు, గొంతు నమూనాలు, ఫోటోలు "{ $target_name }" కింద చేరతాయి. "{ $source_name }" మరో పేరుగా ఉంచబడుతుంది.
 
 journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity ->
         [one] చేర్చిన గొంతు నమూనాలు: { $voice_samples } · జత తర్వాత నమూనాలు: { $voice_total_quantity ->
@@ -1664,6 +1858,8 @@ journal.window.entities.trust.merge.preview.counts = { $voice_samples_quantity -
     }
     }
 
+journal.window.entities.trust.merge.preview.photo.conflict = రెండింటికీ ఎంచుకున్న ప్రొఫైల్ చిత్రాలు ఉన్నాయి. అందువల్ల "{ $target_name }"లో ఉన్నదే ఉంటుంది.
+
 journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
         [one] చేర్చిన అలియాస్‌లు: { $aliases } · చేర్చిన ఈమెయిల్ చిరునామాలు: { $emails_quantity ->
         [one] { $emails }
@@ -1674,6 +1870,8 @@ journal.window.entities.trust.merge.preview.summary = { $aliases_quantity ->
        *[other] { $emails }
     }
     }
+
+journal.window.entities.trust.merge.swap.direction = బదులుగా "{ $source_name }"ను పేరుగా ఉంచండి
 
 journal.window.entities.trust.suggestion.details = { $source_name } → { $target_name } · { $facet_name }
 
@@ -1796,6 +1994,18 @@ journal.window.entities.voice.heading.count = { $samples_quantity ->
 
 journal.window.entities.voice.invalid.key = చెల్లని గొంతు నమూనా కీ
 
+journal.window.entities.voice.remove.body = సేవ్ చేసిన గొంతు ({ $name }) నుండి ఈ నమూనాను శాశ్వతంగా తీసివేస్తుంది. పాత మాట్లాడిన వారి లేబుల్‌లు అలాగే ఉంటాయి. భవిష్యత్తు రికార్డింగ్‌లలో సరిపోలిక కోసం దాన్ని వాడదు ({ $name }).
+
+journal.window.entities.voice.remove.body.unnamed = సేవ్ చేసిన ఈ వ్యక్తి గొంతు నుండి ఈ నమూనాను శాశ్వతంగా తీసివేస్తుంది. పాత మాట్లాడిన వారి లేబుల్‌లు అలాగే ఉంటాయి. భవిష్యత్తు రికార్డింగ్‌లలో ఈ వ్యక్తిని సరిపోల్చడానికి దాన్ని వాడదు.
+
+journal.window.entities.voice.remove.last.body = చివరి గొంతు నమూనా ({ $name }) శాశ్వతంగా తీసివేయబడుతుంది. మీరు వారి గొంతుకు మళ్ళీ పేరు పెట్టే వరకు ఆటోమేటిక్ గొంతు సరిపోలిక ఆగుతుంది ({ $name }). పాత మాట్లాడిన వారి లేబుల్‌లు అలాగే ఉంటాయి.
+
+journal.window.entities.voice.remove.last.body.unnamed = ఈ వ్యక్తి చివరి గొంతు నమూనా శాశ్వతంగా తీసివేయబడుతుంది. మీరు వారి గొంతుకు మళ్ళీ పేరు పెట్టే వరకు ఆటోమేటిక్ గొంతు సరిపోలిక ఆగుతుంది. పాత మాట్లాడిన వారి లేబుల్‌లు అలాగే ఉంటాయి.
+
+journal.window.entities.voice.remove.last.title = చివరి గొంతు నమూనాను తీసివేయాలా: { $name }?
+
+journal.window.entities.voice.remove.last.title.unnamed = ఈ వ్యక్తి చివరి గొంతు నమూనాను తీసివేయాలా?
+
 journal.window.entities.voice.sample.sentence = వాక్యం { $sentence_id }
 
 journal.window.entities.window.explanation.couldn.t.keep.it.separate.it = దాన్ని వేరుగా ఉంచలేకపోయింది. అది ఇంకా జాబితాలో ఉంది.
@@ -1851,6 +2061,10 @@ journal.window.entities.window.state.text.suggested.match = సరిపోల�
 journal.window.entities.window.state.text.try.again = మళ్ళీ ప్రయత్నించండి.
 
 journal.window.facets.activities.calendar.scheduled.title = అప్పుడు మీ క్యాలెండర్‌లో: { $meeting_title }
+
+journal.window.facets.activities.calendar.standalone.title = మీ క్యాలెండర్‌లో: { $meeting_title }
+
+journal.window.facets.activities.calendar.standalone.untitled = మీ క్యాలెండర్‌లో
 
 journal.window.facets.activities.copy.action.correct = అది సరైనది కాదు
 
@@ -1958,6 +2172,10 @@ journal.window.facets.activities.copy.untimed.heading = సమయం లేన�
 
 journal.window.facets.activities.copy.updating = అప్‌డేట్ అవుతోంది…
 
+journal.window.facets.activities.edit.scope.helper = మీరు రాసినట్టే ఉంటుంది. ఇతర ఫాసెట్‌లలో సమయం కలిసే కార్యకలాపాలకు వర్తిస్తుంది. వాటి వ్రాతలు, ఈ రోజు రోజువారీ బ్రీఫింగ్ అప్‌డేట్ అవుతాయి.
+
+journal.window.facets.activities.edit.scope.helper.body = మీరు రాసినట్టే ఉంటుంది.
+
 journal.window.facets.activities.empty.facet.day = ఆ రోజు { $facet_name } ఫాసెట్‌లో ఏమీ లేదు
 
 journal.window.facets.activities.evidence.duration.minutes = { $quantity ->
@@ -1985,6 +2203,12 @@ journal.window.facets.activities.evidence.show.all.count = { $quantity ->
    *[other] { $count } సెగ్మెంట్‌లన్నీ చూపండి
 }
 
+journal.window.facets.activities.experiences.open = అనుభవాన్ని తెరవండి
+
+journal.window.facets.activities.experiences.part.of = దీనిలో భాగం: { $experience_title }
+
+journal.window.facets.activities.experiences.start = ఈ కార్యకలాపం నుండి అనుభవం మొదలుపెట్టండి
+
 journal.window.facets.activities.hidden.footer.count = { $quantity ->
     [one] ఆ రోజు { $count } కార్యకలాపం దాచబడింది
    *[other] ఆ రోజు { $count } కార్యకలాపాలు దాచబడ్డాయి
@@ -1994,6 +2218,28 @@ journal.window.facets.activities.hidden.showing.count = { $quantity ->
     [one] దాచిన { $count } కార్యకలాపాన్ని చూపిస్తోంది
    *[other] దాచిన { $count } కార్యకలాపాలను చూపిస్తోంది
 }
+
+journal.window.facets.activities.hide.group.confirm.action = మొత్తం { $count } దాచండి
+
+journal.window.facets.activities.hide.group.confirm.body.multiday =
+    { $others_quantity ->
+        [one] ఈ నమోదు { $days } రోజుల్లో మరో 1 నమోదుకు లింక్ అయింది. దాన్ని దాచితే మొత్తం { $total } వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడతాయి. మీ వ్యాయామ డేటా అలాగే ఉంటుంది. "దాచినవి చూపండి" ఎప్పుడైనా ఆన్ చేయవచ్చు.
+       *[other] ఈ నమోదు { $days } రోజుల్లో మరో { $others } నమోదులకు లింక్ అయింది. దాన్ని దాచితే మొత్తం { $total } వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడతాయి. మీ వ్యాయామ డేటా అలాగే ఉంటుంది. "దాచినవి చూపండి" ఎప్పుడైనా ఆన్ చేయవచ్చు.
+    }
+
+journal.window.facets.activities.hide.group.confirm.body.sameday =
+    { $others_quantity ->
+        [one] ఈ నమోదు మరో 1 నమోదుకు లింక్ అయింది. దాన్ని దాచితే మొత్తం { $total } వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడతాయి. మీ వ్యాయామ డేటా అలాగే ఉంటుంది. "దాచినవి చూపండి" ఎప్పుడైనా ఆన్ చేయవచ్చు.
+       *[other] ఈ నమోదు మరో { $others } నమోదులకు లింక్ అయింది. దాన్ని దాచితే మొత్తం { $total } వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడతాయి. మీ వ్యాయామ డేటా అలాగే ఉంటుంది. "దాచినవి చూపండి" ఎప్పుడైనా ఆన్ చేయవచ్చు.
+    }
+
+journal.window.facets.activities.hide.group.confirm.cancel = కనిపించేలా ఉంచండి
+
+journal.window.facets.activities.hide.group.confirm.title = మొత్తం { $count } వ్యాయామ నమోదులను దాచాలా?
+
+journal.window.facets.activities.hide.single.receipt = వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడింది.
+
+journal.window.facets.activities.hide.single.show.hidden = దాచినవి చూపండి
 
 journal.window.facets.activities.history.changed.fields = { $field_group ->
    *[title] మీరు శీర్షికను మార్చారు
@@ -2017,6 +2263,12 @@ journal.window.facets.activities.history.found.stream = { $stream_name } ను�
 journal.window.facets.activities.history.remove.description = తీసివేయండి: { $recorded_change }
 
 journal.window.facets.activities.history.suggested.agent = { $agent } సూచించారు
+
+journal.window.facets.activities.history.undo.receipt = ఎడిట్ అన్‌డూ అయింది. ఈ రోజు రోజువారీ బ్రీఫింగ్ అప్‌డేట్ అవుతోంది.
+
+journal.window.facets.activities.history.undo.receipt.body = ఎడిట్ అన్‌డూ అయింది.
+
+journal.window.facets.activities.history.undo.subline = సమయం కలిసే కార్యకలాపాలను కూడా మునుపటి స్థితికి తీసుకెళ్తుంది.
 
 journal.window.facets.activities.line.correction.help = మీరు ఎంచుకున్న లైన్‌లకే మీ సమాధానం వర్తిస్తుంది. వాటి గొంతులకు కాదు. మీ జర్నల్‌కు ఒక గొంతు నేర్పడానికి లేదా తెలిసిన గొంతులను చక్కబెట్టడానికి { $speakers_start }మాట్లాడిన వారు{ $speakers_end } పేజీకి వెళ్ళండి.
 
@@ -2146,6 +2398,24 @@ journal.window.facets.activities.timeline.item.hidden.source = { $time_range }, 
 journal.window.facets.activities.timeline.item.visible = { $time_range }, { $facet_name }: { $activity_title }
 
 journal.window.facets.activities.timeline.item.visible.source = { $time_range }, { $facet_name }, { $stream_name }: { $activity_title }
+
+journal.window.facets.activities.tip.body = మీ రికార్డింగ్‌లు, స్క్రీన్‌లు, నోట్‌లు, ఫోటోల నుండి వచ్చిన విడివిడి కాలవ్యవధులే కార్యకలాపాలు. ఒక్కోటి ఒక ఫాసెట్‌లో ఉంటుంది. ఒకటి లేదా ఎక్కువ కార్యకలాపాలు పెద్ద కథలో భాగమైతే మీ జర్నల్ వాటిని అనుభవాల కింద కూడా సమూహం చేస్తుంది.
+
+journal.window.facets.activities.tip.dismiss = అర్థమైంది
+
+journal.window.facets.activities.tip.heading = కార్యకలాపాలు అంటే ఏమిటి
+
+journal.window.facets.activities.tip.schematic.activity = ఒక కార్యకలాపం
+
+journal.window.facets.activities.tip.schematic.activity.sub = ఒక ఫాసెట్‌లో ఒక పనిపై గడిపిన సమయం
+
+journal.window.facets.activities.tip.schematic.experience = అనుభవం
+
+journal.window.facets.activities.tip.schematic.experience.sub = ముఖ్యమైనవైతే ఇక్కడ సమూహం అవుతాయి
+
+journal.window.facets.activities.tip.schematic.segments = సెగ్మెంట్‌లు
+
+journal.window.facets.activities.tip.schematic.segments.sub = రికార్డింగ్‌లు, స్క్రీన్‌లు, ఫోటోలు
 
 journal.window.facets.activities.window.explanation.a.line.shows.the.wrong.person = ఒక లైన్‌ను తప్పు వ్యక్తికి ఆపాదించారు
 
@@ -2323,7 +2593,19 @@ journal.window.facets.curation.facet.additional.names = ఇలా కూడా �
 
 journal.window.facets.curation.facet.create.question = ఈ కార్యకలాపానికి మీ ఫాసెట్‌లు సరిగా సరిపోవడం లేదు. "{ $facet_name }" ఫాసెట్‌ను సృష్టించాలా?
 
+journal.window.facets.curation.facet.create.scope = కొత్త ఫాసెట్ ఖాళీగా మొదలై భవిష్యత్తు రోజుల నుండి నిండుతుంది. పాత కార్యకలాపాలు ఉన్నచోటే ఉంటాయి. తర్వాత సెట్టింగ్‌లలో కూడా దాన్ని సృష్టించవచ్చు.
+
 journal.window.facets.curation.list.items = { $preceding_items } మరియు { $last_item }
+
+journal.window.facets.curation.pair.combined.receipt = ఒకే గొంతుగా కలపబడింది.
+
+journal.window.facets.curation.pair.confirm.action = గొంతులను కలపండి
+
+journal.window.facets.curation.pair.confirm.body = ఇది వారి గొంతు నమూనాలను శాశ్వతంగా ఒకే గొంతుగా కలుపుతుంది. ప్రస్తుతం మీ ట్రాన్స్క్రిప్ట్‌లలో లేదా వ్యక్తుల్లో ఏదీ మారదు.
+
+journal.window.facets.curation.pair.confirm.cancel = వేరుగా ఉంచండి
+
+journal.window.facets.curation.pair.confirm.title = ఈ రెండు గొంతులను కలపాలా?
 
 journal.window.facets.curation.placeholder.this.is.a.speaker.label.not = ఇది మాట్లాడిన వారి లేబుల్, పేరు కాదు
 
@@ -2666,6 +2948,12 @@ journal.window.facets.curation.suggestions.person.notes.count = { $quantity ->
    *[other] { $count } నోట్‌లు
 }
 
+journal.window.facets.curation.suggestions.person.voice.samples.count =
+    { $quantity ->
+        [one] { $count } గొంతు నమూనా
+       *[other] { $count } గొంతు నమూనాలు
+    }
+
 journal.window.facets.curation.suggestions.receipt.accepted.alias = { $agent_name } సూచన అంగీకరించబడింది. ఇకపై { $former_name } అనే వ్యక్తిని { $new_name } అని కూడా పిలుస్తారు.
 
 journal.window.facets.curation.suggestions.receipt.accepted.ask = { $agent_name } సూచన అంగీకరించబడింది. మీ జర్నల్ దీని గురించి మళ్ళీ ఆలోచిస్తుంది.
@@ -2687,6 +2975,8 @@ journal.window.facets.curation.suggestions.receipt.undone.alias = అన్‌�
 journal.window.facets.curation.suggestions.receipt.undone.rename = అన్‌డూ అయింది. { $new_name } మళ్ళీ { $former_name }.
 
 journal.window.facets.curation.suggestions.retry = మళ్ళీ ప్రయత్నించండి
+
+journal.window.facets.curation.suggestions.same.person.merge.action = "{ $kept_name }"లో జత చేయండి
 
 journal.window.facets.curation.suggestions.show.all = ప్రతి ఏజెంట్‌ను చూపండి
 
@@ -2791,6 +3081,870 @@ journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so 
 journal.window.facets.curation.window.explanation.your.journal.didn.t.answer.so.variant2 = మీ జర్నల్ సమాధానం ఇవ్వలేదు, కాబట్టి ఇది ఇప్పటికే అంగీకరించబడి ఉండవచ్చు. మళ్ళీ ప్రయత్నిస్తే రెండుసార్లు అంగీకరించదు.
 
 journal.window.facets.curation.window.explanation.your.journal.will.think.this.through = మీరు చూసిన లేదా విన్న దానిగా, వేరే ఎవరూ పాల్గొనకుండా, మీ జర్నల్ దీని గురించి మళ్ళీ ఆలోచిస్తుంది.
+
+journal.window.facets.experiences.action.add = చేర్చండి
+
+journal.window.facets.experiences.action.back.to.list = జాబితాకు తిరిగి వెళ్ళండి
+
+journal.window.facets.experiences.action.cancel = రద్దు చేయండి
+
+journal.window.facets.experiences.action.done = పూర్తి
+
+journal.window.facets.experiences.action.edit = ఎడిట్ చేయండి
+
+journal.window.facets.experiences.action.edit.activities = కార్యకలాపాలను చేర్చండి లేదా తీసివేయండి
+
+journal.window.facets.experiences.action.hide = దాచండి
+
+journal.window.facets.experiences.action.load.more = పాత అనుభవాలను లోడ్ చేయండి
+
+journal.window.facets.experiences.action.new = కొత్త అనుభవం
+
+journal.window.facets.experiences.action.open.in.activities = కార్యకలాపాల్లో తెరవండి
+
+journal.window.facets.experiences.action.open.photo = ఫోటో తెరవండి
+
+journal.window.facets.experiences.action.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+
+journal.window.facets.experiences.action.remove = తీసివేయండి
+
+journal.window.facets.experiences.action.save.changes = మార్పులను సేవ్ చేయండి
+
+journal.window.facets.experiences.action.share = పంచుకోండి
+
+journal.window.facets.experiences.action.show.hidden = దాచినవి చూపండి
+
+journal.window.facets.experiences.action.stop.showing.hidden = దాచినవి చూపడం ఆపండి
+
+journal.window.facets.experiences.action.undo = అన్‌డూ చేయండి
+
+journal.window.facets.experiences.action.unhide = మళ్ళీ చూపండి
+
+journal.window.facets.experiences.activities.cross.helper = ఇతర ఫాసెట్‌లలో సమయానికి దగ్గరగా ఉన్న కార్యకలాపాలను చూపుతుంది. ఈ అనుభవం { $facet_name }లోనే ఉంటుంది.
+
+journal.window.facets.experiences.activities.cross.toggle = ఇతర ఫాసెట్‌ల కార్యకలాపాలను చేర్చండి
+
+journal.window.facets.experiences.activities.heading = ఈ అనుభవంలోని కార్యకలాపాలు
+
+journal.window.facets.experiences.activities.included = చేర్చబడినవి
+
+journal.window.facets.experiences.activities.nearby.cross = మీ ఫాసెట్‌లలో సమయానికి దగ్గరగా ఉన్న కార్యకలాపాలు
+
+journal.window.facets.experiences.activities.nearby.empty.cross = మీ ఫాసెట్‌లలో సమయానికి దగ్గరగా ఉన్న ఇతర కార్యకలాపాలు లేవు.
+
+journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name }లో సమయానికి దగ్గరగా ఉన్న ఇతర కార్యకలాపాలు లేవు.
+
+journal.window.facets.experiences.activities.nearby.facet = { $facet_name }లో సమయానికి దగ్గరగా ఉన్న కార్యకలాపాలు
+
+journal.window.facets.experiences.activities.remove.note = కార్యకలాపాన్ని తీసివేస్తే మీ జర్నల్ దాన్ని ఆటోమేటిక్‌గా మళ్ళీ చేర్చదు.
+
+journal.window.facets.experiences.activities.update.error = కార్యకలాపాలను అప్‌డేట్ చేయలేకపోయింది. ఏదీ మారలేదు.
+
+journal.window.facets.experiences.create.day = రోజు
+
+journal.window.facets.experiences.create.error = ఈ అనుభవాన్ని సృష్టించలేకపోయింది. ఏదీ మారలేదు.
+
+journal.window.facets.experiences.create.facet = ఫాసెట్
+
+journal.window.facets.experiences.create.fold.summary =
+    { $quantity ->
+        [one] { $source } నుండి { $count } కార్యకలాపం, { $start } నుండి { $end } వరకు
+       *[other] { $source } నుండి { $count } కార్యకలాపాలు, { $start } నుండి { $end } వరకు
+    }
+
+journal.window.facets.experiences.create.heading = కొత్త అనుభవం
+
+journal.window.facets.experiences.create.no.activities = ఈ రోజు కార్యకలాపాలు ఏవీ కనబడలేదు.
+
+journal.window.facets.experiences.create.optional.placeholder = మీ జర్నల్ రాయాలంటే ఖాళీగా ఉంచండి
+
+journal.window.facets.experiences.create.pick.activities = సమూహం చేయాల్సిన కార్యకలాపాలను ఎంచుకోండి
+
+journal.window.facets.experiences.create.submit = అనుభవాన్ని సృష్టించండి
+
+journal.window.facets.experiences.create.summary.optional = సారాంశం (ఐచ్ఛికం)
+
+journal.window.facets.experiences.create.title.optional = శీర్షిక (ఐచ్ఛికం)
+
+journal.window.facets.experiences.create.validation.pick = అనుభవం మొదలుపెట్టడానికి కనీసం ఒక కార్యకలాపాన్ని ఎంచుకోండి.
+
+journal.window.facets.experiences.cue.edited = మీరు ఎడిట్ చేశారు
+
+journal.window.facets.experiences.cue.hidden = దాచబడింది
+
+journal.window.facets.experiences.cue.shared.by = పంచుకున్నవారు: { $name }
+
+journal.window.facets.experiences.day.show.all = అన్ని రోజులు చూపండి
+
+journal.window.facets.experiences.detail.placeholder = క్షణాలు, వాటికి ఆధారమైన కార్యకలాపాలను చదవడానికి ఒక అనుభవాన్ని ఎంచుకోండి.
+
+journal.window.facets.experiences.edit.helper = ఈ అనుభవంలో ఆయా కార్యకలాపాలు ఉన్నంత వరకు, మీరు ఎడిట్ చేసిన ఫీల్డ్‌లు మీరు రాసినట్టే ఉంటాయి.
+
+journal.window.facets.experiences.edit.save.error = మీ మార్పులను సేవ్ చేయలేకపోయింది. ఏదీ మారలేదు.
+
+journal.window.facets.experiences.empty.all.body = రోజు ముగిశాక మీ జర్నల్ ముఖ్యమైన సందర్భాలను సమూహం చేస్తుంది. లేదా మీ కార్యకలాపాల్లో దేన్నైనా మీరే ఒక అనుభవంగా సమూహం చేయవచ్చు.
+
+journal.window.facets.experiences.empty.all.heading = ఇంకా అనుభవాలు లేవు
+
+journal.window.facets.experiences.empty.day.create = ఈ రోజు కార్యకలాపాల నుండి ఒకటి సృష్టించండి
+
+journal.window.facets.experiences.empty.day.heading = ఈ రోజు నుండి అనుభవాలు లేవు
+
+journal.window.facets.experiences.empty.day.none.body = ఈ రోజుకు కార్యకలాపాలు వచ్చినప్పుడు ముఖ్యమైన సందర్భాలు ఇక్కడ కనిపిస్తాయి.
+
+journal.window.facets.experiences.empty.day.none.heading = ఈ రోజు అనుభవాలు, కార్యకలాపాలు ఏవీ లేవు
+
+journal.window.facets.experiences.empty.day.view.activities = కార్యకలాపాలు చూడండి
+
+journal.window.facets.experiences.empty.day.with.activities =
+    { $quantity ->
+        [one] 1 కార్యకలాపం కార్యకలాపాల విభాగంలోనే ఉంది. ముఖ్యమైన సందర్భాలను మాత్రమే మీ జర్నల్ అనుభవాలుగా మారుస్తుంది. లేదా మీరే ఒకటి మొదలుపెట్టవచ్చు.
+       *[other] { $count } కార్యకలాపాలు కార్యకలాపాల విభాగంలోనే ఉన్నాయి. ముఖ్యమైన సందర్భాలను మాత్రమే మీ జర్నల్ అనుభవాలుగా మారుస్తుంది. లేదా మీరే ఒకటి మొదలుపెట్టవచ్చు.
+    }
+
+journal.window.facets.experiences.empty.facet.body = మీరు చూడగల అనుభవాలు ఇతర ఫాసెట్‌లలో ఉన్నాయి.
+
+journal.window.facets.experiences.empty.facet.heading = { $facet_name }లో అనుభవాలు లేవు
+
+journal.window.facets.experiences.empty.facet.show.all = అన్ని ఫాసెట్‌లు చూపండి
+
+journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = వారి యాక్సెస్ తీసివేయబడింది. వారు పంచుకున్న జ్ఞాపకాలు సమూహం నుండి తీసివేయబడ్డాయో మీ జర్నల్ నిర్ధారించలేకపోయింది. పూర్తి చేయడానికి తీసివేయండి మళ్ళీ ఎంచుకోండి.
+
+journal.window.facets.experiences.error.account.cant.make.change.space = ఈ ఖాతా ఈ స్పేస్‌కు ఆ మార్పు చేయలేదు.
+
+journal.window.facets.experiences.error.account.host.returned.different.photo = మీ Atmosphere ఖాతా హోస్ట్‌తో ఫోటోను మీ జర్నల్ ధృవీకరించలేకపోయింది.
+
+journal.window.facets.experiences.error.account.member.space = మీ ఖాతా ఈ స్పేస్‌లో సభ్యత్వం పొందలేదు.
+
+journal.window.facets.experiences.error.another.sharing.change.still.progress = పంచుకునే మరో మార్పు ఇంకా జరుగుతోంది.
+
+journal.window.facets.experiences.error.check.experience.being.updated = అనుభవం అప్‌డేట్ అవుతోందో మీ జర్నల్ సరిచూడలేకపోయింది.
+
+journal.window.facets.experiences.error.choose.between.one.people = ఒకరు నుండి 100 మంది వరకు ఎంచుకోండి.
+
+journal.window.facets.experiences.error.choose.group.name.characters.or.fewer = 120 అక్షరాలు లేదా అంతకంటే తక్కువ ఉన్న సమూహ పేరును ఎంచుకోండి.
+
+journal.window.facets.experiences.error.choose.much.experience.share = అనుభవంలో ఎంత భాగం పంచుకోవాలో ఎంచుకోండి.
+
+journal.window.facets.experiences.error.choose.one.person.or.give.group.name = ఒక వ్యక్తిని ఎంచుకోండి లేదా సమూహానికి పేరు ఇవ్వండి.
+
+journal.window.facets.experiences.error.choose.someone.other.than.own.account = మీ సొంత ఖాతా కాకుండా మరొకరిని ఎంచుకోండి.
+
+journal.window.facets.experiences.error.choose.someone.remove = తీసివేయడానికి ఒకరిని ఎంచుకోండి.
+
+journal.window.facets.experiences.error.confirm.access.space = ఈ స్పేస్‌కు ఎవరికి యాక్సెస్ ఉందో మీ జర్నల్ నిర్ధారించలేకపోయింది.
+
+journal.window.facets.experiences.error.confirm.change.account.host = మీ ఖాతా హోస్ట్‌తో మార్పును మీ జర్నల్ నిర్ధారించలేకపోయింది.
+
+journal.window.facets.experiences.error.confirm.photo.reached.account.host = ఫోటో మీ ఖాతా హోస్ట్‌కు చేరిందో మీ జర్నల్ నిర్ధారించలేకపోయింది.
+
+journal.window.facets.experiences.error.confirm.shared.memories.were.removed.link.still.here = మీరు పంచుకున్న జ్ఞాపకాలు తీసివేయబడ్డాయో మీ జర్నల్ నిర్ధారించలేకపోయింది. లింక్ ఇంకా ఇక్కడే ఉంది.
+
+journal.window.facets.experiences.error.confirm.space.created.try.again.finish.linking = స్పేస్ సృష్టించబడిందో మీ జర్నల్ నిర్ధారించలేకపోయింది. లింక్ పూర్తి చేయడానికి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.experiences.error.experience.changed.being.shared = పంచుకుంటుండగా అనుభవం మారింది.
+
+journal.window.facets.experiences.error.experience.no.visible.activities.share = ఈ అనుభవంలో పంచుకోవడానికి కనిపించే కార్యకలాపాలు లేవు.
+
+journal.window.facets.experiences.error.find.account = మీ జర్నల్ ఆ ఖాతాను కనుగొనలేకపోయింది.
+
+journal.window.facets.experiences.error.find.experience = మీ జర్నల్ ఆ అనుభవాన్ని కనుగొనలేకపోయింది.
+
+journal.window.facets.experiences.error.find.group.member = మీ జర్నల్ ఆ సమూహ సభ్యుడిని కనుగొనలేకపోయింది.
+
+journal.window.facets.experiences.error.find.link = మీ జర్నల్ ఆ లింక్‌ను కనుగొనలేకపోయింది.
+
+journal.window.facets.experiences.error.find.shared.memory = పంచుకున్న ఆ జ్ఞాపకాన్ని మీ జర్నల్ కనుగొనలేకపోయింది.
+
+journal.window.facets.experiences.error.finish.request = అభ్యర్థనను మీ జర్నల్ పూర్తి చేయలేకపోయింది.
+
+journal.window.facets.experiences.error.finish.signing.out = సైన్ అవుట్ పూర్తి చేయలేకపోయింది.
+
+journal.window.facets.experiences.error.forget.sign = మీ సైన్-ఇన్‌ను మీ జర్నల్ మర్చిపోలేకపోయింది.
+
+journal.window.facets.experiences.error.group.choose.space = ఈ సమూహంలో ఒకటి కంటే ఎక్కువ పంచుకున్న జ్ఞాపకాల స్పేస్‌లు ఉన్నాయి. మీకు కావాల్సిన స్పేస్ లింక్ వాడండి.
+
+journal.window.facets.experiences.error.group.no.listing = ఈ సమూహం ఇంకా పంచుకున్న జ్ఞాపకాల స్పేస్‌ను జాబితా చేయలేదు.
+
+journal.window.facets.experiences.error.group.sign.in = ఈ సమూహం జ్ఞాపకాలను ఎవరు చదవగలరో మీ జర్నల్ సరిచూడటానికి మళ్ళీ Atmosphereలోకి సైన్ ఇన్ చేయండి.
+
+journal.window.facets.experiences.error.invalid.experience.time = అనుభవ సమయం చెల్లదు.
+
+journal.window.facets.experiences.error.invalid.experience.time.range = అనుభవ సమయ పరిధి చెల్లదు.
+
+journal.window.facets.experiences.error.invite.name.shared.memory.space = ఈ ఆహ్వానం పంచుకున్న జ్ఞాపకాల స్పేస్‌ను పేర్కొనలేదు.
+
+journal.window.facets.experiences.error.invite.valid.space.address = ఈ ఆహ్వానంలో చెల్లుబాటు అయ్యే స్పేస్ చిరునామా లేదు.
+
+journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again = ఈ అనుభవంలో ఒక అంశం మారింది. పంచుకునే షీట్‌ను మళ్ళీ తెరవండి.
+
+journal.window.facets.experiences.error.link.sharing.access = ఈ లింక్‌కు పంచుకునే యాక్సెస్ లేదు.
+
+journal.window.facets.experiences.error.only.person.started.group.change.members = ఈ సమూహాన్ని ప్రారంభించిన వ్యక్తి మాత్రమే దాని సభ్యులను మార్చగలరు.
+
+journal.window.facets.experiences.error.open.connection = మీ జర్నల్ తన కనెక్షన్‌ను తెరవలేకపోయింది.
+
+journal.window.facets.experiences.error.open.sharing.settings = మీ జర్నల్ తన పంచుకునే సెట్టింగ్‌లను తెరవలేకపోయింది.
+
+journal.window.facets.experiences.error.open.sign.callback = సైన్-ఇన్ ప్రారంభించలేకపోయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ప్రయత్నించండి.
+
+journal.window.facets.experiences.error.page.shared.memories.no.longer.available = పంచుకున్న జ్ఞాపకాల ఈ పేజీ ఇక అందుబాటులో లేదు.
+
+journal.window.facets.experiences.error.photo.available = ఈ ఫోటో మీ జర్నల్‌లో అందుబాటులో లేదు.
+
+journal.window.facets.experiences.error.prepare.photo.sharing = పంచుకోవడానికి ఈ ఫోటోను మీ జర్నల్ సిద్ధం చేయలేకపోయింది.
+
+journal.window.facets.experiences.error.read.experience = మీ జర్నల్ ఆ అనుభవాన్ని చదవలేకపోయింది.
+
+journal.window.facets.experiences.error.read.or.save.sharing.settings = మీ జర్నల్ మీ పంచుకునే సెట్టింగ్‌లను చదవలేకపోయింది లేదా సేవ్ చేయలేకపోయింది.
+
+journal.window.facets.experiences.error.read.received.memories = మీ జర్నల్ తనకు అందిన జ్ఞాపకాలను చదవలేకపోయింది.
+
+journal.window.facets.experiences.error.read.selected.photo = ఎంచుకున్న ఫోటోను మీ జర్నల్ చదవలేకపోయింది.
+
+journal.window.facets.experiences.error.read.share.date = మీ జర్నల్ పంచుకున్న తేదీని చదవలేకపోయింది.
+
+journal.window.facets.experiences.error.read.share.settings = మీ జర్నల్ పంచుకునే సెట్టింగ్‌లను చదవలేకపోయింది.
+
+journal.window.facets.experiences.error.read.sign = మీ సైన్-ఇన్‌ను మీ జర్నల్ చదవలేకపోయింది.
+
+journal.window.facets.experiences.error.received.photo.match.shared.memory = అందిన ఒక ఫోటో పంచుకున్న జ్ఞాపకంతో సరిపోలలేదు.
+
+journal.window.facets.experiences.error.remove.received.copy = మీ జర్నల్ తనకు అందిన కాపీని తీసివేయలేకపోయింది.
+
+journal.window.facets.experiences.error.renew.sign.account.host = మీ ఖాతా హోస్ట్‌తో మీ సైన్-ఇన్‌ను మీ జర్నల్ రెన్యూ చేయలేకపోయింది.
+
+journal.window.facets.experiences.error.save.received.memory = మీ జర్నల్ అందిన ఒక జ్ఞాపకాన్ని సేవ్ చేయలేకపోయింది.
+
+journal.window.facets.experiences.error.save.received.photo = మీ జర్నల్ అందిన ఒక ఫోటోను సేవ్ చేయలేకపోయింది.
+
+journal.window.facets.experiences.error.sign.account.you.used.link = ఈ లింక్ కోసం వాడిన ఖాతాలో సైన్ ఇన్ చేయండి.
+
+journal.window.facets.experiences.error.sign.atmosphere.account.make.change = ఈ మార్పు చేయడానికి మీ Atmosphere ఖాతాలో సైన్ ఇన్ చేయండి.
+
+journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy = పంచుకున్న కాపీ తొలగింపును మీ జర్నల్ పూర్తి చేయడానికి, ఈ లింక్ కోసం వాడిన Atmosphere ఖాతాలో సైన్ ఇన్ చేయండి.
+
+journal.window.facets.experiences.error.space.exists.confirm.access = స్పేస్ ఉంది. ఎవరికి యాక్సెస్ ఉందో మీ జర్నల్ నిర్ధారించలేకపోయింది. లింక్ పూర్తి చేయడానికి అదే వ్యక్తులతో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.experiences.error.space.exists.confirm.group.name = స్పేస్ ఉంది. మీ జర్నల్ దాని సమూహ పేరును నిర్ధారించలేకపోయింది. సమూహ సెటప్ పూర్తి చేయడానికి అదే పేరు, వ్యక్తులతో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.experiences.error.space.host.different.access.settings = మీ హోస్ట్‌లోని స్పేస్‌కు వేరే యాక్సెస్ సెట్టింగ్‌లు ఉన్నాయి.
+
+journal.window.facets.experiences.error.space.publish.access.settings = ఈ స్పేస్ తన యాక్సెస్ సెట్టింగ్‌లను ప్రచురించదు.
+
+journal.window.facets.experiences.error.start.sign = సైన్-ఇన్‌ను మీ జర్నల్ ప్రారంభించలేకపోయింది.
+
+journal.window.facets.experiences.error.start.sign.account.host = ఆ ఖాతా హోస్ట్‌తో సైన్-ఇన్‌ను మీ జర్నల్ ప్రారంభించలేకపోయింది.
+
+journal.window.facets.experiences.error.verify.account = మీ జర్నల్ ఆ ఖాతాను ధృవీకరించలేకపోయింది.
+
+journal.window.facets.experiences.error.verify.member.space = ఈ స్పేస్‌లో ఒక సభ్యుడిని మీ జర్నల్ ధృవీకరించలేకపోయింది.
+
+journal.window.facets.experiences.error.verify.person.started.space = ఈ స్పేస్‌ను ప్రారంభించిన వ్యక్తిని మీ జర్నల్ ధృవీకరించలేకపోయింది.
+
+journal.window.facets.experiences.error.verify.read.space = ఈ స్పేస్‌ను ఎవరు చదవగలరో మీ జర్నల్ ధృవీకరించలేకపోయింది.
+
+journal.window.facets.experiences.error.verify.senders.account.name = పంపినవారి ఖాతా పేరును మీ జర్నల్ ధృవీకరించలేకపోయింది.
+
+journal.window.facets.experiences.error.verify.shared.memory = ఈ జ్ఞాపకాన్ని ఎవరు పంచుకున్నారో మీ జర్నల్ ధృవీకరించలేకపోయింది.
+
+journal.window.facets.experiences.error.will.retry.confirm.shared.copy.removed = తీసివేతను మీ జర్నల్ నిర్ధారించలేకపోయింది. మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.facets.experiences.field.moments = క్షణాలు
+
+journal.window.facets.experiences.field.summary = సారాంశం
+
+journal.window.facets.experiences.field.time = సమయం
+
+journal.window.facets.experiences.field.time.end = ముగింపు సమయం
+
+journal.window.facets.experiences.field.title = శీర్షిక
+
+journal.window.facets.experiences.field.what.happened = ఏం జరిగింది
+
+journal.window.facets.experiences.group.add = Atmosphere హ్యాండిల్‌తో వ్యక్తులను చేర్చండి
+
+journal.window.facets.experiences.group.name = సమూహం పేరు
+
+journal.window.facets.experiences.group.name.help = సమూహంలో అందరికీ ఈ పేరు కనిపిస్తుంది.
+
+journal.window.facets.experiences.group.roster.note = సమూహంలో ఉన్నవారు మిగతా సభ్యులందరినీ చూడగలరు. తమ సొంత అనుభవాలను కూడా ఇక్కడ పంచుకోగలరు.
+
+journal.window.facets.experiences.group.submit = సమూహాన్ని ప్రారంభించండి
+
+journal.window.facets.experiences.group.title = ఒక సమూహాన్ని ప్రారంభించండి
+
+journal.window.facets.experiences.heading = అనుభవాలు
+
+journal.window.facets.experiences.heading.moments = క్షణాలు
+
+journal.window.facets.experiences.hidden.banner = మీరు ఈ అనుభవాన్ని దాచారు. మీరు మళ్ళీ చూపే వరకు ఇది వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్లకు కనిపించదు.
+
+journal.window.facets.experiences.hidden.footer.count =
+    { $quantity ->
+        [one] 1 దాచబడింది
+       *[other] { $count } దాచబడ్డాయి
+    }
+
+journal.window.facets.experiences.hidden.showing.count =
+    { $quantity ->
+        [one] దాచిన 1 చూపుతోంది
+       *[other] దాచిన { $count } చూపుతోంది
+    }
+
+journal.window.facets.experiences.hide.error = ఈ అనుభవాన్ని దాచలేకపోయింది. ఏదీ మారలేదు.
+
+journal.window.facets.experiences.hide.receipt = మీ వ్యూస్, వెతుకులాట, కనెక్ట్ అయిన ఏజెంట్ల నుండి దాచబడింది. ఆధారమైన కార్యకలాపాలు అలాగే ఉంటాయి. ఈ అనుభవాన్ని ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
+
+journal.window.facets.experiences.hold.kept = మీరు రాసినట్టే ఉంచబడింది
+
+journal.window.facets.experiences.hold.release = మీ జర్నల్‌ను తిరిగి రాయనివ్వండి
+
+journal.window.facets.experiences.hold.release.confirm.action.moment = సేవ్ చేసిన క్షణాన్ని తిరిగి రాయండి
+
+journal.window.facets.experiences.hold.release.confirm.action.summary = సేవ్ చేసిన సారాంశాన్ని తిరిగి రాయండి
+
+journal.window.facets.experiences.hold.release.confirm.action.title = సేవ్ చేసిన శీర్షికను తిరిగి రాయండి
+
+journal.window.facets.experiences.hold.release.confirm.body.moment = మీరు సేవ్ చేసిన క్షణం వచనాన్ని మీ జర్నల్ కొత్త వచనంతో భర్తీ చేస్తుంది. ఈ తిరిగి రాసినదాన్ని అన్‌డూ చేయలేరు.
+
+journal.window.facets.experiences.hold.release.confirm.body.summary = మీరు సేవ్ చేసిన సారాంశం వచనాన్ని మీ జర్నల్ కొత్త సారాంశంతో భర్తీ చేస్తుంది. ఈ తిరిగి రాసినదాన్ని అన్‌డూ చేయలేరు.
+
+journal.window.facets.experiences.hold.release.confirm.body.title = మీరు సేవ్ చేసిన శీర్షికను మీ జర్నల్ కొత్త శీర్షికతో భర్తీ చేస్తుంది. ఈ తిరిగి రాసినదాన్ని అన్‌డూ చేయలేరు.
+
+journal.window.facets.experiences.hold.release.confirm.cancel = నా వచనాన్ని ఉంచండి
+
+journal.window.facets.experiences.hold.release.confirm.title.moment = ఈ క్షణాన్ని మీ జర్నల్ తిరిగి రాయనివ్వాలా?
+
+journal.window.facets.experiences.hold.release.confirm.title.summary = ఈ సారాంశాన్ని మీ జర్నల్ తిరిగి రాయనివ్వాలా?
+
+journal.window.facets.experiences.hold.release.confirm.title.title = ఈ శీర్షికను మీ జర్నల్ తిరిగి రాయనివ్వాలా?
+
+journal.window.facets.experiences.hold.release.receipt.moment = కొత్త క్షణం వరుసలో పెట్టబడింది. బ్యాక్‌గ్రౌండ్‌లో అప్‌డేట్ అవుతుంది.
+
+journal.window.facets.experiences.hold.release.receipt.summary = కొత్త సారాంశం వరుసలో పెట్టబడింది. బ్యాక్‌గ్రౌండ్‌లో అప్‌డేట్ అవుతుంది.
+
+journal.window.facets.experiences.hold.release.receipt.title = కొత్త శీర్షిక వరుసలో పెట్టబడింది. బ్యాక్‌గ్రౌండ్‌లో అప్‌డేట్ అవుతుంది.
+
+journal.window.facets.experiences.invite.back = { $title } పంచుకునే చోటుకు తిరిగి వెళ్ళండి
+
+journal.window.facets.experiences.invite.body = మీరు ఇద్దరూ సాధారణంగా మాట్లాడే పద్ధతిలోనే దాన్ని పంపండి. అది వారి జర్నల్‌లో లేదా పంచుకున్న జ్ఞాపకాలను చదివే ఏ యాప్‌లోనైనా తెరుచుకుంటుంది.
+
+journal.window.facets.experiences.invite.copy = లింక్‌ను కాపీ చేయండి
+
+journal.window.facets.experiences.invite.heading = ఈ లింక్ పంపండి: { $name }
+
+journal.window.facets.experiences.invite.more = దీన్ని తెరవడానికి ఇతర పద్ధతులు
+
+journal.window.facets.experiences.invite.more.body = ఇది స్పేస్ సొంత చిరునామా. పంచుకున్న జ్ఞాపకాలను చదివే ఏ జర్నల్ లేదా యాప్ అయినా దీన్ని ఇక్కడి నుండి తెరవగలదు.
+
+journal.window.facets.experiences.invite.privacy = లింక్ solstone.appలో ఒక పేజీని తెరుస్తుంది. మీ స్పేస్‌ను తెలిపే భాగం మాత్రం వారి బ్రౌజర్‌లోనే ఉంటుంది. అందువల్ల sol pbcకి అది ఎప్పుడూ తెలియదు.
+
+journal.window.facets.experiences.join.action = చేరండి
+
+journal.window.facets.experiences.join.body = { $name } పంచుకున్నవి మీతో పంచుకున్నవి కింద కనిపిస్తాయి. చేరడం వల్ల మీ అనుభవాలేవీ పంచుకోబడవు.
+
+journal.window.facets.experiences.join.body.someone = వారు పంచుకున్నవి మీతో పంచుకున్నవి కింద కనిపిస్తాయి. చేరడం వల్ల మీ అనుభవాలేవీ పంచుకోబడవు.
+
+journal.window.facets.experiences.join.done = మీరు చేరారు. { $name } పంచుకున్నవి మీతో పంచుకున్నవి కింద కనిపిస్తాయి.
+
+journal.window.facets.experiences.join.from = ఈ ఆహ్వానం { $account } నుండి వచ్చింది.
+
+journal.window.facets.experiences.join.later = ఇప్పుడు వద్దు
+
+journal.window.facets.experiences.join.open = మీతో పంచుకున్నవి తెరవండి
+
+journal.window.facets.experiences.join.paste.help = మీకు పంపినదాన్ని పేస్ట్ చేయండి: { $invite_prefix } తో మొదలయ్యే ఆహ్వాన లింక్, { $space_prefix } తో మొదలయ్యే స్పేస్ చిరునామా, లేదా సమూహం హ్యాండిల్ లేదా DID.
+
+journal.window.facets.experiences.join.paste.invalid = అది ఆహ్వాన లింక్, స్పేస్ చిరునామా, సమూహం హ్యాండిల్ లేదా DID కాదు. మీకు పంపినదాన్ని సరిచూడండి.
+
+journal.window.facets.experiences.join.paste.label = ఆహ్వాన లింక్, స్పేస్ చిరునామా లేదా సమూహం హ్యాండిల్
+
+journal.window.facets.experiences.join.paste.open = ఆహ్వానాన్ని తెరవండి
+
+journal.window.facets.experiences.join.shareback = మీరు ఎప్పుడైనా ఇక్కడ మీ అనుభవాలను { $name }తో కూడా పంచుకోవచ్చు.
+
+journal.window.facets.experiences.join.signin = చేరడానికి ముందు మీ Atmosphere ఖాతాతో సైన్ ఇన్ చేయండి.
+
+journal.window.facets.experiences.join.title = { $name } మీతో అనుభవాలను పంచుకోవాలనుకుంటున్నారు
+
+journal.window.facets.experiences.join.title.someone = ఒకరు మీతో అనుభవాలను పంచుకోవాలనుకుంటున్నారు
+
+journal.window.facets.experiences.join.who = ఈ స్పేస్‌లో
+
+journal.window.facets.experiences.link.close.group = ఈ సమూహాన్ని మూసివేయండి
+
+journal.window.facets.experiences.link.close.group.body = మీరు పంచుకున్నవన్నీ దాని నుండి తీసివేయబడతాయి. ఇకపై ఎవరూ దానికి చేర్చలేరు. వ్యక్తుల వద్ద ఇప్పటికే ఉన్న కాపీలు వారి దగ్గరే ఉంటాయి.
+
+journal.window.facets.experiences.link.handle = వారి Atmosphere హ్యాండిల్
+
+journal.window.facets.experiences.link.handle.help = వారిని అడగండి. అది వెబ్ చిరునామాలా కనిపిస్తుంది.
+
+journal.window.facets.experiences.link.handle.placeholder = ఉదాహరణకు, rosaline.verona.example
+
+journal.window.facets.experiences.link.leave.group = ఈ సమూహం నుండి బయటకు వెళ్ళండి
+
+journal.window.facets.experiences.link.leave.group.body = మీ అనుభవాలు దాని నుండి తీసివేయబడతాయి. వారి అనుభవాలు మీకు ఇక రావు. వ్యక్తుల వద్ద ఇప్పటికే ఉన్న కాపీలు వారి దగ్గరే ఉంటాయి.
+
+journal.window.facets.experiences.link.notfound = { $handle } కనబడలేదు. అక్షరాలు సరిగ్గా ఉన్నాయో వారితో సరిచూడండి.
+
+journal.window.facets.experiences.link.shareback = వారి అనుభవాలను కూడా ఇక్కడ పంచుకోనివ్వండి
+
+journal.window.facets.experiences.link.shareback.help = వారి జర్నల్ లేదా యాప్ ఈ స్పేస్‌కు చేర్చగలదు. తద్వారా వారు పంచుకున్నవి మీకు కనిపిస్తాయి.
+
+journal.window.facets.experiences.link.shared.list = మీరు ఇక్కడ పంచుకున్నవి
+
+journal.window.facets.experiences.link.shared.none = ఇంకా ఏమీ లేదు.
+
+journal.window.facets.experiences.link.title = ఒకరితో లింక్ చేయండి
+
+journal.window.facets.experiences.link.unlink = లింక్ తీసివేయండి: { $name }
+
+journal.window.facets.experiences.link.unlink.body = మీరు { $name }తో పంచుకున్నవన్నీ మీ స్పేస్ నుండి తీసివేయబడతాయి. వారి దగ్గర ఇప్పటికే ఉన్న కాపీలు వారి వద్దే ఉంటాయి.
+
+journal.window.facets.experiences.load.error = అనుభవాలను లోడ్ చేయలేకపోయింది. మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
+
+journal.window.facets.experiences.loading = అనుభవాలు లోడ్ అవుతున్నాయి...
+
+journal.window.facets.experiences.loading.more = పాత అనుభవాలు లోడ్ అవుతున్నాయి...
+
+journal.window.facets.experiences.media.photo.alt = ఈ క్షణం నుండి ఫోటో
+
+journal.window.facets.experiences.member.add = ఒకరిని చేర్చండి
+
+journal.window.facets.experiences.member.add.help = మీరు చేర్చిన వ్యక్తి ఇప్పటికే ఇక్కడ పంచుకున్నవన్నీ చూడగలరు.
+
+journal.window.facets.experiences.member.can.see = చూడగలరు
+
+journal.window.facets.experiences.member.can.share = చూడగలరు, పంచుకోగలరు
+
+journal.window.facets.experiences.member.heading = ఈ స్పేస్‌లో
+
+journal.window.facets.experiences.member.remove = తీసివేయండి
+
+journal.window.facets.experiences.member.remove.body = ఈ సమూహం నుండి కొత్త, అప్‌డేట్ అయిన అనుభవాలు వారికి రావడం ఆగుతుంది. వారి వద్ద ఇప్పటికే ఉన్నవి అలాగే ఉంటాయి.
+
+journal.window.facets.experiences.member.remove.title = { $group } నుండి { $name }ను తీసివేయాలా?
+
+journal.window.facets.experiences.member.you = మీరు
+
+journal.window.facets.experiences.meta.moments.count =
+    { $quantity ->
+        [one] 1 క్షణం
+       *[other] { $count } క్షణాలు
+    }
+
+journal.window.facets.experiences.meta.photos.count =
+    { $quantity ->
+        [one] 1 ఫోటో
+       *[other] { $count } ఫోటోలు
+    }
+
+journal.window.facets.experiences.meta.with = తోడుగా: { $people }
+
+journal.window.facets.experiences.moment.add = ఒక క్షణాన్ని చేర్చండి
+
+journal.window.facets.experiences.moment.from = { $activity } నుండి
+
+journal.window.facets.experiences.moment.move.down = క్షణాన్ని కిందకు తరలించండి
+
+journal.window.facets.experiences.moment.move.up = క్షణాన్ని పైకి తరలించండి
+
+journal.window.facets.experiences.moment.photo.attach = జోడించండి
+
+journal.window.facets.experiences.moment.photo.attached = జోడించబడింది
+
+journal.window.facets.experiences.moment.photos.empty = ఈ అనుభవం కార్యకలాపాలకు జోడించిన ఫోటోలు లేవు.
+
+journal.window.facets.experiences.moment.photos.label = ఈ క్షణంలోని ఫోటోలు
+
+journal.window.facets.experiences.moment.remove = క్షణాన్ని తీసివేయండి
+
+journal.window.facets.experiences.people.account = మీ Atmosphere ఖాతా
+
+journal.window.facets.experiences.people.account.none = పంచుకోవడానికి మీ Atmosphere ఖాతా ఉపయోగపడుతుంది. ఇక్కడి నుండి సైన్ ఇన్ చేయండి. మీ జర్నల్ సైన్-ఇన్‌ను ఉంచుతుంది.
+
+journal.window.facets.experiences.people.account.renew = పంచుకోవడం కొనసాగించడానికి { $date } లోగా మళ్ళీ సైన్ ఇన్ చేయండి.
+
+journal.window.facets.experiences.people.account.signed = సైన్ ఇన్ అయింది: { $handle }
+
+journal.window.facets.experiences.people.account.signin = Atmosphereతో సైన్ ఇన్ చేయండి
+
+journal.window.facets.experiences.people.account.signout = సైన్ అవుట్ చేయండి
+
+journal.window.facets.experiences.people.detail.placeholder = మీరు వారితో పంచుకునేవి చూడటానికి ఒక వ్యక్తి లేదా సమూహాన్ని ఎంచుకోండి.
+
+journal.window.facets.experiences.people.empty.groups = ఇంకా సమూహాలు లేవు.
+
+journal.window.facets.experiences.people.empty.people = ఇంకా ఎవరితోనూ లింక్ కాలేదు.
+
+journal.window.facets.experiences.people.groups = సమూహాలు
+
+journal.window.facets.experiences.people.join.invite = ఆహ్వానంతో చేరండి
+
+journal.window.facets.experiences.people.link.person = ఒకరితో లింక్ చేయండి
+
+journal.window.facets.experiences.people.people = వ్యక్తులు
+
+journal.window.facets.experiences.people.row.counts = పంచుకున్నవి { $sent } · వారి నుండి { $got }
+
+journal.window.facets.experiences.people.row.counts.group = { $count } వ్యక్తులు · పంచుకున్నవి { $sent }
+
+journal.window.facets.experiences.people.row.invited = ఆహ్వానించిన తేదీ { $date }
+
+journal.window.facets.experiences.people.start.group = ఒక సమూహాన్ని ప్రారంభించండి
+
+journal.window.facets.experiences.people.unbuilt = ఈ బిల్డ్‌లో వ్యక్తులు, సమూహాలు ఇంకా లేవు.
+
+journal.window.facets.experiences.preview.made.from = వీటి నుండి రూపొందించబడింది
+
+journal.window.facets.experiences.preview.parts =
+    { $quantity ->
+        [one] 1 సెగ్మెంట్
+       *[other] { $count } సెగ్మెంట్‌లు
+    }
+
+journal.window.facets.experiences.preview.with = తోడుగా: { $names }
+
+journal.window.facets.experiences.prov.parts.hide =
+    { $quantity ->
+        [one] దాని సెగ్మెంట్‌ను దాచండి
+       *[other] దాని సెగ్మెంట్‌లను దాచండి
+    }
+
+journal.window.facets.experiences.prov.parts.show =
+    { $quantity ->
+        [one] దాని సెగ్మెంట్‌ను చూపండి
+       *[other] దాని { $count } సెగ్మెంట్‌లను చూపండి
+    }
+
+journal.window.facets.experiences.provenance.helper = పూర్తి వివరాలు చూడటానికి ఒక కార్యకలాపాన్ని తెరవండి. లేదా నేరుగా ట్రాన్స్క్రిప్ట్ సెగ్మెంట్‌కు వెళ్ళండి.
+
+journal.window.facets.experiences.provenance.summary =
+    { $quantity ->
+        [one] 1 కార్యకలాపం ఆధారంగా
+       *[other] { $count } కార్యకలాపాల ఆధారంగా
+    }
+
+journal.window.facets.experiences.receipt.copied = లింక్ కాపీ అయింది.
+
+journal.window.facets.experiences.receipt.linked = { $name }తో లింక్ అయింది. మీరు పంచుకున్నవి కనుగొనడానికి వారికి లింక్ పంపండి.
+
+journal.window.facets.experiences.receipt.photos.omitted =
+    { $count ->
+        [one] మీరు ఎంచుకున్న ఫోటోలలో ఒకటి లేకుండా { $name }తో పంచుకోబడింది.
+       *[other] మీరు ఎంచుకున్న ఫోటోలలో { $count } లేకుండా { $name }తో పంచుకోబడింది.
+    }
+
+journal.window.facets.experiences.receipt.saved = సేవ్ అయింది. కొత్త వెర్షన్ అందుకునేవారు: { $name }.
+
+journal.window.facets.experiences.receipt.shared = { $name }తో పంచుకోబడింది. ఈ అనుభవం మారినప్పుడు వారి కాపీ కూడా అప్‌డేట్ అవుతుంది.
+
+journal.window.facets.experiences.receipt.unshared = { $name }తో పంచుకోవడం ఆగింది.
+
+journal.window.facets.experiences.received.empty.body = మీరు లింక్ అయినవారు ఒక అనుభవాన్ని పంచుకున్నప్పుడు, పంచుకున్నవారి పేరుతో అది ఇక్కడ కనిపిస్తుంది.
+
+journal.window.facets.experiences.received.empty.heading = మీతో ఇంకా ఏమీ పంచుకోలేదు
+
+journal.window.facets.experiences.received.footer = పంచుకున్నవారు: { $name }. వారు మార్చినప్పుడు ఇది అప్‌డేట్ అవుతుంది.
+
+journal.window.facets.experiences.received.from.group = { $group }లో
+
+journal.window.facets.experiences.received.lost = మీరు ఇక { $name } స్పేస్‌లో లేరు. మీ దగ్గర ఇప్పటికే ఉన్నది ఇంకా ఇక్కడే ఉంది.
+
+journal.window.facets.experiences.received.made.from.help = ఇవి ఎప్పుడు జరిగాయో { $name } పంచుకున్నారు. వాటిలో ఏముందో పంచుకోలేదు.
+
+journal.window.facets.experiences.received.no.reshare = మీతో పంచుకున్న అనుభవాలను మీ జర్నల్ నుండి మరొకరితో పంచుకోలేరు.
+
+journal.window.facets.experiences.received.private = ఇది మీ సొంత అనుభవాల్లో చేరదు.
+
+journal.window.facets.experiences.received.unbuilt = మీతో పంచుకున్న అనుభవాలు ఈ బిల్డ్‌లో ఇంకా లేవు.
+
+journal.window.facets.experiences.review.activities =
+    { $quantity ->
+        [one] 1 కార్యకలాపం
+       *[other] { $count } కార్యకలాపాలు
+    }
+
+journal.window.facets.experiences.scope.activities =
+    { $quantity ->
+        [one] సమయాలతో 1 కార్యకలాప శీర్షిక
+       *[other] సమయాలతో { $count } కార్యకలాప శీర్షికలు
+    }
+
+journal.window.facets.experiences.scope.all = అన్ని ఫాసెట్‌లు
+
+journal.window.facets.experiences.scope.facet = చూపుతోంది: { $facet_name }
+
+journal.window.facets.experiences.scope.moments =
+    { $quantity ->
+        [one] 1 క్షణం
+       *[other] { $count } క్షణాలు
+    }
+
+journal.window.facets.experiences.scope.people =
+    { $quantity ->
+        [one] 1 వ్యక్తి
+       *[other] { $count } వ్యక్తులు
+    }
+
+journal.window.facets.experiences.scope.photos =
+    { $quantity ->
+        [one] 1 ఫోటో
+       *[other] { $count } ఫోటోలు
+    }
+
+journal.window.facets.experiences.scope.places =
+    { $quantity ->
+        [one] 1 ప్రదేశం
+       *[other] { $count } ప్రదేశాలు
+    }
+
+journal.window.facets.experiences.shared.action.another = మరొకరితో పంచుకోండి
+
+journal.window.facets.experiences.shared.action.change = మార్చండి
+
+journal.window.facets.experiences.shared.action.review = సమీక్షించండి
+
+journal.window.facets.experiences.shared.action.unshare = పంచుకోవడం ఆపండి
+
+journal.window.facets.experiences.shared.heading = పంచుకున్నవారు
+
+journal.window.facets.experiences.shared.left.out =
+    { $quantity ->
+        [one] 1 మినహాయించబడింది
+       *[other] { $count } మినహాయించబడ్డాయి
+    }
+
+journal.window.facets.experiences.shared.state.ok = తాజాగా ఉంది
+
+journal.window.facets.experiences.shared.state.review = మీ సమీక్ష కోసం వేచి ఉంది
+
+journal.window.facets.experiences.shared.state.review.body = మీ జర్నల్ ఈ అనుభవానికి { $parts } చేర్చింది. మీరు సమీక్షించే వరకు ఏదీ { $name }కు వెళ్ళదు.
+
+journal.window.facets.experiences.shared.state.signin = మళ్ళీ సైన్ ఇన్ చేయండి
+
+journal.window.facets.experiences.shared.state.signin.body = పంచుకోవడం పూర్తి చేయడానికి ఈ లింక్ కోసం వాడిన Atmosphere ఖాతాలో సైన్ ఇన్ చేయండి.
+
+journal.window.facets.experiences.shared.state.updating = అప్‌డేట్ అవుతోంది
+
+journal.window.facets.experiences.shared.state.updating.body = మీ జర్నల్ ఈ అనుభవంలోని భాగాలను తిరిగి రాస్తోంది. పూర్తయ్యాక కొత్త వెర్షన్ అందుకునేవారు: { $name }.
+
+journal.window.facets.experiences.shared.state.waiting = పంపడానికి వేచి ఉంది
+
+journal.window.facets.experiences.shared.state.waiting.body = మీ ఎంపికలు సేవ్ అయ్యాయి. మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.facets.experiences.shared.tier.full = అవలోకనం, క్షణాలు, ఫోటోలు, కార్యకలాపాలు
+
+journal.window.facets.experiences.shared.tier.moments = అవలోకనం, క్షణాలు, ఫోటోలు
+
+journal.window.facets.experiences.shared.tier.overview = అవలోకనం మాత్రమే
+
+journal.window.facets.experiences.sheet.act.goes = వీరికి వెళ్తాయి: { $name }
+
+journal.window.facets.experiences.sheet.act.goes.heading = దాని శీర్షిక, "{ $title }"
+
+journal.window.facets.experiences.sheet.act.goes.parts =
+    { $quantity ->
+        [one] దాని సెగ్మెంట్ మొదలైన, ముగిసిన సమయాలు
+       *[other] దాని { $count } సెగ్మెంట్‌లలో ఒక్కోటి మొదలైన, ముగిసిన సమయాలు
+    }
+
+journal.window.facets.experiences.sheet.act.goes.times = అది జరిగిన సమయం, { $time }
+
+journal.window.facets.experiences.sheet.act.hide = వెళ్ళేవి దాచండి
+
+journal.window.facets.experiences.sheet.act.show = వెళ్ళేవి చూపండి
+
+journal.window.facets.experiences.sheet.act.stays = మీ జర్నల్‌లోనే ఉంటాయి
+
+journal.window.facets.experiences.sheet.action.retry = మళ్ళీ ప్రయత్నించండి
+
+journal.window.facets.experiences.sheet.custody = ఇది మీ జర్నల్ నుండి మీ Atmosphere ఖాతాకు, మీరు అనుమతించిన వ్యక్తుల స్పేస్‌లోకి వెళ్తుంది. sol pbc దీన్ని ఎప్పుడూ చూడదు.
+
+journal.window.facets.experiences.sheet.custody.hosts = స్పేస్‌లకు ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్షన్ లేదు. మీ Atmosphere ఖాతా హోస్ట్‌ను నడిపేవారు, మీరు పంచుకునే వ్యక్తుల హోస్ట్‌లను నడిపేవారు, మీ పోస్ట్‌లను చదివినట్టే అక్కడ నిల్వ ఉన్నవాటిని చదవగలరు.
+
+journal.window.facets.experiences.sheet.custody.more = ఇది ఎలా పనిచేస్తుంది
+
+journal.window.facets.experiences.sheet.custody.signed = మీ జర్నల్ మీ పేరుతో సైన్ ఇన్ అయి నమోదును స్వయంగా రాస్తుంది. దారిలో sol pbc ద్వారా ఏదీ వెళ్ళదు.
+
+journal.window.facets.experiences.sheet.custody.unshare = మీరు పంచుకోవడం ఆపితే నమోదు స్పేస్ నుండి తీసివేయబడుతుంది. వారి యాప్‌లు మళ్ళీ సరిచూసినప్పుడు దాన్ని తీసివేస్తాయి. ఒకరి దగ్గర ఇప్పటికే ఉన్న కాపీ వారి దగ్గరే ఉండవచ్చు.
+
+journal.window.facets.experiences.sheet.edit.words = వేరే మాటలు కావాలా? { $edit_start }అనుభవాన్ని ఎడిట్ చేయండి{ $edit_end }. ఎవరితో పంచుకున్నారో వారందరికీ మార్పులు చేరతాయి.
+
+journal.window.facets.experiences.sheet.error.send = మార్పు మీ Atmosphere ఖాతాకు చేరిందో నిర్ధారించలేకపోయింది. మీ ఎంపికలు ఇంకా ఇక్కడే ఉన్నాయి. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.experiences.sheet.group.activities = కార్యకలాపాలు
+
+journal.window.facets.experiences.sheet.group.members =
+    { $quantity ->
+        [one] 1 వ్యక్తి
+       *[other] { $count } వ్యక్తులు
+    }
+
+journal.window.facets.experiences.sheet.group.moments = క్షణాలు
+
+journal.window.facets.experiences.sheet.group.people = వ్యక్తులు
+
+journal.window.facets.experiences.sheet.group.photos = ఫోటోలు
+
+journal.window.facets.experiences.sheet.group.places = ప్రదేశాలు
+
+journal.window.facets.experiences.sheet.named = { $where }లో { $first } పేరు ఇంకా ఉంది.
+
+journal.window.facets.experiences.sheet.named.fix.activity = ఆ పేరు కార్యకలాపాల్లో రాకూడదంటే, ఆ కార్యకలాపాన్ని మినహాయించండి.
+
+journal.window.facets.experiences.sheet.named.fix.words = మాటలు మార్చడానికి అనుభవాన్ని ఎడిట్ చేయండి.
+
+journal.window.facets.experiences.sheet.pane.choose = ఎంచుకోండి
+
+journal.window.facets.experiences.sheet.pane.preview = ప్రివ్యూ
+
+journal.window.facets.experiences.sheet.person.linked = వారి Atmosphere హ్యాండిల్‌తో వెళ్తుంది.
+
+journal.window.facets.experiences.sheet.photo.help = ఫోటోల లొకేషన్ లేదా కెమెరా వివరాలు వెళ్ళవు.
+
+journal.window.facets.experiences.sheet.place.help = పేరు మాత్రమే వెళ్తుంది. మ్యాప్‌లో స్థానం వెళ్ళదు.
+
+journal.window.facets.experiences.sheet.preview = వీరికి కనిపించేవి: { $name }
+
+journal.window.facets.experiences.sheet.preview.help = { $name }కు వెళ్ళేవన్నీ ఇవే. అవి ఎలా కనిపిస్తాయో వారి యాప్ నిర్ణయిస్తుంది.
+
+journal.window.facets.experiences.sheet.preview.none = వారికి కనిపించేవి
+
+journal.window.facets.experiences.sheet.preview.record = నమోదునే చూడండి
+
+journal.window.facets.experiences.sheet.review.heading = మీరు పంచుకున్న తర్వాత కొత్తగా వచ్చినవి
+
+journal.window.facets.experiences.sheet.review.help = వీటిని మీ జర్నల్ చేర్చింది. { $name }కు వెళ్ళాల్సినవి ఎంచుకోండి. మీరు ఎంచుకోనివి బయటే ఉంటాయి.
+
+journal.window.facets.experiences.sheet.scope = { $name }కు వెళ్ళేవి: శీర్షిక, సారాంశం, అది జరిగిన సమయం, అలాగే { $parts }.
+
+journal.window.facets.experiences.sheet.scope.left =
+    { $quantity ->
+        [one] 1 మినహాయించబడింది.
+       *[other] { $count } మినహాయించబడ్డాయి.
+    }
+
+journal.window.facets.experiences.sheet.scope.only = { $name }కు వెళ్ళేవి: శీర్షిక, సారాంశం, అది జరిగిన సమయం.
+
+journal.window.facets.experiences.sheet.signin.action = Atmosphereతో సైన్ ఇన్ చేయండి
+
+journal.window.facets.experiences.sheet.signin.body = పంచుకోవడానికి మీ Atmosphere ఖాతా ఉపయోగపడుతుంది. మీ జర్నల్ నేరుగా దానిలో సైన్ ఇన్ అయి, సైన్-ఇన్‌ను ఉంచుతుంది.
+
+journal.window.facets.experiences.sheet.signin.heading = పంచుకోవడానికి సైన్ ఇన్ చేయండి
+
+journal.window.facets.experiences.sheet.submit = { $name }తో పంచుకోండి
+
+journal.window.facets.experiences.sheet.submit.none = పంచుకోండి
+
+journal.window.facets.experiences.sheet.submit.update = { $name } కోసం సేవ్ చేయండి
+
+journal.window.facets.experiences.sheet.them = వారు
+
+journal.window.facets.experiences.sheet.tier = ఎంత వరకు
+
+journal.window.facets.experiences.sheet.tier.full = అవలోకనం, క్షణాలు, ఫోటోలు, కార్యకలాపాలు
+
+journal.window.facets.experiences.sheet.tier.full.help.times = దీనికి ఆధారమైన కార్యకలాపాలను చేర్చుతుంది: ఒక్కో దాని శీర్షిక, అది, దాని సెగ్మెంట్‌లు మొదలైన, ముగిసిన సమయాలు. వాటిలోని మాటలు మీ జర్నల్‌లోనే ఉంటాయి.
+
+journal.window.facets.experiences.sheet.tier.moments = అవలోకనం, క్షణాలు, ఫోటోలు
+
+journal.window.facets.experiences.sheet.tier.moments.help = ప్రతి క్షణాన్ని, దానికి మీరు ఎంచుకున్న ఫోటోలను చేర్చుతుంది.
+
+journal.window.facets.experiences.sheet.tier.overview = అవలోకనం మాత్రమే
+
+journal.window.facets.experiences.sheet.tier.overview.help = శీర్షిక, సారాంశం, అది జరిగిన సమయం, అలాగే మీరు చేర్చిన వ్యక్తులు, ప్రదేశాలు.
+
+journal.window.facets.experiences.sheet.title = ఈ అనుభవాన్ని పంచుకోండి
+
+journal.window.facets.experiences.sheet.validation.pick = ముందు ఎవరితో పంచుకోవాలో ఎంచుకోండి.
+
+journal.window.facets.experiences.sheet.whats.in = ఇందులో ఉన్నవి
+
+journal.window.facets.experiences.sheet.whats.in.help = ఈ అనుభవం అప్‌డేట్ అయినా, మీరు మినహాయించినవి మినహాయించబడే ఉంటాయి.
+
+journal.window.facets.experiences.sheet.with = ఎవరితో
+
+journal.window.facets.experiences.sheet.with.already = ఇప్పటికే పంచుకున్నారు
+
+journal.window.facets.experiences.sheet.with.empty = మీరు ఇంకా ఎవరితోనూ లింక్ కాలేదు. ఒకరితో లింక్ చేయండి లేదా ఒక సమూహాన్ని ప్రారంభించండి. తర్వాత వారితో ఇక్కడ పంచుకోండి.
+
+journal.window.facets.experiences.sheet.with.link = ఒకరితో లింక్ చేయండి
+
+journal.window.facets.experiences.sheet.with.unbuilt = వ్యక్తులు, సమూహాలతో లింక్ చేయడం ఈ బిల్డ్‌లో ఇంకా లేదు. వెళ్ళేవి ఎంచుకుని ప్రివ్యూ మాత్రం చూడవచ్చు.
+
+journal.window.facets.experiences.signin.failed = సైన్ ఇన్ పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి లేదా మీ హ్యాండిల్ లేదా హోస్ట్‌ను సరిచూడండి.
+
+journal.window.facets.experiences.signin.open = సైన్-ఇన్ పేజీని మళ్ళీ తెరవండి
+
+journal.window.facets.experiences.signin.paste.body = మీ బ్రౌజర్ మరో కంప్యూటర్‌లో ఉంటే, సైన్ ఇన్ తర్వాత అది చేరిన చిరునామాను కాపీ చేయండి. ఆ పేజీ లోడ్ కాకపోయినా చిరునామాను ఇక్కడ పేస్ట్ చేయండి.
+
+journal.window.facets.experiences.signin.paste.label = మిమ్మల్ని తిరిగి పంపిన చిరునామా
+
+journal.window.facets.experiences.signin.paste.more = మీ బ్రౌజర్ మరో కంప్యూటర్‌లో ఉందా?
+
+journal.window.facets.experiences.signin.paste.submit = సైన్ ఇన్ పూర్తి చేయండి
+
+journal.window.facets.experiences.signin.waiting = తెరుచుకున్న పేజీలో సైన్ ఇన్ పూర్తి చేయండి. మీరు పూర్తి చేయగానే ఈ స్క్రీన్ దానంతట అదే కొనసాగుతుంది.
+
+journal.window.facets.experiences.signin.where.help = ఐచ్ఛికం. { $default_host }లో సైన్ ఇన్ చేయడానికి ఖాళీగా ఉంచండి లేదా మీ హ్యాండిల్, ఖాతా ఐడి లేదా మీ సొంత హోస్ట్ చిరునామాను ఇవ్వండి.
+
+journal.window.facets.experiences.signin.where.label = మీ Atmosphere హ్యాండిల్ లేదా హోస్ట్
+
+journal.window.facets.experiences.social.error = మీ Atmosphere ఖాతాతో కనెక్ట్ కాలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.facets.experiences.source.unknown = తెలియని మూలం
+
+journal.window.facets.experiences.tab.people = వ్యక్తులు, సమూహాలు
+
+journal.window.facets.experiences.tab.received = మీతో పంచుకున్నవి
+
+journal.window.facets.experiences.tab.yours = మీవి
+
+journal.window.facets.experiences.tip.body = ముఖ్యమైన సంభాషణ, బయటకు వెళ్ళడం లేదా పని చేసిన కాలం నుండి ఒకటి లేదా ఎక్కువ కార్యకలాపాలను ఒక అనుభవం కలుపుతుంది. ఇతర కార్యకలాపాలు కార్యకలాపాల విభాగంలోనే ఉంటాయి. లేదా వాటిలో దేన్నైనా మీరు ఒక అనుభవంగా సమూహం చేయవచ్చు.
+
+journal.window.facets.experiences.tip.dismiss = అర్థమైంది
+
+journal.window.facets.experiences.tip.heading = అనుభవాలు అంటే ఏమిటి
+
+journal.window.facets.experiences.tip.schematic.activities = కార్యకలాపాలు (ఒక ఫాసెట్‌లో విడివిడి కాలవ్యవధులు)
+
+journal.window.facets.experiences.tip.schematic.ex1 = సాయంత్రం 5:40 · సరుకుల కోసం వెళ్ళడం
+
+journal.window.facets.experiences.tip.schematic.ex2 = రాత్రి 7:15 · భోజనం దగ్గర కబుర్లు
+
+journal.window.facets.experiences.tip.schematic.ex3 = రాత్రి 7:20 · బల్ల ఫోటో
+
+journal.window.facets.experiences.tip.schematic.exp.meta = 2 క్షణాలు · 1 ఫోటో
+
+journal.window.facets.experiences.tip.schematic.exp.title = పొరుగువారితో రాత్రి భోజనం
+
+journal.window.facets.experiences.tip.schematic.experience = అనుభవం
+
+journal.window.facets.experiences.unhide.error = ఈ అనుభవాన్ని మళ్ళీ చూపలేకపోయింది. ఏదీ మారలేదు.
+
+journal.window.facets.experiences.unshare.body = ఇది మీ స్పేస్ నుండి తీసివేయబడుతుంది. వారి యాప్ మళ్ళీ సరిచూసినప్పుడు దాన్ని తీసివేస్తుంది. వారి దగ్గర ఇప్పటికే ఉన్న కాపీ వారి దగ్గరే ఉండవచ్చు.
+
+journal.window.facets.experiences.unshare.confirm = పంచుకోవడం ఆపండి
+
+journal.window.facets.experiences.unshare.keep = పంచుకోవడం కొనసాగించండి
+
+journal.window.facets.experiences.unshare.title = { $name }తో పంచుకోవడం ఆపాలా?
+
+journal.window.facets.experiences.updating.create = మీరు ఎంచుకున్న కార్యకలాపాల నుండి మొదటి ముసాయిదా రాస్తోంది.
+
+journal.window.facets.experiences.updating.plain = ఈ అనుభవాన్ని దాని కార్యకలాపాల నుండి అప్‌డేట్ చేస్తోంది.
+
+journal.window.facets.experiences.updating.with.holds = ఎడిట్ చేయని భాగాలను వాటి కార్యకలాపాల నుండి అప్‌డేట్ చేస్తోంది. ఆయా కార్యకలాపాలు ఉన్నంత వరకు మీ ఎడిట్‌లు అలాగే ఉంటాయి.
+
+journal.window.facets.experiences.where.activity = ఒక కార్యకలాపం
+
+journal.window.facets.experiences.where.moment = ఒక క్షణం
+
+journal.window.facets.experiences.where.summary = సారాంశం
+
+journal.window.facets.experiences.where.title = శీర్షిక
 
 journal.window.location.day.area.unnamed = దగ్గర పేరున్న పట్టణం లేదు ({ $area })
 
@@ -3827,1151 +4981,3 @@ journal.window.map.window.explanation.where.two.reports.cover.the.same = రె�
 journal.window.map.window.explanation.your.journal.couldn.t.read.part = మీ జర్నల్ ఈ రోజు లొకేషన్‌లోని కొంత భాగాన్ని చదవలేకపోయింది.
 
 journal.window.map.window.explanation.your.watch.gives.only.approximate.location = మీ వాచ్ ఉజ్జాయింపు లొకేషన్ మాత్రమే ఇస్తుంది. దాని కొలతలు పట్టణాన్ని గుర్తిస్తాయి, భవనాన్ని కాదు.
-
-journal.window.entities.copy.voice.owner.notice = ఇతరుల గొంతు నమూనాలకు వేరుగా, మాట్లాడిన వారి పేజీలో మీ గొంతును నిర్వహించవచ్చు.
-
-journal.window.entities.copy.voice.owner.open.speakers = మాట్లాడిన వారి విభాగాన్ని తెరవండి
-
-journal.window.entities.copy.voice.remove.cancel = నమూనాను ఉంచండి
-
-journal.window.entities.copy.voice.remove.confirm = నమూనాను తీసివేయండి
-
-journal.window.entities.copy.voice.remove.last.confirm = చివరి నమూనాను తీసివేయండి
-
-journal.window.entities.copy.voice.remove.title = ఈ గొంతు నమూనాను తీసివేయాలా?
-
-journal.window.entities.edit.type.leave.person.warning = ఈ ఎంట్రీని వ్యక్తి రకం నుండి మార్చితే, ఆటోమేటిక్‌గా మాట్లాడిన వారి సరిపోలిక, ప్రొఫైల్ చిత్రాల కోసం ముఖ సరిపోలిక ఆగుతాయి. మీరు తిరిగి మార్చితే సేవ్ చేసిన నమూనాలు మీ జర్నల్‌లో ఉంటాయి.
-
-journal.window.entities.facet.detach.confirm.many =
-    { $total_quantity ->
-        [one] { $facet_name } నుండి { $total } ఎంటిటీని వేరు చేయాలా? అది మీ జర్నల్‌లో ఉంటుంది, ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
-       *[other] { $facet_name } నుండి { $total } ఎంటిటీలను వేరు చేయాలా? అవి మీ జర్నల్‌లో ఉంటాయి, ఎప్పుడైనా మళ్ళీ జోడించవచ్చు.
-    }
-
-journal.window.entities.facet.detach.set.done =
-    { $total_quantity ->
-        [one] { $facet_name } నుండి { $total } ఎంటిటీ వేరు చేయబడింది. అది మీ జర్నల్‌లో ఇంకా ఉంది.
-       *[other] { $facet_name } నుండి { $total } ఎంటిటీలు వేరు చేయబడ్డాయి. అవి మీ జర్నల్‌లో ఇంకా ఉన్నాయి.
-    }
-
-journal.window.entities.facet.detach.set.none = { $facet_name } నుండి దేన్నీ వేరు చేయలేకపోయింది.
-
-journal.window.entities.facet.detach.set.part =
-    { $total_quantity ->
-        [one] { $facet_name } నుండి మొత్తం { $total } ఎంటిటీలో { $done } వేరు చేయబడింది.
-       *[other] { $facet_name } నుండి మొత్తం { $total } ఎంటిటీల్లో { $done } వేరు చేయబడ్డాయి.
-    }
-
-journal.window.entities.facet.detach.set.still =
-    { $remaining_quantity ->
-        [one] { $remaining } వేరు చేయలేకపోయింది. అది ఇంకా ఎంచుకోబడి ఉంది. మళ్ళీ ప్రయత్నించవచ్చు.
-       *[other] { $remaining } వేరు చేయలేకపోయింది. అవి ఇంకా ఎంచుకోబడి ఉన్నాయి. మళ్ళీ ప్రయత్నించవచ్చు.
-    }
-
-journal.window.entities.trust.merge.action.named = "{ $target_name }"లో జత చేయండి
-
-journal.window.entities.trust.merge.cancel = వేరుగా ఉంచండి
-
-journal.window.entities.trust.merge.confirm.v2 = "{ $source_name }"ను "{ $target_name }"లో జత చేయాలా? దీన్ని అన్‌డూ చేయలేరు. పేరు "{ $target_name }"గానే ఉంటుంది. నోట్‌లు, ఫాసెట్ లింక్‌లు, గొంతు నమూనాలు, ఫోటోలు "{ $target_name }" కింద చేరతాయి. "{ $source_name }" మరో పేరుగా ఉంచబడుతుంది.
-
-journal.window.entities.trust.merge.preview.also.joins = నోట్‌లు, ఫాసెట్ లింక్‌లు, గొంతు నమూనాలు, ఫోటోలు "{ $target_name }" కింద చేరతాయి. "{ $source_name }" మరో పేరుగా ఉంచబడుతుంది.
-
-journal.window.entities.trust.merge.preview.photo.conflict = రెండింటికీ ఎంచుకున్న ప్రొఫైల్ చిత్రాలు ఉన్నాయి. అందువల్ల "{ $target_name }"లో ఉన్నదే ఉంటుంది.
-
-journal.window.entities.trust.merge.swap.direction = బదులుగా "{ $source_name }"ను పేరుగా ఉంచండి
-
-journal.window.entities.voice.remove.body = సేవ్ చేసిన గొంతు ({ $name }) నుండి ఈ నమూనాను శాశ్వతంగా తీసివేస్తుంది. పాత మాట్లాడిన వారి లేబుల్‌లు అలాగే ఉంటాయి. భవిష్యత్తు రికార్డింగ్‌లలో సరిపోలిక కోసం దాన్ని వాడదు ({ $name }).
-
-journal.window.entities.voice.remove.body.unnamed = సేవ్ చేసిన ఈ వ్యక్తి గొంతు నుండి ఈ నమూనాను శాశ్వతంగా తీసివేస్తుంది. పాత మాట్లాడిన వారి లేబుల్‌లు అలాగే ఉంటాయి. భవిష్యత్తు రికార్డింగ్‌లలో ఈ వ్యక్తిని సరిపోల్చడానికి దాన్ని వాడదు.
-
-journal.window.entities.voice.remove.last.body = చివరి గొంతు నమూనా ({ $name }) శాశ్వతంగా తీసివేయబడుతుంది. మీరు వారి గొంతుకు మళ్ళీ పేరు పెట్టే వరకు ఆటోమేటిక్ గొంతు సరిపోలిక ఆగుతుంది ({ $name }). పాత మాట్లాడిన వారి లేబుల్‌లు అలాగే ఉంటాయి.
-
-journal.window.entities.voice.remove.last.body.unnamed = ఈ వ్యక్తి చివరి గొంతు నమూనా శాశ్వతంగా తీసివేయబడుతుంది. మీరు వారి గొంతుకు మళ్ళీ పేరు పెట్టే వరకు ఆటోమేటిక్ గొంతు సరిపోలిక ఆగుతుంది. పాత మాట్లాడిన వారి లేబుల్‌లు అలాగే ఉంటాయి.
-
-journal.window.entities.voice.remove.last.title = చివరి గొంతు నమూనాను తీసివేయాలా: { $name }?
-
-journal.window.entities.voice.remove.last.title.unnamed = ఈ వ్యక్తి చివరి గొంతు నమూనాను తీసివేయాలా?
-
-journal.window.facets.activities.edit.scope.helper = మీరు రాసినట్టే ఉంటుంది. ఇతర ఫాసెట్‌లలో సమయం కలిసే కార్యకలాపాలకు వర్తిస్తుంది. వాటి వ్రాతలు, ఈ రోజు రోజువారీ బ్రీఫింగ్ అప్‌డేట్ అవుతాయి.
-
-journal.window.facets.activities.edit.scope.helper.body = మీరు రాసినట్టే ఉంటుంది.
-
-journal.window.facets.activities.hide.group.confirm.action = మొత్తం { $count } దాచండి
-
-journal.window.facets.activities.hide.group.confirm.body.multiday =
-    { $others_quantity ->
-        [one] ఈ నమోదు { $days } రోజుల్లో మరో 1 నమోదుకు లింక్ అయింది. దాన్ని దాచితే మొత్తం { $total } వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడతాయి. మీ వ్యాయామ డేటా అలాగే ఉంటుంది. "దాచినవి చూపండి" ఎప్పుడైనా ఆన్ చేయవచ్చు.
-       *[other] ఈ నమోదు { $days } రోజుల్లో మరో { $others } నమోదులకు లింక్ అయింది. దాన్ని దాచితే మొత్తం { $total } వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడతాయి. మీ వ్యాయామ డేటా అలాగే ఉంటుంది. "దాచినవి చూపండి" ఎప్పుడైనా ఆన్ చేయవచ్చు.
-    }
-
-journal.window.facets.activities.hide.group.confirm.body.sameday =
-    { $others_quantity ->
-        [one] ఈ నమోదు మరో 1 నమోదుకు లింక్ అయింది. దాన్ని దాచితే మొత్తం { $total } వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడతాయి. మీ వ్యాయామ డేటా అలాగే ఉంటుంది. "దాచినవి చూపండి" ఎప్పుడైనా ఆన్ చేయవచ్చు.
-       *[other] ఈ నమోదు మరో { $others } నమోదులకు లింక్ అయింది. దాన్ని దాచితే మొత్తం { $total } వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడతాయి. మీ వ్యాయామ డేటా అలాగే ఉంటుంది. "దాచినవి చూపండి" ఎప్పుడైనా ఆన్ చేయవచ్చు.
-    }
-
-journal.window.facets.activities.hide.group.confirm.cancel = కనిపించేలా ఉంచండి
-
-journal.window.facets.activities.hide.group.confirm.title = మొత్తం { $count } వ్యాయామ నమోదులను దాచాలా?
-
-journal.window.facets.activities.hide.single.receipt = వ్యూస్, వెతుకులాట, కొత్త ఏజెంట్ అభ్యర్థనల నుండి దాచబడింది.
-
-journal.window.facets.activities.hide.single.show.hidden = దాచినవి చూపండి
-
-journal.window.facets.activities.history.undo.receipt = ఎడిట్ అన్‌డూ అయింది. ఈ రోజు రోజువారీ బ్రీఫింగ్ అప్‌డేట్ అవుతోంది.
-
-journal.window.facets.activities.history.undo.receipt.body = ఎడిట్ అన్‌డూ అయింది.
-
-journal.window.facets.activities.history.undo.subline = సమయం కలిసే కార్యకలాపాలను కూడా మునుపటి స్థితికి తీసుకెళ్తుంది.
-
-journal.window.facets.curation.facet.create.scope = కొత్త ఫాసెట్ ఖాళీగా మొదలై భవిష్యత్తు రోజుల నుండి నిండుతుంది. పాత కార్యకలాపాలు ఉన్నచోటే ఉంటాయి. తర్వాత సెట్టింగ్‌లలో కూడా దాన్ని సృష్టించవచ్చు.
-
-journal.window.facets.curation.pair.combined.receipt = ఒకే గొంతుగా కలపబడింది.
-
-journal.window.facets.curation.pair.confirm.action = గొంతులను కలపండి
-
-journal.window.facets.curation.pair.confirm.body = ఇది వారి గొంతు నమూనాలను శాశ్వతంగా ఒకే గొంతుగా కలుపుతుంది. ప్రస్తుతం మీ ట్రాన్స్క్రిప్ట్‌లలో లేదా వ్యక్తుల్లో ఏదీ మారదు.
-
-journal.window.facets.curation.pair.confirm.cancel = వేరుగా ఉంచండి
-
-journal.window.facets.curation.pair.confirm.title = ఈ రెండు గొంతులను కలపాలా?
-
-journal.window.facets.curation.suggestions.person.voice.samples.count =
-    { $quantity ->
-        [one] { $count } గొంతు నమూనా
-       *[other] { $count } గొంతు నమూనాలు
-    }
-
-journal.window.facets.curation.suggestions.same.person.merge.action = "{ $kept_name }"లో జత చేయండి
-
-journal.window.facets.experiences.hold.release.confirm.action.moment = సేవ్ చేసిన క్షణాన్ని తిరిగి రాయండి
-
-journal.window.facets.experiences.hold.release.confirm.action.summary = సేవ్ చేసిన సారాంశాన్ని తిరిగి రాయండి
-
-journal.window.facets.experiences.hold.release.confirm.action.title = సేవ్ చేసిన శీర్షికను తిరిగి రాయండి
-
-journal.window.facets.experiences.hold.release.confirm.body.moment = మీరు సేవ్ చేసిన క్షణం వచనాన్ని మీ జర్నల్ కొత్త వచనంతో భర్తీ చేస్తుంది. ఈ తిరిగి రాసినదాన్ని అన్‌డూ చేయలేరు.
-
-journal.window.facets.experiences.hold.release.confirm.body.summary = మీరు సేవ్ చేసిన సారాంశం వచనాన్ని మీ జర్నల్ కొత్త సారాంశంతో భర్తీ చేస్తుంది. ఈ తిరిగి రాసినదాన్ని అన్‌డూ చేయలేరు.
-
-journal.window.facets.experiences.hold.release.confirm.body.title = మీరు సేవ్ చేసిన శీర్షికను మీ జర్నల్ కొత్త శీర్షికతో భర్తీ చేస్తుంది. ఈ తిరిగి రాసినదాన్ని అన్‌డూ చేయలేరు.
-
-journal.window.facets.experiences.hold.release.confirm.cancel = నా వచనాన్ని ఉంచండి
-
-journal.window.facets.experiences.hold.release.confirm.title.moment = ఈ క్షణాన్ని మీ జర్నల్ తిరిగి రాయనివ్వాలా?
-
-journal.window.facets.experiences.hold.release.confirm.title.summary = ఈ సారాంశాన్ని మీ జర్నల్ తిరిగి రాయనివ్వాలా?
-
-journal.window.facets.experiences.hold.release.confirm.title.title = ఈ శీర్షికను మీ జర్నల్ తిరిగి రాయనివ్వాలా?
-
-journal.window.facets.experiences.hold.release.receipt.moment = కొత్త క్షణం వరుసలో పెట్టబడింది. బ్యాక్‌గ్రౌండ్‌లో అప్‌డేట్ అవుతుంది.
-
-journal.window.facets.experiences.hold.release.receipt.summary = కొత్త సారాంశం వరుసలో పెట్టబడింది. బ్యాక్‌గ్రౌండ్‌లో అప్‌డేట్ అవుతుంది.
-
-journal.window.facets.experiences.hold.release.receipt.title = కొత్త శీర్షిక వరుసలో పెట్టబడింది. బ్యాక్‌గ్రౌండ్‌లో అప్‌డేట్ అవుతుంది.
-
-journal.window.entities.copy.conn.index.status.action = జర్నల్ స్థితిని సరిచూడండి →
-
-journal.window.entities.merge.evidence.same.email = అదే ఈమెయిల్ చిరునామా
-
-journal.window.entities.merge.evidence.shared.alias = ఉమ్మడి అలియాస్
-
-journal.window.entities.merge.evidence.name.variant = పోలిక ఉన్న పేరు
-
-journal.window.entities.merge.preview.direction.keep.aka = { $source_name } అనేది { $target_name }లో జత అవుతుంది · "{ $source_name }" మరో పేరుగా ఉంటుంది
-
-journal.window.entities.detail.last.spoke.or.met.date = చివరిగా మాట్లాడిన లేదా కలిసిన రోజు: { $day }
-
-journal.window.entities.detail.last.message.date = చివరి సందేశం: { $day }
-
-journal.window.facets.activities.calendar.standalone.title = మీ క్యాలెండర్‌లో: { $meeting_title }
-
-journal.window.facets.activities.calendar.standalone.untitled = మీ క్యాలెండర్‌లో
-
-journal.window.facets.activities.experiences.open = అనుభవాన్ని తెరవండి
-
-journal.window.facets.activities.experiences.part.of = దీనిలో భాగం: { $experience_title }
-
-journal.window.facets.activities.experiences.start = ఈ కార్యకలాపం నుండి అనుభవం మొదలుపెట్టండి
-
-journal.window.facets.activities.tip.body = మీ రికార్డింగ్‌లు, స్క్రీన్‌లు, నోట్‌లు, ఫోటోల నుండి వచ్చిన విడివిడి కాలవ్యవధులే కార్యకలాపాలు. ఒక్కోటి ఒక ఫాసెట్‌లో ఉంటుంది. ఒకటి లేదా ఎక్కువ కార్యకలాపాలు పెద్ద కథలో భాగమైతే మీ జర్నల్ వాటిని అనుభవాల కింద కూడా సమూహం చేస్తుంది.
-
-journal.window.facets.activities.tip.dismiss = అర్థమైంది
-
-journal.window.facets.activities.tip.heading = కార్యకలాపాలు అంటే ఏమిటి
-
-journal.window.facets.activities.tip.schematic.activity = ఒక కార్యకలాపం
-
-journal.window.facets.activities.tip.schematic.activity.sub = ఒక ఫాసెట్‌లో ఒక పనిపై గడిపిన సమయం
-
-journal.window.facets.activities.tip.schematic.experience = అనుభవం
-
-journal.window.facets.activities.tip.schematic.experience.sub = ముఖ్యమైనవైతే ఇక్కడ సమూహం అవుతాయి
-
-journal.window.facets.activities.tip.schematic.segments = సెగ్మెంట్‌లు
-
-journal.window.facets.activities.tip.schematic.segments.sub = రికార్డింగ్‌లు, స్క్రీన్‌లు, ఫోటోలు
-
-journal.window.facets.experiences.action.add = చేర్చండి
-
-journal.window.facets.experiences.action.back.to.list = జాబితాకు తిరిగి వెళ్ళండి
-
-journal.window.facets.experiences.action.cancel = రద్దు చేయండి
-
-journal.window.facets.experiences.action.done = పూర్తి
-
-journal.window.facets.experiences.action.edit = ఎడిట్ చేయండి
-
-journal.window.facets.experiences.action.edit.activities = కార్యకలాపాలను చేర్చండి లేదా తీసివేయండి
-
-journal.window.facets.experiences.action.hide = దాచండి
-
-journal.window.facets.experiences.action.load.more = పాత అనుభవాలను లోడ్ చేయండి
-
-journal.window.facets.experiences.action.new = కొత్త అనుభవం
-
-journal.window.facets.experiences.action.open.in.activities = కార్యకలాపాల్లో తెరవండి
-
-journal.window.facets.experiences.action.open.photo = ఫోటో తెరవండి
-
-journal.window.facets.experiences.action.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
-
-journal.window.facets.experiences.action.remove = తీసివేయండి
-
-journal.window.facets.experiences.action.save.changes = మార్పులను సేవ్ చేయండి
-
-journal.window.facets.experiences.action.show.hidden = దాచినవి చూపండి
-
-journal.window.facets.experiences.action.stop.showing.hidden = దాచినవి చూపడం ఆపండి
-
-journal.window.facets.experiences.action.undo = అన్‌డూ చేయండి
-
-journal.window.facets.experiences.action.unhide = మళ్ళీ చూపండి
-
-journal.window.facets.experiences.activities.cross.helper = ఇతర ఫాసెట్‌లలో సమయానికి దగ్గరగా ఉన్న కార్యకలాపాలను చూపుతుంది. ఈ అనుభవం { $facet_name }లోనే ఉంటుంది.
-
-journal.window.facets.experiences.activities.cross.toggle = ఇతర ఫాసెట్‌ల కార్యకలాపాలను చేర్చండి
-
-journal.window.facets.experiences.activities.heading = ఈ అనుభవంలోని కార్యకలాపాలు
-
-journal.window.facets.experiences.activities.included = చేర్చబడినవి
-
-journal.window.facets.experiences.activities.nearby.cross = మీ ఫాసెట్‌లలో సమయానికి దగ్గరగా ఉన్న కార్యకలాపాలు
-
-journal.window.facets.experiences.activities.nearby.empty.cross = మీ ఫాసెట్‌లలో సమయానికి దగ్గరగా ఉన్న ఇతర కార్యకలాపాలు లేవు.
-
-journal.window.facets.experiences.activities.nearby.empty.facet = { $facet_name }లో సమయానికి దగ్గరగా ఉన్న ఇతర కార్యకలాపాలు లేవు.
-
-journal.window.facets.experiences.activities.nearby.facet = { $facet_name }లో సమయానికి దగ్గరగా ఉన్న కార్యకలాపాలు
-
-journal.window.facets.experiences.activities.remove.note = కార్యకలాపాన్ని తీసివేస్తే మీ జర్నల్ దాన్ని ఆటోమేటిక్‌గా మళ్ళీ చేర్చదు.
-
-journal.window.facets.experiences.activities.update.error = కార్యకలాపాలను అప్‌డేట్ చేయలేకపోయింది. ఏదీ మారలేదు.
-
-journal.window.facets.experiences.create.day = రోజు
-
-journal.window.facets.experiences.create.error = ఈ అనుభవాన్ని సృష్టించలేకపోయింది. ఏదీ మారలేదు.
-
-journal.window.facets.experiences.create.facet = ఫాసెట్
-
-journal.window.facets.experiences.create.heading = కొత్త అనుభవం
-
-journal.window.facets.experiences.create.no.activities = ఈ రోజు కార్యకలాపాలు ఏవీ కనబడలేదు.
-
-journal.window.facets.experiences.create.optional.placeholder = మీ జర్నల్ రాయాలంటే ఖాళీగా ఉంచండి
-
-journal.window.facets.experiences.create.pick.activities = సమూహం చేయాల్సిన కార్యకలాపాలను ఎంచుకోండి
-
-journal.window.facets.experiences.create.submit = అనుభవాన్ని సృష్టించండి
-
-journal.window.facets.experiences.create.summary.optional = సారాంశం (ఐచ్ఛికం)
-
-journal.window.facets.experiences.create.title.optional = శీర్షిక (ఐచ్ఛికం)
-
-journal.window.facets.experiences.create.validation.pick = అనుభవం మొదలుపెట్టడానికి కనీసం ఒక కార్యకలాపాన్ని ఎంచుకోండి.
-
-journal.window.facets.experiences.cue.edited = మీరు ఎడిట్ చేశారు
-
-journal.window.facets.experiences.cue.hidden = దాచబడింది
-
-journal.window.facets.experiences.day.show.all = అన్ని రోజులు చూపండి
-
-journal.window.facets.experiences.detail.placeholder = క్షణాలు, వాటికి ఆధారమైన కార్యకలాపాలను చదవడానికి ఒక అనుభవాన్ని ఎంచుకోండి.
-
-journal.window.facets.experiences.edit.helper = ఈ అనుభవంలో ఆయా కార్యకలాపాలు ఉన్నంత వరకు, మీరు ఎడిట్ చేసిన ఫీల్డ్‌లు మీరు రాసినట్టే ఉంటాయి.
-
-journal.window.facets.experiences.edit.save.error = మీ మార్పులను సేవ్ చేయలేకపోయింది. ఏదీ మారలేదు.
-
-journal.window.facets.experiences.empty.all.body = రోజు ముగిశాక మీ జర్నల్ ముఖ్యమైన సందర్భాలను సమూహం చేస్తుంది. లేదా మీ కార్యకలాపాల్లో దేన్నైనా మీరే ఒక అనుభవంగా సమూహం చేయవచ్చు.
-
-journal.window.facets.experiences.empty.all.heading = ఇంకా అనుభవాలు లేవు
-
-journal.window.facets.experiences.empty.day.create = ఈ రోజు కార్యకలాపాల నుండి ఒకటి సృష్టించండి
-
-journal.window.facets.experiences.empty.day.heading = ఈ రోజు నుండి అనుభవాలు లేవు
-
-journal.window.facets.experiences.empty.day.none.body = ఈ రోజుకు కార్యకలాపాలు వచ్చినప్పుడు ముఖ్యమైన సందర్భాలు ఇక్కడ కనిపిస్తాయి.
-
-journal.window.facets.experiences.empty.day.none.heading = ఈ రోజు అనుభవాలు, కార్యకలాపాలు ఏవీ లేవు
-
-journal.window.facets.experiences.empty.day.view.activities = కార్యకలాపాలు చూడండి
-
-journal.window.facets.experiences.empty.day.with.activities =
-    { $quantity ->
-        [one] 1 కార్యకలాపం కార్యకలాపాల విభాగంలోనే ఉంది. ముఖ్యమైన సందర్భాలను మాత్రమే మీ జర్నల్ అనుభవాలుగా మారుస్తుంది. లేదా మీరే ఒకటి మొదలుపెట్టవచ్చు.
-       *[other] { $count } కార్యకలాపాలు కార్యకలాపాల విభాగంలోనే ఉన్నాయి. ముఖ్యమైన సందర్భాలను మాత్రమే మీ జర్నల్ అనుభవాలుగా మారుస్తుంది. లేదా మీరే ఒకటి మొదలుపెట్టవచ్చు.
-    }
-
-journal.window.facets.experiences.empty.facet.body = మీరు చూడగల అనుభవాలు ఇతర ఫాసెట్‌లలో ఉన్నాయి.
-
-journal.window.facets.experiences.empty.facet.heading = { $facet_name }లో అనుభవాలు లేవు
-
-journal.window.facets.experiences.empty.facet.show.all = అన్ని ఫాసెట్‌లు చూపండి
-
-journal.window.facets.experiences.field.moments = క్షణాలు
-
-journal.window.facets.experiences.field.summary = సారాంశం
-
-journal.window.facets.experiences.field.time = సమయం
-
-journal.window.facets.experiences.field.time.end = ముగింపు సమయం
-
-journal.window.facets.experiences.field.title = శీర్షిక
-
-journal.window.facets.experiences.field.what.happened = ఏం జరిగింది
-
-journal.window.facets.experiences.heading = అనుభవాలు
-
-journal.window.facets.experiences.heading.moments = క్షణాలు
-
-journal.window.facets.experiences.hidden.banner = మీరు ఈ అనుభవాన్ని దాచారు. మీరు మళ్ళీ చూపే వరకు ఇది వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్లకు కనిపించదు.
-
-journal.window.facets.experiences.hidden.footer.count =
-    { $quantity ->
-        [one] 1 దాచబడింది
-       *[other] { $count } దాచబడ్డాయి
-    }
-
-journal.window.facets.experiences.hidden.showing.count =
-    { $quantity ->
-        [one] దాచిన 1 చూపుతోంది
-       *[other] దాచిన { $count } చూపుతోంది
-    }
-
-journal.window.facets.experiences.hide.error = ఈ అనుభవాన్ని దాచలేకపోయింది. ఏదీ మారలేదు.
-
-journal.window.facets.experiences.hide.receipt = మీ వ్యూస్, వెతుకులాట, కనెక్ట్ అయిన ఏజెంట్ల నుండి దాచబడింది. ఆధారమైన కార్యకలాపాలు అలాగే ఉంటాయి. ఈ అనుభవాన్ని ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
-
-journal.window.facets.experiences.hold.kept = మీరు రాసినట్టే ఉంచబడింది
-
-journal.window.facets.experiences.hold.release = మీ జర్నల్‌ను తిరిగి రాయనివ్వండి
-
-journal.window.facets.experiences.load.error = అనుభవాలను లోడ్ చేయలేకపోయింది. మళ్ళీ లోడ్ చేసి ప్రయత్నించండి.
-
-journal.window.facets.experiences.loading = అనుభవాలు లోడ్ అవుతున్నాయి...
-
-journal.window.facets.experiences.loading.more = పాత అనుభవాలు లోడ్ అవుతున్నాయి...
-
-journal.window.facets.experiences.media.photo.alt = ఈ క్షణం నుండి ఫోటో
-
-journal.window.facets.experiences.meta.moments.count =
-    { $quantity ->
-        [one] 1 క్షణం
-       *[other] { $count } క్షణాలు
-    }
-
-journal.window.facets.experiences.meta.photos.count =
-    { $quantity ->
-        [one] 1 ఫోటో
-       *[other] { $count } ఫోటోలు
-    }
-
-journal.window.facets.experiences.meta.with = తోడుగా: { $people }
-
-journal.window.facets.experiences.moment.add = ఒక క్షణాన్ని చేర్చండి
-
-journal.window.facets.experiences.moment.move.down = క్షణాన్ని కిందకు తరలించండి
-
-journal.window.facets.experiences.moment.move.up = క్షణాన్ని పైకి తరలించండి
-
-journal.window.facets.experiences.moment.photo.attach = జోడించండి
-
-journal.window.facets.experiences.moment.photo.attached = జోడించబడింది
-
-journal.window.facets.experiences.moment.photos.empty = ఈ అనుభవం కార్యకలాపాలకు జోడించిన ఫోటోలు లేవు.
-
-journal.window.facets.experiences.moment.photos.label = ఈ క్షణంలోని ఫోటోలు
-
-journal.window.facets.experiences.moment.remove = క్షణాన్ని తీసివేయండి
-
-journal.window.facets.experiences.provenance.helper = పూర్తి వివరాలు చూడటానికి ఒక కార్యకలాపాన్ని తెరవండి. లేదా నేరుగా ట్రాన్స్క్రిప్ట్ సెగ్మెంట్‌కు వెళ్ళండి.
-
-journal.window.facets.experiences.provenance.summary =
-    { $quantity ->
-        [one] 1 కార్యకలాపం ఆధారంగా
-       *[other] { $count } కార్యకలాపాల ఆధారంగా
-    }
-
-journal.window.facets.experiences.scope.all = అన్ని ఫాసెట్‌లు
-
-journal.window.facets.experiences.scope.facet = చూపుతోంది: { $facet_name }
-
-journal.window.facets.experiences.source.unknown = తెలియని మూలం
-
-journal.window.facets.experiences.tip.body = ముఖ్యమైన సంభాషణ, బయటకు వెళ్ళడం లేదా పని చేసిన కాలం నుండి ఒకటి లేదా ఎక్కువ కార్యకలాపాలను ఒక అనుభవం కలుపుతుంది. ఇతర కార్యకలాపాలు కార్యకలాపాల విభాగంలోనే ఉంటాయి. లేదా వాటిలో దేన్నైనా మీరు ఒక అనుభవంగా సమూహం చేయవచ్చు.
-
-journal.window.facets.experiences.tip.dismiss = అర్థమైంది
-
-journal.window.facets.experiences.tip.heading = అనుభవాలు అంటే ఏమిటి
-
-journal.window.facets.experiences.tip.schematic.activities = కార్యకలాపాలు (ఒక ఫాసెట్‌లో విడివిడి కాలవ్యవధులు)
-
-journal.window.facets.experiences.tip.schematic.ex1 = సాయంత్రం 5:40 · సరుకుల కోసం వెళ్ళడం
-
-journal.window.facets.experiences.tip.schematic.ex2 = రాత్రి 7:15 · భోజనం దగ్గర కబుర్లు
-
-journal.window.facets.experiences.tip.schematic.ex3 = రాత్రి 7:20 · బల్ల ఫోటో
-
-journal.window.facets.experiences.tip.schematic.exp.meta = 2 క్షణాలు · 1 ఫోటో
-
-journal.window.facets.experiences.tip.schematic.exp.title = పొరుగువారితో రాత్రి భోజనం
-
-journal.window.facets.experiences.tip.schematic.experience = అనుభవం
-
-journal.window.facets.experiences.unhide.error = ఈ అనుభవాన్ని మళ్ళీ చూపలేకపోయింది. ఏదీ మారలేదు.
-
-journal.window.facets.experiences.updating.create = మీరు ఎంచుకున్న కార్యకలాపాల నుండి మొదటి ముసాయిదా రాస్తోంది.
-
-journal.window.facets.experiences.updating.plain = ఈ అనుభవాన్ని దాని కార్యకలాపాల నుండి అప్‌డేట్ చేస్తోంది.
-
-journal.window.facets.experiences.updating.with.holds = ఎడిట్ చేయని భాగాలను వాటి కార్యకలాపాల నుండి అప్‌డేట్ చేస్తోంది. ఆయా కార్యకలాపాలు ఉన్నంత వరకు మీ ఎడిట్‌లు అలాగే ఉంటాయి.
-
-journal.window.facets.experiences.moment.from = { $activity } నుండి
-
-journal.window.facets.experiences.prov.parts.hide =
-    { $quantity ->
-        [one] దాని సెగ్మెంట్‌ను దాచండి
-       *[other] దాని సెగ్మెంట్‌లను దాచండి
-    }
-
-journal.window.facets.experiences.prov.parts.show =
-    { $quantity ->
-        [one] దాని సెగ్మెంట్‌ను చూపండి
-       *[other] దాని { $count } సెగ్మెంట్‌లను చూపండి
-    }
-
-journal.window.facets.experiences.action.share = పంచుకోండి
-
-journal.window.facets.experiences.cue.shared.by = పంచుకున్నవారు: { $name }
-
-journal.window.facets.experiences.group.add = Atmosphere హ్యాండిల్‌తో వ్యక్తులను చేర్చండి
-
-journal.window.facets.experiences.group.name = సమూహం పేరు
-
-journal.window.facets.experiences.group.name.help = సమూహంలో అందరికీ ఈ పేరు కనిపిస్తుంది.
-
-journal.window.facets.experiences.group.roster.note = సమూహంలో ఉన్నవారు మిగతా సభ్యులందరినీ చూడగలరు. తమ సొంత అనుభవాలను కూడా ఇక్కడ పంచుకోగలరు.
-
-journal.window.facets.experiences.group.submit = సమూహాన్ని ప్రారంభించండి
-
-journal.window.facets.experiences.group.title = ఒక సమూహాన్ని ప్రారంభించండి
-
-journal.window.facets.experiences.invite.back = { $title } పంచుకునే చోటుకు తిరిగి వెళ్ళండి
-
-journal.window.facets.experiences.invite.body = మీరు ఇద్దరూ సాధారణంగా మాట్లాడే పద్ధతిలోనే దాన్ని పంపండి. అది వారి జర్నల్‌లో లేదా పంచుకున్న జ్ఞాపకాలను చదివే ఏ యాప్‌లోనైనా తెరుచుకుంటుంది.
-
-journal.window.facets.experiences.invite.copy = లింక్‌ను కాపీ చేయండి
-
-journal.window.facets.experiences.invite.heading = ఈ లింక్ పంపండి: { $name }
-
-journal.window.facets.experiences.invite.more = దీన్ని తెరవడానికి ఇతర పద్ధతులు
-
-journal.window.facets.experiences.invite.more.body = ఇది స్పేస్ సొంత చిరునామా. పంచుకున్న జ్ఞాపకాలను చదివే ఏ జర్నల్ లేదా యాప్ అయినా దీన్ని ఇక్కడి నుండి తెరవగలదు.
-
-journal.window.facets.experiences.invite.privacy = లింక్ solstone.appలో ఒక పేజీని తెరుస్తుంది. మీ స్పేస్‌ను తెలిపే భాగం మాత్రం వారి బ్రౌజర్‌లోనే ఉంటుంది. అందువల్ల sol pbcకి అది ఎప్పుడూ తెలియదు.
-
-journal.window.facets.experiences.link.close.group = ఈ సమూహాన్ని మూసివేయండి
-
-journal.window.facets.experiences.link.close.group.body = మీరు పంచుకున్నవన్నీ దాని నుండి తీసివేయబడతాయి. ఇకపై ఎవరూ దానికి చేర్చలేరు. వ్యక్తుల వద్ద ఇప్పటికే ఉన్న కాపీలు వారి దగ్గరే ఉంటాయి.
-
-journal.window.facets.experiences.link.handle = వారి Atmosphere హ్యాండిల్
-
-journal.window.facets.experiences.link.handle.help = వారిని అడగండి. అది వెబ్ చిరునామాలా కనిపిస్తుంది.
-
-journal.window.facets.experiences.link.handle.placeholder = ఉదాహరణకు, rosaline.verona.example
-
-journal.window.facets.experiences.link.leave.group = ఈ సమూహం నుండి బయటకు వెళ్ళండి
-
-journal.window.facets.experiences.link.leave.group.body = మీ అనుభవాలు దాని నుండి తీసివేయబడతాయి. వారి అనుభవాలు మీకు ఇక రావు. వ్యక్తుల వద్ద ఇప్పటికే ఉన్న కాపీలు వారి దగ్గరే ఉంటాయి.
-
-journal.window.facets.experiences.link.notfound = { $handle } కనబడలేదు. అక్షరాలు సరిగ్గా ఉన్నాయో వారితో సరిచూడండి.
-
-journal.window.facets.experiences.link.shareback = వారి అనుభవాలను కూడా ఇక్కడ పంచుకోనివ్వండి
-
-journal.window.facets.experiences.link.shareback.help = వారి జర్నల్ లేదా యాప్ ఈ స్పేస్‌కు చేర్చగలదు. తద్వారా వారు పంచుకున్నవి మీకు కనిపిస్తాయి.
-
-journal.window.facets.experiences.link.shared.list = మీరు ఇక్కడ పంచుకున్నవి
-
-journal.window.facets.experiences.link.shared.none = ఇంకా ఏమీ లేదు.
-
-journal.window.facets.experiences.link.title = ఒకరితో లింక్ చేయండి
-
-journal.window.facets.experiences.link.unlink = లింక్ తీసివేయండి: { $name }
-
-journal.window.facets.experiences.link.unlink.body = మీరు { $name }తో పంచుకున్నవన్నీ మీ స్పేస్ నుండి తీసివేయబడతాయి. వారి దగ్గర ఇప్పటికే ఉన్న కాపీలు వారి వద్దే ఉంటాయి.
-
-journal.window.facets.experiences.member.add = ఒకరిని చేర్చండి
-
-journal.window.facets.experiences.member.add.help = మీరు చేర్చిన వ్యక్తి ఇప్పటికే ఇక్కడ పంచుకున్నవన్నీ చూడగలరు.
-
-journal.window.facets.experiences.member.can.see = చూడగలరు
-
-journal.window.facets.experiences.member.can.share = చూడగలరు, పంచుకోగలరు
-
-journal.window.facets.experiences.member.heading = ఈ స్పేస్‌లో
-
-journal.window.facets.experiences.member.remove = తీసివేయండి
-
-journal.window.facets.experiences.member.remove.body = ఈ సమూహం నుండి కొత్త, అప్‌డేట్ అయిన అనుభవాలు వారికి రావడం ఆగుతుంది. వారి వద్ద ఇప్పటికే ఉన్నవి అలాగే ఉంటాయి.
-
-journal.window.facets.experiences.member.remove.title = { $group } నుండి { $name }ను తీసివేయాలా?
-
-journal.window.facets.experiences.member.you = మీరు
-
-journal.window.facets.experiences.people.account = మీ Atmosphere ఖాతా
-
-journal.window.facets.experiences.people.account.none = పంచుకోవడానికి మీ Atmosphere ఖాతా ఉపయోగపడుతుంది. ఇక్కడి నుండి సైన్ ఇన్ చేయండి. మీ జర్నల్ సైన్-ఇన్‌ను ఉంచుతుంది.
-
-journal.window.facets.experiences.people.account.renew = పంచుకోవడం కొనసాగించడానికి { $date } లోగా మళ్ళీ సైన్ ఇన్ చేయండి.
-
-journal.window.facets.experiences.people.account.signed = సైన్ ఇన్ అయింది: { $handle }
-
-journal.window.facets.experiences.people.account.signin = Atmosphereతో సైన్ ఇన్ చేయండి
-
-journal.window.facets.experiences.people.account.signout = సైన్ అవుట్ చేయండి
-
-journal.window.facets.experiences.people.detail.placeholder = మీరు వారితో పంచుకునేవి చూడటానికి ఒక వ్యక్తి లేదా సమూహాన్ని ఎంచుకోండి.
-
-journal.window.facets.experiences.people.empty.groups = ఇంకా సమూహాలు లేవు.
-
-journal.window.facets.experiences.people.empty.people = ఇంకా ఎవరితోనూ లింక్ కాలేదు.
-
-journal.window.facets.experiences.people.groups = సమూహాలు
-
-journal.window.facets.experiences.people.link.person = ఒకరితో లింక్ చేయండి
-
-journal.window.facets.experiences.people.people = వ్యక్తులు
-
-journal.window.facets.experiences.people.row.counts = పంచుకున్నవి { $sent } · వారి నుండి { $got }
-
-journal.window.facets.experiences.people.row.counts.group = { $count } వ్యక్తులు · పంచుకున్నవి { $sent }
-
-journal.window.facets.experiences.people.row.invited = ఆహ్వానించిన తేదీ { $date }
-
-journal.window.facets.experiences.people.start.group = ఒక సమూహాన్ని ప్రారంభించండి
-
-journal.window.facets.experiences.people.unbuilt = ఈ బిల్డ్‌లో వ్యక్తులు, సమూహాలు ఇంకా లేవు.
-
-journal.window.facets.experiences.preview.made.from = వీటి నుండి రూపొందించబడింది
-
-journal.window.facets.experiences.preview.parts =
-    { $quantity ->
-        [one] 1 సెగ్మెంట్
-       *[other] { $count } సెగ్మెంట్‌లు
-    }
-
-journal.window.facets.experiences.preview.with = తోడుగా: { $names }
-
-journal.window.facets.experiences.receipt.copied = లింక్ కాపీ అయింది.
-
-journal.window.facets.experiences.receipt.linked = { $name }తో లింక్ అయింది. మీరు పంచుకున్నవి కనుగొనడానికి వారికి లింక్ పంపండి.
-
-journal.window.facets.experiences.receipt.saved = సేవ్ అయింది. కొత్త వెర్షన్ అందుకునేవారు: { $name }.
-
-journal.window.facets.experiences.receipt.shared = { $name }తో పంచుకోబడింది. ఈ అనుభవం మారినప్పుడు వారి కాపీ కూడా అప్‌డేట్ అవుతుంది.
-
-journal.window.facets.experiences.receipt.unshared = { $name }తో పంచుకోవడం ఆగింది.
-
-journal.window.facets.experiences.received.empty.body = మీరు లింక్ అయినవారు ఒక అనుభవాన్ని పంచుకున్నప్పుడు, పంచుకున్నవారి పేరుతో అది ఇక్కడ కనిపిస్తుంది.
-
-journal.window.facets.experiences.received.empty.heading = మీతో ఇంకా ఏమీ పంచుకోలేదు
-
-journal.window.facets.experiences.received.footer = పంచుకున్నవారు: { $name }. వారు మార్చినప్పుడు ఇది అప్‌డేట్ అవుతుంది.
-
-journal.window.facets.experiences.received.from.group = { $group }లో
-
-journal.window.facets.experiences.received.lost = మీరు ఇక { $name } స్పేస్‌లో లేరు. మీ దగ్గర ఇప్పటికే ఉన్నది ఇంకా ఇక్కడే ఉంది.
-
-journal.window.facets.experiences.received.made.from.help = ఇవి ఎప్పుడు జరిగాయో { $name } పంచుకున్నారు. వాటిలో ఏముందో పంచుకోలేదు.
-
-journal.window.facets.experiences.received.no.reshare = మీతో పంచుకున్న అనుభవాలను మీ జర్నల్ నుండి మరొకరితో పంచుకోలేరు.
-
-journal.window.facets.experiences.received.private = ఇది మీ సొంత అనుభవాల్లో చేరదు.
-
-journal.window.facets.experiences.received.unbuilt = మీతో పంచుకున్న అనుభవాలు ఈ బిల్డ్‌లో ఇంకా లేవు.
-
-journal.window.facets.experiences.scope.activities =
-    { $quantity ->
-        [one] సమయాలతో 1 కార్యకలాప శీర్షిక
-       *[other] సమయాలతో { $count } కార్యకలాప శీర్షికలు
-    }
-
-journal.window.facets.experiences.scope.moments =
-    { $quantity ->
-        [one] 1 క్షణం
-       *[other] { $count } క్షణాలు
-    }
-
-journal.window.facets.experiences.scope.people =
-    { $quantity ->
-        [one] 1 వ్యక్తి
-       *[other] { $count } వ్యక్తులు
-    }
-
-journal.window.facets.experiences.scope.photos =
-    { $quantity ->
-        [one] 1 ఫోటో
-       *[other] { $count } ఫోటోలు
-    }
-
-journal.window.facets.experiences.scope.places =
-    { $quantity ->
-        [one] 1 ప్రదేశం
-       *[other] { $count } ప్రదేశాలు
-    }
-
-journal.window.facets.experiences.shared.action.another = మరొకరితో పంచుకోండి
-
-journal.window.facets.experiences.shared.action.change = మార్చండి
-
-journal.window.facets.experiences.shared.action.unshare = పంచుకోవడం ఆపండి
-
-journal.window.facets.experiences.shared.heading = పంచుకున్నవారు
-
-journal.window.facets.experiences.shared.left.out =
-    { $quantity ->
-        [one] 1 మినహాయించబడింది
-       *[other] { $count } మినహాయించబడ్డాయి
-    }
-
-journal.window.facets.experiences.shared.state.ok = తాజాగా ఉంది
-
-journal.window.facets.experiences.shared.state.signin = మళ్ళీ సైన్ ఇన్ చేయండి
-
-journal.window.facets.experiences.shared.state.signin.body = పంచుకోవడం పూర్తి చేయడానికి ఈ లింక్ కోసం వాడిన Atmosphere ఖాతాలో సైన్ ఇన్ చేయండి.
-
-journal.window.facets.experiences.shared.state.updating = అప్‌డేట్ అవుతోంది
-
-journal.window.facets.experiences.shared.state.updating.body = మీ జర్నల్ ఈ అనుభవంలోని భాగాలను తిరిగి రాస్తోంది. పూర్తయ్యాక కొత్త వెర్షన్ అందుకునేవారు: { $name }.
-
-journal.window.facets.experiences.shared.state.waiting = పంపడానికి వేచి ఉంది
-
-journal.window.facets.experiences.shared.state.waiting.body = మీ ఎంపికలు సేవ్ అయ్యాయి. మీ జర్నల్ మళ్ళీ ప్రయత్నిస్తుంది.
-
-journal.window.facets.experiences.shared.tier.full = అవలోకనం, క్షణాలు, ఫోటోలు, కార్యకలాపాలు
-
-journal.window.facets.experiences.shared.tier.moments = అవలోకనం, క్షణాలు, ఫోటోలు
-
-journal.window.facets.experiences.shared.tier.overview = అవలోకనం మాత్రమే
-
-journal.window.facets.experiences.sheet.act.goes = వీరికి వెళ్తాయి: { $name }
-
-journal.window.facets.experiences.sheet.act.goes.heading = దాని శీర్షిక, "{ $title }"
-
-journal.window.facets.experiences.sheet.act.goes.parts =
-    { $quantity ->
-        [one] దాని సెగ్మెంట్ మొదలైన, ముగిసిన సమయాలు
-       *[other] దాని { $count } సెగ్మెంట్‌లలో ఒక్కోటి మొదలైన, ముగిసిన సమయాలు
-    }
-
-journal.window.facets.experiences.sheet.act.goes.times = అది జరిగిన సమయం, { $time }
-
-journal.window.facets.experiences.sheet.act.hide = వెళ్ళేవి దాచండి
-
-journal.window.facets.experiences.sheet.act.show = వెళ్ళేవి చూపండి
-
-journal.window.facets.experiences.sheet.act.stays = మీ జర్నల్‌లోనే ఉంటాయి
-
-journal.window.facets.experiences.sheet.action.retry = మళ్ళీ ప్రయత్నించండి
-
-journal.window.facets.experiences.sheet.custody = ఇది మీ జర్నల్ నుండి మీ Atmosphere ఖాతాకు, మీరు అనుమతించిన వ్యక్తుల స్పేస్‌లోకి వెళ్తుంది. sol pbc దీన్ని ఎప్పుడూ చూడదు.
-
-journal.window.facets.experiences.sheet.custody.hosts = స్పేస్‌లకు ఎండ్-టు-ఎండ్ ఎన్‌క్రిప్షన్ లేదు. మీ Atmosphere ఖాతా హోస్ట్‌ను నడిపేవారు, మీరు పంచుకునే వ్యక్తుల హోస్ట్‌లను నడిపేవారు, మీ పోస్ట్‌లను చదివినట్టే అక్కడ నిల్వ ఉన్నవాటిని చదవగలరు.
-
-journal.window.facets.experiences.sheet.custody.more = ఇది ఎలా పనిచేస్తుంది
-
-journal.window.facets.experiences.sheet.custody.signed = మీ జర్నల్ మీ పేరుతో సైన్ ఇన్ అయి నమోదును స్వయంగా రాస్తుంది. దారిలో sol pbc ద్వారా ఏదీ వెళ్ళదు.
-
-journal.window.facets.experiences.sheet.custody.unshare = మీరు పంచుకోవడం ఆపితే నమోదు స్పేస్ నుండి తీసివేయబడుతుంది. వారి యాప్‌లు మళ్ళీ సరిచూసినప్పుడు దాన్ని తీసివేస్తాయి. ఒకరి దగ్గర ఇప్పటికే ఉన్న కాపీ వారి దగ్గరే ఉండవచ్చు.
-
-journal.window.facets.experiences.sheet.edit.words = వేరే మాటలు కావాలా? { $edit_start }అనుభవాన్ని ఎడిట్ చేయండి{ $edit_end }. ఎవరితో పంచుకున్నారో వారందరికీ మార్పులు చేరతాయి.
-
-journal.window.facets.experiences.sheet.error.send = మార్పు మీ Atmosphere ఖాతాకు చేరిందో నిర్ధారించలేకపోయింది. మీ ఎంపికలు ఇంకా ఇక్కడే ఉన్నాయి. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.facets.experiences.sheet.group.activities = కార్యకలాపాలు
-
-journal.window.facets.experiences.sheet.group.members =
-    { $quantity ->
-        [one] 1 వ్యక్తి
-       *[other] { $count } వ్యక్తులు
-    }
-
-journal.window.facets.experiences.sheet.group.moments = క్షణాలు
-
-journal.window.facets.experiences.sheet.group.people = వ్యక్తులు
-
-journal.window.facets.experiences.sheet.group.photos = ఫోటోలు
-
-journal.window.facets.experiences.sheet.group.places = ప్రదేశాలు
-
-journal.window.facets.experiences.sheet.named = { $where }లో { $first } పేరు ఇంకా ఉంది.
-
-journal.window.facets.experiences.sheet.named.fix.activity = ఆ పేరు కార్యకలాపాల్లో రాకూడదంటే, ఆ కార్యకలాపాన్ని మినహాయించండి.
-
-journal.window.facets.experiences.sheet.named.fix.words = మాటలు మార్చడానికి అనుభవాన్ని ఎడిట్ చేయండి.
-
-journal.window.facets.experiences.sheet.pane.choose = ఎంచుకోండి
-
-journal.window.facets.experiences.sheet.pane.preview = ప్రివ్యూ
-
-journal.window.facets.experiences.sheet.person.linked = వారి Atmosphere హ్యాండిల్‌తో వెళ్తుంది.
-
-journal.window.facets.experiences.sheet.photo.help = ఫోటోల లొకేషన్ లేదా కెమెరా వివరాలు వెళ్ళవు.
-
-journal.window.facets.experiences.sheet.place.help = పేరు మాత్రమే వెళ్తుంది. మ్యాప్‌లో స్థానం వెళ్ళదు.
-
-journal.window.facets.experiences.sheet.preview = వీరికి కనిపించేవి: { $name }
-
-journal.window.facets.experiences.sheet.preview.help = { $name }కు వెళ్ళేవన్నీ ఇవే. అవి ఎలా కనిపిస్తాయో వారి యాప్ నిర్ణయిస్తుంది.
-
-journal.window.facets.experiences.sheet.preview.none = వారికి కనిపించేవి
-
-journal.window.facets.experiences.sheet.preview.record = నమోదునే చూడండి
-
-journal.window.facets.experiences.sheet.scope = { $name }కు వెళ్ళేవి: శీర్షిక, సారాంశం, అది జరిగిన సమయం, అలాగే { $parts }.
-
-journal.window.facets.experiences.sheet.scope.left =
-    { $quantity ->
-        [one] 1 మినహాయించబడింది.
-       *[other] { $count } మినహాయించబడ్డాయి.
-    }
-
-journal.window.facets.experiences.sheet.scope.only = { $name }కు వెళ్ళేవి: శీర్షిక, సారాంశం, అది జరిగిన సమయం.
-
-journal.window.facets.experiences.sheet.signin.action = Atmosphereతో సైన్ ఇన్ చేయండి
-
-journal.window.facets.experiences.sheet.signin.body = పంచుకోవడానికి మీ Atmosphere ఖాతా ఉపయోగపడుతుంది. మీ జర్నల్ నేరుగా దానిలో సైన్ ఇన్ అయి, సైన్-ఇన్‌ను ఉంచుతుంది.
-
-journal.window.facets.experiences.sheet.signin.heading = పంచుకోవడానికి సైన్ ఇన్ చేయండి
-
-journal.window.facets.experiences.sheet.submit = { $name }తో పంచుకోండి
-
-journal.window.facets.experiences.sheet.submit.none = పంచుకోండి
-
-journal.window.facets.experiences.sheet.submit.update = { $name } కోసం సేవ్ చేయండి
-
-journal.window.facets.experiences.sheet.them = వారు
-
-journal.window.facets.experiences.sheet.tier = ఎంత వరకు
-
-journal.window.facets.experiences.sheet.tier.full = అవలోకనం, క్షణాలు, ఫోటోలు, కార్యకలాపాలు
-
-journal.window.facets.experiences.sheet.tier.full.help.times = దీనికి ఆధారమైన కార్యకలాపాలను చేర్చుతుంది: ఒక్కో దాని శీర్షిక, అది, దాని సెగ్మెంట్‌లు మొదలైన, ముగిసిన సమయాలు. వాటిలోని మాటలు మీ జర్నల్‌లోనే ఉంటాయి.
-
-journal.window.facets.experiences.sheet.tier.moments = అవలోకనం, క్షణాలు, ఫోటోలు
-
-journal.window.facets.experiences.sheet.tier.moments.help = ప్రతి క్షణాన్ని, దానికి మీరు ఎంచుకున్న ఫోటోలను చేర్చుతుంది.
-
-journal.window.facets.experiences.sheet.tier.overview = అవలోకనం మాత్రమే
-
-journal.window.facets.experiences.sheet.tier.overview.help = శీర్షిక, సారాంశం, అది జరిగిన సమయం, అలాగే మీరు చేర్చిన వ్యక్తులు, ప్రదేశాలు.
-
-journal.window.facets.experiences.sheet.title = ఈ అనుభవాన్ని పంచుకోండి
-
-journal.window.facets.experiences.sheet.validation.pick = ముందు ఎవరితో పంచుకోవాలో ఎంచుకోండి.
-
-journal.window.facets.experiences.sheet.whats.in = ఇందులో ఉన్నవి
-
-journal.window.facets.experiences.sheet.whats.in.help = ఈ అనుభవం అప్‌డేట్ అయినా, మీరు మినహాయించినవి మినహాయించబడే ఉంటాయి.
-
-journal.window.facets.experiences.sheet.with = ఎవరితో
-
-journal.window.facets.experiences.sheet.with.already = ఇప్పటికే పంచుకున్నారు
-
-journal.window.facets.experiences.sheet.with.empty = మీరు ఇంకా ఎవరితోనూ లింక్ కాలేదు. ఒకరితో లింక్ చేయండి లేదా ఒక సమూహాన్ని ప్రారంభించండి. తర్వాత వారితో ఇక్కడ పంచుకోండి.
-
-journal.window.facets.experiences.sheet.with.link = ఒకరితో లింక్ చేయండి
-
-journal.window.facets.experiences.sheet.with.unbuilt = వ్యక్తులు, సమూహాలతో లింక్ చేయడం ఈ బిల్డ్‌లో ఇంకా లేదు. వెళ్ళేవి ఎంచుకుని ప్రివ్యూ మాత్రం చూడవచ్చు.
-
-journal.window.facets.experiences.social.error = మీ Atmosphere ఖాతాతో కనెక్ట్ కాలేదు. కాసేపట్లో మళ్ళీ ప్రయత్నించండి.
-
-journal.window.facets.experiences.tab.people = వ్యక్తులు, సమూహాలు
-
-journal.window.facets.experiences.tab.received = మీతో పంచుకున్నవి
-
-journal.window.facets.experiences.tab.yours = మీవి
-
-journal.window.facets.experiences.unshare.body = ఇది మీ స్పేస్ నుండి తీసివేయబడుతుంది. వారి యాప్ మళ్ళీ సరిచూసినప్పుడు దాన్ని తీసివేస్తుంది. వారి దగ్గర ఇప్పటికే ఉన్న కాపీ వారి దగ్గరే ఉండవచ్చు.
-
-journal.window.facets.experiences.unshare.confirm = పంచుకోవడం ఆపండి
-
-journal.window.facets.experiences.unshare.keep = పంచుకోవడం కొనసాగించండి
-
-journal.window.facets.experiences.unshare.title = { $name }తో పంచుకోవడం ఆపాలా?
-
-journal.window.facets.experiences.where.activity = ఒక కార్యకలాపం
-
-journal.window.facets.experiences.where.moment = ఒక క్షణం
-
-journal.window.facets.experiences.where.summary = సారాంశం
-
-journal.window.facets.experiences.where.title = శీర్షిక
-
-journal.window.entities.faces.from.photo.day = { $day } నాటి ఫోటో నుండి
-
-journal.window.entities.faces.photo.alt = { $day } నాటి ఫోటో నుండి ప్రొఫైల్ చిత్రం. అది { $entity_name } అయి ఉండవచ్చు
-
-journal.window.entities.faces.meeting.alt.photos = { $day } నాటి సమావేశం నుండి ప్రొఫైల్ చిత్రం. అది { $entity_name } అయి ఉండవచ్చు
-
-journal.window.entities.faces.possible.lede.photos = మీ సమావేశాలు లేదా ఫోటోల నుండి వచ్చిన ఈ ప్రొఫైల్ చిత్రాలు { $entity_name }వి అయి ఉండవచ్చు. మీరు ఒకటి ఎంచుకునే వరకు దేన్నీ వాడదు.
-
-journal.window.entities.copy.faces.suggested.lede.photos = మీ జర్నల్ మీ సమావేశాల నుండి ఈ ప్రొఫైల్ చిత్రాన్ని ఎంచుకుంది. మీరు సరే అనే వరకు ఇది సూచన మాత్రమే.
-
-journal.window.entities.faces.unconfirmed.alt.photos = సమావేశం లేదా ఫోటో నుండి వచ్చిన ప్రొఫైల్ చిత్రం. అది { $entity_name } అయి ఉండవచ్చు. నిర్ధారణ కాలేదు
-
-journal.window.entities.curation.browse.bridge.listed =
-    { $quantity ->
-        [one] ఈ పేర్లలో 1, { $facet_name }లో క్షణాలను ఉంచడానికి తోడ్పడే ఆధారం.
-       *[other] ఈ పేర్లలో { $count }, { $facet_name }లో క్షణాలను ఉంచడానికి తోడ్పడే ఆధారాలు.
-    }
-
-journal.window.entities.curation.browse.bridge.review = ఆధారాలను సమీక్షించండి
-
-journal.window.entities.curation.browse.bridge.shared = { $facet_name }లోని పేర్లేవీ ఇంకా ఆధారాలుగా వాడటం లేదు.
-
-journal.window.entities.curation.browse.bridge.why = ఎందుకో చూడండి
-
-journal.window.entities.curation.browse.bridge.empty = { $facet_name }లో ఇంకా పేర్లు లేవు.
-
-journal.window.entities.curation.browse.bridge.add = ఆధారాలను చేర్చండి
-
-journal.window.entities.curation.facets.subtitle = మీ జర్నల్‌లో { $entity_name } ఎక్కడ చెందుతుందో ఇక్కడ చూడండి. ఒక ఫాసెట్ { $entity_name }ను తన ముఖ్యమైన 20 ఆధారాల్లో ఒకటిగా వాడితే కింద గుర్తు ఉంటుంది.
-
-journal.window.entities.curation.facets.clue.pill = { $facet_name } కోసం ఆధారం
-
-journal.window.entities.curation.facets.clues.link = ఆధారాల జాబితా
-
-journal.window.entities.curation.facets.edit.context = సందర్భాన్ని ఎడిట్ చేయండి
-
-journal.window.entities.curation.facets.add.context = సందర్భాన్ని చేర్చండి
-
-journal.window.entities.curation.facets.move = దీనికి తరలించండి…
-
-journal.window.entities.curation.facets.keep.out = మినహాయించండి
-
-journal.window.entities.curation.facets.add.trigger = + ఒక ఫాసెట్‌కు చేర్చండి
-
-journal.window.entities.curation.facets.context.placeholder = ఈ ఫాసెట్‌కు { $entity_name } ఎలా సంబంధించిందో ఐచ్ఛిక నోట్
-
-journal.window.entities.curation.facets.add.submit = చేర్చండి
-
-journal.window.entities.curation.facets.kept.out.label = వీటిలో మినహాయించబడింది:
-
-journal.window.entities.curation.facets.add.back = తిరిగి చేర్చండి
-
-journal.window.entities.curation.facets.add.back.tip.notes =
-    { $quantity ->
-        [one] { $facet_name } నుండి సేవ్ చేసిన 1 నోట్‌ను రీస్టోర్ చేస్తుంది
-       *[other] { $facet_name } నుండి సేవ్ చేసిన { $count } నోట్‌లను రీస్టోర్ చేస్తుంది
-    }
-
-journal.window.entities.curation.facets.add.back.tip.none = { $entity_name } తిరిగి { $facet_name }కు చేర్చబడుతుంది
-
-journal.window.entities.curation.facets.none.active = ప్రస్తుతం ఏ ఫాసెట్‌లోనూ లేదు.
-
-journal.window.entities.curation.notes.filter.all = అన్నీ ({ $count })
-
-journal.window.entities.curation.notes.add.trigger = + నోట్ చేర్చండి
-
-journal.window.entities.curation.notes.add.facet.label = దీనిలో
-
-journal.window.entities.curation.notes.add.placeholder = { $entity_name } గురించి మీ జర్నల్ గుర్తుంచుకోవడానికి ఒక నోట్ రాయండి
-
-journal.window.entities.curation.notes.add.submit = నోట్‌ను సేవ్ చేయండి
-
-journal.window.entities.curation.notes.menu.label = నోట్ చర్యలు
-
-journal.window.entities.curation.notes.menu.edit = ఎడిట్ చేయండి
-
-journal.window.entities.curation.notes.menu.move = దీనికి తరలించండి…
-
-journal.window.entities.curation.notes.menu.hide = నోట్‌ను దాచండి
-
-journal.window.entities.curation.notes.edited.tag = ఎడిట్ చేయబడింది
-
-journal.window.entities.curation.notes.edit.save = సేవ్ చేయండి
-
-journal.window.entities.curation.notes.edit.cancel = రద్దు చేయండి
-
-journal.window.entities.curation.notes.edit.helper = మీరు ఎడిట్ చేసిన నోట్‌ను రోజువారీ అప్‌డేట్‌లు మార్చవు. పాత రోజులను మళ్ళీ చదివినా పాత మాటలు తిరిగి రావు.
-
-journal.window.entities.curation.notes.move.heading = ఈ నోట్‌ను దీనికి తరలించండి
-
-journal.window.entities.curation.notes.move.effect = ఈ నోట్‌ను { $to_facet }లోకి తరలిస్తుంది. { $entity_name } ఇంకా { $to_facet }లో లేకపోతే అది కూడా అక్కడ చేర్చబడుతుంది.
-
-journal.window.entities.curation.notes.hide.toast = నోట్‌ల నుండి, వెతుకులాట నుండి, ఆధారాల నుండి నోట్ దాచబడింది.
-
-journal.window.entities.curation.notes.hide.undo = అన్‌డూ చేయండి
-
-journal.window.entities.curation.notes.hidden.summary =
-    { $quantity ->
-        [one] దాచిన 1 నోట్
-       *[other] దాచిన { $count } నోట్‌లు
-    }
-
-journal.window.entities.curation.notes.hidden.restore = రీస్టోర్ చేయండి
-
-journal.window.entities.curation.notes.error.save = నోట్‌ను సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.entities.curation.notes.error.move = నోట్‌ను తరలించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.entities.curation.notes.error.hide = నోట్‌ను దాచలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.entities.curation.notes.error.restore = నోట్‌ను రీస్టోర్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.entities.curation.lifecycle.heading = దాచండి లేదా తొలగించండి
-
-journal.window.entities.curation.lifecycle.hide.title = మీ జర్నల్ నుండి దాచండి
-
-journal.window.entities.curation.lifecycle.hide.desc = { $entity_name } అన్ని ఫాసెట్‌లు, ఆధారాల నుండి తీసివేయబడుతుంది. దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాటలో, కనెక్ట్ అయిన ఏజెంట్లకు ఇక కనిపించవు. మీ జర్నల్ దాన్ని తిరిగి తీసుకురాదు, ఆ ఫాసెట్‌లలో చూపదు. దాచినవి విభాగంలో ఎప్పుడైనా మళ్ళీ చూపవచ్చు.
-
-journal.window.entities.curation.lifecycle.hide.button = దాచండి
-
-journal.window.entities.curation.lifecycle.hidden.banner = { $entity_name } దాచబడింది. మీరు మళ్ళీ చూపే వరకు దాని నోట్‌లు, దాని ఫాసెట్‌లలో గుర్తించిన సందర్భాలు వెతుకులాట, ఆధారాలు, కనెక్ట్ అయిన ఏజెంట్లకు కనిపించవు.
-
-journal.window.entities.curation.lifecycle.unhide.button = మళ్ళీ చూపండి
-
-journal.window.entities.curation.lifecycle.delete.title = తొలగించి ట్రాష్‌కు పంపండి
-
-journal.window.entities.curation.lifecycle.delete.desc = { $entity_name }, దాని సేవ్ చేసిన నోట్‌లు ట్రాష్‌కు తరలుతాయి. తుడిచివేసే వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. భవిష్యత్తు రోజుల్లో { $entity_name } మళ్ళీ కనిపిస్తే మీ జర్నల్ దాన్ని తిరిగి గుర్తించగలదు. బదులుగా మీ జర్నల్‌లో రాకుండా ఉంచాలంటే దాచండి వాడండి.
-
-journal.window.entities.curation.lifecycle.delete.button = తొలగించండి
-
-journal.window.entities.curation.lifecycle.delete.hide.instead = బదులుగా దాచండి
-
-journal.window.facets.experiences.receipt.photos.omitted =
-    { $count ->
-        [one] మీరు ఎంచుకున్న ఫోటోలలో ఒకటి లేకుండా { $name }తో పంచుకోబడింది.
-       *[other] మీరు ఎంచుకున్న ఫోటోలలో { $count } లేకుండా { $name }తో పంచుకోబడింది.
-    }
-
-journal.window.facets.experiences.error.invalid.experience.time.range = అనుభవ సమయ పరిధి చెల్లదు.
-
-journal.window.facets.experiences.error.invalid.experience.time = అనుభవ సమయం చెల్లదు.
-
-journal.window.facets.experiences.error.another.sharing.change.still.progress = పంచుకునే మరో మార్పు ఇంకా జరుగుతోంది.
-
-journal.window.facets.experiences.error.choose.group.name.characters.or.fewer = 120 అక్షరాలు లేదా అంతకంటే తక్కువ ఉన్న సమూహ పేరును ఎంచుకోండి.
-
-journal.window.facets.experiences.error.choose.between.one.people = ఒకరు నుండి 100 మంది వరకు ఎంచుకోండి.
-
-journal.window.facets.experiences.error.choose.one.person.or.give.group.name = ఒక వ్యక్తిని ఎంచుకోండి లేదా సమూహానికి పేరు ఇవ్వండి.
-
-journal.window.facets.experiences.error.choose.someone.other.than.own.account = మీ సొంత ఖాతా కాకుండా మరొకరిని ఎంచుకోండి.
-
-journal.window.facets.experiences.error.choose.someone.remove = తీసివేయడానికి ఒకరిని ఎంచుకోండి.
-
-journal.window.facets.experiences.error.only.person.started.group.change.members = ఈ సమూహాన్ని ప్రారంభించిన వ్యక్తి మాత్రమే దాని సభ్యులను మార్చగలరు.
-
-journal.window.facets.experiences.error.space.exists.confirm.group.name = స్పేస్ ఉంది. మీ జర్నల్ దాని సమూహ పేరును నిర్ధారించలేకపోయింది. సమూహ సెటప్ పూర్తి చేయడానికి అదే పేరు, వ్యక్తులతో మళ్ళీ ప్రయత్నించండి.
-
-journal.window.facets.experiences.error.space.exists.confirm.access = స్పేస్ ఉంది. ఎవరికి యాక్సెస్ ఉందో మీ జర్నల్ నిర్ధారించలేకపోయింది. లింక్ పూర్తి చేయడానికి అదే వ్యక్తులతో మళ్ళీ ప్రయత్నించండి.
-
-journal.window.facets.experiences.error.space.host.different.access.settings = మీ హోస్ట్‌లోని స్పేస్‌కు వేరే యాక్సెస్ సెట్టింగ్‌లు ఉన్నాయి.
-
-journal.window.facets.experiences.error.access.removed.confirm.shared.memories.came.out.group = వారి యాక్సెస్ తీసివేయబడింది. వారు పంచుకున్న జ్ఞాపకాలు సమూహం నుండి తీసివేయబడ్డాయో మీ జర్నల్ నిర్ధారించలేకపోయింది. పూర్తి చేయడానికి తీసివేయండి మళ్ళీ ఎంచుకోండి.
-
-journal.window.facets.experiences.error.account.cant.make.change.space = ఈ ఖాతా ఈ స్పేస్‌కు ఆ మార్పు చేయలేదు.
-
-journal.window.facets.experiences.error.confirm.shared.memories.were.removed.link.still.here = మీరు పంచుకున్న జ్ఞాపకాలు తీసివేయబడ్డాయో మీ జర్నల్ నిర్ధారించలేకపోయింది. లింక్ ఇంకా ఇక్కడే ఉంది.
-
-journal.window.facets.experiences.error.confirm.change.account.host = మీ ఖాతా హోస్ట్‌తో మార్పును మీ జర్నల్ నిర్ధారించలేకపోయింది.
-
-journal.window.facets.experiences.error.confirm.space.created.try.again.finish.linking = స్పేస్ సృష్టించబడిందో మీ జర్నల్ నిర్ధారించలేకపోయింది. లింక్ పూర్తి చేయడానికి మళ్ళీ ప్రయత్నించండి.
-
-journal.window.facets.experiences.error.confirm.access.space = ఈ స్పేస్‌కు ఎవరికి యాక్సెస్ ఉందో మీ జర్నల్ నిర్ధారించలేకపోయింది.
-
-journal.window.facets.experiences.error.find.account = మీ జర్నల్ ఆ ఖాతాను కనుగొనలేకపోయింది.
-
-journal.window.facets.experiences.error.find.group.member = మీ జర్నల్ ఆ సమూహ సభ్యుడిని కనుగొనలేకపోయింది.
-
-journal.window.facets.experiences.error.find.link = మీ జర్నల్ ఆ లింక్‌ను కనుగొనలేకపోయింది.
-
-journal.window.facets.experiences.error.open.connection = మీ జర్నల్ తన కనెక్షన్‌ను తెరవలేకపోయింది.
-
-journal.window.facets.experiences.error.open.sharing.settings = మీ జర్నల్ తన పంచుకునే సెట్టింగ్‌లను తెరవలేకపోయింది.
-
-journal.window.facets.experiences.error.read.or.save.sharing.settings = మీ జర్నల్ మీ పంచుకునే సెట్టింగ్‌లను చదవలేకపోయింది లేదా సేవ్ చేయలేకపోయింది.
-
-journal.window.facets.experiences.error.verify.account = మీ జర్నల్ ఆ ఖాతాను ధృవీకరించలేకపోయింది.
-
-journal.window.facets.experiences.error.item.experience.changed.open.share.sheet.again = ఈ అనుభవంలో ఒక అంశం మారింది. పంచుకునే షీట్‌ను మళ్ళీ తెరవండి.
-
-journal.window.facets.experiences.error.choose.much.experience.share = అనుభవంలో ఎంత భాగం పంచుకోవాలో ఎంచుకోండి.
-
-journal.window.facets.experiences.error.sign.atmosphere.account.you.used.link.so.finish.removing.shared.copy = పంచుకున్న కాపీ తొలగింపును మీ జర్నల్ పూర్తి చేయడానికి, ఈ లింక్ కోసం వాడిన Atmosphere ఖాతాలో సైన్ ఇన్ చేయండి.
-
-journal.window.facets.experiences.error.sign.account.you.used.link = ఈ లింక్ కోసం వాడిన ఖాతాలో సైన్ ఇన్ చేయండి.
-
-journal.window.facets.experiences.error.experience.changed.being.shared = పంచుకుంటుండగా అనుభవం మారింది.
-
-journal.window.facets.experiences.error.experience.no.visible.activities.share = ఈ అనుభవంలో పంచుకోవడానికి కనిపించే కార్యకలాపాలు లేవు.
-
-journal.window.facets.experiences.error.link.sharing.access = ఈ లింక్‌కు పంచుకునే యాక్సెస్ లేదు.
-
-journal.window.facets.experiences.error.check.experience.being.updated = అనుభవం అప్‌డేట్ అవుతోందో మీ జర్నల్ సరిచూడలేకపోయింది.
-
-journal.window.facets.experiences.error.find.experience = మీ జర్నల్ ఆ అనుభవాన్ని కనుగొనలేకపోయింది.
-
-journal.window.facets.experiences.error.read.experience = మీ జర్నల్ ఆ అనుభవాన్ని చదవలేకపోయింది.
-
-journal.window.facets.experiences.error.read.share.date = మీ జర్నల్ పంచుకున్న తేదీని చదవలేకపోయింది.
-
-journal.window.facets.experiences.error.read.share.settings = మీ జర్నల్ పంచుకునే సెట్టింగ్‌లను చదవలేకపోయింది.
-
-journal.window.facets.experiences.error.will.retry.confirm.shared.copy.removed = తీసివేతను మీ జర్నల్ నిర్ధారించలేకపోయింది. మళ్ళీ ప్రయత్నిస్తుంది.
-
-journal.window.facets.experiences.error.received.photo.match.shared.memory = అందిన ఒక ఫోటో పంచుకున్న జ్ఞాపకంతో సరిపోలలేదు.
-
-journal.window.facets.experiences.error.invite.valid.space.address = ఈ ఆహ్వానంలో చెల్లుబాటు అయ్యే స్పేస్ చిరునామా లేదు.
-
-journal.window.facets.experiences.error.invite.name.shared.memory.space = ఈ ఆహ్వానం పంచుకున్న జ్ఞాపకాల స్పేస్‌ను పేర్కొనలేదు.
-
-journal.window.facets.experiences.error.space.publish.access.settings = ఈ స్పేస్ తన యాక్సెస్ సెట్టింగ్‌లను ప్రచురించదు.
-
-journal.window.facets.experiences.error.account.member.space = మీ ఖాతా ఈ స్పేస్‌లో సభ్యత్వం పొందలేదు.
-
-journal.window.facets.experiences.error.read.received.memories = మీ జర్నల్ తనకు అందిన జ్ఞాపకాలను చదవలేకపోయింది.
-
-journal.window.facets.experiences.error.remove.received.copy = మీ జర్నల్ తనకు అందిన కాపీని తీసివేయలేకపోయింది.
-
-journal.window.facets.experiences.error.save.received.memory = మీ జర్నల్ అందిన ఒక జ్ఞాపకాన్ని సేవ్ చేయలేకపోయింది.
-
-journal.window.facets.experiences.error.save.received.photo = మీ జర్నల్ అందిన ఒక ఫోటోను సేవ్ చేయలేకపోయింది.
-
-journal.window.facets.experiences.error.verify.member.space = ఈ స్పేస్‌లో ఒక సభ్యుడిని మీ జర్నల్ ధృవీకరించలేకపోయింది.
-
-journal.window.facets.experiences.error.verify.person.started.space = ఈ స్పేస్‌ను ప్రారంభించిన వ్యక్తిని మీ జర్నల్ ధృవీకరించలేకపోయింది.
-
-journal.window.facets.experiences.error.verify.senders.account.name = పంపినవారి ఖాతా పేరును మీ జర్నల్ ధృవీకరించలేకపోయింది.
-
-journal.window.facets.experiences.error.verify.read.space = ఈ స్పేస్‌ను ఎవరు చదవగలరో మీ జర్నల్ ధృవీకరించలేకపోయింది.
-
-journal.window.facets.experiences.error.verify.shared.memory = ఈ జ్ఞాపకాన్ని ఎవరు పంచుకున్నారో మీ జర్నల్ ధృవీకరించలేకపోయింది.
-
-journal.window.facets.experiences.error.account.host.returned.different.photo = మీ Atmosphere ఖాతా హోస్ట్‌తో ఫోటోను మీ జర్నల్ ధృవీకరించలేకపోయింది.
-
-journal.window.facets.experiences.error.confirm.photo.reached.account.host = ఫోటో మీ ఖాతా హోస్ట్‌కు చేరిందో మీ జర్నల్ నిర్ధారించలేకపోయింది.
-
-journal.window.facets.experiences.error.prepare.photo.sharing = పంచుకోవడానికి ఈ ఫోటోను మీ జర్నల్ సిద్ధం చేయలేకపోయింది.
-
-journal.window.facets.experiences.error.read.selected.photo = ఎంచుకున్న ఫోటోను మీ జర్నల్ చదవలేకపోయింది.
-
-journal.window.facets.experiences.error.sign.atmosphere.account.make.change = ఈ మార్పు చేయడానికి మీ Atmosphere ఖాతాలో సైన్ ఇన్ చేయండి.
-
-journal.window.facets.experiences.error.finish.signing.out = సైన్ అవుట్ పూర్తి చేయలేకపోయింది.
-
-journal.window.facets.experiences.error.forget.sign = మీ సైన్-ఇన్‌ను మీ జర్నల్ మర్చిపోలేకపోయింది.
-
-journal.window.facets.experiences.error.open.sign.callback = సైన్-ఇన్ ప్రారంభించలేకపోయింది. మళ్ళీ సైన్ ఇన్ చేయడానికి ప్రయత్నించండి.
-
-journal.window.facets.experiences.error.read.sign = మీ సైన్-ఇన్‌ను మీ జర్నల్ చదవలేకపోయింది.
-
-journal.window.facets.experiences.error.renew.sign.account.host = మీ ఖాతా హోస్ట్‌తో మీ సైన్-ఇన్‌ను మీ జర్నల్ రెన్యూ చేయలేకపోయింది.
-
-journal.window.facets.experiences.error.start.sign.account.host = ఆ ఖాతా హోస్ట్‌తో సైన్-ఇన్‌ను మీ జర్నల్ ప్రారంభించలేకపోయింది.
-
-journal.window.facets.experiences.error.start.sign = సైన్-ఇన్‌ను మీ జర్నల్ ప్రారంభించలేకపోయింది.
-
-journal.window.facets.experiences.error.page.shared.memories.no.longer.available = పంచుకున్న జ్ఞాపకాల ఈ పేజీ ఇక అందుబాటులో లేదు.
-
-journal.window.facets.experiences.error.photo.available = ఈ ఫోటో మీ జర్నల్‌లో అందుబాటులో లేదు.
-
-journal.window.facets.experiences.error.find.shared.memory = పంచుకున్న ఆ జ్ఞాపకాన్ని మీ జర్నల్ కనుగొనలేకపోయింది.
-
-journal.window.facets.experiences.error.finish.request = అభ్యర్థనను మీ జర్నల్ పూర్తి చేయలేకపోయింది.
-
-journal.window.facets.experiences.join.action = చేరండి
-
-journal.window.facets.experiences.join.body = { $name } పంచుకున్నవి మీతో పంచుకున్నవి కింద కనిపిస్తాయి. చేరడం వల్ల మీ అనుభవాలేవీ పంచుకోబడవు.
-
-journal.window.facets.experiences.join.body.someone = వారు పంచుకున్నవి మీతో పంచుకున్నవి కింద కనిపిస్తాయి. చేరడం వల్ల మీ అనుభవాలేవీ పంచుకోబడవు.
-
-journal.window.facets.experiences.join.done = మీరు చేరారు. { $name } పంచుకున్నవి మీతో పంచుకున్నవి కింద కనిపిస్తాయి.
-
-journal.window.facets.experiences.join.from = ఈ ఆహ్వానం { $account } నుండి వచ్చింది.
-
-journal.window.facets.experiences.join.later = ఇప్పుడు వద్దు
-
-journal.window.facets.experiences.join.open = మీతో పంచుకున్నవి తెరవండి
-
-journal.window.facets.experiences.join.paste.help = మీకు పంపినదాన్ని పేస్ట్ చేయండి. అది { $invite_prefix } లేదా { $space_prefix }తో మొదలవుతుంది.
-
-journal.window.facets.experiences.join.paste.invalid = అది ఆహ్వాన లింక్ లేదా స్పేస్ చిరునామా కాదు. మీకు పంపినదాన్ని సరిచూడండి.
-
-journal.window.facets.experiences.join.paste.label = ఆహ్వాన లింక్ లేదా స్పేస్ చిరునామా
-
-journal.window.facets.experiences.join.paste.open = ఆహ్వానాన్ని తెరవండి
-
-journal.window.facets.experiences.join.shareback = మీరు ఎప్పుడైనా ఇక్కడ మీ అనుభవాలను { $name }తో కూడా పంచుకోవచ్చు.
-
-journal.window.facets.experiences.join.signin = చేరడానికి ముందు మీ Atmosphere ఖాతాతో సైన్ ఇన్ చేయండి.
-
-journal.window.facets.experiences.join.title = { $name } మీతో అనుభవాలను పంచుకోవాలనుకుంటున్నారు
-
-journal.window.facets.experiences.join.title.someone = ఒకరు మీతో అనుభవాలను పంచుకోవాలనుకుంటున్నారు
-
-journal.window.facets.experiences.join.who = ఈ స్పేస్‌లో
-
-journal.window.facets.experiences.people.join.invite = ఆహ్వానంతో చేరండి
-
-journal.window.facets.experiences.signin.failed = సైన్ ఇన్ పూర్తి కాలేదు. మళ్ళీ ప్రయత్నించండి లేదా మీ హ్యాండిల్ లేదా హోస్ట్‌ను సరిచూడండి.
-
-journal.window.facets.experiences.signin.open = సైన్-ఇన్ పేజీని మళ్ళీ తెరవండి
-
-journal.window.facets.experiences.signin.paste.body = మీ బ్రౌజర్ మరో కంప్యూటర్‌లో ఉంటే, సైన్ ఇన్ తర్వాత అది చేరిన చిరునామాను కాపీ చేయండి. ఆ పేజీ లోడ్ కాకపోయినా చిరునామాను ఇక్కడ పేస్ట్ చేయండి.
-
-journal.window.facets.experiences.signin.paste.label = మిమ్మల్ని తిరిగి పంపిన చిరునామా
-
-journal.window.facets.experiences.signin.paste.more = మీ బ్రౌజర్ మరో కంప్యూటర్‌లో ఉందా?
-
-journal.window.facets.experiences.signin.paste.submit = సైన్ ఇన్ పూర్తి చేయండి
-
-journal.window.facets.experiences.signin.waiting = తెరుచుకున్న పేజీలో సైన్ ఇన్ పూర్తి చేయండి. మీరు పూర్తి చేయగానే ఈ స్క్రీన్ దానంతట అదే కొనసాగుతుంది.
-
-journal.window.facets.experiences.signin.where.help = ఐచ్ఛికం. { $default_host }లో సైన్ ఇన్ చేయడానికి ఖాళీగా ఉంచండి లేదా మీ హ్యాండిల్, ఖాతా ఐడి లేదా మీ సొంత హోస్ట్ చిరునామాను ఇవ్వండి.
-
-journal.window.facets.experiences.signin.where.label = మీ Atmosphere హ్యాండిల్ లేదా హోస్ట్
-
-journal.window.facets.experiences.review.activities =
-    { $quantity ->
-        [one] 1 కార్యకలాపం
-       *[other] { $count } కార్యకలాపాలు
-    }
-
-journal.window.facets.experiences.shared.action.review = సమీక్షించండి
-
-journal.window.facets.experiences.shared.state.review = మీ సమీక్ష కోసం వేచి ఉంది
-
-journal.window.facets.experiences.shared.state.review.body = మీ జర్నల్ ఈ అనుభవానికి { $parts } చేర్చింది. మీరు సమీక్షించే వరకు ఏదీ { $name }కు వెళ్ళదు.
-
-journal.window.facets.experiences.sheet.review.heading = మీరు పంచుకున్న తర్వాత కొత్తగా వచ్చినవి
-
-journal.window.facets.experiences.sheet.review.help = వీటిని మీ జర్నల్ చేర్చింది. { $name }కు వెళ్ళాల్సినవి ఎంచుకోండి. మీరు ఎంచుకోనివి బయటే ఉంటాయి.
-
-journal.window.facets.experiences.create.fold.summary =
-    { $quantity ->
-        [one] { $source } నుండి { $count } కార్యకలాపం, { $start } నుండి { $end } వరకు
-       *[other] { $source } నుండి { $count } కార్యకలాపాలు, { $start } నుండి { $end } వరకు
-    }

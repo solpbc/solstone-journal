@@ -84,6 +84,10 @@ journal.window.health.accessible.name.services.loading = సేవలు: లో
 
 journal.window.health.accessible.name.set.aside.work.pages = పక్కన పెట్టిన పని పేజీలు
 
+journal.window.health.accessible.name.status.loading = స్థితి: లోడ్ అవుతోంది
+
+journal.window.health.accessible.name.status.summary.metrics = స్థితి సారాంశ కొలతలు
+
 journal.window.health.accessible.name.tasks.loading = పనులు: లోడ్ అవుతున్నాయి
 
 journal.window.health.accessible.name.thinking.loading = ఆలోచన: లోడ్ అవుతోంది
@@ -154,6 +158,8 @@ journal.window.health.backlog.confirm.redo.scratch = ఈ రోజు మొత�
 
 journal.window.health.backlog.day.badge = ఇరుక్కుంది
 
+journal.window.health.backlog.media.error = ప్రస్తుతం వేచి ఉన్న మీడియాను సరిచూడలేకపోయింది.
+
 journal.window.health.backlog.media.segments = { $quantity ->
         [one] { $count } సెగ్మెంట్ మీడియా ప్రాసెసింగ్ కోసం వేచి ఉంది
        *[other] { $count } సెగ్మెంట్‌లు మీడియా ప్రాసెసింగ్ కోసం వేచి ఉన్నాయి
@@ -163,7 +169,21 @@ journal.window.health.backlog.queued.feedback = అభ్యర్థన సే�
 
 journal.window.health.backlog.scope = ఇటీవలి రోజులు
 
+journal.window.health.backlog.search.edges.failed = పలుమార్లు ప్రయత్నించినా వెతుకులాట కోసం కనెక్షన్‌ల అప్‌డేట్‌లు పూర్తి కాలేదు.
+
+journal.window.health.backlog.search.prune.guarded =
+    { $quantity ->
+        [one] ఇండెక్స్ చేసిన మొత్తం { $indexed } రోజులో { $gone } ప్రస్తుతం మీ జర్నల్‌లో లేదు. దాని ఎంట్రీలను వెతుకులాట ఇంకా ఉంచుతోంది.
+       *[other] ఇండెక్స్ చేసిన మొత్తం { $indexed } రోజుల్లో { $gone } ప్రస్తుతం మీ జర్నల్‌లో లేవు. వాటి ఎంట్రీలను వెతుకులాట ఇంకా ఉంచుతోంది.
+    }
+
+journal.window.health.backlog.search.prune.guarded.generic = ప్రస్తుతం మీ జర్నల్‌లో లేని రోజుల ఎంట్రీలను వెతుకులాట ఇంకా ఉంచుతోంది.
+
+journal.window.health.backlog.search.review.integrity = జర్నల్ సమగ్రతలో సమీక్షించండి
+
 journal.window.health.backlog.verdict.scoped = { $scope }: { $verdict }
+
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }వేచి ఉన్నవి చూడండి →{ $waiting_link_end }
 
 journal.window.health.brain.brain.record.unavailable = ఆలోచన నమోదు అందుబాటులో లేదు
 
@@ -383,6 +403,18 @@ journal.window.health.glance.glance.work.queued.work.status.is.unavailable.right
 
 journal.window.health.glance.glance.work.some.queued.work.is.on.hold = కొంత వరుసలో ఉన్న పని భద్రతా సరిచూపు కోసం నిలిచి ఉంది.
 
+journal.window.health.glance.integrity.action = సమగ్రతను సమీక్షించండి
+
+journal.window.health.glance.integrity.attention =
+    { $quantity ->
+        [one] జర్నల్ సమగ్రతలో 1 సమస్యను సరిచూడాలి.
+       *[other] జర్నల్ సమగ్రతలో { $count } సమస్యలను సరిచూడాలి.
+    }
+
+journal.window.health.glance.integrity.incomplete = తాజా జర్నల్ సమగ్రత సరిచూపు పూర్తి కాలేదు.
+
+journal.window.health.glance.integrity.unavailable = తాజా జర్నల్ సమగ్రత సరిచూపును చదవలేకపోయింది.
+
 journal.window.health.glance.observe.local.your.journal.s.computer.isn.t = మీ జర్నల్ కంప్యూటర్ ఇంకా నివేదించడం లేదు.
 
 journal.window.health.glance.observe.unknown.can.t.identify.your.journal.s = మీ జర్నల్ కంప్యూటర్‌ను ఇంకా గుర్తించలేకపోయింది.
@@ -403,6 +435,8 @@ journal.window.health.heading.health.state.couldn.t.be.loaded = స్థిత�
 journal.window.health.heading.no.device.is.reporting.live.activity = ఇప్పుడు ఏ పరికరమూ లైవ్ కార్యకలాపం నివేదించడం లేదు.
 
 journal.window.health.heading.no.devices.are.linked.to.your = ఇంకా ఏ పరికరాలూ మీ జర్నల్‌కు లింక్ కాలేదు.
+
+journal.window.health.heading.status.state.couldn.t.be.loaded = స్థితిని లోడ్ చేయలేకపోయింది
 
 journal.window.health.history.caught.up.since = చరిత్ర { $day } వరకు తాజాగా ఉంది
 
@@ -434,6 +468,386 @@ journal.window.health.history.unreadable.count = { $quantity ->
         [one] { $count } రోజును సరిచూడలేకపోయింది
        *[other] { $count } రోజులను సరిచూడలేకపోయింది
     }
+
+journal.window.health.importer.open.import = ఇంపోర్ట్ తెరవండి
+
+journal.window.health.integrity.action.check.from.start = మొదటి నుండి సరిచూడండి
+
+journal.window.health.integrity.action.check.now = ఇప్పుడు సరిచూడండి
+
+journal.window.health.integrity.action.checking = సరిచూస్తోంది…
+
+journal.window.health.integrity.action.failed = ప్రస్తుతం ఆ చర్యను పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.health.integrity.action.finish.check = సరిచూపు పూర్తి చేయండి
+
+journal.window.health.integrity.action.run.check.now = ఇప్పుడు సరిచూపు నడపండి
+
+journal.window.health.integrity.action.verify.originals = అసలు ఫైళ్లను ధృవీకరించండి
+
+journal.window.health.integrity.action.verifying.originals = అసలు ఫైళ్లను ధృవీకరిస్తోంది…
+
+journal.window.health.integrity.action.working = పనిచేస్తోంది…
+
+journal.window.health.integrity.badge.incomplete = అసంపూర్తి
+
+journal.window.health.integrity.badge.maintenance = మెయింటెనెన్స్
+
+journal.window.health.integrity.badge.needs.attention = సరిచూడాలి
+
+journal.window.health.integrity.badge.not.checked = ఇంకా సరిచూడలేదు
+
+journal.window.health.integrity.badge.ok = సరిగా ఉంది
+
+journal.window.health.integrity.badge.unavailable = అందుబాటులో లేదు
+
+journal.window.health.integrity.check.failed = ప్రస్తుతం సమగ్రత సరిచూపును నడపలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.health.integrity.coverage.body = సెట్టింగ్‌లు, వాడటం ఆపిన ఎంటిటీ, ఫాసెట్ నమోదులు, ఫాసెట్ నిర్వచనాలు, సేవ్ చేసిన ట్రాన్స్క్రిప్ట్‌లు, లాగ్ ఫైళ్లలో ప్రతి లైన్, సెర్చ్ ఇండెక్స్ స్థితి, పక్కన పెట్టిన ఇన్‌కమింగ్ ఫైళ్లు, డిస్క్ ఖాళీ, ఉండాల్సిన అసలు ఫైళ్లు ఉన్నాయా, ఖాళీగా లేవా అనేవి సరిచూస్తుంది. డిస్క్‌లో సేవ్ చేసిన చెక్‌సమ్‌లను సరిచూడటానికి "అసలు ఫైళ్లను ధృవీకరించండి" నడపండి.
+
+journal.window.health.integrity.coverage.trigger = ఈ సరిచూపు ఏమి సరిచూస్తుంది
+
+journal.window.health.integrity.details.trigger = వివరాలు
+
+journal.window.health.integrity.finding.checksum.mismatch.body.import = ఉంచిన ఈ ఇంపోర్ట్ ఫైల్, అది వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ నుండి కాపీని రీస్టోర్ చేయండి లేదా మూల ఫైల్‌ను మళ్ళీ ఇంపోర్ట్ చేయండి.
+
+journal.window.health.integrity.finding.checksum.mismatch.body.segment = ఈ అసలు ఫైల్ వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ ఉంటే దాని నుండి కాపీని రీస్టోర్ చేయండి. లేకపోతే సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనాన్ని అలాగే ఉంచి, మారిన ఫైల్‌ను ట్రాష్‌కు తరలించండి.
+
+journal.window.health.integrity.finding.checksum.mismatch.title = అసలు ఫైల్ డిస్క్‌లో మారింది
+
+journal.window.health.integrity.finding.damaged.core.body.config = మీ ప్రధాన జర్నల్ సెట్టింగ్‌ల ఫైల్‌ను సరిగా చదవలేకపోయింది. బ్యాకప్ ఉంటే దాని నుండి రీస్టోర్ చేయండి.
+
+journal.window.health.integrity.finding.damaged.core.body.entities.retired = జత చేసిన, తొలగించిన ఎంటిటీల నమోదును సరిగా చదవలేకపోయింది. బ్యాకప్ ఉంటే దాని నుండి రీస్టోర్ చేయండి.
+
+journal.window.health.integrity.finding.damaged.core.body.facet = ఫాసెట్ నిర్వచన ఫైల్‌ను సరిగా చదవలేకపోయింది. బ్యాకప్ నుండి రీస్టోర్ చేయండి లేదా సెట్టింగ్‌లలో ఫాసెట్‌లను సమీక్షించండి.
+
+journal.window.health.integrity.finding.damaged.core.body.facets.retired = జత చేసిన, పేరు మార్చిన ఫాసెట్‌ల నమోదును సరిగా చదవలేకపోయింది. బ్యాకప్ ఉంటే దాని నుండి రీస్టోర్ చేయండి.
+
+journal.window.health.integrity.finding.damaged.core.body.other = జర్నల్ నమోదును సరిగా చదవలేకపోయింది. బ్యాకప్ ఉంటే దాని నుండి రీస్టోర్ చేయండి.
+
+journal.window.health.integrity.finding.damaged.core.title = జర్నల్ నమోదు ఫైల్‌ను చదవలేకపోయింది
+
+journal.window.health.integrity.finding.damaged.transcript.action =
+    { $quantity ->
+        [one] దెబ్బతిన్న లైన్‌ను పక్కన పెట్టండి
+       *[other] దెబ్బతిన్న లైన్‌లను పక్కన పెట్టండి
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.body.kept =
+    { $valid_quantity ->
+        [one] చదవగల 1 లైన్ ఇంకా చెక్కుచెదరలేదు.
+       *[other] చదవగల { $valid } లైన్‌లు ఇంకా చెక్కుచెదరలేదు.
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.body.kept.tail =
+    { $valid_quantity ->
+        [one] ఫైల్ చివర్లో దెబ్బతింది. చదవగల 1 లైన్ ఇంకా చెక్కుచెదరలేదు.
+       *[other] ఫైల్ చివర్లో దెబ్బతింది. చదవగల { $valid } లైన్‌లు ఇంకా చెక్కుచెదరలేదు.
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.body.none = ఈ ఫైల్‌లో చదవగల లైన్‌లు ఏవీ కనబడలేదు.
+
+journal.window.health.integrity.finding.damaged.transcript.confirm.action = పక్కన పెట్టండి
+
+journal.window.health.integrity.finding.damaged.transcript.confirm.body =
+    { $quantity ->
+        [one] మీ జర్నల్ దెబ్బతిన్న లైన్‌ను అదే ఫోల్డర్‌లో వేరే ఫైల్‌కు తరలిస్తుంది. చెల్లే ప్రతి లైన్‌ను ఉంచుతుంది. ఏదీ తొలగించబడదు.
+       *[other] మీ జర్నల్ దెబ్బతిన్న లైన్‌లను అదే ఫోల్డర్‌లో వేరే ఫైల్‌కు తరలిస్తుంది. చెల్లే ప్రతి లైన్‌ను ఉంచుతుంది. ఏదీ తొలగించబడదు.
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.confirm.title =
+    { $quantity ->
+        [one] దెబ్బతిన్న 1 లైన్‌ను పక్కన పెట్టాలా?
+       *[other] దెబ్బతిన్న { $count } లైన్‌లను పక్కన పెట్టాలా?
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.detail = { $path } · { $damaged } దెబ్బతిన్నవి · { $valid } చెల్లేవి
+
+journal.window.health.integrity.finding.damaged.transcript.done =
+    { $quantity ->
+        [one] దెబ్బతిన్న లైన్ వేరే ఫైల్‌కు తరలించబడింది.
+       *[other] దెబ్బతిన్న లైన్‌లు వేరే ఫైల్‌కు తరలించబడ్డాయి.
+    }
+
+journal.window.health.integrity.finding.damaged.transcript.title =
+    { $quantity ->
+        [one] సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా లాగ్ ఫైల్‌లో దెబ్బతిన్న 1 లైన్
+       *[other] సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా లాగ్ ఫైల్‌లో దెబ్బతిన్న { $count } లైన్‌లు
+    }
+
+journal.window.health.integrity.finding.heal.recurrence.body = పదేపదే బాగుచేయాల్సి వస్తే మీ జర్నల్ ఉన్న డ్రైవ్ పాడవుతూ ఉండవచ్చు లేదా మరో ప్రోగ్రామ్ అదే ఫోల్డర్‌ను సింక్ చేస్తూ ఉండవచ్చు. డ్రైవ్‌లో లోపాల కోసం సరిచూడండి. మీ జర్నల్ ఫోల్డర్ క్లౌడ్ సింక్ ఫోల్డర్ లోపల లేదని నిర్ధారించండి.
+
+journal.window.health.integrity.finding.heal.recurrence.title = ఈ వారం మీ జర్నల్ తనను ఒకటి కంటే ఎక్కువసార్లు బాగుచేసుకోవాల్సి వచ్చింది
+
+journal.window.health.integrity.finding.low.disk.body = { $free } ఖాళీ ({ $used }% నిండింది). డ్రైవ్ నిండితే కొత్త రికార్డింగ్‌లు, వెతుకులాట అప్‌డేట్‌లు ఇరుక్కోవచ్చు.
+
+journal.window.health.integrity.finding.low.disk.body.short = డ్రైవ్ నిండితే కొత్త రికార్డింగ్‌లు, వెతుకులాట అప్‌డేట్‌లు ఇరుక్కోవచ్చు.
+
+journal.window.health.integrity.finding.low.disk.title = మీ జర్నల్ ఉన్న చోట ఖాళీ తగ్గుతోంది
+
+journal.window.health.integrity.finding.missing.original.action = లేదని నమోదు చేయండి
+
+journal.window.health.integrity.finding.missing.original.body = ఈ సెగ్మెంట్ అసలు ఫైల్ డిస్క్‌లో లేదు. తీసివేసినట్లు నమోదు కాలేదు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనం చెక్కుచెదరదు.
+
+journal.window.health.integrity.finding.missing.original.confirm.action = లేదని నమోదు చేయండి
+
+journal.window.health.integrity.finding.missing.original.confirm.body = ఇది ఈ సెగ్మెంట్ అలర్ట్‌ను తీసివేసి, అసలు ఫైల్ డిస్క్‌లో లేదని నమోదు చేస్తుంది. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనం చెక్కుచెదరదు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా ఇది ఇంకా లేనట్టే లెక్కించబడుతుంది.
+
+journal.window.health.integrity.finding.missing.original.confirm.title = ఈ అసలు ప్రతి లేదని నమోదు చేయాలా?
+
+journal.window.health.integrity.finding.missing.original.done = అసలు ప్రతి లేదని నమోదు అయింది.
+
+journal.window.health.integrity.finding.missing.original.title = అసలు ఫైల్ లేదు, తొలగించిన నమోదూ లేదు
+
+journal.window.health.integrity.finding.quarantined.ingest.body = ఆటోమేటిక్‌గా చోటు కేటాయించలేకపోవడంతో మీ జర్నల్ వచ్చిన ఈ ఫైల్‌ను పక్కన పెట్టింది. పరిశీలించడానికి కాపీని డౌన్‌లోడ్ చేయండి లేదా ట్రాష్‌కు తరలించండి.
+
+journal.window.health.integrity.finding.quarantined.ingest.confirm.body = ఇది { $file }ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
+
+journal.window.health.integrity.finding.quarantined.ingest.confirm.title = పక్కన పెట్టిన ఫైల్‌ను ట్రాష్‌కు తరలించాలా?
+
+journal.window.health.integrity.finding.quarantined.ingest.done = పక్కన పెట్టిన ఫైల్ ట్రాష్‌కు తరలించబడింది.
+
+journal.window.health.integrity.finding.quarantined.ingest.download = కాపీని డౌన్‌లోడ్ చేయండి
+
+journal.window.health.integrity.finding.quarantined.ingest.title = వచ్చిన ఫైల్ పక్కన పెట్టబడింది
+
+journal.window.health.integrity.finding.quarantined.ingest.trash = ట్రాష్‌కు తరలించండి
+
+journal.window.health.integrity.finding.search.action.clear.removed = తీసివేసిన వెతుకులాట ఎంట్రీలను ఖాళీ చేయండి
+
+journal.window.health.integrity.finding.search.action.rebuild = వెతుకులాటను మళ్ళీ బిల్డ్ చేయండి
+
+journal.window.health.integrity.finding.search.action.update = ఇప్పుడు వెతుకులాటను అప్‌డేట్ చేయండి
+
+journal.window.health.integrity.finding.search.body.check.overdue = ఇటీవలి మార్పులు, తీసివేతలు తాజాగా ఉండటానికి వెతుకులాట అప్‌డేట్ నడపండి.
+
+journal.window.health.integrity.finding.search.body.edges.failed = పూర్తి వచన వెతుకులాట ఇంకా పనిచేస్తుంది. కానీ కనెక్షన్‌ల అప్‌డేట్‌లు పదేపదే విఫలమయ్యాయి.
+
+journal.window.health.integrity.finding.search.body.newer.generation = వెతుకులాట ఈ ఇండెక్స్‌ను అప్‌డేట్ చేస్తూనే ఉండటానికి మీ జర్నల్‌ను అప్‌డేట్ చేయండి.
+
+journal.window.health.integrity.finding.search.body.prune.guarded = చాలా రోజులు ఒకేసారి మాయమయ్యాయి. డ్రైవ్ కనెక్ట్ కాలేదేమోనని వెతుకులాట వాటి ఎంట్రీలను ఉంచింది. ఆ రోజులను కావాలనే తీసివేశారని నిర్ధారించుకున్నాక వాటిని తీసివేయండి.
+
+journal.window.health.integrity.finding.search.body.rebuild = మీ జర్నల్ నుండి బ్యాక్‌గ్రౌండ్‌లో వెతుకులాటను మళ్ళీ బిల్డ్ చేస్తుంది. పూర్తయ్యే వరకు వెతుకులాట అసంపూర్తిగా ఉంటుంది. మీ జర్నల్‌లో ఏదీ మారదు.
+
+journal.window.health.integrity.finding.search.body.repeated.rebuild = పదేపదే మళ్ళీ బిల్డ్ చేయాల్సి వస్తే మీ జర్నల్ ఉన్న డ్రైవ్ పాడవుతూ ఉండవచ్చు లేదా మరో ప్రోగ్రామ్ అదే ఫోల్డర్‌ను సింక్ చేస్తూ ఉండవచ్చు. డ్రైవ్‌లో లోపాల కోసం సరిచూడండి. మీ జర్నల్ ఫోల్డర్ క్లౌడ్ సింక్ ఫోల్డర్ లోపల లేదని నిర్ధారించండి.
+
+journal.window.health.integrity.finding.search.queued = బ్యాక్‌గ్రౌండ్‌లో వెతుకులాటను మళ్ళీ బిల్డ్ చేస్తోంది. ఈ పేజీ నుండి వెళ్ళవచ్చు.
+
+journal.window.health.integrity.finding.search.running = వెతుకులాట అప్‌డేట్ ఇప్పటికే నడుస్తోంది.
+
+journal.window.health.integrity.finding.search.title.check.overdue = రోజువారీ వెతుకులాట సరిచూపు ఇటీవల పూర్తి కాలేదు
+
+journal.window.health.integrity.finding.search.title.edges.failed = వెతుకులాట కోసం కనెక్షన్‌ల అప్‌డేట్‌లు పూర్తి కాలేదు
+
+journal.window.health.integrity.finding.search.title.newer.generation = సెర్చ్ ఇండెక్స్‌ను కొత్త జర్నల్ వెర్షన్ రాసింది
+
+journal.window.health.integrity.finding.search.title.prune.guarded = తీసివేసిన రోజుల ఎంట్రీలు వెతుకులాటలో ఇంకా ఉన్నాయి
+
+journal.window.health.integrity.finding.search.title.rebuild = వెతుకులాట అప్‌డేట్ పూర్తి చేయలేకపోయింది
+
+journal.window.health.integrity.finding.search.title.repeated.rebuild = ఈ వారం వెతుకులాట ఒకటి కంటే ఎక్కువసార్లు మళ్ళీ బిల్డ్ కావాల్సి వచ్చింది
+
+journal.window.health.integrity.finding.trash.original.action = అసలు ఫైల్‌ను ట్రాష్‌కు తరలించండి
+
+journal.window.health.integrity.finding.trash.original.confirm.action = ట్రాష్‌కు తరలించండి
+
+journal.window.health.integrity.finding.trash.original.confirm.body = ఇది { $file }ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. మిగతా సెగ్మెంట్ చెక్కుచెదరదు.
+
+journal.window.health.integrity.finding.trash.original.confirm.title = అసలు ఫైల్‌ను ట్రాష్‌కు తరలించాలా?
+
+journal.window.health.integrity.finding.trash.original.done = అసలు ఫైల్ ట్రాష్‌కు తరలించబడింది.
+
+journal.window.health.integrity.finding.undeclared.facet.action.add = సెట్టింగ్‌లకు చేర్చండి
+
+journal.window.health.integrity.finding.undeclared.facet.action.trash = ట్రాష్‌కు తరలించండి
+
+journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" సెట్టింగ్‌లకు చేర్చబడింది.
+
+journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" ఫోల్డర్ మీ జర్నల్‌లోని ఫాసెట్‌ల డైరెక్టరీలో ఉంది. సెట్టింగ్‌ల జాబితాలో లేదు.
+
+journal.window.health.integrity.finding.undeclared.facet.confirm.body = ఇది "{ $facet }" ఫోల్డర్‌ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
+
+journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" ఫాసెట్ ఫోల్డర్‌ను ట్రాష్‌కు తరలించాలా?
+
+journal.window.health.integrity.finding.undeclared.facet.title = ఫాసెట్ ఫోల్డర్ సెట్టింగ్‌ల జాబితాలో లేదు
+
+journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" ట్రాష్‌కు తరలించబడింది.
+
+journal.window.health.integrity.finding.zero.byte.body = ఈ అసలు ఫైల్ డిస్క్‌లో 0 బైట్‌లు ఉంది. దాన్ని తెరవలేరు, ప్లే చేయలేరు. దాన్ని ట్రాష్‌కు తరలిస్తే మిగతా సెగ్మెంట్ చెక్కుచెదరదు.
+
+journal.window.health.integrity.finding.zero.byte.title = అసలు మీడియా ఫైల్ ఖాళీగా ఉంది
+
+journal.window.health.integrity.heading = జర్నల్ సమగ్రత
+
+journal.window.health.integrity.headline.incomplete = సమగ్రత సరిచూపు పూర్తి కాలేదు.
+
+journal.window.health.integrity.headline.maintenance =
+    { $quantity ->
+        [one] సమీక్షించడానికి 1 మెయింటెనెన్స్ అంశం.
+       *[other] సమీక్షించడానికి { $count } మెయింటెనెన్స్ అంశాలు.
+    }
+
+journal.window.health.integrity.headline.needs.attention =
+    { $quantity ->
+        [one] మీరు 1 సమగ్రత సమస్యను సరిచూడాలి.
+       *[other] మీరు { $count } సమగ్రత సమస్యలను సరిచూడాలి.
+    }
+
+journal.window.health.integrity.headline.needs.attention.incomplete =
+    { $quantity ->
+        [one] ఇప్పటివరకు 1 సమగ్రత సమస్య కనబడింది. { $total_quantity ->
+            [one] మొత్తం { $total } రోజులో { $checked } వద్ద సరిచూపు ఆగింది.
+           *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సరిచూపు ఆగింది.
+        }
+       *[other] ఇప్పటివరకు { $count } సమగ్రత సమస్యలు కనబడ్డాయి. { $total_quantity ->
+            [one] మొత్తం { $total } రోజులో { $checked } వద్ద సరిచూపు ఆగింది.
+           *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సరిచూపు ఆగింది.
+        }
+    }
+
+journal.window.health.integrity.headline.needs.attention.unreadable =
+    { $quantity ->
+        [one] 1 సమగ్రత సమస్య కనబడింది. { $unreadable_quantity ->
+            [one] 1 రోజును చదవలేకపోయింది.
+           *[other] { $unreadable } రోజులను చదవలేకపోయింది.
+        }
+       *[other] { $count } సమగ్రత సమస్యలు కనబడ్డాయి. { $unreadable_quantity ->
+            [one] 1 రోజును చదవలేకపోయింది.
+           *[other] { $unreadable } రోజులను చదవలేకపోయింది.
+        }
+    }
+
+journal.window.health.integrity.headline.not.checked = సమగ్రత సరిచూపు ఇంకా జరగలేదు.
+
+journal.window.health.integrity.headline.ok.checksums.full = మీ జర్నల్ నమోదులు చెక్కుచెదరకుండా ఉన్నట్లు కనిపిస్తోంది. ధృవీకరించిన అసలు ప్రతులు సరిపోలాయి.
+
+journal.window.health.integrity.headline.ok.checksums.partial = మీ జర్నల్ నమోదులు చెక్కుచెదరకుండా ఉన్నట్లు కనిపిస్తోంది. ధృవీకరించిన అసలు ప్రతులు సరిపోలాయి.
+
+journal.window.health.integrity.headline.ok.routine = మీ జర్నల్ నమోదులు చెక్కుచెదరకుండా ఉన్నట్లు కనిపిస్తోంది.
+
+journal.window.health.integrity.headline.unavailable = తాజా సమగ్రత సరిచూపును చదవలేకపోయింది.
+
+journal.window.health.integrity.link.open.backup = బ్యాకప్ స్థితి తెరవండి
+
+journal.window.health.integrity.link.open.day = తెరవండి: { $day }
+
+journal.window.health.integrity.link.open.facets = ఫాసెట్‌ల సెట్టింగ్‌లు తెరవండి
+
+journal.window.health.integrity.link.open.import = ఇంపోర్ట్ తెరవండి
+
+journal.window.health.integrity.link.open.storage = నిల్వ సెట్టింగ్‌లు తెరవండి
+
+journal.window.health.integrity.loading = జర్నల్ సమగ్రతను సరిచూస్తోంది…
+
+journal.window.health.integrity.meta.checked.days =
+    { $quantity ->
+        [one] మొత్తం { $total } రోజులో { $checked } సరిచూసింది · { $when }.
+       *[other] మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది · { $when }.
+    }
+
+journal.window.health.integrity.meta.checked.none = సరిచూడడానికి ఇంకా రోజులు లేవు · { $when }.
+
+journal.window.health.integrity.meta.disk.live = ప్రస్తుత డిస్క్ సరిచూపులో చోటు తక్కువగా ఉన్నట్లు తెలిసింది. సమగ్రత సరిచూపు ఫలితం ఇంకా అందుబాటులో లేదు.
+
+journal.window.health.integrity.meta.incomplete.both =
+    { $total_quantity ->
+        [one] ఆగే ముందు మొత్తం { $total } రోజులో { $checked } సరిచూసింది. { $quantity ->
+            [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
+           *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
+        }
+       *[other] ఆగే ముందు మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది. { $quantity ->
+            [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
+           *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
+        }
+    }
+
+journal.window.health.integrity.meta.incomplete.budget =
+    { $total_quantity ->
+        [one] సమయ పరిమితికి చేరే ముందు మొత్తం { $total } రోజులో { $checked } సరిచూసింది. { $quantity ->
+            [one] ఇంకా { $remaining } రోజును సరిచూడలేదు.
+           *[other] ఇంకా { $remaining } రోజులను సరిచూడలేదు.
+        }
+       *[other] సమయ పరిమితికి చేరే ముందు మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది. { $quantity ->
+            [one] ఇంకా { $remaining } రోజును సరిచూడలేదు.
+           *[other] ఇంకా { $remaining } రోజులను సరిచూడలేదు.
+        }
+    }
+
+journal.window.health.integrity.meta.incomplete.unreadable =
+    { $total_quantity ->
+        [one] మొత్తం { $total } రోజులో { $checked } సరిచూసింది. { $quantity ->
+            [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
+           *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
+        }
+       *[other] మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది. { $quantity ->
+            [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
+           *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
+        }
+    }
+
+journal.window.health.integrity.older.missing.bulk.action = అన్నీ లేవని నమోదు చేయండి
+
+journal.window.health.integrity.older.missing.bulk.confirm.body = లేని ఈ పాత అసలు ప్రతులను నమోదు చేస్తుంది. దీంతో అవి ఈ జాబితాలో ఇక కనిపించవు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్‌లు లేదా సెగ్మెంట్ వచనం చెక్కుచెదరవు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా అవి ఇంకా లేనట్టే లెక్కించబడతాయి.
+
+journal.window.health.integrity.older.missing.bulk.confirm.title =
+    { $quantity ->
+        [one] 1 పాత అసలు ప్రతి లేదని నమోదు చేయాలా?
+       *[other] మొత్తం { $count } పాత అసలు ప్రతులు లేవని నమోదు చేయాలా?
+    }
+
+journal.window.health.integrity.older.missing.bulk.done = పాత అసలు ప్రతులు లేవని నమోదు అయింది.
+
+journal.window.health.integrity.older.missing.one.confirm.body = లేని ఈ పాత అసలు ప్రతిని నమోదు చేస్తుంది. దీంతో అది ఈ జాబితాలో ఇక కనిపించదు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనం చెక్కుచెదరదు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా ఇది ఇంకా లేనట్టే లెక్కించబడుతుంది.
+
+journal.window.health.integrity.older.missing.summary =
+    { $quantity ->
+        [one] తొలగింపులను నమోదు చేయడం మొదలవక ముందున్న 1 పాత సెగ్మెంట్ అసలు ఫైల్ లేదు.
+       *[other] తొలగింపులను నమోదు చేయడం మొదలవక ముందున్న { $count } పాత సెగ్మెంట్‌ల అసలు ఫైళ్లు లేవు.
+    }
+
+journal.window.health.integrity.older.missing.trigger = పాత జాబితాను సమీక్షించండి
+
+journal.window.health.integrity.scope.checksums.full =
+    { $quantity ->
+        [one] ఉంచిన 1 అసలు ప్రతిలో సేవ్ చేసిన చెక్‌సమ్‌ను ధృవీకరించింది · { $when }.
+       *[other] ఉంచిన { $verified } అసలు ప్రతుల్లో సేవ్ చేసిన చెక్‌సమ్‌లను ధృవీకరించింది · { $when }.
+    }
+
+journal.window.health.integrity.scope.checksums.incomplete =
+    { $total_quantity ->
+        [one] ఉంచిన మొత్తం { $total } అసలు ప్రతిలో ఆగే ముందు { $verified } ధృవీకరించింది · { $when }. ఉంచిన ప్రతి అసలు ప్రతిని ఒక్కసారిగా సరిచూడటం పూర్తి కాలేదు.
+       *[other] ఉంచిన మొత్తం { $total } అసలు ప్రతుల్లో ఆగే ముందు { $verified } ధృవీకరించింది · { $when }. ఉంచిన ప్రతి అసలు ప్రతిని ఒక్కసారిగా సరిచూడటం పూర్తి కాలేదు.
+    }
+
+journal.window.health.integrity.scope.checksums.mismatches =
+    { $total_quantity ->
+        [one] ఉంచిన మొత్తం { $total } అసలు ప్రతిలో { $verified } సేవ్ చేసిన చెక్‌సమ్‌తో సరిపోలింది · { $when }.
+       *[other] ఉంచిన మొత్తం { $total } అసలు ప్రతుల్లో { $verified } సేవ్ చేసిన చెక్‌సమ్‌లతో సరిపోలాయి · { $when }.
+    }
+
+journal.window.health.integrity.scope.checksums.none = ధృవీకరించడానికి ఉంచిన అసలు ప్రతులు లేవు · { $when }.
+
+journal.window.health.integrity.scope.checksums.partial =
+    { $total_quantity ->
+        [one] ఉంచిన మొత్తం { $total } అసలు ప్రతిలో { $verified } ధృవీకరించింది · { $when }. { $quantity ->
+            [one] పాత { $older } ఫైల్‌కు సేవ్ చేసిన చెక్‌సమ్ లేదు. దాన్ని ధృవీకరించలేదు.
+           *[other] పాత { $older } ఫైళ్లకు సేవ్ చేసిన చెక్‌సమ్‌లు లేవు. వాటిని ధృవీకరించలేదు.
+        }
+       *[other] ఉంచిన మొత్తం { $total } అసలు ప్రతుల్లో { $verified } ధృవీకరించింది · { $when }. { $quantity ->
+            [one] పాత { $older } ఫైల్‌కు సేవ్ చేసిన చెక్‌సమ్ లేదు. దాన్ని ధృవీకరించలేదు.
+           *[other] పాత { $older } ఫైళ్లకు సేవ్ చేసిన చెక్‌సమ్‌లు లేవు. వాటిని ధృవీకరించలేదు.
+        }
+    }
+
+journal.window.health.integrity.scope.not.checked = మీ జర్నల్ తన నమోదులను రోజుకొకసారి దానంతట అదే సరిచూస్తుంది. లేదా మీరు ఇప్పుడు సరిచూపు నడపవచ్చు.
+
+journal.window.health.integrity.scope.routine = ఈ సరిచూపు నమోదుల నిర్మాణం, సూచనలు, ఉండాల్సిన అసలు ఫైళ్లు ఉన్నాయా, అవి ఖాళీగా లేవా అని చదువుతుంది. ఇది అసలు ఫైళ్ల కంటెంట్‌ను మళ్ళీ సరిచూడదు.
+
+journal.window.health.integrity.scope.unavailable = సేవ్ చేసిన సరిచూపు నమోదును తెరవలేకపోయింది. అందువల్ల తన నమోదులు చెక్కుచెదరకుండా ఉన్నాయో మీ జర్నల్ ఇప్పుడు నిర్ధారించలేకపోతోంది.
+
+journal.window.health.integrity.scope.unreadable.guidance = మీ జర్నల్ ఉన్న చోట ఫోల్డర్ అనుమతులను సరిచూసి, సరిచూపును మళ్ళీ నడపండి.
+
+journal.window.health.integrity.verify.failed = ప్రస్తుతం అసలు ఫైళ్లను ధృవీకరించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.health.label.review.folder.privacy = ఫోల్డర్ గోప్యతను సమీక్షించండి
 
@@ -978,6 +1392,8 @@ journal.window.health.visible.text.sources.adding.to.your.journal = మీ జ�
 
 journal.window.health.visible.text.stale = పాతబడింది
 
+journal.window.health.visible.text.status = స్థితి
+
 journal.window.health.visible.text.system.activity = సిస్టమ్ కార్యకలాపం
 
 journal.window.health.visible.text.system.vitals = సిస్టమ్ సూచికలు
@@ -1078,6 +1494,8 @@ journal.window.health.vitals.services.retrying = { $quantity ->
        *[other] { $count } మళ్ళీ ప్రయత్నిస్తున్నాయి
     }
 
+journal.window.health.vitals.status.accessible = స్థితి: { $status }
+
 journal.window.health.vitals.tasks.accessible = పనులు: { $status }
 
 journal.window.health.vitals.tasks.active = { $quantity ->
@@ -1136,6 +1554,66 @@ journal.window.health.window.explanation.waiting.for.the.recordings.on.this = �
 
 journal.window.health.window.explanation.your.requests.and.yesterday = మీ అభ్యర్థనలు మరియు నిన్న
 
+journal.window.health.work.allow.confirm.body.counted =
+    { $recording_quantity ->
+        [one] { $recordings } పాత సెగ్మెంట్‌ను, { $output_quantity ->
+            [one] { $day_outputs } రోజువారీ వ్రాతను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
+           *[other] { $day_outputs } రోజువారీ వ్రాతలను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
+        }
+       *[other] { $recordings } పాత సెగ్మెంట్‌లను, { $output_quantity ->
+            [one] { $day_outputs } రోజువారీ వ్రాతను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
+           *[other] { $day_outputs } రోజువారీ వ్రాతలను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
+        }
+    }
+
+journal.window.health.work.allow.confirm.body.generic = పాత సెగ్మెంట్‌లు, రోజువారీ వ్రాతలను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
+
+journal.window.health.work.allow.confirm.cancel = వేచి ఉండనివ్వండి
+
+journal.window.health.work.allow.confirm.title = పాత పనిని ప్రాసెస్ చేయడానికి మీరు ఎంచుకున్న మోడల్‌ను అనుమతించాలా?
+
+journal.window.health.work.backfill.heading = ఇంపోర్ట్‌లు, పాత చరిత్ర
+
+journal.window.health.work.backfill.pause = పాజ్ చేయండి
+
+journal.window.health.work.backfill.paused =
+    { $quantity ->
+        [one] మొత్తం { $total } అంశంలో { $done } వద్ద పాజ్ అయింది. ఇటీవలి రోజులు కొనసాగుతాయి.
+       *[other] మొత్తం { $total } అంశాల్లో { $done } వద్ద పాజ్ అయింది. ఇటీవలి రోజులు కొనసాగుతాయి.
+    }
+
+journal.window.health.work.backfill.paused.empty = పాజ్ అయింది. ఇటీవలి రోజులు కొనసాగుతాయి.
+
+journal.window.health.work.backfill.progress =
+    { $quantity ->
+        [one] మొత్తం { $total } అంశంలో { $done } పూర్తయింది. ఇటీవలి రోజులు ముందుగా జరుగుతాయి.
+       *[other] మొత్తం { $total } అంశాల్లో { $done } పూర్తయ్యాయి. ఇటీవలి రోజులు ముందుగా జరుగుతాయి.
+    }
+
+journal.window.health.work.backfill.resume = కొనసాగించండి
+
+journal.window.health.work.backfill.wait.battery = మీ జర్నల్ నడుస్తున్న కంప్యూటర్ బ్యాటరీపై ఉంది, అందువల్ల ప్రాసెసింగ్ పాజ్ అయి ఉంది.
+
+journal.window.health.work.backfill.wait.daily = కొన్ని అంశాలు ఆ రోజు సారాంశ రచన కోసం వేచి ఉన్నాయి.
+
+journal.window.health.work.backfill.wait.email = ఈమెయిల్ సింక్ అయినప్పుడు మీ జర్నల్ పాత ఈమెయిల్ సంభాషణల్లోని ఫైళ్లను సరిచూస్తుంది.
+
+journal.window.health.work.backfill.wait.emailaction = మీ శ్రద్ధ అవసరమైనవి చూడటానికి ఈమెయిల్ మూలాన్ని తెరవండి.
+
+journal.window.health.work.backfill.wait.model = ప్రాసెసింగ్ కొనసాగించడానికి ఆలోచనలో మోడల్‌ను ఎంచుకోండి.
+
+journal.window.health.work.backfill.wait.offhours = పాత అంశాలు ఆఫ్-అవర్స్ ప్రాసెసింగ్ కోసం వేచి ఉన్నాయి.
+
+journal.window.health.work.backfill.wait.restore = ప్రాసెసింగ్ మీ జర్నల్ రీస్టోర్ పూర్తయ్యే వరకు వేచి ఉంది.
+
+journal.window.health.work.backfill.wait.retry = కాసేపు ఆగిన తర్వాత మీ జర్నల్ కొన్ని అంశాలను మళ్ళీ ప్రయత్నిస్తుంది.
+
+journal.window.health.work.backfill.wait.schedule = మీ జర్నల్ పాత అంశాలను ఎప్పుడు ప్రాసెస్ చేయగలదో ఎంచుకోండి.
+
+journal.window.health.work.backfill.wait.sleep = మీ జర్నల్ నడుస్తున్న కంప్యూటర్ నిద్ర నుండి మేల్కొనే వరకు ప్రాసెసింగ్ వేచి ఉంది.
+
+journal.window.health.work.backfill.wait.unreadable = మీ జర్నల్ తన ప్రాసెసింగ్ సెట్టింగ్‌లను చదవలేకపోయింది.
+
 journal.window.health.work.band.activities = { $quantity ->
         [one] { $count } కార్యకలాపం మిగిలి ఉంది
        *[other] { $count } కార్యకలాపాలు మిగిలి ఉన్నాయి
@@ -1145,6 +1623,8 @@ journal.window.health.work.band.owner.requests = { $quantity ->
         [one] { $count } రోజును మళ్ళీ చేయమని అభ్యర్థన
        *[other] { $count } రోజును మళ్ళీ చేయమని అభ్యర్థనలు
     }
+
+journal.window.health.work.band.paused = పాజ్ అయి ఉంది
 
 journal.window.health.work.band.permission = { $quantity ->
         [one] { $count } అనుమతి కోసం వేచి ఉంది
@@ -1202,6 +1682,16 @@ journal.window.health.work.band.recordings = { $quantity ->
        *[other] { $count } సెగ్మెంట్‌ల కోసం వేచి ఉన్నాయి
     }
 
+journal.window.health.work.hold.allow.older.work = పాత పనిని అనుమతించండి →
+
+journal.window.health.work.hold.backfill.consolidation.failed = కొన్ని అప్‌డేట్‌లు పూర్తి కాలేదు.
+
+journal.window.health.work.hold.backfill.consolidation.label = పాత చరిత్రలోని ఎంటిటీలు
+
+journal.window.health.work.hold.backfill.consolidation.unreadable = అప్‌డేట్ స్థితిని చదవలేకపోయింది.
+
+journal.window.health.work.hold.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+
 journal.window.health.work.hold.page = పేజీ { $page } / { $pages }
 
 journal.window.health.work.hold.reason = { $item }: { $reason }
@@ -1210,6 +1700,48 @@ journal.window.health.work.hold.reason.count = { $quantity ->
         [one] { $item } · { $count } అంశం: { $reason }
        *[other] { $item } · { $count } అంశాలు: { $reason }
     }
+
+journal.window.health.work.hold.retry.all.body =
+    { $quantity ->
+        [one] పక్కన పెట్టిన { $count } అంశాన్ని మళ్ళీ ప్రయత్నిస్తుంది. అది ఇంకా నడవకపోతే, పక్కన పెట్టినదిగానే ఉంటుంది.
+       *[other] పక్కన పెట్టిన { $count } అంశాలను మళ్ళీ ప్రయత్నిస్తుంది. ఇంకా నడవలేనివి పక్కన పెట్టినవిగానే ఉంటాయి.
+    }
+
+journal.window.health.work.hold.retry.all.cancel = పక్కన పెట్టినవిగానే ఉంచండి
+
+journal.window.health.work.hold.retry.all.charge = నడిచిన ప్రతి దానికి మీ ప్రొవైడర్ ఛార్జీ వసూలు చేయవచ్చు.
+
+journal.window.health.work.hold.retry.all.confirm =
+    { $quantity ->
+        [one] { $count } అంశాన్ని మళ్ళీ ప్రయత్నించండి
+       *[other] { $count } అంశాలను మళ్ళీ ప్రయత్నించండి
+    }
+
+journal.window.health.work.hold.retry.all.open =
+    { $quantity ->
+        [one] { $count } అంశాన్ని మళ్ళీ ప్రయత్నించండి
+       *[other] మొత్తం { $count } మళ్ళీ ప్రయత్నించండి
+    }
+
+journal.window.health.work.hold.retry.all.progress =
+    { $quantity ->
+        [one] { $total } లో { $done } సరిచూస్తోంది…
+       *[other] { $total } లో { $done } సరిచూస్తోంది…
+    }
+
+journal.window.health.work.hold.retry.all.result =
+    { $total_quantity ->
+        [one] { $saved_quantity ->
+            [one] మళ్ళీ ప్రయత్నించడానికి { $total } లో { $saved } సేవ్ అయింది.
+           *[other] మళ్ళీ ప్రయత్నించడానికి { $total } లో { $saved } సేవ్ అయ్యాయి.
+        }
+       *[other] { $saved_quantity ->
+            [one] మళ్ళీ ప్రయత్నించడానికి { $total } లో { $saved } సేవ్ అయింది.
+           *[other] మళ్ళీ ప్రయత్నించడానికి { $total } లో { $saved } సేవ్ అయ్యాయి.
+        }
+    }
+
+journal.window.health.work.hold.see.what.went.wrong = తప్పు ఏమైందో చూడండి →
 
 journal.window.health.work.hold.stale = పక్కన పెట్టబడిన పనిని చివరిసారి సరిచూసింది { $checked_at }. దాని స్థితిని మళ్ళీ సరిచూస్తోంది.
 
@@ -1224,6 +1756,8 @@ journal.window.health.work.hold.tasks.last.check = { $quantity ->
     }
 
 journal.window.health.work.hold.unavailable = వరుసలో ఉన్న పని స్థితి అందుబాటులో లేదు. చివరిసారి తెలిసిన స్థితి, { $checked_at } సరిచూసింది.
+
+journal.window.health.work.hold.unretryable.note = ఈ ఫైల్‌ను వాడగల మీడియాగా చదవలేకపోయింది. మళ్ళీ ప్రయత్నించినా సమస్య తీరదు.
 
 journal.window.health.work.inspection.complete = { $quantity ->
         [one] { $checked_quantity ->
@@ -1261,6 +1795,8 @@ journal.window.health.work.inspection.stale = { $quantity ->
 journal.window.notes.transcript.edited = ఎడిట్ అయింది
 
 journal.window.notes.transcript.removed = వాల్ట్‌లో ఇక లేదు
+
+journal.window.notes.transcript.removed.folder = ఫోల్డర్‌లో ఇక లేదు
 
 journal.window.notes.transcript.removed.words = { $quantity ->
     [one] { $count } పదం తీసివేయబడింది.
@@ -1432,6 +1968,8 @@ journal.window.speakers.copy.check.name.error = ఈ పేరు సరిచూ
 
 journal.window.speakers.copy.correct.propagate.apply = సరిపోలిన పంక్తులను సరిదిద్దండి
 
+journal.window.speakers.copy.correct.propagate.dismiss = ఈ లైన్ మాత్రమే
+
 journal.window.speakers.copy.correct.propagate.none = ఇంకేమీ మారదు.
 
 journal.window.speakers.copy.correct.propagate.offer = ఈ ఇద్దరి కోసం ఇతర సెగ్మెంట్‌లలో వెతికి, ఇంకేమి మారుతుందో చూడవచ్చు.
@@ -1568,7 +2106,11 @@ journal.window.speakers.copy.owner.candidate.effect = అది మీ గొం
 
 journal.window.speakers.copy.owner.candidate.title = ఇది మీ గొంతేనా?
 
+journal.window.speakers.copy.owner.choose.heading = సేవ్ చేసిన మీ గొంతులో ఏదైనా తేడా ఉందా?
+
 journal.window.speakers.copy.owner.confirm.label = అవును, నేనే
+
+journal.window.speakers.copy.owner.confirmed.summary = పాత, కొత్త సంభాషణల్లో మీ లైన్‌లకు లేబుల్ పెట్టడానికి మీ జర్నల్ సేవ్ చేసిన మీ గొంతును వాడుతుంది.
 
 journal.window.speakers.copy.owner.identity.needed = మీ జర్నల్ ఏ గొంతు మీదో తెలుసుకోవడానికి సెట్టింగ్‌లలో మీ పేరు చేర్చండి.
 
@@ -1588,9 +2130,19 @@ journal.window.speakers.copy.owner.redo.not.enough = మరికొన్ని
 
 journal.window.speakers.copy.owner.redo.refused = మీరు నేర్పిన పంక్తులు సేవ్ చేసిన గొంతుతో తగినంతగా సరిపోలలేదు. అందుకే మీ జర్నల్ ఆ గొంతును ఉంచుకుంది. వేరొకరి గొంతు సేవ్ అయి ఉంటే లేదా మీ గొంతు మారి ఉంటే, ముందు సేవ్ చేసిన గొంతును తీసివేసి మళ్ళీ నేర్పండి.
 
+journal.window.speakers.copy.owner.redo.refused.quality = మీరు నేర్పిన లైన్‌లు సేవ్ చేసిన గొంతును భర్తీ చేయడానికి అవసరమైన నాణ్యత సరిచూపులో ఉత్తీర్ణం కాలేదు. అందువల్ల మీ జర్నల్ దాన్ని ఉంచింది. మీరు మాత్రమే మాట్లాడిన మరిన్ని పొడవైన లైన్‌లతో మళ్ళీ ప్రయత్నించండి.
+
+journal.window.speakers.copy.owner.redo.refused.title = సేవ్ చేసిన మీ గొంతు మారలేదు
+
 journal.window.speakers.copy.owner.redo.save.label = నా గొంతు అప్‌డేట్ చేయండి
 
+journal.window.speakers.copy.owner.redo.title = మీ గొంతును మళ్ళీ నేర్పండి
+
 journal.window.speakers.copy.owner.redo.unchanged = మీ గొంతు మీరు నేర్పినదానితో ఇప్పటికే సరిపోతోంది, కాబట్టి ఏమీ మారలేదు.
+
+journal.window.speakers.copy.owner.refine.desc = మళ్ళీ నేర్పితే గుర్తింపు మెరుగవుతుంది. మీరు నేర్పింది తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
+
+journal.window.speakers.copy.owner.refine.title = సేవ్ చేసినది మీ గొంతే, కానీ తరచూ గుర్తించలేదు
 
 journal.window.speakers.copy.owner.reject.label = కాదు, అది నా గొంతు కాదు
 
@@ -1601,6 +2153,10 @@ journal.window.speakers.copy.owner.relabel.scope = ఈ రోజు, గత 7 �
 journal.window.speakers.copy.owner.relabel.started = మీ గొంతు సేవ్ అయింది. మీ జర్నల్ అన్ని నెలల్లోని గత సంభాషణల లేబుల్‌లను మారుస్తోంది. మీరు ఈ పేజీ నుంచి వెళ్లవచ్చు.
 
 journal.window.speakers.copy.owner.relabel.waiting = గత సంభాషణలు ఒక రోజులోపు అప్‌డేట్ అవుతాయి.
+
+journal.window.speakers.copy.owner.replace.desc = ముందు సేవ్ చేసిన గొంతును తీసివేసి, తర్వాత మీది నేర్పండి. కొత్త గొంతు నేర్పే వరకు ఆటోమేటిక్‌గా పెట్టిన మాట్లాడిన వారి లేబుల్‌లు తీసివేయబడతాయి.
+
+journal.window.speakers.copy.owner.replace.title = వేరొకరి గొంతు సేవ్ అయింది లేదా మీరు తిరిగి మొదలుపెట్టాలనుకుంటున్నారు
 
 journal.window.speakers.copy.owner.reveal.close.label = కొనసాగించండి
 
@@ -1646,13 +2202,29 @@ journal.window.speakers.copy.owner.undo.confirm.body = సేవ్ చేసి
 
 journal.window.speakers.copy.owner.undo.confirm.label = సేవ్ చేసిన గొంతును తీసివేయండి
 
+journal.window.speakers.copy.owner.undo.confirm.safe = మీ రికార్డింగ్‌లు, మీరు స్వయంగా పెట్టిన లేబుల్‌లు, ఇతరుల సేవ్ చేసిన గొంతులు అలాగే ఉంటాయి. తర్వాత మీ గొంతును నేర్పితే అన్ని నెలల్లో గొంతు సరిపోలిన లైన్‌లకు ఆటోమేటిక్‌గా మళ్ళీ లేబుల్ పెడుతుంది.
+
 journal.window.speakers.copy.owner.undo.confirm.title = సేవ్ అయిన మీ గొంతు తీసివేయాలా?
 
 journal.window.speakers.copy.owner.undo.done = సేవ్ చేసిన గొంతు తీసివేయబడింది. ఇప్పుడు మీ గొంతును నేర్పండి. మీ జర్నల్ అన్ని నెలల్లో మీ గొంతుతో సరిపోలిన పంక్తుల లేబుల్‌లను ఆటోమేటిక్‌గా మారుస్తుంది.
 
 journal.window.speakers.copy.owner.undo.failed = మీ గొంతు తీసివేయలేకపోయింది. ఒక క్షణంలో మళ్ళీ ప్రయత్నించండి.
 
+journal.window.speakers.copy.owner.undo.fold.item1 = తీసివేసిన గొంతును మీ జర్నల్ మళ్ళీ ఆటోమేటిక్‌గా సూచించదు.
+
+journal.window.speakers.copy.owner.undo.fold.item2 = సేవ్ చేసిన గొంతు లేకుండా, చెప్పిన మాటలను బట్టి ఊహించిన పేర్లు, ఆ రోజులను మళ్ళీ ప్రాసెస్ చేస్తే తప్ప తిరిగి రావు.
+
+journal.window.speakers.copy.owner.undo.fold.item3 = ఈ రోజు, గత 7 రోజుల కార్యకలాప వ్రాతలు వాటంతట అవే అప్‌డేట్ అవుతాయి. పాత రోజులను మళ్ళీ ప్రాసెస్ చేయకపోతే వాటి వ్రాతలు అలాగే ఉంటాయి.
+
+journal.window.speakers.copy.owner.undo.fold.item4 = ముందు ఎక్స్‌పోర్ట్ చేయాల్సిన అవసరం లేదు. ఇక్కడ ఏదీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లను తీసివేయదు. ఎక్స్‌పోర్ట్‌ను ఇంపోర్ట్ చేస్తే మీ జర్నల్‌కు చేర్చుతుంది. దాన్ని వెనక్కి తీసుకెళ్ళదు.
+
+journal.window.speakers.copy.owner.undo.fold.summary = పాత వ్రాతలు, ఊహించిన పేర్లు, ఎక్స్‌పోర్ట్‌లు
+
+journal.window.speakers.copy.owner.undo.hold.note = ఇది పూర్తయ్యాక "నా గొంతును నేర్పండి" మళ్ళీ సిద్ధంగా ఉంటుంది. తీసివేత నడుస్తుండగా ఈ పేజీ నుండి వెళ్ళవచ్చు.
+
 journal.window.speakers.copy.owner.undo.label = సేవ్ చేసిన గొంతును తీసివేయండి
+
+journal.window.speakers.copy.owner.undo.running.heading = ఆటోమేటిక్‌గా పెట్టిన మాట్లాడిన వారి లేబుల్‌లను తీసివేస్తోంది
 
 journal.window.speakers.copy.play.from.here.label = ఇక్కడి నుండి ప్లే చేయండి
 
@@ -1684,11 +2256,55 @@ journal.window.speakers.copy.this.is.me = నేనే
 
 journal.window.speakers.copy.this.is.me.guidance = ఈ పేజీలోని "మీ గొంతు" కార్డ్‌లో మీ గొంతును నేర్పండి. ఇతరుల గొంతులను విడిగా నేర్పవచ్చు.
 
+journal.window.speakers.copy.this.is.me.jump = మీ గొంతు విభాగానికి వెళ్ళండి
+
 journal.window.speakers.copy.tr.not.in.new.voices = ఈ గొంతు ఇంకా కొత్త గొంతుల్లో లేదు. మరికొన్ని సార్లు కనిపించాలి.
 
 journal.window.speakers.copy.undo.done = అన్‌డూ అయింది. ఈ గొంతు కొత్త గొంతుల్లోకి తిరిగి వచ్చింది.
 
 journal.window.speakers.copy.view.voice.samples = గొంతు నమూనాలు చూడండి
+
+journal.window.speakers.correct.propagate.apply.count =
+    { $lines_quantity ->
+        [one] మరో 1 లైన్‌ను సరిచేయండి
+       *[other] మొత్తం { $lines } లైన్‌లను సరిచేయండి
+    }
+
+journal.window.speakers.correct.propagate.done =
+    { $lines_quantity ->
+        [one] { $recordings_quantity ->
+            [one] { $recordings } రికార్డింగ్‌లో
+           *[other] { $recordings } రికార్డింగ్‌లలో
+        } మరో { $lines } లైన్ సరిచేయబడింది.
+       *[other] { $recordings_quantity ->
+            [one] { $recordings } రికార్డింగ్‌లో
+           *[other] { $recordings } రికార్డింగ్‌లలో
+        } మరో { $lines } లైన్‌లు సరిచేయబడ్డాయి.
+    }
+
+journal.window.speakers.correct.propagate.offer.count =
+    { $lines_quantity ->
+        [one] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
+            [one] { $recordings } రికార్డింగ్‌లో
+           *[other] { $recordings } రికార్డింగ్‌లలో
+        } మరో { $lines } లైన్‌లో ఇదే పొరపాటు కనిపిస్తోంది.
+       *[other] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
+            [one] { $recordings } రికార్డింగ్‌లో
+           *[other] { $recordings } రికార్డింగ్‌లలో
+        } మరో { $lines } లైన్‌లలో ఇదే పొరపాటు కనిపిస్తోంది.
+    }
+
+journal.window.speakers.correct.propagate.offer.named =
+    { $lines_quantity ->
+        [one] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
+            [one] { $recordings } రికార్డింగ్‌లో
+           *[other] { $recordings } రికార్డింగ్‌లలో
+        } మరో { $lines } లైన్‌లో { $old_speaker }, { $new_speaker } మధ్య ఇదే పొరపాటు కనిపిస్తోంది.
+       *[other] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
+            [one] { $recordings } రికార్డింగ్‌లో
+           *[other] { $recordings } రికార్డింగ్‌లలో
+        } మరో { $lines } లైన్‌లలో { $old_speaker }, { $new_speaker } మధ్య ఇదే పొరపాటు కనిపిస్తోంది.
+    }
 
 journal.window.speakers.day.discovery.pattern.count = { $count_quantity ->
         [one] { $count } పునరావృత గొంతు ప్యాటర్న్ మీరు పేరు పెట్టిన వారిలో ఎవరితోనూ సరిపోలేదు. కొన్ని నమూనాలు వినండి, దానికి పేరు పెట్టండి.
@@ -1903,6 +2519,12 @@ journal.window.speakers.owner.recordings.audio.count = { $recordings_quantity ->
        *[other] ఇప్పటి వరకు ఆడియో ఉన్న { $recordings } రికార్డింగ్‌లు
     }
 
+journal.window.speakers.owner.redo.progress.note =
+    { $required_quantity ->
+        [one] పొడవైన { $required } మాటను గుర్తించాక "నా గొంతును అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
+       *[other] పొడవైన { $required } మాటలను గుర్తించాక "నా గొంతును అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
+    }
+
 journal.window.speakers.owner.relabel.incomplete = { $count_quantity ->
         [one] గత సంభాషణలు అప్‌డేట్ అయ్యాయి, అప్‌డేట్ చేయలేని { $count } రికార్డింగ్ తప్ప.
        *[other] గత సంభాషణలు అప్‌డేట్ అయ్యాయి, అప్‌డేట్ చేయలేని { $count } రికార్డింగ్‌లు తప్ప.
@@ -1938,6 +2560,12 @@ journal.window.speakers.owner.reveal.stream.count = { $streams_quantity ->
     }
 
 journal.window.speakers.owner.status.error = మీ స్థితి లోడ్ చేయలేకపోయింది: { $detail }
+
+journal.window.speakers.owner.teach.progress.note =
+    { $required_quantity ->
+        [one] మీరు చెప్పిన పొడవైన { $required } మాటకు ట్యాగ్ పెట్టండి. అది నాణ్యత సరిచూపులో ఉత్తీర్ణమైతే, మీ గొంతు ఆటోమేటిక్‌గా సేవ్ అవుతుంది. గత అన్ని నెలల సంభాషణలకు మళ్ళీ లేబుల్ పెట్టడం మొదలవుతుంది.
+       *[other] మీరు చెప్పిన పొడవైన { $required } మాటలకు ట్యాగ్ పెట్టండి. అవి నాణ్యత సరిచూపులో ఉత్తీర్ణమైతే, మీ గొంతు ఆటోమేటిక్‌గా సేవ్ అవుతుంది. గత అన్ని నెలల సంభాషణలకు మళ్ళీ లేబుల్ పెట్టడం మొదలవుతుంది.
+    }
 
 journal.window.speakers.owner.teaching.exhausted.progress = { $statements_quantity ->
         [one] { $statements }, మొత్తం { $required_quantity ->
@@ -2017,7 +2645,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = ఆ సెగ్మెంట్ లేదా ప్రవాహం ఉపయోగించలేకపోయింది.
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = ఇది ప్రస్తుతం సూచించిన గొంతు కాదు.
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = మాట్లాడిన వారి ఆ సూచన పాతబడింది.
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = ఆ మాట్లాడిన వారి కమాండ్ నడవలేకపోయింది, ఎందుకంటే మీ కాన్ఫిగ్ చేసిన గుర్తింపుకు శ్రద్ధ కావాలి.
 
@@ -2289,7 +2917,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = ఈ �
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = ఈ సెగ్మెంట్‌లో పని చేయడానికి ఇంకా వాక్యాలు లేవు
 
-journal.window.speakers.window.state.text.attribution.confirmed = ఆపాదింపు నిర్ధారించబడింది
+journal.window.speakers.window.state.text.attribution.confirmed = మాట్లాడిన వారు నిర్ధారించబడ్డారు
 
 journal.window.speakers.window.state.text.context.match = సందర్భం సరిపోవడం
 
@@ -2395,7 +3023,29 @@ journal.window.transcripts.analysis.request.failed = విశ్లేషణ �
 
 journal.window.transcripts.analysis.state.analyzing = విశ్లేషిస్తోంది
 
+journal.window.transcripts.analysis.state.empty.image = ఫోటో వివరాలు ఏవీ కనబడలేదు
+
+journal.window.transcripts.analysis.state.empty.no.audio = ఖాళీ రికార్డింగ్ · ఆడియో ఏదీ కనబడలేదు
+
+journal.window.transcripts.analysis.state.empty.no.frames = ఖాళీ స్క్రీన్ మీడియా · ఫ్రేమ్‌లు ఏవీ కనబడలేదు
+
+journal.window.transcripts.analysis.state.empty.no.speech = మాట ఏదీ కనబడలేదు
+
+journal.window.transcripts.analysis.state.empty.other = ఏమీ కనబడలేదు
+
+journal.window.transcripts.analysis.state.empty.screen = వివరించడానికి ఏమీ లేదు
+
+journal.window.transcripts.analysis.state.failed.audio = ఈ రికార్డింగ్‌ను ట్రాన్స్క్రిప్ట్ చేయలేకపోయింది
+
+journal.window.transcripts.analysis.state.failed.final = ఈ ఫైల్‌ను చదవలేకపోయింది
+
+journal.window.transcripts.analysis.state.failed.other = ఈ సెగ్మెంట్‌ను ప్రాసెస్ చేయలేకపోయింది
+
+journal.window.transcripts.analysis.state.failed.screen = ఈ స్క్రీన్ మీడియాను వివరించలేకపోయింది
+
 journal.window.transcripts.analysis.state.pending = వేచి ఉంది
+
+journal.window.transcripts.analysis.state.purged = అసలు ప్రతి అందుబాటులో లేదు
 
 journal.window.transcripts.analyzing.label.label.analyzing = విశ్లేషిస్తోంది…
 
@@ -2563,6 +3213,8 @@ journal.window.transcripts.consent.trash.copy.many.their.original.media.in.the.t
 
 journal.window.transcripts.consent.trash.copy.manyone.other.segment.from.those.imports.in = ఆ ఇంపోర్ట్‌ల నుండి ట్రాష్‌లో ఉన్న మరో 1 సెగ్మెంట్ కూడా తుడిచివేయబడుతుంది.
 
+journal.window.transcripts.consent.trash.copy.messages.message = సందేశం
+
 journal.window.transcripts.consent.trash.copy.messages.messages = సందేశాలు
 
 journal.window.transcripts.consent.trash.copy.move.if.it.s.the.last.segment = అది తన ఇంపోర్ట్ నుండి చివరి సెగ్మెంట్ అయితే, ఇంపోర్ట్ మరియు అది ఉంచిన ఏ ఫైల్ అయినా దానితో కలిసి ట్రాష్‌కు వెళ్తాయి.
@@ -2695,6 +3347,8 @@ journal.window.transcripts.consent.trash.imports.stay.named = { $import_name } �
 
 journal.window.transcripts.consent.trash.media.size = ప్రస్తుత ముడి మీడియా పరిమాణం: { $media_size }
 
+journal.window.transcripts.consent.trash.photo.library.stays = మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటోలు తర్వాతి సింక్‌లో తిరిగి రావు.
+
 journal.window.transcripts.consent.trash.selection.erase.title = { $segments_quantity ->
         [one] { $segments } సెగ్మెంట్‌ను ఇప్పుడు తుడిచివేయాలా?
        *[other] { $segments } సెగ్మెంట్‌లను ఇప్పుడు తుడిచివేయాలా?
@@ -2719,6 +3373,98 @@ journal.window.transcripts.conversation.reason.original.missing = అది వ�
 journal.window.transcripts.conversation.unresolved = ఈ సంభాషణ మాట్లాడినదో రాసినదో మీ జర్నల్ చెప్పలేకపోతోంది.
 
 journal.window.transcripts.conversation.why = ఎందుకు
+
+journal.window.transcripts.damaged.body.kept =
+    { $valid_quantity ->
+        [one] మీ జర్నల్ చెల్లే 1 లైన్‌ను ఉంచింది. { $damaged_quantity ->
+            [one] దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
+           *[other] దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
+        }
+       *[other] మీ జర్నల్ చెల్లే { $valid } లైన్‌లను ఉంచింది. { $damaged_quantity ->
+            [one] దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
+           *[other] దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
+        }
+    }
+
+journal.window.transcripts.damaged.body.kept.tail =
+    { $valid_quantity ->
+        [one] మీ జర్నల్ చెల్లే 1 లైన్‌ను ఉంచింది. { $damaged_quantity ->
+            [one] చివరలో దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
+           *[other] చివరలో దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
+        }
+       *[other] మీ జర్నల్ చెల్లే { $valid } లైన్‌లను ఉంచింది. { $damaged_quantity ->
+            [one] చివరలో దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
+           *[other] చివరలో దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
+        }
+    }
+
+journal.window.transcripts.damaged.body.none =
+    { $damaged_quantity ->
+        [one] దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
+       *[other] దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
+    }
+
+journal.window.transcripts.damaged.body.none.tail =
+    { $damaged_quantity ->
+        [one] చివరలో దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
+       *[other] చివరలో దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
+    }
+
+journal.window.transcripts.damaged.details.row =
+    { $damaged_quantity ->
+        [one] { $file } · 1 దెబ్బతింది · { $valid_quantity ->
+            [one] చెల్లే 1 లైన్ ఉంచింది
+           *[other] చెల్లే { $valid } లైన్‌లు ఉంచింది
+        }
+       *[other] { $file } · { $damaged } దెబ్బతిన్నాయి · { $valid_quantity ->
+            [one] చెల్లే 1 లైన్ ఉంచింది
+           *[other] చెల్లే { $valid } లైన్‌లు ఉంచింది
+        }
+    }
+
+journal.window.transcripts.damaged.details.row.tail =
+    { $damaged_quantity ->
+        [one] { $file } · చివరలో 1 దెబ్బతింది · { $valid_quantity ->
+            [one] చెల్లే 1 లైన్ ఉంచింది
+           *[other] చెల్లే { $valid } లైన్‌లు ఉంచింది
+        }
+       *[other] { $file } · చివరలో { $damaged } దెబ్బతిన్నాయి · { $valid_quantity ->
+            [one] చెల్లే 1 లైన్ ఉంచింది
+           *[other] చెల్లే { $valid } లైన్‌లు ఉంచింది
+        }
+    }
+
+journal.window.transcripts.damaged.details.trigger = సాంకేతిక వివరాలు
+
+journal.window.transcripts.damaged.headline =
+    { $damaged_quantity ->
+        [one] దెబ్బతిన్న 1 లైన్‌ను చదవలేకపోయింది
+       *[other] దెబ్బతిన్న { $damaged } లైన్‌లను చదవలేకపోయింది
+    }
+
+journal.window.transcripts.damaged.set.aside.action =
+    { $damaged_quantity ->
+        [one] దెబ్బతిన్న లైన్‌ను పక్కన పెట్టండి
+       *[other] దెబ్బతిన్న లైన్‌లను పక్కన పెట్టండి
+    }
+
+journal.window.transcripts.damaged.set.aside.busy = పక్కన పెడుతోంది…
+
+journal.window.transcripts.damaged.set.aside.confirm.action = పక్కన పెట్టండి
+
+journal.window.transcripts.damaged.set.aside.confirm.body =
+    { $damaged_quantity ->
+        [one] మీ జర్నల్ దెబ్బతిన్న లైన్‌ను అదే ఫోల్డర్‌లో వేరే ఫైల్‌కు తరలిస్తుంది. చెల్లే ప్రతి లైన్‌ను ఉంచుతుంది. ఏదీ తొలగించబడదు.
+       *[other] మీ జర్నల్ దెబ్బతిన్న లైన్‌లను అదే ఫోల్డర్‌లో వేరే ఫైల్‌కు తరలిస్తుంది. చెల్లే ప్రతి లైన్‌ను ఉంచుతుంది. ఏదీ తొలగించబడదు.
+    }
+
+journal.window.transcripts.damaged.set.aside.confirm.title =
+    { $damaged_quantity ->
+        [one] దెబ్బతిన్న 1 లైన్‌ను పక్కన పెట్టాలా?
+       *[other] దెబ్బతిన్న { $damaged } లైన్‌లను పక్కన పెట్టాలా?
+    }
+
+journal.window.transcripts.damaged.set.aside.failed = దాన్ని పక్కన పెట్టలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
 
 journal.window.transcripts.date.last.weekday = గత{ $slot1 }{ $weekday }
 
@@ -2782,6 +3528,40 @@ journal.window.transcripts.entry.play.from.time = { $time } నుండి ప�
 journal.window.transcripts.entry.possible.name = (సాధ్యమైన పేరు: { $entity_name })
 
 journal.window.transcripts.field.label.segments.in.this.range = ఈ పరిధిలో సెగ్మెంట్‌లు
+
+journal.window.transcripts.folder.activity.heading = ఫోల్డర్ కార్యకలాపం
+
+journal.window.transcripts.folder.delete.part = ఫోల్డర్ కార్యకలాపం
+
+journal.window.transcripts.folder.delete.reassurance = మీ ఫోల్డర్‌లో ఏదీ మారదు.
+
+journal.window.transcripts.folder.details.only = వివరాలు మాత్రమే
+
+journal.window.transcripts.folder.origin = { $domain } నుండి
+
+journal.window.transcripts.folder.rail.label = ఫోల్డర్
+
+journal.window.transcripts.folder.revision = సవరణ
+
+journal.window.transcripts.folder.summary.all.content = { $count } ఫైళ్లు · అన్నింటికీ కంటెంట్ ఉంది
+
+journal.window.transcripts.folder.summary.all.details = { $count } ఫైళ్లు · వివరాలు మాత్రమే
+
+journal.window.transcripts.folder.summary.mixed = { $count } ఫైళ్లు · { $content } కంటెంట్‌తో · { $details } వివరాలు మాత్రమే
+
+journal.window.transcripts.folder.summary.one.content = 1 ఫైల్ · కంటెంట్ ఉంది
+
+journal.window.transcripts.folder.summary.one.details = 1 ఫైల్ · వివరాలు మాత్రమే
+
+journal.window.transcripts.folder.verb.added = చేర్చబడింది
+
+journal.window.transcripts.folder.verb.edited = ఎడిట్ చేయబడింది
+
+journal.window.transcripts.folder.verb.removed = తీసివేయబడింది
+
+journal.window.transcripts.folder.verb.renamed = పేరు మార్చబడింది
+
+journal.window.transcripts.folder.verb.revised = సవరించబడింది
 
 journal.window.transcripts.granola.copy.attendees.attendees = హాజరైన వారు
 
@@ -2864,6 +3644,10 @@ journal.window.transcripts.media.pending.raw.media = ముడి మీడి�
 
 journal.window.transcripts.media.removal.import = ఇంపోర్ట్ చేసినప్పుడు రికార్డింగ్‌ను ఉంచలేదు
 
+journal.window.transcripts.media.removal.missing.unrecorded.audio = ఈ సెగ్మెంట్ అసలు ఆడియో లేదు. దాన్ని తొలగించిన నమోదు లేదు.
+
+journal.window.transcripts.media.removal.missing.unrecorded.screen = ఈ సెగ్మెంట్ అసలు స్క్రీన్ మీడియా లేదు. దాన్ని తొలగించిన నమోదు లేదు.
+
 journal.window.transcripts.media.removal.offload = మీ బ్యాకప్{ $slot1 }{ $what }{ $slot2 }కాపీ చేసిన తర్వాత మీరు దాన్ని తొలగించారు
 
 journal.window.transcripts.media.removal.owner = మీరు తొలగించారు{ $slot1 }{ $what }
@@ -2892,15 +3676,39 @@ journal.window.transcripts.media.video.error.code = కోడ్{ $slot1 }{ $cod
 
 journal.window.transcripts.message.assistant = అసిస్టెంట్
 
+journal.window.transcripts.message.attached = జోడించింది: { $name }
+
+journal.window.transcripts.message.cc.only = cc { $cc }
+
+journal.window.transcripts.message.forwarded.from = పంపిన మూలం: { $author }
+
+journal.window.transcripts.message.forwarded.heading = ఫార్వర్డ్ చేసిన సందేశం
+
+journal.window.transcripts.message.open.document = డాక్యుమెంట్ తెరవండి
+
+journal.window.transcripts.message.possible.quote = ఉల్లేఖించి ఉండవచ్చు
+
+journal.window.transcripts.message.reply.to = జవాబు ఇచ్చిన సందేశం: { $author } · { $date }
+
+journal.window.transcripts.message.reply.to.undated = జవాబు ఇచ్చిన సందేశం: { $author }
+
 journal.window.transcripts.message.show.from.start = మొదటి నుండి చూపండి
 
 journal.window.transcripts.message.to = { $recipients } కు
+
+journal.window.transcripts.message.to.cc = వీరికి: { $recipients } · cc { $cc }
 
 journal.window.transcripts.message.to.everyone = అందరికీ
 
 journal.window.transcripts.message.to.only = { $recipient } కు మాత్రమే
 
 journal.window.transcripts.message.truncated = ఈ సందేశంలో మిగిలిన భాగాన్ని ఉంచలేదు.
+
+journal.window.transcripts.message.truncated.chars =
+    { $chars_quantity ->
+        [one] ఈ సందేశంలో మిగిలినది ఉంచబడలేదు ({ $chars } అక్షరం కత్తిరించబడింది).
+       *[other] ఈ సందేశంలో మిగిలినది ఉంచబడలేదు ({ $chars } అక్షరాలు కత్తిరించబడ్డాయి).
+    }
 
 journal.window.transcripts.message.unknown = తెలియదు
 
@@ -2982,6 +3790,8 @@ journal.window.transcripts.photo.copy.label.photo = ఫోటో
 journal.window.transcripts.photo.copy.noprocessing.thinking.isn.t.set.up.yet = ఆలోచన ఇంకా సెటప్ కాలేదు, అందుకే ఈ ఫోటో వివరించబడలేదు.
 
 journal.window.transcripts.photo.copy.noprocessingaction.set.up.thinking = ఆలోచనను సెటప్ చేయండి
+
+journal.window.transcripts.photo.copy.pending = ఈ ఫోటో ఇంకా వివరించబడలేదు. ఈ రోజు ఫోటోలు ముందుగా వస్తాయి, తర్వాత పాతవి.
 
 journal.window.transcripts.photo.copy.unavailable.this.photo.couldn.t.be.described = ఈ ఫోటోను వివరించలేకపోయింది. ఫోటో మీ జర్నల్‌లో ఉంటుంది.
 
@@ -3294,11 +4104,95 @@ journal.window.transcripts.speaker.named.sentences = { $sentences_quantity ->
        *[other] { $sentences } వాక్యాలు ఇప్పుడు ఈ పేరు చూపిస్తున్నాయి
     }
 
+journal.window.transcripts.speaker.offer.action.counted = మొత్తం { $count } లైన్‌లకు "{ $person_name }" అని పేరు పెట్టండి
+
+journal.window.transcripts.speaker.offer.action.one = దీనికి "{ $person_name }" అని పేరు పెట్టండి
+
+journal.window.transcripts.speaker.offer.action.uncounted = సరిపోలే లైన్‌లకు "{ $person_name }" అని పేరు పెట్టండి
+
+journal.window.transcripts.speaker.offer.body.many.lines =
+    { $recordings_quantity ->
+        [one] ఈ రికార్డింగ్‌లో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెట్టండి. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
+       *[other] { $recordings_count } రికార్డింగ్‌లలో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెట్టండి. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
+    }
+
+journal.window.transcripts.speaker.offer.body.one.line = పేరు లేని మరో 1 లైన్ ఈ గొంతులా వినిపిస్తోంది. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
+
+journal.window.transcripts.speaker.offer.body.uncounted = మీ జర్నల్‌లో పేరు లేని మరికొన్ని లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెట్టండి. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
+
+journal.window.transcripts.speaker.offer.dismiss = ఈ లైన్ మాత్రమే
+
+journal.window.transcripts.speaker.offer.fold.body = ఈ రోజు, గత 7 రోజుల కార్యకలాప వ్రాతలు దానికి అనుగుణంగా అప్‌డేట్ అవుతాయి. పాత వ్రాతలు అలాగే ఉంటాయి.
+
+journal.window.transcripts.speaker.offer.fold.summary = కార్యకలాప వ్రాతలకు ఏమవుతుంది
+
+journal.window.transcripts.speaker.offer.title = ఈ లైన్‌కు "{ $person_name }" అని లేబుల్ పెట్టబడింది
+
+journal.window.transcripts.speaker.voice.named.receipt =
+    { $quantity ->
+        [one] 1 లైన్‌కు "{ $person_name }" అని పేరు పెట్టి ఈ గొంతును సేవ్ చేసింది. గత 7 రోజుల కార్యకలాపాలు అప్‌డేట్ అవుతున్నాయి.
+       *[other] { $count } లైన్‌లకు "{ $person_name }" అని పేరు పెట్టి ఈ గొంతును సేవ్ చేసింది. గత 7 రోజుల కార్యకలాపాలు అప్‌డేట్ అవుతున్నాయి.
+    }
+
+journal.window.transcripts.speaker.voice.only.action.counted =
+    { $quantity ->
+        [one] 1 లైన్‌కు పేరు పెట్టండి
+       *[other] { $count } లైన్‌లకు పేరు పెట్టండి
+    }
+
+journal.window.transcripts.speaker.voice.only.action.uncounted = సరిపోలే లైన్‌లకు పేరు పెట్టండి
+
+journal.window.transcripts.speaker.voice.only.body.counted =
+    { $recordings_quantity ->
+        [one] దీన్ని అన్‌డూ చేయలేరు. పేరు లేని { $lines_count } లైన్‌లకు "{ $person_name }" అని లేబుల్ పెట్టి, భవిష్యత్తు రికార్డింగ్‌ల కోసం ఈ గొంతును సేవ్ చేస్తుంది.
+       *[other] దీన్ని అన్‌డూ చేయలేరు. { $recordings_count } రికార్డింగ్‌లలో పేరు లేని { $lines_count } లైన్‌లకు "{ $person_name }" అని లేబుల్ పెట్టి, భవిష్యత్తు రికార్డింగ్‌ల కోసం ఈ గొంతును సేవ్ చేస్తుంది.
+    }
+
+journal.window.transcripts.speaker.voice.only.body.one.line = దీన్ని అన్‌డూ చేయలేరు. పేరు లేని 1 లైన్‌కు "{ $person_name }" అని లేబుల్ పెట్టి, భవిష్యత్తు రికార్డింగ్‌ల కోసం ఈ గొంతును సేవ్ చేస్తుంది.
+
+journal.window.transcripts.speaker.voice.only.body.uncounted = దీన్ని అన్‌డూ చేయలేరు. ఈ గొంతుతో సరిపోలే పేరు లేని లైన్‌లకు "{ $person_name }" అని లేబుల్ పెట్టి, భవిష్యత్తు రికార్డింగ్‌ల కోసం ఈ గొంతును సేవ్ చేస్తుంది.
+
+journal.window.transcripts.speaker.voice.only.cancel = రద్దు చేయండి
+
+journal.window.transcripts.speaker.voice.only.title.counted =
+    { $quantity ->
+        [one] సరిపోలే 1 లైన్‌కు "{ $person_name }" అని పేరు పెట్టాలా?
+       *[other] సరిపోలే మొత్తం { $count } లైన్‌లకు "{ $person_name }" అని పేరు పెట్టాలా?
+    }
+
+journal.window.transcripts.speaker.voice.only.title.uncounted = సరిపోలే లైన్‌లకు "{ $person_name }" అని పేరు పెట్టాలా?
+
 journal.window.transcripts.speaker.warning.ambiguous = ఈ సెగ్మెంట్‌కు మాట్లాడిన వారి లేబుల్ మూలం అయోమయంగా ఉంది
 
 journal.window.transcripts.speaker.warning.unavailable = ఈ సెగ్మెంట్‌కు మాట్లాడిన వారి లేబుల్‌లు అందుబాటులో లేవు
 
 journal.window.transcripts.speaker.warning.unreadable = ఎవరు మాట్లాడారో అనే మీ సమాధానాలు చదవలేకపోయాయి, కాబట్టి ఈ సెగ్మెంట్‌లో ఎవరికీ పేరు లేదు
+
+journal.window.transcripts.state.action.move.to.trash = సెగ్మెంట్‌ను ట్రాష్‌కు తరలించండి
+
+journal.window.transcripts.state.action.open.backup = బ్యాకప్ స్థితి తెరవండి
+
+journal.window.transcripts.state.empty.image.desc = మీ జర్నల్ ఈ ఫోటోను సరిచూసింది. చేర్చడానికి వివరాలేవీ కనబడలేదు.
+
+journal.window.transcripts.state.empty.no.audio.desc = ఈ ఆడియో ఫైల్‌లో ప్లే చేయగల ధ్వని లేదు. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
+
+journal.window.transcripts.state.empty.no.frames.desc = ఈ స్క్రీన్ మీడియాలో చదవగల ఫ్రేమ్‌లు లేవు. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
+
+journal.window.transcripts.state.empty.no.speech.desc = మీ జర్నల్ ఈ రికార్డింగ్‌ను సరిచూసింది. మాట్లాడిన మాటలేవీ కనబడలేదు.
+
+journal.window.transcripts.state.empty.other.desc = మీ జర్నల్ ఈ సెగ్మెంట్‌ను సరిచూసింది. చేర్చడానికి ఏమీ కనబడలేదు.
+
+journal.window.transcripts.state.empty.screen.desc = మీ జర్నల్ ఈ స్క్రీన్ మీడియాను సరిచూసింది. వివరించడానికి ఏమీ కనబడలేదు.
+
+journal.window.transcripts.state.failed.final.audio.desc = ఆడియో ఫైల్ దెబ్బతింది. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
+
+journal.window.transcripts.state.failed.final.exhausted.desc = పలుమార్లు ప్రయత్నించినా ఈ సెగ్మెంట్‌ను ప్రాసెస్ చేయలేకపోయింది.
+
+journal.window.transcripts.state.failed.final.no.audio.stream.desc = ఈ ఫైల్‌లో ఆడియో ట్రాక్ లేదు. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
+
+journal.window.transcripts.state.failed.final.other.desc = ఈ ఫైల్ దెబ్బతింది. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
+
+journal.window.transcripts.state.failed.final.screen.desc = స్క్రీన్ మీడియా ఫైల్ దెబ్బతింది. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
 
 journal.window.transcripts.status.text.hide.location.segments = లొకేషన్ సెగ్మెంట్‌లను దాచండి
 
@@ -3651,829 +4545,3 @@ journal.window.transcripts.window.explanation.no.compact.body.context.in.this = 
 journal.window.transcripts.window.explanation.photos.and.button.presses = ఫోటోలు మరియు బటన్ నొక్కులు
 
 journal.window.transcripts.window.explanation.this.segment.holds.location.only = ఈ సెగ్మెంట్ లొకేషన్‌ను మాత్రమే ఉంచుతుంది.
-
-journal.window.health.work.allow.confirm.body.counted =
-    { $recording_quantity ->
-        [one] { $recordings } పాత సెగ్మెంట్‌ను, { $output_quantity ->
-            [one] { $day_outputs } రోజువారీ వ్రాతను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
-           *[other] { $day_outputs } రోజువారీ వ్రాతలను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
-        }
-       *[other] { $recordings } పాత సెగ్మెంట్‌లను, { $output_quantity ->
-            [one] { $day_outputs } రోజువారీ వ్రాతను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
-           *[other] { $day_outputs } రోజువారీ వ్రాతలను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
-        }
-    }
-
-journal.window.health.work.allow.confirm.body.generic = పాత సెగ్మెంట్‌లు, రోజువారీ వ్రాతలను మీరు ఎంచుకున్న మోడల్‌తో ప్రాసెస్ చేస్తుంది. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు. ఈ రోజు పని ముందుగా జరుగుతుంది. మిమ్మల్ని మళ్ళీ అడగదు.
-
-journal.window.health.work.allow.confirm.cancel = వేచి ఉండనివ్వండి
-
-journal.window.health.work.allow.confirm.title = పాత పనిని ప్రాసెస్ చేయడానికి మీరు ఎంచుకున్న మోడల్‌ను అనుమతించాలా?
-
-journal.window.speakers.copy.correct.propagate.dismiss = ఈ లైన్ మాత్రమే
-
-journal.window.speakers.copy.owner.choose.heading = సేవ్ చేసిన మీ గొంతులో ఏదైనా తేడా ఉందా?
-
-journal.window.speakers.copy.owner.confirmed.summary = పాత, కొత్త సంభాషణల్లో మీ లైన్‌లకు లేబుల్ పెట్టడానికి మీ జర్నల్ సేవ్ చేసిన మీ గొంతును వాడుతుంది.
-
-journal.window.speakers.copy.owner.redo.refused.quality = మీరు నేర్పిన లైన్‌లు సేవ్ చేసిన గొంతును భర్తీ చేయడానికి అవసరమైన నాణ్యత సరిచూపులో ఉత్తీర్ణం కాలేదు. అందువల్ల మీ జర్నల్ దాన్ని ఉంచింది. మీరు మాత్రమే మాట్లాడిన మరిన్ని పొడవైన లైన్‌లతో మళ్ళీ ప్రయత్నించండి.
-
-journal.window.speakers.copy.owner.redo.refused.title = సేవ్ చేసిన మీ గొంతు మారలేదు
-
-journal.window.speakers.copy.owner.redo.title = మీ గొంతును మళ్ళీ నేర్పండి
-
-journal.window.speakers.copy.owner.refine.desc = మళ్ళీ నేర్పితే గుర్తింపు మెరుగవుతుంది. మీరు నేర్పింది తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
-
-journal.window.speakers.copy.owner.refine.title = సేవ్ చేసినది మీ గొంతే, కానీ తరచూ గుర్తించలేదు
-
-journal.window.speakers.copy.owner.replace.desc = ముందు సేవ్ చేసిన గొంతును తీసివేసి, తర్వాత మీది నేర్పండి. కొత్త గొంతు నేర్పే వరకు ఆటోమేటిక్‌గా పెట్టిన మాట్లాడిన వారి లేబుల్‌లు తీసివేయబడతాయి.
-
-journal.window.speakers.copy.owner.replace.title = వేరొకరి గొంతు సేవ్ అయింది లేదా మీరు తిరిగి మొదలుపెట్టాలనుకుంటున్నారు
-
-journal.window.speakers.copy.owner.undo.confirm.safe = మీ రికార్డింగ్‌లు, మీరు స్వయంగా పెట్టిన లేబుల్‌లు, ఇతరుల సేవ్ చేసిన గొంతులు అలాగే ఉంటాయి. తర్వాత మీ గొంతును నేర్పితే అన్ని నెలల్లో గొంతు సరిపోలిన లైన్‌లకు ఆటోమేటిక్‌గా మళ్ళీ లేబుల్ పెడుతుంది.
-
-journal.window.speakers.copy.owner.undo.fold.item1 = తీసివేసిన గొంతును మీ జర్నల్ మళ్ళీ ఆటోమేటిక్‌గా సూచించదు.
-
-journal.window.speakers.copy.owner.undo.fold.item2 = సేవ్ చేసిన గొంతు లేకుండా, చెప్పిన మాటలను బట్టి ఊహించిన పేర్లు, ఆ రోజులను మళ్ళీ ప్రాసెస్ చేస్తే తప్ప తిరిగి రావు.
-
-journal.window.speakers.copy.owner.undo.fold.item3 = ఈ రోజు, గత 7 రోజుల కార్యకలాప వ్రాతలు వాటంతట అవే అప్‌డేట్ అవుతాయి. పాత రోజులను మళ్ళీ ప్రాసెస్ చేయకపోతే వాటి వ్రాతలు అలాగే ఉంటాయి.
-
-journal.window.speakers.copy.owner.undo.fold.item4 = ముందు ఎక్స్‌పోర్ట్ చేయాల్సిన అవసరం లేదు. ఇక్కడ ఏదీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లను తీసివేయదు. ఎక్స్‌పోర్ట్‌ను ఇంపోర్ట్ చేస్తే మీ జర్నల్‌కు చేర్చుతుంది. దాన్ని వెనక్కి తీసుకెళ్ళదు.
-
-journal.window.speakers.copy.owner.undo.fold.summary = పాత వ్రాతలు, ఊహించిన పేర్లు, ఎక్స్‌పోర్ట్‌లు
-
-journal.window.speakers.copy.owner.undo.hold.note = ఇది పూర్తయ్యాక "నా గొంతును నేర్పండి" మళ్ళీ సిద్ధంగా ఉంటుంది. తీసివేత నడుస్తుండగా ఈ పేజీ నుండి వెళ్ళవచ్చు.
-
-journal.window.speakers.copy.owner.undo.running.heading = ఆటోమేటిక్‌గా పెట్టిన మాట్లాడిన వారి లేబుల్‌లను తీసివేస్తోంది
-
-journal.window.speakers.copy.this.is.me.jump = మీ గొంతు విభాగానికి వెళ్ళండి
-
-journal.window.speakers.correct.propagate.apply.count =
-    { $lines_quantity ->
-        [one] మరో 1 లైన్‌ను సరిచేయండి
-       *[other] మొత్తం { $lines } లైన్‌లను సరిచేయండి
-    }
-
-journal.window.speakers.correct.propagate.done =
-    { $lines_quantity ->
-        [one] { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్ సరిచేయబడింది.
-       *[other] { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లు సరిచేయబడ్డాయి.
-    }
-
-journal.window.speakers.correct.propagate.offer.count =
-    { $lines_quantity ->
-        [one] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లో ఇదే పొరపాటు కనిపిస్తోంది.
-       *[other] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లలో ఇదే పొరపాటు కనిపిస్తోంది.
-    }
-
-journal.window.speakers.correct.propagate.offer.named =
-    { $lines_quantity ->
-        [one] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లో { $old_speaker }, { $new_speaker } మధ్య ఇదే పొరపాటు కనిపిస్తోంది.
-       *[other] ఈ లైన్ సరిచేయబడింది. { $recordings_quantity ->
-            [one] { $recordings } రికార్డింగ్‌లో
-           *[other] { $recordings } రికార్డింగ్‌లలో
-        } మరో { $lines } లైన్‌లలో { $old_speaker }, { $new_speaker } మధ్య ఇదే పొరపాటు కనిపిస్తోంది.
-    }
-
-journal.window.speakers.owner.redo.progress.note =
-    { $required_quantity ->
-        [one] పొడవైన { $required } మాటను గుర్తించాక "నా గొంతును అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
-       *[other] పొడవైన { $required } మాటలను గుర్తించాక "నా గొంతును అప్‌డేట్ చేయండి" ఎంచుకోండి. కొత్త లైన్‌లు తగినంత దగ్గరగా సరిపోలితే, నాణ్యత సరిచూపులో ఉత్తీర్ణమైతేనే సేవ్ చేసిన మీ గొంతు మారుతుంది.
-    }
-
-journal.window.speakers.owner.teach.progress.note =
-    { $required_quantity ->
-        [one] మీరు చెప్పిన పొడవైన { $required } మాటకు ట్యాగ్ పెట్టండి. అది నాణ్యత సరిచూపులో ఉత్తీర్ణమైతే, మీ గొంతు ఆటోమేటిక్‌గా సేవ్ అవుతుంది. గత అన్ని నెలల సంభాషణలకు మళ్ళీ లేబుల్ పెట్టడం మొదలవుతుంది.
-       *[other] మీరు చెప్పిన పొడవైన { $required } మాటలకు ట్యాగ్ పెట్టండి. అవి నాణ్యత సరిచూపులో ఉత్తీర్ణమైతే, మీ గొంతు ఆటోమేటిక్‌గా సేవ్ అవుతుంది. గత అన్ని నెలల సంభాషణలకు మళ్ళీ లేబుల్ పెట్టడం మొదలవుతుంది.
-    }
-
-journal.window.transcripts.consent.trash.copy.messages.message = సందేశం
-
-journal.window.transcripts.message.attached = జోడించింది: { $name }
-
-journal.window.transcripts.message.cc.only = cc { $cc }
-
-journal.window.transcripts.message.forwarded.from = పంపిన మూలం: { $author }
-
-journal.window.transcripts.message.forwarded.heading = ఫార్వర్డ్ చేసిన సందేశం
-
-journal.window.transcripts.message.open.document = డాక్యుమెంట్ తెరవండి
-
-journal.window.transcripts.message.possible.quote = ఉల్లేఖించి ఉండవచ్చు
-
-journal.window.transcripts.message.reply.to = జవాబు ఇచ్చిన సందేశం: { $author } · { $date }
-
-journal.window.transcripts.message.reply.to.undated = జవాబు ఇచ్చిన సందేశం: { $author }
-
-journal.window.transcripts.message.to.cc = వీరికి: { $recipients } · cc { $cc }
-
-journal.window.transcripts.message.truncated.chars =
-    { $chars_quantity ->
-        [one] ఈ సందేశంలో మిగిలినది ఉంచబడలేదు ({ $chars } అక్షరం కత్తిరించబడింది).
-       *[other] ఈ సందేశంలో మిగిలినది ఉంచబడలేదు ({ $chars } అక్షరాలు కత్తిరించబడ్డాయి).
-    }
-
-journal.window.transcripts.speaker.offer.action.counted = మొత్తం { $count } లైన్‌లకు "{ $person_name }" అని పేరు పెట్టండి
-
-journal.window.transcripts.speaker.offer.action.one = దీనికి "{ $person_name }" అని పేరు పెట్టండి
-
-journal.window.transcripts.speaker.offer.action.uncounted = సరిపోలే లైన్‌లకు "{ $person_name }" అని పేరు పెట్టండి
-
-journal.window.transcripts.speaker.offer.body.many.lines =
-    { $recordings_quantity ->
-        [one] ఈ రికార్డింగ్‌లో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెట్టండి. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
-       *[other] { $recordings_count } రికార్డింగ్‌లలో పేరు లేని మరో { $lines_count } లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెట్టండి. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
-    }
-
-journal.window.transcripts.speaker.offer.body.one.line = పేరు లేని మరో 1 లైన్ ఈ గొంతులా వినిపిస్తోంది. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
-
-journal.window.transcripts.speaker.offer.body.uncounted = మీ జర్నల్‌లో పేరు లేని మరికొన్ని లైన్‌లు ఈ గొంతులా వినిపిస్తున్నాయి. అన్నింటికీ పేరు పెట్టండి. ఆ పేరు పెట్టాక అన్‌డూ చేయలేరు. ఈ గొంతు భవిష్యత్తు రికార్డింగ్‌ల కోసం సేవ్ అవుతుంది.
-
-journal.window.transcripts.speaker.offer.dismiss = ఈ లైన్ మాత్రమే
-
-journal.window.transcripts.speaker.offer.fold.body = ఈ రోజు, గత 7 రోజుల కార్యకలాప వ్రాతలు దానికి అనుగుణంగా అప్‌డేట్ అవుతాయి. పాత వ్రాతలు అలాగే ఉంటాయి.
-
-journal.window.transcripts.speaker.offer.fold.summary = కార్యకలాప వ్రాతలకు ఏమవుతుంది
-
-journal.window.transcripts.speaker.offer.title = ఈ లైన్‌కు "{ $person_name }" అని లేబుల్ పెట్టబడింది
-
-journal.window.transcripts.speaker.voice.named.receipt =
-    { $quantity ->
-        [one] 1 లైన్‌కు "{ $person_name }" అని పేరు పెట్టి ఈ గొంతును సేవ్ చేసింది. గత 7 రోజుల కార్యకలాపాలు అప్‌డేట్ అవుతున్నాయి.
-       *[other] { $count } లైన్‌లకు "{ $person_name }" అని పేరు పెట్టి ఈ గొంతును సేవ్ చేసింది. గత 7 రోజుల కార్యకలాపాలు అప్‌డేట్ అవుతున్నాయి.
-    }
-
-journal.window.transcripts.speaker.voice.only.action.counted =
-    { $quantity ->
-        [one] 1 లైన్‌కు పేరు పెట్టండి
-       *[other] { $count } లైన్‌లకు పేరు పెట్టండి
-    }
-
-journal.window.transcripts.speaker.voice.only.action.uncounted = సరిపోలే లైన్‌లకు పేరు పెట్టండి
-
-journal.window.transcripts.speaker.voice.only.body.counted =
-    { $recordings_quantity ->
-        [one] దీన్ని అన్‌డూ చేయలేరు. పేరు లేని { $lines_count } లైన్‌లకు "{ $person_name }" అని లేబుల్ పెట్టి, భవిష్యత్తు రికార్డింగ్‌ల కోసం ఈ గొంతును సేవ్ చేస్తుంది.
-       *[other] దీన్ని అన్‌డూ చేయలేరు. { $recordings_count } రికార్డింగ్‌లలో పేరు లేని { $lines_count } లైన్‌లకు "{ $person_name }" అని లేబుల్ పెట్టి, భవిష్యత్తు రికార్డింగ్‌ల కోసం ఈ గొంతును సేవ్ చేస్తుంది.
-    }
-
-journal.window.transcripts.speaker.voice.only.body.one.line = దీన్ని అన్‌డూ చేయలేరు. పేరు లేని 1 లైన్‌కు "{ $person_name }" అని లేబుల్ పెట్టి, భవిష్యత్తు రికార్డింగ్‌ల కోసం ఈ గొంతును సేవ్ చేస్తుంది.
-
-journal.window.transcripts.speaker.voice.only.body.uncounted = దీన్ని అన్‌డూ చేయలేరు. ఈ గొంతుతో సరిపోలే పేరు లేని లైన్‌లకు "{ $person_name }" అని లేబుల్ పెట్టి, భవిష్యత్తు రికార్డింగ్‌ల కోసం ఈ గొంతును సేవ్ చేస్తుంది.
-
-journal.window.transcripts.speaker.voice.only.cancel = రద్దు చేయండి
-
-journal.window.transcripts.speaker.voice.only.title.counted =
-    { $quantity ->
-        [one] సరిపోలే 1 లైన్‌కు "{ $person_name }" అని పేరు పెట్టాలా?
-       *[other] సరిపోలే మొత్తం { $count } లైన్‌లకు "{ $person_name }" అని పేరు పెట్టాలా?
-    }
-
-journal.window.transcripts.speaker.voice.only.title.uncounted = సరిపోలే లైన్‌లకు "{ $person_name }" అని పేరు పెట్టాలా?
-
-journal.window.notes.transcript.removed.folder = ఫోల్డర్‌లో ఇక లేదు
-
-journal.window.health.vitals.status.accessible = స్థితి: { $status }
-
-journal.window.health.accessible.name.status.loading = స్థితి: లోడ్ అవుతోంది
-
-journal.window.health.accessible.name.status.summary.metrics = స్థితి సారాంశ కొలతలు
-
-journal.window.health.heading.status.state.couldn.t.be.loaded = స్థితిని లోడ్ చేయలేకపోయింది
-
-journal.window.health.visible.text.status = స్థితి
-
-journal.window.transcripts.damaged.headline =
-    { $damaged_quantity ->
-        [one] దెబ్బతిన్న 1 లైన్‌ను చదవలేకపోయింది
-       *[other] దెబ్బతిన్న { $damaged } లైన్‌లను చదవలేకపోయింది
-    }
-
-journal.window.transcripts.damaged.body.kept =
-    { $valid_quantity ->
-        [one] మీ జర్నల్ చెల్లే 1 లైన్‌ను ఉంచింది. { $damaged_quantity ->
-            [one] దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
-           *[other] దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
-        }
-       *[other] మీ జర్నల్ చెల్లే { $valid } లైన్‌లను ఉంచింది. { $damaged_quantity ->
-            [one] దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
-           *[other] దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
-        }
-    }
-
-journal.window.transcripts.damaged.body.kept.tail =
-    { $valid_quantity ->
-        [one] మీ జర్నల్ చెల్లే 1 లైన్‌ను ఉంచింది. { $damaged_quantity ->
-            [one] చివరలో దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
-           *[other] చివరలో దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
-        }
-       *[other] మీ జర్నల్ చెల్లే { $valid } లైన్‌లను ఉంచింది. { $damaged_quantity ->
-            [one] చివరలో దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
-           *[other] చివరలో దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
-        }
-    }
-
-journal.window.transcripts.damaged.body.none =
-    { $damaged_quantity ->
-        [one] దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
-       *[other] దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
-    }
-
-journal.window.transcripts.damaged.body.none.tail =
-    { $damaged_quantity ->
-        [one] చివరలో దెబ్బతిన్న లైన్ లోడ్ కాలేదు.
-       *[other] చివరలో దెబ్బతిన్న లైన్‌లు లోడ్ కాలేదు.
-    }
-
-journal.window.transcripts.damaged.set.aside.action =
-    { $damaged_quantity ->
-        [one] దెబ్బతిన్న లైన్‌ను పక్కన పెట్టండి
-       *[other] దెబ్బతిన్న లైన్‌లను పక్కన పెట్టండి
-    }
-
-journal.window.transcripts.damaged.set.aside.busy = పక్కన పెడుతోంది…
-
-journal.window.transcripts.damaged.set.aside.confirm.title =
-    { $damaged_quantity ->
-        [one] దెబ్బతిన్న 1 లైన్‌ను పక్కన పెట్టాలా?
-       *[other] దెబ్బతిన్న { $damaged } లైన్‌లను పక్కన పెట్టాలా?
-    }
-
-journal.window.transcripts.damaged.set.aside.confirm.body =
-    { $damaged_quantity ->
-        [one] మీ జర్నల్ దెబ్బతిన్న లైన్‌ను అదే ఫోల్డర్‌లో వేరే ఫైల్‌కు తరలిస్తుంది. చెల్లే ప్రతి లైన్‌ను ఉంచుతుంది. ఏదీ తొలగించబడదు.
-       *[other] మీ జర్నల్ దెబ్బతిన్న లైన్‌లను అదే ఫోల్డర్‌లో వేరే ఫైల్‌కు తరలిస్తుంది. చెల్లే ప్రతి లైన్‌ను ఉంచుతుంది. ఏదీ తొలగించబడదు.
-    }
-
-journal.window.transcripts.damaged.set.aside.confirm.action = పక్కన పెట్టండి
-
-journal.window.transcripts.damaged.set.aside.failed = దాన్ని పక్కన పెట్టలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.transcripts.damaged.details.trigger = సాంకేతిక వివరాలు
-
-journal.window.transcripts.damaged.details.row =
-    { $damaged_quantity ->
-        [one] { $file } · 1 దెబ్బతింది · { $valid_quantity ->
-            [one] చెల్లే 1 లైన్ ఉంచింది
-           *[other] చెల్లే { $valid } లైన్‌లు ఉంచింది
-        }
-       *[other] { $file } · { $damaged } దెబ్బతిన్నాయి · { $valid_quantity ->
-            [one] చెల్లే 1 లైన్ ఉంచింది
-           *[other] చెల్లే { $valid } లైన్‌లు ఉంచింది
-        }
-    }
-
-journal.window.transcripts.damaged.details.row.tail =
-    { $damaged_quantity ->
-        [one] { $file } · చివరలో 1 దెబ్బతింది · { $valid_quantity ->
-            [one] చెల్లే 1 లైన్ ఉంచింది
-           *[other] చెల్లే { $valid } లైన్‌లు ఉంచింది
-        }
-       *[other] { $file } · చివరలో { $damaged } దెబ్బతిన్నాయి · { $valid_quantity ->
-            [one] చెల్లే 1 లైన్ ఉంచింది
-           *[other] చెల్లే { $valid } లైన్‌లు ఉంచింది
-        }
-    }
-
-journal.window.transcripts.analysis.state.empty.no.audio = ఖాళీ రికార్డింగ్ · ఆడియో ఏదీ కనబడలేదు
-
-journal.window.transcripts.analysis.state.empty.no.frames = ఖాళీ స్క్రీన్ మీడియా · ఫ్రేమ్‌లు ఏవీ కనబడలేదు
-
-journal.window.transcripts.analysis.state.empty.no.speech = మాట ఏదీ కనబడలేదు
-
-journal.window.transcripts.analysis.state.empty.screen = వివరించడానికి ఏమీ లేదు
-
-journal.window.transcripts.analysis.state.empty.image = ఫోటో వివరాలు ఏవీ కనబడలేదు
-
-journal.window.transcripts.analysis.state.empty.other = ఏమీ కనబడలేదు
-
-journal.window.transcripts.analysis.state.failed.final = ఈ ఫైల్‌ను చదవలేకపోయింది
-
-journal.window.transcripts.analysis.state.failed.audio = ఈ రికార్డింగ్‌ను ట్రాన్స్క్రిప్ట్ చేయలేకపోయింది
-
-journal.window.transcripts.analysis.state.failed.screen = ఈ స్క్రీన్ మీడియాను వివరించలేకపోయింది
-
-journal.window.transcripts.analysis.state.failed.other = ఈ సెగ్మెంట్‌ను ప్రాసెస్ చేయలేకపోయింది
-
-journal.window.transcripts.analysis.state.purged = అసలు ప్రతి అందుబాటులో లేదు
-
-journal.window.transcripts.state.empty.no.audio.desc = ఈ ఆడియో ఫైల్‌లో ప్లే చేయగల ధ్వని లేదు. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
-
-journal.window.transcripts.state.empty.no.frames.desc = ఈ స్క్రీన్ మీడియాలో చదవగల ఫ్రేమ్‌లు లేవు. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
-
-journal.window.transcripts.state.empty.no.speech.desc = మీ జర్నల్ ఈ రికార్డింగ్‌ను సరిచూసింది. మాట్లాడిన మాటలేవీ కనబడలేదు.
-
-journal.window.transcripts.state.empty.screen.desc = మీ జర్నల్ ఈ స్క్రీన్ మీడియాను సరిచూసింది. వివరించడానికి ఏమీ కనబడలేదు.
-
-journal.window.transcripts.state.empty.image.desc = మీ జర్నల్ ఈ ఫోటోను సరిచూసింది. చేర్చడానికి వివరాలేవీ కనబడలేదు.
-
-journal.window.transcripts.state.empty.other.desc = మీ జర్నల్ ఈ సెగ్మెంట్‌ను సరిచూసింది. చేర్చడానికి ఏమీ కనబడలేదు.
-
-journal.window.transcripts.state.failed.final.audio.desc = ఆడియో ఫైల్ దెబ్బతింది. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
-
-journal.window.transcripts.state.failed.final.screen.desc = స్క్రీన్ మీడియా ఫైల్ దెబ్బతింది. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
-
-journal.window.transcripts.state.failed.final.other.desc = ఈ ఫైల్ దెబ్బతింది. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
-
-journal.window.transcripts.state.failed.final.no.audio.stream.desc = ఈ ఫైల్‌లో ఆడియో ట్రాక్ లేదు. మళ్ళీ ప్రయత్నించినా పనిచేయదు.
-
-journal.window.transcripts.state.failed.final.exhausted.desc = పలుమార్లు ప్రయత్నించినా ఈ సెగ్మెంట్‌ను ప్రాసెస్ చేయలేకపోయింది.
-
-journal.window.transcripts.state.action.move.to.trash = సెగ్మెంట్‌ను ట్రాష్‌కు తరలించండి
-
-journal.window.transcripts.state.action.open.backup = బ్యాకప్ స్థితి తెరవండి
-
-journal.window.transcripts.media.removal.missing.unrecorded.audio = ఈ సెగ్మెంట్ అసలు ఆడియో లేదు. దాన్ని తొలగించిన నమోదు లేదు.
-
-journal.window.transcripts.media.removal.missing.unrecorded.screen = ఈ సెగ్మెంట్ అసలు స్క్రీన్ మీడియా లేదు. దాన్ని తొలగించిన నమోదు లేదు.
-
-journal.window.health.backlog.media.error = ప్రస్తుతం వేచి ఉన్న మీడియాను సరిచూడలేకపోయింది.
-
-journal.window.health.importer.open.import = ఇంపోర్ట్ తెరవండి
-
-journal.window.health.work.hold.unretryable.note = ఈ ఫైల్‌ను వాడగల మీడియాగా చదవలేకపోయింది. మళ్ళీ ప్రయత్నించినా సమస్య తీరదు.
-
-journal.window.health.work.hold.open.transcripts = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
-
-journal.window.health.backlog.search.prune.guarded =
-    { $quantity ->
-        [one] ఇండెక్స్ చేసిన మొత్తం { $indexed } రోజులో { $gone } ప్రస్తుతం మీ జర్నల్‌లో లేదు. దాని ఎంట్రీలను వెతుకులాట ఇంకా ఉంచుతోంది.
-       *[other] ఇండెక్స్ చేసిన మొత్తం { $indexed } రోజుల్లో { $gone } ప్రస్తుతం మీ జర్నల్‌లో లేవు. వాటి ఎంట్రీలను వెతుకులాట ఇంకా ఉంచుతోంది.
-    }
-
-journal.window.health.backlog.search.prune.guarded.generic = ప్రస్తుతం మీ జర్నల్‌లో లేని రోజుల ఎంట్రీలను వెతుకులాట ఇంకా ఉంచుతోంది.
-
-journal.window.health.backlog.search.edges.failed = పలుమార్లు ప్రయత్నించినా వెతుకులాట కోసం కనెక్షన్‌ల అప్‌డేట్‌లు పూర్తి కాలేదు.
-
-journal.window.health.backlog.search.review.integrity = జర్నల్ సమగ్రతలో సమీక్షించండి
-
-journal.window.health.glance.integrity.attention =
-    { $quantity ->
-        [one] జర్నల్ సమగ్రతలో 1 సమస్యను సరిచూడాలి.
-       *[other] జర్నల్ సమగ్రతలో { $count } సమస్యలను సరిచూడాలి.
-    }
-
-journal.window.health.glance.integrity.incomplete = తాజా జర్నల్ సమగ్రత సరిచూపు పూర్తి కాలేదు.
-
-journal.window.health.glance.integrity.unavailable = తాజా జర్నల్ సమగ్రత సరిచూపును చదవలేకపోయింది.
-
-journal.window.health.glance.integrity.action = సమగ్రతను సమీక్షించండి
-
-journal.window.health.integrity.heading = జర్నల్ సమగ్రత
-
-journal.window.health.integrity.loading = జర్నల్ సమగ్రతను సరిచూస్తోంది…
-
-journal.window.health.integrity.badge.ok = సరిగా ఉంది
-
-journal.window.health.integrity.badge.not.checked = ఇంకా సరిచూడలేదు
-
-journal.window.health.integrity.badge.incomplete = అసంపూర్తి
-
-journal.window.health.integrity.badge.unavailable = అందుబాటులో లేదు
-
-journal.window.health.integrity.badge.needs.attention = సరిచూడాలి
-
-journal.window.health.integrity.badge.maintenance = మెయింటెనెన్స్
-
-journal.window.health.integrity.action.check.now = ఇప్పుడు సరిచూడండి
-
-journal.window.health.integrity.action.run.check.now = ఇప్పుడు సరిచూపు నడపండి
-
-journal.window.health.integrity.action.finish.check = సరిచూపు పూర్తి చేయండి
-
-journal.window.health.integrity.action.check.from.start = మొదటి నుండి సరిచూడండి
-
-journal.window.health.integrity.action.checking = సరిచూస్తోంది…
-
-journal.window.health.integrity.action.verify.originals = అసలు ఫైళ్లను ధృవీకరించండి
-
-journal.window.health.integrity.action.verifying.originals = అసలు ఫైళ్లను ధృవీకరిస్తోంది…
-
-journal.window.health.integrity.action.working = పనిచేస్తోంది…
-
-journal.window.health.integrity.action.failed = ప్రస్తుతం ఆ చర్యను పూర్తి చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.health.integrity.check.failed = ప్రస్తుతం సమగ్రత సరిచూపును నడపలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.health.integrity.verify.failed = ప్రస్తుతం అసలు ఫైళ్లను ధృవీకరించలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.health.integrity.headline.ok.routine = మీ జర్నల్ నమోదులు చెక్కుచెదరకుండా ఉన్నట్లు కనిపిస్తోంది.
-
-journal.window.health.integrity.headline.ok.checksums.full = మీ జర్నల్ నమోదులు చెక్కుచెదరకుండా ఉన్నట్లు కనిపిస్తోంది. ధృవీకరించిన అసలు ప్రతులు సరిపోలాయి.
-
-journal.window.health.integrity.headline.ok.checksums.partial = మీ జర్నల్ నమోదులు చెక్కుచెదరకుండా ఉన్నట్లు కనిపిస్తోంది. ధృవీకరించిన అసలు ప్రతులు సరిపోలాయి.
-
-journal.window.health.integrity.headline.incomplete = సమగ్రత సరిచూపు పూర్తి కాలేదు.
-
-journal.window.health.integrity.headline.not.checked = సమగ్రత సరిచూపు ఇంకా జరగలేదు.
-
-journal.window.health.integrity.headline.unavailable = తాజా సమగ్రత సరిచూపును చదవలేకపోయింది.
-
-journal.window.health.integrity.headline.needs.attention =
-    { $quantity ->
-        [one] మీరు 1 సమగ్రత సమస్యను సరిచూడాలి.
-       *[other] మీరు { $count } సమగ్రత సమస్యలను సరిచూడాలి.
-    }
-
-journal.window.health.integrity.headline.needs.attention.incomplete =
-    { $quantity ->
-        [one] ఇప్పటివరకు 1 సమగ్రత సమస్య కనబడింది. { $total_quantity ->
-            [one] మొత్తం { $total } రోజులో { $checked } వద్ద సరిచూపు ఆగింది.
-           *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సరిచూపు ఆగింది.
-        }
-       *[other] ఇప్పటివరకు { $count } సమగ్రత సమస్యలు కనబడ్డాయి. { $total_quantity ->
-            [one] మొత్తం { $total } రోజులో { $checked } వద్ద సరిచూపు ఆగింది.
-           *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సరిచూపు ఆగింది.
-        }
-    }
-
-journal.window.health.integrity.headline.needs.attention.unreadable =
-    { $quantity ->
-        [one] 1 సమగ్రత సమస్య కనబడింది. { $unreadable_quantity ->
-            [one] 1 రోజును చదవలేకపోయింది.
-           *[other] { $unreadable } రోజులను చదవలేకపోయింది.
-        }
-       *[other] { $count } సమగ్రత సమస్యలు కనబడ్డాయి. { $unreadable_quantity ->
-            [one] 1 రోజును చదవలేకపోయింది.
-           *[other] { $unreadable } రోజులను చదవలేకపోయింది.
-        }
-    }
-
-journal.window.health.integrity.headline.maintenance =
-    { $quantity ->
-        [one] సమీక్షించడానికి 1 మెయింటెనెన్స్ అంశం.
-       *[other] సమీక్షించడానికి { $count } మెయింటెనెన్స్ అంశాలు.
-    }
-
-journal.window.health.integrity.meta.checked.days =
-    { $quantity ->
-        [one] మొత్తం { $total } రోజులో { $checked } సరిచూసింది · { $when }.
-       *[other] మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది · { $when }.
-    }
-
-journal.window.health.integrity.meta.checked.none = సరిచూడడానికి ఇంకా రోజులు లేవు · { $when }.
-
-journal.window.health.integrity.meta.disk.live = ప్రస్తుత డిస్క్ సరిచూపులో చోటు తక్కువగా ఉన్నట్లు తెలిసింది. సమగ్రత సరిచూపు ఫలితం ఇంకా అందుబాటులో లేదు.
-
-journal.window.health.integrity.meta.incomplete.budget =
-    { $total_quantity ->
-        [one] సమయ పరిమితికి చేరే ముందు మొత్తం { $total } రోజులో { $checked } సరిచూసింది. { $quantity ->
-            [one] ఇంకా { $remaining } రోజును సరిచూడలేదు.
-           *[other] ఇంకా { $remaining } రోజులను సరిచూడలేదు.
-        }
-       *[other] సమయ పరిమితికి చేరే ముందు మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది. { $quantity ->
-            [one] ఇంకా { $remaining } రోజును సరిచూడలేదు.
-           *[other] ఇంకా { $remaining } రోజులను సరిచూడలేదు.
-        }
-    }
-
-journal.window.health.integrity.meta.incomplete.unreadable =
-    { $total_quantity ->
-        [one] మొత్తం { $total } రోజులో { $checked } సరిచూసింది. { $quantity ->
-            [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
-           *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
-        }
-       *[other] మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది. { $quantity ->
-            [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
-           *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
-        }
-    }
-
-journal.window.health.integrity.meta.incomplete.both =
-    { $total_quantity ->
-        [one] ఆగే ముందు మొత్తం { $total } రోజులో { $checked } సరిచూసింది. { $quantity ->
-            [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
-           *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
-        }
-       *[other] ఆగే ముందు మొత్తం { $total } రోజుల్లో { $checked } సరిచూసింది. { $quantity ->
-            [one] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజును చదవలేకపోయింది.
-           *[other] డిస్క్ లేదా అనుమతి లోపం వల్ల { $unreadable } రోజులను చదవలేకపోయింది.
-        }
-    }
-
-journal.window.health.integrity.scope.routine = ఈ సరిచూపు నమోదుల నిర్మాణం, సూచనలు, ఉండాల్సిన అసలు ఫైళ్లు ఉన్నాయా, అవి ఖాళీగా లేవా అని చదువుతుంది. ఇది అసలు ఫైళ్ల కంటెంట్‌ను మళ్ళీ సరిచూడదు.
-
-journal.window.health.integrity.scope.checksums.full =
-    { $quantity ->
-        [one] ఉంచిన 1 అసలు ప్రతిలో సేవ్ చేసిన చెక్‌సమ్‌ను ధృవీకరించింది · { $when }.
-       *[other] ఉంచిన { $verified } అసలు ప్రతుల్లో సేవ్ చేసిన చెక్‌సమ్‌లను ధృవీకరించింది · { $when }.
-    }
-
-journal.window.health.integrity.scope.checksums.mismatches =
-    { $total_quantity ->
-        [one] ఉంచిన మొత్తం { $total } అసలు ప్రతిలో { $verified } సేవ్ చేసిన చెక్‌సమ్‌తో సరిపోలింది · { $when }.
-       *[other] ఉంచిన మొత్తం { $total } అసలు ప్రతుల్లో { $verified } సేవ్ చేసిన చెక్‌సమ్‌లతో సరిపోలాయి · { $when }.
-    }
-
-journal.window.health.integrity.scope.checksums.none = ధృవీకరించడానికి ఉంచిన అసలు ప్రతులు లేవు · { $when }.
-
-journal.window.health.integrity.scope.checksums.partial =
-    { $total_quantity ->
-        [one] ఉంచిన మొత్తం { $total } అసలు ప్రతిలో { $verified } ధృవీకరించింది · { $when }. { $quantity ->
-            [one] పాత { $older } ఫైల్‌కు సేవ్ చేసిన చెక్‌సమ్ లేదు. దాన్ని ధృవీకరించలేదు.
-           *[other] పాత { $older } ఫైళ్లకు సేవ్ చేసిన చెక్‌సమ్‌లు లేవు. వాటిని ధృవీకరించలేదు.
-        }
-       *[other] ఉంచిన మొత్తం { $total } అసలు ప్రతుల్లో { $verified } ధృవీకరించింది · { $when }. { $quantity ->
-            [one] పాత { $older } ఫైల్‌కు సేవ్ చేసిన చెక్‌సమ్ లేదు. దాన్ని ధృవీకరించలేదు.
-           *[other] పాత { $older } ఫైళ్లకు సేవ్ చేసిన చెక్‌సమ్‌లు లేవు. వాటిని ధృవీకరించలేదు.
-        }
-    }
-
-journal.window.health.integrity.scope.checksums.incomplete =
-    { $total_quantity ->
-        [one] ఉంచిన మొత్తం { $total } అసలు ప్రతిలో ఆగే ముందు { $verified } ధృవీకరించింది · { $when }. ఉంచిన ప్రతి అసలు ప్రతిని ఒక్కసారిగా సరిచూడటం పూర్తి కాలేదు.
-       *[other] ఉంచిన మొత్తం { $total } అసలు ప్రతుల్లో ఆగే ముందు { $verified } ధృవీకరించింది · { $when }. ఉంచిన ప్రతి అసలు ప్రతిని ఒక్కసారిగా సరిచూడటం పూర్తి కాలేదు.
-    }
-
-journal.window.health.integrity.scope.not.checked = మీ జర్నల్ తన నమోదులను రోజుకొకసారి దానంతట అదే సరిచూస్తుంది. లేదా మీరు ఇప్పుడు సరిచూపు నడపవచ్చు.
-
-journal.window.health.integrity.scope.unavailable = సేవ్ చేసిన సరిచూపు నమోదును తెరవలేకపోయింది. అందువల్ల తన నమోదులు చెక్కుచెదరకుండా ఉన్నాయో మీ జర్నల్ ఇప్పుడు నిర్ధారించలేకపోతోంది.
-
-journal.window.health.integrity.scope.unreadable.guidance = మీ జర్నల్ ఉన్న చోట ఫోల్డర్ అనుమతులను సరిచూసి, సరిచూపును మళ్ళీ నడపండి.
-
-journal.window.health.integrity.coverage.trigger = ఈ సరిచూపు ఏమి సరిచూస్తుంది
-
-journal.window.health.integrity.coverage.body = సెట్టింగ్‌లు, వాడటం ఆపిన ఎంటిటీ, ఫాసెట్ నమోదులు, ఫాసెట్ నిర్వచనాలు, సేవ్ చేసిన ట్రాన్స్క్రిప్ట్‌లు, లాగ్ ఫైళ్లలో ప్రతి లైన్, సెర్చ్ ఇండెక్స్ స్థితి, పక్కన పెట్టిన ఇన్‌కమింగ్ ఫైళ్లు, డిస్క్ ఖాళీ, ఉండాల్సిన అసలు ఫైళ్లు ఉన్నాయా, ఖాళీగా లేవా అనేవి సరిచూస్తుంది. డిస్క్‌లో సేవ్ చేసిన చెక్‌సమ్‌లను సరిచూడటానికి "అసలు ఫైళ్లను ధృవీకరించండి" నడపండి.
-
-journal.window.health.integrity.details.trigger = వివరాలు
-
-journal.window.health.integrity.link.open.day = తెరవండి: { $day }
-
-journal.window.health.integrity.link.open.backup = బ్యాకప్ స్థితి తెరవండి
-
-journal.window.health.integrity.link.open.storage = నిల్వ సెట్టింగ్‌లు తెరవండి
-
-journal.window.health.integrity.link.open.facets = ఫాసెట్‌ల సెట్టింగ్‌లు తెరవండి
-
-journal.window.health.integrity.link.open.import = ఇంపోర్ట్ తెరవండి
-
-journal.window.health.integrity.finding.damaged.transcript.title =
-    { $quantity ->
-        [one] సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా లాగ్ ఫైల్‌లో దెబ్బతిన్న 1 లైన్
-       *[other] సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా లాగ్ ఫైల్‌లో దెబ్బతిన్న { $count } లైన్‌లు
-    }
-
-journal.window.health.integrity.finding.damaged.transcript.body.kept =
-    { $valid_quantity ->
-        [one] చదవగల 1 లైన్ ఇంకా చెక్కుచెదరలేదు.
-       *[other] చదవగల { $valid } లైన్‌లు ఇంకా చెక్కుచెదరలేదు.
-    }
-
-journal.window.health.integrity.finding.damaged.transcript.body.kept.tail =
-    { $valid_quantity ->
-        [one] ఫైల్ చివర్లో దెబ్బతింది. చదవగల 1 లైన్ ఇంకా చెక్కుచెదరలేదు.
-       *[other] ఫైల్ చివర్లో దెబ్బతింది. చదవగల { $valid } లైన్‌లు ఇంకా చెక్కుచెదరలేదు.
-    }
-
-journal.window.health.integrity.finding.damaged.transcript.body.none = ఈ ఫైల్‌లో చదవగల లైన్‌లు ఏవీ కనబడలేదు.
-
-journal.window.health.integrity.finding.damaged.transcript.action =
-    { $quantity ->
-        [one] దెబ్బతిన్న లైన్‌ను పక్కన పెట్టండి
-       *[other] దెబ్బతిన్న లైన్‌లను పక్కన పెట్టండి
-    }
-
-journal.window.health.integrity.finding.damaged.transcript.confirm.title =
-    { $quantity ->
-        [one] దెబ్బతిన్న 1 లైన్‌ను పక్కన పెట్టాలా?
-       *[other] దెబ్బతిన్న { $count } లైన్‌లను పక్కన పెట్టాలా?
-    }
-
-journal.window.health.integrity.finding.damaged.transcript.confirm.body =
-    { $quantity ->
-        [one] మీ జర్నల్ దెబ్బతిన్న లైన్‌ను అదే ఫోల్డర్‌లో వేరే ఫైల్‌కు తరలిస్తుంది. చెల్లే ప్రతి లైన్‌ను ఉంచుతుంది. ఏదీ తొలగించబడదు.
-       *[other] మీ జర్నల్ దెబ్బతిన్న లైన్‌లను అదే ఫోల్డర్‌లో వేరే ఫైల్‌కు తరలిస్తుంది. చెల్లే ప్రతి లైన్‌ను ఉంచుతుంది. ఏదీ తొలగించబడదు.
-    }
-
-journal.window.health.integrity.finding.damaged.transcript.confirm.action = పక్కన పెట్టండి
-
-journal.window.health.integrity.finding.damaged.transcript.done =
-    { $quantity ->
-        [one] దెబ్బతిన్న లైన్ వేరే ఫైల్‌కు తరలించబడింది.
-       *[other] దెబ్బతిన్న లైన్‌లు వేరే ఫైల్‌కు తరలించబడ్డాయి.
-    }
-
-journal.window.health.integrity.finding.damaged.transcript.detail = { $path } · { $damaged } దెబ్బతిన్నవి · { $valid } చెల్లేవి
-
-journal.window.health.integrity.finding.missing.original.title = అసలు ఫైల్ లేదు, తొలగించిన నమోదూ లేదు
-
-journal.window.health.integrity.finding.missing.original.body = ఈ సెగ్మెంట్ అసలు ఫైల్ డిస్క్‌లో లేదు. తీసివేసినట్లు నమోదు కాలేదు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనం చెక్కుచెదరదు.
-
-journal.window.health.integrity.finding.missing.original.action = లేదని నమోదు చేయండి
-
-journal.window.health.integrity.finding.missing.original.confirm.title = ఈ అసలు ప్రతి లేదని నమోదు చేయాలా?
-
-journal.window.health.integrity.finding.missing.original.confirm.body = ఇది ఈ సెగ్మెంట్ అలర్ట్‌ను తీసివేసి, అసలు ఫైల్ డిస్క్‌లో లేదని నమోదు చేస్తుంది. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనం చెక్కుచెదరదు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా ఇది ఇంకా లేనట్టే లెక్కించబడుతుంది.
-
-journal.window.health.integrity.finding.missing.original.confirm.action = లేదని నమోదు చేయండి
-
-journal.window.health.integrity.finding.missing.original.done = అసలు ప్రతి లేదని నమోదు అయింది.
-
-journal.window.health.integrity.older.missing.summary =
-    { $quantity ->
-        [one] తొలగింపులను నమోదు చేయడం మొదలవక ముందున్న 1 పాత సెగ్మెంట్ అసలు ఫైల్ లేదు.
-       *[other] తొలగింపులను నమోదు చేయడం మొదలవక ముందున్న { $count } పాత సెగ్మెంట్‌ల అసలు ఫైళ్లు లేవు.
-    }
-
-journal.window.health.integrity.older.missing.trigger = పాత జాబితాను సమీక్షించండి
-
-journal.window.health.integrity.older.missing.bulk.action = అన్నీ లేవని నమోదు చేయండి
-
-journal.window.health.integrity.older.missing.bulk.confirm.title =
-    { $quantity ->
-        [one] 1 పాత అసలు ప్రతి లేదని నమోదు చేయాలా?
-       *[other] మొత్తం { $count } పాత అసలు ప్రతులు లేవని నమోదు చేయాలా?
-    }
-
-journal.window.health.integrity.older.missing.bulk.confirm.body = లేని ఈ పాత అసలు ప్రతులను నమోదు చేస్తుంది. దీంతో అవి ఈ జాబితాలో ఇక కనిపించవు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్‌లు లేదా సెగ్మెంట్ వచనం చెక్కుచెదరవు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా అవి ఇంకా లేనట్టే లెక్కించబడతాయి.
-
-journal.window.health.integrity.older.missing.one.confirm.body = లేని ఈ పాత అసలు ప్రతిని నమోదు చేస్తుంది. దీంతో అది ఈ జాబితాలో ఇక కనిపించదు. సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనం చెక్కుచెదరదు. నిల్వ లెక్కలో తొలగించిన నమోదు లేకుండా ఇది ఇంకా లేనట్టే లెక్కించబడుతుంది.
-
-journal.window.health.integrity.older.missing.bulk.done = పాత అసలు ప్రతులు లేవని నమోదు అయింది.
-
-journal.window.health.integrity.finding.zero.byte.title = అసలు మీడియా ఫైల్ ఖాళీగా ఉంది
-
-journal.window.health.integrity.finding.zero.byte.body = ఈ అసలు ఫైల్ డిస్క్‌లో 0 బైట్‌లు ఉంది. దాన్ని తెరవలేరు, ప్లే చేయలేరు. దాన్ని ట్రాష్‌కు తరలిస్తే మిగతా సెగ్మెంట్ చెక్కుచెదరదు.
-
-journal.window.health.integrity.finding.checksum.mismatch.title = అసలు ఫైల్ డిస్క్‌లో మారింది
-
-journal.window.health.integrity.finding.checksum.mismatch.body.segment = ఈ అసలు ఫైల్ వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ ఉంటే దాని నుండి కాపీని రీస్టోర్ చేయండి. లేకపోతే సేవ్ చేసిన ట్రాన్స్క్రిప్ట్ లేదా సెగ్మెంట్ వచనాన్ని అలాగే ఉంచి, మారిన ఫైల్‌ను ట్రాష్‌కు తరలించండి.
-
-journal.window.health.integrity.finding.checksum.mismatch.body.import = ఉంచిన ఈ ఇంపోర్ట్ ఫైల్, అది వచ్చినప్పుడు సేవ్ చేసిన చెక్‌సమ్‌తో ఇక సరిపోలడం లేదు. బ్యాకప్ నుండి కాపీని రీస్టోర్ చేయండి లేదా మూల ఫైల్‌ను మళ్ళీ ఇంపోర్ట్ చేయండి.
-
-journal.window.health.integrity.finding.trash.original.action = అసలు ఫైల్‌ను ట్రాష్‌కు తరలించండి
-
-journal.window.health.integrity.finding.trash.original.confirm.title = అసలు ఫైల్‌ను ట్రాష్‌కు తరలించాలా?
-
-journal.window.health.integrity.finding.trash.original.confirm.body = ఇది { $file }ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు. మిగతా సెగ్మెంట్ చెక్కుచెదరదు.
-
-journal.window.health.integrity.finding.trash.original.confirm.action = ట్రాష్‌కు తరలించండి
-
-journal.window.health.integrity.finding.trash.original.done = అసలు ఫైల్ ట్రాష్‌కు తరలించబడింది.
-
-journal.window.health.integrity.finding.quarantined.ingest.title = వచ్చిన ఫైల్ పక్కన పెట్టబడింది
-
-journal.window.health.integrity.finding.quarantined.ingest.body = ఆటోమేటిక్‌గా చోటు కేటాయించలేకపోవడంతో మీ జర్నల్ వచ్చిన ఈ ఫైల్‌ను పక్కన పెట్టింది. పరిశీలించడానికి కాపీని డౌన్‌లోడ్ చేయండి లేదా ట్రాష్‌కు తరలించండి.
-
-journal.window.health.integrity.finding.quarantined.ingest.download = కాపీని డౌన్‌లోడ్ చేయండి
-
-journal.window.health.integrity.finding.quarantined.ingest.trash = ట్రాష్‌కు తరలించండి
-
-journal.window.health.integrity.finding.quarantined.ingest.confirm.title = పక్కన పెట్టిన ఫైల్‌ను ట్రాష్‌కు తరలించాలా?
-
-journal.window.health.integrity.finding.quarantined.ingest.confirm.body = ఇది { $file }ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
-
-journal.window.health.integrity.finding.quarantined.ingest.done = పక్కన పెట్టిన ఫైల్ ట్రాష్‌కు తరలించబడింది.
-
-journal.window.health.integrity.finding.damaged.core.title = జర్నల్ నమోదు ఫైల్‌ను చదవలేకపోయింది
-
-journal.window.health.integrity.finding.damaged.core.body.config = మీ ప్రధాన జర్నల్ సెట్టింగ్‌ల ఫైల్‌ను సరిగా చదవలేకపోయింది. బ్యాకప్ ఉంటే దాని నుండి రీస్టోర్ చేయండి.
-
-journal.window.health.integrity.finding.damaged.core.body.entities.retired = జత చేసిన, తొలగించిన ఎంటిటీల నమోదును సరిగా చదవలేకపోయింది. బ్యాకప్ ఉంటే దాని నుండి రీస్టోర్ చేయండి.
-
-journal.window.health.integrity.finding.damaged.core.body.facets.retired = జత చేసిన, పేరు మార్చిన ఫాసెట్‌ల నమోదును సరిగా చదవలేకపోయింది. బ్యాకప్ ఉంటే దాని నుండి రీస్టోర్ చేయండి.
-
-journal.window.health.integrity.finding.damaged.core.body.facet = ఫాసెట్ నిర్వచన ఫైల్‌ను సరిగా చదవలేకపోయింది. బ్యాకప్ నుండి రీస్టోర్ చేయండి లేదా సెట్టింగ్‌లలో ఫాసెట్‌లను సమీక్షించండి.
-
-journal.window.health.integrity.finding.damaged.core.body.other = జర్నల్ నమోదును సరిగా చదవలేకపోయింది. బ్యాకప్ ఉంటే దాని నుండి రీస్టోర్ చేయండి.
-
-journal.window.health.integrity.finding.heal.recurrence.title = ఈ వారం మీ జర్నల్ తనను ఒకటి కంటే ఎక్కువసార్లు బాగుచేసుకోవాల్సి వచ్చింది
-
-journal.window.health.integrity.finding.heal.recurrence.body = పదేపదే బాగుచేయాల్సి వస్తే మీ జర్నల్ ఉన్న డ్రైవ్ పాడవుతూ ఉండవచ్చు లేదా మరో ప్రోగ్రామ్ అదే ఫోల్డర్‌ను సింక్ చేస్తూ ఉండవచ్చు. డ్రైవ్‌లో లోపాల కోసం సరిచూడండి. మీ జర్నల్ ఫోల్డర్ క్లౌడ్ సింక్ ఫోల్డర్ లోపల లేదని నిర్ధారించండి.
-
-journal.window.health.integrity.finding.low.disk.title = మీ జర్నల్ ఉన్న చోట ఖాళీ తగ్గుతోంది
-
-journal.window.health.integrity.finding.low.disk.body = { $free } ఖాళీ ({ $used }% నిండింది). డ్రైవ్ నిండితే కొత్త రికార్డింగ్‌లు, వెతుకులాట అప్‌డేట్‌లు ఇరుక్కోవచ్చు.
-
-journal.window.health.integrity.finding.low.disk.body.short = డ్రైవ్ నిండితే కొత్త రికార్డింగ్‌లు, వెతుకులాట అప్‌డేట్‌లు ఇరుక్కోవచ్చు.
-
-journal.window.health.integrity.finding.search.title.prune.guarded = తీసివేసిన రోజుల ఎంట్రీలు వెతుకులాటలో ఇంకా ఉన్నాయి
-
-journal.window.health.integrity.finding.search.body.prune.guarded = చాలా రోజులు ఒకేసారి మాయమయ్యాయి. డ్రైవ్ కనెక్ట్ కాలేదేమోనని వెతుకులాట వాటి ఎంట్రీలను ఉంచింది. ఆ రోజులను కావాలనే తీసివేశారని నిర్ధారించుకున్నాక వాటిని తీసివేయండి.
-
-journal.window.health.integrity.finding.search.action.clear.removed = తీసివేసిన వెతుకులాట ఎంట్రీలను ఖాళీ చేయండి
-
-journal.window.health.integrity.finding.search.title.edges.failed = వెతుకులాట కోసం కనెక్షన్‌ల అప్‌డేట్‌లు పూర్తి కాలేదు
-
-journal.window.health.integrity.finding.search.body.edges.failed = పూర్తి వచన వెతుకులాట ఇంకా పనిచేస్తుంది. కానీ కనెక్షన్‌ల అప్‌డేట్‌లు పదేపదే విఫలమయ్యాయి.
-
-journal.window.health.integrity.finding.search.action.update = ఇప్పుడు వెతుకులాటను అప్‌డేట్ చేయండి
-
-journal.window.health.integrity.finding.search.title.newer.generation = సెర్చ్ ఇండెక్స్‌ను కొత్త జర్నల్ వెర్షన్ రాసింది
-
-journal.window.health.integrity.finding.search.body.newer.generation = వెతుకులాట ఈ ఇండెక్స్‌ను అప్‌డేట్ చేస్తూనే ఉండటానికి మీ జర్నల్‌ను అప్‌డేట్ చేయండి.
-
-journal.window.health.integrity.finding.search.title.repeated.rebuild = ఈ వారం వెతుకులాట ఒకటి కంటే ఎక్కువసార్లు మళ్ళీ బిల్డ్ కావాల్సి వచ్చింది
-
-journal.window.health.integrity.finding.search.body.repeated.rebuild = పదేపదే మళ్ళీ బిల్డ్ చేయాల్సి వస్తే మీ జర్నల్ ఉన్న డ్రైవ్ పాడవుతూ ఉండవచ్చు లేదా మరో ప్రోగ్రామ్ అదే ఫోల్డర్‌ను సింక్ చేస్తూ ఉండవచ్చు. డ్రైవ్‌లో లోపాల కోసం సరిచూడండి. మీ జర్నల్ ఫోల్డర్ క్లౌడ్ సింక్ ఫోల్డర్ లోపల లేదని నిర్ధారించండి.
-
-journal.window.health.integrity.finding.search.title.check.overdue = రోజువారీ వెతుకులాట సరిచూపు ఇటీవల పూర్తి కాలేదు
-
-journal.window.health.integrity.finding.search.body.check.overdue = ఇటీవలి మార్పులు, తీసివేతలు తాజాగా ఉండటానికి వెతుకులాట అప్‌డేట్ నడపండి.
-
-journal.window.health.integrity.finding.search.title.rebuild = వెతుకులాట అప్‌డేట్ పూర్తి చేయలేకపోయింది
-
-journal.window.health.integrity.finding.search.body.rebuild = మీ జర్నల్ నుండి బ్యాక్‌గ్రౌండ్‌లో వెతుకులాటను మళ్ళీ బిల్డ్ చేస్తుంది. పూర్తయ్యే వరకు వెతుకులాట అసంపూర్తిగా ఉంటుంది. మీ జర్నల్‌లో ఏదీ మారదు.
-
-journal.window.health.integrity.finding.search.action.rebuild = వెతుకులాటను మళ్ళీ బిల్డ్ చేయండి
-
-journal.window.health.integrity.finding.search.queued = బ్యాక్‌గ్రౌండ్‌లో వెతుకులాటను మళ్ళీ బిల్డ్ చేస్తోంది. ఈ పేజీ నుండి వెళ్ళవచ్చు.
-
-journal.window.health.integrity.finding.search.running = వెతుకులాట అప్‌డేట్ ఇప్పటికే నడుస్తోంది.
-
-journal.window.health.integrity.finding.undeclared.facet.title = ఫాసెట్ ఫోల్డర్ సెట్టింగ్‌ల జాబితాలో లేదు
-
-journal.window.health.integrity.finding.undeclared.facet.body = "{ $facet }" ఫోల్డర్ మీ జర్నల్‌లోని ఫాసెట్‌ల డైరెక్టరీలో ఉంది. సెట్టింగ్‌ల జాబితాలో లేదు.
-
-journal.window.health.integrity.finding.undeclared.facet.action.add = సెట్టింగ్‌లకు చేర్చండి
-
-journal.window.health.integrity.finding.undeclared.facet.action.trash = ట్రాష్‌కు తరలించండి
-
-journal.window.health.integrity.finding.undeclared.facet.confirm.title = "{ $facet }" ఫాసెట్ ఫోల్డర్‌ను ట్రాష్‌కు తరలించాలా?
-
-journal.window.health.integrity.finding.undeclared.facet.confirm.body = ఇది "{ $facet }" ఫోల్డర్‌ను ట్రాష్‌కు తరలిస్తుంది. తుడిచివేసే తేదీ వరకు అక్కడి నుండి రీస్టోర్ చేయవచ్చు.
-
-journal.window.health.integrity.finding.undeclared.facet.added = "{ $facet }" సెట్టింగ్‌లకు చేర్చబడింది.
-
-journal.window.health.integrity.finding.undeclared.facet.trashed = "{ $facet }" ట్రాష్‌కు తరలించబడింది.
-
-journal.window.health.work.backfill.heading = ఇంపోర్ట్‌లు, పాత చరిత్ర
-
-journal.window.health.work.backfill.progress =
-    { $quantity ->
-        [one] మొత్తం { $total } అంశంలో { $done } పూర్తయింది. ఇటీవలి రోజులు ముందుగా జరుగుతాయి.
-       *[other] మొత్తం { $total } అంశాల్లో { $done } పూర్తయ్యాయి. ఇటీవలి రోజులు ముందుగా జరుగుతాయి.
-    }
-
-journal.window.health.work.backfill.paused =
-    { $quantity ->
-        [one] మొత్తం { $total } అంశంలో { $done } వద్ద పాజ్ అయింది. ఇటీవలి రోజులు కొనసాగుతాయి.
-       *[other] మొత్తం { $total } అంశాల్లో { $done } వద్ద పాజ్ అయింది. ఇటీవలి రోజులు కొనసాగుతాయి.
-    }
-
-journal.window.health.work.backfill.paused.empty = పాజ్ అయింది. ఇటీవలి రోజులు కొనసాగుతాయి.
-
-journal.window.health.work.backfill.pause = పాజ్ చేయండి
-
-journal.window.health.work.backfill.resume = కొనసాగించండి
-
-journal.window.health.work.band.paused = పాజ్ అయి ఉంది
-
-journal.window.transcripts.photo.copy.pending = ఈ ఫోటో ఇంకా వివరించబడలేదు. ఈ రోజు ఫోటోలు ముందుగా వస్తాయి, తర్వాత పాతవి.
-
-journal.window.transcripts.consent.trash.photo.library.stays = మీ ఫోటో లైబ్రరీలో ఏదీ మారదు. తొలగించిన ఫోటోలు తర్వాతి సింక్‌లో తిరిగి రావు.
-
-journal.window.transcripts.folder.activity.heading = ఫోల్డర్ కార్యకలాపం
-
-journal.window.transcripts.folder.verb.added = చేర్చబడింది
-
-journal.window.transcripts.folder.verb.edited = ఎడిట్ చేయబడింది
-
-journal.window.transcripts.folder.verb.revised = సవరించబడింది
-
-journal.window.transcripts.folder.verb.renamed = పేరు మార్చబడింది
-
-journal.window.transcripts.folder.verb.removed = తీసివేయబడింది
-
-journal.window.transcripts.folder.origin = { $domain } నుండి
-
-journal.window.transcripts.folder.details.only = వివరాలు మాత్రమే
-
-journal.window.transcripts.folder.revision = సవరణ
-
-journal.window.transcripts.folder.summary.one.content = 1 ఫైల్ · కంటెంట్ ఉంది
-
-journal.window.transcripts.folder.summary.one.details = 1 ఫైల్ · వివరాలు మాత్రమే
-
-journal.window.transcripts.folder.summary.all.content = { $count } ఫైళ్లు · అన్నింటికీ కంటెంట్ ఉంది
-
-journal.window.transcripts.folder.summary.all.details = { $count } ఫైళ్లు · వివరాలు మాత్రమే
-
-journal.window.transcripts.folder.summary.mixed = { $count } ఫైళ్లు · { $content } కంటెంట్‌తో · { $details } వివరాలు మాత్రమే
-
-journal.window.transcripts.folder.delete.part = ఫోల్డర్ కార్యకలాపం
-
-journal.window.transcripts.folder.delete.reassurance = మీ ఫోల్డర్‌లో ఏదీ మారదు.
-
-journal.window.transcripts.folder.rail.label = ఫోల్డర్
-
-journal.window.health.work.hold.backfill.consolidation.label = పాత చరిత్రలోని ఎంటిటీలు
-
-journal.window.health.work.hold.backfill.consolidation.failed = కొన్ని అప్‌డేట్‌లు పూర్తి కాలేదు.
-
-journal.window.health.work.hold.backfill.consolidation.unreadable = అప్‌డేట్ స్థితిని చదవలేకపోయింది.

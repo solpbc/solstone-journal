@@ -448,6 +448,42 @@ journal.window.body.document.tally.count.recorder.range = { $quantity ->
    *[other] { $name }: { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు ({ $recorder })
 }
 
+journal.window.body.document.tally.count.value.plain.at =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కాలవ్యవధి, { $start }
+       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు, { $start }
+    }
+
+journal.window.body.document.tally.count.value.plain.count =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కాలవ్యవధి
+       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు
+    }
+
+journal.window.body.document.tally.count.value.plain.range =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు
+       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు
+    }
+
+journal.window.body.document.tally.count.value.recorder.at =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కాలవ్యవధి, { $start } ({ $recorder })
+       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } ({ $recorder })
+    }
+
+journal.window.body.document.tally.count.value.recorder.count =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కాలవ్యవధి ({ $recorder })
+       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు ({ $recorder })
+    }
+
+journal.window.body.document.tally.count.value.recorder.range =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు ({ $recorder })
+       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు ({ $recorder })
+    }
+
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
     [one] { $name }: { $count } ఎంట్రీ, { $start } (మీరు నమోదు చేసినది)
    *[other] { $name }: { $count } ఎంట్రీలు, { $start } (మీరు నమోదు చేసినవి)
@@ -538,6 +574,42 @@ journal.window.body.document.tally.reading.recorder.range = { $quantity ->
    *[other] { $name }: { $count } కొలతలు, { $start } నుండి { $end } వరకు ({ $recorder })
 }
 
+journal.window.body.document.tally.reading.value.plain.at =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కొలత, { $start }
+       *[other] { $name }: { $value }, { $count } కొలతలు, { $start }
+    }
+
+journal.window.body.document.tally.reading.value.plain.count =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కొలత
+       *[other] { $name }: { $value }, { $count } కొలతలు
+    }
+
+journal.window.body.document.tally.reading.value.plain.range =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కొలత, { $start } నుండి { $end } వరకు
+       *[other] { $name }: { $value }, { $count } కొలతలు, { $start } నుండి { $end } వరకు
+    }
+
+journal.window.body.document.tally.reading.value.recorder.at =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కొలత, { $start } ({ $recorder })
+       *[other] { $name }: { $value }, { $count } కొలతలు, { $start } ({ $recorder })
+    }
+
+journal.window.body.document.tally.reading.value.recorder.count =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కొలత ({ $recorder })
+       *[other] { $name }: { $value }, { $count } కొలతలు ({ $recorder })
+    }
+
+journal.window.body.document.tally.reading.value.recorder.range =
+    { $quantity ->
+        [one] { $name }: { $value }, { $count } కొలత, { $start } నుండి { $end } వరకు ({ $recorder })
+       *[other] { $name }: { $value }, { $count } కొలతలు, { $start } నుండి { $end } వరకు ({ $recorder })
+    }
+
 journal.window.body.document.tally.stage.plain.at = { $quantity ->
     [one] నిద్ర దశ { $name }: { $count } కాలవ్యవధి, { $start }
    *[other] నిద్ర దశ { $name }: { $count } కాలవ్యవధులు, { $start }
@@ -567,6 +639,42 @@ journal.window.body.document.tally.stage.recorder.range = { $quantity ->
     [one] నిద్ర దశ { $name }: { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు ({ $recorder })
    *[other] నిద్ర దశ { $name }: { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు ({ $recorder })
 }
+
+journal.window.body.document.tally.stage.value.plain.at =
+    { $quantity ->
+        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి, { $start }
+       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు, { $start }
+    }
+
+journal.window.body.document.tally.stage.value.plain.count =
+    { $quantity ->
+        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి
+       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు
+    }
+
+journal.window.body.document.tally.stage.value.plain.range =
+    { $quantity ->
+        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు
+       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు
+    }
+
+journal.window.body.document.tally.stage.value.recorder.at =
+    { $quantity ->
+        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి, { $start } ({ $recorder })
+       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } ({ $recorder })
+    }
+
+journal.window.body.document.tally.stage.value.recorder.count =
+    { $quantity ->
+        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి ({ $recorder })
+       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు ({ $recorder })
+    }
+
+journal.window.body.document.tally.stage.value.recorder.range =
+    { $quantity ->
+        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు ({ $recorder })
+       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు ({ $recorder })
+    }
 
 journal.window.body.document.words.owner = మీ మాటల్లో: { $words }
 
@@ -634,6 +742,8 @@ journal.window.body.grid.source.apple = { $date } · { $slot1 }
 journal.window.body.grid.source.apple.oura = { $date } · { $slot1 } మరియు { $slot2 }
 
 journal.window.body.grid.source.apple.strava = { $date } · { $slot1 } మరియు { $slot2 }
+
+journal.window.body.grid.source.list = { $date } · { $sources }
 
 journal.window.body.grid.source.oura = { $date } · { $slot1 }
 
@@ -1050,6 +1160,32 @@ journal.window.chrome.view.document.title = { $view ->
     *[other] { $fallback_label } - journal
 }
 
+journal.window.chrome.view.status.document.title =
+    { $view ->
+        [agents] ఏజెంట్లు - journal
+        [activities] కార్యకలాపాలు - journal
+        [backup] బ్యాకప్ - journal
+        [body] శరీరం - journal
+        [curation] సూచనలు - journal
+        [entities] ఎంటిటీలు - journal
+        [health] స్థితి - journal
+        [home] ఈ రోజు - journal
+        [import] ఇంపోర్ట్ - journal
+        [map] మ్యాప్ - journal
+        [more] మరిన్ని - journal
+        [network] నెట్‌వర్క్ - journal
+        [search] వెతకండి - journal
+        [settings] సెట్టింగ్‌లు - journal
+        [sources] మూలాలు - journal
+        [speakers] మాట్లాడిన వారు - journal
+        [stats] గణాంకాలు - journal
+        [support] సపోర్ట్ - journal
+        [thinking] ఆలోచన - journal
+        [transcripts] ట్రాన్స్క్రిప్ట్‌లు - journal
+        [year] సంవత్సరం - journal
+       *[other] { $fallback_label } - journal
+    }
+
 journal.window.chrome.zone.time = { $label } సమయం
 
 journal.window.content.action.heading = ### { $actor } చేసిన చర్య: { $action }
@@ -1379,6 +1515,38 @@ journal.window.content.workout.recorded = Strava నమోదు చేసిన
 
 journal.window.content.workout.started = { $time }కు స్టార్ట్ అయింది
 
+journal.window.dashboard.lock.delete = తొలగించండి
+
+journal.window.dashboard.lock.demo = ఈ డాష్‌బోర్డ్‌ను పబ్లిష్ చేయడానికి, PIN లేకుండా ప్రత్యేక జర్నల్ కాపీని సిద్ధం చేయండి.
+
+journal.window.dashboard.lock.enter = నమోదు చేయండి
+
+journal.window.dashboard.lock.forgot = మీ PIN మర్చిపోయారా?
+
+journal.window.dashboard.lock.heading = మీ జర్నల్ డాష్‌బోర్డ్ లాక్ అయి ఉంది
+
+journal.window.dashboard.lock.import.hint = అన్‌లాక్ చేసిన తర్వాత మీ ఇంపోర్ట్ పేజీ తెరుచుకుంటుంది.
+
+journal.window.dashboard.lock.memories = మీ జ్ఞాపకాలు మీ జర్నల్‌లోనే ఉంటాయి.
+
+journal.window.dashboard.lock.now = లాక్ చేయండి
+
+journal.window.dashboard.lock.now.hint = ఇప్పుడే డాష్‌బోర్డ్‌ను లాక్ చేయండి
+
+journal.window.dashboard.lock.prompt = మీ జర్నల్ PIN నమోదు చేయండి
+
+journal.window.dashboard.lock.recover = మీ జర్నల్ ఉన్న పరికరంలోని జర్నల్ యాప్‌లో "డాష్‌బోర్డ్ PIN క్లియర్ చేయండి" ఎంచుకోండి. మీ జర్నల్ కంప్యూటర్‌లో ఉంటే, అక్కడ ఈ కమాండ్ నడపవచ్చు.
+
+journal.window.dashboard.lock.retry = మళ్ళీ ప్రయత్నించండి
+
+journal.window.dashboard.lock.retry.detail = మీ జర్నల్‌తో కనెక్షన్‌ను సరిచూసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.dashboard.lock.unavailable = మీ జర్నల్‌కు కనెక్ట్ కాలేదు
+
+journal.window.dashboard.lock.wait = తప్పు ప్రయత్నాలు ఎక్కువయ్యాయి. మళ్ళీ ప్రయత్నించే ముందు కాసేపు ఆగండి.
+
+journal.window.dashboard.lock.wrong = తప్పు PIN. మళ్ళీ ప్రయత్నించండి.
+
 journal.window.home.accessible.name.days.of.the.week = వారంలోని రోజులు
 
 journal.window.home.accessible.name.originals.pages = అసలు ప్రతుల పేజీలు
@@ -1391,17 +1559,23 @@ journal.window.home.account.tab.yesterday = నిన్న
 
 journal.window.home.action.all.of.todays.activities = ఈ రోజు కార్యకలాపాలన్నీ →
 
+journal.window.home.action.all.of.yesterdays.activities = నిన్నటి కార్యకలాపాలన్నీ
+
 journal.window.home.action.check.status = స్థితిని సరిచూడండి
 
 journal.window.home.action.copy = కాపీ చేయండి
 
 journal.window.home.action.how.this.was.written = ఇది ఎలా రాయబడింది →
 
+journal.window.home.action.open.experiences = అనుభవాలు తెరవండి
+
 journal.window.home.action.open.it = దీన్ని తెరవండి →
 
 journal.window.home.action.open.your.week = మీ వారాన్ని తెరవండి →
 
 journal.window.home.action.see.health = స్థితిని చూడండి →
+
+journal.window.home.action.see.status = స్థితి చూడండి →
 
 journal.window.home.action.see.the.run = రన్‌ను చూడండి →
 
@@ -1690,6 +1864,74 @@ journal.window.home.held.segment.safety.check = సెగ్మెంట్ ప�
 
 journal.window.home.held.weekly.safety.check = వారపు ప్రతిఫలనం భద్రతా తనిఖీ కోసం నిలిచి ఉంది.
 
+journal.window.home.integrity.incomplete.days =
+    { $quantity ->
+        [one] మొత్తం { $total } రోజులో { $checked } వద్ద సమగ్రత సరిచూపు ఆగింది.
+       *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సమగ్రత సరిచూపు ఆగింది.
+    }
+
+journal.window.home.integrity.incomplete.unreadable =
+    { $quantity ->
+        [one] సమగ్రత సరిచూపులో 1 రోజును చదవలేకపోయింది.
+       *[other] సమగ్రత సరిచూపులో { $count } రోజులను చదవలేకపోయింది.
+    }
+
+journal.window.home.integrity.issue.checksum.mismatch =
+    { $quantity ->
+        [one] డిస్క్‌లో 1 అసలు ఫైల్ మారింది.
+       *[other] డిస్క్‌లో { $count } అసలు ఫైళ్లు మారాయి.
+    }
+
+journal.window.home.integrity.issue.damaged.core =
+    { $quantity ->
+        [one] 1 జర్నల్ నమోదు ఫైల్‌ను చదవలేకపోయింది.
+       *[other] { $count } జర్నల్ నమోదు ఫైళ్లను చదవలేకపోయింది.
+    }
+
+journal.window.home.integrity.issue.damaged.transcript =
+    { $quantity ->
+        [one] సేవ్ చేసిన 1 ట్రాన్స్క్రిప్ట్ లేదా లాగ్‌లో దెబ్బతిన్న లైన్‌లు ఉన్నాయి.
+       *[other] సేవ్ చేసిన { $count } ట్రాన్స్క్రిప్ట్ లేదా లాగ్ ఫైళ్లలో దెబ్బతిన్న లైన్‌లు ఉన్నాయి.
+    }
+
+journal.window.home.integrity.issue.heal.recurrence = ఈ వారం మీ జర్నల్ తనను ఒకటి కంటే ఎక్కువసార్లు బాగుచేసుకోవాల్సి వచ్చింది.
+
+journal.window.home.integrity.issue.low.disk = మీ జర్నల్ ఉన్న చోట ఖాళీ తగ్గుతోంది.
+
+journal.window.home.integrity.issue.missing.original =
+    { $quantity ->
+        [one] 1 సెగ్మెంట్‌లో అసలు ఫైల్ లేదు, తొలగించిన నమోదూ లేదు.
+       *[other] { $count } సెగ్మెంట్‌లలో అసలు ఫైళ్లు లేవు, తొలగించిన నమోదులూ లేవు.
+    }
+
+journal.window.home.integrity.issue.quarantined.ingest =
+    { $quantity ->
+        [one] వస్తున్న 1 ఫైల్ పక్కన పెట్టబడింది.
+       *[other] వస్తున్న { $count } ఫైళ్లు పక్కన పెట్టబడ్డాయి.
+    }
+
+journal.window.home.integrity.issue.search = వెతుకులాట అప్‌డేట్ పూర్తి చేయలేకపోయింది.
+
+journal.window.home.integrity.issue.search.check.overdue = రోజువారీ వెతుకులాట సరిచూపు ఇటీవల పూర్తి కాలేదు.
+
+journal.window.home.integrity.issue.search.edges.failed = వెతుకులాట కోసం కనెక్షన్‌ల అప్‌డేట్‌లు పూర్తి కాలేదు.
+
+journal.window.home.integrity.issue.search.newer.generation = అప్‌డేట్ కావడానికి వెతుకులాటకు కొత్త జర్నల్ వెర్షన్ అవసరం.
+
+journal.window.home.integrity.issue.search.prune.guarded = తీసివేసిన రోజుల ఎంట్రీలు వెతుకులాటలో ఇంకా ఉన్నాయి.
+
+journal.window.home.integrity.issue.search.repeated.rebuild = ఈ వారం వెతుకులాట ఒకటి కంటే ఎక్కువసార్లు మళ్ళీ బిల్డ్ కావాల్సి వచ్చింది.
+
+journal.window.home.integrity.issue.zero.byte =
+    { $quantity ->
+        [one] డిస్క్‌లో 1 అసలు ఫైల్ ఖాళీగా ఉంది.
+       *[other] డిస్క్‌లో { $count } అసలు ఫైళ్లు ఖాళీగా ఉన్నాయి.
+    }
+
+journal.window.home.integrity.not.checked.yet = సమగ్రత సరిచూపు ఇంకా జరగలేదు.
+
+journal.window.home.integrity.unavailable = తాజా సమగ్రత సరిచూపును చదవలేకపోయింది.
+
 journal.window.home.languages.unsupported.body = { $language } మాకు ముఖ్యం, దానికి పూర్తి మద్దతు ఇవ్వడానికి మేము కృషి చేస్తున్నాము. జర్నల్ ఇప్పుడు { $language }లో ఉంది. { $language } మాటను వచనంగా మార్చడం ఇంకా సిద్ధంగా లేదు, కాబట్టి దాని ట్రాన్స్క్రిప్ట్‌లు చదవగలిగేలా ఉండవు.
 
 journal.window.home.languages.unsupported.heading = solstone ఇప్పుడు { $language }లో అందుబాటులో ఉంది
@@ -1699,6 +1941,8 @@ journal.window.home.languages.unsupported.tell = మీకు ఏది పన�
 journal.window.home.link.label.all.connections = అన్ని కనెక్షన్‌లు →
 
 journal.window.home.link.label.cancel.on.the.thinking.page = ఆలోచన పేజీలో రద్దు చేయండి →
+
+journal.window.home.link.label.check.journal.status = జర్నల్ స్థితిని సరిచూడండి →
 
 journal.window.home.link.label.check.system.health = సిస్టమ్ స్థితి సరిచూడండి →
 
@@ -2138,6 +2382,74 @@ journal.window.home.setup.phone.download = మీ ఫోన్‌లో solstone
 
 journal.window.home.setup.speech.package.repair = జర్నల్ యాప్‌ను బాగుచేయండి లేదా మళ్ళీ ఇన్‌స్టాల్ చేయండి, తర్వాత మీ జర్నల్‌ను రీస్టార్ట్ చేయండి.
 
+journal.window.home.shape.duplicates.count =
+    { $quantity ->
+        [one] నకలు కావచ్చని 1 సూచన
+       *[other] నకళ్లు కావచ్చని { $count } సూచనలు
+    }
+
+journal.window.home.shape.heading = తీర్చిదిద్దడానికి సిద్ధంగా ఉన్నవి
+
+journal.window.home.shape.originals.count =
+    { $quantity ->
+        [one] సమీక్షించడానికి 1 అసలు ప్రతి
+       *[other] సమీక్షించడానికి { $count } అసలు ప్రతులు
+    }
+
+journal.window.home.shape.suggestions.count =
+    { $quantity ->
+        [one] సమీక్షించడానికి 1 సూచన
+       *[other] సమీక్షించడానికి { $count } సూచనలు
+    }
+
+journal.window.home.shape.voice.candidate = ఈ గొంతు మీదేనా సరిచూడండి
+
+journal.window.home.shape.voice.teach = మీ గొంతును నేర్పండి
+
+journal.window.home.status.backup.attention = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను సరిచూడాలి.
+
+journal.window.home.status.backup.auth.failed = బ్యాకప్ కీ మీ బ్యాకప్ గమ్యాన్ని తెరవలేకపోయింది. స్థితిలో బ్యాకప్‌ను సరిచూడండి.
+
+journal.window.home.status.device.active = { $device } · { $relative }
+
+journal.window.home.status.device.awaiting = { $device } · మొదటి అప్‌లోడ్ కోసం వేచి ఉంది
+
+journal.window.home.status.device.quiet = { $device } · { $age } నుండి నిశ్శబ్దం
+
+journal.window.home.status.device.turned.away = { $device } · అప్‌లోడ్‌లు తిరస్కరించబడ్డాయి
+
+journal.window.home.status.devices.none = ఇంకా పరికరాలు ఏవీ పెయిర్ కాలేదు.
+
+journal.window.home.status.devices.pair = పరికరాన్ని పెయిరింగ్ చేయండి
+
+journal.window.home.status.headline.quiet = ఇప్పటికి అంతా ప్రశాంతంగా ఉంది
+
+journal.window.home.status.headline.ready.empty = మీ జర్నల్ సిద్ధంగా ఉంది
+
+journal.window.home.status.headline.uncertain = ప్రస్తుతం ప్రతిదీ నిర్ధారించలేకపోయింది
+
+journal.window.home.status.import.action = సమీక్షించి నిర్ధారించండి
+
+journal.window.home.status.import.more.count =
+    { $quantity ->
+        [one] మరో 1
+       *[other] మరో { $count }
+    }
+
+journal.window.home.status.import.ready = { $source } · సమీక్షించడానికి సిద్ధంగా ఉంది
+
+journal.window.home.status.import.swept.note = కాపీ చేరిన గంట తర్వాత వేచి ఉన్న కాపీని మీ జర్నల్ తీసివేస్తుంది.
+
+journal.window.home.status.import.waiting.note = ప్రారంభించే ముందు సమీక్షించడానికి సిద్ధంగా ఉంది.
+
+journal.window.home.status.search.attention = వెతుకులాటను సరిచూడాలి.
+
+journal.window.home.status.service.restarting = { $service } మళ్ళీ మళ్ళీ ఆగి రీస్టార్ట్ అవుతోంది.
+
+journal.window.home.status.service.stopped = { $service } ఆగింది. దానంతట అదే రీస్టార్ట్ కాలేదు.
+
+journal.window.home.status.transcripts.today = ఈ రోజు ట్రాన్స్క్రిప్ట్‌లు చూడండి
+
 journal.window.home.text.backup.status.is.unavailable = బ్యాకప్ స్థితి అందుబాటులో లేదు.
 
 journal.window.home.text.no.time.measured = కొలిచిన సమయం లేదు
@@ -2210,6 +2522,8 @@ journal.window.home.today.duration.minute.count = { $quantity ->
     [one] { $minutes } ని
     *[other] { $minutes } ని
 }
+
+journal.window.home.today.experiences.note = ఈ రోజు ముగిశాక ఈ రోజు అనుభవాలు సమూహంగా ఏర్పడతాయి.
 
 journal.window.home.today.facets.measured.count = { $quantity ->
     [one] ప్రతి ఫాసెట్‌లో సమయం · 1 కార్యకలాపంలో { $measured_count }కి సమయం కొలిచాం
@@ -2368,6 +2682,12 @@ journal.window.home.week.cell.nothing.shared = మీ జర్నల్‌ల�
 
 journal.window.home.week.cell.unreadable = చదవలేకపోయింది
 
+journal.window.home.week.day.activities.summary =
+    { $quantity ->
+        [one] ఈ రోజు కార్యకలాపాలు (1)
+       *[other] ఈ రోజు కార్యకలాపాలు ({ $count })
+    }
+
 journal.window.home.week.day.long.friday = శుక్రవారం
 
 journal.window.home.week.day.long.monday = సోమవారం
@@ -2381,6 +2701,8 @@ journal.window.home.week.day.long.thursday = గురువారం
 journal.window.home.week.day.long.tuesday = మంగళవారం
 
 journal.window.home.week.day.long.wednesday = బుధవారం
+
+journal.window.home.week.day.open.activities = కార్యకలాపాల్లో తెరవండి
 
 journal.window.home.week.day.short.fri = శుక్ర
 
@@ -2401,6 +2723,8 @@ journal.window.home.week.day.short.with.number = { $weekday }{ $slot1 }{ $day }
 journal.window.home.week.days.conjunction = { $leading }{ $slot1 }మరియు{ $slot2 }{ $last }
 
 journal.window.home.week.days.from = { $days }{ $slot1 } నుండి.
+
+journal.window.home.week.days.heading = రోజు వారీగా
 
 journal.window.home.week.days.unreadable = { $days }{ $slot1 }{ $slot2 }నాటి కొంత సమాచారాన్ని చదవలేకపోయాం.
 
@@ -2528,6 +2852,148 @@ journal.window.home.window.explanation.your.first.day.shows.here.by = మీ జ
 
 journal.window.home.window.explanation.your.journal.s.computer.can.t = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ ఆలోచన పనిచేయదు
 
+journal.window.home.yesterday.activities.heading = కార్యకలాపాలు
+
+journal.window.home.yesterday.experiences.heading = అనుభవాలు
+
+journal.window.items.action.clear.filter = ఫిల్టర్ క్లియర్ చేయండి
+
+journal.window.items.action.show.all = అన్నీ చూపండి
+
+journal.window.items.audio.player.label = రికార్డింగ్ ఆడియో
+
+journal.window.items.count.pages =
+    { $quantity ->
+        [one] 1 పేజీ
+       *[other] { $count } పేజీలు
+    }
+
+journal.window.items.empty.action.import = ఇంపోర్ట్ తెరవండి
+
+journal.window.items.empty.action.sources = మూలాలు తెరవండి
+
+journal.window.items.empty.filter = ఇక్కడ ఏదీ ఆ ఫిల్టర్‌కు సరిపోలలేదు.
+
+journal.window.items.empty.folder.kind.off = { $folder } ఫోల్డర్‌కు { $kind } ఆఫ్‌లో ఉన్నాయి. ఆ పరికరంలోని solstone యాప్‌లో ఈ ఫోల్డర్ కోసం వాటిని ఆన్ చేయండి.
+
+journal.window.items.empty.journal.body = మీ ఫోల్డర్‌లు, ఇంపోర్ట్‌లు, పరికరాల నుండి వచ్చిన డాక్యుమెంట్‌లు, నోట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, ఫోటోలు, స్క్రీన్‌షాట్‌లు మీ జర్నల్‌లో చేరిన తర్వాత ఇక్కడ కనిపిస్తాయి.
+
+journal.window.items.empty.journal.heading = రకం వారీగా చూడటానికి ఇంకా ఏమీ లేదు
+
+journal.window.items.empty.kind = మీ జర్నల్‌లో ఇంకా { $kind } ఏవీ లేవు.
+
+journal.window.items.empty.scope.kind = { $scope } నుండి ఇంకా { $kind } ఏవీ లేవు.
+
+journal.window.items.empty.sub = { $sub } కింద ఇంకా ఏమీ లేదు.
+
+journal.window.items.error.item = ఆ అంశాన్ని లోడ్ చేయలేకపోయింది.
+
+journal.window.items.error.list = అంశాలను లోడ్ చేయలేకపోయింది.
+
+journal.window.items.filter.label = అంశాలను ఫిల్టర్ చేయండి
+
+journal.window.items.filter.placeholder = శీర్షిక, ఫైల్ లేదా ప్రివ్యూ ద్వారా ఫిల్టర్ చేయండి
+
+journal.window.items.kind.documents = డాక్యుమెంట్‌లు
+
+journal.window.items.kind.notes = నోట్‌లు
+
+journal.window.items.kind.photos = ఫోటోలు
+
+journal.window.items.kind.screenshots = స్క్రీన్‌షాట్‌లు
+
+journal.window.items.kind.transcripts = ట్రాన్స్క్రిప్ట్‌లు
+
+journal.window.items.list.label = అంశాల జాబితా
+
+journal.window.items.loading = అంశాలు లోడ్ అవుతున్నాయి…
+
+journal.window.items.loading.detail = అంశం లోడ్ అవుతోంది…
+
+journal.window.items.notice.degraded = ప్రస్తుతం మీ జర్నల్‌లోని కొన్ని భాగాలను చదవలేకపోయింది, కాబట్టి ఈ జాబితా అసంపూర్ణంగా ఉండవచ్చు.
+
+journal.window.items.notice.scope.missing = ఆ ఫోల్డర్ లేదా ఇంపోర్ట్ ఇక జాబితాలో లేదు.
+
+journal.window.items.reader.ai.description = మోడల్ రూపొందించిన వివరణ
+
+journal.window.items.reader.choose = ఇక్కడ చదవడానికి అంశాన్ని ఎంచుకోండి.
+
+journal.window.items.reader.close = మూసివేయండి
+
+journal.window.items.reader.jump.to = ఇక్కడికి వెళ్ళండి
+
+journal.window.items.reader.merged.fallback = ఈ ఎంట్రీలోని పలు అంశాలను విడిగా వేరు చేయలేకపోయింది, అందువల్ల అవన్నీ ఇక్కడ కలిసి కనిపిస్తున్నాయి.
+
+journal.window.items.reader.no.description = ఈ చిత్రానికి ఇంకా ఏ వివరణ సేవ్ కాలేదు.
+
+journal.window.items.reader.open.day = ట్రాన్స్క్రిప్ట్‌లలో తెరవండి
+
+journal.window.items.reader.screen.text = స్క్రీన్ టెక్స్ట్
+
+journal.window.items.reader.truncated = ఈ అంశం పెద్దదిగా ఉంది, కాబట్టి మొదటి భాగం మాత్రమే ఇక్కడ కనిపిస్తోంది. మిగతాది చూడటానికి ట్రాన్స్క్రిప్ట్‌లలో తెరవండి.
+
+journal.window.items.response.error.invalid.item = ఆ అంశం చిరునామాను గుర్తించలేకపోయింది.
+
+journal.window.items.response.error.invalid.kind = ఆ అంశం రకాన్ని గుర్తించలేకపోయింది.
+
+journal.window.items.response.error.invalid.scope = ఆ మూలం ఫిల్టర్‌ను గుర్తించలేకపోయింది.
+
+journal.window.items.response.error.item.not.found = ఆ అంశం ఇక మీ జర్నల్‌లో లేదు.
+
+journal.window.items.response.error.owner.required = ఈ వీక్షణ మీ జర్నల్ కోసం మీకు మాత్రమే అందుబాటులో ఉంది.
+
+journal.window.items.retry = మళ్ళీ ప్రయత్నించండి
+
+journal.window.items.scope.all = అన్నీ
+
+journal.window.items.scope.group.folders = ఫోల్డర్‌లు
+
+journal.window.items.scope.group.imports = ఇంపోర్ట్‌లు
+
+journal.window.items.scope.label = మూలం
+
+journal.window.items.show.more = మరిన్ని చూపండి ({ $remaining } మిగిలాయి)
+
+journal.window.items.source.email = ఈమెయిల్
+
+journal.window.items.source.import = ఇంపోర్ట్
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = Photos
+
+journal.window.items.source.recording = రికార్డింగ్
+
+journal.window.items.source.screenshots = స్క్రీన్‌షాట్‌లు
+
+journal.window.items.sub.all = అన్నీ
+
+journal.window.items.sub.audio = ఆడియో
+
+journal.window.items.sub.devices = పరికరాలు
+
+journal.window.items.sub.folders = ఫోల్డర్‌లు
+
+journal.window.items.sub.imported = ఇంపోర్ట్ చేసినవి
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.pdf = PDFలు
+
+journal.window.items.sub.text = టెక్స్ట్
+
+journal.window.items.sub.text.transcripts = టెక్స్ట్ ట్రాన్స్క్రిప్ట్‌లు
+
+journal.window.items.sub.word.other = Word, ఇతరాలు
+
+journal.window.items.subtitle = మీ జర్నల్‌లోని డాక్యుమెంట్‌లు, నోట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, ఫోటోలు, స్క్రీన్‌షాట్‌లు.
+
+journal.window.items.tabs.kind.label = అంశం రకం
+
+journal.window.items.tabs.sub.label = రకంలో ఫిల్టర్ చేయండి
+
+journal.window.items.title = అంశాలు
+
 journal.window.loading.activities = కార్యకలాపాలు లోడ్ అవుతున్నాయి…
 
 journal.window.loading.agents = ఏజెంట్‌లు లోడ్ అవుతున్నాయి…
@@ -2566,6 +3032,8 @@ journal.window.loading.speakers = మాట్లాడిన వారి వ�
 
 journal.window.loading.stats = గణాంకాలు లోడ్ అవుతున్నాయి…
 
+journal.window.loading.status = స్థితి లోడ్ అవుతోంది…
+
 journal.window.loading.support = సపోర్ట్ లోడ్ అవుతోంది…
 
 journal.window.loading.thinking = ఆలోచన సెట్టింగ్‌లు లోడ్ అవుతున్నాయి…
@@ -2598,6 +3066,12 @@ journal.window.more.imports.count = { $quantity ->
     [one] 1 ఇంపోర్ట్
     *[other] { $count } ఇంపోర్ట్‌లు
 }
+
+journal.window.more.items.count =
+    { $quantity ->
+        [one] 1 అంశం
+       *[other] { $count } అంశాలు
+    }
 
 journal.window.more.page.heading.more = మరిన్ని
 
@@ -2651,6 +3125,58 @@ journal.window.more.pin.action.unpin = { $view ->
     *[other] సైడ్ రైల్ నుండి పిన్ తీసివేయండి: { $view_name }
 }
 
+journal.window.more.pin.status.action.pin =
+    { $view ->
+        [agents] సైడ్‌బార్‌కు ఏజెంట్లను పిన్ చేయండి
+        [activities] సైడ్‌బార్‌కు కార్యకలాపాలను పిన్ చేయండి
+        [backup] సైడ్‌బార్‌కు బ్యాకప్‌ను పిన్ చేయండి
+        [body] సైడ్‌బార్‌కు శరీరాన్ని పిన్ చేయండి
+        [curation] సైడ్‌బార్‌కు సూచనలను పిన్ చేయండి
+        [entities] సైడ్‌బార్‌కు ఎంటిటీలను పిన్ చేయండి
+        [health] సైడ్‌బార్‌కు స్థితిని పిన్ చేయండి
+        [home] సైడ్‌బార్‌కు ఈ రోజును పిన్ చేయండి
+        [import] సైడ్‌బార్‌కు ఇంపోర్ట్‌ను పిన్ చేయండి
+        [map] సైడ్‌బార్‌కు మ్యాప్‌ను పిన్ చేయండి
+        [more] సైడ్‌బార్‌కు మరిన్నిని పిన్ చేయండి
+        [network] సైడ్‌బార్‌కు నెట్‌వర్క్‌ను పిన్ చేయండి
+        [search] సైడ్‌బార్‌కు వెతుకులాటను పిన్ చేయండి
+        [settings] సైడ్‌బార్‌కు సెట్టింగ్‌లను పిన్ చేయండి
+        [sources] సైడ్‌బార్‌కు మూలాలను పిన్ చేయండి
+        [speakers] సైడ్‌బార్‌కు మాట్లాడిన వారి విభాగాన్ని పిన్ చేయండి
+        [stats] సైడ్‌బార్‌కు గణాంకాలను పిన్ చేయండి
+        [support] సైడ్‌బార్‌కు సపోర్ట్‌ను పిన్ చేయండి
+        [thinking] సైడ్‌బార్‌కు ఆలోచనను పిన్ చేయండి
+        [transcripts] సైడ్‌బార్‌కు ట్రాన్స్క్రిప్ట్‌లను పిన్ చేయండి
+        [year] సైడ్‌బార్‌కు సంవత్సరాన్ని పిన్ చేయండి
+       *[other] సైడ్‌బార్‌కు పిన్ చేయండి: { $view_name }
+    }
+
+journal.window.more.pin.status.action.unpin =
+    { $view ->
+        [agents] సైడ్‌బార్ నుండి ఏజెంట్ల పిన్‌ను తీసివేయండి
+        [activities] సైడ్‌బార్ నుండి కార్యకలాపాల పిన్‌ను తీసివేయండి
+        [backup] సైడ్‌బార్ నుండి బ్యాకప్ పిన్‌ను తీసివేయండి
+        [body] సైడ్‌బార్ నుండి శరీరం పిన్‌ను తీసివేయండి
+        [curation] సైడ్‌బార్ నుండి సూచనల పిన్‌ను తీసివేయండి
+        [entities] సైడ్‌బార్ నుండి ఎంటిటీల పిన్‌ను తీసివేయండి
+        [health] సైడ్‌బార్ నుండి స్థితి పిన్‌ను తీసివేయండి
+        [home] సైడ్‌బార్ నుండి ఈ రోజు పిన్‌ను తీసివేయండి
+        [import] సైడ్‌బార్ నుండి ఇంపోర్ట్ పిన్‌ను తీసివేయండి
+        [map] సైడ్‌బార్ నుండి మ్యాప్ పిన్‌ను తీసివేయండి
+        [more] సైడ్‌బార్ నుండి మరిన్ని పిన్‌ను తీసివేయండి
+        [network] సైడ్‌బార్ నుండి నెట్‌వర్క్ పిన్‌ను తీసివేయండి
+        [search] సైడ్‌బార్ నుండి వెతుకులాట పిన్‌ను తీసివేయండి
+        [settings] సైడ్‌బార్ నుండి సెట్టింగ్‌ల పిన్‌ను తీసివేయండి
+        [sources] సైడ్‌బార్ నుండి మూలాల పిన్‌ను తీసివేయండి
+        [speakers] సైడ్‌బార్ నుండి మాట్లాడిన వారి విభాగం పిన్‌ను తీసివేయండి
+        [stats] సైడ్‌బార్ నుండి గణాంకాల పిన్‌ను తీసివేయండి
+        [support] సైడ్‌బార్ నుండి సపోర్ట్ పిన్‌ను తీసివేయండి
+        [thinking] సైడ్‌బార్ నుండి ఆలోచన పిన్‌ను తీసివేయండి
+        [transcripts] సైడ్‌బార్ నుండి ట్రాన్స్క్రిప్ట్‌ల పిన్‌ను తీసివేయండి
+        [year] సైడ్‌బార్ నుండి సంవత్సరం పిన్‌ను తీసివేయండి
+       *[other] సైడ్‌బార్ నుండి పిన్‌ను తీసివేయండి: { $view_name }
+    }
+
 journal.window.more.review.count = { $quantity ->
     [one] సమీక్షించడానికి { $count }
     *[other] సమీక్షించడానికి { $count }
@@ -2683,6 +3209,46 @@ journal.window.more.window.explanation.set.it.up.and.keep.it = దాన్న�
 journal.window.more.window.explanation.what.your.journal.keeps = మీ జర్నల్ ఉంచుకునేది
 
 journal.window.more.window.explanation.your.days.as.your.journal.holds = మీ రోజులు, మీ జర్నల్ ఉంచుకున్నట్లు
+
+journal.window.pin.offer.action.pin =
+    { $view ->
+        [body] శరీరం పిన్ చేయండి
+        [map] మ్యాప్ పిన్ చేయండి
+        [speakers] మాట్లాడిన వారి విభాగాన్ని పిన్ చేయండి
+       *[other] పిన్ చేయండి: { $view_name }
+    }
+
+journal.window.pin.offer.body.text = ఇప్పుడు మీ జర్నల్‌లో శరీరం కింద ఎంట్రీలు ఉన్నాయి.
+
+journal.window.pin.offer.experiences.text = ఇప్పుడు మీ జర్నల్‌లో అనుభవాలు ఉన్నాయి.
+
+journal.window.pin.offer.import.apple.text = మీ Apple Health ఎక్స్‌పోర్ట్ శరీరం కింద ఎంట్రీలను చేర్చింది.
+
+journal.window.pin.offer.import.strava.text = మీ Strava ఎక్స్‌పోర్ట్ శరీరం కింద ఎంట్రీలను చేర్చింది.
+
+journal.window.pin.offer.items.text = ఇప్పుడు మీ జర్నల్‌లో రకం వారీగా చూడటానికి అంశాలు ఉన్నాయి.
+
+journal.window.pin.offer.map.location.text = ఇప్పుడు మీ జర్నల్‌లో మ్యాప్ కింద లొకేషన్ ఉంది.
+
+journal.window.pin.offer.map.text = ఇప్పుడు మీ జర్నల్‌లో మ్యాప్ కింద ప్రదేశాలు ఉన్నాయి.
+
+journal.window.pin.offer.not.now = ఇప్పుడు వద్దు
+
+journal.window.pin.offer.open.body = శరీరం తెరవండి
+
+journal.window.pin.offer.pinned =
+    { $view ->
+        [body] శరీరం పిన్ అయింది.
+        [map] మ్యాప్ పిన్ అయింది.
+        [speakers] మాట్లాడిన వారి విభాగం పిన్ అయింది.
+       *[other] పిన్ అయింది: { $view_name }.
+    }
+
+journal.window.pin.offer.speakers.named.text = ఇప్పుడు మీ జర్నల్‌లో మాట్లాడిన వారి విభాగంలో గొంతులు ఉన్నాయి.
+
+journal.window.pin.offer.speakers.text = ఇప్పుడు మీ జర్నల్‌లో మాట్లాడిన వారి విభాగంలో పేరు పెట్టాల్సిన గొంతులు ఉన్నాయి.
+
+journal.window.pin.offer.undo = అన్‌డూ చేయండి
 
 journal.window.search.agent.action = చర్య
 
@@ -2762,6 +3328,46 @@ journal.window.search.agent.story = కథ
 
 journal.window.search.agent.topics = అంశాలు
 
+journal.window.search.banner.absent = మీ జర్నల్ ఇంకా తన సెర్చ్ ఇండెక్స్‌ను బిల్డ్ చేయలేదు.
+
+journal.window.search.banner.absent.waiting =
+    { $waiting_quantity ->
+        [one] మీ జర్నల్ ఇంకా తన సెర్చ్ ఇండెక్స్‌ను బిల్డ్ చేయలేదు (1 ఎంట్రీ వేచి ఉంది).
+       *[other] మీ జర్నల్ ఇంకా తన సెర్చ్ ఇండెక్స్‌ను బిల్డ్ చేయలేదు ({ $waiting } ఎంట్రీలు వేచి ఉన్నాయి).
+    }
+
+journal.window.search.banner.behind = వెతుకులాటలో మీ జర్నల్ మార్పులన్నీ ఇంకా చేరలేదు. కొన్ని ఫలితాలు పాతవి కావచ్చు.
+
+journal.window.search.banner.behind.changes =
+    { $changes_quantity ->
+        [one] వెతుకులాటలో 1 మార్పు ఇంకా చేరుతోంది. కొన్ని ఫలితాలు ఇంకా తాజాగా ఉండకపోవచ్చు.
+       *[other] వెతుకులాటలో { $changes } మార్పులు ఇంకా చేరుతున్నాయి. కొన్ని ఫలితాలు ఇంకా తాజాగా ఉండకపోవచ్చు.
+    }
+
+journal.window.search.banner.build.action = సెర్చ్ ఇండెక్స్‌ను బిల్డ్ చేయండి
+
+journal.window.search.banner.failing = సెర్చ్ ఇండెక్స్‌లో సమస్య ఉంది. ఫలితాలు అసంపూర్తిగా ఉండవచ్చు లేదా అందుబాటులో ఉండకపోవచ్చు.
+
+journal.window.search.banner.open.status = స్థితిని తెరవండి
+
+journal.window.search.banner.rebuilding = సెర్చ్ ఇండెక్స్ బిల్డ్ అవుతోంది…
+
+journal.window.search.banner.rebuilding.progress = సెర్చ్ ఇండెక్స్ బిల్డ్ అవుతోంది… (మొత్తం { $discovered }లో { $indexed } ఎంట్రీలు ఇండెక్స్ అయ్యాయి)
+
+journal.window.search.banner.rebuilding.waiting =
+    { $waiting_quantity ->
+        [one] సెర్చ్ ఇండెక్స్ బిల్డ్ అవుతోంది… (1 ఎంట్రీ వేచి ఉంది)
+       *[other] సెర్చ్ ఇండెక్స్ బిల్డ్ అవుతోంది… ({ $waiting } ఎంట్రీలు వేచి ఉన్నాయి)
+    }
+
+journal.window.search.banner.unreadable = సెర్చ్ ఇండెక్స్‌ను చదవలేకపోయింది. ప్రస్తుతం వెతుకులాట అందుబాటులో లేదు.
+
+journal.window.search.banner.update.action = ఇప్పుడు అప్‌డేట్ చేయండి
+
+journal.window.search.banner.update.busy = అప్‌డేట్ అవుతోంది…
+
+journal.window.search.banner.update.failed = సెర్చ్ ఇండెక్స్ అప్‌డేట్ మొదలుపెట్టలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
 journal.window.search.count.results.across.days = { $match_quantity ->
     [one] { $day_quantity ->
         [one] { $match_count } సరిపోలిక { $day_count } రోజులో.
@@ -2827,6 +3433,10 @@ journal.window.search.message.assistant = అసిస్టెంట్
 journal.window.search.message.everyone = అందరూ
 
 journal.window.search.message.meta = పంపినవారు: { $sender } · అందుకున్నవారు: { $recipients }
+
+journal.window.search.message.meta.subject = { $base } · { $subject }
+
+journal.window.search.message.sender.subject = { $sender } · { $subject }
 
 journal.window.search.message.unknown = తెలియదు
 
@@ -3277,6 +3887,8 @@ journal.window.shared.import.item.kind.conversation = సంభాషణ
 
 journal.window.shared.import.item.kind.document = డాక్యుమెంట్
 
+journal.window.shared.import.item.kind.message = సందేశం
+
 journal.window.shared.import.item.kind.messages = సందేశాలు
 
 journal.window.shared.import.item.kind.note = నోట్
@@ -3292,6 +3904,8 @@ journal.window.shared.import.item.label = { $kind } · { $source }
 journal.window.shared.import.item.source.chatgpt = ChatGPT
 
 journal.window.shared.import.item.source.claude = Claude
+
+journal.window.shared.import.item.source.email = ఈమెయిల్
 
 journal.window.shared.import.item.source.evernote = Evernote
 
@@ -3565,6 +4179,8 @@ journal.window.shared.status.pane.visible.text.update.status.unknown = అప్
 
 journal.window.shared.status.pane.visible.text.view.device.health = పరికర స్థితి చూడండి →
 
+journal.window.shared.status.pane.visible.text.view.device.status = పరికరం స్థితి చూడండి →
+
 journal.window.shared.status.pane.window.explanation.a.device.hasn.t.added.to = ఒక పరికరం కొంతకాలంగా మీ జర్నల్‌కు ఏదీ చేర్చలేదు.
 
 journal.window.shared.status.pane.window.explanation.a.device.needs.attention = ఒక పరికరానికి శ్రద్ధ కావాలి
@@ -3615,6 +4231,12 @@ journal.window.shared.websocket.title.connection.lost = కనెక్షన్
 
 journal.window.shared.websocket.title.reconnected = మళ్ళీ కనెక్ట్ అయింది
 
+journal.window.shell.badge.attention = ({ $count } సరిచూడాలి)
+
+journal.window.shell.badge.review = ({ $count } సమీక్షించాలి)
+
+journal.window.shell.badge.uncertain = (స్థితి నిర్ధారణ కాలేదు)
+
 journal.window.shell.connecting = కనెక్ట్ అవుతోంది…
 
 journal.window.shell.error.pinned.must.be.a.boolean = pinned విలువ బూలియన్ అయి ఉండాలి
@@ -3651,6 +4273,8 @@ journal.window.shell.guard.host.detail = హోస్ట్‌కు అను�
 
 journal.window.shell.guard.origin.detail = క్రాస్-ఆరిజిన్ అభ్యర్థన
 
+journal.window.shell.guard.read.only = ఈ జర్నల్ చదవడానికి మాత్రమే.
+
 journal.window.shell.guard.site.denied = మీ జర్నల్ వెబ్ యాప్ ఈ అభ్యర్థనను తిరస్కరించింది. అది మరో వెబ్‌సైట్ నుండి వచ్చింది.
 
 journal.window.shell.guard.site.detail = క్రాస్-సైట్ అభ్యర్థన
@@ -3676,6 +4300,12 @@ journal.window.shell.pin.error.invalid = ఒక విలువ చెల్ల�
 journal.window.shell.pin.error.save = మీ సెట్టింగ్‌లను సేవ్ చేయలేకపోయింది.
 
 journal.window.shell.presentation.banner = ప్రెజెంటేషన్ మోడ్ — బయటకు రావడానికి Shift+P
+
+journal.window.shell.rail.group.keeps = మీ జర్నల్
+
+journal.window.shell.rail.group.runs = నిర్వహణ
+
+journal.window.shell.rail.group.shape = తీర్చిదిద్దడం
 
 journal.window.shell.redirect.instruction = గమ్య URLకు ఆటోమేటిక్‌గా మళ్ళించబడతారు: { $destination_link }. లేదంటే లింక్‌ను క్లిక్ చేయండి.
 
@@ -3706,6 +4336,10 @@ journal.window.shell.version = వెర్షన్
 journal.window.shell.version.unknown = వెర్షన్ తెలియదు
 
 journal.window.shell.views = వీక్షణలు
+
+journal.window.status.report.failed = స్థితి నివేదిక విఫలమైంది
+
+journal.window.status.report.unavailable = స్థితి నివేదిక అందుబాటులో లేదు
 
 journal.window.view.activities.date.count = { $quantity ->
     [one] 1 కార్యకలాపం
@@ -3765,6 +4399,24 @@ journal.window.view.entities.label = ఎంటిటీలు
 
 journal.window.view.entities.source = మీ జర్నల్ ఉంచుకున్న సమాచారంలో కనిపించిన పేర్లు
 
+journal.window.view.experiences.date.count =
+    { $quantity ->
+        [one] 1 అనుభవం
+       *[other] { $count } అనుభవాలు
+    }
+
+journal.window.view.experiences.description = మీ కార్యకలాపాల నుండి సమూహంగా ఏర్పడ్డ ముఖ్యమైన సందర్భాలు, క్షణాలు
+
+journal.window.view.experiences.label = అనుభవాలు
+
+journal.window.view.experiences.source = మీ కార్యకలాపాల నుండి మీ జర్నల్ సమూహంగా చేసినవి, లేదా మీరు మొదలుపెట్టినవి
+
+journal.window.view.export.description = ఉంచుకోవడానికి లేదా మరో కంప్యూటర్‌కు తరలించడానికి మీ జర్నల్‌కు తరలించగల ZIP సిద్ధం చేయండి
+
+journal.window.view.export.label = ఎక్స్‌పోర్ట్
+
+journal.window.view.export.source = ప్రస్తుతం ఈ జర్నల్‌లో ఉన్నదంతా
+
 journal.window.view.health.description = మీ జర్నల్ తాజాగా ఉంటోందా: ప్రాసెసింగ్, పరికరాలు, లోపాలు
 
 journal.window.view.health.label = స్థితి
@@ -3773,7 +4425,7 @@ journal.window.view.health.source = మీ జర్నల్ చేసే త�
 
 journal.window.view.home.description = ఈ రోజు, నిన్న జరిగినవి, అలాగే మీ జర్నల్‌కు మీ నుంచి కావాల్సినవి
 
-journal.window.view.home.label = హోమ్
+journal.window.view.home.label = ఈ రోజు
 
 journal.window.view.home.source = అందులో ఉన్నదంతా ఆధారంగా మీ జర్నల్ రాసింది
 
@@ -3782,6 +4434,12 @@ journal.window.view.import.description = చాట్‌లు, క్యాల�
 journal.window.view.import.label = ఇంపోర్ట్
 
 journal.window.view.import.source = మీరు ఇంపోర్ట్ చేసే ఫైల్‌లు
+
+journal.window.view.items.description = మీ జర్నల్ అంతటా ఉన్న డాక్యుమెంట్‌లు, నోట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, ఫోటోలు, స్క్రీన్‌షాట్‌లు
+
+journal.window.view.items.label = అంశాలు
+
+journal.window.view.items.source = మీ ఫోల్డర్‌లు, ఇంపోర్ట్‌లు, పరికరాల నుండి
 
 journal.window.view.map.date.count = { $quantity ->
     [one] 1 నమోదు
@@ -3847,6 +4505,8 @@ journal.window.view.stats.label = గణాంకాలు
 
 journal.window.view.stats.source = మీ జర్నల్ లెక్కించిన సంఖ్యలు
 
+journal.window.view.status.label = స్థితి
+
 journal.window.view.support.description = నివేదిక ఇవ్వండి లేదా ఇచ్చిన నివేదిక స్థితిని చూడండి
 
 journal.window.view.support.label = సపోర్ట్
@@ -3883,6 +4543,8 @@ journal.window.view.year.source = మీ జర్నల్ ఉంచుకు�
 journal.window.year.copy.days.days = రోజులు
 
 journal.window.year.copy.days.lede.each.square.is.a.day.colored = ప్రతి చదరం ఒక రోజు. దాని రంగు కింద మీరు ఎంచుకున్న లెక్కను బట్టి ఉంటుంది.
+
+journal.window.year.copy.days.lede.experiences = ప్రతి చతురస్రం ఒక రోజు. దానిలోని అనుభవాల సంఖ్యను బట్టి రంగు ఉంటుంది. అనుభవాల్లో తెరవడానికి ఒక రోజును ఎంచుకోండి.
 
 journal.window.year.copy.empty.action.see.your.sources = మీ మూలాలు చూడండి
 
@@ -3952,9 +4614,15 @@ journal.window.year.source.or.date.unit.label.activities = కార్యకల
 
 journal.window.year.source.or.date.unit.label.activity = కార్యకలాపం
 
+journal.window.year.source.or.date.unit.label.experience = అనుభవం
+
+journal.window.year.source.or.date.unit.label.experiences = అనుభవాలు
+
 journal.window.year.source.or.date.unit.label.location = లొకేషన్
 
 journal.window.year.source.or.date.unit.label.no.activities = కార్యకలాపాలు లేవు
+
+journal.window.year.source.or.date.unit.label.no.experiences = అనుభవాలు ఏవీ లేవు
 
 journal.window.year.source.or.date.unit.label.no.location = లొకేషన్ లేదు
 
@@ -4017,487 +4685,3 @@ journal.window.year.view.empty = { $year } సంవత్సరానికి 
 journal.window.year.year.invalid = ఆ సంవత్సరాన్ని ఉపయోగించడం సాధ్యం కాలేదు.
 
 journal.window.year.year.invalid.detail = చెల్లని సంవత్సరం. YYYY ఫార్మాట్‌లో ఇవ్వండి
-
-journal.window.search.message.meta.subject = { $base } · { $subject }
-
-journal.window.search.message.sender.subject = { $sender } · { $subject }
-
-journal.window.shared.import.item.kind.message = సందేశం
-
-journal.window.shared.import.item.source.email = ఈమెయిల్
-
-journal.window.shell.guard.read.only = ఈ జర్నల్ చదవడానికి మాత్రమే.
-
-journal.window.body.document.tally.count.value.plain.at =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కాలవ్యవధి, { $start }
-       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు, { $start }
-    }
-
-journal.window.body.document.tally.count.value.plain.count =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కాలవ్యవధి
-       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు
-    }
-
-journal.window.body.document.tally.count.value.plain.range =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు
-       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు
-    }
-
-journal.window.body.document.tally.count.value.recorder.at =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కాలవ్యవధి, { $start } ({ $recorder })
-       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } ({ $recorder })
-    }
-
-journal.window.body.document.tally.count.value.recorder.count =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కాలవ్యవధి ({ $recorder })
-       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు ({ $recorder })
-    }
-
-journal.window.body.document.tally.count.value.recorder.range =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు ({ $recorder })
-       *[other] { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు ({ $recorder })
-    }
-
-journal.window.body.document.tally.reading.value.plain.at =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కొలత, { $start }
-       *[other] { $name }: { $value }, { $count } కొలతలు, { $start }
-    }
-
-journal.window.body.document.tally.reading.value.plain.count =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కొలత
-       *[other] { $name }: { $value }, { $count } కొలతలు
-    }
-
-journal.window.body.document.tally.reading.value.plain.range =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కొలత, { $start } నుండి { $end } వరకు
-       *[other] { $name }: { $value }, { $count } కొలతలు, { $start } నుండి { $end } వరకు
-    }
-
-journal.window.body.document.tally.reading.value.recorder.at =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కొలత, { $start } ({ $recorder })
-       *[other] { $name }: { $value }, { $count } కొలతలు, { $start } ({ $recorder })
-    }
-
-journal.window.body.document.tally.reading.value.recorder.count =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కొలత ({ $recorder })
-       *[other] { $name }: { $value }, { $count } కొలతలు ({ $recorder })
-    }
-
-journal.window.body.document.tally.reading.value.recorder.range =
-    { $quantity ->
-        [one] { $name }: { $value }, { $count } కొలత, { $start } నుండి { $end } వరకు ({ $recorder })
-       *[other] { $name }: { $value }, { $count } కొలతలు, { $start } నుండి { $end } వరకు ({ $recorder })
-    }
-
-journal.window.body.document.tally.stage.value.plain.at =
-    { $quantity ->
-        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి, { $start }
-       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు, { $start }
-    }
-
-journal.window.body.document.tally.stage.value.plain.count =
-    { $quantity ->
-        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి
-       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు
-    }
-
-journal.window.body.document.tally.stage.value.plain.range =
-    { $quantity ->
-        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు
-       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు
-    }
-
-journal.window.body.document.tally.stage.value.recorder.at =
-    { $quantity ->
-        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి, { $start } ({ $recorder })
-       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } ({ $recorder })
-    }
-
-journal.window.body.document.tally.stage.value.recorder.count =
-    { $quantity ->
-        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి ({ $recorder })
-       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు ({ $recorder })
-    }
-
-journal.window.body.document.tally.stage.value.recorder.range =
-    { $quantity ->
-        [one] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధి, { $start } నుండి { $end } వరకు ({ $recorder })
-       *[other] నిద్ర దశ { $name }: { $value }, { $count } కాలవ్యవధులు, { $start } నుండి { $end } వరకు ({ $recorder })
-    }
-
-journal.window.body.grid.source.list = { $date } · { $sources }
-
-journal.window.shell.rail.group.keeps = మీ జర్నల్
-
-journal.window.shell.rail.group.shape = తీర్చిదిద్దడం
-
-journal.window.shell.rail.group.runs = నిర్వహణ
-
-journal.window.shell.badge.attention = ({ $count } సరిచూడాలి)
-
-journal.window.shell.badge.review = ({ $count } సమీక్షించాలి)
-
-journal.window.shell.badge.uncertain = (స్థితి నిర్ధారణ కాలేదు)
-
-journal.window.pin.offer.body.text = ఇప్పుడు మీ జర్నల్‌లో శరీరం కింద ఎంట్రీలు ఉన్నాయి.
-
-journal.window.pin.offer.map.text = ఇప్పుడు మీ జర్నల్‌లో మ్యాప్ కింద ప్రదేశాలు ఉన్నాయి.
-
-journal.window.pin.offer.map.location.text = ఇప్పుడు మీ జర్నల్‌లో మ్యాప్ కింద లొకేషన్ ఉంది.
-
-journal.window.pin.offer.speakers.text = ఇప్పుడు మీ జర్నల్‌లో మాట్లాడిన వారి విభాగంలో పేరు పెట్టాల్సిన గొంతులు ఉన్నాయి.
-
-journal.window.pin.offer.speakers.named.text = ఇప్పుడు మీ జర్నల్‌లో మాట్లాడిన వారి విభాగంలో గొంతులు ఉన్నాయి.
-
-journal.window.pin.offer.import.apple.text = మీ Apple Health ఎక్స్‌పోర్ట్ శరీరం కింద ఎంట్రీలను చేర్చింది.
-
-journal.window.pin.offer.import.strava.text = మీ Strava ఎక్స్‌పోర్ట్ శరీరం కింద ఎంట్రీలను చేర్చింది.
-
-journal.window.pin.offer.open.body = శరీరం తెరవండి
-
-journal.window.pin.offer.not.now = ఇప్పుడు వద్దు
-
-journal.window.pin.offer.undo = అన్‌డూ చేయండి
-
-journal.window.pin.offer.action.pin =
-    { $view ->
-        [body] శరీరం పిన్ చేయండి
-        [map] మ్యాప్ పిన్ చేయండి
-        [speakers] మాట్లాడిన వారి విభాగాన్ని పిన్ చేయండి
-       *[other] పిన్ చేయండి: { $view_name }
-    }
-
-journal.window.pin.offer.pinned =
-    { $view ->
-        [body] శరీరం పిన్ అయింది.
-        [map] మ్యాప్ పిన్ అయింది.
-        [speakers] మాట్లాడిన వారి విభాగం పిన్ అయింది.
-       *[other] పిన్ అయింది: { $view_name }.
-    }
-
-journal.window.view.status.label = స్థితి
-
-journal.window.chrome.view.status.document.title =
-    { $view ->
-        [agents] ఏజెంట్లు - journal
-        [activities] కార్యకలాపాలు - journal
-        [backup] బ్యాకప్ - journal
-        [body] శరీరం - journal
-        [curation] సూచనలు - journal
-        [entities] ఎంటిటీలు - journal
-        [health] స్థితి - journal
-        [home] హోమ్ - journal
-        [import] ఇంపోర్ట్ - journal
-        [map] మ్యాప్ - journal
-        [more] మరిన్ని - journal
-        [network] నెట్‌వర్క్ - journal
-        [search] వెతకండి - journal
-        [settings] సెట్టింగ్‌లు - journal
-        [sources] మూలాలు - journal
-        [speakers] మాట్లాడిన వారు - journal
-        [stats] గణాంకాలు - journal
-        [support] సపోర్ట్ - journal
-        [thinking] ఆలోచన - journal
-        [transcripts] ట్రాన్స్క్రిప్ట్‌లు - journal
-        [year] సంవత్సరం - journal
-       *[other] { $fallback_label } - journal
-    }
-
-journal.window.more.pin.status.action.pin =
-    { $view ->
-        [agents] సైడ్‌బార్‌కు ఏజెంట్లను పిన్ చేయండి
-        [activities] సైడ్‌బార్‌కు కార్యకలాపాలను పిన్ చేయండి
-        [backup] సైడ్‌బార్‌కు బ్యాకప్‌ను పిన్ చేయండి
-        [body] సైడ్‌బార్‌కు శరీరాన్ని పిన్ చేయండి
-        [curation] సైడ్‌బార్‌కు సూచనలను పిన్ చేయండి
-        [entities] సైడ్‌బార్‌కు ఎంటిటీలను పిన్ చేయండి
-        [health] సైడ్‌బార్‌కు స్థితిని పిన్ చేయండి
-        [home] సైడ్‌బార్‌కు హోమ్‌ను పిన్ చేయండి
-        [import] సైడ్‌బార్‌కు ఇంపోర్ట్‌ను పిన్ చేయండి
-        [map] సైడ్‌బార్‌కు మ్యాప్‌ను పిన్ చేయండి
-        [more] సైడ్‌బార్‌కు మరిన్నిని పిన్ చేయండి
-        [network] సైడ్‌బార్‌కు నెట్‌వర్క్‌ను పిన్ చేయండి
-        [search] సైడ్‌బార్‌కు వెతుకులాటను పిన్ చేయండి
-        [settings] సైడ్‌బార్‌కు సెట్టింగ్‌లను పిన్ చేయండి
-        [sources] సైడ్‌బార్‌కు మూలాలను పిన్ చేయండి
-        [speakers] సైడ్‌బార్‌కు మాట్లాడిన వారి విభాగాన్ని పిన్ చేయండి
-        [stats] సైడ్‌బార్‌కు గణాంకాలను పిన్ చేయండి
-        [support] సైడ్‌బార్‌కు సపోర్ట్‌ను పిన్ చేయండి
-        [thinking] సైడ్‌బార్‌కు ఆలోచనను పిన్ చేయండి
-        [transcripts] సైడ్‌బార్‌కు ట్రాన్స్క్రిప్ట్‌లను పిన్ చేయండి
-        [year] సైడ్‌బార్‌కు సంవత్సరాన్ని పిన్ చేయండి
-       *[other] సైడ్‌బార్‌కు పిన్ చేయండి: { $view_name }
-    }
-
-journal.window.more.pin.status.action.unpin =
-    { $view ->
-        [agents] సైడ్‌బార్ నుండి ఏజెంట్ల పిన్‌ను తీసివేయండి
-        [activities] సైడ్‌బార్ నుండి కార్యకలాపాల పిన్‌ను తీసివేయండి
-        [backup] సైడ్‌బార్ నుండి బ్యాకప్ పిన్‌ను తీసివేయండి
-        [body] సైడ్‌బార్ నుండి శరీరం పిన్‌ను తీసివేయండి
-        [curation] సైడ్‌బార్ నుండి సూచనల పిన్‌ను తీసివేయండి
-        [entities] సైడ్‌బార్ నుండి ఎంటిటీల పిన్‌ను తీసివేయండి
-        [health] సైడ్‌బార్ నుండి స్థితి పిన్‌ను తీసివేయండి
-        [home] సైడ్‌బార్ నుండి హోమ్ పిన్‌ను తీసివేయండి
-        [import] సైడ్‌బార్ నుండి ఇంపోర్ట్ పిన్‌ను తీసివేయండి
-        [map] సైడ్‌బార్ నుండి మ్యాప్ పిన్‌ను తీసివేయండి
-        [more] సైడ్‌బార్ నుండి మరిన్ని పిన్‌ను తీసివేయండి
-        [network] సైడ్‌బార్ నుండి నెట్‌వర్క్ పిన్‌ను తీసివేయండి
-        [search] సైడ్‌బార్ నుండి వెతుకులాట పిన్‌ను తీసివేయండి
-        [settings] సైడ్‌బార్ నుండి సెట్టింగ్‌ల పిన్‌ను తీసివేయండి
-        [sources] సైడ్‌బార్ నుండి మూలాల పిన్‌ను తీసివేయండి
-        [speakers] సైడ్‌బార్ నుండి మాట్లాడిన వారి విభాగం పిన్‌ను తీసివేయండి
-        [stats] సైడ్‌బార్ నుండి గణాంకాల పిన్‌ను తీసివేయండి
-        [support] సైడ్‌బార్ నుండి సపోర్ట్ పిన్‌ను తీసివేయండి
-        [thinking] సైడ్‌బార్ నుండి ఆలోచన పిన్‌ను తీసివేయండి
-        [transcripts] సైడ్‌బార్ నుండి ట్రాన్స్క్రిప్ట్‌ల పిన్‌ను తీసివేయండి
-        [year] సైడ్‌బార్ నుండి సంవత్సరం పిన్‌ను తీసివేయండి
-       *[other] సైడ్‌బార్ నుండి పిన్‌ను తీసివేయండి: { $view_name }
-    }
-
-journal.window.loading.status = స్థితి లోడ్ అవుతోంది…
-
-journal.window.shared.status.pane.visible.text.view.device.status = పరికరం స్థితి చూడండి →
-
-journal.window.search.banner.absent.waiting =
-    { $waiting_quantity ->
-        [one] మీ జర్నల్ ఇంకా తన సెర్చ్ ఇండెక్స్‌ను బిల్డ్ చేయలేదు (1 ఎంట్రీ వేచి ఉంది).
-       *[other] మీ జర్నల్ ఇంకా తన సెర్చ్ ఇండెక్స్‌ను బిల్డ్ చేయలేదు ({ $waiting } ఎంట్రీలు వేచి ఉన్నాయి).
-    }
-
-journal.window.search.banner.absent = మీ జర్నల్ ఇంకా తన సెర్చ్ ఇండెక్స్‌ను బిల్డ్ చేయలేదు.
-
-journal.window.search.banner.build.action = సెర్చ్ ఇండెక్స్‌ను బిల్డ్ చేయండి
-
-journal.window.search.banner.rebuilding = సెర్చ్ ఇండెక్స్ బిల్డ్ అవుతోంది…
-
-journal.window.search.banner.rebuilding.progress = సెర్చ్ ఇండెక్స్ బిల్డ్ అవుతోంది… (మొత్తం { $discovered }లో { $indexed } ఎంట్రీలు ఇండెక్స్ అయ్యాయి)
-
-journal.window.search.banner.rebuilding.waiting =
-    { $waiting_quantity ->
-        [one] సెర్చ్ ఇండెక్స్ బిల్డ్ అవుతోంది… (1 ఎంట్రీ వేచి ఉంది)
-       *[other] సెర్చ్ ఇండెక్స్ బిల్డ్ అవుతోంది… ({ $waiting } ఎంట్రీలు వేచి ఉన్నాయి)
-    }
-
-journal.window.search.banner.behind.changes =
-    { $changes_quantity ->
-        [one] వెతుకులాటలో 1 మార్పు ఇంకా చేరుతోంది. కొన్ని ఫలితాలు ఇంకా తాజాగా ఉండకపోవచ్చు.
-       *[other] వెతుకులాటలో { $changes } మార్పులు ఇంకా చేరుతున్నాయి. కొన్ని ఫలితాలు ఇంకా తాజాగా ఉండకపోవచ్చు.
-    }
-
-journal.window.search.banner.behind = వెతుకులాటలో మీ జర్నల్ మార్పులన్నీ ఇంకా చేరలేదు. కొన్ని ఫలితాలు పాతవి కావచ్చు.
-
-journal.window.search.banner.update.action = ఇప్పుడు అప్‌డేట్ చేయండి
-
-journal.window.search.banner.update.busy = అప్‌డేట్ అవుతోంది…
-
-journal.window.search.banner.update.failed = సెర్చ్ ఇండెక్స్ అప్‌డేట్ మొదలుపెట్టలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.search.banner.failing = సెర్చ్ ఇండెక్స్‌లో సమస్య ఉంది. ఫలితాలు అసంపూర్తిగా ఉండవచ్చు లేదా అందుబాటులో ఉండకపోవచ్చు.
-
-journal.window.search.banner.unreadable = సెర్చ్ ఇండెక్స్‌ను చదవలేకపోయింది. ప్రస్తుతం వెతుకులాట అందుబాటులో లేదు.
-
-journal.window.search.banner.open.status = స్థితిని తెరవండి
-
-journal.window.home.action.see.status = స్థితి చూడండి →
-
-journal.window.home.link.label.check.journal.status = జర్నల్ స్థితిని సరిచూడండి →
-
-journal.window.home.status.backup.auth.failed = బ్యాకప్ కీ మీ బ్యాకప్ గమ్యాన్ని తెరవలేకపోయింది. స్థితిలో బ్యాకప్‌ను సరిచూడండి.
-
-journal.window.home.status.backup.attention = ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను సరిచూడాలి.
-
-journal.window.home.status.search.attention = వెతుకులాటను సరిచూడాలి.
-
-journal.window.home.status.headline.quiet = ఇప్పటికి అంతా ప్రశాంతంగా ఉంది
-
-journal.window.home.status.headline.ready.empty = మీ జర్నల్ సిద్ధంగా ఉంది
-
-journal.window.home.status.headline.uncertain = ప్రస్తుతం ప్రతిదీ నిర్ధారించలేకపోయింది
-
-journal.window.home.status.devices.none = ఇంకా పరికరాలు ఏవీ పెయిర్ కాలేదు.
-
-journal.window.home.status.devices.pair = పరికరాన్ని పెయిరింగ్ చేయండి
-
-journal.window.home.status.device.active = { $device } · { $relative }
-
-journal.window.home.status.device.quiet = { $device } · { $age } నుండి నిశ్శబ్దం
-
-journal.window.home.status.device.awaiting = { $device } · మొదటి అప్‌లోడ్ కోసం వేచి ఉంది
-
-journal.window.home.status.device.turned.away = { $device } · అప్‌లోడ్‌లు తిరస్కరించబడ్డాయి
-
-journal.window.home.status.transcripts.today = ఈ రోజు ట్రాన్స్క్రిప్ట్‌లు చూడండి
-
-journal.window.home.status.service.stopped = { $service } ఆగింది. దానంతట అదే రీస్టార్ట్ కాలేదు.
-
-journal.window.home.status.service.restarting = { $service } మళ్ళీ మళ్ళీ ఆగి రీస్టార్ట్ అవుతోంది.
-
-journal.window.home.status.import.ready = { $source } · సమీక్షించడానికి సిద్ధంగా ఉంది
-
-journal.window.home.status.import.swept.note = కాపీ చేరిన గంట తర్వాత వేచి ఉన్న కాపీని మీ జర్నల్ తీసివేస్తుంది.
-
-journal.window.home.status.import.waiting.note = ప్రారంభించే ముందు సమీక్షించడానికి సిద్ధంగా ఉంది.
-
-journal.window.home.status.import.action = సమీక్షించి నిర్ధారించండి
-
-journal.window.home.status.import.more.count =
-    { $quantity ->
-        [one] మరో 1
-       *[other] మరో { $count }
-    }
-
-journal.window.home.shape.heading = తీర్చిదిద్దడానికి సిద్ధంగా ఉన్నవి
-
-journal.window.home.shape.originals.count =
-    { $quantity ->
-        [one] సమీక్షించడానికి 1 అసలు ప్రతి
-       *[other] సమీక్షించడానికి { $count } అసలు ప్రతులు
-    }
-
-journal.window.home.shape.suggestions.count =
-    { $quantity ->
-        [one] సమీక్షించడానికి 1 సూచన
-       *[other] సమీక్షించడానికి { $count } సూచనలు
-    }
-
-journal.window.home.shape.duplicates.count =
-    { $quantity ->
-        [one] నకలు కావచ్చని 1 సూచన
-       *[other] నకళ్లు కావచ్చని { $count } సూచనలు
-    }
-
-journal.window.home.shape.voice.teach = మీ గొంతును నేర్పండి
-
-journal.window.home.shape.voice.candidate = ఈ గొంతు మీదేనా సరిచూడండి
-
-journal.window.status.report.failed = స్థితి నివేదిక విఫలమైంది
-
-journal.window.status.report.unavailable = స్థితి నివేదిక అందుబాటులో లేదు
-
-journal.window.home.integrity.not.checked.yet = సమగ్రత సరిచూపు ఇంకా జరగలేదు.
-
-journal.window.home.integrity.incomplete.days =
-    { $quantity ->
-        [one] మొత్తం { $total } రోజులో { $checked } వద్ద సమగ్రత సరిచూపు ఆగింది.
-       *[other] మొత్తం { $total } రోజుల్లో { $checked } వద్ద సమగ్రత సరిచూపు ఆగింది.
-    }
-
-journal.window.home.integrity.incomplete.unreadable =
-    { $quantity ->
-        [one] సమగ్రత సరిచూపులో 1 రోజును చదవలేకపోయింది.
-       *[other] సమగ్రత సరిచూపులో { $count } రోజులను చదవలేకపోయింది.
-    }
-
-journal.window.home.integrity.unavailable = తాజా సమగ్రత సరిచూపును చదవలేకపోయింది.
-
-journal.window.home.integrity.issue.damaged.transcript =
-    { $quantity ->
-        [one] సేవ్ చేసిన 1 ట్రాన్స్క్రిప్ట్ లేదా లాగ్‌లో దెబ్బతిన్న లైన్‌లు ఉన్నాయి.
-       *[other] సేవ్ చేసిన { $count } ట్రాన్స్క్రిప్ట్ లేదా లాగ్ ఫైళ్లలో దెబ్బతిన్న లైన్‌లు ఉన్నాయి.
-    }
-
-journal.window.home.integrity.issue.missing.original =
-    { $quantity ->
-        [one] 1 సెగ్మెంట్‌లో అసలు ఫైల్ లేదు, తొలగించిన నమోదూ లేదు.
-       *[other] { $count } సెగ్మెంట్‌లలో అసలు ఫైళ్లు లేవు, తొలగించిన నమోదులూ లేవు.
-    }
-
-journal.window.home.integrity.issue.zero.byte =
-    { $quantity ->
-        [one] డిస్క్‌లో 1 అసలు ఫైల్ ఖాళీగా ఉంది.
-       *[other] డిస్క్‌లో { $count } అసలు ఫైళ్లు ఖాళీగా ఉన్నాయి.
-    }
-
-journal.window.home.integrity.issue.checksum.mismatch =
-    { $quantity ->
-        [one] డిస్క్‌లో 1 అసలు ఫైల్ మారింది.
-       *[other] డిస్క్‌లో { $count } అసలు ఫైళ్లు మారాయి.
-    }
-
-journal.window.home.integrity.issue.quarantined.ingest =
-    { $quantity ->
-        [one] వస్తున్న 1 ఫైల్ పక్కన పెట్టబడింది.
-       *[other] వస్తున్న { $count } ఫైళ్లు పక్కన పెట్టబడ్డాయి.
-    }
-
-journal.window.home.integrity.issue.damaged.core =
-    { $quantity ->
-        [one] 1 జర్నల్ నమోదు ఫైల్‌ను చదవలేకపోయింది.
-       *[other] { $count } జర్నల్ నమోదు ఫైళ్లను చదవలేకపోయింది.
-    }
-
-journal.window.home.integrity.issue.heal.recurrence = ఈ వారం మీ జర్నల్ తనను ఒకటి కంటే ఎక్కువసార్లు బాగుచేసుకోవాల్సి వచ్చింది.
-
-journal.window.home.integrity.issue.low.disk = మీ జర్నల్ ఉన్న చోట ఖాళీ తగ్గుతోంది.
-
-journal.window.home.integrity.issue.search = వెతుకులాట అప్‌డేట్ పూర్తి చేయలేకపోయింది.
-
-journal.window.home.integrity.issue.search.prune.guarded = తీసివేసిన రోజుల ఎంట్రీలు వెతుకులాటలో ఇంకా ఉన్నాయి.
-
-journal.window.home.integrity.issue.search.edges.failed = వెతుకులాట కోసం కనెక్షన్‌ల అప్‌డేట్‌లు పూర్తి కాలేదు.
-
-journal.window.home.integrity.issue.search.newer.generation = అప్‌డేట్ కావడానికి వెతుకులాటకు కొత్త జర్నల్ వెర్షన్ అవసరం.
-
-journal.window.home.integrity.issue.search.repeated.rebuild = ఈ వారం వెతుకులాట ఒకటి కంటే ఎక్కువసార్లు మళ్ళీ బిల్డ్ కావాల్సి వచ్చింది.
-
-journal.window.home.integrity.issue.search.check.overdue = రోజువారీ వెతుకులాట సరిచూపు ఇటీవల పూర్తి కాలేదు.
-
-journal.window.home.action.all.of.yesterdays.activities = నిన్నటి కార్యకలాపాలన్నీ
-
-journal.window.home.action.open.experiences = అనుభవాలు తెరవండి
-
-journal.window.home.today.experiences.note = ఈ రోజు ముగిశాక ఈ రోజు అనుభవాలు సమూహంగా ఏర్పడతాయి.
-
-journal.window.home.week.day.activities.summary =
-    { $quantity ->
-        [one] ఈ రోజు కార్యకలాపాలు (1)
-       *[other] ఈ రోజు కార్యకలాపాలు ({ $count })
-    }
-
-journal.window.home.week.day.open.activities = కార్యకలాపాల్లో తెరవండి
-
-journal.window.home.week.days.heading = రోజు వారీగా
-
-journal.window.home.yesterday.activities.heading = కార్యకలాపాలు
-
-journal.window.home.yesterday.experiences.heading = అనుభవాలు
-
-journal.window.pin.offer.experiences.text = ఇప్పుడు మీ జర్నల్‌లో అనుభవాలు ఉన్నాయి.
-
-journal.window.view.experiences.date.count =
-    { $quantity ->
-        [one] 1 అనుభవం
-       *[other] { $count } అనుభవాలు
-    }
-
-journal.window.view.experiences.description = మీ కార్యకలాపాల నుండి సమూహంగా ఏర్పడ్డ ముఖ్యమైన సందర్భాలు, క్షణాలు
-
-journal.window.view.experiences.label = అనుభవాలు
-
-journal.window.view.experiences.source = మీ కార్యకలాపాల నుండి మీ జర్నల్ సమూహంగా చేసినవి, లేదా మీరు మొదలుపెట్టినవి
-
-journal.window.year.copy.days.lede.experiences = ప్రతి చతురస్రం ఒక రోజు. దానిలోని అనుభవాల సంఖ్యను బట్టి రంగు ఉంటుంది. అనుభవాల్లో తెరవడానికి ఒక రోజును ఎంచుకోండి.
-
-journal.window.year.source.or.date.unit.label.experience = అనుభవం
-
-journal.window.year.source.or.date.unit.label.experiences = అనుభవాలు
-
-journal.window.year.source.or.date.unit.label.no.experiences = అనుభవాలు ఏవీ లేవు
-
-journal.window.view.export.label = ఎక్స్‌పోర్ట్
-
-journal.window.view.export.description = ఉంచుకోవడానికి లేదా మరో కంప్యూటర్‌కు తరలించడానికి మీ జర్నల్‌కు తరలించగల ZIP సిద్ధం చేయండి
-
-journal.window.view.export.source = ప్రస్తుతం ఈ జర్నల్‌లో ఉన్నదంతా

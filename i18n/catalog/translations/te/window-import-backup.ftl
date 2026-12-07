@@ -159,6 +159,11 @@ journal.window.backup.consent.teardown.backup.only.days = { $days_quantity ->
        *[other] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజుల ({ $backup_size }) నాటి పాత అసలు ప్రతులు కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందే రీస్టోర్ చేయండి.
     }
 
+journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
+        [one] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజు పాత అసలు ప్రతులు ({ $backup_size }) కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందు రీస్టోర్ చేయండి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+       *[other] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజుల పాత అసలు ప్రతులు ({ $backup_size }) కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందు రీస్టోర్ చేయండి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+    }
+
 journal.window.backup.copy.action.labels.backup.now = ఇప్పుడే బ్యాకప్ చేయండి
 
 journal.window.backup.copy.action.labels.cancel = రద్దు చేయండి
@@ -174,6 +179,8 @@ journal.window.backup.copy.action.labels.cleanup.checking = బ్యాకప�
 journal.window.backup.copy.action.labels.cleanup.contended = ఒక క్షణంలో మళ్ళీ సరిచూడండి.
 
 journal.window.backup.copy.action.labels.cleanup.waiting = బ్యాకప్ చర్యలు వేచి ఉన్నాయి
+
+journal.window.backup.copy.action.labels.confirm.rotated.key = కొత్త కీని నిర్ధారించండి
 
 journal.window.backup.copy.action.labels.enable = బ్యాకప్ ఆన్ చేయండి
 
@@ -307,6 +314,8 @@ journal.window.backup.copy.hosted.location.label = { $slot1 } నిర్వహ
 
 journal.window.backup.copy.hosted.manage.label = సేవల పోర్టల్‌లో మీ బ్యాకప్‌ను నిర్వహించండి →
 
+journal.window.backup.copy.hosted.open.portal = సేవల పోర్టల్ తెరవండి
+
 journal.window.backup.copy.hosted.setup.hint = ఇది { $slot1 } నిర్వహించే ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను సెటప్ చేస్తుంది. తెరుచుకునే సేవల పోర్టల్‌లో దాన్ని ఆన్ చేసి ఇక్కడికి తిరిగి రండి. మీ జర్నల్ మీ పరికరంలోనే ఉంటుంది. ఎన్‌క్రిప్ట్ చేసిన కాపీ మాత్రమే { $slot2 } నిర్వహించే నిల్వకు వెళ్తుంది. { $slot3 } ఆ కాపీని ఎప్పటికీ చదవలేరు.
 
 journal.window.backup.copy.intro.bullets.item1 = కాపీ బయటకు వెళ్లకముందే మీ పరికరంలో ఎన్‌క్రిప్ట్ అవుతుంది
@@ -363,6 +372,14 @@ journal.window.backup.copy.management.retention.labels.monthly = నెలకు
 
 journal.window.backup.copy.management.retention.labels.weekly = వారానికి
 
+journal.window.backup.copy.management.rotate.confirm.action = కీని భర్తీ చేయండి
+
+journal.window.backup.copy.management.rotate.confirm.body = మీ పాత కీ వెంటనే పనిచేయడం ఆగుతుంది. ఇక్కడ కొత్తది సృష్టించడానికి పాతది అవసరం లేదు. ఇప్పటికే ఉన్న బ్యాకప్‌లు చెక్కుచెదరవు. అన్నీ మళ్ళీ బ్యాకప్ చేయకుండానే వాటిని కొత్త కీతో తెరవవచ్చు. వెళ్ళే ముందు తర్వాతి స్క్రీన్‌లో కొత్త కీని సేవ్ చేసి నిర్ధారించండి.
+
+journal.window.backup.copy.management.rotate.confirm.cancel = ప్రస్తుత కీని ఉంచండి
+
+journal.window.backup.copy.management.rotate.confirm.title = మీ రికవరీ కీని భర్తీ చేయాలా?
+
 journal.window.backup.copy.management.rotate.key.caption = మీ పాత కీ వెంటనే పనిచేయడం ఆగిపోతుంది. ఇక్కడ కొత్త కీ తయారు చేయడానికి పాతది అవసరం లేదు. ఇప్పటికే ఉన్న బ్యాకప్‌లు అలాగే ఉంటాయి. మళ్లీ అన్నింటినీ బ్యాకప్ చేయకుండానే కొత్త కీతో వాటిని తెరవచ్చు.
 
 journal.window.backup.copy.management.rotate.key.summary = మీ రికవరీ కీని మార్చండి
@@ -395,11 +412,23 @@ journal.window.backup.copy.management.status.labels.retention = నిలుప�
 
 journal.window.backup.copy.management.status.labels.setup = మీ రికవరీ కీ సెటప్ చేయండి
 
+journal.window.backup.copy.management.teardown.cancel.action = బ్యాకప్‌ను ఉంచండి
+
+journal.window.backup.copy.management.teardown.confirm.action = బ్యాకప్‌ను తొలగించండి
+
+journal.window.backup.copy.management.teardown.confirm.action.anyway = అయినా బ్యాకప్‌ను తొలగించండి
+
 journal.window.backup.copy.management.teardown.confirm.prompt = నిర్ధారించడానికి delete అని టైప్ చేయండి
+
+journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ సరిచూడలేకపోయింది. ఏవైనా ఉంటే, ఈ బ్యాకప్‌ను తొలగిస్తే అవీ శాశ్వతంగా పోతాయి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
 
 journal.window.backup.copy.management.teardown.gate.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయో లేదో మీ జర్నల్ సరిచూడలేకపోయింది. అలా ఏవైనా ఉంటే, ఈ బ్యాకప్‌ను తొలగిస్తే అవి శాశ్వతంగా పోతాయి.
 
 journal.window.backup.copy.management.teardown.gate.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను తొలగిస్తుంది. ఇక కొత్త బ్యాకప్‌లు తయారు కావు. పాత వెర్షన్‌లు లేదా లాక్ చేసిన కాపీలు మీరు అక్కడ తొలగించే వరకు మీ స్టోరేజ్ ప్రొవైడర్ వద్ద ఉండవచ్చు. మీ జర్నల్‌లో ఏమీ మారదు.
+
+journal.window.backup.copy.management.teardown.hosted.done = బ్యాకప్ ఆఫ్ అయింది, తొలగించబడింది. సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను నిర్వహించండి.
 
 journal.window.backup.copy.management.teardown.restore.first.action = ముందుగా పాత అసలు ప్రతులను రీస్టోర్ చేయండి
 
@@ -555,6 +584,8 @@ journal.window.backup.copy.offload.result.labels.unknown = ఫలితం అ�
 
 journal.window.backup.copy.offload.stakes = ఇది తర్వాత, మీ పాత రోజుల ఏకైక కాపీ మీ బ్యాకప్‌లో ఉంటుంది. రికవరీ కీ పోతే వాటిని ఎవరూ రీస్టోర్ చేయలేరు. { $slot1 } కూడా కాదు.
 
+journal.window.backup.copy.offload.stakes.v2 = మీడియాను బయటికి తరలించడం ముందు మీ బ్యాకప్‌ను ధృవీకరిస్తుంది, ఆపై అసలు ప్రతుల పేజీలో పాత అసలు ప్రతులను జాబితా చేస్తుంది. మీరు అక్కడ ఆమోదించే వరకు ఈ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు. ఆ తర్వాత ఏకైక కాపీ మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌లో ఉంటుంది. దాన్ని మీ రికవరీ కీతోనే తెరవగలరు.
+
 journal.window.backup.copy.offload.stall.reason.labels.archive.failed = మీడియా బయటికి తరలింపు పాత మీడియాను ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌కు చేర్చలేకపోయింది.
 
 journal.window.backup.copy.offload.stall.reason.labels.backup.failing = మీడియాను బయటికి తరలించాలంటే ఇటీవలి ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ విజయవంతమై ఉండాలి.
@@ -649,6 +680,10 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = ర�
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = ఆమోదం ఎక్కువ సేపు పట్టింది. మళ్ళీ ప్రయత్నించండి.
 
+journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = బ్యాకప్ జాబితాను చదవలేకపోయింది, లేదా ఆ బ్యాకప్ ఇప్పుడు దానిలో లేదు. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = ఒకటి కంటే ఎక్కువ బ్యాకప్‌లు సరిపోలాయి, అందువల్ల ఏదీ రీస్టోర్ కాలేదు. మళ్ళీ ప్రయత్నించండి.
+
 journal.window.backup.copy.operation.reason.labels.storage.unreached = బ్యాకప్ ఆఫ్ చేసి తొలగించడం, ఏదీ తొలగించకముందే ఆగింది, కాబట్టి మళ్ళీ ప్రయత్నించడం సురక్షితం.
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = మీ జర్నల్‌తో వచ్చే బ్యాకప్ ప్రోగ్రామ్ లేదు, కాబట్టి బ్యాకప్‌లో మార్పులు ఏమీ చేయలేదు.
@@ -738,6 +773,10 @@ journal.window.backup.erasure.running.count =
     }
 
 journal.window.backup.link.label.backup.details.in.health = స్థితిలో బ్యాకప్ వివరాలు →
+
+journal.window.backup.link.label.backup.details.in.status = స్థితిలో బ్యాకప్ వివరాలు →
+
+journal.window.backup.link.label.open.export = ఎక్స్‌పోర్ట్ తెరవండి
 
 journal.window.backup.notice.failure.auth.failed = మీ జర్నల్ కీ, మీ బ్యాకప్ గమ్యంలోని బ్యాకప్‌ను తెరవలేకపోయింది. సరిచూడటానికి బ్యాకప్ తెరవండి.
 
@@ -1081,6 +1120,8 @@ journal.window.backup.status.activity.subscription.sentence =
        *[approve] ఆర్కైవ్ ఆమోదం: సేవల పోర్టల్‌లో పూర్తి కావడానికి వేచి ఉంది.
     }
 
+journal.window.backup.status.attempt.earlier.setup = నమోదైన తాజా ప్రయత్నం బ్యాకప్‌ల కోసం వేరే గమ్యాన్ని లేదా వేరే క్రెడెన్షియల్స్‌ను వాడింది.
+
 journal.window.backup.status.backup.off = బ్యాకప్ ఆఫ్.
 
 journal.window.backup.status.backup.off.superseded = బ్యాకప్ ఆఫ్. మీ జర్నల్ మరో కాపీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను చేపట్టింది.
@@ -1117,6 +1158,13 @@ journal.window.backup.status.check.result.date.unknown.sentence =
        *[could-not-run] నడవలేదు, తేదీ తెలియదు.
     }
 
+journal.window.backup.status.copy.setup =
+    { $state ->
+        [current] ఈ కాపీ బ్యాకప్‌ల కోసం మీ ప్రస్తుత గమ్యాన్ని, క్రెడెన్షియల్స్‌ను వాడింది.
+        [earlier] ఈ కాపీ బ్యాకప్‌ల కోసం వేరే గమ్యాన్ని లేదా వేరే క్రెడెన్షియల్స్‌ను వాడింది.
+       *[unknown] ఈ కాపీ మీ ప్రస్తుత గమ్యాన్ని, క్రెడెన్షియల్స్‌ను వాడిందో మీ జర్నల్ చెప్పలేకపోతోంది.
+    }
+
 journal.window.backup.status.fact.last.check = చివరి నమూనా తనిఖీ
 
 journal.window.backup.status.fact.last.success = చివరి విజయవంతమైన కాపీ
@@ -1140,6 +1188,13 @@ journal.window.backup.status.outcome.unknown = తెలియదు
 journal.window.backup.status.paused.label.date = మీరు పాజ్ చేశారు, { $paused_at }
 
 journal.window.backup.status.paused.on.date = మీరు { $paused_at } న బ్యాకప్ పాజ్ చేశారు.
+
+journal.window.backup.status.schedule.configuration =
+    { $state ->
+        [scheduled] ఆటోమేటిక్ బ్యాకప్‌లు షెడ్యూల్ అయ్యాయి.
+        [off] ఆటోమేటిక్ బ్యాకప్‌లేవీ షెడ్యూల్ కాలేదు.
+       *[unknown] ఆటోమేటిక్ బ్యాకప్ షెడ్యూల్ తెలియదు.
+    }
 
 journal.window.backup.status.visible.text.technical.details = సాంకేతిక వివరాలు
 
@@ -1209,9 +1264,375 @@ journal.window.backup.visible.text.couldn.t.load.backup.settings.reload = బ్
 
 journal.window.backup.visible.text.loading.backup.settings = బ్యాకప్ సెట్టింగ్‌లు లోడ్ అవుతున్నాయి…
 
+journal.window.backup.visible.text.need.a.one.time.portable.zip = కొనసాగుతున్న బ్యాకప్‌కు బదులు ఒకసారి తీసుకునే తరలించగల ZIP కావాలా?
+
 journal.window.backup.visible.text.older.files.moved.off.this.computer = పాత ఫైల్‌లు ఈ కంప్యూటర్ నుండి తరలించబడ్డాయి. మీ పూర్తి బ్యాకప్‌లో ఇక్కడ ఉన్న ఫైల్‌లు కూడా ఉంటాయి.
 
 journal.window.backup.window.explanation.a.backup.waits.until.this.finishes = ఇది పూర్తయ్యే వరకు ఒక బ్యాకప్ వేచి ఉంటుంది. ఈ పేజీ వదిలి వెళ్ళవచ్చు.
+
+journal.window.export.action.prepare.full = పూర్తి కాపీని సిద్ధం చేయండి
+
+journal.window.export.action.prepare.light = ప్రాసెస్ అయిన మీడియా లేని కాపీని సిద్ధం చేయండి
+
+journal.window.export.breakdown.always.excluded = ప్రాసెసింగ్ లాగ్‌లు, మళ్ళీ బిల్డ్ చేయగల సెర్చ్ ఇండెక్స్‌లు, కాష్‌లు, లాక్ ఫైళ్లు, తాత్కాలిక ఫైళ్లు మినహాయించబడతాయి.
+
+journal.window.export.breakdown.col.category = వర్గం
+
+journal.window.export.breakdown.col.size = పరిమాణం
+
+journal.window.export.breakdown.col.status = ఈ కాపీలో
+
+journal.window.export.breakdown.counting = లెక్కిస్తోంది…
+
+journal.window.export.breakdown.external.note = మీరు అసలు ప్రతులను ఉంచకూడదని ఎంచుకున్న మూలాల్లో మీ జర్నల్ వెలికితీసినవి, వాటి సూచనలు ఉంటాయి.
+
+journal.window.export.breakdown.intro = ఈ వివరాలు మీడియాను బయటికి తరలించేటప్పుడు చేసే ప్రాసెసింగ్ సరిచూపునే వాడతాయి. ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, నిర్ధారించిన ప్రాసెసింగ్ ఫలితం (ట్రాన్స్క్రిప్ట్, వివరణ లేదా ఖాళీ అని నిర్ధారించిన రికార్డింగ్) లేనివి మినహాయించబడవు.
+
+journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
+
+journal.window.export.breakdown.offloaded.note = ఈ జర్నల్‌లో నిల్వ లేదు. బయటికి తరలించిన వాటి నమోదు, బ్యాకప్ సెట్టింగ్‌లు ZIPలో ఉంటాయి
+
+journal.window.export.breakdown.offloaded.title = ఇప్పటికే బ్యాకప్‌లో మాత్రమే ఉంది
+
+journal.window.export.breakdown.processed.note = { $files } · ట్రాన్స్క్రిప్ట్‌లు, వివరణలు ఎప్పుడూ ఉంటాయి
+
+journal.window.export.breakdown.processed.title = ప్రాసెస్ అయిన ఆడియో, వీడియో (ఇంపోర్ట్ చేసిన ఆడియోతో సహా)
+
+journal.window.export.breakdown.rest.note = { $files } · ఎప్పుడూ మినహాయించబడవు
+
+journal.window.export.breakdown.rest.title = మిగిలినవన్నీ: ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, ఉంచిన ఇంపోర్ట్ అసలు ప్రతులు, సెట్టింగ్‌లు, క్రెడెన్షియల్స్
+
+journal.window.export.breakdown.status.backup = బ్యాకప్‌లో మాత్రమే
+
+journal.window.export.breakdown.status.included = చేర్చబడింది
+
+journal.window.export.breakdown.status.none = ఏదీ లేదు
+
+journal.window.export.breakdown.status.omitted = మినహాయించబడింది
+
+journal.window.export.breakdown.status.unreadable = నమోదును చదవలేకపోయింది
+
+journal.window.export.breakdown.summary = ఏవి చేరతాయి, ఏవి మినహాయించబడతాయి
+
+journal.window.export.breakdown.unknown = తెలియదు
+
+journal.window.export.breakdown.unprocessed.note = { $files } · ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, లేదా మీ జర్నల్ సరిచూపు తర్వాత ఉంచినవి
+
+journal.window.export.breakdown.unprocessed.title = ప్రాసెస్ కాని, విఫలమైన లేదా నిలిచి ఉన్న మీడియా
+
+journal.window.export.browser.hint = ఈ కాపీని ఎక్కడ సేవ్ చేసినా సుమారు { $size } ఖాళీ కావాలి.
+
+journal.window.export.browser.hint.measuring = ఈ కాపీని ఎక్కడ సేవ్ చేసినా దాని పరిమాణమంత ఖాళీ కావాలి.
+
+journal.window.export.browser.started.body = ఫైల్ ఎక్కడ సేవ్ అవుతుంది, ఎప్పుడు పూర్తవుతుంది అనేది మీ బ్రౌజర్ లేదా యాప్ చూసుకుంటుంది. ఆగిపోతే అక్కడే కొనసాగించండి లేదా ఈ కాపీ సిద్ధంగా ఉన్నప్పుడే కాపీని డౌన్‌లోడ్ చేయండి మళ్ళీ ఎంచుకోండి.
+
+journal.window.export.browser.started.title = డౌన్‌లోడ్ స్టార్ట్ అయింది
+
+journal.window.export.busy.other = ప్రస్తుతం మరో పరికరం మీ జర్నల్ కాపీని సిద్ధం చేస్తోంది లేదా డౌన్‌లోడ్ చేస్తోంది. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
+
+journal.window.export.cancelled.body = పాక్షిక కాపీ తీసివేయబడింది. { $drive }లో చోటు ఖాళీ అయింది.
+
+journal.window.export.cancelled.title = సిద్ధం చేయడం రద్దయింది
+
+journal.window.export.check.again = మళ్ళీ సరిచూడండి
+
+journal.window.export.days.count =
+    { $count ->
+        [one] { $count } రోజు
+       *[other] { $count } రోజులు
+    }
+
+journal.window.export.disambig.backup = బ్యాకప్: షెడ్యూల్ ప్రకారం తీసుకునే ఎన్‌క్రిప్ట్ చేసిన కాపీలు. బ్యాకప్ పేజీలో సెటప్ చేయండి లేదా రీస్టోర్ చేయండి.
+
+journal.window.export.disambig.export = ఎక్స్‌పోర్ట్: మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా ఈ జర్నల్‌కు ఒకసారి తీసుకునే తరలించగల ZIP.
+
+journal.window.export.disambig.merge = జత: ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు మార్చకుండా, మరో జర్నల్ నుండి రోజులు, ఎంటిటీలు, ఫాసెట్‌లు, ఇంపోర్ట్‌లను దీనిలో కలపండి. ఇంపోర్ట్ పేజీలో ప్రారంభించండి.
+
+journal.window.export.disambig.summary = ఎక్స్‌పోర్ట్, బ్యాకప్ లేదా జత?
+
+journal.window.export.drive.journal = మీ జర్నల్ డ్రైవ్
+
+journal.window.export.drive.label.journal = జర్నల్ డ్రైవ్
+
+journal.window.export.drive.label.temp = జర్నల్ తాత్కాలిక డ్రైవ్
+
+journal.window.export.drive.temp = మీ జర్నల్ తాత్కాలిక డ్రైవ్
+
+journal.window.export.err.checksum.action = మళ్ళీ సేవ్ చేయడానికి ప్రయత్నించండి
+
+journal.window.export.err.checksum.body = డౌన్‌లోడ్ అయిన ఫైల్ ధృవీకరణలో విఫలమైంది. అందువల్ల ఆ స్థానంలో ముందే ఉన్న ఫైల్ అలాగే ఉంచబడింది. మళ్ళీ సేవ్ చేయడానికి ప్రయత్నించండి.
+
+journal.window.export.err.checksum.title = సేవ్ చేసిన ఫైల్ మీ జర్నల్‌తో సరిపోలలేదు
+
+journal.window.export.err.copy.unconfirmed.action = ప్రస్తుత కాపీని సరిచూడండి
+
+journal.window.export.err.copy.unconfirmed.body = సిద్ధం చేసిన కాపీ ఇప్పటికీ అదేనా నిర్ధారించలేకపోయింది. అందువల్ల పూర్తి కాని సేవ్ తీసివేయబడింది. ఆ స్థానంలో ముందే ఉన్న ఫైల్ అలాగే ఉంచబడింది. మళ్ళీ సేవ్ చేసే ముందు ప్రస్తుత కాపీని సరిచూడండి.
+
+journal.window.export.err.copy.unconfirmed.title = సిద్ధం చేసిన ఈ కాపీని నిర్ధారించలేకపోయింది
+
+journal.window.export.err.dest.write.body = డ్రైవ్ డిస్‌కనెక్ట్ అయింది లేదా రాయడానికి నిరాకరించింది. మీ ప్రోగ్రెస్ అక్కడ సేవ్ కాలేదు. డ్రైవ్‌ను మళ్ళీ కనెక్ట్ చేయండి లేదా మరో స్థానాన్ని ఎంచుకోండి.
+
+journal.window.export.err.dest.write.title = ఎంచుకున్న డ్రైవ్‌కు రాయడం పూర్తి చేయలేకపోయింది
+
+journal.window.export.err.erased.body = ట్రాష్ నుండి అంశాలు శాశ్వతంగా తుడిచివేయబడ్డాయి. అందువల్ల ముందు సిద్ధం చేసిన కాపీ తీసివేయబడింది. మీరు సిద్ధంగా ఉన్నప్పుడు కొత్త కాపీ సిద్ధం చేయండి.
+
+journal.window.export.err.erased.title = ట్రాష్ తుడిచివేసిన తర్వాత సిద్ధం చేసిన కాపీ తీసివేయబడింది
+
+journal.window.export.err.expired.action = కొత్త కాపీ సిద్ధం చేయండి
+
+journal.window.export.err.expired.body = ఈ కాపీని 24 గంటలు వాడలేదు. చోటు ఖాళీ చేయడానికి తీసివేయబడింది. మీరు సిద్ధంగా ఉన్నప్పుడు కొత్త కాపీ సిద్ధం చేయండి.
+
+journal.window.export.err.expired.title = సిద్ధం చేసిన కాపీ గడువు అయింది
+
+journal.window.export.err.generic.body = సిద్ధం చేయడంలో అంతరాయం కలిగింది. అందువల్ల పాక్షిక ZIP ఏదీ ఉంచబడలేదు. మళ్ళీ సిద్ధం చేయడానికి ప్రయత్నించండి.
+
+journal.window.export.err.generic.title = ఈ కాపీని సిద్ధం చేయలేకపోయింది
+
+journal.window.export.err.no.space.action = ప్రాసెస్ అయిన మీడియా లేనిది ఎంచుకోండి
+
+journal.window.export.err.no.space.macos = పూర్తి కాని కాపీ తీసివేయబడింది, చోటు ఖాళీ అయింది. ప్రాసెస్ అయిన మీడియా లేని కాపీతో ప్రయత్నించండి లేదా మీ macలోని journal యాప్ అడ్మిన్ టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
+
+journal.window.export.err.no.space.macos.light = పూర్తి కాని కాపీ తీసివేయబడింది, చోటు ఖాళీ అయింది. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ macలోని journal యాప్ అడ్మిన్ టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
+
+journal.window.export.err.no.space.other = పూర్తి కాని కాపీ తీసివేయబడింది, చోటు ఖాళీ అయింది. ప్రాసెస్ అయిన మీడియా లేని కాపీతో ప్రయత్నించండి లేదా మీ జర్నల్ కంప్యూటర్‌లోని టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
+
+journal.window.export.err.no.space.other.light = పూర్తి కాని కాపీ తీసివేయబడింది, చోటు ఖాళీ అయింది. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ జర్నల్ కంప్యూటర్‌లోని టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
+
+journal.window.export.err.no.space.title = { $drive }లో చోటు అయిపోయింది
+
+journal.window.export.err.revoked.body = మీ జర్నల్ ఈ పరికరాన్ని అంగీకరించడం ఆపింది. అందువల్ల బదిలీ ఆగింది, సిద్ధం చేసిన కాపీ తీసివేయబడింది. ఈ పరికరాన్ని మళ్ళీ పెయిరింగ్ చేసి కొత్త కాపీ సిద్ధం చేయండి.
+
+journal.window.export.err.revoked.title = ఈ పరికరం మీ జర్నల్‌తో కనెక్ట్ కాలేదు
+
+journal.window.export.err.source.changed.action = మళ్ళీ సిద్ధం చేయండి
+
+journal.window.export.err.source.changed.body = ప్యాక్ చేయడం పూర్తయ్యే ముందు మీ జర్నల్‌లో ఏదో మారింది. అందువల్ల పాక్షిక ZIP ఏదీ ఉంచబడలేదు. మళ్ళీ సిద్ధం చేయడానికి ప్రయత్నించండి.
+
+journal.window.export.err.source.changed.title = ప్యాక్ చేస్తుండగా మీ జర్నల్ మారింది
+
+journal.window.export.files.count =
+    { $count ->
+        [one] { $count } ఫైల్
+       *[other] { $count } ఫైళ్లు
+    }
+
+journal.window.export.measure.failed = మీ జర్నల్ పరిమాణాన్ని పూర్తిగా కొలవలేకపోయింది. కాపీ సిద్ధం చేసే ముందు మళ్ళీ సరిచూడండి.
+
+journal.window.export.measuring.initial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది…
+
+journal.window.export.measuring.partial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది: ఇప్పటివరకు { $days }లో { $size } లెక్కించింది…
+
+journal.window.export.mode.full.label = పూర్తి కాపీ
+
+journal.window.export.mode.full.restore = ఈ కాపీని రీస్టోర్ చేస్తే మీ జర్నల్ ప్రస్తుతం ఉన్నట్టే తిరిగి వస్తుంది. ఈ జర్నల్‌లోని రికార్డింగ్‌ల ప్లేబ్యాక్, మళ్ళీ ప్రాసెస్ చేసే సదుపాయం కూడా వస్తాయి.
+
+journal.window.export.mode.full.summary = ప్రస్తుతం ఈ జర్నల్‌లో ఉన్నదంతా: మీ రోజులు, సారాంశాలు, ఎంటిటీలు, ఫాసెట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, అసలు ఆడియో, వీడియో, ఫోటోలు, ఇంపోర్ట్‌లు, సెట్టింగ్‌లు, క్రెడెన్షియల్స్.
+
+journal.window.export.mode.group.label = కాపీ మోడ్
+
+journal.window.export.mode.light.label = ప్రాసెస్ అయిన మీడియా లేకుండా
+
+journal.window.export.mode.light.restore = మినహాయించిన ఆడియో, వీడియో మీ బ్యాకప్‌లో కూడా ఉంటే తప్ప వాటిని ప్లే చేయలేరు లేదా మళ్ళీ ప్రాసెస్ చేయలేరు.
+
+journal.window.export.mode.light.summary = ప్రతి ట్రాన్స్క్రిప్ట్, సారాంశం, ఎంటిటీ, ఫాసెట్, ఫోటో, ఉంచిన ఇంపోర్ట్ అసలు ప్రతి, మీడియా కాని ఇంపోర్ట్, ప్రాసెస్ కాని లేదా విఫలమైన రికార్డింగ్, మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్ ఉంచుతుంది.
+
+journal.window.export.mode.measuring = కొలుస్తోంది…
+
+journal.window.export.mode.measuring.plus = సుమారు { $size }
+
+journal.window.export.mode.needs.space = ఇంకా చోటు కావాలి
+
+journal.window.export.mode.savings = ప్రాసెస్ అయిన ఆడియో, వీడియోలో { $size } మినహాయిస్తుంది
+
+journal.window.export.move.step1 = ఈ కాపీని సేవ్ లేదా డౌన్‌లోడ్ చేసి పూర్తయిందని నిర్ధారించండి. మీరు కాపీని సేవ్ చేయండి వాడితే అప్‌డేట్ అయిన solstone యాప్‌లు దాన్ని ధృవీకరిస్తాయి. లేకపోతే SHA-256 చెక్‌సమ్‌ను సరిచూడండి.
+
+journal.window.export.move.step2 = కొత్త జర్నల్‌ను ప్రారంభించే ముందు పాత జర్నల్‌ను ఆపండి. రెండింటినీ ఒకేసారి నడపవద్దు.
+
+journal.window.export.move.step3 = మీ కొత్త కంప్యూటర్‌లో ZIPని వెలికితీయండి. మీ జర్నల్ సెటప్ చేసేటప్పుడు ఆ ఫోల్డర్‌ను ఎంచుకోండి. ఇటీవలి కొన్ని రోజులను, నెట్‌వర్క్, బ్యాకప్ స్థితిని సరిచూడండి.
+
+journal.window.export.move.step4 = కొత్త జర్నల్ సరిగా నడుస్తున్నప్పుడు తాత్కాలిక ZIPని తొలగించి, పాత కాపీ వాడటం ఆపండి.
+
+journal.window.export.move.summary = మీ జర్నల్‌ను కొత్త కంప్యూటర్‌కు తరలిస్తున్నారా?
+
+journal.window.export.offload.degraded.body = కొన్ని పాత రికార్డింగ్‌లు మీ బ్యాకప్‌లో మాత్రమే ఉండవచ్చు, ఈ ZIPలో చేరకపోవచ్చు. ఈ జర్నల్‌ను తరలించే ముందు లేదా వాడటం ఆపే ముందు బ్యాకప్‌ను సరిచూడండి.
+
+journal.window.export.offload.degraded.title = బయటికి తరలించిన వాటి నమోదును పూర్తిగా చదవలేకపోయింది
+
+journal.window.export.offload.healthy.body = { $size } బయటికి తరలించిన రికార్డింగ్‌లు ఈ జర్నల్‌లో లేవు, ఈ ZIPలో చేరవు. మీ బ్యాకప్ సెట్టింగ్‌లు, బయటికి తరలించిన వాటి నమోదు చేర్చబడతాయి. అందువల్ల మీ బ్యాకప్, రికవరీ కీ ఉంటే, రీస్టోర్ చేసిన జర్నల్ ఆ రోజులను తిరిగి తెచ్చుకోగలదు.
+
+journal.window.export.offload.healthy.link = ముందు బ్యాకప్ నుండి రోజులను రీస్టోర్ చేయండి
+
+journal.window.export.offload.healthy.title = { $days } పాత రికార్డింగ్‌లు మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి
+
+journal.window.export.offload.paused.body = { $size } బయటికి తరలించిన రికార్డింగ్‌లు ఈ జర్నల్‌లో లేవు, ఈ ZIPలో చేరవు. ప్రస్తుతం మీ బ్యాకప్ పాజ్ అయింది. ఈ జర్నల్ వాడటం ఆపే ముందు బ్యాకప్ కొనసాగించండి లేదా సరిచూడండి.
+
+journal.window.export.offload.paused.title = { $days } పాత రికార్డింగ్‌లు మీ పాజ్ అయిన బ్యాకప్‌లో మాత్రమే ఉన్నాయి
+
+journal.window.export.offload.unreachable.body = { $size } బయటికి తరలించిన రికార్డింగ్‌లు ఈ జర్నల్‌లో లేవు, ఈ ZIPలో చేరవు. ప్రస్తుతం మీ బ్యాకప్‌ను చేరుకోలేరు. ఈ జర్నల్ వాడటం ఆపే ముందు బ్యాకప్‌ను సరిచూడండి.
+
+journal.window.export.offload.unreachable.title = { $days } పాత రికార్డింగ్‌లు ప్రస్తుతం చేరుకోలేని మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి
+
+journal.window.export.open.backup = బ్యాకప్ తెరవండి
+
+journal.window.export.preparing.background = మీ జర్నల్ దీన్ని బ్యాక్‌గ్రౌండ్‌లో సిద్ధం చేస్తుంది. ఈ విండో మూయవచ్చు లేదా ఈ పేజీ నుండి వెళ్ళి కాపీ సిద్ధమైనప్పుడు తిరిగి రావచ్చు.
+
+journal.window.export.preparing.cancel = సిద్ధం చేయడం రద్దు చేయండి
+
+journal.window.export.preparing.cancelling = రద్దు చేసి చోటు ఖాళీ చేస్తోంది…
+
+journal.window.export.preparing.full = మీ పూర్తి కాపీని సిద్ధం చేస్తోంది
+
+journal.window.export.preparing.light = ప్రాసెస్ అయిన మీడియా లేకుండా మీ కాపీని సిద్ధం చేస్తోంది
+
+journal.window.export.preparing.progress = మొత్తం { $total }లో { $done } ప్యాక్ అయింది · మొత్తం { $files_total }లో { $files_done }
+
+journal.window.export.preparing.scanning = ప్యాక్ చేసే ముందు మీ జర్నల్‌ను సరిచూస్తోంది…
+
+journal.window.export.preparing.verifying = సిద్ధం చేసిన కాపీని సరిచూస్తోంది…
+
+journal.window.export.ready.changed.body = ఇప్పటికీ ఈ కాపీని డౌన్‌లోడ్ చేయవచ్చు. లేదా దీన్ని వదిలి కొత్త కాపీని సిద్ధం చేయవచ్చు.
+
+journal.window.export.ready.changed.title = ఈ కాపీ సిద్ధమైనప్పటి నుండి మీ జర్నల్ మారింది
+
+journal.window.export.ready.checksum.copied = కాపీ అయింది
+
+journal.window.export.ready.checksum.copy = చెక్‌సమ్‌ను కాపీ చేయండి
+
+journal.window.export.ready.contents.full = చేర్చినవి: { $days }, { $files }, ఈ జర్నల్‌లోని అసలు ఆడియో, వీడియో, ఫోటోలు, ఉంచిన ఇంపోర్ట్‌లు, సెట్టింగ్‌లు, క్రెడెన్షియల్స్.
+
+journal.window.export.ready.contents.light = చేర్చినవి: { $days }, { $files }, ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, ఉంచిన ఇంపోర్ట్‌లు, ప్రాసెస్ కాని మీడియా, సెట్టింగ్‌లు, క్రెడెన్షియల్స్. మినహాయించినవి: ప్రాసెస్ అయిన ఆడియో, వీడియోలో { $omitted_size } ({ $omitted_files }).
+
+journal.window.export.ready.contents.summary = ఈ కాపీలో ఏముందో సరిచూడండి
+
+journal.window.export.ready.credentials = ఈ కాపీలో మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్ ఉన్నాయి. సేవ్ చేసిన ఫైల్‌ను ప్రైవేట్ కీలా చూసుకోండి. సేవ్ చేశాక సిద్ధం చేసిన కాపీని వదలండి. 24 గంటలు వాడకుండా ఉంటే కాపీ ఆటోమేటిక్‌గా తీసివేయబడుతుంది.
+
+journal.window.export.ready.discard = కాపీని వదలండి
+
+journal.window.export.ready.discard.active = ప్రస్తుతం డౌన్‌లోడ్ జరుగుతోంది. వదిలే ముందు బదిలీని ఆపండి లేదా పూర్తయ్యే వరకు వేచి ఉండండి.
+
+journal.window.export.ready.discard.keep = ఉంచండి
+
+journal.window.export.ready.discard.prompt = సిద్ధం చేసిన ఈ కాపీని వదిలి { $drive }లో { $size } ఖాళీ చేయాలా?
+
+journal.window.export.ready.discarded.body = { $drive }లో { $size } ఖాళీ అయింది.
+
+journal.window.export.ready.discarded.title = సిద్ధం చేసిన కాపీ వదిలివేయబడింది
+
+journal.window.export.ready.download = కాపీని డౌన్‌లోడ్ చేయండి
+
+journal.window.export.ready.meta = { $mode } · { $size } · సిద్ధం అయింది { $when }
+
+journal.window.export.ready.save = కాపీని సేవ్ చేయండి…
+
+journal.window.export.ready.title = కాపీ సిద్ధంగా ఉంది
+
+journal.window.export.sized.ago = { $minutes } ని క్రితం పరిమాణం లెక్కించింది · { $days } · { $files }
+
+journal.window.export.sized.just.now = ఇప్పుడే పరిమాణం లెక్కించింది · { $days } · { $files }
+
+journal.window.export.space.both.macos = { $drive }లో { $free } ఖాళీ ఉంది. చిన్న కాపీ సిద్ధం చేయడానికి కూడా సుమారు { $light } కావాలి. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ macలో journal యాప్ అడ్మిన్ టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
+
+journal.window.export.space.both.other = { $drive }లో { $free } ఖాళీ ఉంది. చిన్న కాపీ సిద్ధం చేయడానికి కూడా సుమారు { $light } కావాలి. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ జర్నల్ కంప్యూటర్‌లోని టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
+
+journal.window.export.space.both.title = { $drive }లో సరిపడా ఖాళీ లేదు
+
+journal.window.export.space.choose.another = మరో స్థానాన్ని ఎంచుకోండి
+
+journal.window.export.space.cli.macos = మీ జర్నల్ నడిచే macలో journal యాప్ journal మెనూలో అడ్మిన్ టర్మినల్ తెరవండి ఎంచుకుని, దీన్ని నడపండి (మీ జర్నల్ కంప్యూటర్‌లో రెండో కాపీని స్టేజ్ చేయకుండా నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాస్తుంది):
+
+journal.window.export.space.cli.other = మీ జర్నల్ నడిచే కంప్యూటర్‌లో టర్మినల్ నుండి దీన్ని నడపండి (మీ జర్నల్ కంప్యూటర్‌లో రెండో కాపీని స్టేజ్ చేయకుండా నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాస్తుంది):
+
+journal.window.export.space.cli.summary = నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి
+
+journal.window.export.space.device.desktop.body = ఈ కాపీ పరిమాణం { $needed }, ఆ డ్రైవ్‌లో { $free } ఖాళీ ఉంది. మరో డ్రైవ్ ఎంచుకోండి లేదా ప్రాసెస్ అయిన మీడియా లేని కాపీని ({ $light }) సిద్ధం చేయండి.
+
+journal.window.export.space.device.desktop.body.light = ఈ కాపీ పరిమాణం { $needed }, ఆ డ్రైవ్‌లో { $free } ఖాళీ ఉంది. ఎక్కువ ఖాళీ ఉన్న మరో డ్రైవ్ ఎంచుకోండి.
+
+journal.window.export.space.device.desktop.title = ఎంచుకున్న డ్రైవ్‌లో సరిపడా ఖాళీ లేదు
+
+journal.window.export.space.device.mobile.body = ఈ కాపీ పరిమాణం { $needed }, ఈ పరికరంలో { $free } ఖాళీ ఉంది. ప్రాసెస్ అయిన మీడియా లేని కాపీని ({ $light }) ఎంచుకోండి, ఎక్స్‌టర్నల్ డ్రైవ్‌కు సేవ్ చేయండి లేదా కంప్యూటర్ నుండి డౌన్‌లోడ్ చేయండి.
+
+journal.window.export.space.device.mobile.body.light = ఈ కాపీ పరిమాణం { $needed }, ఈ పరికరంలో { $free } ఖాళీ ఉంది. చోటు ఖాళీ చేయండి, ఎక్స్‌టర్నల్ డ్రైవ్‌కు సేవ్ చేయండి లేదా కంప్యూటర్ నుండి డౌన్‌లోడ్ చేయండి.
+
+journal.window.export.space.device.mobile.title = ఈ పరికరంలో సరిపడా ఖాళీ లేదు
+
+journal.window.export.space.ok = { $drive }: { $free } ఖాళీ · ఈ కాపీ సిద్ధం చేయడానికి సుమారు { $needed } కావాలి
+
+journal.window.export.space.switch.light = ప్రాసెస్ అయిన మీడియా లేని కాపీకి మారండి
+
+journal.window.export.space.tight.macos = పూర్తి కాపీని సిద్ధం చేయడానికి { $drive }లో సుమారు { $needed } కావాలి. { $free } ఖాళీ ఉంది. ఇక్కడ ప్రాసెస్ అయిన మీడియా లేకుండా ({ $light }) కాపీ సిద్ధం చేయవచ్చు, లేదా మీ macలోని journal యాప్ అడ్మిన్ టర్మినల్ నుండి పూర్తి కాపీని నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాయవచ్చు.
+
+journal.window.export.space.tight.other = పూర్తి కాపీని సిద్ధం చేయడానికి { $drive }లో సుమారు { $needed } కావాలి. { $free } ఖాళీ ఉంది. ఇక్కడ ప్రాసెస్ అయిన మీడియా లేకుండా ({ $light }) కాపీ సిద్ధం చేయవచ్చు, లేదా మీ జర్నల్ కంప్యూటర్‌లోని టర్మినల్ నుండి పూర్తి కాపీని నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాయవచ్చు.
+
+journal.window.export.space.tight.title = పూర్తి కాపీకి { $drive }లో సరిపడా ఖాళీ లేదు
+
+journal.window.export.subtitle = ఉంచుకోవడానికి లేదా మరో కంప్యూటర్‌కు తరలించడానికి మీ జర్నల్‌కు తరలించగల ZIP సిద్ధం చేయండి.
+
+journal.window.export.title = ఎక్స్‌పోర్ట్
+
+journal.window.export.transfer.awake = సేవ్ చేస్తుండగా ఈ కంప్యూటర్ మేల్కొని ఉండేలా చూస్తోంది.
+
+journal.window.export.transfer.cancel = సేవ్ చేయడం రద్దు చేయండి
+
+journal.window.export.transfer.cleanup.body = మీరు సేవ్ చేసిన కాపీ ధృవీకరించబడింది. సిద్ధం చేసిన కాపీ తీసివేస్తే డిస్క్‌లో చోటు ఖాళీ అవుతుంది, మీ క్రెడెన్షియల్స్ అదనపు కాపీ తీసివేయబడుతుంది.
+
+journal.window.export.transfer.cleanup.discard = సిద్ధం చేసిన కాపీని వదలండి
+
+journal.window.export.transfer.cleanup.keep = 24 గంటలు ఉంచండి
+
+journal.window.export.transfer.cleanup.title = { $drive }లో ఇప్పుడు { $size } ఖాళీ చేయాలా?
+
+journal.window.export.transfer.destination = గమ్యం: { $dest }
+
+journal.window.export.transfer.handed.body = సేవ్ చేయడం పూర్తయిందో Files యాప్‌లో సరిచూడండి. తర్వాత చోటు ఖాళీ చేయడానికి ఇక్కడ సిద్ధం చేసిన కాపీని వదలండి.
+
+journal.window.export.transfer.handed.provider.body = సేవ్ చేయడం పూర్తయిందో ఆ స్థానంలో సరిచూడండి. తర్వాత చోటు ఖాళీ చేయడానికి ఇక్కడ సిద్ధం చేసిన కాపీని వదలండి.
+
+journal.window.export.transfer.handed.provider.title = మీరు ఎంచుకున్న స్థానానికి కాపీ అప్పగించబడింది
+
+journal.window.export.transfer.handed.title = కాపీ Filesకు అప్పగించబడింది
+
+journal.window.export.transfer.mobile.keep.open = పెద్ద బదిలీలు నడుస్తున్నప్పుడు solstone యాప్‌ను తెరిచి ఉంచండి. లేదా పాజ్ చేసి తర్వాత కొనసాగించండి.
+
+journal.window.export.transfer.pause = పాజ్ చేయండి
+
+journal.window.export.transfer.paused.body = మొత్తం { $total }లో ఇప్పటివరకు { $done } సేవ్ అయింది. మీ ప్రోగ్రెస్ ఈ పరికరంలోనే ఉంచబడుతుంది. ఆగిన చోటు నుండే కొనసాగుతుంది.
+
+journal.window.export.transfer.paused.disconnected = మీ జర్నల్‌తో కనెక్షన్ పోయింది. మళ్ళీ కనెక్ట్ అవగానే కొనసాగుతుంది.
+
+journal.window.export.transfer.paused.relay = రిలేకు మారింది. మీ లోకల్ నెట్‌వర్క్‌కు దూరంగా ఉన్నప్పుడు పెద్ద బదిలీలకు ఎక్కువ సమయం పడుతుంది.
+
+journal.window.export.transfer.paused.title = బదిలీ పాజ్ అయింది
+
+journal.window.export.transfer.progress.lan = మొత్తం { $total }లో { $done } · { $rate } · లోకల్ నెట్‌వర్క్ ద్వారా
+
+journal.window.export.transfer.progress.plain = మొత్తం { $total }లో { $done }
+
+journal.window.export.transfer.progress.relay = మొత్తం { $total }లో { $done } · { $rate } · రిలే ద్వారా
+
+journal.window.export.transfer.resume = బదిలీ కొనసాగించండి
+
+journal.window.export.transfer.reveal.explorer = File Explorerలో చూపండి
+
+journal.window.export.transfer.reveal.files = Filesలో చూపండి
+
+journal.window.export.transfer.reveal.finder = Finderలో చూపండి
+
+journal.window.export.transfer.rolling = మీ బదిలీ యాక్టివ్‌గా ఉన్నంత వరకు ఈ కాపీ సిద్ధంగా ఉంటుంది.
+
+journal.window.export.transfer.saved.body = { $size } సేవ్ అయింది. మీ జర్నల్ చెక్‌సమ్‌తో ధృవీకరించబడింది.
+
+journal.window.export.transfer.saved.title = కాపీ సేవ్ అయింది, ధృవీకరించబడింది
+
+journal.window.export.transfer.saving.computer = ఈ కంప్యూటర్‌లో సేవ్ చేస్తోంది
+
+journal.window.export.transfer.saving.device = ఈ పరికరంలో సేవ్ చేస్తోంది
+
+journal.window.export.transfer.saving.mac = ఈ macలో సేవ్ చేస్తోంది
+
+journal.window.export.transfer.verifying = సేవ్ చేసిన ఫైల్‌ను సరిచూస్తోంది…
+
+journal.window.export.try.again = మళ్ళీ ప్రయత్నించండి
 
 journal.window.handoff.sme.already.enabled.detail = solstone.me ఇప్పటికే ఆన్‌లో ఉంది
 
@@ -1403,6 +1824,14 @@ journal.window.import.body.status.upload.limit.mac = ఈ ఎక్స్‌ప�
 
 journal.window.import.body.status.upload.limit.other = ఈ ఎక్స్‌పోర్ట్ 4.3 { $slot1 } కంటే పెద్దది. ఈ పేజీ అప్‌లోడ్ చేసే గరిష్ఠం అది. బదులుగా, మీ జర్నల్ నడిచే కంప్యూటర్‌లో టెర్మినల్ నుండి ఇలా నడపండి: { $slot2 }
 
+journal.window.import.bulk.keep.file = ఈ ఫైల్ కాపీని ఉంచండి
+
+journal.window.import.bulk.keep.zip = మొత్తం { $slot1 } కాపీని ఉంచండి
+
+journal.window.import.bulk.paused = పాత రోజుల ప్రాసెసింగ్ పాజ్ అయి ఉంది. మీరు కొనసాగించే వరకు ఆ రోజులు వేచి ఉంటాయి.
+
+journal.window.import.bulk.thoughts.zero = 0 ఆలోచనలు
+
 journal.window.import.button.label.check.status = స్థితిని సరిచూడండి
 
 journal.window.import.button.label.choose.folder = ఫోల్డర్ ఎంచుకోండి
@@ -1414,6 +1843,20 @@ journal.window.import.button.label.prev = మునుపటి
 journal.window.import.button.label.preview.import = ఇంపోర్ట్ ప్రివ్యూ
 
 journal.window.import.button.label.validate = సరిచూడండి
+
+journal.window.import.catalog.empty = "{ $query }" తో ఇంపోర్టర్‌లేవీ సరిపోలలేదు.
+
+journal.window.import.catalog.facets.aria = వర్గం వారీగా ఇంపోర్టర్‌లను ఫిల్టర్ చేయండి
+
+journal.window.import.catalog.heading = యాప్ లేదా ఎక్స్‌పోర్ట్ నుండి ఇంపోర్ట్ చేయండి
+
+journal.window.import.catalog.reset = అన్ని ఇంపోర్టర్‌లను చూపండి
+
+journal.window.import.catalog.search.aria = ఇంపోర్టర్‌లను వెతకండి
+
+journal.window.import.catalog.search.clear = వెతుకులాటను క్లియర్ చేయండి
+
+journal.window.import.catalog.search.placeholder = యాప్‌లు లేదా ఫార్మాట్‌లను వెతకండి…
 
 journal.window.import.column.heading.entries = ఎంట్రీలు
 
@@ -1552,6 +1995,140 @@ journal.window.import.content.type.image = చిత్రం
 journal.window.import.content.type.note = నోట్
 
 journal.window.import.content.type.pdf = pdf
+
+journal.window.import.day.one.conflicts = విరుద్ధ వెర్షన్‌లు ఉన్న ఎంట్రీలు
+
+journal.window.import.day.one.damaged = చదవలేకపోయిన జోడింపులు
+
+journal.window.import.day.one.files = ఈ { $slot2 } లోని ఫైళ్లను మీ జర్నల్ చదవలేకపోయింది. కొత్త { $slot1 } ఎక్స్‌పోర్ట్‌తో ప్రయత్నించండి.
+
+journal.window.import.day.one.future = ఈ రోజు తర్వాతి తేదీ ఉన్న ఎంట్రీలు
+
+journal.window.import.day.one.identity = { $slot1 } ID లేని ఎంట్రీలు
+
+journal.window.import.day.one.invalid = ఈ ఎక్స్‌పోర్ట్‌లోని ఎంట్రీలను మీ జర్నల్ చదవలేకపోయింది. కొత్త { $slot1 } ఎక్స్‌పోర్ట్‌తో ప్రయత్నించండి.
+
+journal.window.import.day.one.matched = మీ జర్నల్‌లో ఇప్పటికే ఉన్న ఎంట్రీలు
+
+journal.window.import.day.one.missing = ఎక్స్‌పోర్ట్‌లో లేని జోడింపులు
+
+journal.window.import.day.one.removed = మీరు ఇంతకుముందు తీసివేసిన ఎంట్రీలు
+
+journal.window.import.day.one.saved = { $slot1 } ఎంట్రీని ఎక్కడ సేవ్ చేసిందో మీ జర్నల్ గుర్తించలేకపోయింది.
+
+journal.window.import.day.one.size = ఈ ఎక్స్‌పోర్ట్ చదవడానికి చాలా పెద్దది. చిన్న { $slot1 } ఎక్స్‌పోర్ట్‌తో ప్రయత్నించండి.
+
+journal.window.import.day.one.unlinked = సరిపోయే ఎంట్రీ లేని ఫైళ్లు
+
+journal.window.import.day.one.unplaced = వాడగల తేదీ లేని ఎంట్రీలు
+
+journal.window.import.day.one.unsupported = మీ జర్నల్ చదవలేని ఫార్మాట్‌లో ఉన్న జోడింపులు
+
+journal.window.import.day.one.verify = ఈ ఎక్స్‌పోర్ట్‌లోని జోడింపును మీ జర్నల్ ధృవీకరించలేకపోయింది.
+
+journal.window.import.day.one.version = మీ జర్నల్ ఫార్మాట్ వెర్షన్ 1.0 లో ఉన్న { $slot1 } { $slot2 } ఎక్స్‌పోర్ట్‌లను చదవగలదు.
+
+journal.window.import.daylio.added =
+    { $count ->
+        [one] 1 ఎంట్రీ చేరింది.
+       *[other] { $count } ఎంట్రీలు చేరాయి.
+    }
+
+journal.window.import.daylio.choice.add = { $sample } ను ప్రత్యేక ఎంట్రీగా చేర్చండి
+
+journal.window.import.daylio.choice.edit = ఈ Daylio ఎంట్రీతో { $sample } ను అప్‌డేట్ చేయండి
+
+journal.window.import.daylio.choice.include = { $sample } ను తీసుకురండి
+
+journal.window.import.daylio.choice.keep = { $sample } కోసం మీ జర్నల్‌లో ఇప్పటికే ఉన్న ఎంట్రీని ఉంచండి
+
+journal.window.import.daylio.choice.keep.on = ఈ ఎంట్రీని { $when } వద్దే ఉంచండి
+
+journal.window.import.daylio.choice.move.to = ఈ ఎంట్రీని { $when } కు మార్చండి
+
+journal.window.import.daylio.choice.omit = { $sample } ను వదిలేయండి
+
+journal.window.import.daylio.choice.replace = ఈ ప్రివ్యూలో చూపిన సమయానికి { $sample } ను మార్చండి.
+
+journal.window.import.daylio.conflict = ఆ రోజులు మారాయి. ఏమీ రాయలేదు.
+
+journal.window.import.daylio.days =
+    { $count ->
+        [one] 1 రోజు.
+       *[other] { $count } రోజులు.
+    }
+
+journal.window.import.daylio.edited =
+    { $count ->
+        [one] 1 ఎంట్రీ అప్‌డేట్ అయింది.
+       *[other] { $count } ఎంట్రీలు అప్‌డేట్ అయ్యాయి.
+    }
+
+journal.window.import.daylio.fold.ask = { $when } రెండుసార్లు వచ్చింది. మీరు ఏది అనుకున్నారు?
+
+journal.window.import.daylio.fold.earlier = ముందటిది
+
+journal.window.import.daylio.fold.later = తర్వాతిది
+
+journal.window.import.daylio.interrupted = ఇంపోర్ట్ పూర్తి కాకముందే ఆగింది. మళ్ళీ ప్రయత్నించడానికి ఫైల్ ఇంకా ఇక్కడే ఉంది.
+
+journal.window.import.daylio.kept = అసలు ఫైల్ మీ జర్నల్‌లో అలాగే ఉంటుంది.
+
+journal.window.import.daylio.moved =
+    { $count ->
+        [one] 1 ఎంట్రీ మారింది.
+       *[other] { $count } ఎంట్రీలు మారాయి.
+    }
+
+journal.window.import.daylio.page = పేజీ
+
+journal.window.import.daylio.review.add =
+    { $count ->
+        [one] చేర్చడానికి 1 ఎంట్రీ ఉంది.
+       *[other] చేర్చడానికి { $count } ఎంట్రీలు ఉన్నాయి.
+    }
+
+journal.window.import.daylio.review.move =
+    { $count ->
+        [one] మార్చడానికి 1 ఎంట్రీ ఉంది.
+       *[other] మార్చడానికి { $count } ఎంట్రీలు ఉన్నాయి.
+    }
+
+journal.window.import.daylio.review.omit =
+    { $count ->
+        [one] వదిలేయడానికి 1 ఎంట్రీ ఉంది.
+       *[other] వదిలేయడానికి { $count } ఎంట్రీలు ఉన్నాయి.
+    }
+
+journal.window.import.daylio.review.update =
+    { $count ->
+        [one] అప్‌డేట్ చేయడానికి 1 ఎంట్రీ ఉంది.
+       *[other] అప్‌డేట్ చేయడానికి { $count } ఎంట్రీలు ఉన్నాయి.
+    }
+
+journal.window.import.daylio.row.date = { $record } ఎంట్రీలోని తేదీని చదవలేకపోయింది.
+
+journal.window.import.daylio.row.fields = { $record } ఎంట్రీలో CSV హెడర్ కంటే భిన్నమైన సంఖ్యలో నిలువు వరుసలు ఉన్నాయి.
+
+journal.window.import.daylio.row.gap = ఎంచుకున్న టైమ్‌జోన్‌లో { $record } ఎంట్రీలోని సమయాన్ని గడియారం దాటివేసింది.
+
+journal.window.import.daylio.row.time = { $record } ఎంట్రీలోని సమయాన్ని చదవలేకపోయింది.
+
+journal.window.import.daylio.selection = మీ ఇంపోర్ట్ ఎంపికల్లో ఒకటి ఇక అందుబాటులో లేదు. మీ ఎంపికలను సమీక్షించి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.import.daylio.skipped =
+    { $count ->
+        [one] 1 ఎంట్రీ వదిలేయబడింది.
+       *[other] { $count } ఎంట్రీలు వదిలేయబడ్డాయి.
+    }
+
+journal.window.import.daylio.stale = ఈ ప్రివ్యూ ఇక మీ జర్నల్‌తో సరిపోలదు. ఇంపోర్ట్‌ను మళ్ళీ సమీక్షించండి.
+
+journal.window.import.daylio.unchanged = కొత్త ఎంట్రీలేవీ చేరలేదు.
+
+journal.window.import.daylio.zone = టైమ్‌జోన్
+
+journal.window.import.daylio.zone.unknown = { $zone } టైమ్‌జోన్‌ను గుర్తించలేకపోయింది.
 
 journal.window.import.detail.content.attendees = { $quantity ->
         [one] హాజరైన { $count } మంది
@@ -1725,6 +2302,50 @@ journal.window.import.detail.provenance.importer = { $source_type } ఇంపో
 
 journal.window.import.detail.provenance.processed = { $finished_at } ప్రాసెస్ అయింది
 
+journal.window.import.drop.already.imported = ఇది ఇప్పటికే మీ జర్నల్‌లో ఉంది.
+
+journal.window.import.drop.analyzing = { $filename } ఫైల్‌ను సరిచూస్తోంది…
+
+journal.window.import.drop.aria = ఇంపోర్ట్ చేయడానికి ఫైళ్లను డ్రాప్ చేయండి
+
+journal.window.import.drop.choose = ఫైళ్లను ఎంచుకోండి…
+
+journal.window.import.drop.clear = క్లియర్ చేయండి
+
+journal.window.import.drop.confirm.cta = వివరాలను నిర్ధారించండి
+
+journal.window.import.drop.continue.cta = { $source } తో కొనసాగించండి
+
+journal.window.import.drop.error.generic = ఈ ఫైల్‌ను చదవలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.import.drop.fallback = { $source } · { $filename }
+
+journal.window.import.drop.heading = ఫైళ్లను ఇక్కడ డ్రాప్ చేయండి
+
+journal.window.import.drop.open.existing = ఉన్న ఇంపోర్ట్‌ను తెరవండి
+
+journal.window.import.drop.override.error = ఇంపోర్టర్‌ను మార్చలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.import.drop.override.label = తప్పు ఇంపోర్టరా?
+
+journal.window.import.drop.override.saving = ఇంపోర్టర్ అప్‌డేట్ అవుతోంది…
+
+journal.window.import.drop.paste = టెక్స్ట్ పేస్ట్ చేయండి
+
+journal.window.import.drop.recognized = గుర్తించినవి { $source } · { $filename }
+
+journal.window.import.drop.review.cta = ఇంపోర్ట్ చేసే ముందు సమీక్షించండి
+
+journal.window.import.drop.subtitle = Day One, Google Takeout, ChatGPT, PDF, ఆడియో లేదా చిత్రాలు. మీ జర్నల్ అది ఏమిటో గుర్తిస్తుంది.
+
+journal.window.import.drop.sync.prompt.ics.body = iphone, ipad లేదా android లోని solstone యాప్ నుండి క్యాలెండర్ ఈవెంట్‌లను నిరంతరం తీసుకురావచ్చు, లేదా ఈ ఫైల్‌ను ఒక్కసారి ఇంపోర్ట్ చేయవచ్చు.
+
+journal.window.import.drop.sync.prompt.ics.heading = క్యాలెండర్ ఈవెంట్‌లను నిరంతరం తీసుకురావాలా, లేదా ఈ ఫైల్‌ను ఒక్కసారి ఇంపోర్ట్ చేయాలా?
+
+journal.window.import.drop.sync.prompt.ics.once = ఈ ఫైల్‌ను ఒక్కసారి ఇంపోర్ట్ చేయండి
+
+journal.window.import.drop.sync.prompt.ics.sync = మూలాలలో క్యాలెండర్ చూడండి
+
 journal.window.import.field.label.context = సందర్భం
 
 journal.window.import.field.label.date = తేదీ
@@ -1767,6 +2388,20 @@ journal.window.import.guide.apple.health.line7 = దీన్ని ఇక్క
 
 journal.window.import.guide.apple.health.line9 = ఎక్స్‌పోర్ట్ దాదాపు వెంటనే పూర్తయి, ఫైల్ చాలా చిన్నది అయితే, అది పని చేయలేదు. మళ్ళీ ఎక్స్‌పోర్ట్ చేయండి.
 
+journal.window.import.guide.apple.journal.line1 = మీ { $slot1 } ఎక్స్‌పోర్ట్ తీసుకోండి
+
+journal.window.import.guide.apple.journal.line11 = అదే ఎక్స్‌పోర్ట్‌ను మళ్ళీ ఇంపోర్ట్ చేస్తే ఇప్పటికే ఉన్న ఎంట్రీలు, ఫోటోలు, రికార్డింగ్‌లు దాటవేస్తుంది; కొత్త ఎక్స్‌పోర్ట్ మారినవి, కొత్తవి చేరుస్తుంది. ఇంపోర్ట్ తర్వాత ఎక్స్‌పోర్ట్ ఫైల్‌ను ఉంచదు.
+
+journal.window.import.guide.apple.journal.line3 = మీ iphone లేదా ipad లో { $slot1 } తెరిచి, { $slot2 }, ఆపై { $slot3 }, తర్వాత { $slot4 } నొక్కి, { $slot5 } ఫోల్డర్‌ను { $slot6 } లో సేవ్ చేయండి.
+
+journal.window.import.guide.apple.journal.line4 = మీ mac లో { $slot1 } తెరిచి, { $slot2 } ఎంచుకొని, { $slot3 } ఫోల్డర్‌ను సేవ్ చేయండి.
+
+journal.window.import.guide.apple.journal.line5 = { $slot1 } ఫోల్డర్‌ను .zip చేసి ఇక్కడ అప్‌లోడ్ చేయండి, లేదా mac లోని solstone యాప్‌లో దాన్ని ఎంచుకోండి లేదా డ్రాప్ చేయండి.
+
+journal.window.import.guide.apple.journal.line7 = ఇంపోర్ట్ చేయడానికి ముందు
+
+journal.window.import.guide.apple.journal.line9 = ఈ ఇంపోర్ట్ మీ ఎంట్రీలు, ప్రాంప్ట్‌లు, మూడ్‌లు, ప్రదేశాలు, వ్యాయామ కార్డులు, ఫోటోలు, వాయిస్ రికార్డింగ్‌లను చదువుతుంది. వాయిస్ రికార్డింగ్‌లు బ్యాక్‌గ్రౌండ్‌లో ట్రాన్స్‌క్రైబ్ అవుతాయి. HEIC ఫోటోలు రావాలంటే mac లోని solstone యాప్ ద్వారా ఇంపోర్ట్ చేయండి; అది వాటిని JPEG గా మార్చి జర్నల్‌లో చేరుస్తుంది. నేరుగా అప్‌లోడ్ చేస్తే HEIC ఫోటోలను వదిలేసి, ఎన్ని వదిలేసిందో చూపిస్తుంది.
+
 journal.window.import.guide.chatgpt.line1 = మీ { $slot1 } చరిత్రను ఎక్స్‌పోర్ట్ చేయండి
 
 journal.window.import.guide.chatgpt.line10 = { $slot1 } ఫైల్‌ను ఇక్కడ అప్‌లోడ్ చేయండి
@@ -1802,6 +2437,20 @@ journal.window.import.guide.claude.line7 = { $slot1 } క్లిక్ చే�
 journal.window.import.guide.claude.line8 = డౌన్‌లోడ్ లింక్‌తో ఒక ఈమెయిల్ వస్తుంది
 
 journal.window.import.guide.claude.line9 = ఈమెయిల్ నుండి { $slot1 } ఫైల్‌ను డౌన్‌లోడ్ చేయండి
+
+journal.window.import.guide.day.one.copy = అసలు ఫైల్ ఉంచుకుంటే మొత్తం { $slot1 } సేవ్ అవుతుంది. మీరు ఎంచుకున్న తేదీలకు బయట ఉన్న ఎంట్రీలు కూడా అందులో ఉంటాయి.
+
+journal.window.import.guide.day.one.export = { $slot1 } లో మీ జర్నల్‌ను { $slot2 } గా ఎక్స్‌పోర్ట్ చేసి, తేవాలనుకున్న మీడియాను చేర్చండి. ఎక్స్‌పోర్ట్ జిప్‌గానే ఉంచండి.
+
+journal.window.import.guide.day.one.review = solstone యాప్‌లో { $slot1 } తెరవండి. మీ జర్నల్ సరిచూశాక, ఇంపోర్ట్ ఎన్ని రోజులు మారుస్తుందో, సుమారు ఎన్ని ఆలోచనలు అవసరమో చూడటానికి తేదీ పరిధి ఎంచుకోండి.
+
+journal.window.import.guide.daylio.export = { $slot1 } లో { $slot2 }, తర్వాత { $slot3 } తెరిచి, { $slot4 } ఎంచుకోండి.
+
+journal.window.import.guide.daylio.media = ఫోటోలు, వాయిస్ మెమోలు { $slot1 } లోనే ఉంటాయి. { $slot2 } లో మీ ఎంట్రీలు టెక్స్ట్‌గా మాత్రమే వస్తాయి.
+
+journal.window.import.guide.daylio.share = ఫైల్‌ను solstone యాప్‌తో షేర్ చేయండి లేదా ఇక్కడ ఎంచుకోండి.
+
+journal.window.import.guide.daylio.title = మీ { $slot1 } ఎక్స్‌పోర్ట్ తీసుకోండి
 
 journal.window.import.guide.gemini.line1 = మీ { $slot1 } చరిత్రను ఎక్స్‌పోర్ట్ చేయండి
 
@@ -1868,6 +2517,18 @@ journal.window.import.guide.journal.archive.line5 = డౌన్‌లోడ్ 
 journal.window.import.guide.journal.archive.line6 = { $slot1 } ను ఇక్కడ అప్‌లోడ్ చేయండి, అందులోని రోజులు సరిచూడటానికి { $slot2 } ఎంచుకోండి, తర్వాత దాన్ని జత చేయడానికి { $slot3 } ఎంచుకోండి.
 
 journal.window.import.guide.journal.archive.line8 = మరో జర్నల్ మరో కంప్యూటర్‌లో ఉంటే, ముందు ఆ జర్నల్ ఇంపోర్ట్ స్క్రీన్ నుండి దాని { $slot1 } డౌన్‌లోడ్ చేయండి, తర్వాత ఇక్కడ అప్‌లోడ్ చేయండి.
+
+journal.window.import.guide.journal.archive.v2.heading = మరో జర్నల్ ఎక్స్‌పోర్ట్‌ను జత చేయండి
+
+journal.window.import.guide.journal.archive.v2.intro = జత చేయడం ఈ జర్నల్‌కు చేర్చుతుంది. దేనినీ వెనక్కి తీసుకెళ్ళలేదు.
+
+journal.window.import.guide.journal.archive.v2.note = .zip మీ జర్నల్‌ను చదవగల కాపీ. జత పూర్తయ్యాక మీ డౌన్‌లోడ్‌ల నుండి దాన్ని తీసివేయండి.
+
+journal.window.import.guide.journal.archive.v2.step1 = పూర్తి .zip కాపీని సిద్ధం చేయడానికి మరో జర్నల్‌లో ఎక్స్‌పోర్ట్ తెరవండి.
+
+journal.window.import.guide.journal.archive.v2.step2 = ఆ .zip ఫైల్‌ను ఈ కంప్యూటర్‌కు తెచ్చి, కింద అప్‌లోడ్ చేయండి.
+
+journal.window.import.guide.journal.archive.v2.step3 = దానిలో ఏముందో సరిచూడటానికి ప్రివ్యూ ఎంచుకోండి. ఆపై ఈ జర్నల్‌లో జత చేయడానికి నిర్ధారించండి.
 
 journal.window.import.guide.step.number = దశ { $step_number }
 
@@ -2119,6 +2780,30 @@ journal.window.import.import.view.recordings.saved.processing.continues = రి
 
 journal.window.import.import.view.validation.failed = సరిచూడటం సాధ్యం కాలేదు
 
+journal.window.import.journal.archive.confirm.action = జర్నల్‌లో జత చేయండి
+
+journal.window.import.journal.archive.confirm.body.days =
+    { $days_quantity ->
+        [one] ఈ జర్నల్‌కు { $days } రోజు, వ్యక్తులు, ఫాసెట్‌లు, ఇంపోర్ట్‌లు చేర్చబడతాయి. ఈ జతను అన్‌డూ చేయలేరు, ఒకే ఇంపోర్ట్‌గా తీసివేయలేరు. ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు, బ్యాకప్ అలాగే ఉంటాయి.
+       *[other] ఈ జర్నల్‌కు { $days } రోజులు, వ్యక్తులు, ఫాసెట్‌లు, ఇంపోర్ట్‌లు చేర్చబడతాయి. ఈ జతను అన్‌డూ చేయలేరు, ఒకే ఇంపోర్ట్‌గా తీసివేయలేరు. ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు, బ్యాకప్ అలాగే ఉంటాయి.
+    }
+
+journal.window.import.journal.archive.confirm.body.generic = ఈ జర్నల్‌కు రోజులు, వ్యక్తులు, ఫాసెట్‌లు, ఇంపోర్ట్‌లు చేర్చబడతాయి. ఈ జతను అన్‌డూ చేయలేరు, ఒకే ఇంపోర్ట్‌గా తీసివేయలేరు. ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు, బ్యాకప్ అలాగే ఉంటాయి.
+
+journal.window.import.journal.archive.confirm.cancel = వేరుగా ఉంచండి
+
+journal.window.import.journal.archive.confirm.title = ఈ ఎక్స్‌పోర్ట్‌ను మీ జర్నల్‌లో జత చేయాలా?
+
+journal.window.import.journal.archive.start.merge = జత చేయడం ప్రారంభించండి
+
+journal.window.import.keep.description = మీ Google Keep నోట్‌లు, చెక్‌లిస్ట్‌లు, జోడింపులను తీసుకురండి
+
+journal.window.import.keep.guide = Google Takeout లో Keep ను ఎంచుకొని ZIP గా ఎక్స్‌పోర్ట్ చేయండి. ఇక్కడ ఆ ZIP ను ఎంచుకోండి. ఏ నోట్‌లు వస్తాయో మీరు సమీక్షించి, వాటి జోడింపుల కాపీలు ఉంచాలో వద్దో ఎంచుకోవచ్చు.
+
+journal.window.import.keep.name = Google Takeout
+
+journal.window.import.keep.pick = మీ Google Takeout ZIP ఎంచుకోండి
+
 journal.window.import.label.source.obsidian = { $slot1 }
 
 journal.window.import.label.source.oura = { $slot1 }
@@ -2129,6 +2814,8 @@ journal.window.import.link.label.back.to.imports = ← ఇంపోర్ట్�
 
 journal.window.import.link.label.back.to.sources = ← మూలాలకు తిరిగి వెళ్ళండి
 
+journal.window.import.link.label.browse.by.kind = రకం వారీగా చూడండి
+
 journal.window.import.link.label.browse.what.was.imported = ఇంపోర్ట్ అయినది బ్రౌజ్ చేయండి →
 
 journal.window.import.link.label.choose.a.source = మూలం ఎంచుకోండి →
@@ -2136,6 +2823,8 @@ journal.window.import.link.label.choose.a.source = మూలం ఎంచుక�
 journal.window.import.link.label.download.this.journal = ఈ జర్నల్‌ను డౌన్‌లోడ్ చేయండి
 
 journal.window.import.link.label.import.another.source = మరో మూలం ఇంపోర్ట్ చేయండి
+
+journal.window.import.link.label.open.export = ఎక్స్‌పోర్ట్ తెరవండి
 
 journal.window.import.link.label.see.it.in.the.body.app = శరీరం యాప్‌లో చూడండి →
 
@@ -2456,6 +3145,12 @@ journal.window.import.progress.thinking.held = { $quantity ->
        *[other] { $count } నిలిచి ఉన్నాయి — { $health_link_start }స్థితి పేజీలో సమీక్షించండి{ $health_link_end }
     }
 
+journal.window.import.progress.thinking.held.status =
+    { $quantity ->
+        [one] { $count } నిలిచి ఉంది · { $health_link_start }స్థితిలో సమీక్షించండి{ $health_link_end }
+       *[other] { $count } నిలిచి ఉన్నాయి · { $health_link_start }స్థితిలో సమీక్షించండి{ $health_link_end }
+    }
+
 journal.window.import.progress.thinking.ready =
     { $total_quantity ->
         [one] { $total } సెగ్మెంట్‌లో { $ready } సెగ్మెంట్‌ను ఇప్పుడు వెతికి కనుగొనవచ్చు
@@ -2661,6 +3356,12 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = ఈ ఇంపోర్ట్‌కు దాదాపు{ $slot1 }{ $need }{ $slot2 }ఖాళీ కావాలి, ఈ డిస్క్‌లో{ $slot3 }{ $free }{ $slot4 }ఖాళీ ఉంది, సిస్టమ్ చెప్పినట్టు. దాదాపు{ $slot5 }{ $difference } ఖాళీ చేసి, తర్వాత దాన్ని స్టార్ట్ చేయండి.
 
+journal.window.import.response.apple.journal.heic.skipped =
+    { $quantity ->
+        [one] 1 HEIC ఫోటో మినహాయించబడింది. HEIC ఫోటోలను చేర్చడానికి mac లోని solstone యాప్ ద్వారా ఇంపోర్ట్ చేయండి.
+       *[other] { $count } HEIC ఫోటోలు మినహాయించబడ్డాయి. HEIC ఫోటోలను చేర్చడానికి mac లోని solstone యాప్ ద్వారా ఇంపోర్ట్ చేయండి.
+    }
+
 journal.window.import.response.error.a.required.field.is.missing = తప్పనిసరి ఫీల్డ్ లేదు.
 
 journal.window.import.response.error.could.not.read.progress = ఇంపోర్ట్ ప్రోగ్రెస్ చదవలేకపోయింది
@@ -2821,6 +3522,32 @@ journal.window.import.response.removal.set.not.allowed = ఈ ఇంపోర్�
 
 journal.window.import.response.removal.set.unreadable = ఈ ఇంపోర్ట్‌లో ఒక భాగం చదవలేకపోయింది, కాబట్టి దానిలో ఏమీ తొలగించలేదు
 
+journal.window.import.scope.audio.video = ఆడియో లేదా వీడియో
+
+journal.window.import.scope.blog.export = బ్లాగ్ ఎక్స్‌పోర్ట్
+
+journal.window.import.scope.calendar.file = క్యాలెండర్ ఫైల్
+
+journal.window.import.scope.desktop.export.zip = ZIP ఎక్స్‌పోర్ట్ · కంప్యూటర్‌లోనే
+
+journal.window.import.scope.document.file = డాక్యుమెంట్
+
+journal.window.import.scope.export.csv = ఎక్స్‌పోర్ట్ CSV
+
+journal.window.import.scope.export.zip = ఎక్స్‌పోర్ట్ ZIP
+
+journal.window.import.scope.export.zip.csv = ఎక్స్‌పోర్ట్ ZIP లేదా CSV
+
+journal.window.import.scope.export.zip.json = ఎక్స్‌పోర్ట్ ZIP లేదా JSON
+
+journal.window.import.scope.image.file = చిత్రం
+
+journal.window.import.scope.local.folder = లోకల్ ఫోల్డర్
+
+journal.window.import.scope.notebook.file = నోట్‌బుక్ ఫైల్
+
+journal.window.import.scope.paste.text = పేస్ట్ చేసిన టెక్స్ట్
+
 journal.window.import.section.heading.confirm.import.details = ఇంపోర్ట్ వివరాలు నిర్ధారించండి
 
 journal.window.import.section.heading.import.history = ఇంపోర్ట్ చరిత్ర
@@ -2849,11 +3576,25 @@ journal.window.import.source.apple.health.name = { $slot1 }
 
 journal.window.import.source.apple.health.upload.prompt = మీ iphoneలోని Health యాప్ నుండి export.zip అప్‌లోడ్ చేయండి
 
+journal.window.import.source.apple.journal.description = { $slot1 } ఎక్స్‌పోర్ట్ నుండి ఎంట్రీలు, ఫోటోలు, వాయిస్ రికార్డింగ్‌లను తీసుకురండి
+
+journal.window.import.source.apple.journal.name = { $slot1 }
+
+journal.window.import.source.apple.journal.upload.prompt = మీ iphone, ipad లేదా mac నుండి { $slot1 } అప్‌లోడ్ చేయండి
+
+journal.window.import.source.apple.notes.name = { $slot1 }
+
 journal.window.import.source.audio.archive.description = అసలు రికార్డింగ్ సమయాలతో { $slot1 } రికార్డింగ్‌లను తీసుకురండి
 
 journal.window.import.source.audio.archive.name = ఆడియో ఆర్కైవ్
 
 journal.window.import.source.audio.archive.upload.prompt = మీ రికార్డింగ్‌ల ఫోల్డర్ పూర్తి పాత్ పేస్ట్ చేయండి
+
+journal.window.import.source.blog.description = పాత బ్లాగ్ నుండి పోస్ట్‌లు, వ్యాఖ్యలను మీ జర్నల్‌లోకి తీసుకురండి
+
+journal.window.import.source.blog.name = పాత బ్లాగులు
+
+journal.window.import.source.blog.upload.prompt = మీ బ్లాగ్ ఎక్స్‌పోర్ట్ ఎంచుకోండి
 
 journal.window.import.source.chatgpt.description = { $slot1 } నుండి మీ సంభాషణ చరిత్రను ఇంపోర్ట్ చేయండి
 
@@ -2866,6 +3607,18 @@ journal.window.import.source.claude.description = { $slot1 } నుండి మ
 journal.window.import.source.claude.name = { $slot1 }
 
 journal.window.import.source.claude.upload.prompt = మీ { $slot1 } ఎక్స్‌పోర్ట్ { $slot2 } ఫైల్‌ను అప్‌లోడ్ చేయండి
+
+journal.window.import.source.day.one.description = { $slot1 } జర్నల్ నుండి ఎంట్రీలు, జోడింపులు
+
+journal.window.import.source.day.one.name = { $slot1 }
+
+journal.window.import.source.day.one.upload.prompt = { $slot1 } { $slot2 } ఎక్స్‌పోర్ట్ నుండి { $slot3 } ను ఎంచుకోండి
+
+journal.window.import.source.daylio.choose = మీ { $slot1 } { $slot2 } ఫైల్ ఎంచుకోండి
+
+journal.window.import.source.daylio.description = { $slot1 } లో మీరు సేవ్ చేసిన మూడ్‌లు, కార్యకలాపాలు, నోట్‌లను తీసుకురండి
+
+journal.window.import.source.daylio.name = { $slot1 }
 
 journal.window.import.source.document.description = ఒక { $slot1 } డాక్యుమెంట్ ఇంపోర్ట్ చేయండి
 
@@ -3175,6 +3928,64 @@ journal.window.import.strings.uploaded.at.uploaded.at = అప్‌లోడ్
 
 journal.window.import.strings.view.day.view.that.day = ఆ రోజు చూడండి
 
+journal.window.import.switcher.lede = మీరు తీసుకురావాలని ఎంచుకున్న ఫైళ్లు, ఎక్స్‌పోర్ట్‌లు.
+
+journal.window.import.switcher.review.sr = ({ $count } సమీక్షించడానికి సిద్ధంగా ఉన్నాయి)
+
+journal.window.import.transfer.action.cancel = రద్దు చేయండి
+
+journal.window.import.transfer.browser.note = పూర్తయ్యే వరకు ఈ పేజీని తెరిచి ఉంచండి. ఆగితే ఈ బ్రౌజర్‌లో అదే ఫైల్‌ను మళ్ళీ ఎంచుకుంటే ఆగిన చోటు నుండే కొనసాగుతుంది.
+
+journal.window.import.transfer.checking = { $filename } · పూర్తి ఫైల్‌ను సరిచూస్తోంది
+
+journal.window.import.transfer.detail.progress = { $filename } · మొత్తం { $total }లో { $sent } ({ $percent }%)
+
+journal.window.import.transfer.discard.action = అప్‌లోడ్‌ను వదలండి
+
+journal.window.import.transfer.discard.body.device = ఇప్పటివరకు మీ జర్నల్‌కు అప్‌లోడ్ అయిన { $sent } వదిలివేయబడుతుంది. మీరు అప్‌లోడ్‌ను మళ్ళీ మొదలుపెట్టాలి. మీ { $device }లో ఏదీ మారదు.
+
+journal.window.import.transfer.discard.body.empty = ఈ అప్‌లోడ్ ఆగుతుంది. మీరు దీన్ని మళ్ళీ మొదలుపెట్టాలి. మీ పరికరంలో ఏదీ మారదు.
+
+journal.window.import.transfer.discard.body.generic = ఇప్పటివరకు మీ జర్నల్‌కు అప్‌లోడ్ అయిన { $sent } వదిలివేయబడుతుంది. మీరు అప్‌లోడ్‌ను మళ్ళీ మొదలుపెట్టాలి. మీ పరికరంలో ఏదీ మారదు.
+
+journal.window.import.transfer.discard.keep.paused = పాజ్ అయిన అప్‌లోడ్‌ను ఉంచండి
+
+journal.window.import.transfer.discard.keep.uploading = అప్‌లోడ్ కొనసాగించండి
+
+journal.window.import.transfer.discard.title = ఈ అప్‌లోడ్‌ను వదలాలా?
+
+journal.window.import.transfer.error.expired = ఈ పూర్తి కాని ఇంపోర్ట్ ఇక తెరిచి లేదు. మొదటి నుండి ప్రారంభించడానికి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.import.transfer.error.integrity = ఫైల్ చెక్కుచెదరకుండా చేరలేదు. మళ్ళీ పంపడానికి ప్రయత్నించండి.
+
+journal.window.import.transfer.error.no.space = ఈ { $total } ఫైల్‌కు ప్రస్తుతం సరిపడా చోటు లేదు. మీ జర్నల్ ఉన్న చోట ఖాళీ చేయండి లేదా పూర్తి కాని ఇంపోర్ట్‌లను రద్దు చేసి మళ్ళీ ప్రయత్నించండి.
+
+journal.window.import.transfer.paused.device.detail = { $filename } · మొత్తం { $total }లో { $sent } · మీ { $device } నుండి మళ్ళీ పంపినప్పుడు ఇక్కడి నుండే కొనసాగుతుంది
+
+journal.window.import.transfer.paused.device.heading = పాజ్ అయింది · మీ { $device } నుండి
+
+journal.window.import.transfer.paused.generic.detail = { $filename } · మొత్తం { $total }లో { $sent } · మళ్ళీ పంపినప్పుడు ఇక్కడి నుండే కొనసాగుతుంది
+
+journal.window.import.transfer.paused.generic.heading = పాజ్ అయింది · పెయిర్ అయిన పరికరం నుండి
+
+journal.window.import.transfer.paused.other.browser.detail = { $filename } · మొత్తం { $total }లో { $sent } · ఇక్కడి నుండి కొనసాగడానికి ఆ బ్రౌజర్‌లో అదే ఫైల్‌ను మళ్ళీ ఎంచుకోండి
+
+journal.window.import.transfer.paused.other.browser.heading = పాజ్ అయింది · ఒక బ్రౌజర్ నుండి
+
+journal.window.import.transfer.paused.retrying.detail = { $filename } · మొత్తం { $total }లో { $sent } · ఈ పేజీ తెరిచి ఉన్నంత వరకు ప్రయత్నిస్తూనే ఉంటుంది
+
+journal.window.import.transfer.paused.this.browser.detail = { $filename } · మొత్తం { $total }లో { $sent } · ఇక్కడి నుండి కొనసాగడానికి ఈ బ్రౌజర్‌లో అదే ఫైల్‌ను మళ్ళీ ఎంచుకోండి
+
+journal.window.import.transfer.paused.this.browser.heading = పాజ్ అయింది · ఈ బ్రౌజర్ నుండి
+
+journal.window.import.transfer.receiving.browser = బ్రౌజర్ నుండి స్వీకరిస్తోంది
+
+journal.window.import.transfer.receiving.device = మీ { $device } నుండి స్వీకరిస్తోంది
+
+journal.window.import.transfer.receiving.generic = పెయిర్ అయిన పరికరం నుండి స్వీకరిస్తోంది
+
+journal.window.import.transfer.sending.this.browser = ఈ బ్రౌజర్ నుండి పంపుతోంది
+
 journal.window.import.unit.record = నమోదు
 
 journal.window.import.unit.records = నమోదులు
@@ -3295,6 +4106,8 @@ journal.window.import.visible.text.this.import.couldn.t.be.confirmed = ఈ ఇ�
 
 journal.window.import.visible.text.this.pdf.uses.its.own.dates = ఈ { $slot1 } కోసం అందులోని తేదీలనే వాడుతుంది. మీరు ఈ ఫైల్‌కు తేదీని ఎంచుకోవచ్చు.
 
+journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = ఈ జర్నల్ నుండి కాపీ తీసుకోవడానికి ఎక్స్‌పోర్ట్ పేజీలో దాన్ని సిద్ధం చేయండి.
+
 journal.window.import.visible.text.turn.this.on.if.you.want = ఇది ఈ ఇంపోర్ట్‌కూ, ఇకపై చేసే ఈ రకం ఇంపోర్ట్‌లకూ వర్తిస్తుంది. ఆఫ్‌లో ఉంటే, అప్‌లోడ్ చేసిన కాపీలను చదివాక జర్నల్ వాటిని తొలగిస్తుంది. మునుపటి ఇంపోర్ట్‌లు అలాగే ఉంటాయి.
 
 journal.window.import.visible.text.unconfirmed = నిర్ధారించబడలేదు
@@ -3308,6 +4121,10 @@ journal.window.import.visible.text.uploading.your.file.keep.this.page = మీ �
 journal.window.import.visible.text.validate = సరిచూడండి
 
 journal.window.import.visible.text.validating = సరిచూస్తోంది
+
+journal.window.import.waiting.heading = మీ సమీక్ష కోసం వేచి ఉన్నాయి
+
+journal.window.import.waiting.review = సమీక్షించండి
 
 journal.window.import.window.explanation.could.not.preview.this.import = ఈ ఇంపోర్ట్ ప్రివ్యూ చూడలేకపోయింది
 
@@ -3358,6 +4175,12 @@ journal.window.link.unsupported = మీ జర్నల్ ఈ రకం మూ
 journal.window.link.wrong.journal.detail = అది మరో జర్నల్‌ది కావచ్చు, లేదా లింక్ మారి ఉండవచ్చు.
 
 journal.window.link.wrong.journal.heading = ఈ లింక్ ఇక్కడ తెరవలేం.
+
+journal.window.stored.attachment.entry.numbered.audio = { $title } (రికార్డింగ్ { $index })
+
+journal.window.stored.attachment.entry.numbered.pdf = { $title } (PDF { $index })
+
+journal.window.stored.attachment.entry.numbered.video = { $title } (వీడియో { $index })
 
 journal.window.stored.body.summary.activities.no.facet =
     { $quantity ->
@@ -3823,6 +4646,12 @@ journal.window.stored.body.summary.windows.count =
        *[other] మీ జర్నల్‌లో { $count } భాగాలు
     }
 
+journal.window.stored.daylio.activities.line = { $daylio } లో కార్యకలాపాలు · { $activities }
+
+journal.window.stored.daylio.field = { $name }: { $value }
+
+journal.window.stored.daylio.mood.line = { $daylio } లో మూడ్ · { $mood }
+
 journal.window.stored.document.calls.count =
     { $quantity ->
         [one] 1 మోడల్ కాల్
@@ -3834,6 +4663,8 @@ journal.window.stored.document.date = **తేదీ:** { $date } ({ $source })
 journal.window.stored.document.engine.unknown = తెలియదు
 
 journal.window.stored.document.extraction = **వెలికితీత:** { $engine } ({ $pages }): టెక్స్ట్ లేయర్ నుండి { $text_layer }, మోడల్ వెలికితీసినవి { $model_extracted }, అందుబాటులో లేనివి { $unavailable }, చిత్రం వివరించినవి { $image_described }. { $model_calls }.
+
+journal.window.stored.document.extraction.recognized = **వెలికితీత:** { $engine } — మొత్తం { $pages }లో { $text_layer } వచన లేయర్ ఉన్నవి, { $recognized } వచనం గుర్తించినవి, { $model_extracted } మోడల్‌తో వెలికితీసినవి, { $unavailable } అందుబాటులో లేనివి. చిత్ర వివరణ ఉన్నవి { $image_described }. { $model_calls }
 
 journal.window.stored.document.marker.image.description = > [చిత్రం వివరణ — మోడల్ తయారు చేసింది]
 
@@ -3987,521 +4818,10 @@ journal.window.stored.image.description.unavailable = > అందుబాటు
 
 journal.window.stored.image.dimensions = **కొలతలు:** { $width }×{ $height }
 
+journal.window.stored.image.entry.numbered = { $title } (ఫోటో { $index })
+
+journal.window.stored.image.entry.untitled = { $source } · { $date }
+
 journal.window.stored.image.format = **ఫార్మాట్:** { $format }
 
 journal.window.stored.image.type = **రకం:** చిత్రం
-
-journal.window.backup.consent.teardown.hosted.backup.only.days = { $days_quantity ->
-        [one] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజు పాత అసలు ప్రతులు ({ $backup_size }) కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందు రీస్టోర్ చేయండి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-       *[other] ఇది మీ బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. అందులో మాత్రమే ఉన్న { $days } రోజుల పాత అసలు ప్రతులు ({ $backup_size }) కూడా పోతాయి. వాటిని ఉంచుకోవాలంటే ముందు రీస్టోర్ చేయండి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-    }
-
-journal.window.backup.copy.action.labels.confirm.rotated.key = కొత్త కీని నిర్ధారించండి
-
-journal.window.backup.copy.hosted.open.portal = సేవల పోర్టల్ తెరవండి
-
-journal.window.backup.copy.management.rotate.confirm.action = కీని భర్తీ చేయండి
-
-journal.window.backup.copy.management.rotate.confirm.body = మీ పాత కీ వెంటనే పనిచేయడం ఆగుతుంది. ఇక్కడ కొత్తది సృష్టించడానికి పాతది అవసరం లేదు. ఇప్పటికే ఉన్న బ్యాకప్‌లు చెక్కుచెదరవు. అన్నీ మళ్ళీ బ్యాకప్ చేయకుండానే వాటిని కొత్త కీతో తెరవవచ్చు. వెళ్ళే ముందు తర్వాతి స్క్రీన్‌లో కొత్త కీని సేవ్ చేసి నిర్ధారించండి.
-
-journal.window.backup.copy.management.rotate.confirm.cancel = ప్రస్తుత కీని ఉంచండి
-
-journal.window.backup.copy.management.rotate.confirm.title = మీ రికవరీ కీని భర్తీ చేయాలా?
-
-journal.window.backup.copy.management.teardown.cancel.action = బ్యాకప్‌ను ఉంచండి
-
-journal.window.backup.copy.management.teardown.confirm.action = బ్యాకప్‌ను తొలగించండి
-
-journal.window.backup.copy.management.teardown.confirm.action.anyway = అయినా బ్యాకప్‌ను తొలగించండి
-
-journal.window.backup.copy.management.teardown.gate.hosted.unavailable.lead = పాత అసలు ప్రతులు ఈ బ్యాకప్‌లో మాత్రమే ఉన్నాయేమో మీ జర్నల్ సరిచూడలేకపోయింది. ఏవైనా ఉంటే, ఈ బ్యాకప్‌ను తొలగిస్తే అవీ శాశ్వతంగా పోతాయి. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.backup.copy.management.teardown.gate.hosted.zero.lead = ఇది మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను శాశ్వతంగా తొలగిస్తుంది. కొత్త బ్యాకప్‌లు ఆగుతాయి. మీ జర్నల్ అలాగే ఉంటుంది. ఈ బ్యాకప్‌ను ఇక్కడ తొలగిస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.backup.copy.management.teardown.hosted.done = బ్యాకప్ ఆఫ్ అయింది, తొలగించబడింది. సేవల పోర్టల్‌లో ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌ను నిర్వహించండి.
-
-journal.window.backup.copy.offload.stakes.v2 = మీడియాను బయటికి తరలించడం ముందు మీ బ్యాకప్‌ను ధృవీకరిస్తుంది, ఆపై అసలు ప్రతుల పేజీలో పాత అసలు ప్రతులను జాబితా చేస్తుంది. మీరు అక్కడ ఆమోదించే వరకు ఈ కంప్యూటర్ నుండి ఏదీ తీసివేయబడదు. ఆ తర్వాత ఏకైక కాపీ మీ ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్‌లో ఉంటుంది. దాన్ని మీ రికవరీ కీతోనే తెరవగలరు.
-
-journal.window.import.guide.journal.archive.v2.heading = మరో జర్నల్ ఎక్స్‌పోర్ట్‌ను జత చేయండి
-
-journal.window.import.guide.journal.archive.v2.intro = జత చేయడం ఈ జర్నల్‌కు చేర్చుతుంది. దేనినీ వెనక్కి తీసుకెళ్ళలేదు.
-
-journal.window.import.guide.journal.archive.v2.note = .zip మీ జర్నల్‌ను చదవగల కాపీ. జత పూర్తయ్యాక మీ డౌన్‌లోడ్‌ల నుండి దాన్ని తీసివేయండి.
-
-journal.window.import.guide.journal.archive.v2.step1 = పూర్తి .zip కాపీని సిద్ధం చేయడానికి మరో జర్నల్‌లో ఎక్స్‌పోర్ట్ తెరవండి.
-
-journal.window.import.guide.journal.archive.v2.step2 = ఆ .zip ఫైల్‌ను ఈ కంప్యూటర్‌కు తెచ్చి, కింద అప్‌లోడ్ చేయండి.
-
-journal.window.import.guide.journal.archive.v2.step3 = దానిలో ఏముందో సరిచూడటానికి ప్రివ్యూ ఎంచుకోండి. ఆపై ఈ జర్నల్‌లో జత చేయడానికి నిర్ధారించండి.
-
-journal.window.import.journal.archive.confirm.action = జర్నల్‌లో జత చేయండి
-
-journal.window.import.journal.archive.confirm.body.days =
-    { $days_quantity ->
-        [one] ఈ జర్నల్‌కు { $days } రోజు, వ్యక్తులు, ఫాసెట్‌లు, ఇంపోర్ట్‌లు చేర్చబడతాయి. ఈ జతను అన్‌డూ చేయలేరు, ఒకే ఇంపోర్ట్‌గా తీసివేయలేరు. ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు, బ్యాకప్ అలాగే ఉంటాయి.
-       *[other] ఈ జర్నల్‌కు { $days } రోజులు, వ్యక్తులు, ఫాసెట్‌లు, ఇంపోర్ట్‌లు చేర్చబడతాయి. ఈ జతను అన్‌డూ చేయలేరు, ఒకే ఇంపోర్ట్‌గా తీసివేయలేరు. ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు, బ్యాకప్ అలాగే ఉంటాయి.
-    }
-
-journal.window.import.journal.archive.confirm.body.generic = ఈ జర్నల్‌కు రోజులు, వ్యక్తులు, ఫాసెట్‌లు, ఇంపోర్ట్‌లు చేర్చబడతాయి. ఈ జతను అన్‌డూ చేయలేరు, ఒకే ఇంపోర్ట్‌గా తీసివేయలేరు. ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు, బ్యాకప్ అలాగే ఉంటాయి.
-
-journal.window.import.journal.archive.confirm.cancel = వేరుగా ఉంచండి
-
-journal.window.import.journal.archive.confirm.title = ఈ ఎక్స్‌పోర్ట్‌ను మీ జర్నల్‌లో జత చేయాలా?
-
-journal.window.import.journal.archive.start.merge = జత చేయడం ప్రారంభించండి
-
-journal.window.import.transfer.discard.action = అప్‌లోడ్‌ను వదలండి
-
-journal.window.import.transfer.discard.body.device = ఇప్పటివరకు మీ జర్నల్‌కు అప్‌లోడ్ అయిన { $sent } వదిలివేయబడుతుంది. మీరు అప్‌లోడ్‌ను మళ్ళీ మొదలుపెట్టాలి. మీ { $device }లో ఏదీ మారదు.
-
-journal.window.import.transfer.discard.body.empty = ఈ అప్‌లోడ్ ఆగుతుంది. మీరు దీన్ని మళ్ళీ మొదలుపెట్టాలి. మీ పరికరంలో ఏదీ మారదు.
-
-journal.window.import.transfer.discard.body.generic = ఇప్పటివరకు మీ జర్నల్‌కు అప్‌లోడ్ అయిన { $sent } వదిలివేయబడుతుంది. మీరు అప్‌లోడ్‌ను మళ్ళీ మొదలుపెట్టాలి. మీ పరికరంలో ఏదీ మారదు.
-
-journal.window.import.transfer.discard.keep.paused = పాజ్ అయిన అప్‌లోడ్‌ను ఉంచండి
-
-journal.window.import.transfer.discard.keep.uploading = అప్‌లోడ్ కొనసాగించండి
-
-journal.window.import.transfer.discard.title = ఈ అప్‌లోడ్‌ను వదలాలా?
-
-journal.window.stored.document.extraction.recognized = **వెలికితీత:** { $engine } — మొత్తం { $pages }లో { $text_layer } వచన లేయర్ ఉన్నవి, { $recognized } వచనం గుర్తించినవి, { $model_extracted } మోడల్‌తో వెలికితీసినవి, { $unavailable } అందుబాటులో లేనివి. చిత్ర వివరణ ఉన్నవి { $image_described }. { $model_calls }
-
-journal.window.import.switcher.lede = మీరు తీసుకురావాలని ఎంచుకున్న ఫైళ్లు, ఎక్స్‌పోర్ట్‌లు.
-
-journal.window.import.switcher.review.sr = ({ $count } సమీక్షించడానికి సిద్ధంగా ఉన్నాయి)
-
-journal.window.backup.link.label.backup.details.in.status = స్థితిలో బ్యాకప్ వివరాలు →
-
-journal.window.import.progress.thinking.held.status =
-    { $quantity ->
-        [one] { $count } నిలిచి ఉంది · { $health_link_start }స్థితిలో సమీక్షించండి{ $health_link_end }
-       *[other] { $count } నిలిచి ఉన్నాయి · { $health_link_start }స్థితిలో సమీక్షించండి{ $health_link_end }
-    }
-
-journal.window.import.transfer.receiving.device = మీ { $device } నుండి స్వీకరిస్తోంది
-
-journal.window.import.transfer.receiving.generic = పెయిర్ అయిన పరికరం నుండి స్వీకరిస్తోంది
-
-journal.window.import.transfer.sending.this.browser = ఈ బ్రౌజర్ నుండి పంపుతోంది
-
-journal.window.import.transfer.receiving.browser = బ్రౌజర్ నుండి స్వీకరిస్తోంది
-
-journal.window.import.transfer.detail.progress = { $filename } · మొత్తం { $total }లో { $sent } ({ $percent }%)
-
-journal.window.import.transfer.browser.note = పూర్తయ్యే వరకు ఈ పేజీని తెరిచి ఉంచండి. ఆగితే ఈ బ్రౌజర్‌లో అదే ఫైల్‌ను మళ్ళీ ఎంచుకుంటే ఆగిన చోటు నుండే కొనసాగుతుంది.
-
-journal.window.import.transfer.checking = { $filename } · పూర్తి ఫైల్‌ను సరిచూస్తోంది
-
-journal.window.import.transfer.paused.device.heading = పాజ్ అయింది · మీ { $device } నుండి
-
-journal.window.import.transfer.paused.device.detail = { $filename } · మొత్తం { $total }లో { $sent } · మీ { $device } నుండి మళ్ళీ పంపినప్పుడు ఇక్కడి నుండే కొనసాగుతుంది
-
-journal.window.import.transfer.paused.generic.heading = పాజ్ అయింది · పెయిర్ అయిన పరికరం నుండి
-
-journal.window.import.transfer.paused.generic.detail = { $filename } · మొత్తం { $total }లో { $sent } · మళ్ళీ పంపినప్పుడు ఇక్కడి నుండే కొనసాగుతుంది
-
-journal.window.import.transfer.paused.this.browser.heading = పాజ్ అయింది · ఈ బ్రౌజర్ నుండి
-
-journal.window.import.transfer.paused.this.browser.detail = { $filename } · మొత్తం { $total }లో { $sent } · ఇక్కడి నుండి కొనసాగడానికి ఈ బ్రౌజర్‌లో అదే ఫైల్‌ను మళ్ళీ ఎంచుకోండి
-
-journal.window.import.transfer.paused.retrying.detail = { $filename } · మొత్తం { $total }లో { $sent } · ఈ పేజీ తెరిచి ఉన్నంత వరకు ప్రయత్నిస్తూనే ఉంటుంది
-
-journal.window.import.transfer.paused.other.browser.heading = పాజ్ అయింది · ఒక బ్రౌజర్ నుండి
-
-journal.window.import.transfer.paused.other.browser.detail = { $filename } · మొత్తం { $total }లో { $sent } · ఇక్కడి నుండి కొనసాగడానికి ఆ బ్రౌజర్‌లో అదే ఫైల్‌ను మళ్ళీ ఎంచుకోండి
-
-journal.window.import.transfer.action.cancel = రద్దు చేయండి
-
-journal.window.import.transfer.error.no.space = ఈ { $total } ఫైల్‌కు ప్రస్తుతం సరిపడా చోటు లేదు. మీ జర్నల్ ఉన్న చోట ఖాళీ చేయండి లేదా పూర్తి కాని ఇంపోర్ట్‌లను రద్దు చేసి మళ్ళీ ప్రయత్నించండి.
-
-journal.window.import.transfer.error.integrity = ఫైల్ చెక్కుచెదరకుండా చేరలేదు. మళ్ళీ పంపడానికి ప్రయత్నించండి.
-
-journal.window.import.transfer.error.expired = ఈ పూర్తి కాని ఇంపోర్ట్ ఇక తెరిచి లేదు. మొదటి నుండి ప్రారంభించడానికి మళ్ళీ ప్రయత్నించండి.
-
-journal.window.backup.status.attempt.earlier.setup = నమోదైన తాజా ప్రయత్నం బ్యాకప్‌ల కోసం వేరే గమ్యాన్ని లేదా వేరే క్రెడెన్షియల్స్‌ను వాడింది.
-
-journal.window.backup.status.copy.setup =
-    { $state ->
-        [current] ఈ కాపీ బ్యాకప్‌ల కోసం మీ ప్రస్తుత గమ్యాన్ని, క్రెడెన్షియల్స్‌ను వాడింది.
-        [earlier] ఈ కాపీ బ్యాకప్‌ల కోసం వేరే గమ్యాన్ని లేదా వేరే క్రెడెన్షియల్స్‌ను వాడింది.
-       *[unknown] ఈ కాపీ మీ ప్రస్తుత గమ్యాన్ని, క్రెడెన్షియల్స్‌ను వాడిందో మీ జర్నల్ చెప్పలేకపోతోంది.
-    }
-
-journal.window.backup.status.schedule.configuration =
-    { $state ->
-        [scheduled] ఆటోమేటిక్ బ్యాకప్‌లు షెడ్యూల్ అయ్యాయి.
-        [off] ఆటోమేటిక్ బ్యాకప్‌లేవీ షెడ్యూల్ కాలేదు.
-       *[unknown] ఆటోమేటిక్ బ్యాకప్ షెడ్యూల్ తెలియదు.
-    }
-
-journal.window.backup.visible.text.need.a.one.time.portable.zip = కొనసాగుతున్న బ్యాకప్‌కు బదులు ఒకసారి తీసుకునే తరలించగల ZIP కావాలా?
-
-journal.window.backup.link.label.open.export = ఎక్స్‌పోర్ట్ తెరవండి
-
-journal.window.import.visible.text.to.take.a.copy.out.of.this.journal = ఈ జర్నల్ నుండి కాపీ తీసుకోవడానికి ఎక్స్‌పోర్ట్ పేజీలో దాన్ని సిద్ధం చేయండి.
-
-journal.window.import.link.label.open.export = ఎక్స్‌పోర్ట్ తెరవండి
-
-journal.window.export.title = ఎక్స్‌పోర్ట్
-
-journal.window.export.subtitle = ఉంచుకోవడానికి లేదా మరో కంప్యూటర్‌కు తరలించడానికి మీ జర్నల్‌కు తరలించగల ZIP సిద్ధం చేయండి.
-
-journal.window.export.disambig.summary = ఎక్స్‌పోర్ట్, బ్యాకప్ లేదా జత?
-
-journal.window.export.disambig.export = ఎక్స్‌పోర్ట్: మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్‌తో సహా ఈ జర్నల్‌కు ఒకసారి తీసుకునే తరలించగల ZIP.
-
-journal.window.export.disambig.backup = బ్యాకప్: షెడ్యూల్ ప్రకారం తీసుకునే ఎన్‌క్రిప్ట్ చేసిన కాపీలు. బ్యాకప్ పేజీలో సెటప్ చేయండి లేదా రీస్టోర్ చేయండి.
-
-journal.window.export.disambig.merge = జత: ఈ జర్నల్ సెట్టింగ్‌లు, కనెక్షన్‌లు మార్చకుండా, మరో జర్నల్ నుండి రోజులు, ఎంటిటీలు, ఫాసెట్‌లు, ఇంపోర్ట్‌లను దీనిలో కలపండి. ఇంపోర్ట్ పేజీలో ప్రారంభించండి.
-
-journal.window.export.measuring.initial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది…
-
-journal.window.export.measuring.partial = మీ జర్నల్ పరిమాణాన్ని కొలుస్తోంది: ఇప్పటివరకు { $days }లో { $size } లెక్కించింది…
-
-journal.window.export.sized.just.now = ఇప్పుడే పరిమాణం లెక్కించింది · { $days } · { $files }
-
-journal.window.export.sized.ago = { $minutes } ని క్రితం పరిమాణం లెక్కించింది · { $days } · { $files }
-
-journal.window.export.check.again = మళ్ళీ సరిచూడండి
-
-journal.window.export.measure.failed = మీ జర్నల్ పరిమాణాన్ని పూర్తిగా కొలవలేకపోయింది. కాపీ సిద్ధం చేసే ముందు మళ్ళీ సరిచూడండి.
-
-journal.window.export.try.again = మళ్ళీ ప్రయత్నించండి
-
-journal.window.export.days.count =
-    { $count ->
-        [one] { $count } రోజు
-       *[other] { $count } రోజులు
-    }
-
-journal.window.export.files.count =
-    { $count ->
-        [one] { $count } ఫైల్
-       *[other] { $count } ఫైళ్లు
-    }
-
-journal.window.export.mode.group.label = కాపీ మోడ్
-
-journal.window.export.mode.full.label = పూర్తి కాపీ
-
-journal.window.export.mode.full.summary = ప్రస్తుతం ఈ జర్నల్‌లో ఉన్నదంతా: మీ రోజులు, సారాంశాలు, ఎంటిటీలు, ఫాసెట్‌లు, ట్రాన్స్క్రిప్ట్‌లు, అసలు ఆడియో, వీడియో, ఫోటోలు, ఇంపోర్ట్‌లు, సెట్టింగ్‌లు, క్రెడెన్షియల్స్.
-
-journal.window.export.mode.full.restore = ఈ కాపీని రీస్టోర్ చేస్తే మీ జర్నల్ ప్రస్తుతం ఉన్నట్టే తిరిగి వస్తుంది. ఈ జర్నల్‌లోని రికార్డింగ్‌ల ప్లేబ్యాక్, మళ్ళీ ప్రాసెస్ చేసే సదుపాయం కూడా వస్తాయి.
-
-journal.window.export.mode.light.label = ప్రాసెస్ అయిన మీడియా లేకుండా
-
-journal.window.export.mode.light.summary = ప్రతి ట్రాన్స్క్రిప్ట్, సారాంశం, ఎంటిటీ, ఫాసెట్, ఫోటో, ఉంచిన ఇంపోర్ట్ అసలు ప్రతి, మీడియా కాని ఇంపోర్ట్, ప్రాసెస్ కాని లేదా విఫలమైన రికార్డింగ్, మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్ ఉంచుతుంది.
-
-journal.window.export.mode.light.restore = మినహాయించిన ఆడియో, వీడియో మీ బ్యాకప్‌లో కూడా ఉంటే తప్ప వాటిని ప్లే చేయలేరు లేదా మళ్ళీ ప్రాసెస్ చేయలేరు.
-
-journal.window.export.mode.measuring = కొలుస్తోంది…
-
-journal.window.export.mode.measuring.plus = సుమారు { $size }
-
-journal.window.export.mode.savings = ప్రాసెస్ అయిన ఆడియో, వీడియోలో { $size } మినహాయిస్తుంది
-
-journal.window.export.mode.needs.space = ఇంకా చోటు కావాలి
-
-journal.window.export.breakdown.summary = ఏవి చేరతాయి, ఏవి మినహాయించబడతాయి
-
-journal.window.export.breakdown.intro = ఈ వివరాలు మీడియాను బయటికి తరలించేటప్పుడు చేసే ప్రాసెసింగ్ సరిచూపునే వాడతాయి. ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, నిర్ధారించిన ప్రాసెసింగ్ ఫలితం (ట్రాన్స్క్రిప్ట్, వివరణ లేదా ఖాళీ అని నిర్ధారించిన రికార్డింగ్) లేనివి మినహాయించబడవు.
-
-journal.window.export.breakdown.col.category = వర్గం
-
-journal.window.export.breakdown.col.size = పరిమాణం
-
-journal.window.export.breakdown.col.status = ఈ కాపీలో
-
-journal.window.export.breakdown.counting = లెక్కిస్తోంది…
-
-journal.window.export.breakdown.processed.title = ప్రాసెస్ అయిన ఆడియో, వీడియో (ఇంపోర్ట్ చేసిన ఆడియోతో సహా)
-
-journal.window.export.breakdown.processed.note = { $files } · ట్రాన్స్క్రిప్ట్‌లు, వివరణలు ఎప్పుడూ ఉంటాయి
-
-journal.window.export.breakdown.offloaded.title = ఇప్పటికే బ్యాకప్‌లో మాత్రమే ఉంది
-
-journal.window.export.breakdown.offloaded.note = ఈ జర్నల్‌లో నిల్వ లేదు. బయటికి తరలించిన వాటి నమోదు, బ్యాకప్ సెట్టింగ్‌లు ZIPలో ఉంటాయి
-
-journal.window.export.breakdown.offloaded.amount = { $size } · { $days }
-
-journal.window.export.breakdown.unprocessed.title = ప్రాసెస్ కాని, విఫలమైన లేదా నిలిచి ఉన్న మీడియా
-
-journal.window.export.breakdown.unprocessed.note = { $files } · ఇంకా ప్రాసెస్ అవుతున్నవి, విఫలమైనవి, లేదా మీ జర్నల్ సరిచూపు తర్వాత ఉంచినవి
-
-journal.window.export.breakdown.rest.title = మిగిలినవన్నీ: ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, ఉంచిన ఇంపోర్ట్ అసలు ప్రతులు, సెట్టింగ్‌లు, క్రెడెన్షియల్స్
-
-journal.window.export.breakdown.rest.note = { $files } · ఎప్పుడూ మినహాయించబడవు
-
-journal.window.export.breakdown.status.included = చేర్చబడింది
-
-journal.window.export.breakdown.status.omitted = మినహాయించబడింది
-
-journal.window.export.breakdown.status.backup = బ్యాకప్‌లో మాత్రమే
-
-journal.window.export.breakdown.status.unreadable = నమోదును చదవలేకపోయింది
-
-journal.window.export.breakdown.status.none = ఏదీ లేదు
-
-journal.window.export.breakdown.unknown = తెలియదు
-
-journal.window.export.breakdown.always.excluded = ప్రాసెసింగ్ లాగ్‌లు, మళ్ళీ బిల్డ్ చేయగల సెర్చ్ ఇండెక్స్‌లు, కాష్‌లు, లాక్ ఫైళ్లు, తాత్కాలిక ఫైళ్లు మినహాయించబడతాయి.
-
-journal.window.export.breakdown.external.note = మీరు అసలు ప్రతులను ఉంచకూడదని ఎంచుకున్న మూలాల్లో మీ జర్నల్ వెలికితీసినవి, వాటి సూచనలు ఉంటాయి.
-
-journal.window.export.offload.healthy.title = { $days } పాత రికార్డింగ్‌లు మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి
-
-journal.window.export.offload.healthy.body = { $size } బయటికి తరలించిన రికార్డింగ్‌లు ఈ జర్నల్‌లో లేవు, ఈ ZIPలో చేరవు. మీ బ్యాకప్ సెట్టింగ్‌లు, బయటికి తరలించిన వాటి నమోదు చేర్చబడతాయి. అందువల్ల మీ బ్యాకప్, రికవరీ కీ ఉంటే, రీస్టోర్ చేసిన జర్నల్ ఆ రోజులను తిరిగి తెచ్చుకోగలదు.
-
-journal.window.export.offload.healthy.link = ముందు బ్యాకప్ నుండి రోజులను రీస్టోర్ చేయండి
-
-journal.window.export.offload.paused.title = { $days } పాత రికార్డింగ్‌లు మీ పాజ్ అయిన బ్యాకప్‌లో మాత్రమే ఉన్నాయి
-
-journal.window.export.offload.paused.body = { $size } బయటికి తరలించిన రికార్డింగ్‌లు ఈ జర్నల్‌లో లేవు, ఈ ZIPలో చేరవు. ప్రస్తుతం మీ బ్యాకప్ పాజ్ అయింది. ఈ జర్నల్ వాడటం ఆపే ముందు బ్యాకప్ కొనసాగించండి లేదా సరిచూడండి.
-
-journal.window.export.offload.unreachable.title = { $days } పాత రికార్డింగ్‌లు ప్రస్తుతం చేరుకోలేని మీ బ్యాకప్‌లో మాత్రమే ఉన్నాయి
-
-journal.window.export.offload.unreachable.body = { $size } బయటికి తరలించిన రికార్డింగ్‌లు ఈ జర్నల్‌లో లేవు, ఈ ZIPలో చేరవు. ప్రస్తుతం మీ బ్యాకప్‌ను చేరుకోలేరు. ఈ జర్నల్ వాడటం ఆపే ముందు బ్యాకప్‌ను సరిచూడండి.
-
-journal.window.export.offload.degraded.title = బయటికి తరలించిన వాటి నమోదును పూర్తిగా చదవలేకపోయింది
-
-journal.window.export.offload.degraded.body = కొన్ని పాత రికార్డింగ్‌లు మీ బ్యాకప్‌లో మాత్రమే ఉండవచ్చు, ఈ ZIPలో చేరకపోవచ్చు. ఈ జర్నల్‌ను తరలించే ముందు లేదా వాడటం ఆపే ముందు బ్యాకప్‌ను సరిచూడండి.
-
-journal.window.export.open.backup = బ్యాకప్ తెరవండి
-
-journal.window.export.space.ok = { $drive }: { $free } ఖాళీ · ఈ కాపీ సిద్ధం చేయడానికి సుమారు { $needed } కావాలి
-
-journal.window.export.space.tight.title = పూర్తి కాపీకి { $drive }లో సరిపడా ఖాళీ లేదు
-
-journal.window.export.space.tight.macos = పూర్తి కాపీని సిద్ధం చేయడానికి { $drive }లో సుమారు { $needed } కావాలి. { $free } ఖాళీ ఉంది. ఇక్కడ ప్రాసెస్ అయిన మీడియా లేకుండా ({ $light }) కాపీ సిద్ధం చేయవచ్చు, లేదా మీ macలోని journal యాప్ అడ్మిన్ టర్మినల్ నుండి పూర్తి కాపీని నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాయవచ్చు.
-
-journal.window.export.space.tight.other = పూర్తి కాపీని సిద్ధం చేయడానికి { $drive }లో సుమారు { $needed } కావాలి. { $free } ఖాళీ ఉంది. ఇక్కడ ప్రాసెస్ అయిన మీడియా లేకుండా ({ $light }) కాపీ సిద్ధం చేయవచ్చు, లేదా మీ జర్నల్ కంప్యూటర్‌లోని టర్మినల్ నుండి పూర్తి కాపీని నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాయవచ్చు.
-
-journal.window.export.space.switch.light = ప్రాసెస్ అయిన మీడియా లేని కాపీకి మారండి
-
-journal.window.export.space.cli.summary = నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి
-
-journal.window.export.space.cli.macos = మీ జర్నల్ నడిచే macలో journal యాప్ journal మెనూలో అడ్మిన్ టర్మినల్ తెరవండి ఎంచుకుని, దీన్ని నడపండి (మీ జర్నల్ కంప్యూటర్‌లో రెండో కాపీని స్టేజ్ చేయకుండా నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాస్తుంది):
-
-journal.window.export.space.cli.other = మీ జర్నల్ నడిచే కంప్యూటర్‌లో టర్మినల్ నుండి దీన్ని నడపండి (మీ జర్నల్ కంప్యూటర్‌లో రెండో కాపీని స్టేజ్ చేయకుండా నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు రాస్తుంది):
-
-journal.window.export.space.both.title = { $drive }లో సరిపడా ఖాళీ లేదు
-
-journal.window.export.space.both.macos = { $drive }లో { $free } ఖాళీ ఉంది. చిన్న కాపీ సిద్ధం చేయడానికి కూడా సుమారు { $light } కావాలి. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ macలో journal యాప్ అడ్మిన్ టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
-
-journal.window.export.space.both.other = { $drive }లో { $free } ఖాళీ ఉంది. చిన్న కాపీ సిద్ధం చేయడానికి కూడా సుమారు { $light } కావాలి. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ జర్నల్ కంప్యూటర్‌లోని టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
-
-journal.window.export.space.device.mobile.title = ఈ పరికరంలో సరిపడా ఖాళీ లేదు
-
-journal.window.export.space.device.mobile.body = ఈ కాపీ పరిమాణం { $needed }, ఈ పరికరంలో { $free } ఖాళీ ఉంది. ప్రాసెస్ అయిన మీడియా లేని కాపీని ({ $light }) ఎంచుకోండి, ఎక్స్‌టర్నల్ డ్రైవ్‌కు సేవ్ చేయండి లేదా కంప్యూటర్ నుండి డౌన్‌లోడ్ చేయండి.
-
-journal.window.export.space.device.desktop.title = ఎంచుకున్న డ్రైవ్‌లో సరిపడా ఖాళీ లేదు
-
-journal.window.export.space.device.desktop.body = ఈ కాపీ పరిమాణం { $needed }, ఆ డ్రైవ్‌లో { $free } ఖాళీ ఉంది. మరో డ్రైవ్ ఎంచుకోండి లేదా ప్రాసెస్ అయిన మీడియా లేని కాపీని ({ $light }) సిద్ధం చేయండి.
-
-journal.window.export.space.choose.another = మరో స్థానాన్ని ఎంచుకోండి
-
-journal.window.export.browser.hint = ఈ కాపీని ఎక్కడ సేవ్ చేసినా సుమారు { $size } ఖాళీ కావాలి.
-
-journal.window.export.browser.hint.measuring = ఈ కాపీని ఎక్కడ సేవ్ చేసినా దాని పరిమాణమంత ఖాళీ కావాలి.
-
-journal.window.export.action.prepare.full = పూర్తి కాపీని సిద్ధం చేయండి
-
-journal.window.export.action.prepare.light = ప్రాసెస్ అయిన మీడియా లేని కాపీని సిద్ధం చేయండి
-
-journal.window.export.preparing.full = మీ పూర్తి కాపీని సిద్ధం చేస్తోంది
-
-journal.window.export.preparing.light = ప్రాసెస్ అయిన మీడియా లేకుండా మీ కాపీని సిద్ధం చేస్తోంది
-
-journal.window.export.preparing.scanning = ప్యాక్ చేసే ముందు మీ జర్నల్‌ను సరిచూస్తోంది…
-
-journal.window.export.preparing.verifying = సిద్ధం చేసిన కాపీని సరిచూస్తోంది…
-
-journal.window.export.preparing.progress = మొత్తం { $total }లో { $done } ప్యాక్ అయింది · మొత్తం { $files_total }లో { $files_done }
-
-journal.window.export.preparing.background = మీ జర్నల్ దీన్ని బ్యాక్‌గ్రౌండ్‌లో సిద్ధం చేస్తుంది. ఈ విండో మూయవచ్చు లేదా ఈ పేజీ నుండి వెళ్ళి కాపీ సిద్ధమైనప్పుడు తిరిగి రావచ్చు.
-
-journal.window.export.preparing.cancel = సిద్ధం చేయడం రద్దు చేయండి
-
-journal.window.export.preparing.cancelling = రద్దు చేసి చోటు ఖాళీ చేస్తోంది…
-
-journal.window.export.cancelled.title = సిద్ధం చేయడం రద్దయింది
-
-journal.window.export.cancelled.body = పాక్షిక కాపీ తీసివేయబడింది. { $drive }లో చోటు ఖాళీ అయింది.
-
-journal.window.export.busy.other = ప్రస్తుతం మరో పరికరం మీ జర్నల్ కాపీని సిద్ధం చేస్తోంది లేదా డౌన్‌లోడ్ చేస్తోంది. అది పూర్తయ్యాక మళ్ళీ ప్రయత్నించండి.
-
-journal.window.export.ready.title = కాపీ సిద్ధంగా ఉంది
-
-journal.window.export.ready.meta = { $mode } · { $size } · సిద్ధం అయింది { $when }
-
-journal.window.export.ready.credentials = ఈ కాపీలో మీ సెట్టింగ్‌లు, క్రెడెన్షియల్స్ ఉన్నాయి. సేవ్ చేసిన ఫైల్‌ను ప్రైవేట్ కీలా చూసుకోండి. సేవ్ చేశాక సిద్ధం చేసిన కాపీని వదలండి. 24 గంటలు వాడకుండా ఉంటే కాపీ ఆటోమేటిక్‌గా తీసివేయబడుతుంది.
-
-journal.window.export.ready.changed.title = ఈ కాపీ సిద్ధమైనప్పటి నుండి మీ జర్నల్ మారింది
-
-journal.window.export.ready.changed.body = ఇప్పటికీ ఈ కాపీని డౌన్‌లోడ్ చేయవచ్చు. లేదా దీన్ని వదిలి కొత్త కాపీని సిద్ధం చేయవచ్చు.
-
-journal.window.export.ready.contents.summary = ఈ కాపీలో ఏముందో సరిచూడండి
-
-journal.window.export.ready.contents.full = చేర్చినవి: { $days }, { $files }, ఈ జర్నల్‌లోని అసలు ఆడియో, వీడియో, ఫోటోలు, ఉంచిన ఇంపోర్ట్‌లు, సెట్టింగ్‌లు, క్రెడెన్షియల్స్.
-
-journal.window.export.ready.contents.light = చేర్చినవి: { $days }, { $files }, ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు, ఫోటోలు, ఉంచిన ఇంపోర్ట్‌లు, ప్రాసెస్ కాని మీడియా, సెట్టింగ్‌లు, క్రెడెన్షియల్స్. మినహాయించినవి: ప్రాసెస్ అయిన ఆడియో, వీడియోలో { $omitted_size } ({ $omitted_files }).
-
-journal.window.export.ready.checksum.copy = చెక్‌సమ్‌ను కాపీ చేయండి
-
-journal.window.export.ready.checksum.copied = కాపీ అయింది
-
-journal.window.export.ready.download = కాపీని డౌన్‌లోడ్ చేయండి
-
-journal.window.export.ready.save = కాపీని సేవ్ చేయండి…
-
-journal.window.export.ready.discard = కాపీని వదలండి
-
-journal.window.export.ready.discard.prompt = సిద్ధం చేసిన ఈ కాపీని వదిలి { $drive }లో { $size } ఖాళీ చేయాలా?
-
-journal.window.export.ready.discard.keep = ఉంచండి
-
-journal.window.export.ready.discarded.title = సిద్ధం చేసిన కాపీ వదిలివేయబడింది
-
-journal.window.export.ready.discarded.body = { $drive }లో { $size } ఖాళీ అయింది.
-
-journal.window.export.ready.discard.active = ప్రస్తుతం డౌన్‌లోడ్ జరుగుతోంది. వదిలే ముందు బదిలీని ఆపండి లేదా పూర్తయ్యే వరకు వేచి ఉండండి.
-
-journal.window.export.browser.started.title = డౌన్‌లోడ్ స్టార్ట్ అయింది
-
-journal.window.export.browser.started.body = ఫైల్ ఎక్కడ సేవ్ అవుతుంది, ఎప్పుడు పూర్తవుతుంది అనేది మీ బ్రౌజర్ లేదా యాప్ చూసుకుంటుంది. ఆగిపోతే అక్కడే కొనసాగించండి లేదా ఈ కాపీ సిద్ధంగా ఉన్నప్పుడే కాపీని డౌన్‌లోడ్ చేయండి మళ్ళీ ఎంచుకోండి.
-
-journal.window.export.transfer.saving.mac = ఈ macలో సేవ్ చేస్తోంది
-
-journal.window.export.transfer.saving.computer = ఈ కంప్యూటర్‌లో సేవ్ చేస్తోంది
-
-journal.window.export.transfer.saving.device = ఈ పరికరంలో సేవ్ చేస్తోంది
-
-journal.window.export.transfer.destination = గమ్యం: { $dest }
-
-journal.window.export.transfer.progress.lan = మొత్తం { $total }లో { $done } · { $rate } · లోకల్ నెట్‌వర్క్ ద్వారా
-
-journal.window.export.transfer.progress.relay = మొత్తం { $total }లో { $done } · { $rate } · రిలే ద్వారా
-
-journal.window.export.transfer.progress.plain = మొత్తం { $total }లో { $done }
-
-journal.window.export.transfer.rolling = మీ బదిలీ యాక్టివ్‌గా ఉన్నంత వరకు ఈ కాపీ సిద్ధంగా ఉంటుంది.
-
-journal.window.export.transfer.awake = సేవ్ చేస్తుండగా ఈ కంప్యూటర్ మేల్కొని ఉండేలా చూస్తోంది.
-
-journal.window.export.transfer.mobile.keep.open = పెద్ద బదిలీలు నడుస్తున్నప్పుడు solstone యాప్‌ను తెరిచి ఉంచండి. లేదా పాజ్ చేసి తర్వాత కొనసాగించండి.
-
-journal.window.export.transfer.pause = పాజ్ చేయండి
-
-journal.window.export.transfer.resume = బదిలీ కొనసాగించండి
-
-journal.window.export.transfer.cancel = సేవ్ చేయడం రద్దు చేయండి
-
-journal.window.export.transfer.paused.title = బదిలీ పాజ్ అయింది
-
-journal.window.export.transfer.paused.body = మొత్తం { $total }లో ఇప్పటివరకు { $done } సేవ్ అయింది. మీ ప్రోగ్రెస్ ఈ పరికరంలోనే ఉంచబడుతుంది. ఆగిన చోటు నుండే కొనసాగుతుంది.
-
-journal.window.export.transfer.paused.disconnected = మీ జర్నల్‌తో కనెక్షన్ పోయింది. మళ్ళీ కనెక్ట్ అవగానే కొనసాగుతుంది.
-
-journal.window.export.transfer.paused.relay = రిలేకు మారింది. మీ లోకల్ నెట్‌వర్క్‌కు దూరంగా ఉన్నప్పుడు పెద్ద బదిలీలకు ఎక్కువ సమయం పడుతుంది.
-
-journal.window.export.transfer.verifying = సేవ్ చేసిన ఫైల్‌ను సరిచూస్తోంది…
-
-journal.window.export.transfer.saved.title = కాపీ సేవ్ అయింది, ధృవీకరించబడింది
-
-journal.window.export.transfer.saved.body = { $size } సేవ్ అయింది. మీ జర్నల్ చెక్‌సమ్‌తో ధృవీకరించబడింది.
-
-journal.window.export.transfer.handed.title = కాపీ Filesకు అప్పగించబడింది
-
-journal.window.export.transfer.handed.body = సేవ్ చేయడం పూర్తయిందో Files యాప్‌లో సరిచూడండి. తర్వాత చోటు ఖాళీ చేయడానికి ఇక్కడ సిద్ధం చేసిన కాపీని వదలండి.
-
-journal.window.export.transfer.handed.provider.title = మీరు ఎంచుకున్న స్థానానికి కాపీ అప్పగించబడింది
-
-journal.window.export.transfer.handed.provider.body = సేవ్ చేయడం పూర్తయిందో ఆ స్థానంలో సరిచూడండి. తర్వాత చోటు ఖాళీ చేయడానికి ఇక్కడ సిద్ధం చేసిన కాపీని వదలండి.
-
-journal.window.export.transfer.reveal.finder = Finderలో చూపండి
-
-journal.window.export.transfer.reveal.explorer = File Explorerలో చూపండి
-
-journal.window.export.transfer.reveal.files = Filesలో చూపండి
-
-journal.window.export.transfer.cleanup.title = { $drive }లో ఇప్పుడు { $size } ఖాళీ చేయాలా?
-
-journal.window.export.transfer.cleanup.body = మీరు సేవ్ చేసిన కాపీ ధృవీకరించబడింది. సిద్ధం చేసిన కాపీ తీసివేస్తే డిస్క్‌లో చోటు ఖాళీ అవుతుంది, మీ క్రెడెన్షియల్స్ అదనపు కాపీ తీసివేయబడుతుంది.
-
-journal.window.export.transfer.cleanup.discard = సిద్ధం చేసిన కాపీని వదలండి
-
-journal.window.export.transfer.cleanup.keep = 24 గంటలు ఉంచండి
-
-journal.window.export.move.summary = మీ జర్నల్‌ను కొత్త కంప్యూటర్‌కు తరలిస్తున్నారా?
-
-journal.window.export.move.step1 = ఈ కాపీని సేవ్ లేదా డౌన్‌లోడ్ చేసి పూర్తయిందని నిర్ధారించండి. మీరు కాపీని సేవ్ చేయండి వాడితే అప్‌డేట్ అయిన solstone యాప్‌లు దాన్ని ధృవీకరిస్తాయి. లేకపోతే SHA-256 చెక్‌సమ్‌ను సరిచూడండి.
-
-journal.window.export.move.step2 = కొత్త జర్నల్‌ను ప్రారంభించే ముందు పాత జర్నల్‌ను ఆపండి. రెండింటినీ ఒకేసారి నడపవద్దు.
-
-journal.window.export.move.step3 = మీ కొత్త కంప్యూటర్‌లో ZIPని వెలికితీయండి. మీ జర్నల్ సెటప్ చేసేటప్పుడు ఆ ఫోల్డర్‌ను ఎంచుకోండి. ఇటీవలి కొన్ని రోజులను, నెట్‌వర్క్, బ్యాకప్ స్థితిని సరిచూడండి.
-
-journal.window.export.move.step4 = కొత్త జర్నల్ సరిగా నడుస్తున్నప్పుడు తాత్కాలిక ZIPని తొలగించి, పాత కాపీ వాడటం ఆపండి.
-
-journal.window.export.err.source.changed.title = ప్యాక్ చేస్తుండగా మీ జర్నల్ మారింది
-
-journal.window.export.err.source.changed.body = ప్యాక్ చేయడం పూర్తయ్యే ముందు మీ జర్నల్‌లో ఏదో మారింది. అందువల్ల పాక్షిక ZIP ఏదీ ఉంచబడలేదు. మళ్ళీ సిద్ధం చేయడానికి ప్రయత్నించండి.
-
-journal.window.export.err.source.changed.action = మళ్ళీ సిద్ధం చేయండి
-
-journal.window.export.err.no.space.title = { $drive }లో చోటు అయిపోయింది
-
-journal.window.export.err.no.space.macos = పూర్తి కాని కాపీ తీసివేయబడింది, చోటు ఖాళీ అయింది. ప్రాసెస్ అయిన మీడియా లేని కాపీతో ప్రయత్నించండి లేదా మీ macలోని journal యాప్ అడ్మిన్ టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
-
-journal.window.export.err.no.space.other = పూర్తి కాని కాపీ తీసివేయబడింది, చోటు ఖాళీ అయింది. ప్రాసెస్ అయిన మీడియా లేని కాపీతో ప్రయత్నించండి లేదా మీ జర్నల్ కంప్యూటర్‌లోని టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
-
-journal.window.export.err.no.space.action = ప్రాసెస్ అయిన మీడియా లేనిది ఎంచుకోండి
-
-journal.window.export.err.expired.title = సిద్ధం చేసిన కాపీ గడువు అయింది
-
-journal.window.export.err.expired.body = ఈ కాపీని 24 గంటలు వాడలేదు. చోటు ఖాళీ చేయడానికి తీసివేయబడింది. మీరు సిద్ధంగా ఉన్నప్పుడు కొత్త కాపీ సిద్ధం చేయండి.
-
-journal.window.export.err.expired.action = కొత్త కాపీ సిద్ధం చేయండి
-
-journal.window.export.err.erased.title = ట్రాష్ తుడిచివేసిన తర్వాత సిద్ధం చేసిన కాపీ తీసివేయబడింది
-
-journal.window.export.err.erased.body = ట్రాష్ నుండి అంశాలు శాశ్వతంగా తుడిచివేయబడ్డాయి. అందువల్ల ముందు సిద్ధం చేసిన కాపీ తీసివేయబడింది. మీరు సిద్ధంగా ఉన్నప్పుడు కొత్త కాపీ సిద్ధం చేయండి.
-
-journal.window.export.err.checksum.title = సేవ్ చేసిన ఫైల్ మీ జర్నల్‌తో సరిపోలలేదు
-
-journal.window.export.err.checksum.body = డౌన్‌లోడ్ అయిన ఫైల్ ధృవీకరణలో విఫలమైంది. అందువల్ల ఆ స్థానంలో ముందే ఉన్న ఫైల్ అలాగే ఉంచబడింది. మళ్ళీ సేవ్ చేయడానికి ప్రయత్నించండి.
-
-journal.window.export.err.checksum.action = మళ్ళీ సేవ్ చేయడానికి ప్రయత్నించండి
-
-journal.window.export.err.revoked.title = ఈ పరికరం మీ జర్నల్‌తో కనెక్ట్ కాలేదు
-
-journal.window.export.err.revoked.body = మీ జర్నల్ ఈ పరికరాన్ని అంగీకరించడం ఆపింది. అందువల్ల బదిలీ ఆగింది, సిద్ధం చేసిన కాపీ తీసివేయబడింది. ఈ పరికరాన్ని మళ్ళీ పెయిరింగ్ చేసి కొత్త కాపీ సిద్ధం చేయండి.
-
-journal.window.export.err.dest.write.title = ఎంచుకున్న డ్రైవ్‌కు రాయడం పూర్తి చేయలేకపోయింది
-
-journal.window.export.err.dest.write.body = డ్రైవ్ డిస్‌కనెక్ట్ అయింది లేదా రాయడానికి నిరాకరించింది. మీ ప్రోగ్రెస్ అక్కడ సేవ్ కాలేదు. డ్రైవ్‌ను మళ్ళీ కనెక్ట్ చేయండి లేదా మరో స్థానాన్ని ఎంచుకోండి.
-
-journal.window.export.err.generic.title = ఈ కాపీని సిద్ధం చేయలేకపోయింది
-
-journal.window.export.err.generic.body = సిద్ధం చేయడంలో అంతరాయం కలిగింది. అందువల్ల పాక్షిక ZIP ఏదీ ఉంచబడలేదు. మళ్ళీ సిద్ధం చేయడానికి ప్రయత్నించండి.
-
-journal.window.export.space.device.mobile.body.light = ఈ కాపీ పరిమాణం { $needed }, ఈ పరికరంలో { $free } ఖాళీ ఉంది. చోటు ఖాళీ చేయండి, ఎక్స్‌టర్నల్ డ్రైవ్‌కు సేవ్ చేయండి లేదా కంప్యూటర్ నుండి డౌన్‌లోడ్ చేయండి.
-
-journal.window.export.space.device.desktop.body.light = ఈ కాపీ పరిమాణం { $needed }, ఆ డ్రైవ్‌లో { $free } ఖాళీ ఉంది. ఎక్కువ ఖాళీ ఉన్న మరో డ్రైవ్ ఎంచుకోండి.
-
-journal.window.export.err.no.space.macos.light = పూర్తి కాని కాపీ తీసివేయబడింది, చోటు ఖాళీ అయింది. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ macలోని journal యాప్ అడ్మిన్ టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
-
-journal.window.export.err.no.space.other.light = పూర్తి కాని కాపీ తీసివేయబడింది, చోటు ఖాళీ అయింది. { $drive }లో చోటు ఖాళీ చేయండి లేదా మీ జర్నల్ కంప్యూటర్‌లోని టర్మినల్ నుండి నేరుగా ఎక్స్‌టర్నల్ డ్రైవ్‌కు ఎక్స్‌పోర్ట్ చేయండి.
-
-journal.window.export.drive.journal = మీ జర్నల్ డ్రైవ్
-
-journal.window.export.drive.temp = మీ జర్నల్ తాత్కాలిక డ్రైవ్
-
-journal.window.export.drive.label.journal = జర్నల్ డ్రైవ్
-
-journal.window.export.drive.label.temp = జర్నల్ తాత్కాలిక డ్రైవ్
-
-journal.window.export.err.copy.unconfirmed.title = సిద్ధం చేసిన ఈ కాపీని నిర్ధారించలేకపోయింది
-
-journal.window.export.err.copy.unconfirmed.body = సిద్ధం చేసిన కాపీ ఇప్పటికీ అదేనా నిర్ధారించలేకపోయింది. అందువల్ల పూర్తి కాని సేవ్ తీసివేయబడింది. ఆ స్థానంలో ముందే ఉన్న ఫైల్ అలాగే ఉంచబడింది. మళ్ళీ సేవ్ చేసే ముందు ప్రస్తుత కాపీని సరిచూడండి.
-
-journal.window.export.err.copy.unconfirmed.action = ప్రస్తుత కాపీని సరిచూడండి

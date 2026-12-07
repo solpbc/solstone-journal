@@ -84,6 +84,8 @@ journal.window.agents.activity.reason.permission.changed = స్పందన �
 
 journal.window.agents.activity.reason.person.or.activity = వ్యక్తి లేదా కార్యకలాపం ఆధారంగా ఫిల్టర్ చేయడానికి ఫాసెట్‌ల అనుమతి కావాలి
 
+journal.window.agents.activity.reason.read.audio.media = ఆడియోను చేర్చడానికి ఈ కనెక్షన్‌కు అనుమతి అవసరం
+
 journal.window.agents.activity.reason.read.body = ఈ కనెక్షన్‌కు శరీరం చదివే అనుమతి లేదు
 
 journal.window.agents.activity.reason.read.calendar = ఈ కనెక్షన్‌కు క్యాలెండర్ చదివే అనుమతి లేదు
@@ -108,7 +110,11 @@ journal.window.agents.activity.reason.read.screen.text = ఈ కనెక్ష�
 
 journal.window.agents.activity.reason.read.screenshots = స్క్రీన్‌షాట్‌లు చేర్చడానికి ఈ కనెక్షన్‌కు అనుమతి కావాలి
 
+journal.window.agents.activity.reason.read.shared = పంచుకున్న జ్ఞాపకాలను చదవడానికి ఈ కనెక్షన్‌కు అనుమతి లేదు
+
 journal.window.agents.activity.reason.read.transcripts = ఈ కనెక్షన్‌కు ట్రాన్స్క్రిప్ట్‌లు చదివే అనుమతి లేదు
+
+journal.window.agents.activity.reason.read.womens.health = చక్రం, గర్భధారణ చదవడానికి ఈ కనెక్షన్‌కు అనుమతి లేదు
 
 journal.window.agents.activity.reason.receipt.unconfirmed = జ్ఞాపకానికి సంబంధించిన రసీదు సిద్ధమైందో నిర్ధారించలేకపోయింది. అదే ఆపరేషన్‌ను మళ్ళీ ప్రయత్నించండి
 
@@ -228,6 +234,14 @@ journal.window.agents.byo.host.agent.address = ఎక్కడున్న ఏ�
 journal.window.agents.byo.host.enabling = { $domain } ఆన్ అవుతోంది
 
 journal.window.agents.byo.host.ready = { $domain } సిద్ధంగా ఉంది.
+
+journal.window.agents.byo.off.action = డొమైన్‌ను ఆఫ్ చేయండి
+
+journal.window.agents.byo.off.receipt = మీ డొమైన్ ఆఫ్‌లో ఉంది. ఏజెంట్ పెయిరింగ్‌లు, సెట్టింగ్‌లు ఉంచబడ్డాయి.
+
+journal.window.agents.byo.off.receipt.undo = మళ్ళీ ఆన్ చేయండి
+
+journal.window.agents.byo.off.scope.note = మీరు మళ్ళీ ఆన్ చేసే వరకు మీ డొమైన్‌లో ఏజెంట్లు ఆగుతాయి. వాటి పెయిరింగ్‌లు, మీ డొమైన్ సెట్టింగ్‌లు, సేవ్ చేసిన ఏజెంట్ జ్ఞాపకాలు ఉంచబడతాయి.
 
 journal.window.agents.byo.outside.copy.outside.not.ready.your.journal.doesn.t.have.its = మీ జర్నల్‌కు ఇంకా సర్టిఫికేట్ లేదు.
 
@@ -438,6 +452,44 @@ journal.window.agents.field.label.your.journal.s.address = మీ జర్న�
 
 journal.window.agents.field.label.your.server.s.ipv4.address = మీ సర్వర్ IPv4 చిరునామా
 
+journal.window.agents.ideas.heading = అడగదగిన ప్రశ్నలు: { $agent_name }
+
+journal.window.agents.ideas.lead = మీ జర్నల్ ఉంచినవి, { $agent_name } చూడగలిగేవి ఆధారంగా.
+
+journal.window.agents.ideas.prompt.chapter = నా జర్నల్‌లోని గత వారాన్ని చిన్న అధ్యాయంగా రాయండి. ఉల్లేఖనలు, ఆయా రోజులకు లింక్‌లు చేర్చండి.
+
+journal.window.agents.ideas.prompt.entities = నా జర్నల్‌లో ఏ వ్యక్తులు, ప్రాజెక్ట్‌లు ఉన్నాయి? ఒక్కోదాని గురించి అది ఏం నమోదు చేసింది?
+
+journal.window.agents.ideas.prompt.people.circles = ఈ ఏడాది నేను ఎక్కువ సమయం గడిపిన వ్యక్తులను వర్గాల వారీగా చూపండి. మేము కలిసి గడిపిన రోజులను చేర్చండి.
+
+journal.window.agents.ideas.prompt.photos = ఈ ఏడాది ఫోటోలను రోజు వారీగా ఒకే షీట్‌లో అమర్చండి. ప్రతి ఫోటోకు ఒక చిన్న లైన్ చేర్చండి.
+
+journal.window.agents.ideas.prompt.places.list = నా ఏడాదిలోని ప్రదేశాలు, ప్రయాణాలను జాబితా చేయండి.
+
+journal.window.agents.ideas.prompt.places.map = నేను ఏడాదిలో గడిపిన ప్రదేశాలు, చేసిన ప్రయాణాలతో మ్యాప్ తయారు చేయండి.
+
+journal.window.agents.ideas.prompt.today = ఇటీవల నేను దేని గురించి మాట్లాడాను? ఏ వ్యక్తులు లేదా విషయాలు ప్రస్తావనకు వచ్చాయి?
+
+journal.window.agents.ideas.uses.entities = ఎంటిటీలు వాడుతుంది
+
+journal.window.agents.ideas.uses.entities.summaries.transcripts = ఎంటిటీలు, సారాంశాలు, ట్రాన్స్క్రిప్ట్‌లు వాడుతుంది
+
+journal.window.agents.ideas.uses.photos = ఫోటోలు వాడుతుంది
+
+journal.window.agents.ideas.uses.places = ప్రదేశాలు వాడుతుంది
+
+journal.window.agents.ideas.uses.transcripts = ట్రాన్స్క్రిప్ట్‌లు వాడుతుంది
+
+journal.window.agents.ideas.uses.transcripts.summaries = ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు వాడుతుంది
+
+journal.window.agents.lan.on.confirm.action = నా వై-ఫై లేదా VPNలో తెరవండి
+
+journal.window.agents.lan.on.confirm.body = దీన్ని ఆన్ చేస్తే నెట్‌వర్క్ సెట్టింగ్‌లలో లోకల్ నెట్‌వర్క్ యాక్సెస్ కూడా తెరుచుకుంటుంది. మీ పెయిర్ అయిన పరికరాలు వై-ఫై లేదా VPN ద్వారా కనెక్ట్ అవగలవు. కనెక్ట్ కావడానికి ఏజెంట్లకు ఇంకా పెయిరింగ్ కోడ్ కావాలి.
+
+journal.window.agents.lan.on.confirm.cancel = ఆఫ్‌లోనే ఉంచండి
+
+journal.window.agents.lan.on.confirm.title = మీ వై-ఫై లేదా VPNలో ఏజెంట్లను కనెక్ట్ అవనివ్వాలా?
+
 journal.window.agents.lane.byo = మీ సొంత డొమైన్
 
 journal.window.agents.lane.local.addresses.closed = మీ నెట్‌వర్క్‌లో మీ జర్నల్ చిరునామాలు ఇప్పుడు తెరిచి లేవు.
@@ -476,6 +528,12 @@ journal.window.agents.local.taken.addresses.warning = { $quantity ->
         [one] ఈ పరికరంలో మరేదో ఈ చిరునామా వాడుతోంది. ఒకదాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికి చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద ఒక జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు, { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఒకటి తెరిచి ఉంటే, దాన్ని మూసివేయండి.
        *[other] ఈ పరికరంలో మరేదో ఈ చిరునామాలు వాడుతోంది. ఒకదాన్ని వాడే ఏజెంట్ అక్కడ ఉన్నదానికి చేరుతుంది, మీ జర్నల్‌కు కాదు. అది ఈ పరికరంలో మరో లాగిన్ కింద ఒక జర్నల్ కావచ్చు, లేదా మీ జర్నల్‌లా నటించే ప్రోగ్రామ్ కావచ్చు. ఈ సమస్య తీరే వరకు, { $addresses } ద్వారా తెరిచిన పేజీలో పెయిరింగ్ కోడ్ ఎంటర్ చేయకండి. ఒకటి తెరిచి ఉంటే, దాన్ని మూసివేయండి.
     }
+
+journal.window.agents.me.off.confirm.action = solstone.me ఆఫ్ చేయండి
+
+journal.window.agents.me.off.confirm.body = ఈ పరికరంలో, మీ వై-ఫై లేదా VPNలో, మీ సొంత డొమైన్‌లోని ఏజెంట్లు పనిచేస్తూనే ఉంటాయి. solstone.me ద్వారా మీ జర్నల్‌ను చేరే ఏజెంట్ల కనెక్షన్ ఆగుతుంది. మీ జర్నల్ అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.agents.me.off.receipt = solstone.me ఆఫ్‌లో ఉంది. మీ చిరునామా, ఏజెంట్ పెయిరింగ్‌లు ఉంచబడ్డాయి.
 
 journal.window.agents.memories.agent.heading = { $agent_name } జ్ఞాపకాలు
 
@@ -631,6 +689,10 @@ journal.window.agents.permission.facet.many = { $categories }{ $slot1 }ఎంచ
 
 journal.window.agents.permission.facet.one = { $categories }{ $slot1 }ఎంచుకున్న{ $slot2 }{ $count }{ $slot3 }ఫాసెట్‌లో
 
+journal.window.agents.permission.kind.audio.media.description = మీ జర్నల్‌లో రికార్డింగ్ ఇంకా ఉంటే, ఈ ఏజెంట్ మీ ట్రాన్స్క్రిప్ట్‌ల నుండి ఆడియో క్లిప్‌లు అడగగలదు. ట్రాన్స్క్రిప్ట్‌ల అనుమతి అవసరం.
+
+journal.window.agents.permission.kind.audio.media.label = ఆడియోను చేర్చండి
+
 journal.window.agents.permission.kind.body.description = Apple Health, Oura లేదా Strava వంటి యాప్‌లు మరియు పరికరాల నుండి ఇంపోర్ట్ చేసిన కొలతలు, నిద్ర, వ్యాయామాలు, మైండ్‌ఫుల్ సెషన్‌లు, మరియు ఆహారం లేదా లక్షణాలు వంటివి మీరు నమోదు చేసినవి, వాటి విలువలతో మరియు మీరు వాటిపై రాసిన నోట్‌లతో.
 
 journal.window.agents.permission.kind.body.label = శరీరం
@@ -679,9 +741,21 @@ journal.window.agents.permission.kind.screenshots.description = ఈ ఏజెం
 
 journal.window.agents.permission.kind.screenshots.label = స్క్రీన్‌షాట్‌లు చేర్చండి
 
+journal.window.agents.permission.kind.shared.description = ఈ ఏజెంట్ కొన్ని ఫాసెట్‌లను మాత్రమే చదవగలిగినా, ఏ స్పేస్‌లోనైనా ఇతరులు మీతో పంచుకున్న అనుభవాలు.
+
+journal.window.agents.permission.kind.shared.label = పంచుకున్న జ్ఞాపకాలు
+
+journal.window.agents.permission.kind.transactions.description = రసీదులు, ఆర్డర్‌లు, బుకింగ్‌లు, చెల్లింపులు, బదిలీలు.
+
+journal.window.agents.permission.kind.transactions.label = లావాదేవీలు
+
 journal.window.agents.permission.kind.transcripts.description = మాట్లాడిన మాటలు, వాటి నుంచి తీసిన వివరాలు, వాటితో పాటు మీటింగ్ యాప్ ఉంచే నోట్‌లు.
 
 journal.window.agents.permission.kind.transcripts.label = ట్రాన్స్క్రిప్ట్‌లు
+
+journal.window.agents.permission.kind.womens.health.description = మీ శరీర మూలాల నుండి ఋతుచక్రం, సంతానోత్పత్తి సామర్థ్యం, గర్భధారణ, సంబంధిత లాగ్‌లు. శరీర అనుమతి అవసరం.
+
+journal.window.agents.permission.kind.womens.health.label = చక్రం, గర్భధారణ
 
 journal.window.agents.permission.places.precision.approx.description = ప్రదేశాల పేర్లు, సమయాలు మరియు ఖచ్చితమైన నిర్దేశాంకాల బదులు సుమారు 1 కిలోమీటర్ గ్రిడ్ సెల్‌లు.
 
@@ -1480,6 +1554,24 @@ journal.window.oauth.wrong.code = ఆ కోడ్ సరిపోలేదు. 
 
 journal.window.sol.link.capability.runtime.unavailable = జర్నల్ యాప్ ఈ లోకల్ రన్‌టైమ్ ఇవ్వదు
 
+journal.window.sol.link.fit.blocked.gpu.absent = లోకల్ ఆలోచనకు మద్దతిచ్చే GPU ఈ కంప్యూటర్‌లో లేదు. అందువల్ల మీ సొంత మోడల్ ఇక్కడ ముందే ఎంచుకోబడింది.
+
+journal.window.sol.link.fit.blocked.gpu.memory = ఈ కంప్యూటర్‌లో { $gb } GB GPU మెమరీ ఉంది. లోకల్ ఆలోచనకు కనీసం 6 GB ఉన్న GPU అవసరం. అందువల్ల మీ సొంత మోడల్ ఇక్కడ ముందే ఎంచుకోబడింది.
+
+journal.window.sol.link.fit.blocked.mac.memory = ఈ macలో { $gb } GB మెమరీ ఉంది. లోకల్ ఆలోచనకు కనీసం 16 GB కావాలి. అందువల్ల మీ సొంత మోడల్ ఇక్కడ ముందే ఎంచుకోబడింది.
+
+journal.window.sol.link.fit.blocked.platform = ఈ కంప్యూటర్‌లో లోకల్ ఆలోచన అందుబాటులో లేదు. అందువల్ల మీ సొంత మోడల్ ఇక్కడ ముందే ఎంచుకోబడింది.
+
+journal.window.sol.link.fit.tight.cpu.transcription = లోకల్ ఆలోచన ఇక్కడ నడుస్తుంది. దానితో పాటు మాటల ట్రాన్స్క్రిప్షన్ మీ CPUపై నడుస్తుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
+
+journal.window.sol.link.fit.tight.gpu.vram = ఈ కంప్యూటర్‌లో { $gb } GB GPU మెమరీ ఉంది. లోకల్ ఆలోచన ఇక్కడ నడుస్తుంది. యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
+
+journal.window.sol.link.fit.tight.low.ram = ఈ కంప్యూటర్‌లో { $gb } GB మెమరీ ఉంది. లోకల్ ఆలోచన యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
+
+journal.window.sol.link.fit.tight.mac.available = ఈ macలో ప్రస్తుతం { $gb } GB మెమరీ ఖాళీగా ఉంది. లోకల్ ఆలోచన యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
+
+journal.window.sol.link.fit.tight.mac.gb = ఈ macలో { $gb } GB మెమరీ ఉంది. లోకల్ ఆలోచన ఇక్కడ నడుస్తుంది. యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
+
 journal.window.stats.accessible.name.day.token.activity.rollup = 30 రోజుల టోకెన్ కార్యకలాపాల సారాంశం
 
 journal.window.stats.accessible.name.generate.and.cogitate.comparison = జనరేషన్, ఆలోచన పోలిక
@@ -1493,6 +1585,8 @@ journal.window.stats.accessible.name.selected.token.day = ఎంచుకున�
 journal.window.stats.activities.accessible = గత 30 రోజుల కార్యకలాపాల సంఖ్యను చూపే బార్ చార్ట్
 
 journal.window.stats.activities.empty = ఇంకా కార్యకలాప డేటా లేదు
+
+journal.window.stats.backlog.action.contrast = ఇప్పుడు ప్రాసెస్ చేస్తే వేచి ఉన్న పని పూర్తవుతుంది. వ్రాతలను మళ్ళీ చేస్తే ఆ రోజు సారాంశాలు తిరిగి రాయబడతాయి.
 
 journal.window.stats.backlog.automatic = ప్రాసెస్ స్వయంచాలకంగా కొనసాగుతుంది, ముందు అతి తాజా రోజు.
 
@@ -1519,7 +1613,13 @@ journal.window.stats.backlog.reason.sensed = స్వీకరించబడ�
 
 journal.window.stats.backlog.reason.unattempted = ఇంకా పరిశీలించలేదు
 
+journal.window.stats.backlog.redo.cancel = అలాగే ఉంచండి
+
 journal.window.stats.backlog.redo.confirm = ఈ రోజు రాతలను మళ్ళీ తయారు చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన మార్పులు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, సారాంశాలు, రోజువారీ బ్రీఫింగ్ మళ్ళీ రాయబడతాయి.
+
+journal.window.stats.backlog.redo.confirm.day = { $day } నాటి వ్రాతలను మళ్ళీ చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన ఎడిట్‌లు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, సారాంశాలు, రోజువారీ బ్రీఫింగ్ తిరిగి రాయబడతాయి.
+
+journal.window.stats.backlog.redo.confirm.day.own.key = { $day } నాటి వ్రాతలను మళ్ళీ చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన ఎడిట్‌లు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, సారాంశాలు, రోజువారీ బ్రీఫింగ్ తిరిగి రాయబడతాయి. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు.
 
 journal.window.stats.backlog.remaining.count = { $quantity ->
         [one] { $count } స్టెప్ మిగిలి ఉంది
@@ -1597,6 +1697,8 @@ journal.window.stats.chart.inspection.empty = { $day }: 0
 journal.window.stats.chart.inspection.label = రోజు
 
 journal.window.stats.empty.processing.link = { $heading_start }ఇంకా గణాంకాలు లేవు. { $heading_end }ప్రాసెసింగ్ స్థితి కోసం { $health_start }స్థితి{ $health_end } చూడండి.
+
+journal.window.stats.empty.processing.status.link = { $heading_start }ఇంకా గణాంకాలు లేవు. { $heading_end }{ $health_start }స్థితి{ $health_end }లో ప్రాసెసింగ్‌ను సరిచూడండి.
 
 journal.window.stats.facets.accessible = గత 30 రోజుల ఫాసెట్ పంపిణీ చూపే ఫాసెట్‌ల బార్ చార్ట్
 
@@ -1916,7 +2018,37 @@ journal.window.thinking.button.label.try.starting.local.again = లోకల్ 
 
 journal.window.thinking.button.label.turn.on.local = లోకల్ ఆన్ చేయండి
 
+journal.window.thinking.byo.clear.key.confirm.action = కీని ఖాళీ చేయండి
+
+journal.window.thinking.byo.clear.key.confirm.body = మీ జర్నల్ నుండి సేవ్ చేసిన { $provider } కీని తుడిచివేస్తుంది. మీరు కీ చేర్చే వరకు లేదా మరో సెటప్‌ను ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. దీనితో { $provider } వద్ద కీ రివోక్ కాదు.
+
+journal.window.thinking.byo.clear.key.confirm.cancel = కీని ఉంచండి
+
+journal.window.thinking.byo.clear.key.confirm.title = మీ { $provider } కీని ఖాళీ చేయాలా?
+
 journal.window.thinking.chatgpt.account.signed.in = ChatGPT‌లో { $account_email } గా సైన్ ఇన్ అయి ఉంది
+
+journal.window.thinking.chatgpt.model.lightness = చిన్న, వేగమైన మోడల్ రోజువారీ జర్నల్ సారాంశాలకు బాగా పనిచేస్తుంది. మీ వినియోగ పరిమితి మరింత కాలం సరిపోతుంది. మోడల్ మరింత సేపు ఆలోచించే ట్యూనింగ్ ఆప్షన్ డిఫాల్ట్‌గా ఆఫ్‌లో ఉంటుంది.
+
+journal.window.thinking.chatgpt.signout.confirm.action = సైన్ అవుట్ చేయండి
+
+journal.window.thinking.chatgpt.signout.confirm.body = మీరు మళ్ళీ సైన్ ఇన్ చేసే వరకు లేదా మరో సెటప్ ఎంచుకునే వరకు ఆలోచన పాజ్ అవుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి మీ ChatGPT లింక్ సిద్ధంగా ఉంటుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది.
+
+journal.window.thinking.chatgpt.signout.confirm.cancel = సైన్ ఇన్‌లోనే ఉండండి
+
+journal.window.thinking.chatgpt.signout.confirm.title = ChatGPT నుండి సైన్ అవుట్ చేయాలా?
+
+journal.window.thinking.chatgpt.unlink.confirm.action = ఖాతా లింక్ తీసివేయండి
+
+journal.window.thinking.chatgpt.unlink.confirm.body = తర్వాతి సైన్-ఇన్ ట్యాబ్‌ను మూసినా ఆలోచన పాజ్ అవుతుంది, మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి లింక్ సిద్ధంగా ఉంచాలంటే బదులుగా "సైన్ అవుట్ చేయండి" వాడండి.
+
+journal.window.thinking.chatgpt.unlink.confirm.body.inactive = తర్వాతి సైన్-ఇన్ ట్యాబ్‌ను మూసినా మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి లింక్ సిద్ధంగా ఉంచాలంటే బదులుగా "సైన్ అవుట్ చేయండి" వాడండి.
+
+journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = తర్వాతి సైన్-ఇన్ ట్యాబ్‌ను మూసినా మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది.
+
+journal.window.thinking.chatgpt.unlink.confirm.cancel = లింక్‌ను ఉంచండి
+
+journal.window.thinking.chatgpt.unlink.confirm.title = ఈ ChatGPT ఖాతా లింక్ తీసివేయాలా?
 
 journal.window.thinking.column.heading.hour = గంట
 
@@ -1929,6 +2061,60 @@ journal.window.thinking.column.heading.thoughts = ఆలోచనలు
 journal.window.thinking.confidential.attestation.checked = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ సిద్ధంగా ఉంది · కనెక్ట్ కావచ్చు { $checked_at }
 
 journal.window.thinking.confidential.attestation.failed.detail.legacy = { $attestation_detail }
+
+journal.window.thinking.confidential.off.body.chatgpt.local.speech = కొత్త ఆలోచన మళ్ళీ మీ ChatGPT ఖాతాతో జరుగుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.chatgpt.no.speech = కొత్త ఆలోచన మళ్ళీ మీ ChatGPT ఖాతాతో జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.chatgpt.pause.speech = కొత్త ఆలోచన మళ్ళీ మీ ChatGPT ఖాతాతో జరుగుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.endpoint.local.speech = కొత్త ఆలోచన మళ్ళీ మీ కస్టమ్ endpointతో జరుగుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.endpoint.no.speech = కొత్త ఆలోచన మళ్ళీ మీ కస్టమ్ endpointతో జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.endpoint.pause.speech = కొత్త ఆలోచన మళ్ళీ మీ కస్టమ్ endpointతో జరుగుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.key.local.speech = కొత్త ఆలోచన మళ్ళీ మీ { $provider } కీతో జరుగుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.key.no.speech = కొత్త ఆలోచన మళ్ళీ మీ { $provider } కీతో జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.key.pause.speech = కొత్త ఆలోచన మళ్ళీ మీ { $provider } కీతో జరుగుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.local.local.speech = కొత్త ఆలోచన మళ్ళీ మీ లోకల్ మోడల్‌తో జరుగుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.local.no.speech = కొత్త ఆలోచన మళ్ళీ మీ లోకల్ మోడల్‌తో జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.local.pause.speech = కొత్త ఆలోచన మళ్ళీ మీ లోకల్ మోడల్‌తో జరుగుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.pause.local.speech = మీరు మరో ఆలోచన పద్ధతి ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.pause.no.speech = మీరు మరో ఆలోచన పద్ధతి ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.body.pause.pause.speech = మీరు మోడల్ ఎంచుకునే వరకు లేదా కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను మళ్ళీ ఆన్ చేసే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
+
+journal.window.thinking.confidential.off.confirm.action.endpoint = ఆఫ్ చేసి కస్టమ్ endpoint వాడండి
+
+journal.window.thinking.confidential.off.confirm.action.local = ఆఫ్ చేసి లోకల్ మోడల్ వాడండి
+
+journal.window.thinking.confidential.off.confirm.action.pause = ఆఫ్ చేసి ఆలోచనను పాజ్ చేయండి
+
+journal.window.thinking.confidential.off.confirm.action.provider = ఆఫ్ చేసి { $provider } వాడండి
+
+journal.window.thinking.confidential.off.confirm.keep = ఆన్‌లోనే ఉంచండి
+
+journal.window.thinking.confidential.off.confirm.title = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఆఫ్ చేయాలా?
+
+journal.window.thinking.confidential.off.receipt.chatgpt = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. కొత్త ఆలోచన మీ ChatGPT ఖాతాను వాడుతుంది.
+
+journal.window.thinking.confidential.off.receipt.endpoint = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. కొత్త ఆలోచన మీ కస్టమ్ endpointను వాడుతుంది.
+
+journal.window.thinking.confidential.off.receipt.key = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. కొత్త ఆలోచన మీ { $provider } కీని వాడుతుంది.
+
+journal.window.thinking.confidential.off.receipt.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. కొత్త ఆలోచన మీ లోకల్ మోడల్‌ను వాడుతుంది.
+
+journal.window.thinking.confidential.off.receipt.pause = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. మీరు మోడల్‌ను ఎంచుకునే వరకు ఆలోచన పాజ్ అయి ఉంటుంది.
+
+journal.window.thinking.confidential.open.portal = సేవల పోర్టల్ తెరవండి
 
 journal.window.thinking.confidential.status.unreachable = కనెక్ట్ కావడం లేదు
 
@@ -2382,6 +2568,14 @@ journal.window.thinking.disclosure.label.processing.details = ప్రాసె
 
 journal.window.thinking.disclosure.label.show.the.numbers = సంఖ్యలు చూపండి
 
+journal.window.thinking.endpoint.clear.confirm.action = endpointను ఖాళీ చేయండి
+
+journal.window.thinking.endpoint.clear.confirm.body = మీ endpoint సెట్టింగ్‌లను తీసివేస్తుంది. ఆలోచనను మళ్ళీ మీ లోకల్ మోడల్‌కు మారుస్తుంది. లోకల్ సెటప్ కాకపోతే ఆలోచన పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది.
+
+journal.window.thinking.endpoint.clear.confirm.cancel = endpointను ఉంచండి
+
+journal.window.thinking.endpoint.clear.confirm.title = మీ కస్టమ్ endpointను ఖాళీ చేయాలా?
+
 journal.window.thinking.endpoint.model.image.checking = { $model_name } చిత్రాలు చదువుతుందో లేదో సరిచూస్తోంది…
 
 journal.window.thinking.endpoint.model.image.not.read = endpoint సేవ్ అయింది, కానీ పరీక్ష చిత్రంలో రంగు ఏదో { $model_name } చెప్పలేదు. స్క్రీన్, ఫోటో వివరణలు రాకపోవచ్చు లేదా తప్పుగా రావచ్చు. మోడల్ చిత్రాలు చదవాల్సి ఉంటే, వేరే మోడల్‌ను ప్రయత్నించి మళ్ళీ సేవ్ చేయండి.
@@ -2405,6 +2599,10 @@ journal.window.thinking.error.confidential.platform = మీ జర్నల్ 
 journal.window.thinking.error.generic = ఏదో తప్పు జరిగింది - మళ్ళీ ప్రయత్నించండి, అలాగే కొనసాగితే స్థితి డాష్‌బోర్డ్‌ను సరిచూడండి
 
 journal.window.thinking.error.save = ఆ సెట్టింగ్‌లను సేవ్ చేయడం సాధ్యం కాలేదు. మళ్ళీ ప్రయత్నించండి. సమస్య కొనసాగితే స్థితి డాష్‌బోర్డ్‌ను సరిచూడండి.
+
+journal.window.thinking.error.status.generic = ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
+
+journal.window.thinking.error.status.save = ఆ సెట్టింగ్‌లను సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
 
 journal.window.thinking.error.the.pace.read.stopped.before.it.finished = ఆలోచన వేగాన్ని చదవడం పూర్తికాక ముందే ఆగింది
 
@@ -2522,6 +2720,22 @@ journal.window.thinking.lane.egress.when.it.s.on.the.thinking = అది ఆన
 
 journal.window.thinking.lane.endpoint.check = { $active_lane } లో endpoint ను సరిచూడండి, తర్వాత మళ్ళీ ప్రయత్నించండి.
 
+journal.window.thinking.lane.fact.byo.computer = లోకల్ ఆలోచన మోడల్ లేదు · మాట లోకల్‌గానే ఉంటుంది
+
+journal.window.thinking.lane.fact.byo.where = మీరు ఎంచుకున్న ప్రొవైడర్ లేదా endpoint
+
+journal.window.thinking.lane.fact.computer.label = మీ జర్నల్ కంప్యూటర్‌లో
+
+journal.window.thinking.lane.fact.confidential.computer = లోకల్ ఆలోచన మోడల్ లేదు
+
+journal.window.thinking.lane.fact.confidential.where = sol pbc నడిపే కాన్ఫిడెన్షియల్ GPUలు
+
+journal.window.thinking.lane.fact.local.computer = యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది · మాట లోకల్‌గానే ఉంటుంది
+
+journal.window.thinking.lane.fact.local.where = మీ జర్నల్ కంప్యూటర్‌లోనే ఉంటుంది
+
+journal.window.thinking.lane.fact.where.label = ఆలోచన నడిచే చోటు
+
 journal.window.thinking.lane.heading.confidential.processing = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్
 
 journal.window.thinking.lane.label.byo.short = సొంత సెటప్
@@ -2539,6 +2753,14 @@ journal.window.thinking.lane.languages.local = లోకల్ మోడల్ �
 journal.window.thinking.lane.mechanism.sol.pbc.runs.the.model.itself = { $slot1 } Microsoft Azureలోని కాన్ఫిడెన్షియల్ GPUలపై మోడల్‌ను తానే నడుపుతుంది. హార్డ్‌వేర్ ప్రాసెస్ అయ్యే డేటాను క్లౌడ్ హోస్ట్‌కు దూరంగా ఉంచుతుంది. ఇందులో మూడో పక్షం AI ప్రొవైడర్ లేరు.
 
 journal.window.thinking.lane.retry.or.use.active = మళ్ళీ ప్రయత్నించండి, లేదా { $active_lane } వాడండి.
+
+journal.window.thinking.lane.schedule.display = పని లేని గంటలు · స్క్రీన్ నిద్రలోకి వెళ్ళినప్పుడు
+
+journal.window.thinking.lane.schedule.paused = పని లేని గంటలు · పాజ్ అయి ఉంది
+
+journal.window.thinking.lane.schedule.realtime = వెంటనే నడుస్తుంది
+
+journal.window.thinking.lane.schedule.window = పని లేని గంటలు · { $start } నుండి { $end } వరకు
 
 journal.window.thinking.lane.sub.on.your.journal.s.computer = మీ జర్నల్ కంప్యూటర్‌లో
 
@@ -2560,7 +2782,37 @@ journal.window.thinking.local.download.quantity = { $received }{ $slot1 }{ $slot
 
 journal.window.thinking.local.hardware.gpu.required = మీ జర్నల్ కంప్యూటర్ ఇంకా లోకల్ మోడల్‌ను నడపలేదు. దానికి మద్దతు ఉన్న GPU కావాలి.
 
+journal.window.thinking.local.install.button.sized = లోకల్ మోడల్‌ను ఇన్‌స్టాల్ చేయండి ({ $size })
+
+journal.window.thinking.local.install.note.sized = మీ జర్నల్ కంప్యూటర్‌కు సుమారు { $size } డౌన్‌లోడ్ అవుతుంది. దానంతట అదే ఆలోచన పద్ధతిని మార్చదు. మీ జర్నల్ లోపలి నుండి దీన్ని తీసివేయలేరు.
+
+journal.window.thinking.local.install.note.unsized = మీ జర్నల్ కంప్యూటర్‌కు లోకల్ మోడల్ డౌన్‌లోడ్ అవుతుంది. దానంతట అదే ఆలోచన పద్ధతిని మార్చదు. మీ జర్నల్ లోపలి నుండి దీన్ని తీసివేయలేరు.
+
 journal.window.thinking.local.requirements.or.own.model = { $requirements_link } లేదా { $own_model_button } ను వాడండి
+
+journal.window.thinking.local.standby.battery.pill = బ్యాటరీపై ఉంది
+
+journal.window.thinking.local.standby.battery.reason = మీ జర్నల్ కంప్యూటర్‌కు విద్యుత్ కనెక్ట్ చేసే వరకు లోకల్ మోడల్ అన్‌లోడ్ అయి ఉంటుంది.
+
+journal.window.thinking.local.standby.battery.verdict = బ్యాటరీపై ఉన్నప్పుడు పాజ్ అయింది
+
+journal.window.thinking.local.standby.deferred.pill = పని లేని గంటలు
+
+journal.window.thinking.local.standby.deferred.reason = మెమరీ ఖాళీగా ఉంచడానికి లోకల్ మోడల్ అన్‌లోడ్ అయింది. పని లేని గంటలు ప్రారంభమైనప్పుడు ఆటోమేటిక్‌గా లోడ్ అవుతుంది.
+
+journal.window.thinking.local.standby.deferred.verdict = పని లేని గంటల కోసం వేచి ఉంది
+
+journal.window.thinking.local.standby.idle.pill = సిద్ధంగా వేచి ఉంది
+
+journal.window.thinking.local.standby.idle.reason = చేయాల్సిన పని పూర్తయ్యాక లోకల్ మోడల్ తన మెమరీని ఖాళీ చేసింది. కొత్త పని వచ్చినప్పుడు ఆటోమేటిక్‌గా లోడ్ అవుతుంది.
+
+journal.window.thinking.local.standby.idle.verdict = పని లేకపోవడంతో అన్‌లోడ్ అయింది
+
+journal.window.thinking.local.standby.paused.pill = పాజ్ అయి ఉంది
+
+journal.window.thinking.local.standby.paused.reason = కింద పని లేని గంటల నియమం కనీసం ఒకటి ఆన్ చేయండి. లేకపోతే ప్రాసెసింగ్ పాజ్‌లోనే ఉంటుంది.
+
+journal.window.thinking.local.standby.paused.verdict = పని లేని గంటల ప్రాసెసింగ్ పాజ్ అయింది
 
 journal.window.thinking.local.status.endpoint = endpoint
 
@@ -2651,7 +2903,39 @@ journal.window.thinking.pace.typical.level = సాధారణ { $level }
 
 journal.window.thinking.pace.unfinished.share = మీ జర్నల్ నడిపిన వాటిలో { $share }
 
+journal.window.thinking.pressure.dismiss = వదిలివేయండి
+
+journal.window.thinking.pressure.local.body = ఇటీవలి కొన్ని లోకల్ ఆలోచన రన్‌లు పూర్తి కాలేదు. మీరు ప్రాసెసింగ్‌ను పని లేని గంటలకు తరలించవచ్చు, ఈ కంప్యూటర్ వెలుపల నడిచే ఆప్షన్‌కు మారవచ్చు లేదా మీ జర్నల్‌ను అదనపు కంప్యూటర్‌లో నడపవచ్చు.
+
+journal.window.thinking.pressure.local.body.gpu = లోకల్ మోడల్‌ను ప్రారంభించడానికి GPU లో తగినంత ఖాళీ మెమరీ లేదు. మీరు ప్రాసెసింగ్‌ను పని లేని గంటలకు తరలించవచ్చు, ఈ కంప్యూటర్ వెలుపల నడిచే ఆప్షన్‌కు మారవచ్చు లేదా మీ జర్నల్‌ను అదనపు కంప్యూటర్‌లో నడపవచ్చు.
+
+journal.window.thinking.pressure.local.heading = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ ఆలోచనకు చాలా పని పడుతోంది
+
+journal.window.thinking.pressure.local.primary = పని లేని గంటలకు షెడ్యూల్ చేయండి
+
+journal.window.thinking.pressure.local.secondary = ఈ కంప్యూటర్ వెలుపల నడిచే ఆప్షన్‌లు చూడండి
+
+journal.window.thinking.pressure.local.tertiary = అదనపు కంప్యూటర్ వాడండి
+
+journal.window.thinking.pressure.stt.body.fallback = ఖాళీ మెమరీ కోసం లోకల్ మాటల ట్రాన్స్క్రిప్షన్ పాజ్ అయింది. మీ రికార్డింగ్‌లు సురక్షితంగా ఉన్నాయి. మెమరీ ఖాళీ అయ్యాక అవి ప్రాసెస్ అవుతాయి. లేదా ఈ కంప్యూటర్ వెలుపల ట్రాన్స్క్రిప్షన్ కోసం కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ తెరవవచ్చు.
+
+journal.window.thinking.pressure.stt.body.measured = ఖాళీ మెమరీ { $floor } GB కంటే తగ్గడంతో లోకల్ మాటల ట్రాన్స్క్రిప్షన్ పాజ్ అయింది ({ $available } GB ఖాళీ). మీ రికార్డింగ్‌లు సురక్షితంగా ఉన్నాయి. మెమరీ ఖాళీ అయ్యాక అవి ప్రాసెస్ అవుతాయి. లేదా ఈ కంప్యూటర్ వెలుపల ట్రాన్స్క్రిప్షన్ కోసం కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ తెరవవచ్చు.
+
+journal.window.thinking.pressure.stt.heading = మాటల ట్రాన్స్క్రిప్షన్ మెమరీ కోసం వేచి ఉంది
+
+journal.window.thinking.pressure.stt.primary = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ తెరవండి
+
+journal.window.thinking.pressure.stt.secondary = మీ జర్నల్‌ను అదనపు కంప్యూటర్‌కు తరలించండి
+
 journal.window.thinking.provider.local = లోకల్
+
+journal.window.thinking.response.error.confidential.off.status = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఆఫ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
+
+journal.window.thinking.response.error.confidential.on.status = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఆన్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
+
+journal.window.thinking.response.error.key.check.status = మీ కీని సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
+
+journal.window.thinking.response.error.log.unconfirmed.status = మీ మార్పు సేవ్ అయింది. కానీ మీ జర్నల్ దాని లాగ్ ఎంట్రీని నిర్ధారించలేకపోయింది. జర్నల్ స్థితిని సరిచూడండి.
 
 journal.window.thinking.runs.all.completed = { $runs_quantity ->
         [one] ఈ రోజు { $runs_count } రన్ పూర్తయింది.
@@ -2754,6 +3038,54 @@ journal.window.thinking.runs.total = { $runs_quantity ->
        *[other] { $runs_count } రన్‌లు
     }
 
+journal.window.thinking.schedule.awake.mac.desktop = ఈ సమయ పరిధిలో మీ mac మేల్కొని ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ప్రాసెస్ చేస్తుంది. System Settings తెరిచి, Energy ఎంచుకుని "Prevent automatic sleeping when the display is off" ఆన్ చేయండి. బ్యాక్‌గ్రౌండ్‌లో కొద్దిసేపు మేల్కొన్నప్పుడు మీ జర్నల్ మోడల్ పనిని ఆపి ఉంచుతుంది.
+
+journal.window.thinking.schedule.awake.mac.laptop = ఈ సమయ పరిధిలో మీ mac మేల్కొని ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ప్రాసెస్ చేస్తుంది. System Settings తెరిచి, Battery, ఆపై Options ఎంచుకోండి. "Prevent automatic sleeping on power adapter when the display is off" ఆన్ చేయండి. విద్యుత్ కనెక్ట్ చేసి మూత తెరిచి ఉన్నప్పుడు అది పనిచేస్తుంది. బ్యాక్‌గ్రౌండ్‌లో కొద్దిసేపు మేల్కొన్నప్పుడు మీ జర్నల్ మోడల్ పనిని ఆపి ఉంచుతుంది.
+
+journal.window.thinking.schedule.awake.other = ఈ సమయ పరిధిలో మీ జర్నల్ కంప్యూటర్ మేల్కొని ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ప్రాసెస్ చేస్తుంది.
+
+journal.window.thinking.schedule.battery.label = బ్యాటరీపై ఉన్నప్పుడు ప్రాసెసింగ్ పాజ్ చేయండి
+
+journal.window.thinking.schedule.battery.note = మీ జర్నల్ కంప్యూటర్‌కు విద్యుత్ కనెక్ట్ చేసే వరకు ఆలోచనను ఆపి ఉంచి, లోకల్ మోడల్‌ను అన్‌లోడ్ చేస్తుంది.
+
+journal.window.thinking.schedule.display.label = స్క్రీన్ నిద్రలోకి వెళ్ళినప్పుడు
+
+journal.window.thinking.schedule.display.sub = స్క్రీన్ ఆఫ్ అయిన తర్వాత మొదలవడానికి రెండు నిమిషాలు వేచి ఉంటుంది.
+
+journal.window.thinking.schedule.display.windows = స్క్రీన్ నిద్రలోకి వెళ్ళిందో గుర్తించడం windowsలో ఇంకా అందుబాటులో లేదు.
+
+journal.window.thinking.schedule.heading = మీ జర్నల్ ఎప్పుడు ప్రాసెస్ చేస్తుంది
+
+journal.window.thinking.schedule.intro = ప్రాసెసింగ్‌ను పని లేని గంటలకు తరలించండి లేదా పని పూర్తయ్యాక లోకల్ మోడల్‌ను అన్‌లోడ్ చేయండి. దాంతో పగలు మీ జర్నల్ కంప్యూటర్‌పై భారం తగ్గుతుంది.
+
+journal.window.thinking.schedule.mode.deferred.label = పని లేని గంటల్లో మాత్రమే
+
+journal.window.thinking.schedule.mode.deferred.sub = కింది నియమాల్లో ఒకటి వర్తించే వరకు ప్రాసెసింగ్‌ను ఆపి ఉంచండి.
+
+journal.window.thinking.schedule.mode.realtime.label = వెంటనే
+
+journal.window.thinking.schedule.mode.realtime.sub = కొత్త రికార్డింగ్‌లు, స్క్రీన్‌లు వచ్చినప్పుడు ప్రాసెస్ చేయండి.
+
+journal.window.thinking.schedule.no.active.rule = పని లేని గంటల నియమం కనీసం ఒకటి ఆన్ చేయండి. లేకపోతే ప్రాసెసింగ్ పాజ్‌లోనే ఉంటుంది.
+
+journal.window.thinking.schedule.save = షెడ్యూల్‌ను సేవ్ చేయండి
+
+journal.window.thinking.schedule.save.error = షెడ్యూల్‌ను సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
+
+journal.window.thinking.schedule.saved = షెడ్యూల్ సేవ్ అయింది.
+
+journal.window.thinking.schedule.unload.label = ఆలోచన జరగనప్పుడు లోకల్ మోడల్‌ను అన్‌లోడ్ చేయండి
+
+journal.window.thinking.schedule.unload.note = 10 నిమిషాలు పని లేకపోతే లేదా పని లేని గంటల వెలుపల ఉంటే లోకల్ మోడల్ మెమరీని ఖాళీ చేస్తుంది. అవసరమైనప్పుడు ఆటోమేటిక్‌గా మళ్ళీ లోడ్ అవుతుంది.
+
+journal.window.thinking.schedule.window.from = నుండి
+
+journal.window.thinking.schedule.window.label = రోజూ ఒక నిర్దిష్ట సమయ పరిధిలో
+
+journal.window.thinking.schedule.window.same.time = ప్రారంభ, ముగింపు సమయాలు వేరుగా ఉండాలి. లేకపోతే ఆ సమయ పరిధిలో ప్రాసెసింగ్ జరగదు.
+
+journal.window.thinking.schedule.window.to = వరకు
+
 journal.window.thinking.section.heading.claude = Claude
 
 journal.window.thinking.section.heading.gemini = Gemini
@@ -2773,6 +3105,34 @@ journal.window.thinking.section.heading.thoughts.per.hour = గంటకు ఆ�
 journal.window.thinking.section.heading.where.the.thinking.happens = ఆలోచన ఎక్కడ జరుగుతుంది
 
 journal.window.thinking.section.heading.your.journal.s.computer.can.t = మీ జర్నల్ ఉన్న కంప్యూటర్‌లో లోకల్ ఆలోచన పనిచేయదు
+
+journal.window.thinking.setup.spare.body = మీ జర్నల్‌ను అదనపు డెస్క్‌టాప్‌లో లేదా ఎప్పుడూ ఆన్‌లో ఉండే కంప్యూటర్‌లో కూడా నడపవచ్చు. మీ నెట్‌వర్క్ ద్వారా ఈ కంప్యూటర్ నుండి దానికి కనెక్ట్ అవ్వవచ్చు. ముందు ఇక్కడ సెటప్ పూర్తి చేయండి లేదా నేరుగా ఆ కంప్యూటర్‌లో solstone ఇన్‌స్టాల్ చేయండి.
+
+journal.window.thinking.setup.spare.summary = బదులుగా మీ జర్నల్ కోసం అదనపు కంప్యూటర్ వాడుతున్నారా?
+
+journal.window.thinking.spare.footer.link = మీ జర్నల్‌ను అదనపు కంప్యూటర్‌లో నడపండి →
+
+journal.window.thinking.spare.footer.prompt = మీ రోజువారీ కంప్యూటర్‌పై భారం పూర్తిగా తగ్గించాలనుకుంటున్నారా?
+
+journal.window.thinking.spare.heading = మీ జర్నల్‌ను అదనపు కంప్యూటర్‌లో నడపండి
+
+journal.window.thinking.spare.intro = ఇంట్లో పాత డెస్క్‌టాప్‌లో లేదా ఎప్పుడూ ఆన్‌లో ఉండే కంప్యూటర్‌లో మీ జర్నల్ ఉండవచ్చు. మీ రోజువారీ కంప్యూటర్‌పై భారం లేకుండా మీ నెట్‌వర్క్ ద్వారా దానికి కనెక్ట్ అవుతుంది. మీ జర్నల్ ప్రైవేట్‌గానే ఉంటుంది, మీదే.
+
+journal.window.thinking.spare.step1.action = బ్యాకప్ తెరవండి
+
+journal.window.thinking.spare.step1.body = మీ చరిత్ర సరిగా తరలడానికి ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ చేసి, మీ రికవరీ కీని సేవ్ చేయండి.
+
+journal.window.thinking.spare.step1.heading = 1. ఈ జర్నల్‌ను బ్యాకప్ చేయండి
+
+journal.window.thinking.spare.step2.action = ఇన్‌స్టాల్ గైడ్ తెరవండి
+
+journal.window.thinking.spare.step2.body = అదనపు కంప్యూటర్‌లో solstone ఇన్‌స్టాల్ చేసి, సెటప్‌లో "బ్యాకప్ నుండి రీస్టోర్ చేయండి" ఎంచుకోండి.
+
+journal.window.thinking.spare.step2.heading = 2. అదనపు కంప్యూటర్‌లో solstone ఇన్‌స్టాల్ చేయండి
+
+journal.window.thinking.spare.step3.body = అదనపు కంప్యూటర్ నడవడం మొదలయ్యాక అందులో నెట్‌వర్క్ తెరిచి, మీ రోజువారీ కంప్యూటర్‌ను పెయిరింగ్ చేయండి. దాంతో మీ నెట్‌వర్క్ ద్వారా మీ జర్నల్ నుండి చదవవచ్చు, వెతకవచ్చు, మీ జర్నల్‌తో పంచుకోవచ్చు.
+
+journal.window.thinking.spare.step3.heading = 3. మీ రోజువారీ కంప్యూటర్‌ను పెయిరింగ్ చేయండి
 
 journal.window.thinking.status.active = యాక్టివ్
 
@@ -3251,361 +3611,3 @@ journal.window.thinking.window.state.text.tool.calls = టూల్ కాల్
 journal.window.thinking.window.state.text.under = 1% లోపు
 
 journal.window.thinking.window.state.text.your.endpoint = మీ endpoint
-
-journal.window.agents.byo.off.action = డొమైన్‌ను ఆఫ్ చేయండి
-
-journal.window.agents.byo.off.receipt = మీ డొమైన్ ఆఫ్‌లో ఉంది. ఏజెంట్ పెయిరింగ్‌లు, సెట్టింగ్‌లు ఉంచబడ్డాయి.
-
-journal.window.agents.byo.off.receipt.undo = మళ్ళీ ఆన్ చేయండి
-
-journal.window.agents.byo.off.scope.note = మీరు మళ్ళీ ఆన్ చేసే వరకు మీ డొమైన్‌లో ఏజెంట్లు ఆగుతాయి. వాటి పెయిరింగ్‌లు, మీ డొమైన్ సెట్టింగ్‌లు, సేవ్ చేసిన ఏజెంట్ జ్ఞాపకాలు ఉంచబడతాయి.
-
-journal.window.agents.lan.on.confirm.action = నా వై-ఫై లేదా VPNలో తెరవండి
-
-journal.window.agents.lan.on.confirm.body = దీన్ని ఆన్ చేస్తే నెట్‌వర్క్ సెట్టింగ్‌లలో లోకల్ నెట్‌వర్క్ యాక్సెస్ కూడా తెరుచుకుంటుంది. మీ పెయిర్ అయిన పరికరాలు వై-ఫై లేదా VPN ద్వారా కనెక్ట్ అవగలవు. కనెక్ట్ కావడానికి ఏజెంట్లకు ఇంకా పెయిరింగ్ కోడ్ కావాలి.
-
-journal.window.agents.lan.on.confirm.cancel = ఆఫ్‌లోనే ఉంచండి
-
-journal.window.agents.lan.on.confirm.title = మీ వై-ఫై లేదా VPNలో ఏజెంట్లను కనెక్ట్ అవనివ్వాలా?
-
-journal.window.agents.me.off.confirm.action = solstone.me ఆఫ్ చేయండి
-
-journal.window.agents.me.off.confirm.body = ఈ పరికరంలో, మీ వై-ఫై లేదా VPNలో, మీ సొంత డొమైన్‌లోని ఏజెంట్లు పనిచేస్తూనే ఉంటాయి. solstone.me ద్వారా మీ జర్నల్‌ను చేరే ఏజెంట్ల కనెక్షన్ ఆగుతుంది. మీ జర్నల్ అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.agents.me.off.receipt = solstone.me ఆఫ్‌లో ఉంది. మీ చిరునామా, ఏజెంట్ పెయిరింగ్‌లు ఉంచబడ్డాయి.
-
-journal.window.stats.backlog.action.contrast = ఇప్పుడు ప్రాసెస్ చేస్తే వేచి ఉన్న పని పూర్తవుతుంది. వ్రాతలను మళ్ళీ చేస్తే ఆ రోజు సారాంశాలు తిరిగి రాయబడతాయి.
-
-journal.window.stats.backlog.redo.cancel = అలాగే ఉంచండి
-
-journal.window.stats.backlog.redo.confirm.day = { $day } నాటి వ్రాతలను మళ్ళీ చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన ఎడిట్‌లు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, సారాంశాలు, రోజువారీ బ్రీఫింగ్ తిరిగి రాయబడతాయి.
-
-journal.window.stats.backlog.redo.confirm.day.own.key = { $day } నాటి వ్రాతలను మళ్ళీ చేయాలా? మీ రికార్డింగ్‌లు, ట్రాన్స్క్రిప్ట్‌లు, మాట్లాడిన వారి లేబుల్‌లు, సేవ్ చేసిన ఎడిట్‌లు అలాగే ఉంటాయి. మీరు ఎంచుకున్న మోడల్‌తో ఆ రోజు కార్యకలాపాలు, అనుభవాలు, సారాంశాలు, రోజువారీ బ్రీఫింగ్ తిరిగి రాయబడతాయి. మీ ప్రొవైడర్ అదనపు ఛార్జీలు వేయవచ్చు.
-
-journal.window.thinking.byo.clear.key.confirm.action = కీని ఖాళీ చేయండి
-
-journal.window.thinking.byo.clear.key.confirm.body = మీ జర్నల్ నుండి సేవ్ చేసిన { $provider } కీని తుడిచివేస్తుంది. మీరు కీ చేర్చే వరకు లేదా మరో సెటప్‌ను ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. దీనితో { $provider } వద్ద కీ రివోక్ కాదు.
-
-journal.window.thinking.byo.clear.key.confirm.cancel = కీని ఉంచండి
-
-journal.window.thinking.byo.clear.key.confirm.title = మీ { $provider } కీని ఖాళీ చేయాలా?
-
-journal.window.thinking.chatgpt.signout.confirm.action = సైన్ అవుట్ చేయండి
-
-journal.window.thinking.chatgpt.signout.confirm.body = మీరు మళ్ళీ సైన్ ఇన్ చేసే వరకు లేదా మరో సెటప్ ఎంచుకునే వరకు ఆలోచన పాజ్ అవుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి మీ ChatGPT లింక్ సిద్ధంగా ఉంటుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది.
-
-journal.window.thinking.chatgpt.signout.confirm.cancel = సైన్ ఇన్‌లోనే ఉండండి
-
-journal.window.thinking.chatgpt.signout.confirm.title = ChatGPT నుండి సైన్ అవుట్ చేయాలా?
-
-journal.window.thinking.chatgpt.unlink.confirm.action = ఖాతా లింక్ తీసివేయండి
-
-journal.window.thinking.chatgpt.unlink.confirm.body = తర్వాతి సైన్-ఇన్ ట్యాబ్‌ను మూసినా ఆలోచన పాజ్ అవుతుంది, మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి లింక్ సిద్ధంగా ఉంచాలంటే బదులుగా "సైన్ అవుట్ చేయండి" వాడండి.
-
-journal.window.thinking.chatgpt.unlink.confirm.body.inactive = తర్వాతి సైన్-ఇన్ ట్యాబ్‌ను మూసినా మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది. మళ్ళీ సైన్ ఇన్ చేయడానికి లింక్ సిద్ధంగా ఉంచాలంటే బదులుగా "సైన్ అవుట్ చేయండి" వాడండి.
-
-journal.window.thinking.chatgpt.unlink.confirm.body.signed.out = తర్వాతి సైన్-ఇన్ ట్యాబ్‌ను మూసినా మీ ChatGPT ఖాతా లింక్ వెంటనే తీసివేయబడుతుంది.
-
-journal.window.thinking.chatgpt.unlink.confirm.cancel = లింక్‌ను ఉంచండి
-
-journal.window.thinking.chatgpt.unlink.confirm.title = ఈ ChatGPT ఖాతా లింక్ తీసివేయాలా?
-
-journal.window.thinking.confidential.off.body.chatgpt.local.speech = కొత్త ఆలోచన మళ్ళీ మీ ChatGPT ఖాతాతో జరుగుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.chatgpt.no.speech = కొత్త ఆలోచన మళ్ళీ మీ ChatGPT ఖాతాతో జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.chatgpt.pause.speech = కొత్త ఆలోచన మళ్ళీ మీ ChatGPT ఖాతాతో జరుగుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.endpoint.local.speech = కొత్త ఆలోచన మళ్ళీ మీ కస్టమ్ endpointతో జరుగుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.endpoint.no.speech = కొత్త ఆలోచన మళ్ళీ మీ కస్టమ్ endpointతో జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.endpoint.pause.speech = కొత్త ఆలోచన మళ్ళీ మీ కస్టమ్ endpointతో జరుగుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.key.local.speech = కొత్త ఆలోచన మళ్ళీ మీ { $provider } కీతో జరుగుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.key.no.speech = కొత్త ఆలోచన మళ్ళీ మీ { $provider } కీతో జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.key.pause.speech = కొత్త ఆలోచన మళ్ళీ మీ { $provider } కీతో జరుగుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.local.local.speech = కొత్త ఆలోచన మళ్ళీ మీ లోకల్ మోడల్‌తో జరుగుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.local.no.speech = కొత్త ఆలోచన మళ్ళీ మీ లోకల్ మోడల్‌తో జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.local.pause.speech = కొత్త ఆలోచన మళ్ళీ మీ లోకల్ మోడల్‌తో జరుగుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.pause.local.speech = మీరు మరో ఆలోచన పద్ధతి ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. లోకల్ మాట గుర్తింపు అందుబాటులో ఉన్నప్పుడు ఆడియో ట్రాన్స్క్రిప్షన్ మీ జర్నల్ కంప్యూటర్‌లో తిరిగి జరుగుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.pause.no.speech = మీరు మరో ఆలోచన పద్ధతి ఎంచుకునే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.body.pause.pause.speech = మీరు మోడల్ ఎంచుకునే వరకు లేదా కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను మళ్ళీ ఆన్ చేసే వరకు కొత్త ఆలోచన పాజ్ అవుతుంది. కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ మళ్ళీ ఆన్ అయ్యే వరకు లేదా లోకల్ మాట గుర్తింపు అందుబాటులోకి వచ్చే వరకు ఆడియో ట్రాన్స్క్రిప్షన్ పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది. ఇక్కడ దీన్ని ఆఫ్ చేస్తే సేవల పోర్టల్‌లో ఏదీ మారదు.
-
-journal.window.thinking.confidential.off.confirm.action.endpoint = ఆఫ్ చేసి కస్టమ్ endpoint వాడండి
-
-journal.window.thinking.confidential.off.confirm.action.local = ఆఫ్ చేసి లోకల్ మోడల్ వాడండి
-
-journal.window.thinking.confidential.off.confirm.action.pause = ఆఫ్ చేసి ఆలోచనను పాజ్ చేయండి
-
-journal.window.thinking.confidential.off.confirm.action.provider = ఆఫ్ చేసి { $provider } వాడండి
-
-journal.window.thinking.confidential.off.confirm.keep = ఆన్‌లోనే ఉంచండి
-
-journal.window.thinking.confidential.off.confirm.title = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఆఫ్ చేయాలా?
-
-journal.window.thinking.confidential.off.receipt.chatgpt = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. కొత్త ఆలోచన మీ ChatGPT ఖాతాను వాడుతుంది.
-
-journal.window.thinking.confidential.off.receipt.endpoint = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. కొత్త ఆలోచన మీ కస్టమ్ endpointను వాడుతుంది.
-
-journal.window.thinking.confidential.off.receipt.key = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. కొత్త ఆలోచన మీ { $provider } కీని వాడుతుంది.
-
-journal.window.thinking.confidential.off.receipt.local = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. కొత్త ఆలోచన మీ లోకల్ మోడల్‌ను వాడుతుంది.
-
-journal.window.thinking.confidential.off.receipt.pause = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ ఆఫ్‌లో ఉంది. మీరు మోడల్‌ను ఎంచుకునే వరకు ఆలోచన పాజ్ అయి ఉంటుంది.
-
-journal.window.thinking.confidential.open.portal = సేవల పోర్టల్ తెరవండి
-
-journal.window.thinking.endpoint.clear.confirm.action = endpointను ఖాళీ చేయండి
-
-journal.window.thinking.endpoint.clear.confirm.body = మీ endpoint సెట్టింగ్‌లను తీసివేస్తుంది. ఆలోచనను మళ్ళీ మీ లోకల్ మోడల్‌కు మారుస్తుంది. లోకల్ సెటప్ కాకపోతే ఆలోచన పాజ్ అవుతుంది. ఇప్పటికే మీ జర్నల్‌లో ఉన్నదంతా అలాగే ఉంటుంది.
-
-journal.window.thinking.endpoint.clear.confirm.cancel = endpointను ఉంచండి
-
-journal.window.thinking.endpoint.clear.confirm.title = మీ కస్టమ్ endpointను ఖాళీ చేయాలా?
-
-journal.window.thinking.local.install.button.sized = లోకల్ మోడల్‌ను ఇన్‌స్టాల్ చేయండి ({ $size })
-
-journal.window.thinking.local.install.note.sized = మీ జర్నల్ కంప్యూటర్‌కు సుమారు { $size } డౌన్‌లోడ్ అవుతుంది. దానంతట అదే ఆలోచన పద్ధతిని మార్చదు. మీ జర్నల్ లోపలి నుండి దీన్ని తీసివేయలేరు.
-
-journal.window.thinking.local.install.note.unsized = మీ జర్నల్ కంప్యూటర్‌కు లోకల్ మోడల్ డౌన్‌లోడ్ అవుతుంది. దానంతట అదే ఆలోచన పద్ధతిని మార్చదు. మీ జర్నల్ లోపలి నుండి దీన్ని తీసివేయలేరు.
-
-journal.window.agents.ideas.heading = అడగదగిన ప్రశ్నలు: { $agent_name }
-
-journal.window.agents.ideas.lead = మీ జర్నల్ ఉంచినవి, { $agent_name } చూడగలిగేవి ఆధారంగా.
-
-journal.window.agents.ideas.prompt.chapter = నా జర్నల్‌లోని గత వారాన్ని చిన్న అధ్యాయంగా రాయండి. ఉల్లేఖనలు, ఆయా రోజులకు లింక్‌లు చేర్చండి.
-
-journal.window.agents.ideas.prompt.people.circles = ఈ ఏడాది నేను ఎక్కువ సమయం గడిపిన వ్యక్తులను వర్గాల వారీగా చూపండి. మేము కలిసి గడిపిన రోజులను చేర్చండి.
-
-journal.window.agents.ideas.prompt.entities = నా జర్నల్‌లో ఏ వ్యక్తులు, ప్రాజెక్ట్‌లు ఉన్నాయి? ఒక్కోదాని గురించి అది ఏం నమోదు చేసింది?
-
-journal.window.agents.ideas.prompt.places.map = నేను ఏడాదిలో గడిపిన ప్రదేశాలు, చేసిన ప్రయాణాలతో మ్యాప్ తయారు చేయండి.
-
-journal.window.agents.ideas.prompt.places.list = నా ఏడాదిలోని ప్రదేశాలు, ప్రయాణాలను జాబితా చేయండి.
-
-journal.window.agents.ideas.prompt.photos = ఈ ఏడాది ఫోటోలను రోజు వారీగా ఒకే షీట్‌లో అమర్చండి. ప్రతి ఫోటోకు ఒక చిన్న లైన్ చేర్చండి.
-
-journal.window.agents.ideas.prompt.today = ఇటీవల నేను దేని గురించి మాట్లాడాను? ఏ వ్యక్తులు లేదా విషయాలు ప్రస్తావనకు వచ్చాయి?
-
-journal.window.agents.ideas.uses.transcripts.summaries = ట్రాన్స్క్రిప్ట్‌లు, సారాంశాలు వాడుతుంది
-
-journal.window.agents.ideas.uses.entities.summaries.transcripts = ఎంటిటీలు, సారాంశాలు, ట్రాన్స్క్రిప్ట్‌లు వాడుతుంది
-
-journal.window.agents.ideas.uses.entities = ఎంటిటీలు వాడుతుంది
-
-journal.window.agents.ideas.uses.places = ప్రదేశాలు వాడుతుంది
-
-journal.window.agents.ideas.uses.photos = ఫోటోలు వాడుతుంది
-
-journal.window.agents.ideas.uses.transcripts = ట్రాన్స్క్రిప్ట్‌లు వాడుతుంది
-
-journal.window.agents.permission.kind.womens.health.label = చక్రం, గర్భధారణ
-
-journal.window.agents.permission.kind.womens.health.description = మీ శరీర మూలాల నుండి ఋతుచక్రం, సంతానోత్పత్తి సామర్థ్యం, గర్భధారణ, సంబంధిత లాగ్‌లు. శరీర అనుమతి అవసరం.
-
-journal.window.agents.activity.reason.read.womens.health = చక్రం, గర్భధారణ చదవడానికి ఈ కనెక్షన్‌కు అనుమతి లేదు
-
-journal.window.stats.empty.processing.status.link = { $heading_start }ఇంకా గణాంకాలు లేవు. { $heading_end }{ $health_start }స్థితి{ $health_end }లో ప్రాసెసింగ్‌ను సరిచూడండి.
-
-journal.window.thinking.error.status.generic = ఏదో తప్పు జరిగింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
-
-journal.window.thinking.error.status.save = ఆ సెట్టింగ్‌లను సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
-
-journal.window.thinking.response.error.confidential.off.status = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఆఫ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
-
-journal.window.thinking.response.error.confidential.on.status = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్‌ను ఆన్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
-
-journal.window.thinking.response.error.log.unconfirmed.status = మీ మార్పు సేవ్ అయింది. కానీ మీ జర్నల్ దాని లాగ్ ఎంట్రీని నిర్ధారించలేకపోయింది. జర్నల్ స్థితిని సరిచూడండి.
-
-journal.window.thinking.response.error.key.check.status = మీ కీని సరిచూడలేకపోయింది. మళ్ళీ ప్రయత్నించండి. ఇది మళ్ళీ మళ్ళీ జరుగుతుంటే జర్నల్ స్థితిని సరిచూడండి.
-
-journal.window.agents.permission.kind.transactions.label = లావాదేవీలు
-
-journal.window.agents.permission.kind.transactions.description = రసీదులు, ఆర్డర్‌లు, బుకింగ్‌లు, చెల్లింపులు, బదిలీలు.
-
-journal.window.agents.permission.kind.audio.media.label = ఆడియోను చేర్చండి
-
-journal.window.agents.permission.kind.audio.media.description = మీ జర్నల్‌లో రికార్డింగ్ ఇంకా ఉంటే, ఈ ఏజెంట్ మీ ట్రాన్స్క్రిప్ట్‌ల నుండి ఆడియో క్లిప్‌లు అడగగలదు. ట్రాన్స్క్రిప్ట్‌ల అనుమతి అవసరం.
-
-journal.window.agents.activity.reason.read.audio.media = ఆడియోను చేర్చడానికి ఈ కనెక్షన్‌కు అనుమతి అవసరం
-
-journal.window.agents.permission.kind.shared.label = పంచుకున్న జ్ఞాపకాలు
-
-journal.window.agents.permission.kind.shared.description = ఈ ఏజెంట్ కొన్ని ఫాసెట్‌లను మాత్రమే చదవగలిగినా, ఏ స్పేస్‌లోనైనా ఇతరులు మీతో పంచుకున్న అనుభవాలు.
-
-journal.window.agents.activity.reason.read.shared = పంచుకున్న జ్ఞాపకాలను చదవడానికి ఈ కనెక్షన్‌కు అనుమతి లేదు
-
-journal.window.sol.link.fit.tight.mac.gb = ఈ macలో { $gb } GB మెమరీ ఉంది. లోకల్ ఆలోచన ఇక్కడ నడుస్తుంది. యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
-
-journal.window.sol.link.fit.tight.mac.available = ఈ macలో ప్రస్తుతం { $gb } GB మెమరీ ఖాళీగా ఉంది. లోకల్ ఆలోచన యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
-
-journal.window.sol.link.fit.tight.gpu.vram = ఈ కంప్యూటర్‌లో { $gb } GB GPU మెమరీ ఉంది. లోకల్ ఆలోచన ఇక్కడ నడుస్తుంది. యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
-
-journal.window.sol.link.fit.tight.cpu.transcription = లోకల్ ఆలోచన ఇక్కడ నడుస్తుంది. దానితో పాటు మాటల ట్రాన్స్క్రిప్షన్ మీ CPUపై నడుస్తుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
-
-journal.window.sol.link.fit.tight.low.ram = ఈ కంప్యూటర్‌లో { $gb } GB మెమరీ ఉంది. లోకల్ ఆలోచన యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది. ఈ కంప్యూటర్‌పై భారం తగ్గించడానికి మీ సొంత మోడల్ ముందే ఎంచుకోబడింది. లేదా లోకల్ ఆలోచనను ఎంచుకుని, ఆలోచనలో పని లేని గంటలకు ప్రాసెసింగ్ షెడ్యూల్ చేయవచ్చు.
-
-journal.window.sol.link.fit.blocked.mac.memory = ఈ macలో { $gb } GB మెమరీ ఉంది. లోకల్ ఆలోచనకు కనీసం 16 GB కావాలి. అందువల్ల మీ సొంత మోడల్ ఇక్కడ ముందే ఎంచుకోబడింది.
-
-journal.window.sol.link.fit.blocked.gpu.memory = ఈ కంప్యూటర్‌లో { $gb } GB GPU మెమరీ ఉంది. లోకల్ ఆలోచనకు కనీసం 6 GB ఉన్న GPU అవసరం. అందువల్ల మీ సొంత మోడల్ ఇక్కడ ముందే ఎంచుకోబడింది.
-
-journal.window.sol.link.fit.blocked.gpu.absent = లోకల్ ఆలోచనకు మద్దతిచ్చే GPU ఈ కంప్యూటర్‌లో లేదు. అందువల్ల మీ సొంత మోడల్ ఇక్కడ ముందే ఎంచుకోబడింది.
-
-journal.window.sol.link.fit.blocked.platform = ఈ కంప్యూటర్‌లో లోకల్ ఆలోచన అందుబాటులో లేదు. అందువల్ల మీ సొంత మోడల్ ఇక్కడ ముందే ఎంచుకోబడింది.
-
-journal.window.thinking.setup.spare.summary = బదులుగా మీ జర్నల్ కోసం అదనపు కంప్యూటర్ వాడుతున్నారా?
-
-journal.window.thinking.setup.spare.body = మీ జర్నల్‌ను అదనపు డెస్క్‌టాప్‌లో లేదా ఎప్పుడూ ఆన్‌లో ఉండే కంప్యూటర్‌లో కూడా నడపవచ్చు. మీ నెట్‌వర్క్ ద్వారా ఈ కంప్యూటర్ నుండి దానికి కనెక్ట్ అవ్వవచ్చు. ముందు ఇక్కడ సెటప్ పూర్తి చేయండి లేదా నేరుగా ఆ కంప్యూటర్‌లో solstone ఇన్‌స్టాల్ చేయండి.
-
-journal.window.thinking.lane.fact.computer.label = మీ జర్నల్ కంప్యూటర్‌లో
-
-journal.window.thinking.lane.fact.where.label = ఆలోచన నడిచే చోటు
-
-journal.window.thinking.lane.fact.local.computer = యాక్టివ్‌గా ఉన్నప్పుడు కొన్ని GBల మెమరీ వాడుతుంది · మాట లోకల్‌గానే ఉంటుంది
-
-journal.window.thinking.lane.fact.local.where = మీ జర్నల్ కంప్యూటర్‌లోనే ఉంటుంది
-
-journal.window.thinking.lane.fact.confidential.computer = లోకల్ ఆలోచన మోడల్ లేదు
-
-journal.window.thinking.lane.fact.confidential.where = sol pbc నడిపే కాన్ఫిడెన్షియల్ GPUలు
-
-journal.window.thinking.lane.fact.byo.computer = లోకల్ ఆలోచన మోడల్ లేదు · మాట లోకల్‌గానే ఉంటుంది
-
-journal.window.thinking.lane.fact.byo.where = మీరు ఎంచుకున్న ప్రొవైడర్ లేదా endpoint
-
-journal.window.thinking.lane.schedule.realtime = వెంటనే నడుస్తుంది
-
-journal.window.thinking.lane.schedule.window = పని లేని గంటలు · { $start } నుండి { $end } వరకు
-
-journal.window.thinking.lane.schedule.display = పని లేని గంటలు · స్క్రీన్ నిద్రలోకి వెళ్ళినప్పుడు
-
-journal.window.thinking.lane.schedule.paused = పని లేని గంటలు · పాజ్ అయి ఉంది
-
-journal.window.thinking.chatgpt.model.lightness = చిన్న, వేగమైన మోడల్ రోజువారీ జర్నల్ సారాంశాలకు బాగా పనిచేస్తుంది. మీ వినియోగ పరిమితి మరింత కాలం సరిపోతుంది. మోడల్ మరింత సేపు ఆలోచించే ట్యూనింగ్ ఆప్షన్ డిఫాల్ట్‌గా ఆఫ్‌లో ఉంటుంది.
-
-journal.window.thinking.local.standby.deferred.pill = పని లేని గంటలు
-
-journal.window.thinking.local.standby.deferred.verdict = పని లేని గంటల కోసం వేచి ఉంది
-
-journal.window.thinking.local.standby.deferred.reason = మెమరీ ఖాళీగా ఉంచడానికి లోకల్ మోడల్ అన్‌లోడ్ అయింది. పని లేని గంటలు ప్రారంభమైనప్పుడు ఆటోమేటిక్‌గా లోడ్ అవుతుంది.
-
-journal.window.thinking.local.standby.paused.pill = పాజ్ అయి ఉంది
-
-journal.window.thinking.local.standby.paused.verdict = పని లేని గంటల ప్రాసెసింగ్ పాజ్ అయింది
-
-journal.window.thinking.local.standby.paused.reason = కింద పని లేని గంటల నియమం కనీసం ఒకటి ఆన్ చేయండి. లేకపోతే ప్రాసెసింగ్ పాజ్‌లోనే ఉంటుంది.
-
-journal.window.thinking.local.standby.battery.pill = బ్యాటరీపై ఉంది
-
-journal.window.thinking.local.standby.battery.verdict = బ్యాటరీపై ఉన్నప్పుడు పాజ్ అయింది
-
-journal.window.thinking.local.standby.battery.reason = మీ జర్నల్ కంప్యూటర్‌కు విద్యుత్ కనెక్ట్ చేసే వరకు లోకల్ మోడల్ అన్‌లోడ్ అయి ఉంటుంది.
-
-journal.window.thinking.local.standby.idle.pill = సిద్ధంగా వేచి ఉంది
-
-journal.window.thinking.local.standby.idle.verdict = పని లేకపోవడంతో అన్‌లోడ్ అయింది
-
-journal.window.thinking.local.standby.idle.reason = చేయాల్సిన పని పూర్తయ్యాక లోకల్ మోడల్ తన మెమరీని ఖాళీ చేసింది. కొత్త పని వచ్చినప్పుడు ఆటోమేటిక్‌గా లోడ్ అవుతుంది.
-
-journal.window.thinking.schedule.heading = మీ జర్నల్ ఎప్పుడు ప్రాసెస్ చేస్తుంది
-
-journal.window.thinking.schedule.intro = ప్రాసెసింగ్‌ను పని లేని గంటలకు తరలించండి లేదా పని పూర్తయ్యాక లోకల్ మోడల్‌ను అన్‌లోడ్ చేయండి. దాంతో పగలు మీ జర్నల్ కంప్యూటర్‌పై భారం తగ్గుతుంది.
-
-journal.window.thinking.schedule.mode.realtime.label = వెంటనే
-
-journal.window.thinking.schedule.mode.realtime.sub = కొత్త రికార్డింగ్‌లు, స్క్రీన్‌లు వచ్చినప్పుడు ప్రాసెస్ చేయండి.
-
-journal.window.thinking.schedule.mode.deferred.label = పని లేని గంటల్లో మాత్రమే
-
-journal.window.thinking.schedule.mode.deferred.sub = కింది నియమాల్లో ఒకటి వర్తించే వరకు ప్రాసెసింగ్‌ను ఆపి ఉంచండి.
-
-journal.window.thinking.schedule.window.label = రోజూ ఒక నిర్దిష్ట సమయ పరిధిలో
-
-journal.window.thinking.schedule.window.from = నుండి
-
-journal.window.thinking.schedule.window.to = వరకు
-
-journal.window.thinking.schedule.window.same.time = ప్రారంభ, ముగింపు సమయాలు వేరుగా ఉండాలి. లేకపోతే ఆ సమయ పరిధిలో ప్రాసెసింగ్ జరగదు.
-
-journal.window.thinking.schedule.display.label = స్క్రీన్ నిద్రలోకి వెళ్ళినప్పుడు
-
-journal.window.thinking.schedule.display.sub = స్క్రీన్ ఆఫ్ అయిన తర్వాత మొదలవడానికి రెండు నిమిషాలు వేచి ఉంటుంది.
-
-journal.window.thinking.schedule.display.windows = స్క్రీన్ నిద్రలోకి వెళ్ళిందో గుర్తించడం windowsలో ఇంకా అందుబాటులో లేదు.
-
-journal.window.thinking.schedule.no.active.rule = పని లేని గంటల నియమం కనీసం ఒకటి ఆన్ చేయండి. లేకపోతే ప్రాసెసింగ్ పాజ్‌లోనే ఉంటుంది.
-
-journal.window.thinking.schedule.awake.mac.laptop = ఈ సమయ పరిధిలో మీ mac మేల్కొని ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ప్రాసెస్ చేస్తుంది. System Settings తెరిచి, Battery, ఆపై Options ఎంచుకోండి. "Prevent automatic sleeping on power adapter when the display is off" ఆన్ చేయండి. విద్యుత్ కనెక్ట్ చేసి మూత తెరిచి ఉన్నప్పుడు అది పనిచేస్తుంది. బ్యాక్‌గ్రౌండ్‌లో కొద్దిసేపు మేల్కొన్నప్పుడు మీ జర్నల్ మోడల్ పనిని ఆపి ఉంచుతుంది.
-
-journal.window.thinking.schedule.awake.mac.desktop = ఈ సమయ పరిధిలో మీ mac మేల్కొని ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ప్రాసెస్ చేస్తుంది. System Settings తెరిచి, Energy ఎంచుకుని "Prevent automatic sleeping when the display is off" ఆన్ చేయండి. బ్యాక్‌గ్రౌండ్‌లో కొద్దిసేపు మేల్కొన్నప్పుడు మీ జర్నల్ మోడల్ పనిని ఆపి ఉంచుతుంది.
-
-journal.window.thinking.schedule.awake.other = ఈ సమయ పరిధిలో మీ జర్నల్ కంప్యూటర్ మేల్కొని ఉన్నప్పుడు మాత్రమే మీ జర్నల్ ప్రాసెస్ చేస్తుంది.
-
-journal.window.thinking.schedule.unload.label = ఆలోచన జరగనప్పుడు లోకల్ మోడల్‌ను అన్‌లోడ్ చేయండి
-
-journal.window.thinking.schedule.unload.note = 10 నిమిషాలు పని లేకపోతే లేదా పని లేని గంటల వెలుపల ఉంటే లోకల్ మోడల్ మెమరీని ఖాళీ చేస్తుంది. అవసరమైనప్పుడు ఆటోమేటిక్‌గా మళ్ళీ లోడ్ అవుతుంది.
-
-journal.window.thinking.schedule.battery.label = బ్యాటరీపై ఉన్నప్పుడు ప్రాసెసింగ్ పాజ్ చేయండి
-
-journal.window.thinking.schedule.battery.note = మీ జర్నల్ కంప్యూటర్‌కు విద్యుత్ కనెక్ట్ చేసే వరకు ఆలోచనను ఆపి ఉంచి, లోకల్ మోడల్‌ను అన్‌లోడ్ చేస్తుంది.
-
-journal.window.thinking.schedule.save = షెడ్యూల్‌ను సేవ్ చేయండి
-
-journal.window.thinking.schedule.saved = షెడ్యూల్ సేవ్ అయింది.
-
-journal.window.thinking.schedule.save.error = షెడ్యూల్‌ను సేవ్ చేయలేకపోయింది. మళ్ళీ ప్రయత్నించండి.
-
-journal.window.thinking.pressure.stt.heading = మాటల ట్రాన్స్క్రిప్షన్ మెమరీ కోసం వేచి ఉంది
-
-journal.window.thinking.pressure.stt.body.measured = ఖాళీ మెమరీ { $floor } GB కంటే తగ్గడంతో లోకల్ మాటల ట్రాన్స్క్రిప్షన్ పాజ్ అయింది ({ $available } GB ఖాళీ). మీ రికార్డింగ్‌లు సురక్షితంగా ఉన్నాయి. మెమరీ ఖాళీ అయ్యాక అవి ప్రాసెస్ అవుతాయి. లేదా ఈ కంప్యూటర్ వెలుపల ట్రాన్స్క్రిప్షన్ కోసం కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ తెరవవచ్చు.
-
-journal.window.thinking.pressure.stt.body.fallback = ఖాళీ మెమరీ కోసం లోకల్ మాటల ట్రాన్స్క్రిప్షన్ పాజ్ అయింది. మీ రికార్డింగ్‌లు సురక్షితంగా ఉన్నాయి. మెమరీ ఖాళీ అయ్యాక అవి ప్రాసెస్ అవుతాయి. లేదా ఈ కంప్యూటర్ వెలుపల ట్రాన్స్క్రిప్షన్ కోసం కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ తెరవవచ్చు.
-
-journal.window.thinking.pressure.stt.primary = కాన్ఫిడెన్షియల్ ప్రాసెసింగ్ తెరవండి
-
-journal.window.thinking.pressure.stt.secondary = మీ జర్నల్‌ను అదనపు కంప్యూటర్‌కు తరలించండి
-
-journal.window.thinking.pressure.local.heading = మీ జర్నల్ కంప్యూటర్‌లో లోకల్ ఆలోచనకు చాలా పని పడుతోంది
-
-journal.window.thinking.pressure.local.body = ఇటీవలి కొన్ని లోకల్ ఆలోచన రన్‌లు పూర్తి కాలేదు. మీరు ప్రాసెసింగ్‌ను పని లేని గంటలకు తరలించవచ్చు, ఈ కంప్యూటర్ వెలుపల నడిచే ఆప్షన్‌కు మారవచ్చు లేదా మీ జర్నల్‌ను అదనపు కంప్యూటర్‌లో నడపవచ్చు.
-
-journal.window.thinking.pressure.local.primary = పని లేని గంటలకు షెడ్యూల్ చేయండి
-
-journal.window.thinking.pressure.local.secondary = ఈ కంప్యూటర్ వెలుపల నడిచే ఆప్షన్‌లు చూడండి
-
-journal.window.thinking.pressure.local.tertiary = అదనపు కంప్యూటర్ వాడండి
-
-journal.window.thinking.pressure.dismiss = వదిలివేయండి
-
-journal.window.thinking.spare.footer.prompt = మీ రోజువారీ కంప్యూటర్‌పై భారం పూర్తిగా తగ్గించాలనుకుంటున్నారా?
-
-journal.window.thinking.spare.footer.link = మీ జర్నల్‌ను అదనపు కంప్యూటర్‌లో నడపండి →
-
-journal.window.thinking.spare.heading = మీ జర్నల్‌ను అదనపు కంప్యూటర్‌లో నడపండి
-
-journal.window.thinking.spare.intro = ఇంట్లో పాత డెస్క్‌టాప్‌లో లేదా ఎప్పుడూ ఆన్‌లో ఉండే కంప్యూటర్‌లో మీ జర్నల్ ఉండవచ్చు. మీ రోజువారీ కంప్యూటర్‌పై భారం లేకుండా మీ నెట్‌వర్క్ ద్వారా దానికి కనెక్ట్ అవుతుంది. మీ జర్నల్ ప్రైవేట్‌గానే ఉంటుంది, మీదే.
-
-journal.window.thinking.spare.step1.heading = 1. ఈ జర్నల్‌ను బ్యాకప్ చేయండి
-
-journal.window.thinking.spare.step1.body = మీ చరిత్ర సరిగా తరలడానికి ఎన్‌క్రిప్ట్ చేసిన బ్యాకప్ ఆన్ చేసి, మీ రికవరీ కీని సేవ్ చేయండి.
-
-journal.window.thinking.spare.step1.action = బ్యాకప్ తెరవండి
-
-journal.window.thinking.spare.step2.heading = 2. అదనపు కంప్యూటర్‌లో solstone ఇన్‌స్టాల్ చేయండి
-
-journal.window.thinking.spare.step2.body = అదనపు కంప్యూటర్‌లో solstone ఇన్‌స్టాల్ చేసి, సెటప్‌లో "బ్యాకప్ నుండి రీస్టోర్ చేయండి" ఎంచుకోండి.
-
-journal.window.thinking.spare.step2.action = ఇన్‌స్టాల్ గైడ్ తెరవండి
-
-journal.window.thinking.spare.step3.heading = 3. మీ రోజువారీ కంప్యూటర్‌ను పెయిరింగ్ చేయండి
-
-journal.window.thinking.spare.step3.body = అదనపు కంప్యూటర్ నడవడం మొదలయ్యాక అందులో నెట్‌వర్క్ తెరిచి, మీ రోజువారీ కంప్యూటర్‌ను పెయిరింగ్ చేయండి. దాంతో మీ నెట్‌వర్క్ ద్వారా మీ జర్నల్ నుండి చదవవచ్చు, వెతకవచ్చు, మీ జర్నల్‌తో పంచుకోవచ్చు.
