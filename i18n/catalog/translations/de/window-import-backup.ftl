@@ -2260,7 +2260,7 @@ journal.window.import.drop.override.error = der Importer konnte nicht gewechselt
 
 journal.window.import.drop.override.label = falscher Importer?
 
-journal.window.import.drop.override.saving = Importer wird aktualisiert…
+journal.window.import.drop.override.saving = Importer wird gewechselt…
 
 journal.window.import.drop.paste = Text einfügen
 

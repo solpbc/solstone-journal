@@ -4262,6 +4262,68 @@ journal.window.status.report.failed = Statusbericht fehlgeschlagen
 
 journal.window.status.report.unavailable = Statusbericht nicht verfügbar
 
+journal.window.tiles.err.assetcorrupt = eine gespeicherte Datei dieser Kachel stimmte nicht mit ihrer Prüfsumme überein.
+
+journal.window.tiles.err.assettoolarge = eine Datei in dieser Kachel ist zum Hinzufügen zu groß.
+
+journal.window.tiles.err.blobsizemismatch = eine Datei in dieser Kachel hatte eine andere Größe als angegeben, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.cidmismatch = diese Kachel stimmte nicht mit ihrer Prüfsumme überein, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.didresolutionfailed = dein Journal konnte den Herausgeber für diese Kachel-Adresse nicht ermitteln.
+
+journal.window.tiles.err.duplicatetile = diese Kachel ist bereits in deinem Journal.
+
+journal.window.tiles.err.invalidaturi = das ist keine gültige öffentliche Kachel-Adresse.
+
+journal.window.tiles.err.invalidcar = dies ist keine gültige .tile-Datei.
+
+journal.window.tiles.err.invaliddrisl = die Metadaten dieser Kachel konnten nicht gelesen werden.
+
+journal.window.tiles.err.invalidpath = diese Kachel enthält einen ungültigen Dateipfad, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.invalidrootmime = die Startseite dieser Kachel ist kein HTML, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.invalidstate = diese Aktion ist für diese Kachel gerade nicht verfügbar.
+
+journal.window.tiles.err.libraryquotaexceeded = du hast das Limit für Kacheln in deinem Journal erreicht. entferne eine Kachel, bevor du eine weitere hinzufügst.
+
+journal.window.tiles.err.makermismatch = ein Agent kann Aktualisierungen nur für eine Kachel vorschlagen, die er selbst vorgeschlagen hat.
+
+journal.window.tiles.err.manifestcidmismatch = der Header dieser Kachel stimmte nicht mit der Prüfsumme überein, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.missingresource = dieser Kachel fehlt eine aufgeführte Datei, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.missingroot = dieser Kachel fehlt die Startseite, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.packagetoolarge = diese Kachel ist zum Hinzufügen zu groß.
+
+journal.window.tiles.err.payloadtoolarge = diese Nachricht ist zu groß für eine Kachelansicht.
+
+journal.window.tiles.err.pdsfetchfailed = dein Journal konnte diese Kachel gerade nicht herunterladen. versuch es später noch einmal.
+
+journal.window.tiles.err.registrycorrupt = dein Journal konnte seine Kachelliste nicht lesen. die Datei blieb unverändert.
+
+journal.window.tiles.err.reservedpath = diese Kachel verwendet einen reservierten Dateipfad, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.sessionlimit = gerade sind zu viele Kacheln geöffnet. schließe eine und versuch es noch einmal.
+
+journal.window.tiles.err.sessionnotfound = diese Kachelansicht wurde beendet. öffne die Kachel erneut, um fortzufahren.
+
+journal.window.tiles.err.ssrfblocked = dein Journal hat diese Adresse abgelehnt, weil sie nicht auf eine übliche öffentliche HTTPS-Adresse verweist.
+
+journal.window.tiles.err.storeunavailable = dein Journal konnte Daten dieser Kachel nicht lesen oder speichern.
+
+journal.window.tiles.err.tilenotfound = diese Kachel wurde in deinem Journal nicht gefunden.
+
+journal.window.tiles.err.toomanyresources = diese Kachel hat zu viele Dateien zum Hinzufügen.
+
+journal.window.tiles.err.unreferencedblock = diese Kachel enthält zusätzliche nicht aufgeführte Daten, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.unsupportedheader = diese Kachel enthält einen nicht unterstützten Datei-Header, daher wurde sie nicht hinzugefügt.
+
+journal.window.tiles.err.wasmhint = diese Kachel scheint WebAssembly zu verwenden, was in der Kachelansicht nicht unterstützt wird.
+
 journal.window.view.activities.date.count = { $quantity ->
         [one] 1 Aktivität
        *[other] { $count } Aktivitäten

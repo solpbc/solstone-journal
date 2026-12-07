@@ -3001,29 +3001,29 @@ journal.cli.sol.profile.description = Beschreibung: { $value }
 
 journal.cli.sol.profile.detached = losgelöste Facetten: { $detached_label }
 
-journal.cli.sol.profile.entity.id = entity_id: { $value }
+journal.cli.sol.profile.entity.id = Entitäts-ID: { $value }
 
-journal.cli.sol.profile.full.interactions = { $space_2 }recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.full.interactions = { $space_2 }Interaktionen in den letzten 30 Tagen: { $value }
 
-journal.cli.sol.profile.full.interval = { $space_2 }avg_interval_days: { $value }
+journal.cli.sol.profile.full.interval = { $space_2 }durchschnittliches Intervall (Tage): { $value }
 
-journal.cli.sol.profile.full.last.seen = { $space_2 }last_seen: { $value }
+journal.cli.sol.profile.full.last.seen = { $space_2 }zuletzt gesehen: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_since: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }inaktiv seit (Tage): { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
-journal.cli.sol.profile.interactions = recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.interactions = Interaktionen in den letzten 30 Tagen: { $value }
 
-journal.cli.sol.profile.interval = avg_interval_days: { $value }
+journal.cli.sol.profile.interval = durchschnittliches Intervall (Tage): { $value }
 
-journal.cli.sol.profile.last.seen = last_seen: { $value }
+journal.cli.sol.profile.last.seen = zuletzt gesehen: { $value }
 
 journal.cli.sol.profile.name = Name: { $value }
 
 journal.cli.sol.profile.not.found = Profil nicht gefunden: { $name }
 
-journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
+journal.cli.sol.profile.quiet = inaktiv seit (Tage): { $value }
 
 journal.cli.sol.profile.type = Typ: { $value }
 

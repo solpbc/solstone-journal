@@ -4856,7 +4856,29 @@ journal.window.sources.copy.title.sources = Quellen
 
 journal.window.sources.devices.heading = Geräte
 
+journal.window.sources.devices.kind.label = { $kind ->
+        [mac] Mac
+        [iphone] iPhone
+        [ipad] iPad
+        [phone] Telefon
+        [tablet] Tablet
+        [computer] Computer
+        [watch] Uhr
+       *[other] Gerät
+    }
+
 journal.window.sources.devices.lede = jedes Gerät zeigt nur die Quellen, die es geteilt hat.
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+        [mac] ändere in der solstone-App auf deinem Mac, was geteilt wird.
+        [iphone] ändere in der solstone-App auf deinem iPhone, was geteilt wird.
+        [ipad] ändere in der solstone-App auf deinem iPad, was geteilt wird.
+        [phone] ändere in der solstone-App auf deinem Telefon, was geteilt wird.
+        [tablet] ändere in der solstone-App auf deinem Tablet, was geteilt wird.
+        [computer] ändere in der solstone-App auf deinem Computer, was geteilt wird.
+        [watch] ändere in der solstone-App auf deiner Uhr, was geteilt wird.
+       *[other] ändere in der solstone-App auf diesem Gerät, was geteilt wird.
+    }
 
 journal.window.sources.devices.scope.generic = ändere in der solstone-App auf dem Gerät, was geteilt wird.
 

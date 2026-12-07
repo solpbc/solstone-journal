@@ -1543,22 +1543,22 @@ journal.cli.reprocess.owed.only = { $owed_flag } meldet nur; nichts wurde einger
 journal.cli.reprocess.owed.summary = { $owed_quantity ->
     [one] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } ausstehende Ausgabe an { $days } vergangenem Tag; { $unreadable } nicht lesbarer Tag
+           *[other] { $owed } ausstehende Ausgabe an { $days } vergangenem Tag; { $unreadable } nicht lesbare Tage
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } ausstehende Ausgabe an { $days } vergangenen Tagen; { $unreadable } nicht lesbarer Tag
+           *[other] { $owed } ausstehende Ausgabe an { $days } vergangenen Tagen; { $unreadable } nicht lesbare Tage
         }
     }
    *[other] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } ausstehende Ausgaben an { $days } vergangenem Tag; { $unreadable } nicht lesbarer Tag
+           *[other] { $owed } ausstehende Ausgaben an { $days } vergangenem Tag; { $unreadable } nicht lesbare Tage
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+            [one] { $owed } ausstehende Ausgaben an { $days } vergangenen Tagen; { $unreadable } nicht lesbarer Tag
+           *[other] { $owed } ausstehende Ausgaben an { $days } vergangenen Tagen; { $unreadable } nicht lesbare Tage
         }
     }
 }
@@ -1566,22 +1566,22 @@ journal.cli.reprocess.owed.summary = { $owed_quantity ->
 journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
     [one] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } ausstehende Ausgabe an { $days } vergangenem Tag: { $summary }; { $unreadable } nicht lesbarer Tag
+           *[other] { $owed } ausstehende Ausgabe an { $days } vergangenem Tag: { $summary }; { $unreadable } nicht lesbare Tage
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } ausstehende Ausgabe an { $days } vergangenen Tagen: { $summary }; { $unreadable } nicht lesbarer Tag
+           *[other] { $owed } ausstehende Ausgabe an { $days } vergangenen Tagen: { $summary }; { $unreadable } nicht lesbare Tage
         }
     }
    *[other] { $days_quantity ->
         [one] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } ausstehende Ausgaben an { $days } vergangenem Tag: { $summary }; { $unreadable } nicht lesbarer Tag
+           *[other] { $owed } ausstehende Ausgaben an { $days } vergangenem Tag: { $summary }; { $unreadable } nicht lesbare Tage
         }
        *[other] { $unreadable_quantity ->
-            [one] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+            [one] { $owed } ausstehende Ausgaben an { $days } vergangenen Tagen: { $summary }; { $unreadable } nicht lesbarer Tag
+           *[other] { $owed } ausstehende Ausgaben an { $days } vergangenen Tagen: { $summary }; { $unreadable } nicht lesbare Tage
         }
     }
 }
