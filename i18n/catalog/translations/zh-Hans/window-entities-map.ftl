@@ -2992,6 +2992,12 @@ journal.window.facets.experiences.error.finish.signing.out = 你的 journal 无�
 
 journal.window.facets.experiences.error.forget.sign = 你的 journal 无法忘记你的这项登录。
 
+journal.window.facets.experiences.error.group.choose.space = 这个群组列出了不止一个已分享记忆空间。使用你想要打开的那个空间的链接。
+
+journal.window.facets.experiences.error.group.no.listing = 这个群组还没有列出已分享记忆空间。
+
+journal.window.facets.experiences.error.group.sign.in = 重新登录 Atmosphere，让你的 journal 能检查谁可以读取这个群组的记忆。
+
 journal.window.facets.experiences.error.invalid.experience.time = 经历时间无效。
 
 journal.window.facets.experiences.error.invalid.experience.time.range = 经历时间范围无效。
@@ -3174,11 +3180,11 @@ journal.window.facets.experiences.join.later = 暂不
 
 journal.window.facets.experiences.join.open = 打开分享给你的内容
 
-journal.window.facets.experiences.join.paste.help = 粘贴发给你的内容。它以 { $invite_prefix } 或 { $space_prefix } 开头。
+journal.window.facets.experiences.join.paste.help = 粘贴发给你的内容：以 { $invite_prefix } 开头的邀请链接、以 { $space_prefix } 开头的空间地址，或者群组的用户名或 DID。
 
-journal.window.facets.experiences.join.paste.invalid = 这不是邀请链接或空间地址。核对发给你的内容。
+journal.window.facets.experiences.join.paste.invalid = 这不是邀请链接、空间地址，也不是群组的用户名或 DID。核对发给你的内容。
 
-journal.window.facets.experiences.join.paste.label = 邀请链接或空间地址
+journal.window.facets.experiences.join.paste.label = 邀请链接、空间地址或群组用户名
 
 journal.window.facets.experiences.join.paste.open = 打开邀请
 

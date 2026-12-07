@@ -1077,7 +1077,7 @@ journal.window.chrome.view.status.document.title = { $view ->
         [curation] 建议 - journal
         [entities] 实体 - journal
         [health] 状态 - journal
-        [home] 主页 - journal
+        [home] 今天 - journal
         [import] 导入 - journal
         [map] 地图 - journal
         [more] 更多 - journal
@@ -1421,6 +1421,38 @@ journal.window.content.workout.power.weighted = 加权功率 { $weighted } W
 journal.window.content.workout.recorded = 按 Strava 的记录：{ $details }
 
 journal.window.content.workout.started = 开始于 { $time }
+
+journal.window.dashboard.lock.delete = 删除
+
+journal.window.dashboard.lock.demo = 要公开展示这个仪表盘，先准备一份不带 PIN 码的单独 journal 副本。
+
+journal.window.dashboard.lock.enter = 确认
+
+journal.window.dashboard.lock.forgot = 忘记 PIN 码？
+
+journal.window.dashboard.lock.heading = 你的 journal 仪表盘已锁定
+
+journal.window.dashboard.lock.import.hint = 解锁后会打开你的导入页面。
+
+journal.window.dashboard.lock.memories = 你的记忆会留在你的 journal 中。
+
+journal.window.dashboard.lock.now = 锁定
+
+journal.window.dashboard.lock.now.hint = 立即锁定仪表盘
+
+journal.window.dashboard.lock.prompt = 输入你的 journal PIN 码
+
+journal.window.dashboard.lock.recover = 在你的 journal 所在的设备上，打开 journal 应用并选择“清除仪表盘 PIN 码”。如果是在电脑上运行，可以在那里运行这条命令。
+
+journal.window.dashboard.lock.retry = 重试
+
+journal.window.dashboard.lock.retry.detail = 检查与你的 journal 的连接后重试。
+
+journal.window.dashboard.lock.unavailable = 连不上你的 journal
+
+journal.window.dashboard.lock.wait = 输错次数过多。稍等后再试。
+
+journal.window.dashboard.lock.wrong = PIN 码有误。再试一次。
 
 journal.window.home.accessible.name.days.of.the.week = 一周的各天
 
@@ -2611,6 +2643,142 @@ journal.window.home.yesterday.activities.heading = 活动
 
 journal.window.home.yesterday.experiences.heading = 经历
 
+journal.window.items.action.clear.filter = 清除过滤
+
+journal.window.items.action.show.all = 显示全部
+
+journal.window.items.audio.player.label = 录音音频
+
+journal.window.items.count.pages = { $quantity ->
+   *[other] { $count } 页
+    }
+
+journal.window.items.empty.action.import = 打开导入
+
+journal.window.items.empty.action.sources = 打开来源
+
+journal.window.items.empty.filter = 这里没有匹配这个过滤条件的内容。
+
+journal.window.items.empty.folder.kind.off = { $folder } 的{ $kind }已关闭。在那台设备的 solstone 应用中为这个文件夹开启该类别。
+
+journal.window.items.empty.journal.body = 来自你的文件夹、导入和设备的文档、笔记、转写、照片和截图在进入你的 journal 后就会显示在这里。
+
+journal.window.items.empty.journal.heading = 还没有可按类别浏览的内容
+
+journal.window.items.empty.kind = 你的 journal 里还没有{ $kind }。
+
+journal.window.items.empty.scope.kind = 来自 { $scope } 的内容里还没有{ $kind }。
+
+journal.window.items.empty.sub = “{ $sub }”下还没有任何内容。
+
+journal.window.items.error.item = 无法加载这项内容。
+
+journal.window.items.error.list = 无法加载内容。
+
+journal.window.items.filter.label = 过滤内容
+
+journal.window.items.filter.placeholder = 按标题、文件或预览过滤
+
+journal.window.items.kind.documents = 文档
+
+journal.window.items.kind.notes = 笔记
+
+journal.window.items.kind.photos = 照片
+
+journal.window.items.kind.screenshots = 截图
+
+journal.window.items.kind.transcripts = 转写
+
+journal.window.items.list.label = 内容列表
+
+journal.window.items.loading = 正在加载内容…
+
+journal.window.items.loading.detail = 正在加载内容…
+
+journal.window.items.notice.degraded = 目前无法读取部分内容，因此这个列表可能不完整。
+
+journal.window.items.notice.scope.missing = 那个文件夹或导入已不在列表中。
+
+journal.window.items.reader.ai.description = 生成的描述
+
+journal.window.items.reader.choose = 选择一项内容，在这里阅读。
+
+journal.window.items.reader.close = 关闭
+
+journal.window.items.reader.jump.to = 跳至
+
+journal.window.items.reader.merged.fallback = 这一条记录里的多项内容无法拆开，因此在这里一并显示。
+
+journal.window.items.reader.no.description = 这张图像还没有保存任何描述。
+
+journal.window.items.reader.open.day = 在转写中打开
+
+journal.window.items.reader.screen.text = 屏幕文字
+
+journal.window.items.reader.truncated = 这项内容较大，这里只显示开头部分。在转写中打开它即可查看其余内容。
+
+journal.window.items.response.error.invalid.item = 无法识别该内容地址。
+
+journal.window.items.response.error.invalid.kind = 无法识别该内容类别。
+
+journal.window.items.response.error.invalid.scope = 无法识别该来源过滤条件。
+
+journal.window.items.response.error.item.not.found = 该内容已不在你的 journal 中。
+
+journal.window.items.response.error.owner.required = 此视图仅供 journal 拥有者使用。
+
+journal.window.items.retry = 重试
+
+journal.window.items.scope.all = 全部
+
+journal.window.items.scope.group.folders = 文件夹
+
+journal.window.items.scope.group.imports = 导入
+
+journal.window.items.scope.label = 来源
+
+journal.window.items.show.more = 显示更多（剩余 { $remaining } 项）
+
+journal.window.items.source.email = 邮件
+
+journal.window.items.source.import = 导入
+
+journal.window.items.source.obsidian = Obsidian
+
+journal.window.items.source.photos = 照片
+
+journal.window.items.source.recording = 录音
+
+journal.window.items.source.screenshots = 截图
+
+journal.window.items.sub.all = 全部
+
+journal.window.items.sub.audio = 音频
+
+journal.window.items.sub.devices = 设备
+
+journal.window.items.sub.folders = 文件夹
+
+journal.window.items.sub.imported = 已导入
+
+journal.window.items.sub.obsidian = Obsidian
+
+journal.window.items.sub.pdf = PDF
+
+journal.window.items.sub.text = 文本
+
+journal.window.items.sub.text.transcripts = 文字转写
+
+journal.window.items.sub.word.other = Word 及其他
+
+journal.window.items.subtitle = 你 journal 中的全部文档、笔记、转写、照片和截图。
+
+journal.window.items.tabs.kind.label = 内容类别
+
+journal.window.items.tabs.sub.label = 在类别内过滤
+
+journal.window.items.title = 内容
+
 journal.window.loading.activities = 正在加载活动…
 
 journal.window.loading.agents = 正在加载智能体…
@@ -2681,6 +2849,10 @@ journal.window.more.imports.count = { $quantity ->
        *[other] { $count } 次导入
     }
 
+journal.window.more.items.count = { $quantity ->
+   *[other] { $count } 项内容
+    }
+
 journal.window.more.page.heading.more = 更多
 
 journal.window.more.pin.action.pin = { $view ->
@@ -2741,7 +2913,7 @@ journal.window.more.pin.status.action.pin = { $view ->
         [curation] 把建议固定到侧栏
         [entities] 把实体固定到侧栏
         [health] 把状态固定到侧栏
-        [home] 把主页固定到侧栏
+        [home] 把今天固定到侧栏
         [import] 把导入固定到侧栏
         [map] 把地图固定到侧栏
         [more] 把更多固定到侧栏
@@ -2766,7 +2938,7 @@ journal.window.more.pin.status.action.unpin = { $view ->
         [curation] 把建议从侧栏取消固定
         [entities] 把实体从侧栏取消固定
         [health] 把状态从侧栏取消固定
-        [home] 把主页从侧栏取消固定
+        [home] 把今天从侧栏取消固定
         [import] 把导入从侧栏取消固定
         [map] 把地图从侧栏取消固定
         [more] 把更多从侧栏取消固定
@@ -2829,6 +3001,8 @@ journal.window.pin.offer.experiences.text = 你的 journal 现在有经历了。
 journal.window.pin.offer.import.apple.text = 你的 Apple Health 导出文件已为身体数据添加条目。
 
 journal.window.pin.offer.import.strava.text = 你的 Strava 导出文件已为身体数据添加条目。
+
+journal.window.pin.offer.items.text = 你的 journal 现在有可按类别浏览的内容了。
 
 journal.window.pin.offer.map.location.text = 现在可以在地图中查看你的 journal 里的位置数据了。
 
@@ -3955,7 +4129,7 @@ journal.window.view.health.source = 你的 journal 自己的检查
 
 journal.window.view.home.description = 今天和昨天的文字回顾，以及 journal 需要你处理的事项。
 
-journal.window.view.home.label = 主页
+journal.window.view.home.label = 今天
 
 journal.window.view.home.source = 由你的 journal 根据其中的全部内容写成
 
@@ -3964,6 +4138,12 @@ journal.window.view.import.description = 导入聊天、日历、笔记、音频
 journal.window.view.import.label = 导入
 
 journal.window.view.import.source = 你导入的文件
+
+journal.window.view.items.description = 你 journal 中的全部文档、笔记、转写、照片和截图
+
+journal.window.view.items.label = 内容
+
+journal.window.view.items.source = 来自你的文件夹、导入和设备
 
 journal.window.view.map.date.count = { $quantity ->
    *[other] { $count } 条记录

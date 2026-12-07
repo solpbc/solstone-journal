@@ -634,6 +634,10 @@ journal.window.backup.copy.operation.reason.labels.repository.unsupported = 备�
 
 journal.window.backup.copy.operation.reason.labels.restore.prepare.expired = 批准耗时过长。重试。
 
+journal.window.backup.copy.operation.reason.labels.snapshot.catalog.invalid = 无法读取备份列表，或该备份已不在列表中。再试一次。
+
+journal.window.backup.copy.operation.reason.labels.snapshot.selection.ambiguous = 匹配到不止一个备份，因此没有恢复。再试一次。
+
 journal.window.backup.copy.operation.reason.labels.storage.unreached = 关闭并删除你的备份这一步，在任何内容被删除之前就停了，所以可以安全地重试。
 
 journal.window.backup.copy.operation.reason.labels.teardown.tool.unavailable = 你的 journal 自带的备份程序缺失，所以没有做任何备份更改。
@@ -1737,6 +1741,14 @@ journal.window.import.body.status.upload.limit.mac = 这份导出大于 4.3 { $s
 
 journal.window.import.body.status.upload.limit.other = 这份导出大于 4.3 { $slot1 }，这是此页面能上传的最大值。改为在运行你的 journal 的电脑的终端里运行：{ $slot2 }
 
+journal.window.import.bulk.keep.file = 保留这个文件的副本
+
+journal.window.import.bulk.keep.zip = 保留整个 { $slot1 } 的副本
+
+journal.window.import.bulk.paused = 较早日期的处理已暂停。这些日子会等待你继续处理。
+
+journal.window.import.bulk.thoughts.zero = 0 次思考
+
 journal.window.import.button.label.check.status = 检查状态
 
 journal.window.import.button.label.choose.folder = 选择文件夹
@@ -1748,6 +1760,20 @@ journal.window.import.button.label.prev = 上一步
 journal.window.import.button.label.preview.import = 预览导入
 
 journal.window.import.button.label.validate = 验证
+
+journal.window.import.catalog.empty = 没有与“{ $query }”匹配的导入器。
+
+journal.window.import.catalog.facets.aria = 按类别过滤导入器
+
+journal.window.import.catalog.heading = 从应用或导出文件导入
+
+journal.window.import.catalog.reset = 显示全部导入器
+
+journal.window.import.catalog.search.aria = 搜索导入器
+
+journal.window.import.catalog.search.clear = 清除搜索
+
+journal.window.import.catalog.search.placeholder = 搜索应用或格式…
 
 journal.window.import.column.heading.entries = 条目
 
@@ -1881,6 +1907,122 @@ journal.window.import.content.type.note = 笔记
 
 journal.window.import.content.type.pdf = pdf
 
+journal.window.import.day.one.conflicts = 存在冲突版本的条目
+
+journal.window.import.day.one.damaged = 无法读取的附件
+
+journal.window.import.day.one.files = 你的 journal 无法读取这个 { $slot2 } 中的文件。重新导出一份 { $slot1 } 文件再试。
+
+journal.window.import.day.one.future = 日期在今天之后的条目
+
+journal.window.import.day.one.identity = 没有 { $slot1 } ID 的条目
+
+journal.window.import.day.one.invalid = 你的 journal 无法读取这份导出中的条目。重新导出一份 { $slot1 } 文件再试。
+
+journal.window.import.day.one.matched = 已在你的 journal 中的条目
+
+journal.window.import.day.one.missing = 导出中缺失的附件
+
+journal.window.import.day.one.removed = 你之前已移除的条目
+
+journal.window.import.day.one.saved = 你的 journal 无法判断某条 { $slot1 } 条目保存在哪里。
+
+journal.window.import.day.one.size = 这份导出太大，无法读取。改用小一点的 { $slot1 } 导出再试。
+
+journal.window.import.day.one.unlinked = 没有对应条目的文件
+
+journal.window.import.day.one.unplaced = 没有可用日期的条目
+
+journal.window.import.day.one.unsupported = 格式不被你的 journal 支持的附件
+
+journal.window.import.day.one.verify = 你的 journal 无法验证这份导出中的一个附件。
+
+journal.window.import.day.one.version = 你的 journal 可以读取 1.0 格式版本的 { $slot1 } { $slot2 } 导出。
+
+journal.window.import.daylio.added = { $count ->
+   *[other] 已添加 { $count } 条。
+    }
+
+journal.window.import.daylio.choice.add = 将 { $sample } 作为单独条目添加
+
+journal.window.import.daylio.choice.edit = 用这条 Daylio 条目更新 { $sample }
+
+journal.window.import.daylio.choice.include = 导入 { $sample }
+
+journal.window.import.daylio.choice.keep = 保留 journal 中已有的 { $sample } 条目
+
+journal.window.import.daylio.choice.keep.on = 将此条目保留在 { $when }
+
+journal.window.import.daylio.choice.move.to = 将此条目移到 { $when }
+
+journal.window.import.daylio.choice.omit = 略过 { $sample }
+
+journal.window.import.daylio.choice.replace = 将 { $sample } 移到这个预览所示的时间。
+
+journal.window.import.daylio.conflict = 那些日期已更改。没有写入任何内容。
+
+journal.window.import.daylio.days = { $count ->
+   *[other] { $count } 天。
+    }
+
+journal.window.import.daylio.edited = { $count ->
+   *[other] 已更新 { $count } 条。
+    }
+
+journal.window.import.daylio.fold.ask = { $when } 出现了两次。你指的是哪一次？
+
+journal.window.import.daylio.fold.earlier = 较早的那一次
+
+journal.window.import.daylio.fold.later = 较晚的那一次
+
+journal.window.import.daylio.interrupted = 导入在完成前停止了。文件仍在这里，可以重试。
+
+journal.window.import.daylio.kept = 原始文件留在你的 journal 中。
+
+journal.window.import.daylio.moved = { $count ->
+   *[other] 已移动 { $count } 条。
+    }
+
+journal.window.import.daylio.page = 页
+
+journal.window.import.daylio.review.add = { $count ->
+   *[other] 待添加 { $count } 条。
+    }
+
+journal.window.import.daylio.review.move = { $count ->
+   *[other] 待移动 { $count } 条。
+    }
+
+journal.window.import.daylio.review.omit = { $count ->
+   *[other] 将略过 { $count } 条。
+    }
+
+journal.window.import.daylio.review.update = { $count ->
+   *[other] 待更新 { $count } 条。
+    }
+
+journal.window.import.daylio.row.date = 条目 { $record } 中的日期无法读取。
+
+journal.window.import.daylio.row.fields = 条目 { $record } 的列数与 CSV 标题行不同。
+
+journal.window.import.daylio.row.gap = 在所选时区中，夏令时调整跳过了条目 { $record } 里的时间。
+
+journal.window.import.daylio.row.time = 条目 { $record } 中的时间无法读取。
+
+journal.window.import.daylio.selection = 你有一项导入选择已不可用。检查你的选择后重试。
+
+journal.window.import.daylio.skipped = { $count ->
+   *[other] 已略过 { $count } 条。
+    }
+
+journal.window.import.daylio.stale = 此预览已与你的 journal 不再一致。重新检查这次导入。
+
+journal.window.import.daylio.unchanged = 没有添加新条目。
+
+journal.window.import.daylio.zone = 时区
+
+journal.window.import.daylio.zone.unknown = 无法识别时区 { $zone }。
+
 journal.window.import.detail.content.attendees = { $quantity ->
    *[other] { $count } 个参与者
     }
@@ -2003,6 +2145,50 @@ journal.window.import.detail.provenance.importer = { $source_type } 导入器
 
 journal.window.import.detail.provenance.processed = 处理完成时间：{ $finished_at }
 
+journal.window.import.drop.already.imported = 已在你的 journal 中。
+
+journal.window.import.drop.analyzing = 正在检查 { $filename }…
+
+journal.window.import.drop.aria = 拖放文件以导入
+
+journal.window.import.drop.choose = 选择文件…
+
+journal.window.import.drop.clear = 清除
+
+journal.window.import.drop.confirm.cta = 确认详情
+
+journal.window.import.drop.continue.cta = 继续使用 { $source }
+
+journal.window.import.drop.error.generic = 无法读取这个文件。再试一次。
+
+journal.window.import.drop.fallback = { $source } · { $filename }
+
+journal.window.import.drop.heading = 将文件拖放到这里
+
+journal.window.import.drop.open.existing = 打开已有导入
+
+journal.window.import.drop.override.error = 无法切换导入器。再试一次。
+
+journal.window.import.drop.override.label = 导入器不对？
+
+journal.window.import.drop.override.saving = 正在更新导入器…
+
+journal.window.import.drop.paste = 粘贴文本
+
+journal.window.import.drop.recognized = 已识别 { $source } · { $filename }
+
+journal.window.import.drop.review.cta = 导入前先检查
+
+journal.window.import.drop.subtitle = Day One、Google Takeout、ChatGPT、PDF、音频或图像。你的 journal 会自动识别它是什么。
+
+journal.window.import.drop.sync.prompt.ics.body = 你可以从 iphone、ipad 或 android 上的 solstone 应用持续同步日历日程，也可以只导入一次这个文件。
+
+journal.window.import.drop.sync.prompt.ics.heading = 持续导入日历日程，还是只导入一次这个文件？
+
+journal.window.import.drop.sync.prompt.ics.once = 仅导入一次这个文件
+
+journal.window.import.drop.sync.prompt.ics.sync = 在来源中查看日历
+
 journal.window.import.field.label.context = 上下文
 
 journal.window.import.field.label.date = 日期
@@ -2045,6 +2231,20 @@ journal.window.import.guide.apple.health.line7 = 在这里上传
 
 journal.window.import.guide.apple.health.line9 = 如果导出几乎马上就完成，而且文件很小，那就是没有成功。重新导出一次。
 
+journal.window.import.guide.apple.journal.line1 = 获取你的 { $slot1 } 导出
+
+journal.window.import.guide.apple.journal.line11 = 再次导入同一份导出会跳过已经在这里的条目、照片和录音，较新的导出会添加新的或有变化的内容。导出文件本身不会在导入后保留。
+
+journal.window.import.guide.apple.journal.line3 = 在你的 iphone 或 ipad 上，打开 { $slot1 }，轻点 { $slot2 }，轻点 { $slot3 }，再轻点 { $slot4 }，然后将 { $slot5 } 文件夹保存到 { $slot6 }。
+
+journal.window.import.guide.apple.journal.line4 = 在你的 mac 上，打开 { $slot1 }，选择 { $slot2 }，并保存 { $slot3 } 文件夹。
+
+journal.window.import.guide.apple.journal.line5 = 将 { $slot1 } 文件夹压缩为 .zip 以便在这里上传，或在 mac 上的 solstone 应用中选择或拖放该文件夹。
+
+journal.window.import.guide.apple.journal.line7 = 导入前说明
+
+journal.window.import.guide.apple.journal.line9 = 这项导入会读取你的条目、提示、心情、地点、体能训练卡片、照片和语音录音。语音录音会在后台转写。要包含 HEIC 照片，通过 mac 上的 solstone 应用导入，它会在导入 journal 前先将照片转为 JPEG。直接上传会跳过 HEIC 照片，并告诉你有多少张未包含。
+
 journal.window.import.guide.chatgpt.line1 = 导出你的 { $slot1 } 历史
 
 journal.window.import.guide.chatgpt.line10 = 在这里上传 { $slot1 } 文件
@@ -2080,6 +2280,20 @@ journal.window.import.guide.claude.line7 = 点按 { $slot1 }
 journal.window.import.guide.claude.line8 = 你会收到一封带下载链接的电子邮件
 
 journal.window.import.guide.claude.line9 = 从电子邮件里下载 { $slot1 } 文件
+
+journal.window.import.guide.day.one.copy = 保留原始文件会保存整个 { $slot1 }，包括所选日期范围之外的条目。
+
+journal.window.import.guide.day.one.export = 在 { $slot1 } 中将 journal 导出为 { $slot2 }，并包含你想导入的媒体。保持导出文件为压缩包。
+
+journal.window.import.guide.day.one.review = 在 solstone 应用中打开这个 { $slot1 }。你的 journal 检查完后，选择一个日期范围，就能看到这次导入会更改多少天、大约消耗多少次思考。
+
+journal.window.import.guide.daylio.export = 在 { $slot1 } 中打开 { $slot2 }，进入 { $slot3 }，然后选择 { $slot4 }。
+
+journal.window.import.guide.daylio.media = 照片和语音备忘留在 { $slot1 } 中。{ $slot2 } 只包含文本格式的条目。
+
+journal.window.import.guide.daylio.share = 将该文件分享给 solstone 应用，或在这里选择它。
+
+journal.window.import.guide.daylio.title = 获取你的 { $slot1 } 导出
 
 journal.window.import.guide.gemini.line1 = 导出你的 { $slot1 } 历史
 
@@ -2399,6 +2613,14 @@ journal.window.import.journal.archive.confirm.title = 把这份导出合并到�
 
 journal.window.import.journal.archive.start.merge = 开始合并
 
+journal.window.import.keep.description = 导入你的 Google Keep 笔记、清单和附件
+
+journal.window.import.keep.guide = 在 Google Takeout 中选择 Keep 并导出为 ZIP，然后在这里选择该 ZIP 文件。你可以检查将导入哪些笔记，并选择是否保留附件的副本。
+
+journal.window.import.keep.name = Google Takeout
+
+journal.window.import.keep.pick = 选择你的 Google Takeout ZIP
+
 journal.window.import.label.source.obsidian = { $slot1 }
 
 journal.window.import.label.source.oura = { $slot1 }
@@ -2408,6 +2630,8 @@ journal.window.import.label.source.plaud = { $slot1 }
 journal.window.import.link.label.back.to.imports = ← 返回导入
 
 journal.window.import.link.label.back.to.sources = ← 返回来源
+
+journal.window.import.link.label.browse.by.kind = 按类别浏览
 
 journal.window.import.link.label.browse.what.was.imported = 浏览已导入的内容 →
 
@@ -2825,6 +3049,10 @@ journal.window.import.removal.waiting.one.import = { $quantity ->
 
 journal.window.import.response.apple.insufficient.space = 这次导入大约需要{ $slot1 }{ $need }{ $slot2 }可用空间，而这张磁盘按系统报告有{ $slot3 }{ $free }{ $slot4 }可用空间。腾出大约{ $slot5 }{ $difference }，然后开始。
 
+journal.window.import.response.apple.journal.heic.skipped = { $quantity ->
+   *[other] 已略过 { $count } 张 HEIC 照片。通过 mac 上的 solstone 应用导入即可包含 HEIC 照片。
+    }
+
 journal.window.import.response.error.a.required.field.is.missing = 缺少必填字段。
 
 journal.window.import.response.error.could.not.read.progress = 无法读取导入进度
@@ -2965,6 +3193,32 @@ journal.window.import.response.removal.set.not.allowed = 这次导入不能在�
 
 journal.window.import.response.removal.set.unreadable = 这次导入有一部分未能读取，所以没有删除其中的任何内容
 
+journal.window.import.scope.audio.video = 音频或视频
+
+journal.window.import.scope.blog.export = 博客导出
+
+journal.window.import.scope.calendar.file = 日历文件
+
+journal.window.import.scope.desktop.export.zip = 导出 ZIP · 仅限电脑
+
+journal.window.import.scope.document.file = 文档
+
+journal.window.import.scope.export.csv = 导出 CSV
+
+journal.window.import.scope.export.zip = 导出 ZIP
+
+journal.window.import.scope.export.zip.csv = 导出 ZIP 或 CSV
+
+journal.window.import.scope.export.zip.json = 导出 ZIP 或 JSON
+
+journal.window.import.scope.image.file = 图像
+
+journal.window.import.scope.local.folder = 本地文件夹
+
+journal.window.import.scope.notebook.file = 笔记本文件
+
+journal.window.import.scope.paste.text = 粘贴文本
+
 journal.window.import.section.heading.confirm.import.details = 确认导入详细信息
 
 journal.window.import.section.heading.import.history = 导入历史
@@ -2989,11 +3243,25 @@ journal.window.import.source.apple.health.name = { $slot1 }
 
 journal.window.import.source.apple.health.upload.prompt = 从你的 iphone 上的 “健康” App上传 export.zip
 
+journal.window.import.source.apple.journal.description = 从 { $slot1 } 导出导入条目、照片和语音录音
+
+journal.window.import.source.apple.journal.name = { $slot1 }
+
+journal.window.import.source.apple.journal.upload.prompt = 从你的 iphone、ipad 或 mac 上传 { $slot1 }
+
+journal.window.import.source.apple.notes.name = { $slot1 }
+
 journal.window.import.source.audio.archive.description = 导入 { $slot1 } 录音文件，并带上原来的录制时间
 
 journal.window.import.source.audio.archive.name = 音频存档
 
 journal.window.import.source.audio.archive.upload.prompt = 粘贴你的录音文件夹的完整路径
+
+journal.window.import.source.blog.description = 把旧博客里的文章和评论导入你的 journal
+
+journal.window.import.source.blog.name = 旧博客
+
+journal.window.import.source.blog.upload.prompt = 选择你的博客导出文件
 
 journal.window.import.source.chatgpt.description = 从 { $slot1 } 导入你的对话历史
 
@@ -3006,6 +3274,18 @@ journal.window.import.source.claude.description = 从 { $slot1 } 导入你的对
 journal.window.import.source.claude.name = { $slot1 }
 
 journal.window.import.source.claude.upload.prompt = 上传你的 { $slot1 } 导出 { $slot2 } 文件
+
+journal.window.import.source.day.one.description = 来自 { $slot1 } journal 的条目与附件
+
+journal.window.import.source.day.one.name = { $slot1 }
+
+journal.window.import.source.day.one.upload.prompt = 从 { $slot1 } { $slot2 } 导出中选择 { $slot3 } 文件
+
+journal.window.import.source.daylio.choose = 选择你的 { $slot1 } { $slot2 } 文件
+
+journal.window.import.source.daylio.description = 导入你在 { $slot1 } 中保存的心情、活动和笔记
+
+journal.window.import.source.daylio.name = { $slot1 }
 
 journal.window.import.source.document.description = 导入 { $slot1 } 文档
 
@@ -3509,6 +3789,10 @@ journal.window.import.visible.text.validate = 验证
 
 journal.window.import.visible.text.validating = 正在验证
 
+journal.window.import.waiting.heading = 等待你检查
+
+journal.window.import.waiting.review = 检查
+
 journal.window.import.window.explanation.could.not.preview.this.import = 无法预览这次导入
 
 journal.window.import.window.explanation.failed.to.save.import = 保存导入失败
@@ -3558,6 +3842,12 @@ journal.window.link.unsupported = 你的 journal 无法显示这种来源。
 journal.window.link.wrong.journal.detail = 它可能是给另一个 journal 的，或者链接可能已经变了。
 
 journal.window.link.wrong.journal.heading = 这个链接无法在这里打开。
+
+journal.window.stored.attachment.entry.numbered.audio = { $title }（录音 { $index }）
+
+journal.window.stored.attachment.entry.numbered.pdf = { $title }（PDF { $index }）
+
+journal.window.stored.attachment.entry.numbered.video = { $title }（视频 { $index }）
 
 journal.window.stored.body.summary.activities.no.facet = { $quantity ->
    *[other] 其中 { $count } 项体能训练、夜间睡眠和正念练习未列在活动页上，因为你的 journal 的这些部分没有分面。
@@ -3919,6 +4209,12 @@ journal.window.stored.body.summary.windows.count = { $quantity ->
    *[other] 你的 journal 的 { $count } 个部分
 }
 
+journal.window.stored.daylio.activities.line = { $daylio } 中的活动 · { $activities }
+
+journal.window.stored.daylio.field = { $name }：{ $value }
+
+journal.window.stored.daylio.mood.line = { $daylio } 中的心情 · { $mood }
+
 journal.window.stored.document.calls.count = { $quantity ->
    *[other] { $count } 次模型调用
 }
@@ -4075,8 +4371,10 @@ journal.window.stored.image.description.unavailable = > 不可用：{ $reason }
 
 journal.window.stored.image.dimensions = **尺寸：** { $width }×{ $height }
 
+journal.window.stored.image.entry.numbered = { $title }（照片 { $index }）
+
+journal.window.stored.image.entry.untitled = { $source } · { $date }
+
 journal.window.stored.image.format = **格式：** { $format }
 
 journal.window.stored.image.type = **类型：** 图像
-
-journal.window.import.source.apple.notes.name = { $slot1 }

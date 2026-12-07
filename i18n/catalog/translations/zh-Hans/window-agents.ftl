@@ -1772,6 +1772,10 @@ journal.window.network.local.network.open.note = 同一网络上的设备可以�
 
 journal.window.network.local.network.other.devices.note = 设备可以在你的专用网络开启时通过它配对。把你的 journal 对你的网络上的设备开放，即可直接配对。
 
+journal.window.network.local.network.paired.change.note = 你可以在运行你的 journal 的电脑上更改本地网络访问权限。
+
+journal.window.network.local.network.paired.closed.note = 专用网络开启时，设备可通过它配对。要直接配对，在运行你的 journal 的电脑上打开本地网络访问权限。
+
 journal.window.network.local.network.this.pc = 不对你的网络上的设备开放
 
 journal.window.network.local.network.this.pc.note = 这台电脑上的 solstone 应用仍然可以从“配对设备”配对，你的专用网络开启后，另一台设备也可以。要通过你自己的网络配对手机或另一台电脑，就把你的 journal 对它开放。
@@ -1819,6 +1823,8 @@ journal.window.network.pair.link.copy.success.toast = 已复制配对链接
 journal.window.network.pair.link.field.label = 配对链接
 
 journal.window.network.pair.local.network.closed.body = 你的 journal 不对你的网络上的设备开放，所以手机或另一台电脑还不能连上它来配对。开放后，同一无线局域网或 VPN 上的设备可以直接与你的 journal 配对。你也可以配对这台电脑上的 solstone 应用，或设置 { $company } 运行的中继，以便从任何地方配对。
+
+journal.window.network.pair.local.network.closed.paired.body = 你的 journal 不对你的网络上的设备开放。在运行你的 journal 的电脑上打开本地网络访问权限，即可配对同一无线局域网或 VPN 上的设备，或设置由 { $company } 运营的中继，以便从任何地方配对。
 
 journal.window.network.pair.local.network.closed.without.local.body = 你的 journal 不对你的网络上的设备开放。开放它即可配对同一无线局域网或 VPN 上的设备，或设置 { $company } 运行的中继，以便从任何地方配对。
 
@@ -3501,6 +3507,8 @@ journal.window.thinking.pace.unfinished.share = 你的 journal 所运行内容�
 journal.window.thinking.pressure.dismiss = 关闭
 
 journal.window.thinking.pressure.local.body = 最近几次本机思考运行没有完成。你可以把处理移到闲时，改用非本机选项，或在备用电脑上运行你的 journal。
+
+journal.window.thinking.pressure.local.body.gpu = GPU 可用显存不足，未能启动本机模型。你可以把处理移到闲时，改用非本机选项，或在备用电脑上运行你的 journal。
 
 journal.window.thinking.pressure.local.heading = 本机思考正使你的 journal 的电脑负荷很高
 

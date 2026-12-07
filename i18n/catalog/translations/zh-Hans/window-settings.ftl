@@ -748,7 +748,7 @@ journal.window.settings.consent.trash.copy.originalsgomany.their.original.media.
 
 journal.window.settings.consent.trash.copy.originalsgoone.its.original.media.in.the.trash = 它在回收站里的原始媒体会和它一起被抹掉。
 
-journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 恢复会把它放回它的段。如果保留设置仍标记着它，下次那个列表重建时，它会回到主页的列表上。
+journal.window.settings.consent.trash.copy.originalslive.recovering.puts.it.back.in.its = 恢复会把它放回它的段。如果保留设置仍标记着它，下次它的列表重建时，它会回到原始文件页面上。
 
 journal.window.settings.consent.trash.copy.originalssegmentgone.its.segment.is.no.longer.in = 它的段已经不在你的 journal 里，所以这个无法恢复。
 
@@ -1548,6 +1548,86 @@ journal.window.settings.option.label.v3.parakeet.tdt.b = v3 - { $slot1 } 0.6B
 
 journal.window.settings.option.label.vision = 视觉
 
+journal.window.settings.pin.boundary = 这把锁不会增加加密。你分享的内容仍会进入你的 journal。已配对的设备会继续同步，已连接的智能体也会继续工作。
+
+journal.window.settings.pin.change = 更改 PIN 码
+
+journal.window.settings.pin.changetitle = 更改 journal PIN 码
+
+journal.window.settings.pin.choose = 只用数字设置 PIN 码。
+
+journal.window.settings.pin.confirm = 再次输入新的 PIN 码
+
+journal.window.settings.pin.conflict = 你的锁定设置已更改。核对后再试一次。
+
+journal.window.settings.pin.current = 当前 PIN 码
+
+journal.window.settings.pin.deviceon = PIN 码已开启。在这个应用中，你的仪表盘改用设备解锁。
+
+journal.window.settings.pin.deviceonly = PIN 码已关闭。你的仪表盘在这个应用中使用设备解锁。在浏览器和其他应用中，无需 PIN 码即可打开。
+
+journal.window.settings.pin.devicesettings = 打开设备解锁设置
+
+journal.window.settings.pin.digits = 输入仅包含数字的 PIN 码。
+
+journal.window.settings.pin.disable = 关闭 PIN 码
+
+journal.window.settings.pin.disableinfo = 你的记忆会留在你的 journal 中。每台设备上的仪表盘都将直接打开，不再要求 PIN 码。
+
+journal.window.settings.pin.disabletitle = 关闭 journal PIN 码？
+
+journal.window.settings.pin.failed = 未能保存这项更改。再试一次。
+
+journal.window.settings.pin.fifteen = 15 分钟后
+
+journal.window.settings.pin.five = 5 分钟后
+
+journal.window.settings.pin.group = 访问
+
+journal.window.settings.pin.loaderror = 无法读取仪表盘锁定设置。再试一次。
+
+journal.window.settings.pin.mismatch = 两次输入的 PIN 码不一致。再试一次。
+
+journal.window.settings.pin.new = 新 PIN 码
+
+journal.window.settings.pin.off = PIN 码已关闭。你的仪表盘打开时不需要 PIN 码。
+
+journal.window.settings.pin.oldtab = 如果某个仪表盘在加入 PIN 码功能的更新之前就已经打开，在那台设备上重新加载一次。
+
+journal.window.settings.pin.on = PIN 码已开启。你的仪表盘在浏览器和应用中会要求输入 PIN 码。
+
+journal.window.settings.pin.one = 1 分钟后
+
+journal.window.settings.pin.purpose = PIN 码有助于防止他人在你的设备处于解锁状态时打开你的仪表盘。
+
+journal.window.settings.pin.save = 保存新的 PIN 码
+
+journal.window.settings.pin.savetime = 保存锁定时间
+
+journal.window.settings.pin.set = 设置 PIN 码
+
+journal.window.settings.pin.settitle = 设置 journal PIN 码
+
+journal.window.settings.pin.time = 自动锁定
+
+journal.window.settings.pin.timedesc = 输入你当前的 PIN 码，让仪表盘保持打开更长时间。
+
+journal.window.settings.pin.timetitle = 更改锁定时间
+
+journal.window.settings.pin.timing = 计时从你离开仪表盘或停止使用它时开始。选择“立即”时，会在你离开后锁定，或在这里无操作一分钟后锁定。
+
+journal.window.settings.pin.title = 仪表盘锁定
+
+journal.window.settings.pin.turnon = 开启 PIN 码
+
+journal.window.settings.pin.wait = { $seconds ->
+   *[other] 输错次数过多。等待 { $seconds } 秒后再试。
+    }
+
+journal.window.settings.pin.wrong = 输入的不是你当前的 PIN 码。
+
+journal.window.settings.pin.zero = 立即
+
 journal.window.settings.plaud.action.finish = 完成登录
 
 journal.window.settings.plaud.action.open.again = 再次打开 { $provider } 登录
@@ -1669,10 +1749,10 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
     [settings-erasing] 在设置中已从你的备份中移除，并抹掉碍事的内容
     [settings-except] 在设置中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已从你的备份中移除
-    [home-erasing] 在主页中已从你的备份中移除，并抹掉碍事的内容
-    [home-except] 在主页中已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已从你的备份中移除
+    [home-erasing] 在今天页面已从你的备份中移除，并抹掉碍事的内容
+    [home-except] 在今天页面已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 已从你的备份中移除
     [backup-erasing] 已从你的备份中移除，并抹掉碍事的内容
     [backup-except] 已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -1720,10 +1800,10 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     [settings-erasing] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [settings-except] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已从你的备份中移除，但仍有一些较旧的备份留着它
-    [home-erasing] 在主页中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
-    [home-except] 在主页中已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已从你的备份中移除，但仍有一些较旧的备份留着它
+    [home-erasing] 在今天页面已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
+    [home-except] 在今天页面已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 已从你的备份中移除，但仍有一些较旧的备份留着它
     [backup-erasing] 已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [backup-except] 已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
@@ -1771,10 +1851,10 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
     [settings-erasing] 在设置中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
     [settings-except] 在设置中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
     [settings-both] 在设置中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
-    [home-plain] 在主页中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
-    [home-erasing] 在主页中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
-    [home-except] 在主页中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
-    [home-both] 在主页中已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+    [home-plain] 在今天页面已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
+    [home-erasing] 在今天页面已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
+    [home-except] 在今天页面已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
+    [home-both] 在今天页面已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
     [backup-plain] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分。
     [backup-erasing] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
     [backup-except] 已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
@@ -1822,10 +1902,10 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
     [settings-erasing] 在设置中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [settings-except] 在设置中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已从你的备份中移除，但副本可能仍留在存储中
-    [home-erasing] 在主页中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
-    [home-except] 在主页中已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已从你的备份中移除，但副本可能仍留在存储中
+    [home-erasing] 在今天页面已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
+    [home-except] 在今天页面已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 已从你的备份中移除，但副本可能仍留在存储中
     [backup-erasing] 已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [backup-except] 已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
@@ -1873,10 +1953,10 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
     [settings-erasing] 在设置中你关闭备份时删除了，并抹掉碍事的内容
     [settings-except] 在设置中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中你关闭备份时删除了
-    [home-erasing] 在主页中你关闭备份时删除了，并抹掉碍事的内容
-    [home-except] 在主页中你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面你关闭备份时删除了
+    [home-erasing] 在今天页面你关闭备份时删除了，并抹掉碍事的内容
+    [home-except] 在今天页面你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 你关闭备份时删除了
     [backup-erasing] 你关闭备份时删除了，并抹掉碍事的内容
     [backup-except] 你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -1924,10 +2004,10 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
     [settings-erasing] 在设置中已并入另一个分面，并抹掉碍事的内容
     [settings-except] 在设置中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已并入另一个分面
-    [home-erasing] 在主页中已并入另一个分面，并抹掉碍事的内容
-    [home-except] 在主页中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已并入另一个分面
+    [home-erasing] 在今天页面已并入另一个分面，并抹掉碍事的内容
+    [home-except] 在今天页面已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中已并入另一个分面
     [backup-erasing] 在备份中已并入另一个分面，并抹掉碍事的内容
     [backup-except] 在备份中已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
@@ -1975,10 +2055,10 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
     [settings-erasing] 在设置中已完成删除，并抹掉碍事的内容
     [settings-except] 在设置中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已完成删除
-    [home-erasing] 在主页中已完成删除，并抹掉碍事的内容
-    [home-except] 在主页中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在原始文件页面已完成删除
+    [home-erasing] 在原始文件页面已完成删除，并抹掉碍事的内容
+    [home-except] 在原始文件页面已完成删除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在原始文件页面已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中已完成删除
     [backup-erasing] 在备份中已完成删除，并抹掉碍事的内容
     [backup-except] 在备份中已完成删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2030,10 +2110,10 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
     [settings-erasing] 在设置中在你批准之后移除了，并抹掉碍事的内容
     [settings-except] 在设置中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中在你批准之后移除了
-    [home-erasing] 在主页中在你批准之后移除了，并抹掉碍事的内容
-    [home-except] 在主页中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中在你批准之后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在你于原始文件页面批准后移除了
+    [home-erasing] 在你于原始文件页面批准后移除了，并抹掉碍事的内容
+    [home-except] 在你于原始文件页面批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在你于原始文件页面批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中在你批准之后移除了
     [backup-erasing] 在备份中在你批准之后移除了，并抹掉碍事的内容
     [backup-except] 在备份中在你批准之后移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2081,10 +2161,10 @@ journal.window.settings.removal.history.action.other = { $presentation ->
     [settings-erasing] 在设置中已移除，并抹掉碍事的内容
     [settings-except] 在设置中已移除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已移除
-    [home-erasing] 在主页中已移除，并抹掉碍事的内容
-    [home-except] 在主页中已移除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已移除
+    [home-erasing] 在今天页面已移除，并抹掉碍事的内容
+    [home-except] 在今天页面已移除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中已移除
     [backup-erasing] 在备份中已移除，并抹掉碍事的内容
     [backup-except] 在备份中已移除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2132,10 +2212,10 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
     [settings-erasing] 在设置中已删除，并抹掉碍事的内容
     [settings-except] 在设置中已删除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已删除
-    [home-erasing] 在主页中已删除，并抹掉碍事的内容
-    [home-except] 在主页中已删除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已删除
+    [home-erasing] 在今天页面已删除，并抹掉碍事的内容
+    [home-except] 在今天页面已删除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中已删除
     [backup-erasing] 在备份中已删除，并抹掉碍事的内容
     [backup-except] 在备份中已删除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2183,10 +2263,10 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
     [settings-erasing] 在设置中已清除，并抹掉碍事的内容
     [settings-except] 在设置中已清除，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已清除
-    [home-erasing] 在主页中已清除，并抹掉碍事的内容
-    [home-except] 在主页中已清除，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已清除
+    [home-erasing] 在今天页面已清除，并抹掉碍事的内容
+    [home-except] 在今天页面已清除，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中已清除
     [backup-erasing] 在备份中已清除，并抹掉碍事的内容
     [backup-except] 在备份中已清除，但不包括已不在你的 journal 里的分面中的笔记
@@ -2234,10 +2314,10 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
     [settings-erasing] 在设置中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [settings-except] 在设置中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中因为当时开着“排除其他声音”而移除了
-    [home-erasing] 在主页中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
-    [home-except] 在主页中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面因为当时开着“排除其他声音”而移除了
+    [home-erasing] 在今天页面因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
+    [home-except] 在今天页面因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中因为当时开着“排除其他声音”而移除了
     [backup-erasing] 在备份中因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [backup-except] 在备份中因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
@@ -2285,10 +2365,10 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [settings-erasing] 在设置中已抹掉，并抹掉碍事的内容
     [settings-except] 在设置中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已抹掉
-    [home-erasing] 在主页中已抹掉，并抹掉碍事的内容
-    [home-except] 在主页中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已抹掉
+    [home-erasing] 在今天页面已抹掉，并抹掉碍事的内容
+    [home-except] 在今天页面已抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中已抹掉
     [backup-erasing] 在备份中已抹掉，并抹掉碍事的内容
     [backup-except] 在备份中已抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2336,10 +2416,10 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
     [settings-erasing] 在设置中已按其日期抹掉，并抹掉碍事的内容
     [settings-except] 在设置中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已按其日期抹掉
-    [home-erasing] 在主页中已按其日期抹掉，并抹掉碍事的内容
-    [home-except] 在主页中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已按其日期抹掉
+    [home-erasing] 在今天页面已按其日期抹掉，并抹掉碍事的内容
+    [home-except] 在今天页面已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中已按其日期抹掉
     [backup-erasing] 在备份中已按其日期抹掉，并抹掉碍事的内容
     [backup-except] 在备份中已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
@@ -2387,10 +2467,10 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
     [settings-erasing] 在设置中已恢复，并抹掉碍事的内容
     [settings-except] 在设置中已恢复，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已恢复
-    [home-erasing] 在主页中已恢复，并抹掉碍事的内容
-    [home-except] 在主页中已恢复，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在今天页面已恢复
+    [home-erasing] 在今天页面已恢复，并抹掉碍事的内容
+    [home-except] 在今天页面已恢复，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在今天页面已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中已恢复
     [backup-erasing] 在备份中已恢复，并抹掉碍事的内容
     [backup-except] 在备份中已恢复，但不包括已不在你的 journal 里的分面中的笔记
@@ -2438,10 +2518,10 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
     [settings-erasing] 在设置中已移到回收站，并抹掉碍事的内容
     [settings-except] 在设置中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
     [settings-both] 在设置中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
-    [home-plain] 在主页中已移到回收站
-    [home-erasing] 在主页中已移到回收站，并抹掉碍事的内容
-    [home-except] 在主页中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
-    [home-both] 在主页中已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+    [home-plain] 在原始文件页面已移到回收站
+    [home-erasing] 在原始文件页面已移到回收站，并抹掉碍事的内容
+    [home-except] 在原始文件页面已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
+    [home-both] 在原始文件页面已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
     [backup-plain] 在备份中已移到回收站
     [backup-erasing] 在备份中已移到回收站，并抹掉碍事的内容
     [backup-except] 在备份中已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
@@ -2980,9 +3060,9 @@ journal.window.settings.tooltip.remove = 移除
 
 journal.window.settings.tooltip.show.token = 显示令牌
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = 通过 { $slot1 } 在本机进行语音识别：在 mac 上使用 { $slot2 } 辅助程序，在 linux 和 windows 上使用 { $slot3 } 服务器。
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.parakeet.tdt = 通过 { $slot1 } 在本机进行语音识别：在 mac 上使用 { $slot2 } 辅助程序，在 linux 和 windows 上使用随附的 { $slot3 } 辅助程序。
 
-journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = 在 linux 和 windows 上通过 { $slot1 } 服务器（mudler/{ $slot2 }）在本机进行语音识别。在 linux 上运行 `{ $slot3 }` 会下载它及其语音模型；在 windows 上它们随 journal 一同附带。
+journal.window.settings.transcribe.backend.description.on.device.speech.recognition.via.the.parakeet = 在 linux 和 windows 上通过随附的 { $slot1 } 辅助程序（mudler/{ $slot2 }）在本机进行语音识别。在 linux 上运行 `{ $slot3 }` 会下载语音模型；在 windows 上模型随 journal 一同附带。
 
 journal.window.settings.transcribe.backend.description.parakeet.tdt.runs.on.this.device.with = { $slot1 } 在这台设备上运行，使用应用中附带的语音模型。
 
@@ -3498,7 +3578,7 @@ journal.window.settings.visible.text.facet.description.appearance.hint = 这段�
 
 journal.window.settings.visible.text.facet.description.hint = 这段描述帮助你的 journal 判断哪些内容属于这个分面，把一天中的内容归入对应的分面。
 
-journal.window.settings.visible.text.facet.icon.hint = 显示在设置、活动、主页、实体和智能体中。
+journal.window.settings.visible.text.facet.icon.hint = 显示在设置、活动、今天、实体和智能体中。
 
 journal.window.settings.visible.text.facet.no.description.detail.note = 添加描述，帮助你的 journal 区分“{ $facet_name }”和其他分面。
 
@@ -3618,6 +3698,7 @@ journal.window.settings.visible.text.parakeet.cpp.and.its.speech.model = { $slot
 
 journal.window.settings.visible.text.parakeet.cpp.can.t.run.on = { $slot1 } 无法在 mac 上运行。选择“{ $slot2 } - 本地处理”以在这台{ $slot3 }{ $slot4 }mac 上转写。
 
+journal.window.settings.visible.text.parakeet.cpp.fetches.speech.model = { $slot1 } 随 journal 一同提供。在它运行之前，你的 journal 会从 { $slot3 } 获取语音模型（{ $slot2 }），放到这个 journal 的提供商缓存中。见 { $slot4 }。使用以下命令安装：
 
 journal.window.settings.visible.text.parakeet.tdt.runs.on.this.device = { $slot1 } 在这台设备上运行。其语音模型随应用一同附带。
 
@@ -3645,7 +3726,7 @@ journal.window.settings.visible.text.retry = 重试
 
 journal.window.settings.visible.text.runtime.preference.for.parakeet.on.this = 这台主机上 { $slot1 } 的运行时偏好
 
-journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = 这台主机上 { $slot1 } 服务器的运行时偏好
+journal.window.settings.visible.text.runtime.preference.for.the.parakeet.cpp = 这台电脑上 { $slot1 } 辅助程序的运行时偏好
 
 journal.window.settings.visible.text.saved = 已保存
 
@@ -3789,6 +3870,88 @@ journal.window.settings.vision.detail.redact.must.be.a.list.of = redact 必须�
 
 journal.window.settings.vision.detail.unknown.category = 未知类别：{ $slot1 }{ $name }
 
+journal.window.sources.catalog.category.ai.chats = AI 对话
+
+journal.window.sources.catalog.category.all = 全部
+
+journal.window.sources.catalog.category.blogs = 博客
+
+journal.window.sources.catalog.category.calendar.audio = 日历与音频
+
+journal.window.sources.catalog.category.fitness = 体能训练与身体
+
+journal.window.sources.catalog.category.journals = 手记
+
+journal.window.sources.catalog.category.notes = 笔记
+
+journal.window.sources.catalog.category.popular = 常用
+
+journal.window.sources.catalog.device.audio.desc = 麦克风音频，在 windows 上还包括电脑声音（linux 上包含在屏幕来源内）
+
+journal.window.sources.catalog.device.browsers.desc = 来自你通过 solstone 扩展程序选择的网站的页面
+
+journal.window.sources.catalog.device.calendar.desc = 来自你设备的日历日程
+
+journal.window.sources.catalog.device.camera.desc = 后置摄像头定时拍摄的照片
+
+journal.window.sources.catalog.device.folders.desc = 来自你所选文件夹的文件
+
+journal.window.sources.catalog.device.location.desc = 你去过的地点
+
+journal.window.sources.catalog.device.obsidian.desc = 来自你的 Obsidian 仓库的笔记
+
+journal.window.sources.catalog.device.safari.desc = 来自你在 Safari 中选择的网站的页面
+
+journal.window.sources.catalog.device.safari.name = Safari
+
+journal.window.sources.catalog.device.screen.desc = 桌面端的屏幕画面和活动应用（mac 上包含电脑声音，linux 上包含声音）；移动端的屏幕共享
+
+journal.window.sources.catalog.device.screenshots.desc = 来自你设备的截图
+
+journal.window.sources.catalog.device.terminal.desc = tmux 会话
+
+journal.window.sources.catalog.device.watch.desc = 来自你手表的语音录制
+
+journal.window.sources.catalog.scope.all.apps = 所有设备上的 solstone 应用
+
+journal.window.sources.catalog.scope.android = android 上的 solstone 应用
+
+journal.window.sources.catalog.scope.desktop = mac、windows 和 linux 上的 solstone 应用
+
+journal.window.sources.catalog.scope.ios = iphone 和 ipad 上的 solstone 应用
+
+journal.window.sources.catalog.scope.iphone.android = iphone 和 android 上的 solstone 应用
+
+journal.window.sources.catalog.scope.mac.linux = mac 和 linux 上的 solstone 应用
+
+journal.window.sources.catalog.scope.mobile = iphone、ipad 和 android 上的 solstone 应用
+
+journal.window.sources.catalog.sync.email.desc = Gmail 或 IMAP 电子邮件
+
+journal.window.sources.catalog.sync.garmin.desc = 来自 Garmin 的体能训练、睡眠和身体读数
+
+journal.window.sources.catalog.sync.granola.desc = 来自 Granola 的会议笔记和转写
+
+journal.window.sources.catalog.sync.photos.desc = 你的 journal 从 iphone 或 ipad 的“照片”图库中选取的照片
+
+journal.window.sources.catalog.sync.plaud.desc = 来自 Plaud 的录音
+
+journal.window.sources.catalog.sync.status.attention = 需要重新连接
+
+journal.window.sources.catalog.sync.status.attention.check = 需要处理
+
+journal.window.sources.catalog.sync.status.attention.expiring = 密钥即将过期
+
+journal.window.sources.catalog.sync.status.available = 未连接
+
+journal.window.sources.catalog.sync.status.connected = 已连接
+
+journal.window.sources.catalog.sync.status.disconnected = 已断开连接
+
+journal.window.sources.catalog.sync.status.paused = 已暂停
+
+journal.window.sources.catalog.sync.status.setting.up = 正在设置
+
 journal.window.sources.copy.empty.no.devices.are.paired.yet = 还没有已配对的设备。
 
 journal.window.sources.copy.error.this.didn.t.load = 这个未能加载。
@@ -3804,6 +3967,50 @@ journal.window.sources.copy.pair.pair.a.device = 配对设备
 journal.window.sources.copy.retry.try.again = 重试
 
 journal.window.sources.copy.title.sources = 来源
+
+journal.window.sources.devices.heading = 设备
+
+journal.window.sources.devices.lede = 每台设备只显示它所分享的来源。
+
+journal.window.sources.devices.scope.generic = 在那台设备上的 solstone 应用中更改分享内容。
+
+journal.window.sources.devices.scope.kind = 在你的 { $kind } 上的 solstone 应用中更改分享内容。
+
+journal.window.sources.discovery.device.active = 已在 { $devices } 上使用
+
+journal.window.sources.discovery.drop.action = 拖放文件
+
+journal.window.sources.discovery.drop.desc = Day One、Google Takeout、ChatGPT、PDF、音频或图像。
+
+journal.window.sources.discovery.drop.title = 拖放文件或粘贴文本
+
+journal.window.sources.discovery.empty = 没有匹配“{ $query }”的内容。
+
+journal.window.sources.discovery.fallback.import = 从其他应用导入文件
+
+journal.window.sources.discovery.group.devices = 在你的设备上
+
+journal.window.sources.discovery.group.devices.note = 在每台设备的 solstone 应用中开启这些来源，或通过桌面浏览器的 solstone 扩展程序开启。
+
+journal.window.sources.discovery.group.importers = 一次性导入器
+
+journal.window.sources.discovery.group.syncs = journal 同步
+
+journal.window.sources.discovery.heading = 添加到你的 journal
+
+journal.window.sources.discovery.importers.show.all = 显示全部导入器（{ $count }）
+
+journal.window.sources.discovery.importers.show.fewer = 仅显示常用导入器
+
+journal.window.sources.discovery.lede = 连接 journal 同步、拖放文件或浏览一次性导入器。
+
+journal.window.sources.discovery.load.failed = 目前无法加载完整的来源目录。
+
+journal.window.sources.discovery.reset = 显示全部
+
+journal.window.sources.discovery.search.aria = 搜索可添加的来源
+
+journal.window.sources.discovery.search.placeholder = 搜索同步、导入器或设备来源…
 
 journal.window.sources.email.attention.password.alert = Gmail 已停止接受此应用专用密码。更改你的 Google 密码会自动撤销所有应用专用密码。在 Google 中创建新的应用专用密码并保存在这里以继续同步；已在你的 journal 中的邮件会保留。
 
@@ -4607,6 +4814,8 @@ journal.window.sources.folders.attention = 在 { $device } 上打开 solstone �
 
 journal.window.sources.folders.backfill.link = 正在导入较早的文件 · 在状态中查看进度
 
+journal.window.sources.folders.browse.link = 浏览内容
+
 journal.window.sources.folders.heading = 文件夹
 
 journal.window.sources.folders.items = { $quantity ->
@@ -4630,6 +4839,36 @@ journal.window.sources.folders.lede = 每个文件夹都在其所在设备的 so
 journal.window.sources.folders.segments = { $quantity ->
     *[other] { $count } 段
 }
+
+journal.window.sources.garmin.disconnect.modal.body = 这会移除你的 { $garmin } 密钥，并停止接收新数据。已在你的 journal 中的所有内容都会保留。
+
+journal.window.sources.garmin.disconnect.modal.title = 断开 { $garmin }？
+
+journal.window.sources.garmin.expires.note = 如果你输入在 { $garmin_connect } 选择的日期，你的 journal 会在提前一周时在这里显示提示；否则会在最后 24 小时内显示提示。
+
+journal.window.sources.garmin.load.failed = 未能加载 { $garmin } 状态。再试一次。
+
+journal.window.sources.garmin.row.off = { $quantity ->
+   *[other] 已断开连接。已在你的 journal 中的 { $count } 天 { $garmin } 数据会保留。
+    }
+
+journal.window.sources.garmin.row.off.none = 已断开连接。
+
+journal.window.sources.garmin.row.ready = 用 { $garmin } 个人 API 密钥连接，将体能训练、睡眠和身体数据导入你的 journal。
+
+journal.window.sources.garmin.runs.preview.failed = 未能加载这次同步运行添加的内容。再试一次。
+
+journal.window.sources.granola.disconnect.modal.body = 这会移除你的 { $granola } API 密钥并停止以后的检查。已在你的 journal 中的会议会保留。
+
+journal.window.sources.granola.disconnect.modal.title = 断开 { $granola }？
+
+journal.window.sources.granola.load.failed = 未能加载 { $granola } 状态。再试一次。
+
+journal.window.sources.granola.row.off = { $quantity ->
+   *[other] 已断开连接。已在你的 journal 中的 { $count } 场会议会保留。
+    }
+
+journal.window.sources.granola.row.ready = 用 { $granola } 个人 API 密钥连接，将会议导入你的 journal。
 
 journal.window.sources.lede.when.your.devices.last.added.something = 你的设备上次向你的 journal 添加内容的时间。
 
@@ -4656,6 +4895,44 @@ journal.window.sources.months.label.november = 11月
 journal.window.sources.months.label.october = 10月
 
 journal.window.sources.months.label.september = 9月
+
+journal.window.sources.oura.busy = 另一个 Oura 登录窗口正在打开。先完成它，或五分钟后再试。
+
+journal.window.sources.oura.client = 客户端 ID
+
+journal.window.sources.oura.connect = 使用 Oura 登录
+
+journal.window.sources.oura.declined = Oura 没有完成登录。再试一次。
+
+journal.window.sources.oura.description = 将你的 Oura 账户连接到你的 journal。
+
+journal.window.sources.oura.disconnect = 断开 Oura？你的 journal 会忘记它的登录和应用详细信息。已在你的 journal 中的数据会保留。
+
+journal.window.sources.oura.expired = 这次登录已结束。重新登录以重新开始。
+
+journal.window.sources.oura.failed = 你的 journal 未能连接到 Oura。检查你的应用详细信息后再试一次。
+
+journal.window.sources.oura.invalid = 该地址与这次登录不匹配。从浏览器复制完整地址后再试一次。
+
+journal.window.sources.oura.load = 你的 journal 无法读取你的 Oura 连接。
+
+journal.window.sources.oura.manual = 改用浏览器地址
+
+journal.window.sources.oura.name = Oura
+
+journal.window.sources.oura.open = 在浏览器中打开 Oura
+
+journal.window.sources.oura.paste = 允许访问后，从浏览器复制完整地址并粘贴到这里。该页面可能会显示无法打开。
+
+journal.window.sources.oura.port = 应用未能为 Oura 登录打开 8765 端口。再试一次。
+
+journal.window.sources.oura.portal = 打开 Oura 开发者门户
+
+journal.window.sources.oura.register = 在 Oura 注册你自己的应用。将下方两个地址都添加为重定向 URI。
+
+journal.window.sources.oura.secret = 客户端密钥
+
+journal.window.sources.oura.waiting = 在浏览器中完成使用 Oura 的登录。
 
 journal.window.sources.photos.action.pause = 暂停
 
@@ -4979,6 +5256,12 @@ journal.window.sources.photos.scan.stat.earliest = 目前已检查的最早一�
 
 journal.window.sources.photos.title = 照片
 
+journal.window.sources.photos.transfer.kept = 已从这个来源保留的照片总数
+
+journal.window.sources.photos.transfer.pending = 正在等待你的 journal 决定
+
+journal.window.sources.photos.transfer.received = 你的 journal 为所选日期已收到的照片副本
+
 journal.window.sources.photos.trash.modal.body = { $quantity ->
     *[other] 这些照片会立即移出 journal 并留在回收站，之后才会抹掉。抹掉前你可以恢复它们。移动的内容包括照片、分析结果，以及有数据时的位置。由这些照片生成的活动会立即移除其中的照片，相关日期和周次的文稿也会从搜索结果中移除。随后，journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。你照管的实体会保留，journal 为这些实体写下的内容仍可能提到这些照片。你的照片图库不会改变。删除的照片不会在后续同步中再次导入。
 }
@@ -5020,6 +5303,24 @@ journal.window.sources.photos.widen.heading = 扩大追溯范围
 journal.window.sources.photos.widen.intro = 在你的图库中向更早的时间追溯。已在你的 journal 中的照片不会重复导入。
 
 journal.window.sources.photos.widen.total = 共 { $count } 张
+
+journal.window.sources.plaud.disconnect.modal.body = 这会清除你的 { $plaud } 登录并停止以后的检查。已在你的 journal 中的录音会保留。
+
+journal.window.sources.plaud.disconnect.modal.title = 断开 { $plaud }？
+
+journal.window.sources.plaud.load.failed = 未能加载 { $plaud } 状态。再试一次。
+
+journal.window.sources.plaud.row.off = { $quantity ->
+   *[other] 已断开连接。已在你的 journal 中的 { $count } 份录音会保留。
+    }
+
+journal.window.sources.plaud.row.ready = 用 { $plaud } 登录，将录音导入你的 journal。
+
+journal.window.sources.plaud.settings.load.failed = 未能加载同步偏好设置。更改这些开关前先再试一次。
+
+journal.window.sources.plaud.toggle.failed = 未能保存这项更改。再试一次。
+
+journal.window.sources.plaud.toggle.saved = 已保存。
 
 journal.window.sources.selective.action.cancel = 取消
 
@@ -5121,6 +5422,20 @@ journal.window.sources.switcher.lede = 你的设备和同步服务上次向你�
 
 journal.window.sources.switcher.tab.imports = 导入
 
+journal.window.sources.syncs.action.connect = 连接
+
+journal.window.sources.syncs.action.fix = 修复
+
+journal.window.sources.syncs.action.manage = 管理
+
+journal.window.sources.syncs.action.new.key = 使用新密钥
+
+journal.window.sources.syncs.action.open = 打开 { $source }
+
+journal.window.sources.syncs.action.reconnect = 重新连接
+
+journal.window.sources.syncs.action.sign.in.again = 再次登录
+
 journal.window.sources.syncs.empty.hint = { $plaud } 和 { $granola } 在设置中连接后会显示在这里。
 
 journal.window.sources.syncs.empty.hint.with.garmin = { $plaud }、{ $granola } 和 { $garmin } 在设置中连接后会显示在这里。
@@ -5132,6 +5447,8 @@ journal.window.sources.syncs.heading = 同步
 journal.window.sources.syncs.last.added = 上次添加于 { $when }
 
 journal.window.sources.syncs.last.checked = 上次检查于 { $when }
+
+journal.window.sources.syncs.lede = 将内容导入你的 journal 的连接。
 
 journal.window.sources.syncs.manage = 在设置中管理同步
 
@@ -5146,6 +5463,48 @@ journal.window.sources.syncs.state.paused = 每小时同步已关闭
 journal.window.sources.syncs.state.syncing = 正在同步
 
 journal.window.sources.syncs.unavailable = 无法加载状态
+
+journal.window.sources.waiting.count = { $quantity ->
+   *[other] { $count } 项
+    }
+
+journal.window.sources.waiting.heading = 等待你处理
+
+journal.window.sources.waiting.heading.active = 正在进行
+
+journal.window.sources.waiting.heading.check = 导入
+
+journal.window.sources.waiting.lede = 需要处理的同步、等待检查的导入，以及正在进行的上传。
+
+journal.window.sources.waiting.load.failed = 目前无法检查等待中的导入。
+
+journal.window.sources.waiting.repair.expiring = { $source } 密钥即将过期
+
+journal.window.sources.waiting.repair.title = { $source } 需要处理
+
+journal.window.sources.waiting.retry = 重试
+
+journal.window.sources.waiting.staged.action = 检查导入
+
+journal.window.sources.waiting.staged.title = { $source } 导入等待检查
+
+journal.window.sources.waiting.staged.title.generic = 导入等待检查
+
+journal.window.sources.waiting.upload.action = 打开导入
+
+journal.window.sources.waiting.upload.checking = 正在检查 { $name }
+
+journal.window.sources.waiting.upload.from = 来自你的 { $device }
+
+journal.window.sources.waiting.upload.from.browser = 来自浏览器
+
+journal.window.sources.waiting.upload.leave = 你可以离开此页面
+
+journal.window.sources.waiting.upload.paused = 已暂停上传：{ $name }
+
+journal.window.sources.waiting.upload.progress = { $sent } / { $total }
+
+journal.window.sources.waiting.upload.sending = 正在上传 { $name }
 
 journal.window.support.report.automatic.disclosure = journal 不会自行发送报告，也不会自行在支持服务中为你登记。
 

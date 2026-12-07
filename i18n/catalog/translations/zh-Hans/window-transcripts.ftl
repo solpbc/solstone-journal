@@ -180,6 +180,8 @@ journal.window.health.backlog.search.review.integrity = 到 journal 完整性里
 
 journal.window.health.backlog.verdict.scoped = { $scope }：{ $verdict }
 
+journal.window.health.backlog.verdict.with.waiting.link = { $verdict } { $waiting_link_start }查看等待中的工作 →{ $waiting_link_end }
+
 journal.window.health.brain.brain.record.unavailable = brain 记录不可用
 
 journal.window.health.brain.check.again = 再次检查
@@ -1430,6 +1432,28 @@ journal.window.health.work.backfill.progress = { $quantity ->
 
 journal.window.health.work.backfill.resume = 继续
 
+journal.window.health.work.backfill.wait.battery = 运行你的 journal 的电脑正在使用电池供电，因此处理已暂停。
+
+journal.window.health.work.backfill.wait.daily = 有些内容正在等待生成所在那一天的文稿。
+
+journal.window.health.work.backfill.wait.email = 你的 journal 会在邮件同步时检查较早往来邮件中的文件。
+
+journal.window.health.work.backfill.wait.emailaction = 打开邮件来源，查看需要你处理的内容。
+
+journal.window.health.work.backfill.wait.model = 在“思考”中选择一个模型，以继续处理。
+
+journal.window.health.work.backfill.wait.offhours = 较早的内容正在等待闲时处理。
+
+journal.window.health.work.backfill.wait.restore = 处理正在等待你的 journal 完成恢复。
+
+journal.window.health.work.backfill.wait.retry = 你的 journal 会在稍等后重新尝试处理部分内容。
+
+journal.window.health.work.backfill.wait.schedule = 选择你的 journal 可以在何时处理较早内容。
+
+journal.window.health.work.backfill.wait.sleep = 处理正在等待运行你的 journal 的电脑唤醒。
+
+journal.window.health.work.backfill.wait.unreadable = 你的 journal 无法读取它的处理设置。
+
 journal.window.health.work.band.activities = { $quantity ->
     *[other] 还剩 { $count } 项活动
 }
@@ -1468,6 +1492,8 @@ journal.window.health.work.band.recordings = { $quantity ->
     *[other] { $count } 项正在等待段
 }
 
+journal.window.health.work.hold.allow.older.work = 允许处理较早工作 →
+
 journal.window.health.work.hold.backfill.consolidation.failed = 部分更新未能完成。
 
 journal.window.health.work.hold.backfill.consolidation.label = 更早历史的实体
@@ -1483,6 +1509,34 @@ journal.window.health.work.hold.reason = { $item }：{ $reason }
 journal.window.health.work.hold.reason.count = { $quantity ->
     *[other] { $item } · { $count } 项：{ $reason }
 }
+
+journal.window.health.work.hold.retry.all.body = { $quantity ->
+   *[other] 将重新尝试这 { $count } 项暂放的工作。仍无法运行的部分会保持暂放。
+    }
+
+journal.window.health.work.hold.retry.all.cancel = 保持暂放
+
+journal.window.health.work.hold.retry.all.charge = 提供商可能会按实际运行的每一项向你收费。
+
+journal.window.health.work.hold.retry.all.confirm = { $quantity ->
+   *[other] 重新尝试这 { $count } 项
+    }
+
+journal.window.health.work.hold.retry.all.open = { $quantity ->
+   *[other] 全部重试（{ $count } 项）
+    }
+
+journal.window.health.work.hold.retry.all.progress = { $quantity ->
+   *[other] 正在检查第 { $done } 项，共 { $total } 项…
+    }
+
+journal.window.health.work.hold.retry.all.result = { $total_quantity ->
+   *[other] { $saved_quantity ->
+       *[other] 共 { $total } 项，已保存 { $saved } 项准备重试。
+    }
+    }
+
+journal.window.health.work.hold.see.what.went.wrong = 查看出了什么问题 →
 
 journal.window.health.work.hold.stale = 暂放的工作上次检查于 { $checked_at }。正在再次检查其状态。
 
@@ -2306,7 +2360,7 @@ journal.window.speakers.owner.write.owner.voice.response.that.request.had.no.dat
 
 journal.window.speakers.owner.write.owner.voice.response.that.segment.or.stream.couldn.t = 那个段或数据流无法使用。
 
-journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = 这个说话人候选已不是当前候选。
+journal.window.speakers.owner.write.owner.voice.response.that.speaker.candidate.is.no.longer = 那条说话人建议已过时。
 
 journal.window.speakers.owner.write.owner.voice.response.that.speaker.command.couldn.t.run = 无法运行该说话人命令，因为你配置的拥有者身份需要处理。
 
@@ -2532,7 +2586,7 @@ journal.window.speakers.window.explanation.this.segment.doesn.t.have.any = 这�
 
 journal.window.speakers.window.explanation.this.segment.doesn.t.have.any.variant2 = 这个段目前还没有可供处理的句子
 
-journal.window.speakers.window.state.text.attribution.confirmed = 已确认归属
+journal.window.speakers.window.state.text.attribution.confirmed = 已确认说话人
 
 journal.window.speakers.window.state.text.context.match = 上下文匹配
 
