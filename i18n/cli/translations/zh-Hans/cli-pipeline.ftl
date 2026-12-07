@@ -3275,3 +3275,6 @@ journal.cli.transcribe.summary.deferred.failed = { $processed } 已处理，{ $s
 journal.cli.transcribe.summary.failed = { $processed } 已处理，{ $skipped } 已跳过（已经转写），{ $failed } 失败
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: error: { $message }
+
+journal.cli.setup.retarget.config.unreadable = 无法读取已保存的 journal 设置：{ $error }
+journal.cli.setup.retarget.rollback.failed = 设置失败，且无法还原之前保存的 journal 绑定：{ $error }

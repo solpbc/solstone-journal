@@ -2202,7 +2202,7 @@ journal.cli.social.unshare.done = 已停止共享该活动。它已从你曾共�
 
 journal.cli.social.unshare.unknown = 该活动未共享。
 
-journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }通过你自己的 Atmosphere 账户上的空间，把你 journal 中的一项活动共享给你选择的人，并关注别人与你共享的空间。你的 journal 把他们共享的内容与你自己的记忆分开保留。
+journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }通过你自己的 Atmosphere 账户上的空间，把你的 journal 中的一项活动共享给你选择的人，并关注别人与你共享的空间。你的 journal 把他们共享的内容与你自己的记忆分开保留。
 
 journal.cli.speakers.backfill.error.flags.mismatch = 操作 { $operation_id } 的不可变回填旗标不匹配：预期 commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation }，实际 commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation }
 

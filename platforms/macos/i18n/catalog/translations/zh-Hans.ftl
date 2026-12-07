@@ -248,17 +248,17 @@ journal.mac.location.switch.confirm.title.template = 切换到 { $path } 里的 
 
 journal.mac.location.switch.to.journal = 切换到这个 journal
 
-journal.mac.lock.action = 清除仪表盘 PIN 码
+journal.mac.lock.action = 清除仪表盘 PIN
 
-journal.mac.lock.body = 你的记忆会留在你的 journal 中。每台设备上的仪表盘都将直接打开，无需 PIN 码。
+journal.mac.lock.body = 你的记忆会留在你的 journal 中。每台设备上的仪表盘都将直接打开，无需 PIN。
 
-journal.mac.lock.clear = 清除 PIN 码
+journal.mac.lock.clear = 清除 PIN
 
-journal.mac.lock.failed = 无法清除仪表盘 PIN 码。重试。
+journal.mac.lock.failed = 无法清除仪表盘 PIN。重试。
 
-journal.mac.lock.off = 仪表盘 PIN 码已关闭。
+journal.mac.lock.off = 仪表盘 PIN 已关闭。
 
-journal.mac.lock.title = 清除仪表盘 PIN 码？
+journal.mac.lock.title = 清除仪表盘 PIN？
 
 journal.mac.restart.journal.path.unreadable = 重启失败：无法读取 journal 路径
 
@@ -483,3 +483,5 @@ journal.mac.window.model.stopped = 已停止
 journal.mac.window.model.unknown = 未知
 
 journal.mac.window.model.updates = 更新
+
+journal.mac.location.show.in.finder = 在访达中显示

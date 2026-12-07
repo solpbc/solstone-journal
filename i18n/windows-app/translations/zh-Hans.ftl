@@ -190,17 +190,17 @@ journal.windows.location = 存储位置
 
 journal.windows.location.title = 在这台 PC 上创建你的 journal
 
-journal.windows.lock.action = 清除仪表盘 PIN 码
+journal.windows.lock.action = 清除仪表盘 PIN
 
-journal.windows.lock.body = 你的记忆会留在你的 journal 中。每台设备上的仪表盘都将直接打开，无需 PIN 码。
+journal.windows.lock.body = 你的记忆会留在你的 journal 中。每台设备上的仪表盘都将直接打开，无需 PIN。
 
-journal.windows.lock.clear = 清除 PIN 码
+journal.windows.lock.clear = 清除 PIN
 
-journal.windows.lock.failed = 无法清除仪表盘 PIN 码。重试。
+journal.windows.lock.failed = 无法清除仪表盘 PIN。重试。
 
-journal.windows.lock.off = 仪表盘 PIN 码已关闭。
+journal.windows.lock.off = 仪表盘 PIN 已关闭。
 
-journal.windows.lock.title = 清除仪表盘 PIN 码？
+journal.windows.lock.title = 清除仪表盘 PIN？
 
 journal.windows.mark.empty.name = 你的 journal，还没设置好
 
@@ -509,3 +509,23 @@ journal.windows.updates.week = 每周
 journal.windows.what.happened = 发生了什么
 
 journal.windows.your.devices = 你的设备
+
+journal.windows.error.operation.busy = 另一项操作已在运行。等它结束后再重试。
+journal.windows.error.prefs.unreadable = 无法保存你的 journal 列表。检查应用设置文件后再重试。
+journal.windows.error.setup.continuation = 更换 journal 之前，先在 solstone 应用中完成设置。
+journal.windows.location.leave.setup.confirm = 首次设置会停止。
+journal.windows.location.new.journal.hosted.share = 如果你在那里恢复这个 journal 的备份，新的 journal 会接管它，而这个 journal 会停止备份，直到你再次打开备份。
+journal.windows.location.other.journals = 这台 PC 上的其他 journal
+journal.windows.location.same.mark = 两者有相同的标记，所以你的设备会连上正在运行的那个。
+journal.windows.location.shared.hosted = { $path } 里的 journal 与这个 journal 共用由 sol pbc 运营的加密备份，同一时间只能有一个使用这项备份。如果这个 journal 停止备份，在备份中重新打开它。
+journal.windows.location.start.new.journal = 开始新的 journal
+journal.windows.location.start.new.journal.confirm = 位于 { $path } 的 journal 会停止运行，内容原样保留在原处。接下来将进入首次设置，你可以从备份恢复。
+journal.windows.location.start.new.journal.confirm.title = 开始新的 journal？
+journal.windows.location.start.new.journal.help = 你的 journal 会停止，并原样留在它的文件夹里。首次设置期间你可以从备份恢复，也可以在这里回到这个 journal。
+journal.windows.location.switch.button = 切换
+journal.windows.location.switch.confirm = 位于 { $path } 的 journal 会停止运行，内容原样保留在原处。你可以在这里切换回来。
+journal.windows.location.switch.confirm.title = 切换到 { $path } 里的 journal？
+journal.windows.location.switch.to.journal = 切换到这个 journal
+journal.windows.setup.folder.overlaps = 这个文件夹与这台 PC 上另一个 journal 的文件夹重叠。选择其他文件夹。
+journal.windows.setup.go.back.to.journal = 回到 { $path } 里的 journal
+journal.windows.setup.restore.from.backup = 从备份恢复

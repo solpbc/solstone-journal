@@ -1489,11 +1489,11 @@ journal.cli.journal.local.unknown = 未知的本机操作
 
 journal.cli.journal.lock.argument = 意外的参数
 
-journal.cli.journal.lock.failed = 无法清除仪表盘 PIN 码。重试。
+journal.cli.journal.lock.failed = 无法清除仪表盘 PIN。重试。
 
-journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }清除这个 journal 的仪表盘 PIN 码。
+journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }清除这个 journal 的仪表盘 PIN。
 
-journal.cli.journal.lock.off = 仪表盘 PIN 码已关闭。
+journal.cli.journal.lock.off = 仪表盘 PIN 已关闭。
 
 journal.cli.journal.notify.error.facet = { $invocation }: 错误：不再支持 { $option }。把分面选择放进 { $action_flag }；例如 { $action_flag } { $example }。
 
@@ -1565,7 +1565,7 @@ journal.cli.journal.recovery.status.subtree = 子树：{ $subtree }
 
 journal.cli.journal.recovery.stop.done = 恢复已停止。
 
-journal.cli.journal.recovery.usage.key.argv = 用 { $flag_a }、{ $flag_b } 或隐藏提示词传入恢复密钥，不要放在命令行参数中。
+journal.cli.journal.recovery.usage.key.argv = 用 { $flag_a }、{ $flag_b } 或不回显的提示传入恢复密钥，不要放在命令行参数中。
 
 journal.cli.journal.recovery.usage.key.conflict = 只选 { $flag_a } 或 { $flag_b } 之一，不要两个都选。
 
