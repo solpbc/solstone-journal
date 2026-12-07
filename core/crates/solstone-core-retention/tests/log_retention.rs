@@ -1040,7 +1040,19 @@ fn the_cache_class_does_not_follow_a_symlink() {
 
 fn filetime_set(path: &std::path::Path, when: std::time::SystemTime) {
     // Set mtime without an extra dependency, via the file's own handle.
-    let file = fs::File::open(path).expect("open");
+    let mut options = fs::OpenOptions::new();
+    options.read(true);
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::OpenOptionsExt;
+        const FILE_WRITE_ATTRIBUTES: u32 = 0x0100;
+        const FILE_FLAG_BACKUP_SEMANTICS: u32 = 0x0200_0000;
+        // The fixtures set timestamps on both regular files and cache directories.
+        options
+            .access_mode(FILE_WRITE_ATTRIBUTES)
+            .custom_flags(FILE_FLAG_BACKUP_SEMANTICS);
+    }
+    let file = options.open(path).expect("open fixture to set mtime");
     file.set_times(fs::FileTimes::new().set_modified(when))
         .expect("set mtime");
 }
