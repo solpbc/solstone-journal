@@ -4360,8 +4360,6 @@ journal.window.sources.email.files.estimate.gloss = 每张图像最多消耗 1 �
 
 journal.window.sources.email.files.estimate.heading = 这些文件将增加的处理量
 
-}
-
 journal.window.sources.email.files.estimate.zero = 没有需要读取的新文件
 
 journal.window.sources.email.files.found = { $quantity ->
@@ -4751,10 +4749,6 @@ journal.window.sources.email.steady.fact.files.history.value = 已检查 { $done
 journal.window.sources.email.steady.fact.files.originals.kept = 保留原始文件
 
 journal.window.sources.email.steady.fact.files.originals.not.kept = 不保留原始文件
-
-}
-
-}
 
 journal.window.sources.email.steady.fact.in.journal = 在你的 journal 里
 

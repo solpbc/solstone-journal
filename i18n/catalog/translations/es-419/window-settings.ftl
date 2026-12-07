@@ -5252,8 +5252,6 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
    *[other] ~{ $count } archivos
 }
 
-}
-
 journal.window.sources.email.files.estimate.zero = no hay archivos nuevos para leer
 
 journal.window.sources.email.files.estimate.gloss = cada imagen puede requerir un pensamiento. tu diario lee por sí mismo las capturas de pantalla y las páginas escaneadas de archivos PDF, sin usar pensamientos. cuando se agreguen, esta página mostrará cuántos se usaron.
@@ -5271,10 +5269,6 @@ journal.window.sources.email.steady.fact.files.history = archivos del correo ant
 journal.window.sources.email.steady.fact.files.history.value = { $done } de { $total } mensajes revisados
 
 journal.window.sources.email.steady.fact.files.history.sub = del más reciente al más antiguo, después de la actividad de hoy
-
-}
-
-}
 
 journal.window.sources.email.file.state.ambiguous = en el mensaje mismo, se conserva solo el nombre
 
