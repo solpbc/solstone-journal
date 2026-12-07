@@ -358,11 +358,15 @@ async fn private_link_enable(
         reply_operations.wait_until_closed(SERVICE, handle).await;
     }
     match prepared {
-        Ok(operation) => (
-            StatusCode::ACCEPTED,
-            Json(json!({"success":true,"service":SERVICE,"operation":operation})),
-        )
-            .into_response(),
+        Ok(operation) => {
+            let operation =
+                window_catalog::with_portal_language(operation, handoffs.configured_language());
+            (
+                StatusCode::ACCEPTED,
+                Json(json!({"success":true,"service":SERVICE,"operation":operation})),
+            )
+                .into_response()
+        }
         Err(_) => refusal(
             "service_operation_failed",
             &copy(
@@ -418,6 +422,7 @@ async fn private_link_disable(
                 Some(window_catalog::localize_handoff(
                     operations.operation_raw(SERVICE),
                     locale,
+                    solstone_core_journal_config::read_configured_language(&journal.0),
                 )),
             ))
             .expect("status serializes");

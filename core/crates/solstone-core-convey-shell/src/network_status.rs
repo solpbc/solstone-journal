@@ -329,6 +329,7 @@ pub(crate) async fn private_link(
         Some(window_catalog::localize_handoff(
             operations.operation_raw("spl"),
             response_locale(locale),
+            solstone_core_journal_config::read_configured_language(&root.0),
         )),
     ))
     .into_response()

@@ -765,3 +765,131 @@ async fn admitted_consent_handoff_must_drain_after_its_accepted_body_finishes() 
         "handoff escaped its accepted body: drained_while_poll_held={premature}, enabled_during_pending={published}"
     );
 }
+
+#[tokio::test]
+async fn enable_flow_carries_configured_burmese_language_and_updates_cached_operation_on_change() {
+    let root = journal();
+    fs::create_dir_all(root.join("config")).unwrap();
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"setup":{"completed_at":1},"identity":{"language":"my"}}"#,
+    )
+    .unwrap();
+    let instance_id = plant_committed_identity(&root);
+    let registry = Arc::new(OperationRegistry::default());
+    let poll = Arc::new(StaticPoll::new(SmePollOutcome::Continue));
+    let app = overridden(&root, Arc::clone(&poll), Arc::clone(&registry));
+
+    // GET /api/shell surfaces the configured interface language including Burmese.
+    let (shell_status, shell_body) =
+        request(app.clone(), Method::GET, "/api/shell", Body::empty()).await;
+    assert_eq!(shell_status, StatusCode::OK);
+    assert_eq!(shell_body["language"], "my");
+
+    let (status, body) = request(
+        app.clone(),
+        Method::POST,
+        "/app/agents/api/enable",
+        Body::empty(),
+    )
+    .await;
+    assert_eq!(status, StatusCode::ACCEPTED);
+    let portal_url = body["operation"]["portal_url"]
+        .as_str()
+        .expect("portal_url");
+    let (path, query) = portal_url
+        .strip_prefix("https://services.solstone.app")
+        .expect("prefix")
+        .split_once('?')
+        .expect("query params");
+    assert_eq!(path, "/enable/solstone-me");
+    let params: std::collections::BTreeMap<_, _> = query
+        .split('&')
+        .map(|p| p.split_once('=').expect("pair"))
+        .collect();
+    assert_eq!(params.len(), 5);
+    assert_eq!(params["lang"], "my");
+    assert_eq!(params["instance"], instance_id);
+
+    // Raw cached operation remains un-suffixed so Settings updates apply live.
+    let raw_url = registry.operation_raw("sme")["portal_url"]
+        .as_str()
+        .expect("raw portal_url")
+        .to_owned();
+    assert!(
+        !raw_url.contains("lang="),
+        "cached URL must stay bare: {raw_url}"
+    );
+    assert_eq!(portal_url, format!("{raw_url}&lang=my"));
+
+    // Cryptographic assertion survives untouched (zero re-encoding).
+    let compact = solstone_core_sol_link::home_reach::percent_decode(params["assertion"]).unwrap();
+    let _ca_pubkey =
+        solstone_core_sol_link::home_reach::percent_decode(params["ca_pubkey"]).unwrap();
+    #[cfg(feature = "full-tests")]
+    assert!(
+        solstone_core_sol_link::home_reach::verify_service_enable_compact(&_ca_pubkey, &compact)
+    );
+    let claims =
+        solstone_core_sol_link::home_reach::decode_service_enable_claims(&compact).unwrap();
+    assert_eq!(claims["nonce"], params["nonce"]);
+    assert_eq!(claims["service"], "sme");
+
+    // Switching identity.language updates the live GET operation immediately.
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"setup":{"completed_at":1},"identity":{"language":"zh-Hans"}}"#,
+    )
+    .unwrap();
+    let (get_status, get_body) = request(
+        app.clone(),
+        Method::GET,
+        "/app/agents/api/enable",
+        Body::empty(),
+    )
+    .await;
+    assert_eq!(get_status, StatusCode::OK);
+    assert_eq!(
+        get_body["operation"]["portal_url"].as_str(),
+        Some(format!("{raw_url}&lang=zh-hans").as_str())
+    );
+
+    // Switching back to English restores the exact byte-identical bare URL.
+    fs::write(
+        root.join("config/journal.json"),
+        r#"{"setup":{"completed_at":1},"identity":{"language":"en-US"}}"#,
+    )
+    .unwrap();
+    let (get_status_en, get_body_en) = request(
+        app.clone(),
+        Method::GET,
+        "/app/agents/api/enable",
+        Body::empty(),
+    )
+    .await;
+    assert_eq!(get_status_en, StatusCode::OK);
+    assert_eq!(
+        get_body_en["operation"]["portal_url"].as_str(),
+        Some(raw_url.as_str())
+    );
+    let (shell_status_en, shell_body_en) =
+        request(app.clone(), Method::GET, "/api/shell", Body::empty()).await;
+    assert_eq!(shell_status_en, StatusCode::OK);
+    assert_eq!(shell_body_en["language"], Value::Null);
+
+    // Corrupt config keeps returning 500 corrupt_config on /api/shell.
+    fs::write(root.join("config/journal.json"), b"{bad-json").unwrap();
+    let (shell_status_bad, shell_body_bad) =
+        request(app, Method::GET, "/api/shell", Body::empty()).await;
+    assert_eq!(shell_status_bad, StatusCode::INTERNAL_SERVER_ERROR);
+    assert_eq!(shell_body_bad["reason_code"], "corrupt_config");
+
+    // Handoff API poll stays on the bare base URL with no lang=.
+    tokio::time::sleep(Duration::from_millis(50)).await;
+    assert!(poll.calls.load(Ordering::Relaxed) >= 1);
+    assert_eq!(
+        poll.polled_urls.lock().unwrap()[0],
+        "https://services.solstone.app"
+    );
+    let _ = fs::remove_dir_all(root);
+}

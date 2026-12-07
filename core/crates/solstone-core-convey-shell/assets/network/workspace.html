@@ -1600,7 +1600,11 @@ systemctl --user start solstone-linux</code></div>
         const portalUrl = !subscribeUrl && typeof options.portalUrl === 'string' ? options.portalUrl : '';
         const linkUrl = subscribeUrl || portalUrl;
         setHidden(privateLinkOperationLink, !linkUrl);
-        setAttr(privateLinkOperationLink, 'href', linkUrl);
+        if (window.solstoneOutside?.setPortalHref) {
+          window.solstoneOutside.setPortalHref(privateLinkOperationLink, linkUrl);
+        } else {
+          setAttr(privateLinkOperationLink, 'href', linkUrl);
+        }
         setText(privateLinkOperationLink, options.portalLabel || (subscribeUrl
           ? linkCopy.PRIVATE_LINK_NEEDS_SUBSCRIPTION_CTA || window.JournalI18n.render('journal.window.network.status.text.open.the.services.portal')
           : linkCopy.PRIVATE_LINK_PORTAL_CTA || window.JournalI18n.render('journal.window.network.status.text.continue.to.approve')));

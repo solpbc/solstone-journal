@@ -19,13 +19,11 @@ use axum::{
     response::{IntoResponse, Response},
 };
 use serde_json::{Map, Value, json};
-use solstone_core_convey_http::window_catalog::{ENGLISH, packaged_locale};
-use solstone_core_journal_config::read_journal_config;
+use solstone_core_journal_config::{configured_language_from_config, read_journal_config};
 use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
 use solstone_core_journal_io::LockOptions;
 
 const SEEN_KEY: &str = "language_note_seen";
-const IDENTITY_LANGUAGE_KEY: &str = "language";
 
 /// Interface languages the speech model can't transcribe, each with its own
 /// name in its own script. The note names the language this way in every
@@ -47,17 +45,7 @@ fn untranscribed(locale: &str) -> Option<(&'static str, &'static str)> {
 
 /// The journal's own language, resolved through the packaged locales.
 fn journal_language(config: &Map<String, Value>) -> Option<&'static str> {
-    let tag = config
-        .get("identity")?
-        .as_object()?
-        .get(IDENTITY_LANGUAGE_KEY)?
-        .as_str()?
-        .trim();
-    if tag.is_empty() {
-        return None;
-    }
-    let resolved = packaged_locale(Some(tag));
-    (resolved != ENGLISH).then_some(resolved)
+    configured_language_from_config(config)
 }
 
 fn seen(config: &Map<String, Value>) -> bool {

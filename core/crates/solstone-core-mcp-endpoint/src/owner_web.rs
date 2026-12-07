@@ -1033,7 +1033,15 @@ pub(crate) fn state_value_with_iface(
         response["agent_state_unreadable"] = json!(true);
     }
     if status == "needs_subscription" {
-        response["subscribe_url"] = json!(format!("{}/services/solstone-me", portal_origin()));
+        let language = config
+            .config
+            .as_ref()
+            .and_then(solstone_core_journal_config::configured_language_from_config);
+        let url = solstone_core_journal_config::portal_url_with_language(
+            &format!("{}/services/solstone-me", portal_origin()),
+            language,
+        );
+        response["subscribe_url"] = json!(url);
     }
     Ok(response)
 }
@@ -4178,6 +4186,17 @@ mod tests {
         assert_eq!(
             value["subscribe_url"],
             "https://services.solstone.app/services/solstone-me"
+        );
+
+        std::fs::write(
+            journal_root.join("config/journal.json"),
+            r#"{"mcp_endpoint":{"enabled":true},"identity":{"language":"my"}}"#,
+        )
+        .unwrap();
+        let burmese = state_value(journal_root).unwrap();
+        assert_eq!(
+            burmese["subscribe_url"],
+            "https://services.solstone.app/services/solstone-me?lang=my"
         );
     }
 

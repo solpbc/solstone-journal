@@ -629,6 +629,38 @@ async function testCase(name, fn) {
     assert.strictEqual(receipt.textContent, 'saved. what your journal writes next will be in this language.');
   });
 
+  await testCase('saving journal language updates portal language on success and keeps it on failure', async () => {
+    const h = createHarness();
+    const portalCalls = [];
+    h.context.window.solstoneOutside = {
+      setPortalLanguage(lang) {
+        portalCalls.push(lang);
+      },
+    };
+    let shouldFail = false;
+    h.context.fetch = async () => {
+      if (shouldFail) {
+        return response({ success: false, error: 'disk full' }, 500);
+      }
+      return response({ success: true, config: { identity: { language: 'my' } } });
+    };
+    const select = h.document.getElementById('field-journal-language');
+    await run(h, 'setupJournalLanguageSave()');
+    await run(h, `populateJournalLanguage({options: [{tag: 'en-US', name: 'English'}, {tag: 'my', name: 'မြန်မာ'}, {tag: 'de', name: 'Deutsch'}], selected: 'en-US'})`);
+    select.value = 'my';
+    select.dispatchEvent(event('change', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await settle();
+    assert.deepStrictEqual(portalCalls, ['my']);
+
+    shouldFail = true;
+    select.value = 'de';
+    select.dispatchEvent(event('change', { bubbles: true }));
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    await settle();
+    assert.deepStrictEqual(portalCalls, ['my']);
+  });
+
   await testCase('speech choice UI saves an explicit local route and renders the stored result', async () => {
     const h = createHarness();
     const writes = [];

@@ -1959,7 +1959,13 @@ async fn restore_hosted_key_route(deps: BackupWebDeps, body: Bytes) -> axum::res
         recovery_key,
         || mint_restore_portal(&deps),
     ) {
-        Ok(keyed) => response::success(json!({"portal_url": keyed.portal_url})),
+        Ok(keyed) => {
+            let portal_url = solstone_core_journal_config::portal_url_for_journal(
+                &keyed.portal_url,
+                &deps.journal_root,
+            );
+            response::success(json!({"portal_url": portal_url}))
+        }
         Err(error) => error,
     }
 }

@@ -13,10 +13,15 @@ use crate::{
     operation::{Operation, SharedOperationSlot},
 };
 
-fn operation_value(operation: Option<&Operation>) -> Value {
-    operation
-        .map(|operation| serde_json::to_value(operation).expect("operation is serializable"))
-        .unwrap_or(Value::Null)
+fn operation_value(root: &Path, operation: Option<&Operation>) -> Value {
+    let Some(operation) = operation else {
+        return Value::Null;
+    };
+    let mut value = serde_json::to_value(operation).expect("operation is serializable");
+    if let Some(Value::String(url)) = value.get_mut("portal_url") {
+        *url = solstone_core_journal_config::portal_url_for_journal(url, root);
+    }
+    value
 }
 
 fn hosted_view(binding: Option<&HostedBinding>, operation: Option<&Operation>) -> Value {
@@ -89,7 +94,7 @@ pub(crate) fn status_with_operation(
         "recovery_key_revocation_pending": revocation_pending, "recovery_key_revocation_unresolved": revocation_unresolved,
         "retention": backup.get("retention").cloned().unwrap_or(Value::Null), "offload": backup.get("offload").cloned().unwrap_or(Value::Null), "schedule": solstone_core_backup_runtime::effective_backup_schedule(root),
         "last_backup": attempt, "last_backup_current_setup": result_matches_setup(attempt, current_setup.as_deref()), "last_success_current_setup": success_matches_setup,
-        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": backup.get("last_verification").cloned().unwrap_or(Value::Null), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted_view(binding.as_ref(), operation), "operation": operation_value(operation)
+        "last_prune": backup.get("last_prune").cloned().unwrap_or(Value::Null), "last_offload": backup.get("last_offload").cloned().unwrap_or(Value::Null), "last_verification": backup.get("last_verification").cloned().unwrap_or(Value::Null), "last_restore": backup.get("last_restore").cloned().unwrap_or(Value::Null), "hosted": hosted_view(binding.as_ref(), operation), "operation": operation_value(root, operation)
     })))
 }
 
@@ -201,10 +206,10 @@ pub fn offload(
         .as_object_mut()
         .ok_or(())?
         .insert("success".to_owned(), Value::Bool(true));
-    value
-        .as_object_mut()
-        .ok_or(())?
-        .insert("operation".to_owned(), operation_value(operation.as_ref()));
+    value.as_object_mut().ok_or(())?.insert(
+        "operation".to_owned(),
+        operation_value(root, operation.as_ref()),
+    );
     Ok(with_cleanup_admission(value))
 }
 
@@ -643,5 +648,48 @@ mod tests {
             home_backup_observation(&deps),
             json!({"available": true, "issue": false})
         );
+    }
+
+    #[test]
+    fn status_operation_portal_url_carries_configured_burmese_language_and_updates_live() {
+        let root = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(root.path().join("config")).unwrap();
+        std::fs::write(
+            root.path().join("config/journal.json"),
+            r#"{"identity":{"language":"my"}}"#,
+        )
+        .unwrap();
+        let slot = crate::operation::new_slot();
+        let raw_url = "https://services.solstone.app/enable/backup?nonce=abc&intent=restore-v2";
+        crate::operation::begin(
+            &slot,
+            "restore_hosted",
+            Some(raw_url.to_owned()),
+            Some("abc".to_owned()),
+            None,
+        )
+        .unwrap();
+
+        let burmese = super::status(root.path(), &slot).unwrap();
+        assert_eq!(
+            burmese["operation"]["portal_url"],
+            "https://services.solstone.app/enable/backup?nonce=abc&intent=restore-v2&lang=my"
+        );
+        // Stored slot keeps the raw URL so changing language updates immediately.
+        assert_eq!(
+            crate::operation::current(&slot)
+                .unwrap()
+                .portal_url
+                .as_deref(),
+            Some(raw_url)
+        );
+
+        std::fs::write(
+            root.path().join("config/journal.json"),
+            r#"{"identity":{"language":"en-US"}}"#,
+        )
+        .unwrap();
+        let english = super::status(root.path(), &slot).unwrap();
+        assert_eq!(english["operation"]["portal_url"], raw_url);
     }
 }

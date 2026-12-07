@@ -48,7 +48,8 @@ pub fn generate_esm_target(
         .map_err(|_| vec![Fault::catalog("io-error")])?;
 
     // 3. Generate api.mjs
-    let api_code = generate_esm_api_code(bundle)?;
+    let mut api_code = generate_esm_api_code(bundle)?;
+    api_code.push_str(NEGOTIATE_ACCEPT_LANGUAGE_JS);
     let api_path = bundle_dir.join("api.mjs");
     fs::write(&api_path, api_code.as_bytes()).map_err(|_| vec![Fault::catalog("io-error")])?;
 
@@ -349,3 +350,209 @@ pub(super) fn generate_esm_api_code(bundle: &TargetBundle) -> Result<String, Vec
 
     Ok(s)
 }
+
+const NEGOTIATE_ACCEPT_LANGUAGE_JS: &str = r#"
+const DEFAULT_LOCALE_FALLBACK = "en-US";
+const Q_VALUE_RE = /^(?:0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)$/;
+const ES_419_REGIONS = new Set([
+  "AR", "BO", "BR", "BZ", "CL", "CO", "CR", "CU", "DO", "EC", "GT", "HN",
+  "JP", "MX", "NI", "PA", "PE", "PR", "PY", "SV", "US", "UY", "VE",
+]);
+const SIBLING_LOCALES = {
+  "es": "es-419",
+  "es-es": "es-419",
+  "es-latn": "es-419",
+  "es-latn-es": "es-419",
+};
+
+function parseLocaleTag(tag) {
+  if (typeof tag !== "string") return null;
+  const trimmed = tag.trim();
+  if (!trimmed || trimmed === "*") return null;
+  try {
+    const normalized = trimmed.replace(/_/g, "-");
+    const loc = new Intl.Locale(normalized);
+    if (!loc.language || loc.language.toLowerCase() === "und") return null;
+    const max = loc.maximize();
+    return {
+      rawLower: trimmed.toLowerCase(),
+      normalizedLower: normalized.toLowerCase(),
+      baseLower: loc.baseName.toLowerCase(),
+      lang: loc.language.toLowerCase(),
+      script: loc.script ? loc.script.toLowerCase() : "",
+      region: loc.region ? loc.region.toUpperCase() : "",
+      maxScript: max.script ? max.script.toLowerCase() : "",
+    };
+  } catch {
+    return null;
+  }
+}
+
+function parseAcceptLanguageHeader(header) {
+  if (typeof header !== "string" || !header.trim()) return [];
+  const entries = [];
+  const parts = header.split(",");
+  for (let index = 0; index < parts.length; index++) {
+    const rawPart = parts[index].trim();
+    if (!rawPart) continue;
+    const segments = rawPart.split(";");
+    const tag = segments[0].trim();
+    if (!tag || tag === "*") continue;
+    let q = 1;
+    let sawQ = false;
+    let valid = true;
+    for (let i = 1; i < segments.length; i++) {
+      const param = segments[i].trim();
+      if (!param) { valid = false; break; }
+      const eq = param.indexOf("=");
+      if (eq === -1) { valid = false; break; }
+      const name = param.slice(0, eq);
+      const value = param.slice(eq + 1);
+      if ((name !== "q" && name !== "Q") || sawQ || !Q_VALUE_RE.test(value)) {
+        valid = false;
+        break;
+      }
+      sawQ = true;
+      q = Number(value);
+    }
+    if (!valid || !(q > 0)) continue;
+    entries.push({ tag, q, index });
+  }
+  entries.sort((a, b) => (b.q - a.q) || (a.index - b.index));
+  return entries;
+}
+
+function compilePackagedLocales(packaged) {
+  const list = [];
+  const byLower = new Map();
+  for (const item of packaged) {
+    if (typeof item !== "string" || !item) continue;
+    const lower = item.toLowerCase();
+    if (byLower.has(lower)) continue;
+    byLower.set(lower, item);
+    list.push({ tag: item, lower, parsed: parseLocaleTag(item) });
+  }
+  return { list, byLower };
+}
+
+function matchSingleLocale(rawTag, compiled, state) {
+  const trimmed = rawTag.trim();
+  if (!trimmed || trimmed === "*") return null;
+  const parsed = parseLocaleTag(trimmed);
+  if (!parsed) return null;
+  if (parsed.baseLower === "zh" && state.blockBareZh) return null;
+
+  const exact =
+    compiled.byLower.get(parsed.rawLower) ||
+    compiled.byLower.get(parsed.normalizedLower) ||
+    compiled.byLower.get(parsed.baseLower);
+  if (exact) return exact;
+
+  const { lang, region, maxScript, baseLower } = parsed;
+
+  if (lang === "zh") {
+    if (region) {
+      const regionLower = region.toLowerCase();
+      const byRegion = compiled.list.find(
+        (e) =>
+          e.parsed &&
+          e.parsed.lang === "zh" &&
+          e.parsed.region === region &&
+          e.parsed.maxScript === maxScript &&
+          e.parsed.baseLower === `zh${e.parsed.script ? `-${e.parsed.script}` : ""}-${regionLower}`
+      );
+      if (byRegion) return byRegion.tag;
+    }
+    if (maxScript === "hans") {
+      return compiled.byLower.get("zh") || compiled.byLower.get("zh-hans") || null;
+    }
+    const byScript = compiled.list.find(
+      (e) =>
+        e.parsed &&
+        e.parsed.lang === "zh" &&
+        e.parsed.script === maxScript &&
+        !e.parsed.region &&
+        e.parsed.baseLower === `zh-${maxScript}`
+    );
+    if (byScript) return byScript.tag;
+    state.blockBareZh = true;
+    return null;
+  }
+
+  if (region) {
+    const regionLower = region.toLowerCase();
+    const byRegion = compiled.list.find(
+      (e) =>
+        e.parsed &&
+        e.parsed.lang === lang &&
+        e.parsed.region === region &&
+        e.parsed.maxScript === maxScript &&
+        e.parsed.baseLower === `${lang}${e.parsed.script ? `-${e.parsed.script}` : ""}-${regionLower}`
+    );
+    if (byRegion) return byRegion.tag;
+  }
+
+  if (lang === "es" && maxScript === "latn" && region && ES_419_REGIONS.has(region)) {
+    const latam = compiled.byLower.get("es-419");
+    if (latam) return latam;
+  }
+
+  if (parsed.script) {
+    const byScript = compiled.list.find(
+      (e) =>
+        e.parsed &&
+        e.parsed.lang === lang &&
+        e.parsed.script === parsed.script &&
+        !e.parsed.region &&
+        e.parsed.baseLower === `${lang}-${parsed.script}`
+    );
+    if (byScript) return byScript.tag;
+  }
+
+  const byLang = compiled.list.find(
+    (e) =>
+      e.parsed &&
+      e.parsed.lang === lang &&
+      !e.parsed.script &&
+      !e.parsed.region &&
+      e.parsed.baseLower === lang &&
+      e.parsed.maxScript === maxScript
+  );
+  if (byLang) return byLang.tag;
+
+  const sibling = SIBLING_LOCALES[baseLower];
+  if (sibling) {
+    const target = compiled.byLower.get(sibling);
+    if (target) return target;
+  }
+
+  if (lang === "en" && maxScript === "latn") {
+    const enUs = compiled.byLower.get("en-us");
+    if (enUs) return enUs;
+  }
+
+  return null;
+}
+
+export function negotiateAcceptLanguage(header, packaged = Object.keys(LOCALES), options = {}) {
+  const fallback =
+    options && options.fallback !== undefined ? options.fallback : DEFAULT_LOCALE_FALLBACK;
+  if (typeof header !== "string") return fallback;
+  if (
+    packaged == null ||
+    typeof packaged === "string" ||
+    typeof packaged[Symbol.iterator] !== "function"
+  ) {
+    return fallback;
+  }
+  const compiled = compilePackagedLocales(packaged);
+  if (compiled.list.length === 0) return fallback;
+  const preferences = parseAcceptLanguageHeader(header);
+  const state = { blockBareZh: false };
+  for (const pref of preferences) {
+    const matched = matchSingleLocale(pref.tag, compiled, state);
+    if (matched !== null) return matched;
+  }
+  return fallback;
+}
+"#;

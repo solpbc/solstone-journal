@@ -3033,6 +3033,127 @@ asyncCase('a Settings write deadline aborts its request and independently rechec
   assert.strictEqual(gate.covered, true);
 });
 
+testCase('external-navigation carries configured portal language on clicks, rewrites, and switches cleanly', () => {
+  const harness = createHarness({ capable: true });
+  const outside = harness.window.solstoneOutside;
+  assert.strictEqual(outside.portalLanguage(), null);
+
+  const signed = 'https://services.solstone.app/enable/spp?nonce=abc&assertion=a%2Fb%3D&next=%2Fx%3Fy%3D1&next_sig=sig%2B2#top';
+  assert.strictEqual(outside.portalUrl(signed), signed);
+
+  assert.strictEqual(outside.setPortalLanguage('my'), 'my');
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app/support'), 'https://services.solstone.app/support?lang=my');
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app'), 'https://services.solstone.app?lang=my');
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app:443/support'), 'https://services.solstone.app:443/support?lang=my');
+  assert.strictEqual(outside.portalUrl('https://SERVICES.solstone.app/support'), 'https://SERVICES.solstone.app/support?lang=my');
+  assert.strictEqual(outside.portalUrl(signed), `${signed.replace('#top', '')}&lang=my#top`);
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app/support?'), 'https://services.solstone.app/support?lang=my');
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app/support?a=1&'), 'https://services.solstone.app/support?a=1&lang=my');
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app/support?language=en&erlang=1'), 'https://services.solstone.app/support?language=en&erlang=1&lang=my');
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app/handoff-help'), 'https://services.solstone.app/handoff-help?lang=my');
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app/admin-guide'), 'https://services.solstone.app/admin-guide?lang=my');
+
+  // Negative twins stay byte-identical.
+  for (const unchanged of [
+    'https://services.solstone.app/support?lang=fr',
+    'https://services.solstone.app/support?LANG=fr',
+    'https://services.solstone.app/support?lang',
+    'https://services.solstone.app/support?lang=',
+    'https://services.solstone.app/handoff/spp?nonce=1',
+    'https://services.solstone.app/spp',
+    'https://services.solstone.app/push/dispatch',
+    'https://services.solstone.app/api/status',
+    'https://services.solstone.app/internal/health',
+    'https://services.solstone.app/admin',
+    'HTTPS://services.solstone.app/support',
+    'http://services.solstone.app/support',
+    'https://services.solstone.app:8443/support',
+    'https://user@services.solstone.app/support',
+    'https://services.solstone.app.evil.example/support',
+    'https://support.solstone.app/',
+    'https://solstone.app/',
+  ]) {
+    assert.strictEqual(outside.portalUrl(unchanged), unchanged, unchanged);
+  }
+
+  // Case normalization for zh-Hans and English/unsupported clearing.
+  assert.strictEqual(outside.setPortalLanguage('zh-Hans'), 'zh-hans');
+  assert.strictEqual(outside.portalUrl('https://services.solstone.app/support'), 'https://services.solstone.app/support?lang=zh-hans');
+  assert.strictEqual(outside.setPortalLanguage('zh-TW'), null);
+  assert.strictEqual(outside.setPortalLanguage('en-US'), null);
+  assert.strictEqual(outside.setPortalLanguage('my'), 'my');
+
+  // Static workspace anchor + dynamically rendered anchor (verifies zero base-href poisoning).
+  const staticAnchor = harness.document.createElement('a');
+  staticAnchor.setAttribute('href', 'https://services.solstone.app/support');
+  const dynamicAnchor = harness.document.createElement('a');
+  outside.setPortalHref(dynamicAnchor, 'https://services.solstone.app/services/backup');
+  const signedOutsideAnchor = harness.document.createElement('a');
+  signedOutsideAnchor.setAttribute('data-solstone-outside', '');
+  signedOutsideAnchor.setAttribute('href', signed);
+  const thirdPartyAnchor = harness.document.createElement('a');
+  thirdPartyAnchor.setAttribute('href', 'https://support.solstone.app/');
+  harness.document.body.appendChild(staticAnchor);
+  harness.document.body.appendChild(dynamicAnchor);
+  harness.document.body.appendChild(signedOutsideAnchor);
+  harness.document.body.appendChild(thirdPartyAnchor);
+
+  // workspace:mounted rewrites static anchors and leaves dynamic base intact.
+  harness.document.dispatchEvent(new harness.window.CustomEvent('workspace:mounted', { detail: { appName: 'support' } }));
+  assert.strictEqual(staticAnchor.getAttribute('href'), 'https://services.solstone.app/support?lang=my');
+  assert.strictEqual(dynamicAnchor.getAttribute('href'), 'https://services.solstone.app/services/backup?lang=my');
+  assert.strictEqual(signedOutsideAnchor.getAttribute('href'), `${signed.replace('#top', '')}&lang=my#top`);
+  assert.strictEqual(thirdPartyAnchor.getAttribute('href'), 'https://support.solstone.app/');
+
+  // Switching back to English reverts BOTH static and dynamically rendered anchors cleanly.
+  outside.setPortalLanguage('en-US');
+  assert.strictEqual(staticAnchor.getAttribute('href'), 'https://services.solstone.app/support');
+  assert.strictEqual(dynamicAnchor.getAttribute('href'), 'https://services.solstone.app/services/backup');
+  assert.strictEqual(signedOutsideAnchor.getAttribute('href'), signed);
+
+  // Switching to French updates all three to ?lang=fr.
+  outside.setPortalLanguage('fr');
+  assert.strictEqual(staticAnchor.getAttribute('href'), 'https://services.solstone.app/support?lang=fr');
+  assert.strictEqual(dynamicAnchor.getAttribute('href'), 'https://services.solstone.app/services/backup?lang=fr');
+
+  // Clicking a plain anchor (without data-solstone-outside) under capableHost rewrites href
+  // in place WITHOUT preventDefault or location.assign.
+  outside.setPortalLanguage('my');
+  const latePlain = harness.document.createElement('a');
+  latePlain.setAttribute('href', 'https://services.solstone.app/confidential-processing');
+  const assigned = [];
+  harness.window.location.assign = (url) => { assigned.push(url); };
+  let plainPrevented = false;
+  const plainEvent = {
+    type: 'click',
+    target: { closest: (sel) => (sel === 'a[href]' ? latePlain : null) },
+    preventDefault() { plainPrevented = true; },
+  };
+  harness.document.dispatchEvent(plainEvent);
+  assert.strictEqual(latePlain.getAttribute('href'), 'https://services.solstone.app/confidential-processing?lang=my');
+  assert.strictEqual(plainPrevented, false);
+  assert.deepStrictEqual(assigned, []);
+
+  // Clicking a data-solstone-outside anchor with an existing query navigates to the decorated URL.
+  let outsidePrevented = false;
+  const outsideEvent = {
+    type: 'click',
+    target: { closest: (sel) => (sel === 'a[data-solstone-outside]' || sel === 'a[href]' ? signedOutsideAnchor : null) },
+    preventDefault() { outsidePrevented = true; },
+  };
+  harness.document.dispatchEvent(outsideEvent);
+  assert.strictEqual(outsidePrevented, true);
+  assert.deepStrictEqual(assigned, [`${signed.replace('#top', '')}&lang=my#top`]);
+
+  // navigateReserved and openDelayed decorate portal URLs too.
+  outside.navigateReserved({ kind: 'native' }, 'https://services.solstone.app/enable/backup?nonce=n1&intent=restore-v2');
+  outside.openDelayed('https://services.solstone.app/services/solstone-me');
+  assert.deepStrictEqual(assigned.slice(1), [
+    'https://services.solstone.app/enable/backup?nonce=n1&intent=restore-v2&lang=my',
+    'https://services.solstone.app/services/solstone-me?lang=my',
+  ]);
+});
+
 async function runAsyncCases() {
   for (const runCase of asyncCases) {
     await runCase();

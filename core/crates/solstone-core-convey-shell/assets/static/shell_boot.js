@@ -549,6 +549,7 @@
     window.CONVEY_SETTINGS = {
       reportingEnabled: shell.settings?.reporting_enabled !== false
     };
+    window.solstoneOutside?.setPortalLanguage?.(shell.language ?? null);
   }
 
   async function loadBackground(app) {

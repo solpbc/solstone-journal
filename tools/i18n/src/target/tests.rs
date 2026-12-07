@@ -3127,4 +3127,115 @@ for (const tag of {tags:?}) {{
             .unwrap();
         assert!(status.success());
     }
+
+    #[test]
+    fn esm_negotiate_accept_language_matches_shared_vectors_and_stays_out_of_classic() {
+        let catalog = crate::catalog::LoadedCatalog::load_and_validate(
+            std::path::Path::new("fixtures/runtime-contract"),
+            crate::vocab::Channel::Development,
+            None,
+        )
+        .unwrap();
+        let output = TestDirectory::new("esm-negotiate-vectors");
+        crate::target::publish(
+            &catalog,
+            crate::vocab::Channel::Development,
+            None,
+            &[crate::target::Target::Esm, crate::target::Target::Classic],
+            output.path(),
+        )
+        .unwrap();
+
+        let esm_api = output.path().join("esm/synth-app/api.mjs");
+        let classic_api = output.path().join("classic/synth-app/api.js");
+        let esm_src = fs::read_to_string(&esm_api).unwrap();
+        let classic_src = fs::read_to_string(&classic_api).unwrap();
+        assert!(esm_src.contains("export function negotiateAcceptLanguage("));
+        assert!(
+            !classic_src.contains("negotiateAcceptLanguage"),
+            "classic bundle must not embed negotiateAcceptLanguage"
+        );
+
+        let fixture_path =
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures/locale-negotiation-vectors.json");
+        let runner = r#"
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { pathToFileURL } from "node:url";
+
+const apiPath = process.env.ESM_API_PATH;
+const fixturePath = process.env.VECTORS_PATH;
+const { negotiateAcceptLanguage } = await import(pathToFileURL(apiPath).href);
+const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
+const sets = fixture.packaged_sets;
+
+for (const row of fixture.single_tag) {
+  const actual = negotiateAcceptLanguage(row.tag, sets[row.packaged]);
+  assert.equal(actual, row.expected, `single_tag tag=${JSON.stringify(row.tag)} set=${row.packaged}`);
+}
+
+for (const row of fixture.accept_language) {
+  const actual = negotiateAcceptLanguage(row.header, sets[row.packaged]);
+  assert.equal(actual, row.expected, `accept_language header=${JSON.stringify(row.header)} set=${row.packaged}`);
+}
+
+for (const row of fixture.fallback_null) {
+  const actual = negotiateAcceptLanguage(row.header, sets[row.packaged], { fallback: null });
+  assert.equal(actual, row.expected, `fallback_null header=${JSON.stringify(row.header)} set=${row.packaged}`);
+}
+
+// Exhaustive AA..ZZ check for canonical Spanish regions mapping to es-419 (excluding sibling ES).
+const actualRegions = [];
+for (let a = 65; a <= 90; a++) {
+  for (let b = 65; b <= 90; b++) {
+    const region = String.fromCharCode(a, b);
+    if (region === "ES") continue;
+    let canonical = null;
+    try {
+      canonical = new Intl.Locale(`es-${region}`).region;
+    } catch {
+      continue;
+    }
+    if (canonical !== region) continue;
+    const got = negotiateAcceptLanguage(`es-${region}`, ["en-US", "es-419"]);
+    if (got === "es-419") actualRegions.push(region);
+  }
+}
+assert.deepEqual(
+  actualRegions,
+  fixture.es_419_regions,
+  `es_419_regions parity: actual=${JSON.stringify(actualRegions)} expected=${JSON.stringify(fixture.es_419_regions)}`
+);
+
+// Options and defensive input contracts.
+assert.equal(negotiateAcceptLanguage("zz", sets.all_ten, { fallback: "fr" }), "fr");
+assert.equal(negotiateAcceptLanguage("zz", sets.all_ten, { fallback: undefined }), "en-US");
+assert.equal(negotiateAcceptLanguage("e", "en-US"), "en-US");
+assert.equal(negotiateAcceptLanguage("e", "en-US", { fallback: null }), null);
+assert.equal(negotiateAcceptLanguage("de", null), "en-US");
+assert.equal(negotiateAcceptLanguage("de", null, { fallback: null }), null);
+assert.equal(negotiateAcceptLanguage("de", []), "en-US");
+assert.equal(negotiateAcceptLanguage("de", [], { fallback: null }), null);
+assert.equal(negotiateAcceptLanguage("my-MM", new Set(["en-US", "my"])), "my");
+assert.equal(negotiateAcceptLanguage(123, sets.all_ten), "en-US");
+assert.equal(negotiateAcceptLanguage({}, sets.all_ten, { fallback: null }), null);
+assert.equal(negotiateAcceptLanguage("zz"), "en-US");
+assert.equal(negotiateAcceptLanguage("zz", undefined, { fallback: null }), null);
+"#;
+
+        let runner_path = output.path().join("verify-negotiate.mjs");
+        fs::write(&runner_path, runner.as_bytes()).unwrap();
+        let out = std::process::Command::new("node")
+            .arg(&runner_path)
+            .env("ESM_API_PATH", &esm_api)
+            .env("VECTORS_PATH", &fixture_path)
+            .output()
+            .expect("spawn node to run ESM negotiateAcceptLanguage vectors");
+        assert!(
+            out.status.success(),
+            "node ESM vector check failed:\nstdout:\n{}\nstderr:\n{}",
+            String::from_utf8_lossy(&out.stdout),
+            String::from_utf8_lossy(&out.stderr)
+        );
+    }
 }

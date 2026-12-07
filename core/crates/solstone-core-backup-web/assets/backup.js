@@ -486,7 +486,11 @@
       element.textContent = value;
     }, source);
     applyTextCopy(target, '[data-copy-href]', 'data-copy-href', (element, value) => {
-      element.setAttribute('href', value);
+      if (window.solstoneOutside?.setPortalHref) {
+        window.solstoneOutside.setPortalHref(element, value);
+      } else {
+        element.setAttribute('href', value);
+      }
     }, source);
     applyTextCopy(target, '[data-copy-aria-label]', 'data-copy-aria-label', (element, value) => {
       element.setAttribute('aria-label', value);

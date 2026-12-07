@@ -5347,6 +5347,7 @@ async function sendField(el, section, key, value, how) {
         el.__lastKnownValue = readAutoSaveControlValue(el);
         showFieldStatus(el, 'saved');
         if (section === 'identity' && key === 'language') {
+          window.solstoneOutside?.setPortalLanguage?.(el.__lastKnownValue ?? null);
           const receipt = document.getElementById('journalLanguageSavedReceipt');
           if (receipt) {
             receipt.textContent = window.JournalI18n.render('journal.window.settings.journal.language.saved');

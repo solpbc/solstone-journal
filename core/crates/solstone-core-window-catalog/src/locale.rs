@@ -27,13 +27,26 @@ pub fn negotiate_locale(requested: Option<&str>, packaged: &[&'static str]) -> &
     let Ok(locale) = tag.parse::<Locale>() else {
         return ENGLISH;
     };
-    let language = locale.id.language;
-    let sibling = SIBLING_LOCALES
+    if locale.id.language.is_unknown() {
+        return ENGLISH;
+    }
+    if let Some(exact) = packaged
         .iter()
-        .find(|(source, _)| locale.id.strict_cmp(source.as_bytes()).is_eq());
+        .copied()
+        .find(|p| locale.id.strict_cmp(p.as_bytes()).is_eq())
+    {
+        return exact;
+    }
+    let language = locale.id.language;
     let mut parents = LocaleFallbacker::new()
         .for_config(Default::default())
         .fallback_for(locale.id.into());
+    // Check sibling pairs on the initial fallback locale so explicit default
+    // scripts (such as `es-Latn` and `es-Latn-ES`) match while variants (such
+    // as `es-1996` and `es-ES-1996`) and non-default scripts do not.
+    let sibling = SIBLING_LOCALES
+        .iter()
+        .find(|(source, _)| parents.get().strict_cmp(source.as_bytes()).is_eq());
     while !parents.get().is_unknown() && parents.get().language == language {
         if let Some(parent) = packaged
             .iter()
@@ -186,6 +199,85 @@ mod tests {
         assert_eq!(
             negotiate_locale(Some("zh-CN"), &["en-US", "zh", "zh-Hans"]),
             "zh"
+        );
+    }
+
+    #[test]
+    fn shared_single_tag_vectors_and_es_419_regions_match_fixture() {
+        let fixture: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../../tools/i18n/fixtures/locale-negotiation-vectors.json"
+        ))
+        .expect("locale negotiation vector fixture parses");
+
+        let sets = fixture["packaged_sets"]
+            .as_object()
+            .expect("packaged_sets object");
+        let leaked_sets: std::collections::HashMap<&str, Vec<&'static str>> = sets
+            .iter()
+            .map(|(name, value)| {
+                let items = value
+                    .as_array()
+                    .expect("packaged array")
+                    .iter()
+                    .map(|item| {
+                        let tag = item.as_str().expect("locale string").to_owned();
+                        Box::leak(tag.into_boxed_str()) as &'static str
+                    })
+                    .collect();
+                (name.as_str(), items)
+            })
+            .collect();
+
+        let vectors = fixture["single_tag"].as_array().expect("single_tag array");
+        assert!(!vectors.is_empty());
+        for row in vectors {
+            let tag = row["tag"].as_str();
+            let set_name = row["packaged"].as_str().expect("packaged set name");
+            let expected = row["expected"].as_str().expect("expected locale");
+            let packaged = &leaked_sets[set_name];
+            assert_eq!(
+                negotiate_locale(tag, packaged),
+                expected,
+                "single_tag vector failed: tag={tag:?} set={set_name}"
+            );
+        }
+
+        // Exhaustively verify every ISO 3166-1 alpha-2 territory whose Spanish
+        // fallback chain visits `es-419` matches the fixture's `es_419_regions`.
+        let fallbacker = LocaleFallbacker::new();
+        let configured = fallbacker.for_config(Default::default());
+        let mut actual_regions = Vec::new();
+        for first in b'A'..=b'Z' {
+            for second in b'A'..=b'Z' {
+                let region = [first, second];
+                let region_str = std::str::from_utf8(&region).unwrap();
+                let candidate = format!("es-{region_str}");
+                let Ok(locale) = candidate.parse::<Locale>() else {
+                    continue;
+                };
+                let mut parents = configured.fallback_for(locale.id.into());
+                let mut visits_419 = false;
+                while !parents.get().is_unknown() {
+                    if parents.get().strict_cmp(b"es-419").is_eq() {
+                        visits_419 = true;
+                        break;
+                    }
+                    parents.step();
+                }
+                if visits_419 {
+                    actual_regions.push(region_str.to_owned());
+                }
+            }
+        }
+        let expected_regions: Vec<String> = fixture["es_419_regions"]
+            .as_array()
+            .expect("es_419_regions array")
+            .iter()
+            .map(|item| item.as_str().expect("region code").to_owned())
+            .collect();
+        assert_eq!(
+            actual_regions, expected_regions,
+            "icu_locale_fallback es-419 regions must match shared fixture"
         );
     }
 }

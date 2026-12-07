@@ -614,11 +614,17 @@ async fn state(
             } else {
                 ""
             };
+            let portal_language =
+                solstone_core_journal_config::configured_language_from_config(&config);
             let providers_payload = solstone_core_thinking::providers::payload_in(
                 &journal.0,
                 &config,
                 solstone_core_thinking::local::default_model(),
-                crate::window_catalog::localize_handoff(operations.operation(SERVICE_SPP), locale),
+                crate::window_catalog::localize_handoff(
+                    operations.operation(SERVICE_SPP),
+                    locale,
+                    portal_language,
+                ),
                 locale,
             );
             let pressure = observe_thinking_pressure(&journal.0, &config, &providers_payload);
@@ -667,7 +673,13 @@ async fn state(
                     }
                 };
                 if let Some(obj) = state_json.as_object_mut() {
-                    obj.insert("access".to_owned(), access_snapshot.to_json());
+                    obj.insert(
+                        "access".to_owned(),
+                        crate::window_catalog::with_portal_language(
+                            access_snapshot.to_json(),
+                            portal_language,
+                        ),
+                    );
                 }
             }
             json_response(state_json)
@@ -893,7 +905,11 @@ async fn providers(
             &journal.0,
             &config,
             model,
-            crate::window_catalog::localize_handoff(operations.operation(SERVICE_SPP), locale),
+            crate::window_catalog::localize_handoff(
+                operations.operation(SERVICE_SPP),
+                locale,
+                solstone_core_journal_config::configured_language_from_config(&config),
+            ),
             locale,
         )),
         Err(response) => *response,
@@ -917,7 +933,11 @@ async fn local_status(
         Ok(config) => json_response(solstone_core_thinking::providers::local_status_only(
             &journal.0,
             &config,
-            crate::window_catalog::localize_handoff(operations.operation(SERVICE_SPP), locale),
+            crate::window_catalog::localize_handoff(
+                operations.operation(SERVICE_SPP),
+                locale,
+                solstone_core_journal_config::configured_language_from_config(&config),
+            ),
             locale,
         )),
         Err(response) => *response,
@@ -1330,13 +1350,13 @@ async fn confidential_enable(
     match prepared {
         Ok(Ok(operation)) => json_response_with_status(
             StatusCode::ACCEPTED,
-            json!({"success":true,"service":SERVICE_SPP,"operation":crate::window_catalog::localize_handoff(remap_operation(operation), locale)}),
+            json!({"success":true,"service":SERVICE_SPP,"operation":crate::window_catalog::localize_handoff(remap_operation(operation), locale, handoffs.configured_language())}),
         ),
         Ok(Err(true)) => thinking_config_busy_response(locale),
         _ => match reply_operations.operation_for_handle(SERVICE_SPP, handle) {
             Some(operation) if operation["phase"] == "revoked" => json_response_with_status(
                 StatusCode::ACCEPTED,
-                json!({"success":true,"service":SERVICE_SPP,"operation":crate::window_catalog::localize_handoff(remap_operation(operation), locale)}),
+                json!({"success":true,"service":SERVICE_SPP,"operation":crate::window_catalog::localize_handoff(remap_operation(operation), locale, handoffs.configured_language())}),
             ),
             _ => confidential_enable_failed(locale),
         },
@@ -2094,7 +2114,11 @@ async fn update_providers(
     match solstone_core_thinking::providers::update_providers_in(
         &journal.0,
         update,
-        crate::window_catalog::localize_handoff(operations.operation(SERVICE_SPP), locale),
+        crate::window_catalog::localize_handoff(
+            operations.operation(SERVICE_SPP),
+            locale,
+            solstone_core_journal_config::read_configured_language(&journal.0),
+        ),
         locale,
     ) {
         Ok(value) => json_response(value),

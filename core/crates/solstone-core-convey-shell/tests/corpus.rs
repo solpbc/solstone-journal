@@ -745,6 +745,20 @@ fn strip_permanent_pin_offers_seen_from_actual(actual: &mut Value) {
         .remove("pin_offers_seen");
 }
 
+fn strip_permanent_language_from_actual(actual: &mut Value) {
+    let language = actual
+        .get("language")
+        .unwrap_or_else(|| panic!("actual shell has no language field"));
+    assert!(
+        language.is_null() || language.is_string(),
+        "actual shell language must be null or a string"
+    );
+    actual
+        .as_object_mut()
+        .expect("shell object")
+        .remove("language");
+}
+
 #[test]
 fn permanent_starred_removal_divergence_requires_starred_on_every_app_row() {
     let mut expected = json!({
@@ -1213,6 +1227,7 @@ async fn corpus_gate_and_converted_surface_match_all_non_deferred_cases() {
                     strip_permanent_items_addition_from_actual(&mut actual);
                     strip_permanent_pinned_from_actual(&mut actual);
                     strip_permanent_pin_offers_seen_from_actual(&mut actual);
+                    strip_permanent_language_from_actual(&mut actual);
                     actual.as_object_mut().unwrap().remove("clock");
                 }
                 if phase == "established" && path == "/api/system/status" {

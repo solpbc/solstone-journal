@@ -137,6 +137,7 @@ pub fn router(prefix: &str, operations: Arc<OperationRegistry>) -> axum::Router 
 }
 
 async fn agents_operation(
+    admitted_root: Option<Extension<Arc<solstone_core_journal_io::JournalRoot>>>,
     Extension(operations): Extension<Arc<OperationRegistry>>,
     override_operations: Option<Extension<SmeOperationsOverride>>,
     locale: Option<Extension<ResponseLocale>>,
@@ -144,9 +145,15 @@ async fn agents_operation(
     let operations = override_operations
         .map(|Extension(value)| value.0)
         .unwrap_or(operations);
+    let portal_language = admitted_root
+        .and_then(|Extension(root)| ServiceHandoffs::new(root, None).configured_language());
     Json(json!({
         "service": SERVICE,
-        "operation": window_catalog::localize_handoff(operations.operation_raw(SERVICE), response_locale(locale))
+        "operation": window_catalog::localize_handoff(
+            operations.operation_raw(SERVICE),
+            response_locale(locale),
+            portal_language,
+        )
     }))
     .into_response()
 }
@@ -226,11 +233,15 @@ async fn agents_enable(
         reply_operations.wait_until_closed(SERVICE, handle).await;
     }
     match prepared {
-        Ok(operation) => (
-            StatusCode::ACCEPTED,
-            Json(json!({"success":true,"service":SERVICE,"operation":operation})),
-        )
-            .into_response(),
+        Ok(operation) => {
+            let operation =
+                window_catalog::with_portal_language(operation, handoffs.configured_language());
+            (
+                StatusCode::ACCEPTED,
+                Json(json!({"success":true,"service":SERVICE,"operation":operation})),
+            )
+                .into_response()
+        }
         Err(_) => refusal(
             "service_operation_failed",
             &copy(locale, "SME_CONSENT_LINK_PREPARE_FAILED_DETAIL"),

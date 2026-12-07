@@ -147,6 +147,14 @@ impl ServiceHandoffs {
         Ok(result)
     }
 
+    pub(crate) fn configured_language(&self) -> Option<&'static str> {
+        self.config().ok().and_then(|read| {
+            read.config
+                .as_ref()
+                .and_then(solstone_core_journal_config::configured_language_from_config)
+        })
+    }
+
     pub(crate) async fn start<F, W>(
         self: &Arc<Self>,
         service: &'static str,
