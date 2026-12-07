@@ -1818,7 +1818,7 @@ journal.cli.sol.entities.entity.versions.unknown.no.identity.history.for.entity 
 
 journal.cli.sol.entities.error.without.name.hidden.error.entity.entity.is.hidden = ข้อผิดพลาด: เอนทิตี "entity" ซ่อนอยู่
 
-journal.cli.sol.entities.evidence.default.day.unknown.day = unknown-day
+journal.cli.sol.entities.evidence.default.day.unknown.day = ไม่ทราบวันที่
 
 journal.cli.sol.entities.evidence.kind.missing.unknown = ไม่ทราบ
 
@@ -2857,29 +2857,29 @@ journal.cli.sol.profile.description = คำอธิบาย: { $value }
 
 journal.cli.sol.profile.detached = facet ที่เลิกเชื่อมโยง: { $detached_label }
 
-journal.cli.sol.profile.entity.id = entity_id: { $value }
+journal.cli.sol.profile.entity.id = รหัสเอนทิตี: { $value }
 
-journal.cli.sol.profile.full.interactions = { $space_2 }recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.full.interactions = { $space_2 }จำนวนการติดต่อใน 30 วันล่าสุด: { $value }
 
-journal.cli.sol.profile.full.interval = { $space_2 }avg_interval_days: { $value }
+journal.cli.sol.profile.full.interval = { $space_2 }ระยะห่างเฉลี่ย (วัน): { $value }
 
-journal.cli.sol.profile.full.last.seen = { $space_2 }last_seen: { $value }
+journal.cli.sol.profile.full.last.seen = { $space_2 }พบล่าสุด: { $value }
 
-journal.cli.sol.profile.full.quiet = { $space_2 }gone_quiet_since: { $value }
+journal.cli.sol.profile.full.quiet = { $space_2 }ขาดการติดต่อตั้งแต่: { $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
-journal.cli.sol.profile.interactions = recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.interactions = จำนวนการติดต่อใน 30 วันล่าสุด: { $value }
 
-journal.cli.sol.profile.interval = avg_interval_days: { $value }
+journal.cli.sol.profile.interval = ระยะห่างเฉลี่ย (วัน): { $value }
 
-journal.cli.sol.profile.last.seen = last_seen: { $value }
+journal.cli.sol.profile.last.seen = พบล่าสุด: { $value }
 
 journal.cli.sol.profile.name = ชื่อ: { $value }
 
 journal.cli.sol.profile.not.found = ไม่พบโปรไฟล์: { $name }
 
-journal.cli.sol.profile.quiet = gone_quiet_since: { $value }
+journal.cli.sol.profile.quiet = ขาดการติดต่อตั้งแต่: { $value }
 
 journal.cli.sol.profile.type = type: { $value }
 
@@ -3371,7 +3371,7 @@ journal.cli.sol.update.argument.lane.value = ช่องทางเผยแ�
 
 journal.cli.sol.update.argument.mode.conflict = เลือกใช้อย่างใดอย่างหนึ่งจาก { $check_flag }, { $hold_flag }, { $unhold_flag } หรือ { $rollback_flag }
 
-journal.cli.sol.update.argument.unknown = unrecognized flag: { $flag }
+journal.cli.sol.update.argument.unknown = ไม่รู้จักแฟล็ก: { $flag }
 
 journal.cli.sol.update.argument.utf8 = อาร์กิวเมนต์ต้องเป็น { $encoding } ที่ถูกต้อง
 

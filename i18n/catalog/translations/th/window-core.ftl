@@ -3974,6 +3974,68 @@ journal.window.status.report.failed = รายงานสถานะไม่
 
 journal.window.status.report.unavailable = ไม่มีข้อมูลรายงานสถานะ
 
+journal.window.tiles.err.assetcorrupt = ไฟล์ที่บันทึกไว้ของไทล์นี้ไม่ตรงกับเช็กซัม
+
+journal.window.tiles.err.assettoolarge = ไฟล์ในไทล์นี้มีขนาดใหญ่เกินกว่าจะเพิ่มได้
+
+journal.window.tiles.err.blobsizemismatch = ไฟล์ในไทล์นี้มีขนาดไม่ตรงกับที่ระบุไว้ จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.cidmismatch = ไทล์นี้ไม่ตรงกับเช็กซัม จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.didresolutionfailed = journal ของคุณค้นหาผู้เผยแพร่ของที่อยู่ไทล์นั้นไม่ได้
+
+journal.window.tiles.err.duplicatetile = ไทล์นี้อยู่ใน journal ของคุณแล้ว
+
+journal.window.tiles.err.invalidaturi = ที่อยู่นั้นไม่ใช่ที่อยู่สาธารณะของไทล์ที่ถูกต้อง
+
+journal.window.tiles.err.invalidcar = ไฟล์นี้ไม่ใช่ไฟล์ .tile ที่ถูกต้อง
+
+journal.window.tiles.err.invaliddrisl = อ่านเมทาดาทาของไทล์นี้ไม่ได้
+
+journal.window.tiles.err.invalidpath = ไทล์นี้ระบุพาธไฟล์ที่ไม่ถูกต้อง จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.invalidrootmime = หน้าเริ่มต้นของไทล์นี้ไม่ใช่ HTML จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.invalidstate = ตอนนี้ใช้การดำเนินการนั้นกับไทล์นี้ไม่ได้
+
+journal.window.tiles.err.libraryquotaexceeded = ถึงขีดจำกัดสำหรับไทล์ใน journal ของคุณแล้ว นำไทล์ออกก่อนเพิ่มไทล์ใหม่
+
+journal.window.tiles.err.makermismatch = เอเจนต์แนะนำการอัปเดตได้เฉพาะไทล์ที่เอเจนต์นั้นแนะนำไว้เท่านั้น
+
+journal.window.tiles.err.manifestcidmismatch = ส่วนหัวของไทล์นี้ไม่ตรงกับเช็กซัม จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.missingresource = ไทล์นี้ขาดไฟล์ที่ระบุไว้ จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.missingroot = ไทล์นี้ขาดหน้าเริ่มต้น จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.packagetoolarge = ไทล์นี้มีขนาดใหญ่เกินกว่าจะเพิ่มได้
+
+journal.window.tiles.err.payloadtoolarge = ข้อความนั้นใหญ่เกินไปสำหรับมุมมองไทล์
+
+journal.window.tiles.err.pdsfetchfailed = ตอนนี้ journal ของคุณดาวน์โหลดไทล์นั้นไม่ได้ ลองอีกครั้งภายหลัง
+
+journal.window.tiles.err.registrycorrupt = journal ของคุณอ่านรายการไทล์ของตัวเองไม่ได้ ไฟล์ยังอยู่เดิมโดยไม่มีการเปลี่ยนแปลง
+
+journal.window.tiles.err.reservedpath = ไทล์นี้ใช้พาธไฟล์ที่สงวนไว้ จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.sessionlimit = ตอนนี้เปิดไทล์อยู่มากเกินไป ปิดไทล์ใดไทล์หนึ่งแล้วลองอีกครั้ง
+
+journal.window.tiles.err.sessionnotfound = มุมมองไทล์นี้สิ้นสุดลงแล้ว เปิดไทล์อีกครั้งเพื่อดำเนินการต่อ
+
+journal.window.tiles.err.ssrfblocked = journal ของคุณปฏิเสธที่อยู่นั้น เพราะไม่ได้ชี้ไปยังที่อยู่ HTTPS สาธารณะทั่วไป
+
+journal.window.tiles.err.storeunavailable = journal ของคุณอ่านหรือบันทึกข้อมูลสำหรับไทล์นี้ไม่ได้
+
+journal.window.tiles.err.tilenotfound = ไม่พบไทล์นั้นใน journal ของคุณ
+
+journal.window.tiles.err.toomanyresources = ไทล์นี้มีไฟล์มากเกินกว่าจะเพิ่มได้
+
+journal.window.tiles.err.unreferencedblock = ไทล์นี้มีข้อมูลส่วนเกินที่ไม่ได้ระบุไว้ จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.unsupportedheader = ไทล์นี้มีส่วนหัวของไฟล์ที่ไม่รองรับ จึงไม่ได้เพิ่มเข้ามา
+
+journal.window.tiles.err.wasmhint = ดูเหมือนว่าไทล์นี้ใช้ WebAssembly ซึ่งมุมมองไทล์ไม่รองรับ
+
 journal.window.view.activities.date.count = { $quantity ->
    *[other] กิจกรรม { $count } รายการ
 }

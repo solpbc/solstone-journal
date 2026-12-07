@@ -1814,11 +1814,11 @@ journal.cli.host.mcp.permission.generation = รุ่น: { $generation }
 
 journal.cli.host.mcp.permission.help = usage: { $syntax }{ $line_break }{ $line_break }จัดการสิทธิ์อ่านของการเชื่อมต่อ{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $spaces_2 }{ $option }{ $spaces_2 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $line_break }คำสั่งย่อย:{ $line_break }{ $spaces_2 }{ $subcommand }{ $spaces_8 }แสดงสิทธิ์อ่านของทุกการเชื่อมต่อหรือรายการเดียว{ $line_break }{ $spaces_2 }{ $subcommand_7 }{ $spaces_9 }กำหนดว่าการเชื่อมต่อหนึ่งรายการอ่านอะไรได้บ้าง{ $line_break }{ $spaces_2 }{ $subcommand_9 }{ $spaces_7 }ล้างสิทธิ์อ่านของการเชื่อมต่อหนึ่งรายการ{ $line_break }
 
-journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: facets ({ $facets })
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }รุ่น: { $generation }{ $tab }ผลประเมิน: { $evaluation }{ $tab }อ่าน: facet ({ $facets })
 
-journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }no read permission
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }รุ่น: { $generation }{ $tab }ผลประเมิน: { $evaluation }{ $tab }ไม่มีสิทธิ์อ่าน
 
-journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }generation: { $generation }{ $tab }evaluation: { $evaluation }{ $tab }read: { $literal_whole_journal }
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }รุ่น: { $generation }{ $tab }ผลประเมิน: { $evaluation }{ $tab }อ่าน: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.no.mcp.connection.permissions.configured = ยังไม่ได้กำหนดสิทธิ์ของการเชื่อมต่อ { $literal_mcp } ไว้
 
@@ -1842,11 +1842,11 @@ journal.cli.host.mcp.permission.permission.show = { $command_solstone_journal_mc
 
 journal.cli.host.mcp.permission.places.precision = รายละเอียดสถานที่: { $precision }
 
-journal.cli.host.mcp.permission.read.no.read.permission.configured = Read:{ $space_7 }no read permission configured
+journal.cli.host.mcp.permission.read.no.read.permission.configured = อ่าน:{ $space_7 }ยังไม่ได้กำหนดสิทธิ์อ่าน
 
-journal.cli.host.mcp.permission.scope.facets = Read scope: facets ({ $facets })
+journal.cli.host.mcp.permission.scope.facets = ขอบเขตการอ่าน: facet ({ $facets })
 
-journal.cli.host.mcp.permission.scope.whole = Read scope: { $literal_whole_journal }
+journal.cli.host.mcp.permission.scope.whole = ขอบเขตการอ่าน: { $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }รายละเอียดตำแหน่งเมื่อระบุ { $flag }: { $values } (ค่าเริ่มต้น: { $default }){ $line_break }
 
@@ -2968,7 +2968,7 @@ journal.cli.host.windows.service.task.operation.returned.inconsistent.evidence =
 
 journal.cli.host.windows.service.task.operation.returned.invalid.json = การดำเนินการกับงานส่ง { $literal_json } ที่ไม่ถูกต้องกลับมา
 
-journal.cli.host.windows.service.task.profile.unconfirmed = ยืนยันโปรไฟล์งานบริการที่บันทึกไว้ไม่ได้
+journal.cli.host.windows.service.task.profile.unconfirmed = ยืนยันโปรไฟล์งานที่กำหนดเวลาของบริการที่บันทึกไว้ไม่ได้
 
 journal.cli.host.windows.service.task.request.is.not.a.json.object = คำขอเกี่ยวกับงานไม่ใช่ออบเจ็กต์ { $literal_json }
 

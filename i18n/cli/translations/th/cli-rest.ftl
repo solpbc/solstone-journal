@@ -1527,18 +1527,18 @@ journal.cli.reprocess.owed.only = { $owed_flag } แสดงรายงาน�
 journal.cli.reprocess.owed.summary = { $owed_quantity ->
    *[other] { $days_quantity ->
        *[other] { $unreadable_quantity ->
-           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+           *[other] ผลลัพธ์ที่ค้าง { $owed } รายการในวันที่ผ่านมาจำนวน { $days } วัน; วันที่อ่านไม่ได้ { $unreadable } วัน
         }
     }
-}
+    }
 
 journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
    *[other] { $days_quantity ->
        *[other] { $unreadable_quantity ->
-           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+           *[other] ผลลัพธ์ที่ค้าง { $owed } รายการในวันที่ผ่านมาจำนวน { $days } วัน: { $summary }; วันที่อ่านไม่ได้ { $unreadable } วัน
         }
     }
-}
+    }
 
 journal.cli.reprocess.past.only = reprocess ใช้กับวันที่ผ่านมาเท่านั้น (ประมวลผลวันนี้หรือวันในอนาคตอีกครั้งไม่ได้)
 
@@ -1620,7 +1620,7 @@ journal.cli.reprocess.unit.failed = ประมวลผลงานอีก�
 
 journal.cli.reprocess.unit.saved = บันทึกคำขอให้ลอง { $unit } อีกครั้งสำหรับวันที่ { $day } แล้ว
 
-journal.cli.reprocess.unreadable = { $day }  (unreadable: { $error })
+journal.cli.reprocess.unreadable = { $day }  (อ่านไม่ได้: { $error })
 
 journal.cli.reprocess.usage.conflict = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $day_line }{ $line_break }{ $command }: ข้อผิดพลาด: ใช้อาร์กิวเมนต์ { $option } ร่วมกับ { $previous } ไม่ได้
 

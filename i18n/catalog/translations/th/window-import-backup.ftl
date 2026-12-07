@@ -2171,7 +2171,7 @@ journal.window.import.drop.override.error = สลับตัวนำเข้
 
 journal.window.import.drop.override.label = ตัวนำเข้าไม่ตรงหรือ?
 
-journal.window.import.drop.override.saving = กำลังอัปเดตตัวนำเข้า…
+journal.window.import.drop.override.saving = กำลังสลับตัวนำเข้า…
 
 journal.window.import.drop.paste = วางข้อความ
 

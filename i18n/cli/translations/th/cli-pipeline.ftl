@@ -748,7 +748,7 @@ journal.cli.client.option.unknown = ข้อผิดพลาด: ไม่ร
 
 journal.cli.client.option.value = ข้อผิดพลาด: ตัวเลือก { $option } ต้องระบุอาร์กิวเมนต์
 
-journal.cli.client.port.invalid = { $variable } must be an integer from 1 to 65535.
+journal.cli.client.port.invalid = { $variable } ต้องเป็นจำนวนเต็มตั้งแต่ 1 ถึง 65535
 
 journal.cli.client.qr.too.large = ลิงก์ยาวเกินกว่าจะแสดงเป็นรหัส { $qr } ในเทอร์มินัล คัดลอกลิงก์ด้านบน
 

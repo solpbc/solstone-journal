@@ -3976,7 +3976,29 @@ journal.window.sources.copy.title.sources = แหล่งข้อมูล
 
 journal.window.sources.devices.heading = อุปกรณ์
 
+journal.window.sources.devices.kind.label = { $kind ->
+    [mac] mac
+    [iphone] iphone
+    [ipad] ipad
+    [phone] โทรศัพท์
+    [tablet] แท็บเล็ต
+    [computer] คอมพิวเตอร์
+    [watch] นาฬิกา
+   *[other] อุปกรณ์
+    }
+
 journal.window.sources.devices.lede = แต่ละอุปกรณ์แสดงเฉพาะแหล่งข้อมูลที่แชร์ไว้
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+    [mac] เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บน mac ของคุณ
+    [iphone] เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บน iphone ของคุณ
+    [ipad] เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บน ipad ของคุณ
+    [phone] เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนโทรศัพท์ของคุณ
+    [tablet] เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนแท็บเล็ตของคุณ
+    [computer] เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนคอมพิวเตอร์ของคุณ
+    [watch] เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนนาฬิกาของคุณ
+   *[other] เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนอุปกรณ์นั้น
+    }
 
 journal.window.sources.devices.scope.generic = เปลี่ยนสิ่งที่แชร์อยู่ในแอป solstone บนอุปกรณ์นั้น
 
@@ -4360,7 +4382,7 @@ journal.window.sources.email.files.estimate.files = { $quantity ->
        *[other] ประมาณ { $count } ไฟล์
     }
 
-journal.window.sources.email.files.estimate.gloss = ระหว่างซิงก์ journal บันทึกไฟล์ไว้ แล้วอ่านในเบื้องหลัง รูปภาพและภาพอื่นอาจใช้ 1 งานคิดต่อรายการ แยกจากข้อความด้านบน ส่วนข้อความในภาพหน้าจอและหน้า PDF ที่สแกน journal ทำให้ค้นหาได้โดยไม่ใช้งานคิด
+journal.window.sources.email.files.estimate.gloss = ระหว่างซิงก์ ระบบบันทึกไฟล์ไว้ แล้วอ่านในเบื้องหลัง รูปภาพและภาพอื่นอาจใช้ 1 งานคิดต่อรายการ แยกจากข้อความด้านบน ส่วนข้อความในภาพหน้าจอและหน้า PDF ที่สแกน journal ทำให้ค้นหาได้โดยไม่ใช้งานคิด
 
 journal.window.sources.email.files.estimate.heading = งานที่เพิ่มจากไฟล์
 
