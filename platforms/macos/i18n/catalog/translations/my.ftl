@@ -451,3 +451,35 @@ journal.mac.window.model.stopped = ရပ်ထားသည်
 journal.mac.window.model.unknown = မသိရသေးပါ
 
 journal.mac.window.model.updates = အပ်ဒိတ်များ
+
+journal.mac.devices.local.network.closed = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်
+
+journal.mac.devices.local.network.closed.note = သီးသန့်ကွန်ရက် ဖွင့်ထားချိန်တွင် စက်များကို ထိုကွန်ရက်မှတစ်ဆင့် တွဲချိတ်နိုင်သေးသည်။ ကိုယ်ပိုင် ကွန်ရက်ပေါ်ရှိ ဖုန်း သို့မဟုတ် အခြားကွန်ပျူတာကို တွဲချိတ်ရန် ဂျာနယ်ကို ဖွင့်ပါ။
+
+journal.mac.devices.local.network.closing.note = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်နေသည်။ ကွန်ရက်တူပေါ်ရှိ စက်များ တိုက်ရိုက် တွဲချိတ်လိုလျှင် ဤနေရာတွင် ပြန်ဖွင့်ပါ။
+
+journal.mac.devices.local.network.failed = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ် ဖွင့်ထားခြင်း ရှိမရှိကို ပြောင်း၍မရခဲ့ပါ။ ထပ်စမ်းပါ။
+
+journal.mac.devices.local.network.not.reachable = စက်များက သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရပါ။
+
+journal.mac.devices.local.network.open = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်ထားသည်
+
+journal.mac.devices.local.network.open.cta = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဖွင့်
+
+journal.mac.devices.local.network.restart.needed = ရွေးချယ်မှုကို သိမ်းထားပြီးဖြစ်သော်လည်း စက်များက သင့်ဂျာနယ်ကို ယခု ချိတ်ဆက်မရသေးပါ။ ဂျာနယ်ကို ပြန်စပြီးနောက် ထပ်စစ်ပါ။
+
+journal.mac.devices.pairing.local.network.closed.body = ဂျာနယ်ကို သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသဖြင့် အခြားစက်က တိုက်ရိုက် ချိတ်ဆက်မရသေးပါ။ ဆက်လက် တွဲချိတ်ရန် သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ဂျာနယ်ကို ဖွင့်ပါ၊ သို့မဟုတ် မည်သည့်နေရာမှမဆို တွဲချိတ်ရန် ဂျာနယ်တွင် သီးသန့်ကွန်ရက်ကို ဖွင့်ပါ။
+
+journal.mac.devices.pairing.local.network.closed.title = သင့်ကွန်ရက်ပေါ်ရှိ စက်များအတွက် ပိတ်ထားသည်
+
+journal.mac.lock.action = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း
+
+journal.mac.lock.body = မှတ်ဉာဏ်များသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ ဒက်ရှ်ဘုတ်သည် စက်တိုင်းတွင် PIN မပါဘဲ ပွင့်မည်။
+
+journal.mac.lock.clear = PIN ရှင်းလင်း
+
+journal.mac.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း၍မရပါ။ ထပ်စမ်းပါ။
+
+journal.mac.lock.off = ဒက်ရှ်ဘုတ် PIN ကို ပိတ်ထားသည်။
+
+journal.mac.lock.title = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်းမည်လား။

@@ -497,3 +497,15 @@ journal.windows.updates.week = အပတ်တိုင်း
 journal.windows.what.happened = ဖြစ်ခဲ့သည့်အရာ
 
 journal.windows.your.devices = သင့်စက်များ
+
+journal.windows.lock.action = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း
+
+journal.windows.lock.body = မှတ်ဉာဏ်များသည် ဂျာနယ်ထဲတွင် ဆက်ရှိနေသည်။ ဒက်ရှ်ဘုတ်သည် စက်တိုင်းတွင် PIN မပါဘဲ ပွင့်မည်။
+
+journal.windows.lock.clear = PIN ရှင်းလင်း
+
+journal.windows.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း၍မရပါ။ ထပ်စမ်းပါ။
+
+journal.windows.lock.off = ဒက်ရှ်ဘုတ် PIN ကို ပိတ်ထားသည်။
+
+journal.windows.lock.title = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်းမည်လား။

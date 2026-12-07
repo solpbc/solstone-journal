@@ -740,11 +740,11 @@ journal.cli.doctor.parakeet.cpp.stt.ready.backend.not.selected = သတ်မှ
 
 journal.cli.doctor.parakeet.cpp.stt.ready.binary.unavailable = { $backend_name } လုပ်ဆောင်နိုင်သည့်ဖိုင်ကို စ၍မရပါ။
 
-journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } အစိတ်အပိုင်းများကို မထည့်သွင်းရသေးပါ။ ဤကွန်မန်းဖြင့် ရယူပါ။ { $provider_command }
+journal.cli.doctor.parakeet.cpp.stt.ready.install = { $backend_name } အသင့်မဖြစ်သေးပါ: စကားသံမော်ဒယ်ကို { $provider_command } ဖြင့် ဒေါင်းလုဒ်လုပ်ပါ၊ သို့မဟုတ် ပါလာသည့် အကူပရိုဂရမ် ပျောက်နေလျှင် ဂျာနယ်ကို ပြန်ထည့်သွင်းပါ
 
-journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } အသင့်ရှိသည် (ဆာဗာနှင့် မော်ဒယ်က လက်မှတ်ထိုးထားသော ပက်ကေ့ချ်နှင့် ကိုက်ညီပြီး ဆာဗာကို ချိတ်ဆက်နိုင်သည်)။
+journal.cli.doctor.parakeet.cpp.stt.ready.online = { $backend_name } အသင့်ရှိသည် (အကူပရိုဂရမ်နှင့် မော်ဒယ်သည် လက်မှတ်ထိုး ပက်ကေ့ချ်နှင့် ကိုက်ညီပြီး ချိတ်ဆက်နိုင်သည်)
 
-journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } အသင့်ရှိသည် (လုပ်ဆောင်နိုင်သည့်ဖိုင်များနှင့် မော်ဒယ် ထည့်သွင်းပြီး၊ ဆာဗာကို ချိတ်ဆက်နိုင်သည်)။
+journal.cli.doctor.parakeet.cpp.stt.ready.ready = { $backend_name } အသင့်ရှိသည် (ပါလာသည့် အကူပရိုဂရမ် ရှိပြီး မော်ဒယ် ထည့်သွင်းပြီး၊ အကူပရိုဂရမ်သို့ ချိတ်ဆက်နိုင်သည်)
 
 journal.cli.doctor.parakeet.cpp.stt.ready.runtime.install = { $runtime_file } ပါသော စနစ်သုံး { $openmp } လည်ပတ်ပတ်ဝန်းကျင်ကို ထည့်သွင်းပြီး { $doctor_command } ကို ပြန်လုပ်ဆောင်ပါ။
 
@@ -3020,7 +3020,7 @@ journal.cli.install.fingerprint.runtime = လည်ပတ်ပတ်ဝန်�
 
 journal.cli.install.fit.artifact.local = စက်တွင်း ပံ့ပိုးသူ အစိတ်အပိုင်းများ
 
-journal.cli.install.fit.artifact.parakeet = parakeet.cpp အစိတ်အပိုင်းများ
+journal.cli.install.fit.artifact.parakeet = parakeet.cpp စကားသံမော်ဒယ်
 
 journal.cli.install.fit.artifact.rfdetr = rf-detr.cpp အစိတ်အပိုင်းများ
 
@@ -3112,7 +3112,7 @@ journal.cli.install.fit.platform.mlx.blocked = MLX အတွက် Apple silicon
 
 journal.cli.install.fit.platform.mlx.ok = ဂျာနယ်နှင့်အတူ MLX လည်ပတ်ပတ်ဝန်းကျင် ပါလာသည်။
 
-journal.cli.install.fit.platform.parakeet.ok = { $key } အတွက် သတ်မှတ်ထားသော parakeet.cpp အစိတ်အပိုင်းများ ရနိုင်သည်။
+journal.cli.install.fit.platform.parakeet.ok = { $key } အတွက် သတ်မှတ်ထားသော parakeet.cpp စကားသံမော်ဒယ် ရနိုင်သည်
 
 journal.cli.install.fit.platform.rfdetr.blocked = rf-detr.cpp အတွက် darwin/arm64၊ linux/x86_64 သို့မဟုတ် linux/arm64 လိုသည်။ { $os }/{ $arch } တွေ့သည်။
 
@@ -3371,3 +3371,75 @@ journal.cli.path.create = ဂျာနယ် ဖိုင်လမ်းညွ�
 journal.cli.path.home = journal-path မအောင်မြင်ပါ။ ပင်မ ဖိုင်လမ်းညွှန်ကို မသတ်မှတ်နိုင်ပါ။
 
 journal.cli.path.utf8 = journal-path မအောင်မြင်ပါ။ ဆက်တင်ဖိုင်က မှန်ကန်သော { $encoding } မဟုတ်ပါ။
+
+journal.cli.doctor.launchd.stale.plist.repair.managed = ဤဟောင်းနေသည့် plist ကို ဖယ်ရှားရန် { $uninstall_command } ကို လုပ်ဆောင်ပြီးနောက် ဂျာနယ်အက်ပ်ကို ဖွင့်ပါ
+
+journal.cli.doctor.launchd.stale.plist.repair.manual = မည်သည့်အရာက ဖန်တီးခဲ့ကြောင်း မသေချာလျှင် { $path } ကို စစ်ဆေးပြီး နေရာတွင်ပင် ဆက်ထားပါ။ { $uninstall_command } သည် မျှော်လင့်ထားသည့် ပုံစံနှင့် ကိုက်ညီသော ပုံမှန် XML plist များကိုသာ ဖယ်ရှားသည်
+
+journal.cli.doctor.parakeet.helper.missing = { $parakeet } အကူပရိုဂရမ်သို့ ချိတ်ဆက်မရပါ: ဂျာနယ် လည်ပတ်နေသော်လည်း အကူပရိုဂရမ် မလည်ပတ်ပါ
+
+journal.cli.doctor.parakeet.helper.offline = { $parakeet } အကူပရိုဂရမ်သို့ ချိတ်ဆက်မရပါ: ဂျာနယ် မလည်ပတ်ပါ
+
+journal.cli.doctor.parakeet.helper.phase = { $parakeet } အကူပရိုဂရမ်သို့ ချိတ်ဆက်မရပါ: ဂျာနယ်သည် ၎င်း၏ အခြေအနေကို { $phase } ဟု ပြထားသည်
+
+journal.cli.doctor.parakeet.helper.phase.checking = { $parakeet } အကူပရိုဂရမ်သို့ ချိတ်ဆက်မရပါ: ဂျာနယ်သည် ၎င်း၏ အခြေအနေကို checking ဟု ပြထားသည်
+
+journal.cli.doctor.parakeet.helper.start = { $parakeet } အကူပရိုဂရမ်သို့ ချိတ်ဆက်မရပါ။ ဂျာနယ်ကို စတင်ပါ: { $start_command }
+
+journal.cli.doctor.parakeet.helper.status.unreachable = { $cause ->
+    [absent] { $parakeet } အကူပရိုဂရမ် မရပါ: ချိတ်ဆက်မှု လက်ခံရာ မရှိပါ
+    [unknown] { $parakeet } အကူပရိုဂရမ် မရပါ: ချိတ်ဆက်မှု လက်ခံရာ မသိရပါ
+    [runtime] { $parakeet } အကူပရိုဂရမ် မရပါ: တုံ့ပြန်မှု မရှိပါ
+    [timeout] { $parakeet } အကူပရိုဂရမ် မရပါ: တုံ့ပြန်ရန် ကြာလွန်းသည်
+   *[transport] { $parakeet } အကူပရိုဂရမ် မရပါ: ချိတ်ဆက်မှု ပြတ်သွားသည်
+}
+
+journal.cli.doctor.parakeet.helper.unreachable = { $parakeet } အကူပရိုဂရမ်သို့ ချိတ်ဆက်မရပါ: { $error }
+
+journal.cli.host.install.provider.global.parakeet.cpp.fetches.speech.model = { $literal_3 } သည် ဂျာနယ်နှင့်အတူ ပါလာသည်။ မလည်ပတ်မီ ဂျာနယ်သည် စကားသံမော်ဒယ် ({ $literal_4 }) ကို { $literal_2 } မှ ဤဂျာနယ်၏ ဝန်ဆောင်မှုပေးသူ cache ထဲသို့ ရယူသည်။ { $literal_1 } ကို ကြည့်ပါ။
+
+journal.cli.host.mcp.permission.list.facets = { $connection }{ $tab }မျိုးဆက်: { $generation }{ $tab }စစ်ဆေးသုံးသပ်မှု: { $evaluation }{ $tab }ဖတ်ခွင့်: ကဏ္ဍများ ({ $facets })
+
+journal.cli.host.mcp.permission.list.none = { $connection }{ $tab }မျိုးဆက်: { $generation }{ $tab }စစ်ဆေးသုံးသပ်မှု: { $evaluation }{ $tab }ဖတ်ခွင့် မရှိပါ
+
+journal.cli.host.mcp.permission.list.whole = { $connection }{ $tab }မျိုးဆက်: { $generation }{ $tab }စစ်ဆေးသုံးသပ်မှု: { $evaluation }{ $tab }ဖတ်ခွင့်: { $literal_whole_journal }
+
+journal.cli.host.mcp.permission.read.no.read.permission.configured = ဖတ်ခွင့်:{ $space_7 }မသတ်မှတ်ထားပါ
+
+journal.cli.host.mcp.permission.scope.facets = ဖတ်ခွင့် အတိုင်းအတာ: ကဏ္ဍများ ({ $facets })
+
+journal.cli.host.mcp.permission.scope.whole = ဖတ်ခွင့် အတိုင်းအတာ: { $literal_whole_journal }
+
+journal.cli.install.windows.payload.bytes = ဘိုက်အရေအတွက်{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.case.collision = စာလုံးကြီးသေးသာ ကွဲပြီး လမ်းကြောင်းတူ ထပ်နေမှု{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.digest = ဒိုင်ဂျက်{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.empty = ဗလာ{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.lock.digest = cargo-lock-sha256{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.manifest = ဖိုင်စာရင်း{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.missing = ဖိုင် သို့မဟုတ် ဖိုင်စာရင်း ပျောက်နေမှု{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.missing.member = ဖော်ပြထားသည့် ဖိုင် မရှိမှု{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.not.regular = ပုံမှန်ဖိုင် မဟုတ်မှု{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.reparse.or.symlink = reparse-point သို့မဟုတ် symlink{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.schema = ဒေတာဖွဲ့စည်းပုံ{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.signature = လက်မှတ်{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.source.commit = ရင်းမြစ် commit{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.target = ဦးတည်ချက်{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unexpected.member = မမျှော်လင့်ထားသည့် ဖိုင်{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unsafe.path = စိတ်မချရသော လမ်းကြောင်း{ $line_break }  { $detail }
+
+journal.cli.install.windows.payload.unsorted.or.duplicate = အစီအစဉ်မကျ သို့မဟုတ် ထပ်နေမှု{ $line_break }  { $detail }

@@ -3407,3 +3407,333 @@ journal.cli.sol.update.summary.platform = ပလက်ဖောင်း: { $val
 journal.cli.sol.update.summary.route = လမ်းကြောင်း: { $value }
 
 journal.cli.sol.update.summary.target = ရနိုင်သည့် ဗားရှင်း: { $available } (ဂျာနယ် { $journal })
+
+journal.cli.journal.archive.import.hidden.details = { $detail }၊ { $warning }
+
+journal.cli.journal.archive.import.marker.day = { $day }: { $detail }
+
+journal.cli.journal.archive.merge.help = Usage: { $syntax }
+
+journal.cli.journal.archive.source.io.member = { $operation } { $member }: { $detail }
+
+journal.cli.journal.facet.doctor.help = Usage: { $syntax }{ $line_break }{ $retire_syntax }
+
+journal.cli.journal.facet.merge.help = Usage: { $syntax }
+
+journal.cli.journal.help.setup.copy = usage: { $syntax }
+
+journal.cli.journal.help.usage = Usage: { $syntax }
+
+journal.cli.journal.host.status.mark = အမှတ်အသား: { $mark }
+
+journal.cli.journal.host.status.mark.unavailable = ယခု မရနိုင်ပါ
+
+journal.cli.journal.indexer.help.main = Usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
+
+journal.cli.journal.indexer.help.path = Usage: { $syntax }
+
+journal.cli.journal.indexer.help.status = Usage: { $syntax }
+
+journal.cli.journal.indexer.query.absent = journal index is absent: { $path }
+
+journal.cli.journal.indexer.query.error = { $command }: { $detail }
+
+journal.cli.journal.indexer.query.prompt = ရှာဖွေရန်>
+
+journal.cli.journal.indexer.query.total = { $total ->
+   *[other] Total: { $total } chunks
+}
+
+journal.cli.journal.indexer.store.lookup.cause = { $lookup_command }: { $cause }
+
+journal.cli.journal.init.already.done = ဂျာနယ်ကို ပြင်ဆင်ပြီးသား ဖြစ်သည်။ စစ်ဆေးရန် { $cmd } ကို လုပ်ဆောင်ပါ။
+
+journal.cli.journal.init.cancelled = ကနဦး စီစဉ်သတ်မှတ်မှုကို ပယ်ဖျက်လိုက်သည်။
+
+journal.cli.journal.init.error.request = စီစဉ်သတ်မှတ်မှု တောင်းဆိုချက် မအောင်မြင်ပါ: { $message }
+
+journal.cli.journal.init.error.utf8 = { $cmd } သို့ ပေးပို့သည့် ပေးသွင်းတန်ဖိုးများသည် မှန်ကန်သည့် UTF-8 ဖြစ်ရမည်။
+
+journal.cli.journal.init.finalized = ကနဦး စီစဉ်သတ်မှတ်မှု ပြီးဆုံးပြီ။
+
+journal.cli.journal.init.help = usage: { $cmd_flow }{ $line_break }       { $cmd_sub }{ $line_break }{ $line_break }ဘရောက်ဇာ မဖွင့်ဘဲ တာမီနယ်မှ ဂျာနယ်အသစ်ကို စီစဉ်သတ်မှတ်ပါ။{ $line_break }{ $line_break }subcommands:{ $line_break }  { $sub_status }    လက်ရှိ စီစဉ်မှု တိုးတက်မှုနှင့် အမှတ်အသားကို ပြသည်{ $line_break }  { $sub_mark }      အဆိုပြု အမှတ်အသားကို ပြသည် သို့မဟုတ် အသစ် ထုတ်သည်{ $line_break }  { $sub_lock }      အဆိုပြု အမှတ်အသားကို အမြဲတမ်း သော့ခတ်သည်{ $line_break }  { $sub_thinking }  စဉ်းစားမှု ရွေးချယ်ချက်ကို သိမ်းသည် ({ $choices }){ $line_break }  { $sub_finalize }  စီစဉ်သတ်မှတ်မှု အပြီးသတ်သည် (ရွေးချယ်နိုင် { $flag_tz }){ $line_break }{ $line_break }thinking choices:{ $line_break }  { $tok_local }         ဤကွန်ပျူတာပေါ်တွင် မော်ဒယ် လည်ပတ်သည်{ $line_break }  { $tok_byo }           ကိုယ်ပိုင် မော်ဒယ် သုံးသည်{ $line_break }  { $tok_conf }  လျှို့ဝှက် စီမံလုပ်ဆောင်မှု သုံးသည်{ $line_break }  { $tok_later }         နောက်မှ ရွေးသည်{ $line_break }{ $line_break }options:{ $line_break }  { $flag_accept }      လက်ရှိ သို့မဟုတ် အသစ်ထုတ်သည့် အမှတ်အသား အဆိုပြုချက်ကို သော့ခတ်သည်{ $line_break }  { $flag_prop }  သတ်မှတ် အဆိုပြု ID တစ်ခုကို သော့ခတ်သည်{ $line_break }  { $flag_think }     စဉ်းစားမှု ရွေးချယ်သည် ({ $choices }){ $line_break }  { $flag_tz }     IANA စံတော်ချိန်ဇုန် အမည် သတ်မှတ်သည်{ $line_break }  { $flag_json }             စက်ဖတ်နိုင်သည့် ရလဒ် ထုတ်ပြသည်
+
+journal.cli.journal.init.mark.already.locked = ဂျာနယ်၏ အမှတ်အသားကို သော့ခတ်ထားပြီးသား ဖြစ်သဖြင့် အသစ် ထုတ်၍မရပါ။
+
+journal.cli.journal.init.mark.conflict = ထိုအမှတ်အသား အဆိုပြုချက်သည် လက်ရှိ မဟုတ်တော့ပါ။ လက်ရှိ အဆိုပြု ID ကြည့်ရန် { $cmd } ကို လုပ်ဆောင်ပါ။
+
+journal.cli.journal.init.mark.locked = သော့ခတ်ထားသည့် အမှတ်အသား: { $mark }
+
+journal.cli.journal.init.mark.locked.mismatch = ဂျာနယ်၏ အမှတ်အသားကို အခြား ID ({ $current }) ဖြင့် သော့ခတ်ထားပြီးသား ဖြစ်သည်။
+
+journal.cli.journal.init.noninteractive.mark = ဂျာနယ်၏ အမှတ်အသားကို မသော့ခတ်ရသေးပါ။ { $flag_a } သို့မဟုတ် { $flag_b } ထည့်ပါ၊ သို့မဟုတ် { $cmd } ကို အရင် လုပ်ဆောင်ပါ။
+
+journal.cli.journal.init.noninteractive.thinking = စဉ်းစားမှု ရွေးချယ်ချက် မသိမ်းရသေးပါ။ { $flag } ကို ထည့်ပါ။
+
+journal.cli.journal.init.partial.mark.locked = မှတ်ချက်: ဂျာနယ်၏ အမှတ်အသားကို အမြဲတမ်း သော့ခတ်ထားပြီးသား ဖြစ်သည် ({ $mark })။
+
+journal.cli.journal.init.prompt.mark = ဤအမှတ်အသားကို သော့ခတ်မည်လား၊ အသစ် ထုတ်မည်လား၊ ထွက်မည်လား။ { $keys }:
+
+journal.cli.journal.init.prompt.mark.invalid = သော့ခတ်ရန် { $lock }၊ အသစ်ထုတ်ရန် { $regen }၊ သို့မဟုတ် ထွက်ရန် { $quit } ကို ထည့်ပါ။
+
+journal.cli.journal.init.prompt.thinking = စဉ်းစားမှု ရွေးချယ်ပါ ({ $tok_local }၊ { $tok_byo }၊ { $tok_conf }၊ { $tok_later }):
+
+journal.cli.journal.init.prompt.timezone = စံတော်ချိန်ဇုန် (IANA အမည်၊ လက်ရှိအတိုင်း ထားရန် Enter နှိပ်ပါ):
+
+journal.cli.journal.init.recovery.paused = ဂျာနယ်သည် ပြန်လည်ရယူမှုတွင် ခေတ္တရပ်နေသည်။ စစ်ဆေးရန် { $cmd } ကို လုပ်ဆောင်ပါ။
+
+journal.cli.journal.init.status.done = စီစဉ်သတ်မှတ်မှု: ပြီးဆုံး
+
+journal.cli.journal.init.status.mark.locked = အမှတ်အသား (သော့ခတ်ပြီး): { $mark }
+
+journal.cli.journal.init.status.mark.proposed = အမှတ်အသား (အဆိုပြု): { $mark }
+
+journal.cli.journal.init.status.mark.unavailable = အမှတ်အသား: ယခု မရနိုင်ပါ
+
+journal.cli.journal.init.status.mark.uncommitted = အမှတ်အသား: မသတ်မှတ်ရသေးပါ
+
+journal.cli.journal.init.status.pending = စီစဉ်သတ်မှတ်မှု: မပြီးဆုံးသေးပါ
+
+journal.cli.journal.init.status.proposal = အဆိုပြု ID: { $id }
+
+journal.cli.journal.init.status.recovery = စီစဉ်သတ်မှတ်မှု: ပြန်လည်ရယူမှုတွင် ခေတ္တရပ်နေ ({ $state })
+
+journal.cli.journal.init.status.thinking.saved = စဉ်းစားမှု: { $choice }
+
+journal.cli.journal.init.status.thinking.unset = စဉ်းစားမှု: မရွေးချယ်ရသေးပါ
+
+journal.cli.journal.init.thinking.download.failed = စဉ်းစားမှု ရွေးချယ်ချက် { $local } ကို သိမ်းပြီးသော်လည်း မော်ဒယ် ဒေါင်းလုဒ် မစတင်ပါ: { $detail }
+
+journal.cli.journal.init.thinking.label.byo = ကိုယ်ပိုင် မော်ဒယ်
+
+journal.cli.journal.init.thinking.label.confidential = လျှို့ဝှက် စီမံလုပ်ဆောင်မှု
+
+journal.cli.journal.init.thinking.local.unavailable = ဤကွန်ပျူတာတွင် စက်တွင်း စဉ်းစားမှု မရနိုင်ပါ။ { $tok_byo } (ကိုယ်ပိုင် မော်ဒယ်)၊ { $tok_conf } (လျှို့ဝှက် စီမံလုပ်ဆောင်မှု)၊ သို့မဟုတ် { $tok_later } ကို ရွေးပါ။
+
+journal.cli.journal.init.thinking.saved = စဉ်းစားမှု ရွေးချယ်ချက် သိမ်းပြီး: { $choice }
+
+journal.cli.journal.init.usage.flags.conflict = { $flag_a } သို့မဟုတ် { $flag_b } တစ်ခုခုကိုသာ ရွေးပါ၊ နှစ်ခုလုံး မရပါ။
+
+journal.cli.journal.init.usage.invalid.thinking = မသိသော စဉ်းစားမှု ရွေးစရာ '{ $choice }'။ မှန်ကန်သည့် ရွေးစရာများ: { $tok_local }၊ { $tok_byo } (ကိုယ်ပိုင် မော်ဒယ်)၊ { $tok_conf } (လျှို့ဝှက် စီမံလုပ်ဆောင်မှု)၊ သို့မဟုတ် { $tok_later }။
+
+journal.cli.journal.init.usage.missing.proposal = { $cmd } မှ အဆိုပြု ID ကို ထည့်ပါ။
+
+journal.cli.journal.init.usage.missing.thinking = စဉ်းစားမှု ရွေးစရာ တစ်ခု ရွေးပါ: { $tok_local }၊ { $tok_byo } (ကိုယ်ပိုင် မော်ဒယ်)၊ { $tok_conf } (လျှို့ဝှက် စီမံလုပ်ဆောင်မှု)၊ သို့မဟုတ် { $tok_later }။
+
+journal.cli.journal.init.usage.missing.value = { $flag } အတွက် တန်ဖိုး ပျောက်နေသည်။
+
+journal.cli.journal.init.usage.unknown = { $cmd } အတွက် မသိသော ရွေးစရာ သို့မဟုတ် ပေးသွင်းတန်ဖိုး: { $arg }
+
+journal.cli.journal.local.failure = { $invocation } { $token }: { $message }
+
+journal.cli.journal.lock.argument = မျှော်လင့်မထားသည့် ပေးသွင်းတန်ဖိုး
+
+journal.cli.journal.lock.failed = ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်း၍မရပါ။ ထပ်စမ်းပါ။
+
+journal.cli.journal.lock.help = Usage: { $syntax }{ $line_break }{ $line_break }ဤဂျာနယ်အတွက် ဒက်ရှ်ဘုတ် PIN ကို ရှင်းလင်းပါ။
+
+journal.cli.journal.lock.off = ဒက်ရှ်ဘုတ် PIN ကို ပိတ်ထားသည်။
+
+journal.cli.journal.recovery.error.creds.field = သိုလှောင်ရာ ဝင်ခွင့်အထောက်အထား ဖိုင်တွင် '{ $field }' အကွက် ပျောက်နေသည် သို့မဟုတ် မမှန်ပါ။
+
+journal.cli.journal.recovery.error.creds.json = သိုလှောင်ရာ ဝင်ခွင့်အထောက်အထား ဖိုင်ကို { $json } အရာဝတ္ထုအဖြစ် ဖတ်၍မရပါ။
+
+journal.cli.journal.recovery.error.creds.read = သိုလှောင်ရာ ဝင်ခွင့်အထောက်အထား ဖိုင်ကို ဖတ်၍မရပါ ({ $reason })။
+
+journal.cli.journal.recovery.error.key.cancelled = ပြန်ရယူကီး ထည့်သွင်းခြင်းကို ပယ်ဖျက်လိုက်သည်။
+
+journal.cli.journal.recovery.error.key.empty = ပြန်ရယူကီး ဗလာ မဖြစ်ရပါ။
+
+journal.cli.journal.recovery.error.key.large = ပြန်ရယူကီး ထည့်သွင်းချက် ရှည်လွန်းနေသည်။
+
+journal.cli.journal.recovery.error.key.read = ပြန်ရယူကီးကို ဖတ်၍မရပါ ({ $reason })။
+
+journal.cli.journal.recovery.error.key.tty = ဝှက်ထားသည့် ပြန်ရယူကီး တောင်းဆိုမှုအတွက် အပြန်အလှန် တုံ့ပြန်နိုင်သည့် တာမီနယ် မရှိပါ။ { $flag_a } သို့မဟုတ် { $flag_b } ကို ထည့်ပါ။
+
+journal.cli.journal.recovery.error.request = ပြန်လည်ရယူမှု တောင်းဆိုချက် မအောင်မြင်ပါ: { $message }
+
+journal.cli.journal.recovery.error.utf8 = { $cmd } သို့ ပေးပို့သည့် ပေးသွင်းတန်ဖိုးများသည် မှန်ကန်သည့် UTF-8 ဖြစ်ရမည်။
+
+journal.cli.journal.recovery.help = usage: { $cmd }{ $line_break }{ $line_break }တွဲချိတ်ထားသည့် စက် မပါဘဲ ဤကွန်ပျူတာပေါ်တွင် ခေတ္တရပ်နေသော ဂျာနယ် ပြန်လည်ရယူမှုကို စစ်ဆေးပါ၊ ထပ်စမ်းပါ သို့မဟုတ် ရပ်ပါ။{ $line_break }{ $line_break }subcommands:{ $line_break }  { $sub_status }  ဂျာနယ် ပြန်လည်ရယူမှုတွင် ခေတ္တရပ်နေခြင်း ရှိမရှိ ပြသည်{ $line_break }  { $sub_retry }   ဆိုင်းငံ့နေသည့် ပြန်လည်ရယူမှုကို ထပ်စမ်းသည်{ $line_break }  { $sub_stop }    လုပ်ဆောင်နေသည့် ပြန်လည်ရယူမှုကို ရပ်သည်{ $line_break }{ $line_break }retry options:{ $line_break }  { $flag_file }     ဖိုင်တစ်ခုမှ ပြန်ရယူကီးကို ဖတ်သည်{ $line_break }  { $flag_stdin }           standard input မှ ပြန်ရယူကီးကို ဖတ်သည်{ $line_break }  { $flag_snap }              မျှော်လင့်ထားသည့် အရန်မိတ္တူ ID ကို အတည်ပြုသည်{ $line_break }  { $flag_sub }          မျှော်လင့်ထားသည့် လမ်းကြောင်းအပိုင်းခွဲကို အတည်ပြုသည်{ $line_break }  { $flag_byo }  ဖိုင်တစ်ခုမှ ကိုယ်ပိုင်သိုလှောင်ရာ အထောက်အထားကို ဖတ်သည်{ $line_break }  { $flag_broker }       သိမ်းထားသည့် အရန်အထောက်အထား အသစ်တင်ရန် ဝန်ဆောင်မှုစာမျက်နှာ URL ကို အတည်ပြုသည်{ $line_break }  { $flag_json }                         စက်ဖတ်နိုင်သည့် ရလဒ် ထုတ်ပြသည်
+
+journal.cli.journal.recovery.not.paused = ဂျာနယ်သည် ပြန်လည်ရယူမှုတွင် ခေတ္တရပ်မနေပါ။
+
+journal.cli.journal.recovery.retry.accepted = ပြန်လည်ရယူမှု ပြီးဆုံးပြီ။
+
+journal.cli.journal.recovery.retry.prompt = ပြန်ရယူကီး:
+
+journal.cli.journal.recovery.status.active.no = လုပ်ဆောင်နေဆဲ: မဟုတ်
+
+journal.cli.journal.recovery.status.active.unknown = လုပ်ဆောင်နေဆဲ: မသိရပါ
+
+journal.cli.journal.recovery.status.active.yes = လုပ်ဆောင်နေဆဲ: ဟုတ်သည်
+
+journal.cli.journal.recovery.status.snapshot = အရန်မိတ္တူ: { $snapshot }
+
+journal.cli.journal.recovery.status.source.byo = ရင်းမြစ်: ကိုယ်ပိုင် သိုလှောင်ရာ ({ $backend }၊ { $repository })
+
+journal.cli.journal.recovery.status.source.hosted = ရင်းမြစ်: ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူ ({ $company } လည်ပတ်ပေးသည်)
+
+journal.cli.journal.recovery.status.state = ပြန်လည်ရယူမှု: { $state }
+
+journal.cli.journal.recovery.status.subtree = လမ်းကြောင်းအပိုင်းခွဲ: { $subtree }
+
+journal.cli.journal.recovery.stop.done = ပြန်လည်ရယူမှုကို ရပ်လိုက်သည်။
+
+journal.cli.journal.recovery.usage.key.argv = ကွန်မန်းလိုင်းတွင် တိုက်ရိုက်မထည့်ဘဲ { $flag_a }၊ { $flag_b } သို့မဟုတ် ဝှက်ထားသည့် တောင်းဆိုချက်ဖြင့် ပြန်ရယူကီးကို ထည့်ပါ။
+
+journal.cli.journal.recovery.usage.key.conflict = { $flag_a } သို့မဟုတ် { $flag_b } တစ်ခုခုကိုသာ ရွေးပါ၊ နှစ်ခုလုံး မရပါ။
+
+journal.cli.journal.recovery.usage.missing.value = { $flag } အတွက် တန်ဖိုး ပျောက်နေသည်။
+
+journal.cli.journal.recovery.usage.unknown = { $cmd } အတွက် မသိသော ရွေးစရာ သို့မဟုတ် ပေးသွင်းတန်ဖိုး: { $arg }
+
+journal.cli.sol.call.facets.candidate = { $name }  [{ $status }]  count={ $count }  last={ $day }
+
+journal.cli.sol.call.thinking.attestation.expires = { $field_key }: { $value }
+
+journal.cli.sol.call.thinking.attestation.observed = { $field_key }: { $value }
+
+journal.cli.sol.call.thinking.attestation.reason = { $field_key }: { $value }
+
+journal.cli.sol.call.thinking.attestation.state = { $field_key }: { $value }
+
+journal.cli.sol.call.thinking.enabled = { $field_key }: { $value }
+
+journal.cli.sol.call.thinking.provenance = { $field_key }: { $value }
+
+journal.cli.sol.call.thinking.subscribe = { $field_key }: { $url }
+
+journal.cli.sol.dispatch.unsupported.command = ပံ့ပိုးမထားသည့် ကွန်မန်းဖြစ်သည်။
+
+journal.cli.sol.entities.ambiguities.scope.tier = { $ambiguity_id }{ $spacing_2 }{ $name }{ $spacing_2 }[{ $status }]{ $spacing_2 }scope={ $scope }{ $spacing_2 }tier={ $tier }
+
+journal.cli.sol.entities.ambiguities.score = { $spacing_2 }- { $candidate } score={ $score }
+
+journal.cli.sol.entities.entity.versions.merge = { $spacing_2 }merge={ $merge_id } ({ $description })
+
+journal.cli.sol.entities.evidence.default.day.unknown.day = ရက်စွဲမသိ
+
+journal.cli.sol.entities.evidence.kind.missing.unknown = မသိရပါ
+
+journal.cli.sol.entities.list.visible.row = { $spacing_2 }- { $name } ({ $entity_type }): { $description }
+
+journal.cli.sol.entities.merge.candidates.facet.detections.needs.last = { $source } -> { $target }{ $spacing_2 }[{ $status }]{ $spacing_2 }facet={ $facet }{ $spacing_2 }detections={ $detections }{ $spacing_2 }needs={ $needs }{ $spacing_2 }last={ $last }
+
+journal.cli.sol.entities.neighbor.count = count={ $count }
+
+journal.cli.sol.entities.neighbor.kinds = kinds={ $kinds }
+
+journal.cli.sol.entities.neighbor.score = score={ $score }
+
+journal.cli.sol.entities.network.directed.both.directed.out.in = directed=out:{ $out_count }, in:{ $in_count }
+
+journal.cli.sol.entities.network.directed.in.directed.in = directed=in:{ $in_count }
+
+journal.cli.sol.entities.network.directed.out.directed.out = directed=out:{ $out_count }
+
+journal.cli.sol.entities.network.seen.range.seen = seen={ $first }..{ $last }
+
+journal.cli.sol.entities.network.seen.seen = seen={ $day }
+
+journal.cli.sol.entities.overview.type = type={ $entity_type }
+
+journal.cli.sol.health.activities.count = { $space_2 }{ $activities_count }: { $value }
+
+journal.cli.sol.health.activities.user.edited = { $space_2 }{ $activities_user_edited }: { $value }
+
+journal.cli.sol.health.activities.with.participation = { $space_2 }{ $activities_with_participation }: { $value }
+
+journal.cli.sol.health.activities.with.story = { $space_2 }{ $activities_with_story }: { $value }
+
+journal.cli.sol.health.coverage.ratio = { $space_2 }{ $coverage_ratio }: { $value }
+
+journal.cli.sol.health.facets.silent.past.day = { $space_2 }{ $facets_silent_24h }: { $value }
+
+journal.cli.sol.health.facets.with.recent.capture = { $space_2 }{ $facets_with_recent_capture }: { $value }
+
+journal.cli.sol.health.hours.total = { $space_2 }{ $hours_total }: { $value }
+
+journal.cli.sol.health.hours.with.capture = { $space_2 }{ $hours_with_capture }: { $value }
+
+journal.cli.sol.health.index.activity.at = { $space_2 }{ $index_activity_at }: { $value }
+
+journal.cli.sol.health.last.segment.at = { $space_2 }{ $last_segment_at }: { $value }
+
+journal.cli.sol.health.profile.entities.total = { $space_2 }{ $profile_entities_total }: { $value }
+
+journal.cli.sol.health.talent.degraded.outputs.past.day = { $space_2 }{ $talent_degraded_outputs_24h }: { $value }
+
+journal.cli.sol.health.talent.run.failures.past.day = { $space_2 }{ $talent_run_failures_24h }: { $value }
+
+journal.cli.sol.help.command.usage = Usage: { $syntax }
+
+journal.cli.sol.profile.entity.id = မှတ်သားထားသည့် ID: { $value }
+
+journal.cli.sol.profile.full.interactions = { $space_2 }ရက် 30 အတွင်း အပြန်အလှန် ဆက်သွယ်မှု: { $value }
+
+journal.cli.sol.profile.full.interval = { $space_2 }ပျမ်းမျှ ကြားကာလ (ရက်): { $value }
+
+journal.cli.sol.profile.full.last.seen = { $space_2 }နောက်ဆုံး တွေ့ရသည့်အချိန်: { $value }
+
+journal.cli.sol.profile.full.quiet = { $space_2 }တိတ်ဆိတ်သွားသည့်အချိန်: { $value }
+
+journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
+
+journal.cli.sol.profile.interactions = ရက် 30 အတွင်း အပြန်အလှန် ဆက်သွယ်မှု: { $value }
+
+journal.cli.sol.profile.interval = ပျမ်းမျှ ကြားကာလ (ရက်): { $value }
+
+journal.cli.sol.profile.last.seen = နောက်ဆုံး တွေ့ရသည့်အချိန်: { $value }
+
+journal.cli.sol.profile.quiet = တိတ်ဆိတ်သွားသည့်အချိန်: { $value }
+
+journal.cli.sol.skills.usage = Usage: { $syntax }
+
+journal.cli.sol.speakers.discover.sid = { $spacing_4 }- { $day }/{ $stream }/{ $segment } sid={ $sentence_id }: { $text }
+
+journal.cli.sol.speakers.presence.candidate.meeting.unvoiced.screen.meeting.days.voice.no = { $spacing_2 }{ $name } ({ $entity }): screen={ $first_count }, meeting_days={ $second_count }, voice=no
+
+journal.cli.sol.speakers.presence.candidate.meeting.voiced.screen.meeting.days.voice.yes = { $spacing_2 }{ $name } ({ $entity }): screen={ $first_count }, meeting_days={ $second_count }, voice=yes
+
+journal.cli.sol.speakers.presence.candidate.mention.unvoiced.setting.speakers.voice.no = { $spacing_2 }{ $name } ({ $entity }): setting={ $first_count }, speakers={ $second_count }, voice=no
+
+journal.cli.sol.speakers.presence.candidate.mention.voiced.setting.speakers.voice.yes = { $spacing_2 }{ $name } ({ $entity }): setting={ $first_count }, speakers={ $second_count }, voice=yes
+
+journal.cli.sol.update.argument.automatic.conflict = { $automatic_flag } နှင့် { $unattended_flag } ကို { $json_flag } နှင့်သာ တွဲသုံးနိုင်သည်
+
+journal.cli.sol.update.argument.automatic.missing = { $automatic_flag } အတွက် { $automatic_values } လိုသည်
+
+journal.cli.sol.update.argument.automatic.value = { $automatic_flag } သည် '{ $value }' မဟုတ်ဘဲ { $automatic_values } ကို လက်ခံသည်
+
+journal.cli.sol.update.argument.lane.missing = { $lane_flag } အတွက် တန်ဖိုးတစ်ခု လိုသည်
+
+journal.cli.sol.update.argument.lane.utf8 = { $lane_flag } သည် မှန်ကန်သည့် { $encoding } ဖြစ်ရမည်
+
+journal.cli.sol.update.argument.lane.value = မမှန်သော ထုတ်ဝေမှု လမ်းကြောင်း '{ $lane }'။ { $lane_values } ထဲမှ ရွေးပါ
+
+journal.cli.sol.update.argument.mode.conflict = { $check_flag }၊ { $hold_flag }၊ { $unhold_flag } သို့မဟုတ် { $rollback_flag } အနက် တစ်ခုကိုသာ ရွေးပါ
+
+journal.cli.sol.update.argument.unknown = မသိသော ဖလက်ဂ်: { $flag }
+
+journal.cli.sol.update.argument.utf8 = ပေးသွင်းတန်ဖိုးများသည် မှန်ကန်သည့် { $encoding } ဖြစ်ရမည်
+
+journal.cli.sol.update.argument.version.conflict = { $version_flag } ကို { $check_flag }၊ { $hold_flag } သို့မဟုတ် { $unhold_flag } နှင့် တွဲမသုံးနိုင်ပါ
+
+journal.cli.sol.update.argument.version.format = မမှန်သော ဗားရှင်းပုံစံ '{ $version }'။ { $version_format } သို့မဟုတ် { $revision_format } ဖြစ်ရမည်
+
+journal.cli.sol.update.argument.version.missing = { $version_flag } အတွက် တန်ဖိုးတစ်ခု လိုသည်
+
+journal.cli.sol.update.argument.version.numeric = မမှန်သော ဗားရှင်းပုံစံ '{ $version }'။ အစိတ်အပိုင်းများသည် ဂဏန်းများ ဖြစ်ရမည်
+
+journal.cli.sol.update.argument.version.revision = '{ $version }' ထဲတွင် မမှန်သော ပလက်ဖောင်း ပြင်ဆင်အမှတ်။ ပြင်ဆင်အမှတ်သည် ဂဏန်းများသာ ဖြစ်ရမည်
+
+journal.cli.sol.update.argument.version.utf8 = { $version_flag } သည် မှန်ကန်သည့် { $encoding } ဖြစ်ရမည်
+
+journal.cli.sol.update.argument.yes.conflict = { $yes_flag } ကို { $check_flag }၊ { $hold_flag } သို့မဟုတ် { $unhold_flag } နှင့် တွဲမသုံးနိုင်ပါ
+
+journal.cli.sol.update.help = usage: { $syntax }{ $line_break }{ $line_break }ထည့်သွင်းထားသည့် { $brand } ဂျာနယ်နှင့် အက်ပ်များကို အပ်ဒိတ်လုပ်ပါ။{ $line_break }{ $line_break }options:{ $line_break }{ $indent_2 }{ $check_option }{ $gap_6 }မည်သည့်အရာမှ မပြောင်းလဲဘဲ အပ်ဒိတ် ရနိုင်မရှိ စစ်ဆေးသည်{ $line_break }{ $indent_2 }{ $json_option }{ $gap_7 }ရလဒ်ကို json အဖြစ် ထုတ်ပြသည်{ $line_break }{ $indent_2 }{ $lane_option }{ $gap_7 }လိုက်မည့် ထုတ်ဝေမှု လမ်းကြောင်း ({ $lane_values }){ $line_break }{ $indent_2 }{ $version_option }{ $gap_4 }ထည့်သွင်းမည့် သတ်မှတ် ဗားရှင်း{ $line_break }{ $indent_2 }{ $hold_option }{ $gap_7 }နောက်ပိုင်း အပ်ဒိတ်များ အလိုအလျောက် မထည့်ရန် ဆိုင်းငံ့သည်{ $line_break }{ $indent_2 }{ $unhold_option }{ $gap_5 }အပ်ဒိတ် ဆိုင်းငံ့မှုကို ဖြေသည်{ $line_break }{ $indent_2 }{ $rollback_option }{ $gap_3 }သိမ်းထားသည့် ယခင် ထည့်သွင်းမှုသို့ ပြန်ဆုတ်သည်{ $line_break }{ $indent_2 }{ $yes_option }{ $gap_8 }အတည်ပြုချက် မမေးဘဲ အပ်ဒိတ် လုပ်သည်{ $line_break }{ $indent_2 }{ $automatic_option }{ $gap_2 }{ $automatic_values }: နေ့စဉ် ကိုယ်တိုင် အပ်ဒိတ်လုပ်မလုပ်{ $line_break }{ $indent_2 }{ $help_option }{ $gap_7 }ဤအကူအညီစာကို ပြသည်
+
+journal.cli.sol.update.summary.failure = { $code }: { $message }
+
+journal.cli.sol.usage = Usage: { $syntax }

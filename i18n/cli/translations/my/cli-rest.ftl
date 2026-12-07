@@ -2120,7 +2120,7 @@ journal.cli.social.unshare.done = ထိုလုပ်ဆောင်ချက�
 
 journal.cli.social.unshare.unknown = ထိုလုပ်ဆောင်ချက်ကို မျှဝေမထားပါ။
 
-journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }ဂျာနယ်မှ လုပ်ဆောင်ချက်တစ်ခုကို ကိုယ်ပိုင် atproto အကောင့်ရှိ မျှဝေရာနေရာမှတစ်ဆင့် ရွေးထားသူများနှင့် မျှဝေပါ။ အခြားသူများ မျှဝေသည့် မျှဝေရာနေရာများကို လိုက်ကြည့်ပါ။ သူတို့မျှဝေသမျှကို ကိုယ်ပိုင် အမှတ်တရများနှင့် သီးခြားစီ ဂျာနယ်က သိမ်းထားသည်။ ဖွံ့ဖြိုးရေး build များတွင်သာ သုံးနိုင်သည်။
+journal.cli.social.usage = usage: { $syntax }{ $line_break }{ $line_break }ကိုယ်ပိုင် Atmosphere အကောင့်ရှိ မျှဝေရာနေရာမှတစ်ဆင့် ဂျာနယ်ထဲမှ လုပ်ဆောင်ချက်တစ်ခုကို ရွေးထားသူများနှင့် မျှဝေပြီး အခြားသူများ မျှဝေသည့် မျှဝေရာနေရာများကို လိုက်ကြည့်ပါ။ ဂျာနယ်သည် သူတို့မျှဝေသမျှကို ကိုယ်ပိုင် အမှတ်တရများနှင့် သီးခြားစီ သိမ်းထားသည်။
 
 journal.cli.speakers.backfill.error.flags.mismatch = လုပ်ဆောင်မှု { $operation_id } အတွက် ပြောင်း၍မရသော နောက်ကြောင်းပြန်ဖြည့်မှု flags မကိုက်ပါ: commit={ $expected_commit } reattribute={ $expected_reattribute } accumulation={ $expected_accumulation } လိုသည်၊ commit={ $got_commit } reattribute={ $got_reattribute } accumulation={ $got_accumulation } ရသည်
 
@@ -2987,3 +2987,81 @@ journal.cli.top.waiting.services = (ဝန်ဆောင်မှုမျာ�
 journal.cli.top.waiting.status = (အခြေအနေကို စောင့်နေသည်)
 
 journal.cli.top.waiting.think = (စဉ်းစားမှုကို စောင့်နေသည်)
+
+journal.cli.backfill.committed = ရေးသားအတည်ပြုပြီး
+
+journal.cli.backfill.preview = အစမ်းလုပ်ဆောင်မှု (ပြောင်းလဲမှု မရေးခဲ့ပါ)
+
+journal.cli.describe.usage.file.required = usage: { $syntax }{ $line_break }{ $command }: အမှား: အောက်ပါ ပေးသွင်းတန်ဖိုးများ လိုသည်: { $file }
+
+journal.cli.describe.usage.help = usage: { $syntax }
+
+journal.cli.maintenance.backup.error = အရန်သိမ်းခြင်း: အမှား { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.error.detail = အရန်သိမ်းခြင်း: အမှား { $reason_field }{ $reason } { $detail_field }{ $detail }
+
+journal.cli.maintenance.backup.ok = အရန်သိမ်းခြင်း: အောင်မြင်သည် { $field }{ $snapshot }
+
+journal.cli.maintenance.backup.prune.error = အရန်မိတ္တူ ရှင်းလင်းခြင်း: အမှား { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.prune.ok = အရန်မိတ္တူ ရှင်းလင်းခြင်း: အောင်မြင်သည်
+
+journal.cli.maintenance.backup.prune.skipped = အရန်မိတ္တူ ရှင်းလင်းခြင်း: ကျော်ထားသည်
+
+journal.cli.maintenance.backup.skipped = အရန်သိမ်းခြင်း: ကျော်ထားသည်
+
+journal.cli.maintenance.backup.verify.error = အရန်မိတ္တူ အတည်ပြုခြင်း: အမှား { $reason_field }{ $reason }
+
+journal.cli.maintenance.backup.verify.ok = အရန်မိတ္တူ အတည်ပြုခြင်း: အောင်မြင်သည် { $field }{ $subset }
+
+journal.cli.maintenance.backup.verify.skipped = အရန်မိတ္တူ အတည်ပြုခြင်း: ကျော်ထားသည်
+
+journal.cli.maintenance.health.mark.summary = { $routine }: အသစ် { $new } ခု။{ $line_break }  စုစုပေါင်း { $total } ခု။
+
+journal.cli.maintenance.health.prune.args.integer = usage: { $command } { $syntax }{ $line_break }{ $command }: အမှား: ပေးသွင်းတန်ဖိုး { $flag }: မမှန်သော ကိန်းပြည့် တန်ဖိုး: '{ $value }'
+
+journal.cli.maintenance.health.prune.args.positive = { $routine }: { $flag } သည် သုညထက်ကြီးသော ကိန်းပြည့် ဖြစ်ရမည်
+
+journal.cli.maintenance.health.prune.class = { $files_quantity ->
+   *[other] { $dirs_quantity ->
+       *[other] { $indent }{ $class }: ဖိုင် { $files } ခု၊ ယာယီသိမ်းဆည်းရာ ဖိုင်လမ်းညွှန် { $dirs } ခု၊ { $bytes }
+    }
+}
+
+journal.cli.maintenance.health.prune.disabled = { $routine }: ပိတ်ထားသည်
+
+journal.cli.maintenance.health.prune.preview = { $files_quantity ->
+   *[other] { $dirs_quantity ->
+       *[other] { $routine }: လုပ်ဆောင်မှု မှတ်တမ်းဖိုင် { $files } ခု၊ ယာယီသိမ်းဆည်းရာ ဖိုင်လမ်းညွှန် { $dirs } ခု၊ { $bytes } { $cutoff_field }{ $cutoff } ကို ရှင်းလင်းမည်
+    }
+}
+
+journal.cli.maintenance.health.prune.result = { $files_quantity ->
+   *[other] { $dirs_quantity ->
+       *[other] { $routine }: လုပ်ဆောင်မှု မှတ်တမ်းဖိုင် { $files } ခု၊ ယာယီသိမ်းဆည်းရာ ဖိုင်လမ်းညွှန် { $dirs } ခု၊ { $bytes } { $cutoff_field }{ $cutoff } ကို ရှင်းလင်းပြီး
+    }
+}
+
+journal.cli.maintenance.list.empty = ထိန်းသိမ်းမှု အလုပ်များ မတွေ့ပါ။
+
+journal.cli.reprocess.owed.summary = { $owed_quantity ->
+   *[other] { $days_quantity ->
+       *[other] { $unreadable_quantity ->
+           *[other] { $owed } owed output(s) on { $days } past day(s); { $unreadable } unreadable day(s)
+        }
+    }
+}
+
+journal.cli.reprocess.owed.summary.causes = { $owed_quantity ->
+   *[other] { $days_quantity ->
+       *[other] { $unreadable_quantity ->
+           *[other] { $owed } owed output(s) on { $days } past day(s): { $summary }; { $unreadable } unreadable day(s)
+        }
+    }
+}
+
+journal.cli.reprocess.submitted.from.scratch = reprocess (from-scratch) submitted for { $day }
+
+journal.cli.reprocess.submitted.process.now = reprocess (process-now) submitted for { $day }
+
+journal.cli.reprocess.unreadable = { $day }  (ဖတ်၍မရပါ: { $error })

@@ -2538,7 +2538,7 @@ journal.cli.transcribe.error.cpp.failure = { $code_parakeet_cpp } { $reason }: {
 
 journal.cli.transcribe.error.cpp.parakeet.cpp.is.only.supported.on.linux.and = { $code_parakeet_cpp } ကို linux နှင့် windows တွင်သာ ပံ့ပိုးသည်
 
-journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } ဆာဗာ အသင့်မဖြစ်သေးပါ။
+journal.cli.transcribe.error.cpp.parakeet.server.is.not.ready.yet = { $code_parakeet } အကူပရိုဂရမ် အသင့်မဖြစ်သေးပါ။
 
 journal.cli.transcribe.error.cpp.response.has.text.but.no.word.timings = အဖြေတွင် စာသားပါသော်လည်း စကားလုံးအချိန်များ မပါပါ
 
@@ -3085,3 +3085,193 @@ journal.cli.transcribe.summary.deferred.failed = { $processed } ခု လုပ
 journal.cli.transcribe.summary.failed = { $processed } ခု လုပ်ဆောင်ပြီး၊ { $skipped } ခု ကျော်ခဲ့သည် (အသံကို စာသားပြောင်းပြီးသား)၊ { $failed } ခု မအောင်မြင်ပါ
 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: အမှား: { $message }
+
+journal.cli.backup.restore.hosted.choose.ambiguous = အရန်မိတ္တူ '{ $snapshot }' သည် တစ်ခုထက်ပို၍ ကိုက်ညီနေသဖြင့် ပြန်ယူရန် ရွေးချယ်၍မရပါ။
+
+journal.cli.backup.restore.hosted.choose.cancelled = အရန်မိတ္တူ မရွေးမီ ပြန်ယူခြင်းကို ပယ်ဖျက်လိုက်သည်။
+
+journal.cli.backup.restore.hosted.choose.empty = ဤပြန်ယူမှုအတွက် အရန်မိတ္တူများ မတွေ့ပါ။
+
+journal.cli.backup.restore.hosted.choose.heading = ရနိုင်သည့် အရန်မိတ္တူများ:
+
+journal.cli.backup.restore.hosted.choose.invalid = စာရင်းထဲမှ နံပါတ်၊ အရန်မိတ္တူ ID သို့မဟုတ် ပယ်ဖျက်ရန် { $quit } ကို ထည့်ပါ။
+
+journal.cli.backup.restore.hosted.choose.missing = အရန်မိတ္တူ '{ $snapshot }' နှင့် ကိုက်ညီသည့် မိတ္တူ မတွေ့ပါ။
+
+journal.cli.backup.restore.hosted.choose.noninteractive = အရန်မိတ္တူ အများအပြား ရနိုင်သည်။ တစ်ခု ရွေးချယ်ရန် { $flag } ဖြင့် ပြန်လုပ်ဆောင်ပါ။
+
+journal.cli.backup.restore.hosted.choose.prompt = အရန်မိတ္တူ နံပါတ် သို့မဟုတ် ID ကို ထည့်ပါ (သို့မဟုတ် ပယ်ဖျက်ရန် { $quit }):
+
+journal.cli.backup.restore.hosted.done = ပြန်ယူခြင်း ပြီးဆုံးပြီ။
+
+journal.cli.backup.restore.hosted.done.snapshot = အရန်မိတ္တူ { $snapshot } ကို ပြန်ယူပြီး။
+
+journal.cli.backup.restore.hosted.error.capability = ဂျာနယ်သည် ပြန်ယူသည့် လုပ်ငန်းစဉ်ကို စတင်၍မရခဲ့ပါ။
+
+journal.cli.backup.restore.hosted.error.degraded = ပြန်ယူခြင်း ပြီးဆုံးသော်လည်း ပြဿနာတစ်ခု ရှိနေသဖြင့် စစ်ဆေးရန် လိုသည်။
+
+journal.cli.backup.restore.hosted.error.failed = ပြန်ယူခြင်း မအောင်မြင်ပါ။
+
+journal.cli.backup.restore.hosted.error.operation.missing = ပြန်ယူခြင်း မပြီးဆုံးမီ အခြေအနေ ပို့ခြင်း ရပ်တန့်သွားသည်။
+
+journal.cli.backup.restore.hosted.error.portal.url = ဂျာနယ်သည် စိတ်မချရသော သို့မဟုတ် ပျောက်နေသော ခွင့်ပြုချက် URL ကို ပြန်ပေးခဲ့သည်။
+
+journal.cli.backup.restore.hosted.error.recovery.mismatch = တောင်းဆိုထားသည့် အရန်မိတ္တူ သို့မဟုတ် လမ်းကြောင်းအပိုင်းခွဲသည် ဆိုင်းငံ့နေသော ပြန်လည်ရယူမှု ({ $snapshot }၊ { $subtree }) နှင့် မကိုက်ညီပါ။
+
+journal.cli.backup.restore.hosted.error.recovery.not.hosted = ဂျာနယ်သည် { $company } လည်ပတ်ပေးသော ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူမှ မဟုတ်ဘဲ ကိုယ်ပိုင် သိုလှောင်ရာမှ ပြန်လည်ရယူနေစဉ် ခေတ္တရပ်နေသည်။ ယင်းအစား { $cmd } ကို လုပ်ဆောင်ပါ။
+
+journal.cli.backup.restore.hosted.error.recovery.state = ဂျာနယ်သည် ပြန်လည်ရယူမှု ({ $state }) တွင် ခေတ္တရပ်နေသဖြင့် { $company } လည်ပတ်ပေးသော ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူမှ ယခု ပြန်ယူ၍မရပါ။ စစ်ဆေးရန် { $cmd } ကို လုပ်ဆောင်ပါ။
+
+journal.cli.backup.restore.hosted.error.refused = ပြန်ယူခြင်းကို ငြင်းပယ်ခဲ့သည်။
+
+journal.cli.backup.restore.hosted.error.subscription = ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို မဖွင့်ရသေးပါ။ ဝန်ဆောင်မှုစာမျက်နှာတွင် ဖွင့်ခြင်းကို အပြီးသတ်ပြီး ပြန်ယူခြင်းကို ထပ်စမ်းပါ။
+
+journal.cli.backup.restore.hosted.error.timeout = ပြန်ယူရန် ခွင့်ပြုချက် စောင့်ဆိုင်းချိန် ကုန်သွားသည်။
+
+journal.cli.backup.restore.hosted.help = usage: { $cmd }{ $line_break }{ $line_break }ပြင်ဆင်သတ်မှတ်ချိန် သို့မဟုတ် ထိုအရန်မိတ္တူ၏ ခေတ္တရပ်နေသော ပြန်လည်ရယူမှုအတွင်း လည်ပတ်နေသည့် ဂျာနယ်၏ စက်တွင်း ချိတ်ဆက်မှုမှတစ်ဆင့် { $company } လည်ပတ်ပေးသော ကုဒ်ဝှက်ထားသည့် အရန်မိတ္တူကို ပြန်ယူပါ။{ $line_break }{ $line_break }options:{ $line_break }  { $flag_file }  ဖိုင်တစ်ခုမှ ပြန်ရယူကီးကို ဖတ်သည်{ $line_break }  { $flag_stdin }        standard input မှ ပြန်ရယူကီးကို ဖတ်သည်{ $line_break }  { $flag_snap }           ပြန်ယူမည့် အရန်မိတ္တူ ID (သို့မဟုတ် ပြန်လည်ရယူမှုတွင် အတည်ပြုမည့် ID){ $line_break }  { $flag_sub }       မျှော်လင့်ထားသည့် လမ်းကြောင်းအပိုင်းခွဲကို အတည်ပြုသည်{ $line_break }  { $flag_wait }       ဝန်ဆောင်မှုစာမျက်နှာ ခွင့်ပြုချက်ကို စောင့်မည့် စက္ကန့် (မူလ 900){ $line_break }  { $flag_poll }      အခြေအနေ စစ်ဆေးမှုများကြား စောင့်မည့် စက္ကန့် (မူလ 2){ $line_break }  { $flag_no_qr }                     တာမီနယ်တွင် QR ကုဒ် ပြသခြင်းကို ကျော်သည်{ $line_break }  { $flag_ascii }                  တာမီနယ် QR ကုဒ်ကို ရိုးရှင်း ASCII ဖြင့် ဆွဲသည်{ $line_break }  { $flag_json }                      JSON ရလဒ်တစ်ခု ထုတ်ပြသည် (ခွင့်ပြုချက် လင့်ခ်ကို stderr သို့ ပို့သည်)
+
+journal.cli.backup.restore.hosted.portal = ဝန်ဆောင်မှုစာမျက်နှာတွင် ပြန်ယူခြင်းကို ခွင့်ပြုပါ (မည်သည့် ဘရောက်ဇာမှမဆို): { $url }
+
+journal.cli.backup.restore.hosted.prompt.key = ပြန်ရယူကီး:
+
+journal.cli.backup.restore.hosted.usage.missing.value = { $flag } အတွက် တန်ဖိုး ပျောက်နေသည်။
+
+journal.cli.backup.restore.hosted.usage.positive.int = { $flag } သည် သုညထက်ကြီးသော စက္ကန့် ကိန်းပြည့် ဖြစ်ရမည်။
+
+journal.cli.backup.restore.hosted.usage.unknown = { $cmd } အတွက် မသိသော ရွေးစရာ သို့မဟုတ် ပေးသွင်းတန်ဖိုး: { $arg }
+
+journal.cli.backup.restore.hosted.waiting = ဝန်ဆောင်မှုစာမျက်နှာတွင် ခွင့်ပြုချက် စောင့်နေသည်…
+
+journal.cli.client.error.target.unavailable = ရွေးထားသော ဂျာနယ်သို့ ချိတ်ဆက်၍မရပါ။ ဂျာနယ် လည်ပတ်နေခြင်းနှင့် socket သို့မဟုတ် ပေါ့တ် မှန်ကန်ခြင်း ရှိမရှိ စစ်ပါ။ TCP ပေါ့တ် ရွေးရန် { $variable } ကို သတ်မှတ်ပါ။
+
+journal.cli.client.network.pair.mark = အမှတ်အသား: { $mark }
+
+journal.cli.client.port.invalid = { $variable } သည် 1 မှ 65535 အတွင်း ကိန်းပြည့် ဖြစ်ရမည်။
+
+journal.cli.client.qr.too.large = လင့်ခ်သည် တာမီနယ် { $qr } ကုဒ်အဖြစ် ပြသရန် ရှည်လွန်းနေသည်။ အထက်ပါ လင့်ခ်ကို ကူးယူပါ။
+
+journal.cli.importer.blog.by = { $value } ရေးသည်
+
+journal.cli.importer.blog.choose = ရွေးချယ်…
+
+journal.cli.importer.blog.clock = နာရီ နောက်ပြန်ဆုတ်ချိန်တွင် ဤမှတ်တမ်းများသည် မည်သည့်အချိန်ကို သုံးသင့်သနည်း။
+
+journal.cli.importer.blog.comments = မှတ်ချက်များကို ရေးသားသူများနှင့်အတူ ထည့်သွင်း
+
+journal.cli.importer.blog.conflict = { $value } ၏ ဤဗားရှင်းကိုလည်း ဂျာနယ်ထဲ ထည့်မည်လား။
+
+journal.cli.importer.blog.current.mood = မှတ်တမ်းတင်ထားသည့် စိတ်ခံစားချက်: { $value }
+
+journal.cli.importer.blog.current.music = တေးဂီတ: { $value }
+
+journal.cli.importer.blog.description = ဘလော့ဂ်ဟောင်းမှ ပို့စ်များနှင့် မှတ်ချက်များကို ဂျာနယ်ထဲ ထည့်
+
+journal.cli.importer.blog.dreamwidth = Dreamwidth
+
+journal.cli.importer.blog.earlier = ပထမအကြိမ် ဖြစ်ပေါ်သည့် အချိန်
+
+journal.cli.importer.blog.future = အနာဂတ် ရက်စွဲတပ်ထားသည့် မှတ်တမ်းများ
+
+journal.cli.importer.blog.kept = ဂျာနယ်သည် ဘလော့ဂ် ထုတ်ယူဖိုင်၏ မိတ္တူကို သိမ်းထားသည်
+
+journal.cli.importer.blog.later = ဒုတိယအကြိမ် ဖြစ်ပေါ်သည့် အချိန်
+
+journal.cli.importer.blog.links = လင့်ခ်အဖြစ် သိမ်းထားသည့် မီဒီယာ အညွှန်းများ: { $value }
+
+journal.cli.importer.blog.livejournal = LiveJournal
+
+journal.cli.importer.blog.missingdate = သုံး၍ရသည့် ရက်စွဲ မပါသော မှတ်တမ်းများ
+
+journal.cli.importer.blog.missingid = ID မပါသော မှတ်တမ်းများ
+
+journal.cli.importer.blog.name = ဤဘလော့ဂ်၏ အမည် (၎င်း၏ အခြား ထုတ်ယူဖိုင်များအတွက် တူညီသော အမည်ကို သုံးပါ)
+
+journal.cli.importer.blog.no = မဟုတ်
+
+journal.cli.importer.blog.on = ပို့စ် { $value } သို့ ပြန်စာ
+
+journal.cli.importer.blog.originals = ပူးတွဲမီဒီယာ မိတ္တူများကို သိမ်းထား
+
+journal.cli.importer.blog.orphans = ဤထုတ်ယူဖိုင်တွင် ကိုက်ညီသည့် ပို့စ် မရှိသော ပြန်စာများ: { $value }
+
+journal.cli.importer.blog.other = အခြား ဂျာနယ်ဝက်ဘ်ဆိုက်
+
+journal.cli.importer.blog.partial = အထက်ပါ စာရင်းထဲရှိ အရာများ မပါဘဲ ဆက်လုပ်မည်လား။
+
+journal.cli.importer.blog.platform = ဤဂျာနယ်သည် မည်သည့်နေရာမှ လာသနည်း။
+
+journal.cli.importer.blog.reply = ပြန်စာ
+
+journal.cli.importer.blog.revised = ဤမှတ်တမ်း၏ နောက်ဗားရှင်း
+
+journal.cli.importer.blog.revision = ဤဗားရှင်းကို ထည့်
+
+journal.cli.importer.blog.skip = ဤဗားရှင်းကို ကျော်
+
+journal.cli.importer.blog.skipped = ကျော်လိုက်သည့် မှတ်တမ်းများ: { $value }
+
+journal.cli.importer.blog.undated = ပြန်စာ ရက်စွဲ မသိရသဖြင့် ပို့စ်၏ ရက်စွဲတွင် ပြထားသည်
+
+journal.cli.importer.blog.unplacedmedia = ကိုက်ညီသည့် ပို့စ် မရှိသော မီဒီယာ
+
+journal.cli.importer.blog.untitled = ခေါင်းစဉ်မဲ့ ပို့စ်
+
+journal.cli.importer.blog.yes = ဟုတ်သည်
+
+journal.cli.importer.blog.zone = ဘလော့ဂ် သုံးခဲ့သည့် စံတော်ချိန်ဇုန်
+
+journal.cli.importer.keep.added = ထည့်သွင်းပြီးသည့် မှတ်စုများနှင့် မှတ်တမ်းများ: { $value }
+
+journal.cli.importer.keep.additional = ဤမှတ်စုများတွင် တွေ့ရသည့် အခြား အသေးစိတ်များ: { $value }
+
+journal.cli.importer.keep.already = ဂျာနယ်ထဲ ရှိပြီးသား မှတ်စုများ: { $value }
+
+journal.cli.importer.keep.archived = သိမ်းဆည်းထားသည့် မှတ်စုများ ထည့်သွင်း
+
+journal.cli.importer.keep.calendar = ပြက္ခဒိန်များ ထည့်သွင်းရန် ပြက္ခဒိန် ထည့်သွင်းမှုကို ရွေးပါ။
+
+journal.cli.importer.keep.description = Google Takeout ZIP မှ Google Keep မှတ်စုများကို ထည့်သွင်းပါ
+
+journal.cli.importer.keep.keep.attachments = ပူးတွဲဖိုင်များ၏ မိတ္တူကို သိမ်းထား
+
+journal.cli.importer.keep.labels = ဤထုတ်ယူဖိုင်ထဲရှိ အညွှန်းများ: { $value }
+
+journal.cli.importer.keep.match = ဂျာနယ်သည် { $value } ကို မည်သို့ ထည့်သင့်သနည်း။
+
+journal.cli.importer.keep.media.failed = { $value } ကို ဖတ်၍မရပါ။ အပ်လုဒ်တင်ထားသည့်ဖိုင် ဆက်ရှိနေသေးသည်။
+
+journal.cli.importer.keep.missing = ဤဖိုင်များကို ထည့်သွင်း၍မရပါ: { $value }
+
+journal.cli.importer.keep.no = မဟုတ်
+
+journal.cli.importer.keep.other = ဤထည့်သွင်းမှုမှ ချန်လှပ်ထားသည့် အခြား ဖိုင်တွဲများ: { $value }
+
+journal.cli.importer.keep.partial = ရနိုင်သည့် မှတ်စုများနှင့် ပူးတွဲဖိုင်များဖြင့် ဆက်လုပ်
+
+journal.cli.importer.keep.pending = ယခင် ထည့်သွင်းမှုတစ်ခု ပြီးဆုံးရန် လုပ်ဆောင်နေဆဲ။ ပြီးဆုံးချိန်တွင် ထပ်စမ်းပါ။
+
+journal.cli.importer.keep.product = Google Keep ထည့်သွင်း
+
+journal.cli.importer.keep.retained = သိမ်းထားသည့် ပူးတွဲဖိုင် မူရင်းများ: { $value }
+
+journal.cli.importer.keep.retention = ဤရွေးချယ်မှုသည် ဤထည့်သွင်းမှုတွင် ပါဝင်သည့် မှတ်စုများ၏ ပူးတွဲဖိုင်များနှင့် သက်ဆိုင်သည်။ ZIP ထဲရှိ အခြားဖိုင်များကို ဂျာနယ်သည် ချန်ထားမည်။
+
+journal.cli.importer.keep.revision.of = { $value } အတွက် တည်းဖြတ်ချက်အဖြစ် ထည့်
+
+journal.cli.importer.keep.separate = သီးခြား မှတ်စုအဖြစ် ထည့်
+
+journal.cli.importer.keep.stale = ထည့်သွင်းမှု ပြောင်းလဲသွားသည်။ မစတင်မီ ထပ်မံ စစ်ဆေးပါ။
+
+journal.cli.importer.keep.trash = အမှိုက်ပုံးထဲမှ မှတ်စုများ ထည့်သွင်း
+
+journal.cli.importer.keep.untitled = ခေါင်းစဉ်မဲ့ မှတ်စု
+
+journal.cli.importer.keep.yes = ဟုတ်သည်
+
+journal.cli.importer.list.desc.apple.journal = Apple Journal ထုတ်ယူဖိုင်မှ မှတ်တမ်းများ
+
+journal.cli.importer.list.desc.day.one = { $slot1 } { $slot2 } ထုတ်ယူဖိုင်မှ မှတ်တမ်းများနှင့် ပူးတွဲဖိုင်များ
+
+journal.cli.importer.list.desc.daylio = { $slot1 } { $slot2 } ထုတ်ယူဖိုင်မှ စိတ်ခံစားချက်များ၊ လုပ်ဆောင်ချက်များနှင့် မှတ်စုများ
+
+journal.cli.think.log.work.discovery = work discovery: pass took { $elapsed } ms over { $inspected } of { $days } days; ranked { $handed } tasks for the queue
