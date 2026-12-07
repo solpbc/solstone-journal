@@ -5,7 +5,7 @@
 
 use crate::priority::PriorityIntent;
 use crate::work_policy::{ThinkingLane, WorkPolicy};
-use solstone_core_journal_config::work_priority::{WORK_PRIORITY_ENV, WorkPriority};
+use solstone_core_journal_config::work_priority::{WORK_PRIORITY_ENV, WorkBand, WorkPriority};
 
 use std::collections::{BTreeMap, BTreeSet, HashMap, VecDeque};
 use std::ffi::OsString;
@@ -244,6 +244,8 @@ fn bounded_observation_command(command: &[String]) -> bool {
 /// Reconstructed work. This internal type has no bus representation.
 #[derive(Clone)]
 pub struct DiscoveredTask {
+    /// Identity of the Process Now or from-scratch request this work serves.
+    pub day_request: Option<Arc<str>>,
     pub request: crate::request::BusTaskRequest,
 }
 
@@ -1194,6 +1196,7 @@ struct QueueState {
     pending: Vec<Submission>,
     active: BTreeMap<String, ActiveEntry>,
     history: VecDeque<TaskHistoryRecord>,
+    recovery: ThinkingRecovery,
     timeout_marked: BTreeSet<String>,
     stopped_ticks: BTreeMap<String, u8>,
     termination_attempts: TerminationAttemptRegistry,
@@ -1261,6 +1264,7 @@ fn thinking_taken(state: &QueueState) -> bool {
 }
 
 struct RunningSlot {
+    day_request: Option<Arc<str>>,
     reference: String,
     command: Vec<String>,
 }
@@ -1280,6 +1284,7 @@ struct Submission {
 
 #[derive(Clone)]
 struct QueuedEntry {
+    day_request: Option<Arc<str>>,
     sources: Vec<Submission>,
     references: Vec<String>,
     cap: Duration,
@@ -1300,6 +1305,7 @@ struct Dispatch {
     daily_catchup_admission: Option<DailyCatchupAdmission>,
     /// Discovered work is checked as still owed before it starts.
     preflight: Option<DiscoveredTask>,
+    day_request: Option<Arc<str>>,
 }
 
 struct ActiveEntry {
@@ -1408,6 +1414,7 @@ fn insert_loaded_record(
             references: rec_state.references.clone(),
             daily_catchup_admission: None,
             preflight: None,
+            day_request: None,
             priority: WorkPriority::default(),
         };
         let reasons = rec_state.reasons.clone();
@@ -1732,6 +1739,7 @@ impl TaskQueue {
                     pending: Vec::new(),
                     active: BTreeMap::new(),
                     history: VecDeque::new(),
+                    recovery: ThinkingRecovery::default(),
                     timeout_marked: BTreeSet::new(),
                     stopped_ticks: BTreeMap::new(),
                     termination_attempts: TerminationAttemptRegistry::default(),
@@ -1922,7 +1930,18 @@ impl TaskQueue {
                     self.inner.options.cap_resolver.as_ref(),
                 );
                 submission.discovered = true;
-                if reserves_command(&state, &submission.command) {
+                // A re-ask may arrive while the previous request is running
+                // the identical command. Keep its distinct intent in the
+                // ranking; the reservation still prevents concurrent execution.
+                let replacement = candidate.day_request.is_some()
+                    && state
+                        .running
+                        .get(&submission.partition)
+                        .is_some_and(|slot| {
+                            slot.command == submission.command
+                                && slot.day_request != candidate.day_request
+                        });
+                if !replacement && reserves_command(&state, &submission.command) {
                     continue;
                 }
                 let priority = submission
@@ -1937,7 +1956,11 @@ impl TaskQueue {
                 // ask raises a day's band without changing its command.
                 match known.get(&entry.submission.command) {
                     Some(&index) => {
-                        if entry.priority.sort_key() < state.discovered[index].priority.sort_key() {
+                        let previous = &state.discovered[index];
+                        if entry.priority.sort_key() < previous.priority.sort_key()
+                            || (entry.priority == previous.priority
+                                && entry.task.day_request != previous.task.day_request)
+                        {
                             state.discovered[index] = entry;
                         }
                     }
@@ -2094,6 +2117,7 @@ impl TaskQueue {
                     priority: WorkPriority::default(),
                     daily_catchup_admission: None,
                     preflight: None,
+                    day_request: None,
                 });
             }
             for (partition, entries) in std::mem::take(&mut state.queues) {
@@ -2117,6 +2141,7 @@ impl TaskQueue {
                         references: entry.references,
                         daily_catchup_admission: None,
                         preflight: None,
+                        day_request: None,
                     });
                 }
             }
@@ -3479,8 +3504,16 @@ impl TaskQueue {
         self.collect_status_snapshot(Instant::now()).recent_tasks
     }
 
-    /// When the latest of a failing run of thinking tasks ended. `None` means
-    /// thinking is not known to be failing.
+    /// Owner day requests that already failed during the current outage.
+    pub fn failed_day_requests(&self) -> FailedDayRequests {
+        let state = self.inner.state.lock().expect("queue state");
+        if thinking_failing_since(&state).is_some() {
+            FailedDayRequests(Some(state.recovery.failed_days.clone()))
+        } else {
+            FailedDayRequests::default()
+        }
+    }
+
     pub fn thinking_failing_since(&self) -> Option<SystemTime> {
         thinking_failing_since(&self.inner.state.lock().expect("queue state lock poisoned"))
     }
@@ -3589,26 +3622,116 @@ fn task_status_flags(duration_seconds: u64, cap_seconds: u64) -> (bool, bool) {
     )
 }
 
-/// When the last of a run of failed thinking tasks ended, if the latest
-/// thinking tasks all failed.
+/// The breaker belongs to the execution queue. Its lifetime is one consecutive
+/// run of failed thinking, independent of the bounded diagnostic history.
+#[derive(Default)]
+struct ThinkingRecovery {
+    failures: usize,
+    last_failure: Option<SystemTime>,
+    failed_days: Arc<BTreeMap<String, Arc<str>>>,
+}
+
+/// At most one failed request per day in the current run. Discovery takes a
+/// cheap immutable snapshot when choosing among days; dispatch uses live state.
+#[derive(Clone, Default)]
+pub struct FailedDayRequests(Option<Arc<BTreeMap<String, Arc<str>>>>);
+
+impl FailedDayRequests {
+    /// A pass cut at capacity can reuse its shortlist until the set of
+    /// requests tried during the outage changes.
+    pub fn same_outage(&self, other: &Self) -> bool {
+        match (&self.0, &other.0) {
+            (Some(a), Some(b)) => Arc::ptr_eq(a, b),
+            (None, None) => true,
+            _ => false,
+        }
+    }
+
+    pub fn contains(&self, day: &str, id: &str) -> bool {
+        self.0
+            .as_ref()
+            .and_then(|days| days.get(day))
+            .is_some_and(|failed| failed.as_ref() == id)
+    }
+
+    fn tried(&self, task: &DiscoveredTask) -> Option<bool> {
+        Some(self.contains(task.request.day.as_deref()?, task.day_request.as_deref()?))
+    }
+
+    /// Keep the best source-ranked candidates. At the cut an untried owner
+    /// request may displace a failed owner retry, newest untried first.
+    pub fn truncate(&self, candidates: &mut Vec<DiscoveredTask>, limit: usize) {
+        if self.0.is_none() || candidates.len() <= limit {
+            candidates.truncate(limit);
+            return;
+        }
+        // Only owner slots can change hands. First reserve one representative
+        // per untried request, then fill remaining owner slots in source order.
+        let mut slots = candidates[..limit]
+            .iter()
+            .filter(|t| t.day_request.is_some())
+            .count();
+        let mut seen = BTreeSet::new();
+        let mut keep = BTreeSet::new();
+        for (i, task) in candidates.iter().enumerate() {
+            if slots == 0 {
+                break;
+            }
+            if self.tried(task) == Some(false) && seen.insert(task.request.day.as_deref()) {
+                keep.insert(i);
+                slots -= 1;
+            }
+        }
+        let mut at = 0;
+        candidates.retain(|task| {
+            let i = at;
+            at += 1;
+            if task.day_request.is_none() {
+                return i < limit;
+            }
+            if keep.contains(&i) {
+                return true;
+            }
+            if slots == 0 {
+                return false;
+            }
+            slots -= 1;
+            true
+        });
+    }
+}
+
+impl ThinkingRecovery {
+    fn record(&mut self, record: &TaskHistoryRecord, request: Option<&Arc<str>>) {
+        if !asks_for_thinking(&record.command) {
+            return;
+        }
+        match record.exit_status.as_str() {
+            "ok" => *self = Self::default(),
+            "error" | TIMEOUT_EXIT_STATUS => {
+                self.failures = (self.failures + 1).min(THINKING_FAILURE_RUN);
+                self.last_failure = Some(record.ended_at);
+                if let Some(id) = request
+                    && let Some(day) = record
+                        .command
+                        .windows(2)
+                        .find(|pair| pair[0] == "--day")
+                        .map(|pair| pair[1].as_str())
+                    && self.failed_days.get(day) != Some(id)
+                {
+                    Arc::make_mut(&mut self.failed_days).insert(day.to_owned(), Arc::clone(id));
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
 fn thinking_failing_since(state: &QueueState) -> Option<SystemTime> {
-    let mut failures = state
-        .history
-        .iter()
-        .rev()
-        .filter(|record| asks_for_thinking(&record.command))
-        .filter(|record| {
-            matches!(
-                record.exit_status.as_str(),
-                "ok" | "error" | TIMEOUT_EXIT_STATUS
-            )
-        })
-        .take(THINKING_FAILURE_RUN);
-    let latest = failures.next()?;
-    (latest.exit_status != "ok"
-        && failures.clone().count() == THINKING_FAILURE_RUN - 1
-        && failures.all(|record| record.exit_status != "ok"))
-    .then_some(latest.ended_at)
+    state
+        .recovery
+        .last_failure
+        .filter(|_| state.recovery.failures == THINKING_FAILURE_RUN)
 }
 
 fn thinking_retry_deadline(state: &QueueState) -> Option<SystemTime> {
@@ -3735,6 +3858,7 @@ fn enqueue_locked(state: &mut QueueState, submission: Submission) -> SubmitOutco
         return SubmitOutcome::Coalesced;
     }
     queue.push_back(QueuedEntry {
+        day_request: None,
         sources: vec![submission.clone()],
         cap: submission.cap,
         references: vec![submission.reference],
@@ -3826,15 +3950,29 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
         // The ranking is sorted, so its first runnable entry is its best.
         let discovered = (thinking && discovered_open(state, SystemTime::now()))
             .then(|| {
-                state.discovered.iter().enumerate().find(|(_, entry)| {
-                    is_analysis_command(&entry.submission.command)
-                        && runnable(
-                            &entry.submission.partition,
-                            &entry.submission.command,
-                            entry.priority,
-                        )
-                        && !reserves_command(state, &entry.submission.command)
-                })
+                let mut runnable_entries =
+                    state.discovered.iter().enumerate().filter(|(_, entry)| {
+                        is_analysis_command(&entry.submission.command)
+                            && runnable(
+                                &entry.submission.partition,
+                                &entry.submission.command,
+                                entry.priority,
+                            )
+                            && !reserves_command(state, &entry.submission.command)
+                    });
+                let first = runnable_entries.next()?;
+                let failed = FailedDayRequests(Some(state.recovery.failed_days.clone()));
+                if first.1.priority.band == WorkBand::Waiting
+                    && thinking_failing_since(state).is_some()
+                    && failed.tried(&first.1.task) == Some(true)
+                    && let Some(untried) = runnable_entries
+                        .take_while(|(_, entry)| entry.priority.band == WorkBand::Waiting)
+                        .find(|(_, entry)| failed.tried(&entry.task) == Some(false))
+                {
+                    Some(untried)
+                } else {
+                    Some(first)
+                }
             })
             .flatten()
             .map(|(index, entry)| (Pick::Discovered(index), entry.priority));
@@ -3897,7 +4035,7 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
         let Some(pick) = pick else {
             break;
         };
-        let (sources, submission, references, preflight) = match pick {
+        let (sources, submission, references, preflight, day_request) = match pick {
             Pick::Queued(partition, index) => {
                 let entry = state
                     .queues
@@ -3920,10 +4058,22 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
                     priority: entry.priority,
                 };
                 // Discovery's copy of the same work would only run it again.
-                state
-                    .discovered
-                    .retain(|twin| twin.submission.command != submission.command);
-                (entry.sources, submission, entry.references, None)
+                let mut day_request = entry.day_request;
+                state.discovered.retain(|twin| {
+                    if twin.submission.command == submission.command {
+                        day_request = twin.task.day_request.clone();
+                        false
+                    } else {
+                        true
+                    }
+                });
+                (
+                    entry.sources,
+                    submission,
+                    entry.references,
+                    None,
+                    day_request,
+                )
             }
             Pick::Discovered(index) => {
                 let entry = state.discovered.remove(index);
@@ -3933,6 +4083,7 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
                 };
                 let mut sources = vec![entry.submission];
                 let mut references = vec![submission.reference.clone()];
+                let mut day_request = entry.task.day_request.clone();
                 let mut preflight = Some(entry.task);
                 // A direct submission of the same command runs with it, once,
                 // and is never subject to discovery's check.
@@ -3941,6 +4092,7 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
                         if queued.command != submission.command || queued.cap != submission.cap {
                             return true;
                         }
+                        day_request = day_request.take().or_else(|| queued.day_request.clone());
                         submission.priority.merge(queued.priority);
                         // The direct submission's own run details win.
                         submission.day = queued.day.clone().or(submission.day.take());
@@ -3961,7 +4113,7 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
                         state.queues.remove(&submission.partition);
                     }
                 }
-                (sources, submission, references, preflight)
+                (sources, submission, references, preflight, day_request)
             }
         };
         let priority = if own_endpoint && is_model_check(&submission.command) {
@@ -3972,6 +4124,7 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
         state.running.insert(
             submission.partition.clone(),
             RunningSlot {
+                day_request: day_request.clone(),
                 reference: submission.reference.clone(),
                 command: submission.command.clone(),
             },
@@ -3984,6 +4137,7 @@ fn take_ready(state: &mut QueueState, selection: Selection) -> Vec<Dispatch> {
             references,
             daily_catchup_admission: None,
             preflight,
+            day_request,
         });
     }
     note_idle(state, allowed);
@@ -4138,18 +4292,23 @@ fn record_callable_panic(inner: &QueueInner, payload: Box<dyn std::any::Any + Se
         .store(true, std::sync::atomic::Ordering::Release);
 }
 
-fn start_dispatch(inner: Arc<QueueInner>, mut dispatch: Dispatch) {
-    if let Some(task) = dispatch.preflight.take() {
+fn start_dispatch(inner: Arc<QueueInner>, dispatch: Dispatch) {
+    if let Some(task) = &dispatch.preflight {
         let check = inner
             .discovered_preflight
             .lock()
             .expect("discovered preflight")
             .clone();
         if let Some(check) = check {
+            let task = task.clone();
             preflight_then_start(inner, dispatch, task, check);
             return;
         }
     }
+    start_checked_dispatch(inner, dispatch);
+}
+
+fn start_checked_dispatch(inner: Arc<QueueInner>, dispatch: Dispatch) {
     if inner.callable_worker.is_none() {
         start_dispatch_frame(inner, dispatch);
         return;
@@ -4220,7 +4379,7 @@ fn preflight_then_start(
                 || state.callable_generation != dispatch.generation
         };
         if owed && !withdrawn {
-            start_dispatch(worker_inner, dispatch);
+            start_checked_dispatch(worker_inner, dispatch);
         } else {
             if withdrawn {
                 log::debug!("task queue: discovered dispatch withdrawn: {reference}");
@@ -4773,21 +4932,49 @@ fn requeue_dispatch_at_head(inner: &Arc<QueueInner>, dispatch: Dispatch) {
         }
         return;
     }
-    state
-        .queues
-        .entry(dispatch.submission.partition.clone())
-        .or_default()
-        .push_front(QueuedEntry {
-            sources: dispatch.sources,
-            references: dispatch.references,
-            cap: dispatch.submission.cap,
-            command: dispatch.submission.command,
-            day: dispatch.submission.day,
-            scheduler_name: dispatch.submission.scheduler_name,
-            daily_catchup_provenance: dispatch.submission.daily_catchup_provenance,
-            priority: dispatch.submission.priority,
-        });
     state.running.remove(&dispatch.submission.partition);
+    if let Some(task) = dispatch.preflight {
+        // A policy change can return even a checked task before it starts.
+        // Keep discovery's authority, so a later start rechecks both the
+        // owner's request and the outage gate.
+        if !state
+            .discovered
+            .iter()
+            .any(|entry| entry.submission.command == dispatch.submission.command)
+        {
+            let at = state
+                .discovered
+                .partition_point(|entry| entry.priority.sort_key() < dispatch.priority.sort_key());
+            state.discovered.insert(
+                at,
+                DiscoveredEntry {
+                    task,
+                    submission: dispatch
+                        .sources
+                        .into_iter()
+                        .next()
+                        .expect("discovery source"),
+                    priority: dispatch.priority,
+                },
+            );
+        }
+    } else {
+        state
+            .queues
+            .entry(dispatch.submission.partition.clone())
+            .or_default()
+            .push_front(QueuedEntry {
+                day_request: dispatch.day_request,
+                sources: dispatch.sources,
+                references: dispatch.references,
+                cap: dispatch.submission.cap,
+                command: dispatch.submission.command,
+                day: dispatch.submission.day,
+                scheduler_name: dispatch.submission.scheduler_name,
+                daily_catchup_provenance: dispatch.submission.daily_catchup_provenance,
+                priority: dispatch.submission.priority,
+            });
+    }
     inner.reaped.notify_all();
 }
 
@@ -5422,14 +5609,18 @@ fn record_completion(
         if state.history.len() == HISTORY_LIMIT {
             state.history.pop_front();
         }
-        state.history.push_back(TaskHistoryRecord {
+        let record = TaskHistoryRecord {
             partition: dispatch.submission.partition.clone(),
             command: dispatch.submission.command.clone(),
             reference: dispatch.submission.reference.clone(),
             ended_at: SystemTime::now(),
             exit_status: status.clone(),
             scheduler_name: dispatch.submission.scheduler_name.clone(),
-        });
+        };
+        state
+            .recovery
+            .record(&record, dispatch.day_request.as_ref());
+        state.history.push_back(record);
         inner.reaped.notify_all();
         status
     };
@@ -6411,20 +6602,17 @@ mod tests {
     }
 
     fn ended(queue: &TaskQueue, command: &str, exit_status: &str, ended_at: SystemTime) {
-        queue
-            .inner
-            .state
-            .lock()
-            .unwrap()
-            .history
-            .push_back(TaskHistoryRecord {
-                partition: Partition::new("segment"),
-                command: command.split(' ').map(str::to_owned).collect(),
-                reference: "task".into(),
-                ended_at,
-                exit_status: exit_status.into(),
-                scheduler_name: None,
-            });
+        let record = TaskHistoryRecord {
+            partition: Partition::new("segment"),
+            command: command.split(' ').map(str::to_owned).collect(),
+            reference: "task".into(),
+            ended_at,
+            exit_status: exit_status.into(),
+            scheduler_name: None,
+        };
+        let mut state = queue.inner.state.lock().unwrap();
+        state.recovery.record(&record, None);
+        state.history.push_back(record);
     }
 
     /// Thinking that keeps failing lets one discovered task try it after a
@@ -6846,6 +7034,7 @@ mod tests {
             references: vec![reference.to_owned()],
             daily_catchup_admission: None,
             preflight: None,
+            day_request: None,
             priority: WorkPriority::default(),
         }
     }
@@ -6905,7 +7094,132 @@ mod tests {
         else {
             unreachable!()
         };
-        DiscoveredTask { request }
+        DiscoveredTask {
+            request,
+            day_request: None,
+        }
+    }
+
+    #[cfg(feature = "full-tests")]
+    #[test]
+    fn recovery_trial_serves_untried_requests_before_six_eligible_retries() {
+        fn ask(n: u8, segment: &str, id: &str) -> DiscoveredTask {
+            let day = format!("202601{n:02}");
+            let reference = format!("{day}-{segment}");
+            let ExecutionRequest::Bus(mut request) = command_request(
+                &["journal", "think", "--day", &day, "--segment", segment],
+                &reference,
+                None,
+            ) else {
+                unreachable!()
+            };
+            request.day = Some(day);
+            request.priority = Some(WorkPriority {
+                band: WorkBand::Waiting,
+                source_time: u64::from(n),
+            });
+            DiscoveredTask {
+                request,
+                day_request: Some(Arc::from(id)),
+            }
+        }
+        let queue = queue(false, 10, VecDeque::new());
+        let selection = selection(selection_day(Path::new("")), local_spending());
+        let pick = || {
+            let mut state = queue.inner.state.lock().unwrap();
+            state.ready = true;
+            let pick = take_ready(&mut state, selection).pop();
+            state.ready = false;
+            pick
+        };
+        let fail = |dispatch: &Dispatch| {
+            record_completion(&queue.inner, dispatch, 1, "error".into());
+            queue.inner.state.lock().unwrap().running.clear();
+        };
+        let advance = || {
+            let mut state = queue.inner.state.lock().unwrap();
+            state.recovery.last_failure = Some(SystemTime::now() - THINKING_RETRY_AFTER);
+        };
+        let tried = (3..=8)
+            .rev()
+            .map(|n| ask(n, "120000_60", "first"))
+            .collect::<Vec<_>>();
+        queue.replace_discovered(tried.clone());
+        for n in (3..=8).rev() {
+            let running = pick().unwrap();
+            assert_eq!(running.submission.day, Some(format!("202601{n:02}")));
+            fail(&running);
+            if n <= 6 {
+                assert!(
+                    pick().is_none(),
+                    "the failure starts a new five-minute wait"
+                );
+                advance();
+            }
+        }
+        let sibling = ask(8, "130000_60", "first");
+        let mut tasks = tried.clone();
+        tasks.extend([
+            sibling,
+            ask(2, "120000_60", "second"),
+            ask(1, "120000_60", "oldest"),
+        ]);
+        queue.replace_discovered(tasks.clone());
+        let failed = queue.failed_day_requests();
+        let mut capped = tasks.clone();
+        capped.sort_by_key(|t| t.request.priority.unwrap().sort_key());
+        failed.truncate(&mut capped, 3);
+        assert_eq!(
+            capped
+                .iter()
+                .map(|t| t.request.day.as_deref().unwrap())
+                .collect::<Vec<_>>(),
+            ["20260108", "20260102", "20260101"]
+        );
+
+        let mut dense = vec![
+            ask(2, "130000_60", "second"),
+            ask(2, "120000_60", "second"),
+            ask(1, "120000_60", "oldest"),
+        ];
+        failed.truncate(&mut dense, 2);
+        assert_eq!(dense[1].day_request.as_deref(), Some("oldest"));
+        let before = queue.thinking_failing_since().unwrap();
+        for _ in 0..=HISTORY_LIMIT {
+            record_completion(&queue.inner, &dispatch("housekeeping"), 0, "ok".into());
+        }
+        assert_eq!(queue.thinking_failing_since(), Some(before));
+        let trial = pick().unwrap();
+        assert_eq!(trial.submission.day.as_deref(), Some("20260102"));
+        requeue_dispatch_at_head(&queue.inner, trial);
+        let trial = pick().unwrap();
+        assert!(
+            trial.preflight.is_some(),
+            "resuming permission rechecks the request"
+        );
+        assert_eq!(trial.day_request.as_deref(), Some("second"));
+        assert!(pick().is_none(), "only one trial may run");
+        fail(&trial);
+        advance();
+        queue.replace_discovered(tasks.clone());
+        let oldest = pick().unwrap();
+        assert_eq!(oldest.submission.day.as_deref(), Some("20260101"));
+        fail(&oldest);
+        advance();
+        queue.replace_discovered(tasks.clone());
+        let retry = pick().unwrap();
+        assert_eq!(retry.submission.day.as_deref(), Some("20260108"));
+        // Its late failure belongs to its original request. Reoffering its
+        // sibling at equal priority must carry the replacement's identity.
+        let replacement = ask(8, "120000_60", "replacement");
+        queue.add_discovered(vec![replacement]);
+        fail(&retry);
+        advance();
+        let new = pick().unwrap();
+        assert_eq!(new.day_request.as_deref(), Some("replacement"));
+        record_completion(&queue.inner, &new, 0, "ok".into());
+        assert!(queue.thinking_failing_since().is_none());
+        assert!(!queue.failed_day_requests().contains("20260108", "first"));
     }
 
     #[cfg(all(test, feature = "full-tests"))]
@@ -7007,7 +7321,10 @@ mod tests {
         let ExecutionRequest::Bus(request) = ranked_request(reference, "", priority) else {
             unreachable!()
         };
-        DiscoveredTask { request }
+        DiscoveredTask {
+            request,
+            day_request: None,
+        }
     }
 
     /// A ranked backlog keeps the lane busy from one task to the next, however
@@ -7158,14 +7475,16 @@ mod tests {
             state.idle.map(|(reason, _)| reason),
             Some("thinking failing")
         );
-        state.history.push_back(TaskHistoryRecord {
+        let record = TaskHistoryRecord {
             partition: Partition::new("segment"),
             command: repair.split(' ').map(str::to_owned).collect(),
             reference: "live".into(),
             ended_at: now,
             exit_status: "ok".into(),
             scheduler_name: None,
-        });
+        };
+        state.recovery.record(&record, None);
+        state.history.push_back(record);
         let picked = take_ready(&mut state, selection(today, local_spending()));
         assert_eq!(picked.len(), 1);
         assert_eq!(picked[0].submission.reference, "b");
@@ -7183,6 +7502,7 @@ mod tests {
         state.running.insert(
             Partition::new("segment"),
             RunningSlot {
+                day_request: None,
                 reference: "other".into(),
                 command: ["journal", "segment", "other"]
                     .iter()
@@ -7211,6 +7531,7 @@ mod tests {
         state.running.insert(
             Partition::new("segment"),
             RunningSlot {
+                day_request: None,
                 reference: "busy".into(),
                 command: busy.iter().map(|arg| (*arg).to_owned()).collect(),
             },
@@ -7962,6 +8283,7 @@ mod tests {
             references: vec!["automatic".into()],
             daily_catchup_admission: None,
             preflight: None,
+            day_request: None,
         };
         let marked = |d: &Dispatch| {
             worker_argv(d)
@@ -8053,12 +8375,18 @@ mod tests {
             {
                 let mut state = queue.inner.state.lock().unwrap();
                 state.queues.clear();
-                state
-                    .running
-                    .insert(Partition::new("daily"), RunningSlot { reference, command });
+                state.running.insert(
+                    Partition::new("daily"),
+                    RunningSlot {
+                        reference,
+                        command,
+                        day_request: None,
+                    },
+                );
                 state.running.insert(
                     Partition::new("indexer"),
                     RunningSlot {
+                        day_request: None,
                         reference: "PRIVATE-OTHER-REFERENCE".into(),
                         command: crate::partition::canonical_journal_command([
                             "indexer", "--rescan",
@@ -8120,6 +8448,7 @@ mod tests {
                 queue.inner.state.lock().unwrap().running.insert(
                     Partition::new(partition),
                     RunningSlot {
+                        day_request: None,
                         reference,
                         command: command.clone(),
                     },
@@ -8131,6 +8460,7 @@ mod tests {
             queue.inner.state.lock().unwrap().running.insert(
                 Partition::new("svc"),
                 RunningSlot {
+                    day_request: None,
                     reference: "active".into(),
                     command: vec!["svc".into()],
                 },
@@ -8224,6 +8554,7 @@ mod tests {
             .insert(
                 Partition::new("svc"),
                 VecDeque::from([QueuedEntry {
+                    day_request: None,
                     sources: Vec::new(),
                     cap: Duration::from_secs(10),
                     references: vec!["queued".to_owned()],
@@ -8324,6 +8655,7 @@ mod tests {
             .insert(
                 Partition::new("svc"),
                 RunningSlot {
+                    day_request: None,
                     reference: "running".to_owned(),
                     command: Vec::new(),
                 },
@@ -8951,6 +9283,7 @@ mod tests {
             .insert(
                 partition.clone(),
                 RunningSlot {
+                    day_request: None,
                     reference: "already-running-indexer".to_owned(),
                     command: Vec::new(),
                 },
@@ -9824,6 +10157,7 @@ mod tests {
         queue.inner.state.lock().unwrap().running.insert(
             Partition::new("svc"),
             RunningSlot {
+                day_request: None,
                 reference: "primary".to_owned(),
                 command: Vec::new(),
             },
@@ -11439,6 +11773,7 @@ mod tests {
             references: vec!["analysis-test-ref".to_owned()],
             daily_catchup_admission: None,
             preflight: None,
+            day_request: None,
         };
 
         start_dispatch(Arc::clone(&queue.inner), dispatch);
@@ -11669,7 +12004,10 @@ mod tests {
                     let ExecutionRequest::Bus(request) = request else {
                         unreachable!()
                     };
-                    old_queue.replace_discovered(vec![DiscoveredTask { request }]);
+                    old_queue.replace_discovered(vec![DiscoveredTask {
+                        request,
+                        day_request: None,
+                    }]);
                     None
                 } else {
                     Some(old_queue.submit(request))

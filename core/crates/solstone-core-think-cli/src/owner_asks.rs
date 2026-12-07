@@ -812,6 +812,7 @@ pub(crate) fn experience_still_owed(journal: &Path, exp: &AskedExperience) -> Re
 
 fn experience_task(exp: &AskedExperience, priority: WorkPriority) -> DiscoveredTask {
     DiscoveredTask {
+        day_request: None,
         request: BusTaskRequest {
             cmd: TaskArgv::from_wire(canonical_journal_command([
                 "think",
@@ -838,6 +839,7 @@ fn experience_task(exp: &AskedExperience, priority: WorkPriority) -> DiscoveredT
 
 fn week_task(start: &str, saturday: &str, priority: WorkPriority) -> DiscoveredTask {
     DiscoveredTask {
+        day_request: None,
         request: BusTaskRequest {
             cmd: TaskArgv::from_wire(canonical_journal_command([
                 "think", "--day", saturday, "--weekly",

@@ -17,7 +17,7 @@ use solstone_core_journal_config::work_priority::{WorkBand, WorkPriority};
 use solstone_core_system::{
     daily_coverage::{self, CoverageState},
     partition::canonical_journal_command,
-    queue::{DiscoveredTask, TaskQueue},
+    queue::{DiscoveredTask, FailedDayRequests, TaskQueue},
     request::{BusTaskRequest, DailyCatchupProvenance, TaskArgv},
     work_intent::{self, IntentState, OwnerIntent},
     work_inventory::{HistoryProgress, HistorySample, WorkHold, WorkInventory},
@@ -357,6 +357,7 @@ impl WorkDiscovery {
                         return;
                     }
                     let started = Instant::now();
+                    let prior_trials = queue.failed_day_requests();
                     let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                         if initial {
                             solstone_core_system::catchup::reconcile_stale_catchup_attempts_with_roots_checked(
@@ -420,6 +421,13 @@ impl WorkDiscovery {
                     let mut early: Vec<(Instant, &dyn Fn() -> bool)> = Vec::new();
                     if !owner_days.is_empty() {
                         early.push((ended + pass, &owner_done));
+                    }
+                    // A capped pass may have omitted whole requests. Revisit
+                    // its cut when another request has had its first trial,
+                    // including when only explicit requests are being worked.
+                    let trials_changed = || !prior_trials.same_outage(&queue.failed_day_requests());
+                    if full {
+                        early.push((ended, &trials_changed));
                     }
                     if automatic && full {
                         early.push((
@@ -584,6 +592,12 @@ fn from_scratch_reference(day: &str, id: &str) -> String {
     format!("supervisor-work-{day}-{id}")
 }
 
+fn waiting_day_request(intent: Option<&OwnerIntent>, priority: WorkPriority) -> Option<Arc<str>> {
+    intent
+        .filter(|intent| !intent.owner_stopped && priority.band == WorkBand::Waiting)
+        .map(|intent| Arc::from(intent.id.as_str()))
+}
+
 fn task(
     day: &str,
     segment: Option<(&str, &str)>,
@@ -615,6 +629,7 @@ fn task(
         (None, None) => format!("supervisor-work-{day}-daily"),
     };
     DiscoveredTask {
+        day_request: waiting_day_request(intent, priority),
         request: BusTaskRequest {
             cmd: TaskArgv::from_wire(canonical_journal_command(tail))
                 .expect("nonempty journal command"),
@@ -711,6 +726,7 @@ fn retry_band(cause: Option<&str>, imported: bool) -> Option<WorkBand> {
 
 /// The run that retries one held unit under the cause that granted it.
 fn retry_task(
+    intent: Option<&OwnerIntent>,
     kind: &str,
     day: &str,
     id: &str,
@@ -718,6 +734,9 @@ fn retry_task(
     priority: WorkPriority,
 ) -> DiscoveredTask {
     DiscoveredTask {
+        // A unit's existing grant authorizes execution. If the work also
+        // serves a waiting day request, this attempt is its recovery turn.
+        day_request: waiting_day_request(intent, priority),
         request: BusTaskRequest {
             cmd: TaskArgv::from_wire(canonical_journal_command([
                 "think",
@@ -845,7 +864,7 @@ fn raw_retries(
             continue;
         }
         report.band(p.band).eligible += 1;
-        tasks.push(retry_task("raw", day, &id, &grant.cause, p));
+        tasks.push(retry_task(intent, "raw", day, &id, &grant.cause, p));
     }
     Ok(tasks)
 }
@@ -916,7 +935,7 @@ fn daily_retries(
             continue;
         }
         report.band(p.band).eligible += 1;
-        candidates.push(retry_task("daily", day, &id, &grant.cause, p));
+        candidates.push(retry_task(intent, "daily", day, &id, &grant.cause, p));
     }
     Ok(candidates)
 }
@@ -1048,7 +1067,7 @@ fn talent_retries(
             continue;
         }
         report.band(p.band).eligible += 1;
-        candidates.push(retry_task("talent", day, &id, &grant.cause, p));
+        candidates.push(retry_task(intent, "talent", day, &id, &grant.cause, p));
     }
     Ok(candidates)
 }
@@ -1610,7 +1629,7 @@ fn inspect_day_with_capabilities(
             report.band(p.band).count_owed_segment("queued");
             report.band(p.band).eligible += 1;
             work.candidates
-                .push(task(day, Some((&segment.key, &segment.stream)), p, None));
+                .push(task(day, Some((&segment.key, &segment.stream)), p, intent));
         } else {
             let reason = policy.hold_reason(p.band);
             report.band(p.band).count_owed_segment(reason);
@@ -1739,13 +1758,17 @@ fn queue_daily(
         held(report, day, None, p.band, "retry_wait");
     } else {
         report.band(p.band).eligible += owed;
-        work.candidates.push(task(day, None, p, None));
+        work.candidates.push(task(day, None, p, intent));
         return Ok(true);
     }
     Ok(false)
 }
 
-fn retain_best(candidates: &mut Vec<DiscoveredTask>, new: Vec<DiscoveredTask>) {
+fn retain_best(
+    candidates: &mut Vec<DiscoveredTask>,
+    new: Vec<DiscoveredTask>,
+    failed: &FailedDayRequests,
+) {
     candidates.extend(new);
     candidates.sort_by_key(|candidate| {
         candidate
@@ -1755,7 +1778,7 @@ fn retain_best(candidates: &mut Vec<DiscoveredTask>, new: Vec<DiscoveredTask>) {
             .sort_key()
     });
     candidates.dedup_by(|a, b| a.request.cmd == b.request.cmd);
-    candidates.truncate(RANKED);
+    failed.truncate(candidates, RANKED);
 }
 
 #[cfg(test)]
@@ -1842,6 +1865,31 @@ fn still_owed(
             .find(|pair| pair[0] == flag)
             .map(|pair| pair[1].as_str())
     };
+    if let Some(id) = argument("--work-intent") {
+        let intents = work_intent::read(journal)?;
+        let Some(intent) = intents
+            .get(day)
+            .filter(|i| i.id == id && i.from_scratch && !i.owner_stopped)
+        else {
+            return Ok(false);
+        };
+        return Ok(intent.state == IntentState::Queued
+            || (roots.is_some_and(|r| r.rebuild_recovery)
+                && work_intent::can_resume(journal, day, intent)?));
+    }
+    if let Some(id) = &candidate.day_request {
+        let intents = work_intent::read(journal)?;
+        let current = intents.get(day);
+        // A separate unit grant survives the retirement of a day request.
+        // The unit's own preflight below verifies that grant is still unspent.
+        let separate_grant = argument("--retry-cause")
+            .is_some_and(|cause| cause.strip_prefix("owner:") != Some(id.as_ref()));
+        if current.is_some_and(|intent| intent.owner_stopped || intent.from_scratch)
+            || (!separate_grant && current.is_none_or(|intent| intent.id != **id))
+        {
+            return Ok(false);
+        }
+    }
     if let Some(id) = argument("--retry-unit") {
         let Some(record) = work_retry::read(journal, id)? else {
             return Ok(false);
@@ -1907,18 +1955,6 @@ fn still_owed(
     }
     if argv.iter().any(|arg| arg == "--weekly") {
         return crate::owner_asks::week_still_owed(journal, day);
-    }
-    if let Some(id) = argument("--work-intent") {
-        let intents = work_intent::read(journal)?;
-        let Some(intent) = intents
-            .get(day)
-            .filter(|i| i.id == id && i.from_scratch && !i.owner_stopped)
-        else {
-            return Ok(false);
-        };
-        return Ok(intent.state == IntentState::Queued
-            || (roots.is_some_and(|r| r.rebuild_recovery)
-                && work_intent::can_resume(journal, day, intent)?));
     }
     if let Some(segment) = argument("--segment") {
         let stream = argument("--stream").ok_or("work has no stream")?;
@@ -2511,10 +2547,17 @@ fn reconcile_pass_with_roots(
             return Ok(Backlog::default());
         }
         let intents = work_intent::read(journal)?;
-        let owner_day = intents
+        let failed = queue.failed_day_requests();
+        let mut pending_intents = intents
             .iter()
             .rev()
-            .find(|(day, intent)| observed_intents.get(*day) != Some(&intent.id))
+            .filter(|(day, intent)| observed_intents.get(*day) != Some(&intent.id));
+        // A partial offer can start a trial immediately. Look for untried
+        // requests before offering a retry, even on the first pass.
+        let owner_day = pending_intents
+            .clone()
+            .find(|(day, intent)| !failed.contains(day, &intent.id))
+            .or_else(|| pending_intents.next())
             .map(|(day, _)| day.clone());
         let owner_wakeup = owner_day.is_some();
         let day = match owner_day.or_else(|| {
@@ -2563,6 +2606,7 @@ fn reconcile_pass_with_roots(
             }
         };
         let mut history_day = HistoryDay::default();
+        let mut day_candidates = Vec::new();
         let mut observed_talent_retries = Vec::new();
         match inspect_day_with_capabilities(
             journal,
@@ -2674,12 +2718,15 @@ fn reconcile_pass_with_roots(
                 if work.daily_current {
                     fulfilled_days.insert(day.clone());
                 }
-                retain_best(&mut candidates, work.candidates);
+                day_candidates.extend(work.candidates);
             }
             Err(error) => day_report.unreadable.push(format!("{day}: {error}")),
         }
         let mut permanent_activities = 0;
-        if !intents.get(&day).is_some_and(|intent| intent.from_scratch) {
+        let ordinary_work = !intents
+            .get(&day)
+            .is_some_and(|intent| intent.from_scratch || intent.owner_stopped);
+        if ordinary_work {
             let prelisted = (!owner_wakeup).then(|| {
                 held_talent_by_day
                     .get(&day)
@@ -2699,7 +2746,7 @@ fn reconcile_pass_with_roots(
                 &mut day_report,
                 checkpoint,
             ) {
-                Ok(work) => retain_best(&mut candidates, work),
+                Ok(work) => day_candidates.extend(work),
                 Err(error) => day_report.unreadable.push(format!("{day}: {error}")),
             }
         }
@@ -2716,9 +2763,7 @@ fn reconcile_pass_with_roots(
         {
             work_intent::retire_current_checked(journal, &day, &intent.id, checkpoint)?;
         }
-        for activity in activities.iter().filter(|a| {
-            a.day == day && !intents.get(&day).is_some_and(|intent| intent.from_scratch)
-        }) {
+        for activity in activities.iter().filter(|a| ordinary_work && a.day == day) {
             let today = jiff::Timestamp::now()
                 .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
                 .date();
@@ -2753,6 +2798,7 @@ fn reconcile_pass_with_roots(
             };
             let reference = format!("supervisor-activity-{day}-{}", identity.id()?);
             let candidate = DiscoveredTask {
+                day_request: waiting_day_request(intents.get(&day), p),
                 request: BusTaskRequest {
                     cmd: TaskArgv::from_wire(canonical_journal_command([
                         "think",
@@ -2772,8 +2818,9 @@ fn reconcile_pass_with_roots(
                     daily_catchup_provenance: None,
                 },
             };
-            retain_best(&mut candidates, vec![candidate]);
+            day_candidates.push(candidate);
         }
+        retain_best(&mut candidates, day_candidates, &failed);
         history_day.owed += day_report
             .bands
             .iter()
@@ -2838,7 +2885,7 @@ fn reconcile_pass_with_roots(
         jiff::Timestamp::now().as_millisecond(),
         checkpoint,
     )?;
-    retain_best(&mut candidates, week_tasks);
+    retain_best(&mut candidates, week_tasks, &queue.failed_day_requests());
     aggregate(
         &mut report,
         &day_reports,
@@ -3176,6 +3223,58 @@ mod tests {
         }).to_string()).unwrap();
         root
     }
+    #[test]
+    fn recovery_trial_tracks_the_day_request_through_discovery_and_preflight() {
+        let root = fixture("local");
+        let journal = root.path();
+        let day = "19990101";
+        thought_without_receipt(journal, day, &["130000_600"]);
+        let queue = queue(journal);
+        let stopped = AtomicBool::new(false);
+        let offer = || {
+            reconcile_pass(journal, &queue, &stopped, false)
+                .unwrap()
+                .offered
+        };
+        let ordinary = work_intent::register(journal, day, false).unwrap();
+        let p = WorkPriority {
+            band: WorkBand::Waiting,
+            source_time: 1,
+        };
+        let held = |cause: &str| retry_task(Some(&ordinary), "talent", day, "unit", cause, p);
+        let borrowed = held("owner:independent-unit-ask");
+        assert_eq!(borrowed.day_request.as_deref(), Some(ordinary.id.as_str()));
+        assert!(
+            borrowed
+                .request
+                .cmd
+                .as_wire()
+                .iter()
+                .any(|arg| arg == "owner:independent-unit-ask")
+        );
+        assert_eq!(
+            held(&format!("owner:{}", ordinary.id))
+                .day_request
+                .as_deref(),
+            Some(ordinary.id.as_str())
+        );
+        let prior = offer()
+            .into_iter()
+            .find(|t| t.request.day.as_deref() == Some(day))
+            .unwrap();
+        assert_eq!(prior.day_request.as_deref(), Some(ordinary.id.as_str()));
+        let fresh = work_intent::register(journal, day, true).unwrap();
+        assert!(!still_owed(journal, &prior, None, &|| Ok(())).unwrap());
+        let scratch = offer().pop().unwrap();
+        assert_eq!(scratch.day_request.as_deref(), Some(fresh.id.as_str()));
+        drop(work_intent::claim_from_scratch(journal, day, &fresh.id).unwrap());
+        work_intent::finish_from_scratch(journal, day, &fresh.id, false).unwrap();
+        assert!(!still_owed(journal, &scratch, None, &|| Ok(())).unwrap());
+        let retry = offer().pop().unwrap();
+        assert_eq!(retry.day_request, scratch.day_request);
+        assert_ne!(retry.request.cmd, scratch.request.cmd);
+    }
+
     /// A segment that reads as unsensed while Sense finds nothing in it to
     /// process gets no repair, which could only skip it again on every pass.
     /// A recording still owed its transcript, or a transcript whose failure
@@ -3437,6 +3536,7 @@ mod tests {
                 .permission(&input, work_retry::DECLARED_FIXES)
                 .unwrap();
             let retry = DiscoveredTask {
+                day_request: None,
                 request: BusTaskRequest {
                     cmd: TaskArgv::from_wire(canonical_journal_command([
                         "think",
@@ -3757,6 +3857,7 @@ mod tests {
                     None,
                 ),
             ],
+            &FailedDayRequests::default(),
         );
         assert_eq!(
             ranked
@@ -4186,7 +4287,7 @@ mod tests {
             }
         }
         let mut ranked = Vec::new();
-        retain_best(&mut ranked, selected);
+        retain_best(&mut ranked, selected, &FailedDayRequests::default());
         assert_eq!(
             ranked
                 .iter()
@@ -4589,6 +4690,12 @@ mod tests {
             .unwrap();
         assert_eq!(report.bands[1].activities_owed, 1);
         assert_eq!(queue.discovered_len(), 12);
+        work_intent::stop_rebuilds(root.path()).unwrap();
+        reconcile(root.path(), &queue, &AtomicBool::new(false)).unwrap();
+        assert!(
+            !queue
+                .any_reference(|reference| reference.starts_with("supervisor-activity-19990101-"))
+        );
     }
 
     #[test]
@@ -5289,7 +5396,7 @@ mod tests {
             ready: true,
             before_deadline_commit: None,
             child_environment: BTreeMap::new(),
-            task_binary: Some("/bin/true".into()),
+            task_binary: Some("true".into()),
         });
         let worker = WorkDiscovery::new(root.path().into(), queue.clone(), true);
         worker.request();

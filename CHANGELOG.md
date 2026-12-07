@@ -24,7 +24,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
-- when thinking keeps failing, a recording from a day you asked your journal to process waits between tries so other days can have a turn. the status page and journal doctor now show when your journal is waiting to try again.
+- when thinking keeps failing, your journal gives each day you asked it to process a turn before it retries a day that failed. the status page and journal doctor show when your journal is waiting to try again.
 - running `solstone journal experiences detect` again on a day your journal had already grouped no longer reports 0 experiences. it now counts the experiences it found already in place and says how many, and with `--json` it lists them.
 - your journal no longer retries a past recording over and over when there is nothing left in it to process. each retry left two log files in that day's `health` folder, so one day could gather tens of thousands of them.
 - photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
