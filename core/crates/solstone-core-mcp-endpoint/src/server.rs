@@ -6658,6 +6658,20 @@ mod output_language_tests {
         let hi = super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten);
         assert!(hi["instructions"].as_str().unwrap().contains("Hindi (hi)"));
 
+        // Burmese stays English for generated text even when packaged.
+        for tag in ["my", "my-MM"] {
+            std::fs::write(
+                dir.path().join("config/journal.json"),
+                format!(r#"{{"identity":{{"language":"{tag}"}}}}"#),
+            )
+            .unwrap();
+            assert_eq!(
+                super::initialize_result_for_journal(ProtocolVersion::LATEST, dir.path(), all_ten),
+                base,
+                "{tag}"
+            );
+        }
+
         std::fs::write(
             dir.path().join("config/journal.json"),
             r#"{"identity":{"language":"en-US"}}"#,

@@ -13,11 +13,21 @@ use solstone_core_window_catalog::{ENGLISH, negotiate_locale, packaged_locales};
 /// Omitted from generated defaults so English journals stay unchanged on disk.
 pub const IDENTITY_LANGUAGE_KEY: &str = "language";
 
+/// Packaged interface locales whose generated text stays English until a
+/// stronger model is available.
+///
+/// Setup and settings still persist these tags under `identity.language` so the
+/// journal keeps its configured language for interface notices and future model
+/// upgrades, while callers of [`output_language_from_config_for`] treat them as
+/// English (`None`).
+const ENGLISH_ONLY_OUTPUT_LOCALES: &[&str] = &["my"];
+
 /// Resolve the journal's active non-English output language against the locales
 /// packaged in this build's window catalog.
 ///
 /// Returns `None` while only `en-US` is packaged, when `identity.language` is
-/// absent/blank/non-string, or when it resolves to `en-US`.
+/// absent/blank/non-string, when it resolves to `en-US`, or when the locale is
+/// held back to English output (currently `my`).
 pub fn output_language_from_config(config: &Map<String, Value>) -> Option<&'static str> {
     output_language_from_config_for(config, packaged_locales())
 }
@@ -37,7 +47,7 @@ pub fn output_language_from_config_for(
         return None;
     }
     let resolved = negotiate_locale(Some(raw), packaged);
-    (resolved != ENGLISH).then_some(resolved)
+    (resolved != ENGLISH && !ENGLISH_ONLY_OUTPUT_LOCALES.contains(&resolved)).then_some(resolved)
 }
 
 /// Read `config/journal.json` and return the journal's active non-English
@@ -122,6 +132,9 @@ mod tests {
             json!("zh-TW"),
             json!("zh-HK"),
             json!("zh-Hant"),
+            json!("my"),
+            json!("my-MM"),
+            json!("MY"),
             json!(null),
             json!(true),
             json!(42),
@@ -141,7 +154,6 @@ mod tests {
             ("th-TH", "th"),
             ("hi", "hi"),
             ("hi-IN", "hi"),
-            ("my-MM", "my"),
             ("te-IN", "te"),
             ("es-MX", "es-419"),
             ("es-ES", "es-419"),
@@ -186,6 +198,12 @@ mod tests {
         .unwrap();
         assert_eq!(read_output_language_for(dir.path(), ALL_TEN), Some("th"));
         assert_eq!(read_output_language_for(dir.path(), &[ENGLISH]), None);
+        std::fs::write(
+            dir.path().join("config/journal.json"),
+            r#"{"identity":{"language":"my"}}"#,
+        )
+        .unwrap();
+        assert_eq!(read_output_language_for(dir.path(), ALL_TEN), None);
         std::fs::write(dir.path().join("config/journal.json"), "{not-json").unwrap();
         assert_eq!(read_output_language_for(dir.path(), ALL_TEN), None);
     }

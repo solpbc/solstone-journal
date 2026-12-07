@@ -156,6 +156,8 @@ mod tests {
             Some(json!("en-US")),
             Some(json!("en-GB")),
             Some(json!("zh-TW")),
+            Some(json!("my")),
+            Some(json!("my-MM")),
             Some(json!(null)),
             Some(json!(true)),
             Some(json!(42)),
