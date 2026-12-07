@@ -1872,7 +1872,7 @@ journal.cli.host.mcp.permission.read.no.read.permission.configured = 读取：{ 
 
 journal.cli.host.mcp.permission.scope.facets = 读取范围：分面（{ $facets }）
 
-journal.cli.host.mcp.permission.scope.whole = Read scope: { $literal_whole_journal }
+journal.cli.host.mcp.permission.scope.whole = 读取范围：{ $literal_whole_journal }
 
 journal.cli.host.mcp.permission.set.help.places.precision = { $spaces_2 }{ $option }{ $spaces_2 }设置 { $flag } 时的地点详细程度：{ $values }（默认：{ $default }）{ $line_break }
 

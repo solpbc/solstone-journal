@@ -344,6 +344,7 @@ journal.window.body.count.entry = { $quantity ->
 
 journal.window.body.count.interval = { $quantity ->
     *[other] { $count } 段
+
 }
 
 journal.window.body.count.reading = { $quantity ->
@@ -376,10 +377,12 @@ journal.window.body.document.dated = 此日期：{ $name } { $value }
 
 journal.window.body.document.dated.list = { $quantity ->
     *[other] { $source } 在此日期的每日文档：{ $leading } 和 { $last }
+
 }
 
 journal.window.body.document.dated.one = { $quantity ->
     *[other] { $source } 在此日期的每日文档：{ $last }
+
 }
 
 journal.window.body.document.experience.continuing.generic = 经历仍在继续：{ $name }，{ $start } 到 { $end }
@@ -412,194 +415,242 @@ journal.window.body.document.heading.raw = { $day } 的身体
 
 journal.window.body.document.tally.count.plain.at = { $quantity ->
     *[other] { $name }：{ $count } 段，{ $start }
+
 }
 
 journal.window.body.document.tally.count.plain.count = { $quantity ->
     *[other] { $name }：{ $count } 段
+
 }
 
 journal.window.body.document.tally.count.plain.range = { $quantity ->
     *[other] { $name }：{ $count } 段，{ $start } 到 { $end }
+
 }
 
 journal.window.body.document.tally.count.recorder.at = { $quantity ->
     *[other] { $name }：{ $count } 段，{ $start }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.count.recorder.count = { $quantity ->
     *[other] { $name }：{ $count } 段（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.count.recorder.range = { $quantity ->
     *[other] { $name }：{ $count } 段，{ $start } 到 { $end }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.count.value.plain.at = { $quantity ->
     *[other] { $name }：{ $value }，{ $count } 段，{ $start }
+
 }
 
 journal.window.body.document.tally.count.value.plain.count = { $quantity ->
     *[other] { $name }：{ $value }，{ $count } 段
+
 }
 
 journal.window.body.document.tally.count.value.plain.range = { $quantity ->
     *[other] { $name }：{ $value }，{ $count } 段，{ $start } 到 { $end }
+
 }
 
 journal.window.body.document.tally.count.value.recorder.at = { $quantity ->
     *[other] { $name }：{ $value }，{ $count } 段，{ $start }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.count.value.recorder.count = { $quantity ->
     *[other] { $name }：{ $value }，{ $count } 段（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.count.value.recorder.range = { $quantity ->
     *[other] { $name }：{ $value }，{ $count } 段，{ $start } 到 { $end }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.logged.owner.at = { $quantity ->
     *[other] { $name }：{ $count } 个条目，{ $start }（由拥有者录入）
+
 }
 
 journal.window.body.document.tally.logged.owner.count = { $quantity ->
     *[other] { $name }：{ $count } 个条目（由拥有者录入）
+
 }
 
 journal.window.body.document.tally.logged.owner.range = { $quantity ->
     *[other] { $name }：{ $count } 个条目，{ $start } 到 { $end }（由拥有者录入）
+
 }
 
 journal.window.body.document.tally.logged.owner.recorder.at = { $quantity ->
     *[other] { $name }：{ $count } 个条目，{ $start }（由拥有者在 { $recorder } 中录入）
+
 }
 
 journal.window.body.document.tally.logged.owner.recorder.count = { $quantity ->
     *[other] { $name }：{ $count } 个条目（由拥有者在 { $recorder } 中录入）
+
 }
 
 journal.window.body.document.tally.logged.owner.recorder.range = { $quantity ->
     *[other] { $name }：{ $count } 个条目，{ $start } 到 { $end }（由拥有者在 { $recorder } 中录入）
+
 }
 
 journal.window.body.document.tally.logged.plain.at = { $quantity ->
     *[other] { $name }：{ $count } 个条目，{ $start }
+
 }
 
 journal.window.body.document.tally.logged.plain.count = { $quantity ->
     *[other] { $name }：{ $count } 个条目
+
 }
 
 journal.window.body.document.tally.logged.plain.range = { $quantity ->
     *[other] { $name }：{ $count } 个条目，{ $start } 到 { $end }
+
 }
 
 journal.window.body.document.tally.logged.recorder.at = { $quantity ->
     *[other] { $name }：{ $count } 个条目，{ $start }（由 { $recorder } 记录）
+
 }
 
 journal.window.body.document.tally.logged.recorder.count = { $quantity ->
     *[other] { $name }：{ $count } 个条目（由 { $recorder } 记录）
+
 }
 
 journal.window.body.document.tally.logged.recorder.range = { $quantity ->
    *[other] { $name }：{ $count } 个条目，{ $start } 至 { $end }（由 { $recorder } 记录）
+
 }
 
 journal.window.body.document.tally.reading.plain.at = { $quantity ->
    *[other] { $name }：{ $count } 个读数，{ $start }
+
 }
 
 journal.window.body.document.tally.reading.plain.count = { $quantity ->
    *[other] { $name }：{ $count } 个读数
+
 }
 
 journal.window.body.document.tally.reading.plain.range = { $quantity ->
    *[other] { $name }：{ $count } 个读数，{ $start } 至 { $end }
+
 }
 
 journal.window.body.document.tally.reading.recorder.at = { $quantity ->
    *[other] { $name }：{ $count } 个读数，{ $start }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.reading.recorder.count = { $quantity ->
    *[other] { $name }：{ $count } 个读数（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.reading.recorder.range = { $quantity ->
    *[other] { $name }：{ $count } 个读数，{ $start } 至 { $end }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.reading.value.plain.at = { $quantity ->
    *[other] { $name }：{ $value }，{ $count } 个读数，{ $start }
+
 }
 
 journal.window.body.document.tally.reading.value.plain.count = { $quantity ->
    *[other] { $name }：{ $value }，{ $count } 个读数
+
 }
 
 journal.window.body.document.tally.reading.value.plain.range = { $quantity ->
    *[other] { $name }：{ $value }，{ $count } 个读数，{ $start } 至 { $end }
+
 }
 
 journal.window.body.document.tally.reading.value.recorder.at = { $quantity ->
    *[other] { $name }：{ $value }，{ $count } 个读数，{ $start }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.reading.value.recorder.count = { $quantity ->
    *[other] { $name }：{ $value }，{ $count } 个读数（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.reading.value.recorder.range = { $quantity ->
    *[other] { $name }：{ $value }，{ $count } 个读数，{ $start } 至 { $end }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.stage.plain.at = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $count } 段，{ $start }
+
 }
 
 journal.window.body.document.tally.stage.plain.count = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $count } 段
+
 }
 
 journal.window.body.document.tally.stage.plain.range = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $count } 段，{ $start } 至 { $end }
+
 }
 
 journal.window.body.document.tally.stage.recorder.at = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $count } 段，{ $start }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.stage.recorder.count = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $count } 段（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.stage.recorder.range = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $count } 段，{ $start } 至 { $end }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.stage.value.plain.at = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段，{ $start }
+
 }
 
 journal.window.body.document.tally.stage.value.plain.count = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段
+
 }
 
 journal.window.body.document.tally.stage.value.plain.range = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段，{ $start } 至 { $end }
+
 }
 
 journal.window.body.document.tally.stage.value.recorder.at = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段，{ $start }（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.stage.value.recorder.count = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段（{ $recorder }）
+
 }
 
 journal.window.body.document.tally.stage.value.recorder.range = { $quantity ->
    *[other] 睡眠阶段 { $name }：{ $value }，{ $count } 段，{ $start } 至 { $end }（{ $recorder }）
+
 }
 
 journal.window.body.document.words.owner = 拥有者原话：{ $words }
@@ -644,6 +695,7 @@ journal.window.body.error.window.order = 时间窗口的结束必须晚于开始
 
 journal.window.body.error.window.span = { $quantity ->
    *[other] 时间窗口跨度不得超过 { $maximum_days } 天。
+
 }
 
 journal.window.body.experience.continuing.generic = 经历持续中
@@ -730,32 +782,38 @@ journal.window.body.import.progress.running.days = { $total_quantity ->
    *[other] { $done_quantity ->
       *[other] 仍在运行：{ $total_days } 天中的 { $done_days } 天已处理。
    }
+
 }
 
 journal.window.body.import.progress.running.empty = 仍在运行，还没有保存任何内容。
 
 journal.window.body.import.progress.running.entries = { $quantity ->
    *[other] 仍在运行：目前已读取 { $entry_count } 个条目。
+
 }
 
 journal.window.body.import.progress.stopped.days = { $total_quantity ->
    *[other] { $done_quantity ->
       *[other] 中途停止：{ $total_days } 天中的 { $done_days } 天已处理。
    }
+
 }
 
 journal.window.body.import.progress.stopped.empty = 中途停止，还没有保存任何内容。
 
 journal.window.body.import.progress.stopped.entries = { $quantity ->
    *[other] 中途停止：目前已读取 { $entry_count } 个条目。
+
 }
 
 journal.window.body.import.span.counted.days = { $quantity ->
    *[other] { $first } 至 { $last }，{ $count } 天
+
 }
 
 journal.window.body.import.span.counted.months = { $quantity ->
    *[other] { $first } 至 { $last }（{ $count } 个月）
+
 }
 
 journal.window.body.import.span.month = {$month}{ $slot1 }（按月）
@@ -904,6 +962,7 @@ journal.window.body.workout.delete.name = 删除 { $workout_name }
 
 journal.window.body.workout.strava.additional.count = { $quantity ->
    *[other] 更多来自 Strava · { $count }
+
 }
 
 journal.window.body.workout.strava.figures = Strava 的数值：{ $figures }
@@ -934,6 +993,7 @@ journal.window.calendar.note.invited = 受邀：{ $attendees }
 
 journal.window.calendar.note.invited.more = { $remaining ->
    *[other] 受邀：{ $attendees }；另有 { $remaining } 人
+
 }
 
 journal.window.calendar.note.notes = 笔记：{ $notes }
@@ -1333,6 +1393,7 @@ journal.window.content.protected.video.heading = ## 受保护的视频：{ $serv
 
 journal.window.content.protected.video.minutes = { $quantity ->
    *[other] { $quantity } 分钟
+
 }
 
 journal.window.content.raw.screen.category = **类别：** { $category }
@@ -1509,6 +1570,7 @@ journal.window.home.activity.title.fallback = 无标题活动
 
 journal.window.home.attention.agent.errors.count = { $quantity ->
    *[other] 今天 { $count } 个智能体错误。问问发生了什么
+
 }
 
 journal.window.home.attention.heading = 等你处理
@@ -1566,6 +1628,7 @@ journal.window.home.briefing.expected.time = 昨天的内容通常在上午 10 �
 
 journal.window.home.briefing.late.hour.count = { $quantity ->
    *[other] 晚了 { $hours } 小时。
+
 }
 
 journal.window.home.briefing.written.timestamp = 写于 { $written_at }
@@ -1576,6 +1639,7 @@ journal.window.home.button.label.try.again = 重试
 
 journal.window.home.connections.events.count = { $quantity ->
    *[other] { $count } 个事件
+
 }
 
 journal.window.home.connections.evidence.transcription = 转写为“{ $label }”
@@ -1584,42 +1648,52 @@ journal.window.home.connections.horizon.day = 根据在同一地点停留的时�
 
 journal.window.home.connections.horizon.earlier.days = { $quantity ->
    *[other] 更早的 { $earlier_days } 天仍在你的 journal 里；这些关联还没有建立。
+
 }
 
 journal.window.home.connections.mentions.count = { $quantity ->
    *[other] 你的 journal 里提到了 { $count } 个名字
+
 }
 
 journal.window.home.connections.moments.count = { $quantity ->
     *[other] { $count } 个时刻
+
 }
 
 journal.window.home.connections.moments.recent.count = { $quantity ->
    *[other] { $count } 个时刻 · 最近是 { $day }
+
 }
 
 journal.window.home.device.last.added.day = { $quantity ->
    *[other] { $name } 上的 solstone 应用上次向你的 journal 添加内容是 { $count } 天前。
+
 }
 
 journal.window.home.device.last.added.hour = { $quantity ->
    *[other] { $name } 上的 solstone 应用上次向你的 journal 添加内容是 { $count } 小时前。
+
 }
 
 journal.window.home.device.last.added.minute = { $quantity ->
    *[other] { $name } 上的 solstone 应用上次向你的 journal 添加内容是 { $count } 分钟前。
+
 }
 
 journal.window.home.device.last.added.month = { $quantity ->
    *[other] { $name } 上的 solstone 应用上次向你的 journal 添加内容是 { $count } 个月前。
+
 }
 
 journal.window.home.device.last.added.second = { $quantity ->
    *[other] { $name } 上的 solstone 应用上次向你的 journal 添加内容是 { $count } 秒前。
+
 }
 
 journal.window.home.device.last.added.week = { $quantity ->
    *[other] { $name } 上的 solstone 应用上次向你的 journal 添加内容是 { $count } 周前。
+
 }
 
 journal.window.home.device.paired = 在{ $slot1 }{ $name }{ $slot2 }上的 solstone 应用已配对。
@@ -1644,6 +1718,7 @@ journal.window.home.health.age.just.now = 刚刚
 
 journal.window.home.health.attention.count = { $quantity ->
    *[other] { $count } 件事需要你处理
+
 }
 
 journal.window.home.health.awaiting.first.headline = 你的其中一台设备上的 solstone 应用还没有向你的 journal 添加任何内容。
@@ -1666,32 +1741,39 @@ journal.window.home.health.not.yet.active.headline = solstone 应用正在向你
 
 journal.window.home.health.quiet.devices = { $quantity ->
    *[other] 有 { $count } 台设备最近没有向你的 journal 添加内容：{ $devices }。
+
 }
 
 journal.window.home.health.quiet.elapsed.day = { $quantity ->
    *[other] { $device } 已经 { $count } 天没有向你的 journal 添加内容。
+
 }
 
 journal.window.home.health.quiet.elapsed.hour = { $quantity ->
    *[other] { $device } 已经 { $count } 小时没有向你的 journal 添加内容。
+
 }
 
 journal.window.home.health.quiet.elapsed.just.now = { $device } 刚刚向你的 journal 添加了内容。
 
 journal.window.home.health.quiet.elapsed.minute = { $quantity ->
    *[other] { $device } 已经 { $count } 分钟没有向你的 journal 添加内容。
+
 }
 
 journal.window.home.health.quiet.elapsed.month = { $quantity ->
    *[other] { $device } 已经 { $count } 个月没有向你的 journal 添加内容。
+
 }
 
 journal.window.home.health.quiet.elapsed.second = { $quantity ->
    *[other] { $device } 已经 { $count } 秒没有向你的 journal 添加内容。
+
 }
 
 journal.window.home.health.quiet.elapsed.week = { $quantity ->
    *[other] { $device } 已经 { $count } 周没有向你的 journal 添加内容。
+
 }
 
 journal.window.home.health.quiet.one.unknown = { $device }{ $slot1 }最近没有向你的 journal 添加内容。
@@ -1706,6 +1788,7 @@ journal.window.home.health.unnamed.idle.issue = 你的其中一台设备上的 s
 
 journal.window.home.health.upload.devices = { $quantity ->
    *[other] 你的 journal 无法接受来自 { $count } 台设备的上传：{ $devices }。
+
 }
 
 journal.window.home.held.activity.safety.check = 活动处理因安全检查而暂留。
@@ -1726,22 +1809,27 @@ journal.window.home.held.weekly.safety.check = 每周回顾因安全检查而暂
 
 journal.window.home.integrity.incomplete.days = { $quantity ->
    *[other] 完整性检查共需检查 { $total } 天，检查了 { $checked } 天后停止。
+
 }
 
 journal.window.home.integrity.incomplete.unreadable = { $quantity ->
    *[other] 完整性检查期间有 { $count } 天无法读取。
+
 }
 
 journal.window.home.integrity.issue.checksum.mismatch = { $quantity ->
    *[other] 有 { $count } 个原始文件在磁盘上发生了更改。
+
 }
 
 journal.window.home.integrity.issue.damaged.core = { $quantity ->
    *[other] 有 { $count } 个 journal 记录文件无法读取。
+
 }
 
 journal.window.home.integrity.issue.damaged.transcript = { $quantity ->
    *[other] 有 { $count } 个已保存的转写或日志文件含有损坏的行。
+
 }
 
 journal.window.home.integrity.issue.heal.recurrence = 你的 journal 本周已不得不自我修复不止一次。
@@ -1750,10 +1838,12 @@ journal.window.home.integrity.issue.low.disk = 你的 journal 所在位置的空
 
 journal.window.home.integrity.issue.missing.original = { $quantity ->
    *[other] 有 { $count } 段缺少原始文件，且没有删除记录。
+
 }
 
 journal.window.home.integrity.issue.quarantined.ingest = { $quantity ->
    *[other] 有 { $count } 个传入文件被搁置了。
+
 }
 
 journal.window.home.integrity.issue.search = 搜索无法完成更新。
@@ -1770,6 +1860,7 @@ journal.window.home.integrity.issue.search.repeated.rebuild = 搜索本周已不
 
 journal.window.home.integrity.issue.zero.byte = { $quantity ->
    *[other] 有 { $count } 个原始文件在磁盘上是空的。
+
 }
 
 journal.window.home.integrity.not.checked.yet = 还没有运行过完整性检查。
@@ -1804,6 +1895,7 @@ journal.window.home.narrative.coverage.batch.counts = { $segment_quantity ->
    *[other] 基于本批 { $batch_segments } 段中已处理的 { $processed_segments } 段，以及 { $batch_activities } 个{ $activity_quantity ->
       *[other] 活动条目
    }中已处理的 { $processed_activities } 个。
+
 }
 
 journal.window.home.narrative.coverage.clock = 这是处理时间，不是活动发生的时间。
@@ -1818,14 +1910,17 @@ journal.window.home.needs.device.one = { $name }{ $slot1 }连不上你的 journa
 
 journal.window.home.needs.devices.named = { $quantity ->
    *[other] 有 { $count } 台设备连不上你的 journal：{ $names }。
+
 }
 
 journal.window.home.needs.devices.unnamed = { $quantity ->
    *[other] 有 { $count } 台设备连不上你的 journal。
+
 }
 
 journal.window.home.needs.devices.unnamed.count = { $quantity ->
    *[other] { $count } 台未命名设备
+
 }
 
 journal.window.home.needs.sources.failing = 你的其中一台设备上的 solstone 应用向你的 journal 添加{ $slot1 }{ $sources }{ $slot2 }时遇到了问题。
@@ -1848,30 +1943,37 @@ journal.window.home.night.briefing.not.written = 昨天还没有写好。
 
 journal.window.home.night.gap.additional = { $quantity ->
    *[other] …还有 { $count } 次没有完成。
+
 }
 
 journal.window.home.night.gap.runs.failed = { $quantity ->
    *[other] 有 { $count } 次 { $label } 运行没有完成。
+
 }
 
 journal.window.home.night.gap.runs.failed.briefing = { $quantity ->
    *[other] 有 { $count } 次每日简报运行没有完成。
+
 }
 
 journal.window.home.night.gap.runs.failed.documents = { $quantity ->
    *[other] 有 { $count } 次文档运行没有完成。
+
 }
 
 journal.window.home.night.gap.runs.lost = { $quantity ->
    *[other] 有 { $count } 次 { $label } 运行未能启动。
+
 }
 
 journal.window.home.night.gap.runs.lost.briefing = { $quantity ->
    *[other] 有 { $count } 次每日简报运行未能启动。
+
 }
 
 journal.window.home.night.gap.runs.lost.documents = { $quantity ->
    *[other] 有 { $count } 次文档运行未能启动。
+
 }
 
 journal.window.home.night.notes.not.written = 昨天的笔记没有全部写好。
@@ -1888,12 +1990,14 @@ journal.window.home.originals.bulk.limit = 一次最多选择 { $selection_limit
 
 journal.window.home.originals.bulk.selection.count = { $quantity ->
    *[other] 已选 { $selected_count } 项
+
 }
 
 journal.window.home.originals.bulk.selection.over.cap = 已选 { $selected_count } 项。一次操作最多涵盖 { $selection_limit } 项。
 
 journal.window.home.originals.card.page.total = { $quantity ->
    *[other] 本页：{ $original_count } 个原始文件 · { $size }
+
 }
 
 journal.window.home.originals.confirm.bulk.delete.first = 这会删除 { $original_count } 个原始文件。
@@ -1908,22 +2012,27 @@ journal.window.home.originals.confirm.bulk.trash.until.erase.fourth = 在那之�
 
 journal.window.home.originals.confirm.bulk.trash.until.erase.third = { $days_quantity ->
    *[other] 回收站会在 { $retention_days } 天后抹掉它们，空间也会在那时回来。
+
 }
 
 journal.window.home.originals.confirm.delete.action = { $quantity ->
    *[other] 删除它们
+
 }
 
 journal.window.home.originals.confirm.delete.default.stream.first = { $quantity ->
    *[other] 这会删除来自 { $date_and_time } 的 { $original_count } 个原始文件。
+
 }
 
 journal.window.home.originals.confirm.delete.heading = { $quantity ->
    *[other] 删除所选原始文件？
+
 }
 
 journal.window.home.originals.confirm.delete.named.stream.first = { $quantity ->
    *[other] 这会删除来自 { $date_and_time } · { $stream_name } 的 { $original_count } 个原始文件。
+
 }
 
 journal.window.home.originals.confirm.delete.named.stream.fourth = 无法撤销。
@@ -1932,48 +2041,58 @@ journal.window.home.originals.confirm.delete.named.stream.second = 你的备份�
 
 journal.window.home.originals.confirm.delete.named.stream.third = { $quantity ->
    *[other] 其他内容不会一并删除。
+
 }
 
 journal.window.home.originals.confirm.mixed.delete.first = { $quantity ->
    *[other] 将要删除的那些，已由你的备份复制到了设备之外。
+
 }
 
 journal.window.home.originals.confirm.mixed.delete.third = { $quantity ->
    *[other] 删除操作无法撤销。
+
 }
 
 journal.window.home.originals.confirm.mixed.summary = 这会删除这些原始文件中的 { $deleted_count } 个，并把 { $trashed_count } 个移到回收站。其他内容不会一并删除或移入回收站。
 
 journal.window.home.originals.confirm.mixed.trash.first = { $quantity ->
    *[other] 将移到回收站的那些会在那里等待，然后回收站会抹掉它们，空间也会回来。
+
 }
 
 journal.window.home.originals.confirm.mixed.trash.until.erase.first = { $quantity ->
    *[other] 它移到回收站的那些会在 { $days_quantity ->
       *[other] { $retention_days } 天
    }后被抹掉，空间也会在那时回来。
+
 }
 
 journal.window.home.originals.confirm.trash.named.stream.third = { $quantity ->
    *[other] 它们会在回收站里等待，然后回收站会抹掉它们，空间也会回来。
+
 }
 
 journal.window.home.originals.confirm.trash.until.erase.default.stream.first = { $quantity ->
    *[other] 这会把来自 { $date_and_time } 的 { $original_count } 个原始文件移到回收站。
+
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.first = { $quantity ->
    *[other] 这会把来自 { $date_and_time } · { $stream_name } 的 { $original_count } 个原始文件移到回收站。
+
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.fourth = { $quantity ->
    *[other] 在那之前你可以恢复它们。
+
 }
 
 journal.window.home.originals.confirm.trash.until.erase.named.stream.third = { $quantity ->
    *[other] 回收站会在 { $days_quantity ->
       *[other] { $retention_days } 天
    }后抹掉它们，空间也会在那时回来。
+
 }
 
 journal.window.home.originals.copy.bulk.clear = 清除选择
@@ -2070,32 +2189,39 @@ journal.window.home.originals.copy.row.keep = 暂时保留
 
 journal.window.home.originals.heading.count = { $quantity ->
    *[other] 原始文件 · { $count } 项
+
 }
 
 journal.window.home.originals.page.item.range = 第 { $first_item }–{ $last_item } 项，共 { $total_items } 项
 
 journal.window.home.originals.receipt.deleted = { $quantity ->
    *[other] 已删除 { $original_count } 个原始文件。
+
 }
 
 journal.window.home.originals.receipt.kept = { $quantity ->
    *[other] 暂时保留了 { $original_count } 个。
+
 }
 
 journal.window.home.originals.receipt.moved.to.trash = { $quantity ->
    *[other] 已把 { $original_count } 个原始文件移到回收站。
+
 }
 
 journal.window.home.originals.receipt.none.deleted = { $quantity ->
    *[other] 无法删除所选原始文件。没有删除任何内容。
+
 }
 
 journal.window.home.originals.receipt.not.kept = { $quantity ->
    *[other] 还有 { $remaining_count } 个无法从列表中去掉，所以它们还留着。
+
 }
 
 journal.window.home.originals.receipt.not.removed = { $quantity ->
    *[other] 还有 { $remaining_count } 个无法删除。
+
 }
 
 journal.window.home.originals.receipt.refused.named = { $original_name }：{ $reason }
@@ -2104,36 +2230,43 @@ journal.window.home.originals.receipt.refused.reason = { $reason }
 
 journal.window.home.originals.receipt.space.after.erase = { $quantity ->
    *[other] 它们会在 { $erase_day } 被抹掉，空间也在那时回来。你可以在回收站里更早抹掉它们。
+
 }
 
 journal.window.home.originals.receipt.space.without.erase.day = { $quantity ->
    *[other] 它们从回收站被抹掉时，空间会回来。
+
 }
 
 journal.window.home.originals.review.unfinished = 检查原始文件 · 未完成的删除需要检查
 
 journal.window.home.originals.row.contents.count = { $quantity ->
    *[other] { $original_count } 个原始文件 · { $size }
+
 }
 
 journal.window.home.originals.row.copied.by.backup = { $quantity ->
    *[other] { $original_count } 个原始文件已由你的备份复制到设备之外。
+
 }
 
 journal.window.home.originals.row.copied.by.backup.detail = { $quantity ->
    *[other] 没有办法检查它们是否还在那里。
+
 }
 
 journal.window.home.originals.row.identity.stream = { $date_and_time } · { $stream_name }
 
 journal.window.home.originals.row.marked.by.retention = { $quantity ->
    *[other] { $original_count } 个原始文件已由你的保留设置标记。
+
 }
 
 journal.window.home.originals.row.marked.by.retention.detail = 这部分列表每天重建。
 
 journal.window.home.originals.row.nothing.else.goes = { $quantity ->
    *[other] 其他内容不会一并移除。
+
 }
 
 journal.window.home.originals.selection.label = { $checkbox } 选择此项
@@ -2174,16 +2307,19 @@ journal.window.home.setup.speech.package.repair = 修复或重新安装 journal 
 
 journal.window.home.shape.duplicates.count = { $quantity ->
    *[other] { $count } 个可能的重复项
+
 }
 
 journal.window.home.shape.heading = 可以整理了
 
 journal.window.home.shape.originals.count = { $quantity ->
    *[other] { $count } 个原始文件待检查
+
 }
 
 journal.window.home.shape.suggestions.count = { $quantity ->
    *[other] { $count } 条建议待检查
+
 }
 
 journal.window.home.shape.voice.candidate = 检查这是不是你的声音
@@ -2216,6 +2352,7 @@ journal.window.home.status.import.action = 检查并确认
 
 journal.window.home.status.import.more.count = { $quantity ->
    *[other] 还有 { $count } 个
+
 }
 
 journal.window.home.status.import.ready = { $source } · 可以检查了
@@ -2270,30 +2407,36 @@ journal.window.home.time.ago.week = { $quantity ->
 
 journal.window.home.today.activity.count = { $quantity ->
    *[other] { $activity_count } 个活动
+
 }
 
 journal.window.home.today.activity.preview.count = { $quantity ->
    *[other] { $activity_count } 个活动中的 { $preview_count } 个
+
 }
 
 journal.window.home.today.duration.hour.and.minute.count = { $quantity ->
    *[other] { $hours } 小时 { $minute_quantity ->
       *[other] { $minutes } 分钟
    }
+
 }
 
 journal.window.home.today.duration.hour.count = { $quantity ->
    *[other] { $hours } 小时
+
 }
 
 journal.window.home.today.duration.minute.count = { $quantity ->
    *[other] { $minutes } 分钟
+
 }
 
 journal.window.home.today.experiences.note = 今天的经历会在这一天结束后归到一起。
 
 journal.window.home.today.facets.measured.count = { $quantity ->
    *[other] 每个分面中的时间 · 已为 { $activity_count } 个活动中的 { $measured_count } 个测量
+
 }
 
 journal.window.home.visible.text.add.your.phone = 添加你的手机
@@ -2450,6 +2593,7 @@ journal.window.home.week.cell.unreadable = 无法读取
 
 journal.window.home.week.day.activities.summary = { $quantity ->
    *[other] 这一天的活动（{ $count }）
+
 }
 
 journal.window.home.week.day.long.friday = 星期五
@@ -2494,6 +2638,7 @@ journal.window.home.week.days.unreadable = 有些来自{ $slot1 }{ $days }{ $slo
 
 journal.window.home.week.days.unready = { $quantity ->
    *[other] { $days } 没有及时准备好。
+
 }
 
 journal.window.home.week.end = 这一周就是这样。
@@ -2502,6 +2647,7 @@ journal.window.home.week.intro.empty = 这一页上没有本周的内容。
 
 journal.window.home.week.intro.memories = { $quantity ->
    *[other] 你的这一周，{ $count } 天各有一条记忆。
+
 }
 
 journal.window.home.week.leave.out.apply.failed = 无法排除这项。没有任何改动。
@@ -3320,20 +3466,24 @@ journal.window.shared.date.format.duration.hour.and.minute.count = { $quantity -
 
 journal.window.shared.date.format.duration.hour.count = { $quantity ->
     *[other] { $hours } 小时
+
 }
 
 journal.window.shared.date.format.duration.minute.and.second.count = { $quantity ->
     *[other] { $minutes } 分钟 { $seconds_quantity ->
         *[other] { $seconds } 秒
     }
+
 }
 
 journal.window.shared.date.format.duration.minute.count = { $quantity ->
     *[other] { $minutes } 分钟
+
 }
 
 journal.window.shared.date.format.duration.second.count = { $quantity ->
     *[other] { $seconds } 秒
+
 }
 
 journal.window.shared.date.format.duration.unavailable = 时长不可用
@@ -3416,6 +3566,7 @@ journal.window.shared.date.nav.days.loading = 正在加载各天…
 
 journal.window.shared.date.nav.index.failed.day.count = { $quantity ->
     *[other] 无法计数 { $count } 天。仍在尝试。
+
 }
 
 journal.window.shared.date.nav.months.label.april = 4月
@@ -3500,10 +3651,12 @@ journal.window.shared.error.handler.window.explanation.something.on.this.page.di
 
 journal.window.shared.gate.drawer.audio.recordings.count = { $quantity ->
     *[other] 带音频的录音：{ $count }
+
 }
 
 journal.window.shared.gate.drawer.manual.tags.count = { $quantity ->
     *[other] 你提供的语音样本：{ $count }
+
 }
 
 journal.window.shared.gate.drawer.median.length = 长度中位数
@@ -3522,10 +3675,12 @@ journal.window.shared.gate.drawer.statements.observed.and.required.count = { $qu
     *[other] 到目前为止有 { $observed } 句较长的话，需要 { $minimum_quantity ->
         *[other] { $minimum }
     }
+
 }
 
 journal.window.shared.gate.drawer.statements.observed.count = { $quantity ->
     *[other] 到目前为止有 { $observed } 句较长的话
+
 }
 
 journal.window.shared.gate.drawer.threshold = 需要 { $threshold }
@@ -3662,60 +3817,74 @@ journal.window.shared.status.pane.capture.last.reached.day = 它添加的内容�
 
 journal.window.shared.status.pane.capture.more.need.attention = { $quantity ->
     *[other] 以及另外 { $count } 台需要处理
+
 }
 
 journal.window.shared.status.pane.capture.rejected.upload.count = { $quantity ->
     *[other] { $count } 次上传被拒收。
+
 }
 
 journal.window.shared.status.pane.connected.elapsed.day = { $quantity ->
     *[other] 已连接 { $count } 天
+
 }
 
 journal.window.shared.status.pane.connected.elapsed.hour = { $quantity ->
     *[other] 已连接 { $count } 小时
+
 }
 
 journal.window.shared.status.pane.connected.elapsed.minute = { $quantity ->
     *[other] 已连接 { $count } 分钟
+
 }
 
 journal.window.shared.status.pane.connected.elapsed.month = { $quantity ->
     *[other] 已连接 { $count } 个月
+
 }
 
 journal.window.shared.status.pane.connected.elapsed.second = { $quantity ->
     *[other] 已连接 { $count } 秒
+
 }
 
 journal.window.shared.status.pane.connected.elapsed.week = { $quantity ->
     *[other] 已连接 { $count } 周
+
 }
 
 journal.window.shared.status.pane.connection.just.now = 刚刚已连接
 
 journal.window.shared.status.pane.rejected.elapsed.day = { $quantity ->
     *[other] 上次拒收是在 { $count } 天前
+
 }
 
 journal.window.shared.status.pane.rejected.elapsed.hour = { $quantity ->
     *[other] 上次拒收是在 { $count } 小时前
+
 }
 
 journal.window.shared.status.pane.rejected.elapsed.minute = { $quantity ->
     *[other] 上次拒收是在 { $count } 分钟前
+
 }
 
 journal.window.shared.status.pane.rejected.elapsed.month = { $quantity ->
     *[other] 上次拒收是在 { $count } 个月前
+
 }
 
 journal.window.shared.status.pane.rejected.elapsed.second = { $quantity ->
     *[other] 上次拒收是在 { $count } 秒前
+
 }
 
 journal.window.shared.status.pane.rejected.elapsed.week = { $quantity ->
     *[other] 上次拒收是在 { $count } 周前
+
 }
 
 journal.window.shared.status.pane.security.device.update.version = { $device_name } 上的 solstone 应用缺少一项安全修复（更新到 { $fixed_version }）。
@@ -3742,26 +3911,32 @@ journal.window.shared.status.pane.update.just.now = 刚刚更新
 
 journal.window.shared.status.pane.updated.elapsed.day = { $quantity ->
     *[other] { $count } 天前更新
+
 }
 
 journal.window.shared.status.pane.updated.elapsed.hour = { $quantity ->
     *[other] { $count } 小时前更新
+
 }
 
 journal.window.shared.status.pane.updated.elapsed.minute = { $quantity ->
     *[other] { $count } 分钟前更新
+
 }
 
 journal.window.shared.status.pane.updated.elapsed.month = { $quantity ->
     *[other] { $count } 个月前更新
+
 }
 
 journal.window.shared.status.pane.updated.elapsed.second = { $quantity ->
     *[other] { $count } 秒前更新
+
 }
 
 journal.window.shared.status.pane.updated.elapsed.week = { $quantity ->
     *[other] { $count } 周前更新
+
 }
 
 journal.window.shared.status.pane.version.current.up.to.date = v{ $current_version } · 已是最新
@@ -3974,8 +4149,71 @@ journal.window.status.report.failed = 状态报告失败
 
 journal.window.status.report.unavailable = 状态报告不可用
 
+journal.window.tiles.err.assetcorrupt = 这张卡片保存的某个文件与其校验和不匹配。
+
+journal.window.tiles.err.assettoolarge = 这张卡片里的某个文件过大，无法添加。
+
+journal.window.tiles.err.blobsizemismatch = 这张卡片中的某个文件大小与所列不一致，因此未添加。
+
+journal.window.tiles.err.cidmismatch = 这张卡片与其校验和不匹配，因此未添加。
+
+journal.window.tiles.err.didresolutionfailed = 你的 journal 无法查到该卡片地址的发布者。
+
+journal.window.tiles.err.duplicatetile = 这张卡片已在你的 journal 里。
+
+journal.window.tiles.err.invalidaturi = 这不是有效的公开卡片地址。
+
+journal.window.tiles.err.invalidcar = 这不是有效的 .tile 文件。
+
+journal.window.tiles.err.invaliddrisl = 无法读取这张卡片的元数据。
+
+journal.window.tiles.err.invalidpath = 这张卡片列出了无效的文件路径，因此未添加。
+
+journal.window.tiles.err.invalidrootmime = 这张卡片的起始页不是 HTML，因此未添加。
+
+journal.window.tiles.err.invalidstate = 当前无法对这张卡片执行该操作。
+
+journal.window.tiles.err.libraryquotaexceeded = 你的 journal 中的卡片数量已达上限。先移除一张卡片，再添加新的。
+
+journal.window.tiles.err.makermismatch = 智能体只能为其推荐的卡片建议更新。
+
+journal.window.tiles.err.manifestcidmismatch = 这张卡片的标头与其校验和不匹配，因此未添加。
+
+journal.window.tiles.err.missingresource = 这张卡片缺少所列文件，因此未添加。
+
+journal.window.tiles.err.missingroot = 这张卡片缺少起始页，因此未添加。
+
+journal.window.tiles.err.packagetoolarge = 这张卡片过大，无法添加。
+
+journal.window.tiles.err.payloadtoolarge = 该消息对卡片视图来说过大。
+
+journal.window.tiles.err.pdsfetchfailed = 你的 journal 暂时无法下载该卡片。稍后重试。
+
+journal.window.tiles.err.registrycorrupt = 你的 journal 无法读取其卡片列表。该文件保持原样。
+
+journal.window.tiles.err.reservedpath = 这张卡片使用了保留的文件路径，因此未添加。
+
+journal.window.tiles.err.sessionlimit = 当前打开的卡片过多。关闭一张后重试。
+
+journal.window.tiles.err.sessionnotfound = 这个卡片视图已结束。重新打开该卡片即可继续。
+
+journal.window.tiles.err.ssrfblocked = 因为该地址不指向标准的公开 HTTPS 地址，你的 journal 已将其拒绝。
+
+journal.window.tiles.err.storeunavailable = 你的 journal 无法读取或保存这张卡片的数据。
+
+journal.window.tiles.err.tilenotfound = 在你的 journal 里未找到该卡片。
+
+journal.window.tiles.err.toomanyresources = 这张卡片包含过多文件，无法添加。
+
+journal.window.tiles.err.unreferencedblock = 这张卡片包含未列出的额外数据，因此未添加。
+
+journal.window.tiles.err.unsupportedheader = 这张卡片包含不受支持的标头，因此未添加。
+
+journal.window.tiles.err.wasmhint = 这张卡片似乎使用了 WebAssembly，而卡片视图不支持该功能。
+
 journal.window.view.activities.date.count = { $quantity ->
     *[other] { $count } 个活动
+
 }
 
 journal.window.view.activities.date.none = 没有活动
@@ -4004,6 +4242,7 @@ journal.window.view.backup.source = 你自己的存储空间，或由 { $slot1 }
 
 journal.window.view.body.date.count = { $quantity ->
    *[other] { $count } 个读数
+
 }
 
 journal.window.view.body.date.none = 没有读数
@@ -4032,6 +4271,7 @@ journal.window.view.entities.source = 你的 journal 在它所留着的内容里
 
 journal.window.view.experiences.date.count = { $quantity ->
    *[other] { $count } 段经历
+
 }
 
 journal.window.view.experiences.description = 从你的活动中归纳出的值得回顾的经历与时刻
@@ -4072,6 +4312,7 @@ journal.window.view.items.source = 来自你的文件夹、导入和设备
 
 journal.window.view.map.date.count = { $quantity ->
    *[other] { $count } 条记录
+
 }
 
 journal.window.view.map.date.none = 没有位置
@@ -4112,6 +4353,7 @@ journal.window.view.sources.source = 你已配对的设备
 
 journal.window.view.speakers.date.count = { $quantity ->
     *[other] { $count } 段
+
 }
 
 journal.window.view.speakers.date.none = 没有内容段
@@ -4146,6 +4388,7 @@ journal.window.view.thinking.source = 在你的 journal 的电脑上，在由 { 
 
 journal.window.view.transcripts.date.count = { $quantity ->
     *[other] { $count } 段
+
 }
 
 journal.window.view.transcripts.date.none = 没有内容段
@@ -4258,12 +4501,14 @@ journal.window.year.source.or.date.unit.label.records = 记录
 
 journal.window.year.thread.cell.week.days = { $days_quantity ->
    *[other] { $thread_name }，{ $week_start } 这一周：{ $days_count } 天
+
 }
 
 journal.window.year.thread.days.in.year = { $days_quantity ->
    *[other] { $year } 年有 { $days_count } 天，从 { $first_day } 到 { $last_day }，跨越 { $weeks_quantity ->
       *[other] { $weeks_count } 周。
    }
+
 }
 
 journal.window.year.thread.empty = { $year } 年没有地点或名称。
@@ -4272,10 +4517,12 @@ journal.window.year.thread.find.empty = { $year } 年没有叫这个名称的内
 
 journal.window.year.thread.group.name.count = { $total_quantity ->
    *[other] { $total_count } 个名称
+
 }
 
 journal.window.year.thread.group.place.count = { $total_quantity ->
    *[other] { $total_count } 个地点
+
 }
 
 journal.window.year.thread.jump.to.first.day = 从 { $first_day } 开始
@@ -4284,6 +4531,7 @@ journal.window.year.thread.list.empty = { $year } 年没有列出任何内容。
 
 journal.window.year.thread.week.day.links = { $days_quantity ->
    *[other] 本周的 { $days_count } 天：{ $day_links }
+
 }
 
 journal.window.year.thread.week.range = { $start_day } 到 { $end_day } 这一周

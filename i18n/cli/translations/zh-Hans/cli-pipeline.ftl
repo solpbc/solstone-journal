@@ -748,7 +748,7 @@ journal.cli.client.option.unknown = 错误：未知选项 { $option }。
 
 journal.cli.client.option.value = 错误：选项 { $option } 需要一个参数。
 
-journal.cli.client.port.invalid = { $variable } must be an integer from 1 to 65535.
+journal.cli.client.port.invalid = { $variable } 必须是 1 到 65535 之间的整数。
 
 journal.cli.client.qr.too.large = 链接太长，无法显示为终端 { $qr } 码；复制上面的链接。
 
@@ -1242,7 +1242,7 @@ journal.cli.importer.keep.other = 这次导入未包含的其他文件夹：{ $v
 
 journal.cli.importer.keep.partial = 继续导入可用的笔记和附件
 
-journal.cli.importer.keep.pending = 上一次导入仍在完成中。等它结束后再重试。
+journal.cli.importer.keep.pending = 上一次导入尚未完成。等它结束后重试。
 
 journal.cli.importer.keep.product = 包含 Google Keep
 
@@ -3277,4 +3277,4 @@ journal.cli.transcribe.summary.failed = { $processed } 已处理，{ $skipped } 
 journal.cli.transcribe.usage.error = usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $command }: error: { $message }
 
 journal.cli.setup.retarget.config.unreadable = 无法读取已保存的 journal 设置：{ $error }
-journal.cli.setup.retarget.rollback.failed = 设置失败，且无法还原之前保存的 journal 绑定：{ $error }
+journal.cli.setup.retarget.rollback.failed = 首次设置失败，且无法还原之前保存的 journal 绑定：{ $error }

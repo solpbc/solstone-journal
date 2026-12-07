@@ -2171,7 +2171,7 @@ journal.window.import.drop.override.error = 无法切换导入器。再试一次
 
 journal.window.import.drop.override.label = 导入器不对？
 
-journal.window.import.drop.override.saving = 正在更新导入器…
+journal.window.import.drop.override.saving = 正在切换导入器…
 
 journal.window.import.drop.paste = 粘贴文本
 

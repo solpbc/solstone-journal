@@ -272,6 +272,7 @@ journal.window.settings.clues.add.hint = 只属于 { $facet_name } 的名称，�
 
 journal.window.settings.clues.add.in.other.notes = { $quantity ->
    *[other] { $name } 目前在 { $other_facet }（{ $count } 条笔记）。
+
 }
 
 journal.window.settings.clues.add.in.other.plain = { $name } 目前在 { $other_facet }。
@@ -290,12 +291,14 @@ journal.window.settings.clues.appearance.bridge.empty = 还没有名称关联到
 
 journal.window.settings.clues.appearance.bridge.listed = { $quantity ->
    *[other] 归类时刻时，你的 journal 会读取这段描述，并把此分面中的 { $count } 个名称作为线索。
+
 }
 
 journal.window.settings.clues.appearance.bridge.review = 检查线索
 
 journal.window.settings.clues.appearance.bridge.shared = { $quantity ->
    *[other] 目前没有用作线索的名称：此分面中的共享名称，其在本分面内的笔记数均未超过各自所有启用分面内笔记总数的一半。
+
 }
 
 journal.window.settings.clues.appearance.bridge.why = 查看原因
@@ -314,10 +317,12 @@ journal.window.settings.clues.banner.moved.one = 已把 { $entity_name } 移到 
 
 journal.window.settings.clues.banner.moved.up = { $quantity ->
    *[other] { $count } 个上移进入了前 { $cap } 个。
+
 }
 
 journal.window.settings.clues.banner.neighbor = { $quantity ->
    *[other] 现在有 { $count } 个名称出现在 { $other_facet } 的线索里。
+
 }
 
 journal.window.settings.clues.banner.partial = 已更新 { $facet_name } 中 { $total } 个里的 { $done } 个。有 { $failed } 个未能更改，仍保持选中，方便你重试。
@@ -334,6 +339,7 @@ journal.window.settings.clues.card.meta.empty = 还没有名称
 
 journal.window.settings.clues.card.meta.listed = { $quantity ->
    *[other] { $listed } / { $cap } 个线索
+
 }
 
 journal.window.settings.clues.card.meta.listed.waiting = { $listed } / { $cap } 个线索 · { $waiting } 个等待中
@@ -358,12 +364,14 @@ journal.window.settings.clues.keepout.body.many.none = 它们仍留在你的 jou
 
 journal.window.settings.clues.keepout.body.many.notes = { $quantity ->
    *[other] 它们仍留在你的 journal 里，你的 journal 也不会自行把它们加回 { $facet_name }。它们在 { $facet_name } 的 { $notes } 条笔记不会出现在 { $facet_name } 或其线索里；如果你以后加回来，这些笔记仍然保存着。
+
 }
 
 journal.window.settings.clues.keepout.body.one.none = { $entity_name } 仍留在你的 journal 里，你的 journal 也不会自行把它加回 { $facet_name }。你可以随时从它的实体页把它加回来。
 
 journal.window.settings.clues.keepout.body.one.notes = { $quantity ->
    *[other] { $entity_name } 仍留在你的 journal 里，你的 journal 也不会自行把它加回 { $facet_name }。它在 { $facet_name } 的 { $count } 条笔记不会出现在 { $facet_name } 或其线索里；如果你以后加回来，这些笔记仍然保存着。
+
 }
 
 journal.window.settings.clues.keepout.heading.many = 把 { $count } 个名称排除在 { $facet_name } 之外？
@@ -388,12 +396,14 @@ journal.window.settings.clues.move.effect.many.none = 会把 { $entities } 个�
 
 journal.window.settings.clues.move.effect.many.notes = { $quantity ->
    *[other] 会把 { $entities } 个名称，以及它们在 { $from_facet } 的 { $notes } 条笔记，移入 { $to_facet }，并在之后把这些名称排除在 { $from_facet } 之外。
+
 }
 
 journal.window.settings.clues.move.effect.one.none = 会把 { $entity_name } 移入 { $to_facet }，并在之后把它排除在 { $from_facet } 之外。
 
 journal.window.settings.clues.move.effect.one.notes = { $quantity ->
    *[other] 会把 { $entity_name } 以及它在 { $from_facet } 的 { $count } 条笔记移入 { $to_facet }，并在之后把它排除在 { $from_facet } 之外。
+
 }
 
 journal.window.settings.clues.move.heading.many = 把 { $count } 个名称移到另一个分面
@@ -438,6 +448,7 @@ journal.window.settings.clues.row.keep.out = 排除
 
 journal.window.settings.clues.row.majority.notes = { $quantity ->
    *[other] 共 { $total } 条笔记，其中 { $here } 条在此分面
+
 }
 
 journal.window.settings.clues.row.move = 移动
@@ -446,6 +457,7 @@ journal.window.settings.clues.row.only.here.none = 只在这里 · 还没有笔�
 
 journal.window.settings.clues.row.only.here.notes = { $quantity ->
    *[other] 只在这里 · { $count } 条笔记
+
 }
 
 journal.window.settings.clues.row.see.split = 查看分布
@@ -472,6 +484,7 @@ journal.window.settings.clues.select.button = 选择
 
 journal.window.settings.clues.select.count = { $quantity ->
    *[other] 已选择 { $count } 个
+
 }
 
 journal.window.settings.clues.select.done = 完成
@@ -482,6 +495,7 @@ journal.window.settings.clues.select.move = 移动到…
 
 journal.window.settings.clues.shared.listed.in = { $quantity ->
    *[other] { $other_facet } 的线索（共 { $total } 条笔记，该分面有 { $other_notes } 条 · 本分面有 { $here } 条）
+
 }
 
 journal.window.settings.clues.shared.none = 与 { $facets } 共享 · 还没有笔记
@@ -490,12 +504,14 @@ journal.window.settings.clues.shared.open = 打开 { $other_facet }
 
 journal.window.settings.clues.shared.summary = { $quantity ->
    *[other] { $facet_name } 中的 { $count } 个名称，这里不用作线索
+
 }
 
 journal.window.settings.clues.shared.tied = 分布在 { $facets } · 不在任何地方用作线索
 
 journal.window.settings.clues.shared.waiting.in = { $quantity ->
    *[other] 在 { $other_facet } 中排在第 { $cap } 个之后（共 { $total } 条笔记，该分面有 { $other_notes } 条 · 本分面有 { $here } 条）
+
 }
 
 journal.window.settings.clues.state.empty = { $facet_name } 里还没有名称。在上方添加关键的人、项目或工具，马上引导这个分面，也可以等它们出现在你的日常里时，让你的 journal 再添加。
@@ -528,6 +544,7 @@ journal.window.settings.clues.waiting.note = 你的 journal 只把前 { $cap } �
 
 journal.window.settings.clues.waiting.summary = { $quantity ->
    *[other] 还有 { $count } 个排在第 { $cap } 个之后等待
+
 }
 
 journal.window.settings.config.detail.also.removing.erased.things.from.backups = 是否同时从备份中移除已抹掉的内容
@@ -1096,6 +1113,7 @@ journal.window.settings.field.placeholder.your.preferred.name = 你的首选名�
 
 journal.window.settings.garmin.attention.kept.days = { $quantity ->
    *[other] 你的 journal 里仍有 { $days } 天的 { $garmin } 数据。
+
 }
 
 journal.window.settings.garmin.attention.kept.none = 你的 journal 里没有任何改动。
@@ -1110,6 +1128,7 @@ journal.window.settings.garmin.disconnect.note = 断开连接后，新的 { $gar
 
 journal.window.settings.garmin.disconnected.days = { $quantity ->
    *[other] 已断开连接。你的 journal 里仍留有 { $days } 天的 { $garmin } 数据。再次连接即可继续同步，内容不会重复导入。
+
 }
 
 journal.window.settings.garmin.expires.label = 到期日
@@ -1132,6 +1151,7 @@ journal.window.settings.garmin.facts.data.none = 还没有
 
 journal.window.settings.garmin.facts.days = { $quantity ->
    *[other] { $days } 天
+
 }
 
 journal.window.settings.garmin.facts.days.and.workouts = { $days_text }、{ $workouts_text }
@@ -1140,6 +1160,7 @@ journal.window.settings.garmin.facts.expires.label = 密钥到期
 
 journal.window.settings.garmin.facts.workouts = { $quantity ->
    *[other] { $workouts } 次体能训练
+
 }
 
 journal.window.settings.garmin.guide.intro = { $garmin } 允许每个账户创建一个有效的个人 API 密钥。在别处新建密钥会使这里的密钥失效。{ $garmin } 只显示一次密钥，密钥会在 30、90 或 180 天，或 1 年后过期。
@@ -1168,6 +1189,7 @@ journal.window.settings.garmin.paste.key = { $slot1 } 没有接受那把密钥�
 
 journal.window.settings.garmin.progress.days = { $quantity ->
    *[other] 正在收下你的 { $garmin } 数据。目前 journal 中已有 { $days } 天的数据。
+
 }
 
 journal.window.settings.garmin.progress.earlier = 正在收下更早的 { $garmin } 历史数据。
@@ -1222,6 +1244,7 @@ journal.window.settings.garmin.runs.modal.scope = 只会把这次同步独有的
 
 journal.window.settings.garmin.runs.modal.shared = { $quantity ->
    *[other] 这个范围内有 { $count } 天也含有另一次 { $garmin } 同步记录的数据；那些数据会留下。
+
 }
 
 journal.window.settings.garmin.runs.modal.title = 把这次同步记录移到回收站？
@@ -1244,30 +1267,36 @@ journal.window.settings.garmin.runs.receipt.recovered = 已恢复那次 { $garmi
 
 journal.window.settings.garmin.runs.rows = { $quantity ->
    *[other] { $count } 条记录
+
 }
 
 journal.window.settings.garmin.runs.summary = { $quantity ->
    *[other] 同步记录（{ $count }）
+
 }
 
 journal.window.settings.garmin.runs.synced.on = 同步于 { $day }
 
 journal.window.settings.granola.attention.meeting.count = { $quantity ->
    *[other] 已在你的 journal 里的 { $meetings } 场会议会留下。
+
 }
 
 journal.window.settings.granola.checking.now = 正在检查…
 
 journal.window.settings.granola.clock.hours.ago = { $quantity ->
    *[other] { $hours } 小时前
+
 }
 
 journal.window.settings.granola.clock.minutes.ago = { $quantity ->
    *[other] { $minutes } 分钟前
+
 }
 
 journal.window.settings.granola.disconnected.meeting.count = { $quantity ->
    *[other] 来自 { $provider } 的 { $meetings } 场会议会留在你的 journal 里。
+
 }
 
 journal.window.settings.granola.disconnected.reconnect = 再次连接即可持续更新，内容不会重复导入。
@@ -1300,6 +1329,7 @@ journal.window.settings.granola.progress.intro = 正在从 { $source } 收下你
 
 journal.window.settings.granola.progress.meeting.count = { $quantity ->
    *[other] 目前 { $meetings } 场会议。
+
 }
 
 journal.window.settings.granola.response.access = { $slot1 } 未接受此密钥。使用 API 需要 { $slot2 } 或 Enterprise 方案；使用 Enterprise 时，管理员可以关闭 API 访问。
@@ -1454,10 +1484,12 @@ journal.window.settings.logs.class.tokens = 词元用量日志
 
 journal.window.settings.logs.directory.count = { $quantity ->
    *[other] { $count } 个缓存目录
+
 }
 
 journal.window.settings.logs.file.count = { $quantity ->
    *[other] { $count } 个文件
+
 }
 
 journal.window.settings.logs.fold.body = 诊断和服务日志、任务日志、分面活动日志、设置历史、词元用量日志、思考日志和缓存，以及其他运行日志。
@@ -1472,24 +1504,29 @@ journal.window.settings.logs.preview.file.and.directory.count = { $quantity ->
    *[other] 将删除 { $files } 个运行日志文件和 { $directory_quantity ->
       *[other] { $directories } 个缓存目录
    }（{ $bytes } B）。
+
 }
 
 journal.window.settings.logs.preview.retention.compacted.count = { $quantity ->
    *[other] 将压缩 { $lines } 行保留日志（{ $bytes } B）。
+
 }
 
 journal.window.settings.logs.result.file.and.directory.count = { $quantity ->
    *[other] 已删除 { $files } 个运行日志文件和 { $directory_quantity ->
       *[other] { $directories } 个缓存目录
    }（{ $bytes } B）。
+
 }
 
 journal.window.settings.logs.result.retention.compacted.count = { $quantity ->
    *[other] 已压缩 { $lines } 行保留日志（{ $bytes } B）。
+
 }
 
 journal.window.settings.logs.skipped.count = { $quantity ->
    *[other] 已跳过 { $count } 个
+
 }
 
 journal.window.settings.maintenance.time.invalid = 选择小时和分钟。
@@ -1646,6 +1683,7 @@ journal.window.settings.plaud.action.sign.in.again = 再次登录
 
 journal.window.settings.plaud.attention.recordings = { $quantity ->
    *[other] 已在你的 journal 里的 { $count } 段录音会留下。
+
 }
 
 journal.window.settings.plaud.check.failed = 未能开始检查 { $provider }。重试。
@@ -1662,6 +1700,7 @@ journal.window.settings.plaud.disconnected.reconnect = 再次登录即可同步�
 
 journal.window.settings.plaud.disconnected.recordings = { $quantity ->
    *[other] 来自 { $provider } 的 { $count } 段录音会留在你的 journal 里。
+
 }
 
 journal.window.settings.plaud.fact.account = 账户
@@ -1779,6 +1818,7 @@ journal.window.settings.removal.history.action.backup.erase = { $presentation ->
     [cli-erasing] 从命令行已从你的备份中移除，并抹掉碍事的内容
     [cli-except] 从命令行已从你的备份中移除，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已从你的备份中移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.backup.erase.partly = { $presentation ->
@@ -1830,6 +1870,7 @@ journal.window.settings.removal.history.action.backup.erase.partly = { $presenta
     [cli-erasing] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容
     [cli-except] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已从你的备份中移除，但仍有一些较旧的备份留着它，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.backup.erase.shared = { $presentation ->
@@ -1881,6 +1922,7 @@ journal.window.settings.removal.history.action.backup.erase.shared = { $presenta
     [cli-erasing] 从命令行已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容。
     [cli-except] 从命令行已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，但不包括已不在你的 journal 里的分面中的笔记。
     [cli-both] 从命令行已从你的备份中移除 · 与你保留的内容相同的那一部分会留下，作为你所保留内容的一部分，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记。
+
 }
 
 journal.window.settings.removal.history.action.backup.erase.stays = { $presentation ->
@@ -1932,6 +1974,7 @@ journal.window.settings.removal.history.action.backup.erase.stays = { $presentat
     [cli-erasing] 从命令行已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容
     [cli-except] 从命令行已从你的备份中移除，但副本可能仍留在存储中，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已从你的备份中移除，但副本可能仍留在存储中，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.backup.off = { $presentation ->
@@ -1983,6 +2026,7 @@ journal.window.settings.removal.history.action.backup.off = { $presentation ->
     [cli-erasing] 从命令行你关闭备份时删除了，并抹掉碍事的内容
     [cli-except] 从命令行你关闭备份时删除了，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行你关闭备份时删除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.facet.merge = { $presentation ->
@@ -2034,6 +2078,7 @@ journal.window.settings.removal.history.action.facet.merge = { $presentation ->
     [cli-erasing] 从命令行已并入另一个分面，并抹掉碍事的内容
     [cli-except] 从命令行已并入另一个分面，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已并入另一个分面，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.finish.stopped = { $presentation ->
@@ -2085,10 +2130,12 @@ journal.window.settings.removal.history.action.finish.stopped = { $presentation 
     [cli-erasing] 从命令行已完成删除，并抹掉碍事的内容
     [cli-except] 从命令行已完成删除，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已完成删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.mailbox.delete = { $quantity ->
    *[other] 因你在邮箱中删除了这些邮件，journal 已将其移除
+
 }
 
 journal.window.settings.removal.history.action.originals.release = { $presentation ->
@@ -2140,6 +2187,7 @@ journal.window.settings.removal.history.action.originals.release = { $presentati
     [cli-erasing] 在你从命令行批准后移除了，并抹掉碍事的内容
     [cli-except] 在你从命令行批准后移除了，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 在你从命令行批准后移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.other = { $presentation ->
@@ -2191,6 +2239,7 @@ journal.window.settings.removal.history.action.other = { $presentation ->
     [cli-erasing] 从命令行已移除，并抹掉碍事的内容
     [cli-except] 从命令行已移除，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已移除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.segment.delete = { $presentation ->
@@ -2242,6 +2291,7 @@ journal.window.settings.removal.history.action.segment.delete = { $presentation 
     [cli-erasing] 从命令行已删除，并抹掉碍事的内容
     [cli-except] 从命令行已删除，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已删除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.speakers.wipe = { $presentation ->
@@ -2293,6 +2343,7 @@ journal.window.settings.removal.history.action.speakers.wipe = { $presentation -
     [cli-erasing] 从命令行已清除，并抹掉碍事的内容
     [cli-except] 从命令行已清除，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已清除，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.action.voice.only.release = { $presentation ->
@@ -2344,6 +2395,7 @@ journal.window.settings.removal.history.action.voice.only.release = { $presentat
     [cli-erasing] 从命令行因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容
     [cli-except] 从命令行因为当时开着“排除其他声音”而移除了，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行因为当时开着“排除其他声音”而移除了，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.event.erased = { $presentation ->
@@ -2395,6 +2447,7 @@ journal.window.settings.removal.history.event.erased = { $presentation ->
     [cli-erasing] 从命令行已抹掉，并抹掉碍事的内容
     [cli-except] 从命令行已抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.event.erased.on.date = { $presentation ->
@@ -2446,6 +2499,7 @@ journal.window.settings.removal.history.event.erased.on.date = { $presentation -
     [cli-erasing] 从命令行已按其日期抹掉，并抹掉碍事的内容
     [cli-except] 从命令行已按其日期抹掉，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已按其日期抹掉，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.event.recovered = { $presentation ->
@@ -2497,6 +2551,7 @@ journal.window.settings.removal.history.event.recovered = { $presentation ->
     [cli-erasing] 从命令行已恢复，并抹掉碍事的内容
     [cli-except] 从命令行已恢复，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已恢复，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.event.trashed = { $presentation ->
@@ -2548,80 +2603,99 @@ journal.window.settings.removal.history.event.trashed = { $presentation ->
     [cli-erasing] 从命令行已移到回收站，并抹掉碍事的内容
     [cli-except] 从命令行已移到回收站，但不包括已不在你的 journal 里的分面中的笔记
     [cli-both] 从命令行已移到回收站，并抹掉碍事的内容，但不包括已不在你的 journal 里的分面中的笔记
+
 }
 
 journal.window.settings.removal.history.group.backup.count = { $quantity ->
    *[other] { $count } 份备份副本
+
 }
 
 journal.window.settings.removal.history.group.detected.entities.count = { $quantity ->
    *[other] { $count } 个检测出的实体
+
 }
 
 journal.window.settings.removal.history.group.email.attachment.count = { $quantity ->
    *[other] { $count } 个附件
+
 }
 
 journal.window.settings.removal.history.group.email.count = { $quantity ->
    *[other] { $count } 封电子邮件
+
 }
 
 journal.window.settings.removal.history.group.email.with.attachments.count = { $quantity ->
    *[other] { $files_quantity ->
       *[other] { $count } 封电子邮件和 { $files } 个附件
    }
+
 }
 
 journal.window.settings.removal.history.group.entity.count = { $quantity ->
    *[other] { $count } 个实体
+
 }
 
 journal.window.settings.removal.history.group.facet.count = { $quantity ->
    *[other] { $count } 个分面
+
 }
 
 journal.window.settings.removal.history.group.facet.file.count = { $quantity ->
    *[other] { $count } 个来自分面合并的文件
+
 }
 
 journal.window.settings.removal.history.group.import.count = { $quantity ->
    *[other] { $count } 项导入
+
 }
 
 journal.window.settings.removal.history.group.memory.count = { $quantity ->
    *[other] { $count } 条智能体保存的记忆
+
 }
 
 journal.window.settings.removal.history.group.mixed.count = { $quantity ->
    *[other] { $count } 项
+
 }
 
 journal.window.settings.removal.history.group.original.count = { $quantity ->
    *[other] { $count } 个原始文件
+
 }
 
 journal.window.settings.removal.history.group.originals.count = { $quantity ->
    *[other] 来自 { $count } 段的原始媒体
+
 }
 
 journal.window.settings.removal.history.group.quarantined.ingest.count = { $quantity ->
    *[other] { $count } 个先搁置的传入文件
+
 }
 
 journal.window.settings.removal.history.group.segment.count = { $quantity ->
    *[other] { $count } 段
+
 }
 
 journal.window.settings.removal.history.group.speakers.count = { $quantity ->
    *[other] { $count } 项关于声音的保留内容
+
 }
 
 journal.window.settings.removal.history.group.unknown.count = { $quantity ->
    *[other] { $count } 项其他内容
+
 }
 
 journal.window.settings.removal.history.group.workout.count = { $quantity ->
    *[other] { $count } 次体能训练
+
 }
 
 journal.window.settings.removal.history.imported.day = 导入于 { $imported_day }
@@ -2742,14 +2816,17 @@ journal.window.settings.retention.executor.timeout = 保留工具没有在 60 �
 
 journal.window.settings.retention.logs.keep.days = { $quantity ->
    *[other] 当前：运行日志保留 { $days } 天
+
 }
 
 journal.window.settings.retention.originals.after.days.except.silent.audio = { $quantity ->
    *[other] 当前：{ $days } 天后列出待移除的原始文件，但没有语音的音频除外。
+
 }
 
 journal.window.settings.retention.originals.after.days.include.silent.audio = { $quantity ->
    *[other] 当前：{ $days } 天后列出待移除的原始文件，处理后也列出没有语音的音频。
+
 }
 
 journal.window.settings.retention.unknown.error = 未知错误
@@ -2942,6 +3019,7 @@ journal.window.settings.settings.feedback.your.journal.will.bring.in.your = 你�
 
 journal.window.settings.speech.left.out.recording.count = { $quantity ->
    *[other] 今天排除的语音：{ $duration }，涉及 { $recordings } 段录音
+
 }
 
 journal.window.settings.state.local.endpoint.disclosure = 推理在你配置的端点上运行；你的请求，包括用于视觉的屏幕内容，都会发到那里。
@@ -2966,6 +3044,7 @@ journal.window.settings.storage.history.read = 无法读取移除历史。
 
 journal.window.settings.storage.mark.blocked.count = { $quantity ->
    *[other] 有 { $count } 段暂时无法处理。
+
 }
 
 journal.window.settings.storage.mark.days = 无法读取的 chronicle 日期：{ $slot1 }{ $days }。
@@ -2976,20 +3055,24 @@ journal.window.settings.storage.mark.new = 新增项：{ $slot1 }{ $count }。
 
 journal.window.settings.storage.mark.no.media.count = { $quantity ->
    *[other] 有 { $count } 段没有原始媒体。
+
 }
 
 journal.window.settings.storage.mark.not.ready.count = { $quantity ->
    *[other] 有 { $count } 段尚未就绪。
+
 }
 
 journal.window.settings.storage.mark.review.link = { $count_quantity ->
    *[other] 检查 { $count } 个原始文件
+
 }
 
 journal.window.settings.storage.mark.summary.added = { $added_quantity ->
    *[other] 已添加 { $added } 项。{ $total_quantity ->
       *[other] { $total } 个原始文件可在原始文件页面检查。
    }
+
 }
 
 journal.window.settings.storage.mark.total = 待移除项：{ $slot1 }{ $count }。
@@ -3000,22 +3083,26 @@ journal.window.settings.storage.media.summary = { $quantity ->
    *[other] { $raw_segments } 含有原始媒体 · { $purged_quantity ->
       *[other] { $purged_segments } 已清除
    }
+
 }
 
 journal.window.settings.storage.originals.missing.link = { $missing_quantity ->
    *[other] { $missing } 项缺失，且没有删除记录
+
 }
 
 journal.window.settings.storage.originals.summary = { $quantity ->
    *[other] { $raw } 含有原始文件 · { $purged_quantity ->
       *[other] { $purged } 已移除原始文件
    }
+
 }
 
 journal.window.settings.storage.originals.zero.byte.link = 打开状态
 
 journal.window.settings.storage.originals.zero.byte.note = { $quantity ->
    *[other] 磁盘上有 { $count } 段的原始文件为 0 字节。
+
 }
 
 journal.window.settings.storage.retention.keep.all = 全部保留
@@ -3104,14 +3191,17 @@ journal.window.settings.transcribe.runtime.windows.parakeet.cpp = { $slot1 } { $
 
 journal.window.settings.trash.backup.failed.count = { $quantity ->
     *[other] 这次未能从你的备份中移除 { $erased } 项已抹掉的内容。
+
 }
 
 journal.window.settings.trash.backup.partly.erased.count = { $quantity ->
     *[other] 已从你的备份中移除 { $erased } 项已抹掉的内容，但一些较早的备份仍留着它们。
+
 }
 
 journal.window.settings.trash.backup.refused.count = { $quantity ->
     *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容，但你的存储空间没有删除它们的副本。
+
 }
 
 journal.window.settings.trash.backup.retry.clock = 你的 journal 将在 { $time } 重试。
@@ -3120,106 +3210,131 @@ journal.window.settings.trash.backup.retry.later = 你的 journal 将稍后重�
 
 journal.window.settings.trash.backup.running.count = { $quantity ->
     *[other] 正在从你的备份中移除 { $erased } 项已抹掉的内容…
+
 }
 
 journal.window.settings.trash.backup.stays.count = { $quantity ->
     *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容，但它们的副本仍留在你的存储桶里。
+
 }
 
 journal.window.settings.trash.backup.storage.refused = 存储服务拒绝删除，或报告已删除但仍保留了副本。如果 journal 使用的密钥没有删除文件的权限，为该密钥授予此权限。
 
 journal.window.settings.trash.backup.unknown.count = { $quantity ->
     *[other] 没有任何备份能恢复这 { $remaining } 项已抹掉的内容。你的 journal 无法确认它们的副本是否已从你的存储桶中删除。
+
 }
 
 journal.window.settings.trash.backup.waiting.count = { $quantity ->
     *[other] 有 { $waiting } 项已抹掉的内容正在等待从你的备份中移除。
+
 }
 
 journal.window.settings.trash.body.span = { $first_day } 至 { $last_day }
 
 journal.window.settings.trash.confirm.empty.entity.count = { $quantity ->
     *[other] 此后将无法恢复这 { $count } 个实体。
+
 }
 
 journal.window.settings.trash.confirm.empty.facet.count = { $quantity ->
     *[other] 此后将无法恢复这 { $count } 个分面。
+
 }
 
 journal.window.settings.trash.confirm.empty.generic.count = { $quantity ->
     *[other] 此后将无法恢复这 { $count } 项内容。
+
 }
 
 journal.window.settings.trash.confirm.empty.import.count = { $quantity ->
     *[other] 此后将无法恢复这 { $count } 个导入。
+
 }
 
 journal.window.settings.trash.confirm.empty.memory.count = { $quantity ->
     *[other] 此后将无法恢复这 { $count } 条记忆。
+
 }
 
 journal.window.settings.trash.confirm.empty.segment.count = { $quantity ->
     *[other] 此后将无法恢复这 { $count } 段。
+
 }
 
 journal.window.settings.trash.confirm.empty.stretch.count = { $quantity ->
     *[other] 此后将无法恢复这 { $count } 段时间。
+
 }
 
 journal.window.settings.trash.confirm.empty.workout.count = { $quantity ->
     *[other] 此后将无法恢复这 { $count } 次体能训练。
+
 }
 
 journal.window.settings.trash.confirm.erase.entity.count = { $quantity ->
     *[other] 立即抹掉这 { $count } 个实体？
+
 }
 
 journal.window.settings.trash.confirm.erase.facet.count = { $quantity ->
     *[other] 立即抹掉这 { $count } 个分面？
+
 }
 
 journal.window.settings.trash.confirm.erase.generic.count = { $quantity ->
     *[other] 立即抹掉这 { $count } 项内容？
+
 }
 
 journal.window.settings.trash.confirm.erase.import.count = { $quantity ->
     *[other] 立即抹掉这 { $count } 个导入？
+
 }
 
 journal.window.settings.trash.confirm.erase.memory.count = { $quantity ->
     *[other] 立即抹掉这 { $count } 条记忆？
+
 }
 
 journal.window.settings.trash.confirm.erase.segment.count = { $quantity ->
     *[other] 立即抹掉这 { $count } 段？
+
 }
 
 journal.window.settings.trash.confirm.erase.stretch.count = { $quantity ->
     *[other] 立即抹掉这 { $count } 段时间？
+
 }
 
 journal.window.settings.trash.confirm.erase.workout.count = { $quantity ->
     *[other] 立即抹掉这 { $count } 次体能训练？
+
 }
 
 journal.window.settings.trash.confirm.recover.over.existing.facets = { $quantity ->
     *[other] 你选中的 { $facets } 个分面在你的 journal 里现在已有同名分面。恢复会抹掉现有同名分面及其中全部内容，再放回选中的分面。
+
 }
 
 journal.window.settings.trash.confirm.stretch.held.imports = { $quantity ->
     *[other] 这段时间内的 { $imports } 项导入及其保留的文件也会一并抹掉。
+
 }
 
 journal.window.settings.trash.confirm.stretch.held.imports.none.kept = { $quantity ->
     *[other] 这段时间内的 { $imports } 项导入也会一并抹掉。
+
 }
 
 journal.window.settings.trash.confirm.waiting.segments.multiple.imports = { $quantity ->
     *[other] 这些导入中有 { $segments } 段单独留在回收站，也会一并抹掉。
+
 }
 
 journal.window.settings.trash.confirm.waiting.segments.one.import = { $quantity ->
     *[other] 这项导入中有 { $segments } 段单独留在回收站，也会一并抹掉。
+
 }
 
 journal.window.settings.trash.copy.empty.the.trash.is.empty = 回收站是空的。
@@ -3232,34 +3347,42 @@ journal.window.settings.trash.erase.day = 将于 { $erase_day } 抹掉
 
 journal.window.settings.trash.erase.entity.count = { $quantity ->
     *[other] 已从你的 journal 中抹掉 { $count } 个实体。
+
 }
 
 journal.window.settings.trash.erase.facet.count = { $quantity ->
     *[other] 已从你的 journal 中抹掉 { $count } 个分面。
+
 }
 
 journal.window.settings.trash.erase.generic.count = { $quantity ->
     *[other] 已从你的 journal 中抹掉 { $count } 项内容。
+
 }
 
 journal.window.settings.trash.erase.import.count = { $quantity ->
     *[other] 已从你的 journal 中抹掉 { $count } 个导入。
+
 }
 
 journal.window.settings.trash.erase.memory.count = { $quantity ->
     *[other] 已从你的 journal 中抹掉 { $count } 条记忆。
+
 }
 
 journal.window.settings.trash.erase.segment.count = { $quantity ->
     *[other] 已从你的 journal 中抹掉 { $count } 段。
+
 }
 
 journal.window.settings.trash.erase.stretch.count = { $quantity ->
     *[other] 已从你的 journal 中抹掉 { $count } 段时间。
+
 }
 
 journal.window.settings.trash.erase.workout.count = { $quantity ->
     *[other] 已从你的 journal 中抹掉 { $count } 次体能训练。
+
 }
 
 journal.window.settings.trash.kind.label.entity.entity = 实体
@@ -3294,90 +3417,108 @@ journal.window.settings.trash.receipt.erased.partial.multiple.left = { $quantity
     *[other] 在 { $selected_quantity ->
         *[other] { $selected }
     } 项中已抹掉 { $erased } 项。其余项未能抹掉，仍留在回收站里。
+
 }
 
 journal.window.settings.trash.receipt.erased.partial.one.left = { $quantity ->
     *[other] 在 { $selected_quantity ->
         *[other] { $selected }
     } 项中已抹掉 { $erased } 项。另一项未能抹掉，仍留在回收站里。
+
 }
 
 journal.window.settings.trash.receipt.gone.additional = { $quantity ->
     *[other] 另有 { $gone } 项已不在回收站里。
+
 }
 
 journal.window.settings.trash.receipt.recovered.partial.multiple.left = { $quantity ->
     *[other] 在 { $selected_quantity ->
         *[other] { $selected }
     } 项中已恢复 { $recovered } 项。其余项未能恢复，仍留在回收站里。
+
 }
 
 journal.window.settings.trash.receipt.recovered.partial.one.left = { $quantity ->
     *[other] 在 { $selected_quantity ->
         *[other] { $selected }
     } 项中已恢复 { $recovered } 项。另一项未能恢复，仍留在回收站里。
+
 }
 
 journal.window.settings.trash.recover.entity.count = { $quantity ->
     *[other] 已恢复 { $count } 个实体。
+
 }
 
 journal.window.settings.trash.recover.facet.count = { $quantity ->
     *[other] 已恢复 { $count } 个分面。
+
 }
 
 journal.window.settings.trash.recover.generic.count = { $quantity ->
     *[other] 已恢复 { $count } 项内容。
+
 }
 
 journal.window.settings.trash.recover.import.count = { $quantity ->
     *[other] 已恢复 { $count } 个导入。
+
 }
 
 journal.window.settings.trash.recover.memory.count = { $quantity ->
     *[other] 已恢复 { $count } 条记忆。
+
 }
 
 journal.window.settings.trash.recover.segment.count = { $quantity ->
     *[other] 已恢复 { $count } 段。
+
 }
 
 journal.window.settings.trash.recover.stretch.count = { $quantity ->
     *[other] 已恢复 { $count } 段时间。
+
 }
 
 journal.window.settings.trash.recover.workout.count = { $quantity ->
     *[other] 已恢复 { $count } 次体能训练。
+
 }
 
 journal.window.settings.trash.refusal.facets.named = 先从回收站恢复 { $facet_name }，再恢复这一项。
 
 journal.window.settings.trash.refusal.facets.named.multiple.others = { $quantity ->
     *[other] 先从回收站恢复 { $facet_name } 以及另外 { $other_facets } 个分面，再恢复这一项。
+
 }
 
 journal.window.settings.trash.refusal.facets.named.one.other = 先从回收站恢复 { $facet_name } 以及另外 1 个分面，再恢复这一项。
 
 journal.window.settings.trash.refusal.imports.count = { $quantity ->
     *[other] 先恢复它清除过声音数据的那 { $imports } 个导入。它们目前在回收站里。
+
 }
 
 journal.window.settings.trash.refusal.people.named = 先从回收站恢复 { $person_name }，再恢复这一项。
 
 journal.window.settings.trash.refusal.people.named.multiple.others = { $quantity ->
     *[other] 先从回收站恢复 { $person_name } 以及另外 { $other_people } 人，再恢复这一项。
+
 }
 
 journal.window.settings.trash.refusal.people.named.one.other = 先从回收站恢复 { $person_name } 以及另外 1 人，再恢复这一项。
 
 journal.window.settings.trash.refusal.segments.count = { $quantity ->
     *[other] 先恢复它清除过声音数据的那 { $segments } 段。它们目前在回收站里。
+
 }
 
 journal.window.settings.trash.replace.item.body.dated = 这会永久抹掉 journal 中现有的副本，并用 { $day } 移到回收站的副本替换它。从那天起所做的更改会丢失。
 
 journal.window.settings.trash.replace.item.body.many = { $count_quantity ->
     *[other] 恢复会永久替换你的 journal 中已有的 { $count } 份副本。此后所做的更改将会丢失。
+
 }
 
 journal.window.settings.trash.replace.item.body.undated = 这会永久抹掉 journal 中现有的副本，并用回收站中的副本替换它。移到回收站后所做的更改会丢失。
@@ -3392,6 +3533,7 @@ journal.window.settings.trash.row.cleared.day = 已于 { $cleared_day } 清除
 
 journal.window.settings.trash.row.facets.count = { $quantity ->
     *[other] 位于 { $facets } 个分面中
+
 }
 
 journal.window.settings.trash.row.import.source.trashed = 它所属的导入 { $import_label } 在回收站里。先恢复那个，再恢复这一项。
@@ -3404,6 +3546,7 @@ journal.window.settings.trash.row.merge.destination.trashed = 这些文件合并
 
 journal.window.settings.trash.row.segment.count = { $quantity ->
     *[other] { $segments } 段
+
 }
 
 journal.window.settings.trash.row.stretch.blocked.by.import = 它的一部分来自回收站中的导入 { $import_label }。先恢复那个，再恢复这一项。
@@ -3412,14 +3555,17 @@ journal.window.settings.trash.row.stretch.held.import.label = 它还包含 { $im
 
 journal.window.settings.trash.row.stretch.held.imports = { $quantity ->
     *[other] 它还包含 { $imports } 个导入，以及它们留着的文件。
+
 }
 
 journal.window.settings.trash.row.stretch.held.imports.none.kept = { $quantity ->
     *[other] 它还包含 { $imports } 个导入。
+
 }
 
 journal.window.settings.trash.selection.count = { $quantity ->
     *[other] 已选择 { $selected } 项
+
 }
 
 journal.window.settings.validation.invalid = 无效
@@ -3976,7 +4122,29 @@ journal.window.sources.copy.title.sources = 来源
 
 journal.window.sources.devices.heading = 设备
 
+journal.window.sources.devices.kind.label = { $kind ->
+        [mac] mac
+        [iphone] iphone
+        [ipad] ipad
+        [phone] 手机
+        [tablet] 平板电脑
+        [computer] 电脑
+        [watch] 手表
+       *[other] 设备
+    }
+
 journal.window.sources.devices.lede = 每台设备只显示它所分享的来源。
+
+journal.window.sources.devices.scope.by.kind = { $kind ->
+        [mac] 在你 mac 上的 solstone 应用中更改分享内容。
+        [iphone] 在你 iphone 上的 solstone 应用中更改分享内容。
+        [ipad] 在你 ipad 上的 solstone 应用中更改分享内容。
+        [phone] 在你手机上的 solstone 应用中更改分享内容。
+        [tablet] 在你平板电脑上的 solstone 应用中更改分享内容。
+        [computer] 在你电脑上的 solstone 应用中更改分享内容。
+        [watch] 在你手表上的 solstone 应用中更改分享内容。
+       *[other] 在那台设备上的 solstone 应用中更改分享内容。
+    }
 
 journal.window.sources.devices.scope.generic = 在那台设备上的 solstone 应用中更改分享内容。
 
@@ -4026,6 +4194,7 @@ journal.window.sources.email.attention.password.saved = 新应用专用密码已
 
 journal.window.sources.email.choose.confirm = { $quantity ->
     *[other] 导入 { $count } 封邮件
+
 }
 
 journal.window.sources.email.choose.estimate.gloss1 = 发送时间相近的邮件会共用一段。
@@ -4046,10 +4215,12 @@ journal.window.sources.email.choose.left.out.summary = 已自动排除 { $count 
 
 journal.window.sources.email.choose.range.count = { $quantity ->
     *[other] { $count } 封邮件
+
 }
 
 journal.window.sources.email.choose.range.delta = { $quantity ->
     *[other] 可再导入 { $count } 封邮件
+
 }
 
 journal.window.sources.email.choose.range.helper = 开始后，你所选类型的新发送邮件会自动同步进来。你可以稍后更改。
@@ -4170,6 +4341,7 @@ journal.window.sources.email.disconnect.modal.title = 断开 Gmail？
 
 journal.window.sources.email.disconnected.note = { $quantity ->
     *[other] Gmail 已断开连接。已在你的 journal 中的 { $count } 封邮件会保留。
+
 }
 
 journal.window.sources.email.disconnected.note.none = Gmail 已断开连接。
@@ -4336,11 +4508,11 @@ journal.window.sources.email.file.state.partial = 此文件仅能读取部分内
 
 journal.window.sources.email.file.state.pending = 等待读取
 
-journal.window.sources.email.file.state.pending.pdf = 已保存，等到你的 journal 能读取 PDF
+journal.window.sources.email.file.state.pending.pdf = 已保存，等待你的 journal 能读取 PDF
 
-journal.window.sources.email.file.state.pending.reader = 已保存，等到你的 journal 能读取这种文件
+journal.window.sources.email.file.state.pending.reader = 已保存，等待你的 journal 能读取这种文件
 
-journal.window.sources.email.file.state.pending.thinking = 已保存，等到思考打开
+journal.window.sources.email.file.state.pending.thinking = 已保存，等待思考开启
 
 journal.window.sources.email.file.state.reader.unavailable = 在你的 journal 能读取 PDF 之前仅保留文件名
 
@@ -4358,6 +4530,7 @@ journal.window.sources.email.files.confirm = 导入这些文件
 
 journal.window.sources.email.files.estimate.files = { $quantity ->
     *[other] 约 { $count } 个文件
+
 }
 
 journal.window.sources.email.files.estimate.gloss = 文件会在同步时保存，并在后台读取。照片和其他图像可能各自消耗 1 次思考，与上方的邮件分开计算。截图和扫描版 PDF 页面中的文字由你的 journal 变为可搜索，不消耗思考。
@@ -4368,6 +4541,7 @@ journal.window.sources.email.files.estimate.zero = 没有需要读取的新文�
 
 journal.window.sources.email.files.found = { $quantity ->
     *[other] { $count } 个附件，合计最多 { $size }
+
 }
 
 journal.window.sources.email.files.found.note = 邮件正文中的文件或因过大而无法自动导入的文件，可以从对应邮件中手动导入。超过 journal 读取上限的文件只会保留文件名。数量是在读取内容前根据邮件头统计的，因此实际导入结果可能不同。
@@ -4388,6 +4562,7 @@ journal.window.sources.email.files.option.both.desc = 同时包含你所回复�
 
 journal.window.sources.email.files.option.count = { $quantity ->
     *[other] { $count } 个文件
+
 }
 
 journal.window.sources.email.files.option.names = 仅保留文件名
@@ -4398,7 +4573,7 @@ journal.window.sources.email.files.option.sent = 你发送的邮件中的附件
 
 journal.window.sources.email.files.option.sent.desc = 你附加的 PDF、文本文件和图像。
 
-journal.window.sources.email.files.originals.desc = 你的 journal 始终会保留从每个文件中读取的内容。打开此项还会保留文件本身，而不是在你的 journal 用完后移除每一份已保存的副本。
+journal.window.sources.email.files.originals.desc = 你的 journal 始终会保留从每个文件中读取的内容。开启此项还会保留文件本身，而不是在你的 journal 处理完后移除每一份已保存的副本。
 
 journal.window.sources.email.files.originals.label = 同时保留原始文件
 
@@ -4528,6 +4703,7 @@ journal.window.sources.email.imap.disconnect.modal.title = 断开邮箱连接？
 
 journal.window.sources.email.imap.disconnected.note = { $quantity ->
     *[other] 电子邮件已断开连接。已在你的 journal 中的 { $count } 封邮件会保留。
+
 }
 
 journal.window.sources.email.imap.disconnected.note.none = 电子邮件已断开连接。
@@ -4550,6 +4726,7 @@ journal.window.sources.email.imap.row.attention.unreachable = 现在连不上你
 
 journal.window.sources.email.imap.runs.modal.body = { $quantity ->
     *[other] 这会将 { $date } 同步中的 { $count } 封电子邮件移到你的 journal 回收站中。你邮件服务器上的内容不会有任何更改。这些邮件会在回收站里保留至被抹掉，在此之前你可以恢复它们。已删除的邮件不会在后续同步中再次出现。
+
 }
 
 journal.window.sources.email.imap.steady.boundary1 = 如果在邮件服务器上删除了已导入的邮件，下次邮箱同步时，该邮件会直接从 journal 移除，不经过回收站。只要服务器仍保留这封邮件，就可以在服务器上恢复，再同步回 journal。
@@ -4636,6 +4813,7 @@ journal.window.sources.email.row.connect = 连接电子邮件
 
 journal.window.sources.email.row.disconnected = { $quantity ->
     *[other] 已断开连接。已在你的 journal 中的 { $count } 封邮件会保留。
+
 }
 
 journal.window.sources.email.row.disconnected.none = 已断开连接。
@@ -4660,6 +4838,7 @@ journal.window.sources.email.row.reconnect = 重新连接电子邮件
 
 journal.window.sources.email.row.scan.done = { $quantity ->
     *[other] 扫描完成。共有 { $count } 封已发送邮件可供选择。
+
 }
 
 journal.window.sources.email.row.scanning = 正在扫描邮件头：{ $checked } / { $total } 封邮件。尚未读取任何邮件正文。
@@ -4668,10 +4847,12 @@ journal.window.sources.email.row.scanning.empty = 正在扫描邮件头。尚未
 
 journal.window.sources.email.runs.modal.body = { $quantity ->
     *[other] 这会将 { $date } 同步中的 { $count } 封电子邮件移到你的 journal 回收站中。Gmail 中不会有任何更改。这些邮件会在回收站里保留至被抹掉，在此之前你可以恢复它们。已删除的邮件不会在后续同步中再次出现。
+
 }
 
 journal.window.sources.email.runs.modal.confirm = { $quantity ->
     *[other] 将 { $count } 封邮件移到回收站
+
 }
 
 journal.window.sources.email.runs.modal.title = 将此次同步的邮件移到回收站？
@@ -4680,6 +4861,7 @@ journal.window.sources.email.runs.move.to.trash = 移到回收站
 
 journal.window.sources.email.runs.receipt.moved = { $quantity ->
     *[other] 已将 { $count } 封邮件移到回收站。
+
 }
 
 journal.window.sources.email.runs.receipt.open.trash = 打开回收站
@@ -4792,6 +4974,7 @@ journal.window.sources.email.type.replies.desc = 你回复他人的邮件，并�
 
 journal.window.sources.email.widen.confirm = { $quantity ->
     *[other] 再导入 { $count } 封邮件
+
 }
 
 journal.window.sources.email.widen.heading = 更改要导入的内容
@@ -4810,6 +4993,7 @@ journal.window.sources.folders.heading = 文件夹
 
 journal.window.sources.folders.items = { $quantity ->
     *[other] { $count } 项
+
 }
 
 journal.window.sources.folders.kind.documents = 文档
@@ -4828,6 +5012,7 @@ journal.window.sources.folders.lede = 每个文件夹都在其所在设备的 so
 
 journal.window.sources.folders.segments = { $quantity ->
     *[other] { $count } 段
+
 }
 
 journal.window.sources.garmin.disconnect.modal.body = 这会移除你的 { $garmin } 密钥，并停止接收新数据。已在你的 journal 中的所有内容都会保留。
@@ -4892,7 +5077,7 @@ journal.window.sources.oura.client = 客户端 ID
 
 journal.window.sources.oura.connect = 使用 Oura 登录
 
-journal.window.sources.oura.declined = Oura 没有完成登录。再试一次。
+journal.window.sources.oura.declined = Oura 没有完成登录。重试。
 
 journal.window.sources.oura.description = 将你的 Oura 账户连接到你的 journal。
 
@@ -4900,9 +5085,9 @@ journal.window.sources.oura.disconnect = 断开 Oura？你的 journal 会忘记�
 
 journal.window.sources.oura.expired = 这次登录已结束。重新登录以重新开始。
 
-journal.window.sources.oura.failed = 你的 journal 未能连接到 Oura。检查你的应用详细信息后再试一次。
+journal.window.sources.oura.failed = 你的 journal 未能连接到 Oura。检查你的应用详细信息，然后重试。
 
-journal.window.sources.oura.invalid = 该地址与这次登录不匹配。从浏览器复制完整地址后再试一次。
+journal.window.sources.oura.invalid = 该地址与这次登录不匹配。从浏览器复制完整地址，然后重试。
 
 journal.window.sources.oura.load = 你的 journal 无法读取你的 Oura 连接。
 
@@ -4914,7 +5099,7 @@ journal.window.sources.oura.open = 在浏览器中打开 Oura
 
 journal.window.sources.oura.paste = 允许访问后，从浏览器复制完整地址并粘贴到这里。该页面可能会显示无法打开。
 
-journal.window.sources.oura.port = 应用未能为 Oura 登录打开 8765 端口。再试一次。
+journal.window.sources.oura.port = 应用未能为 Oura 登录打开 8765 端口。重试。
 
 journal.window.sources.oura.portal = 打开 Oura 开发者门户
 
@@ -4952,18 +5137,22 @@ journal.window.sources.photos.bringing.honesty = 照片会在 solstone 应用打
 
 journal.window.sources.photos.bringing.icloud = { $quantity ->
     *[other] { $device } 上有 { $count } 张照片正在等待从 iCloud 下载。
+
 }
 
 journal.window.sources.photos.bringing.icloud.nodevice = { $quantity ->
     *[other] 有 { $count } 张照片正在等待从 iCloud 下载。
+
 }
 
 journal.window.sources.photos.bringing.offline = { $quantity ->
     *[other] 正在等待 { $device } 重新连接。那里还有 { $waiting } 张照片在等待。
+
 }
 
 journal.window.sources.photos.bringing.offline.nodevice = { $quantity ->
     *[other] 正在等待你的设备重新连接。那里还有 { $waiting } 张照片在等待。
+
 }
 
 journal.window.sources.photos.bringing.pause.caption = 暂停后会停止向 { $device } 请求照片，直到你继续。已在你的 journal 中的照片会保留。
@@ -4972,10 +5161,12 @@ journal.window.sources.photos.bringing.pause.caption.nodevice = 暂停后会停�
 
 journal.window.sources.photos.bringing.progress = { $quantity ->
     *[other] 已检查来自 { $device } 的 { $done } / { $total } 张照片。
+
 }
 
 journal.window.sources.photos.bringing.progress.nodevice = { $quantity ->
     *[other] 已检查 { $done } / { $total } 张照片。
+
 }
 
 journal.window.sources.photos.bringing.status.active = 较早日期的处理会排在近期日期之后运行。
@@ -4990,12 +5181,14 @@ journal.window.sources.photos.bringing.status.paused.nodevice = 较早日期的�
 
 journal.window.sources.photos.choose.confirm = { $quantity ->
     *[other] 导入 { $count } 张照片
+
 }
 
 journal.window.sources.photos.choose.heading = 选择要进来的内容
 
 journal.window.sources.photos.choose.range.count = { $quantity ->
     *[other] { $count } 张照片
+
 }
 
 journal.window.sources.photos.choose.range.helper = 开始后，符合条件的新照片会在你打开 solstone 应用时导入。你可以稍后扩大此范围。
@@ -5028,12 +5221,14 @@ journal.window.sources.photos.estimate.gloss2.link = 状态
 
 journal.window.sources.photos.estimate.more.photos = { $quantity ->
     *[other] 新增 { $count } 张照片
+
 }
 
 journal.window.sources.photos.estimate.no.thinking = 思考尚未设置。你的照片仍可立即导入，并等待描述。
 
 journal.window.sources.photos.estimate.photos = { $quantity ->
     *[other] { $count } 张照片
+
 }
 
 journal.window.sources.photos.estimate.zero.days = 0 天历史
@@ -5050,6 +5245,7 @@ journal.window.sources.photos.fact.in.journal = 在你的 journal 里
 
 journal.window.sources.photos.fact.in.journal.value = { $quantity ->
     *[other] { $count } 张照片
+
 }
 
 journal.window.sources.photos.fact.last.added = 上次添加照片
@@ -5066,10 +5262,12 @@ journal.window.sources.photos.fact.trashed = 你已移到回收站
 
 journal.window.sources.photos.leftout.choose.summary = { $quantity ->
     *[other] 在{ $range }内已排除 { $count } 项
+
 }
 
 journal.window.sources.photos.leftout.choose.summary.all = { $quantity ->
     *[other] 整个图库中已排除 { $count } 项
+
 }
 
 journal.window.sources.photos.leftout.none.body.faces = 以下内容会自动排除：视频、截图、近似重复照片、同一时刻拍摄的多余照片，以及同时满足以下两点的已保存或共享图片：你没有标记它，且它不是在你的时刻前后拍摄并包含 journal 从会议中认出的人物的照片。
@@ -5090,12 +5288,14 @@ journal.window.sources.photos.leftout.note.steady.nofaces = 已保存或共享�
 
 journal.window.sources.photos.leftout.steady.summary = { $quantity ->
     *[other] 已排除 { $count } 项
+
 }
 
 journal.window.sources.photos.off.note.none = 照片已关闭，已扫描的图库详细信息已移除。
 
 journal.window.sources.photos.off.note.stay = { $quantity ->
     *[other] 照片已关闭，已扫描的图库详细信息已移除。已在你的 journal 中的 { $count } 张照片会保留。
+
 }
 
 journal.window.sources.photos.off.reentry = 要重新打开它，在 { $device } 的 solstone 应用中打开照片。
@@ -5104,6 +5304,7 @@ journal.window.sources.photos.off.reentry.nodevice = 要重新打开它，在你
 
 journal.window.sources.photos.paused.backfill = { $quantity ->
     *[other] 已在检查 { $done } / { $total } 张照片时暂停。在你继续之前，不会导入更多照片。
+
 }
 
 journal.window.sources.photos.paused.heading = 照片同步已暂停
@@ -5116,6 +5317,7 @@ journal.window.sources.photos.picker.bar.empty = 选择照片以将其移到回�
 
 journal.window.sources.photos.picker.bar.move = { $quantity ->
     *[other] 将 { $count } 张照片移到回收站
+
 }
 
 journal.window.sources.photos.picker.bar.selected = 已选择 { $count } 张
@@ -5160,6 +5362,7 @@ journal.window.sources.photos.row.attention.album = 你的 journal 无法确认�
 
 journal.window.sources.photos.row.bringing.in = { $quantity ->
     *[other] 已检查 { $done } / { $total } 张照片
+
 }
 
 journal.window.sources.photos.row.choose = 选择要进来的内容
@@ -5168,6 +5371,7 @@ journal.window.sources.photos.row.follow.status = 在状态中查看较早日期
 
 journal.window.sources.photos.row.in.journal = { $quantity ->
     *[other] 你的 journal 里有 { $count } 张照片
+
 }
 
 journal.window.sources.photos.row.last.scan = 上次扫描于 { $when }
@@ -5182,12 +5386,14 @@ journal.window.sources.photos.row.off.none = 已关闭。
 
 journal.window.sources.photos.row.off.stay = { $quantity ->
     *[other] 已关闭。已在你的 journal 中的 { $count } 张照片会保留。
+
 }
 
 journal.window.sources.photos.row.open = 打开照片
 
 journal.window.sources.photos.row.paused.backfill = { $quantity ->
     *[other] 已在检查 { $done } / { $total } 张照片时暂停。目前没有更多照片进来。
+
 }
 
 journal.window.sources.photos.row.paused.steady = 已暂停，不会导入新照片。
@@ -5198,6 +5404,7 @@ journal.window.sources.photos.row.ready.device = 在你的 { $device_kind } 的 
 
 journal.window.sources.photos.row.scan.done = { $quantity ->
     *[other] 扫描完成。过去一年有 { $count } 张照片可供导入。选择要导入的内容。
+
 }
 
 journal.window.sources.photos.row.scan.done.generic = 扫描完成。选择要导入的内容。
@@ -5254,16 +5461,19 @@ journal.window.sources.photos.transfer.received = 你的 journal 为所选日期
 
 journal.window.sources.photos.trash.modal.body = { $quantity ->
     *[other] 这些照片会立即移出 journal 并留在回收站，之后才会抹掉。抹掉前你可以恢复它们。移动的内容包括照片、分析结果，以及有数据时的位置。由这些照片生成的活动会立即移除其中的照片，相关日期和周次的文稿也会从搜索结果中移除。随后，journal 会用你选择的思考方式，根据剩余内容重新撰写这些文稿。你照管的实体会保留，journal 为这些实体写下的内容仍可能提到这些照片。你的照片图库不会改变。删除的照片不会在后续同步中再次导入。
+
 }
 
 journal.window.sources.photos.trash.modal.confirm = 移到回收站
 
 journal.window.sources.photos.trash.modal.title = { $quantity ->
     *[other] 将 { $count } 张照片移到回收站？
+
 }
 
 journal.window.sources.photos.trash.receipt = { $quantity ->
     *[other] 已将 { $count } 张照片移到回收站。
+
 }
 
 journal.window.sources.photos.trash.receipt.open = 打开回收站
@@ -5278,10 +5488,12 @@ journal.window.sources.photos.unavailable.lede = 此 journal 未启用照片功�
 
 journal.window.sources.photos.widen.confirm = { $quantity ->
     *[other] 再导入 { $count } 张照片
+
 }
 
 journal.window.sources.photos.widen.delta = { $quantity ->
     *[other] 新增 { $count } 张照片
+
 }
 
 journal.window.sources.photos.widen.estimate.gloss = 每张照片会被描述一次，以便你搜索。较早的日期会按从新到旧的顺序处理，排在近期日期之后。
@@ -5330,6 +5542,7 @@ journal.window.sources.selective.back.sources = 来源
 
 journal.window.sources.selective.estimate.days = { $quantity ->
     *[other] { $count } 天
+
 }
 
 journal.window.sources.selective.estimate.delta.heading = 新增选择将处理的内容
@@ -5338,18 +5551,22 @@ journal.window.sources.selective.estimate.heading = 此选择将处理的内容
 
 journal.window.sources.selective.estimate.more.days = { $quantity ->
     *[other] 新增 { $count } 天
+
 }
 
 journal.window.sources.selective.estimate.new.segments = { $quantity ->
     *[other] 约 { $count } 段新内容
+
 }
 
 journal.window.sources.selective.estimate.segments = { $quantity ->
     *[other] 约 { $count } 段
+
 }
 
 journal.window.sources.selective.estimate.thoughts = { $quantity ->
     *[other] 约 { $count } 次思考
+
 }
 
 journal.window.sources.selective.range.all = 全部
@@ -5506,14 +5723,17 @@ journal.window.support.requests.link = 查看请求
 
 journal.window.system.health.backlog.age.day = { $quantity ->
     *[other] { $count } 天
+
 }
 
 journal.window.system.health.backlog.age.hour = { $quantity ->
     *[other] { $count } 小时
+
 }
 
 journal.window.system.health.backlog.age.minute = { $quantity ->
     *[other] { $count } 分钟
+
 }
 
 journal.window.system.health.backlog.day.a.chatgpt.usage.limit.was.reached.check.usage.and.app.limits.in.chatgpt = 已达到 ChatGPT 使用上限。在 ChatGPT 设置中检查用量和应用限制
@@ -5560,30 +5780,36 @@ journal.window.system.health.backlog.verdict.mixed = { $stuck_quantity ->
     *[other] 有 { $stuck_days } 天需要协助。{ $pending_quantity ->
         *[other] 另有 { $pending_days } 天的内容还在补处理。
     }
+
 }
 
 journal.window.system.health.backlog.verdict.pending = { $quantity ->
     *[other] 还有 { $count } 天的内容在补处理。
+
 }
 
 journal.window.system.health.backlog.verdict.stale.day = { $quantity ->
     *[other] 不确定你的 journal 是否已跟上；上次更新在 { $count } 天前。
+
 }
 
 journal.window.system.health.backlog.verdict.stale.hour = { $quantity ->
     *[other] 不确定你的 journal 是否已跟上；上次更新在 { $count } 小时前。
+
 }
 
 journal.window.system.health.backlog.verdict.stale.unknown = 由于上次状态更新没有可靠的时间，你的 journal 无法判断是否已跟上。
 
 journal.window.system.health.backlog.verdict.stuck = { $quantity ->
     *[other] 除 { $count } 天需要协助外，其余均已跟上。
+
 }
 
 journal.window.system.health.backlog.verdict.unclear.now = 目前不确定你的 journal 是否已跟上。
 
 journal.window.system.health.index.behind.count = { $quantity ->
     *[other] 搜索索引正在补录你的 journal 中的 { $count } 项更改。
+
 }
 
 journal.window.system.health.index.building = 搜索仍在构建中。
@@ -5612,6 +5838,7 @@ journal.window.system.health.index.repeated.rebuild = 本周搜索索引已重�
 
 journal.window.system.health.index.retained.count = { $quantity ->
     *[other] 搜索中仍显示 { $count } 条已不在你的 journal 中的条目。
+
 }
 
 journal.window.system.health.index.unreadable = 搜索目前无法读取其索引。

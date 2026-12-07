@@ -512,7 +512,7 @@ journal.windows.your.devices = 你的设备
 
 journal.windows.error.operation.busy = 另一项操作已在运行。等它结束后再重试。
 journal.windows.error.prefs.unreadable = 无法保存你的 journal 列表。检查应用设置文件后再重试。
-journal.windows.error.setup.continuation = 更换 journal 之前，先在 solstone 应用中完成设置。
+journal.windows.error.setup.continuation = 更换 journal 之前，先在 solstone 应用中完成首次设置。
 journal.windows.location.leave.setup.confirm = 首次设置会停止。
 journal.windows.location.new.journal.hosted.share = 如果你在那里恢复这个 journal 的备份，新的 journal 会接管它，而这个 journal 会停止备份，直到你再次打开备份。
 journal.windows.location.other.journals = 这台 PC 上的其他 journal

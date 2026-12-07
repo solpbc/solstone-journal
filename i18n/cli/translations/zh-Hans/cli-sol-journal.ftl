@@ -212,7 +212,7 @@ journal.cli.journal.archive.incomplete = { $committed } 已提交，{ $skipped }
 
 journal.cli.journal.archive.ios = 在 { $token_ios } 上不可用
 
-journal.cli.journal.archive.merge.help = Usage: { $syntax }
+journal.cli.journal.archive.merge.help = 用法：{ $syntax }
 
 journal.cli.journal.archive.metadata.reason.invalid.calendar.date.or.time = 无效的日期或时间
 
@@ -524,7 +524,7 @@ journal.cli.journal.facet.doctor.group.ambiguous = { $members }：名称与 { $f
 
 journal.cli.journal.facet.doctor.group.damaged = { $members }：名称与 { $facets } 相似，其 { $declaration } 需要先修复
 
-journal.cli.journal.facet.doctor.help = Usage: { $syntax }{ $line_break }{ $retire_syntax }
+journal.cli.journal.facet.doctor.help = 用法：{ $syntax }{ $line_break }{ $retire_syntax }
 
 journal.cli.journal.facet.doctor.history.failed = 操作日志扫描失败：{ $error }
 
@@ -750,7 +750,7 @@ journal.cli.journal.facet.merge.detections.failed = 其检测未排队
 
 journal.cli.journal.facet.merge.failed = 分面合并失败
 
-journal.cli.journal.facet.merge.help = Usage: { $syntax }
+journal.cli.journal.facet.merge.help = 用法：{ $syntax }
 
 journal.cli.journal.facet.merge.preview.empty = 无。
 
@@ -892,7 +892,7 @@ journal.cli.journal.help.setup.copy = usage: { $syntax }
 
 journal.cli.journal.help.status = usage: { $syntax }{ $line_break }{ $line_break }打印 journal 是否存在，以及有多少天。
 
-journal.cli.journal.help.usage = Usage: { $syntax }
+journal.cli.journal.help.usage = 用法：{ $syntax }
 
 journal.cli.journal.helper.inspect = { $code }: 无法查看原生 journal 可执行文件：{ $error }
 
@@ -1192,11 +1192,11 @@ journal.cli.journal.indexer.generation.writable = 索引代号：{ $generation }
 
 journal.cli.journal.indexer.help.drain = Usage: { $syntax }{ $line_break }应用已排队的搜索更新。{ $force_flag } 包含延迟的重试。{ $line_break }{ $budget_seconds_flag } 在 N 秒后停止处理队列。剩余不足 300 秒时，整个 journal 的更新不会开始，并留在队列中。
 
-journal.cli.journal.indexer.help.main = Usage: { $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
+journal.cli.journal.indexer.help.main = 用法：{ $syntax }{ $line_break }{ $syntax_continuation_1 }{ $line_break }{ $syntax_continuation_2 }{ $line_break }{ $syntax_continuation_3 }{ $line_break }{ $syntax_continuation_4 }
 
-journal.cli.journal.indexer.help.path = Usage: { $syntax }
+journal.cli.journal.indexer.help.path = 用法：{ $syntax }
 
-journal.cli.journal.indexer.help.status = Usage: { $syntax }
+journal.cli.journal.indexer.help.status = 用法：{ $syntax }
 
 journal.cli.journal.indexer.hidden.activity = 无法判断此活动是否已隐藏：无法读取 { $rel }：{ $error }
 
@@ -1747,7 +1747,7 @@ journal.cli.sol.call.typer.missing.option = 缺少选项 '{ $option }'。
 
 journal.cli.sol.call.typer.try = 试试 '{ $command } { $literal_1 }' 查看帮助。
 
-journal.cli.sol.dispatch.unsupported.command = unsupported command.
+journal.cli.sol.dispatch.unsupported.command = 不支持的命令。
 
 journal.cli.sol.entities.accept.merge.candidate.accept.result.for = { $source_slug } -> { $target_slug } 的接受结果：{ $status }
 
@@ -2437,7 +2437,7 @@ journal.cli.sol.help.command.transcripts.speakers = 列出一个转写段的说�
 
 journal.cli.sol.help.command.transcripts.stats = 显示一个月里每日转写覆盖数量。
 
-journal.cli.sol.help.command.usage = Usage: { $syntax }
+journal.cli.sol.help.command.usage = 用法：{ $syntax }
 
 journal.cli.sol.help.computer = 这台电脑
 
@@ -2860,7 +2860,7 @@ journal.cli.sol.profile.detached = 已分离的分面：{ $detached_label }
 
 journal.cli.sol.profile.entity.id = 实体 id: { $value }
 
-journal.cli.sol.profile.full.interactions = { $space_2 }recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.full.interactions = { $space_2 }近 30 天互动次数：{ $value }
 
 journal.cli.sol.profile.full.interval = { $space_2 }平均间隔天数：{ $value }
 
@@ -2870,7 +2870,7 @@ journal.cli.sol.profile.full.quiet = { $space_2 }沉寂始于：{ $value }
 
 journal.cli.sol.profile.identity = { $name } · { $kind } · facets={ $facets } · self={ $self_value } · hidden={ $hidden }
 
-journal.cli.sol.profile.interactions = recent_interactions_count_30d: { $value }
+journal.cli.sol.profile.interactions = 近 30 天互动次数：{ $value }
 
 journal.cli.sol.profile.interval = 平均间隔天数：{ $value }
 
@@ -3046,7 +3046,7 @@ journal.cli.sol.skills.tree.reference = 捆绑的 skill 引用需要一个含有
 
 journal.cli.sol.skills.tree.special = 用户 skill 树中不允许特殊项
 
-journal.cli.sol.skills.usage = Usage: { $syntax }
+journal.cli.sol.skills.usage = 用法：{ $syntax }
 
 journal.cli.sol.skills.warning.existing = 警告 { $agent } { $skill } -> { $path }（目标处的现有内容已保留）
 
@@ -3372,7 +3372,7 @@ journal.cli.sol.update.argument.lane.value = 无效的发布途径“{ $lane }�
 
 journal.cli.sol.update.argument.mode.conflict = 只选 { $check_flag }、{ $hold_flag }、{ $unhold_flag } 或 { $rollback_flag } 之一
 
-journal.cli.sol.update.argument.unknown = unrecognized flag: { $flag }
+journal.cli.sol.update.argument.unknown = 无法识别的旗标：{ $flag }
 
 journal.cli.sol.update.argument.utf8 = 参数必须是有效的 { $encoding }
 
@@ -3733,4 +3733,4 @@ journal.cli.sol.update.summary.route = 途径：{ $value }
 
 journal.cli.sol.update.summary.target = 可用：{ $available }（journal { $journal }）
 
-journal.cli.sol.usage = Usage: { $syntax }
+journal.cli.sol.usage = 用法：{ $syntax }
