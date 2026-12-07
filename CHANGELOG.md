@@ -27,6 +27,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- your journal no longer retries a past recording over and over when there is nothing left in it to process. each retry left two log files in that day's `health` folder, so one day could gather tens of thousands of them.
 - moving a recording or import to trash in a large journal could stop with "your journal couldn't be checked, so this delete stopped" when the journal check hit its entry or folder limit, without logging the reason. moving items to trash now works on much larger journals and finishes faster, and your journal logs the reason when that check stops a delete.
 - on linux, when an update check receives a newer security update notice without restarting your journal, your journal no longer says it couldn't check for security updates until the next daily check.
 - `solstone journal reprocess`, and the status page's prioritize day and redo write-ups buttons, now stop and say so when your journal can't think with the model setting it has. before, they said the request was saved or submitted, and then nothing ran.

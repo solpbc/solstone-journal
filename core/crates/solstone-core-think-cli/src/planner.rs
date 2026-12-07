@@ -1596,6 +1596,24 @@ fn inspect_day_with_capabilities(
             continue;
         }
         if policy.permits(p.band) {
+            // A repair moves an unsensed segment by handing Sense a recording,
+            // or by publishing thinking that already covers its input. With
+            // neither to do, it would only skip the segment again, every pass
+            // (an owner's ask included), writing two run logs each time.
+            if readiness == SegmentReadiness::Owed
+                && segment.stream != solstone_core_segment::PHOTOS_SOURCE
+                && !solstone_core_system_health::segment_fully_sensed(&segment.data_state)
+                && !sense_has_work(journal, day, &segment.key, &segment.stream)
+                && !solstone_core_system_health::segment_publication_behind(
+                    journal,
+                    day,
+                    segment,
+                    &progress.value,
+                )?
+            {
+                report.band(p.band).count_owed_segment("raw_media_pending");
+                continue;
+            }
             report.band(p.band).count_owed_segment("queued");
             report.band(p.band).eligible += 1;
             work.candidates
@@ -1614,6 +1632,20 @@ fn inspect_day_with_capabilities(
         }
     }
     Ok(work)
+}
+
+/// Whether the segment repair's Sense batch would find a recording to process
+/// here: the same scan, with the same coordinates, that the repair runs. A scan
+/// that cannot be read leaves the decision to the repair, as before.
+fn sense_has_work(journal: &Path, day: &str, segment: &str, stream: &str) -> bool {
+    solstone_core_sense::batch::scan_unprocessed(
+        journal,
+        &journal.join("chronicle").join(day),
+        Some(segment),
+        Some(stream),
+        None,
+    )
+    .map_or(true, |work| !work.is_empty())
 }
 
 /// Account for a closed day's daily units and queue its daily work when its
@@ -3151,6 +3183,59 @@ mod tests {
         }).to_string()).unwrap();
         root
     }
+    /// A segment that reads as unsensed while Sense finds nothing in it to
+    /// process gets no repair, which could only skip it again on every pass.
+    /// A recording still owed its transcript, or a transcript whose failure
+    /// is due another attempt, still gets one.
+    #[test]
+    fn discovery_queues_no_repair_that_sense_has_nothing_to_do_for() {
+        let day = "19990101";
+        let key = "192700_60";
+        let reference = format!("supervisor-work-{day}-mentra-live-{key}");
+        let pass = |transcript: Option<&str>| {
+            let root = fixture("local");
+            let dir = root
+                .path()
+                .join("chronicle")
+                .join(day)
+                .join("mentra-live")
+                .join(key);
+            std::fs::create_dir_all(&dir).unwrap();
+            std::fs::write(dir.join("audio.flac"), "recording").unwrap();
+            if let Some(transcript) = transcript {
+                std::fs::write(dir.join("audio.jsonl"), transcript).unwrap();
+            }
+            let (inv, queue) = inventory_after_a_pass(root.path());
+            let pending = inv
+                .bands
+                .iter()
+                .filter_map(|band| band.segment_waits.get("raw_media_pending"))
+                .sum::<u64>();
+            (
+                queue.contains_reference(&reference),
+                pending,
+                format!("{inv:?}"),
+            )
+        };
+
+        // Written beside its recording by another program: no processing
+        // record and no speech. Sense never redoes it, yet it reads as owed.
+        let (queued, pending, inv) = pass(Some("{\"raw\":\"audio.flac\",\"source\":\"bridge\"}\n"));
+        assert!(!queued, "{inv}");
+        assert_eq!(pending, 1, "{inv}");
+
+        let (queued, pending, inv) = pass(None);
+        assert!(queued, "{inv}");
+        assert_eq!(pending, 0, "{inv}");
+
+        let (queued, pending, inv) = pass(Some(concat!(
+            r#"{"raw":"audio.flac","_solstone_processing":{"schema":"solstone.processing.v1","handler":"transcribe","state":"failed","reason_code":"analysis_failed","attempts":1}}"#,
+            "\n"
+        )));
+        assert!(queued, "{inv}");
+        assert_eq!(pending, 0, "{inv}");
+    }
+
     /// Segment work held on a Strava tile is ended by the discovery pass, never
     /// shown as held or offered to run; held work on a capture segment stays.
     #[test]

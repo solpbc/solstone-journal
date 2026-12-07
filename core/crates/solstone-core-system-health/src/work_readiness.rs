@@ -101,6 +101,24 @@ fn segment_readiness_typed(
     )
 }
 
+/// Whether a segment's thinking already covers its input while its saved
+/// outputs are not yet published, whatever its media's state. A segment
+/// repair publishes them even when Sense has nothing left to process there.
+pub fn segment_publication_behind(
+    journal: &Path,
+    day: &str,
+    segment: &DaySegment,
+    progress: &BTreeMap<SegmentIdentity, SegmentProgress>,
+) -> Result<bool, String> {
+    let directory = directory(journal, day, segment);
+    let newest = crate::newest_segment_input_ms(&directory)
+        .map_err(|error| error.render(solstone_core_cli_copy::ENGLISH))?;
+    Ok(crate::segment_thinking_is_current(
+        crate::lookup_segment_progress(progress, &segment.stream, &segment.key),
+        newest,
+    ) && !solstone_core_system::segment_publication::is_current(journal, &directory, newest)?)
+}
+
 pub fn segment_work_ready(
     journal: &Path,
     day: &str,

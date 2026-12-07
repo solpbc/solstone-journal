@@ -29,7 +29,8 @@ mod work_readiness;
 pub use work_readiness::{
     ReadinessError, SET_ASIDE_CLOSE_SHARE, SegmentReadiness, day_segments_ready,
     day_segments_ready_typed, day_unpublished_segments, day_unpublished_segments_typed,
-    segment_readiness, segment_seconds, segment_thinking_set_aside, segment_work_ready,
+    segment_publication_behind, segment_readiness, segment_seconds, segment_thinking_set_aside,
+    segment_work_ready,
 };
 
 #[cfg(test)]
