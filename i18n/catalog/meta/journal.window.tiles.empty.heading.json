@@ -1,0 +1,16 @@
+{
+  "description": "Heading shown when no tiles are suggested or added.",
+  "context": "Journal window. Heading shown when no tiles are suggested or added.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "694f1354d92b02b7c66f32b2c38fe7e92f2043486f792a4fd561a50d4a841617",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

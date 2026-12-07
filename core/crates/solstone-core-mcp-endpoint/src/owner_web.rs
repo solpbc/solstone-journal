@@ -98,6 +98,11 @@ pub fn owner_routes(journal_root: PathBuf) -> Router {
             "/app/agents/api/connections/{kind}/{id}/suggestions",
             put(crate::suggestions::owner::set_connection_suggestions),
         );
+    #[cfg(feature = "tiles-dev")]
+    let router = router.route(
+        "/app/agents/api/connections/{kind}/{id}/tile-suggestions",
+        put(set_connection_tile_suggestions),
+    );
     with_byo_routes(router)
         .route_layer(middleware::from_fn(admit_owner))
         .layer(Extension(journal))
@@ -271,6 +276,22 @@ pub(crate) fn state_value_with_iface(
                 .or_insert(0) += 1;
         }
     }
+    #[cfg(feature = "tiles-dev")]
+    let pending_tiles_by_authority: BTreeMap<String, usize> = {
+        let mut counts = BTreeMap::new();
+        if let Ok(reg) = solstone_core_tiles::store::RegistryStore::new(root).read_registry_strict()
+        {
+            for tile in reg.tiles {
+                if tile.is_suggested()
+                    && let solstone_core_tiles::model::TileOrigin::Agent { authority_id, .. } =
+                        tile.origin
+                {
+                    *counts.entry(authority_id).or_insert(0) += 1;
+                }
+            }
+        }
+        counts
+    };
     let mut connections = Vec::new();
     for token in tokens {
         let key = format!("bearer:{}", token.id);
@@ -279,7 +300,8 @@ pub(crate) fn state_value_with_iface(
             connection_projection_fields(root, &key, None, side_store_fault, now);
         let suggestions_enabled = settings.enabled.get(&key).copied().unwrap_or(true);
         let pending_suggestions = pending_by_authority.get(&key).copied().unwrap_or(0);
-        connections.push(json!({
+        #[allow(unused_mut)]
+        let mut entry = json!({
             "kind": "bearer", "id": token.id, "key": key, "name": token.label,
             "memory_source": memory_source,
             "paused": paused,
@@ -292,7 +314,21 @@ pub(crate) fn state_value_with_iface(
             "activity_complete": activity_complete,
             "suggestions_enabled": suggestions_enabled,
             "pending_suggestions": pending_suggestions,
-        }));
+        });
+        #[cfg(feature = "tiles-dev")]
+        {
+            entry["tile_suggestions_enabled"] = if side_store_fault {
+                Value::Null
+            } else {
+                match crate::agent_state::tile_suggestions_enabled(root, &key) {
+                    Ok(enabled) => Value::Bool(enabled),
+                    Err(_) => Value::Null,
+                }
+            };
+            entry["pending_tile_suggestions"] =
+                json!(pending_tiles_by_authority.get(&key).copied().unwrap_or(0));
+        }
+        connections.push(entry);
     }
     for grant in grants {
         let key = format!("oauth:{}", grant.id);
@@ -303,7 +339,8 @@ pub(crate) fn state_value_with_iface(
             connection_projection_fields(root, &key, refresh_expires_at, side_store_fault, now);
         let suggestions_enabled = settings.enabled.get(&key).copied().unwrap_or(true);
         let pending_suggestions = pending_by_authority.get(&key).copied().unwrap_or(0);
-        connections.push(json!({
+        #[allow(unused_mut)]
+        let mut entry = json!({
             "kind": "oauth", "id": grant.id, "key": key,
             "memory_source": memory_source,
             "paused": paused,
@@ -318,7 +355,21 @@ pub(crate) fn state_value_with_iface(
             "activity_complete": activity_complete,
             "suggestions_enabled": suggestions_enabled,
             "pending_suggestions": pending_suggestions,
-        }));
+        });
+        #[cfg(feature = "tiles-dev")]
+        {
+            entry["tile_suggestions_enabled"] = if side_store_fault {
+                Value::Null
+            } else {
+                match crate::agent_state::tile_suggestions_enabled(root, &key) {
+                    Ok(enabled) => Value::Bool(enabled),
+                    Err(_) => Value::Null,
+                }
+            };
+            entry["pending_tile_suggestions"] =
+                json!(pending_tiles_by_authority.get(&key).copied().unwrap_or(0));
+        }
+        connections.push(entry);
     }
     let facet_names =
         solstone_core_facets::list_declared_facet_names(root).map_err(|error| error.to_string())?;
@@ -974,6 +1025,10 @@ pub(crate) fn state_value_with_iface(
         }
     );
     response["byo"] = byo_json;
+    #[cfg(feature = "tiles-dev")]
+    {
+        response["tiles_enabled"] = json!(true);
+    }
     if side_store_fault {
         response["agent_state_unreadable"] = json!(true);
     }
@@ -981,6 +1036,91 @@ pub(crate) fn state_value_with_iface(
         response["subscribe_url"] = json!(format!("{}/services/solstone-me", portal_origin()));
     }
     Ok(response)
+}
+
+#[cfg(feature = "tiles-dev")]
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct SetTileSuggestionsBody {
+    enabled: bool,
+}
+
+#[cfg(feature = "tiles-dev")]
+async fn set_connection_tile_suggestions(
+    Extension(journal): Extension<Arc<PathBuf>>,
+    axum::extract::Path((kind, id)): axum::extract::Path<(String, String)>,
+    axum::Json(body): axum::Json<SetTileSuggestionsBody>,
+) -> Response {
+    if !matches!(kind.as_str(), "bearer" | "oauth") {
+        return (
+            StatusCode::BAD_REQUEST,
+            axum::Json(json!({
+                "error": "unknown connection kind",
+                "reason_code": "invalid_kind",
+            })),
+        )
+            .into_response();
+    }
+    let root = journal.as_ref().clone();
+    let enabled = body.enabled;
+    let outcome = tokio::task::spawn_blocking(move || {
+        let exists = if kind == "bearer" {
+            crate::tokens::TokenStore::open(&root)
+                .list()
+                .ok()
+                .is_some_and(|tokens| tokens.iter().any(|token| token.id == id))
+        } else {
+            crate::oauth::store::OAuthStore::open(&root)
+                .list_grants()
+                .ok()
+                .is_some_and(|grants| grants.iter().any(|grant| grant.id == id))
+        };
+        if !exists {
+            return Err((
+                StatusCode::NOT_FOUND,
+                "not_found",
+                "connection not found".to_owned(),
+            ));
+        }
+        let authority_id = format!("{kind}:{id}");
+        crate::agent_state::set_tile_suggestions_enabled(&root, &authority_id, enabled)
+            .map(|()| authority_id)
+            .map_err(|error| {
+                (
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                    "agent_state_unavailable",
+                    error.to_string(),
+                )
+            })
+    })
+    .await;
+    match outcome {
+        Ok(Ok(authority_id)) => (
+            StatusCode::OK,
+            axum::Json(json!({
+                "ok": true,
+                "connection": authority_id,
+                "enabled": enabled,
+            })),
+        )
+            .into_response(),
+        Ok(Err((status, reason_code, message))) => (
+            status,
+            axum::Json(json!({
+                "error": message,
+                "reason_code": reason_code,
+            })),
+        )
+            .into_response(),
+        Err(_) => (
+            StatusCode::INTERNAL_SERVER_ERROR,
+            axum::Json(json!({
+                "error": "failed to update tile suggestions setting",
+                "reason_code": "agent_state_unavailable",
+            })),
+        )
+            .into_response(),
+    }
 }
 
 /// Bounded-I/O summary of what kinds of material the journal currently holds,
@@ -6378,5 +6518,123 @@ mod tests {
             read_state_json(&root).await["journal_kinds"]["has_photos"],
             true
         );
+    }
+
+    #[cfg(not(feature = "tiles-dev"))]
+    #[tokio::test]
+    async fn default_build_omits_agent_tile_suggestions_fields_and_route() {
+        let dir = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root = Arc::new(dir.path().to_path_buf());
+        let state = read_state_json(&root).await;
+        assert!(state.get("tiles_enabled").is_none());
+
+        let app = owner_routes(root.as_ref().clone());
+        let resp = app
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri("/app/agents/api/connections/bearer/missing/tile-suggestions")
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(r#"{"enabled":false}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.status(), StatusCode::NOT_FOUND);
+    }
+
+    #[cfg(feature = "tiles-dev")]
+    #[tokio::test]
+    async fn tiles_dev_exposes_and_persists_per_connection_tile_suggestions() {
+        let dir = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root = Arc::new(dir.path().to_path_buf());
+        let store = crate::tokens::TokenStore::open(&root);
+        let _ = store.create("Claude").unwrap();
+        let created = store.list().unwrap().remove(0);
+
+        let initial = read_state_json(&root).await;
+        assert_eq!(initial["tiles_enabled"], json!(true));
+        let conn = initial["connections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == created.id)
+            .expect("created connection");
+        assert_eq!(conn["tile_suggestions_enabled"], json!(true));
+        assert_eq!(conn["pending_tile_suggestions"], json!(0));
+
+        let app = owner_routes(root.as_ref().clone());
+        let toggle_off = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/bearer/{}/tile-suggestions",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(r#"{"enabled":false}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(toggle_off.status(), StatusCode::OK);
+
+        let updated = read_state_json(&root).await;
+        let conn = updated["connections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == created.id)
+            .unwrap();
+        assert_eq!(conn["tile_suggestions_enabled"], json!(false));
+
+        let missing = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri("/app/agents/api/connections/bearer/nope/tile-suggestions")
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(r#"{"enabled":true}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(missing.status(), StatusCode::NOT_FOUND);
+
+        let bad_kind = app
+            .oneshot(
+                Request::builder()
+                    .method("PUT")
+                    .uri(format!(
+                        "/app/agents/api/connections/other/{}/tile-suggestions",
+                        created.id
+                    ))
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(r#"{"enabled":true}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(bad_kind.status(), StatusCode::BAD_REQUEST);
+
+        // Corrupt agent-state.json fails closed to null.
+        let state_path = crate::agent_state::agent_state_path(&root);
+        std::fs::create_dir_all(state_path.parent().unwrap()).unwrap();
+        std::fs::write(&state_path, b"{bad").unwrap();
+        let corrupt = read_state_json(&root).await;
+        let conn = corrupt["connections"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|c| c["id"] == created.id)
+            .unwrap();
+        assert!(conn["tile_suggestions_enabled"].is_null());
     }
 }

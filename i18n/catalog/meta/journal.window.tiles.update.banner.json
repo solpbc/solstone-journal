@@ -1,0 +1,16 @@
+{
+  "description": "Inline banner inside a tile row when a newer version is waiting.",
+  "context": "Journal window. Inline banner inside a tile row when a newer version is waiting.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ead9053c311afd50fa0f082419447afef3b7b0ce1e3af8381c1885313cc16b1f",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

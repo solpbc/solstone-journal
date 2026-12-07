@@ -1,0 +1,16 @@
+{
+  "description": "Busy submit label while uploading a .tile file.",
+  "context": "Journal window. Busy submit label while uploading a .tile file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a37ef55a8f8dc39f4641d12428cf548a3e5ad02923e668d7c230f4834a36a314",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

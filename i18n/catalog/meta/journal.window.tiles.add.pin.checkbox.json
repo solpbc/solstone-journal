@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox in the add-a-tile dialog to pin on home right away.",
+  "context": "Journal window. Checkbox in the add-a-tile dialog to pin on home right away.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "11952cf08e78e1edd869dd0823ea131d423f067bbc4ca0f51e819d8819a8c168",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

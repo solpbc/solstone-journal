@@ -1,0 +1,16 @@
+{
+  "description": "Primary submit button when uploading a .tile file.",
+  "context": "Journal window. Primary submit button when uploading a .tile file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "93dc84be8b3a87a77fc7a008da1093f9fabdb4275dc9342a16a12839feb10642",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Row button state showing a tile is pinned on home in the solstone app.",
+  "context": "Journal window. Row button state showing a tile is pinned on home in the solstone app.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4e6926fefe53a3b8d8b6966e40bc66e26c2a3812009da09f021ae9efc0f1e2fb",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

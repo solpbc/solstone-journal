@@ -1,0 +1,16 @@
+{
+  "description": "Client-side validation message for an invalid at:// address.",
+  "context": "Journal window. Client-side validation message for an invalid at:// address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c35bf5b7db73c4e8d45e8de2a1ad4d1cfa806fa910d4b065f097d1de9403531b",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

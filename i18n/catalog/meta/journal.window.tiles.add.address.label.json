@@ -1,0 +1,16 @@
+{
+  "description": "Input label for the public ATProto tile address field.",
+  "context": "Journal window. Input label for the public ATProto tile address field.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e6dc56ec4530c408ded2f2b0f7194516879d4bf6c15d3c4a4a08ac0ff27eb68f",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

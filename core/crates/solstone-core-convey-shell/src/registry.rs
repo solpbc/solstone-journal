@@ -485,6 +485,21 @@ pub static APP_REGISTRY: &[AppDefinition] = &[
         0,
         None,
     ),
+    #[cfg(feature = "tiles-dev")]
+    view(
+        "tiles",
+        "🧩",
+        "journal.window.view.tiles.label",
+        "blocks",
+        true,
+        focus(FocusGroup::Keeps, 9),
+        "journal.window.view.tiles.description",
+        "journal.window.view.tiles.source",
+        &["tiles", "web tiles", "views", "apps", "dasl"],
+        None,
+        0,
+        None,
+    ),
     view(
         "transcripts",
         "📜",
@@ -801,21 +816,34 @@ mod tests {
             assert!(app.get("launcher_group").is_none());
             assert!(app.get("launcher_rank").is_none());
         }
+        let expected_keeps: &[&str] = if cfg!(feature = "tiles-dev") {
+            &[
+                "home",
+                "experiences",
+                "activities",
+                "transcripts",
+                "items",
+                "map",
+                "body",
+                "year",
+                "search",
+                "tiles",
+            ]
+        } else {
+            &[
+                "home",
+                "experiences",
+                "activities",
+                "transcripts",
+                "items",
+                "map",
+                "body",
+                "year",
+                "search",
+            ]
+        };
         for (group, names) in [
-            (
-                "keeps",
-                &[
-                    "home",
-                    "experiences",
-                    "activities",
-                    "transcripts",
-                    "items",
-                    "map",
-                    "body",
-                    "year",
-                    "search",
-                ][..],
-            ),
+            ("keeps", expected_keeps),
             ("shape", &["entities", "speakers", "curation"][..]),
             (
                 "runs",

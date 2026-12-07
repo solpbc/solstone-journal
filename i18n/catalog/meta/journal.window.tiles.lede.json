@@ -1,0 +1,16 @@
+{
+  "description": "Subtitle beneath the main heading on the tiles page.",
+  "context": "Journal window. Subtitle beneath the main heading on the tiles page.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "13e9eeb53e18699e763e83fa286fe645f3e9c6d2d29d11ff17a3ca35d8bfcd39",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

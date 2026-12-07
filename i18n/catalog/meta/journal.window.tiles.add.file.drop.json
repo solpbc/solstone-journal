@@ -1,0 +1,16 @@
+{
+  "description": "Dropzone helper showing both the content and upload size limits.",
+  "context": "Journal window. Dropzone helper showing both the content and upload size limits.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "70853fb010f5056ecc7c1ccaa0f8c1992b66a3fa7040aa22cbe79ead0dc6842e",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

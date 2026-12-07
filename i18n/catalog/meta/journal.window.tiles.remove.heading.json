@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the remove-tile confirmation dialog.",
+  "context": "Journal window. Heading of the remove-tile confirmation dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4b6a213361cfc651c47377bc3151bc54fe4bc0623c946300f5fac89bf455f220",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

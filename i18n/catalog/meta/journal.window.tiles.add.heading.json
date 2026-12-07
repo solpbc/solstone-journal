@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the add-a-tile modal dialog.",
+  "context": "Journal window. Heading of the add-a-tile modal dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1e1113518ae89081b9255e96f94266b4fe4915ce9d9f7a342148a773627d47ee",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

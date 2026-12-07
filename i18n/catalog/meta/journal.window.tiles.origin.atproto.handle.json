@@ -1,0 +1,21 @@
+{
+  "description": "Origin sub-line for a public tile with a verified handle.",
+  "context": "Journal window. Origin sub-line for a public tile with a verified handle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "handle",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "08020c7fc2631fcd97084509dc0897b23b11f9bd9809874909d3ce5463909f81",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

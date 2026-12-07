@@ -1,0 +1,16 @@
+{
+  "description": "Fallback error message when the tiles list request fails without a server reason.",
+  "context": "Journal window. Fallback error message when the tiles list request fails without a server reason.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "500d62a209d564bd12bf5d8c733b8b28b6e21318b07f45ea26457307e79076ae",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

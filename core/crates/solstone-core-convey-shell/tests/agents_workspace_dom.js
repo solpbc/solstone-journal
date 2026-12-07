@@ -1781,6 +1781,51 @@ async function test(name, body) {
     lacks(dialogWithReq.view, 'data-agent-ideas=');
   });
 
+  await test('tiles-dev gates the Tiles (tiles.run) relabel and per-connection tile-suggestions switch without breaking reconnect lookup', async () => {
+    const conn = {
+      kind: 'oauth',
+      id: 'g-tiles-1',
+      key: 'oauth:g-tiles-1',
+      name: 'Tiles',
+      door: 'local',
+      created_at: '2026-09-24T12:01:00Z',
+      suggestions_enabled: true,
+      pending_suggestions: 0,
+      permission: {read: {categories: ['transcripts'], scope: {kind: 'whole_journal'}}},
+    };
+    const offBoot = await boot(baseState({...door({listening: true}), connections: [conn]}));
+    await offBoot.click({action: 'connect'});
+    has(offBoot.view, 'data-agent="tiles">Tiles<');
+    lacks(offBoot.view, 'Tiles (tiles.run)');
+    await offBoot.click({closeModal: ''});
+    await offBoot.click({connection: 'oauth:g-tiles-1'});
+    lacks(offBoot.view, 'data-tile-suggestions-card');
+
+    const onBoot = await boot(baseState({
+      ...door({listening: true}),
+      tiles_enabled: true,
+      connections: [{...conn, tile_suggestions_enabled: true, pending_tile_suggestions: 2}],
+    }));
+    has(onBoot.view, 'data-tile-suggestions-link="oauth:g-tiles-1"');
+    await onBoot.click({action: 'connect'});
+    has(onBoot.view, 'data-agent="tiles">Tiles (tiles.run)<');
+    await onBoot.click({agent: 'tiles'});
+    has(onBoot.view, 'tiles.run');
+    await onBoot.click({closeModal: ''});
+    await onBoot.click({connection: 'oauth:g-tiles-1'});
+    has(onBoot.view, 'data-tile-suggestions-card');
+    has(onBoot.view, 'data-tile-suggestions-switch="oauth:g-tiles-1"');
+    // Existing OAuth connection named "Tiles" still matches the "tiles" radio on reconnect.
+    await onBoot.click({again: 'oauth:g-tiles-1'});
+    has(onBoot.view, 'aria-checked="true" data-agent="tiles"');
+    await onBoot.click({closeModal: ''});
+    // Flipping the per-connection switch sends PUT /tile-suggestions.
+    await onBoot.click({tileSuggestionsSwitch: 'oauth:g-tiles-1', 'aria-checked': 'true'});
+    const putCall = onBoot.calls.find(c => c.url === '/app/agents/api/connections/oauth/g-tiles-1/tile-suggestions');
+    assert.ok(putCall && putCall.method === 'PUT');
+    assert.deepStrictEqual(putCall.body, {enabled: false});
+  });
+
   await selectLandingCases();
   cases += await require('./agents_contract_dom.js')(root);
   console.log(`DOM CASES: ${cases} passed`);

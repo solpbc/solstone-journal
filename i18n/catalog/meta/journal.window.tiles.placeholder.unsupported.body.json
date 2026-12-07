@@ -1,0 +1,21 @@
+{
+  "description": "Body when the native app host cannot run tiles on this device or version.",
+  "context": "Journal window. Body when the native app host cannot run tiles on this device or version.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "10381f2790fe471092d7f109d68042fd2d216dd58a3e5e4b846ba31af8128fff",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

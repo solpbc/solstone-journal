@@ -1,0 +1,16 @@
+{
+  "description": "Intro line of the add-a-tile dialog.",
+  "context": "Journal window. Intro line of the add-a-tile dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3204045776094b384c5bed144e84568109430bcd8fc2522a6a41e8d261c14147",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

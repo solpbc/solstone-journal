@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt after pinning a tile on home.",
+  "context": "Journal window. Status receipt after pinning a tile on home.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2ab02e6d83217a1c66aa8d6ac56109a2c41a8f9e0b76887f95432bc47cd17a79",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

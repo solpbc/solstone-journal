@@ -1,0 +1,16 @@
+{
+  "description": "Primary link button on macOS browsers opening the tile via solstone:// link.",
+  "context": "Journal window. Primary link button on macOS browsers opening the tile via solstone:// link.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "db850f4dd321ed87af6c619f1c508acd779081efa2a23df5707c2e437a4901a2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

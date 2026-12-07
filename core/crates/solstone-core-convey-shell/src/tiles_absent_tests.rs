@@ -27,6 +27,10 @@ async fn default_build_serves_no_tile_routes_or_status_fields() {
     let app = crate::router(dir.path().to_path_buf());
 
     for (method, uri) in [
+        ("GET", "/app/tiles"),
+        ("GET", "/app/tiles/"),
+        ("GET", "/app/tiles/workspace"),
+        ("GET", "/app/tiles/static/tiles.js"),
         ("GET", "/app/tiles/api/list"),
         ("GET", "/app/tiles/api/pins"),
         ("GET", "/app/tiles/api/tiles/tl_000000000000000000000001"),
@@ -106,6 +110,7 @@ async fn default_build_serves_no_tile_routes_or_status_fields() {
     }
 
     let status = app
+        .clone()
         .oneshot(
             Request::get("/api/system/status")
                 .body(Body::empty())
@@ -124,4 +129,33 @@ async fn default_build_serves_no_tile_routes_or_status_fields() {
             .any(|v| v == "tiles")
     );
     assert!(body.get("tiles_pins_rev").is_none());
+
+    let shell = app
+        .clone()
+        .oneshot(Request::get("/api/shell").body(Body::empty()).unwrap())
+        .await
+        .expect("shell");
+    assert_eq!(shell.status(), StatusCode::OK);
+    let shell_body: Value =
+        serde_json::from_slice(&to_bytes(shell.into_body(), 1024 * 1024).await.unwrap()).unwrap();
+    if let Some(apps) = shell_body.get("apps").and_then(Value::as_array) {
+        assert!(!apps.iter().any(|entry| entry["name"] == "tiles"));
+    }
+    if let Some(names) = shell_body.get("app_names").and_then(Value::as_array) {
+        assert!(!names.iter().any(|entry| entry == "tiles"));
+    }
+    assert!(crate::registry::known_app("tiles").is_none());
+
+    let badges = app
+        .oneshot(
+            Request::get("/api/shell/badges")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .expect("badges");
+    assert_eq!(badges.status(), StatusCode::OK);
+    let badges_body: Value =
+        serde_json::from_slice(&to_bytes(badges.into_body(), 1024 * 1024).await.unwrap()).unwrap();
+    assert!(badges_body.get("tiles").is_none());
 }

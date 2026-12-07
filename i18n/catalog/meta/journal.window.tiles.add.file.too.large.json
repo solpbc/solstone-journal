@@ -1,0 +1,16 @@
+{
+  "description": "Client-side validation error when a selected file exceeds 34 MiB.",
+  "context": "Journal window. Client-side validation error when a selected file exceeds 34 MiB.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c34b46bb44a3a014cf69a2a9de0200dcc31fd5b093e3a28216faf4b66c28c024",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt after importing a tile.",
+  "context": "Journal window. Status receipt after importing a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "85f105400dd1f9c870e9811ead247749248e0939c127354fd2a6b4fe981e61bd",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

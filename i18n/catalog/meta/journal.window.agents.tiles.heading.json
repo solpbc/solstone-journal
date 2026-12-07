@@ -1,0 +1,16 @@
+{
+  "description": "Card heading in an agent connection page for per-connection tile suggestions.",
+  "context": "Journal window. Card heading in an agent connection page for per-connection tile suggestions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e26e8ba879f892da347a0dda4d8764103a54a6ff571ed35774624f02127e55b8",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

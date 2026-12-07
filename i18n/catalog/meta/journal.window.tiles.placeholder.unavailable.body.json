@@ -1,0 +1,16 @@
+{
+  "description": "Body when the native app host reports unavailable (non-offline).",
+  "context": "Journal window. Body when the native app host reports unavailable (non-offline).",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "578afca509d3e823392809da56f308e180bff5c3cbc1bbee4a1a47c000a90beb",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

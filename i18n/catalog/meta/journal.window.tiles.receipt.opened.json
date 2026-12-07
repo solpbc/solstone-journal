@@ -1,0 +1,21 @@
+{
+  "description": "Quiet status receipt after the native host opens a tile.",
+  "context": "Journal window. Quiet status receipt after the native host opens a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "303811dde9c4ad8081162252aa5f7cce5a691cf77cf707045e15f607f362e218",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

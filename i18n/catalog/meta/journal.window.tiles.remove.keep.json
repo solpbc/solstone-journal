@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button keeping the tile.",
+  "context": "Journal window. Cancel button keeping the tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e81097ad427d52e846f8c45abdc4fb8e6442e01f724104494cd87b135328df23",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

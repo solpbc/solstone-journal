@@ -1,0 +1,16 @@
+{
+  "description": "Section heading for agent-suggested tiles waiting for approval.",
+  "context": "Journal window. Section heading for agent-suggested tiles waiting for approval.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8159b45fe2426d8d0c1fb530e628225c09796c1f2d4e73409a80f9fb6f86eee1",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

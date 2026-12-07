@@ -1,0 +1,16 @@
+{
+  "description": "Button copying a starter prompt to the clipboard.",
+  "context": "Journal window. Button copying a starter prompt to the clipboard.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "996b3d856c3e6974ae2abe34fe2d7802fda8623e8fad73e4e278461451db7f04",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

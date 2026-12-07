@@ -1,0 +1,21 @@
+{
+  "description": "Accessible name for removing a named tile from home.",
+  "context": "Journal window. Accessible name for removing a named tile from home.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "d58cd72cf426485486a01de06d3005bcf6b074785283f4bc5394d3983022dcd3",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

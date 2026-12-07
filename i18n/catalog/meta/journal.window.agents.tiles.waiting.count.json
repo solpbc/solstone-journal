@@ -1,0 +1,34 @@
+{
+  "description": "Link text showing how many suggested tiles from an agent are waiting.",
+  "context": "Journal window. Link text showing how many suggested tiles from an agent are waiting.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    },
+    {
+      "name": "agent_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "084c49e9c2043990f1e7aae066aecbaaebc21ac2ad950bec97c61e160c1446cb",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

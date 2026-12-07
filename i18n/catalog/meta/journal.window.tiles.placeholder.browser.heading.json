@@ -1,0 +1,16 @@
+{
+  "description": "Heading of the plain-browser placeholder dialog when opening a tile.",
+  "context": "Journal window. Heading of the plain-browser placeholder dialog when opening a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d2cb5b41c9973bf631807b9e0485c7c831ec94578d98aa2fef817dab669d5a5b",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

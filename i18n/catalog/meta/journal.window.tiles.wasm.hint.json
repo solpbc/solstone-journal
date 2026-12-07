@@ -1,0 +1,16 @@
+{
+  "description": "Inline caution when static detection sees WebAssembly references in a tile.",
+  "context": "Journal window. Inline caution when static detection sees WebAssembly references in a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3a07f4b8b0e93c6db3d33ae5bf5fae1c0e24ec70be647ff61c63a1b9a6a609bb",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

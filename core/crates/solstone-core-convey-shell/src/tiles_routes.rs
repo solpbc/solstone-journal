@@ -137,6 +137,9 @@ pub(crate) fn router(journal_root: PathBuf, pins_cache: Arc<Mutex<PinRevisionCac
         .layer(DefaultBodyLimit::max(MAX_MESSAGE_BYTES));
 
     let standard_routes = Router::new()
+        .route("/app/tiles/", get(shell))
+        .route("/app/tiles/workspace", get(workspace))
+        .route("/app/tiles/static/{*rest}", get(static_file))
         .route("/app/tiles/api/list", get(list_tiles))
         .route("/app/tiles/api/pins", get(list_pins))
         .route(
@@ -180,6 +183,18 @@ pub(crate) fn router(journal_root: PathBuf, pins_cache: Arc<Mutex<PinRevisionCac
         .merge(data_routes)
         .merge(standard_routes)
         .with_state(state)
+}
+
+async fn shell() -> Response {
+    crate::asset_response("/static/shell.html")
+}
+
+async fn workspace() -> Response {
+    crate::asset_response("/app/tiles/workspace")
+}
+
+async fn static_file(RoutePath(rest): RoutePath<String>) -> Response {
+    crate::asset_response(&format!("/app/tiles/static/{rest}"))
 }
 
 fn check_basis(basis: Option<Extension<AccessBasis>>) -> Result<(), Box<Response>> {
@@ -1755,5 +1770,131 @@ mod tests {
             tmp.path().to_path_buf(),
             Arc::new(Mutex::new(PinRevisionCache::new())),
         );
+    }
+
+    #[tokio::test]
+    async fn tiles_dev_serves_dashboard_assets_shell_entry_and_badges() {
+        let tmp = tempfile::tempdir().unwrap();
+        std::fs::create_dir_all(tmp.path().join("config")).unwrap();
+        std::fs::write(
+            tmp.path().join("config/journal.json"),
+            json!({
+                "setup": { "completed_at": 1 },
+                "identity": { "name": "Owner", "timezone": "UTC" },
+                "providers": { "active": { "provider": "test" } }
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let app = crate::router(tmp.path().to_path_buf());
+
+        let bare = app
+            .clone()
+            .oneshot(Request::get("/app/tiles").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert!(
+            bare.status().is_redirection(),
+            "bare /app/tiles redirects, got {}",
+            bare.status()
+        );
+
+        let page = app
+            .clone()
+            .oneshot(Request::get("/app/tiles/").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(page.status(), StatusCode::OK);
+
+        let ws = app
+            .clone()
+            .oneshot(
+                Request::get("/app/tiles/workspace")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(ws.status(), StatusCode::OK);
+        let ws_bytes = to_bytes(ws.into_body(), 1024 * 1024).await.unwrap();
+        let ws_html = std::str::from_utf8(&ws_bytes).unwrap();
+        assert!(ws_html.contains("<!-- view-contract -->"));
+        assert!(ws_html.contains("id=\"tiles-root\""));
+
+        let js = app
+            .clone()
+            .oneshot(
+                Request::get("/app/tiles/static/tiles.js")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(js.status(), StatusCode::OK);
+
+        let shell = app
+            .clone()
+            .oneshot(Request::get("/api/shell").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(shell.status(), StatusCode::OK);
+        let shell_body: Value =
+            serde_json::from_slice(&to_bytes(shell.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        let has_tiles = shell_body
+            .get("app_names")
+            .and_then(Value::as_array)
+            .is_some_and(|names| names.iter().any(|n| n == "tiles"))
+            || shell_body
+                .get("apps")
+                .and_then(Value::as_array)
+                .is_some_and(|apps| apps.iter().any(|a| a["name"] == "tiles"));
+        assert!(has_tiles, "shell payload advertises tiles: {shell_body}");
+        assert!(crate::registry::known_app("tiles").is_some());
+
+        let badges = app
+            .clone()
+            .oneshot(
+                Request::get("/api/shell/badges")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(badges.status(), StatusCode::OK);
+        let badges_body: Value =
+            serde_json::from_slice(&to_bytes(badges.into_body(), 1024 * 1024).await.unwrap())
+                .unwrap();
+        assert_eq!(badges_body["tiles"], json!(0));
+        let baseline_issues = badges_body["home"]["issues"].clone();
+
+        // Corrupt registry reports 0 without bumping home.issues.
+        std::fs::create_dir_all(tmp.path().join("tiles")).unwrap();
+        std::fs::write(tmp.path().join("tiles/registry.json"), b"{not json").unwrap();
+        let badges_corrupt = app
+            .clone()
+            .oneshot(
+                Request::get("/api/shell/badges")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(badges_corrupt.status(), StatusCode::OK);
+        let corrupt_body: Value = serde_json::from_slice(
+            &to_bytes(badges_corrupt.into_body(), 1024 * 1024)
+                .await
+                .unwrap(),
+        )
+        .unwrap();
+        assert_eq!(corrupt_body["tiles"], json!(0));
+        assert_eq!(corrupt_body["home"]["issues"], baseline_issues);
+
+        // /app/home/ still serves cleanly.
+        let home = app
+            .oneshot(Request::get("/app/home/").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(home.status(), StatusCode::OK);
     }
 }

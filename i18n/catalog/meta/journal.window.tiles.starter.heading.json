@@ -1,0 +1,16 @@
+{
+  "description": "Heading above example agent prompts in the empty state.",
+  "context": "Journal window. Heading above example agent prompts in the empty state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "496572e94739ee877c693fdec8c4ecbed1bb96d6197c98c5749e3f9c558a2152",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

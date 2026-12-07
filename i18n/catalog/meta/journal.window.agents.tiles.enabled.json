@@ -1,0 +1,21 @@
+{
+  "description": "Status sub-line when tile suggestions are enabled for an agent connection.",
+  "context": "Journal window. Status sub-line when tile suggestions are enabled for an agent connection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "agent_name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b8cd16df96a51cd6121adf1a841fc1794d5eee428b9edcf7320394f6ffbc0699",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

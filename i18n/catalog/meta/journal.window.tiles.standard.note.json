@@ -1,0 +1,16 @@
+{
+  "description": "Quiet footer note naming the Web Tiles open standard.",
+  "context": "Journal window. Quiet footer note naming the Web Tiles open standard.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "491fe1e294242c10be88259a34ffec1b2dfbd183e231e2627c80e94f1dc74655",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Origin sub-line for a tile added from a named local file.",
+  "context": "Journal window. Origin sub-line for a tile added from a named local file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "filename",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8bf49cd036d9c1efc8c26a8273d24050e37622743c1394cfd403e615fe55f183",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

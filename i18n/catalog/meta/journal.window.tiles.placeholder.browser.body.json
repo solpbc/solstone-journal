@@ -1,0 +1,16 @@
+{
+  "description": "Body of the plain-browser placeholder dialog.",
+  "context": "Journal window. Body of the plain-browser placeholder dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "775cc31ce4ec8229744e3be3fcbb45de96210dfb4b71ed0b61e767dde2fd8270",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

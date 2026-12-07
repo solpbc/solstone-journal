@@ -1,0 +1,21 @@
+{
+  "description": "Heading when the native app host reports a temporary unavailable status.",
+  "context": "Journal window. Heading when the native app host reports a temporary unavailable status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a9795a8d31406b1a5121f44869ff78e6c01bd41986b68500a8f69a4f99e9ee59",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

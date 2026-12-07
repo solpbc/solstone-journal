@@ -1,0 +1,21 @@
+{
+  "description": "Short content-addressed version identifier inside expanded row details.",
+  "context": "Journal window. Short content-addressed version identifier inside expanded row details.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "cid",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f62009b00369026e101640e793bdbf7debbf88f549fd555387916e39eb5f7fec",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

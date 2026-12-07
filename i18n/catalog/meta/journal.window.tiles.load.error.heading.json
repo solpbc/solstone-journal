@@ -1,0 +1,16 @@
+{
+  "description": "Heading when loading the tiles list fails.",
+  "context": "Journal window. Heading when loading the tiles list fails.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8f6c634b4cec9933feb0c573d876a6c46ff0c95bff8d19483200419bd554ca58",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

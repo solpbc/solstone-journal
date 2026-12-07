@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt after loading a local update file into pending state.",
+  "context": "Journal window. Status receipt after loading a local update file into pending state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e102d27e82096f9105bb2372eb6754b9f5e688a99e0ac1bcccdcf99f4d5320f0",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

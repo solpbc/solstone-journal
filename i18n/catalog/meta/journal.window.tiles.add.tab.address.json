@@ -1,0 +1,16 @@
+{
+  "description": "Tab label for adding a tile by public record address.",
+  "context": "Journal window. Tab label for adding a tile by public record address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "62b88d1364f75320ffe63c102d36bde700a0f7ff1921d5a710b2351a13e2cd8a",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

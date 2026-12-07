@@ -1,0 +1,21 @@
+{
+  "description": "Full public tile record address inside expanded row details.",
+  "context": "Journal window. Full public tile record address inside expanded row details.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "uri",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9a1a33fa3c2b550c1b5899265246f5fc30cd43f131c2919243c386c4e717632a",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

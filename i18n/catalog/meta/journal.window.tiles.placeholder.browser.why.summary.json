@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure summary in the plain-browser placeholder dialog.",
+  "context": "Journal window. Disclosure summary in the plain-browser placeholder dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "857294d91a29ba28b0adb0847db38885624a0ae9a01a17f3cdd1126d72da2c02",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

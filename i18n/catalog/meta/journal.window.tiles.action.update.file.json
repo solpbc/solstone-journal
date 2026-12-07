@@ -1,0 +1,16 @@
+{
+  "description": "Button choosing a local .tile file to load a newer version.",
+  "context": "Journal window. Button choosing a local .tile file to load a newer version.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "32cdc3a8398a274ce7dd2d9ef6cbc2076ef8f708c54571760c5840f9b9f9b028",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

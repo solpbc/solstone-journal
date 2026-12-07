@@ -150,6 +150,10 @@ fn main() {
     let items_static = manifest.join("assets/items/items.js");
     let export_workspace = manifest.join("assets/export/workspace.html");
     let export_static = manifest.join("assets/export/export.js");
+    #[cfg(feature = "tiles-dev")]
+    let tiles_workspace = manifest.join("assets/tiles/workspace.html");
+    #[cfg(feature = "tiles-dev")]
+    let tiles_static = manifest.join("assets/tiles/tiles.js");
 
     let mut files = Vec::new();
     collect_files(&static_root, &mut files);
@@ -185,6 +189,10 @@ fn main() {
         &export_workspace,
         &export_static,
     ] {
+        println!("cargo:rerun-if-changed={}", path.display());
+    }
+    #[cfg(feature = "tiles-dev")]
+    for path in [&tiles_workspace, &tiles_static] {
         println!("cargo:rerun-if-changed={}", path.display());
     }
 
@@ -268,6 +276,11 @@ fn main() {
     assets.push(("/app/items/static/items.js".to_owned(), items_static));
     assets.push(("/app/export/workspace".to_owned(), export_workspace));
     assets.push(("/app/export/static/export.js".to_owned(), export_static));
+    #[cfg(feature = "tiles-dev")]
+    {
+        assets.push(("/app/tiles/workspace".to_owned(), tiles_workspace));
+        assets.push(("/app/tiles/static/tiles.js".to_owned(), tiles_static));
+    }
     for (route, filename) in [
         ("/static/journal-catalog.js", "api.js"),
         ("/static/LICENSE.fluent", "LICENSE.fluent"),

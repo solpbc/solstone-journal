@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt when checking a public tile address finds a newer version.",
+  "context": "Journal window. Status receipt when checking a public tile address finds a newer version.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9fec2907772e26111cbc4ef77bc0f18bf919dc5ea634f511a03adbd3811db46d",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

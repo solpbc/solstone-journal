@@ -1,0 +1,25 @@
+{
+  "description": "Confirmation line showing the chosen .tile file name and size.",
+  "context": "Journal window. Confirmation line showing the chosen .tile file name and size.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "filename",
+      "type": "string"
+    },
+    {
+      "name": "size",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ecda4d5e206f6d680a5343f71c929efe3ddada0f353f0a2c5a62c10a3c2981dc",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

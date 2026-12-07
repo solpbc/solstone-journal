@@ -1,0 +1,16 @@
+{
+  "description": "Helper text beneath the public tile address input.",
+  "context": "Journal window. Helper text beneath the public tile address input.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5c8bdc2bf23d5d4f800062a68ded8fa4d1851b932ea9309b6409196947ddde66",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

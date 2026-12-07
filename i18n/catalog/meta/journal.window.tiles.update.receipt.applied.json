@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt after updating a tile.",
+  "context": "Journal window. Status receipt after updating a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b97f2b7b3c1c17678580e9652fadce4a555d8c6aa936dfb8fe9ba37e2b291ecf",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

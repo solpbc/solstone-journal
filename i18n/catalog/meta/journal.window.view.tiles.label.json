@@ -1,0 +1,16 @@
+{
+  "description": "Navigation label for the journal tiles view.",
+  "context": "Journal window. Navigation label for the journal tiles view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3187df8ed2e6b85ac6df3af368ef6eabdf60f0205ba93de0f957e33985e7b5b9",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Secondary remove button inside the tile placeholder dialog.",
+  "context": "Journal window. Secondary remove button inside the tile placeholder dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "64d3b1b24e2262cabb13f747cb63f86c6d2957746131687fc97b81cb346330a8",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

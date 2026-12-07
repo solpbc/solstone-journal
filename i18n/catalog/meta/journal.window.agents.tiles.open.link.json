@@ -1,0 +1,16 @@
+{
+  "description": "Link label navigating from an agent connection page to /app/tiles/.",
+  "context": "Journal window. Link label navigating from an agent connection page to /app/tiles/.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b7e11fdfc5840716e6e82706d04c278ed3049eea5b0df04b8e9e6bea69f962fe",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

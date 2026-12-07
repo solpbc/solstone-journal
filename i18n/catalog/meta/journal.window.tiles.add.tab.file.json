@@ -1,0 +1,16 @@
+{
+  "description": "Tab label for adding a tile from a local .tile CAR file.",
+  "context": "Journal window. Tab label for adding a tile from a local .tile CAR file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9fcfd19b62814fb2e95c34b41c6775336b3bc98cc0187c3f067c99a118ca4f41",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

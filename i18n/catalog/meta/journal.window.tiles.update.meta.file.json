@@ -1,0 +1,21 @@
+{
+  "description": "Pending version attribution when loaded from a local file.",
+  "context": "Journal window. Pending version attribution when loaded from a local file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "cid",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "59b405d6c54b81f11c942b805c1de7796d1e6c862e4a90c4301e02d18d4acaa1",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

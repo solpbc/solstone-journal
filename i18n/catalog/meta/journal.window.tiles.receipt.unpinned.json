@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt after unpinning a tile from home.",
+  "context": "Journal window. Status receipt after unpinning a tile from home.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f2aace946b172698957f4c04812477bfa162e74151338bfbdb9ff3eff4f57cad",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Notice when the journal responds with read-only refusal.",
+  "context": "Journal window. Notice when the journal responds with read-only refusal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e3c3e32b5a009a907b3a74f1f4781bae6982c799e265c5dc344a191c9916e697",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

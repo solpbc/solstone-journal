@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder showing the required at:// ing.dasl.masl record format.",
+  "context": "Journal window. Placeholder showing the required at:// ing.dasl.masl record format.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "93f8b4602b283a66162daae1ef1a4ba515d6fb7928700f985d9a7b27d677ae12",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Button approving a suggested tile and pinning it on home.",
+  "context": "Journal window. Button approving a suggested tile and pinning it on home.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "608e045378e2862a5d78ff9abe5d38da6b3555c9c6cc996bfdea006448652fcd",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Inline caution when a pending version triggers WebAssembly detection.",
+  "context": "Journal window. Inline caution when a pending version triggers WebAssembly detection.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "518477ac24419e8ac3844892cc17daeb5c4086f7d993dd1aa759fa30df52a8c2",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

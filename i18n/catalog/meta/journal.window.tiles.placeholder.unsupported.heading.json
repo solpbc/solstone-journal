@@ -1,0 +1,16 @@
+{
+  "description": "Heading when the native app host reports unsupported or lacks tile.open.",
+  "context": "Journal window. Heading when the native app host reports unsupported or lacks tile.open.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7c3a3f21decf14746cf209e791afb4f33dee09236de4868b68b14b7a3ad20a76",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

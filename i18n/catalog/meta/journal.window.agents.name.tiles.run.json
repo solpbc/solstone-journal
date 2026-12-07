@@ -1,0 +1,16 @@
+{
+  "description": "Disambiguated display name for the third-party Tiles (tiles.run) AI assistant when Web Tiles are enabled.",
+  "context": "Journal window. Disambiguated display name for the third-party Tiles (tiles.run) AI assistant when Web Tiles are enabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5b5293c60c6223e83fbf095bc13692de33e8c314f20b000fd4042edb22387c6a",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

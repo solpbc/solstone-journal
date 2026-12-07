@@ -1,0 +1,21 @@
+{
+  "description": "Accessible name for toggling a tile row details panel.",
+  "context": "Journal window. Accessible name for toggling a tile row details panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "8e5cbacae220558b3492da6f60ec684701f8b3dc4e8a821cb8b43123fee6cf27",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

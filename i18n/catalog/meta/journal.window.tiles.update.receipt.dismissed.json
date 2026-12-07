@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt after dismissing a pending tile version.",
+  "context": "Journal window. Status receipt after dismissing a pending tile version.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "06e65a2f683f163f450fe0a2d87b4b7eec0fe39b83113b6ff1e4696277ba3844",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

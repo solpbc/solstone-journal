@@ -351,7 +351,7 @@ pub(crate) fn tile_suggestions_enabled(
 }
 
 /// Persist an explicit per-connection `tile_suggestions` toggle in `agent-state.json`.
-#[cfg(all(test, feature = "tiles-dev"))]
+#[cfg(feature = "tiles-dev")]
 pub(crate) fn set_tile_suggestions_enabled(
     journal_root: &Path,
     connection: &str,

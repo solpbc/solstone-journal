@@ -1,0 +1,25 @@
+{
+  "description": "Pairing instruction naming Tiles (tiles.run) when Web Tiles are enabled.",
+  "context": "Journal window. Pairing instruction naming Tiles (tiles.run) when Web Tiles are enabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "command",
+      "type": "string"
+    },
+    {
+      "name": "copy_button",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "060e9b932356c23c60448e60b2df303bb33bed8073be0b0ab388a39a2182b767",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

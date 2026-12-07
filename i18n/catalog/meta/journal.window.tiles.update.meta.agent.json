@@ -1,0 +1,25 @@
+{
+  "description": "Pending version attribution when submitted by an agent.",
+  "context": "Journal window. Pending version attribution when submitted by an agent.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "agent",
+      "type": "string"
+    },
+    {
+      "name": "cid",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "6ee090a3b4f79a791cbf2afbc8bdf6230925db15d1eec3595e6a242cc5e1d0f0",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

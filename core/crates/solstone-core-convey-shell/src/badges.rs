@@ -254,7 +254,7 @@ pub(crate) fn badges_payload_at(
     let (import, import_reviews) =
         solstone_core_import_web::pending_review_summaries_in(root, import_route, locale);
 
-    json!({
+    let payload = json!({
         "home": {
             "issues": issues,
             "severity": severity,
@@ -263,7 +263,26 @@ pub(crate) fn badges_payload_at(
         "import": import,
         "import_reviews": import_reviews,
         "sources": sources_attention,
-    })
+    });
+    #[cfg(feature = "tiles-dev")]
+    let payload = {
+        let mut payload = payload;
+        payload["tiles"] = json!(tiles_waiting_count(root));
+        payload
+    };
+    payload
+}
+
+#[cfg(feature = "tiles-dev")]
+fn tiles_waiting_count(root: &Path) -> usize {
+    let store = solstone_core_tiles::store::RegistryStore::new(root);
+    let Ok(reg) = store.read_registry_strict() else {
+        return 0;
+    };
+    reg.tiles
+        .iter()
+        .filter(|tile| tile.is_suggested() || tile.pending.is_some())
+        .count()
 }
 
 #[cfg(all(test, feature = "host"))]

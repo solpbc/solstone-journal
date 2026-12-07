@@ -1,0 +1,16 @@
+{
+  "description": "Busy submit label while fetching a public tile address.",
+  "context": "Journal window. Busy submit label while fetching a public tile address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6c50952539e925d4048fe1b8f6e55f9f8e4d86742692f2f75ad744a8cb555661",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

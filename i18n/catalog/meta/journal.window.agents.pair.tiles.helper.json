@@ -1,0 +1,16 @@
+{
+  "description": "Clarifying note shown beside the Tiles (tiles.run) pairing instruction when Web Tiles are enabled.",
+  "context": "Journal window. Clarifying note shown beside the Tiles (tiles.run) pairing instruction when Web Tiles are enabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a407507629f1ac5787fc682b01f2b7ed7f5184468c9ed3603ddb03d876521b81",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

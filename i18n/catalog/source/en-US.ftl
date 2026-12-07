@@ -28744,3 +28744,261 @@ journal.window.tiles.err.sessionlimit = too many tiles are open right now. close
 journal.window.tiles.err.payloadtoolarge = that message is too large for a tile view.
 
 journal.window.tiles.err.wasmhint = this tile appears to use WebAssembly, which isn't supported in the tile view.
+
+journal.window.view.tiles.label = tiles
+
+journal.window.view.tiles.description = see, add, and manage the tiles in your journal
+
+journal.window.view.tiles.source = built on Web Tiles, an open standard
+
+journal.window.more.tiles.state.empty = none yet
+
+journal.window.more.tiles.state.counts = { $quantity ->
+        [one] 1 tile
+       *[other] { $count } tiles
+    }
+
+journal.window.more.tiles.state.suggested = { $quantity ->
+        [one] 1 waiting
+       *[other] { $count } waiting
+    }
+
+journal.window.more.tiles.state.updates = { $quantity ->
+        [one] 1 update
+       *[other] { $count } updates
+    }
+
+journal.window.tiles.heading = tiles
+
+journal.window.tiles.lede = views you or your agent made. open any tile or pin favorites on home in the solstone app.
+
+journal.window.tiles.standard.note = tiles are built on Web Tiles, an open standard.
+
+journal.window.tiles.action.add = add tile
+
+journal.window.tiles.action.open = open
+
+journal.window.tiles.action.pin = pin on home
+
+journal.window.tiles.action.pinned = pinned on home
+
+journal.window.tiles.action.pin.aria = pin { $name } on home in the solstone app
+
+journal.window.tiles.action.unpin.aria = remove { $name } from home in the solstone app
+
+journal.window.tiles.action.remove = remove
+
+journal.window.tiles.action.more.aria = more actions for { $name }
+
+journal.window.tiles.action.check.update = check for update
+
+journal.window.tiles.action.checking.update = checking…
+
+journal.window.tiles.action.update.file = update from file
+
+journal.window.tiles.action.copy.prompt = copy prompt
+
+journal.window.tiles.action.copied = copied
+
+journal.window.tiles.action.close = close
+
+journal.window.tiles.action.cancel = cancel
+
+journal.window.tiles.action.retry = try again
+
+journal.window.tiles.loading = loading tiles…
+
+journal.window.tiles.empty.heading = no tiles yet
+
+journal.window.tiles.empty.body = ask a connected agent to make a view for your journal, add a .tile file from your device, or paste a public tile address.
+
+journal.window.tiles.starter.heading = ask your agent for a tile
+
+journal.window.tiles.starter.prompt.people = "make me a tile that shows who i talked to most this month."
+
+journal.window.tiles.starter.prompt.sleep = "make me a tile showing my sleep and walking steps side by side for the last 14 days."
+
+journal.window.tiles.starter.prompt.places = "make me a tile listing the places i visited this week."
+
+journal.window.tiles.readonly.banner = this journal is read-only right now. you can look through your tile list; opening tiles and adding, pinning, updating, or removing are turned off.
+
+journal.window.tiles.load.error.heading = couldn't load your tiles
+
+journal.window.tiles.load.error.fallback = couldn't reach your journal right now. try again in a moment.
+
+journal.window.tiles.suggested.heading = suggested by your agents
+
+journal.window.tiles.suggested.note = nothing runs until you add and open it. agents can't add or pin tiles on their own.
+
+journal.window.tiles.suggested.count = { $quantity ->
+        [one] 1 waiting
+       *[other] { $count } waiting
+    }
+
+journal.window.tiles.suggested.meta = suggested by { $agent } · not added yet
+
+journal.window.tiles.suggested.action.add = add
+
+journal.window.tiles.suggested.action.add.pin = add and pin
+
+journal.window.tiles.suggested.action.dismiss = dismiss
+
+journal.window.tiles.suggested.receipt.added = added { $name }.
+
+journal.window.tiles.suggested.receipt.added.pinned = added { $name } and pinned it on home in the solstone app.
+
+journal.window.tiles.suggested.receipt.dismissed = dismissed suggested tile. your journal wasn't touched.
+
+journal.window.tiles.added.heading = in your journal
+
+journal.window.tiles.added.count = { $quantity ->
+        [one] 1 tile
+       *[other] { $count } tiles
+    }
+
+journal.window.tiles.origin.agent = made by { $agent }
+
+journal.window.tiles.origin.file.named = added from { $filename }
+
+journal.window.tiles.origin.file = added from a file
+
+journal.window.tiles.origin.atproto.handle = from @{ $handle }
+
+journal.window.tiles.origin.atproto.nohandle = a public tile
+
+journal.window.tiles.wasm.hint = appears to use WebAssembly, which isn't supported in the solstone app's tile view.
+
+journal.window.tiles.detail.version = version { $cid }
+
+journal.window.tiles.detail.address = public address: { $uri }
+
+journal.window.tiles.detail.readonly = read-only. when opened in the solstone app, this tile can read your journal and can't add to, change, or delete it. it keeps a small store of its own settings.
+
+journal.window.tiles.receipt.pinned = pinned { $name } on home in the solstone app.
+
+journal.window.tiles.receipt.unpinned = removed { $name } from home.
+
+journal.window.tiles.receipt.up.to.date = { $name } is already up to date.
+
+journal.window.tiles.receipt.update.found = found a newer version of { $name }. nothing changed yet.
+
+journal.window.tiles.update.banner = a newer version is available. nothing changes until you update it. your saved settings stay.
+
+journal.window.tiles.update.meta.agent = submitted by { $agent } · version { $cid }
+
+journal.window.tiles.update.meta.atproto = new public version · { $cid }
+
+journal.window.tiles.update.meta.file = new version from file · { $cid }
+
+journal.window.tiles.update.wasm.hint = this newer version appears to use WebAssembly, which isn't supported in the solstone app's tile view.
+
+journal.window.tiles.update.action.apply = update
+
+journal.window.tiles.update.action.dismiss = dismiss
+
+journal.window.tiles.update.receipt.applied = updated { $name }. your saved settings stayed.
+
+journal.window.tiles.update.receipt.dismissed = dismissed the newer version of { $name }.
+
+journal.window.tiles.update.file.loaded = loaded a newer version of { $name }. choose update when you're ready.
+
+journal.window.tiles.add.heading = add a tile
+
+journal.window.tiles.add.intro = tiles run read-only in the solstone app. nothing runs until you open it.
+
+journal.window.tiles.add.tabs.aria = how to add a tile
+
+journal.window.tiles.add.tab.file = .tile file
+
+journal.window.tiles.add.tab.address = public address
+
+journal.window.tiles.add.file.button = choose .tile file
+
+journal.window.tiles.add.file.drop = or drop a .tile (CAR) file here (up to 32 MiB of contents, 34 MiB upload).
+
+journal.window.tiles.add.file.selected = selected: { $filename } ({ $size })
+
+journal.window.tiles.add.file.missing = choose a .tile file first.
+
+journal.window.tiles.add.file.too.large = that file is over the 34 MiB limit. choose a smaller .tile file.
+
+journal.window.tiles.add.file.submit = add tile
+
+journal.window.tiles.add.file.submitting = adding…
+
+journal.window.tiles.add.address.label = public tile address
+
+journal.window.tiles.add.address.placeholder = at://handle/ing.dasl.masl/...
+
+journal.window.tiles.add.address.helper = paste an at:// address for an ing.dasl.masl record. your journal fetches that exact package once.
+
+journal.window.tiles.add.address.invalid = enter a public tile address starting with at:// and using the ing.dasl.masl collection.
+
+journal.window.tiles.add.address.submit = fetch and add
+
+journal.window.tiles.add.address.submitting = fetching…
+
+journal.window.tiles.add.pin.checkbox = also pin on home in the solstone app
+
+journal.window.tiles.add.duplicate.jump = show existing tile
+
+journal.window.tiles.add.error.heading = couldn't add this tile.
+
+journal.window.tiles.add.receipt = added { $name }.
+
+journal.window.tiles.add.receipt.pinned = added { $name } and pinned it on home in the solstone app.
+
+journal.window.tiles.remove.heading = remove this tile?
+
+journal.window.tiles.remove.body = your memories stay untouched. removing { $name } takes it off home in the solstone app and clears its saved settings.
+
+journal.window.tiles.remove.confirm = remove tile
+
+journal.window.tiles.remove.keep = keep tile
+
+journal.window.tiles.remove.receipt = removed { $name }. your memories weren't touched.
+
+journal.window.tiles.placeholder.browser.heading = tiles run in the solstone app, not in a web browser.
+
+journal.window.tiles.placeholder.browser.body = you can still see your tiles, pin or unpin them on home, check for updates, or remove them here.
+
+journal.window.tiles.placeholder.browser.open.mac = open in the solstone app
+
+journal.window.tiles.placeholder.browser.why.summary = why doesn't this run here?
+
+journal.window.tiles.placeholder.browser.why.body = a plain web browser doesn't have the locked-down view the solstone app uses for tiles.
+
+journal.window.tiles.placeholder.unsupported.heading = this device or app version can't open tiles yet.
+
+journal.window.tiles.placeholder.unsupported.body = this device or app version doesn't have the locked-down tile view yet. you can still pin, update, or remove { $name } here.
+
+journal.window.tiles.placeholder.unavailable.heading = couldn't open { $name } right now.
+
+journal.window.tiles.placeholder.unavailable.body = the solstone app couldn't open the tile view just now. try again, or keep managing this tile here.
+
+journal.window.tiles.placeholder.offline.body = your journal isn't reachable right now. reconnect to open this tile.
+
+journal.window.tiles.placeholder.remove = remove tile
+
+journal.window.tiles.receipt.opened = opened { $name } in the solstone app.
+
+journal.window.agents.name.tiles.run = Tiles (tiles.run)
+
+journal.window.agents.pair.tiles.helper = local AI assistant at tiles.run, separate from tiles in your journal.
+
+journal.window.agents.pair.tiles.authenticate.disambiguated = with the solstone plugin installed, Tiles (tiles.run) already has the address. in the Tiles (tiles.run) chat, type { $command } { $copy_button }
+
+journal.window.agents.tiles.heading = suggested tiles
+
+journal.window.agents.tiles.toggle.label = allow tile suggestions
+
+journal.window.agents.tiles.enabled = { $agent_name } can suggest tiles for your journal. nothing runs until you add and open it.
+
+journal.window.agents.tiles.disabled = { $agent_name } is told tile suggestions are off. any already waiting stay in tiles for you.
+
+journal.window.agents.tiles.waiting.count = { $quantity ->
+        [one] { $agent_name } suggested 1 tile
+       *[other] { $agent_name } suggested { $count } tiles
+    }
+
+journal.window.agents.tiles.open.link = open tiles

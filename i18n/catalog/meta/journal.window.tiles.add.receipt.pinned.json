@@ -1,0 +1,21 @@
+{
+  "description": "Status receipt after importing and pinning a tile.",
+  "context": "Journal window. Status receipt after importing and pinning a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "46b4f3217950ad235962eba24c31073dcf1dc7de72044db109e963e03cf9acef",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

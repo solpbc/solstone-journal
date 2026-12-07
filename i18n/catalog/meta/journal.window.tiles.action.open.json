@@ -1,0 +1,16 @@
+{
+  "description": "Row button that opens a tile.",
+  "context": "Journal window. Row button that opens a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2848aad91eddcf72bd5c7778d30f39efc5106d302fa697b2f016741c99d733c3",
+  "max_length": 30,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

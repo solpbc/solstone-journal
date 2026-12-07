@@ -1,0 +1,16 @@
+{
+  "description": "Row button that pins a tile on home in the solstone app.",
+  "context": "Journal window. Row button that pins a tile on home in the solstone app.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c7763edde3b043914a58d967aaff64709234dca4666012cec618a3577f498d94",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

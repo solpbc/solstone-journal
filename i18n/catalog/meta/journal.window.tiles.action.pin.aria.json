@@ -1,0 +1,21 @@
+{
+  "description": "Accessible name for pinning a named tile on home.",
+  "context": "Journal window. Accessible name for pinning a named tile on home.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "name",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "54d4d5b72822a8b5766e56e39fab6c846400dd25fc5a7e78bbd88dd459cea5da",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

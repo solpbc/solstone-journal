@@ -1,0 +1,16 @@
+{
+  "description": "Button inside a duplicate-tile refusal jumping to the matching row.",
+  "context": "Journal window. Button inside a duplicate-tile refusal jumping to the matching row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4de31bd15f244088155ea45349fe67be01400c304acd1d60bca9292a87b3e320",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

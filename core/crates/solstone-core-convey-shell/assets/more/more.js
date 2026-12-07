@@ -110,6 +110,35 @@ const MORE_STATE_FIELDS = [
       if (count === 0) return { text: window.JournalI18n.render('journal.window.more.text.none.yet'), action: false };
       return null;
     }
+    if (view === 'tiles') {
+      if (!Array.isArray(body.installed) || !Array.isArray(body.suggested)) return null;
+      const installed = body.installed.length;
+      const suggested = body.suggested.length;
+      const updates = body.installed.filter((tile) => tile && tile.pending).length;
+      const parts = [];
+      if (installed > 0) {
+        parts.push(window.JournalI18n.render('journal.window.more.tiles.state.counts', [
+          ['quantity', window.JournalI18n.cardinalQuantity(installed)],
+          ['count', String(installed)]
+        ]));
+      }
+      if (suggested > 0) {
+        parts.push(window.JournalI18n.render('journal.window.more.tiles.state.suggested', [
+          ['quantity', window.JournalI18n.cardinalQuantity(suggested)],
+          ['count', String(suggested)]
+        ]));
+      }
+      if (updates > 0) {
+        parts.push(window.JournalI18n.render('journal.window.more.tiles.state.updates', [
+          ['quantity', window.JournalI18n.cardinalQuantity(updates)],
+          ['count', String(updates)]
+        ]));
+      }
+      if (parts.length === 0) {
+        return { text: window.JournalI18n.render('journal.window.more.tiles.state.empty'), action: false };
+      }
+      return { text: parts.join(' · '), action: suggested > 0 || updates > 0 };
+    }
     if (view === 'backup') {
       if (body.success !== true) return null;
       if (!window.BackupStatus || typeof window.BackupStatus.initialPanel !== 'function') return null;
@@ -309,7 +338,12 @@ const MORE_STATE_FIELDS = [
   }
 
   function loadStates(root, ctx, timeout) {
-    const jobs = MORE_STATE_FIELDS.map(async (field) => {
+    const fields = MORE_STATE_FIELDS.slice();
+    // Optional view: fetched only when the shell advertises its card.
+    if (root.querySelector('.more-card[data-app-name="tiles"]')) {
+      fields.push({ view: 'tiles', url: '/app/tiles/api/list' });
+    }
+    const jobs = fields.map(async (field) => {
       const card = root.querySelector('.more-card[data-app-name="' + field.view + '"]');
       const slot = card && card.querySelector('.more-state');
       if (!slot) return;

@@ -1,0 +1,30 @@
+{
+  "description": "More page count of tiles with a pending update.",
+  "context": "Journal window. More page count of tiles with a pending update.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "625ad7ddd6e56b2502129392646e5da020d315c95e8fbef35dafa4efae52cdd0",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

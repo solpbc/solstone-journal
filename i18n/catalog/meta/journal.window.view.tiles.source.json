@@ -1,0 +1,16 @@
+{
+  "description": "Source metadata line on the more page for the tiles view.",
+  "context": "Journal window. Source metadata line on the more page for the tiles view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5e5df6631b23c94fb275fa1a0b8c061b2b011b185a1d680b59e6446771222e16",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

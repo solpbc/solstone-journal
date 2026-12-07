@@ -1,0 +1,16 @@
+{
+  "description": "Short read-only note inside expanded tile row details.",
+  "context": "Journal window. Short read-only note inside expanded tile row details.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "89cf9fb2cc7d0a41437a16bf51c855ad2332cc7ed745263fdd2255ada831681b",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

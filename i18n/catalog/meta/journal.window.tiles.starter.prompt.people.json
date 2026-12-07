@@ -1,0 +1,16 @@
+{
+  "description": "Example prompt an owner can copy to ask an agent for a tile.",
+  "context": "Journal window. Example prompt an owner can copy to ask an agent for a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d743916991e928e21e4f7d25d3c248c67bcfe48beb894f1ea7c810ee8e9e123f",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

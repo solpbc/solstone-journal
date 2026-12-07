@@ -1,0 +1,16 @@
+{
+  "description": "Primary submit button when fetching a public tile address.",
+  "context": "Journal window. Primary submit button when fetching a public tile address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5b412f7ed35e369ef6699f5d76b0d63b9d1db8e53e0c0480c4648377f2dda6ed",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

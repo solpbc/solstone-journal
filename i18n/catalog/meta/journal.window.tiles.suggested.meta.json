@@ -1,0 +1,21 @@
+{
+  "description": "Attribution sub-line on a suggested tile row.",
+  "context": "Journal window. Attribution sub-line on a suggested tile row.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "agent",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "65d9ca2ec201add86a1b70f1d40468e4b6b28902ce3f68895b099c592f355bec",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

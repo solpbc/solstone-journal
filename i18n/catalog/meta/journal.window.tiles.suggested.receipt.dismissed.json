@@ -1,0 +1,16 @@
+{
+  "description": "Status receipt after dismissing a suggested tile.",
+  "context": "Journal window. Status receipt after dismissing a suggested tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "df5392487808a4386f6616ee902194a1372c36a5da7ff3b3159a52941a68eab6",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

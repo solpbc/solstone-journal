@@ -1,0 +1,16 @@
+{
+  "description": "Status line while loading the tiles list.",
+  "context": "Journal window. Status line while loading the tiles list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9b0a3ee796ead6a909c4fc689fe772c08c8b45be405f4c372a16487f522d302e",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

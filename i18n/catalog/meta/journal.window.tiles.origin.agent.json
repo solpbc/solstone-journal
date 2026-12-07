@@ -1,0 +1,21 @@
+{
+  "description": "Origin sub-line for an agent-created tile.",
+  "context": "Journal window. Origin sub-line for an agent-created tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "agent",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b88d35f7852f33c0e701f3cf7fe2df0a186f132ffec27e34e9902bb989e31ad8",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

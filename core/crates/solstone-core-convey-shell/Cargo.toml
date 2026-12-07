@@ -106,6 +106,10 @@ name = "export_workspace_dom"
 path = "tests/export_workspace_dom.rs"
 
 [[test]]
+name = "tiles_workspace_dom"
+path = "tests/tiles_workspace_dom.rs"
+
+[[test]]
 name = "shell_dialogs_dom"
 path = "tests/shell_dialogs_dom.rs"
 

@@ -1,0 +1,21 @@
+{
+  "description": "Pending version attribution when fetched from a public address.",
+  "context": "Journal window. Pending version attribution when fetched from a public address.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "cid",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "c6dacba2de718798c5ef0ae4f04eceb5c06e2e44232ac89f22fc5caedcd818bf",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

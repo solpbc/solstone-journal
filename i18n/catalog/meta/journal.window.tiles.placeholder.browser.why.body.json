@@ -1,0 +1,16 @@
+{
+  "description": "Disclosure body explaining why tiles open only in the solstone app.",
+  "context": "Journal window. Disclosure body explaining why tiles open only in the solstone app.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1db23751cda5daebb14a3e2d1517860f59500d8d5481ce6fe3acd2fbe527c6c4",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

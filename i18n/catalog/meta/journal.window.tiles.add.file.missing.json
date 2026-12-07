@@ -1,0 +1,16 @@
+{
+  "description": "Validation hint if submit is pressed before choosing a file.",
+  "context": "Journal window. Validation hint if submit is pressed before choosing a file.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d878ee9b4720e182fa4b5f122020b0ad7e5c171983aef70b343407704499c746",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

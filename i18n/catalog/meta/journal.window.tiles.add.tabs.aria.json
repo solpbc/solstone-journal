@@ -1,0 +1,16 @@
+{
+  "description": "Accessible label for the file/address tab bar in the add dialog.",
+  "context": "Journal window. Accessible label for the file/address tab bar in the add dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0050da83ac5cac21324252053ea17bdbe545069a96daf6168638aca5e8295b20",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

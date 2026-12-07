@@ -1,0 +1,16 @@
+{
+  "description": "Bold lead-in prefix above a localized add-tile refusal message.",
+  "context": "Journal window. Bold lead-in prefix above a localized add-tile refusal message.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "bf854d36a48113fd46efea3bd4dc1d92b8cacb5c9e52802c0ef5edc56d2c43c4",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

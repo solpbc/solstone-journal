@@ -1,0 +1,16 @@
+{
+  "description": "Empty-state guidance explaining ways to add a tile.",
+  "context": "Journal window. Empty-state guidance explaining ways to add a tile.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "936724d590aa7986485f40087b2eab2e0c507d1f057e6a9c17977a36c1f4b61f",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

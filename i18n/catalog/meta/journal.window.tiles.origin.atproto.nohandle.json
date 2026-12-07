@@ -1,0 +1,16 @@
+{
+  "description": "Fallback origin sub-line for a public tile without a handle.",
+  "context": "Journal window. Fallback origin sub-line for a public tile without a handle.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "45f277dea2bd7f30ed24e2b7fdf59acdcdb26a330e425d4fb099a559f687dd45",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

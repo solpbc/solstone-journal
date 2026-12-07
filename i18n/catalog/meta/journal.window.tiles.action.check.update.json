@@ -1,0 +1,16 @@
+{
+  "description": "Button checking a public tile address for a newer version.",
+  "context": "Journal window. Button checking a public tile address for a newer version.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2432444ed5c53db8d2be52d5948c328d9f5fda8695a93462970a0a37c6b8aff6",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

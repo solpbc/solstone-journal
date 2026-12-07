@@ -1,0 +1,16 @@
+{
+  "description": "Short view description on the more page for the tiles view.",
+  "context": "Journal window. Short view description on the more page for the tiles view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3910486d7e40e6fbce570c760b151e22f3cc0347389a1136f87b7a24b6d82cf1",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
