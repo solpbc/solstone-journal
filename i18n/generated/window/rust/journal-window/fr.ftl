@@ -25426,7 +25426,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e62616
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e68656164696e67 = la synchronisation des photos est en pause
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e737465616479 = aucune photo n’arrive pendant la pause. les photos déjà dans ton journal y restent.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e737465616479 = no photos are coming in from your library while paused. photos already in your journal stay.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e6261722e636c656172 = effacer la sélection
 
@@ -25522,7 +25522,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e70617573656
    *[other] pause à { $done } sur { $total } photos vérifiées. aucune autre photo n’arrive.
 }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7061757365642e737465616479 = en pause. aucune photo n’est reçue.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7061757365642e737465616479 = paused. no photos are coming in from your library.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app on an iphone, ipad, or mac to scan your library.
 
@@ -25540,9 +25540,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365 = scan paused at { $checked } of { $total } items. reopen the solstone app to scan your library again.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e67 = analyse de ta photothèque : { $checked } éléments vérifiés sur { $total }. aucune photo reçue pour l’instant.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e67 = scanning your library: { $checked } of { $total } items checked. no photos brought in from your library yet.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e672e656d707479 = analyse de ta photothèque. aucune photo reçue pour l’instant.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e672e656d707479 = scanning your library. no photos brought in from your library yet.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e696e672e72657363616e = analyse de ta photothèque : { $checked } éléments vérifiés sur { $total }.
 
@@ -25550,7 +25550,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7363616e6e6
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e68656164696e67 = analyse de ta photothèque
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e6e6f7465 = les photos masquées ne sont jamais lues. tu peux quitter cette page pendant l’analyse. aucune photo n’arrive avant que tu reviennes faire ton choix.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e6e6f7465 = hidden photos are never read. you can leave this page while the scan runs. no photos from your library come in until you come back and choose.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7363616e2e6e6f74652e72657363616e = les photos masquées ne sont jamais lues. tu peux quitter cette page pendant l’analyse.
 

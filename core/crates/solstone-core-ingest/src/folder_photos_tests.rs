@@ -130,6 +130,26 @@ fn pend_restore(root: &Path) {
         root, &source, snapshot, "/journal",
     )
     .expect("restore obligation");
+    #[cfg(windows)]
+    {
+        use solstone_core_journal_io::whole_journal_restore::WholeJournalRestore;
+        let bound = solstone_core_journal_io::JournalRoot::open(root).unwrap();
+        let record = WholeJournalRestore {
+            v: 1,
+            attempt: 1,
+            root: bound.canonical_path().to_string_lossy().into_owned(),
+            root_identity: bound.identity().observation_id(),
+            source,
+            snapshot_id: snapshot.into(),
+            subtree: "/journal".into(),
+        };
+        fs::create_dir_all(root.join("health")).unwrap();
+        fs::write(
+            root.join("health").join("whole-journal-restore.json"),
+            serde_json::to_vec(&record).unwrap(),
+        )
+        .unwrap();
+    }
 }
 
 fn build_multipart(envelope: &Value, parts: &[(&str, &[u8])]) -> (String, Vec<u8>) {

@@ -570561,7 +570561,7 @@
     },
     {
       "id": "journal.window.sources.photos.paused.steady",
-      "source": "af7243734bbc2d1e276b3aca34c1a839a641f799731de51f15d595e676e20b49",
+      "source": "763911d240ca51f01a0b7c99b5b8edb050cab3906ee4b8a3ad1078d536890f48",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -572807,7 +572807,7 @@
     },
     {
       "id": "journal.window.sources.photos.row.paused.steady",
-      "source": "d9c657728a6109057bbfb9ec96721f7bd2173a0e68081b09a4e8f663a348b64a",
+      "source": "3f38d50843579a93939b220fa034f87bc1a5853e33c33ef70a452cecb4ce883d",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -573241,7 +573241,7 @@
     },
     {
       "id": "journal.window.sources.photos.row.scanning",
-      "source": "e92dcc821cba80d53408f7011e005fbd5123e6bd2de0ab2de3fa661ca57bfa94",
+      "source": "0d92fc1f9d03873443350ed48057f8bfde724076b1393b5f6536310d1c297532",
       "contract": "123532ccbb86d4f7a9a6e964024fca331e1966bf978c7ae74d56d4aa1fc628a5",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -573303,7 +573303,7 @@
     },
     {
       "id": "journal.window.sources.photos.row.scanning.empty",
-      "source": "6f235db2ade0be004d16b503022ee1e941ff36ec47f726ba293752dbb046af5b",
+      "source": "bb4106cd85a6eb05fa01d146a141e90b33224d7cf51f5b74fed26fec1dcad2be",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
@@ -573551,7 +573551,7 @@
     },
     {
       "id": "journal.window.sources.photos.scan.note",
-      "source": "c07c8838a642345ec9609dea6bdbff548965c8494bcb5e4f42558edcb170b1c6",
+      "source": "959ca85ec6a9c0ff1d59f6e46cff491a2392a556ad1a2389ebb39401564d3c7a",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
       "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
       "locales": [
