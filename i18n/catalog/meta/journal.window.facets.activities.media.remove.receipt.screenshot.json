@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation stating the screenshot link was detached while the screenshot remains in the journal.",
+  "context": "Never translate as deleted or say original; the screenshot stays in the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2fd0ec9d64d7a089328d1355ab80ab3fd6320361198ee6e9b7f52d26515bdc62",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

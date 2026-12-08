@@ -124,6 +124,15 @@ class Element {
     this.currentTime = 0;
   }
   get id() { return this.getAttribute('id') || ''; }
+  set id(v) { this.setAttribute('id', v); }
+  get className() { return this.getAttribute('class') || ''; }
+  set className(v) { this.setAttribute('class', v); }
+  get isConnected() {
+    for (let cur = this; cur; cur = cur.parentElement) if (cur === this.ownerDocument.documentElement) return true;
+    return false;
+  }
+  showModal() { this.open = true; this.setAttribute('open', ''); }
+  close() { this.open = false; this.removeAttribute('open'); this.dispatchEvent({ type: 'close' }); }
   get hidden() { return this.hasAttribute('hidden'); }
   set hidden(v) { if (v) this.setAttribute('hidden', ''); else this.removeAttribute('hidden'); }
   get disabled() { return this.hasAttribute('disabled'); }
@@ -1064,6 +1073,122 @@ test('a write in flight is not drawn after the view is gone', async () => {
   await settle();
   assert.strictEqual(env.viewReads(), reads);
   assert.strictEqual(keyed(env.doc, 'hidden-outline'), null);
+});
+
+test('activity media strip renders, removes with owner header and undo, moves, respects hidden read-only and dashboard lock', async () => {
+  const stillKey = { day: DAY, stream: 'photos', segment: '101500_1', artifact_selector: 'original.jpg' };
+  const sampleMedia = {
+    key: stillKey,
+    day: DAY,
+    stream: 'photos',
+    segment: '101500_1',
+    kind: 'photo',
+    artifact_selector: 'original.jpg',
+    relation: 'material_reviewed',
+    origin: 'auto_talent',
+    rank: 1,
+    serve_url: `/app/transcripts/api/serve_file/${DAY}/photos/101500_1/original.jpg`,
+    transcript_href: `/app/transcripts/${DAY}?stream=photos#101500_1`,
+    captured_at_utc: null,
+    captured_at_iso: null,
+    clock_trusted: false,
+    alt: 'whiteboard sketch',
+    caption: 'whiteboard sketch'
+  };
+  const primary = activity({
+    id: 'act-1',
+    title: 'morning review',
+    span_start_utc: 1700000000,
+    span_end_utc: 1700003600,
+    media: [sampleMedia],
+    removed_media: []
+  });
+  const rival = activity({
+    id: 'act-2',
+    title: 'afternoon sync',
+    start: '13:00',
+    end: '14:00',
+    span_start_utc: 1700010000,
+    span_end_utc: 1700013600
+  });
+  let failNext = false;
+  const env = await createPage({
+    items: [primary, rival],
+    url: `https://journal.example/app/activities/${DAY}#work/act-1`,
+    post: async (req) => {
+      if (failNext) {
+        failNext = false;
+        return respond(500, { error: 'server rejected' });
+      }
+      if (req.url.includes('/media/remove')) {
+        return respond(200, { media: [], removed_media: [{ ...sampleMedia, timestamp: '2026-11-15T12:00:00Z' }] });
+      }
+      if (req.url.includes('/media/restore')) {
+        return respond(200, { media: [{ ...sampleMedia, origin: 'owner' }], removed_media: [] });
+      }
+      if (req.url.includes('/media/move')) {
+        return respond(200, { media: [], removed_media: [{ ...sampleMedia, moved_to: { facet: 'work', day: DAY, id: 'act-2', title: 'afternoon sync' }, timestamp: '2026-11-15T12:05:00Z' }], target_title: 'afternoon sync' });
+      }
+      return respond(200, {});
+    }
+  });
+
+  // Undated material_reviewed must NOT render "from earlier" cue.
+  const section = env.panel().querySelector('[data-activity-media]');
+  assert.ok(section, 'media section rendered');
+  assert.strictEqual(section.querySelector('[data-media-cue]'), null, 'undated material_reviewed omits earlier cue');
+
+  // Viewer removes external open link when dashboard lock toggles on.
+  env.win.solDashboardLock = { enabled: false };
+  await env.click(section.querySelector('[data-media-open="0"]'));
+  const dlg = env.doc.querySelector('#dashboard-lock-photo');
+  assert.ok(dlg, 'in-page viewer dialog opened');
+  assert.ok(dlg.querySelector('[data-media-open-external]'), 'external link allowed while unlocked');
+  env.win.solDashboardLock = { enabled: true };
+  env.win.dispatchEvent({ type: 'sol-dashboard-policy' });
+  assert.strictEqual(dlg.querySelector('[data-media-open-external]'), null, 'external link stripped when dashboard lock turns on');
+  await env.click(dlg.querySelector('[data-media-viewer-close]'));
+
+  // Error on remove surfaces role="alert" without dropping the card.
+  failNext = true;
+  await env.click(env.panel().querySelector('[data-media-remove="0"]'));
+  await settle();
+  assert.ok(env.panel().querySelector('[data-media-error][role="alert"]'), 'error alert displayed');
+  assert.ok(env.panel().querySelector('[data-media-open="0"]'), 'card preserved on failed remove');
+
+  // Successful remove sends x-solstone-actor: owner and facet query, shows role="status" undo.
+  await env.click(env.panel().querySelector('[data-media-remove="0"]'));
+  await settle();
+  const remPost = env.posts().find(p => p.url.includes('/media/remove') && p.url.includes('facet='));
+  assert.ok(remPost, 'remove POST dispatched with facet');
+  assert.strictEqual(remPost.actor, 'owner');
+  assert.strictEqual(env.panel().querySelector('[data-media-error]'), null, 'no error after successful remove');
+  assert.ok(env.panel().querySelector('[data-media-notice][role="status"]'), 'inline status receipt displayed');
+  assert.ok(env.panel().querySelector('[data-media-undo]'), 'undo control rendered');
+
+  // Undo restores via /media/restore.
+  await env.click(env.panel().querySelector('[data-media-undo]'));
+  await settle();
+  assert.ok(env.posts().some(p => p.url.includes('/media/restore')), 'restore POST dispatched');
+  assert.ok(env.panel().querySelector('[data-media-cue]'), 'restored owner-pinned link shows cue');
+
+  // Move picker dispatches /media/move with target coordinate.
+  await env.click(env.panel().querySelector('[data-media-move="0"]'));
+  const moveOpt = env.panel().querySelector('[data-media-move-id="act-2"]');
+  assert.ok(moveOpt, 'rival activity listed in move picker');
+  await env.click(moveOpt);
+  await settle();
+  assert.ok(env.posts().some(p => p.url.includes('/media/move')), 'move POST dispatched');
+
+  // Hidden activity renders media strictly read-only (no remove/move buttons).
+  const hiddenEnv = await createPage({
+    items: [activity({ id: 'act-h', hidden: true, media: [sampleMedia] })],
+    url: `https://journal.example/app/activities/${DAY}#work/act-h`
+  });
+  const hSection = hiddenEnv.panel().querySelector('[data-activity-media]');
+  assert.ok(hSection, 'hidden item still renders media viewer');
+  assert.strictEqual(hSection.querySelector('[data-media-remove="0"]'), null, 'no remove on hidden');
+  assert.strictEqual(hSection.querySelector('[data-media-move="0"]'), null, 'no move on hidden');
 });
 
 (async () => {

@@ -1079,6 +1079,375 @@
 .act-panel-exp-start-link:hover {
   text-decoration: underline;
 }
+/* Activity media attachments (pictures strip, move picker, viewer) */
+.act-panel-media {
+  container-type: inline-size;
+  gap: 0.5rem;
+}
+
+.act-media-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2, 8px);
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.act-media-grid[data-count="1"] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.act-media-grid[data-count="3"] > .act-media-item:first-child {
+  grid-column: 1 / -1;
+}
+
+@container (min-width: 420px) {
+  .act-media-grid:not([data-count="1"]) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .act-media-grid[data-count="3"] > .act-media-item:first-child {
+    grid-column: auto;
+  }
+}
+
+.act-media-item { min-width: 0; }
+
+.act-media-card {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-m, 6px);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.act-media-card--moving {
+  border: 2px solid var(--orange-ink);
+}
+
+.act-media-open {
+  display: block;
+  width: 100%;
+  min-height: var(--touch-min, 44px);
+  padding: 0;
+  border: 0;
+  background: var(--cream);
+  cursor: pointer;
+}
+
+.act-media-thumb {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--cream);
+}
+
+.act-media-grid[data-count="1"] .act-media-thumb,
+.act-media-grid[data-count="3"] > .act-media-item:first-child .act-media-thumb {
+  aspect-ratio: 16 / 10;
+  max-height: 190px;
+}
+
+@container (min-width: 420px) {
+  .act-media-grid[data-count="3"] > .act-media-item:first-child .act-media-thumb {
+    aspect-ratio: 4 / 3;
+    max-height: none;
+  }
+}
+
+.act-media-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  aspect-ratio: 4 / 3;
+  padding: 0.5rem;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.act-media-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.4rem 0.5rem 0;
+  min-width: 0;
+}
+
+.act-media-meta {
+  font-size: 0.75rem;
+  line-height: 1.35;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: break-word;
+}
+
+.act-media-cue {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+.act-media-cue--pinned {
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--orange-wash);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.act-media-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.65rem;
+  padding: 0 0.5rem;
+}
+
+.act-media-link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min, 44px);
+  padding: 0 0.15rem;
+  background: none;
+  border: 0;
+  color: var(--orange-text-aa);
+  font: inherit;
+  font-size: 0.78rem;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.act-media-link-btn:hover { text-decoration-thickness: 2px; }
+
+.act-media-open:focus-visible,
+.act-media-link-btn:focus-visible,
+.act-media-removed-summary:focus-visible,
+.act-media-move-opt:focus-visible {
+  outline: 2px solid var(--focus, var(--orange-ink));
+  outline-offset: 2px;
+}
+
+.act-media-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  padding: 0.25rem 0.65rem;
+  background: var(--cream-bright);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-m, 6px);
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.act-media-error {
+  margin: 0;
+  padding: 0.5rem 0.65rem;
+  background: var(--danger-wash);
+  color: var(--danger);
+  border-radius: var(--radius-s, 4px);
+  font-size: 0.8rem;
+}
+
+.act-media-move-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  background: var(--cream);
+  border: 1px solid var(--hairline-2, var(--hairline));
+  border-radius: var(--radius-sm, 9px);
+}
+
+.act-media-move-title {
+  margin: 0;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.act-media-move-list {
+  display: flex;
+  flex-direction: column;
+  max-height: 240px;
+  overflow-y: auto;
+  background: var(--paper);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-m, 6px);
+}
+
+.act-media-move-group {
+  padding: 0.35rem 0.65rem 0.2rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+  border-bottom: 1px solid var(--hairline);
+  background: var(--cream-bright);
+}
+
+.act-media-move-opt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--touch-min, 44px);
+  padding: 0.45rem 0.65rem;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.act-media-move-opt:last-child { border-bottom: 0; }
+.act-media-move-opt:hover:not(:disabled) { background: var(--orange-wash); }
+.act-media-move-opt:disabled { opacity: 0.6; cursor: default; }
+
+.act-media-move-opt-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  font-size: 0.75rem;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+}
+
+.act-media-move-opt-title {
+  font-size: 0.84rem;
+  line-height: 1.3;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.act-media-move-empty {
+  margin: 0;
+  padding: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+}
+
+.act-media-removed {
+  border-top: 1px solid var(--hairline);
+  padding-top: 0.15rem;
+}
+
+.act-media-removed-summary {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min, 44px);
+  font-size: 0.8rem;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+
+.act-media-removed-note {
+  margin: 0 0 0.4rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink-faint);
+}
+
+.act-media-removed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.act-media-removed-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.78rem;
+  color: var(--ink-soft);
+}
+
+.act-media-removed-thumb {
+  width: 48px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 4px;
+  opacity: 0.75;
+  flex-shrink: 0;
+  background: var(--cream);
+}
+
+.act-media-removed-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  overflow-wrap: anywhere;
+}
+
+.act-media-viewer {
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm, 9px);
+  padding: 0.85rem;
+  background: var(--paper);
+  color: var(--ink);
+  max-width: min(94vw, 880px);
+  max-height: 92vh;
+}
+
+.act-media-viewer::backdrop { background: rgb(26 26 26 / 0.72); }
+
+.act-media-viewer-head,
+.act-media-viewer-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 0.85rem;
+}
+
+.act-media-viewer-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.act-media-viewer-img {
+  display: block;
+  max-width: 100%;
+  max-height: 68vh;
+  margin: 0.5rem auto;
+  object-fit: contain;
+  border-radius: 4px;
+  background: var(--cream);
+}
+
+.act-media-viewer-caption {
+  margin: 0.35rem 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 700px) {
+  .act-media-card { background: var(--cream-bright); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .act-panel-media * { transition: none !important; animation: none !important; }
+}
 </style>
 
 <div class="act-shell" data-activities-root>
@@ -1369,6 +1738,12 @@
     editing: false,
     isDirty: false,
     expandedEvidence: false,
+    expandedMedia: false,
+    movingMediaKey: null,
+    mediaMoveQuery: '',
+    mediaNotice: null,
+    mediaError: null,
+    mediaMoveError: null,
     outlineBlock: null,
     fetchSequence: 0,
     justHidden: null,
@@ -2109,6 +2484,9 @@
       phtml += `<div class="act-panel-section"><h3 class="act-panel-heading" data-copy-key="heading-details">${esc(STRINGS['heading-details'])}</h3><p class="act-panel-text">${esc(item.details)}</p></div>`;
     }
 
+    // Pictures (attached screenshots and photos)
+    phtml += renderActivityMediaSection(item);
+
     // Evidence
     if (item.segments?.length) {
       const count = item.segments.length;
@@ -2317,6 +2695,7 @@
       state.expandedEvidence = true;
       renderPanel();
     });
+    bindActivityMediaHandlers(panelArea, item);
     panelArea.querySelector('[data-action-correct]')?.addEventListener('click', () => {
       openCorrect(item);
     });
@@ -2958,6 +3337,643 @@
     await fetchView();
   }
 
+  function mediaKeyId(m) {
+    const k = m && m.key ? m.key : m;
+    if (!k) return '';
+    return `${k.day}/${k.stream}/${k.segment}/${k.artifact_selector}`;
+  }
+
+  function resetMediaUiState() {
+    state.expandedMedia = false;
+    state.movingMediaKey = null;
+    state.mediaMoveQuery = '';
+    state.mediaNotice = null;
+    state.mediaError = null;
+    state.mediaMoveError = null;
+  }
+
+  function formatShortDay(dayKey) {
+    if (!dayKey || dayKey.length !== 8) return dayKey || '';
+    const m = Number(dayKey.slice(4, 6)) - 1;
+    const d = Number(dayKey.slice(6, 8));
+    const mon = MONTHS_SHORT[m] || dayKey.slice(4, 6);
+    return `${mon} ${d}`;
+  }
+
+  function formatMediaTime(m, itemDay) {
+    if (!m || !m.clock_trusted) {
+      return activityText('media.time.unknown');
+    }
+    let hm = '';
+    if (m.captured_at_iso) {
+      const match = String(m.captured_at_iso).match(/T(\d{2}:\d{2})/);
+      if (match) hm = match[1];
+    }
+    if (!hm && m.segment && /^\d{4}/.test(m.segment)) {
+      hm = `${m.segment.slice(0, 2)}:${m.segment.slice(2, 4)}`;
+    }
+    if (!hm) return activityText('media.time.unknown');
+    if (m.day && itemDay && m.day !== itemDay) {
+      return `${formatShortDay(m.day)}, ${hm}`;
+    }
+    return hm;
+  }
+
+  function nbsp(str) {
+    return String(str).replace(/ /g, '\u00a0');
+  }
+
+  function mediaKindTag(m) {
+    return m && m.kind === 'screenshot' ? 'screenshot' : 'photo';
+  }
+
+  function mediaKindLabel(m) {
+    return activityText(`media.kind.${mediaKindTag(m)}`);
+  }
+
+  function mediaRelationCue(m, item) {
+    if (!m) return null;
+    if (m.origin === 'owner') {
+      return { text: activityText('media.relation.ownerpinned'), pinned: true };
+    }
+    if (m.relation === 'continuation') {
+      if (m.clock_trusted && m.captured_at_utc != null && item.span_start_utc != null && item.span_end_utc != null) {
+        if (m.captured_at_utc < item.span_start_utc) {
+          return { text: activityText('media.relation.justbefore'), pinned: false };
+        }
+        if (m.captured_at_utc > item.span_end_utc) {
+          return { text: activityText('media.relation.justafter'), pinned: false };
+        }
+      }
+      return { text: activityText('media.relation.nearby'), pinned: false };
+    }
+    // Render "from earlier" ONLY when the picture has a trusted timestamp preceding the activity.
+    if (
+      m.relation === 'material_reviewed' &&
+      m.clock_trusted &&
+      m.captured_at_utc != null &&
+      item.span_start_utc != null &&
+      m.captured_at_utc < item.span_start_utc
+    ) {
+      return { text: activityText('media.relation.earlier'), pinned: false };
+    }
+    return null;
+  }
+
+  function mediaMoveCandidates(item, movingMedia) {
+    const viewItems = (state.view && Array.isArray(state.view.items)) ? state.view.items : [];
+    const facetTitle = (f) => {
+      const found = (state.view && Array.isArray(state.view.facets))
+        ? state.view.facets.find(x => x.name === f || x.dir === f)
+        : null;
+      return (found && (found.title || found.name)) || f;
+    };
+    const isStandaloneStill = (it) => {
+      const s = it.record_stream || it.stream || '';
+      const stillStream = s === 'photos' || s === 'import.image' || s === 'screenshots' || s.endsWith('_screenshots');
+      return stillStream && (!it.segments || it.segments.length <= 1);
+    };
+    const list = [];
+    for (const it of viewItems) {
+      if (!it || !it.id || it.hidden || it.source === 'body' || it.source === 'anticipated' || isStandaloneStill(it)) {
+        continue;
+      }
+      const isCurrent = it.facet === item.facet && it.id === item.id;
+      list.push({
+        day: state.day,
+        facet: it.facet,
+        facetTitle: facetTitle(it.facet),
+        id: it.id,
+        title: it.title || it.id,
+        start: it.start || '',
+        end: it.end || '',
+        span_start_utc: it.span_start_utc != null ? it.span_start_utc : null,
+        span_end_utc: it.span_end_utc != null ? it.span_end_utc : null,
+        isCurrent
+      });
+    }
+    // Include adjacent day activities near midnight (day ± 1).
+    const nearMidnight = (() => {
+      if (!movingMedia) return false;
+      if (movingMedia.day && movingMedia.day !== state.day) return true;
+      const seg = movingMedia.segment || '';
+      if (/^\d{4}/.test(seg)) {
+        const hh = Number(seg.slice(0, 2));
+        return hh <= 1 || hh >= 23;
+      }
+      return false;
+    })();
+    if (nearMidnight && state.view && Array.isArray(state.view.adjacent_media_targets)) {
+      for (const adj of state.view.adjacent_media_targets) {
+        if (!adj || !adj.id || !adj.day || !adj.facet) continue;
+        list.push({
+          day: adj.day,
+          facet: adj.facet,
+          facetTitle: facetTitle(adj.facet),
+          id: adj.id,
+          title: adj.title || adj.id,
+          start: adj.start || '',
+          end: adj.end || '',
+          span_start_utc: adj.span_start_utc != null ? adj.span_start_utc : null,
+          span_end_utc: adj.span_end_utc != null ? adj.span_end_utc : null,
+          isCurrent: false
+        });
+      }
+    }
+    return list;
+  }
+
+  function renderActivityMediaSection(item) {
+    const live = Array.isArray(item.media) ? item.media : [];
+    const removed = Array.isArray(item.removed_media) ? item.removed_media : [];
+    if (live.length === 0 && removed.length === 0 && !state.mediaNotice && !state.mediaError) {
+      return '';
+    }
+    const readOnly = !!item.hidden;
+    const shown = state.expandedMedia ? live : live.slice(0, 3);
+    let html = `<div class="act-panel-section act-panel-media" data-activity-media>`;
+    html += `<h3 class="act-panel-heading" data-copy-key="media-heading">${esc(activityText('media.heading'))}</h3>`;
+
+    if (shown.length > 0) {
+      html += `<ul class="act-media-grid" id="act-media-grid" data-count="${shown.length}">`;
+      shown.forEach((m, idx) => {
+        const keyStr = mediaKeyId(m);
+        const kindTag = mediaKindTag(m);
+        const kindLbl = mediaKindLabel(m);
+        const timeStr = formatMediaTime(m, state.day);
+        const metaDisplay = `${nbsp(timeStr)}\u00a0· ${kindLbl}`;
+        const altText = m.alt || kindLbl;
+        const openLabel = m.alt
+          ? activityText(`media.open.label.${kindTag}.described`, [['time', timeStr], ['description', m.alt]])
+          : activityText(`media.open.label.${kindTag}`, [['time', timeStr]]);
+        const cue = mediaRelationCue(m, item);
+        const isMoving = !readOnly && state.movingMediaKey === keyStr;
+        html += `<li class="act-media-item" data-media-key="${esc(keyStr)}">`;
+        html += `<figure class="act-media-card${isMoving ? ' act-media-card--moving' : ''}">`;
+        html += `<button type="button" class="act-media-open" data-media-open="${idx}" aria-label="${esc(openLabel)}">`;
+        html += `<img class="act-media-thumb" src="${esc(m.serve_url)}" alt="${esc(altText)}" loading="lazy" decoding="async">`;
+        html += `</button>`;
+        html += `<figcaption class="act-media-body">`;
+        html += `<span class="act-media-meta">${esc(metaDisplay)}</span>`;
+        if (cue) {
+          html += `<span class="act-media-cue${cue.pinned ? ' act-media-cue--pinned' : ''}" data-media-cue>${esc(nbsp(cue.text))}</span>`;
+        }
+        html += `</figcaption>`;
+        if (!readOnly) {
+          const moveAria = activityText(`media.action.move.label.${kindTag}`, [['time', timeStr]]);
+          const remAria = activityText(`media.action.remove.label.${kindTag}`, [['time', timeStr]]);
+          html += `<div class="act-media-actions">`;
+          html += `<button type="button" class="act-media-link-btn" data-media-move="${idx}" aria-expanded="${isMoving ? 'true' : 'false'}" aria-controls="act-media-move-panel" aria-label="${esc(moveAria)}">${esc(activityText('media.action.move'))}</button>`;
+          html += `<button type="button" class="act-media-link-btn" data-media-remove="${idx}" aria-label="${esc(remAria)}">${esc(activityText('media.action.remove'))}</button>`;
+          html += `</div>`;
+        }
+        html += `</figure></li>`;
+      });
+      html += `</ul>`;
+    }
+
+    if (live.length > 3) {
+      const toggleLabel = state.expandedMedia
+        ? activityText('media.show.fewer')
+        : activityText('media.show.all', activityCount(live.length));
+      html += `<button type="button" class="act-btn" data-media-toggle-all aria-expanded="${state.expandedMedia ? 'true' : 'false'}" aria-controls="act-media-grid">${esc(toggleLabel)}</button>`;
+    }
+
+    if (state.mediaNotice) {
+      html += `<div class="act-media-notice" role="status" aria-live="polite" data-media-notice>`;
+      html += `<span>${esc(state.mediaNotice.text)}</span>`;
+      if (state.mediaNotice.undo && !readOnly) {
+        html += `<button type="button" class="act-media-link-btn" data-media-undo>${esc(activityText('media.action.undo'))}</button>`;
+      }
+      html += `</div>`;
+    }
+    if (state.mediaError) {
+      html += `<p class="act-media-error" role="alert" data-media-error>${esc(state.mediaError)}</p>`;
+    }
+
+    if (!readOnly && state.movingMediaKey) {
+      const moving = live.find(m => mediaKeyId(m) === state.movingMediaKey);
+      if (moving) {
+        html += renderMediaMovePicker(item, moving);
+      }
+    }
+
+    if (removed.length > 0) {
+      html += `<details class="act-media-removed" data-media-removed>`;
+      html += `<summary class="act-media-removed-summary">${esc(activityText('media.removed.summary', activityCount(removed.length)))}</summary>`;
+      html += `<p class="act-media-removed-note">${esc(activityText('media.removed.note'))}</p>`;
+      html += `<ul class="act-media-removed-list">`;
+      removed.forEach((rm, idx) => {
+        const kindTag = mediaKindTag(rm);
+        const kindLbl = mediaKindLabel(rm);
+        const timeStr = formatMediaTime(rm, state.day);
+        const metaDisplay = `${nbsp(timeStr)}\u00a0· ${kindLbl}`;
+        const restoreAria = activityText(`media.action.restore.label.${kindTag}`, [['time', timeStr]]);
+        html += `<li class="act-media-removed-row">`;
+        html += `<img class="act-media-removed-thumb" src="${esc(rm.serve_url)}" alt="${esc(kindLbl)}" loading="lazy" decoding="async">`;
+        html += `<div class="act-media-removed-info"><span>${esc(metaDisplay)}</span>`;
+        if (rm.moved_to && rm.moved_to.title) {
+          html += `<span>${esc(activityText('media.removed.moved.to', [['activity_title', rm.moved_to.title]]))}</span>`;
+        }
+        html += `</div>`;
+        if (!readOnly) {
+          html += `<button type="button" class="act-media-link-btn" data-media-restore="${idx}" aria-label="${esc(restoreAria)}">${esc(activityText('media.action.restore'))}</button>`;
+        }
+        html += `</li>`;
+      });
+      html += `</ul></details>`;
+    }
+
+    html += `</div>`;
+    return html;
+  }
+
+  function renderMediaMovePicker(item, moving) {
+    const kindTag = mediaKindTag(moving);
+    const timeStr = formatMediaTime(moving, state.day);
+    const heading = activityText(`media.move.heading.${kindTag}`, [['time', timeStr]]);
+    const allCands = mediaMoveCandidates(item, moving);
+    const nonCurrentCount = allCands.filter(c => !c.isCurrent).length;
+    const query = (state.mediaMoveQuery || '').trim().toLowerCase();
+    const filtered = query
+      ? allCands.filter(c =>
+          c.title.toLowerCase().includes(query) ||
+          c.facetTitle.toLowerCase().includes(query) ||
+          `${c.start}-${c.end}`.toLowerCase().includes(query))
+      : allCands;
+
+    let html = `<div class="act-media-move-panel" id="act-media-move-panel" role="region" aria-labelledby="act-media-move-heading">`;
+    html += `<p class="act-media-move-title" id="act-media-move-heading">${esc(heading)}</p>`;
+    if (allCands.length > 8) {
+      html += `<div class="act-form-field">`;
+      html += `<label class="act-form-label" for="act-media-move-filter">${esc(activityText('media.move.filter.label'))}</label>`;
+      html += `<input class="act-form-input" id="act-media-move-filter" type="search" value="${esc(state.mediaMoveQuery || '')}" placeholder="${esc(activityText('media.move.filter.placeholder'))}" autocomplete="off">`;
+      html += `</div>`;
+    }
+
+    const renderOpt = (c) => {
+      const range = c.start && c.end ? `${c.start}–${c.end}` : (c.start || '');
+      const prefix = c.day !== state.day ? `${formatShortDay(c.day)}, ` : '';
+      const timeMeta = nbsp(`${prefix}${range}`);
+      const curTag = c.isCurrent ? `\u00a0· ${activityText('media.move.current')}` : '';
+      const targetAttr = c.isCurrent ? 'disabled aria-current="true"' : `data-media-move-facet="${esc(c.facet)}" data-media-move-day="${esc(c.day)}" data-media-move-id="${esc(c.id)}" data-media-move-title="${esc(c.title)}"`;
+      return `<button type="button" class="act-media-move-opt" ${targetAttr}><span class="act-media-move-opt-meta">${esc(timeMeta)}\u00a0· ${esc(c.facetTitle)}${esc(curTag)}</span><span class="act-media-move-opt-title">${esc(c.title)}</span></button>`;
+    };
+
+    html += `<div class="act-media-move-list" data-media-move-list>`;
+    if (nonCurrentCount === 0) {
+      html += `<p class="act-media-move-empty">${esc(activityText('media.move.empty'))}</p>`;
+    } else if (filtered.length === 0) {
+      html += `<p class="act-media-move-empty">${esc(activityText('media.move.filter.empty'))}</p>`;
+    } else if (moving.clock_trusted && moving.captured_at_utc != null) {
+      const deltaOf = (c) => {
+        if (c.span_start_utc == null || c.span_end_utc == null) return Infinity;
+        if (moving.captured_at_utc >= c.span_start_utc && moving.captured_at_utc <= c.span_end_utc) return 0;
+        return Math.min(Math.abs(moving.captured_at_utc - c.span_start_utc), Math.abs(moving.captured_at_utc - c.span_end_utc));
+      };
+      const nearby = filtered.filter(c => deltaOf(c) <= 3600).sort((a, b) => deltaOf(a) - deltaOf(b));
+      const other = filtered.filter(c => deltaOf(c) > 3600).sort((a, b) => `${a.day}${a.start}`.localeCompare(`${b.day}${b.start}`));
+      if (nearby.length > 0) {
+        html += `<div class="act-media-move-group">${esc(activityText('media.move.group.nearby'))}</div>`;
+        html += nearby.map(renderOpt).join('');
+      }
+      if (other.length > 0) {
+        html += `<div class="act-media-move-group">${esc(activityText('media.move.group.other'))}</div>`;
+        html += other.map(renderOpt).join('');
+      }
+    } else {
+      const sorted = [...filtered].sort((a, b) => `${a.day}${a.start}`.localeCompare(`${b.day}${b.start}`));
+      html += sorted.map(renderOpt).join('');
+    }
+    html += `</div>`;
+    if (state.mediaMoveError) {
+      html += `<p class="act-media-error" role="alert" data-media-move-error>${esc(state.mediaMoveError)}</p>`;
+    }
+    html += `<div class="act-form-actions"><button type="button" class="act-btn" data-media-move-cancel>${esc(activityText('media.move.cancel'))}</button></div>`;
+    html += `</div>`;
+    return html;
+  }
+
+  function postMediaAction(item, action, payload, control) {
+    const url = `/app/activities/api/day/${encodeURIComponent(state.day)}/record/${encodeURIComponent(item.id)}/media/${action}?facet=${encodeURIComponent(item.facet)}`;
+    const opts = {
+      method: 'POST',
+      headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    };
+    if (control && window.saveControl) {
+      return window.saveControl({ el: control, fetchArgs: [url, opts], revertOnError: false });
+    }
+    return window.apiJson(url, opts);
+  }
+
+  async function mutateMediaRemove(item, media, control, focusIdx) {
+    const token = captured();
+    state.mediaError = null;
+    try {
+      const resp = await postMediaAction(item, 'remove', { key: media.key }, control);
+      if (!still(token)) return;
+      if (resp && Array.isArray(resp.media)) item.media = resp.media;
+      if (resp && Array.isArray(resp.removed_media)) item.removed_media = resp.removed_media;
+      if (state.movingMediaKey === mediaKeyId(media)) state.movingMediaKey = null;
+      const receipt = activityText(`media.remove.receipt.${mediaKindTag(media)}`);
+      const undoFn = () => {
+        if (!live()) return;
+        mutateMediaRestore(item, media, null);
+      };
+      state.mediaNotice = { text: receipt, undo: undoFn };
+      window.AppServices?.notifications?.show?.({
+        app: 'activities',
+        title: receipt,
+        dismissible: true,
+        autoDismiss: 8000,
+        buttons: [{ label: activityText('media.action.undo'), onClick: undoFn }]
+      });
+      renderPanel();
+      const panelEl = document.querySelector('[data-panel-area]');
+      const target =
+        panelEl?.querySelector(`[data-media-open="${focusIdx}"]`) ||
+        panelEl?.querySelector(`[data-media-open="${Math.max(0, focusIdx - 1)}"]`) ||
+        panelEl?.querySelector('[data-media-undo]') ||
+        panelEl?.querySelector('.act-media-removed-summary');
+      target?.focus();
+    } catch (_) {
+      if (!still(token)) return;
+      state.mediaError = activityText('media.remove.error');
+      renderPanel();
+    }
+  }
+
+  async function mutateMediaRestore(item, media, control) {
+    const token = captured();
+    state.mediaError = null;
+    try {
+      const resp = await postMediaAction(item, 'restore', { key: media.key }, control);
+      if (!still(token)) return;
+      if (resp && Array.isArray(resp.media)) item.media = resp.media;
+      if (resp && Array.isArray(resp.removed_media)) item.removed_media = resp.removed_media;
+      state.mediaNotice = { text: activityText('media.restore.receipt'), undo: null };
+      renderPanel();
+    } catch (_) {
+      if (!still(token)) return;
+      state.mediaError = activityText('media.restore.error');
+      renderPanel();
+    }
+  }
+
+  async function mutateMediaMove(item, media, target, control) {
+    const token = captured();
+    state.mediaMoveError = null;
+    try {
+      const resp = await postMediaAction(
+        item,
+        'move',
+        { key: media.key, target: { facet: target.facet, day: target.day, id: target.id } },
+        control
+      );
+      if (!still(token)) return;
+      if (resp && Array.isArray(resp.media)) item.media = resp.media;
+      if (resp && Array.isArray(resp.removed_media)) item.removed_media = resp.removed_media;
+      state.movingMediaKey = null;
+      state.mediaMoveQuery = '';
+      const dstTitle = (resp && resp.target_title) || target.title || target.id;
+      const receipt = activityText('media.move.receipt', [['activity_title', dstTitle]]);
+      const undoFn = async () => {
+        if (!live()) return;
+        const revUrl = `/app/activities/api/day/${encodeURIComponent(target.day)}/record/${encodeURIComponent(target.id)}/media/move?facet=${encodeURIComponent(target.facet)}`;
+        try {
+          await window.apiJson(revUrl, {
+            method: 'POST',
+            headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' },
+            body: JSON.stringify({ key: media.key, target: { facet: item.facet, day: state.day, id: item.id } })
+          });
+          if (live()) {
+            state.mediaNotice = { text: activityText('media.restore.receipt'), undo: null };
+            await fetchView();
+          }
+        } catch (_) {
+          if (live()) {
+            state.mediaError = activityText('media.restore.error');
+            renderPanel();
+          }
+        }
+      };
+      state.mediaNotice = { text: receipt, undo: undoFn };
+      window.AppServices?.notifications?.show?.({
+        app: 'activities',
+        title: receipt,
+        dismissible: true,
+        autoDismiss: 8000,
+        buttons: [{ label: activityText('media.action.undo'), onClick: undoFn }]
+      });
+      await fetchView();
+    } catch (_) {
+      if (!still(token)) return;
+      state.mediaMoveError = activityText('media.move.error');
+      renderPanel();
+    }
+  }
+
+  function openActivityMediaViewer(item, media, triggerEl, idx) {
+    const existing = document.getElementById('dashboard-lock-photo');
+    if (existing) existing.remove();
+    const kindTag = mediaKindTag(media);
+    const kindLbl = mediaKindLabel(media);
+    const timeStr = formatMediaTime(media, state.day);
+    const cue = mediaRelationCue(media, item);
+    const meta = cue ? `${nbsp(timeStr)}\u00a0· ${kindLbl}\u00a0· ${nbsp(cue.text)}` : `${nbsp(timeStr)}\u00a0· ${kindLbl}`;
+    const locked = !!window.solDashboardLock?.enabled;
+    const readOnly = !!item.hidden;
+    const closeLbl = window.JournalI18n.render('journal.window.chrome.console.action.close');
+    const dialog = document.createElement('dialog');
+    dialog.id = 'dashboard-lock-photo';
+    dialog.className = 'act-media-viewer';
+    dialog.setAttribute('aria-label', activityText(`media.viewer.label.${kindTag}`));
+    dialog.innerHTML =
+      `<div class="act-media-viewer-head">` +
+      `<span class="act-media-meta">${esc(meta)}</span>` +
+      `<button type="button" class="act-btn" data-media-viewer-close>${esc(closeLbl)}</button>` +
+      `</div>` +
+      `<img class="act-media-viewer-img" src="${esc(media.serve_url)}" alt="${esc(media.alt || kindLbl)}">` +
+      (media.caption ? `<p class="act-media-viewer-caption">${esc(media.caption)}</p>` : '') +
+      `<div class="act-media-viewer-foot">` +
+      `<div class="act-media-viewer-group">` +
+      `<a class="act-media-link-btn" href="${esc(media.transcript_href)}">${STRINGS['evidence-open']}</a>` +
+      (!locked ? `<a class="act-media-link-btn" data-media-open-external href="${esc(media.serve_url)}" target="_blank" rel="noreferrer">${esc(activityText('media.open.image'))}</a>` : '') +
+      `</div>` +
+      (!readOnly
+        ? `<div class="act-media-viewer-group">` +
+          `<button type="button" class="act-media-link-btn" data-media-viewer-move>${esc(activityText('media.action.move'))}</button>` +
+          `<button type="button" class="act-media-link-btn" data-media-viewer-remove>${esc(activityText('media.action.remove'))}</button>` +
+          `</div>`
+        : '') +
+      `</div>`;
+
+    const img = dialog.querySelector('.act-media-viewer-img');
+    img?.addEventListener('error', () => {
+      const fb = document.createElement('div');
+      fb.className = 'act-media-fallback';
+      fb.textContent = activityText('media.load.failed');
+      img.replaceWith(fb);
+    });
+
+    const onPolicy = () => {
+      if (window.solDashboardLock?.enabled) {
+        dialog.querySelector('[data-media-open-external]')?.remove();
+      }
+    };
+    window.addEventListener('sol-dashboard-policy', onPolicy);
+    let restoreFocus = true;
+    dialog.addEventListener('close', () => {
+      window.removeEventListener('sol-dashboard-policy', onPolicy);
+      dialog.remove();
+      if (restoreFocus && triggerEl && triggerEl.isConnected) triggerEl.focus();
+    });
+    dialog.querySelector('[data-media-viewer-close]')?.addEventListener('click', () => dialog.close());
+    dialog.querySelector('[data-media-viewer-move]')?.addEventListener('click', () => {
+      restoreFocus = false;
+      dialog.close();
+      state.movingMediaKey = mediaKeyId(media);
+      state.mediaMoveQuery = '';
+      state.mediaMoveError = null;
+      renderPanel();
+      const panelEl = document.querySelector('[data-panel-area]');
+      (panelEl?.querySelector('#act-media-move-filter') || panelEl?.querySelector('.act-media-move-opt:not(:disabled)'))?.focus();
+    });
+    dialog.querySelector('[data-media-viewer-remove]')?.addEventListener('click', () => {
+      restoreFocus = false;
+      dialog.close();
+      mutateMediaRemove(item, media, null, idx);
+    });
+    document.body.appendChild(dialog);
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+  }
+
+  function bindActivityMediaHandlers(container, item) {
+    const live = Array.isArray(item.media) ? item.media : [];
+    const removed = Array.isArray(item.removed_media) ? item.removed_media : [];
+    const shown = state.expandedMedia ? live : live.slice(0, 3);
+
+    container.querySelectorAll('.act-media-thumb').forEach((img) => {
+      img.addEventListener('error', () => {
+        const fb = document.createElement('div');
+        fb.className = 'act-media-fallback';
+        fb.textContent = activityText('media.load.failed');
+        img.replaceWith(fb);
+      });
+    });
+
+    container.querySelectorAll('[data-media-open]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(btn.getAttribute('data-media-open'));
+        if (shown[idx]) openActivityMediaViewer(item, shown[idx], e.currentTarget, idx);
+      });
+    });
+
+    container.querySelector('[data-media-toggle-all]')?.addEventListener('click', () => {
+      state.expandedMedia = !state.expandedMedia;
+      renderPanel();
+    });
+
+    container.querySelector('[data-media-undo]')?.addEventListener('click', () => {
+      const fn = state.mediaNotice && state.mediaNotice.undo;
+      if (typeof fn === 'function') fn();
+    });
+
+    container.querySelectorAll('[data-media-remove]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(btn.getAttribute('data-media-remove'));
+        if (shown[idx]) mutateMediaRemove(item, shown[idx], e.currentTarget, idx);
+      });
+    });
+
+    container.querySelectorAll('[data-media-restore]').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        const idx = Number(btn.getAttribute('data-media-restore'));
+        if (removed[idx]) mutateMediaRestore(item, removed[idx], e.currentTarget);
+      });
+    });
+
+    container.querySelectorAll('[data-media-move]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-media-move'));
+        const m = shown[idx];
+        if (!m) return;
+        const keyStr = mediaKeyId(m);
+        state.movingMediaKey = state.movingMediaKey === keyStr ? null : keyStr;
+        state.mediaMoveQuery = '';
+        state.mediaMoveError = null;
+        renderPanel();
+        if (state.movingMediaKey) {
+          const panelEl = document.querySelector('[data-panel-area]');
+          (panelEl?.querySelector('#act-media-move-filter') || panelEl?.querySelector('.act-media-move-opt:not(:disabled)'))?.focus();
+        }
+      });
+    });
+
+    const movePanel = container.querySelector('#act-media-move-panel');
+    if (movePanel) {
+      const moving = live.find(m => mediaKeyId(m) === state.movingMediaKey);
+      const filterInput = movePanel.querySelector('#act-media-move-filter');
+      filterInput?.addEventListener('input', (e) => {
+        state.mediaMoveQuery = e.target.value;
+        const pos = e.target.selectionStart;
+        renderPanel();
+        const nextInput = document.querySelector('[data-panel-area] #act-media-move-filter');
+        if (nextInput) {
+          nextInput.focus();
+          if (pos != null && nextInput.setSelectionRange) nextInput.setSelectionRange(pos, pos);
+        }
+      });
+      movePanel.querySelectorAll('[data-media-move-id]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          if (!moving) return;
+          mutateMediaMove(
+            item,
+            moving,
+            {
+              facet: btn.getAttribute('data-media-move-facet'),
+              day: btn.getAttribute('data-media-move-day'),
+              id: btn.getAttribute('data-media-move-id'),
+              title: btn.getAttribute('data-media-move-title')
+            },
+            e.currentTarget
+          );
+        });
+      });
+      const closePicker = () => {
+        const origKey = state.movingMediaKey;
+        state.movingMediaKey = null;
+        state.mediaMoveQuery = '';
+        state.mediaMoveError = null;
+        renderPanel();
+        if (origKey) {
+          const li = document.querySelector(`[data-panel-area] [data-media-key="${cssId(origKey)}"]`);
+          li?.querySelector('[data-media-move]')?.focus();
+        }
+      };
+      movePanel.querySelector('[data-media-move-cancel]')?.addEventListener('click', closePicker);
+      movePanel.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closePicker();
+        } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          const opts = Array.from(movePanel.querySelectorAll('.act-media-move-opt:not(:disabled)'));
+          if (opts.length === 0) return;
+          const cur = opts.indexOf(document.activeElement);
+          if (e.key === 'ArrowDown') {
+            e.preventDefault();
+            opts[(cur + 1) % opts.length].focus();
+          } else if (cur >= 0) {
+            e.preventDefault();
+            opts[(cur - 1 + opts.length) % opts.length].focus();
+          }
+        }
+      });
+    }
+  }
+
   function postRecord(item, action, control) {
     const url = `/app/activities/api/day/${state.day}/record/${encodeURIComponent(item.id)}/${action}?facet=${encodeURIComponent(item.facet)}`;
     const opts = { method: 'POST', headers: { [ACTOR_HEADER]: ACTOR_OWNER, 'Content-Type': 'application/json' }, body: '{}' };
@@ -3036,6 +4052,7 @@
     state.correct = null;
     state.notice = null;
     state.expandedEvidence = false;
+    resetMediaUiState();
     const hash = `#${encodeURIComponent(facet)}/${encodeURIComponent(id)}`;
     historyPush(window.location.pathname + window.location.search + hash);
     renderMain();
@@ -3334,6 +4351,7 @@
     state.editing = false;
     state.isDirty = false;
     state.expandedEvidence = false;
+    resetMediaUiState();
     state.outlineBlock = null;
     state.fetchSequence = 0;
     state.justHidden = null;
@@ -3373,6 +4391,7 @@
     state.separating = null;
     state.listboxOpen = false;
     state.expandedEvidence = false;
+    resetMediaUiState();
     state.outlineBlock = null;
     state.justHidden = null;
     viewLoadedOnce = false;

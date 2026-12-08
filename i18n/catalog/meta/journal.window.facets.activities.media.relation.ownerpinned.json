@@ -1,0 +1,16 @@
+{
+  "description": "Quiet cue on a picture manually restored or moved onto this activity by the owner.",
+  "context": "Journal window, activities detail panel. Short cue confirming an owner pin.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "12eb2561f4a67e42b3b053f008c557808604b2f2f03b92ee6b5fa035cf730521",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Secondary note on a removed row indicating which activity the picture was moved to.",
+  "context": "Journal window, activities detail panel removed disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "activity_title",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f5cb8850ed083bb64fab4398ea7dd28b4ff4b88f325e31818b7572d7a503e528",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

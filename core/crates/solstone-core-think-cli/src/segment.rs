@@ -1215,6 +1215,24 @@ fn select_agents<'a>(
     } else {
         log_skip(log, context, "screen", segment, "not_recommended", stream);
     }
+    if let Some(stream_name) = stream
+        && (solstone_core_segment::is_screenshots_stream(&context.journal, stream_name)
+            || stream_name == solstone_core_format::screenshots::SCREENSHOTS_SOURCE
+            || solstone_core_format::screenshots::is_screenshots_stream_name(stream_name))
+    {
+        let now_ms = context.event_now_ms();
+        for target_day in
+            solstone_core_segment::visual_still::affected_days_for_segment(&context.day, segment)
+        {
+            let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                &context.journal,
+                &target_day,
+                now_ms,
+                true,
+                "screenshot_sensed",
+            );
+        }
+    }
     // Every segment with voice embeddings gets its speakers resolved: the owner's voice
     // and known voiceprints need no model. Sense's recommendation decides only whether
     // the model then reads what they left unmatched (the talent's own pre-step).

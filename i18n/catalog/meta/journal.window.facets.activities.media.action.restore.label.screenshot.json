@@ -1,0 +1,21 @@
+{
+  "description": "Accessible label for restoring a removed screenshot link back onto this activity.",
+  "context": "Keep the visible restore verb at the start for voice-control accessibility.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "89543e17908506efd17dca3449f45f83455a17f2c69db4617232b2dd04a68ddc",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

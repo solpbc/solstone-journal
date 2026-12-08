@@ -380,6 +380,14 @@ pub(crate) async fn run(
             wall.timestamp().as_millisecond(),
             &today,
         );
+        check_activity_media(
+            &state.journal,
+            &state.queue,
+            &mut state.last_activity_media_scan,
+            tick,
+            wall.timestamp().as_millisecond(),
+            &today,
+        );
         if !state.no_daily && state.daily.last_day != Some(wall.date()) {
             if let Some(previous) = state.daily.last_day {
                 check_segment_flush(
@@ -608,6 +616,21 @@ pub(crate) fn check_activity_settle(
     today: &str,
 ) {
     solstone_core_think_cli::planner::check_activity_settle(
+        journal, queue, last_scan, tick, now_ms, today,
+    );
+}
+
+/// Run `think --activity-media --day <day>` for coalesced dirty-day markers
+/// independently of activity publication and day close.
+pub(crate) fn check_activity_media(
+    journal: &Path,
+    queue: &TaskQueue,
+    last_scan: &mut Instant,
+    tick: Instant,
+    now_ms: i64,
+    today: &str,
+) {
+    solstone_core_think_cli::planner::check_activity_media(
         journal, queue, last_scan, tick, now_ms, today,
     );
 }
@@ -1585,6 +1608,7 @@ mod tests {
             flush: FlushState::default(),
             daily: super::super::runtime::DailyState { last_day: None },
             last_activity_settle_scan: Instant::now() - Duration::from_secs(60),
+            last_activity_media_scan: Instant::now() - Duration::from_secs(60),
             last_scratch_sweep: None,
             last_disk_space_check: None,
             last_index_todo_scan: None,

@@ -896,6 +896,13 @@ pub enum Command {
     /// Private: print what the possible-names talent would send for one
     /// segment directory, for evaluation. Never calls Generate or writes.
     PossibleNamesPacket(PathBuf),
+    /// Private: print what the activity-media talent would send for one day,
+    /// for evaluation. Never calls Generate or writes.
+    ActivityMediaPacket {
+        journal: PathBuf,
+        day: String,
+        window_min: Option<u32>,
+    },
     ParentLossCoordinator(Vec<OsString>),
     JournalRouteInspect,
     JournalRouteRepair {
@@ -1978,6 +1985,31 @@ fn evaluate_args_with_copy(copy: ParserCopy<'_>, args: &[OsString]) -> Result<Co
             Ok(Command::PossibleNamesPacket(PathBuf::from(segment)))
         }
         [command, ..] if command == OsStr::new("__possible-names-packet") => Err(UsageError),
+        [command, journal, day] if command == OsStr::new("__activity-media-packet") => {
+            let day = day.to_str().ok_or(UsageError)?.to_owned();
+            Ok(Command::ActivityMediaPacket {
+                journal: PathBuf::from(journal),
+                day,
+                window_min: None,
+            })
+        }
+        [command, journal, day, flag, value]
+            if command == OsStr::new("__activity-media-packet")
+                && flag == OsStr::new("--window-min") =>
+        {
+            let day = day.to_str().ok_or(UsageError)?.to_owned();
+            let window_min = value
+                .to_str()
+                .ok_or(UsageError)?
+                .parse::<u32>()
+                .map_err(|_| UsageError)?;
+            Ok(Command::ActivityMediaPacket {
+                journal: PathBuf::from(journal),
+                day,
+                window_min: Some(window_min),
+            })
+        }
+        [command, ..] if command == OsStr::new("__activity-media-packet") => Err(UsageError),
         [command, ..] if command == OsStr::new("__parent-loss-coordinator") => {
             Ok(Command::ParentLossCoordinator(args.to_vec()))
         }

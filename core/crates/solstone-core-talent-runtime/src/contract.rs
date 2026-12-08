@@ -23,6 +23,7 @@ pub enum StageId {
     ExperiencesDetectFacet,
     ExperiencesDetect,
     ExperienceCompose,
+    ActivityMedia,
 }
 
 #[derive(Clone, Copy)]
@@ -83,6 +84,7 @@ pub enum PrePostState {
     ExperiencesDetectFacet(Box<crate::experiences::Stage1APreState>),
     ExperiencesDetect(Box<crate::experiences::Stage1BPreState>),
     ExperienceCompose(Box<crate::experiences::ComposePreState>),
+    ActivityMedia(Box<crate::activity_media::ActivityMediaPreState>),
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -123,7 +125,7 @@ pub struct StageSpec {
     pub output_override: Option<OutputOverrideFn>,
 }
 
-pub const HOOK_TABLE: [HookBinding; 16] = [
+pub const HOOK_TABLE: [HookBinding; 17] = [
     HookBinding {
         hook: "documents",
         stage: StageId::Documents,
@@ -187,6 +189,10 @@ pub const HOOK_TABLE: [HookBinding; 16] = [
     HookBinding {
         hook: "experience_compose",
         stage: StageId::ExperienceCompose,
+    },
+    HookBinding {
+        hook: "activity_media",
+        stage: StageId::ActivityMedia,
     },
 ];
 
@@ -377,6 +383,20 @@ pub static POSSIBLE_NAMES: StageSpec = StageSpec {
     writes_as_intent: Some(crate::writers::apply_prepared),
     output_override: None,
 };
+pub static ACTIVITY_MEDIA: StageSpec = StageSpec {
+    stage: StageId::ActivityMedia,
+    gate: None,
+    build: Some(crate::activity_media::build),
+    prompt_override: Some(crate::activity_media::apply_prompt_override),
+    commit: Some(CommitSpec {
+        parse: crate::activity_media::parse,
+        commit: crate::activity_media::commit,
+    }),
+    unavailable_commit: None,
+    unavailable_before_generate: None,
+    writes_as_intent: Some(crate::writers::apply_prepared),
+    output_override: None,
+};
 pub static EXPERIENCES_DETECT_FACET: StageSpec = StageSpec {
     stage: StageId::ExperiencesDetectFacet,
     gate: None,
@@ -448,6 +468,7 @@ pub fn resolve_hook(hook: &str) -> Option<&'static StageSpec> {
         StageId::ExperiencesDetectFacet => &EXPERIENCES_DETECT_FACET,
         StageId::ExperiencesDetect => &EXPERIENCES_DETECT,
         StageId::ExperienceCompose => &EXPERIENCE_COMPOSE,
+        StageId::ActivityMedia => &ACTIVITY_MEDIA,
     })
 }
 

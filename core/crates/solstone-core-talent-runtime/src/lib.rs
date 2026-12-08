@@ -16,6 +16,7 @@ use solstone_core_generate::{
 use solstone_core_system_health::{DataState, read_segment_data_state};
 
 pub mod activity_contract;
+pub mod activity_media;
 pub mod assemble;
 mod browser_reading;
 mod client_diagnostics;

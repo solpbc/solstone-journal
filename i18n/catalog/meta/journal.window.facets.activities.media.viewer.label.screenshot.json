@@ -1,0 +1,16 @@
+{
+  "description": "Accessible dialog title (aria-label) for the in-page screenshot viewer.",
+  "context": "Journal window, activities picture viewer dialog.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a0ac3e4eafa880146baebf08fea9414d1bc92dbfacee6a4dd4fbd45c1e1b9dcd",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Short noun label for a linked photo beside its timestamp and as fallback alt text.",
+  "context": "Journal window, activities detail panel. Singular lowercase noun.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "02364f9b1e058df759f2f58ea686e2ef8d1be98764a129651100f4011c1797d6",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

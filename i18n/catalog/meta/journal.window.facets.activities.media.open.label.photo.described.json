@@ -1,0 +1,25 @@
+{
+  "description": "Accessible button label opening the full-image viewer for a linked photo with a short description.",
+  "context": "Journal window, activities detail panel. $description is a short plain-text summary or note.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    },
+    {
+      "name": "description",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2f2d345b2261b76370c357878a8c9c39f46afa95dcc42b8862c3c108e1e31053",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

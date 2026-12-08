@@ -1,0 +1,16 @@
+{
+  "description": "Tag on the disabled row showing which activity already holds the picture.",
+  "context": "Journal window, activities detail panel move-to picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1df33bac1b584d2fa856cad02b0c394a3b3cb08efb9c39053566d7d9c2d9c98b",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

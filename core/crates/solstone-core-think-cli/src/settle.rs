@@ -1196,6 +1196,10 @@ fn publish_or_grow_and_fold(
                 let mut updated = held.clone();
                 if !absorbed_rows.is_empty() {
                     carry_forward_owner_edits(&mut updated, &absorbed_rows);
+                    solstone_core_facets::carry_forward_activity_media(
+                        &mut updated,
+                        &absorbed_rows,
+                    );
                 }
                 if held_segments != *target_segments {
                     let mut patch_fields = Vec::new();
@@ -1247,6 +1251,7 @@ fn publish_or_grow_and_fold(
                 new_row.insert("id".to_owned(), Value::String(target_id));
                 new_row.insert("destination_id".to_owned(), Value::String(facet_id.clone()));
                 carry_forward_owner_edits(&mut new_row, &absorbed_rows);
+                solstone_core_facets::carry_forward_activity_media(&mut new_row, &absorbed_rows);
                 let mut next = Vec::with_capacity(rows.len() - absorbed_indices.len() + 1);
                 for (i, row) in rows.iter().enumerate() {
                     if !absorbed_indices.contains(&i) {
@@ -1270,7 +1275,16 @@ fn publish_or_grow_and_fold(
         match append_own_activity(context, facet, day, record)
             .map_err(|error| format!("{facet}/{initial_id}: {error}"))?
         {
-            OwnAppend::Written => Ok((Published::Written, Vec::new())),
+            OwnAppend::Written => {
+                let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                    &context.journal,
+                    day,
+                    context.event_now_ms(),
+                    false,
+                    "activity_created",
+                );
+                Ok((Published::Written, Vec::new()))
+            }
             OwnAppend::Skipped => Ok((Published::Refused, Vec::new())),
             OwnAppend::AlreadyExists => match fold_day(record)? {
                 Some(outcome) => match outcome? {
@@ -1285,6 +1299,13 @@ fn publish_or_grow_and_fold(
                         record: grown,
                         absorbed_ids,
                     } => {
+                        let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                            &context.journal,
+                            day,
+                            context.event_now_ms(),
+                            false,
+                            "activity_grown",
+                        );
                         *record = grown;
                         Ok((Published::Grown, absorbed_ids))
                     }
@@ -1307,6 +1328,13 @@ fn publish_or_grow_and_fold(
                 record: written,
                 absorbed_ids,
             } => {
+                let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                    &context.journal,
+                    day,
+                    context.event_now_ms(),
+                    false,
+                    "activity_folded",
+                );
                 *record = written;
                 Ok((Published::Written, absorbed_ids))
             }
@@ -1314,6 +1342,13 @@ fn publish_or_grow_and_fold(
                 record: grown,
                 absorbed_ids,
             } => {
+                let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                    &context.journal,
+                    day,
+                    context.event_now_ms(),
+                    false,
+                    "activity_grown",
+                );
                 *record = grown;
                 Ok((Published::Grown, absorbed_ids))
             }

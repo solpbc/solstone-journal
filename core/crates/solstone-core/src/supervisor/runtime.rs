@@ -225,6 +225,7 @@ pub(crate) struct SupervisorState {
     pub daily: DailyState,
     /// Last read of when each stream's activities next need a settle check.
     pub last_activity_settle_scan: Instant,
+    pub last_activity_media_scan: Instant,
     pub last_index_todo_scan: Option<Instant>,
     /// Last sweep for analysis scratch a killed process left behind; `None` until
     /// the first tick, so a boot sweeps at once.
@@ -2310,6 +2311,7 @@ pub(crate) async fn boot_and_tick(
             last_day: Some(wall.date()),
         },
         last_activity_settle_scan: Instant::now() - Duration::from_secs(60),
+        last_activity_media_scan: Instant::now() - Duration::from_secs(60),
         last_index_todo_scan: None,
         last_scratch_sweep: None,
         last_disk_space_check: None,

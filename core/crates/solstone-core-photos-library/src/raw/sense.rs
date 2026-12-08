@@ -452,6 +452,19 @@ fn finish(journal: &Path, dir: &Path, input: &Input, result: &Disposition) -> Re
                 &input.receipt,
             )
             .map_err(|e| e.to_string())?;
+            let now_ms = jiff::Timestamp::now().as_millisecond();
+            for target_day in solstone_core_segment::visual_still::affected_days_for_segment(
+                &input.receipt.day,
+                &input.receipt.segment,
+            ) {
+                let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                    journal,
+                    &target_day,
+                    now_ms,
+                    true,
+                    "photo_kept",
+                );
+            }
             WantedAssetStatus::Landed {
                 day: input.receipt.day.clone(),
                 stream: PHOTOS_SOURCE.to_owned(),
@@ -1036,6 +1049,24 @@ fn repair_kept(
         Some(outcome.observation.observation_revision),
         cancelled,
     )?;
+    if updated
+        && outcome.observation.state
+            == solstone_core_segment::photo_observation::PhotoObservationState::Ready
+    {
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        for target_day in solstone_core_segment::visual_still::affected_days_for_segment(
+            &outcome.observation.source.day,
+            &outcome.observation.source.segment,
+        ) {
+            let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                journal,
+                &target_day,
+                now_ms,
+                true,
+                "photo_retry_ready",
+            );
+        }
+    }
     if updated && let Some(reason) = stop_reason {
         log::warn!(
             "library photo automatic retry stopped ({reason}): day={} segment={} state={:?} retries={}",

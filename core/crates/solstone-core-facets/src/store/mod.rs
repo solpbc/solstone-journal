@@ -2,6 +2,7 @@
 // Copyright (c) 2026 sol pbc
 
 mod activities;
+pub(crate) mod activity_media;
 mod activity_records;
 mod awareness;
 mod body_moves;
@@ -40,6 +41,11 @@ pub use activities::{
     add_activity, add_activity_attaching, read_activity_definitions, read_activity_file,
     remove_activity, remove_activity_attaching, update_activity, update_activity_attaching,
     write_activity_file,
+};
+pub use activity_media::{
+    ActivityCoord, ActivityMediaStoreError, ApplyActivityMediaReport,
+    apply_activity_media_cluster_checked, move_activity_media_link, remove_activity_media_link,
+    restore_activity_media_link, scrub_erased_media_coords,
 };
 pub use activity_records::{
     ActivityRecord, ActivityRecordStoreError, AppendOutcome, BODY_RECORD_SOURCE,

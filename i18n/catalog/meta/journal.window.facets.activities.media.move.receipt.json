@@ -1,0 +1,21 @@
+{
+  "description": "Status confirmation after moving a picture link to another activity.",
+  "context": "Journal window, activities detail panel receipt toast and inline status.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "activity_title",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "7364bc545124ae1f047deb84820cbfaa5cc5409bf6f140b5a20276fb0bf619ef",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

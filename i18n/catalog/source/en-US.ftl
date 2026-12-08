@@ -29005,3 +29005,107 @@ journal.window.agents.tiles.open.link = open tiles
 journal.window.chrome.portal.english.notice = the terms and contract steps in the services portal are in English. if you have questions, ask at support.solstone.app.
 
 journal.window.health.work.retry.wait = thinking failed several times. your journal is waiting a few minutes before it tries again.
+
+journal.window.facets.activities.media.heading = pictures
+
+journal.window.facets.activities.media.kind.photo = photo
+
+journal.window.facets.activities.media.kind.screenshot = screenshot
+
+journal.window.facets.activities.media.time.unknown = no date
+
+journal.window.facets.activities.media.relation.ownerpinned = added by you
+
+journal.window.facets.activities.media.relation.justbefore = just before
+
+journal.window.facets.activities.media.relation.justafter = just after
+
+journal.window.facets.activities.media.relation.nearby = nearby
+
+journal.window.facets.activities.media.relation.earlier = from earlier
+
+journal.window.facets.activities.media.show.all = { $quantity ->
+        [one] show { $count } picture
+       *[other] show all { $count } pictures
+    }
+
+journal.window.facets.activities.media.show.fewer = show fewer
+
+journal.window.facets.activities.media.open.label.photo = open photo, { $time }
+
+journal.window.facets.activities.media.open.label.screenshot = open screenshot, { $time }
+
+journal.window.facets.activities.media.open.label.photo.described = open photo, { $time }: { $description }
+
+journal.window.facets.activities.media.open.label.screenshot.described = open screenshot, { $time }: { $description }
+
+journal.window.facets.activities.media.open.image = open full image
+
+journal.window.facets.activities.media.viewer.label.photo = photo viewer
+
+journal.window.facets.activities.media.viewer.label.screenshot = screenshot viewer
+
+journal.window.facets.activities.media.load.failed = couldn't load picture
+
+journal.window.facets.activities.media.action.remove = remove
+
+journal.window.facets.activities.media.action.remove.label.photo = remove photo, { $time }, from this activity
+
+journal.window.facets.activities.media.action.remove.label.screenshot = remove screenshot, { $time }, from this activity
+
+journal.window.facets.activities.media.action.undo = undo
+
+journal.window.facets.activities.media.action.move = move to…
+
+journal.window.facets.activities.media.action.move.label.photo = move to another activity: photo, { $time }
+
+journal.window.facets.activities.media.action.move.label.screenshot = move to another activity: screenshot, { $time }
+
+journal.window.facets.activities.media.action.restore = restore
+
+journal.window.facets.activities.media.action.restore.label.photo = restore photo, { $time }, to this activity
+
+journal.window.facets.activities.media.action.restore.label.screenshot = restore screenshot, { $time }, to this activity
+
+journal.window.facets.activities.media.move.heading.photo = move photo ({ $time }) to another activity
+
+journal.window.facets.activities.media.move.heading.screenshot = move screenshot ({ $time }) to another activity
+
+journal.window.facets.activities.media.move.filter.label = filter activities
+
+journal.window.facets.activities.media.move.filter.placeholder = search by title, facet, or time
+
+journal.window.facets.activities.media.move.group.nearby = nearby
+
+journal.window.facets.activities.media.move.group.other = other activities
+
+journal.window.facets.activities.media.move.current = current
+
+journal.window.facets.activities.media.move.cancel = keep here
+
+journal.window.facets.activities.media.move.empty = no other activities nearby to move this to.
+
+journal.window.facets.activities.media.move.filter.empty = no activities match that search.
+
+journal.window.facets.activities.media.move.receipt = moved to "{ $activity_title }".
+
+journal.window.facets.activities.media.move.error = couldn't move that picture. try again.
+
+journal.window.facets.activities.media.remove.receipt.photo = removed from this activity. the photo stays in your journal.
+
+journal.window.facets.activities.media.remove.receipt.screenshot = removed from this activity. the screenshot stays in your journal.
+
+journal.window.facets.activities.media.remove.error = couldn't remove that picture. try again.
+
+journal.window.facets.activities.media.restore.receipt = restored to this activity.
+
+journal.window.facets.activities.media.restore.error = couldn't restore that picture. try again.
+
+journal.window.facets.activities.media.removed.summary = { $quantity ->
+        [one] 1 removed
+       *[other] { $count } removed
+    }
+
+journal.window.facets.activities.media.removed.note = removed pictures stay in your journal and won't be linked here again unless you restore them.
+
+journal.window.facets.activities.media.removed.moved.to = moved to "{ $activity_title }"

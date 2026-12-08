@@ -803,7 +803,11 @@ fn prepare_with_reading(
                 .filter(|value| !value.is_empty())
         });
 
-    let time_provenance = options.time_provenance.unwrap_or(placed.time_provenance);
+    let time_provenance = if placed.time_source == PhotoTimeSource::UploadFallback {
+        PhotoTimeProvenance::UploadFallback
+    } else {
+        options.time_provenance.unwrap_or(placed.time_provenance)
+    };
     let captured_at = format_capture_instant(naive, placed.utc_offset_seconds, placed.time_source);
     let tz = placed.tz.or(options.tz);
     let asset_id = options
@@ -1525,6 +1529,19 @@ fn finish_claimed_photo(
     };
 
     drop(commit);
+    let now_ms = jiff::Timestamp::now().as_millisecond();
+    for target_day in solstone_core_segment::visual_still::affected_days_for_segment(
+        &claimed.day,
+        &claimed.segment,
+    ) {
+        let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+            journal_root,
+            &target_day,
+            now_ms,
+            true,
+            "image_imported",
+        );
+    }
     let days_affected = vec![claimed.day.clone()];
     let mut files_created = vec![transcript_path.clone()];
     files_created.extend(extra_created);
@@ -2796,6 +2813,18 @@ pub fn retry_photo_observation_checked(
     })?;
     drop(commit);
     if wrote_transcript || faces_updated {
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        for target_day in
+            solstone_core_segment::visual_still::affected_days_for_segment(day, segment)
+        {
+            let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                journal_root,
+                &target_day,
+                now_ms,
+                true,
+                "photo_observation_updated",
+            );
+        }
         solstone_core_journal_io::bump_stream_marker(journal_root, day).map_err(|error| {
             ImageImportError::StreamMarker {
                 day: day.to_owned(),
@@ -5245,6 +5274,9 @@ mod tests {
             Ok(generated(
                 r#"{"description":"Dark blurry inside of a coat pocket.","visible_text":null,"belonging_class":"noise_or_accidental"}"#,
             )),
+            Ok(generated(
+                r#"{"description":"Dark blurry inside of a coat pocket.","visible_text":null,"belonging_class":"noise_or_accidental"}"#,
+            )),
         ]);
         let publication = TestPublication::new();
 
@@ -5356,6 +5388,28 @@ mod tests {
         assert_eq!(obs3.time.captured_at, None);
         assert_eq!(obs3.time.precision, PhotoTimePrecision::Unknown);
         assert_eq!(obs3.time.provenance, PhotoTimeProvenance::UploadFallback);
+
+        // LibraryMetadata provenance option must NOT override UploadFallback when no capture timestamp exists.
+        let prep_lib_fallback = prepare_manual_image_with_options(
+            &p3,
+            &wire,
+            &TimeZone::UTC,
+            None,
+            Some("20261119_153500"),
+            ImageImportOptions {
+                time_provenance: Some(PhotoTimeProvenance::LibraryMetadata),
+                ..Default::default()
+            },
+        )
+        .unwrap();
+        assert_eq!(
+            prep_lib_fallback.time_source,
+            PhotoTimeSource::UploadFallback
+        );
+        assert_eq!(
+            prep_lib_fallback.time_provenance,
+            PhotoTimeProvenance::UploadFallback
+        );
 
         // Closure 4: Downstream resolution lifecycle (live -> trash -> restore -> replace).
         let ref1 = obs1.reference();

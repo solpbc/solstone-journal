@@ -1,0 +1,16 @@
+{
+  "description": "Quiet cue on an earlier-dated picture linked because its content matched the activity.",
+  "context": "Journal window, activities detail panel. Shown only when capture date precedes the activity.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4c6c39b21df8b1d80c8de032cef80bae4d4a25fe6d3c7047fe9e3d455d6877b8",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

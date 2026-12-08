@@ -1,0 +1,16 @@
+{
+  "description": "Inline alert shown when restoring a removed picture link fails.",
+  "context": "Journal window, activities detail panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0fe59ef6673b570d665baddcb103e26ca6e97844236ea8427665461e300e8cf4",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

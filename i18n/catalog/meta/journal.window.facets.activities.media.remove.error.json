@@ -1,0 +1,16 @@
+{
+  "description": "Inline alert shown when detaching a picture link fails.",
+  "context": "Journal window, activities detail panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "22ba7c3509c10f6c2b8067863e758df43a5dfe837fd763610628fcfacce16501",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

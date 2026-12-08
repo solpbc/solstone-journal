@@ -971,13 +971,35 @@ fn changed_meeting_face_ids(
         }
         grouped
     }
+    fn row_equal_ignoring_media(a: &ActivityRecord, b: &ActivityRecord) -> bool {
+        let mut a_count = 0usize;
+        for (k, v) in a {
+            if k == "media" || k == "media_corrections" {
+                continue;
+            }
+            a_count += 1;
+            if b.get(k) != Some(v) {
+                return false;
+            }
+        }
+        let b_count = b
+            .keys()
+            .filter(|k| k.as_str() != "media" && k.as_str() != "media_corrections")
+            .count();
+        a_count == b_count
+    }
     let before_by_id = group_by_id(before);
     let after_by_id = group_by_id(after);
     let mut ids = BTreeSet::new();
     for row_id in before_by_id.keys().chain(after_by_id.keys()) {
         let before_rows = before_by_id.get(row_id).map_or(&[][..], Vec::as_slice);
         let after_rows = after_by_id.get(row_id).map_or(&[][..], Vec::as_slice);
-        if before_rows != after_rows
+        let unchanged = before_rows.len() == after_rows.len()
+            && before_rows
+                .iter()
+                .zip(after_rows.iter())
+                .all(|(a, b)| row_equal_ignoring_media(a, b));
+        if !unchanged
             && (before_rows.iter().any(|row| is_meeting_row(row))
                 || after_rows.iter().any(|row| is_meeting_row(row)))
         {

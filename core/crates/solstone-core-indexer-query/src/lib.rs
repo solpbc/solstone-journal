@@ -16,6 +16,7 @@ mod own_memory;
 mod predicate;
 mod temporal;
 mod types;
+mod visual_stills;
 
 #[cfg(test)]
 mod test_support;
@@ -62,6 +63,7 @@ pub use types::{
     CoverageResponse, CoverageState, IndexAccessError, IndexBuildCounts, IndexDegraded, NeedsOwner,
     Order, OwnerBoundary, QueryBoundary, SearchHit, SearchMetadata, SearchRequest, SearchResponse,
 };
+pub use visual_stills::{VisualStillFtsHit, find_visual_still_token_hits};
 
 #[cfg(test)]
 mod calendar_tests;

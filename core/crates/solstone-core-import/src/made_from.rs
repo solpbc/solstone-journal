@@ -1014,15 +1014,40 @@ impl MadeFrom for MadeFromIt {
         &self,
         journal: &Path,
         item: &Item,
-        _segments: &[Target],
+        segments: &[Target],
     ) -> Result<(), String> {
+        // Permanently scrub erased still coordinates from activity `media` and
+        // `media_corrections` BEFORE the `KEPT` early return, because a photo or
+        // screenshot may have no standalone activity snapshot yet still be linked
+        // across streams (including distant `material_reviewed` / `upload_fallback` links).
+        let mut failed = Vec::new();
+        let erased_coords: Vec<(String, String, String)> = segments
+            .iter()
+            .map(|t| (t.day.clone(), t.stream.clone(), t.dir.clone()))
+            .collect();
+        match solstone_core_facets::scrub_erased_media_coords(journal, &erased_coords) {
+            Ok(paths) => {
+                for path in paths {
+                    self.touch(journal, path);
+                }
+            }
+            Err(error) => failed.push(format!("media scrub: {error}")),
+        }
         let Some(before) = item.trashed_at() else {
-            return Ok(());
+            return if failed.is_empty() {
+                Ok(())
+            } else {
+                Err(failed.join(", "))
+            };
         };
         let Some(bytes) = solstone_core_trash::kept(journal, &item.id, KEPT)
             .map_err(|error| error.to_string())?
         else {
-            return Ok(());
+            return if failed.is_empty() {
+                Ok(())
+            } else {
+                Err(failed.join(", "))
+            };
         };
         let kept: Kept = serde_json::from_slice(&bytes)
             .map_err(|error| format!("what was kept is unreadable: {error}"))?;
@@ -1033,7 +1058,6 @@ impl MadeFrom for MadeFromIt {
                 .or_default()
                 .insert(record_id(&record.record).to_owned());
         }
-        let mut failed = Vec::new();
         for ((day, facet), ids) in by_place {
             let result = solstone_core_facets::remake_activity_day(journal, &facet, &day, |rows| {
                 let mut next = rows.to_vec();
@@ -1109,6 +1133,35 @@ impl MadeFrom for MadeFromIt {
         let days = by_day(&segments);
         if days.is_empty() {
             return Ok(());
+        }
+        let now_ms = jiff::Timestamp::now().as_millisecond();
+        for target in &segments {
+            let is_still_stream = matches!(
+                target.stream.as_str(),
+                "photos" | "import.image" | solstone_core_format::screenshots::SCREENSHOTS_SOURCE
+            )
+                || solstone_core_format::screenshots::is_screenshots_stream_name(&target.stream)
+                || solstone_core_segment::is_screenshots_stream(journal, &target.stream);
+            for affected_day in solstone_core_segment::visual_still::affected_days_for_segment(
+                &target.day,
+                &target.dir,
+            ) {
+                if !is_still_stream
+                    && !solstone_core_segment::visual_still::window_has_ready_visual_still(
+                        journal,
+                        &affected_day,
+                    )
+                {
+                    continue;
+                }
+                let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+                    journal,
+                    &affected_day,
+                    now_ms,
+                    false,
+                    "recording_changed",
+                );
+            }
         }
         let origins = origins_by_day(&segments);
         let voices = voice_recordings(&days);

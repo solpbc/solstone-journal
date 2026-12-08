@@ -1,0 +1,16 @@
+{
+  "description": "Empty state when no other candidate activities exist on that day or adjacent midnight hours.",
+  "context": "Journal window, activities detail panel move-to picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8249bb4e03cefac7c9e0b271e7505078bc97e1727f95df88a8e87cede3f1e93f",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -773,6 +773,13 @@ pub(crate) fn apply_story_cancellable(
     )
     .map_err(|error| error.to_string())?
     .ok_or("activity no longer exists")?;
+    let _ = solstone_core_segment::visual_still::mark_day_media_pending(
+        root,
+        day,
+        jiff::Timestamp::now().as_millisecond(),
+        false,
+        "story_published",
+    );
     let receipt = value.get("_body_display").and_then(|body| {
         let end = value["body"]
             .as_str()

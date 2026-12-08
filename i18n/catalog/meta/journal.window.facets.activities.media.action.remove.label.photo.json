@@ -1,0 +1,21 @@
+{
+  "description": "Accessible label for removing a photo link from this activity without deleting the photo.",
+  "context": "Keep the visible remove verb at the start for voice-control accessibility. Never translate as delete.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "ba9d13be49c723bc3d6eca0220286d122115e470d1a6f60ce12acceba5e1f9e9",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

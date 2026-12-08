@@ -121,6 +121,18 @@ pub fn routes(root: PathBuf, clock: Clock) -> Router {
             post(separate),
         )
         .route(
+            "/app/activities/api/day/{day}/record/{span_id}/media/remove",
+            post(media_remove),
+        )
+        .route(
+            "/app/activities/api/day/{day}/record/{span_id}/media/restore",
+            post(media_restore),
+        )
+        .route(
+            "/app/activities/api/day/{day}/record/{span_id}/media/move",
+            post(media_move),
+        )
+        .route(
             "/app/activities/api/experiences",
             get(experiences::list_range),
         )
@@ -271,7 +283,21 @@ async fn record(
         return not_found(span_id);
     }
     match solstone_core_facets::get_activity_record(&root, &facet, &day, &span_id) {
-        Ok(Some(value)) => Json(payload(value)).into_response(),
+        Ok(Some(value)) => {
+            let mut cache = solstone_core_facets::ActivityMediaCache::new();
+            let (media, removed_media) =
+                solstone_core_facets::hydrate_activity_media_cached(&root, &value, &mut cache);
+            let mut body = payload(value);
+            if let Some(obj) = body.as_object_mut() {
+                if !media.is_empty() {
+                    obj.insert("media".to_owned(), json!(media));
+                }
+                if !removed_media.is_empty() {
+                    obj.insert("removed_media".to_owned(), json!(removed_media));
+                }
+            }
+            Json(body).into_response()
+        }
         Ok(None) | Err(solstone_core_facets::ActivityRecordStoreError::MissingDayFile { .. }) => {
             not_found(span_id)
         }
@@ -1087,7 +1113,9 @@ fn resolve_participation(
     }).collect::<Result<Vec<_>, String>>()
 }
 
-fn payload(record: ActivityRecord) -> Value {
+fn payload(mut record: ActivityRecord) -> Value {
+    // Never leak unhydrated raw media coordinates or owner overrides on sibling routes.
+    solstone_core_facets::strip_raw_activity_media(&mut record);
     let markdown = produce_chunks_by_shape(Family::Activity, None, std::slice::from_ref(&record))
         .chunks
         .into_iter()
@@ -1095,6 +1123,206 @@ fn payload(record: ActivityRecord) -> Value {
         .map(|chunk| chunk.content)
         .unwrap_or_default();
     json!({"record":record,"markdown":markdown})
+}
+
+fn require_media_owner(headers: &axum::http::HeaderMap) -> Option<Response> {
+    if headers.get(ACTOR_HEADER).and_then(|v| v.to_str().ok()) != Some(ACTOR_OWNER) {
+        return Some(
+            (
+                StatusCode::FORBIDDEN,
+                Json(json!({"error": "activity_owner_only"})),
+            )
+                .into_response(),
+        );
+    }
+    None
+}
+
+fn parse_still_key(body: &Map<String, Value>) -> Option<solstone_core_facets::VisualStillKey> {
+    let source = body.get("key").and_then(Value::as_object).unwrap_or(body);
+    let day = string(source, "day").trim().to_owned();
+    let stream = string(source, "stream").trim().to_owned();
+    let segment = string(source, "segment").trim().to_owned();
+    let artifact_selector = string(source, "artifact_selector").trim().to_owned();
+    if day.is_empty() || stream.is_empty() || segment.is_empty() || artifact_selector.is_empty() {
+        return None;
+    }
+    Some(solstone_core_facets::VisualStillKey {
+        day,
+        stream,
+        segment,
+        artifact_selector,
+    })
+}
+
+fn media_store_error_response(
+    span_id: String,
+    err: solstone_core_facets::ActivityMediaStoreError,
+) -> Response {
+    match err {
+        solstone_core_facets::ActivityMediaStoreError::NotFound(_)
+        | solstone_core_facets::ActivityMediaStoreError::StillNotLive(_) => not_found(span_id),
+        solstone_core_facets::ActivityMediaStoreError::Hidden(_) => (
+            StatusCode::CONFLICT,
+            Json(json!({"error": "activity_hidden"})),
+        )
+            .into_response(),
+        solstone_core_facets::ActivityMediaStoreError::Store(
+            solstone_core_facets::ActivityRecordStoreError::MissingDayFile { .. },
+        ) => not_found(span_id),
+        other => internal(other.to_string()),
+    }
+}
+
+fn hydrated_media_response(
+    root: &std::path::Path,
+    record: &ActivityRecord,
+    extra: Option<(&str, Value)>,
+) -> Response {
+    let mut cache = solstone_core_facets::ActivityMediaCache::new();
+    let (media, removed_media) =
+        solstone_core_facets::hydrate_activity_media_cached(root, record, &mut cache);
+    let mut obj = Map::new();
+    obj.insert("media".to_owned(), json!(media));
+    obj.insert("removed_media".to_owned(), json!(removed_media));
+    if let Some((k, v)) = extra {
+        obj.insert(k.to_owned(), v);
+    }
+    Json(Value::Object(obj)).into_response()
+}
+
+async fn media_remove(
+    State((root, clock)): State<(PathBuf, Clock)>,
+    RoutePath((day, span_id)): RoutePath<(String, String)>,
+    RawQuery(query): RawQuery,
+    headers: axum::http::HeaderMap,
+    body: Bytes,
+) -> Response {
+    if let Some(resp) = require_media_owner(&headers) {
+        return resp;
+    }
+    let body = object_body(&body);
+    let facet = query_value(query.as_deref(), "facet")
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| string(&body, "facet").trim().to_owned());
+    if facet.is_empty() {
+        return not_found(span_id);
+    }
+    let Some(key) = parse_still_key(&body) else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "invalid_media_key"})),
+        )
+            .into_response();
+    };
+    let coord = solstone_core_facets::ActivityCoord {
+        facet,
+        day,
+        id: span_id.clone(),
+    };
+    let now_iso = utc_z(clock.now().timestamp(), Precision::Secs);
+    match solstone_core_facets::remove_activity_media_link(&root, &coord, &key, &now_iso) {
+        Ok(updated) => hydrated_media_response(&root, &updated, None),
+        Err(err) => media_store_error_response(span_id, err),
+    }
+}
+
+async fn media_restore(
+    State((root, clock)): State<(PathBuf, Clock)>,
+    RoutePath((day, span_id)): RoutePath<(String, String)>,
+    RawQuery(query): RawQuery,
+    headers: axum::http::HeaderMap,
+    body: Bytes,
+) -> Response {
+    if let Some(resp) = require_media_owner(&headers) {
+        return resp;
+    }
+    let body = object_body(&body);
+    let facet = query_value(query.as_deref(), "facet")
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| string(&body, "facet").trim().to_owned());
+    if facet.is_empty() {
+        return not_found(span_id);
+    }
+    let Some(key) = parse_still_key(&body) else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "invalid_media_key"})),
+        )
+            .into_response();
+    };
+    let coord = solstone_core_facets::ActivityCoord {
+        facet,
+        day,
+        id: span_id.clone(),
+    };
+    let now_iso = utc_z(clock.now().timestamp(), Precision::Secs);
+    match solstone_core_facets::restore_activity_media_link(&root, &coord, &key, &now_iso) {
+        Ok(updated) => hydrated_media_response(&root, &updated, None),
+        Err(err) => media_store_error_response(span_id, err),
+    }
+}
+
+async fn media_move(
+    State((root, clock)): State<(PathBuf, Clock)>,
+    RoutePath((day, span_id)): RoutePath<(String, String)>,
+    RawQuery(query): RawQuery,
+    headers: axum::http::HeaderMap,
+    body: Bytes,
+) -> Response {
+    if let Some(resp) = require_media_owner(&headers) {
+        return resp;
+    }
+    let body = object_body(&body);
+    let facet = query_value(query.as_deref(), "facet")
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| string(&body, "facet").trim().to_owned());
+    if facet.is_empty() {
+        return not_found(span_id);
+    }
+    let Some(key) = parse_still_key(&body) else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "invalid_media_key"})),
+        )
+            .into_response();
+    };
+    let Some(target) = body.get("target").and_then(Value::as_object) else {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "missing_target"})),
+        )
+            .into_response();
+    };
+    let dst_facet = string(target, "facet").trim().to_owned();
+    let dst_day = string(target, "day").trim().to_owned();
+    let dst_id = string(target, "id").trim().to_owned();
+    if dst_facet.is_empty() || dst_day.is_empty() || dst_id.is_empty() {
+        return (
+            StatusCode::BAD_REQUEST,
+            Json(json!({"error": "invalid_target"})),
+        )
+            .into_response();
+    }
+    let src = solstone_core_facets::ActivityCoord {
+        facet,
+        day,
+        id: span_id.clone(),
+    };
+    let dst = solstone_core_facets::ActivityCoord {
+        facet: dst_facet,
+        day: dst_day,
+        id: dst_id,
+    };
+    let now_iso = utc_z(clock.now().timestamp(), Precision::Secs);
+    match solstone_core_facets::move_activity_media_link(&root, &src, &dst, &key, &now_iso) {
+        Ok((updated_src, target_title)) => hydrated_media_response(
+            &root,
+            &updated_src,
+            Some(("target_title", json!(target_title))),
+        ),
+        Err(err) => media_store_error_response(span_id, err),
+    }
 }
 fn query_value(query: Option<&str>, wanted: &str) -> Option<String> {
     query.unwrap_or_default().split('&').find_map(|pair| {
@@ -4364,5 +4592,221 @@ mod tests {
         let items = view(root.path()).await;
         assert!(items.values().all(|item| item["updating"] == false));
         assert_eq!(items["told"]["corrected"], true);
+    }
+
+    #[tokio::test]
+    async fn activity_media_routes_enforce_owner_hidden_and_strip_raw_fields_on_list() {
+        use sha2::{Digest, Sha256};
+
+        let root = tempfile::tempdir().unwrap();
+        let day = "20261115";
+        write(
+            &root.path().join("config/journal.json"),
+            r#"{"setup":{"completed_at":1767225600},"identity":{"timezone":"UTC"},"facets":{"work":{"title":"Work"},"personal":{"title":"Personal"}}}"#,
+        );
+        solstone_core_facets::create_facet(root.path(), "work", "Work", "", "", "", None).unwrap();
+        solstone_core_facets::create_facet(root.path(), "personal", "Personal", "", "", "", None)
+            .unwrap();
+        let w_id = solstone_core_facets::admit_activity_destination(root.path(), "work").unwrap();
+        let p_id =
+            solstone_core_facets::admit_activity_destination(root.path(), "personal").unwrap();
+
+        let seg_dir = root.path().join(format!("chronicle/{day}/photos/141000_1"));
+        std::fs::create_dir_all(&seg_dir).unwrap();
+        let bytes = b"\xff\xd8\xff\xe0img";
+        std::fs::write(seg_dir.join("original.jpg"), bytes).unwrap();
+        std::fs::write(
+            seg_dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+            br#"{"status":"kept"}"#,
+        )
+        .unwrap();
+        let sha = format!("{:x}", Sha256::digest(bytes));
+        let obs = json!({
+            "schema": 1,
+            "observation_revision": 1,
+            "source": {
+                "day": day,
+                "stream": "photos",
+                "segment": "141000_1",
+                "artifact_selector": "original.jpg",
+                "source_sha256": sha
+            },
+            "width": 10,
+            "height": 10,
+            "format": "jpeg",
+            "time": {
+                "captured_at": "2026-11-15T14:10:00Z",
+                "placed_at": "2026-11-15T14:10:00",
+                "utc_offset_seconds": 0,
+                "precision": "second",
+                "provenance": "library_metadata",
+                "time_source": "capture"
+            },
+            "state": "ready",
+            "retry_count": 0,
+            "description": { "text": "whiteboard\\!", "attribution": "model" },
+            "faces": [],
+            "faces_checked": true,
+            "updated_at": "2026-11-15T14:10:05Z"
+        });
+        std::fs::write(
+            seg_dir.join(solstone_core_format::content::PHOTO_OBSERVATION_FILENAME),
+            obs.to_string(),
+        )
+        .unwrap();
+
+        let link = json!({
+            "ref": {
+                "day": day, "stream": "photos", "segment": "141000_1",
+                "kind": "photo", "artifact_selector": "original.jpg",
+                "source_sha256": sha, "observation_revision": 1
+            },
+            "relation": "artifact_shown",
+            "origin": "auto_talent",
+            "evidence": ["still.description", "activity.title"],
+            "rank": 1,
+            "policy_version": "activity-media-v1",
+            "packet_fingerprint": "fp",
+            "linked_at": "2026-11-15T15:00:00Z"
+        });
+        write(
+            &root
+                .path()
+                .join(format!("facets/work/activities/{day}.jsonl")),
+            &format!(
+                "{}\n{}\n",
+                json!({"id":"shared","destination_id":w_id,"title":"work sync","segments":["140000_600"],"media":[link]}),
+                json!({"id":"hid","destination_id":w_id,"title":"hidden act","hidden":true,"segments":["140000_600"],"media":[link]}),
+            ),
+        );
+        write(
+            &root
+                .path()
+                .join(format!("facets/personal/activities/{day}.jsonl")),
+            &format!(
+                "{}\n",
+                json!({"id":"shared","destination_id":p_id,"title":"personal walk","segments":["140000_600"]}),
+            ),
+        );
+
+        // Sibling list route must strip raw media & media_corrections.
+        let (st, list_body) = request(
+            gated(root.path(), fixed_clock()),
+            "GET",
+            &format!("/app/activities/api/day/{day}/records?facet=work"),
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        let rec0 = &list_body["items"][0]["record"];
+        assert!(
+            rec0.get("media").is_none(),
+            "list route must not expose raw media"
+        );
+        assert!(rec0.get("media_corrections").is_none());
+
+        // Single record route returns hydrated media with plain_text_from_literal alt.
+        let (st, rec_body) = request(
+            gated(root.path(), fixed_clock()),
+            "GET",
+            &format!("/app/activities/api/day/{day}/record/shared?facet=work"),
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(rec_body["media"].as_array().unwrap().len(), 1);
+        assert_eq!(rec_body["media"][0]["alt"], "whiteboard!");
+
+        // Missing owner actor -> 403.
+        let key_body = json!({"key":{"day":day,"stream":"photos","segment":"141000_1","artifact_selector":"original.jpg"}});
+        let (st, _) = request(
+            gated(root.path(), fixed_clock()),
+            "POST",
+            &format!("/app/activities/api/day/{day}/record/shared/media/remove?facet=work"),
+            Some(key_body.clone()),
+        )
+        .await;
+        assert_eq!(st, StatusCode::FORBIDDEN);
+
+        let post_owner = |uri: String, payload: Value| {
+            let app = gated(root.path(), fixed_clock());
+            async move {
+                use axum::body::Body;
+                use tower::ServiceExt as _;
+                let req = axum::http::Request::builder()
+                    .method("POST")
+                    .uri(uri)
+                    .header(ACTOR_HEADER, ACTOR_OWNER)
+                    .header("content-type", "application/json")
+                    .body(Body::from(payload.to_string()))
+                    .unwrap();
+                let resp = app.oneshot(req).await.unwrap();
+                let status = resp.status();
+                let raw = axum::body::to_bytes(resp.into_body(), usize::MAX)
+                    .await
+                    .unwrap();
+                let val: Value = serde_json::from_slice(&raw).unwrap_or(Value::Null);
+                (status, val)
+            }
+        };
+
+        // Hidden activity -> 409.
+        let (st, _) = post_owner(
+            format!("/app/activities/api/day/{day}/record/hid/media/remove?facet=work"),
+            key_body.clone(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::CONFLICT);
+
+        // Missing record -> 404.
+        let (st, _) = post_owner(
+            format!("/app/activities/api/day/{day}/record/nope/media/remove?facet=work"),
+            key_body.clone(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::NOT_FOUND);
+
+        // Remove -> restore -> move across facets sharing the same span_id (`shared`).
+        let (st, rem) = post_owner(
+            format!("/app/activities/api/day/{day}/record/shared/media/remove?facet=work"),
+            key_body.clone(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert!(rem["media"].as_array().unwrap().is_empty());
+        assert_eq!(rem["removed_media"].as_array().unwrap().len(), 1);
+
+        let (st, rest) = post_owner(
+            format!("/app/activities/api/day/{day}/record/shared/media/restore?facet=work"),
+            key_body.clone(),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(rest["media"].as_array().unwrap().len(), 1);
+        assert_eq!(rest["media"][0]["origin"], "owner");
+
+        let move_body = json!({
+            "key": key_body["key"],
+            "target": {"facet":"personal","day":day,"id":"shared"}
+        });
+        let (st, mv) = post_owner(
+            format!("/app/activities/api/day/{day}/record/shared/media/move?facet=work"),
+            move_body,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert!(mv["media"].as_array().unwrap().is_empty());
+        assert_eq!(mv["target_title"], "personal walk");
+
+        // Destination personal/shared now shows pinned link.
+        let (st, dst_body) = request(
+            gated(root.path(), fixed_clock()),
+            "GET",
+            &format!("/app/activities/api/day/{day}/record/shared?facet=personal"),
+            None,
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(dst_body["media"].as_array().unwrap().len(), 1);
     }
 }

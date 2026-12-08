@@ -1245,6 +1245,10 @@ pub(crate) fn clean_activity_record_for_wire_with_owner(
     record.remove("stream");
     // Bookkeeping keys an earlier build saved beside the words.
     solstone_core_transcripts::derived_speech::strip_bookkeeping(&mut record);
+    // Raw activity media links and per-image owner overrides never go out
+    // unhydrated; `crate::activity_media::project_activity_media` emits only
+    // live-resolved, kind- and scope-granted resource handles separately.
+    solstone_core_facets::strip_raw_activity_media(&mut record);
     // The talent's list before the journal judged it: it can name the owner
     // and call someone an attendee the journal found no proof of.
     record.remove("participation_said");
@@ -2404,6 +2408,7 @@ pub(crate) fn execute_list(
             .filter(|_| !projected || request.fields.iter().any(|f| f == "place_words"));
         let mut calendars = BTreeMap::new();
         let mut locations = BTreeMap::new();
+        let mut media_cache = solstone_core_facets::ActivityMediaCache::new();
 
         // Beside lines between body faces and capture activities, both ways, only
         // between items this connection reads. Worked out when read; never stored.
@@ -2628,6 +2633,18 @@ pub(crate) fn execute_list(
                     activity["beside"] = Value::Array(beside);
                 }
             }
+            if !projected {
+                let projected_media = crate::activity_media::project_activity_media(
+                    journal_root,
+                    principal,
+                    snapshot,
+                    &item.record,
+                    &mut media_cache,
+                );
+                if !projected_media.is_empty() {
+                    activity["media"] = Value::Array(projected_media);
+                }
+            }
             if !append(activity)? {
                 has_more = true;
                 break;
@@ -2695,7 +2712,7 @@ pub(crate) fn execute_list(
     };
     let prepared = Prepared::new(response_val, count, targets).when_empty(empty_note);
     Ok(if request.fields.is_empty() {
-        prepared
+        prepared.served_as_is(&["resource_uri"])
     } else {
         prepared.served_as_is(&["activities"])
     })

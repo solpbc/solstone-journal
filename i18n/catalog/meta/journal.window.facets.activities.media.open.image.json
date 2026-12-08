@@ -1,0 +1,16 @@
+{
+  "description": "Link inside the viewer dialog opening the image file in a new browser tab when dashboard lock is off.",
+  "context": "Journal window, activities picture viewer. Hidden when dashboard lock is enabled.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4553be018dd0a2ac42bd392e7130c79106402bc0c31ec8840a15ac32ef845955",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

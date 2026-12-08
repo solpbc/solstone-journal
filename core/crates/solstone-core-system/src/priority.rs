@@ -39,6 +39,8 @@ pub fn classify(command: &[String], today: Date) -> WorkPriority {
         WorkBand::Waiting
     } else if age <= 7 {
         WorkBand::Recent
+    } else if command.iter().any(|arg| arg == "--activity-media") {
+        WorkBand::Import
     } else if command
         .iter()
         .any(|arg| matches!(arg.as_str(), "--segment" | "--segments" | "--sense-batch"))
@@ -118,6 +120,11 @@ mod tests {
                 WorkBand::Completing,
             ),
             (vec!["--day", "20261003"], WorkBand::Remake),
+            (
+                vec!["--day", "20261003", "--activity-media"],
+                WorkBand::Import,
+            ),
+            (vec!["--day", "20261011", "--activity-media"], WorkBand::Now),
             (
                 vec!["--day", "20261003", "--from-scratch"],
                 WorkBand::Waiting,

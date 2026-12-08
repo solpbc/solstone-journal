@@ -29,6 +29,7 @@ pub(crate) mod acme_http;
 pub(crate) mod acme_lifecycle;
 mod activity;
 mod activity_admit;
+pub(crate) mod activity_media;
 pub(crate) mod agent_state;
 mod audio_media;
 mod audit;

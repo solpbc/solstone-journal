@@ -81,6 +81,8 @@ pub const COPY_EXCLUDES: &[&str] = &[
     "health/scheduler.json",
     // The model-call line's waiting tickets belong to this computer's processes.
     "health/model-calls",
+    // Transient coalesced dirty-day markers for automatic activity media matching.
+    "health/activity-media-pending",
     // What a model wrote before it ran out, kept about a week for diagnosis. A
     // backup or copy would keep it longer than that.
     "health/incomplete-answers",

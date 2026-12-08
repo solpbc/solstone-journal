@@ -1,0 +1,21 @@
+{
+  "description": "Accessible button label opening the full-image viewer for a linked screenshot without a description.",
+  "context": "Journal window, activities detail panel. $time is local wall time, short date+time, or no date.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2ce3658d89d61f61a9ba7872233c2a59f66cdcf77ac0f4d6894be28204400d41",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -5073,6 +5073,19 @@ fn fetch(
             if !subjects[0].segments.is_empty() {
                 value["segments"] = Value::Array(subjects[0].segments.clone());
             }
+            if let Some(ref act_record) = record {
+                let mut media_cache = solstone_core_facets::ActivityMediaCache::new();
+                let projected = crate::activity_media::project_activity_media(
+                    journal_root,
+                    principal,
+                    snapshot,
+                    act_record,
+                    &mut media_cache,
+                );
+                if !projected.is_empty() {
+                    value["media"] = Value::Array(projected);
+                }
+            }
             if subjects[0].more_segments {
                 value["more_segments"] = Value::Bool(true);
             }
@@ -5333,8 +5346,19 @@ pub(crate) fn fetch_activity(
     if subjects[0].more_segments {
         value["more_segments"] = Value::Bool(true);
     }
+    let mut media_cache = solstone_core_facets::ActivityMediaCache::new();
+    let projected_media = crate::activity_media::project_activity_media(
+        journal_root,
+        principal,
+        snapshot,
+        &record,
+        &mut media_cache,
+    );
+    if !projected_media.is_empty() {
+        value["media"] = Value::Array(projected_media);
+    }
     let target = format!("{}#{}", place.rel_path, address.record_identity);
-    Ok(Prepared::new(value, 1, vec![target]).served_as_is(&["text"]))
+    Ok(Prepared::new(value, 1, vec![target]).served_as_is(&["text", "resource_uri"]))
 }
 
 /// A body record fetched by reference: the group it is in, as this connection

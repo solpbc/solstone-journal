@@ -1,0 +1,21 @@
+{
+  "description": "Heading of the inline picker naming which screenshot link is being moved.",
+  "context": "Journal window, activities detail panel move-to picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "473f49ba24f8589a140b499a2b815ab74152cffbe6bb0e0922f5046c5ff215f9",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

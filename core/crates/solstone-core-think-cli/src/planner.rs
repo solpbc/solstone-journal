@@ -2820,6 +2820,38 @@ fn reconcile_pass_with_roots(
             };
             day_candidates.push(candidate);
         }
+        // Independent automatic activity media backfill discovery:
+        // live/recent days (age <= 7) run in Bands 1-3; historical overlap days (age > 7)
+        // with at least one non-media activity on `day` and at least one live ready still
+        // across `[day - 1, day, day + 1]` run in Band 4 (`WorkBand::Import`), honoring
+        // `policy.permits(band)` and `processing.backfill_paused`. Deliberately NOT counted
+        // in `activities_owed` and never blocks `fulfilled_days` or day close.
+        if !intents.get(&day).is_some_and(|intent| intent.from_scratch)
+            && solstone_core_talent_runtime::activity_media::day_needs_media_backfill(journal, &day)
+        {
+            let today_media = jiff::Timestamp::now()
+                .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
+                .date();
+            let argv =
+                canonical_journal_command(["think", "-v", "--activity-media", "--day", &day]);
+            let p = solstone_core_system::priority::classify(&argv, today_media);
+            if policy.permits(p.band) {
+                let reference = format!("supervisor-media-{day}");
+                let candidate = DiscoveredTask {
+                    day_request: None,
+                    request: BusTaskRequest {
+                        cmd: TaskArgv::from_wire(argv).expect("activity media command"),
+                        reference,
+                        day: Some(day.clone()),
+                        scheduler_name: None,
+                        queue_if_active_cmd_differs: false,
+                        priority: Some(p),
+                        daily_catchup_provenance: None,
+                    },
+                };
+                day_candidates.push(candidate);
+            }
+        }
         retain_best(&mut candidates, day_candidates, &failed);
         history_day.owed += day_report
             .bands
@@ -3088,6 +3120,77 @@ pub fn check_activity_settle(
             continue;
         }
         let _ = submit_think(queue, settle_think_argv(&stream), today, reference);
+    }
+}
+
+/// Submit `think --activity-media --day <day>` for coalesced dirty-day markers whose
+/// live debounce (2 minutes on today) or exponential retry backoff has elapsed.
+///
+/// Newly arrived late photos captured `> 7` days ago (`live_arrival == true`) receive
+/// explicit `WorkBand::Recent` priority so they still reach their activity even while
+/// bulk historical backfill (`WorkBand::Import`, Band 4) is paused.
+pub fn check_activity_media(
+    journal: &Path,
+    queue: &TaskQueue,
+    last_scan: &mut Instant,
+    tick: Instant,
+    now_ms: i64,
+    today: &str,
+) {
+    use solstone_core_journal_config::work_priority::{WorkBand, WorkPriority};
+    use solstone_core_segment::visual_still::{
+        DEFAULT_MAX_MEDIA_DAY_ATTEMPTS, DEFAULT_MEDIA_LIVE_DEBOUNCE_MS, list_due_media_pending_days,
+    };
+
+    if tick.saturating_duration_since(*last_scan) < SETTLE_SCAN_INTERVAL
+        || !solstone_core_system::processing::processing_allowed(journal)
+        || solstone_core_journal_config::no_thinking_engine_chosen(journal)
+    {
+        return;
+    }
+    *last_scan = tick;
+    let today_date = solstone_core_time::parse_day(today).unwrap_or_else(|| {
+        jiff::Timestamp::now()
+            .to_zoned_datetime(solstone_core_journal_config::owner_zone(journal))
+            .date()
+    });
+    let policy = solstone_core_system::work_policy::WorkPolicy::read(journal);
+    for pending in list_due_media_pending_days(
+        journal,
+        today,
+        now_ms,
+        DEFAULT_MEDIA_LIVE_DEBOUNCE_MS,
+        DEFAULT_MAX_MEDIA_DAY_ATTEMPTS,
+    ) {
+        let reference = format!("supervisor-media-{}", pending.day);
+        if queue.contains_reference(&reference) {
+            continue;
+        }
+        let argv =
+            canonical_journal_command(["think", "-v", "--activity-media", "--day", &pending.day]);
+        let mut prio = solstone_core_system::priority::classify(&argv, today_date);
+        if pending.live_arrival && prio.band >= WorkBand::Import {
+            prio = WorkPriority {
+                band: WorkBand::Recent,
+                source_time: prio.source_time,
+            };
+        }
+        if let Ok(ref wp) = policy
+            && !wp.permits(prio.band)
+        {
+            continue;
+        }
+        let _ = queue.submit(solstone_core_system::queue::ExecutionRequest::Bus(
+            BusTaskRequest {
+                cmd: TaskArgv::from_wire(argv).expect("activity media command"),
+                reference,
+                day: Some(pending.day),
+                scheduler_name: None,
+                queue_if_active_cmd_differs: false,
+                priority: Some(prio),
+                daily_catchup_provenance: None,
+            },
+        ));
     }
 }
 

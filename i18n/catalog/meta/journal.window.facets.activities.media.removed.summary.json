@@ -1,0 +1,30 @@
+{
+  "description": "Collapsed disclosure summary showing how many picture links were detached from this activity.",
+  "context": "Journal window, activities detail panel. Cardinal plural summary.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "511471b3f8e449d256da479222b0bc73022e14c5b8ec3cef357674448bd78aaa",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Section heading above linked photos and screenshots in the activity detail panel.",
+  "context": "Journal window, activities detail panel. Lowercase section heading.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a853f8125d9168291745bf92f28b2734dd4c9b9a8f07b1c1c40abca8e25e357e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

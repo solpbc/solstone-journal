@@ -17,6 +17,8 @@ pub(crate) struct ThinkArgs {
     pub segments: bool,
     pub facet: Option<String>,
     pub activity: Option<String>,
+    pub activity_media: bool,
+    pub window_min: Option<u32>,
     pub experience: Option<String>,
     pub stream: Option<String>,
     pub flush: bool,
@@ -54,6 +56,8 @@ impl Default for ThinkArgs {
             segments: false,
             facet: None,
             activity: None,
+            activity_media: false,
+            window_min: None,
             experience: None,
             stream: None,
             flush: false,
@@ -126,6 +130,16 @@ pub(crate) fn parse_in(
             "--segments" => parsed.segments = true,
             "--facet" => parsed.facet = Some(value("--facet")?),
             "--activity" => parsed.activity = Some(value("--activity")?),
+            "--activity-media" => parsed.activity_media = true,
+            "--window-min" => {
+                parsed.window_min = Some(value("--window-min")?.parse().map_err(|_| {
+                    solstone_core_cli_copy::display_for(
+                        locale,
+                        "journal.cli.think.argument.integer",
+                        [("option", &("--window-min"))],
+                    )
+                })?);
+            }
             "--experience" => parsed.experience = Some(value("--experience")?),
             "--reactivate" => parsed.reactivate = true,
             "--stream" => parsed.stream = Some(value("--stream")?),
@@ -195,6 +209,9 @@ pub(crate) fn sense_batch_offenders(args: &ThinkArgs) -> Vec<&'static str> {
     if args.activity.is_some() {
         offenders.push("--activity");
     }
+    if args.activity_media {
+        offenders.push("--activity-media");
+    }
     if args.experience.is_some() {
         offenders.push("--experience");
     }
@@ -220,6 +237,9 @@ pub(crate) fn updated_offenders(args: &ThinkArgs) -> Vec<&'static str> {
     }
     if args.activity.is_some() {
         offenders.push("--activity");
+    }
+    if args.activity_media {
+        offenders.push("--activity-media");
     }
     if args.experience.is_some() {
         offenders.push("--experience");

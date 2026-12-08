@@ -482,6 +482,7 @@ mod tests {
             flush: FlushState::default(),
             daily: DailyState { last_day: None },
             last_activity_settle_scan: Instant::now() - Duration::from_secs(60),
+            last_activity_media_scan: Instant::now() - Duration::from_secs(60),
             last_scratch_sweep: None,
             last_disk_space_check: None,
             last_index_todo_scan: None,

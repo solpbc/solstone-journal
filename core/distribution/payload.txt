@@ -12,6 +12,8 @@ solstone/apps/entities/talent/entity_suggest.schema.json
 solstone/apps/entities/talent/possible_names.md
 solstone/apps/health/talent/health/SKILL.md
 solstone/apps/transcripts/talent/transcripts/SKILL.md
+solstone/talent/activity_media.md
+solstone/talent/activity_media.schema.json
 solstone/talent/conversation.md
 solstone/talent/conversation.schema.json
 solstone/talent/documents.md

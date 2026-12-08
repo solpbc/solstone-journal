@@ -1,0 +1,16 @@
+{
+  "description": "Status confirmation after restoring a previously removed picture link.",
+  "context": "Journal window, activities detail panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b7d137da5a2ae3d7276b360738249ec93d5d66bdbbec2e22319c04cbefec2a47",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

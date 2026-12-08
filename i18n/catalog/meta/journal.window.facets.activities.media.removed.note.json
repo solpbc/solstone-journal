@@ -1,0 +1,16 @@
+{
+  "description": "Explanatory note inside the expanded removed disclosure.",
+  "context": "Journal window, activities detail panel. Emphasizes detach only, never deletion.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9025defd6de1c071614a7a288d12ad9c93026f2c0e84e20864cdbeb799054e48",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

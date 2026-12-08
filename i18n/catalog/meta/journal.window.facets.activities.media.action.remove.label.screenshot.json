@@ -1,0 +1,21 @@
+{
+  "description": "Accessible label for removing a screenshot link from this activity without deleting the screenshot.",
+  "context": "Keep the visible remove verb at the start for voice-control accessibility. Never translate as delete.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1710901442409e2b14e9c8f74b72636d4c59c01d0fbb76dd9f97d0f0947a8855",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

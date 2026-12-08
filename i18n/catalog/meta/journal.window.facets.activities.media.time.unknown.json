@@ -1,0 +1,16 @@
+{
+  "description": "Shown in place of a timestamp when a photo has no known capture date or time.",
+  "context": "Journal window, activities detail panel. Lowercase short phrase.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "49bc99d357c99059fc539275475fd3e66e553a678e110e2a5b2ea04b177b9ab2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

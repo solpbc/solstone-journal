@@ -1,0 +1,67 @@
+{
+  "type": "object",
+  "properties": {
+    "decisions": {
+      "type": "array",
+      "description": "One entry per evaluated visual still in the packet.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "still_id": {
+            "type": "string",
+            "description": "Exact still handle supplied in the packet (e.g. S1)."
+          },
+          "attachments": {
+            "type": "array",
+            "description": "Zero or more supported activity links for this still.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "activity_id": {
+                  "type": "string",
+                  "description": "Exact eligible activity handle supplied for this still (e.g. A1)."
+                },
+                "relation": {
+                  "type": "string",
+                  "enum": [
+                    "artifact_shown",
+                    "scene_of_activity",
+                    "continuation",
+                    "material_reviewed"
+                  ]
+                },
+                "evidence_ids": {
+                  "type": "array",
+                  "description": "Exact packet evidence anchor ids: at least one still-side (S*.*) and one activity-side (A*.*).",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "rank_hint": {
+                  "type": "integer",
+                  "description": "1-based recall priority for this still on the chosen activity (1 is strongest)."
+                }
+              },
+              "required": [
+                "activity_id",
+                "relation",
+                "evidence_ids",
+                "rank_hint"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "still_id",
+          "attachments"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "decisions"
+  ],
+  "additionalProperties": false
+}

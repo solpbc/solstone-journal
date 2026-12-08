@@ -1,0 +1,16 @@
+{
+  "description": "Quiet cue explaining a picture taken shortly before the activity time span.",
+  "context": "Journal window, activities detail panel. Short temporal cue.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "127eb1f863668b4a29eba739635540ec0730d4713f2c153a64b6542dd4a6cfeb",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

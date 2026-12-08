@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation stating the photo link was detached while the photo remains in the journal.",
+  "context": "Never translate as deleted or say original; the photo stays in the journal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7c24c2e7caa1cbe6ede96a48addb00d5cd61035657b217cf4bd27ce0a0a6a7f3",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

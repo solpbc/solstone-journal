@@ -1,0 +1,21 @@
+{
+  "description": "Accessible label for opening the move picker on a linked photo.",
+  "context": "Keep the visible move verb at the start for voice-control accessibility.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9db017c2245871512a1e5f5d435a9c5b59ada3e60b99272af02fa8eba203ed11",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

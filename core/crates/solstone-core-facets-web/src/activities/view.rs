@@ -397,6 +397,8 @@ pub fn build_view_in(
             }
         }
     }
+    let mut media_cache = solstone_core_facets::ActivityMediaCache::new();
+    let mut any_live_media = false;
     for ((facet, row), course) in scoped_rows.iter().zip(courses) {
         let is_hidden = row.get("hidden").is_some_and(activity_value_truthy);
         if is_hidden && !include_hidden {
@@ -475,6 +477,21 @@ pub fn build_view_in(
             }
             if !backrefs.is_empty() {
                 item.insert("experiences".to_owned(), Value::Array(backrefs));
+            }
+            let (live_media, removed_media) =
+                solstone_core_facets::hydrate_activity_media_cached(root, row, &mut media_cache);
+            if !live_media.is_empty() {
+                any_live_media = true;
+                item.insert("media".to_owned(), json!(live_media));
+            }
+            if !removed_media.is_empty() {
+                item.insert("removed_media".to_owned(), json!(removed_media));
+            }
+            if let Some((start_ts, end_ts)) =
+                solstone_core_location::body_records::capture_instants(root, day, row)
+            {
+                item.insert("span_start_utc".to_owned(), json!(start_ts));
+                item.insert("span_end_utc".to_owned(), json!(end_ts));
             }
         }
         items.push(item);
@@ -599,6 +616,60 @@ pub fn build_view_in(
         "facets": facet_entries,
         "hidden_count": hidden_count,
     });
+    if any_live_media {
+        let mut adjacent_targets = Vec::new();
+        for adj_day in solstone_core_facets::adjacent_days(day) {
+            if adj_day == day {
+                continue;
+            }
+            let is_prev = adj_day.as_str() < day;
+            for f in &scope {
+                let Ok(rows) = load_activity_records_readable(root, f, &adj_day, false) else {
+                    continue;
+                };
+                for row in &rows {
+                    if !solstone_core_facets::is_eligible_non_media_activity(root, row) {
+                        continue;
+                    }
+                    let Some(span) = solstone_core_facets::activity_span(row) else {
+                        continue;
+                    };
+                    // Previous day: activities reaching >= 22:00; next day: starting <= 02:00.
+                    let near_edge = if is_prev {
+                        span.1 >= 22 * 3600
+                    } else {
+                        span.0 <= 2 * 3600
+                    };
+                    if !near_edge {
+                        continue;
+                    }
+                    let id = string_field(row, "id");
+                    if id.is_empty() {
+                        continue;
+                    }
+                    let title = string_field(row, "title");
+                    let fmt_hm = |s: u32| format!("{:02}:{:02}", (s / 3600) % 24, (s % 3600) / 60);
+                    let (start_utc, end_utc) =
+                        solstone_core_location::body_records::capture_instants(root, &adj_day, row)
+                            .map(|(a, b)| (Some(a), Some(b)))
+                            .unwrap_or((None, None));
+                    adjacent_targets.push(json!({
+                        "day": adj_day,
+                        "facet": f,
+                        "id": id,
+                        "title": title,
+                        "start": fmt_hm(span.0),
+                        "end": fmt_hm(span.1),
+                        "span_start_utc": start_utc,
+                        "span_end_utc": end_utc,
+                    }));
+                }
+            }
+        }
+        if !adjacent_targets.is_empty() {
+            payload["adjacent_media_targets"] = Value::Array(adjacent_targets);
+        }
+    }
     if !standalone_calendar.is_empty() {
         payload["calendar"] = Value::Array(standalone_calendar);
     }

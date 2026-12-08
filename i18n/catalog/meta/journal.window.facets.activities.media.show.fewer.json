@@ -1,0 +1,16 @@
+{
+  "description": "Button collapsing an expanded activity picture grid back to the top 3.",
+  "context": "Journal window, activities detail panel. Lowercase button label.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1fa9d47f9fced510c702fe8624f06ddf828d1964ba8c06bb74b4688753841feb",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

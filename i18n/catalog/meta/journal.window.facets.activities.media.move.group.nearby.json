@@ -1,0 +1,16 @@
+{
+  "description": "Group header for activities within 60 minutes of the picture capture time.",
+  "context": "Journal window, activities detail panel move-to picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4f98b088e4972bb7b5acfd192b879d75828883961a7d9a8841ea56e9f9a2b0ff",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -52,6 +52,7 @@ mod stream_repair;
 mod supervisor;
 #[cfg(test)]
 pub(crate) mod test_support;
+pub mod visual_still;
 mod write;
 
 pub use body_only::{

@@ -4,6 +4,7 @@
 //! Native preflight and unavailable-run boundary for `journal think`.
 
 mod activity;
+mod activity_media;
 mod activity_work;
 pub use activity_work::{
     ActivityRetry, activity_retry_due, discover_activity_retries, due_activity_retries,
@@ -756,6 +757,11 @@ fn execute_parsed_command(
         };
         return logged_mode_outcome(log, run, result);
     }
+    if parsed.activity_media {
+        let (mut log, run) = open_run_log(parsed, &context.journal, context.now_ms, &context.day);
+        let result = activity_media::run(context, &mut log, parsed.refresh, parsed.window_min);
+        return logged_mode_outcome(log, run, result);
+    }
     if let Some(experience_id) = parsed.experience.as_deref() {
         let (mut log, run) = open_run_log(parsed, &context.journal, context.now_ms, &context.day);
         let result = experience::run(
@@ -1241,6 +1247,28 @@ fn validate(
             "journal.cli.think.validation.daily.only",
             &[],
         ));
+    }
+    if args.activity_media
+        && (args.segment.is_some()
+            || args.segments
+            || args.flush
+            || args.settle
+            || args.activity.is_some()
+            || args.experience.is_some()
+            || args.weekly
+            || args.cadence
+            || args.daily_only
+            || args.from_scratch
+            || args.reactivate)
+    {
+        return Err(CliError::Usage {
+            message: "--activity-media cannot be combined with other think modes".to_owned(),
+        });
+    }
+    if args.window_min.is_some() && !args.activity_media {
+        return Err(CliError::Usage {
+            message: "--window-min requires --activity-media".to_owned(),
+        });
     }
     if args.reactivate && args.activity.is_none() {
         return usage(solstone_core_cli_copy::render_for(

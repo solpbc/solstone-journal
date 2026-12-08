@@ -89,6 +89,7 @@ pub enum WriteIntent {
         segment_dir: PathBuf,
         sidecar: solstone_core_possible_names::Sidecar,
     },
+    ActivityMedia(Box<crate::activity_media::ActivityMediaCommitPayload>),
     ExperienceCandidates {
         day: String,
         facet: String,
@@ -587,6 +588,17 @@ fn apply_with_sources(
                     )
                 },
             )?;
+            Ok(CommitDisposition::Written)
+        }
+        CommitPlan::Write(WriteIntent::ActivityMedia(payload)) => {
+            crate::activity_media::apply_result(&context.journal, &payload).map_err(|detail| {
+                StageError::new(
+                    "write-intent",
+                    "activity_media",
+                    crate::activity_media::TALENT,
+                    detail,
+                )
+            })?;
             Ok(CommitDisposition::Written)
         }
         CommitPlan::Write(WriteIntent::ExperienceCandidates {

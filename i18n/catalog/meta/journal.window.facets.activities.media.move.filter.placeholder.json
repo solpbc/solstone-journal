@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder text inside the move-to activity filter input.",
+  "context": "Journal window, activities detail panel move-to picker.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6b3cb6489235cab63062a0c882c6d98338151e1788374ffda1de77a7d877ba65",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

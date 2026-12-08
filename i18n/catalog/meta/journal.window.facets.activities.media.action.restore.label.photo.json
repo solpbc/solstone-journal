@@ -1,0 +1,21 @@
+{
+  "description": "Accessible label for restoring a removed photo link back onto this activity.",
+  "context": "Keep the visible restore verb at the start for voice-control accessibility.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "time",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b94fe0fc635c15dffcf6416494d86eaf7fe44be778d9190074351bab97b978d7",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

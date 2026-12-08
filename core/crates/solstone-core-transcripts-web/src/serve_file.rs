@@ -110,9 +110,32 @@ pub(crate) async fn serve_file(
                         &day_root.join("photos").join(segment),
                     ))
             };
+            let deleted_segment_path = |relative: &Path| {
+                let mut parts = relative.iter().filter_map(|p| p.to_str());
+                let Some(first) = parts.next() else {
+                    return false;
+                };
+                let seg_dir = if let Some(second) = parts.next()
+                    && solstone_core_format::segment::segment_key(second).is_some()
+                {
+                    Some(day_root.join(first).join(second))
+                } else if solstone_core_format::segment::segment_key(first).is_some() {
+                    Some(day_root.join(first))
+                } else {
+                    None
+                };
+                seg_dir.is_some_and(|dir| {
+                    !matches!(
+                        solstone_core_segment::owner_deletion_state(&dir),
+                        Ok(solstone_core_segment::OwnerDeletionState::Live)
+                    )
+                })
+            };
             if private_photo_path(Path::new(&rel_path))
+                || deleted_segment_path(Path::new(&rel_path))
                 || fs::canonicalize(&day_root).ok().is_some_and(|root| {
-                    path.strip_prefix(root).is_ok_and(private_photo_path)
+                    path.strip_prefix(root)
+                        .is_ok_and(|rel| private_photo_path(rel) || deleted_segment_path(rel))
                 })
             {
                 return StatusCode::NOT_FOUND.into_response();
@@ -266,5 +289,68 @@ mod scope_e_tests {
             .await;
             assert_eq!(resp.status(), StatusCode::NOT_FOUND, "must block {rel}");
         }
+    }
+
+    #[tokio::test]
+    async fn serve_file_blocks_deleted_and_staged_segments_while_serving_live() {
+        let tmp = tempfile::tempdir().unwrap();
+        let make_seg = |seg: &str| {
+            let dir = tmp.path().join("chronicle/20261206/photos").join(seg);
+            fs::create_dir_all(&dir).unwrap();
+            fs::write(dir.join("original.jpg"), b"\xff\xd8\xff\xe0live").unwrap();
+            fs::write(
+                dir.join(solstone_core_format::content::LIBRARY_PHOTO_RESULT),
+                br#"{"status":"kept"}"#,
+            )
+            .unwrap();
+            dir
+        };
+        let _live = make_seg("100000_1");
+        let deleted = make_seg("100100_1");
+        fs::write(deleted.join("tombstone.json"), br#"{"deleted":true}"#).unwrap();
+        let staged = make_seg("100200_1");
+        let staged_marker = staged.parent().unwrap().join(format!(
+            "{}100200_1",
+            solstone_core_format::segment::STAGED_REMOVAL_PREFIX
+        ));
+        fs::create_dir_all(&staged_marker).unwrap();
+        assert_eq!(
+            solstone_core_segment::owner_deletion_state(&staged).unwrap(),
+            solstone_core_segment::OwnerDeletionState::Staged
+        );
+
+        let state = Arc::new(AppState {
+            journal_root: Arc::new(tmp.path().to_path_buf()),
+            clock: crate::Clock(Arc::new(jiff::Timestamp::now)),
+            shared_shell: || StatusCode::OK.into_response(),
+            sense_spawner: Arc::new(crate::reprocess::ProcessSenseSpawner),
+        });
+
+        let ok = serve_file(
+            None,
+            State(state.clone()),
+            RoutePath(("20261206".into(), "photos/100000_1/original.jpg".into())),
+            HeaderMap::new(),
+        )
+        .await;
+        assert_eq!(ok.status(), StatusCode::OK);
+
+        let del = serve_file(
+            None,
+            State(state.clone()),
+            RoutePath(("20261206".into(), "photos/100100_1/original.jpg".into())),
+            HeaderMap::new(),
+        )
+        .await;
+        assert_eq!(del.status(), StatusCode::NOT_FOUND);
+
+        let stg = serve_file(
+            None,
+            State(state.clone()),
+            RoutePath(("20261206".into(), "photos/100200_1/original.jpg".into())),
+            HeaderMap::new(),
+        )
+        .await;
+        assert_eq!(stg.status(), StatusCode::NOT_FOUND);
     }
 }

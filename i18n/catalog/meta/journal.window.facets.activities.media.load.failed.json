@@ -1,0 +1,16 @@
+{
+  "description": "Placeholder text shown when a linked picture thumbnail or full image fails to load.",
+  "context": "Journal window, activities detail panel and viewer.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "46b852ced8b4ac73f71beb3acd74bf542a97f8d914e70cce38ff6ac8d59e7351",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

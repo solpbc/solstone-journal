@@ -81,6 +81,7 @@ fn alias_partition_for(cmd: &[String]) -> Partition {
         if name == "think" {
             // Order is a contract: the first matching mode wins.
             for (flag, mode) in [
+                ("--activity-media", "media"),
                 ("--activity", "activity"),
                 ("--flush", "flush"),
                 ("--settle", "flush"),
@@ -126,6 +127,17 @@ mod tests {
                 "5015".to_owned(),
             ]),
             Partition::new("convey")
+        );
+        assert_eq!(
+            partition_for(&[
+                "solstone".to_owned(),
+                "journal".to_owned(),
+                "think".to_owned(),
+                "--activity-media".to_owned(),
+                "--day".to_owned(),
+                "20261115".to_owned(),
+            ]),
+            Partition::new("media")
         );
     }
 

@@ -378,6 +378,21 @@ fn in_strava_tile(rel: &str) -> bool {
     parts.len() >= 4 && parts[1] == STRAVA_STREAM
 }
 
+fn strip_activity_media_fields(row: &mut Value) {
+    if let Some(object) = row.as_object_mut() {
+        object.remove("media");
+        object.remove("media_corrections");
+    }
+}
+
+fn is_activity_jsonl_path(path: &Path) -> bool {
+    path.parent()
+        .and_then(|parent| parent.file_name())
+        .and_then(|name| name.to_str())
+        == Some("activities")
+        && path.extension().and_then(|ext| ext.to_str()) == Some("jsonl")
+}
+
 fn digest_jsonl_rows(mut rows: Vec<Value>) -> String {
     for row in &mut rows {
         // Processing status is an operational header annotation. All
@@ -487,10 +502,15 @@ fn project_sources_inner(
                 if trimmed.is_empty() {
                     continue;
                 }
-                if let Ok(value) = serde_json::from_str::<Value>(trimmed)
+                if let Ok(mut value) = serde_json::from_str::<Value>(trimmed)
                     && value.is_object()
                 {
-                    kept_lines.push(line);
+                    if resolution == ContentResolution::Indexed(Family::Activity) {
+                        strip_activity_media_fields(&mut value);
+                        kept_lines.push(value.to_string());
+                    } else {
+                        kept_lines.push(line.to_owned());
+                    }
                     if is_jsonl_ext {
                         kept_rows.push(value);
                     }
@@ -523,6 +543,9 @@ fn project_sources_inner(
                         // evidence, including when the generated file first appears.
                         if rows.is_empty() {
                             continue;
+                        }
+                        for row in &mut rows {
+                            strip_activity_media_fields(row);
                         }
                         let filtered = rows
                             .iter()
@@ -620,6 +643,9 @@ fn source_content_digest(path: &Path, text: &str) -> Result<String, String> {
                     // factual fields and occurrence times retain their full values.
                     if let Some(object) = row.as_object_mut() {
                         object.remove("_solstone_processing");
+                    }
+                    if is_activity_jsonl_path(path) {
+                        strip_activity_media_fields(&mut row);
                     }
                     Ok(row)
                 })
@@ -3157,4 +3183,73 @@ fn retry_maintenance_fingerprint_ignores_midnight_without_new_sources() {
         before.retry_revision_under("same"),
         changed.retry_revision_under("same")
     );
+}
+
+#[cfg(test)]
+#[test]
+fn activity_media_fields_do_not_change_daily_evidence_digest() {
+    let dir = crate::test_support::reserve_temp_path("solstone-daily-evidence-media");
+    let act_dir = dir.join("facets/work/activities");
+    fs::create_dir_all(&act_dir).unwrap();
+    let path = act_dir.join("20261115.jsonl");
+
+    let base_row = json!({
+        "id": "a1",
+        "title": "design review",
+        "stream": "watch",
+        "segments": ["140000_600"]
+    });
+    let with_media = json!({
+        "id": "a1",
+        "title": "design review",
+        "stream": "watch",
+        "segments": ["140000_600"],
+        "media": [{"ref": {"day": "20261115", "stream": "photos", "segment": "140500_1", "kind": "photo", "artifact_selector": "original.jpg"}, "relation": "artifact_shown"}],
+        "media_corrections": [{"key": {"day": "20261115", "stream": "photos", "segment": "140600_1", "artifact_selector": "original.jpg"}, "action": "removed", "timestamp": "2026-11-15T15:00:00Z"}]
+    });
+    let changed_title = json!({
+        "id": "a1",
+        "title": "architecture review",
+        "stream": "watch",
+        "segments": ["140000_600"]
+    });
+
+    let base_text = format!("{}\n", base_row);
+    let media_text = format!("{}\n", with_media);
+    let title_text = format!("{}\n", changed_title);
+
+    // source_content_digest path
+    let d_base = source_content_digest(&path, &base_text).unwrap();
+    let d_media = source_content_digest(&path, &media_text).unwrap();
+    let d_title = source_content_digest(&path, &title_text).unwrap();
+    assert_eq!(
+        d_base, d_media,
+        "media fields must leave source_content_digest byte-identical"
+    );
+    assert_ne!(
+        d_base, d_title,
+        "negative twin: title change must alter digest"
+    );
+
+    // Full project_sources_inner path
+    let mut files = BTreeMap::new();
+    files.insert(
+        "facets/work/activities/20261115.jsonl".to_owned(),
+        path.clone(),
+    );
+    fs::write(&path, &base_text).unwrap();
+    let p_base = project_sources_inner(files.clone(), "en-US", true).unwrap();
+    fs::write(&path, &media_text).unwrap();
+    let p_media = project_sources_inner(files.clone(), "en-US", true).unwrap();
+    fs::write(&path, &title_text).unwrap();
+    let p_title = project_sources_inner(files, "en-US", true).unwrap();
+    assert_eq!(
+        p_base.sources, p_media.sources,
+        "media fields must leave daily evidence projection unchanged"
+    );
+    assert_ne!(
+        p_base.sources, p_title.sources,
+        "negative twin: title change must alter daily evidence"
+    );
+    let _ = fs::remove_dir_all(&dir);
 }

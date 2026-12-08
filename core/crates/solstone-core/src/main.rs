@@ -1016,6 +1016,11 @@ fn main() -> ExitCode {
         ),
         Ok(Command::TalentWorker(args)) => run_talent_worker(args),
         Ok(Command::PossibleNamesPacket(segment)) => run_possible_names_packet(&segment),
+        Ok(Command::ActivityMediaPacket {
+            journal,
+            day,
+            window_min,
+        }) => run_activity_media_packet(&journal, &day, window_min),
         Ok(Command::ParentLossCoordinator(args)) => run_parent_loss_coordinator(args),
         Ok(Command::Reprocess(args)) => run_reprocess(args),
         Ok(Command::JournalStats(args)) => run_journal_stats(args),
@@ -1970,6 +1975,43 @@ fn run_possible_names_packet(segment: &std::path::Path) -> ExitCode {
 
 #[cfg(not(any(unix, windows)))]
 fn run_possible_names_packet(_segment: &std::path::Path) -> ExitCode {
+    unavailable()
+}
+
+/// Evaluation only: the activity-media clusters and packets for one day, as JSON.
+#[cfg(any(unix, windows))]
+fn run_activity_media_packet(
+    journal: &std::path::Path,
+    day: &str,
+    window_min: Option<u32>,
+) -> ExitCode {
+    let report =
+        solstone_core_talent_runtime::runtime_paths_from_current_executable().and_then(|paths| {
+            solstone_core_talent_runtime::activity_media::inspect_day_packets(
+                journal, day, window_min, &paths,
+            )
+        });
+    match report {
+        Ok(report) => {
+            println!(
+                "{}",
+                serde_json::to_string_pretty(&report).expect("report serializes")
+            );
+            ExitCode::SUCCESS
+        }
+        Err(error) => {
+            eprintln!("activity media packet: {error}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(not(any(unix, windows)))]
+fn run_activity_media_packet(
+    _journal: &std::path::Path,
+    _day: &str,
+    _window_min: Option<u32>,
+) -> ExitCode {
     unavailable()
 }
 
