@@ -2907,7 +2907,6 @@ journal.cli.sol.link.serve.forward.relay = Weiterleitung: { $value_127_0_0_1 }{ 
 
 journal.cli.sol.link.serve.forward.relay.unnamed = leite { $value_127_0_0_1 }{ $port } -> dein Journal nur über Relay weiter{ $line_break }
 
-journal.cli.sol.link.serve.help = Verwendung: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }Optionen:{ $line_break }{ $h_help }{ $space_12 }diese Hilfe anzeigen und beenden{ $line_break }{ $label_label }{ $space_9 }Link-Bundle-Label{ $line_break }{ $port_port }{ $space_11 }Loopback-Port für eingehende Verbindungen (Standard: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Die Relay-{ $url } überschreiben{ $line_break }{ $direct }{ $space_14 }Nur direkt: erreiche das Journal über eine direkte{ $line_break }{ $space_24 }Verbindung, nie das Relay. nutze das, wenn dein Journal{ $line_break }{ $space_24 }direkt erreichbar ist (gleiches Netzwerk/vpn), damit du nicht vom Relay{ $line_break }{ $space_24 }abhängig bist.{ $line_break }{ $relay_only }{ $space_10 }Nur Relay: erreiche das Journal über das Relay,{ $line_break }{ $space_24 }nie über eine Direktverbindung. nutze das, wenn direkte Verbindungen{ $line_break }{ $space_24 }nicht versucht werden dürfen, auch wenn dein Journal{ $line_break }{ $space_24 }lokal erreichbar ist.{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = dieses Link-Bundle hat keine Journal-ID, es kann also nicht benannt werden. führe { $solstone_link_join } erneut aus.{ $line_break }
 

@@ -1,0 +1,23 @@
+{
+  "description": "Link serve refused to start because another link serve for the same link holds its private endpoint. Keep the command intact.",
+  "context": "Link serve refused to start because another link serve for the same link holds its private endpoint. Keep the command intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4995d5e8c30d29d8a59156f2b439aef6a8cbdfe6a3eef94676f79fc0547cb0b7",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "solstone_link_serve",
+      "kind": "accepted-input",
+      "value": "solstone link serve"
+    }
+  ]
+}

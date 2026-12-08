@@ -1,0 +1,28 @@
+{
+  "description": "Link open found no running link serve for this link. Keep the command intact.",
+  "context": "Link open found no running link serve for this link. Keep the command intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "83f83f89f33e9207cc770b155ca62111c3cb1c5b79ba94acde291b0941f18d27",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "solstone_link_serve",
+      "kind": "accepted-input",
+      "value": "solstone link serve"
+    },
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

@@ -2763,7 +2763,6 @@ journal.cli.sol.link.serve.forward.relay = กำลังส่งต่อ { $
 
 journal.cli.sol.link.serve.forward.relay.unnamed = กำลังส่งต่อ { $value_127_0_0_1 }{ $port } -> journal ของคุณผ่านรีเลย์เท่านั้น{ $line_break }
 
-journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }ตัวเลือก:{ $line_break }{ $h_help }{ $space_12 }แสดงวิธีใช้นี้แล้วออก{ $line_break }{ $label_label }{ $space_9 }ป้ายชื่อชุดข้อมูลลิงก์{ $line_break }{ $port_port }{ $space_11 }พอร์ต loopback ที่ใช้รับการเชื่อมต่อ (ค่าเริ่มต้น: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }กำหนด { $url } ของรีเลย์แทนค่าเดิม{ $line_break }{ $direct }{ $space_14 }เชื่อมต่อโดยตรงเท่านั้น: เชื่อมต่อกับ journal ผ่าน{ $line_break }{ $space_24 }การเชื่อมต่อโดยตรงโดยไม่ผ่านรีเลย์ ใช้เมื่อเชื่อมต่อกับ journal{ $line_break }{ $space_24 }ของคุณโดยตรงได้ (เครือข่าย/VPN เดียวกัน){ $line_break }{ $space_24 }เพื่อไม่ต้องพึ่งรีเลย์{ $line_break }{ $relay_only }{ $space_10 }ผ่านรีเลย์เท่านั้น: เชื่อมต่อกับ journal ผ่านรีเลย์{ $line_break }{ $space_24 }โดยไม่เชื่อมต่อโดยตรง ใช้เมื่อไม่ควรลองเชื่อมต่อโดยตรง{ $line_break }{ $space_24 }แม้จะเชื่อมต่อกับ journal ของคุณจากเครือข่ายภายใน{ $line_break }{ $space_24 }ได้ก็ตาม{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = ชุดข้อมูลลิงก์นี้ไม่มีรหัส journal จึงระบุชื่อไม่ได้ รัน { $solstone_link_join } อีกครั้ง{ $line_break }
 

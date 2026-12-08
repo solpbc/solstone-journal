@@ -2764,7 +2764,6 @@ journal.cli.sol.link.serve.forward.relay = 正在将 { $value_127_0_0_1 }{ $port
 
 journal.cli.sol.link.serve.forward.relay.unnamed = 正在将 { $value_127_0_0_1 }{ $port } -> 你的 journal 仅经中继转发{ $line_break }
 
-journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }选项：{ $line_break }{ $h_help }{ $space_12 }显示此帮助信息并退出{ $line_break }{ $label_label }{ $space_9 }链接包标签{ $line_break }{ $port_port }{ $space_11 }服务所用的回环端口（默认：5015）{ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }覆盖中继 { $url }{ $line_break }{ $direct }{ $space_14 }仅直接连接：只经直接连接到达 journal，{ $line_break }{ $space_24 }绝不使用中继。当你的 journal 可直接到达时使用{ $line_break }{ $space_24 }（同一网络或 vpn），{ $line_break }{ $space_24 }以避免依赖中继。{ $line_break }{ $relay_only }{ $space_10 }仅中继：只经中继到达 journal，{ $line_break }{ $space_24 }绝不使用直接连接。当不得尝试直接连接时使用，{ $line_break }{ $space_24 }即使你的 journal 在本地可到达{ $line_break }{ $space_24 }也不例外。{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = 此链接包没有 journal id，因此无法命名。重新运行 { $solstone_link_join }。{ $line_break }
 

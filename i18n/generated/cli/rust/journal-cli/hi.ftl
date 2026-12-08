@@ -10269,6 +10269,8 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365 = जुड़े हुए डिवाइस रोकें (अभी उपलब्ध नहीं)।
 
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = open a served journal in your browser
+
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972 = जोड़ी बनाने का लिंक शुरू करें, जुड़ने के लिए तैयार क्रेडेंशियल दिखाएँ और चाहें तो प्रतीक्षा करें।
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e707269766174652e6c696e6b2e64697361626c65 = निजी नेटवर्क बंद करें।
@@ -10728,6 +10730,28 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e726571756
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765 = अपने जर्नल के निशान के दोनों शब्द दें, जैसे { "--mark \"bramble quokka\"" }।{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: error: { $error }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = couldn't get a browser link from { "solstone link serve" }. try again.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }Open your served journal in your browser.{ "\u000a" }{ "\u000a" }positional arguments:{ "\u000a" }{ "  PATH" }{ "             " }Page to open (default: { "/" }){ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = open this link in your browser within 30 seconds. it works once:{ "\u000a" }{ $url }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = open this link in your browser:{ "\u000a" }{ $url }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = this link is being served by an older version. restart { "solstone link serve" }, then try again.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = opened your journal in your browser.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } must start with { "/" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = this link isn't being served. start it with { "solstone link serve" }, then try again.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = couldn't confirm that your account is serving this link, so no browser link was requested.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: error: { $error }{ "\u000a" }
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564 = जोड़ी नहीं बनी: जोड़ी बनाने की विंडो बंद है या उसकी समय सीमा पूरी हो गई है। नया कोड बनाएँ और फिर कोशिश करें।
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e656e726f6c6c6d656e74 = रिले ने डिवाइस का रजिस्ट्रेशन अस्वीकार किया ({ $endpoint } { "HTTP" } { $status })।
@@ -10776,6 +10800,10 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964 = लिंक के क्रेडेंशियल अमान्य हैं। { "solstone link serve" } से पहले { "solstone link join" } चलाएँ।
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = couldn't create the private endpoint for this link, so { "solstone link serve" } didn't start. try again in a moment.
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = another { "solstone link serve" } is already running for this link. stop it, then try again.
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374 = फ़ॉरवर्ड हो रहा है { "127.0.0.1:" }{ $port } -> { $mark }, सीधे कनेक्शन से{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6469726563742e756e6e616d6564 = फ़ॉरवर्ड हो रहा है { "127.0.0.1:" }{ $port } -> आपका जर्नल, सीधे कनेक्शन से{ "\u000a" }
@@ -10788,7 +10816,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c617
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564 = फ़ॉरवर्ड हो रहा है { "127.0.0.1:" }{ $port } -> आपका जर्नल, सिर्फ़ रिले से{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c70 = इस्तेमाल: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  -h, --help" }{ "            " }यह मदद दिखाकर बाहर निकलें{ "\u000a" }{ "  --label LABEL" }{ "         " }लिंक बंडल का लेबल{ "\u000a" }{ "  --port PORT" }{ "           " }कनेक्शन स्वीकार करने का लूपबैक पोर्ट (डिफ़ॉल्ट: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }रिले का { "URL" } बदलें{ "\u000a" }{ "  --direct" }{ "              " }सिर्फ़ सीधे: जर्नल से सीधे कनेक्शन करें,{ "\u000a" }{ "                        " }रिले से कभी नहीं। जब जर्नल सीधे सुलभ हो{ "\u000a" }{ "                        " }(उसी नेटवर्क या VPN पर), तब रिले पर निर्भरता{ "\u000a" }{ "                        " }से बचने के लिए इसे इस्तेमाल करें।{ "\u000a" }{ "  --relay-only" }{ "          " }सिर्फ़ रिले: जर्नल से रिले के ज़रिए जुड़ें,{ "\u000a" }{ "                        " }सीधे कनेक्शन से कभी नहीं। इसे तब इस्तेमाल करें जब{ "\u000a" }{ "                        " }सीधे कनेक्शन की कोशिश नहीं करनी है, भले ही आपका{ "\u000a" }{ "                        " }जर्नल लोकल नेटवर्क पर सुलभ हो।{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "         " }Link bundle label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback port to serve on (default: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Override the relay { "URL" }{ "\u000a" }{ "  --direct" }{ "              " }Direct only: reach the journal through a direct{ "\u000a" }{ "                        " }connection, never the relay. use when your journal is{ "\u000a" }{ "                        " }reachable directly (same network/vpn) to avoid relay{ "\u000a" }{ "                        " }dependency.{ "\u000a" }{ "  --relay-only" }{ "          " }Relay only: reach the journal through the relay,{ "\u000a" }{ "                        " }never a direct connection. use when direct connections{ "\u000a" }{ "                        " }must not be attempted, even if your journal is reachable{ "\u000a" }{ "                        " }locally.{ "\u000a" }{ "  --open" }{ "                " }Open access: any account on this computer can use{ "\u000a" }{ "                        " }the port. without it, { "solstone link serve" }{ "\u000a" }{ "                        " }answers only your account: { "solstone" } commands{ "\u000a" }{ "                        " }through the private endpoint, and your browser{ "\u000a" }{ "                        " }through { "solstone link open" }.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = इस लिंक बंडल में जर्नल की ID नहीं है, इसलिए इसका नाम नहीं दिया जा सकता। { "solstone link join" } फिर चलाएँ।{ "\u000a" }
 
@@ -10797,6 +10825,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f6c6963792e636f6e666c6
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964 = आर्ग्युमेंट { "--port" } का पूर्णांक मान अमान्य है: '{ $value }'
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765 = { "--port" } का मान 1 और 65535 के बीच होना चाहिए
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = this port answers only your account. to open your journal in a browser, run { "solstone link open" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65 = नेटिव लिंक रनटाइम उपलब्ध नहीं है। { "solstone-core" } फिर इंस्टॉल करके दोबारा कोशिश करें।
 
@@ -10822,6 +10852,10 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179 = रि
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574 = { "\u000a" }{ "\u000a" }अगर आपने हाल ही में जर्नल रीसेट किया है, तो इस डिवाइस की जोड़ी फिर बनाएँ।
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Access: any account on this computer; private endpoint at { $endpoint }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = Access: only your account, at { $endpoint }{ "\u000a" }
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72 = { "solstone link status" }: त्रुटि: { $error }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e68656c70 = इस्तेमाल: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "\u000a" }लिंक की स्थिति और दूर के जर्नल का देखा गया वर्शन दिखाएँ।{ "\u000a" }{ "\u000a" }विकल्प:{ "\u000a" }{ "  -h, --help" }{ "     " }यह मदद दिखाकर बाहर निकलें{ "\u000a" }{ "  --label LABEL" }{ "  " }लिंक बंडल का लेबल (डिफ़ॉल्ट रूप से एकमात्र जोड़ी बना लिंक){ "\u000a" }
@@ -10833,6 +10867,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c697665 = स्थि
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726e696e67 = चेतावनी: हो सकता है कनेक्शन के बदलाव सहेजे न गए हों। अपने क्रेडेंशियल रखें। डिस्क पर पुरानी स्थिति अब भी हो सकती है।{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564 = स्थिति: बंद{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Status: unverified: something is at its private endpoint, but it couldn't be confirmed as yours{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72 = इस्तेमाल: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "solstone link status" }: त्रुटि: { $error }{ "\u000a" }
 

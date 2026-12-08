@@ -1,0 +1,63 @@
+{
+  "description": "Native link command output for link open help. Keep literal arguments and command syntax intact.",
+  "context": "Native link command output for link open help. Keep literal arguments and command syntax intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d6297de95873187fb3dfac4181208aa4ce7412f9610d144621f355a9f085d86b",
+  "max_length": 1200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "solstone_link_open_usage",
+      "kind": "accepted-input",
+      "value": "solstone link open [-h] [--label LABEL] [PATH]"
+    },
+    {
+      "name": "path_arg",
+      "kind": "accepted-input",
+      "value": "  PATH"
+    },
+    {
+      "name": "slash",
+      "kind": "accepted-input",
+      "value": "/"
+    },
+    {
+      "name": "h_help",
+      "kind": "accepted-input",
+      "value": "  -h, --help"
+    },
+    {
+      "name": "label_label",
+      "kind": "accepted-input",
+      "value": "  --label LABEL"
+    },
+    {
+      "name": "space_13",
+      "kind": "whitespace",
+      "value": "             "
+    },
+    {
+      "name": "space_5",
+      "kind": "whitespace",
+      "value": "     "
+    },
+    {
+      "name": "space_2",
+      "kind": "whitespace",
+      "value": "  "
+    },
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

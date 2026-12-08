@@ -240,10 +240,35 @@ pub enum LinkServeCarrierPolicy {
     RelayOnly,
 }
 
+/// Who may use a `link serve` loopback port.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LinkServeAccess {
+    /// Only this account: the CLI over the private endpoint, and a browser
+    /// through a single-use link from `solstone link open`.
+    Private,
+    /// Any account on this computer can call the port.
+    Open,
+}
+
+impl LinkServeAccess {
+    /// What a plain `solstone link serve` gets, on a fresh install and after
+    /// an upgrade alike.
+    pub const DEFAULT: Self = Self::Private;
+
+    #[must_use]
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Private => "private",
+            Self::Open => "open",
+        }
+    }
+}
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct LinkServeRequest {
     pub label: String,
     pub port: u16,
+    pub access: LinkServeAccess,
     pub policy: LinkServeCarrierPolicy,
     pub relay_origin: Option<String>,
     pub bundle: LinkServeBundle,
@@ -283,6 +308,9 @@ pub struct LinkServeStatusSnapshot {
     pub persist_uncertain: bool,
     #[serde(default)]
     pub unknown_journals: Vec<UnknownJournalSighting>,
+    /// `private` or `open`; absent from a serve older than access modes.
+    #[serde(default)]
+    pub access: Option<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -296,13 +324,42 @@ pub struct LinkJournalMetadata {
     pub observed_at: f64,
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+/// `serve_runtime.json`: where a running `link serve` can be reached. It names
+/// places only, never a capability or a token, and it proves nothing about who
+/// listens there: a client checks its peer before it sends a byte.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct LinkServeRuntimeRecord {
     pub port: u16,
+    /// The private endpoint (socket path or pipe name). Absent from a serve
+    /// older than the private endpoint, whose status is read over TCP.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub endpoint: Option<String>,
+}
+
+/// One call to a `link serve` private endpoint.
+#[derive(Debug)]
+pub enum EndpointCall {
+    /// The verified endpoint answered.
+    Answered(HttpResponse),
+    /// Nothing is listening there.
+    NotListening,
+    /// Something is there, but it isn't this account's serve, or it couldn't
+    /// be checked. No request was sent.
+    Unverified,
+    /// The call failed some other way.
+    Failed(ClientError),
 }
 
 pub trait LinkStatusProbe {
+    /// Read status over the loopback port, for a serve from an older build.
     fn probe(&self, port: u16) -> Result<HttpResponse, ClientError>;
+    /// Read status over the private endpoint, after checking its peer.
+    fn probe_endpoint(&self, endpoint: &Path) -> EndpointCall;
+    /// Ask the serve at `endpoint` for a browser link to `path`, after checking
+    /// its peer.
+    fn browser_grant(&self, endpoint: &Path, path: &str) -> EndpointCall;
+    /// Open `url` in the default browser. Returns whether a browser launched.
+    fn open_browser(&self, url: &str) -> bool;
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -353,9 +410,17 @@ pub enum LinkServeTransportErrorKind {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LinkServeErrorKind {
     InvalidBundle,
-    Bind { port: u16, addr_in_use: bool },
+    Bind {
+        port: u16,
+        addr_in_use: bool,
+    },
     RuntimeUnavailable,
     BridgeCapability,
+    /// The private endpoint could not be claimed. `in_use` when another
+    /// listener holds it, usually a second `link serve` for the same pairing.
+    PrivateEndpoint {
+        in_use: bool,
+    },
     Transport(LinkServeTransportErrorKind),
 }
 
@@ -461,6 +526,10 @@ pub struct ScriptedHttpTransport {
 pub struct ScriptedLinkStatusProbe {
     probes: RefCell<VecDeque<(u16, Result<HttpResponse, ClientError>)>>,
     recorded: RefCell<Vec<u16>>,
+    endpoint_calls: RefCell<VecDeque<(String, EndpointCall)>>,
+    recorded_endpoint_calls: RefCell<Vec<(String, String)>>,
+    browser_launches: bool,
+    opened: RefCell<Vec<String>>,
 }
 
 #[derive(Debug, Default)]
@@ -836,13 +905,56 @@ impl ScriptedLinkStatusProbe {
     pub fn new(probes: Vec<(u16, Result<HttpResponse, ClientError>)>) -> Self {
         Self {
             probes: RefCell::new(probes.into()),
-            recorded: RefCell::new(Vec::new()),
+            ..Self::default()
         }
     }
 
     #[must_use]
     pub fn recorded(&self) -> Vec<u16> {
         self.recorded.borrow().clone()
+    }
+
+    /// Script endpoint calls in order, each with the endpoint it expects.
+    #[must_use]
+    pub fn with_endpoint_calls(self, calls: Vec<(&str, EndpointCall)>) -> Self {
+        *self.endpoint_calls.borrow_mut() = calls
+            .into_iter()
+            .map(|(endpoint, call)| (endpoint.to_owned(), call))
+            .collect();
+        self
+    }
+
+    /// Whether `open_browser` reports a launched browser.
+    #[must_use]
+    pub fn with_browser(mut self, launches: bool) -> Self {
+        self.browser_launches = launches;
+        self
+    }
+
+    /// Each URL handed to `open_browser`.
+    #[must_use]
+    pub fn opened(&self) -> Vec<String> {
+        self.opened.borrow().clone()
+    }
+
+    /// Each endpoint call made, as `(endpoint, "status" | "grant <path>")`.
+    #[must_use]
+    pub fn recorded_endpoint_calls(&self) -> Vec<(String, String)> {
+        self.recorded_endpoint_calls.borrow().clone()
+    }
+
+    fn endpoint_call(&self, endpoint: &Path, what: String) -> EndpointCall {
+        let endpoint = endpoint.to_string_lossy().into_owned();
+        self.recorded_endpoint_calls
+            .borrow_mut()
+            .push((endpoint.clone(), what));
+        let (expected, call) = self
+            .endpoint_calls
+            .borrow_mut()
+            .pop_front()
+            .expect("scripted endpoint call available");
+        assert_eq!(endpoint, expected, "scripted endpoint mismatch");
+        call
     }
 }
 
@@ -856,6 +968,19 @@ impl LinkStatusProbe for ScriptedLinkStatusProbe {
             .expect("scripted probe call available");
         assert_eq!(port, expected_port, "scripted probe port mismatch");
         result
+    }
+
+    fn probe_endpoint(&self, endpoint: &Path) -> EndpointCall {
+        self.endpoint_call(endpoint, "status".to_owned())
+    }
+
+    fn browser_grant(&self, endpoint: &Path, path: &str) -> EndpointCall {
+        self.endpoint_call(endpoint, format!("grant {path}"))
+    }
+
+    fn open_browser(&self, url: &str) -> bool {
+        self.opened.borrow_mut().push(url.to_owned());
+        self.browser_launches
     }
 }
 

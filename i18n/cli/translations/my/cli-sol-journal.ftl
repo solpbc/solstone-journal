@@ -2507,7 +2507,6 @@ journal.cli.sol.link.serve.forward.relay = ရီလေးမှတစ်ဆင�
 
 journal.cli.sol.link.serve.forward.relay.unnamed = ရီလေးမှတစ်ဆင့်သာ လွှဲပို့နေသည်: { $value_127_0_0_1 }{ $port } -> သင့်ဂျာနယ်{ $line_break }
 
-journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }ရွေးချယ်စရာများ:{ $line_break }{ $h_help }{ $space_12 }ဤအကူအညီကို ပြပြီး ထွက်ပါ{ $line_break }{ $label_label }{ $space_9 }လင့်ခ်အထောက်အထား အညွှန်း{ $line_break }{ $port_port }{ $space_11 }ဝန်ဆောင်မှုပေးမည့် စက်တွင်း loopback ပေါ့တ် (မူလတန်ဖိုး: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }ရီလေး { $url } ကို အစားထိုးပါ{ $line_break }{ $direct }{ $space_14 }တိုက်ရိုက်သာ: ဂျာနယ်ကို တိုက်ရိုက် ချိတ်ဆက်ပြီး{ $line_break }{ $space_24 }ရီလေးကို လုံးဝ မသုံးပါ။ ကွန်ရက်တူ သို့မဟုတ် VPN မှ{ $line_break }{ $space_24 }ဂျာနယ်ကို တိုက်ရိုက် ချိတ်နိုင်သည့်အခါ ရီလေးကို{ $line_break }{ $space_24 }အားမကိုးရအောင် သုံးပါ။{ $line_break }{ $relay_only }{ $space_10 }ရီလေးသာ: ရီလေးမှ ဂျာနယ်ကို ချိတ်ဆက်ပြီး{ $line_break }{ $space_24 }တိုက်ရိုက် လုံးဝ မချိတ်ပါ။ စက်တွင်းကွန်ရက်မှ{ $line_break }{ $space_24 }ဂျာနယ်ကို ချိတ်နိုင်သော်လည်း တိုက်ရိုက် မစမ်းရမည့်အခါ{ $line_break }{ $space_24 }သုံးပါ။{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = ဤလင့်ခ်အထောက်အထားထဲတွင် ဂျာနယ် ID မပါသဖြင့် အမည် မသတ်မှတ်နိုင်ပါ။ { $solstone_link_join } ကို ထပ်သုံးပါ။{ $line_break }
 

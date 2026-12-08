@@ -6,8 +6,8 @@
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "2bb6c202f01572a535defd95a266545ddcedcf0b42cdd31eae8dcf6ccefa72d8",
-  "max_length": 3093,
+  "source_revision": "246097e61bd9fe97c9888a4166abfe4c7a8d7ae4fa0a6a32211f9e4b77dafbfd",
+  "max_length": 3800,
   "risk": "routine",
   "auto_merge": true,
   "surfaces": [
@@ -93,6 +93,36 @@
       "name": "line_break",
       "kind": "whitespace",
       "value": "\n"
+    },
+    {
+      "name": "open",
+      "kind": "accepted-input",
+      "value": "  --open"
+    },
+    {
+      "name": "space_16",
+      "kind": "whitespace",
+      "value": "                "
+    },
+    {
+      "name": "solstone",
+      "kind": "accepted-input",
+      "value": "solstone"
+    },
+    {
+      "name": "solstone_link_open",
+      "kind": "accepted-input",
+      "value": "solstone link open"
+    },
+    {
+      "name": "solstone_link_serve",
+      "kind": "accepted-input",
+      "value": "solstone link serve"
+    },
+    {
+      "name": "open_usage",
+      "kind": "accepted-input",
+      "value": " [--open]"
     }
   ]
 }

@@ -18,7 +18,7 @@ serde_json.workspace = true
 ureq.workspace = true
 
 [target.'cfg(any(target_os = "linux", target_os = "macos"))'.dependencies]
-nix.workspace = true
+nix = { workspace = true, features = ["socket"] }
 socket2.workspace = true
 toml_edit.workspace = true
 

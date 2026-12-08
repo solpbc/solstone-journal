@@ -58,9 +58,9 @@ use windows_sys::Win32::System::IO::{
     CancelIoEx, GetOverlappedResult, GetOverlappedResultEx, OVERLAPPED,
 };
 use windows_sys::Win32::System::Pipes::{
-    ConnectNamedPipe, CreateNamedPipeW, GetNamedPipeServerProcessId, PIPE_READMODE_BYTE,
-    PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_UNLIMITED_INSTANCES, PIPE_WAIT,
-    WaitNamedPipeW,
+    ConnectNamedPipe, CreateNamedPipeW, GetNamedPipeClientProcessId, GetNamedPipeServerProcessId,
+    PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_UNLIMITED_INSTANCES,
+    PIPE_WAIT, WaitNamedPipeW,
 };
 use windows_sys::Win32::System::Threading::{
     CreateEventW, CreateMutexW, INFINITE, OpenMutexW, OpenProcess,
@@ -322,6 +322,18 @@ fn verify_pid_owner(pid: u32, owner: &[u8]) -> bool {
     // SAFETY: OpenProcess returned an owned, non-null handle.
     let process = unsafe { OwnedHandle::from_raw_handle(process) };
     process_sid(process.as_handle()).is_ok_and(|sid| sid == owner)
+}
+
+/// Whether the client connected to `pipe` runs as this account. The listener's
+/// owner-only DACL already admits only this account; this checks the connected
+/// process too. Anything short of a positive answer is no.
+pub fn pipe_client_is_owner(pipe: &NamedPipeServer) -> bool {
+    let mut pid = 0_u32;
+    // SAFETY: pipe is a live, connected named-pipe server handle and pid is writable.
+    if unsafe { GetNamedPipeClientProcessId(pipe.as_raw_handle(), &mut pid) } == 0 {
+        return false;
+    }
+    owner_sid_bytes().is_ok_and(|owner| verify_pid_owner(pid, owner))
 }
 
 fn verify_pipe_server_owner_expected(handle: &OwnedHandle, expected_sid: &[u8]) -> io::Result<()> {

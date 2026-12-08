@@ -1,0 +1,23 @@
+{
+  "description": "Link open opened the journal in the default browser.",
+  "context": "Link open opened the journal in the default browser.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "da6827e9dcad4b1a90464b7b3aa9af5eceb9a8bc71d96dd20df6684ed5b56427",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

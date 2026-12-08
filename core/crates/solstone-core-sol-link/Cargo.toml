@@ -14,6 +14,8 @@ links = "solstone_convey_assets_sol_link"
 [features]
 default = ["client", "host"]
 client = [
+    "dep:sha2",
+    "dep:solstone-core-local-endpoint",
     "dep:ureq",
 ]
 host = [
@@ -66,6 +68,8 @@ solstone-core-journal-config-write = { workspace = true, optional = true }
 sha2 = { version = "0.10.9", optional = true }
 solstone-core-journal-io = { workspace = true, optional = true }
 solstone-core-local = { workspace = true, optional = true }
+# The private `link serve` endpoint: an owner socket or pipe.
+solstone-core-local-endpoint = { workspace = true, optional = true }
 solstone-core-ingest-contract = { workspace = true }
 solstone-core-sol-client = { workspace = true }
 solstone-core-thinking-copy = { workspace = true, optional = true }

@@ -19,11 +19,12 @@ use crate::command::{CommandContext, CommandOutput};
 use crate::json_format::{json_compact_ascii, json_pretty_ascii};
 use crate::resident::ResidentCommand;
 use crate::seam::{
-    LinkJoinCredential, LinkJoinDirectRequest, LinkJoinPairTarget, LinkJoinPairingError,
-    LinkJoinPairingErrorKind, LinkJoinRelayControlEndpoint, LinkJoinRelayErrorKind,
-    LinkJoinRelayRequest, LinkJoinTerminal, LinkJournalMetadata, LinkServeBundle,
-    LinkServeCarrierPolicy, LinkServeEndpoint, LinkServeError, LinkServeErrorKind,
-    LinkServeRequest, LinkServeRuntimeRecord, LinkServeStatusSnapshot, LinkServeTransportErrorKind,
+    EndpointCall, LinkJoinCredential, LinkJoinDirectRequest, LinkJoinPairTarget,
+    LinkJoinPairingError, LinkJoinPairingErrorKind, LinkJoinRelayControlEndpoint,
+    LinkJoinRelayErrorKind, LinkJoinRelayRequest, LinkJoinTerminal, LinkJournalMetadata,
+    LinkServeAccess, LinkServeBundle, LinkServeCarrierPolicy, LinkServeEndpoint, LinkServeError,
+    LinkServeErrorKind, LinkServeRequest, LinkServeRuntimeRecord, LinkServeStatusSnapshot,
+    LinkServeTransportErrorKind, LinkStatusProbe,
 };
 
 // `link confirm` can end a link that was already sending, so these say nothing about
@@ -611,7 +612,7 @@ pub fn link_serve(ctx: CommandContext<'_>) -> Result<ResidentCommand<'_>, Comman
     if parsed.help {
         return Err(CommandOutput::success(render_for(
             locale,
-            "journal.cli.sol.link.serve.help",
+            "journal.cli.sol.link.serve.help.access",
             &[],
         )));
     }
@@ -688,9 +689,15 @@ pub fn link_serve(ctx: CommandContext<'_>) -> Result<ResidentCommand<'_>, Comman
         }
         None => None,
     };
+    let access = if parsed.open {
+        LinkServeAccess::Open
+    } else {
+        LinkServeAccess::DEFAULT
+    };
     let request = LinkServeRequest {
         label: selection.label.clone(),
         port,
+        access,
         policy,
         relay_origin,
         bundle: selection.bundle,
@@ -738,10 +745,11 @@ pub fn link_serve(ctx: CommandContext<'_>) -> Result<ResidentCommand<'_>, Comman
         ),
     };
     Ok(ResidentCommand::new(startup, move |shutdown| {
-        eprintln!(
-            "{}",
-            render_for(locale, "journal.cli.sol.link.serve.warning", &[])
-        );
+        let notice = match access {
+            LinkServeAccess::Open => "journal.cli.sol.link.serve.warning",
+            LinkServeAccess::Private => "journal.cli.sol.link.serve.private",
+        };
+        eprintln!("{}", render_for(locale, notice, &[]));
         match session.serve(shutdown) {
             Ok(()) => CommandOutput::success(""),
             Err(error) => {
@@ -791,20 +799,21 @@ pub fn link_status(ctx: CommandContext<'_>) -> CommandOutput {
     // source of truth for what identity is expected here.
     let expected_ca_fp_prefix = ca_fp_prefix_hex(&selection.bundle.ca_chain_pem);
 
-    let mut live_status: Option<LinkServeStatusSnapshot> = None;
-    let runtime_path = selection.bundle_dir.join("serve_runtime.json");
-    if let (Ok(content), Some(probe)) = (fs::read_to_string(&runtime_path), ctx.link_status_probe) {
-        live_status = serde_json::from_str::<LinkServeRuntimeRecord>(&content)
-            .ok()
-            .and_then(|rec| probe.probe(rec.port).ok())
-            .filter(|resp| resp.status == 200)
-            .and_then(|resp| serde_json::from_slice::<LinkServeStatusSnapshot>(&resp.body).ok())
-            .filter(|snap| {
-                snap.instance_id == selection.bundle.instance_id
-                    && snap.paired_at == selection.bundle.paired_at
-                    && expected_ca_fp_prefix.as_deref() == Some(snap.ca_fp_prefix.as_str())
-            });
-    }
+    let record = read_runtime_record(&selection.bundle_dir);
+    let reading = match (&record, ctx.link_status_probe) {
+        (Some(record), Some(probe)) => read_live_status(probe, record),
+        _ => LiveReading::Stopped,
+    };
+    let (live_status, unverified) = match reading {
+        LiveReading::Live(snap) => (Some(*snap), false),
+        LiveReading::Stopped => (None, false),
+        LiveReading::Unverified => (None, true),
+    };
+    let live_status = live_status.filter(|snap| {
+        snap.instance_id == selection.bundle.instance_id
+            && snap.paired_at == selection.bundle.paired_at
+            && expected_ca_fp_prefix.as_deref() == Some(snap.ca_fp_prefix.as_str())
+    });
 
     let mut output = display_for(
         locale,
@@ -817,11 +826,34 @@ pub fn link_status(ctx: CommandContext<'_>) -> CommandOutput {
             "journal.cli.sol.link.status.live",
             [("state", &snap.state)],
         )),
+        None if unverified => output.push_str(&render_for(
+            locale,
+            "journal.cli.sol.link.status.unverified",
+            &[],
+        )),
         None => output.push_str(&render_for(
             locale,
             "journal.cli.sol.link.status.stopped",
             &[],
         )),
+    }
+    if let Some(snap) = &live_status {
+        let endpoint = record
+            .as_ref()
+            .and_then(|record| record.endpoint.as_deref());
+        match (snap.access.as_deref(), endpoint) {
+            (Some("private"), Some(endpoint)) => output.push_str(&display_for(
+                locale,
+                "journal.cli.sol.link.status.access.private",
+                [("endpoint", &endpoint)],
+            )),
+            (Some("open"), Some(endpoint)) => output.push_str(&display_for(
+                locale,
+                "journal.cli.sol.link.status.access.open",
+                [("endpoint", &endpoint)],
+            )),
+            _ => {}
+        }
     }
     let version = live_status
         .as_ref()
@@ -873,6 +905,167 @@ pub fn link_status(ctx: CommandContext<'_>) -> CommandOutput {
         }
     }
     CommandOutput::success(output)
+}
+
+/// `solstone link open [--label L] [PATH]`: ask this account's running serve,
+/// over its verified private endpoint, for a single-use browser link.
+pub fn link_open(ctx: CommandContext<'_>) -> CommandOutput {
+    let locale = ctx.human_locale_with_options(&["--label"]);
+    let parsed = match parse_open_args(locale, ctx.args) {
+        Ok(parsed) => parsed,
+        Err(error) => return argparse_open_error(locale, error),
+    };
+    if parsed.help {
+        return CommandOutput::success(render_for(locale, "journal.cli.sol.link.open.help", &[]));
+    }
+    if let Some(unknown) = parsed.unknown {
+        return argparse_open_error(
+            locale,
+            display_for(
+                locale,
+                "journal.cli.sol.link.argument.unrecognized",
+                [("unknown", &unknown)],
+            ),
+        );
+    }
+    let path = parsed.path.unwrap_or_else(|| "/".to_owned());
+    if !path.starts_with('/') || path.starts_with("//") {
+        return argparse_open_error(
+            locale,
+            render_for(locale, "journal.cli.sol.link.open.path.invalid", &[]),
+        );
+    }
+    let selection = match resolve_serve_bundle(locale, parsed.label.as_deref(), ctx.env) {
+        Ok(selection) => selection,
+        Err(error) => {
+            return CommandOutput::failure(
+                display_for(
+                    locale,
+                    "journal.cli.sol.link.open.error",
+                    [("error", &error)],
+                ),
+                1,
+            );
+        }
+    };
+    let fail = |key: &str| CommandOutput::failure(render_for(locale, key, &[]), 1);
+    let Some(record) = read_runtime_record(&selection.bundle_dir) else {
+        return fail("journal.cli.sol.link.open.stopped");
+    };
+    let Some(endpoint) = record.endpoint.as_deref() else {
+        return fail("journal.cli.sol.link.open.old.serve");
+    };
+    let Some(probe) = ctx.link_status_probe else {
+        return fail("journal.cli.sol.link.open.failed");
+    };
+    let response = match probe.browser_grant(Path::new(endpoint), &path) {
+        EndpointCall::Answered(response) => response,
+        EndpointCall::NotListening => return fail("journal.cli.sol.link.open.stopped"),
+        EndpointCall::Unverified => return fail("journal.cli.sol.link.open.unverified"),
+        EndpointCall::Failed(_) => return fail("journal.cli.sol.link.open.failed"),
+    };
+    let url = match (response.status, String::from_utf8(response.body)) {
+        (200, Ok(url)) if browser_url_is_local(&url, record.port) => url,
+        _ => return fail("journal.cli.sol.link.open.failed"),
+    };
+    if probe.open_browser(&url) {
+        return CommandOutput::success(render_for(locale, "journal.cli.sol.link.open.opened", &[]));
+    }
+    // A private serve hands out a single-use bootstrap link; an open one, the
+    // plain page address, which does not expire.
+    let manual = if url.contains("/_bridge/bootstrap?") {
+        "journal.cli.sol.link.open.manual"
+    } else {
+        "journal.cli.sol.link.open.manual.open"
+    };
+    CommandOutput::success(display_for(locale, manual, [("url", &url)]))
+}
+
+/// A browser link from a serve must be `http://127.0.0.1:<its port>/…` and
+/// nothing else: no other host, port, scheme or authority, and no spaces or
+/// control characters.
+fn browser_url_is_local(url: &str, port: u16) -> bool {
+    let prefix = format!("http://127.0.0.1:{port}/");
+    url.starts_with(&prefix) && url.bytes().all(|byte| (b'!'..=b'~').contains(&byte))
+}
+
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+struct ParsedOpenArgs {
+    help: bool,
+    label: Option<String>,
+    path: Option<String>,
+    unknown: Option<String>,
+}
+
+fn parse_open_args(locale: &str, args: &[String]) -> Result<ParsedOpenArgs, String> {
+    let mut parsed = ParsedOpenArgs::default();
+    let mut index = 0;
+    while index < args.len() {
+        let token = &args[index];
+        if token == "-h" || token == "--help" {
+            parsed.help = true;
+            return Ok(parsed);
+        } else if let Some(value) = token.strip_prefix("--label=") {
+            parsed.label = Some(value.to_string());
+        } else if token == "--label" {
+            index += 1;
+            parsed.label = Some(take_value(locale, args, index, "--label")?.to_string());
+        } else if parsed.path.is_none() && !token.starts_with('-') {
+            parsed.path = Some(token.clone());
+        } else if parsed.unknown.is_none() {
+            parsed.unknown = Some(token.clone());
+        }
+        index += 1;
+    }
+    Ok(parsed)
+}
+
+fn argparse_open_error(locale: &str, error: String) -> CommandOutput {
+    CommandOutput::failure(
+        display_for(
+            locale,
+            "journal.cli.sol.link.open.usage.error",
+            [("error", &error)],
+        ),
+        2,
+    )
+}
+
+/// What a status read found at the serve a runtime record names.
+enum LiveReading {
+    Live(Box<LinkServeStatusSnapshot>),
+    Stopped,
+    /// The record names a private endpoint, and something answers there that
+    /// isn't verifiably this account's serve. Never reported as stopped.
+    Unverified,
+}
+
+fn read_runtime_record(bundle_dir: &Path) -> Option<LinkServeRuntimeRecord> {
+    let content = fs::read_to_string(bundle_dir.join("serve_runtime.json")).ok()?;
+    serde_json::from_str::<LinkServeRuntimeRecord>(&content).ok()
+}
+
+/// Read status from the private endpoint when the record names one, and over
+/// TCP only for a serve from an older build that names none.
+fn read_live_status(probe: &dyn LinkStatusProbe, record: &LinkServeRuntimeRecord) -> LiveReading {
+    let response = match record.endpoint.as_deref() {
+        Some(endpoint) => match probe.probe_endpoint(Path::new(endpoint)) {
+            EndpointCall::Answered(response) => response,
+            EndpointCall::NotListening => return LiveReading::Stopped,
+            EndpointCall::Unverified | EndpointCall::Failed(_) => return LiveReading::Unverified,
+        },
+        None => match probe.probe(record.port) {
+            Ok(response) => response,
+            Err(_) => return LiveReading::Stopped,
+        },
+    };
+    if response.status != 200 {
+        return LiveReading::Stopped;
+    }
+    serde_json::from_slice::<LinkServeStatusSnapshot>(&response.body)
+        .map_or(LiveReading::Stopped, |snap| {
+            LiveReading::Live(Box::new(snap))
+        })
 }
 
 /// The journal id of the CA a stored chain pins, checked the way `serve` checks it.
@@ -964,6 +1157,7 @@ struct ParsedServeArgs {
     relay_url: Option<String>,
     direct: bool,
     relay_only: bool,
+    open: bool,
     help: bool,
     unknown: Option<String>,
 }
@@ -1166,6 +1360,8 @@ fn parse_serve_args(locale: &str, args: &[String]) -> Result<ParsedServeArgs, St
             parsed.direct = true;
         } else if token == "--relay-only" {
             parsed.relay_only = true;
+        } else if token == "--open" {
+            parsed.open = true;
         } else if parsed.unknown.is_none() {
             parsed.unknown = Some(token.clone());
         }
@@ -1952,6 +2148,12 @@ fn serve_error_text(locale: &str, error: LinkServeError) -> String {
         LinkServeErrorKind::BridgeCapability => {
             render_for(locale, "journal.cli.sol.link.serve.bridge.failed", &[])
         }
+        LinkServeErrorKind::PrivateEndpoint { in_use: true } => {
+            render_for(locale, "journal.cli.sol.link.serve.endpoint.in.use", &[])
+        }
+        LinkServeErrorKind::PrivateEndpoint { in_use: false } => {
+            render_for(locale, "journal.cli.sol.link.serve.endpoint.failed", &[])
+        }
         LinkServeErrorKind::Transport(kind) => serve_transport_error_text(locale, kind),
     }
 }
@@ -2272,7 +2474,7 @@ mod tests {
     const STATUS_USAGE: &str = "usage: solstone link status [-h] [--label LABEL]\n";
     const STATUS_HELP: &str = "usage: solstone link status [-h] [--label LABEL]\n\nShow link status and observed remote journal version.\n\noptions:\n  -h, --help     show this help message and exit\n  --label LABEL  Link bundle label (defaults to the only paired link)\n";
     const SERVE_USAGE: &str = "usage: solstone link serve [-h] [--label LABEL] [--port PORT]\n                      [--relay-url RELAY_URL] [--direct | --relay-only]\n";
-    const SERVE_HELP: &str = "usage: solstone link serve [-h] [--label LABEL] [--port PORT]\n                      [--relay-url RELAY_URL] [--direct | --relay-only]\n\noptions:\n  -h, --help            show this help message and exit\n  --label LABEL         Link bundle label\n  --port PORT           Loopback port to serve on (default: 5015)\n  --relay-url RELAY_URL\n                        Override the relay URL\n  --direct              Direct only: reach the journal through a direct\n                        connection, never the relay. use when your journal is\n                        reachable directly (same network/vpn) to avoid relay\n                        dependency.\n  --relay-only          Relay only: reach the journal through the relay,\n                        never a direct connection. use when direct connections\n                        must not be attempted, even if your journal is reachable\n                        locally.\n";
+    const SERVE_HELP: &str = "usage: solstone link serve [-h] [--label LABEL] [--port PORT]\n                      [--relay-url RELAY_URL] [--direct | --relay-only] [--open]\n\noptions:\n  -h, --help            show this help message and exit\n  --label LABEL         Link bundle label\n  --port PORT           Loopback port to serve on (default: 5015)\n  --relay-url RELAY_URL\n                        Override the relay URL\n  --direct              Direct only: reach the journal through a direct\n                        connection, never the relay. use when your journal is\n                        reachable directly (same network/vpn) to avoid relay\n                        dependency.\n  --relay-only          Relay only: reach the journal through the relay,\n                        never a direct connection. use when direct connections\n                        must not be attempted, even if your journal is reachable\n                        locally.\n  --open                Open access: any account on this computer can use\n                        the port. without it, solstone link serve\n                        answers only your account: solstone commands\n                        through the private endpoint, and your browser\n                        through solstone link open.\n";
     const USAGE: &str = "usage: solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]\n                     [--label LABEL] [--mark MARK]\n";
     const HELP: &str = "usage: solstone link join [-h] [--home HOME] --code CODE [--as AS_ROLE]\n                     [--label LABEL] [--mark MARK]\n\noptions:\n  -h, --help     show this help message and exit\n  --home HOME    Receiver base URL\n  --code CODE    pair-link URL\n  --as AS_ROLE   Optional tag to join as\n  --label LABEL  Local credentials label (defaults to this machine's hostname)\n  --mark MARK    the two words of the mark your journal's network app shows.\n                 needed when there's no terminal to ask you on.\n";
     use std::cell::Cell;
@@ -2549,6 +2751,7 @@ mod tests {
         LinkServeRequest {
             label: label.to_string(),
             port,
+            access: LinkServeAccess::DEFAULT,
             policy,
             relay_origin: relay_origin.map(str::to_string),
             bundle,
@@ -3955,7 +4158,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -3979,6 +4185,7 @@ mod tests {
             paired_at: "2026-07-26T00:00:00Z".to_string(),
             persist_uncertain: false,
             unknown_journals: Vec::new(),
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4005,7 +4212,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4029,6 +4239,7 @@ mod tests {
             paired_at: "2026-07-26T00:00:00Z".to_string(),
             persist_uncertain: false,
             unknown_journals: Vec::new(),
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4057,7 +4268,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4081,6 +4295,7 @@ mod tests {
             paired_at: "2026-07-26T00:00:00Z".to_string(),
             persist_uncertain: false,
             unknown_journals: Vec::new(),
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4119,7 +4334,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4164,7 +4382,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4188,6 +4409,7 @@ mod tests {
             paired_at: "2026-07-26T00:00:00Z".to_string(),
             persist_uncertain: false,
             unknown_journals: Vec::new(),
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4214,7 +4436,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4256,6 +4481,7 @@ mod tests {
             paired_at: "2026-07-26T00:00:00Z".to_string(),
             persist_uncertain: false,
             unknown_journals: Vec::new(),
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4287,7 +4513,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4311,6 +4540,7 @@ mod tests {
             paired_at: "2026-07-26T00:00:00Z".to_string(),
             persist_uncertain: false,
             unknown_journals: Vec::new(),
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4342,7 +4572,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4380,6 +4613,7 @@ mod tests {
             paired_at: "stale-paired-at-before-repair".to_string(),
             persist_uncertain: false,
             unknown_journals: Vec::new(),
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4409,7 +4643,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4433,6 +4670,7 @@ mod tests {
             paired_at: "2026-07-26T00:00:00Z".to_string(),
             persist_uncertain: false,
             unknown_journals: Vec::new(),
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4502,7 +4740,10 @@ mod tests {
         serve_bundle(&config, "alpha", json!([]));
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4526,6 +4767,7 @@ mod tests {
             paired_at: "2026-07-26T00:00:00Z".to_string(),
             persist_uncertain: true,
             unknown_journals: Vec::new(),
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4624,7 +4866,10 @@ mod tests {
         serve_bundle_with_instance_id(&config, "alpha", json!([]), local_id);
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4657,6 +4902,7 @@ mod tests {
                 address: Some("192.168.1.50:7657".to_string()),
                 jid: Some(other_jid.to_string()),
             }],
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4683,7 +4929,10 @@ mod tests {
         serve_bundle_with_instance_id(&config, "alpha", json!([]), local_id);
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4716,6 +4965,7 @@ mod tests {
                 address: None,
                 jid: Some(other_jid.to_string()),
             }],
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4742,7 +4992,10 @@ mod tests {
         serve_bundle_with_instance_id(&config, "alpha", json!([]), local_id);
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4772,6 +5025,7 @@ mod tests {
                 address: Some("192.168.1.50:7657".to_string()),
                 jid: None,
             }],
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4800,7 +5054,10 @@ mod tests {
         serve_bundle_with_instance_id(&config, "alpha", json!([]), local_id);
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4830,6 +5087,7 @@ mod tests {
                 address: Some("192.168.1.50:7657".to_string()),
                 jid: Some("not-a-valid-uuid".to_string()),
             }],
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4868,7 +5126,10 @@ mod tests {
         fs::write(bundle_dir.join("peer.json"), peer.to_string()).expect("peer");
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4902,6 +5163,7 @@ mod tests {
                 address: Some("192.168.1.50:7657".to_string()),
                 jid: Some(other_jid.to_string()),
             }],
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -4929,7 +5191,10 @@ mod tests {
         serve_bundle_with_instance_id(&config, "alpha", json!([]), local_id);
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -4968,6 +5233,7 @@ mod tests {
                     jid: None,
                 },
             ],
+            access: None,
         };
         let response = crate::seam::HttpResponse {
             status: 200,
@@ -5000,7 +5266,10 @@ mod tests {
         serve_bundle_with_instance_id(&config, "alpha", json!([]), local_id);
 
         let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
-        let runtime = LinkServeRuntimeRecord { port: 5015 };
+        let runtime = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        };
         fs::write(
             bundle_dir.join("serve_runtime.json"),
             serde_json::to_vec(&runtime).expect("serialize"),
@@ -5050,6 +5319,7 @@ mod tests {
                 address: Some("192.168.1.50:7657".to_string()),
                 jid: Some(other_jid.to_string()),
             }],
+            access: None,
         };
 
         let expected_sighting = format!(
@@ -5088,5 +5358,376 @@ mod tests {
             assert!(output.stdout.contains(&expected_sighting));
             assert!(output.stdout.contains(&unpaired_note("en-US", &bundle_dir)));
         }
+    }
+
+    fn live_snapshot(access: Option<&str>) -> LinkServeStatusSnapshot {
+        LinkServeStatusSnapshot {
+            state: "connected".to_string(),
+            health: "ok".to_string(),
+            manager_alive: true,
+            active_requests: 0,
+            reconnect_count: 0,
+            last_connected_at: Some(100.0),
+            connected_age_seconds: Some(10.0),
+            last_failure: None,
+            next_retry_at: None,
+            journal_version: Some("2026.07.26".to_string()),
+            journal_version_fresh: true,
+            instance_id: "32eb4572-27d1-8392-baa2-6e4ea0b1c953".to_string(),
+            ca_fp_prefix: serve_bundle_ca_fp_prefix(),
+            paired_at: "2026-07-26T00:00:00Z".to_string(),
+            persist_uncertain: false,
+            unknown_journals: Vec::new(),
+            access: access.map(str::to_owned),
+        }
+    }
+
+    fn ok_response(body: Vec<u8>) -> crate::seam::HttpResponse {
+        crate::seam::HttpResponse {
+            status: 200,
+            headers: vec![],
+            body,
+            policy: crate::seam::TimeoutPolicy::Api,
+        }
+    }
+
+    /// One paired bundle `alpha` whose runtime record names `endpoint`.
+    fn served_bundle(name: &str, endpoint: Option<&str>) -> (PathBuf, BTreeMap<String, String>) {
+        let temp = temp_dir(name);
+        let config = temp.join("config");
+        let env = base_env(&config, &temp.join("home"));
+        serve_bundle(&config, "alpha", json!([]));
+        let bundle_dir = config.join("solstone-observer").join("spl").join("alpha");
+        let record = LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: endpoint.map(str::to_owned),
+        };
+        fs::write(
+            bundle_dir.join("serve_runtime.json"),
+            serde_json::to_vec(&record).expect("serialize"),
+        )
+        .expect("write");
+        (bundle_dir, env)
+    }
+
+    #[test]
+    fn status_reads_the_private_endpoint_and_names_the_access() {
+        let (_, env) = served_bundle("status-endpoint", Some("/run/link.sock"));
+        let body = serde_json::to_vec(&live_snapshot(Some("private"))).expect("serialize");
+        let probe = crate::seam::ScriptedLinkStatusProbe::new(vec![]).with_endpoint_calls(vec![(
+            "/run/link.sock",
+            EndpointCall::Answered(ok_response(body)),
+        )]);
+        let output = run_status(&[], &env, Some(&probe));
+        assert_eq!(output.exit, 0);
+        assert_eq!(
+            output.stdout,
+            "Label: alpha\nStatus: connected\nAccess: only your account, at /run/link.sock\nJournal version: 2026.07.26\n"
+        );
+        assert!(probe.recorded().is_empty(), "never fell back to TCP");
+    }
+
+    #[test]
+    fn status_names_open_access() {
+        let (_, env) = served_bundle("status-open", Some("/run/link.sock"));
+        let body = serde_json::to_vec(&live_snapshot(Some("open"))).expect("serialize");
+        let probe = crate::seam::ScriptedLinkStatusProbe::new(vec![]).with_endpoint_calls(vec![(
+            "/run/link.sock",
+            EndpointCall::Answered(ok_response(body)),
+        )]);
+        let output = run_status(&[], &env, Some(&probe));
+        assert!(
+            output.stdout.contains(
+                "Access: any account on this computer; private endpoint at /run/link.sock\n"
+            ),
+            "{}",
+            output.stdout
+        );
+    }
+
+    #[test]
+    fn status_reports_an_endpoint_it_cannot_verify_and_never_says_stopped() {
+        for call in [
+            EndpointCall::Unverified,
+            EndpointCall::Failed(crate::error::ClientError::Unreachable { detail: None }),
+        ] {
+            let (_, env) = served_bundle("status-unverified", Some("/run/link.sock"));
+            let probe = crate::seam::ScriptedLinkStatusProbe::new(vec![])
+                .with_endpoint_calls(vec![("/run/link.sock", call)]);
+            let output = run_status(&[], &env, Some(&probe));
+            assert_eq!(output.exit, 0);
+            assert!(
+                output.stdout.starts_with(
+                    "Label: alpha\nStatus: unverified: something is at its private endpoint, but it couldn't be confirmed as yours\n"
+                ),
+                "{}",
+                output.stdout
+            );
+            assert!(!output.stdout.contains("stopped"));
+            assert!(probe.recorded().is_empty(), "never fell back to TCP");
+        }
+    }
+
+    #[test]
+    fn status_with_nothing_at_the_endpoint_is_stopped() {
+        let (_, env) = served_bundle("status-endpoint-gone", Some("/run/link.sock"));
+        let probe = crate::seam::ScriptedLinkStatusProbe::new(vec![])
+            .with_endpoint_calls(vec![("/run/link.sock", EndpointCall::NotListening)]);
+        let output = run_status(&[], &env, Some(&probe));
+        assert!(output.stdout.starts_with("Label: alpha\nStatus: stopped\n"));
+    }
+
+    #[test]
+    fn status_reads_an_older_serve_over_tcp() {
+        let (_, env) = served_bundle("status-older-serve", None);
+        let body = serde_json::to_vec(&live_snapshot(None)).expect("serialize");
+        let probe = crate::seam::ScriptedLinkStatusProbe::new(vec![(5015, Ok(ok_response(body)))]);
+        let output = run_status(&[], &env, Some(&probe));
+        assert_eq!(
+            output.stdout,
+            "Label: alpha\nStatus: connected\nJournal version: 2026.07.26\n"
+        );
+        assert_eq!(probe.recorded(), vec![5015]);
+        assert!(probe.recorded_endpoint_calls().is_empty());
+    }
+
+    #[test]
+    fn runtime_records_read_across_versions() {
+        #[derive(serde::Deserialize)]
+        struct OlderRecord {
+            port: u16,
+        }
+        let newer = r#"{"port":5015,"endpoint":"/run/link.sock"}"#;
+        assert_eq!(
+            serde_json::from_str::<OlderRecord>(newer)
+                .expect("older reader")
+                .port,
+            5015
+        );
+        let older: LinkServeRuntimeRecord =
+            serde_json::from_str(r#"{"port":5015}"#).expect("newer reader");
+        assert_eq!(older.endpoint, None);
+        let written = serde_json::to_string(&LinkServeRuntimeRecord {
+            port: 5015,
+            endpoint: None,
+        })
+        .expect("serialize");
+        assert_eq!(written, r#"{"port":5015}"#);
+    }
+
+    fn run_open(
+        args: &[&str],
+        env: &BTreeMap<String, String>,
+        probe: Option<&dyn crate::seam::LinkStatusProbe>,
+    ) -> CommandOutput {
+        let argv = Box::leak(string_args(args).into_boxed_slice());
+        let transport = Box::leak(Box::new(ScriptedHttpTransport::new(vec![])));
+        link_open(CommandContext {
+            args: argv,
+            env,
+            stdin: "".into(),
+            transport,
+            clock: None,
+            files: None,
+            build_identity: None,
+            client_item_ids: None,
+            notification_sink: None,
+            link_pairing: None,
+            link_serve: None,
+            link_status_probe: probe,
+        })
+    }
+
+    const GRANTED: &str = "http://127.0.0.1:5015/_bridge/bootstrap?token=abc123";
+
+    fn granting(url: &str) -> crate::seam::ScriptedLinkStatusProbe {
+        crate::seam::ScriptedLinkStatusProbe::new(vec![]).with_endpoint_calls(vec![(
+            "/run/link.sock",
+            EndpointCall::Answered(ok_response(url.as_bytes().to_vec())),
+        )])
+    }
+
+    #[test]
+    fn open_asks_the_endpoint_for_a_link_and_opens_the_browser() {
+        let (_, env) = served_bundle("open-browser", Some("/run/link.sock"));
+        let probe = granting(GRANTED).with_browser(true);
+        let output = run_open(&["/app?x=1"], &env, Some(&probe));
+        assert_eq!(output.exit, 0);
+        assert_eq!(output.stdout, "opened your journal in your browser.\n");
+        assert!(!output.stdout.contains("abc123"));
+        assert_eq!(
+            probe.recorded_endpoint_calls(),
+            vec![("/run/link.sock".to_string(), "grant /app?x=1".to_string())]
+        );
+        assert_eq!(probe.opened(), vec![GRANTED.to_string()]);
+    }
+
+    #[test]
+    fn open_prints_the_link_when_no_browser_launches() {
+        let (_, env) = served_bundle("open-manual", Some("/run/link.sock"));
+        let probe = granting(GRANTED);
+        let output = run_open(&[], &env, Some(&probe));
+        assert_eq!(output.exit, 0);
+        assert_eq!(
+            output.stdout,
+            format!(
+                "open this link in your browser within 30 seconds. it works once:\n{GRANTED}\n"
+            )
+        );
+        assert_eq!(probe.recorded_endpoint_calls()[0].1, "grant /".to_string());
+
+        let plain = "http://127.0.0.1:5015/";
+        let (_, env) = served_bundle("open-manual-open", Some("/run/link.sock"));
+        let probe = granting(plain);
+        let output = run_open(&[], &env, Some(&probe));
+        assert_eq!(
+            output.stdout,
+            format!("open this link in your browser:\n{plain}\n")
+        );
+    }
+
+    #[test]
+    fn open_refuses_a_link_that_is_not_this_serve_port() {
+        for url in [
+            "http://127.0.0.1:5016/_bridge/bootstrap?token=abc",
+            "https://127.0.0.1:5015/",
+            "http://127.0.0.1:5015@evil.example/",
+            "http://evil.example/",
+            "http://127.0.0.1:5015",
+            "http://127.0.0.1:5015/ a",
+            "javascript:alert(1)",
+        ] {
+            let (_, env) = served_bundle("open-bad-url", Some("/run/link.sock"));
+            let probe = granting(url).with_browser(true);
+            let output = run_open(&[], &env, Some(&probe));
+            assert_eq!(output.exit, 1, "{url}");
+            assert!(probe.opened().is_empty(), "{url}");
+            assert!(!output.stdout.contains(url) && !output.stderr.contains(url));
+        }
+    }
+
+    #[test]
+    fn open_sends_nothing_to_an_endpoint_it_cannot_verify() {
+        let (_, env) = served_bundle("open-unverified", Some("/run/link.sock"));
+        let probe = crate::seam::ScriptedLinkStatusProbe::new(vec![])
+            .with_endpoint_calls(vec![("/run/link.sock", EndpointCall::Unverified)])
+            .with_browser(true);
+        let output = run_open(&[], &env, Some(&probe));
+        assert_eq!(output.exit, 1);
+        assert_eq!(
+            output.stderr,
+            "couldn't confirm that your account is serving this link, so no browser link was requested.\n"
+        );
+        assert!(probe.opened().is_empty());
+    }
+
+    #[test]
+    fn open_names_the_fix_for_a_stopped_or_older_serve() {
+        let temp = temp_dir("open-stopped");
+        let config = temp.join("config");
+        let env = base_env(&config, &temp.join("home"));
+        serve_bundle(&config, "alpha", json!([]));
+        let probe = crate::seam::ScriptedLinkStatusProbe::new(vec![]);
+        let stopped = run_open(&[], &env, Some(&probe));
+        assert_eq!(stopped.exit, 1);
+        assert_eq!(
+            stopped.stderr,
+            "this link isn't being served. start it with solstone link serve, then try again.\n"
+        );
+
+        let (_, env) = served_bundle("open-older", None);
+        let older = run_open(&[], &env, Some(&probe));
+        assert_eq!(older.exit, 1);
+        assert_eq!(
+            older.stderr,
+            "this link is being served by an older version. restart solstone link serve, then try again.\n"
+        );
+        assert!(probe.recorded_endpoint_calls().is_empty());
+    }
+
+    #[test]
+    fn open_rejects_a_path_that_is_not_a_page() {
+        let (_, env) = served_bundle("open-bad-path", Some("/run/link.sock"));
+        for path in ["app", "//evil.example/"] {
+            let output = run_open(&[path], &env, None);
+            assert_eq!(output.exit, 2, "{path}");
+            assert!(
+                output.stderr.contains("PATH must start with /"),
+                "{}",
+                output.stderr
+            );
+        }
+        let help = run_open(&["--help"], &env, None);
+        assert_eq!(help.exit, 0);
+        assert!(
+            help.stdout
+                .starts_with("usage: solstone link open [-h] [--label LABEL] [PATH]\n")
+        );
+    }
+
+    #[test]
+    fn browser_links_must_be_this_serve_port() {
+        assert!(browser_url_is_local("http://127.0.0.1:5015/x?y=1", 5015));
+        assert!(!browser_url_is_local("http://127.0.0.1:50150/x", 5015));
+        assert!(!browser_url_is_local("http://127.0.0.1:5015/\nx", 5015));
+    }
+
+    #[test]
+    fn serve_defaults_to_private_and_open_is_explicit() {
+        let temp = temp_dir("serve-access");
+        let config = temp.join("config");
+        let env = base_env(&config, &temp.join("home"));
+        let bundle = serve_bundle(&config, "alpha", json!([]));
+        for (args, access, notice) in [
+            (
+                &["--port", "5015"][..],
+                LinkServeAccess::Private,
+                "this port answers only your account.",
+            ),
+            (
+                &["--port", "5015", "--open"][..],
+                LinkServeAccess::Open,
+                "warning: development use on trusted systems only.",
+            ),
+        ] {
+            let mut expected = expected_serve_request(
+                &config,
+                "alpha",
+                5015,
+                LinkServeCarrierPolicy::RelayPermitted,
+                None,
+                bundle.clone(),
+            );
+            expected.access = access;
+            let runner = ScriptedLinkServeRunner::new(vec![ExpectedLinkServeCall {
+                expected,
+                result: Ok(ExpectedLinkServeSession {
+                    bound_port: 5015,
+                    serve_result: Ok(()),
+                }),
+            }]);
+            match run_serve(args, &env, &runner) {
+                Ok(_) => {}
+                Err(output) => panic!("serve failed before resident: {output:?}"),
+            }
+            runner.assert_done();
+            let key = match access {
+                LinkServeAccess::Private => "journal.cli.sol.link.serve.private",
+                LinkServeAccess::Open => "journal.cli.sol.link.serve.warning",
+            };
+            assert!(render_for("en-US", key, &[]).starts_with(notice));
+        }
+    }
+
+    #[test]
+    fn a_held_private_endpoint_names_the_other_serve() {
+        let text = serve_error_text(
+            "en-US",
+            LinkServeError::new(LinkServeErrorKind::PrivateEndpoint { in_use: true }),
+        );
+        assert_eq!(
+            text,
+            "another solstone link serve is already running for this link. stop it, then try again."
+        );
     }
 }

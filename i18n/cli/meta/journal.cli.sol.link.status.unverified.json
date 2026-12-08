@@ -1,0 +1,23 @@
+{
+  "description": "Link status line: something is at the link private endpoint, but it could not be confirmed as this account serve.",
+  "context": "Link status line: something is at the link private endpoint, but it could not be confirmed as this account serve.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d2bd76c40ebf9489cd8a17ae60a58d92f4e2d97c7a7ae0d716c351991581bbbd",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

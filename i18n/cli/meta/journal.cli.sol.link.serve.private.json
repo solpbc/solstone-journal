@@ -1,0 +1,23 @@
+{
+  "description": "Printed when link serve starts in private mode: only this account can use the port, and how to open the journal in a browser. Keep the command intact.",
+  "context": "Printed when link serve starts in private mode: only this account can use the port, and how to open the journal in a browser. Keep the command intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "beee49267a1f388d84bf5b7fe9f65f0e1bbeabcb8003f79ace5edfd4b27dca4d",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "solstone_link_open",
+      "kind": "accepted-input",
+      "value": "solstone link open"
+    }
+  ]
+}

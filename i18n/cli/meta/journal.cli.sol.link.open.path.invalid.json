@@ -1,0 +1,28 @@
+{
+  "description": "Link open argument error: the page to open must be a path that starts with a slash.",
+  "context": "Link open argument error: the page to open must be a path that starts with a slash.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e2839b6d0d1be7941ebf4bcceec0c2898b819e60a98248b269caef515c3d0e0c",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "path",
+      "kind": "accepted-input",
+      "value": "PATH"
+    },
+    {
+      "name": "slash",
+      "kind": "accepted-input",
+      "value": "/"
+    }
+  ]
+}

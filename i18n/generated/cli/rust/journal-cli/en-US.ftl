@@ -10269,6 +10269,8 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365 = pause linked devices (not yet available).
 
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = open a served journal in your browser
+
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972 = Start a pairing link, print join-ready credentials, optionally wait.
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e707269766174652e6c696e6b2e64697361626c65 = Turn off private network.
@@ -10728,6 +10730,28 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e726571756
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765 = give the two words of your journal's mark, like { "--mark \"bramble quokka\"" }.{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: error: { $error }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = couldn't get a browser link from { "solstone link serve" }. try again.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }Open your served journal in your browser.{ "\u000a" }{ "\u000a" }positional arguments:{ "\u000a" }{ "  PATH" }{ "             " }Page to open (default: { "/" }){ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = open this link in your browser within 30 seconds. it works once:{ "\u000a" }{ $url }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = open this link in your browser:{ "\u000a" }{ $url }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = this link is being served by an older version. restart { "solstone link serve" }, then try again.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = opened your journal in your browser.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } must start with { "/" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = this link isn't being served. start it with { "solstone link serve" }, then try again.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = couldn't confirm that your account is serving this link, so no browser link was requested.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: error: { $error }{ "\u000a" }
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564 = Pairing failed: the pairing window is closed or expired. Generate a new pair code and retry.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e656e726f6c6c6d656e74 = Relay rejected device enrollment ({ $endpoint } { "HTTP" } { $status }).
@@ -10776,6 +10800,10 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964 = Link credentials are invalid. Run { "solstone link join" } before { "solstone link serve" }.
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = couldn't create the private endpoint for this link, so { "solstone link serve" } didn't start. try again in a moment.
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = another { "solstone link serve" } is already running for this link. stop it, then try again.
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374 = forwarding { "127.0.0.1:" }{ $port } -> { $mark } via direct connection{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6469726563742e756e6e616d6564 = forwarding { "127.0.0.1:" }{ $port } -> your journal via direct connection{ "\u000a" }
@@ -10788,7 +10816,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c617
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564 = forwarding { "127.0.0.1:" }{ $port } -> your journal via relay only{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c70 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "         " }Link bundle label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback port to serve on (default: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Override the relay { "URL" }{ "\u000a" }{ "  --direct" }{ "              " }Direct only: reach the journal through a direct{ "\u000a" }{ "                        " }connection, never the relay. use when your journal is{ "\u000a" }{ "                        " }reachable directly (same network/vpn) to avoid relay{ "\u000a" }{ "                        " }dependency.{ "\u000a" }{ "  --relay-only" }{ "          " }Relay only: reach the journal through the relay,{ "\u000a" }{ "                        " }never a direct connection. use when direct connections{ "\u000a" }{ "                        " }must not be attempted, even if your journal is reachable{ "\u000a" }{ "                        " }locally.{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "         " }Link bundle label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback port to serve on (default: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Override the relay { "URL" }{ "\u000a" }{ "  --direct" }{ "              " }Direct only: reach the journal through a direct{ "\u000a" }{ "                        " }connection, never the relay. use when your journal is{ "\u000a" }{ "                        " }reachable directly (same network/vpn) to avoid relay{ "\u000a" }{ "                        " }dependency.{ "\u000a" }{ "  --relay-only" }{ "          " }Relay only: reach the journal through the relay,{ "\u000a" }{ "                        " }never a direct connection. use when direct connections{ "\u000a" }{ "                        " }must not be attempted, even if your journal is reachable{ "\u000a" }{ "                        " }locally.{ "\u000a" }{ "  --open" }{ "                " }Open access: any account on this computer can use{ "\u000a" }{ "                        " }the port. without it, { "solstone link serve" }{ "\u000a" }{ "                        " }answers only your account: { "solstone" } commands{ "\u000a" }{ "                        " }through the private endpoint, and your browser{ "\u000a" }{ "                        " }through { "solstone link open" }.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = this link bundle has no journal id, so it can't be named. re-run { "solstone link join" }.{ "\u000a" }
 
@@ -10797,6 +10825,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f6c6963792e636f6e666c6
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964 = argument { "--port" }: invalid int value: '{ $value }'
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765 = { "--port" } must be between 1 and 65535
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = this port answers only your account. to open your journal in a browser, run { "solstone link open" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65 = Native link runtime is unavailable. Reinstall { "solstone-core" } and retry.
 
@@ -10822,6 +10852,10 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179 = unknow
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574 = { "\u000a" }{ "\u000a" }if you recently reset your journal, pair this device again.
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Access: any account on this computer; private endpoint at { $endpoint }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = Access: only your account, at { $endpoint }{ "\u000a" }
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72 = { "solstone link status" }: error: { $error }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e68656c70 = usage: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "\u000a" }Show link status and observed remote journal version.{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }
@@ -10833,6 +10867,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c697665 = Status: { $s
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726e696e67 = Warning: connection changes may not have been saved. keep your credentials; the previous state may still be on disk.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564 = Status: stopped{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Status: unverified: something is at its private endpoint, but it couldn't be confirmed as yours{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72 = usage: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "solstone link status" }: error: { $error }{ "\u000a" }
 

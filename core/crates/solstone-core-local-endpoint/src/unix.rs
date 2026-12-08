@@ -5,6 +5,7 @@
 
 use std::fs::{self, OpenOptions};
 use std::io::{self, Write};
+use std::os::fd::{AsFd, BorrowedFd};
 use std::os::unix::ffi::OsStrExt;
 use std::os::unix::fs::{FileTypeExt, MetadataExt, OpenOptionsExt, PermissionsExt};
 use std::path::{Path, PathBuf};
@@ -28,7 +29,8 @@ pub fn owner_home() -> io::Result<PathBuf> {
 
 #[cfg(target_os = "macos")]
 #[allow(unsafe_code)]
-fn runtime_directory() -> io::Result<PathBuf> {
+/// The account's private runtime directory, where owner sockets live.
+pub fn runtime_directory() -> io::Result<PathBuf> {
     // confstr writes at most the supplied buffer size and returns the size
     // including NUL. A second call detects an unexpected size change.
     let size = unsafe { libc::confstr(libc::_CS_DARWIN_USER_TEMP_DIR, std::ptr::null_mut(), 0) };
@@ -53,7 +55,8 @@ fn runtime_directory() -> io::Result<PathBuf> {
 }
 
 #[cfg(target_os = "linux")]
-fn runtime_directory() -> io::Result<PathBuf> {
+/// The account's private runtime directory, where owner sockets live.
+pub fn runtime_directory() -> io::Result<PathBuf> {
     Ok(owner_home()?.join(".local/run/solstone"))
 }
 
@@ -108,6 +111,14 @@ pub fn owned_socket(path: &Path) -> bool {
 }
 
 pub fn connect(path: &Path, timeout: Duration) -> io::Result<std::os::unix::net::UnixStream> {
+    connect_checked(path, timeout, peer_is_owner)
+}
+
+fn connect_checked(
+    path: &Path,
+    timeout: Duration,
+    admit: fn(BorrowedFd<'_>) -> bool,
+) -> io::Result<std::os::unix::net::UnixStream> {
     match fs::symlink_metadata(path) {
         Ok(m) if m.file_type().is_socket() && m.uid() == owner_uid() => {}
         Ok(_) => {
@@ -121,7 +132,32 @@ pub fn connect(path: &Path, timeout: Duration) -> io::Result<std::os::unix::net:
     let socket = socket2::Socket::new(socket2::Domain::UNIX, socket2::Type::STREAM, None)?;
     socket.connect_timeout(&socket2::SockAddr::unix(path)?, timeout)?;
     let fd: std::os::fd::OwnedFd = socket.into();
+    // The socket file names its creator, not whoever is listening now. Check
+    // the kernel's record of the listener before any byte is written.
+    if !admit(fd.as_fd()) {
+        return Err(io::Error::new(
+            io::ErrorKind::PermissionDenied,
+            "socket listener does not run as this account",
+        ));
+    }
     Ok(fd.into())
+}
+
+/// Whether the far end of a connected Unix stream runs as this account, by the
+/// kernel's record of its effective UID. Anything short of yes is no.
+pub fn peer_is_owner(fd: BorrowedFd<'_>) -> bool {
+    peer_uid(fd).is_ok_and(|uid| uid == owner_uid())
+}
+
+#[cfg(target_os = "linux")]
+fn peer_uid(fd: BorrowedFd<'_>) -> nix::Result<u32> {
+    nix::sys::socket::getsockopt(&fd, nix::sys::socket::sockopt::PeerCredentials)
+        .map(|credentials| credentials.uid())
+}
+
+#[cfg(target_os = "macos")]
+fn peer_uid(fd: BorrowedFd<'_>) -> nix::Result<u32> {
+    nix::unistd::getpeereid(fd).map(|(uid, _)| uid.as_raw())
 }
 
 pub fn record_path(socket: &Path) -> PathBuf {
@@ -536,5 +572,35 @@ mod socket_tests {
             connect(&dangling, timeout).unwrap_err().kind(),
             io::ErrorKind::PermissionDenied
         );
+    }
+}
+
+#[cfg(all(test, feature = "full-tests"))]
+mod peer_check_tests {
+    use super::*;
+    use std::io::Read as _;
+
+    // A listener whose peer check fails is never written to: the caller gets
+    // PermissionDenied and the listener reads end-of-stream with zero bytes.
+    #[test]
+    fn a_listener_that_fails_the_peer_check_receives_nothing() {
+        let scratch = std::env::temp_dir().join(format!("le-peer-{}", std::process::id()));
+        fs::create_dir_all(&scratch).unwrap();
+        let path = scratch.join("s.sock");
+        let _ = fs::remove_file(&path);
+        let listener = std::os::unix::net::UnixListener::bind(&path).unwrap();
+        let error = connect_checked(&path, Duration::from_secs(2), |_| false)
+            .expect_err("a failed peer check refuses the connection");
+        assert_eq!(error.kind(), io::ErrorKind::PermissionDenied);
+        let (mut accepted, _) = listener.accept().unwrap();
+        let mut received = Vec::new();
+        accepted.read_to_end(&mut received).unwrap();
+        assert!(received.is_empty());
+
+        assert!(
+            connect(&path, Duration::from_secs(2)).is_ok(),
+            "this account passes"
+        );
+        let _ = fs::remove_dir_all(&scratch);
     }
 }

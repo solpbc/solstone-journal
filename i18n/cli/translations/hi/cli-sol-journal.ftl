@@ -2964,7 +2964,6 @@ journal.cli.sol.link.serve.forward.relay = फ़ॉरवर्ड हो र�
 
 journal.cli.sol.link.serve.forward.relay.unnamed = फ़ॉरवर्ड हो रहा है { $value_127_0_0_1 }{ $port } -> आपका जर्नल, सिर्फ़ रिले से{ $line_break }
 
-journal.cli.sol.link.serve.help = इस्तेमाल: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }विकल्प:{ $line_break }{ $h_help }{ $space_12 }यह मदद दिखाकर बाहर निकलें{ $line_break }{ $label_label }{ $space_9 }लिंक बंडल का लेबल{ $line_break }{ $port_port }{ $space_11 }कनेक्शन स्वीकार करने का लूपबैक पोर्ट (डिफ़ॉल्ट: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }रिले का { $url } बदलें{ $line_break }{ $direct }{ $space_14 }सिर्फ़ सीधे: जर्नल से सीधे कनेक्शन करें,{ $line_break }{ $space_24 }रिले से कभी नहीं। जब जर्नल सीधे सुलभ हो{ $line_break }{ $space_24 }(उसी नेटवर्क या VPN पर), तब रिले पर निर्भरता{ $line_break }{ $space_24 }से बचने के लिए इसे इस्तेमाल करें।{ $line_break }{ $relay_only }{ $space_10 }सिर्फ़ रिले: जर्नल से रिले के ज़रिए जुड़ें,{ $line_break }{ $space_24 }सीधे कनेक्शन से कभी नहीं। इसे तब इस्तेमाल करें जब{ $line_break }{ $space_24 }सीधे कनेक्शन की कोशिश नहीं करनी है, भले ही आपका{ $line_break }{ $space_24 }जर्नल लोकल नेटवर्क पर सुलभ हो।{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = इस लिंक बंडल में जर्नल की ID नहीं है, इसलिए इसका नाम नहीं दिया जा सकता। { $solstone_link_join } फिर चलाएँ।{ $line_break }
 

@@ -1,0 +1,28 @@
+{
+  "description": "Link open could not launch a browser; shows the link to open by hand (link serve started with --open, where the link does not expire). Keep the link intact.",
+  "context": "Link open could not launch a browser; shows the link to open by hand (link serve started with --open, where the link does not expire). Keep the link intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "url",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3c0d2894a90d572b16ebe6ac37ea581ec938ccff4a64ee5e76a12832fa404626",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

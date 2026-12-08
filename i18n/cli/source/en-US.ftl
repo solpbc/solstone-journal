@@ -9222,8 +9222,6 @@ journal.cli.sol.link.serve.forward.relay = forwarding { $value_127_0_0_1 }{ $por
 
 journal.cli.sol.link.serve.forward.relay.unnamed = forwarding { $value_127_0_0_1 }{ $port } -> your journal via relay only{ $line_break }
 
-journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }options:{ $line_break }{ $h_help }{ $space_12 }show this help message and exit{ $line_break }{ $label_label }{ $space_9 }Link bundle label{ $line_break }{ $port_port }{ $space_11 }Loopback port to serve on (default: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Override the relay { $url }{ $line_break }{ $direct }{ $space_14 }Direct only: reach the journal through a direct{ $line_break }{ $space_24 }connection, never the relay. use when your journal is{ $line_break }{ $space_24 }reachable directly (same network/vpn) to avoid relay{ $line_break }{ $space_24 }dependency.{ $line_break }{ $relay_only }{ $space_10 }Relay only: reach the journal through the relay,{ $line_break }{ $space_24 }never a direct connection. use when direct connections{ $line_break }{ $space_24 }must not be attempted, even if your journal is reachable{ $line_break }{ $space_24 }locally.{ $line_break }
-
 journal.cli.sol.link.serve.mark.unnamed = this link bundle has no journal id, so it can't be named. re-run { $solstone_link_join }.{ $line_break }
 
 journal.cli.sol.link.serve.policy.conflict = argument { $direct }: not allowed with argument { $relay_only }
@@ -13970,3 +13968,41 @@ journal.cli.setup.retarget.rollback.failed = setup failed and could not restore 
 journal.cli.setup.retarget.config.unreadable = couldn't read saved journal settings: { $error }
 
 journal.cli.doctor.task.pace.retry.wait = thinking failed several times. your journal is waiting a few minutes before it tries again.
+
+journal.cli.sol.link.serve.private = this port answers only your account. to open your journal in a browser, run { $solstone_link_open }.
+
+journal.cli.sol.link.serve.endpoint.in.use = another { $solstone_link_serve } is already running for this link. stop it, then try again.
+
+journal.cli.sol.link.serve.endpoint.failed = couldn't create the private endpoint for this link, so { $solstone_link_serve } didn't start. try again in a moment.
+
+journal.cli.sol.link.status.unverified = Status: unverified: something is at its private endpoint, but it couldn't be confirmed as yours{ $line_break }
+
+journal.cli.sol.link.status.access.private = Access: only your account, at { $endpoint }{ $line_break }
+
+journal.cli.sol.link.status.access.open = Access: any account on this computer; private endpoint at { $endpoint }{ $line_break }
+
+journal.cli.sol.link.open.help = usage: { $solstone_link_open_usage }{ $line_break }{ $line_break }Open your served journal in your browser.{ $line_break }{ $line_break }positional arguments:{ $line_break }{ $path_arg }{ $space_13 }Page to open (default: { $slash }){ $line_break }{ $line_break }options:{ $line_break }{ $h_help }{ $space_5 }show this help message and exit{ $line_break }{ $label_label }{ $space_2 }Link bundle label (defaults to the only paired link){ $line_break }
+
+journal.cli.sol.link.open.usage.error = usage: { $solstone_link_open_usage }{ $line_break }{ $solstone_link_open }: error: { $error }{ $line_break }
+
+journal.cli.sol.link.open.path.invalid = { $path } must start with { $slash }
+
+journal.cli.sol.link.open.error = { $solstone_link_open }: error: { $error }{ $line_break }
+
+journal.cli.sol.link.open.stopped = this link isn't being served. start it with { $solstone_link_serve }, then try again.{ $line_break }
+
+journal.cli.sol.link.open.old.serve = this link is being served by an older version. restart { $solstone_link_serve }, then try again.{ $line_break }
+
+journal.cli.sol.link.open.unverified = couldn't confirm that your account is serving this link, so no browser link was requested.{ $line_break }
+
+journal.cli.sol.link.open.failed = couldn't get a browser link from { $solstone_link_serve }. try again.{ $line_break }
+
+journal.cli.sol.link.open.opened = opened your journal in your browser.{ $line_break }
+
+journal.cli.sol.link.open.manual = open this link in your browser within 30 seconds. it works once:{ $line_break }{ $url }{ $line_break }
+
+journal.cli.sol.link.open.manual.open = open this link in your browser:{ $line_break }{ $url }{ $line_break }
+
+journal.cli.sol.link.serve.help.access = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $open_usage }{ $line_break }{ $line_break }options:{ $line_break }{ $h_help }{ $space_12 }show this help message and exit{ $line_break }{ $label_label }{ $space_9 }Link bundle label{ $line_break }{ $port_port }{ $space_11 }Loopback port to serve on (default: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Override the relay { $url }{ $line_break }{ $direct }{ $space_14 }Direct only: reach the journal through a direct{ $line_break }{ $space_24 }connection, never the relay. use when your journal is{ $line_break }{ $space_24 }reachable directly (same network/vpn) to avoid relay{ $line_break }{ $space_24 }dependency.{ $line_break }{ $relay_only }{ $space_10 }Relay only: reach the journal through the relay,{ $line_break }{ $space_24 }never a direct connection. use when direct connections{ $line_break }{ $space_24 }must not be attempted, even if your journal is reachable{ $line_break }{ $space_24 }locally.{ $line_break }{ $open }{ $space_16 }Open access: any account on this computer can use{ $line_break }{ $space_24 }the port. without it, { $solstone_link_serve }{ $line_break }{ $space_24 }answers only your account: { $solstone } commands{ $line_break }{ $space_24 }through the private endpoint, and your browser{ $line_break }{ $space_24 }through { $solstone_link_open }.{ $line_break }
+
+journal.cli.sol.help.command.link.open = open a served journal in your browser

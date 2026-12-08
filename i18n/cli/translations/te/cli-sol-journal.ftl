@@ -3288,7 +3288,6 @@ journal.cli.sol.link.serve.forward.relay = { $value_127_0_0_1 }{ $port } ను 
 
 journal.cli.sol.link.serve.forward.relay.unnamed = { $value_127_0_0_1 }{ $port } ను -> మీ జర్నల్‌కు రిలే ద్వారా మాత్రమే ఫార్వార్డ్ చేస్తోంది{ $line_break }
 
-journal.cli.sol.link.serve.help = usage: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }ఆప్షన్‌లు:{ $line_break }{ $h_help }{ $space_12 }ఈ సహాయ సందేశం చూపి బయటకు వెళ్ళండి{ $line_break }{ $label_label }{ $space_9 }లింక్ బండిల్ లేబుల్{ $line_break }{ $port_port }{ $space_11 }సర్వ్ చేయడానికి Loopback పోర్ట్ (డిఫాల్ట్: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }రిలే { $url } ను ఓవర్‌రైడ్ చేయండి{ $line_break }{ $direct }{ $space_14 }నేరుగా మాత్రమే: జర్నల్‌తో నేరుగా{ $line_break }{ $space_24 }కనెక్షన్ ద్వారా కనెక్ట్ అవ్వండి, రిలే ఎప్పుడూ కాదు. మీ జర్నల్{ $line_break }{ $space_24 }నేరుగా కనెక్ట్ అవ్వగలిగినప్పుడు వాడండి (అదే నెట్‌వర్క్/vpn), రిలే{ $line_break }{ $space_24 }మీద ఆధారపడకుండా ఉండేందుకు.{ $line_break }{ $relay_only }{ $space_10 }రిలే మాత్రమే: జర్నల్‌తో రిలే ద్వారా కనెక్ట్ అవ్వండి,{ $line_break }{ $space_24 }నేరుగా కనెక్షన్ ఎప్పుడూ కాదు. నేరుగా కనెక్షన్‌లు{ $line_break }{ $space_24 }ప్రయత్నించకూడదనుకున్నప్పుడు వాడండి, మీ జర్నల్ లోకల్‌గా కనెక్ట్ అవ్వగలిగినా{ $line_break }{ $space_24 }కూడా.{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = ఈ లింక్ బండిల్‌కు జర్నల్ ఐడి లేదు, కాబట్టి దానికి పేరు పెట్టలేం. { $solstone_link_join } మళ్ళీ రన్ చేయండి.{ $line_break }
 

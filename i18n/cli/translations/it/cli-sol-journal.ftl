@@ -3113,7 +3113,6 @@ journal.cli.sol.link.serve.forward.relay = inoltro di { $value_127_0_0_1 }{ $por
 
 journal.cli.sol.link.serve.forward.relay.unnamed = inoltro di { $value_127_0_0_1 }{ $port } -> il tuo diario solo tramite relay{ $line_break }
 
-journal.cli.sol.link.serve.help = uso: { $solstone_link_serve_h_label_la }{ $line_break }{ $relay_url_relay_url_direct_rel }{ $line_break }{ $line_break }opzioni:{ $line_break }{ $h_help }{ $space_12 }mostra questo messaggio di aiuto ed esci{ $line_break }{ $label_label }{ $space_9 }Etichetta del bundle di link{ $line_break }{ $port_port }{ $space_11 }Porta di loopback su cui accettare connessioni (predefinito: 5015){ $line_break }{ $relay_url_relay_url }{ $line_break }{ $space_24 }Sostituisci l'{ $url } del relay{ $line_break }{ $direct }{ $space_14 }Solo diretto: connettiti al diario tramite una{ $line_break }{ $space_24 }connessione diretta, mai il relay. usa quando al tuo diario{ $line_break }{ $space_24 }ci si può connettere direttamente (stessa rete/vpn) per evitare la{ $line_break }{ $space_24 }dipendenza dal relay.{ $line_break }{ $relay_only }{ $space_10 }Solo relay: connettiti al diario tramite il relay,{ $line_break }{ $space_24 }mai una connessione diretta. usa quando le connessioni dirette{ $line_break }{ $space_24 }non devono essere tentate, anche se al tuo diario ci si può{ $line_break }{ $space_24 }connettere in locale.{ $line_break }
 
 journal.cli.sol.link.serve.mark.unnamed = questo bundle di link non ha un id del diario, quindi non si può nominare. esegui di nuovo { $solstone_link_join }.{ $line_break }
 

@@ -1,0 +1,23 @@
+{
+  "description": "Link open could not verify that this account runs the link serve it found, so it sent nothing.",
+  "context": "Link open could not verify that this account runs the link serve it found, so it sent nothing.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6b9951fa2e612e9b86cc03f297aa2442f7d6c8fb183ddff486b4d726f1d29d9d",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

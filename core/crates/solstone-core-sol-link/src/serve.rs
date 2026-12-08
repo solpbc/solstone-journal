@@ -18,7 +18,7 @@ use solstone_core_sol_client::link_credentials::{
 };
 use solstone_core_sol_client::resident::ShutdownSignal;
 use solstone_core_sol_client::seam::{
-    LinkJournalMetadata, LinkServeBundle, LinkServeCarrierPolicy, LinkServeError,
+    LinkJournalMetadata, LinkServeAccess, LinkServeBundle, LinkServeCarrierPolicy, LinkServeError,
     LinkServeErrorKind, LinkServeFailure, LinkServeRelayControlEndpoint, LinkServeRelayErrorKind,
     LinkServeRequest, LinkServeRunner, LinkServeRuntimeRecord, LinkServeSession,
     LinkServeStatusSnapshot, LinkServeTransportErrorKind, UnknownJournalSighting,
@@ -32,6 +32,8 @@ use spl_transport::journal_bridge::{
 };
 use spl_transport::relay_pairing::enroll_device;
 use spl_transport::{RelayControlEndpoint, RelayError, TransportError, tls};
+
+use crate::serve_endpoint::{BoundEndpoint, RunningEndpoint};
 
 pub const STATUS_PATH: &str = "/_solstone/link/status";
 
@@ -488,11 +490,23 @@ impl ServeStarter {
 
         tracker.set_scheduler(scheduler.clone());
 
+        // The private endpoint is claimed before the port, in both access
+        // modes: status and `link open` need it, and a second serve of one
+        // pairing is refused here rather than half-started.
+        let bound_endpoint = if request.bundle_dir.as_os_str().is_empty() {
+            None
+        } else {
+            let _entered = runtime.enter();
+            let path = crate::serve_endpoint::endpoint_for_bundle(&request.bundle_dir)
+                .map_err(|error| endpoint_error(&error))?;
+            Some(BoundEndpoint::bind(&path).map_err(|error| endpoint_error(&error))?)
+        };
+
         let opener = Arc::new(SolstoneCarrierOpener {
             client_manager: client_manager.clone(),
             tracker: tracker.clone(),
         });
-        let policy = bridge_policy_for_port(request.port, tracker.clone());
+        let policy = bridge_policy_for(request.port, request.access, tracker.clone());
         let endpoint_hosts = request
             .bundle
             .endpoints
@@ -509,9 +523,30 @@ impl ServeStarter {
             .block_on(journal_bridge::start(config))
             .map_err(|error| map_bridge_start_error(error, request.port))?;
         let port = handle.port();
+        let endpoint = match bound_endpoint {
+            Some(bound) => {
+                match bound.serve(runtime.handle(), handle.authenticated_connections()) {
+                    Ok(endpoint) => Some(endpoint),
+                    Err(error) => {
+                        runtime.block_on(handle.shutdown_and_wait());
+                        return Err(endpoint_error(&error));
+                    }
+                }
+            }
+            None => None,
+        };
+        tracker.set_access(request.access);
+        if let Some(endpoint) = &endpoint {
+            tracker.set_job_endpoint(endpoint.path().to_owned());
+        }
         tracker.set_bound_port(port);
 
-        let runtime_record = LinkServeRuntimeRecord { port };
+        let runtime_record = LinkServeRuntimeRecord {
+            port,
+            endpoint: endpoint
+                .as_ref()
+                .map(|endpoint| endpoint.path().to_string_lossy().into_owned()),
+        };
         if !request.bundle_dir.as_os_str().is_empty()
             && let Ok(json_bytes) = serde_json::to_vec_pretty(&runtime_record)
         {
@@ -521,6 +556,7 @@ impl ServeStarter {
         Ok(Box::new(SplLinkServeSession {
             port,
             runtime,
+            endpoint,
             handle: Some(handle),
             bundle_dir: request.bundle_dir,
             scheduler,
@@ -692,6 +728,7 @@ fn make_token_persist_hook(
 struct SplLinkServeSession {
     port: u16,
     runtime: tokio::runtime::Runtime,
+    endpoint: Option<RunningEndpoint>,
     handle: Option<JournalBridgeHandle>,
     bundle_dir: PathBuf,
     scheduler: Arc<OptionalJobScheduler>,
@@ -710,7 +747,11 @@ impl LinkServeSession for SplLinkServeSession {
         if !self.bundle_dir.as_os_str().is_empty() {
             let _ = std::fs::remove_file(self.bundle_dir.join("serve_runtime.json"));
         }
-        // 3. Shutdown and wait
+        // 3. Stop the private endpoint, so nothing new arrives
+        if let Some(endpoint) = self.endpoint.take() {
+            endpoint.stop();
+        }
+        // 4. Shutdown and wait
         if let Some(handle) = self.handle.take() {
             self.runtime.block_on(handle.shutdown_and_wait());
         }
@@ -822,11 +863,37 @@ fn bridge_policy(tracker: Arc<StatusTracker>) -> BridgePolicy {
     }
 }
 
+/// Today's open policy on `port`: any local caller with the loopback `Host`.
 pub fn bridge_policy_for_port(port: u16, tracker: Arc<StatusTracker>) -> BridgePolicy {
+    bridge_policy_for(port, LinkServeAccess::Open, tracker)
+}
+
+/// The bridge policy for one access mode. Private gates the port: the serve
+/// process reaches it over its private endpoint, and a browser only through a
+/// single-use link that `solstone link open` asks for over that endpoint.
+pub fn bridge_policy_for(
+    port: u16,
+    access: LinkServeAccess,
+    tracker: Arc<StatusTracker>,
+) -> BridgePolicy {
+    let (capability_gate, bootstrap_mode) = match access {
+        LinkServeAccess::Private => (CapabilityGate::Enabled, BootstrapMode::OneTimeToken),
+        LinkServeAccess::Open => (CapabilityGate::Disabled, BootstrapMode::StaticCapability),
+    };
     BridgePolicy {
         port,
+        capability_gate,
+        bootstrap_mode,
         ..bridge_policy(tracker)
     }
+}
+
+/// A private endpoint that could not be claimed. In use usually means another
+/// `link serve` for the same pairing is running.
+fn endpoint_error(error: &std::io::Error) -> LinkServeError {
+    let in_use = matches!(error.kind(), ErrorKind::AddrInUse | ErrorKind::WouldBlock)
+        || (cfg!(windows) && error.kind() == ErrorKind::PermissionDenied);
+    LinkServeError::new(LinkServeErrorKind::PrivateEndpoint { in_use })
 }
 
 fn status_body(
@@ -849,6 +916,13 @@ fn status_body(
                 .to_string(),
             )
         }),
+    );
+    root.insert(
+        "access".to_string(),
+        snapshot
+            .access
+            .as_ref()
+            .map_or(Value::Null, |access| Value::String(access.clone())),
     );
     root.insert(
         "active_requests".to_string(),
@@ -962,6 +1036,8 @@ pub struct StatusTracker {
     paired_at: String,
     runtime_handle: Option<tokio::runtime::Handle>,
     scheduler: Mutex<Option<Arc<OptionalJobScheduler>>>,
+    access: std::sync::OnceLock<LinkServeAccess>,
+    job_endpoint: std::sync::OnceLock<PathBuf>,
 }
 
 #[derive(Debug, Default)]
@@ -1049,11 +1125,32 @@ impl StatusTracker {
             paired_at,
             runtime_handle,
             scheduler: Mutex::new(None),
+            access: std::sync::OnceLock::new(),
+            job_endpoint: std::sync::OnceLock::new(),
         }
     }
 
     pub fn set_scheduler(&self, scheduler: Arc<OptionalJobScheduler>) {
         *self.scheduler.lock().expect("scheduler lock") = Some(scheduler);
+    }
+
+    /// Record the access mode status reports. Set once, before the port is
+    /// announced.
+    pub fn set_access(&self, access: LinkServeAccess) {
+        let _ = self.access.set(access);
+    }
+
+    /// Route the in-process jobs through the private endpoint at `endpoint`.
+    /// Set once, before the port is announced and the jobs start.
+    pub fn set_job_endpoint(&self, endpoint: PathBuf) {
+        let _ = self.job_endpoint.set(endpoint);
+    }
+
+    fn local_route(&self, port: u16) -> LocalRoute {
+        LocalRoute {
+            endpoint: self.job_endpoint.get().cloned(),
+            port,
+        }
     }
 
     pub fn set_bound_port(self: &Arc<Self>, port: u16) {
@@ -1197,6 +1294,7 @@ impl StatusTracker {
             instance_id: self.instance_id.clone(),
             ca_fp_prefix: self.ca_fp_prefix_hex.clone(),
             paired_at: self.paired_at.clone(),
+            access: self.access.get().map(|access| access.as_str().to_owned()),
             persist_uncertain: state.persist_uncertain
                 || self
                     .scheduler
@@ -1510,10 +1608,11 @@ impl OptionalJobScheduler {
         }) else {
             return;
         };
-        let Some(agent) = description_agent(deadline) else {
+        let route = self.tracker.local_route(port);
+        let Some(agent) = route.agent(deadline) else {
             return;
         };
-        let url = format!("http://127.0.0.1:{port}/app/network/api/relay/access");
+        let url = route.url("/app/network/api/relay/access");
         let Ok(resp) = agent
             .get(&url)
             .header("Cache-Control", "no-cache")
@@ -1766,12 +1865,13 @@ pub fn publish_device_description_with(
     if !tracker.bundle_dir.as_os_str().is_empty() && version.is_none() {
         return;
     }
-    let self_url = format!("http://127.0.0.1:{port}/app/network/api/clients/self");
+    let route = tracker.local_route(port);
+    let self_url = route.url("/app/network/api/clients/self");
     for _ in 0..2 {
         if !tracker.operation_is_current(epoch) {
             return;
         }
-        let Some(agent) = description_agent(deadline) else {
+        let Some(agent) = route.agent(deadline) else {
             return;
         };
         let Ok(get_resp) = agent
@@ -1784,10 +1884,10 @@ pub fn publish_device_description_with(
         };
         if get_resp.status().as_u16() == 404 {
             // Older homes expose version only. Keep an existing name in that case.
-            let Some(agent) = description_agent(deadline) else {
+            let Some(agent) = route.agent(deadline) else {
                 return;
             };
-            let url = format!("http://127.0.0.1:{port}/api/system/status");
+            let url = route.url("/api/system/status");
             let Ok(response) = agent.get(&url).header("Cache-Control", "no-cache").call() else {
                 return;
             };
@@ -1849,7 +1949,7 @@ pub fn publish_device_description_with(
         if !tracker.operation_is_current(epoch) {
             return;
         }
-        let Some(agent) = description_agent(deadline) else {
+        let Some(agent) = route.agent(deadline) else {
             return;
         };
         let Ok(put_resp) = agent
@@ -1930,16 +2030,48 @@ fn bounded_response_body(response: ureq::http::Response<ureq::Body>) -> Option<V
     (body.len() <= 65536).then_some(body)
 }
 
-fn description_agent(deadline: std::time::Instant) -> Option<ureq::Agent> {
-    let remaining = deadline.checked_duration_since(std::time::Instant::now())?;
-    Some(ureq::Agent::new_with_config(
-        ureq::Agent::config_builder()
-            .http_status_as_error(false)
-            .max_redirects(0)
-            .proxy(None)
-            .timeout_global(Some(remaining))
-            .build(),
+/// Where the in-process jobs reach their own bridge: over the private
+/// endpoint when there is one, which works in both access modes and keeps the
+/// bridge capability inside the bridge, and over the loopback port otherwise.
+struct LocalRoute {
+    endpoint: Option<PathBuf>,
+    port: u16,
+}
+
+impl LocalRoute {
+    fn agent(&self, deadline: std::time::Instant) -> Option<ureq::Agent> {
+        let remaining = deadline.checked_duration_since(std::time::Instant::now())?;
+        if let Some(endpoint) = &self.endpoint {
+            return endpoint_agent(endpoint, remaining);
+        }
+        Some(ureq::Agent::new_with_config(
+            ureq::Agent::config_builder()
+                .http_status_as_error(false)
+                .max_redirects(0)
+                .proxy(None)
+                .timeout_global(Some(remaining))
+                .build(),
+        ))
+    }
+
+    fn url(&self, path: &str) -> String {
+        match &self.endpoint {
+            Some(_) => format!("http://localhost{path}"),
+            None => format!("http://127.0.0.1:{}{path}", self.port),
+        }
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn endpoint_agent(endpoint: &Path, remaining: Duration) -> Option<ureq::Agent> {
+    Some(solstone_core_local_endpoint::socket_agent(
+        endpoint, remaining,
     ))
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+fn endpoint_agent(_endpoint: &Path, _remaining: Duration) -> Option<ureq::Agent> {
+    None
 }
 
 fn atomic_write_file(path: &Path, bytes: &[u8]) {
@@ -2433,6 +2565,7 @@ mod tests {
         LinkServeRequest {
             label: "laptop".to_string(),
             port: 0,
+            access: LinkServeAccess::Open,
             policy,
             relay_origin: relay_origin.map(str::to_string),
             bundle: LinkServeBundle {
@@ -3145,6 +3278,7 @@ mod tests {
                 .collect::<Vec<_>>(),
             vec![
                 "terminal_reason",
+                "access",
                 "active_requests",
                 "ca_fp_prefix",
                 "connected_age_seconds",
@@ -3374,6 +3508,7 @@ mod tests {
                 address: Some("192.168.1.50:7657".to_string()),
                 jid: Some("f30ed159-ef46-8e9c-913f-e49f0fe7d201".to_string()),
             }],
+            access: None,
         };
         let bytes = status_body(&snapshot, None);
         let val: Value = serde_json::from_slice(&bytes).expect("json parse");

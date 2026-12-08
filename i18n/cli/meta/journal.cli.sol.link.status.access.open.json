@@ -1,0 +1,28 @@
+{
+  "description": "Link status line: any account on this computer can use the link port, and the private endpoint path or pipe name.",
+  "context": "Link status line: any account on this computer can use the link port, and the private endpoint path or pipe name.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "endpoint",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "74bc4b112da0c9ad0c78270c9eb9c96e74a5ea215e2bffa2e19a996de643b9c3",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

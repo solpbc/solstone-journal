@@ -1,0 +1,23 @@
+{
+  "description": "Link serve refused to start because it could not create its private endpoint. Keep the command intact.",
+  "context": "Link serve refused to start because it could not create its private endpoint. Keep the command intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7b9b0aa9ee494c04f2853c5135b0304c352075d55f69668d7c4586c3ba71ca6d",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "solstone_link_serve",
+      "kind": "accepted-input",
+      "value": "solstone link serve"
+    }
+  ]
+}

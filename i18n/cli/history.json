@@ -100112,6 +100112,18 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.help.command.link.open",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e",
+      "namespace": "journal.cli.sol.help.command.link",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.help.command.link.pair",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972",
       "namespace": "journal.cli.sol.help.command.link",
@@ -104148,6 +104160,311 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.link.open.error",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72",
+      "namespace": "journal.cli.sol.link.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "error",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "solstone_link_open",
+          "kind": "accepted-input",
+          "value": "solstone link open"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.failed",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564",
+      "namespace": "journal.cli.sol.link.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "solstone_link_serve",
+          "kind": "accepted-input",
+          "value": "solstone link serve"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.help",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70",
+      "namespace": "journal.cli.sol.link.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "solstone_link_open_usage",
+          "kind": "accepted-input",
+          "value": "solstone link open [-h] [--label LABEL] [PATH]"
+        },
+        {
+          "name": "path_arg",
+          "kind": "accepted-input",
+          "value": "  PATH"
+        },
+        {
+          "name": "slash",
+          "kind": "accepted-input",
+          "value": "/"
+        },
+        {
+          "name": "h_help",
+          "kind": "accepted-input",
+          "value": "  -h, --help"
+        },
+        {
+          "name": "label_label",
+          "kind": "accepted-input",
+          "value": "  --label LABEL"
+        },
+        {
+          "name": "space_13",
+          "kind": "whitespace",
+          "value": "             "
+        },
+        {
+          "name": "space_5",
+          "kind": "whitespace",
+          "value": "     "
+        },
+        {
+          "name": "space_2",
+          "kind": "whitespace",
+          "value": "  "
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.manual",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c",
+      "namespace": "journal.cli.sol.link.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "url",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.manual.open",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e",
+      "namespace": "journal.cli.sol.link.open.manual",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "url",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.old.serve",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665",
+      "namespace": "journal.cli.sol.link.open.old",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "solstone_link_serve",
+          "kind": "accepted-input",
+          "value": "solstone link serve"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.opened",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564",
+      "namespace": "journal.cli.sol.link.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.path.invalid",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964",
+      "namespace": "journal.cli.sol.link.open.path",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "path",
+          "kind": "accepted-input",
+          "value": "PATH"
+        },
+        {
+          "name": "slash",
+          "kind": "accepted-input",
+          "value": "/"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.stopped",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564",
+      "namespace": "journal.cli.sol.link.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "solstone_link_serve",
+          "kind": "accepted-input",
+          "value": "solstone link serve"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.unverified",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564",
+      "namespace": "journal.cli.sol.link.open",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.open.usage.error",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72",
+      "namespace": "journal.cli.sol.link.open.usage",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "error",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "solstone_link_open_usage",
+          "kind": "accepted-input",
+          "value": "solstone link open [-h] [--label LABEL] [PATH]"
+        },
+        {
+          "name": "solstone_link_open",
+          "kind": "accepted-input",
+          "value": "solstone link open"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.link.pair.closed",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564",
       "namespace": "journal.cli.sol.link.pair",
@@ -104628,6 +104945,42 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.link.serve.endpoint.failed",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564",
+      "namespace": "journal.cli.sol.link.serve.endpoint",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "solstone_link_serve",
+          "kind": "accepted-input",
+          "value": "solstone link serve"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.serve.endpoint.in.use",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365",
+      "namespace": "journal.cli.sol.link.serve.endpoint.in",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "solstone_link_serve",
+          "kind": "accepted-input",
+          "value": "solstone link serve"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.link.serve.forward.direct",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374",
       "namespace": "journal.cli.sol.link.serve.forward",
@@ -104839,6 +105192,99 @@
       "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c70",
       "namespace": "journal.cli.sol.link.serve",
       "owner": "journal",
+      "tombstone": true,
+      "replacement": "journal.cli.sol.link.serve.help.access",
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "relay_url_relay_url_direct_rel",
+          "kind": "accepted-input",
+          "value": "                      [--relay-url RELAY_URL] [--direct | --relay-only]"
+        },
+        {
+          "name": "solstone_link_serve_h_label_la",
+          "kind": "accepted-input",
+          "value": "solstone link serve [-h] [--label LABEL] [--port PORT]"
+        },
+        {
+          "name": "space_24",
+          "kind": "whitespace",
+          "value": "                        "
+        },
+        {
+          "name": "relay_url_relay_url",
+          "kind": "accepted-input",
+          "value": "  --relay-url RELAY_URL"
+        },
+        {
+          "name": "label_label",
+          "kind": "accepted-input",
+          "value": "  --label LABEL"
+        },
+        {
+          "name": "space_14",
+          "kind": "whitespace",
+          "value": "              "
+        },
+        {
+          "name": "relay_only",
+          "kind": "accepted-input",
+          "value": "  --relay-only"
+        },
+        {
+          "name": "port_port",
+          "kind": "accepted-input",
+          "value": "  --port PORT"
+        },
+        {
+          "name": "space_12",
+          "kind": "whitespace",
+          "value": "            "
+        },
+        {
+          "name": "h_help",
+          "kind": "accepted-input",
+          "value": "  -h, --help"
+        },
+        {
+          "name": "space_11",
+          "kind": "whitespace",
+          "value": "           "
+        },
+        {
+          "name": "space_10",
+          "kind": "whitespace",
+          "value": "          "
+        },
+        {
+          "name": "direct",
+          "kind": "accepted-input",
+          "value": "  --direct"
+        },
+        {
+          "name": "space_9",
+          "kind": "whitespace",
+          "value": "         "
+        },
+        {
+          "name": "url",
+          "kind": "accepted-input",
+          "value": "URL"
+        },
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.serve.help.access",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373",
+      "namespace": "journal.cli.sol.link.serve.help",
+      "owner": "journal",
       "tombstone": false,
       "replacement": null,
       "format_intent": "text",
@@ -104923,6 +105369,36 @@
           "name": "line_break",
           "kind": "whitespace",
           "value": "\n"
+        },
+        {
+          "name": "open",
+          "kind": "accepted-input",
+          "value": "  --open"
+        },
+        {
+          "name": "space_16",
+          "kind": "whitespace",
+          "value": "                "
+        },
+        {
+          "name": "solstone",
+          "kind": "accepted-input",
+          "value": "solstone"
+        },
+        {
+          "name": "solstone_link_open",
+          "kind": "accepted-input",
+          "value": "solstone link open"
+        },
+        {
+          "name": "solstone_link_serve",
+          "kind": "accepted-input",
+          "value": "solstone link serve"
+        },
+        {
+          "name": "open_usage",
+          "kind": "accepted-input",
+          "value": " [--open]"
         }
       ],
       "selector": null
@@ -105013,6 +105489,24 @@
           "name": "port",
           "kind": "accepted-input",
           "value": "--port"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.serve.private",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465",
+      "namespace": "journal.cli.sol.link.serve",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "solstone_link_open",
+          "kind": "accepted-input",
+          "value": "solstone link open"
         }
       ],
       "selector": null
@@ -105274,6 +105768,58 @@
       "selector": null
     },
     {
+      "id": "journal.cli.sol.link.status.access.open",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e",
+      "namespace": "journal.cli.sol.link.status.access",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "endpoint",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.status.access.private",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465",
+      "namespace": "journal.cli.sol.link.status.access",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "endpoint",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
       "id": "journal.cli.sol.link.status.error",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72",
       "namespace": "journal.cli.sol.link.status",
@@ -105420,6 +105966,24 @@
     {
       "id": "journal.cli.sol.link.status.stopped",
       "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564",
+      "namespace": "journal.cli.sol.link.status",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [
+        {
+          "name": "line_break",
+          "kind": "whitespace",
+          "value": "\n"
+        }
+      ],
+      "selector": null
+    },
+    {
+      "id": "journal.cli.sol.link.status.unverified",
+      "resource": "m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564",
       "namespace": "journal.cli.sol.link.status",
       "owner": "journal",
       "tombstone": false,

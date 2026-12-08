@@ -1,0 +1,28 @@
+{
+  "description": "Link open found a link serve from an older version that has no private endpoint. Keep the command intact.",
+  "context": "Link open found a link serve from an older version that has no private endpoint. Keep the command intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c45f695c0917f4d3957c02e104f2b6c1cd66629cc559aa58b64c9b3268ceb466",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "solstone_link_serve",
+      "kind": "accepted-input",
+      "value": "solstone link serve"
+    },
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

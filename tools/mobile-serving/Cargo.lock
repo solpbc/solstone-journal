@@ -3418,6 +3418,15 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
 
 [[package]]
+name = "memoffset"
+version = "0.9.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "488016bfae457b036d996092f6cb448677611ce4449e970ceaf42695203f218a"
+dependencies = [
+ "autocfg",
+]
+
+[[package]]
 name = "micromap"
 version = "0.3.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -3649,6 +3658,7 @@ dependencies = [
  "cfg-if",
  "cfg_aliases",
  "libc",
+ "memoffset",
 ]
 
 [[package]]
@@ -7646,6 +7656,7 @@ dependencies = [
  "solstone-core-journal-config-write",
  "solstone-core-journal-io",
  "solstone-core-local",
+ "solstone-core-local-endpoint",
  "solstone-core-sol-client",
  "solstone-core-thinking-copy",
  "spl-core",
@@ -8287,7 +8298,7 @@ dependencies = [
 [[package]]
 name = "spl-core"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.18.0#a33fb8e9490550c1578d35aafaf7177bbde65463"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2"
 dependencies = [
  "argon2 0.5.3",
  "base64 0.22.1",
@@ -8304,7 +8315,7 @@ dependencies = [
 [[package]]
 name = "spl-home"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.18.0#a33fb8e9490550c1578d35aafaf7177bbde65463"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2"
 dependencies = [
  "rustls",
  "spl-core",
@@ -8316,7 +8327,7 @@ dependencies = [
 [[package]]
 name = "spl-transport"
 version = "0.1.0"
-source = "git+https://github.com/solpbc/spl-rust?tag=v0.18.0#a33fb8e9490550c1578d35aafaf7177bbde65463"
+source = "git+https://github.com/solpbc/spl-rust?tag=v0.19.0#392c30f83a8f163ea90fe68645886dac40ce1af2"
 dependencies = [
  "base64 0.22.1",
  "futures-util",

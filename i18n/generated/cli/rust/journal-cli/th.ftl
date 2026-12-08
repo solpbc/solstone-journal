@@ -9912,6 +9912,8 @@ m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365 = พักการทำงานของอุปกรณ์ที่เชื่อมโยง (ยังใช้ไม่ได้)
 
+m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e = open a served journal in your browser
+
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972 = เริ่มลิงก์จับคู่ แสดงข้อมูลยืนยันตัวตนพร้อมใช้เพื่อเข้าร่วม และเลือกให้รอได้
 
 m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e707269766174652e6c696e6b2e64697361626c65 = ปิดเครือข่ายส่วนตัว
@@ -10364,6 +10366,28 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e726571756
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765 = ระบุคำสองคำของเครื่องหมายของ journal ของคุณ เช่น { "--mark \"bramble quokka\"" }{ "\u000a" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72 = { "solstone link open" }: error: { $error }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564 = couldn't get a browser link from { "solstone link serve" }. try again.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "\u000a" }Open your served journal in your browser.{ "\u000a" }{ "\u000a" }positional arguments:{ "\u000a" }{ "  PATH" }{ "             " }Page to open (default: { "/" }){ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "     " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "  " }Link bundle label (defaults to the only paired link){ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c = open this link in your browser within 30 seconds. it works once:{ "\u000a" }{ $url }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e = open this link in your browser:{ "\u000a" }{ $url }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665 = this link is being served by an older version. restart { "solstone link serve" }, then try again.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564 = opened your journal in your browser.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964 = { "PATH" } must start with { "/" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564 = this link isn't being served. start it with { "solstone link serve" }, then try again.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564 = couldn't confirm that your account is serving this link, so no browser link was requested.{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72 = usage: { "solstone link open [-h] [--label LABEL] [PATH]" }{ "\u000a" }{ "solstone link open" }: error: { $error }{ "\u000a" }
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564 = จับคู่ไม่สำเร็จ: ช่วงเวลาจับคู่ปิดหรือหมดอายุแล้ว สร้างรหัสจับคู่ใหม่แล้วลองอีกครั้ง
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e656e726f6c6c6d656e74 = รีเลย์ปฏิเสธการลงทะเบียนอุปกรณ์ ({ $endpoint } { "HTTP" } { $status })
@@ -10412,6 +10436,10 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c656
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964 = ข้อมูลยืนยันตัวตนของลิงก์ไม่ถูกต้อง รัน { "solstone link join" } ก่อน { "solstone link serve" }
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564 = couldn't create the private endpoint for this link, so { "solstone link serve" } didn't start. try again in a moment.
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365 = another { "solstone link serve" } is already running for this link. stop it, then try again.
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374 = กำลังส่งต่อ { "127.0.0.1:" }{ $port } -> { $mark } ผ่านการเชื่อมต่อโดยตรง{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6469726563742e756e6e616d6564 = กำลังส่งต่อ { "127.0.0.1:" }{ $port } -> journal ของคุณผ่านการเชื่อมต่อโดยตรง{ "\u000a" }
@@ -10424,7 +10452,7 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c617
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564 = กำลังส่งต่อ { "127.0.0.1:" }{ $port } -> journal ของคุณผ่านรีเลย์เท่านั้น{ "\u000a" }
 
-m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c70 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help" }{ "            " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  --label LABEL" }{ "         " }ป้ายชื่อชุดข้อมูลลิงก์{ "\u000a" }{ "  --port PORT" }{ "           " }พอร์ต loopback ที่ใช้รับการเชื่อมต่อ (ค่าเริ่มต้น: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }กำหนด { "URL" } ของรีเลย์แทนค่าเดิม{ "\u000a" }{ "  --direct" }{ "              " }เชื่อมต่อโดยตรงเท่านั้น: เชื่อมต่อกับ journal ผ่าน{ "\u000a" }{ "                        " }การเชื่อมต่อโดยตรงโดยไม่ผ่านรีเลย์ ใช้เมื่อเชื่อมต่อกับ journal{ "\u000a" }{ "                        " }ของคุณโดยตรงได้ (เครือข่าย/VPN เดียวกัน){ "\u000a" }{ "                        " }เพื่อไม่ต้องพึ่งรีเลย์{ "\u000a" }{ "  --relay-only" }{ "          " }ผ่านรีเลย์เท่านั้น: เชื่อมต่อกับ journal ผ่านรีเลย์{ "\u000a" }{ "                        " }โดยไม่เชื่อมต่อโดยตรง ใช้เมื่อไม่ควรลองเชื่อมต่อโดยตรง{ "\u000a" }{ "                        " }แม้จะเชื่อมต่อกับ journal ของคุณจากเครือข่ายภายใน{ "\u000a" }{ "                        " }ได้ก็ตาม{ "\u000a" }
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373 = usage: { "solstone link serve [-h] [--label LABEL] [--port PORT]" }{ "\u000a" }{ "                      [--relay-url RELAY_URL] [--direct | --relay-only]" }{ " [--open]" }{ "\u000a" }{ "\u000a" }options:{ "\u000a" }{ "  -h, --help" }{ "            " }show this help message and exit{ "\u000a" }{ "  --label LABEL" }{ "         " }Link bundle label{ "\u000a" }{ "  --port PORT" }{ "           " }Loopback port to serve on (default: 5015){ "\u000a" }{ "  --relay-url RELAY_URL" }{ "\u000a" }{ "                        " }Override the relay { "URL" }{ "\u000a" }{ "  --direct" }{ "              " }Direct only: reach the journal through a direct{ "\u000a" }{ "                        " }connection, never the relay. use when your journal is{ "\u000a" }{ "                        " }reachable directly (same network/vpn) to avoid relay{ "\u000a" }{ "                        " }dependency.{ "\u000a" }{ "  --relay-only" }{ "          " }Relay only: reach the journal through the relay,{ "\u000a" }{ "                        " }never a direct connection. use when direct connections{ "\u000a" }{ "                        " }must not be attempted, even if your journal is reachable{ "\u000a" }{ "                        " }locally.{ "\u000a" }{ "  --open" }{ "                " }Open access: any account on this computer can use{ "\u000a" }{ "                        " }the port. without it, { "solstone link serve" }{ "\u000a" }{ "                        " }answers only your account: { "solstone" } commands{ "\u000a" }{ "                        " }through the private endpoint, and your browser{ "\u000a" }{ "                        " }through { "solstone link open" }.{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564 = ชุดข้อมูลลิงก์นี้ไม่มีรหัส journal จึงระบุชื่อไม่ได้ รัน { "solstone link join" } อีกครั้ง{ "\u000a" }
 
@@ -10433,6 +10461,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f6c6963792e636f6e666c6
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964 = อาร์กิวเมนต์ { "--port" }: ค่าจำนวนเต็มไม่ถูกต้อง "{ $value }"
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765 = { "--port" } ต้องอยู่ระหว่าง 1 ถึง 65535
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465 = this port answers only your account. to open your journal in a browser, run { "solstone link open" }.
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65 = ใช้รันไทม์ลิงก์แบบเนทีฟไม่ได้ ติดตั้ง { "solstone-core" } ใหม่แล้วลองอีกครั้ง
 
@@ -10458,6 +10488,10 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179 = พบ
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574 = { "\u000a" }{ "\u000a" }หากเพิ่งรีเซ็ต journal ของคุณ ให้จับคู่อุปกรณ์นี้อีกครั้ง
 
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e = Access: any account on this computer; private endpoint at { $endpoint }{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465 = Access: only your account, at { $endpoint }{ "\u000a" }
+
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72 = { "solstone link status" }: ข้อผิดพลาด: { $error }{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e68656c70 = usage: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "\u000a" }แสดงสถานะลิงก์และรุ่นของ journal ปลายทางที่ตรวจพบ{ "\u000a" }{ "\u000a" }ตัวเลือก:{ "\u000a" }{ "  -h, --help" }{ "     " }แสดงวิธีใช้นี้แล้วออก{ "\u000a" }{ "  --label LABEL" }{ "  " }ป้ายชื่อชุดข้อมูลลิงก์ (ค่าเริ่มต้นคือลิงก์เดียวที่จับคู่แล้ว){ "\u000a" }
@@ -10469,6 +10503,8 @@ m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c697665 = สถาน
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726e696e67 = คำเตือน: ระบบอาจยังไม่ได้บันทึกการเปลี่ยนแปลงการเชื่อมต่อ เก็บข้อมูลยืนยันตัวตนของคุณไว้ สถานะก่อนหน้าอาจยังอยู่บนดิสก์{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564 = สถานะ: หยุดแล้ว{ "\u000a" }
+
+m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564 = Status: unverified: something is at its private endpoint, but it couldn't be confirmed as yours{ "\u000a" }
 
 m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72 = usage: { "solstone link status [-h] [--label LABEL]" }{ "\u000a" }{ "solstone link status" }: ข้อผิดพลาด: { $error }{ "\u000a" }
 

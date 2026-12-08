@@ -2089,6 +2089,7 @@ mod tests {
             expected: LinkServeRequest {
                 label: "laptop".to_string(),
                 port: 0,
+                access: solstone_core_sol_client::seam::LinkServeAccess::DEFAULT,
                 policy: LinkServeCarrierPolicy::RelayPermitted,
                 relay_origin: None,
                 bundle,

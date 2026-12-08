@@ -13,7 +13,7 @@ use multipart::MultipartBody;
 pub use multipart::{UploadError, UploadSource, build_multipart_body};
 
 use crate::error::ClientError;
-use crate::seam::{HttpTransport, LinkStatusProbe};
+use crate::seam::{EndpointCall, HttpTransport, LinkStatusProbe};
 
 #[cfg(any(target_os = "linux", target_os = "macos", windows))]
 #[path = "local_target.rs"]
@@ -530,6 +530,107 @@ impl LinkStatusProbe for UreqLinkStatusProbe {
             "/_solstone/link/status",
         )
     }
+
+    fn probe_endpoint(&self, endpoint: &std::path::Path) -> EndpointCall {
+        endpoint_call(endpoint, HttpMethod::Get, LINK_STATUS_ROUTE)
+    }
+
+    fn browser_grant(&self, endpoint: &std::path::Path, path: &str) -> EndpointCall {
+        let target = format!("{LINK_GRANT_ROUTE}?path={}", percent_encode_path(path));
+        endpoint_call(endpoint, HttpMethod::Post, &target)
+    }
+
+    fn open_browser(&self, url: &str) -> bool {
+        open_in_default_browser(url)
+    }
+}
+
+#[cfg(windows)]
+fn open_in_default_browser(url: &str) -> bool {
+    solstone_core_local_endpoint::open_in_browser(url)
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos"))]
+fn open_in_default_browser(url: &str) -> bool {
+    let program = if cfg!(target_os = "macos") {
+        "open"
+    } else {
+        "xdg-open"
+    };
+    std::process::Command::new(program)
+        .arg(url)
+        .stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null())
+        .status()
+        .is_ok_and(|status| status.success())
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+fn open_in_default_browser(_url: &str) -> bool {
+    false
+}
+
+const LINK_STATUS_ROUTE: &str = "/_solstone/link/status";
+const LINK_GRANT_ROUTE: &str = "/_bridge/browser-grant";
+
+/// One request to a `link serve` private endpoint. The connector checks that
+/// the far end runs as this account before it writes a byte: the runtime
+/// record only says where to look.
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn endpoint_call(endpoint: &std::path::Path, method: HttpMethod, target: &str) -> EndpointCall {
+    let agent = solstone_core_local_endpoint::socket_agent(endpoint, Duration::from_secs(5));
+    let url = format!("http://localhost{target}");
+    let route = target.split('?').next().unwrap_or(target);
+    let sent = match method {
+        HttpMethod::Post => agent.post(&url).send_empty(),
+        _ => agent
+            .get(&url)
+            .header("Cache-Control", "no-cache")
+            .header("Pragma", "no-cache")
+            .call(),
+    };
+    match sent {
+        Ok(response) => match collect_response(response, TimeoutPolicy::Api, method, route) {
+            Ok(response) => EndpointCall::Answered(response),
+            Err(error) => EndpointCall::Failed(error),
+        },
+        Err(error) => classify_endpoint_error(error, method, route),
+    }
+}
+
+#[cfg(not(any(target_os = "linux", target_os = "macos", windows)))]
+fn endpoint_call(_endpoint: &std::path::Path, _method: HttpMethod, _target: &str) -> EndpointCall {
+    EndpointCall::NotListening
+}
+
+#[cfg(any(target_os = "linux", target_os = "macos", windows))]
+fn classify_endpoint_error(error: ureq::Error, method: HttpMethod, route: &str) -> EndpointCall {
+    if let ureq::Error::Io(io) = &error {
+        match io.kind() {
+            std::io::ErrorKind::NotFound | std::io::ErrorKind::ConnectionRefused => {
+                return EndpointCall::NotListening;
+            }
+            std::io::ErrorKind::PermissionDenied => return EndpointCall::Unverified,
+            _ => {}
+        }
+    }
+    EndpointCall::Failed(map_ureq_error(error, TimeoutPolicy::Api, method, route))
+}
+
+/// Percent-encode a browser destination for the grant query. Everything but
+/// unreserved characters and `/` is encoded, so the bridge decodes it exactly
+/// once back to what was asked for.
+fn percent_encode_path(path: &str) -> String {
+    let mut encoded = String::with_capacity(path.len());
+    for byte in path.bytes() {
+        if byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'.' | b'_' | b'~' | b'/') {
+            encoded.push(char::from(byte));
+        } else {
+            encoded.push_str(&format!("%{byte:02X}"));
+        }
+    }
+    encoded
 }
 
 impl HttpTransport for UreqHttpTransport {

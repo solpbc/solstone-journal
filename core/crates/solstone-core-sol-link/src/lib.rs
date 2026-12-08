@@ -51,6 +51,8 @@ pub mod pairing_identity;
 mod publish_checkpoint;
 #[cfg(feature = "client")]
 mod serve;
+#[cfg(feature = "client")]
+mod serve_endpoint;
 #[cfg(feature = "host")]
 pub mod service_identity;
 #[cfg(feature = "host")]
@@ -103,9 +105,11 @@ pub mod serve_test_support {
     pub use crate::client_description::ReportedDescription;
     pub use crate::serve::{
         CurrentClientManager, JobSchedulerTestParams, OptionalJobScheduler, STATUS_PATH,
-        StatusClock, StatusTracker, SystemStatusClock, bridge_names, bridge_policy_for_port,
-        publish_device_description, publish_device_description_with,
+        StatusClock, StatusTracker, SystemStatusClock, bridge_names, bridge_policy_for,
+        bridge_policy_for_port, publish_device_description, publish_device_description_with,
     };
+    #[cfg(feature = "access-test-hooks")]
+    pub use crate::serve_endpoint::set_test_directory as set_endpoint_test_directory;
 }
 
 /// Test-only publication checkpoints for the `sol_link_publish_crash` target.

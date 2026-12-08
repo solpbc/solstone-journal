@@ -1,0 +1,38 @@
+{
+  "description": "Native link command output for link open usage errors. Keep literal arguments and command syntax intact.",
+  "context": "Native link command output for link open usage errors. Keep literal arguments and command syntax intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "error",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "3fa012074c74505d98c07bf1338436ba5f551dcfe0524f742435bf47ea18a3e9",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "solstone_link_open_usage",
+      "kind": "accepted-input",
+      "value": "solstone link open [-h] [--label LABEL] [PATH]"
+    },
+    {
+      "name": "solstone_link_open",
+      "kind": "accepted-input",
+      "value": "solstone link open"
+    },
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

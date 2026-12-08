@@ -17,14 +17,17 @@ use solstone_core_sol_client::link_credentials::{
 };
 use solstone_core_sol_client::resident::ShutdownSignal;
 use solstone_core_sol_client::seam::{
-    LinkServeBundle, LinkServeCarrierPolicy, LinkServeEndpoint, LinkServeErrorKind,
-    LinkServeRelayControlEndpoint, LinkServeRequest, LinkServeRunner, LinkServeTransportErrorKind,
+    EndpointCall, LinkServeAccess, LinkServeBundle, LinkServeCarrierPolicy, LinkServeEndpoint,
+    LinkServeErrorKind, LinkServeRelayControlEndpoint, LinkServeRequest, LinkServeRunner,
+    LinkServeRuntimeRecord, LinkServeTransportErrorKind, LinkStatusProbe,
 };
+use solstone_core_sol_client::transport::UreqLinkStatusProbe;
 use solstone_core_sol_link::SplLinkServeRunner;
 use solstone_core_sol_link::serve_test_support::{
     CurrentClientManager, JobSchedulerTestParams, OptionalJobScheduler, ReportedDescription,
     STATUS_PATH, StatusClock, StatusTracker, SystemStatusClock, bridge_names,
     bridge_policy_for_port, publish_device_description, publish_device_description_with,
+    set_endpoint_test_directory,
 };
 use spl_core::bridge::{RequestHead, parse_request_head};
 use spl_core::frame::{FLAG_CLOSE, FLAG_DATA, FLAG_WINDOW, Frame, FrameDecoder, RECOMMENDED_CHUNK};
@@ -643,6 +646,32 @@ fn resident_serve_request(
     relay_origin: Option<&str>,
     endpoint_port: u16,
 ) -> LinkServeRequest {
+    resident_serve_request_with(
+        LinkServeAccess::Open,
+        port,
+        policy,
+        relay_origin,
+        endpoint_port,
+    )
+}
+
+/// Private endpoints for this test process live in one scratch directory, so
+/// nothing is left in the account's runtime directory.
+fn use_scratch_endpoint_directory() {
+    static DIRECTORY: std::sync::OnceLock<tempfile::TempDir> = std::sync::OnceLock::new();
+    let directory = DIRECTORY.get_or_init(|| tempfile::tempdir().expect("endpoint scratch"));
+    // The lease creates the endpoint directory itself, owner-only.
+    set_endpoint_test_directory(&directory.path().join("run"));
+}
+
+fn resident_serve_request_with(
+    access: LinkServeAccess,
+    port: u16,
+    policy: LinkServeCarrierPolicy,
+    relay_origin: Option<&str>,
+    endpoint_port: u16,
+) -> LinkServeRequest {
+    use_scratch_endpoint_directory();
     static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
     let count = COUNTER.fetch_add(1, Ordering::Relaxed);
     let bundle_dir = PathBuf::from("/var/tmp").join(format!(
@@ -658,6 +687,7 @@ fn resident_serve_request(
     let request = LinkServeRequest {
         label: "laptop".to_string(),
         port,
+        access,
         policy,
         relay_origin: relay_origin.map(str::to_string),
         bundle: LinkServeBundle {
@@ -1000,6 +1030,246 @@ fn serve_relay_only_dial_failure_after_bridge_startup_leaves_lan_decoy_untouched
     assert!(enroll_hits.load(Ordering::SeqCst) >= 1);
 }
 
+fn loopback_get_with_cookie(port: u16, target: &str, cookie: &str) -> Option<String> {
+    use std::io::{Read as _, Write as _};
+
+    let addr = SocketAddr::new(IpAddr::V4(Ipv4Addr::LOCALHOST), port);
+    let mut stream = TcpStream::connect_timeout(&addr, Duration::from_secs(15)).ok()?;
+    stream
+        .set_read_timeout(Some(Duration::from_secs(15)))
+        .expect("read timeout");
+    stream
+        .write_all(
+            format!(
+                "GET {target} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\nCookie: {cookie}\r\nConnection: close\r\n\r\n"
+            )
+            .as_bytes(),
+        )
+        .ok()?;
+    let mut raw = Vec::new();
+    let _ = stream.read_to_end(&mut raw);
+    (!raw.is_empty()).then(|| String::from_utf8_lossy(&raw).into_owned())
+}
+
+fn header<'a>(response: &'a str, name: &str) -> Option<&'a str> {
+    response.split("\r\n").find_map(|line| {
+        let (key, value) = line.split_once(':')?;
+        key.eq_ignore_ascii_case(name).then(|| value.trim())
+    })
+}
+
+fn read_record(bundle_dir: &std::path::Path) -> (String, LinkServeRuntimeRecord) {
+    let text = std::fs::read_to_string(bundle_dir.join("serve_runtime.json")).expect("record");
+    let record = serde_json::from_str(&text).expect("record parses");
+    (text, record)
+}
+
+fn answered(call: EndpointCall) -> solstone_core_sol_client::transport::HttpResponse {
+    match call {
+        EndpointCall::Answered(response) => response,
+        other => panic!("endpoint did not answer: {other:?}"),
+    }
+}
+
+struct ResidentServe {
+    shutdown: Arc<GateShutdown>,
+    thread: std::thread::JoinHandle<Result<(), solstone_core_sol_client::seam::LinkServeError>>,
+}
+
+impl ResidentServe {
+    fn start(session: Box<dyn solstone_core_sol_client::seam::LinkServeSession>) -> Self {
+        let shutdown = Arc::new(GateShutdown::new());
+        let serve_shutdown = Arc::clone(&shutdown);
+        let thread = std::thread::spawn(move || session.serve(serve_shutdown.as_ref()));
+        Self { shutdown, thread }
+    }
+
+    fn stop(self) {
+        self.shutdown.release();
+        self.thread
+            .join()
+            .expect("resident thread")
+            .expect("clean shutdown");
+    }
+}
+
+// Private mode end to end through the production client: status and a grant
+// over the verified endpoint, the port refusing anything without the browser
+// cookie, a single-use link, and nothing reusable in the runtime record.
+#[test]
+fn private_serve_answers_over_its_endpoint_and_gates_its_port() {
+    let request = resident_serve_request_with(
+        LinkServeAccess::Private,
+        0,
+        LinkServeCarrierPolicy::Direct,
+        None,
+        unused_loopback_port(),
+    );
+    let bundle_dir = request.bundle_dir.clone();
+    let session = SplLinkServeRunner
+        .start(request)
+        .expect("private serve starts");
+    let port = session.bound_port();
+    let resident = ResidentServe::start(session);
+
+    let (record_text, record) = read_record(&bundle_dir);
+    assert_eq!(record.port, port);
+    let endpoint = PathBuf::from(record.endpoint.clone().expect("record names the endpoint"));
+    let mut keys = serde_json::from_str::<serde_json::Map<String, serde_json::Value>>(&record_text)
+        .expect("record object")
+        .keys()
+        .cloned()
+        .collect::<Vec<_>>();
+    keys.sort();
+    assert_eq!(keys, ["endpoint", "port"]);
+
+    let probe = UreqLinkStatusProbe;
+    let status = answered(probe.probe_endpoint(&endpoint));
+    assert_eq!(status.status, 200);
+    let body: serde_json::Value = serde_json::from_slice(&status.body).expect("status json");
+    assert_eq!(body["access"], "private");
+
+    let ungated = loopback_get(port, STATUS_PATH).expect("port answers");
+    assert!(ungated.starts_with("HTTP/1.1 403"), "{ungated}");
+
+    let grant = answered(probe.browser_grant(&endpoint, "/app?x=1&y=2"));
+    assert_eq!(grant.status, 200);
+    let url = String::from_utf8(grant.body).expect("url text");
+    let target = url
+        .strip_prefix(&format!("http://127.0.0.1:{port}"))
+        .expect("grant is a link to this port")
+        .to_owned();
+    let token = target.split("token=").nth(1).expect("single-use token");
+
+    let redeemed = loopback_get(port, &target).expect("redeem answers");
+    assert!(redeemed.starts_with("HTTP/1.1 30"), "{redeemed}");
+    assert_eq!(header(&redeemed, "location"), Some("/app?x=1&y=2"));
+    let cookie = header(&redeemed, "set-cookie")
+        .and_then(|value| value.split(';').next())
+        .expect("browser cookie")
+        .to_owned();
+    let again = loopback_get(port, &target).expect("second redeem answers");
+    assert!(again.starts_with("HTTP/1.1 403"), "{again}");
+    let with_cookie = loopback_get_with_cookie(port, STATUS_PATH, &cookie).expect("cookie request");
+    assert!(with_cookie.starts_with("HTTP/1.1 200"), "{with_cookie}");
+
+    let cookie_value = cookie.split_once('=').expect("cookie pair").1;
+    let (record_text, _) = read_record(&bundle_dir);
+    assert!(!record_text.contains(token));
+    assert!(!record_text.contains(cookie_value));
+
+    resident.stop();
+    assert!(!bundle_dir.join("serve_runtime.json").exists());
+    assert!(matches!(
+        probe.probe_endpoint(&endpoint),
+        EndpointCall::NotListening
+    ));
+}
+
+// Open mode keeps today's port and still binds the endpoint status uses.
+#[test]
+fn open_serve_binds_its_endpoint_and_leaves_its_port_open() {
+    let request = resident_serve_request_with(
+        LinkServeAccess::Open,
+        0,
+        LinkServeCarrierPolicy::Direct,
+        None,
+        unused_loopback_port(),
+    );
+    let bundle_dir = request.bundle_dir.clone();
+    let session = SplLinkServeRunner
+        .start(request)
+        .expect("open serve starts");
+    let port = session.bound_port();
+    let resident = ResidentServe::start(session);
+
+    let tcp = loopback_get(port, STATUS_PATH).expect("port answers");
+    assert!(tcp.starts_with("HTTP/1.1 200"), "{tcp}");
+    assert!(tcp.contains("\"access\":\"open\""), "{tcp}");
+    let (_, record) = read_record(&bundle_dir);
+    let endpoint = PathBuf::from(record.endpoint.expect("record names the endpoint"));
+    let probe = UreqLinkStatusProbe;
+    assert_eq!(answered(probe.probe_endpoint(&endpoint)).status, 200);
+    let grant = answered(probe.browser_grant(&endpoint, "/app"));
+    assert_eq!(
+        String::from_utf8(grant.body).expect("url"),
+        format!("http://127.0.0.1:{port}/app")
+    );
+
+    resident.stop();
+}
+
+// A second serve of the same pairing is refused before it opens a port.
+#[test]
+fn a_second_serve_of_one_link_is_refused() {
+    let request = resident_serve_request_with(
+        LinkServeAccess::Private,
+        0,
+        LinkServeCarrierPolicy::Direct,
+        None,
+        unused_loopback_port(),
+    );
+    let again = request.clone();
+    let session = SplLinkServeRunner
+        .start(request)
+        .expect("first serve starts");
+    let resident = ResidentServe::start(session);
+
+    let error = match SplLinkServeRunner.start(again) {
+        Ok(_) => panic!("a second serve of one link must not start"),
+        Err(error) => error,
+    };
+    assert_eq!(
+        error.kind,
+        LinkServeErrorKind::PrivateEndpoint { in_use: true }
+    );
+
+    resident.stop();
+}
+
+// `solstone` commands reach a private serve through its endpoint with
+// SOLSTONE_JOURNAL_SOCKET, the migration for scripts that used the port.
+#[test]
+fn solstone_commands_reach_a_private_serve_through_its_endpoint() {
+    let request = resident_serve_request_with(
+        LinkServeAccess::Private,
+        0,
+        LinkServeCarrierPolicy::Direct,
+        None,
+        unused_loopback_port(),
+    );
+    let bundle_dir = request.bundle_dir.clone();
+    let session = SplLinkServeRunner
+        .start(request)
+        .expect("private serve starts");
+    let resident = ResidentServe::start(session);
+    let (_, record) = read_record(&bundle_dir);
+    let endpoint = record.endpoint.expect("record names the endpoint");
+
+    use solstone_core_sol_client::transport::{
+        ApiRequest, HttpMethod, TimeoutPolicy, UreqHttpTransport,
+    };
+    #[cfg(windows)]
+    let transport = UreqHttpTransport::with_named_pipe(std::path::Path::new(&endpoint));
+    #[cfg(not(windows))]
+    let transport = UreqHttpTransport::with_unix_socket(std::path::Path::new(&endpoint));
+    let response = solstone_core_sol_client::seam::HttpTransport::request(
+        &transport,
+        ApiRequest {
+            method: HttpMethod::Get,
+            path: STATUS_PATH.to_owned(),
+            params: Vec::new(),
+            json: None,
+            headers: Vec::new(),
+            policy: TimeoutPolicy::Api,
+        },
+    )
+    .expect("status over the endpoint");
+    assert_eq!(response.status, 200);
+
+    resident.stop();
+}
+
 fn multipart_ingest_body() -> (String, Vec<u8>) {
     let boundary = "ingest-test-boundary";
     let envelope = r#"{"day":"20260815","segment":"143000_1","files":[{"submitted":"a.bin"},{"submitted":"b.bin"}]}"#;
@@ -1302,6 +1572,82 @@ fn cli_metadata_clears_an_old_hostname_and_keeps_the_pairing_label() {
     publish_device_description(tracker.clone(), port, 0);
     publish_device_description(tracker, port, 0);
     server.join().unwrap();
+}
+
+/// A private serve gates its port, so the in-process jobs must reach the
+/// bridge over the private endpoint. With an endpoint set, the description job
+/// goes there and never dials the loopback port.
+#[cfg(unix)]
+#[test]
+fn jobs_reach_the_bridge_over_the_private_endpoint_not_the_port() {
+    use std::io::{Read, Write};
+    use std::os::unix::fs::PermissionsExt;
+    use std::os::unix::net::UnixListener;
+
+    let scratch = tempfile::tempdir().expect("scratch");
+    let directory = scratch.path().join("run");
+    std::fs::create_dir(&directory).expect("endpoint dir");
+    std::fs::set_permissions(&directory, std::fs::Permissions::from_mode(0o700))
+        .expect("owner-only dir");
+    let endpoint = directory.join("link-test.sock");
+    let socket = UnixListener::bind(&endpoint).expect("endpoint");
+    std::fs::set_permissions(&endpoint, std::fs::Permissions::from_mode(0o600))
+        .expect("owner-only socket");
+
+    let port_listener = TcpListener::bind("127.0.0.1:0").expect("port");
+    port_listener.set_nonblocking(true).expect("nonblocking");
+    let port = port_listener.local_addr().unwrap().port();
+
+    socket.set_nonblocking(true).expect("nonblocking endpoint");
+    let server = std::thread::spawn(move || {
+        let deadline = std::time::Instant::now() + Duration::from_secs(20);
+        let mut stream = loop {
+            match socket.accept() {
+                Ok((stream, _)) => break stream,
+                Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                    if std::time::Instant::now() > deadline {
+                        return None;
+                    }
+                    std::thread::sleep(Duration::from_millis(20));
+                }
+                Err(error) => panic!("endpoint accept: {error}"),
+            }
+        };
+        stream.set_nonblocking(false).expect("blocking stream");
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .expect("read bound");
+        let mut head = Vec::new();
+        while !head.ends_with(b"\r\n\r\n") {
+            let mut byte = [0];
+            stream.read_exact(&mut byte).expect("request header");
+            head.push(byte[0]);
+            assert!(head.len() < 8192);
+        }
+        write!(
+            stream,
+            "HTTP/1.1 503 Test\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+        )
+        .expect("response");
+        Some(String::from_utf8(head).expect("header"))
+    });
+
+    let tracker = Arc::new(StatusTracker::new(Arc::new(SystemStatusClock)));
+    tracker.set_job_endpoint(endpoint);
+    publish_device_description(tracker, port, 0);
+
+    assert!(
+        matches!(port_listener.accept(), Err(error) if error.kind() == std::io::ErrorKind::WouldBlock),
+        "the job never dials the port"
+    );
+    let head = server
+        .join()
+        .unwrap()
+        .expect("the job reaches the bridge over the endpoint");
+    assert!(
+        head.starts_with("GET /app/network/api/clients/self "),
+        "{head}"
+    );
 }
 
 #[test]

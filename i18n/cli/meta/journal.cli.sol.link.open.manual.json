@@ -1,0 +1,28 @@
+{
+  "description": "Link open could not launch a browser; shows the single-use link to open by hand within 30 seconds (private link serve). Keep the link intact.",
+  "context": "Link open could not launch a browser; shows the single-use link to open by hand within 30 seconds (private link serve). Keep the link intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "url",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "80341c4f6bb028cd3a2bfdff774438af08a09ec5644899c9e1fa1ce6a8c0b33c",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

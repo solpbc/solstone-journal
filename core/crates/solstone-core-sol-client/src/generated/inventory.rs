@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
-// authority-source-sha256: c719205f1852c64e63f40a62f4f0547f79345eeb5c418cd8c2a71f02e60bf48f
+// authority-source-sha256: 7149cb04aec993dbe8928c2adcf59bdca9682eb8658bbf5deb27159ec675b11d
 
 use crate::aggregate::{Handler, InventoryEntry};
 use crate::resident::ResidentHandler;
@@ -1982,7 +1982,7 @@ pub const ENTRIES: &[InventoryEntry] = &[
         kind: "top-level",
         help: "serve a paired journal over the local link bridge",
         authority_path: "core/native-sol/think/native/link/authority.toml",
-        params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"label\",\"nargs\":1,\"options\":[\"--label\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":5015,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"port\",\"nargs\":1,\"options\":[\"--port\"],\"required\":false,\"secondary\":[],\"type\":\"integer\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"relay_url\",\"nargs\":1,\"options\":[\"--relay-url\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"direct\",\"nargs\":1,\"options\":[\"--direct\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"relay_only\",\"nargs\":1,\"options\":[\"--relay-only\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"}]",
+        params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"label\",\"nargs\":1,\"options\":[\"--label\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":5015,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"port\",\"nargs\":1,\"options\":[\"--port\"],\"required\":false,\"secondary\":[],\"type\":\"integer\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"relay_url\",\"nargs\":1,\"options\":[\"--relay-url\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"direct\",\"nargs\":1,\"options\":[\"--direct\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"relay_only\",\"nargs\":1,\"options\":[\"--relay-only\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"},{\"count\":false,\"default\":false,\"flag_value\":true,\"hidden\":false,\"is_flag\":true,\"kind\":\"option\",\"multiple\":false,\"name\":\"open\",\"nargs\":1,\"options\":[\"--open\"],\"required\":false,\"secondary\":[],\"type\":\"boolean\"}]",
         entry_type: "top-level-link",
         operation_id: "link.serve",
         method: None,
@@ -2004,6 +2004,21 @@ pub const ENTRIES: &[InventoryEntry] = &[
         route: None,
         contract_operation_id: None,
         handler: "link_confirm",
+        resident: false,
+    },
+    InventoryEntry {
+        surface: "sol-link",
+        path: &["link", "open"],
+        kind: "top-level",
+        help: "open a served journal in your browser",
+        authority_path: "core/native-sol/think/native/link/authority.toml",
+        params_json: "[{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"option\",\"multiple\":false,\"name\":\"label\",\"nargs\":1,\"options\":[\"--label\"],\"required\":false,\"secondary\":[],\"type\":\"text\"},{\"count\":false,\"default\":null,\"flag_value\":null,\"hidden\":false,\"is_flag\":false,\"kind\":\"argument\",\"multiple\":false,\"name\":\"path\",\"nargs\":1,\"options\":[\"path\"],\"required\":false,\"secondary\":[],\"type\":\"text\"}]",
+        entry_type: "top-level-link",
+        operation_id: "link.open",
+        method: None,
+        route: None,
+        contract_operation_id: None,
+        handler: "link_open",
         resident: false,
     },
     InventoryEntry {
@@ -2544,6 +2559,7 @@ pub const HANDLERS: &[Handler] = &[
     think_native_import_command_rs::import_top_level,
     think_native_link_command_rs::link_join,
     think_native_link_command_rs::link_confirm,
+    think_native_link_command_rs::link_open,
     think_native_link_command_rs::link_status,
     think_native_moved_command_rs::navigate,
     think_native_status_command_rs::status,

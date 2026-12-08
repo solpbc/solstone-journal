@@ -1,0 +1,28 @@
+{
+  "description": "Link open could not get a browser link from link serve. Keep the command intact.",
+  "context": "Link open could not get a browser link from link serve. Keep the command intact.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c20930456ec277634533ccbb69ae27da9d9419f6366dffaaec696cbdeddda12a",
+  "max_length": 400,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "solstone_link_serve",
+      "kind": "accepted-input",
+      "value": "solstone link serve"
+    },
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

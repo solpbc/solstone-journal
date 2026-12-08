@@ -1,0 +1,28 @@
+{
+  "description": "Link status line: only this account can use the link, and the private endpoint path or pipe name.",
+  "context": "Link status line: only this account can use the link, and the private endpoint path or pipe name.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [
+    {
+      "name": "endpoint",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4beafa5263ec2a8b76bbf09ee0b964073d122cd7719e8f4588576285fac65a87",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ],
+  "protected_slots": [
+    {
+      "name": "line_break",
+      "kind": "whitespace",
+      "value": "\n"
+    }
+  ]
+}

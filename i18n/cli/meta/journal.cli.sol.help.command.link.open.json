@@ -1,0 +1,16 @@
+{
+  "description": "Description of the solstone link open command.",
+  "context": "Rendered below the usage line for solstone link open, or beside the leaf in its parent command list.",
+  "bundles": [
+    "journal-cli"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "48cb7051da8e48fd732376524260ab7908dcc4a9662c0f28e5ebe89ec56c1598",
+  "max_length": 81,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-cli"
+  ]
+}

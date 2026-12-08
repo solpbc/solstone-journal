@@ -4612,6 +4612,7 @@ pub enum MessageId {
     m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2e6e6574776f726b2e6f70656e,
     m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2e6e6574776f726b2e737461747573,
     m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365,
+    m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e,
     m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972,
     m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e707269766174652e6c696e6b2e64697361626c65,
     m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e707269766174652e6c696e6b2e7365747570,
@@ -4807,6 +4808,17 @@ pub enum MessageId {
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e7265717569726564,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e656e726f6c6c6d656e74,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e6661696c6564,
@@ -4831,17 +4843,20 @@ pub enum MessageId {
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e62696e642e696e2e757365,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c6564,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6469726563742e756e6e616d6564,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e656974686572,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6569746865722e756e6e616d6564,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c6179,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564,
-    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c70,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f6c6963792e636f6e666c696374,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e756e617661696c61626c65,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e75736167652e6572726f72,
@@ -4854,12 +4869,15 @@ pub enum MessageId {
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e6e6f2e6964656e74697479,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e68656c70,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c6162656c,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c697665,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726e696e67,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564,
+    m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e6672657368,
     m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e6c617374,
@@ -10922,6 +10940,7 @@ pub fn render_dotted_with_options(locale: &str, dotted_id: &str, args: &[(&str, 
         ("journal.cli.sol.help.command.link.local.network.open", MessageId::m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2e6e6574776f726b2e6f70656e),
         ("journal.cli.sol.help.command.link.local.network.status", MessageId::m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2e6e6574776f726b2e737461747573),
         ("journal.cli.sol.help.command.link.observer.pause", MessageId::m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365),
+        ("journal.cli.sol.help.command.link.open", MessageId::m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e),
         ("journal.cli.sol.help.command.link.pair", MessageId::m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972),
         ("journal.cli.sol.help.command.link.private.link.disable", MessageId::m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e707269766174652e6c696e6b2e64697361626c65),
         ("journal.cli.sol.help.command.link.private.link.setup", MessageId::m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e707269766174652e6c696e6b2e7365747570),
@@ -11117,6 +11136,17 @@ pub fn render_dotted_with_options(locale: &str, dotted_id: &str, args: &[(&str, 
         ("journal.cli.sol.link.mark.prompt.unavailable", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65),
         ("journal.cli.sol.link.mark.terminal.required", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e7265717569726564),
         ("journal.cli.sol.link.mark.usage", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765),
+        ("journal.cli.sol.link.open.error", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72),
+        ("journal.cli.sol.link.open.failed", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564),
+        ("journal.cli.sol.link.open.help", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70),
+        ("journal.cli.sol.link.open.manual", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c),
+        ("journal.cli.sol.link.open.manual.open", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e),
+        ("journal.cli.sol.link.open.old.serve", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665),
+        ("journal.cli.sol.link.open.opened", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564),
+        ("journal.cli.sol.link.open.path.invalid", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964),
+        ("journal.cli.sol.link.open.stopped", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564),
+        ("journal.cli.sol.link.open.unverified", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564),
+        ("journal.cli.sol.link.open.usage.error", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72),
         ("journal.cli.sol.link.pair.closed", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564),
         ("journal.cli.sol.link.pair.enrollment", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e656e726f6c6c6d656e74),
         ("journal.cli.sol.link.pair.failed", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e6661696c6564),
@@ -11141,17 +11171,20 @@ pub fn render_dotted_with_options(locale: &str, dotted_id: &str, args: &[(&str, 
         ("journal.cli.sol.link.serve.bind.in.use", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e62696e642e696e2e757365),
         ("journal.cli.sol.link.serve.bridge.failed", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c6564),
         ("journal.cli.sol.link.serve.credentials.invalid", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964),
+        ("journal.cli.sol.link.serve.endpoint.failed", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564),
+        ("journal.cli.sol.link.serve.endpoint.in.use", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365),
         ("journal.cli.sol.link.serve.forward.direct", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374),
         ("journal.cli.sol.link.serve.forward.direct.unnamed", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6469726563742e756e6e616d6564),
         ("journal.cli.sol.link.serve.forward.either", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e656974686572),
         ("journal.cli.sol.link.serve.forward.either.unnamed", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6569746865722e756e6e616d6564),
         ("journal.cli.sol.link.serve.forward.relay", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c6179),
         ("journal.cli.sol.link.serve.forward.relay.unnamed", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564),
-        ("journal.cli.sol.link.serve.help", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c70),
+        ("journal.cli.sol.link.serve.help.access", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373),
         ("journal.cli.sol.link.serve.mark.unnamed", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564),
         ("journal.cli.sol.link.serve.policy.conflict", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f6c6963792e636f6e666c696374),
         ("journal.cli.sol.link.serve.port.invalid", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964),
         ("journal.cli.sol.link.serve.port.range", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765),
+        ("journal.cli.sol.link.serve.private", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465),
         ("journal.cli.sol.link.serve.runtime.unavailable", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65),
         ("journal.cli.sol.link.serve.unavailable", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e756e617661696c61626c65),
         ("journal.cli.sol.link.serve.usage.error", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e75736167652e6572726f72),
@@ -11164,12 +11197,15 @@ pub fn render_dotted_with_options(locale: &str, dotted_id: &str, args: &[(&str, 
         ("journal.cli.sol.link.sighting.no.identity", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e6e6f2e6964656e74697479),
         ("journal.cli.sol.link.sighting.relay", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179),
         ("journal.cli.sol.link.sighting.reset", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574),
+        ("journal.cli.sol.link.status.access.open", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e),
+        ("journal.cli.sol.link.status.access.private", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465),
         ("journal.cli.sol.link.status.error", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72),
         ("journal.cli.sol.link.status.help", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e68656c70),
         ("journal.cli.sol.link.status.label", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c6162656c),
         ("journal.cli.sol.link.status.live", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c697665),
         ("journal.cli.sol.link.status.persist.warning", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726e696e67),
         ("journal.cli.sol.link.status.stopped", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564),
+        ("journal.cli.sol.link.status.unverified", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564),
         ("journal.cli.sol.link.status.usage.error", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72),
         ("journal.cli.sol.link.status.version.fresh", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e6672657368),
         ("journal.cli.sol.link.status.version.last", MessageId::m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e6c617374),
@@ -17328,6 +17364,7 @@ static MESSAGES: &[(&str, Prepare)] = &[
     ("m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2e6e6574776f726b2e6f70656e", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6c6f63616c2e6e6574776f726b2e737461747573", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f627365727665722e7061757365", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e6f70656e", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e70616972", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e707269766174652e6c696e6b2e64697361626c65", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e68656c702e636f6d6d616e642e6c696e6b2e707269766174652e6c696e6b2e7365747570", no_arguments),
@@ -17523,6 +17560,17 @@ static MESSAGES: &[(&str, Prepare)] = &[
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e756e617661696c61626c65", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7465726d696e616c2e7265717569726564", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e7573616765", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6661696c6564", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e68656c70", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f6c642e7365727665", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6f70656e6564", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e706174682e696e76616c6964", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e73746f70706564", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e756e7665726966696564", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e636c6f736564", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e656e726f6c6c6d656e74", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e656e726f6c6c6d656e74),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e6661696c6564", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e6661696c6564),
@@ -17547,17 +17595,20 @@ static MESSAGES: &[(&str, Prepare)] = &[
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e62696e642e696e2e757365", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e62696e642e696e2e757365),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6272696467652e6661696c6564", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e63726564656e7469616c732e696e76616c6964", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e6661696c6564", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e656e64706f696e742e696e2e757365", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e646972656374),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6469726563742e756e6e616d6564", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6469726563742e756e6e616d6564),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e656974686572", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e656974686572),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6569746865722e756e6e616d6564", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e6569746865722e756e6e616d6564),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c6179", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c6179),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e666f72776172642e72656c61792e756e6e616d6564),
-    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c70", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e68656c702e616363657373", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e6d61726b2e756e6e616d6564", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f6c6963792e636f6e666c696374", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e696e76616c6964),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e706f72742e72616e6765", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e70726976617465", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e72756e74696d652e756e617661696c61626c65", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e756e617661696c61626c65", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e75736167652e6572726f72", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e73657276652e75736167652e6572726f72),
@@ -17570,12 +17621,15 @@ static MESSAGES: &[(&str, Prepare)] = &[
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e6e6f2e6964656e74697479", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e72656c6179", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e7265736574", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6572726f72),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e68656c70", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c6162656c", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c6162656c),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c697665", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6c697665),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e706572736973742e7761726e696e67", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e73746f70706564", no_arguments),
+    ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e756e7665726966696564", no_arguments),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e75736167652e6572726f72),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e6672657368", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e6672657368),
     ("m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e6c617374", prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e76657273696f6e2e6c617374),
@@ -70418,6 +70472,78 @@ fn prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6d61726b2e70726f6d70742e69
     Ok((_resource_key, f_args))
 }
 
+fn prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6572726f72(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["error"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "error").ok_or_else(|| RenderError::MissingArgument("error".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("error".to_string())),
+    };
+    f_args.set("error", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["url"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "url").ok_or_else(|| RenderError::MissingArgument("url".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("url".to_string())),
+    };
+    f_args.set("url", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e6d616e75616c2e6f70656e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["url"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "url").ok_or_else(|| RenderError::MissingArgument("url".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("url".to_string())),
+    };
+    f_args.set("url", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e6f70656e2e75736167652e6572726f72(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["error"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "error").ok_or_else(|| RenderError::MissingArgument("error".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("error".to_string())),
+    };
+    f_args.set("error", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
 fn prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e706169722e656e726f6c6c6d656e74(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
     const DECLARED: &[&str] = &["endpoint", "status"];
     for (name, _) in args {
@@ -70727,6 +70853,42 @@ fn prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7369676874696e672e6a6f7572
         _ => return Err(RenderError::InvalidArgumentType("spoken".to_string())),
     };
     f_args.set("spoken", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e6f70656e(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["endpoint"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "endpoint").ok_or_else(|| RenderError::MissingArgument("endpoint".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("endpoint".to_string())),
+    };
+    f_args.set("endpoint", FluentValue::from(v0.clone()));
+    Ok((_resource_key, f_args))
+}
+
+fn prepare_m6a6f75726e616c2e636c692e736f6c2e6c696e6b2e7374617475732e6163636573732e70726976617465(_resource_key: &'static str, args: &[(&str, Value)], _cardinal_rule: Option<&str>) -> Prepared {
+    const DECLARED: &[&str] = &["endpoint"];
+    for (name, _) in args {
+        if !DECLARED.contains(name) {
+            return Err(RenderError::UnknownArgument((*name).to_string()));
+        }
+    }
+    #[allow(unused_mut)]
+    let mut f_args = FluentArgs::new();
+    let val_v0 = args.iter().find(|(n, _)| *n == "endpoint").ok_or_else(|| RenderError::MissingArgument("endpoint".to_string()))?.1.clone();
+    let v0 = match val_v0 {
+        Value::String(s) => s.to_string(),
+        _ => return Err(RenderError::InvalidArgumentType("endpoint".to_string())),
+    };
+    f_args.set("endpoint", FluentValue::from(v0.clone()));
     Ok((_resource_key, f_args))
 }
 
