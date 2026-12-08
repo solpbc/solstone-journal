@@ -2844,6 +2844,57 @@ mod tests {
         );
     }
 
+    #[test]
+    fn the_engine_holds_every_list_bound_a_shipped_schema_declares() {
+        // A list bound is what lets a busy calendar or a crowded segment close
+        // its answer inside the talent's output budget; the engine only does
+        // that if the bound reaches its grammar.
+        let repository_root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .ancestors()
+            .nth(3)
+            .expect("repository root")
+            .to_path_buf();
+        fn bounds(node: &Value, path: &str, out: &mut Vec<(String, Value)>) {
+            match node {
+                Value::Object(object) => {
+                    if let Some(bound) = object.get("maxItems") {
+                        out.push((path.to_owned(), bound.clone()));
+                    }
+                    for (key, child) in object {
+                        if key != "const" && key != "enum" {
+                            bounds(child, &format!("{path}/{key}"), out);
+                        }
+                    }
+                }
+                Value::Array(values) => {
+                    for (index, child) in values.iter().enumerate() {
+                        bounds(child, &format!("{path}/{index}"), out);
+                    }
+                }
+                _ => {}
+            }
+        }
+        for relative in [
+            "core/crates/solstone-core-describe-categories/assets/categories/calendar.schema.json",
+            "core/payload/solstone/apps/entities/talent/detection.schema.json",
+            "core/payload/solstone/talent/sense.schema.json",
+        ] {
+            let text = std::fs::read_to_string(repository_root.join(relative)).expect(relative);
+            let canonical: Value = serde_json::from_str(&text).expect(relative);
+            let mut declared = Vec::new();
+            bounds(&canonical, "", &mut declared);
+            assert!(!declared.is_empty(), "{relative} declares no list bound");
+            let mut sent = Vec::new();
+            bounds(&prepare_local_schema(&canonical), "", &mut sent);
+            for bound in &declared {
+                assert!(
+                    sent.contains(bound),
+                    "{relative}: {bound:?} does not reach the engine"
+                );
+            }
+        }
+    }
+
     /// The two llama.cpp grammar limits measured 2026-09-21 against the pinned
     /// build (b10068, 571d0d540) on a real GPU host, directly:
     /// `\d`/`\w`/`\s` regex shorthand and a bare backslash-digit class make the

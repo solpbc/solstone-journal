@@ -5,6 +5,8 @@
   "properties": {
     "detections": {
       "type": "array",
+      "maxItems": 16,
+      "x-truncate": true,
       "items": {
         "type": "object",
         "additionalProperties": false,

@@ -899,6 +899,42 @@ fn apply_detections(
 mod tests {
     use super::*;
     #[test]
+    fn a_crowded_segment_keeps_its_first_sixteen_detections_and_validates() {
+        // A segment with 21 entities ran past the talent's output budget on every
+        // retry; the list bound lets an engine close the answer, and a provider
+        // that cannot hold it while generating keeps the first items.
+        let schema_text =
+            include_str!("../../../../payload/solstone/apps/entities/talent/detection.schema.json")
+                .replace("\"__RUNTIME_FACETS__\"", "\"work\"");
+        let schema: Value = serde_json::from_str(&schema_text).unwrap();
+        let detections: Vec<Value> = (0..21)
+            .map(|i| {
+                serde_json::json!({
+                    "name": format!("entity {i}"),
+                    "facet": "work",
+                    "description": "Ran in the terminal while the work happened."
+                })
+            })
+            .collect();
+        let body = serde_json::json!({ "detections": detections }).to_string();
+        let result = solstone_core_generate_wire::validate_schema_with_annotations(&body, &schema);
+        assert_eq!(
+            result.validation["valid"],
+            Value::Bool(true),
+            "{}",
+            result.validation
+        );
+        assert_eq!(
+            result.validation["truncated"],
+            serde_json::json!(["/detections"])
+        );
+        let kept: Value = serde_json::from_str(&result.text).unwrap();
+        let kept = kept["detections"].as_array().unwrap();
+        assert_eq!(kept.len(), 16);
+        assert_eq!(kept[0]["name"], "entity 0");
+        assert_eq!(kept[15]["name"], "entity 15");
+    }
+    #[test]
     fn missing_segment_is_non_creating() {
         // Derived from solstone/apps/entities/talent/detection.py:52-58 and solstone/think/cluster.py:749-764.
         let root = tempfile::tempdir().unwrap();

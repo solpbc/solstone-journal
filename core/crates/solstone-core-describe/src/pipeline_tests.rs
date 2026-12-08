@@ -1189,6 +1189,47 @@ fn valid_calendar_json() -> String {
     .to_string()
 }
 
+#[test]
+fn a_crowded_calendar_keeps_its_first_sixteen_events_and_validates() {
+    // A day view read as 23 events came back cut off at the category's output
+    // budget on every retry; the list bound lets an engine close the answer,
+    // and a provider that cannot hold it while generating keeps the first items.
+    let events: Vec<Value> = (0..23)
+        .map(|i| {
+            json!({
+                "title": format!("{i}:00 - {i}:30"),
+                "start": format!("{i}:00"),
+                "end": format!("{i}:30"),
+                "location": null,
+                "conferencing": null,
+                "guests": [],
+                "status": null,
+                "recurrence": null,
+                "calendar": null,
+                "description": null
+            })
+        })
+        .collect();
+    let body = json!({
+        "app": "custom web app",
+        "view": "day",
+        "range": null,
+        "events": events,
+        "availability": [],
+        "notes": null
+    })
+    .to_string();
+    let (text, validation) = oracle_fixture("calendar", &body);
+    let validation = validation.expect("calendar has a schema");
+    assert_eq!(validation["valid"], json!(true), "{validation}");
+    assert_eq!(validation["truncated"], json!(["/events"]));
+    let kept: Value = serde_json::from_str(&text).expect("kept answer is JSON");
+    let kept = kept["events"].as_array().expect("events list");
+    assert_eq!(kept.len(), 16);
+    assert_eq!(kept[0]["title"], "0:00 - 0:30");
+    assert_eq!(kept[15]["title"], "15:00 - 15:30");
+}
+
 fn invalid_messaging_json() -> String {
     let invalid_messages: Vec<Value> = (0..61)
         .map(|i| {

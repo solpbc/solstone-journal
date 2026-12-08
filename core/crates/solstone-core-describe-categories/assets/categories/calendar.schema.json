@@ -35,7 +35,8 @@
     },
     "events": {
       "type": "array",
-      "maxItems": 40,
+      "maxItems": 16,
+      "x-truncate": true,
       "items": {
         "type": "object",
         "additionalProperties": false,

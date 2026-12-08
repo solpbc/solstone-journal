@@ -313,6 +313,23 @@ pub const DECLARED_FIXES: &[DeclaredFix] = &[
         introduced: "2.0.88",
         raw_handler: Some("transcribe"),
     },
+    DeclaredFix {
+        // A crowded segment's entity list had no bound and ran past the talent's
+        // output budget; the list now stops at 16 so the answer can close.
+        id: "bounded-detection-list",
+        reason: "incomplete_json_length",
+        introduced: "2.0.103",
+        raw_handler: None,
+    },
+    DeclaredFix {
+        // A busy calendar screen could list 40 events, about twice what its
+        // output budget holds; the list now stops at 16. Describe holds every
+        // failed frame as analysis_failed, so this is scoped to describe.
+        id: "bounded-calendar-events",
+        reason: "analysis_failed",
+        introduced: "2.0.103",
+        raw_handler: Some("describe"),
+    },
 ];
 
 impl DeclaredFix {
@@ -955,8 +972,10 @@ mod tests {
 
     #[test]
     fn declared_fixes_give_held_work_one_attempt_on_this_build() {
-        let root = tempfile::tempdir().unwrap();
         for fix in DECLARED_FIXES {
+            // Each fix gets its own journal: one attempt spends every fix that
+            // applies to a record, so fixes sharing a reason would hide each other.
+            let root = tempfile::tempdir().unwrap();
             assert!(fix_available(fix), "{} is not available", fix.id);
             let unit = match fix.raw_handler {
                 Some(handler) => Unit::Raw {
@@ -982,7 +1001,12 @@ mod tests {
                 .unwrap()
                 .permission("input", DECLARED_FIXES)
                 .unwrap();
-            assert_eq!(grant.cause, format!("fix:{}", fix.id));
+            // A fresh record names the first fix that shares this one's scope.
+            let first = DECLARED_FIXES
+                .iter()
+                .find(|other| other.reason == fix.reason && other.raw_handler == fix.raw_handler)
+                .unwrap();
+            assert_eq!(grant.cause, format!("fix:{}", first.id));
             consume(
                 root.path(),
                 &unit,
@@ -997,6 +1021,42 @@ mod tests {
             assert!(again.held);
             assert!(again.permission("input", DECLARED_FIXES).is_none());
         }
+    }
+
+    #[test]
+    fn a_length_hold_that_spent_an_earlier_fix_gets_one_attempt_from_the_bounded_list() {
+        let root = tempfile::tempdir().unwrap();
+        let unit = Unit::Segment {
+            day: "20261207".into(),
+            stream: "terminal".into(),
+            segment: "104713_300".into(),
+            talent: "entities:detection".into(),
+            direct: false,
+        };
+        let id = unit.id().unwrap();
+        // A journal that ran an earlier build knew only the first fix.
+        let earlier = &DECLARED_FIXES[..1];
+        assert_eq!(earlier[0].id, "screen-terminal-reading");
+        observe_held(root.path(), &unit, "incomplete_json_length", "input").unwrap();
+        let spent = read(root.path(), &id)
+            .unwrap()
+            .unwrap()
+            .permission("input", earlier)
+            .unwrap();
+        consume(
+            root.path(),
+            &unit,
+            &spent,
+            "incomplete_json_length",
+            "input",
+            earlier,
+        )
+        .unwrap();
+        finish(root.path(), &unit, &spent, Some("incomplete_json_length")).unwrap();
+        let held = read(root.path(), &id).unwrap().unwrap();
+        assert!(held.permission("input", earlier).is_none());
+        let grant = held.permission("input", DECLARED_FIXES).unwrap();
+        assert_eq!(grant.cause, "fix:bounded-detection-list");
     }
 
     #[test]
