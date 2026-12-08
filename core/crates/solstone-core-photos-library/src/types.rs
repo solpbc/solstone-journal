@@ -25,6 +25,27 @@ pub const SMART_LIVE: i64 = 213;
 /// iOS runtime smart-album subtypes guarded loudly by the contract check.
 pub const SMART_RECENTLY_SAVED: i64 = 1_000_000_218;
 pub const SMART_CAPTURED_BY_ME: i64 = 1_000_000_220;
+/// OS 27+ companion smart-album subtype used alongside `SMART_CAPTURED_BY_ME`
+/// to distinguish OS 27+ subtype drift from legitimate pre-OS-27 catalogs.
+pub const SMART_REFERENCE: i64 = 1_000_000_221;
+
+/// Selection fidelity tier resolved from an Apple PhotoKit smart-album catalog.
+/// Ordered strictly from lowest to highest fidelity so mixed-device journals
+/// never let a pre-OS-27 fallback scan downgrade an active OS 27+ scan.
+#[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Eq, PartialOrd, Ord, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum AppleSmartAlbumMode {
+    /// `Recents` (`209`) only (permitted only for explicit `macos` `15..26`
+    /// clients lacking `Recently Saved` `1000000218`).
+    RecentsOnly = 1,
+    /// `Recents` (`209`) and `Recently Saved` (`1000000218`) without
+    /// `Captured by Me` (`1000000220`).
+    RecentsMinusSaved = 2,
+    /// Full OS 27+ catalog containing both `Captured by Me` (`1000000220`)
+    /// and `Recently Saved` (`1000000218`). Byte-for-byte identical to Rules v2.
+    #[default]
+    CapturedByMe = 3,
+}
 
 /// Metadata-only album membership reference on a scanned asset.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
@@ -481,6 +502,12 @@ pub struct DeviceState {
     pub last_upload_at: Option<String>,
     #[serde(default)]
     pub icloud_waiting_count: u64,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub os_major: Option<u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub client_platform: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub max_smart_album_mode: Option<AppleSmartAlbumMode>,
 }
 
 /// One wanted photo item leased to a paired device.

@@ -34,7 +34,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - photos from your Photos library no longer use up their retries when your journal is busy recognizing faces in something else, like a screen recording. they wait their turn instead.
 - photos brought in from your Photos library no longer retry indefinitely or make your journal think about them again when a description still fails or when only face matching finishes. automatic retries now stop after six attempts, while photos brought in with thinking turned off still wait to be described once you turn thinking on.
 - security fix: updated a library used by journals on phones to address a memory-safety flaw.
-- a paired iphone or ipad running ios 26 or ipados 26 no longer stops your journal from bringing in photos from your Photos library on another paired ios 27 or ipados 27 device.
+- your journal now brings in photos from your Photos library on a paired iphone or ipad running ios 26 or ipados 26. when another paired device running ios 27 or ipados 27 is already active, your journal keeps picking photos from that device instead of switching or stopping.
 - if one photo is waiting for iCloud, your journal can keep asking your device for the other photos you chose.
 - fixed a problem that could make the android and iphone development journals close unexpectedly when you stopped local thinking.
 - the iphone development journal now runs local thinking and speech-to-text one at a time to reduce memory pressure. if a local thinking request is interrupted, the same model may need to load again before the next request.

@@ -19,9 +19,10 @@ use crate::selection::{
     CandidateCaptureTime, SelectionCandidate, UndatedPolicy, canonical_sha256, select_candidates,
 };
 use crate::types::{
-    ALBUM_CLOUD_SHARED, ALBUM_REGULAR, AssetDecision, OwnerCorrections, SMART_CAPTURED_BY_ME,
-    SMART_HIDDEN, SMART_RECENTLY_SAVED, SMART_RECENTS, SMART_SCREENSHOTS, ScanAssetRow,
-    SelectionConfig, SelectionOutput, SelectionSummary, SmartAlbumCatalogEntry,
+    ALBUM_CLOUD_SHARED, ALBUM_REGULAR, AppleSmartAlbumMode, AssetDecision, OwnerCorrections,
+    SMART_CAPTURED_BY_ME, SMART_HIDDEN, SMART_RECENTLY_SAVED, SMART_RECENTS, SMART_REFERENCE,
+    SMART_SCREENSHOTS, ScanAssetRow, SelectionConfig, SelectionOutput, SelectionSummary,
+    SmartAlbumCatalogEntry,
 };
 
 /// Raised loudly when Apple's smart-album subtypes drift or disappear.
@@ -118,29 +119,188 @@ pub fn extract_owner_marks(row: &ScanAssetRow, owner_override: bool) -> Vec<Stri
     marks
 }
 
+/// Caller context used by [`resolve_smart_album_mode`] so OS 27+ subtype drift
+/// still fails loudly while pre-OS-27 Apple libraries use deterministic fallback modes.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct SmartAlbumContractOptions {
+    /// Explicit Apple OS major version reported by the client (e.g. `26`, `27`, `15`).
+    pub os_major: Option<u32>,
+    /// Explicit Apple client platform (`"ios"`, `"ipados"`, `"macos"`), ASCII lowercase.
+    pub client_platform: Option<String>,
+    /// Require `'Captured by Me'` (`1000000220`) — set for strict checks and for any
+    /// device that has already demonstrated `CapturedByMe` support.
+    pub require_captured_by_me: bool,
+    /// Require `'Recently Saved'` (`1000000218`) — set for strict checks and for any
+    /// device that has already demonstrated `Recently Saved` support.
+    pub require_recently_saved: bool,
+}
+
+impl SmartAlbumContractOptions {
+    /// Strict OS 27+ contract requiring both `'Captured by Me'` and `'Recently Saved'`.
+    #[must_use]
+    pub const fn strict() -> Self {
+        Self {
+            os_major: None,
+            client_platform: None,
+            require_captured_by_me: true,
+            require_recently_saved: true,
+        }
+    }
+}
+
+/// Normalize an optional client platform string (`"ios"`, `"ipados"`, `"macos"`).
+#[must_use]
+pub fn normalize_client_platform(raw: &str) -> Option<String> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() {
+        None
+    } else {
+        Some(trimmed.to_ascii_lowercase())
+    }
+}
+
+/// Whether any scanned row carries `'Captured by Me'` (`1000000220`).
+#[must_use]
+pub fn rows_contain_captured_by_me(rows: &[ScanAssetRow]) -> bool {
+    rows.iter()
+        .any(|r| has_smart_album(r, SMART_CAPTURED_BY_ME))
+}
+
+/// Whether any scanned row carries `'Recently Saved'` (`1000000218`).
+#[must_use]
+pub fn rows_contain_recently_saved(rows: &[ScanAssetRow]) -> bool {
+    rows.iter()
+        .any(|r| has_smart_album(r, SMART_RECENTLY_SAVED))
+}
+
+fn is_cloud_shared_effective(row: &ScanAssetRow) -> bool {
+    is_cloud_shared(row) || row.source_type.as_deref() == Some("cloud_shared")
+}
+
+fn is_itunes_synced(row: &ScanAssetRow) -> bool {
+    row.source_type.as_deref() == Some("itunes_synced")
+}
+
 /// Fail loudly if Apple renumbers or drops `'Captured by Me'` (`1000000220`)
 /// or `'Recently Saved'` (`1000000218`). Never silently drops photos.
 pub fn validate_smart_album_contract(
     rows: &[ScanAssetRow],
     smart_catalog: Option<&[SmartAlbumCatalogEntry]>,
 ) -> Result<(), SmartAlbumContractError> {
+    resolve_smart_album_mode(rows, smart_catalog, &SmartAlbumContractOptions::strict()).map(|_| ())
+}
+
+/// Validate an Apple PhotoKit smart-album catalog and scanned rows and resolve
+/// the highest-fidelity supported [`AppleSmartAlbumMode`].
+///
+/// Enforces title-to-subtype drift checks across both the smart-album catalog
+/// and row memberships, keeps `'Captured by Me'` (`1000000220`) mandatory on
+/// OS 27+ (or whenever `SMART_REFERENCE` `1000000221` is present or the device
+/// previously reported it), permits `RecentsMinusSaved` (`209` \ `1000000218`)
+/// on pre-OS-27 Apple OSes, and permits `RecentsOnly` strictly for explicit
+/// `macos` `15..26` clients lacking `1000000218`.
+pub fn resolve_smart_album_mode(
+    rows: &[ScanAssetRow],
+    smart_catalog: Option<&[SmartAlbumCatalogEntry]>,
+    opts: &SmartAlbumContractOptions,
+) -> Result<AppleSmartAlbumMode, SmartAlbumContractError> {
+    let mut seen_smart_subtypes: BTreeMap<i64, BTreeSet<String>> = BTreeMap::new();
     if let Some(catalog) = smart_catalog {
-        let subtypes: BTreeSet<i64> = catalog.iter().map(|c| c.subtype).collect();
-        if !subtypes.contains(&SMART_CAPTURED_BY_ME) {
-            return Err(SmartAlbumContractError(format!(
-                "Expected smart album subtype {SMART_CAPTURED_BY_ME} ('Captured by Me') missing from smart album catalog."
-            )));
-        }
-        if !subtypes.contains(&SMART_RECENTLY_SAVED) {
-            return Err(SmartAlbumContractError(format!(
-                "Expected smart album subtype {SMART_RECENTLY_SAVED} ('Recently Saved') missing from smart album catalog."
-            )));
+        for entry in catalog {
+            let title = entry
+                .title
+                .as_deref()
+                .unwrap_or("")
+                .trim()
+                .to_ascii_lowercase();
+            seen_smart_subtypes
+                .entry(entry.subtype)
+                .or_default()
+                .insert(title);
         }
     }
 
-    let mut seen_smart_subtypes: BTreeMap<i64, BTreeSet<String>> = BTreeMap::new();
+    let check_title_drift =
+        |seen: &BTreeMap<i64, BTreeSet<String>>| -> Result<(), SmartAlbumContractError> {
+            for (st, titles) in seen {
+                if *st != SMART_CAPTURED_BY_ME && titles.contains("captured by me") {
+                    return Err(SmartAlbumContractError(format!(
+                        "Smart album 'Captured by Me' appeared under unexpected subtype {st} (expected {SMART_CAPTURED_BY_ME})."
+                    )));
+                }
+                if *st != SMART_RECENTLY_SAVED && titles.contains("recently saved") {
+                    return Err(SmartAlbumContractError(format!(
+                        "Smart album 'Recently Saved' appeared under unexpected subtype {st} (expected {SMART_RECENTLY_SAVED})."
+                    )));
+                }
+                if *st != SMART_RECENTS && titles.contains("recents") {
+                    return Err(SmartAlbumContractError(format!(
+                        "Smart album 'Recents' appeared under unexpected subtype {st} (expected {SMART_RECENTS})."
+                    )));
+                }
+            }
+            Ok(())
+        };
+
+    check_title_drift(&seen_smart_subtypes)?;
+
+    let mode = if let Some(catalog) = smart_catalog {
+        let subtypes: BTreeSet<i64> = catalog.iter().map(|c| c.subtype).collect();
+        let has_cbm = subtypes.contains(&SMART_CAPTURED_BY_ME);
+        let has_saved = subtypes.contains(&SMART_RECENTLY_SAVED);
+        let has_recents = subtypes.contains(&SMART_RECENTS);
+        let has_reference = subtypes.contains(&SMART_REFERENCE);
+        let expects_cbm =
+            opts.require_captured_by_me || opts.os_major.is_some_and(|v| v >= 27) || has_reference;
+        let normalized_platform = opts
+            .client_platform
+            .as_deref()
+            .and_then(normalize_client_platform);
+        let allows_recents_only = !expects_cbm
+            && !opts.require_recently_saved
+            && opts.os_major.is_some_and(|v| (15..26).contains(&v))
+            && normalized_platform.as_deref() == Some("macos");
+
+        match (has_cbm, has_saved) {
+            (true, true) => AppleSmartAlbumMode::CapturedByMe,
+            (true, false) => {
+                return Err(SmartAlbumContractError(format!(
+                    "Expected smart album subtype {SMART_RECENTLY_SAVED} ('Recently Saved') missing from smart album catalog."
+                )));
+            }
+            (false, true) => {
+                if expects_cbm {
+                    return Err(SmartAlbumContractError(format!(
+                        "Expected smart album subtype {SMART_CAPTURED_BY_ME} ('Captured by Me') missing from smart album catalog."
+                    )));
+                }
+                if !has_recents {
+                    return Err(SmartAlbumContractError(format!(
+                        "Expected smart album subtype {SMART_RECENTS} ('Recents') missing from smart album catalog."
+                    )));
+                }
+                AppleSmartAlbumMode::RecentsMinusSaved
+            }
+            (false, false) => {
+                if has_recents && allows_recents_only {
+                    AppleSmartAlbumMode::RecentsOnly
+                } else {
+                    return Err(SmartAlbumContractError(format!(
+                        "Expected smart album subtype {SMART_CAPTURED_BY_ME} ('Captured by Me') missing from smart album catalog."
+                    )));
+                }
+            }
+        }
+    } else {
+        // Legacy catalog-less inputs always resolve strictly to CapturedByMe.
+        AppleSmartAlbumMode::CapturedByMe
+    };
+
     let mut cbm_count = 0usize;
+    let mut saved_count = 0usize;
+    let mut recents_count = 0usize;
     let mut unexplained_recents_stills = 0usize;
+    let mut explained_burst_ids: BTreeSet<&str> = BTreeSet::new();
 
     for row in rows {
         let mut is_cbm = false;
@@ -167,40 +327,98 @@ pub fn validate_smart_album_contract(
         }
         if is_cbm {
             cbm_count += 1;
-        } else if is_recents
-            && !is_saved
-            && !row.hidden
-            && row.media_type == "photo"
-            && !row.screenshot
-            && !is_ss_album
-            && !is_cloud_shared(row)
+        }
+        if is_saved {
+            saved_count += 1;
+        }
+        if is_recents {
+            recents_count += 1;
+        }
+        if mode == AppleSmartAlbumMode::CapturedByMe {
+            if !is_cbm
+                && is_recents
+                && !is_saved
+                && !row.hidden
+                && row.media_type == "photo"
+                && !row.screenshot
+                && !is_ss_album
+                && !is_cloud_shared(row)
+            {
+                unexplained_recents_stills += 1;
+            }
+        } else if row.represents_burst
+            && let Some(bid) = row.burst_identifier.as_deref()
         {
-            unexplained_recents_stills += 1;
+            let in_explained_bucket = is_recents
+                || (mode == AppleSmartAlbumMode::RecentsMinusSaved && is_saved)
+                || is_cloud_shared_effective(row)
+                || is_itunes_synced(row);
+            if in_explained_bucket {
+                explained_burst_ids.insert(bid);
+            }
         }
     }
 
-    for (st, titles) in &seen_smart_subtypes {
-        if *st != SMART_CAPTURED_BY_ME && titles.contains("captured by me") {
-            return Err(SmartAlbumContractError(format!(
-                "Smart album 'Captured by Me' appeared under unexpected subtype {st} (expected {SMART_CAPTURED_BY_ME})."
-            )));
+    check_title_drift(&seen_smart_subtypes)?;
+
+    match mode {
+        AppleSmartAlbumMode::CapturedByMe => {
+            if !rows.is_empty() && cbm_count == 0 && unexplained_recents_stills > 0 {
+                return Err(SmartAlbumContractError(format!(
+                    "Smart album subtype {SMART_CAPTURED_BY_ME} matched 0 assets while Recents ({SMART_RECENTS}) \
+                     contains {unexplained_recents_stills} non-screenshot, non-saved still photos. \
+                     Refusing to silently drop photos."
+                )));
+            }
         }
-        if *st != SMART_RECENTLY_SAVED && titles.contains("recently saved") {
-            return Err(SmartAlbumContractError(format!(
-                "Smart album 'Recently Saved' appeared under unexpected subtype {st} (expected {SMART_RECENTLY_SAVED})."
-            )));
+        AppleSmartAlbumMode::RecentsMinusSaved | AppleSmartAlbumMode::RecentsOnly => {
+            if cbm_count > 0 {
+                return Err(SmartAlbumContractError(format!(
+                    "Smart album subtype {SMART_CAPTURED_BY_ME} ('Captured by Me') appeared on scanned rows \
+                     but was missing from smart album catalog."
+                )));
+            }
+            if mode == AppleSmartAlbumMode::RecentsOnly && saved_count > 0 {
+                return Err(SmartAlbumContractError(format!(
+                    "Smart album subtype {SMART_RECENTLY_SAVED} ('Recently Saved') appeared on scanned rows \
+                     but was missing from smart album catalog."
+                )));
+            }
+            if !rows.is_empty() && recents_count == 0 {
+                let mut unexplained_user_stills = 0usize;
+                for row in rows {
+                    let is_saved = has_smart_album(row, SMART_RECENTLY_SAVED);
+                    let is_recents = has_smart_album(row, SMART_RECENTS);
+                    let is_ss = row.screenshot || has_smart_album(row, SMART_SCREENSHOTS);
+                    let is_explained_burst_non_pick = !row.represents_burst
+                        && row
+                            .burst_identifier
+                            .as_deref()
+                            .is_some_and(|bid| explained_burst_ids.contains(bid));
+                    if !is_hidden_asset(row)
+                        && row.media_type == "photo"
+                        && !is_ss
+                        && !(mode == AppleSmartAlbumMode::RecentsMinusSaved && is_saved)
+                        && !is_cloud_shared_effective(row)
+                        && !is_itunes_synced(row)
+                        && !is_recents
+                        && !is_explained_burst_non_pick
+                    {
+                        unexplained_user_stills += 1;
+                    }
+                }
+                if unexplained_user_stills > 0 {
+                    return Err(SmartAlbumContractError(format!(
+                        "Smart album subtype {SMART_RECENTS} ('Recents') matched 0 assets while \
+                         {unexplained_user_stills} non-screenshot, non-shared still photos exist. \
+                         Refusing to silently drop photos."
+                    )));
+                }
+            }
         }
     }
 
-    if !rows.is_empty() && cbm_count == 0 && unexplained_recents_stills > 0 {
-        return Err(SmartAlbumContractError(format!(
-            "Smart album subtype {SMART_CAPTURED_BY_ME} matched 0 assets while Recents ({SMART_RECENTS}) \
-             contains {unexplained_recents_stills} non-screenshot, non-saved still photos. \
-             Refusing to silently drop photos."
-        )));
-    }
-
-    Ok(())
+    Ok(mode)
 }
 
 /// Preserved Apple PhotoKit flags attached to each adapted candidate so
@@ -212,40 +430,112 @@ struct AppleMembershipFlags {
     in_cloud_shared: bool,
 }
 
-/// Validate the Apple smart-album contract and adapt scanned PhotoKit rows into
+/// Validate the strict Apple smart-album contract and adapt scanned PhotoKit rows into
 /// source-neutral [`SelectionCandidate`] inputs.
 pub fn adapt_library_rows(
     rows: &[ScanAssetRow],
     smart_catalog: Option<&[SmartAlbumCatalogEntry]>,
 ) -> Result<Vec<SelectionCandidate>, SmartAlbumContractError> {
-    validate_smart_album_contract(rows, smart_catalog)?;
-    Ok(rows.iter().map(adapt_row).collect())
+    adapt_library_rows_with_options(rows, smart_catalog, &SmartAlbumContractOptions::strict())
+        .map(|(candidates, _)| candidates)
 }
 
-fn adapt_row(row: &ScanAssetRow) -> SelectionCandidate {
+/// Validate Apple PhotoKit metadata with explicit OS/device expectations and adapt
+/// scanned rows into source-neutral [`SelectionCandidate`] inputs.
+pub fn adapt_library_rows_with_options(
+    rows: &[ScanAssetRow],
+    smart_catalog: Option<&[SmartAlbumCatalogEntry]>,
+    opts: &SmartAlbumContractOptions,
+) -> Result<(Vec<SelectionCandidate>, AppleSmartAlbumMode), SmartAlbumContractError> {
+    let mode = resolve_smart_album_mode(rows, smart_catalog, opts)?;
+    let candidates = rows.iter().map(|r| adapt_row_for_mode(r, mode)).collect();
+    Ok((candidates, mode))
+}
+
+fn adapt_row_for_mode(row: &ScanAssetRow, mode: AppleSmartAlbumMode) -> SelectionCandidate {
     let in_cbm = has_smart_album(row, SMART_CAPTURED_BY_ME);
     let in_saved = has_smart_album(row, SMART_RECENTLY_SAVED);
-    let in_shared = is_cloud_shared(row);
-    // Preserve exact precedence for dual-tagged `in_cbm && in_saved`: `Saved`
-    // wins Pass 1 admission/exclusion while `anchors_own_context` tracks `in_cbm`
-    // independently for burst representatives, routine places, and ±2 h windows.
-    let (authorship, exclusion_detail) = if in_saved {
-        (
-            CandidateAuthorship::Saved,
-            Some("In 'Recently Saved' smart album (1000000218)".to_owned()),
-        )
-    } else if in_cbm {
-        (CandidateAuthorship::ConfirmedOwn, None)
-    } else if in_shared {
-        (
-            CandidateAuthorship::Shared,
-            Some("In iCloud Shared Album (subtype 101), not Captured by Me".to_owned()),
-        )
-    } else {
-        (
-            CandidateAuthorship::NotOwnerCaptured,
-            Some("Not in 'Captured by Me' smart album (1000000220)".to_owned()),
-        )
+    let in_recents = has_smart_album(row, SMART_RECENTS);
+    let (authorship, anchors_own_context, exclusion_detail) = match mode {
+        AppleSmartAlbumMode::CapturedByMe => {
+            let in_shared = is_cloud_shared(row);
+            // Preserve exact precedence for dual-tagged `in_cbm && in_saved`: `Saved`
+            // wins Pass 1 admission/exclusion while `anchors_own_context` tracks `in_cbm`
+            // independently for burst representatives, routine places, and ±2 h windows.
+            let (auth, detail) = if in_saved {
+                (
+                    CandidateAuthorship::Saved,
+                    Some("In 'Recently Saved' smart album (1000000218)".to_owned()),
+                )
+            } else if in_cbm {
+                (CandidateAuthorship::ConfirmedOwn, None)
+            } else if in_shared {
+                (
+                    CandidateAuthorship::Shared,
+                    Some("In iCloud Shared Album (subtype 101), not Captured by Me".to_owned()),
+                )
+            } else {
+                (
+                    CandidateAuthorship::NotOwnerCaptured,
+                    Some("Not in 'Captured by Me' smart album (1000000220)".to_owned()),
+                )
+            };
+            (auth, in_cbm, detail)
+        }
+        AppleSmartAlbumMode::RecentsMinusSaved => {
+            if in_saved {
+                // `anchors_own_context` stays false even when `in_recents && in_saved`
+                // and even when owner-marked, so saved items never open ±2 h windows.
+                (
+                    CandidateAuthorship::Saved,
+                    false,
+                    Some("In 'Recently Saved' smart album (1000000218)".to_owned()),
+                )
+            } else if is_cloud_shared_effective(row) {
+                (
+                    CandidateAuthorship::Shared,
+                    false,
+                    Some("In iCloud Shared Album (subtype 101)".to_owned()),
+                )
+            } else if is_itunes_synced(row) {
+                (
+                    CandidateAuthorship::NotOwnerCaptured,
+                    false,
+                    Some("Synced from computer (not in device capture library)".to_owned()),
+                )
+            } else if in_recents {
+                (CandidateAuthorship::PersonalCollection, true, None)
+            } else {
+                (
+                    CandidateAuthorship::NotOwnerCaptured,
+                    false,
+                    Some("Not in 'Recents' smart album (209)".to_owned()),
+                )
+            }
+        }
+        AppleSmartAlbumMode::RecentsOnly => {
+            if is_cloud_shared_effective(row) {
+                (
+                    CandidateAuthorship::Shared,
+                    false,
+                    Some("In iCloud Shared Album (subtype 101)".to_owned()),
+                )
+            } else if is_itunes_synced(row) {
+                (
+                    CandidateAuthorship::NotOwnerCaptured,
+                    false,
+                    Some("Synced from computer (not in device capture library)".to_owned()),
+                )
+            } else if in_recents {
+                (CandidateAuthorship::PersonalCollection, true, None)
+            } else {
+                (
+                    CandidateAuthorship::NotOwnerCaptured,
+                    false,
+                    Some("Not in 'Recents' smart album (209)".to_owned()),
+                )
+            }
+        }
     };
 
     let capture_time = match row
@@ -272,7 +562,7 @@ fn adapt_row(row: &ScanAssetRow) -> SelectionCandidate {
         capture_time,
         location: row.location.clone(),
         authorship,
-        anchors_own_context: in_cbm,
+        anchors_own_context,
         hidden: is_hidden_asset(row),
         screenshot: row.screenshot || has_smart_album(row, SMART_SCREENSHOTS),
         rejected_rating: false,
@@ -286,7 +576,7 @@ fn adapt_row(row: &ScanAssetRow) -> SelectionCandidate {
     }
 }
 
-/// Validate PhotoKit smart-album metadata, execute the shared source-neutral
+/// Validate strict PhotoKit smart-album metadata, execute the shared source-neutral
 /// selector, and project results into the legacy [`SelectionOutput`] shape with
 /// identical canonical SHA-256 digests.
 pub fn select_library_rows(
@@ -296,7 +586,29 @@ pub fn select_library_rows(
     smart_catalog: Option<&[SmartAlbumCatalogEntry]>,
     resolver: &GeoResolver,
 ) -> Result<SelectionOutput, SmartAlbumContractError> {
-    let candidates = adapt_library_rows(rows, smart_catalog)?;
+    select_library_rows_with_options(
+        rows,
+        config,
+        corrections,
+        smart_catalog,
+        &SmartAlbumContractOptions::strict(),
+        resolver,
+    )
+    .map(|(out, _)| out)
+}
+
+/// Validate PhotoKit smart-album metadata with caller expectations, execute the
+/// shared source-neutral selector, and return both [`SelectionOutput`] and the
+/// resolved [`AppleSmartAlbumMode`].
+pub fn select_library_rows_with_options(
+    rows: &[ScanAssetRow],
+    config: &SelectionConfig,
+    corrections: &OwnerCorrections,
+    smart_catalog: Option<&[SmartAlbumCatalogEntry]>,
+    opts: &SmartAlbumContractOptions,
+    resolver: &GeoResolver,
+) -> Result<(SelectionOutput, AppleSmartAlbumMode), SmartAlbumContractError> {
+    let (candidates, mode) = adapt_library_rows_with_options(rows, smart_catalog, opts)?;
     let flags_by_id: BTreeMap<&str, AppleMembershipFlags> = rows
         .iter()
         .map(|r| {
@@ -305,7 +617,11 @@ pub fn select_library_rows(
                 AppleMembershipFlags {
                     in_cbm: has_smart_album(r, SMART_CAPTURED_BY_ME),
                     in_saved: has_smart_album(r, SMART_RECENTLY_SAVED),
-                    in_cloud_shared: is_cloud_shared(r),
+                    in_cloud_shared: if mode == AppleSmartAlbumMode::CapturedByMe {
+                        is_cloud_shared(r)
+                    } else {
+                        is_cloud_shared_effective(r)
+                    },
                 },
             )
         })
@@ -369,11 +685,14 @@ pub fn select_library_rows(
         ..out.summary
     };
 
-    Ok(SelectionOutput {
-        summary,
-        decisions,
-        left_out: out.left_out,
-        moments: out.moments,
-        routine_places: out.routine_places,
-    })
+    Ok((
+        SelectionOutput {
+            summary,
+            decisions,
+            left_out: out.left_out,
+            moments: out.moments,
+            routine_places: out.routine_places,
+        },
+        mode,
+    ))
 }

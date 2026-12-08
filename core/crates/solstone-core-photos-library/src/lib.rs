@@ -20,21 +20,24 @@ pub mod selection;
 pub mod types;
 
 pub use apple_adapter::{
-    SmartAlbumContractError, select_library_rows, validate_smart_album_contract,
+    SmartAlbumContractError, SmartAlbumContractOptions, adapt_library_rows_with_options,
+    resolve_smart_album_mode, select_library_rows, select_library_rows_with_options,
+    validate_smart_album_contract,
 };
 pub use folder_adapter::{adapt_folder_candidates, select_folder_candidates};
 pub use holding::{
-    DEVICE_CONNECTED_WINDOW_SECS, HOLDING_DIR_REL, PHOTOS_NO_CHOSEN_RANGE, PHOTOS_NOT_SET_UP,
-    PHOTOS_SCAN_INCOMPLETE, PHOTOS_TURNED_OFF, PhotosCatalogState, PhotosCatalogStatus, SCAN_BUSY,
-    SCAN_RESTART, can_run_others_face_check, capable_device_kinds, choose_range,
-    choose_range_with_live_seen, dashboard_state, dashboard_state_at,
-    dashboard_state_with_live_seen, holding_root, is_precondition_error,
-    is_smart_album_contract_error, lease_wanted, list_landed_photos, mark_wanted_non_copy,
-    photos_catalog_status, photos_library_enabled, photos_needs_attention, rebuild_from_plain_json,
-    rebuild_sqlite_index, record_capable_device, remove_capable_device, scan_batch,
-    scan_batch_for_attempt, scan_changes, scan_finish, scan_finish_for_attempt, scan_start,
-    scan_start_with_activation, set_paused, set_paused_with_live_seen, sqlite_cache_path, turn_off,
-    turn_off_with_live_seen, update_device_status, widen_range, widen_range_with_live_seen,
+    DEVICE_CONNECTED_WINDOW_SECS, HIGHER_FIDELITY_SCAN_ACTIVE, HOLDING_DIR_REL,
+    NON_OWNER_CATALOG_REQUIRED, PHOTOS_NO_CHOSEN_RANGE, PHOTOS_NOT_SET_UP, PHOTOS_SCAN_INCOMPLETE,
+    PHOTOS_TURNED_OFF, PhotosCatalogState, PhotosCatalogStatus, SCAN_BUSY, SCAN_RESTART,
+    can_run_others_face_check, capable_device_kinds, choose_range, choose_range_with_live_seen,
+    dashboard_state, dashboard_state_at, dashboard_state_with_live_seen, holding_root,
+    is_precondition_error, is_smart_album_contract_error, lease_wanted, list_landed_photos,
+    mark_wanted_non_copy, photos_catalog_status, photos_library_enabled, photos_needs_attention,
+    rebuild_from_plain_json, rebuild_sqlite_index, record_capable_device, remove_capable_device,
+    scan_batch, scan_batch_for_attempt, scan_changes, scan_changes_with_client, scan_finish,
+    scan_finish_for_attempt, scan_start, scan_start_with_activation, scan_start_with_client,
+    set_paused, set_paused_with_live_seen, sqlite_cache_path, turn_off, turn_off_with_live_seen,
+    update_device_status, widen_range, widen_range_with_live_seen,
 };
 #[cfg(test)]
 use keep::ingest_photo_copy_with;
@@ -3729,7 +3732,8 @@ mod tests {
         assert!(!photos_needs_attention(journal));
         assert_eq!(dashboard_state(journal).unwrap().state, "on");
 
-        // Un-updated iOS 26 calls scan/start missing 1000000220 -> 422 contract error, iOS 27 intact.
+        // Valid pre-OS-27 iOS 26 catalog ([209, 1000000218]) defers cleanly to iOS 27's
+        // higher-fidelity CapturedByMe scan without removing Pad 26 or touching iOS 27's inventory.
         let err = scan_start(
             journal,
             "sha256:dev26",
@@ -3740,7 +3744,7 @@ mod tests {
             ios26_catalog(),
         )
         .unwrap_err();
-        assert!(is_smart_album_contract_error(&err));
+        assert_eq!(err, HIGHER_FIDELITY_SCAN_ACTIVE);
         assert_eq!(
             fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
             batch_before
@@ -3749,16 +3753,17 @@ mod tests {
             fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
             albums_before
         );
-        assert_eq!(capable_device_kinds(journal), vec!["iphone".to_owned()]);
+        let mut kinds = capable_device_kinds(journal);
+        kinds.sort();
+        assert_eq!(kinds, vec!["ipad".to_owned(), "iphone".to_owned()]);
         let st = dashboard_state(journal).unwrap();
         assert_eq!(st.state, "on");
         assert!(st.attention_reason.is_none());
-        assert_eq!(st.devices.len(), 1);
-        assert_eq!(st.devices[0].cid, "sha256:dev27");
+        assert_eq!(st.devices.len(), 2);
         let wanted = lease_wanted(journal, "sha256:dev27", 10, None).unwrap();
         assert_eq!(wanted.wanted.len(), 1);
 
-        // Un-updated iOS 26 calls scan/changes missing 1000000220 -> rejected, iOS 27 intact.
+        // iOS 26 calls scan/changes with [209, 1000000218] -> defers to iOS 27, state intact.
         let ch_err = scan_changes(
             journal,
             "sha256:dev26",
@@ -3769,12 +3774,47 @@ mod tests {
             Some(0),
         )
         .unwrap_err();
-        assert!(is_smart_album_contract_error(&ch_err));
+        assert_eq!(ch_err, HIGHER_FIDELITY_SCAN_ACTIVE);
         assert_eq!(
             fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
             albums_before
         );
         assert!(!photos_needs_attention(journal));
+
+        // Truly broken/truncated catalog (missing both 1000000220 and 209) from a third device ->
+        // returns smart_album_contract_failed, drops un-scanned broken peer, leaves iOS 27 intact.
+        let truncated = vec![SmartAlbumCatalogEntry {
+            id: "sa-saved".to_owned(),
+            subtype: SMART_RECENTLY_SAVED,
+            title: Some("Recently Saved".to_owned()),
+            count: 1,
+        }];
+        update_device_status(
+            journal,
+            "sha256:bad",
+            Some("Broken Phone"),
+            Some("iphone"),
+            Some("authorized"),
+            Some(0),
+            Some(false),
+            Some(true),
+        )
+        .unwrap();
+        let bad_err = scan_start(
+            journal,
+            "sha256:bad",
+            "Broken Phone",
+            "iphone",
+            "authorized",
+            1,
+            truncated,
+        )
+        .unwrap_err();
+        assert!(is_smart_album_contract_error(&bad_err));
+        assert!(!photos_needs_attention(journal));
+        let st_after = dashboard_state(journal).unwrap();
+        assert_eq!(st_after.devices.len(), 2);
+        assert!(st_after.devices.iter().all(|d| d.cid != "sha256:bad"));
     }
 
     #[test]
@@ -3833,7 +3873,19 @@ mod tests {
             .as_object_mut()
             .unwrap()
             .remove("last_valid_scan_cid");
+        raw_state
+            .as_object_mut()
+            .unwrap()
+            .remove("last_valid_scan_mode");
         fs::write(&state_path, serde_json::to_vec(&raw_state).unwrap()).unwrap();
+        let devices_path = holding_root(journal).join("devices.json");
+        let mut raw_devices: serde_json::Value =
+            serde_json::from_slice(&fs::read(&devices_path).unwrap()).unwrap();
+        if let Some(d27) = raw_devices["devices"]["sha256:dev27"].as_object_mut() {
+            d27.remove("max_smart_album_mode");
+            d27.remove("os_major");
+        }
+        fs::write(&devices_path, serde_json::to_vec(&raw_devices).unwrap()).unwrap();
 
         // Un-scanned iOS 26 failing contract does NOT trip attention.
         assert!(
@@ -5138,5 +5190,959 @@ mod tests {
             PhotoObservationState::AnalysisUnavailable
         );
         assert!(!library_photo_is_pending(&leg_nopix));
+    }
+
+    fn recents_only_catalog() -> Vec<SmartAlbumCatalogEntry> {
+        vec![SmartAlbumCatalogEntry {
+            id: "sa-recents".to_owned(),
+            subtype: SMART_RECENTS,
+            title: Some("Recents".to_owned()),
+            count: 5,
+        }]
+    }
+
+    fn write_authorized_clients(journal: &Path, cids: &[&str]) {
+        let link_dir = journal.join("link");
+        fs::create_dir_all(&link_dir).unwrap();
+        let arr: Vec<serde_json::Value> = cids
+            .iter()
+            .map(|c| serde_json::json!({ "kind": "cert", "fingerprint": c }))
+            .collect();
+        fs::write(
+            link_dir.join("authorized_clients.json"),
+            serde_json::to_vec(&arr).unwrap(),
+        )
+        .unwrap();
+    }
+
+    #[test]
+    fn pre27_apple_adapter_mode_resolution_truthfulness_and_drift_guards() {
+        use crate::types::{AppleSmartAlbumMode, SMART_REFERENCE};
+        let resolver = geo::GeoResolver::shared();
+        let cfg = SelectionConfig::v2();
+        let corr = OwnerCorrections::default();
+
+        // 1. RecentsMinusSaved selection truthfulness, owner-mark promotion, ±2h negative twin,
+        // sourceType exclusions, and bursts (both inside 209 and omitted from 209).
+        let cam = make_row("cam-1", "2026-12-01T12:00:00Z", &[SMART_RECENTS]);
+        let saved_near = make_row(
+            "saved-near",
+            "2026-12-01T12:30:00Z",
+            &[SMART_RECENTS, SMART_RECENTLY_SAVED],
+        );
+        let saved_far = make_row(
+            "saved-far",
+            "2026-12-03T12:00:00Z",
+            &[SMART_RECENTS, SMART_RECENTLY_SAVED],
+        );
+        // Negative twin: favorited dual-tagged (Recents + Recently Saved) must NOT anchor ±2h!
+        let mut fav_saved = make_row(
+            "fav-saved",
+            "2026-12-05T12:00:00Z",
+            &[SMART_RECENTS, SMART_RECENTLY_SAVED],
+        );
+        fav_saved.favorite = true;
+        let saved_near_fav_only = make_row(
+            "saved-near-fav-only",
+            "2026-12-05T12:30:00Z",
+            &[SMART_RECENTS, SMART_RECENTLY_SAVED],
+        );
+        let mut src_shared = make_row("src-shared", "2026-12-07T12:00:00Z", &[]);
+        src_shared.source_type = Some("cloud_shared".to_owned());
+        let mut src_itunes = make_row("src-itunes", "2026-12-08T12:00:00Z", &[]);
+        src_itunes.source_type = Some("itunes_synced".to_owned());
+        let mut burst_rep = make_row("b-rep", "2026-12-09T12:00:00Z", &[SMART_RECENTS]);
+        burst_rep.burst_identifier = Some("burst-a".to_owned());
+        burst_rep.represents_burst = true;
+        let mut burst_in_209 = make_row("b-in", "2026-12-09T12:00:01Z", &[SMART_RECENTS]);
+        burst_in_209.burst_identifier = Some("burst-a".to_owned());
+        burst_in_209.represents_burst = false;
+        let mut burst_outside_209 = make_row("b-out", "2026-12-09T12:00:02Z", &[]);
+        burst_outside_209.burst_identifier = Some("burst-a".to_owned());
+        burst_outside_209.represents_burst = false;
+        let mut ss = make_row("ss-1", "2026-12-01T12:05:00Z", &[SMART_RECENTS]);
+        ss.screenshot = true;
+
+        let rows = vec![
+            cam,
+            saved_near,
+            saved_far,
+            fav_saved,
+            saved_near_fav_only,
+            src_shared,
+            src_itunes,
+            burst_rep,
+            burst_in_209,
+            burst_outside_209,
+            ss,
+        ];
+        let opts26 = SmartAlbumContractOptions {
+            os_major: Some(26),
+            client_platform: Some("ios".to_owned()),
+            ..Default::default()
+        };
+        let (out, mode) = select_library_rows_with_options(
+            &rows,
+            &cfg,
+            &corr,
+            Some(&ios26_catalog()),
+            &opts26,
+            resolver,
+        )
+        .unwrap();
+        assert_eq!(mode, AppleSmartAlbumMode::RecentsMinusSaved);
+        let by_id: std::collections::BTreeMap<_, _> =
+            out.decisions.iter().map(|d| (d.id.as_str(), d)).collect();
+        assert_eq!(by_id["cam-1"].decision, DecisionKind::Keep);
+        assert_eq!(by_id["cam-1"].reason, "collection_photo_single");
+        assert!(!by_id["cam-1"].in_cbm);
+        assert_eq!(
+            by_id["saved-near"].decision,
+            DecisionKind::StageOthersFaceCheck
+        );
+        assert_eq!(by_id["saved-far"].decision, DecisionKind::LeftOut);
+        assert_eq!(by_id["saved-far"].reason, "recently_saved");
+        assert_eq!(by_id["fav-saved"].decision, DecisionKind::Keep);
+        assert!(by_id["fav-saved"].admitted_via_owner_mark);
+        assert_eq!(
+            by_id["saved-near-fav-only"].decision,
+            DecisionKind::LeftOut,
+            "owner-marked saved photo must NOT anchor ±2h others rung"
+        );
+        assert_eq!(by_id["src-shared"].reason, "cloud_shared_album");
+        assert!(by_id["src-shared"].in_cloud_shared);
+        assert_eq!(by_id["src-itunes"].reason, "not_captured_by_me");
+        assert_eq!(by_id["b-rep"].decision, DecisionKind::Keep);
+        assert_eq!(by_id["b-in"].reason, "burst_non_pick");
+        assert_eq!(by_id["b-out"].reason, "burst_non_pick");
+        assert_eq!(by_id["ss-1"].reason, "screenshot");
+
+        // 2. Saved-only burst (recents_count == 0, rep in 1000000218, non-rep outside) succeeds.
+        let mut s_rep = make_row("sb-rep", "2026-12-01T12:00:00Z", &[SMART_RECENTLY_SAVED]);
+        s_rep.burst_identifier = Some("sb".to_owned());
+        s_rep.represents_burst = true;
+        let mut s_non = make_row("sb-non", "2026-12-01T12:00:01Z", &[]);
+        s_non.burst_identifier = Some("sb".to_owned());
+        s_non.represents_burst = false;
+        assert_eq!(
+            resolve_smart_album_mode(
+                &[s_rep, s_non],
+                Some(&ios26_catalog()),
+                &SmartAlbumContractOptions::default()
+            )
+            .unwrap(),
+            AppleSmartAlbumMode::RecentsMinusSaved
+        );
+
+        // 3. RecentsOnly allowed ONLY for explicit macos 15..26 without require_recently_saved.
+        let mac15 = SmartAlbumContractOptions {
+            os_major: Some(15),
+            client_platform: Some("macOS".to_owned()),
+            ..Default::default()
+        };
+        assert_eq!(
+            resolve_smart_album_mode(
+                &[make_row("m1", "2026-12-01T12:00:00Z", &[SMART_RECENTS])],
+                Some(&recents_only_catalog()),
+                &mac15,
+            )
+            .unwrap(),
+            AppleSmartAlbumMode::RecentsOnly
+        );
+        // Rejects saved_count > 0 on rows when 1000000218 absent from catalog.
+        assert!(
+            resolve_smart_album_mode(
+                &[make_row(
+                    "m-saved",
+                    "2026-12-01T12:00:00Z",
+                    &[SMART_RECENTS, SMART_RECENTLY_SAVED]
+                )],
+                Some(&recents_only_catalog()),
+                &mac15,
+            )
+            .is_err()
+        );
+        for bad_opts in [
+            SmartAlbumContractOptions::default(),
+            SmartAlbumContractOptions {
+                os_major: Some(0),
+                client_platform: Some("macos".to_owned()),
+                ..Default::default()
+            },
+            SmartAlbumContractOptions {
+                os_major: Some(14),
+                client_platform: Some("macos".to_owned()),
+                ..Default::default()
+            },
+            SmartAlbumContractOptions {
+                os_major: Some(26),
+                client_platform: Some("macos".to_owned()),
+                ..Default::default()
+            },
+            SmartAlbumContractOptions {
+                os_major: Some(15),
+                client_platform: Some("ios".to_owned()),
+                ..Default::default()
+            },
+            SmartAlbumContractOptions {
+                os_major: Some(15),
+                client_platform: Some("macos".to_owned()),
+                require_recently_saved: true,
+                ..Default::default()
+            },
+        ] {
+            assert!(
+                resolve_smart_album_mode(&[], Some(&recents_only_catalog()), &bad_opts).is_err(),
+                "expected RecentsOnly rejection for {bad_opts:?}"
+            );
+        }
+
+        // 4. Drift guards: OS 27+, SMART_REFERENCE, require_captured_by_me, catalog title drift,
+        // 1000000220 without 1000000218, missing 209, 209 matching 0 rows, 1000000220 row without catalog.
+        assert!(
+            resolve_smart_album_mode(
+                &[],
+                Some(&ios26_catalog()),
+                &SmartAlbumContractOptions {
+                    os_major: Some(27),
+                    ..Default::default()
+                }
+            )
+            .is_err()
+        );
+        let mut with_ref = ios26_catalog();
+        with_ref.push(SmartAlbumCatalogEntry {
+            id: "sa-ref".to_owned(),
+            subtype: SMART_REFERENCE,
+            title: Some("Reference".to_owned()),
+            count: 0,
+        });
+        assert!(
+            resolve_smart_album_mode(&[], Some(&with_ref), &SmartAlbumContractOptions::default())
+                .is_err()
+        );
+        assert!(
+            resolve_smart_album_mode(
+                &[],
+                Some(&ios26_catalog()),
+                &SmartAlbumContractOptions {
+                    require_captured_by_me: true,
+                    ..Default::default()
+                }
+            )
+            .is_err()
+        );
+        for (bad_title, bad_sub) in [
+            ("Captured by Me", 999_001),
+            ("Recently Saved", 999_002),
+            ("Recents", 999_003),
+        ] {
+            let mut cat = ios26_catalog();
+            cat.push(SmartAlbumCatalogEntry {
+                id: "sa-drift".to_owned(),
+                subtype: bad_sub,
+                title: Some(bad_title.to_owned()),
+                count: 1,
+            });
+            let err =
+                resolve_smart_album_mode(&[], Some(&cat), &SmartAlbumContractOptions::default())
+                    .unwrap_err();
+            assert!(is_smart_album_contract_error(&err.0), "{}", err.0);
+        }
+        assert!(
+            resolve_smart_album_mode(
+                &[],
+                Some(&[SmartAlbumCatalogEntry {
+                    id: "sa-cbm".to_owned(),
+                    subtype: SMART_CAPTURED_BY_ME,
+                    title: Some("Captured by Me".to_owned()),
+                    count: 1,
+                }]),
+                &SmartAlbumContractOptions::default(),
+            )
+            .is_err()
+        );
+        assert!(
+            resolve_smart_album_mode(
+                &[make_row("unexplained", "2026-12-01T12:00:00Z", &[])],
+                Some(&ios26_catalog()),
+                &SmartAlbumContractOptions::default(),
+            )
+            .is_err()
+        );
+        assert!(
+            resolve_smart_album_mode(
+                &[make_row(
+                    "surprise-cbm",
+                    "2026-12-01T12:00:00Z",
+                    &[SMART_RECENTS, SMART_CAPTURED_BY_ME]
+                )],
+                Some(&ios26_catalog()),
+                &SmartAlbumContractOptions::default(),
+            )
+            .is_err()
+        );
+    }
+
+    #[test]
+    fn pre27_sole_ios26_lifecycle_self_heal_and_recents_only_offline_rebuild() {
+        // Sole un-updated iOS 26 (os_major: None) recovers from stuck 2.0.103 contract hold.
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        let scan_dir = holding_root(journal).join("scan");
+        fs::create_dir_all(&scan_dir).unwrap();
+        fs::write(
+            scan_dir.join("smart_albums.json"),
+            serde_json::to_vec(&ios26_catalog()).unwrap(),
+        )
+        .unwrap();
+        fs::write(
+            holding_root(journal).join("state.json"),
+            serde_json::to_vec(&serde_json::json!({
+                "schema": 1,
+                "scan_active": false,
+                "scan_complete": true,
+                "scan_paused": false,
+                "scan_items_checked": 1,
+                "scan_items_total": 1,
+                "paused": false,
+                "attention_reason": "smart_album_contract_failed",
+                "attention_detail": "Expected smart album subtype 1000000220 missing."
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        assert!(photos_needs_attention(journal));
+
+        scan_start(
+            journal,
+            "sha256:dev26",
+            "Phone 26",
+            "iphone",
+            "authorized",
+            2,
+            ios26_catalog(),
+        )
+        .unwrap();
+        scan_batch(
+            journal,
+            "sha256:dev26",
+            0,
+            vec![
+                make_row("cam-26", "2026-12-01T12:00:00Z", &[SMART_RECENTS]),
+                make_row(
+                    "saved-26",
+                    "2026-12-03T12:00:00Z",
+                    &[SMART_RECENTS, SMART_RECENTLY_SAVED],
+                ),
+            ],
+            Some(2),
+        )
+        .unwrap();
+        let summary = scan_finish(
+            journal,
+            "sha256:dev26",
+            Some(2),
+            Some("2026-12-01T12:00:00Z".into()),
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+        assert_eq!(summary.kept, 1);
+        assert_eq!(summary.left_out, 1);
+        assert!(!photos_needs_attention(journal));
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+        let wanted = lease_wanted(journal, "sha256:dev26", 10, None).unwrap();
+        assert_eq!(wanted.wanted.len(), 1);
+        assert_eq!(wanted.wanted[0].asset_id, "cam-26");
+
+        let rebuilt = rebuild_from_plain_json(journal).unwrap();
+        assert_eq!(rebuilt.summary.decisions_sha256, summary.decisions_sha256);
+
+        // macOS 15 RecentsOnly retains scan_os_major/platform across a rescan omitting client_os_major.
+        let dir_mac = tempfile::tempdir().unwrap();
+        let jmac = dir_mac.path();
+        scan_start_with_client(
+            jmac,
+            "sha256:mac15",
+            "Mac 15",
+            "mac",
+            "authorized",
+            1,
+            recents_only_catalog(),
+            true,
+            None,
+            Some(15),
+            Some("macos"),
+        )
+        .unwrap();
+        scan_batch(
+            jmac,
+            "sha256:mac15",
+            0,
+            vec![make_row("m1", "2026-12-01T12:00:00Z", &[SMART_RECENTS])],
+            Some(1),
+        )
+        .unwrap();
+        let s1 = scan_finish(
+            jmac,
+            "sha256:mac15",
+            Some(1),
+            None,
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+        // Rescan with client_os_major = None inherits dev.os_major = Some(15).
+        scan_start(
+            jmac,
+            "sha256:mac15",
+            "Mac 15",
+            "mac",
+            "authorized",
+            1,
+            recents_only_catalog(),
+        )
+        .unwrap();
+        scan_batch(
+            jmac,
+            "sha256:mac15",
+            0,
+            vec![make_row("m1", "2026-12-01T12:00:00Z", &[SMART_RECENTS])],
+            Some(1),
+        )
+        .unwrap();
+        let s2 = scan_finish(
+            jmac,
+            "sha256:mac15",
+            Some(1),
+            None,
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+        let r_mac = rebuild_from_plain_json(jmac).unwrap();
+        assert_eq!(s1.decisions_sha256, s2.decisions_sha256);
+        assert_eq!(r_mac.summary.decisions_sha256, s2.decisions_sha256);
+    }
+
+    #[test]
+    fn pre27_scan_changes_mode_transitions_require_restart_and_upgrade_isolates_prior_scanner() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+
+        scan_start_with_client(
+            journal,
+            "sha256:dev26",
+            "Phone 26",
+            "iphone",
+            "authorized",
+            1,
+            ios26_catalog(),
+            true,
+            None,
+            Some(26),
+            Some("ios"),
+        )
+        .unwrap();
+        let mut r26 = make_row("local-26", "2026-12-01T12:00:00Z", &[SMART_RECENTS]);
+        r26.cloud_id = Some("cloud-shared-1".to_owned());
+        scan_batch(journal, "sha256:dev26", 0, vec![r26], Some(1)).unwrap();
+        scan_finish(
+            journal,
+            "sha256:dev26",
+            Some(1),
+            None,
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+        let batch_before = fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
+        let albums_before = fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap();
+
+        // Upgraded same-device scan/changes carrying catalog_27 returns SCAN_RESTART (no silent drop!).
+        let err_cat = scan_changes_with_client(
+            journal,
+            "sha256:dev26",
+            vec![make_row(
+                "new-27",
+                "2026-12-07T12:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+            Vec::new(),
+            Some(std_catalog()),
+            Some("authorized"),
+            Some(0),
+            Some(27),
+            Some("ios"),
+        )
+        .unwrap_err();
+        assert_eq!(err_cat, SCAN_RESTART);
+        assert_eq!(
+            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            batch_before
+        );
+        assert_eq!(
+            fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
+            albums_before
+        );
+
+        // smart_albums: None carrying a 1000000220 row also returns SCAN_RESTART.
+        let err_none = scan_changes(
+            journal,
+            "sha256:dev26",
+            vec![make_row(
+                "new-27",
+                "2026-12-07T12:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+            Vec::new(),
+            None,
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap_err();
+        assert_eq!(err_none, SCAN_RESTART);
+        assert_eq!(
+            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            batch_before
+        );
+
+        // Start a dev27 upgrade scan over completed dev26, expire dev27's lease (>300s),
+        // and prove dev26 cannot clobber dev27's in-flight upgrade scan ([B2]).
+        scan_start_with_client(
+            journal,
+            "sha256:dev27",
+            "Phone 27",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+            true,
+            Some("up-27"),
+            Some(27),
+            Some("ios"),
+        )
+        .unwrap();
+        let state_path = holding_root(journal).join("state.json");
+        let mut raw_state: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        raw_state["scan_owner"]["last_batch_at"] = "2020-01-01T00:00:00Z".into();
+        fs::write(&state_path, serde_json::to_vec(&raw_state).unwrap()).unwrap();
+
+        let clobber_err = scan_start_with_client(
+            journal,
+            "sha256:dev26",
+            "Phone 26",
+            "iphone",
+            "authorized",
+            1,
+            ios26_catalog(),
+            true,
+            None,
+            Some(26),
+            Some("ios"),
+        )
+        .unwrap_err();
+        assert_eq!(clobber_err, HIGHER_FIDELITY_SCAN_ACTIVE);
+        let st_mid: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        assert_eq!(st_mid["scan_owner"]["cid"], "sha256:dev27");
+
+        // Finish dev27 upgrade; previously-scanned dev26 sending denied/paused MUST NOT halt dev27 ([M5]).
+        let mut r27 = make_row(
+            "local-27",
+            "2026-12-01T12:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        );
+        r27.cloud_id = Some("cloud-shared-1".to_owned());
+        scan_batch_for_attempt(
+            journal,
+            "sha256:dev27",
+            0,
+            vec![r27],
+            Some(1),
+            Some("up-27"),
+        )
+        .unwrap();
+        scan_finish_for_attempt(
+            journal,
+            "sha256:dev27",
+            Some(1),
+            None,
+            Some("authorized"),
+            Some(0),
+            Some("up-27"),
+        )
+        .unwrap();
+        let st_up: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        assert_eq!(st_up["last_valid_scan_cid"], "sha256:dev27");
+        assert_eq!(st_up["last_valid_scan_mode"], "captured_by_me");
+
+        update_device_status(
+            journal,
+            "sha256:dev26",
+            Some("Phone 26"),
+            Some("iphone"),
+            Some("denied"),
+            Some(0),
+            Some(true),
+            Some(true),
+        )
+        .unwrap();
+        assert!(!photos_needs_attention(journal));
+        let st_post: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        assert_eq!(st_post["scan_paused"], false);
+        assert!(st_post.get("attention_reason").is_none());
+
+        // RecentsOnly -> RecentsMinusSaved on scan/changes also requires SCAN_RESTART.
+        let dir_mac = tempfile::tempdir().unwrap();
+        let jm = dir_mac.path();
+        scan_start_with_client(
+            jm,
+            "sha256:mac",
+            "Mac",
+            "mac",
+            "authorized",
+            1,
+            recents_only_catalog(),
+            true,
+            None,
+            Some(15),
+            Some("macos"),
+        )
+        .unwrap();
+        scan_batch(
+            jm,
+            "sha256:mac",
+            0,
+            vec![make_row("m1", "2026-12-01T12:00:00Z", &[SMART_RECENTS])],
+            Some(1),
+        )
+        .unwrap();
+        scan_finish(jm, "sha256:mac", Some(1), None, Some("authorized"), Some(0)).unwrap();
+        let mac_up = scan_changes_with_client(
+            jm,
+            "sha256:mac",
+            Vec::new(),
+            Vec::new(),
+            Some(ios26_catalog()),
+            Some("authorized"),
+            Some(0),
+            Some(26),
+            Some("macos"),
+        )
+        .unwrap_err();
+        assert_eq!(mac_up, SCAN_RESTART);
+    }
+
+    #[test]
+    fn pre27_unpaired_ios27_allows_ios26_takeover_and_noop_fast_path_persists_metadata() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+        write_authorized_clients(journal, &["sha256:dev27", "sha256:dev26"]);
+
+        scan_start_with_client(
+            journal,
+            "sha256:dev27",
+            "Phone 27",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+            true,
+            None,
+            Some(27),
+            Some("ios"),
+        )
+        .unwrap();
+        scan_batch(
+            journal,
+            "sha256:dev27",
+            0,
+            vec![make_row(
+                "p27",
+                "2026-12-01T12:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            )],
+            Some(1),
+        )
+        .unwrap();
+        scan_finish(
+            journal,
+            "sha256:dev27",
+            Some(1),
+            None,
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+
+        // No-op fast path persists mode/OS metadata even when legacy state removed them ([M6]).
+        let state_path = holding_root(journal).join("state.json");
+        let mut raw_state: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        raw_state
+            .as_object_mut()
+            .unwrap()
+            .remove("last_valid_scan_mode");
+        raw_state.as_object_mut().unwrap().remove("scan_os_major");
+        fs::write(&state_path, serde_json::to_vec(&raw_state).unwrap()).unwrap();
+        scan_changes_with_client(
+            journal,
+            "sha256:dev27",
+            Vec::new(),
+            Vec::new(),
+            Some(std_catalog()),
+            Some("authorized"),
+            Some(0),
+            Some(27),
+            Some("ios"),
+        )
+        .unwrap();
+        let after_noop: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        assert_eq!(after_noop["last_valid_scan_mode"], "captured_by_me");
+        assert_eq!(after_noop["scan_os_major"], 27);
+
+        // Pre-write row-level drift in scan_changes fails without mutating batch-*.json.
+        let batch_before = fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
+        let mut drifted = make_row("drift-1", "2026-12-02T12:00:00Z", &[SMART_RECENTS]);
+        drifted.albums.push(AssetAlbumRef {
+            id: "sa-bad".to_owned(),
+            kind: "smart".to_owned(),
+            subtype: 1_000_000_999,
+            title: Some("Captured by Me".to_owned()),
+        });
+        let drift_err = scan_changes_with_client(
+            journal,
+            "sha256:dev27",
+            vec![drifted],
+            Vec::new(),
+            Some(std_catalog()),
+            Some("authorized"),
+            Some(0),
+            Some(27),
+            Some("ios"),
+        )
+        .unwrap_err();
+        assert!(is_smart_album_contract_error(&drift_err));
+        assert_eq!(
+            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            batch_before
+        );
+
+        // Unpair dev27: dev26 scan_changes requests SCAN_RESTART, and dev26 scan_start takes over ([M1]).
+        write_authorized_clients(journal, &["sha256:dev26"]);
+        let ch_some = scan_changes_with_client(
+            journal,
+            "sha256:dev26",
+            Vec::new(),
+            Vec::new(),
+            Some(ios26_catalog()),
+            Some("authorized"),
+            Some(0),
+            Some(26),
+            Some("ios"),
+        )
+        .unwrap_err();
+        assert_eq!(ch_some, SCAN_RESTART);
+        let ch_none = scan_changes_with_client(
+            journal,
+            "sha256:dev26",
+            Vec::new(),
+            Vec::new(),
+            None,
+            Some("authorized"),
+            Some(0),
+            Some(26),
+            Some("ios"),
+        )
+        .unwrap_err();
+        assert_eq!(ch_none, SCAN_RESTART);
+
+        scan_start_with_client(
+            journal,
+            "sha256:dev26",
+            "Phone 26",
+            "iphone",
+            "authorized",
+            1,
+            ios26_catalog(),
+            true,
+            None,
+            Some(26),
+            Some("ios"),
+        )
+        .unwrap();
+        scan_batch(
+            journal,
+            "sha256:dev26",
+            0,
+            vec![make_row("p26", "2026-12-01T12:00:00Z", &[SMART_RECENTS])],
+            Some(1),
+        )
+        .unwrap();
+        scan_finish(
+            journal,
+            "sha256:dev26",
+            Some(1),
+            None,
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+        let st_taken: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        assert_eq!(st_taken["last_valid_scan_cid"], "sha256:dev26");
+        assert_eq!(st_taken["last_valid_scan_mode"], "recents_minus_saved");
+        assert!(!photos_needs_attention(journal));
+    }
+
+    #[test]
+    fn omitted_catalog_delta_from_non_owner_preserves_colliding_local_id_and_pending_photo() {
+        for (label, catalog, row_albums, os_major) in [
+            (
+                "captured_by_me",
+                std_catalog(),
+                vec![SMART_RECENTS, SMART_CAPTURED_BY_ME],
+                Some(27),
+            ),
+            (
+                "recents_minus_saved",
+                ios26_catalog(),
+                vec![SMART_RECENTS],
+                Some(26),
+            ),
+        ] {
+            let dir = tempfile::tempdir().unwrap();
+            let journal = dir.path();
+
+            // Owner device A scans local ID "SHARED-LOCAL-42" and holds an unprocessed Received photo.
+            scan_start_with_client(
+                journal,
+                "sha256:dev-a",
+                "Phone A",
+                "iphone",
+                "authorized",
+                1,
+                catalog.clone(),
+                true,
+                None,
+                os_major,
+                Some("ios"),
+            )
+            .unwrap();
+            let owner_row = make_row("SHARED-LOCAL-42", "2026-12-01T12:00:00Z", &row_albums);
+            scan_batch(journal, "sha256:dev-a", 0, vec![owner_row.clone()], Some(1)).unwrap();
+            scan_finish(
+                journal,
+                "sha256:dev-a",
+                Some(1),
+                None,
+                Some("authorized"),
+                Some(0),
+            )
+            .unwrap();
+            choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+            let raw_dir = journal.join("chronicle/20261201/photos/seg-pending");
+            fs::create_dir_all(&raw_dir).unwrap();
+            fs::write(raw_dir.join("raw.jpg"), b"pending-bytes").unwrap();
+            let mut wanted_file = holding::WantedStateFile::default();
+            wanted_file.schema = 1;
+            wanted_file
+                .pending_assets
+                .insert("SHARED-LOCAL-42".to_owned());
+            wanted_file.assets.insert(
+                "SHARED-LOCAL-42".to_owned(),
+                holding::WantedAssetStatus::Received {
+                    receipt: PhotoReceipt {
+                        schema: 1,
+                        day: "20261201".to_owned(),
+                        stream: "photos".to_owned(),
+                        segment: "seg-pending".to_owned(),
+                        received_at: "2026-12-01T12:05:00Z".to_owned(),
+                        receipt_id: Some("rcpt-42".to_owned()),
+                        source_sha256: None,
+                        source_bytes: None,
+                        owner_suppressed: false,
+                    },
+                    cloud_id: None,
+                    bytes: 13,
+                    conditional: false,
+                },
+            );
+            let wanted_path = holding_root(journal).join("wanted/state.json");
+            fs::write(&wanted_path, serde_json::to_vec(&wanted_file).unwrap()).unwrap();
+
+            let batch_before =
+                fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
+            let wanted_before = fs::read(&wanted_path).unwrap();
+
+            // Disjoint same-tier device B sends omitted-catalog delta removing & replacing "SHARED-LOCAL-42".
+            let colliding_row = make_row("SHARED-LOCAL-42", "2026-12-06T09:00:00Z", &row_albums);
+            let err_rm = scan_changes_with_client(
+                journal,
+                "sha256:dev-b",
+                Vec::new(),
+                vec!["SHARED-LOCAL-42".to_owned()],
+                None,
+                Some("authorized"),
+                Some(0),
+                os_major,
+                Some("ios"),
+            )
+            .unwrap_err();
+            assert_eq!(err_rm, NON_OWNER_CATALOG_REQUIRED, "{label}: remove");
+            let err_upd = scan_changes_with_client(
+                journal,
+                "sha256:dev-b",
+                vec![colliding_row],
+                Vec::new(),
+                None,
+                Some("authorized"),
+                Some(0),
+                os_major,
+                Some("ios"),
+            )
+            .unwrap_err();
+            assert_eq!(err_upd, NON_OWNER_CATALOG_REQUIRED, "{label}: update");
+            assert_eq!(
+                fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+                batch_before,
+                "{label}: owner inventory must be untouched"
+            );
+            assert_eq!(
+                fs::read(&wanted_path).unwrap(),
+                wanted_before,
+                "{label}: pending_assets / Received photo must be untouched"
+            );
+            assert!(raw_dir.join("raw.jpg").is_file(), "{label}: raw.jpg intact");
+            assert!(
+                !photos_needs_attention(journal),
+                "{label}: no global attention"
+            );
+
+            // Same-owner omitted-catalog delta (dev-a) stays preserved!
+            let added = make_row("owner-new-2", "2026-12-02T12:00:00Z", &row_albums);
+            let ok_summary = scan_changes_with_client(
+                journal,
+                "sha256:dev-a",
+                vec![added],
+                Vec::new(),
+                None,
+                Some("authorized"),
+                Some(0),
+                os_major,
+                Some("ios"),
+            )
+            .unwrap();
+            assert_eq!(ok_summary.kept, 2, "{label}: owner None delta succeeds");
+        }
     }
 }

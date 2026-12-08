@@ -33,12 +33,12 @@ use solstone_core_photos_library::keep::{
 };
 use solstone_core_photos_library::types::{RangeSpec, ScanAssetRow, SmartAlbumCatalogEntry};
 use solstone_core_photos_library::{
-    PhotoCopyError, SCAN_BUSY, SCAN_RESTART, choose_range_with_live_seen,
-    dashboard_state_with_live_seen, is_precondition_error, is_smart_album_contract_error,
-    lease_wanted, list_landed_photos, mark_wanted_non_copy, photos_library_enabled,
-    scan_batch_for_attempt, scan_changes, scan_finish_for_attempt, scan_start_with_activation,
-    set_paused_with_live_seen, turn_off_with_live_seen, update_device_status,
-    widen_range_with_live_seen,
+    HIGHER_FIDELITY_SCAN_ACTIVE, PhotoCopyError, SCAN_BUSY, SCAN_RESTART,
+    choose_range_with_live_seen, dashboard_state_with_live_seen, is_precondition_error,
+    is_smart_album_contract_error, lease_wanted, list_landed_photos, mark_wanted_non_copy,
+    photos_library_enabled, scan_batch_for_attempt, scan_changes_with_client,
+    scan_finish_for_attempt, scan_start_with_client, set_paused_with_live_seen,
+    turn_off_with_live_seen, update_device_status, widen_range_with_live_seen,
 };
 
 use crate::JournalRoot;
@@ -122,6 +122,11 @@ fn scan_failure(detail: String, check_catalog: bool) -> Response {
     let (code, title, status) = match detail.as_str() {
         SCAN_BUSY => ("photos_scan_busy", "Locked", StatusCode::LOCKED),
         SCAN_RESTART => ("photos_scan_restart", "Conflict", StatusCode::CONFLICT),
+        HIGHER_FIDELITY_SCAN_ACTIVE => (
+            "photos_higher_fidelity_peer_active",
+            "Unprocessable Entity",
+            StatusCode::UNPROCESSABLE_ENTITY,
+        ),
         _ if check_catalog => (
             "smart_album_contract_failed",
             "Unprocessable Entity",
@@ -193,6 +198,10 @@ struct ScanStartBody {
     total_items: usize,
     #[serde(default)]
     smart_albums: Vec<SmartAlbumCatalogEntry>,
+    #[serde(default)]
+    client_os_major: Option<u32>,
+    #[serde(default)]
+    client_platform: Option<String>,
 }
 
 fn default_authorized() -> String {
@@ -217,7 +226,7 @@ async fn device_scan_start(
         } else {
             body.device_name
         };
-        match scan_start_with_activation(
+        match scan_start_with_client(
             &root.0,
             &cid,
             &name,
@@ -227,6 +236,8 @@ async fn device_scan_start(
             body.smart_albums,
             body.activate.unwrap_or(true),
             body.scan_id.as_deref(),
+            body.client_os_major,
+            body.client_platform.as_deref(),
         ) {
             Ok(()) => Json(json!({ "ok": true })).into_response(),
             Err(e) => {
@@ -341,6 +352,10 @@ struct ScanChangesBody {
     access_state: Option<String>,
     #[serde(default)]
     icloud_waiting_count: Option<u64>,
+    #[serde(default)]
+    client_os_major: Option<u32>,
+    #[serde(default)]
+    client_platform: Option<String>,
 }
 
 async fn device_scan_changes(
@@ -356,7 +371,7 @@ async fn device_scan_changes(
             Ok(c) => c,
             Err(r) => return *r,
         };
-        match scan_changes(
+        match scan_changes_with_client(
             &root.0,
             &cid,
             body.added_or_updated,
@@ -364,6 +379,8 @@ async fn device_scan_changes(
             body.smart_albums,
             body.access_state.as_deref(),
             body.icloud_waiting_count,
+            body.client_os_major,
+            body.client_platform.as_deref(),
         ) {
             Ok(summary) => Json(json!({ "ok": true, "summary": summary })).into_response(),
             Err(e) => scan_failure(e, true),
@@ -1845,6 +1862,54 @@ mod tests {
         assert_eq!(state_json["devices"].as_array().unwrap().len(), 1);
         assert_eq!(state_json["devices"][0]["cid"], cid27);
 
+        // Valid pre-OS-27 catalog ([209, 1000000218]) mixed with active iOS 27 returns HTTP 422
+        // `photos_higher_fidelity_peer_active` without disturbing iOS 27.
+        let (defer_status, defer_json) = send_json(
+            &device_app(cid26),
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "device_name": "Phone 26",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 2,
+                "client_os_major": 26,
+                "client_platform": "ios",
+                "smart_albums": [
+                    {"id": "sa-recents", "subtype": 209, "title": "Recents", "count": 2},
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 1}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(defer_status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(
+            defer_json["reason_code"],
+            "photos_higher_fidelity_peer_active"
+        );
+
+        let (defer_changes, defer_changes_json) = send_json(
+            &device_app(cid26),
+            "POST",
+            "/app/devices/photos-library/scan/changes",
+            Some(json!({
+                "added_or_updated": [],
+                "removed_ids": [],
+                "client_os_major": 26,
+                "client_platform": "ios",
+                "smart_albums": [
+                    {"id": "sa-recents", "subtype": 209, "title": "Recents", "count": 2},
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 1}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(defer_changes, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(
+            defer_changes_json["reason_code"],
+            "photos_higher_fidelity_peer_active"
+        );
+
         // Non-contract scan/start error (activate: false after turn_off) stays HTTP 400.
         solstone_core_photos_library::turn_off(&root).unwrap();
         let (turned_off_status, _) = send_json(
@@ -1865,5 +1930,143 @@ mod tests {
         )
         .await;
         assert_eq!(turned_off_status, StatusCode::BAD_REQUEST);
+
+        // Sole iOS 26 device succeeds with RecentsMinusSaved, and mode upgrade via scan/changes returns HTTP 409.
+        let dir26 = tempfile::tempdir().unwrap();
+        let root26 = dir26.path().to_path_buf();
+        let app26 = |cid: &str| {
+            test_app(
+                root26.clone(),
+                AccessBasis::LinkedDevice {
+                    carrier: Carrier::Direct,
+                    cid: LinkedDeviceCid::try_from(cid).unwrap(),
+                    leaf_spki: Vec::new(),
+                },
+            )
+        };
+        let (s26, _) = send_json(
+            &app26(cid26),
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "device_name": "Phone 26",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 2,
+                "client_os_major": 26,
+                "client_platform": "ios",
+                "smart_albums": [
+                    {"id": "sa-recents", "subtype": 209, "title": "Recents", "count": 2},
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 1}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(s26, StatusCode::OK);
+        let (b26, _) = send_json(
+            &app26(cid26),
+            "POST",
+            "/app/devices/photos-library/scan/batch",
+            Some(json!({
+                "batch_index": 0,
+                "items_checked": 2,
+                "rows": [
+                    {
+                        "id": "cam-26",
+                        "captured_at": "2026-12-01T12:00:00Z",
+                        "media_type": "photo",
+                        "sourceType": "user_library",
+                        "albums": [{"id": "sa-recents", "kind": "smart", "subtype": 209, "title": "Recents"}]
+                    },
+                    {
+                        "id": "saved-26",
+                        "captured_at": "2026-12-02T12:00:00Z",
+                        "media_type": "photo",
+                        "sourceType": "user_library",
+                        "albums": [
+                            {"id": "sa-recents", "kind": "smart", "subtype": 209, "title": "Recents"},
+                            {"id": "sa-saved", "kind": "smart", "subtype": 1000000218, "title": "Recently Saved"}
+                        ]
+                    }
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(b26, StatusCode::OK);
+        let (f26, f26_json) = send_json(
+            &app26(cid26),
+            "POST",
+            "/app/devices/photos-library/scan/finish",
+            Some(json!({
+                "items_checked": 2,
+                "earliest_item_at": "2026-12-01T12:00:00Z",
+                "access_state": "authorized",
+                "icloud_waiting_count": 0
+            })),
+        )
+        .await;
+        assert_eq!(f26, StatusCode::OK);
+        assert_eq!(f26_json["summary"]["kept"], 1);
+        assert_eq!(f26_json["summary"]["left_out"], 1);
+
+        // Mode upgrade on scan/changes (iOS 26 -> iOS 27) returns HTTP 409 photos_scan_restart.
+        let (up_status, up_json) = send_json(
+            &app26(cid26),
+            "POST",
+            "/app/devices/photos-library/scan/changes",
+            Some(json!({
+                "added_or_updated": [{
+                    "id": "new-27",
+                    "captured_at": "2026-12-07T12:00:00Z",
+                    "media_type": "photo",
+                    "albums": [
+                        {"id": "sa-recents", "kind": "smart", "subtype": 209, "title": "Recents"},
+                        {"id": "sa-cbm", "kind": "smart", "subtype": 1000000220, "title": "Captured by Me"}
+                    ]
+                }],
+                "removed_ids": [],
+                "client_os_major": 27,
+                "client_platform": "ios",
+                "smart_albums": [
+                    {"id": "sa-recents", "subtype": 209, "title": "Recents", "count": 3},
+                    {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 1},
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 1}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(up_status, StatusCode::CONFLICT);
+        assert_eq!(up_json["reason_code"], "photos_scan_restart");
+
+        // Explicit OS 27 client omitting 1000000220 still fails loudly with HTTP 422 contract error.
+        let dir27 = tempfile::tempdir().unwrap();
+        let app27 = test_app(
+            dir27.path().to_path_buf(),
+            AccessBasis::LinkedDevice {
+                carrier: Carrier::Direct,
+                cid: LinkedDeviceCid::try_from(cid27).unwrap(),
+                leaf_spki: Vec::new(),
+            },
+        );
+        let (drift_status, drift_json) = send_json(
+            &app27,
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "device_name": "Phone 27",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 1,
+                "client_os_major": 27,
+                "client_platform": "ios",
+                "smart_albums": [
+                    {"id": "sa-recents", "subtype": 209, "title": "Recents", "count": 1},
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(drift_status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(drift_json["reason_code"], "smart_album_contract_failed");
     }
 }
