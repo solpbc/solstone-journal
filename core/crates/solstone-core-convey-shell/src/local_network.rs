@@ -37,106 +37,18 @@ use axum::response::{IntoResponse, Response};
 use axum::routing::{get, post};
 use axum::{Json, Router};
 use serde_json::{Value, json};
-use solstone_core_journal_config::{lan_door_enabled, read_journal_config};
 use solstone_core_journal_config_write::{JournalConfigMutation, mutate_journal_config};
-use solstone_core_sol_link::ledger::{AuthorizedClientsRead, read_authorized_clients};
+pub(crate) use solstone_core_sol_link::local_network::{
+    CONFIG_KEY, LocalNetworkState, lan_door_on, platform_default_open, resolve, resolve_choice,
+    with_agents_on_network,
+};
+#[cfg(test)]
+pub(crate) use solstone_core_sol_link::local_network::{
+    LocalNetworkSource, resolve_with, saved_choice,
+};
 
 use crate::door::DoorLifecycle;
 use crate::network::{NETWORK_ROUTE_PREFIXES, refusal};
-
-/// The `pairing` key that holds the owner's choice.
-pub(crate) const CONFIG_KEY: &str = "local_network";
-/// The ledger's mark for a device paired from this same computer.
-const SAME_MACHINE_NETWORK: &str = "home";
-
-/// Where a resolved answer came from.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) enum LocalNetworkSource {
-    /// The owner's saved choice, including a saved carried-over answer.
-    Saved,
-    /// Nothing saved, so the platform default applies.
-    Default,
-    /// Nothing saved, and this journal already reached past this computer.
-    CarriedOver,
-    /// Agents on your network is on, which opens the door whatever is saved.
-    AgentsOnNetwork,
-}
-
-impl LocalNetworkSource {
-    fn as_wire(self) -> &'static str {
-        match self {
-            Self::Saved => "saved",
-            Self::Default => "default",
-            Self::CarriedOver => "carried_over",
-            Self::AgentsOnNetwork => "agents_on_network",
-        }
-    }
-}
-
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(crate) struct LocalNetworkState {
-    pub open: bool,
-    pub source: LocalNetworkSource,
-}
-
-/// Whether the door listens on the network when nothing is saved.
-pub(crate) const fn platform_default_open() -> bool {
-    !cfg!(windows)
-}
-
-/// Read the effective choice without writing anything.
-pub(crate) fn resolve(journal_root: &Path) -> LocalNetworkState {
-    resolve_with(journal_root, platform_default_open())
-}
-
-fn resolve_with(journal_root: &Path, default_open: bool) -> LocalNetworkState {
-    with_agents_on_network(journal_root, resolve_choice(journal_root, default_open))
-}
-
-/// Agents on your network keeps the door open while it is on.
-fn with_agents_on_network(journal_root: &Path, state: LocalNetworkState) -> LocalNetworkState {
-    if !state.open && lan_door_on(journal_root) {
-        return LocalNetworkState {
-            open: true,
-            source: LocalNetworkSource::AgentsOnNetwork,
-        };
-    }
-    state
-}
-
-pub(crate) fn lan_door_on(journal_root: &Path) -> bool {
-    read_journal_config(journal_root)
-        .map(|read| lan_door_enabled(&read))
-        .unwrap_or(false)
-}
-
-/// The owner's choice, or the default it stands in for, before agents on your
-/// network is considered.
-fn resolve_choice(journal_root: &Path, default_open: bool) -> LocalNetworkState {
-    if let Some(open) = saved_choice(journal_root) {
-        return LocalNetworkState {
-            open,
-            source: LocalNetworkSource::Saved,
-        };
-    }
-    if default_open {
-        return LocalNetworkState {
-            open: true,
-            source: LocalNetworkSource::Default,
-        };
-    }
-    if reached_past_this_computer(journal_root) {
-        LocalNetworkState {
-            open: true,
-            source: LocalNetworkSource::CarriedOver,
-        }
-    } else {
-        LocalNetworkState {
-            open: false,
-            source: LocalNetworkSource::Default,
-        }
-    }
-}
 
 /// Resolve for a door start, saving a Windows answer the first time so a later
 /// ledger change cannot flip it. A failed save still returns the answer.
@@ -146,39 +58,13 @@ pub(crate) fn resolve_for_door(journal_root: &Path) -> LocalNetworkState {
 
 fn resolve_for_door_with(journal_root: &Path, default_open: bool) -> LocalNetworkState {
     let choice = resolve_choice(journal_root, default_open);
-    if choice.source != LocalNetworkSource::Saved
+    if choice.source != solstone_core_sol_link::local_network::LocalNetworkSource::Saved
         && !default_open
         && let Err(error) = save(journal_root, choice.open)
     {
         log::warn!("paired-device door could not save its local-network answer: {error}");
     }
     with_agents_on_network(journal_root, choice)
-}
-
-fn saved_choice(journal_root: &Path) -> Option<bool> {
-    let read = read_journal_config(journal_root).ok()?;
-    read.config?
-        .get("pairing")?
-        .as_object()?
-        .get(CONFIG_KEY)?
-        .as_bool()
-}
-
-/// A device paired from elsewhere, or the LAN agent door on. An unreadable
-/// ledger counts too: never cut a live owner off on a guess.
-fn reached_past_this_computer(journal_root: &Path) -> bool {
-    if lan_door_on(journal_root) {
-        return true;
-    }
-    match read_authorized_clients(&journal_root.join("link/authorized_clients.json")) {
-        AuthorizedClientsRead::Present(entries) => entries
-            .iter()
-            .any(|entry| entry.network.as_deref() != Some(SAME_MACHINE_NETWORK)),
-        AuthorizedClientsRead::Missing => false,
-        AuthorizedClientsRead::Unreadable
-        | AuthorizedClientsRead::Malformed
-        | AuthorizedClientsRead::DuplicateCid => true,
-    }
 }
 
 /// Save the owner's choice. Returns whether the saved value changed.

@@ -38,6 +38,8 @@ pub mod ledger;
 #[cfg(feature = "host")]
 pub mod live_presence;
 #[cfg(feature = "host")]
+pub mod local_network;
+#[cfg(feature = "host")]
 pub mod mark;
 #[cfg(feature = "host")]
 pub mod pairing;

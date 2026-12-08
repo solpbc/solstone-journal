@@ -1,0 +1,16 @@
+{
+  "description": "Read-only note in the agents view when the agents on your network setting is invalid on a paired device while local network access is closed.",
+  "context": "Agents view copy shown on paired devices under agents on your network when its setting is invalid and can_enable is false because local network access is closed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "83913b22273f984cc8de8cc238f4365224b0a9f67c86856adf00962e10537e4f",
+  "max_length": 360,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

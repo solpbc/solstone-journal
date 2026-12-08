@@ -263,6 +263,8 @@
     function doorAddress() { return state?.local_door?.address || LOCAL_DOOR_ADDRESS; }
     // A journal that serves agents on your network reports lan_door; one that doesn't, doesn't.
     function hasLan() { return Boolean(state?.lan_door); }
+    // A paired view on a journal closed to the local network reports can_enable: false.
+    function lanCanEnable() { return state?.lan_door?.can_enable !== false; }
     // A journal that cannot run solstone.me says so; one from before this field can.
     function relayAvailable() { return state?.relay_available !== false; }
     function lanAddresses() { return Array.isArray(state?.lan_door?.addresses) ? state.lan_door.addresses : []; }
@@ -482,7 +484,8 @@
     }
     function lanBlock() {
       const lan = lanState();
-      const row = (sub, on) => `<div class="onoff"><div><p class="onlab">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.agents.on.your.network')}</p><p class="onsub">${esc(sub)}</p></div>${sw(on, window.JournalI18n.render('journal.window.agents.access.your.network'), on ? 'lan-off' : 'lan-on')}</div>`;
+      const canEnable = lanCanEnable();
+      const row = (sub, on) => `<div class="onoff"><div><p class="onlab">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.agents.on.your.network')}</p><p class="onsub">${esc(sub)}</p></div>${on || canEnable ? sw(on, window.JournalI18n.render('journal.window.agents.access.your.network'), on ? 'lan-off' : 'lan-on') : ''}</div>`;
       const check = `<div class="hand"><button class="btn" data-action="refresh">${window.JournalI18n.renderHtml('journal.window.agents.button.label.check.again')}</button></div>`;
       const addrTag = {port_in_use:['bad',window.JournalI18n.render('journal.window.agents.window.explanation.something.else.is.using.it')], bind_failed:['warn',window.JournalI18n.render('journal.window.agents.status.couldnt.open')], tls_unavailable:['warn',window.JournalI18n.render('journal.window.agents.status.couldnt.open')], retrying:['warn',window.JournalI18n.render('journal.window.agents.status.reopening')]};
       const addrRow = address => {
@@ -514,11 +517,13 @@
       let inner;
       if (lan === 'off') {
         const preview = lanAddresses().length ? `<p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.when.it.s.on.agents.use')}</p><div class="addr-preview">${lanAddresses().map(address => `<dl class="lane-row"><dt>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.address')}</dt><dd><code>${esc(address.url)}</code></dd></dl>`).join('')}</div>` : '';
-        inner = `${row(window.JournalI18n.render('journal.window.agents.status.text.off'), false)}<p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.turn.this.on.for.agents.on')}${lanAgents ? ' ' + window.JournalI18n.render('journal.window.agents.connection.the.ones.you.connected.this.way') : ''}</p>${preview}`;
+        const noteKey = canEnable ? 'journal.window.agents.visible.text.turn.this.on.for.agents.on' : 'journal.window.agents.lan.off.paired.closed';
+        inner = `${row(window.JournalI18n.render('journal.window.agents.status.text.off'), false)}<p class="note">${window.JournalI18n.renderHtml(noteKey)}${lanAgents ? ' ' + window.JournalI18n.render('journal.window.agents.connection.the.ones.you.connected.this.way') : ''}</p>${preview}`;
       } else if (lan === 'on') {
         inner = `${row(window.JournalI18n.render('journal.window.agents.status.text.on'), true)}${addresses}${takenNotice}<p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.agents.on.other.devices.on.your')}</p><p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.a.key.you.created.doesn.t')}</p>${trust}${fp}${about}`;
       } else if (lan === 'invalid') {
-        inner = `${row(window.JournalI18n.render('journal.window.agents.status.text.off.until.your.journal.s.settings'), false)}<p class="note">${window.JournalI18n.renderHtml('journal.window.agents.visible.text.your.journal.s.settings.file.has')}</p>`;
+        const invalidKey = canEnable ? 'journal.window.agents.visible.text.your.journal.s.settings.file.has' : 'journal.window.agents.lan.invalid.paired.closed';
+        inner = `${row(window.JournalI18n.render('journal.window.agents.status.text.off.until.your.journal.s.settings'), false)}<p class="note">${window.JournalI18n.renderHtml(invalidKey)}</p>`;
       } else if (lan === 'unreadable') {
         inner = `${row(window.JournalI18n.render('journal.window.agents.status.text.your.journal.can.t.read.its'), true)}<div class="notice"><p>${window.JournalI18n.renderHtml('journal.window.agents.visible.text.until.it.can.these.addresses.stay')}</p></div>${check}`;
       } else if (lan === 'noaddr') {
@@ -1803,8 +1808,26 @@
         else if (target.dataset.tileSuggestionsSwitch) { const [kind, id] = target.dataset.tileSuggestionsSwitch.split(':'); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/tile-suggestions`, jsonOptions('PUT', {enabled: target.getAttribute('aria-checked') !== 'true'})); await reload(true); const found = state.connections.find(item => item.kind === kind && item.id === id); if (found) await openConnection(found); else { route = {name: 'home'}; render(); } }
         else if (target.dataset.pause) { const [kind, id] = target.dataset.pause.split(':'); await api(`/app/agents/api/connections/${encodeURIComponent(kind)}/${encodeURIComponent(id)}/pause`, jsonOptions('PUT', {paused: target.dataset.pausedTo === 'true'})); await reload(true); const found = state.connections.find(item => item.kind === kind && item.id === id); if (found) await openConnection(found); else { route = {name: 'home'}; render(); } }
         else if (action === 'open-connection' || action === 'open-activity') { const key = watch?.connection?.key; stopWatch(); pairingCode = null; dialog = null; await reload(true); if (action === 'open-activity') await loadActivity(key); else { const found = state.connections.find(item => item.key === key); route = found ? {name: 'connection', connection: found} : {name: 'home'}; render(); } }
-        else if (action === 'me-off' || action === 'own-off' || action === 'lan-off' || action === 'lan-on') { dialogOpener = keyOf(target); dialog = action; render(); }
-        else if (action === 'lan-door-on' || action === 'lan-door-off') { await api('/app/agents/api/lan-door', jsonOptions('PUT', {enabled: action === 'lan-door-on'})); dialog = null; landing = [dialogOpener, 'switch|network']; await reload(true); }
+        else if (action === 'lan-on') { if (!lanCanEnable()) return; dialogOpener = keyOf(target); dialog = action; render(); }
+        else if (action === 'me-off' || action === 'own-off' || action === 'lan-off') { dialogOpener = keyOf(target); dialog = action; render(); }
+        else if (action === 'lan-door-on' || action === 'lan-door-off') {
+          if (action === 'lan-door-on' && !lanCanEnable()) return;
+          try {
+            await api('/app/agents/api/lan-door', jsonOptions('PUT', {enabled: action === 'lan-door-on'}));
+            dialog = null;
+            landing = [dialogOpener, 'switch|network', '.lanes [data-lane="own"]', '[data-agents-heading]'];
+            await reload(true);
+          } catch (error) {
+            if (action === 'lan-door-on' && (error?.reasonCode === 'local_network_closed' || error?.payload?.reason_code === 'local_network_closed')) {
+              dialog = null;
+              landing = ['.lanes [data-lane="own"]', '[data-agents-heading]'];
+              notify(error?.rawDetail || window.JournalI18n.render('journal.window.agents.error.local.network.closed'));
+              await reload(true);
+              return;
+            }
+            throw error;
+          }
+        }
         else if (action === 'own-on' || action === 'door-off') { await api('/app/agents/api/local-door', jsonOptions('PUT', {enabled: action === 'own-on'})); dialog = null; if (action === 'door-off') landing = [dialogOpener, 'switch|device']; await reload(true); }
         else if (action === 'byo-setup') { byoSetupOpen = true; render(); }
         else if (action === 'byo-save') { const hostname = document.getElementById('byo-hostname').value.trim(); if (!hostname) { notify(window.JournalI18n.render('journal.window.agents.status.text.enter.your.journal.s.address.first')); return; } if (state.byo?.hostname && state.byo.hostname !== hostname && !(await window.SolQuestion.ask({ message: window.JournalI18n.render('journal.window.agents.message.changing.your.journal.s.address.disconnects'), action: window.JournalI18n.render('journal.window.agents.window.state.text.change.address'), signal: ctx.signal, opener: () => findKey(view, busy) }))) return; if (ctx.disposed) return; await api('/app/agents/api/byo', jsonOptions('PUT', {hostname, enabled:false})); await api('/app/agents/api/byo/account', ownerOptions('POST')); await reload(true); }

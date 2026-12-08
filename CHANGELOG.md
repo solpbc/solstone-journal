@@ -19,6 +19,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- on a paired device, turning on agents on your network now requires local network access to already be open on the computer running your journal. when your journal is closed to devices on your network, the agents page tells you to open local network access there first, while turning agents on your network off and changing agents on the same device as your journal still work from any paired device.
 - when viewing a person or thing across all facets on the entities page, identical notes held in more than one facet now fold into a single row showing each facet and day. choosing a single facet still shows every note in that facet as stored. in the all-facets view, editing updates every copy, "hide note" hides it from every facet with undo, and "keep in one facet…" keeps it in the facet you choose and hides it from the others with undo.
 - sources now always shows the photos row and opens its page on every journal, even before an iphone or ipad is paired, or when photo sync is turned off in your journal config. until an updated solstone app on a paired iphone or ipad connects, the row and page no longer assume you have one paired.
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.

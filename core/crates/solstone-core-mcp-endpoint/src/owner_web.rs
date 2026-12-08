@@ -138,6 +138,7 @@ fn with_byo_routes(router: Router) -> Router {
 
 tokio::task_local! {
     static OWNER_RESPONSE_LOCALE: &'static str;
+    static OWNER_ACCESS_BASIS: AccessBasis;
 }
 
 pub(crate) fn owner_response_locale() -> &'static str {
@@ -146,20 +147,24 @@ pub(crate) fn owner_response_locale() -> &'static str {
         .unwrap_or(solstone_core_window_catalog::ENGLISH)
 }
 
+fn owner_access_basis() -> Option<AccessBasis> {
+    OWNER_ACCESS_BASIS.try_with(Clone::clone).ok()
+}
+
 async fn admit_owner(request: Request<Body>, next: Next) -> Response {
-    let is_owner = request
-        .extensions()
-        .get::<AccessBasis>()
-        .map(require_access)
-        .unwrap_or(false);
-    if !is_owner {
+    let Some(basis) = request.extensions().get::<AccessBasis>().cloned() else {
+        return StatusCode::NOT_FOUND.into_response();
+    };
+    if !require_access(&basis) {
         return StatusCode::NOT_FOUND.into_response();
     }
     let locale = request
         .extensions()
         .get::<solstone_core_convey_http::coalesce::ResponseLocale>()
         .map_or(solstone_core_window_catalog::ENGLISH, |locale| locale.0);
-    OWNER_RESPONSE_LOCALE.scope(locale, next.run(request)).await
+    OWNER_RESPONSE_LOCALE
+        .scope(locale, OWNER_ACCESS_BASIS.scope(basis, next.run(request)))
+        .await
 }
 
 pub(crate) fn refusal(code: &'static str, detail: impl ToString, status: StatusCode) -> Response {
@@ -200,10 +205,13 @@ fn sanitize_permission_for_ui(
 
 async fn state(Extension(journal): Extension<Arc<PathBuf>>) -> Response {
     let locale = owner_response_locale();
-    match state_value_with_iface(
+    let basis = owner_access_basis();
+    match state_value_with_iface_and_basis(
         &journal,
         &solstone_core_sol_link::pairing::addresses::SystemInterfaceSource,
         locale,
+        basis.as_ref(),
+        solstone_core_sol_link::local_network::platform_default_open(),
     ) {
         Ok(value) => (
             [(axum::http::header::VARY, "X-Solstone-Locale")],
@@ -227,10 +235,40 @@ pub(crate) fn state_value(root: &std::path::Path) -> Result<Value, String> {
     )
 }
 
+#[cfg(test)]
 pub(crate) fn state_value_with_iface(
     root: &std::path::Path,
     iface_source: &dyn solstone_core_sol_link::pairing::addresses::RawInterfaceSource,
     locale: &str,
+) -> Result<Value, String> {
+    state_value_with_iface_and_basis(
+        root,
+        iface_source,
+        locale,
+        Some(&AccessBasis::Localhost),
+        solstone_core_sol_link::local_network::platform_default_open(),
+    )
+}
+
+fn can_enable_lan_door(
+    root: &std::path::Path,
+    config: Option<&serde_json::Map<String, Value>>,
+    basis: Option<&AccessBasis>,
+    default_open: bool,
+) -> bool {
+    if matches!(basis, Some(AccessBasis::Localhost)) {
+        return true;
+    }
+    solstone_core_sol_link::local_network::resolve_choice_from_config(root, config, default_open)
+        .open
+}
+
+fn state_value_with_iface_and_basis(
+    root: &std::path::Path,
+    iface_source: &dyn solstone_core_sol_link::pairing::addresses::RawInterfaceSource,
+    locale: &str,
+    basis: Option<&AccessBasis>,
+    default_open: bool,
 ) -> Result<Value, String> {
     let config = read_journal_config(root).map_err(|error| error.to_string())?;
     let enabled = matches!(
@@ -431,7 +469,17 @@ pub(crate) fn state_value_with_iface(
             .map_or("turning_on", |state| state.status.as_str())
     };
     let local_door_enabled_flag = solstone_core_journal_config::local_door_enabled(&config);
-    let lan_door_enabled_flag = solstone_core_journal_config::lan_door_enabled(&config);
+    let lan_door_cfg = solstone_core_journal_config::lan_door_config(&config);
+    let lan_door_enabled_flag = matches!(
+        lan_door_cfg,
+        solstone_core_journal_config::LocalDoorConfig::On
+    );
+    let lan_door_invalid = matches!(
+        lan_door_cfg,
+        solstone_core_journal_config::LocalDoorConfig::Invalid
+    );
+    let lan_door_can_enable =
+        can_enable_lan_door(root, config.config.as_ref(), basis, default_open);
     let (listening, reason) = match crate::local_door::read_local_door_state(root) {
         Some(state) => {
             let now = jiff::Timestamp::now();
@@ -569,6 +617,8 @@ pub(crate) fn state_value_with_iface(
                         Some(state),
                     )
                 }
+            } else if lan_door_invalid {
+                (false, Some("config_invalid".to_string()), None)
             } else if !lan_door_enabled_flag {
                 (false, Some("disabled".to_string()), None)
             } else {
@@ -576,7 +626,9 @@ pub(crate) fn state_value_with_iface(
             }
         }
         None => {
-            if !lan_door_enabled_flag {
+            if lan_door_invalid {
+                (false, Some("config_invalid".to_string()), None)
+            } else if !lan_door_enabled_flag {
                 (false, Some("disabled".to_string()), None)
             } else {
                 (false, Some("not_running".to_string()), None)
@@ -599,7 +651,7 @@ pub(crate) fn state_value_with_iface(
         Err(_) => (Vec::new(), true),
     };
 
-    let lan_door = if enum_error {
+    let mut lan_door = if enum_error {
         let mut obj = json!({
             "enabled": lan_door_enabled_flag,
             "listening": false,
@@ -689,7 +741,9 @@ pub(crate) fn state_value_with_iface(
                 obj["fingerprint"] = Value::String(fp);
             }
         } else {
-            let top_reason = if !lan_door_enabled_flag {
+            let top_reason = if lan_door_invalid {
+                "config_invalid".to_string()
+            } else if !lan_door_enabled_flag {
                 "disabled".to_string()
             } else {
                 lan_reason.unwrap_or_else(|| "not_running".to_string())
@@ -701,6 +755,7 @@ pub(crate) fn state_value_with_iface(
         }
         obj
     };
+    lan_door["can_enable"] = Value::Bool(lan_door_can_enable);
 
     let byo_config = solstone_core_journal_config::byo_hostname_config(&config);
     let byo_state = crate::byo_door::read_byo_door_state(root);
@@ -2965,13 +3020,83 @@ async fn set_local_door(
     }
 }
 
+enum LanDoorMutationError {
+    LocalNetworkClosed,
+}
+
 /// Turn the LAN agent door on or off. It is off unless the owner turns it on.
+/// Turning it on from a paired device requires local network access to already be open.
 async fn set_lan_door(
     Extension(journal): Extension<Arc<PathBuf>>,
+    basis: Option<Extension<AccessBasis>>,
     Json(body): Json<CapabilityBody>,
 ) -> Response {
+    set_lan_door_inner(
+        &journal,
+        basis.as_ref().map(|Extension(basis)| basis),
+        body.enabled,
+        solstone_core_sol_link::local_network::platform_default_open(),
+        || {},
+    )
+    .await
+}
+
+async fn set_lan_door_inner(
+    journal: &std::path::Path,
+    basis: Option<&AccessBasis>,
+    enabled: bool,
+    default_open: bool,
+    before_mutate: impl FnOnce(),
+) -> Response {
+    let local_network_closed = || {
+        refusal(
+            "local_network_closed",
+            solstone_core_convey_http::window_catalog::text(
+                owner_response_locale(),
+                "journal.window.agents.error.local.network.closed",
+            ),
+            StatusCode::CONFLICT,
+        )
+    };
+    let needs_open_local_network = enabled && !matches!(basis, Some(AccessBasis::Localhost));
+    if needs_open_local_network {
+        match read_journal_config(journal) {
+            Ok(read) => {
+                if !solstone_core_sol_link::local_network::resolve_choice_from_config(
+                    journal,
+                    read.config.as_ref(),
+                    default_open,
+                )
+                .open
+                {
+                    return local_network_closed();
+                }
+            }
+            Err(error) => {
+                return refusal(
+                    "agents_config_write_failed",
+                    error,
+                    StatusCode::INTERNAL_SERVER_ERROR,
+                );
+            }
+        }
+    }
+    before_mutate();
     let start_utc = jiff::Timestamp::now();
-    let result = mutate_journal_config(&journal, LockOptions::default(), |config| {
+    let result = mutate_journal_config(journal, LockOptions::default(), |config| {
+        if needs_open_local_network
+            && !solstone_core_sol_link::local_network::resolve_choice_from_config(
+                journal,
+                Some(config),
+                default_open,
+            )
+            .open
+        {
+            return JournalConfigMutation {
+                changed: false,
+                value: Err(LanDoorMutationError::LocalNetworkClosed),
+            };
+        }
         let endpoint = config
             .entry("mcp_endpoint".to_owned())
             .or_insert_with(|| json!({}));
@@ -2981,11 +3106,11 @@ async fn set_lan_door(
             *endpoint = json!({});
             endpoint.as_object_mut().unwrap()
         };
-        let changed = endpoint_obj.get("lan_door") != Some(&Value::Bool(body.enabled));
-        endpoint_obj.insert("lan_door".to_owned(), Value::Bool(body.enabled));
+        let changed = endpoint_obj.get("lan_door") != Some(&Value::Bool(enabled));
+        endpoint_obj.insert("lan_door".to_owned(), Value::Bool(enabled));
         JournalConfigMutation {
             changed,
-            value: Ok::<(), &'static str>(()),
+            value: Ok::<(), LanDoorMutationError>(()),
         }
     });
 
@@ -2993,8 +3118,7 @@ async fn set_lan_door(
         Ok(transaction) => match transaction.value {
             Ok(()) => {
                 if !transaction.changed {
-                    return Json(json!({"enabled": body.enabled, "changed": false}))
-                        .into_response();
+                    return Json(json!({"enabled": enabled, "changed": false})).into_response();
                 }
                 #[cfg(test)]
                 let (bound, poll_interval) = TEST_PUT_POLL_BOUNDS.lock().unwrap().unwrap_or((
@@ -3009,8 +3133,8 @@ async fn set_lan_door(
 
                 let deadline = tokio::time::Instant::now() + bound;
                 while tokio::time::Instant::now() < deadline {
-                    if let Some(state) = crate::lan_door::read_lan_door_state(&journal) {
-                        if !body.enabled {
+                    if let Some(state) = crate::lan_door::read_lan_door_state(journal) {
+                        if !enabled {
                             if !state.listening && state.reason.as_deref() == Some("disabled") {
                                 break;
                             }
@@ -3023,10 +3147,9 @@ async fn set_lan_door(
                     }
                     tokio::time::sleep(poll_interval).await;
                 }
-                Json(json!({"enabled": body.enabled, "changed": transaction.changed}))
-                    .into_response()
+                Json(json!({"enabled": enabled, "changed": transaction.changed})).into_response()
             }
-            Err(detail) => refusal("agents_config_invalid", detail, StatusCode::CONFLICT),
+            Err(LanDoorMutationError::LocalNetworkClosed) => local_network_closed(),
         },
         Err(error) => refusal(
             "agents_config_write_failed",
@@ -6655,5 +6778,392 @@ mod tests {
             .find(|c| c["id"] == created.id)
             .unwrap();
         assert!(conn["tile_suggestions_enabled"].is_null());
+    }
+
+    fn linked_device_basis() -> AccessBasis {
+        use solstone_core_convey_http::identity::{Carrier, LinkedDeviceCid};
+        let cid = LinkedDeviceCid::try_from(
+            "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+        )
+        .unwrap();
+        AccessBasis::LinkedDevice {
+            cid,
+            carrier: Carrier::Direct,
+            leaf_spki: vec![0x30, 0x00],
+        }
+    }
+
+    struct FailingInterfaceSource;
+    impl solstone_core_sol_link::pairing::addresses::RawInterfaceSource for FailingInterfaceSource {
+        fn enumerate(
+            &self,
+        ) -> Result<
+            Vec<solstone_core_sol_link::pairing::addresses::RawInterfaceAddress>,
+            solstone_core_sol_link::pairing::addresses::AddressError,
+        > {
+            Err(
+                solstone_core_sol_link::pairing::addresses::AddressError::Enumeration(
+                    std::io::Error::other("enum failed"),
+                ),
+            )
+        }
+    }
+
+    struct EmptyInterfaceSource;
+    impl solstone_core_sol_link::pairing::addresses::RawInterfaceSource for EmptyInterfaceSource {
+        fn enumerate(
+            &self,
+        ) -> Result<
+            Vec<solstone_core_sol_link::pairing::addresses::RawInterfaceAddress>,
+            solstone_core_sol_link::pairing::addresses::AddressError,
+        > {
+            Ok(Vec::new())
+        }
+    }
+
+    #[tokio::test]
+    async fn state_projects_lan_door_can_enable_and_config_invalid_across_bases_and_enum_error() {
+        let temp = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root = temp.path();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        let linked = linked_device_basis();
+        let en = solstone_core_convey_http::window_catalog::ENGLISH;
+
+        // Closed saved choice: Localhost can enable, LinkedDevice and absent basis cannot (even on enum error).
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"pairing":{"local_network":false},"mcp_endpoint":{"lan_door":"yes"}}"#,
+        )
+        .unwrap();
+        let local_val = state_value_with_iface_and_basis(
+            root,
+            &EmptyInterfaceSource,
+            en,
+            Some(&AccessBasis::Localhost),
+            true,
+        )
+        .unwrap();
+        assert_eq!(local_val["lan_door"]["can_enable"], true);
+        assert_eq!(local_val["lan_door"]["enabled"], false);
+        assert_eq!(local_val["lan_door"]["reason"], "config_invalid");
+
+        let linked_closed =
+            state_value_with_iface_and_basis(root, &EmptyInterfaceSource, en, Some(&linked), true)
+                .unwrap();
+        assert_eq!(linked_closed["lan_door"]["can_enable"], false);
+        assert_eq!(linked_closed["lan_door"]["reason"], "config_invalid");
+
+        let absent_closed =
+            state_value_with_iface_and_basis(root, &EmptyInterfaceSource, en, None, true).unwrap();
+        assert_eq!(absent_closed["lan_door"]["can_enable"], false);
+
+        let linked_enum_err = state_value_with_iface_and_basis(
+            root,
+            &FailingInterfaceSource,
+            en,
+            Some(&linked),
+            true,
+        )
+        .unwrap();
+        assert_eq!(linked_enum_err["lan_door"]["reason"], "enumeration_failed");
+        assert_eq!(linked_enum_err["lan_door"]["can_enable"], false);
+
+        // Windows default (default_open = false, unset choice): Localhost true, LinkedDevice false.
+        std::fs::remove_file(root.join("config/journal.json")).unwrap();
+        let win_local = state_value_with_iface_and_basis(
+            root,
+            &EmptyInterfaceSource,
+            en,
+            Some(&AccessBasis::Localhost),
+            false,
+        )
+        .unwrap();
+        assert_eq!(win_local["lan_door"]["can_enable"], true);
+        let win_linked =
+            state_value_with_iface_and_basis(root, &EmptyInterfaceSource, en, Some(&linked), false)
+                .unwrap();
+        assert_eq!(win_linked["lan_door"]["can_enable"], false);
+
+        // Unix default (default_open = true, unset choice): LinkedDevice true.
+        let unix_linked =
+            state_value_with_iface_and_basis(root, &EmptyInterfaceSource, en, Some(&linked), true)
+                .unwrap();
+        assert_eq!(unix_linked["lan_door"]["can_enable"], true);
+
+        // Saved open beats default_open = false for LinkedDevice.
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"pairing":{"local_network":true}}"#,
+        )
+        .unwrap();
+        let win_open_linked =
+            state_value_with_iface_and_basis(root, &EmptyInterfaceSource, en, Some(&linked), false)
+                .unwrap();
+        assert_eq!(win_open_linked["lan_door"]["can_enable"], true);
+
+        // End-to-end HTTP GET /app/agents/api/state honors AccessBasis extension.
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"pairing":{"local_network":false}}"#,
+        )
+        .unwrap();
+        let linked_http = owner_routes(root.to_path_buf())
+            .oneshot(
+                Request::builder()
+                    .uri("/app/agents/api/state")
+                    .extension(linked)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(linked_http.status(), StatusCode::OK);
+        let linked_bytes = axum::body::to_bytes(linked_http.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let linked_json: Value = serde_json::from_slice(&linked_bytes).unwrap();
+        assert_eq!(linked_json["lan_door"]["can_enable"], false);
+
+        let local_http = owner_routes(root.to_path_buf())
+            .oneshot(
+                Request::builder()
+                    .uri("/app/agents/api/state")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(local_http.status(), StatusCode::OK);
+        let local_bytes = axum::body::to_bytes(local_http.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let local_json: Value = serde_json::from_slice(&local_bytes).unwrap();
+        assert_eq!(local_json["lan_door"]["can_enable"], true);
+    }
+
+    #[tokio::test]
+    async fn lan_door_remote_enable_is_gated_on_open_local_network_and_local_door_stays_writable() {
+        use axum::http::Method;
+        use solstone_core_convey_http::identity::Carrier;
+
+        let temp = TempDir::new_in(crate::test_scratch()).unwrap();
+        let root = temp.path();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        let config_path = root.join("config/journal.json");
+        let linked = linked_device_basis();
+        let expected_detail = solstone_core_convey_http::window_catalog::text(
+            solstone_core_convey_http::window_catalog::ENGLISH,
+            "journal.window.agents.error.local.network.closed",
+        );
+        assert_ne!(expected_detail, "local_network_closed");
+
+        // Absent AccessBasis and PairingPeer get 404 without mutating config.
+        let initial = br#"{"pairing":{"local_network":true},"mcp_endpoint":{"lan_door":false}}"#;
+        std::fs::write(&config_path, initial).unwrap();
+        let anon_res = owner_routes(root.to_path_buf())
+            .oneshot(
+                Request::builder()
+                    .method(Method::PUT)
+                    .uri("/app/agents/api/lan-door")
+                    .header("content-type", "application/json")
+                    .body(Body::from(r#"{"enabled":true}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(anon_res.status(), StatusCode::NOT_FOUND);
+        let peer_res = owner_routes(root.to_path_buf())
+            .oneshot(
+                Request::builder()
+                    .method(Method::PUT)
+                    .uri("/app/agents/api/lan-door")
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::PairingPeer {
+                        carrier: Carrier::Direct,
+                    })
+                    .body(Body::from(r#"{"enabled":true}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(peer_res.status(), StatusCode::NOT_FOUND);
+        assert_eq!(std::fs::read(&config_path).unwrap(), initial);
+
+        // LinkedDevice + closed local_network + enabled:true -> 409 local_network_closed, byte-identical config.
+        for raw in [
+            r#"{"pairing":{"local_network":false},"mcp_endpoint":{"lan_door":false}}"#,
+            r#"{"pairing":{"local_network":false},"mcp_endpoint":{"lan_door":"yes"}}"#,
+        ] {
+            std::fs::write(&config_path, raw).unwrap();
+            let res = owner_routes(root.to_path_buf())
+                .oneshot(
+                    Request::builder()
+                        .method(Method::PUT)
+                        .uri("/app/agents/api/lan-door")
+                        .header("content-type", "application/json")
+                        .extension(linked.clone())
+                        .body(Body::from(r#"{"enabled":true}"#))
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(res.status(), StatusCode::CONFLICT);
+            let bytes = axum::body::to_bytes(res.into_body(), usize::MAX)
+                .await
+                .unwrap();
+            let body: Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(body["code"], "local_network_closed");
+            assert_eq!(body["reason_code"], "local_network_closed");
+            assert_eq!(body["detail"], expected_detail);
+            assert_eq!(std::fs::read_to_string(&config_path).unwrap(), raw);
+        }
+
+        // Fresh Windows default (default_open = false, missing config) -> 409 and no file materialized.
+        std::fs::remove_file(&config_path).unwrap();
+        let win_res = set_lan_door_inner(root, Some(&linked), true, false, || {}).await;
+        assert_eq!(win_res.status(), StatusCode::CONFLICT);
+        let win_bytes = axum::body::to_bytes(win_res.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let win_body: Value = serde_json::from_slice(&win_bytes).unwrap();
+        assert_eq!(win_body["reason_code"], "local_network_closed");
+        assert!(
+            !config_path.exists(),
+            "refused remote enable must not materialize an absent config/journal.json"
+        );
+
+        // Corrupt config fails closed with 500 even when default_open = true and leaves file untouched.
+        std::fs::write(&config_path, b"{corrupt").unwrap();
+        let corrupt_res = set_lan_door_inner(root, Some(&linked), true, true, || {}).await;
+        assert_eq!(corrupt_res.status(), StatusCode::INTERNAL_SERVER_ERROR);
+        let corrupt_bytes = axum::body::to_bytes(corrupt_res.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let corrupt_body: Value = serde_json::from_slice(&corrupt_bytes).unwrap();
+        assert_eq!(corrupt_body["reason_code"], "agents_config_write_failed");
+        assert_eq!(std::fs::read(&config_path).unwrap(), b"{corrupt");
+
+        // In-lock TOCTOU race: pre-check sees local_network=true, flips to false before lock -> 409, no lan_door mutation.
+        std::fs::write(&config_path, r#"{"pairing":{"local_network":true}}"#).unwrap();
+        let toctou_res = set_lan_door_inner(root, Some(&linked), true, true, || {
+            std::fs::write(&config_path, r#"{"pairing":{"local_network":false}}"#).unwrap();
+        })
+        .await;
+        assert_eq!(toctou_res.status(), StatusCode::CONFLICT);
+        let toctou_bytes = axum::body::to_bytes(toctou_res.into_body(), usize::MAX)
+            .await
+            .unwrap();
+        let toctou_body: Value = serde_json::from_slice(&toctou_bytes).unwrap();
+        assert_eq!(toctou_body["reason_code"], "local_network_closed");
+        let after_toctou: Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(after_toctou["pairing"]["local_network"], false);
+        assert!(after_toctou.get("mcp_endpoint").is_none());
+
+        // LinkedDevice + closed local_network + lan_door:true + enabled:false -> 200, turns off while keeping local_network:false.
+        std::fs::write(
+            &config_path,
+            r#"{"pairing":{"local_network":false},"mcp_endpoint":{"lan_door":true}}"#,
+        )
+        .unwrap();
+        crate::lan_door::write_lan_door_state(root, false, Some("disabled"), None, None);
+        let off_res = owner_routes(root.to_path_buf())
+            .oneshot(
+                Request::builder()
+                    .method(Method::PUT)
+                    .uri("/app/agents/api/lan-door")
+                    .header("content-type", "application/json")
+                    .extension(linked.clone())
+                    .body(Body::from(r#"{"enabled":false}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(off_res.status(), StatusCode::OK);
+        let after_off: Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(after_off["mcp_endpoint"]["lan_door"], false);
+        assert_eq!(after_off["pairing"]["local_network"], false);
+
+        // Sibling PUT /app/agents/api/local-door stays writable from LinkedDevice even while local_network:false.
+        crate::local_door::write_local_door_state(root, false, Some("disabled"));
+        let local_off = owner_routes(root.to_path_buf())
+            .oneshot(
+                Request::builder()
+                    .method(Method::PUT)
+                    .uri("/app/agents/api/local-door")
+                    .header("content-type", "application/json")
+                    .extension(linked.clone())
+                    .body(Body::from(r#"{"enabled":false}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(local_off.status(), StatusCode::OK);
+        let after_local_off: Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(after_local_off["mcp_endpoint"]["local_door"], false);
+
+        let local_on = owner_routes(root.to_path_buf())
+            .oneshot(
+                Request::builder()
+                    .method(Method::PUT)
+                    .uri("/app/agents/api/local-door")
+                    .header("content-type", "application/json")
+                    .extension(linked.clone())
+                    .body(Body::from(r#"{"enabled":true}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(local_on.status(), StatusCode::OK);
+        let after_local_on: Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(after_local_on["mcp_endpoint"]["local_door"], true);
+
+        // Localhost + closed local_network + enabled:true -> 200, sets lan_door:true and leaves local_network:false.
+        std::fs::write(
+            &config_path,
+            r#"{"pairing":{"local_network":false},"mcp_endpoint":{"lan_door":false}}"#,
+        )
+        .unwrap();
+        let localhost_on = owner_routes(root.to_path_buf())
+            .oneshot(
+                Request::builder()
+                    .method(Method::PUT)
+                    .uri("/app/agents/api/lan-door")
+                    .header("content-type", "application/json")
+                    .extension(AccessBasis::Localhost)
+                    .body(Body::from(r#"{"enabled":true}"#))
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(localhost_on.status(), StatusCode::OK);
+        let after_localhost_on: Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(after_localhost_on["mcp_endpoint"]["lan_door"], true);
+        assert_eq!(after_localhost_on["pairing"]["local_network"], false);
+
+        // LinkedDevice + saved open local_network + enabled:true -> 200.
+        std::fs::write(
+            &config_path,
+            r#"{"pairing":{"local_network":true},"mcp_endpoint":{"lan_door":false}}"#,
+        )
+        .unwrap();
+        let linked_open_on = set_lan_door_inner(root, Some(&linked), true, false, || {}).await;
+        assert_eq!(linked_open_on.status(), StatusCode::OK);
+        let after_linked_open: Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(after_linked_open["mcp_endpoint"]["lan_door"], true);
+
+        // LinkedDevice + unset choice + default_open=true (macOS/Linux default) + enabled:true -> 200.
+        std::fs::remove_file(&config_path).unwrap();
+        let linked_unix_on = set_lan_door_inner(root, Some(&linked), true, true, || {}).await;
+        assert_eq!(linked_unix_on.status(), StatusCode::OK);
+        let after_linked_unix: Value =
+            serde_json::from_slice(&std::fs::read(&config_path).unwrap()).unwrap();
+        assert_eq!(after_linked_unix["mcp_endpoint"]["lan_door"], true);
     }
 }

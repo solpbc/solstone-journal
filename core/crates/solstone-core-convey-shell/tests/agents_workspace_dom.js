@@ -70,7 +70,7 @@ function connection(kind, id, name, doorName) {
 
 // `journal` is what the watch endpoint answers: the open code and the agents paired in the browser.
 // A test changes it between ticks to play out what happens at the journal while the dialog is open.
-async function boot(state, {enable = null, pairingResponse, journal = null, activity = null, capable = false, capability = false, memories = null, deleteAnswer = null, recoverAnswer = null, journalClock = undefined, hash = ''} = {}) {
+async function boot(state, {enable = null, pairingResponse, journal = null, activity = null, capable = false, capability = false, memories = null, deleteAnswer = null, recoverAnswer = null, lanDoorAnswer = null, journalClock = undefined, hash = ''} = {}) {
   const calls = [];
   const opened = [];
   const popups = [];
@@ -164,7 +164,8 @@ async function boot(state, {enable = null, pairingResponse, journal = null, acti
         watched.pairing = {...state.pairing};
         return JSON.parse(JSON.stringify(made));
       }
-      if (url === '/app/agents/api/local-door' || url === '/app/agents/api/lan-door' || url === '/app/agents/api/capability' || url === '/app/agents/api/byo') return {changed: true};
+      if (url === '/app/agents/api/lan-door') return lanDoorAnswer ? lanDoorAnswer(JSON.parse(options.body)) : {changed: true};
+      if (url === '/app/agents/api/local-door' || url === '/app/agents/api/capability' || url === '/app/agents/api/byo') return {changed: true};
       if (url === '/app/agents/api/byo/account' || url === '/app/agents/api/byo/account/replace') return {changed: true};
       if (url === '/app/agents/api/byo/relay') return {changed: true};
       if (url === '/app/agents/api/byo/relay/check') return {code: 'relay_ok'};
@@ -786,6 +787,105 @@ async function test(name, body) {
     await click({action: 'lan-door-off'});
     const put = calls.find(call => call.url === '/app/agents/api/lan-door');
     assert(put && put.body.enabled === false);
+  });
+
+  await test('network door off/invalid with can_enable false: read-only paired note, no switch, blocks enable clicks', async () => {
+    const renderKey = key => journalContext({}).JournalI18n.renderEnglish(key);
+    const offNote = renderKey('journal.window.agents.lan.off.paired.closed');
+    const keptNote = renderKey('journal.window.agents.connection.the.ones.you.connected.this.way');
+    const turnOnNote = renderKey('journal.window.agents.visible.text.turn.this.on.for.agents.on');
+    const invalidNote = renderKey('journal.window.agents.lan.invalid.paired.closed');
+    const invalidLocalNote = renderKey('journal.window.agents.visible.text.your.journal.s.settings.file.has');
+
+    const offPaired = await boot(baseState({
+      ...door({listening: true}),
+      ...lan({enabled: false, listening: false, reason: 'disabled', can_enable: false, fingerprint: undefined}, [{url: LAN_A, listening: false}]),
+      connections: [connection('oauth', 'n1', 'tiles on the laptop', 'lan')],
+    }));
+    lacks(offPaired.view, 'data-action="lan-on"', 'no switch offered when can_enable is false');
+    has(offPaired.view, escText(offNote));
+    has(offPaired.view, escText(keptNote));
+    lacks(offPaired.view, escText(turnOnNote));
+    has(offPaired.view, `<code>${LAN_A}</code>`);
+    lacks(offPaired.view, `data-copy="${LAN_A}"`);
+    await offPaired.click({action: 'lan-on'});
+    lacks(offPaired.view, 'data-action="lan-door-on"', 'synthetic lan-on opens no modal');
+    await offPaired.click({action: 'lan-door-on'});
+    assert(!offPaired.calls.some(c => c.url === '/app/agents/api/lan-door'), 'synthetic lan-door-on sends no PUT');
+
+    const invalidPaired = await boot(baseState({
+      ...door({listening: true}),
+      ...lan({enabled: false, listening: false, reason: 'config_invalid', can_enable: false, fingerprint: undefined}, []),
+    }));
+    lacks(invalidPaired.view, 'data-action="lan-on"', 'config_invalid paired hides switch');
+    has(invalidPaired.view, escText(invalidNote));
+    lacks(invalidPaired.view, escText(invalidLocalNote));
+    await invalidPaired.click({action: 'lan-on'});
+    assert(!invalidPaired.calls.some(c => c.url === '/app/agents/api/lan-door'));
+  });
+
+  await test('network door enabled (listening and non-listening) with can_enable false: still turns off', async () => {
+    for (const extra of [
+      {enabled: true, listening: true, can_enable: false},
+      {enabled: true, listening: false, reason: 'not_running', can_enable: false},
+      {enabled: true, listening: false, reason: 'retrying', can_enable: false},
+    ]) {
+      const {view, click, calls} = await boot(baseState({...door({listening: true}), ...lan(extra)}));
+      has(view, 'data-action="lan-off"', `lan-off switch stays present for ${extra.reason || 'on'}`);
+      await click({action: 'lan-off'});
+      has(view, 'data-action="lan-door-off"');
+      await click({action: 'lan-door-off'});
+      const put = calls.find(c => c.url === '/app/agents/api/lan-door');
+      assert(put && put.method === 'PUT' && put.body.enabled === false);
+    }
+  });
+
+  await test('raced 409 local_network_closed closes modal, notifies rawDetail, and reloads; unrelated 409 does not', async () => {
+    const closedDetail = journalContext({}).JournalI18n.renderEnglish('journal.window.agents.error.local.network.closed');
+    const racedState = baseState({
+      ...door({listening: true}),
+      ...lan({enabled: false, listening: false, reason: 'disabled', can_enable: true, fingerprint: undefined}, []),
+    });
+    const raced = await boot(racedState, {
+      lanDoorAnswer: () => {
+        racedState.lan_door.can_enable = false;
+        const err = new Error('local_network_closed');
+        err.status = 409;
+        err.reasonCode = 'local_network_closed';
+        err.rawDetail = closedDetail;
+        err.payload = {code: 'local_network_closed', error: 'local_network_closed', reason_code: 'local_network_closed', detail: closedDetail};
+        throw err;
+      },
+    });
+    await raced.click({action: 'lan-on'});
+    has(raced.view, 'data-action="lan-door-on"');
+    await raced.click({action: 'lan-door-on'});
+    lacks(raced.view, 'data-action="lan-door-on"', 'modal closes on raced 409 local_network_closed');
+    lacks(raced.view, 'data-action="lan-on"', 'reload hides switch after local network closed');
+    assert.strictEqual(raced.notifications.length, 1);
+    assert.strictEqual(raced.notifications[0].message, closedDetail, 'notifies localized rawDetail, never raw code');
+    assert.notStrictEqual(raced.notifications[0].message, 'local_network_closed');
+
+    // Negative twin: 409 with a different reason_code keeps existing error handling (modal stays open, no local_network_closed fallback).
+    const otherState = baseState({
+      ...door({listening: true}),
+      ...lan({enabled: false, listening: false, reason: 'disabled', can_enable: true, fingerprint: undefined}, []),
+    });
+    const other = await boot(otherState, {
+      lanDoorAnswer: () => {
+        const err = new Error('agents_config_invalid');
+        err.status = 409;
+        err.reasonCode = 'agents_config_invalid';
+        err.rawDetail = 'config invalid detail';
+        err.payload = {code: 'agents_config_invalid', error: 'agents_config_invalid', reason_code: 'agents_config_invalid', detail: 'config invalid detail'};
+        throw err;
+      },
+    });
+    await other.click({action: 'lan-on'});
+    await other.click({action: 'lan-door-on'});
+    has(other.view, 'data-action="lan-door-on"', 'unrelated 409 must not close modal as local_network_closed');
+    assert.strictEqual(other.notifications.length, 1);
+    assert.notStrictEqual(other.notifications[0].message, closedDetail);
   });
 
   await test('connect with both doors open: pick where the agent is, then a code for that door only', async () => {

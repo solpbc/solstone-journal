@@ -665,8 +665,14 @@ function makePage(env, address = '/app/agents/', { answers } = {}) {
         if (call.settled) return;
         call.settled = true;
         if (status >= 400) {
-          const error = new Error(`HTTP ${status}`);
+          const payload = body && typeof body === 'object' ? body : null;
+          const serverMessage = payload?.error ?? payload?.message ?? `HTTP ${status}`;
+          const error = new Error(serverMessage);
           error.status = status;
+          error.serverMessage = serverMessage;
+          error.reasonCode = payload?.reason_code ?? null;
+          error.rawDetail = payload?.detail ?? null;
+          error.payload = payload;
           reject(error);
         } else resolve(body);
       },
@@ -1432,6 +1438,72 @@ module.exports = async function agentsContractCases(manifestDir) {
     await keyPress(p, sw(p, 'agents on your network'));
     await keyPress(p, p.q('[role="dialog"] [data-action="lan-door-off"]'));
     lands(p, sw(p, 'agents on your network'), 'your network off: its switch');
+  });
+
+  await test('turning lan-door off on a closed paired view removes the switch and lands focus on the your own lane', async () => {
+    const { answers } = living(
+      { local_door: DOOR_ON, lan_door: { ...LAN_ON, can_enable: false } },
+      {
+        'PUT /app/agents/api/lan-door': (box) => {
+          box.st = { ...box.st, lan_door: { ...LAN_OFF, can_enable: false } };
+          return { enabled: false, changed: true };
+        },
+      },
+    );
+    const p = await boot(env, '/app/agents/', { answers });
+    await keyPress(p, sw(p, 'agents on your network'));
+    await keyPress(p, p.q('[role="dialog"] [data-action="lan-door-off"]'));
+    assert.ok(p.q('[role="dialog"]') === null, 'dialog closed');
+    assert.ok(sw(p, 'agents on your network') === null, 'switch removed after turning off when can_enable is false');
+    lands(p, p.q('.lanes [data-lane="own"]'), 'focus lands specifically on the your own lane button');
+  });
+
+  await test('raced 409 local_network_closed closes modal, notifies rawDetail, reloads read-only, and lands focus on your own lane; unrelated 409 does not', async () => {
+    const closedDetail = journalContext({}).JournalI18n.renderEnglish('journal.window.agents.error.local.network.closed');
+    const { answers } = living(
+      { local_door: DOOR_ON, lan_door: { ...LAN_OFF, can_enable: true } },
+      {
+        'PUT /app/agents/api/lan-door': (box) => {
+          box.st = { ...box.st, lan_door: { ...LAN_OFF, can_enable: false } };
+          return {
+            code: 'local_network_closed',
+            error: 'local_network_closed',
+            reason_code: 'local_network_closed',
+            detail: closedDetail,
+          };
+        },
+      },
+    );
+    const p = await boot(env, '/app/agents/', { answers });
+    p.statuses.push([(call) => call.method === 'PUT' && call.url === '/app/agents/api/lan-door', 409]);
+    await keyPress(p, sw(p, 'agents on your network'));
+    await keyPress(p, p.q('[role="dialog"] [data-action="lan-door-on"]'));
+    assert.ok(p.q('[role="dialog"]') === null, 'raced 409 closes dialog');
+    assert.ok(sw(p, 'agents on your network') === null, 'reloaded view removes switch');
+    assert.strictEqual(p.notices.length, 1);
+    assert.strictEqual(p.notices[0].message, closedDetail);
+    assert.notStrictEqual(p.notices[0].message, 'local_network_closed');
+    lands(p, p.q('.lanes [data-lane="own"]'), 'focus lands specifically on the your own lane button after raced 409');
+
+    // Negative twin: 409 with another reason_code stays on the modal and does not spoof local_network_closed.
+    const { answers: otherAnswers } = living(
+      { local_door: DOOR_ON, lan_door: { ...LAN_OFF, can_enable: true } },
+      {
+        'PUT /app/agents/api/lan-door': () => ({
+          code: 'agents_config_invalid',
+          error: 'agents_config_invalid',
+          reason_code: 'agents_config_invalid',
+          detail: 'config invalid detail',
+        }),
+      },
+    );
+    const p2 = await boot(env, '/app/agents/', { answers: otherAnswers });
+    p2.statuses.push([(call) => call.method === 'PUT' && call.url === '/app/agents/api/lan-door', 409]);
+    await keyPress(p2, sw(p2, 'agents on your network'));
+    await keyPress(p2, p2.q('[role="dialog"] [data-action="lan-door-on"]'));
+    assert.ok(p2.q('[role="dialog"] [data-action="lan-door-on"]'), 'unrelated 409 leaves modal open');
+    assert.strictEqual(p2.notices.length, 1);
+    assert.notStrictEqual(p2.notices[0].message, closedDetail);
   });
 
   await test('a dialog\'s close, by its button or Escape, puts focus back on what opened it', async () => {

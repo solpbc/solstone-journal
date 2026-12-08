@@ -21950,6 +21950,13 @@
       ]
     },
     {
+      "id": "journal.window.agents.error.local.network.closed",
+      "source": "85d9441545793cd548e1ef957a9980017e47b023e137d73c4e4da19060937f9b",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
       "id": "journal.window.agents.field.label.agent",
       "source": "218aebcec4a624a695a90b561cfa96cab244d0e707a6ceb345054bff9093cdfe",
       "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
@@ -23436,6 +23443,20 @@
           "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc"
         }
       ]
+    },
+    {
+      "id": "journal.window.agents.lan.invalid.paired.closed",
+      "source": "83913b22273f984cc8de8cc238f4365224b0a9f67c86856adf00962e10537e4f",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
+    },
+    {
+      "id": "journal.window.agents.lan.off.paired.closed",
+      "source": "b74264e2c83bf33557f51ed2fe0898ba06a289d034652f04d723d1ca480eec65",
+      "contract": "8a5ccf516e1ddd1e6845a51578bf3090e7732eef71f84117434e952b20202586",
+      "protected": "af5570f5a1810b7af78caf4bc70a660f0df51e42baf91d4de5b2328de0e83dfc",
+      "locales": []
     },
     {
       "id": "journal.window.agents.lan.on.confirm.action",

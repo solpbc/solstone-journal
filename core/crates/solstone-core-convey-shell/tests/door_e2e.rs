@@ -6444,3 +6444,114 @@ async fn carrier_ping_and_linked_device_http_keep_live_presence_connected_while_
 
     tokio::join!(ping_arm, http_probe_arm, silent_arm);
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn linked_device_lan_door_remote_enable_requires_open_local_network() {
+    let fixture = Fixture::established(1);
+    let config_path = fixture.root.join("config/journal.json");
+    let closed_off = br#"{"setup":{"completed_at":1},"pairing":{"local_network":false},"mcp_endpoint":{"lan_door":false}}"#;
+    fs::write(&config_path, closed_off).expect("closed config");
+
+    let (authorization_sender, authorization) = watch::channel(DeviceDoorAuthorization::from(
+        AuthorizedClientsRead::Missing,
+    ));
+    let composed = router(fixture.root.clone()).merge(solstone_core_mcp_endpoint::owner_routes(
+        fixture.root.clone(),
+    ));
+    let handle = bind_with_authorization(
+        options(&fixture, composed.clone(), 0),
+        solstone_core_convey_shell::authorization_gate::authorized_router_with_router(
+            composed,
+            fixture.root.clone(),
+            authorization,
+        ),
+        authorization_sender,
+    )
+    .await
+    .expect("serve");
+
+    let mut carrier = live_carrier(&fixture, door_port(handle.door_outcome())).await;
+    let mut decoder = FrameDecoder::new();
+    let mut ids = FrameDialer::default();
+
+    // GET /app/agents/api/state reports lan_door.can_enable == false over LinkedDevice when closed.
+    let state_res = exchange_over_carrier(
+        &mut carrier,
+        &mut decoder,
+        ids.allocate(),
+        "GET",
+        "/app/agents/api/state",
+        &[],
+        &[],
+    )
+    .await
+    .expect("get state");
+    assert_eq!(state_res.status, 200);
+    let state_json: serde_json::Value =
+        serde_json::from_slice(&state_res.body).expect("state json");
+    assert_eq!(state_json["lan_door"]["can_enable"], false);
+
+    // PUT /app/agents/api/lan-door {"enabled":true} is refused 409 local_network_closed without mutating config.
+    let enable_res = exchange_over_carrier(
+        &mut carrier,
+        &mut decoder,
+        ids.allocate(),
+        "PUT",
+        "/app/agents/api/lan-door",
+        &[("content-type".into(), "application/json".into())],
+        br#"{"enabled":true}"#,
+    )
+    .await
+    .expect("put lan-door on");
+    assert_eq!(enable_res.status, 409);
+    let enable_json: serde_json::Value =
+        serde_json::from_slice(&enable_res.body).expect("refusal json");
+    assert_eq!(enable_json["reason_code"], "local_network_closed");
+    assert_eq!(
+        fs::read(&config_path).expect("config after refusal"),
+        closed_off
+    );
+
+    // Sibling PUT /app/agents/api/local-door {"enabled":false} stays writable from LinkedDevice.
+    let local_off_res = exchange_over_carrier(
+        &mut carrier,
+        &mut decoder,
+        ids.allocate(),
+        "PUT",
+        "/app/agents/api/local-door",
+        &[("content-type".into(), "application/json".into())],
+        br#"{"enabled":false}"#,
+    )
+    .await
+    .expect("put local-door off");
+    assert_eq!(local_off_res.status, 200);
+    let after_local: serde_json::Value =
+        serde_json::from_slice(&fs::read(&config_path).expect("config after local")).expect("json");
+    assert_eq!(after_local["mcp_endpoint"]["local_door"], false);
+
+    // When lan_door is already true while local_network is false, LinkedDevice can turn it OFF.
+    fs::write(
+        &config_path,
+        br#"{"setup":{"completed_at":1},"pairing":{"local_network":false},"mcp_endpoint":{"lan_door":true}}"#,
+    )
+    .expect("lan on while closed");
+    let disable_res = exchange_over_carrier(
+        &mut carrier,
+        &mut decoder,
+        ids.allocate(),
+        "PUT",
+        "/app/agents/api/lan-door",
+        &[("content-type".into(), "application/json".into())],
+        br#"{"enabled":false}"#,
+    )
+    .await
+    .expect("put lan-door off");
+    assert_eq!(disable_res.status, 200);
+    let after_disable: serde_json::Value =
+        serde_json::from_slice(&fs::read(&config_path).expect("config after off")).expect("json");
+    assert_eq!(after_disable["mcp_endpoint"]["lan_door"], false);
+    assert_eq!(after_disable["pairing"]["local_network"], false);
+
+    handle.shutdown();
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Error detail returned when a paired device tries to turn on agents on your network while the journal is closed to the local network.",
+  "context": "Agents API 409 local_network_closed refusal and fallback notice when turning on agents on your network from a paired device while local network access is closed.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "85d9441545793cd548e1ef957a9980017e47b023e137d73c4e4da19060937f9b",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

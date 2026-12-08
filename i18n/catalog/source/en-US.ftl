@@ -178,6 +178,12 @@ journal.window.agents.connection.to.bring.it.back.with.its = to bring it back wi
 
 journal.window.agents.connection.unreadable.support = your journal can't read its agent settings, so no agent can use your journal until it can. your connected agents and what each may see don't change. try again in a moment, and if it keeps happening, { $support_link }.
 
+journal.window.agents.error.local.network.closed = your journal is closed to devices on your network. open local network access on the computer running your journal before turning on agents on your network.
+
+journal.window.agents.lan.invalid.paired.closed = your journal's settings file has a value for this that it doesn't understand, so it keeps this off. open local network access on the computer running your journal and then turn this on, or turn this on there, to replace that value.
+
+journal.window.agents.lan.off.paired.closed = to let agents on other devices on your wifi or VPN reach your journal, open local network access on the computer running your journal first.
+
 journal.window.agents.lan.on.confirm.action = open on my wifi or VPN
 
 journal.window.agents.lan.on.confirm.body = turning this on also opens local network access in network settings so your paired devices can connect over wifi or VPN. agents still need a pairing code to connect.
