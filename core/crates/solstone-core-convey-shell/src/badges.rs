@@ -663,7 +663,20 @@ mod tests {
             "iphone",
             "limited",
             10,
-            Vec::new(),
+            vec![
+                solstone_core_photos_library::types::SmartAlbumCatalogEntry {
+                    id: "sa-cbm".to_owned(),
+                    subtype: solstone_core_photos_library::types::SMART_CAPTURED_BY_ME,
+                    title: Some("Captured by Me".to_owned()),
+                    count: 0,
+                },
+                solstone_core_photos_library::types::SmartAlbumCatalogEntry {
+                    id: "sa-saved".to_owned(),
+                    subtype: solstone_core_photos_library::types::SMART_RECENTLY_SAVED,
+                    title: Some("Recently Saved".to_owned()),
+                    count: 0,
+                },
+            ],
         )
         .expect("photos scan_start");
         solstone_core_brain::begin_refresh(dir.path(), now, None, None, false, None)

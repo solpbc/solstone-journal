@@ -33,7 +33,7 @@ use solstone_core_segment::photo_observation::read_or_project_photo_observation;
 
 use crate::geo::{GeoResolver, parse_utc_ts};
 use crate::received::{PhotoReceipt, ReceivedLedgerSnapshot};
-use crate::selection::{aggregate_left_out_buckets, run_selection};
+use crate::selection::{aggregate_left_out_buckets, run_selection, validate_smart_album_contract};
 use crate::types::{
     AssetDecision, ChoiceView, DecisionKind, DeviceState, LandedPhotoItem, LandedPhotosPage,
     LeftOutBreakdown, OwnerCorrections, PhotosDashboardState, ProgressView, RangeEstimate,
@@ -462,6 +462,9 @@ pub struct HoldingState {
     pub scan_earliest_item_at: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub last_scan_at: Option<String>,
+    /// Client certificate fingerprint of the device that last passed smart-album selection.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_valid_scan_cid: Option<String>,
     /// Selected lookback range (`"30d"`, `"6m"`, `"1y"`, `"all"`, `"none"`, or `"custom:..."`).
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub chosen_range: Option<String>,
@@ -1426,23 +1429,62 @@ fn write_selection_outputs(
     Ok(())
 }
 
+/// Returns `true` when `detail` is a smart-album contract verification error emitted
+/// by [`validate_smart_album_contract`].
+#[must_use]
+pub fn is_smart_album_contract_error(detail: &str) -> bool {
+    detail.starts_with("Expected smart album subtype ")
+        || detail.starts_with("Smart album '")
+        || detail.starts_with("Smart album subtype ")
+}
+
+fn has_valid_other_device_scan(
+    journal: &Path,
+    cid: &str,
+    state: &HoldingState,
+    devices: &DevicesFile,
+) -> Result<bool, String> {
+    let catalog_valid = load_smart_catalog(journal)?
+        .as_deref()
+        .is_some_and(|catalog| validate_smart_album_contract(&[], Some(catalog)).is_ok());
+    if !catalog_valid {
+        return Ok(false);
+    }
+    if let Some(valid_cid) = state.last_valid_scan_cid.as_deref() {
+        return Ok(valid_cid != cid);
+    }
+    if state.scan_owner.as_ref().is_some_and(|o| o.cid != cid) {
+        return Ok(true);
+    }
+    Ok((state.scan_complete || state.chosen_range.is_some())
+        && devices
+            .devices
+            .iter()
+            .any(|(other, dev)| other != cid && dev.last_scan_at.is_some()))
+}
+
 /// Re-run deterministic selection from the persisted plain-JSON scan batches and
 /// rebuild the SQLite cache. Proves zero reliance on SQLite as durable state.
 pub fn rebuild_from_plain_json(journal: &Path) -> Result<SelectionOutput, String> {
     let _lock = lock_enabled_holding(journal)?;
     load_holding_state(journal)?.require_finished_scan_batches()?;
-    rebuild_locked(journal, &SelectionConfig::v2())
+    rebuild_locked(journal, &SelectionConfig::v2(), None)
 }
 
-fn rebuild_locked(journal: &Path, config: &SelectionConfig) -> Result<SelectionOutput, String> {
+fn rebuild_locked(
+    journal: &Path,
+    config: &SelectionConfig,
+    valid_scan_cid: Option<&str>,
+) -> Result<SelectionOutput, String> {
     let rows = load_scan_rows(journal)?;
-    rebuild_locked_with_rows(journal, &rows, config)
+    rebuild_locked_with_rows(journal, &rows, config, valid_scan_cid)
 }
 
 fn rebuild_locked_with_rows(
     journal: &Path,
     rows: &[ScanAssetRow],
     config: &SelectionConfig,
+    valid_scan_cid: Option<&str>,
 ) -> Result<SelectionOutput, String> {
     let smart_catalog = load_smart_catalog(journal)?;
     let corrections = load_corrections(journal)?;
@@ -1462,6 +1504,11 @@ fn rebuild_locked_with_rows(
             if state.attention_reason.as_deref() == Some("smart_album_contract_failed") {
                 state.attention_reason = None;
                 state.attention_detail = None;
+            }
+            if let Some(cid) = valid_scan_cid
+                && smart_catalog.is_some()
+            {
+                state.last_valid_scan_cid = Some(cid.to_owned());
             }
             state.updated_at = Some(solstone_core_time::utc_rfc3339(Timestamp::now()));
             save_holding_state(journal, &state)?;
@@ -1513,11 +1560,78 @@ pub fn scan_start_with_activation(
     activate: bool,
     scan_id: Option<&str>,
 ) -> Result<(), String> {
-    let _lock = if activate {
+    let lock = if activate {
         lock_holding(journal)?
     } else {
         lock_enabled_holding(journal)?
     };
+    let timestamp = Timestamp::now();
+    let now = solstone_core_time::utc_rfc3339(timestamp);
+    if holding_root(journal).is_dir() {
+        let existing_state = load_holding_state(journal)?;
+        if existing_state.scan_active
+            && let Some(owner) = &existing_state.scan_owner
+            && owner.cid != cid
+            && owner.active(timestamp)
+        {
+            return Err(SCAN_BUSY.to_owned());
+        }
+    }
+
+    if let Err(contract_err) = validate_smart_album_contract(&[], Some(&smart_albums)) {
+        if holding_root(journal).is_dir() {
+            let existing_state = load_holding_state(journal)?;
+            let mut devices = load_devices(journal)?;
+            if has_valid_other_device_scan(journal, cid, &existing_state, &devices)? {
+                if devices
+                    .devices
+                    .get(cid)
+                    .is_some_and(|dev| dev.last_scan_at.is_none())
+                {
+                    devices.devices.remove(cid);
+                    save_devices(journal, &devices)?;
+                }
+                drop(lock);
+                let _ = remove_capable_device(journal, cid);
+                return Err(contract_err.0);
+            }
+        }
+        if activate {
+            match fs::remove_file(journal.join(TURNED_OFF_MARKER_REL)) {
+                Ok(()) => {}
+                Err(e) if e.kind() == io::ErrorKind::NotFound => {}
+                Err(e) => return Err(format!("enable photo library: {e}")),
+            }
+        }
+        let _ = ensure_holding_dirs(journal)?;
+        let mut devices = load_devices(journal)?;
+        let dev = devices.devices.entry(cid.to_owned()).or_default();
+        dev.cid = cid.to_owned();
+        dev.name = device_name.to_owned();
+        dev.kind = if device_kind.is_empty() {
+            "iphone".to_owned()
+        } else {
+            device_kind.to_owned()
+        };
+        dev.connected = true;
+        dev.last_seen_at = Some(now.clone());
+        dev.access_state = access_state.to_owned();
+        save_devices(journal, &devices)?;
+
+        let mut state = load_holding_state(journal)?;
+        state.schema = 1;
+        state.scan_active = false;
+        state.scan_owner = None;
+        state.scan_paused = false;
+        state.attention_reason = Some("smart_album_contract_failed".to_owned());
+        state.attention_detail = Some(contract_err.0.clone());
+        state.updated_at = Some(now);
+        save_holding_state(journal, &state)?;
+        drop(lock);
+        let _ = remove_capable_device(journal, cid);
+        return Err(contract_err.0);
+    }
+
     if activate {
         match fs::remove_file(journal.join(TURNED_OFF_MARKER_REL)) {
             Ok(()) => {}
@@ -1526,8 +1640,6 @@ pub fn scan_start_with_activation(
         }
     }
     let root = ensure_holding_dirs(journal)?;
-    let timestamp = Timestamp::now();
-    let now = solstone_core_time::utc_rfc3339(timestamp);
     let mut state = load_holding_state(journal)?;
     if state.scan_active
         && let Some(owner) = &state.scan_owner
@@ -1742,7 +1854,7 @@ pub fn scan_finish_for_attempt(
         save_devices(journal, &devices)?;
     }
 
-    let out = rebuild_locked(journal, &SelectionConfig::v2())?;
+    let out = rebuild_locked(journal, &SelectionConfig::v2(), Some(cid))?;
     Ok(out.summary)
 }
 
@@ -1757,11 +1869,38 @@ pub fn scan_changes(
     access_state: Option<&str>,
     icloud_waiting_count: Option<u64>,
 ) -> Result<SelectionSummary, String> {
-    let _lock = lock_enabled_holding(journal)?;
+    let lock = lock_enabled_holding(journal)?;
     let mut state = load_holding_state(journal)?;
     state.require_finished_scan_batches()?;
-    let root = ensure_holding_dirs(journal)?;
     let now = solstone_core_time::utc_rfc3339(Timestamp::now());
+
+    if let Some(catalog) = smart_albums.as_deref()
+        && let Err(contract_err) = validate_smart_album_contract(&[], Some(catalog))
+    {
+        let mut devices = load_devices(journal)?;
+        if has_valid_other_device_scan(journal, cid, &state, &devices)? {
+            if devices
+                .devices
+                .get(cid)
+                .is_some_and(|dev| dev.last_scan_at.is_none())
+            {
+                devices.devices.remove(cid);
+                save_devices(journal, &devices)?;
+            }
+            drop(lock);
+            let _ = remove_capable_device(journal, cid);
+            return Err(contract_err.0);
+        }
+        state.attention_reason = Some("smart_album_contract_failed".to_owned());
+        state.attention_detail = Some(contract_err.0.clone());
+        state.updated_at = Some(now);
+        save_holding_state(journal, &state)?;
+        drop(lock);
+        let _ = remove_capable_device(journal, cid);
+        return Err(contract_err.0);
+    }
+
+    let root = ensure_holding_dirs(journal)?;
 
     let mut catalog_changed = false;
     if let Some(catalog) = smart_albums {
@@ -1899,8 +2038,8 @@ pub fn scan_changes(
     }
 
     let out = match all_rows {
-        Some(rows) => rebuild_locked_with_rows(journal, &rows, &SelectionConfig::v2())?,
-        None => rebuild_locked(journal, &SelectionConfig::v2())?,
+        Some(rows) => rebuild_locked_with_rows(journal, &rows, &SelectionConfig::v2(), Some(cid))?,
+        None => rebuild_locked(journal, &SelectionConfig::v2(), Some(cid))?,
     };
     Ok(out.summary)
 }
@@ -1985,13 +2124,20 @@ pub fn update_device_status(
     save_devices(journal, &devices)?;
 
     let mut state = load_holding_state(journal)?;
-    if let Some(sp) = scan_paused {
-        state.scan_paused = sp;
-    }
-    if let Some(acc) = access_state {
-        // Keep smart-album contract failure sticky until a clean scan succeeds.
-        if state.attention_reason.as_deref() != Some("smart_album_contract_failed") {
-            state.attention_reason = attention_for_access(acc);
+    let defer_global = devices
+        .devices
+        .get(cid)
+        .is_some_and(|dev| dev.last_scan_at.is_none())
+        && has_valid_other_device_scan(journal, cid, &state, &devices)?;
+    if !defer_global {
+        if let Some(sp) = scan_paused {
+            state.scan_paused = sp;
+        }
+        if let Some(acc) = access_state {
+            // Keep smart-album contract failure sticky until a clean scan succeeds.
+            if state.attention_reason.as_deref() != Some("smart_album_contract_failed") {
+                state.attention_reason = attention_for_access(acc);
+            }
         }
     }
     state.updated_at = Some(now);

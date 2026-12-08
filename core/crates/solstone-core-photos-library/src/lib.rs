@@ -21,11 +21,11 @@ pub use holding::{
     DEVICE_CONNECTED_WINDOW_SECS, HOLDING_DIR_REL, PhotosCatalogState, PhotosCatalogStatus,
     SCAN_BUSY, SCAN_RESTART, can_run_others_face_check, capable_device_kinds, choose_range,
     choose_range_with_live_seen, dashboard_state, dashboard_state_at,
-    dashboard_state_with_live_seen, holding_root, lease_wanted, list_landed_photos,
-    mark_wanted_non_copy, photos_catalog_status, photos_library_enabled, photos_library_visible,
-    photos_needs_attention, rebuild_from_plain_json, rebuild_sqlite_index, record_capable_device,
-    remove_capable_device, scan_batch, scan_batch_for_attempt, scan_changes, scan_finish,
-    scan_finish_for_attempt, scan_start, scan_start_with_activation, set_paused,
+    dashboard_state_with_live_seen, holding_root, is_smart_album_contract_error, lease_wanted,
+    list_landed_photos, mark_wanted_non_copy, photos_catalog_status, photos_library_enabled,
+    photos_library_visible, photos_needs_attention, rebuild_from_plain_json, rebuild_sqlite_index,
+    record_capable_device, remove_capable_device, scan_batch, scan_batch_for_attempt, scan_changes,
+    scan_finish, scan_finish_for_attempt, scan_start, scan_start_with_activation, set_paused,
     set_paused_with_live_seen, sqlite_cache_path, turn_off, turn_off_with_live_seen,
     update_device_status, widen_range, widen_range_with_live_seen,
 };
@@ -3445,5 +3445,342 @@ mod tests {
         assert!(obs.faces_checked);
         assert_eq!(obs.faces.len(), 1);
         assert_eq!(detector.calls.load(Ordering::SeqCst), 1);
+    }
+
+    fn ios26_catalog() -> Vec<SmartAlbumCatalogEntry> {
+        let mut catalog = std_catalog();
+        catalog.retain(|entry| entry.subtype != SMART_CAPTURED_BY_ME);
+        catalog
+    }
+
+    #[test]
+    fn sole_device_contract_failure_preserves_prior_batches_and_flags_attention() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+
+        scan_start(
+            journal,
+            "sha256:dev27",
+            "Phone 27",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        scan_batch(
+            journal,
+            "sha256:dev27",
+            0,
+            vec![make_row(
+                "own-1",
+                "2026-12-01T12:00:00Z",
+                &[SMART_CAPTURED_BY_ME],
+            )],
+            Some(1),
+        )
+        .unwrap();
+        scan_finish(
+            journal,
+            "sha256:dev27",
+            Some(1),
+            Some("2026-12-01T12:00:00Z".into()),
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+        let batch_before = fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
+        let albums_before = fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap();
+
+        let err = scan_start(
+            journal,
+            "sha256:dev27",
+            "Phone 27",
+            "iphone",
+            "authorized",
+            1,
+            ios26_catalog(),
+        )
+        .unwrap_err();
+        assert!(is_smart_album_contract_error(&err));
+        assert!(photos_needs_attention(journal));
+        assert_eq!(
+            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            batch_before
+        );
+        assert_eq!(
+            fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
+            albums_before
+        );
+    }
+
+    #[test]
+    fn mixed_journal_isolates_ios27_from_incompatible_ios26() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+
+        scan_start(
+            journal,
+            "sha256:dev27",
+            "Phone 27",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        let row = make_row("own-27", "2026-12-01T12:00:00Z", &[SMART_CAPTURED_BY_ME]);
+        scan_batch(journal, "sha256:dev27", 0, vec![row], Some(1)).unwrap();
+        scan_finish(
+            journal,
+            "sha256:dev27",
+            Some(1),
+            Some("2026-12-01T12:00:00Z".into()),
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+        choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+        let batch_before = fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap();
+        let albums_before = fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap();
+
+        // Un-updated iOS 26 reports denied status before scan: must NOT overwrite iOS 27's state.
+        update_device_status(
+            journal,
+            "sha256:dev26",
+            Some("Pad 26"),
+            Some("ipad"),
+            Some("denied"),
+            Some(0),
+            Some(true),
+            Some(true),
+        )
+        .unwrap();
+        assert!(!photos_needs_attention(journal));
+        assert_eq!(dashboard_state(journal).unwrap().state, "on");
+
+        // Un-updated iOS 26 calls scan/start missing 1000000220 -> 422 contract error, iOS 27 intact.
+        let err = scan_start(
+            journal,
+            "sha256:dev26",
+            "Pad 26",
+            "ipad",
+            "authorized",
+            7,
+            ios26_catalog(),
+        )
+        .unwrap_err();
+        assert!(is_smart_album_contract_error(&err));
+        assert_eq!(
+            fs::read(holding_root(journal).join("scan/batch-000000.json")).unwrap(),
+            batch_before
+        );
+        assert_eq!(
+            fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
+            albums_before
+        );
+        assert_eq!(capable_device_kinds(journal), vec!["iphone".to_owned()]);
+        let st = dashboard_state(journal).unwrap();
+        assert_eq!(st.state, "on");
+        assert!(st.attention_reason.is_none());
+        assert_eq!(st.devices.len(), 1);
+        assert_eq!(st.devices[0].cid, "sha256:dev27");
+        let wanted = lease_wanted(journal, "sha256:dev27", 10, None).unwrap();
+        assert_eq!(wanted.wanted.len(), 1);
+
+        // Un-updated iOS 26 calls scan/changes missing 1000000220 -> rejected, iOS 27 intact.
+        let ch_err = scan_changes(
+            journal,
+            "sha256:dev26",
+            Vec::new(),
+            Vec::new(),
+            Some(ios26_catalog()),
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap_err();
+        assert!(is_smart_album_contract_error(&ch_err));
+        assert_eq!(
+            fs::read(holding_root(journal).join("scan/smart_albums.json")).unwrap(),
+            albums_before
+        );
+        assert!(!photos_needs_attention(journal));
+    }
+
+    #[test]
+    fn legacy_state_without_last_valid_scan_cid_protects_ios27_and_catches_self_failure() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+
+        scan_start(
+            journal,
+            "sha256:dev27",
+            "Phone 27",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        scan_batch(
+            journal,
+            "sha256:dev27",
+            0,
+            vec![make_row(
+                "own-1",
+                "2026-12-01T12:00:00Z",
+                &[SMART_CAPTURED_BY_ME],
+            )],
+            Some(1),
+        )
+        .unwrap();
+        scan_finish(
+            journal,
+            "sha256:dev27",
+            Some(1),
+            Some("2026-12-01T12:00:00Z".into()),
+            Some("authorized"),
+            Some(0),
+        )
+        .unwrap();
+
+        // Simulate a legacy state.json lacking last_valid_scan_cid, with an un-scanned peer entry.
+        update_device_status(
+            journal,
+            "sha256:dev26",
+            Some("Pad 26"),
+            Some("ipad"),
+            Some("authorized"),
+            Some(0),
+            Some(false),
+            Some(true),
+        )
+        .unwrap();
+        let state_path = holding_root(journal).join("state.json");
+        let mut raw_state: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        raw_state
+            .as_object_mut()
+            .unwrap()
+            .remove("last_valid_scan_cid");
+        fs::write(&state_path, serde_json::to_vec(&raw_state).unwrap()).unwrap();
+
+        // Un-scanned iOS 26 failing contract does NOT trip attention.
+        assert!(
+            scan_start(
+                journal,
+                "sha256:dev26",
+                "Pad 26",
+                "ipad",
+                "authorized",
+                1,
+                ios26_catalog()
+            )
+            .is_err()
+        );
+        assert!(!photos_needs_attention(journal));
+
+        // Re-add un-scanned peer, then have dev27 itself fail (e.g. future OS renumbering):
+        // MUST fail loudly and NOT treat the un-scanned peer as another valid scanner!
+        update_device_status(
+            journal,
+            "sha256:dev26",
+            Some("Pad 26"),
+            Some("ipad"),
+            Some("authorized"),
+            Some(0),
+            Some(false),
+            Some(true),
+        )
+        .unwrap();
+        assert!(
+            scan_start(
+                journal,
+                "sha256:dev27",
+                "Phone 27",
+                "iphone",
+                "authorized",
+                1,
+                ios26_catalog()
+            )
+            .is_err()
+        );
+        assert!(photos_needs_attention(journal));
+
+        // Recovery via scan_changes(..., access_state: None) clears attention_reason AND sets last_valid_scan_cid.
+        scan_changes(
+            journal,
+            "sha256:dev27",
+            Vec::new(),
+            Vec::new(),
+            Some(std_catalog()),
+            None,
+            Some(0),
+        )
+        .unwrap();
+        assert!(!photos_needs_attention(journal));
+        let healed: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        assert!(healed.get("attention_reason").is_none());
+        assert_eq!(healed["last_valid_scan_cid"], "sha256:dev27");
+    }
+
+    #[test]
+    fn expired_initial_scan_lease_and_same_scan_id_retry_enforce_catalog_contract() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+
+        scan_start_with_activation(
+            journal,
+            "sha256:dev27",
+            "Phone 27",
+            "iphone",
+            "authorized",
+            10,
+            std_catalog(),
+            true,
+            Some("scan-27"),
+        )
+        .unwrap();
+        // Backdate dev27's initial scan lease past SCAN_LEASE_SECONDS (> 300s).
+        let state_path = holding_root(journal).join("state.json");
+        let mut raw_state: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        raw_state["scan_owner"]["last_batch_at"] = "2020-01-01T00:00:00Z".into();
+        fs::write(&state_path, serde_json::to_vec(&raw_state).unwrap()).unwrap();
+
+        // iOS 26 with invalid catalog must fail without clearing dev27's scan_owner or setting attention.
+        assert!(
+            scan_start(
+                journal,
+                "sha256:dev26",
+                "Pad 26",
+                "ipad",
+                "authorized",
+                5,
+                ios26_catalog()
+            )
+            .is_err()
+        );
+        let after: serde_json::Value =
+            serde_json::from_slice(&fs::read(&state_path).unwrap()).unwrap();
+        assert_eq!(after["scan_owner"]["cid"], "sha256:dev27");
+        assert!(after.get("attention_reason").is_none());
+
+        // Same-scan_id retry with bad catalog must fail 422 rather than returning Ok(()).
+        let err = scan_start_with_activation(
+            journal,
+            "sha256:dev27",
+            "Phone 27",
+            "iphone",
+            "authorized",
+            10,
+            ios26_catalog(),
+            true,
+            Some("scan-27"),
+        )
+        .unwrap_err();
+        assert!(is_smart_album_contract_error(&err));
     }
 }

@@ -34,10 +34,11 @@ use solstone_core_photos_library::keep::{
 use solstone_core_photos_library::types::{RangeSpec, ScanAssetRow, SmartAlbumCatalogEntry};
 use solstone_core_photos_library::{
     PhotoCopyError, SCAN_BUSY, SCAN_RESTART, choose_range_with_live_seen,
-    dashboard_state_with_live_seen, lease_wanted, list_landed_photos, mark_wanted_non_copy,
-    photos_library_enabled, photos_library_visible, scan_batch_for_attempt, scan_changes,
-    scan_finish_for_attempt, scan_start_with_activation, set_paused_with_live_seen,
-    turn_off_with_live_seen, update_device_status, widen_range_with_live_seen,
+    dashboard_state_with_live_seen, is_smart_album_contract_error, lease_wanted,
+    list_landed_photos, mark_wanted_non_copy, photos_library_enabled, photos_library_visible,
+    scan_batch_for_attempt, scan_changes, scan_finish_for_attempt, scan_start_with_activation,
+    set_paused_with_live_seen, turn_off_with_live_seen, update_device_status,
+    widen_range_with_live_seen,
 };
 
 use crate::JournalRoot;
@@ -217,7 +218,10 @@ async fn device_scan_start(
             body.scan_id.as_deref(),
         ) {
             Ok(()) => Json(json!({ "ok": true })).into_response(),
-            Err(e) => scan_failure(e, false),
+            Err(e) => {
+                let is_contract = is_smart_album_contract_error(&e);
+                scan_failure(e, is_contract)
+            }
         }
     })
     .await
@@ -1511,5 +1515,144 @@ mod tests {
             StatusCode::SERVICE_UNAVAILABLE
         );
         assert!(!root.join("chronicle").exists());
+    }
+
+    #[tokio::test]
+    async fn scan_start_contract_http_codes_and_mixed_device_isolation() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        let cid26 = "sha256:2626262626262626262626262626262626262626262626262626262626262626";
+        let cid27 = "sha256:2727272727272727272727272727272727272727272727272727272727272727";
+        let device_app = |cid: &str| {
+            test_app(
+                root.clone(),
+                AccessBasis::LinkedDevice {
+                    carrier: Carrier::Direct,
+                    cid: LinkedDeviceCid::try_from(cid).unwrap(),
+                    leaf_spki: Vec::new(),
+                },
+            )
+        };
+        let local_app = test_app(root.clone(), AccessBasis::Localhost);
+
+        // Sole device with bad smart-album catalog at scan/start returns HTTP 422.
+        let (bad_status, bad_json) = send_json(
+            &device_app(cid26),
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "device_name": "Phone 26",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 1,
+                "smart_albums": [
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 1}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(bad_status, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(bad_json["reason_code"], "smart_album_contract_failed");
+
+        // Mixed journal: a valid iOS 27 scan recovers and enters "on"; a subsequent iOS 26
+        // scan/start returns HTTP 422 while leaving the iOS 27 device healthy and active.
+        let (ok_start, _) = send_json(
+            &device_app(cid27),
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "device_name": "Phone 27",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 1,
+                "smart_albums": [
+                    {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 1},
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(ok_start, StatusCode::OK);
+        let (ok_batch, _) = send_json(
+            &device_app(cid27),
+            "POST",
+            "/app/devices/photos-library/scan/batch",
+            Some(json!({
+                "batch_index": 0,
+                "scanned_so_far": 1,
+                "rows": [{
+                    "id": "own-27",
+                    "captured_at": "2026-12-01T12:00:00Z",
+                    "media_type": "photo",
+                    "albums": [
+                        {"id": "sa-cbm", "kind": "smart", "subtype": 1000000220, "title": "Captured by Me"}
+                    ]
+                }]
+            })),
+        )
+        .await;
+        assert_eq!(ok_batch, StatusCode::OK);
+        let (ok_finish, _) = send_json(
+            &device_app(cid27),
+            "POST",
+            "/app/devices/photos-library/scan/finish",
+            Some(json!({
+                "total_items": 1,
+                "earliest_item_at": "2026-12-01T12:00:00Z",
+                "access_state": "authorized",
+                "icloud_waiting_count": 0
+            })),
+        )
+        .await;
+        assert_eq!(ok_finish, StatusCode::OK);
+        solstone_core_photos_library::choose_range(&root, &RangeSpec::Preset("all".into()))
+            .unwrap();
+
+        let (mixed_bad, mixed_json) = send_json(
+            &device_app(cid26),
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "device_name": "Phone 26",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 7,
+                "smart_albums": [
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 2}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(mixed_bad, StatusCode::UNPROCESSABLE_ENTITY);
+        assert_eq!(mixed_json["reason_code"], "smart_album_contract_failed");
+
+        let (state_status, state_json) =
+            send_json(&local_app, "GET", "/app/sources/photos/api/state", None).await;
+        assert_eq!(state_status, StatusCode::OK);
+        assert_eq!(state_json["state"], "on");
+        assert!(state_json.get("attention_reason").is_none());
+        assert_eq!(state_json["devices"].as_array().unwrap().len(), 1);
+        assert_eq!(state_json["devices"][0]["cid"], cid27);
+
+        // Non-contract scan/start error (activate: false after turn_off) stays HTTP 400.
+        solstone_core_photos_library::turn_off(&root).unwrap();
+        let (turned_off_status, _) = send_json(
+            &device_app(cid27),
+            "POST",
+            "/app/devices/photos-library/scan/start",
+            Some(json!({
+                "activate": false,
+                "device_name": "Phone 27",
+                "device_kind": "iphone",
+                "access_state": "authorized",
+                "total_items": 1,
+                "smart_albums": [
+                    {"id": "sa-cbm", "subtype": 1000000220, "title": "Captured by Me", "count": 1},
+                    {"id": "sa-saved", "subtype": 1000000218, "title": "Recently Saved", "count": 0}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(turned_off_status, StatusCode::BAD_REQUEST);
     }
 }
