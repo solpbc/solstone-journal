@@ -4461,7 +4461,7 @@
         "folder_photos"
       ],
       "reserved_unadvertised": [],
-      "advertisement_rule": "folder_photos is scratch-gated behind config/journal.json folder_photos.enabled (default false); reserved capabilities remain unadvertised until their runtime endpoints and storage are served."
+      "advertisement_rule": "folder_photos is enabled by default. Setting folder_photos.enabled to false in config/journal.json disables advertisement and the folder photo routes. Reserved capabilities remain unadvertised until their runtime endpoints and storage are served."
     },
     "inventory_and_identity_rules": {
       "inventory_scope": "(collection, submitter_cid) bound from mTLS client certificate at the HTTP boundary",

@@ -108,21 +108,26 @@ pub const COLLECTION_CONFLICTING_RANGE: &str =
 pub const COLLECTION_UNSUPPORTED_INITIAL_RANGE: &str =
     "unsupported range for initial_range: only \"none\" is allowed";
 
-/// Scratch-only feature flag in `config/journal.json` (`folder_photos.enabled`).
-///
-/// Default OFF: absent config, absent key, `false`, or non-boolean reads as `false`.
+/// Advertise folder photos by default. An explicit disable or an invalid
+/// configuration leaves the folder-photo routes off.
 #[must_use]
 pub fn folder_photos_enabled(journal: &Path) -> bool {
-    let bytes = match fs::read(journal.join("config/journal.json")) {
-        Ok(b) => b,
-        Err(_) => return false,
-    };
-    let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+    let Ok(read) = solstone_core_journal_config::read_journal_config(journal) else {
         return false;
     };
-    val.get("folder_photos")
-        .and_then(|s| s.get("enabled"))
-        .is_some_and(|v| v == &serde_json::Value::Bool(true))
+    let Some(section) = read
+        .config
+        .as_ref()
+        .and_then(|cfg| cfg.get("folder_photos"))
+    else {
+        return true;
+    };
+    section.as_object().is_some_and(|object| {
+        matches!(
+            object.get("enabled"),
+            None | Some(serde_json::Value::Bool(true))
+        )
+    })
 }
 
 /// Whether `collection` names the canonical primary Apple PhotoKit library

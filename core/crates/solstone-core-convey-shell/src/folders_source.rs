@@ -1612,20 +1612,21 @@ mod tests {
             }
         };
 
-        // Disabled by default: /app/sources/api/folders omits photo_status; photo routes return 404.
+        // Explicit disable keeps ordinary folders available.
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config/journal.json"),
+            r#"{"folder_photos":{"enabled":false}}"#,
+        )
+        .unwrap();
         let (st_f0, b_f0) = call("GET", "/app/sources/api/folders", None).await;
         assert_eq!(st_f0, StatusCode::OK, "{b_f0}");
         assert!(b_f0["folders"][0].get("photo_status").is_none());
         let (st_off, _) = call("GET", "/app/sources/api/folders/photos/collections", None).await;
         assert_eq!(st_off, StatusCode::NOT_FOUND);
 
-        // Enable folder_photos.
-        std::fs::create_dir_all(root.join("config")).unwrap();
-        std::fs::write(
-            root.join("config/journal.json"),
-            r#"{"folder_photos":{"enabled":true}}"#,
-        )
-        .unwrap();
+        // With no override, the dashboard offers folder photo controls.
+        std::fs::write(root.join("config/journal.json"), "{}").unwrap();
 
         let (st_f1, b_f1) = call("GET", "/app/sources/api/folders", None).await;
         assert_eq!(st_f1, StatusCode::OK, "{b_f1}");

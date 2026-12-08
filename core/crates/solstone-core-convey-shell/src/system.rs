@@ -1054,7 +1054,7 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn ac1_system_status_route_gates_folder_photos_capability_and_hides_mac_flag() {
+    async fn system_status_reads_independent_folder_and_apple_photo_settings() {
         use std::path::PathBuf;
 
         use axum::body::{Body, to_bytes};
@@ -1094,44 +1094,51 @@ mod tests {
         };
 
         let app = make_app(root.clone());
-        let resp = app
-            .clone()
-            .oneshot(
-                Request::builder()
-                    .uri("/api/system/status")
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
-        assert_eq!(resp.status(), StatusCode::OK);
-        let off_body: Value =
-            serde_json::from_slice(&to_bytes(resp.into_body(), usize::MAX).await.unwrap()).unwrap();
-        let off_caps = off_body["capabilities"].as_array().unwrap();
-        assert!(!off_caps.iter().any(|c| c == "folder_photos"));
-        assert!(off_caps.iter().any(|c| c == "photos_library_mac"));
-
         std::fs::create_dir_all(root.join("config")).unwrap();
-        std::fs::write(
-            root.join("config/journal.json"),
-            r#"{"folder_photos":{"enabled":true}}"#,
-        )
-        .unwrap();
-        let resp_on = app
-            .oneshot(
-                Request::builder()
-                    .uri("/api/system/status")
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
-        assert_eq!(resp_on.status(), StatusCode::OK);
-        let on_body: Value =
-            serde_json::from_slice(&to_bytes(resp_on.into_body(), usize::MAX).await.unwrap())
+        for (config, folder_enabled, apple_enabled) in [
+            (None, true, true),
+            (Some(r#"{"folder_photos":{"enabled":false}}"#), false, true),
+            (Some(r#"{"photos_library":{"enabled":false}}"#), true, false),
+            (
+                Some(r#"{"photos_library":null,"folder_photos":null}"#),
+                false,
+                true,
+            ),
+            (Some(r#"{"folder_photos":{}}"#), true, true),
+            (Some(r#"{"folder_photos":{"enabled":true}}"#), true, true),
+            (Some(r#"{"folder_photos":{"enabled":"yes"}}"#), false, true),
+            (Some("[]"), false, true),
+            (Some("{"), false, false),
+        ] {
+            if let Some(config) = config {
+                std::fs::write(root.join("config/journal.json"), config).unwrap();
+            }
+            let response = app
+                .clone()
+                .oneshot(
+                    Request::builder()
+                        .uri("/api/system/status")
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
                 .unwrap();
-        let on_caps = on_body["capabilities"].as_array().unwrap();
-        assert!(on_caps.iter().any(|c| c == "folder_photos"));
-        assert!(on_caps.iter().any(|c| c == "photos_library_mac"));
+            assert_eq!(response.status(), StatusCode::OK);
+            let body: Value =
+                serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap())
+                    .unwrap();
+            let capabilities = body["capabilities"].as_array().unwrap();
+            for (name, expected) in [
+                ("folder_photos", folder_enabled),
+                ("photos_library", apple_enabled),
+                ("photos_library_mac", apple_enabled),
+            ] {
+                assert_eq!(
+                    capabilities.iter().any(|value| value == name),
+                    expected,
+                    "{config:?}, {name}"
+                );
+            }
+        }
     }
 }

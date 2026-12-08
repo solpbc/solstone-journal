@@ -311,7 +311,8 @@ async fn ac1_folder_photos_routes_gates_boundaries_and_pixel_acks() {
     authorize(root, OTHER_CID, "Other Box");
     let app = app_for(root, DENVER_SPLIT_NOW_MS);
 
-    // 1. Disabled by default: all 8 routes return 404 folder_photos_disabled and create zero dirs/files.
+    write_journal_config(root, json!({"folder_photos": {"enabled": false}}));
+    // 1. Explicitly disabled: all 8 routes return 404 folder_photos_disabled and create zero dirs/files.
     let disabled_calls = [
         (
             Method::POST,
@@ -2322,6 +2323,7 @@ async fn ac7_d_zero_item_opt_in_prospective_originals_digest_provenance_and_fall
     let fb_dir = tempfile::tempdir().unwrap();
     let fb_root = fb_dir.path();
     authorize(fb_root, LINUX_CID, "Old Peer");
+    write_journal_config(fb_root, json!({"folder_photos":{"enabled":false}}));
     let fb_app = app_for(fb_root, DENVER_SPLIT_NOW_MS);
     let fb_img = make_jpeg(11, 22, 33);
     let fb_sha = sha256_hex(&fb_img);
