@@ -415,10 +415,15 @@ pub(crate) fn index_verdict(path: &Path, check: &dyn Fn() -> Result<(), String>)
             })
         });
         let worker = worker.map_err(|error| error.to_string())?;
-        while !worker.is_finished() {
+        // Ask before looking at the worker: a small index can be checked before a
+        // first look, and a drain already told to stop still reads as stopped.
+        loop {
             if !stopped && check().is_err() {
                 stopped = true;
                 interrupt.interrupt();
+            }
+            if worker.is_finished() {
+                break;
             }
             std::thread::sleep(VERDICT_POLL);
         }

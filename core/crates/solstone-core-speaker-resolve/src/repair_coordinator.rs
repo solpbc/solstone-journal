@@ -73,13 +73,6 @@ impl Drop for ActiveRepair {
     }
 }
 
-fn is_repair_active(journal_root: &Path, operation_id: &str) -> bool {
-    ACTIVE_REPAIRS
-        .lock()
-        .unwrap_or_else(PoisonError::into_inner)
-        .contains(&(journal_root.to_path_buf(), operation_id.to_owned()))
-}
-
 fn mint_repair_operation_id() -> String {
     format!("repair_{}", Timestamp::now().as_millisecond())
 }
@@ -191,11 +184,18 @@ fn launch_attempt(
 
 /// Query repair status for an operation ID.
 pub fn query_repair_status(journal_root: &Path, operation_id: &str) -> Result<Value, String> {
+    // Read the ledger under the registry lock. An attempt registers before it writes
+    // its start and writes its outcome before it unregisters, so under the lock an
+    // unregistered operation has nothing in flight and its ledger is final.
+    let registry = ACTIVE_REPAIRS
+        .lock()
+        .unwrap_or_else(PoisonError::into_inner);
+    let is_active = registry.contains(&(journal_root.to_path_buf(), operation_id.to_owned()));
     let state = fold_repair_operation(journal_root, operation_id)
         .map_err(|e| e.to_string())?
         .ok_or_else(|| format!("operation '{operation_id}' not found in ledger"))?;
+    drop(registry);
 
-    let is_active = is_repair_active(journal_root, operation_id);
     let status = if state.is_completed {
         "completed"
     } else if is_active {
