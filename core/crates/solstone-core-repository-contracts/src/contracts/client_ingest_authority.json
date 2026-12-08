@@ -4387,6 +4387,7 @@
             }
           },
           "facet": {
+            "description": "Omit this field to keep the folder’s current facet. Send null to clear it or a facet slug to assign it.",
             "type": [
               "string",
               "null"

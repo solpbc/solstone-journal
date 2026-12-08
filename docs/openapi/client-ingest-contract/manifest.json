@@ -91,7 +91,7 @@
     },
     {
       "path": "projection.openapi.json",
-      "sha256": "34cad967636c53e54a4fa92723a990875e0b4c7679d8ffd6dac6eadf3d8baecd"
+      "sha256": "b62f5b77a76ccbafb0a2d1d660c24934565ce49f313faf5176ed9dcb9aa5a8e5"
     },
     {
       "path": "vectors.json",
@@ -104,7 +104,7 @@
       "id": "openapi.client_ingest_authority",
       "path": "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json",
       "role": "openapi_source",
-      "sha256": "36498d19d3afd344173d1e0b766707e01ad125a5bb7dd9e8551e10fdd939b59e"
+      "sha256": "257e22ef5400825933bfbb05fb01f57242839968897a528f7e4c265ca78f2ef7"
     }
   ],
   "openapi_document_version": "1.0.0",
