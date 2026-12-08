@@ -18,12 +18,11 @@
 - proc-macro2 1.0.107 - MIT OR Apache-2.0
 - quote 1.0.47 - MIT OR Apache-2.0
 - rustc-hash 2.1.3 - Apache-2.0 OR MIT
-- ryu 1.0.23 - Apache-2.0 OR BSL-1.0
 - self_cell 1.3.0 - Apache-2.0 OR GPL-2.0-only
 - serde 1.0.228 - MIT OR Apache-2.0
 - serde_core 1.0.228 - MIT OR Apache-2.0
 - serde_derive 1.0.228 - MIT OR Apache-2.0
-- serde_json 1.0.145 - MIT OR Apache-2.0
+- serde_json 1.0.157 - MIT OR Apache-2.0
 - sha2 0.10.9 - MIT OR Apache-2.0
 - smallvec 1.16.3 - MIT OR Apache-2.0
 - syn 2.0.119 - MIT OR Apache-2.0
@@ -39,5 +38,6 @@
 - version_check 0.9.5 - MIT/Apache-2.0
 - zerofrom 0.1.8 - Unicode-3.0
 - zerovec 0.11.8 - Unicode-3.0
+- zmij 1.0.23 - MIT
 
 The ESM target also vendors @fluent/bundle 0.18.0 under Apache-2.0. Its original source and [license](../vendor/fluent-js/LICENSE) are distributed unchanged with emitted resources.
