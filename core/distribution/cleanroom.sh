@@ -227,6 +227,9 @@ bootstrap_install() {
 	case $expected_commit in
 	*[!0-9a-f]*) refuse "bootstrap release has no valid commit" ;;
 	esac
+	# The installer resets PATH to its trusted root path when run as root, so
+	# the pinned minisign must sit on that path, not only on /qualification-tools.
+	cp /qualification-tools/minisign /usr/bin/minisign
 	negative_root=/origin-negative/solstone-journal/release/$version
 	mkdir -p "$negative_root" /home/negative
 	cp /qualification-tools/install.sh /origin-negative/install.sh
