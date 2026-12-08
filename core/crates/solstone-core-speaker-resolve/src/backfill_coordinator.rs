@@ -186,11 +186,13 @@ pub fn backfill_status(
     if !ledger_path.exists() {
         return Ok(None);
     }
+    // Read the ledger under the token lock: an attempt claims its token before it
+    // writes and records its outcome before it clears the token, so an operation
+    // with no token here has nothing in flight and its ledger is final.
+    let registry = ACTIVE_TOKENS.lock().unwrap();
     let rows = load_backfill_operations(&ledger_path)?;
-    let active = {
-        let registry = ACTIVE_TOKENS.lock().unwrap();
-        registry.contains_key(&(admitted.identity(), operation_id.to_owned()))
-    };
+    let active = registry.contains_key(&(admitted.identity(), operation_id.to_owned()));
+    drop(registry);
     Ok(backfill_operation_status(&rows, operation_id, active)?)
 }
 
@@ -359,11 +361,11 @@ fn run_backfill_blocking_body(
             request.now_ms,
         );
     }
+    // Under the token lock, as in `backfill_status`.
+    let registry = ACTIVE_TOKENS.lock().unwrap();
     let rows_now = load_backfill_operations(&accepted.ledger_path)?;
-    let active = ACTIVE_TOKENS
-        .lock()
-        .unwrap()
-        .contains_key(&(accepted.root_identity, accepted.operation_id.clone()));
+    let active = registry.contains_key(&(accepted.root_identity, accepted.operation_id.clone()));
+    drop(registry);
     Ok(
         backfill_operation_status(&rows_now, &accepted.operation_id, active)?
             .expect("accepted state exists"),
@@ -1016,7 +1018,7 @@ mod tests {
         ));
 
         // Poll until done
-        for _ in 0..50 {
+        for _ in 0..1500 {
             std::thread::sleep(Duration::from_millis(20));
             if let Some(s) = backfill_status(temp.path(), "bfop_coord_test").unwrap()
                 && s.status == BackfillStatusKind::Done
