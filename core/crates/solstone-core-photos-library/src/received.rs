@@ -243,6 +243,114 @@ pub(crate) fn lookup_cloud_only(
     }
 }
 
+/// Whether a bare `LegacyLibraryAsset { local_id }` record may be treated as
+/// belonging to `device_cid` under the unified multi-device identity rule:
+/// - Exact `LibraryInventoryAsset(default_apple, device_cid, local_id)` match -> `true`.
+/// - Segment files on disk (`library_photo_input.json`, `library_photo_result.json`,
+///   `events.jsonl`) proving `owner_cid` -> `owner_cid == device_cid`.
+/// - C+ receipt carrying any `lib_asset` source ref (`schema > 1` or `collection_hash.is_some()`
+///   or segment shards carrying `lib_asset`) without matching `device_cid` -> `false`
+///   (proven to belong to a different device, even after segment erase).
+/// - Pure pre-C v1 shard with zero on-disk device provenance -> `false` if a previous
+///   scanner has unpaired (`had_unpaired_scanner`) so a replacement scanner can never
+///   claim an unproven historical bare ID; `true` otherwise for un-unpaired legacy journals.
+pub(crate) fn legacy_bare_record_belongs_to_device(
+    journal: &Path,
+    store: &JournalPhotoReceiptStore,
+    existing: &PhotoReceiptRecord,
+    device_cid: &str,
+    local_id: &str,
+    has_scoped_for_device: bool,
+    had_unpaired_scanner: bool,
+) -> io::Result<bool> {
+    if device_cid == "__legacy__" {
+        return Ok(true);
+    }
+    if has_scoped_for_device {
+        return Ok(true);
+    }
+    if let Some(owner) =
+        crate::raw::receipt_owner_cid(journal, &PhotoReceipt::from(existing.clone()))
+    {
+        return Ok(owner == device_cid);
+    }
+    if existing.schema > PHOTO_RECEIPT_SCHEMA_V1 || existing.collection_hash.is_some() {
+        return Ok(false);
+    }
+    let lib_ns = ReceiptAliasKey::LibraryInventoryAsset {
+        collection_id: solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+            .to_owned(),
+        submitter_cid: device_cid.to_owned(),
+        local_id: local_id.to_owned(),
+    }
+    .namespace();
+    let has_other_scoped = existing
+        .source_refs
+        .iter()
+        .any(|r| r.alias_namespace == lib_ns)
+        || store
+            .lookup_segment_receipts(&existing.coordinate())
+            .map_err(map_store_error)?
+            .iter()
+            .any(|rec| rec.source_refs.iter().any(|r| r.alias_namespace == lib_ns));
+    if has_other_scoped {
+        return Ok(false);
+    }
+    Ok(!had_unpaired_scanner)
+}
+
+/// Fail-closed device-scoped lookup matching the unified identity rule used across
+/// leasing, dashboard counts, ingress, replay, and Sense:
+/// 1. Exact opaque `AppleCloud { cloud_id }` (proven shared cloud identity).
+/// 2. Exact `LibraryInventoryAsset(default_apple, device_cid, local_id)` (canonical & raw local).
+/// 3. For `dev:<sha256(cid)>:...` canonical IDs, exact `LegacyLibraryAsset { canonical }`.
+/// 4. For bare `LegacyLibraryAsset { local_id }`, ONLY when [`legacy_bare_record_belongs_to_device`]
+///    confirms it does not belong to a different device.
+pub(crate) fn lookup_received_for_device(
+    journal: &Path,
+    device_cid: &str,
+    canonical_id: &str,
+    local_id: Option<&str>,
+    cloud_id: Option<&str>,
+    had_unpaired_scanner: bool,
+) -> io::Result<Option<PhotoReceipt>> {
+    if let Some(cl) = cloud_id.map(str::trim).filter(|s| !s.is_empty())
+        && let Some(rec) = lookup_cloud_only(journal, cl)?
+    {
+        return Ok(Some(rec));
+    }
+    if let Some(rec) = lookup_scoped_local(journal, device_cid, canonical_id)? {
+        return Ok(Some(rec));
+    }
+    if let Some(loc) = local_id.filter(|s| !s.is_empty() && *s != canonical_id)
+        && let Some(rec) = lookup_scoped_local(journal, device_cid, loc)?
+    {
+        return Ok(Some(rec));
+    }
+    let store = JournalPhotoReceiptStore::new(journal);
+    let legacy_key = ReceiptAliasKey::LegacyLibraryAsset {
+        local_id: canonical_id.to_owned(),
+    };
+    if let Some(rec) = store
+        .lookup_raw_alias(&legacy_key)
+        .map_err(map_store_error)?
+        && crate::raw::ledger_suppresses_record(journal, &rec)
+        && (canonical_id.starts_with("dev:")
+            || legacy_bare_record_belongs_to_device(
+                journal,
+                &store,
+                &rec,
+                device_cid,
+                canonical_id,
+                false,
+                had_unpaired_scanner,
+            )?)
+    {
+        return Ok(Some(PhotoReceipt::from(rec)));
+    }
+    Ok(None)
+}
+
 /// Fail-closed lookup by `asset_id` and optional `cloud_id`.
 ///
 /// Returns `Ok(Some(receipt))` if either identifier was previously received
@@ -599,6 +707,154 @@ impl ReceivedLedgerSnapshot {
                 .map(|r| Some(PhotoReceipt::from(r)));
         }
         Ok(None)
+    }
+
+    /// Whether a suppressing bare `LegacyLibraryAsset { local_id }` shard exists on disk
+    /// that does NOT belong to `device_cid` (so `rebuild_locked_multi` must disambiguate
+    /// `(device_cid, local_id)` to `dev:<sha256(device_cid)>:<local_id>` instead of colliding
+    /// on another device's live or erased bare shard).
+    pub(crate) fn bare_id_belongs_to_other_device(
+        &mut self,
+        device_cid: &str,
+        local_id: &str,
+        cloud_id: Option<&str>,
+        had_unpaired_scanner: bool,
+    ) -> io::Result<bool> {
+        if self.present_hashes.is_empty() || local_id.starts_with("dev:") {
+            return Ok(false);
+        }
+        let legacy_hash = id_hash("asset", local_id);
+        if !self.present_hashes.contains(&legacy_hash) {
+            return Ok(false);
+        }
+        let existing = self.read_cached_hash(&legacy_hash)?;
+        if !crate::raw::ledger_suppresses_record(&self.journal, &existing) {
+            return Ok(false);
+        }
+        if let Some(cl) = cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
+            let cloud_hash = id_hash("cloud", cl);
+            if self.present_hashes.contains(&cloud_hash) {
+                let cloud_rec = self.read_cached_hash(&cloud_hash)?;
+                if cloud_rec.coordinate() == existing.coordinate() {
+                    return Ok(false);
+                }
+            }
+        }
+        let scoped_hash = ReceiptAliasKey::LibraryInventoryAsset {
+            collection_id:
+                solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                    .to_owned(),
+            submitter_cid: device_cid.to_owned(),
+            local_id: local_id.to_owned(),
+        }
+        .alias_key_hash();
+        let has_scoped = if self.present_hashes.contains(&scoped_hash) {
+            let scoped_rec = self.read_cached_hash(&scoped_hash)?;
+            scoped_rec.coordinate() == existing.coordinate()
+        } else {
+            false
+        };
+        let store = JournalPhotoReceiptStore::new(&self.journal);
+        let belongs = legacy_bare_record_belongs_to_device(
+            &self.journal,
+            &store,
+            &existing,
+            device_cid,
+            local_id,
+            has_scoped,
+            had_unpaired_scanner,
+        )?;
+        Ok(!belongs)
+    }
+
+    /// Fail-closed device-scoped lookup matching [`lookup_received_for_device`].
+    pub(crate) fn lookup_for_device(
+        &mut self,
+        device_cid: &str,
+        canonical_id: &str,
+        local_id: Option<&str>,
+        cloud_id: Option<&str>,
+        had_unpaired_scanner: bool,
+    ) -> io::Result<Option<PhotoReceipt>> {
+        if self.present_hashes.is_empty() {
+            return Ok(None);
+        }
+        let mut live_match: Option<PhotoReceiptRecord> = None;
+        let check_hash = |this: &mut Self,
+                          hash: &str,
+                          live: &mut Option<PhotoReceiptRecord>|
+         -> io::Result<Option<PhotoReceipt>> {
+            if this.present_hashes.contains(hash) {
+                let rec = this.read_cached_hash(hash)?;
+                if rec.owner_suppressed {
+                    return Ok(Some(PhotoReceipt::from(rec)));
+                }
+                if live.is_none() && crate::raw::ledger_suppresses_record(&this.journal, &rec) {
+                    *live = Some(rec);
+                }
+            }
+            Ok(None)
+        };
+        if let Some(cl) = cloud_id.map(str::trim).filter(|s| !s.is_empty()) {
+            let cloud_hash = id_hash("cloud", cl);
+            if let Some(sup) = check_hash(self, &cloud_hash, &mut live_match)? {
+                return Ok(Some(sup));
+            }
+        }
+        let scoped_can_hash = ReceiptAliasKey::LibraryInventoryAsset {
+            collection_id:
+                solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                    .to_owned(),
+            submitter_cid: device_cid.to_owned(),
+            local_id: canonical_id.to_owned(),
+        }
+        .alias_key_hash();
+        let has_scoped_can = self.present_hashes.contains(&scoped_can_hash);
+        if let Some(sup) = check_hash(self, &scoped_can_hash, &mut live_match)? {
+            return Ok(Some(sup));
+        }
+        if let Some(loc) = local_id.filter(|s| !s.is_empty() && *s != canonical_id) {
+            let scoped_loc_hash = ReceiptAliasKey::LibraryInventoryAsset {
+                collection_id:
+                    solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                        .to_owned(),
+                submitter_cid: device_cid.to_owned(),
+                local_id: loc.to_owned(),
+            }
+            .alias_key_hash();
+            if let Some(sup) = check_hash(self, &scoped_loc_hash, &mut live_match)? {
+                return Ok(Some(sup));
+            }
+        }
+        let asset_hash = id_hash("asset", canonical_id);
+        if self.present_hashes.contains(&asset_hash) {
+            let rec = self.read_cached_hash(&asset_hash)?;
+            if crate::raw::ledger_suppresses_record(&self.journal, &rec) {
+                let belongs = if canonical_id.starts_with("dev:") {
+                    true
+                } else {
+                    let store = JournalPhotoReceiptStore::new(&self.journal);
+                    legacy_bare_record_belongs_to_device(
+                        &self.journal,
+                        &store,
+                        &rec,
+                        device_cid,
+                        canonical_id,
+                        has_scoped_can,
+                        had_unpaired_scanner,
+                    )?
+                };
+                if belongs {
+                    if rec.owner_suppressed {
+                        return Ok(Some(PhotoReceipt::from(rec)));
+                    }
+                    if live_match.is_none() {
+                        live_match = Some(rec);
+                    }
+                }
+            }
+        }
+        Ok(live_match.map(PhotoReceipt::from))
     }
 
     /// Fail-closed lookup matching [`lookup_received`].

@@ -1506,22 +1506,62 @@ pub(crate) fn reconcile_revision(
                 )
             )
     });
-    if !permitted || device_access_attention_blocks(journal, state, &input.cid, resolved_canonical)
+    let unpaired_orphan = current.is_none()
+        && crate::holding::is_unpaired_receipt_submitter(journal, state, &input.cid)
+        && matches!(
+            input.metadata.decision,
+            Some(
+                crate::types::DecisionKind::Keep | crate::types::DecisionKind::StageOthersFaceCheck
+            )
+        );
+    if (!permitted && !unpaired_orphan)
+        || (!unpaired_orphan
+            && device_access_attention_blocks(journal, state, &input.cid, resolved_canonical))
     {
         cancel_revision(journal, asset, &receipt, "selection_changed")?;
         wanted.remove(asset);
         return Ok(());
     }
+    if unpaired_orphan {
+        // The submitting device already received durable custody before unpairing and
+        // no remaining device owns this asset. Preserve it unless a shared cloud alias
+        // has already been received.
+        if let Some(ref cloud) = input.cloud_id {
+            let already = crate::received::lookup_cloud_only(journal, cloud)
+                .map_err(|e| e.to_string())?
+                .is_some()
+                || matches!(wanted.status(asset, Some(cloud)), Some(WantedAssetStatus::Received { receipt: owner, .. }) if !owner.same_receipt(&receipt) && owner.received_at <= receipt.received_at);
+            if already {
+                cancel_revision(journal, asset, &receipt, "duplicate")?;
+                wanted.remove(asset);
+            }
+        }
+        return Ok(());
+    }
     let current = current.expect("selected asset has metadata");
     let cloud = current.cloud_id.clone().or_else(|| input.cloud_id.clone());
     if let Some(ref cloud) = cloud {
-        let already = lookup_received(journal, asset, Some(cloud))
-            .map_err(|e| e.to_string())?
-            .is_some()
+        let already = crate::received::lookup_received_for_device(
+            journal,
+            &input.cid,
+            asset,
+            input.submitter_local_id.as_deref(),
+            Some(cloud),
+            state.had_unpaired_scanner,
+        )
+        .map_err(|e| e.to_string())?
+        .is_some()
             || (resolved_canonical != asset
-                && lookup_received(journal, resolved_canonical, Some(cloud))
-                    .map_err(|e| e.to_string())?
-                    .is_some())
+                && crate::received::lookup_received_for_device(
+                    journal,
+                    &input.cid,
+                    resolved_canonical,
+                    input.submitter_local_id.as_deref(),
+                    Some(cloud),
+                    state.had_unpaired_scanner,
+                )
+                .map_err(|e| e.to_string())?
+                .is_some())
             || matches!(wanted.status(asset,Some(cloud)),Some(WantedAssetStatus::Received{receipt:owner,..}) if !owner.same_receipt(&receipt) && owner.received_at<=receipt.received_at);
         if already {
             cancel_revision(journal, asset, &receipt, "duplicate")?;
@@ -1708,61 +1748,99 @@ fn received_before_scoped_local(
     Ok(None)
 }
 
-fn received_before(
+fn received_before_wanted(
     journal: &Path,
+    scoped_cid: &str,
     asset: &str,
     cloud: Option<&str>,
     wanted: &WantedStateFile,
+    allow_unproven_bare: bool,
 ) -> Result<Option<CopyIngestOutcome>, String> {
-    if let Some(receipt) = lookup_received(journal, asset, cloud).map_err(|e| e.to_string())? {
-        return format_prior_receipt(journal, receipt);
-    }
-    if let Some(status) = wanted.status(asset, cloud) {
-        match status {
-            WantedAssetStatus::Received { receipt, .. }
-                if custody_present(journal, receipt, CustodyMode::VerifyStrict)? =>
-            {
-                return Ok(Some(received(receipt, true, None)));
-            }
-            WantedAssetStatus::NoiseDropped {
-                receipt: Some(receipt),
-                ..
-            }
-            | WantedAssetStatus::OthersNoFaceMatch {
-                receipt: Some(receipt),
-                ..
-            } => {
-                if !custody_present(journal, receipt, CustodyMode::VerifyStrict)? {
-                    return Err("the negative photo receipt cannot be verified".into());
-                }
-                let reason = match status {
-                    WantedAssetStatus::OthersNoFaceMatch { reason, .. } => {
-                        reason.as_deref().unwrap_or("others_no_face_match")
-                    }
-                    _ => "noise",
-                };
-                return Ok(Some(received(
-                    receipt,
-                    true,
-                    Some(CopyIngestOutcome::LeftOut {
-                        reason: reason.into(),
-                    }),
-                )));
-            }
-            WantedAssetStatus::NoiseDropped { .. }
-            | WantedAssetStatus::OthersNoFaceMatch { .. } => {
-                let reason = match status {
-                    WantedAssetStatus::OthersNoFaceMatch { reason, .. } => {
-                        reason.as_deref().unwrap_or("others_no_face_match")
-                    }
-                    _ => "noise",
-                };
-                return Ok(Some(CopyIngestOutcome::LeftOut {
-                    reason: reason.into(),
-                }));
-            }
-            _ => {}
+    let Some(status) = wanted.status(asset, cloud) else {
+        return Ok(None);
+    };
+    let req_cloud = cloud.map(str::trim).filter(|s| !s.is_empty());
+    let same_cloud = |status_cloud: Option<&str>| {
+        req_cloud.is_some() && status_cloud.map(str::trim).filter(|s| !s.is_empty()) == req_cloud
+    };
+    let cloud_conflict = |status_cloud: Option<&str>| match (
+        req_cloud,
+        status_cloud.map(str::trim).filter(|s| !s.is_empty()),
+    ) {
+        (Some(req_cl), Some(st_cl)) => req_cl != st_cl,
+        _ => false,
+    };
+    let status_owned_by_caller = |receipt: &PhotoReceipt, status_cloud: Option<&str>| -> bool {
+        if asset.starts_with("dev:") || same_cloud(status_cloud) {
+            return true;
         }
+        if cloud_conflict(status_cloud) {
+            return false;
+        }
+        match receipt_owner_cid(journal, receipt) {
+            Some(owner) => owner == scoped_cid,
+            None => false,
+        }
+    };
+    match status {
+        WantedAssetStatus::Received {
+            receipt, cloud_id, ..
+        } if status_owned_by_caller(receipt, cloud_id.as_deref())
+            && custody_present(journal, receipt, CustodyMode::VerifyStrict)? =>
+        {
+            return Ok(Some(received(receipt, true, None)));
+        }
+        WantedAssetStatus::NoiseDropped {
+            receipt: Some(receipt),
+            cloud_id,
+            ..
+        }
+        | WantedAssetStatus::OthersNoFaceMatch {
+            receipt: Some(receipt),
+            cloud_id,
+            ..
+        } if status_owned_by_caller(receipt, cloud_id.as_deref()) => {
+            if !custody_present(journal, receipt, CustodyMode::VerifyStrict)? {
+                return Err("the negative photo receipt cannot be verified".into());
+            }
+            let reason = match status {
+                WantedAssetStatus::OthersNoFaceMatch { reason, .. } => {
+                    reason.as_deref().unwrap_or("others_no_face_match")
+                }
+                _ => "noise",
+            };
+            return Ok(Some(received(
+                receipt,
+                true,
+                Some(CopyIngestOutcome::LeftOut {
+                    reason: reason.into(),
+                }),
+            )));
+        }
+        WantedAssetStatus::NoiseDropped {
+            receipt: None,
+            cloud_id,
+            ..
+        }
+        | WantedAssetStatus::OthersNoFaceMatch {
+            receipt: None,
+            cloud_id,
+            ..
+        } if asset.starts_with("dev:")
+            || same_cloud(cloud_id.as_deref())
+            || (allow_unproven_bare && !cloud_conflict(cloud_id.as_deref())) =>
+        {
+            let reason = match status {
+                WantedAssetStatus::OthersNoFaceMatch { reason, .. } => {
+                    reason.as_deref().unwrap_or("others_no_face_match")
+                }
+                _ => "noise",
+            };
+            return Ok(Some(CopyIngestOutcome::LeftOut {
+                reason: reason.into(),
+            }));
+        }
+        _ => {}
     }
     Ok(None)
 }
@@ -1894,9 +1972,39 @@ pub fn receive_photo_copy_with_advisory_original(
         .map(str::to_owned);
     // The receipt touches only its own asset. Selection changes reach other
     // pending photos through the lease and through Sense before it decides.
+    let holding_state = crate::holding::load_holding_state(journal).unwrap_or_default();
+    let caller_has_own_scan = crate::holding::device_scan_dir(journal, cid)
+        .join("meta.json")
+        .is_file();
+    let allow_unproven_bare = !holding_state.had_unpaired_scanner
+        && (lookup_pair.is_some()
+            || holding_state
+                .last_valid_scan_cid
+                .as_deref()
+                .is_none_or(|owner| owner == cid));
     let mut wanted = load_wanted_state(journal)?;
     if lookup_pair.is_some() {
-        if let Some(prior) = received_before(journal, canonical, cloud.as_deref(), &wanted)? {
+        if let Some(receipt) = crate::received::lookup_received_for_device(
+            journal,
+            cid,
+            canonical,
+            Some(asset),
+            cloud.as_deref(),
+            holding_state.had_unpaired_scanner || !allow_unproven_bare,
+        )
+        .map_err(|e| e.to_string())?
+            && let Some(prior) = format_prior_receipt(journal, receipt)?
+        {
+            return Ok(prior);
+        }
+        if let Some(prior) = received_before_wanted(
+            journal,
+            cid,
+            canonical,
+            cloud.as_deref(),
+            &wanted,
+            allow_unproven_bare,
+        )? {
             return Ok(prior);
         }
         if canonical != asset
@@ -1908,11 +2016,28 @@ pub fn receive_photo_copy_with_advisory_original(
         if let Some(prior) = received_before_scoped_local(journal, cid, asset, &wanted)? {
             return Ok(prior);
         }
-        let caller_has_own_scan = crate::holding::device_scan_dir(journal, cid)
-            .join("meta.json")
-            .is_file();
         if !caller_has_own_scan {
-            if let Some(prior) = received_before(journal, asset, cloud.as_deref(), &wanted)? {
+            if let Some(receipt) = crate::received::lookup_received_for_device(
+                journal,
+                cid,
+                asset,
+                Some(asset),
+                cloud.as_deref(),
+                holding_state.had_unpaired_scanner || !allow_unproven_bare,
+            )
+            .map_err(|e| e.to_string())?
+                && let Some(prior) = format_prior_receipt(journal, receipt)?
+            {
+                return Ok(prior);
+            }
+            if let Some(prior) = received_before_wanted(
+                journal,
+                cid,
+                asset,
+                cloud.as_deref(),
+                &wanted,
+                allow_unproven_bare,
+            )? {
                 return Ok(prior);
             }
         } else if let Some(ref cl) = cloud {

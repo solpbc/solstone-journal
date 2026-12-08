@@ -737,6 +737,7 @@ mod tests {
         let rows: Vec<_> = (0..6)
             .map(|i| ScanAssetRow {
                 favorite: true,
+                cloud_id: Some(format!("cloud-asset-{i}")),
                 ..make_row(
                     &format!("asset-{i}"),
                     &format!("2026-11-19T18:0{i}:00Z"),
@@ -1964,17 +1965,19 @@ mod tests {
         retry_ordinary: bool,
     ) -> Vec<String> {
         seed_meeting_person(journal, "alice", "Alice", 3);
-        let mut rows = vec![make_row(
-            "own",
-            "2026-11-19T18:00:00Z",
-            &[SMART_CAPTURED_BY_ME],
-        )];
+        let mut rows = vec![ScanAssetRow {
+            cloud_id: Some("cloud-own".to_owned()),
+            ..make_row("own", "2026-11-19T18:00:00Z", &[SMART_CAPTURED_BY_ME])
+        }];
         for n in 0..66 {
-            rows.push(make_row(
-                &format!("other-{n:02}"),
-                &format!("2026-11-19T18:{:02}:{:02}Z", 10 + n / 60, n % 60),
-                &[SMART_RECENTLY_SAVED],
-            ));
+            rows.push(ScanAssetRow {
+                cloud_id: Some(format!("cloud-other-{n:02}")),
+                ..make_row(
+                    &format!("other-{n:02}"),
+                    &format!("2026-11-19T18:{:02}:{:02}Z", 10 + n / 60, n % 60),
+                    &[SMART_RECENTLY_SAVED],
+                )
+            });
         }
         let count = rows.len();
         scan_start(
@@ -4455,8 +4458,20 @@ mod tests {
             .unwrap()
             .0
             .unwrap();
-        for (ns, key) in [("asset", "unledgered"), ("cloud", "c-unled")] {
-            let h = crate::received::id_hash(ns, key);
+        let lib_unled =
+            solstone_core_segment::photo_receipt::ReceiptAliasKey::LibraryInventoryAsset {
+                collection_id:
+                    solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                        .to_owned(),
+                submitter_cid: "phone".to_owned(),
+                local_id: "unledgered".to_owned(),
+            }
+            .alias_key_hash();
+        for h in [
+            crate::received::id_hash("asset", "unledgered"),
+            crate::received::id_hash("cloud", "c-unled"),
+            lib_unled,
+        ] {
             let _ = fs::remove_file(
                 journal
                     .join("config/photos/received")
@@ -4491,8 +4506,20 @@ mod tests {
             .unwrap()
             .0
             .unwrap();
-        for (ns, key) in [("asset", "neg-others"), ("cloud", "c-neg-o")] {
-            let h = crate::received::id_hash(ns, key);
+        let lib_neg_o =
+            solstone_core_segment::photo_receipt::ReceiptAliasKey::LibraryInventoryAsset {
+                collection_id:
+                    solstone_core_format::photo_collection::DEFAULT_APPLE_LIBRARY_COLLECTION_ID
+                        .to_owned(),
+                submitter_cid: "phone".to_owned(),
+                local_id: "neg-others".to_owned(),
+            }
+            .alias_key_hash();
+        for h in [
+            crate::received::id_hash("asset", "neg-others"),
+            crate::received::id_hash("cloud", "c-neg-o"),
+            lib_neg_o,
+        ] {
             let _ = fs::remove_file(
                 journal
                     .join("config/photos/received")

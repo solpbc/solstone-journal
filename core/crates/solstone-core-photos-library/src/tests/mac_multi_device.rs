@@ -2363,3 +2363,552 @@ fn persisted_digests_returns_none_after_sense_leaves_photo_out() {
         "must never fabricate digest from unpersisted retry bytes after Sense leaves photo out"
     );
 }
+
+#[test]
+fn disjoint_replacement_after_last_unpair_gets_independent_receipt_while_erases_stay_scoped() {
+    use sha2::{Digest, Sha256};
+
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let cid_phone = "sha256:old-phone-rep";
+    let cid_ipad = "sha256:new-ipad-rep";
+    write_authorized_clients(journal, &[cid_phone, cid_ipad]);
+
+    finish_device_scan(
+        journal,
+        cid_phone,
+        "Old iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![
+            row_with_cloud(
+                "p-landed",
+                Some("C-L"),
+                "2026-12-01T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "p-erased-local",
+                None,
+                "2026-12-02T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "p-pending-collide",
+                None,
+                "2026-12-03T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+        ],
+    );
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+    let detector = StubDetector {
+        encoder: seed_meeting_person(journal, "p-rep", "Person", 0),
+        faces: vec![],
+    };
+    let jpg_phone_1 = distinct_jpeg(83);
+    let CopyIngestOutcome::Received {
+        day: ld,
+        stream: ls,
+        segment: lseg,
+        ..
+    } = receive_photo_copy(
+        journal,
+        cid_phone,
+        "p-landed",
+        Some("C-L"),
+        &jpg_phone_1,
+        None,
+    )
+    .unwrap()
+    else {
+        panic!("expected p-landed");
+    };
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &journal
+                .join("chronicle")
+                .join(&ld)
+                .join(&ls)
+                .join(&lseg)
+                .join(LIBRARY_PHOTO_RAW),
+            &SeqWire::new(vec![]),
+            &detector,
+            &|| false,
+        )
+        .unwrap()
+    );
+
+    // Land and then owner-erase `p-erased-local` (removing chronicle segment completely).
+    let CopyIngestOutcome::Received {
+        day: ed,
+        stream: es,
+        segment: eseg,
+        ..
+    } = receive_photo_copy(
+        journal,
+        cid_phone,
+        "p-erased-local",
+        None,
+        &distinct_jpeg(84),
+        None,
+    )
+    .unwrap()
+    else {
+        panic!("expected p-erased-local");
+    };
+    let erased_dir = journal.join("chronicle").join(&ed).join(&es).join(&eseg);
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &erased_dir.join(LIBRARY_PHOTO_RAW),
+            &SeqWire::new(vec![]),
+            &detector,
+            &|| false,
+        )
+        .unwrap()
+    );
+    record_suppression_for_segment(journal, &ed, &es, &eseg).unwrap();
+    fs::remove_dir_all(&erased_dir).unwrap();
+
+    // Queue `p-pending-collide` (still pending Sense when Old iPhone unpairs).
+    let CopyIngestOutcome::Received {
+        day: qd,
+        stream: qs,
+        segment: qseg,
+        ..
+    } = receive_photo_copy(
+        journal,
+        cid_phone,
+        "p-pending-collide",
+        None,
+        &distinct_jpeg(85),
+        None,
+    )
+    .unwrap()
+    else {
+        panic!("expected p-pending-collide");
+    };
+    let old_pending_raw = journal
+        .join("chronicle")
+        .join(&qd)
+        .join(&qs)
+        .join(&qseg)
+        .join(LIBRARY_PHOTO_RAW);
+
+    // Unpair Old iPhone (last scanned device).
+    write_authorized_clients(journal, &[cid_ipad]);
+    assert!(remove_unpaired_holding_device(journal, cid_phone).unwrap());
+
+    // Disjoint replacement iPad scans:
+    // - `p-landed` (cloud_id: None) -> distinct photo, MUST be leased & accepted independently!
+    // - `p-erased-local` (cloud_id: None) -> distinct photo, MUST NOT be suppressed by old phone's local erase!
+    // - `p-pending-collide` (cloud_id: None) -> distinct photo, MUST coexist beside old phone's queued raw!
+    // - `ipad-shared-dup` (cloud_id: Some("C-L")) -> proven shared cloud ID, MUST stay suppressed!
+    finish_device_scan(
+        journal,
+        cid_ipad,
+        "New iPad",
+        "ipad",
+        Some(27),
+        Some("ipados"),
+        std_catalog(),
+        vec![
+            row_with_cloud(
+                "p-landed",
+                None,
+                "2026-12-06T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "p-erased-local",
+                None,
+                "2026-12-07T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "p-pending-collide",
+                None,
+                "2026-12-08T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "ipad-shared-dup",
+                Some("C-L"),
+                "2026-12-01T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+        ],
+    );
+
+    let next = lease_wanted(journal, cid_ipad, 10, None).unwrap();
+    let leased_ids: Vec<&str> = next.wanted.iter().map(|i| i.asset_id.as_str()).collect();
+    assert_eq!(
+        leased_ids,
+        vec!["p-pending-collide", "p-erased-local", "p-landed"],
+        "replacement iPad must lease all 3 distinct local assets and skip shared C-L: {next:?}"
+    );
+    assert_eq!(
+        dashboard_state(journal).unwrap().progress.waiting_on_phone,
+        3
+    );
+
+    // Upload & settle all 3 replacement iPad photos independently (plus verify old phone's pending survives & settles!).
+    for (local_id, seed) in [
+        ("p-landed", 89u8),
+        ("p-erased-local", 90u8),
+        ("p-pending-collide", 91u8),
+    ] {
+        let jpg = distinct_jpeg(seed);
+        let expected_sha = format!("{:x}", Sha256::digest(&jpg));
+        let CopyIngestOutcome::Received {
+            day,
+            stream,
+            segment,
+            duplicate: false,
+            ..
+        } = receive_photo_copy(journal, cid_ipad, local_id, None, &jpg, None).unwrap()
+        else {
+            panic!("expected fresh receipt for replacement iPad {local_id}");
+        };
+        assert!(
+            process_raw_photo_with(
+                journal,
+                &journal
+                    .join("chronicle")
+                    .join(&day)
+                    .join(&stream)
+                    .join(&segment)
+                    .join(LIBRARY_PHOTO_RAW),
+                &SeqWire::new(vec![]),
+                &detector,
+                &|| false,
+            )
+            .unwrap()
+        );
+        let dig = persisted_default_apple_photo_digests(
+            journal, cid_ipad, &day, &stream, &segment, local_id, None,
+        )
+        .expect("replacement iPad digests");
+        assert_eq!(dig.preview.unwrap().sha256, expected_sha);
+    }
+
+    // Old phone's queued pending `p-pending-collide` survived intact and settles cleanly!
+    assert!(old_pending_raw.is_file());
+    assert!(
+        process_raw_photo_with(
+            journal,
+            &old_pending_raw,
+            &SeqWire::new(vec![]),
+            &detector,
+            &|| false,
+        )
+        .unwrap()
+    );
+
+    // If Old iPhone ITSELF re-pairs and re-scans `p-erased-local`, its own owner-erase MUST remain suppressed!
+    write_authorized_clients(journal, &[cid_ipad, cid_phone]);
+    finish_device_scan(
+        journal,
+        cid_phone,
+        "Old iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "p-erased-local",
+            None,
+            "2026-12-02T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    assert!(
+        lease_wanted(journal, cid_phone, 10, None)
+            .unwrap()
+            .wanted
+            .is_empty(),
+        "old phone's own erased local photo must stay suppressed when old phone re-pairs"
+    );
+}
+
+#[test]
+fn pending_copy_after_unpair_survives_disjoint_successor_scan_and_settles() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let cid_phone = "sha256:sole-phone-disj";
+    let cid_ipad = "sha256:successor-ipad-disj";
+    write_authorized_clients(journal, &[cid_phone, cid_ipad]);
+
+    finish_device_scan(
+        journal,
+        cid_phone,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![
+            row_with_cloud(
+                "p-queued-cloud",
+                Some("C-Q-DISJ"),
+                "2026-12-02T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "p-queued-local",
+                None,
+                "2026-12-03T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+        ],
+    );
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+    let CopyIngestOutcome::Received {
+        day: d1,
+        stream: s1,
+        segment: g1,
+        ..
+    } = receive_photo_copy(
+        journal,
+        cid_phone,
+        "p-queued-cloud",
+        Some("C-Q-DISJ"),
+        &distinct_jpeg(92),
+        None,
+    )
+    .unwrap()
+    else {
+        panic!("expected p-queued-cloud");
+    };
+    let CopyIngestOutcome::Received {
+        day: d2,
+        stream: s2,
+        segment: g2,
+        ..
+    } = receive_photo_copy(
+        journal,
+        cid_phone,
+        "p-queued-local",
+        None,
+        &distinct_jpeg(93),
+        None,
+    )
+    .unwrap()
+    else {
+        panic!("expected p-queued-local");
+    };
+    let raw1 = journal
+        .join("chronicle")
+        .join(&d1)
+        .join(&s1)
+        .join(&g1)
+        .join(LIBRARY_PHOTO_RAW);
+    let raw2 = journal
+        .join("chronicle")
+        .join(&d2)
+        .join(&s2)
+        .join(&g2)
+        .join(LIBRARY_PHOTO_RAW);
+
+    write_authorized_clients(journal, &[cid_ipad]);
+    assert!(remove_unpaired_holding_device(journal, cid_phone).unwrap());
+
+    // First pending copy can even finish Sense BEFORE any successor scans!
+    let detector = StubDetector {
+        encoder: seed_meeting_person(journal, "p-disj", "Person", 0),
+        faces: vec![],
+    };
+    assert!(
+        process_raw_photo_with(journal, &raw2, &SeqWire::new(vec![]), &detector, &|| false)
+            .unwrap(),
+        "already-acknowledged upload must settle even before a successor device scans"
+    );
+
+    // Now a disjoint successor scans an unrelated library (no matching C-Q-DISJ).
+    finish_device_scan(
+        journal,
+        cid_ipad,
+        "iPad",
+        "ipad",
+        Some(27),
+        Some("ipados"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "unrelated-id",
+            None,
+            "2026-12-06T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    assert!(
+        raw1.is_file(),
+        "rescan by unrelated library must not delete already-acknowledged photo"
+    );
+    assert!(
+        process_raw_photo_with(journal, &raw1, &SeqWire::new(vec![]), &detector, &|| false)
+            .unwrap(),
+        "previously accepted photo must finish ordinary processing after unrelated successor scan"
+    );
+}
+
+#[test]
+fn unscanned_peer_cannot_lease_or_upload_another_devices_local_only_asset_but_can_supply_shared_cloud()
+ {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let phone = "sha256:sole-phone-loc";
+    let peer = "sha256:unscanned-ipad-loc";
+    write_authorized_clients(journal, &[phone, peer]);
+
+    finish_device_scan(
+        journal,
+        phone,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![
+            row_with_cloud(
+                "phone-local",
+                None,
+                "2026-12-02T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+            row_with_cloud(
+                "phone-shared",
+                Some("C-SHARED-OK"),
+                "2026-12-01T10:00:00Z",
+                &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+            ),
+        ],
+    );
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+
+    // Unscanned peer receives ONLY the shared cloud photo (never `phone-local`), with can_report_gone=false.
+    let lease = lease_wanted(journal, peer, 10, None).unwrap();
+    assert_eq!(lease.wanted.len(), 1, "unexpected lease: {lease:?}");
+    assert_eq!(lease.wanted[0].asset_id, "phone-shared");
+    assert_eq!(lease.wanted[0].cloud_id.as_deref(), Some("C-SHARED-OK"));
+    assert!(!lease.wanted[0].can_report_gone);
+
+    // Direct upload of `phone-local` (cloud_id: None) by the unscanned peer is refused as NotWanted!
+    let refused = receive_photo_copy(journal, peer, "phone-local", None, &distinct_jpeg(94), None);
+    assert!(
+        matches!(refused, Err(crate::PhotoCopyError::NotWanted(_))),
+        "unscanned peer must not fulfill another device's local-only id: {refused:?}"
+    );
+
+    // Pure local-only library -> unscanned peer gets an empty wanted list.
+    let dir2 = tempfile::tempdir().unwrap();
+    let j2 = dir2.path();
+    write_authorized_clients(j2, &[phone, peer]);
+    finish_device_scan(
+        j2,
+        phone,
+        "iPhone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "only-local",
+            None,
+            "2026-12-02T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    choose_range(j2, &RangeSpec::Preset("all".into())).unwrap();
+    assert!(lease_wanted(j2, peer, 10, None).unwrap().wanted.is_empty());
+}
+
+#[test]
+fn pure_legacy_v1_bare_shard_not_claimed_by_replacement_scanner_after_unpair() {
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let old_phone = "sha256:legacy-phone-v1";
+    let new_ipad = "sha256:replacement-ipad-v1";
+    write_authorized_clients(journal, &[old_phone, new_ipad]);
+
+    finish_device_scan(
+        journal,
+        old_phone,
+        "Old Phone",
+        "iphone",
+        Some(27),
+        Some("ios"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "LEGACY-X",
+            None,
+            "2026-12-01T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    choose_range(journal, &RangeSpec::Preset("all".into())).unwrap();
+    // Write a pure pre-C v1 suppressed bare shard with zero `lib_asset` refs and no segment on disk.
+    record_received(
+        journal,
+        "LEGACY-X",
+        None,
+        &PhotoReceipt {
+            schema: 1,
+            day: "20261201".into(),
+            stream: "photos".into(),
+            segment: "100000_0".into(),
+            received_at: "2026-12-01T10:05:00Z".into(),
+            receipt_id: Some("legacy-rcpt-1".into()),
+            source_sha256: None,
+            source_bytes: None,
+            owner_suppressed: true,
+        },
+    )
+    .unwrap();
+
+    // Unpair Old Phone -> sets `had_unpaired_scanner = true`.
+    write_authorized_clients(journal, &[new_ipad]);
+    assert!(remove_unpaired_holding_device(journal, old_phone).unwrap());
+
+    // Disjoint replacement iPad scanning `LEGACY-X` (cloud_id: None) must NOT be suppressed
+    // by the unproven historical bare v1 shard!
+    finish_device_scan(
+        journal,
+        new_ipad,
+        "New iPad",
+        "ipad",
+        Some(27),
+        Some("ipados"),
+        std_catalog(),
+        vec![row_with_cloud(
+            "LEGACY-X",
+            None,
+            "2026-12-05T10:00:00Z",
+            &[SMART_RECENTS, SMART_CAPTURED_BY_ME],
+        )],
+    );
+    let lease = lease_wanted(journal, new_ipad, 10, None).unwrap();
+    assert_eq!(lease.wanted.len(), 1);
+    assert_eq!(lease.wanted[0].asset_id, "LEGACY-X");
+    let accepted = receive_photo_copy(
+        journal,
+        new_ipad,
+        "LEGACY-X",
+        None,
+        &distinct_jpeg(95),
+        None,
+    )
+    .unwrap();
+    assert!(matches!(
+        accepted,
+        CopyIngestOutcome::Received {
+            duplicate: false,
+            ..
+        }
+    ));
+}

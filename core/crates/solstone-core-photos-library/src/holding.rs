@@ -560,6 +560,15 @@ pub struct HoldingState {
     pub attention_detail: Option<String>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub updated_at: Option<String>,
+    /// Set once any scanned device has been unpaired so a replacement single
+    /// scanner never claims ownership of an unproven historical bare local ID.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub(crate) had_unpaired_scanner: bool,
+    /// Client certificate fingerprints removed via [`remove_unpaired_holding_device`]
+    /// (cleared for `cid` if that device re-pairs and starts a fresh scan). Used to
+    /// preserve already-acknowledged durable `Received` copies across unpair.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub(crate) unpaired_cids: BTreeSet<String>,
 }
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
@@ -1298,23 +1307,21 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
                             .ok()
                             .flatten()
                             .is_some();
-                    if !caller_is_scanned {
+                    let any_owner = conn
+                        .query_row(
+                            "SELECT 1 FROM asset_aliases WHERE canonical_id = ?1 LIMIT 1",
+                            params![asset_id],
+                            |_| Ok(()),
+                        )
+                        .optional()
+                        .ok()
+                        .flatten()
+                        .is_some();
+                    if !any_owner {
                         true
                     } else {
-                        let any_owner = conn
+                        let caller_or_legacy_owns = conn
                             .query_row(
-                                "SELECT 1 FROM asset_aliases WHERE canonical_id = ?1 LIMIT 1",
-                                params![asset_id],
-                                |_| Ok(()),
-                            )
-                            .optional()
-                            .ok()
-                            .flatten()
-                            .is_some();
-                        if !any_owner {
-                            true
-                        } else {
-                            conn.query_row(
                                 "SELECT 1 FROM asset_aliases \
                                  WHERE canonical_id = ?1 AND (cid = ?2 OR cid = ?3) LIMIT 1",
                                 params![asset_id, device_cid, LEGACY_FLAT_OWNER_CID],
@@ -1323,7 +1330,56 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
                             .optional()
                             .ok()
                             .flatten()
-                            .is_some()
+                            .is_some();
+                        if caller_or_legacy_owns {
+                            true
+                        } else if caller_is_scanned {
+                            false
+                        } else {
+                            // Unscanned peer: allow fallback for cloud-backed shared assets or
+                            // synthetic fixtures whose scan owner is not listed in
+                            // `authorized_clients.json`, but never steal another authorized
+                            // device's local-only (`cloud_id: None`) identifier.
+                            let has_cloud = conn
+                                .query_row(
+                                    "SELECT cloud_id FROM assets WHERE id = ?1",
+                                    params![asset_id],
+                                    |r| r.get::<_, Option<String>>(0),
+                                )
+                                .optional()
+                                .ok()
+                                .flatten()
+                                .flatten()
+                                .is_some_and(|s| !s.trim().is_empty());
+                            if has_cloud {
+                                true
+                            } else {
+                                let authorized = read_authorized_client_cids(journal);
+                                match authorized {
+                                    None => true,
+                                    Some(auth_set) => {
+                                        let mut stmt = conn
+                                            .prepare(
+                                                "SELECT cid FROM asset_aliases WHERE canonical_id = ?1",
+                                            )
+                                            .ok();
+                                        let owner_authorized = stmt
+                                            .as_mut()
+                                            .and_then(|s| {
+                                                s.query_map(params![asset_id], |r| {
+                                                    r.get::<_, String>(0)
+                                                })
+                                                .ok()
+                                                .map(|rows| {
+                                                    rows.filter_map(Result::ok)
+                                                        .any(|o| auth_set.contains(&o))
+                                                })
+                                            })
+                                            .unwrap_or(false);
+                                        !owner_authorized
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -1382,12 +1438,29 @@ pub(crate) fn lookup_asset_for_copy_with_alias(
                         .assets
                         .values()
                         .any(|e| e.device_local_ids.contains_key(device_cid));
-                if !caller_is_scanned {
-                    true
-                } else if let Some(entry) = alias_file.assets.get(asset_id) {
-                    entry.device_local_ids.is_empty()
+                if let Some(entry) = alias_file.assets.get(asset_id) {
+                    if entry.device_local_ids.is_empty()
                         || entry.device_local_ids.contains_key(device_cid)
                         || entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID)
+                    {
+                        true
+                    } else if caller_is_scanned {
+                        false
+                    } else {
+                        let has_cloud = decisions
+                            .iter()
+                            .find(|d| d.id == asset_id)
+                            .and_then(|d| d.cloud_id.as_deref())
+                            .is_some_and(|s| !s.trim().is_empty());
+                        if has_cloud {
+                            true
+                        } else {
+                            let authorized = read_authorized_client_cids(journal);
+                            authorized.is_none_or(|auth_set| {
+                                !entry.device_local_ids.keys().any(|o| auth_set.contains(o))
+                            })
+                        }
+                    }
                 } else {
                     true
                 }
@@ -1704,6 +1777,52 @@ pub(crate) fn device_attention_blocks_for_journal(
         Ok(devices) => device_attention_blocks(state, &devices, cid),
         Err(_) => state.attention_reason.is_some(),
     }
+}
+
+/// Whether `cid` was unpaired and no longer holds a paired record or scan directory,
+/// so an already-acknowledged durable `Received` raw upload from `cid` should finish
+/// ordinary Sense rather than be deleted when another device's unrelated library scans.
+pub(crate) fn is_unpaired_receipt_submitter(
+    journal: &Path,
+    state: &HoldingState,
+    cid: &str,
+) -> bool {
+    let devices = load_devices(journal).unwrap_or_default();
+    if devices.devices.contains_key(cid) {
+        return false;
+    }
+    if device_scan_dir(journal, cid).join("meta.json").is_file() {
+        return false;
+    }
+    if state.scan_active && state.scan_owner.as_ref().is_some_and(|o| o.cid == cid) {
+        return false;
+    }
+    if state.unpaired_cids.contains(cid) {
+        return true;
+    }
+    read_authorized_client_cids(journal).is_some_and(|set| !set.contains(cid))
+}
+
+/// Whether `lookup` falls inside the owner's active range and selection decisions
+/// (used for already-acknowledged durable uploads from an unpaired device so they
+/// are not stalled by `!scan_complete` or another device's attention state).
+pub(crate) fn copy_in_active_range(state: &HoldingState, lookup: &CopyAssetLookup) -> bool {
+    state.chosen_range.is_some()
+        && matches!(
+            lookup.decision,
+            Some(DecisionKind::Keep | DecisionKind::StageOthersFaceCheck)
+        )
+        && decision_in_window_ts(
+            parse_utc_ts(lookup.captured_at.as_deref()),
+            state
+                .range_start_at
+                .as_deref()
+                .map(|at| parse_utc_ts(Some(at))),
+            state
+                .range_end_at
+                .as_deref()
+                .map(|at| parse_utc_ts(Some(at))),
+        )
 }
 
 pub(crate) fn copy_allowed_for_device(
@@ -2996,7 +3115,93 @@ fn rebuild_locked_multi(
     let scans = load_committed_device_scans(journal, &state, &devices, trigger_cid, trigger_opts)?;
     let prev_aliases = load_aliases(journal)?.unwrap_or_default();
     let existing_by_cloud = prev_aliases.canonical_by_cloud();
-    let existing_by_device_local = prev_aliases.canonical_by_device_local();
+    let mut existing_by_device_local = prev_aliases.canonical_by_device_local();
+
+    // Disambiguate any `(cid, local_id)` whose bare ID already holds a durable receipt
+    // or pending/negative wanted entry belonging to a *different* (including unpaired)
+    // device, so a disjoint replacement scanner never gets suppressed by or collides with
+    // a previous device's historical bare local ID.
+    let mut ledger_for_ids = ReceivedLedgerSnapshot::load(journal)
+        .unwrap_or_else(|_| ReceivedLedgerSnapshot::empty(journal));
+    let wanted_for_ids = load_wanted_state(journal).unwrap_or_default();
+    if !ledger_for_ids.is_empty() || !wanted_for_ids.assets.is_empty() {
+        for scan in &scans {
+            if scan.cid == LEGACY_FLAT_OWNER_CID {
+                continue;
+            }
+            for row in &scan.rows {
+                let key = (scan.cid.clone(), row.id.clone());
+                if existing_by_device_local
+                    .get(&key)
+                    .is_some_and(|id| id.starts_with("dev:"))
+                {
+                    continue;
+                }
+                let row_cloud = row
+                    .cloud_id
+                    .as_deref()
+                    .map(str::trim)
+                    .filter(|s| !s.is_empty());
+                let ledger_conflict = ledger_for_ids
+                    .bare_id_belongs_to_other_device(
+                        &scan.cid,
+                        &row.id,
+                        row_cloud,
+                        state.had_unpaired_scanner,
+                    )
+                    .unwrap_or(false);
+                let same_cloud = |status_cloud: Option<&str>| {
+                    row_cloud.is_some()
+                        && status_cloud.map(str::trim).filter(|s| !s.is_empty()) == row_cloud
+                };
+                let wanted_conflict = match wanted_for_ids.assets.get(&row.id) {
+                    Some(
+                        WantedAssetStatus::Received {
+                            receipt, cloud_id, ..
+                        }
+                        | WantedAssetStatus::NoiseDropped {
+                            receipt: Some(receipt),
+                            cloud_id,
+                            ..
+                        }
+                        | WantedAssetStatus::OthersNoFaceMatch {
+                            receipt: Some(receipt),
+                            cloud_id,
+                            ..
+                        },
+                    ) => {
+                        if same_cloud(cloud_id.as_deref()) {
+                            false
+                        } else {
+                            match crate::raw::receipt_owner_cid(journal, receipt) {
+                                Some(owner) => owner != scan.cid,
+                                None => state.had_unpaired_scanner,
+                            }
+                        }
+                    }
+                    Some(
+                        WantedAssetStatus::NoiseDropped {
+                            receipt: None,
+                            cloud_id,
+                            ..
+                        }
+                        | WantedAssetStatus::OthersNoFaceMatch {
+                            receipt: None,
+                            cloud_id,
+                            ..
+                        },
+                    ) => !same_cloud(cloud_id.as_deref()) && state.had_unpaired_scanner,
+                    _ => false,
+                };
+                if ledger_conflict || wanted_conflict {
+                    existing_by_device_local.insert(
+                        key,
+                        format!("dev:{}:{}", device_scan_key(&scan.cid), row.id),
+                    );
+                }
+            }
+        }
+    }
 
     let slices: Vec<DeviceScanSlice<'_>> = scans
         .iter()
@@ -3137,12 +3342,19 @@ pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool,
     let mut devices = load_devices(journal)?;
     migrate_legacy_flat_scan_if_needed(journal, &state, &devices)?;
 
-    let mut touched = devices.devices.remove(cid).is_some();
+    let removed_dev = devices.devices.remove(cid);
+    let mut touched = removed_dev.is_some();
     let scan_dir = device_scan_dir(journal, cid);
-    if scan_dir.exists() {
+    let had_scan_dir = scan_dir.exists();
+    if had_scan_dir {
         fs::remove_dir_all(&scan_dir).map_err(|e| format!("remove unpaired scan dir: {e}"))?;
         touched = true;
     }
+    let had_scan_for_cid = had_scan_dir
+        || removed_dev
+            .as_ref()
+            .is_some_and(|d| d.last_scan_at.is_some())
+        || state.last_valid_scan_cid.as_deref() == Some(cid);
     let staging_dir = device_staging_dir(journal, cid);
     if staging_dir.exists() {
         let _ = fs::remove_dir_all(&staging_dir);
@@ -3163,6 +3375,10 @@ pub fn remove_unpaired_holding_device(journal: &Path, cid: &str) -> Result<bool,
         return Ok(false);
     }
     save_devices(journal, &devices)?;
+    state.unpaired_cids.insert(cid.to_owned());
+    if had_scan_for_cid {
+        state.had_unpaired_scanner = true;
+    }
 
     if state.scan_owner.as_ref().is_some_and(|o| o.cid == cid) {
         state.scan_owner = None;
@@ -3458,6 +3674,7 @@ pub fn scan_start_with_client(
 
     // Revoke any previous attempt before preparing this device's isolated staging dir.
     // Committed `scan/devices/<other_cid>/` directories remain completely untouched.
+    state.unpaired_cids.remove(cid);
     state.scan_active = true;
     state.scan_owner = None;
     save_holding_state(journal, &state)?;
@@ -4890,17 +5107,32 @@ pub(crate) fn lease_wanted_at(
             continue;
         }
         let alias_entry = aliases.as_ref().and_then(|a| a.assets.get(&d.id));
-        if cid_has_scan
-            && let Some(entry) = alias_entry
+        if let Some(entry) = alias_entry
             && !entry.device_local_ids.is_empty()
             && !entry.device_local_ids.contains_key(cid)
             && !entry.device_local_ids.contains_key(LEGACY_FLAT_OWNER_CID)
         {
-            continue;
+            let has_shared_cloud = d.cloud_id.as_deref().is_some_and(|s| !s.trim().is_empty());
+            if cid_has_scan || !has_shared_cloud {
+                continue;
+            }
         }
-        // Fail-closed durable suppression check (survives trash erase & turn-off).
-        if received
-            .lookup(&d.id, d.cloud_id.as_deref())
+        // Fail-closed durable suppression check (survives trash erase & turn-off),
+        // applying the unified device-scoped identity rule for scanned devices.
+        let caller_local =
+            alias_entry.and_then(|e| e.device_local_ids.get(cid).map(String::as_str));
+        let suppressed_receipt = if cid_has_scan {
+            received.lookup_for_device(
+                cid,
+                &d.id,
+                caller_local,
+                d.cloud_id.as_deref(),
+                state.had_unpaired_scanner,
+            )
+        } else {
+            received.lookup(&d.id, d.cloud_id.as_deref())
+        };
+        if suppressed_receipt
             .map_err(|e| format!("failed reading photos received ledger: {e}"))?
             .is_some()
         {
@@ -5391,6 +5623,7 @@ pub fn dashboard_state_at(
     let state = load_holding_state(journal)?;
     let devices_file = load_devices(journal)?;
     let cached = load_cached_decisions(journal)?;
+    let dash_aliases = load_aliases(journal).ok().flatten();
     let wanted = load_wanted_state(journal)?;
     let mut received = ReceivedLedgerSnapshot::load(journal)
         .unwrap_or_else(|_| ReceivedLedgerSnapshot::empty(journal));
@@ -5439,7 +5672,30 @@ pub fn dashboard_state_at(
         let wanted_status = wanted.status(&d.id, d.cloud_id.as_deref());
         let receipt: Option<PhotoReceipt> =
             if !received.is_empty() && d.decision != DecisionKind::LeftOut {
-                received.lookup(&d.id, d.cloud_id.as_deref()).ok().flatten()
+                if let Some(entry) = dash_aliases.as_ref().and_then(|a| a.assets.get(&d.id))
+                    && !entry.device_local_ids.is_empty()
+                {
+                    let mut found = None;
+                    for (dev_cid, loc_id) in &entry.device_local_ids {
+                        if let Some(r) = received
+                            .lookup_for_device(
+                                dev_cid,
+                                &d.id,
+                                Some(loc_id.as_str()),
+                                d.cloud_id.as_deref(),
+                                state.had_unpaired_scanner,
+                            )
+                            .ok()
+                            .flatten()
+                        {
+                            found = Some(r);
+                            break;
+                        }
+                    }
+                    found
+                } else {
+                    received.lookup(&d.id, d.cloud_id.as_deref()).ok().flatten()
+                }
             } else {
                 None
             };

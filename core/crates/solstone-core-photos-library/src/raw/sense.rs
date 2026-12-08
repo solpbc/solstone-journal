@@ -641,10 +641,18 @@ fn collection_photo_authorized(journal: &Path, dir: &Path, input: &Input) -> Res
 
 fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
     let state = load_holding_state(journal)?;
+    let unpaired_submitter =
+        crate::holding::is_unpaired_receipt_submitter(journal, &state, &input.cid);
     if state.paused
-        || crate::holding::scan_blocks_device(&state, Some(&input.cid))
-        || crate::holding::device_attention_blocks_for_journal(journal, &state, Some(&input.cid))
         || !crate::photos_library_enabled(journal)
+        || (!unpaired_submitter
+            && (crate::holding::scan_blocks_device(&state, Some(&input.cid))
+                || crate::holding::device_attention_blocks_for_journal(
+                    journal,
+                    &state,
+                    Some(&input.cid),
+                )))
+        || (unpaired_submitter && state.chosen_range.is_none())
     {
         return Ok(false);
     }
@@ -672,8 +680,15 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
     {
         return Ok(false);
     }
-    if let Some(other) = crate::lookup_received(journal, &input.asset_id, input.cloud_id.as_deref())
-        .map_err(|e| e.to_string())?
+    if let Some(other) = crate::received::lookup_received_for_device(
+        journal,
+        &input.cid,
+        &input.asset_id,
+        input.submitter_local_id.as_deref(),
+        input.cloud_id.as_deref(),
+        state.had_unpaired_scanner,
+    )
+    .map_err(|e| e.to_string())?
         && !other.same_receipt(&input.receipt)
     {
         cancel_revision(journal, &input.asset_id, &input.receipt, "duplicate")?;
@@ -687,10 +702,14 @@ fn authorized(journal: &Path, input: &Input) -> Result<bool, String> {
         &input.asset_id,
         input.cloud_id.as_deref(),
     )?;
-    if !current.as_ref().is_some_and(|(_, m)| {
-        m.decision == input.metadata.decision
-            && crate::holding::copy_allowed_for_device(journal, &state, Some(&input.cid), m)
-    }) {
+    let permitted = match current.as_ref() {
+        Some((_, m)) => {
+            m.decision == input.metadata.decision
+                && crate::holding::copy_allowed_for_device(journal, &state, Some(&input.cid), m)
+        }
+        None => unpaired_submitter && crate::holding::copy_in_active_range(&state, &input.metadata),
+    };
+    if !permitted {
         cancel_revision(
             journal,
             &input.asset_id,
