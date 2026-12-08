@@ -25416,7 +25416,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e6e6f74652e7
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e747279 = pour réactiver la source, ouvre les photos dans l’app solstone sur { $device }.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = to turn it back on, open photos in the solstone app.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e6f66662e7265656e7472792e6e6f646576696365 = to turn it back on, open photos in the solstone app on an iphone, ipad, or mac.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7061757365642e6261636b66696c6c = { $i18nCategory ->
     [one] pause à { $done } sur { $total } photo vérifiée. aucune autre photo n’arrive avant la reprise.
@@ -25456,9 +25456,9 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e6f706
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e7069636b65722e73656c6563742e61726961 = sélectionner la photo de { $when }
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = turn on photos in the solstone app to scan your library. no photos come in until you come back here and choose how far back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c656465 = turn on photos in the solstone app on an iphone, ipad, or mac to scan your library. no photos from your library come in until you come back here and choose how far back.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c6564652e646576696365 = turn on photos in the solstone app on your { $device_kind } to scan your library. no photos come in until you come back here and choose how far back.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6c6564652e646576696365 = turn on photos in the solstone app on your { $device_kind } to scan your library. no photos from your library come in until you come back here and choose how far back.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e72656164792e6e6f7465 = les originaux restent dans ta photothèque. les photos masquées ne sont jamais lues.
 
@@ -25524,7 +25524,7 @@ m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e70617573656
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7061757365642e737465616479 = en pause. aucune photo n’est reçue.
 
-m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app to scan your library.
+m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e7265616479 = turn on photos in the solstone app on an iphone, ipad, or mac to scan your library.
 
 m6a6f75726e616c2e77696e646f772e736f75726365732e70686f746f732e726f772e72656164792e646576696365 = active les photos dans l’app solstone sur ton { $device_kind } pour analyser ta photothèque.
 

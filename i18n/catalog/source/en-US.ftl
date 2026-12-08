@@ -26175,7 +26175,7 @@ journal.window.sources.photos.title = photos
 
 journal.window.sources.photos.devices.multi = { $devices }
 
-journal.window.sources.photos.row.ready = turn on photos in the solstone app to scan your library.
+journal.window.sources.photos.row.ready = turn on photos in the solstone app on an iphone, ipad, or mac to scan your library.
 
 journal.window.sources.photos.row.ready.device = turn on photos in the solstone app on your { $device_kind } to scan your library.
 
@@ -26240,9 +26240,9 @@ journal.window.sources.photos.row.choose = choose what comes in
 
 journal.window.sources.photos.row.manage = manage photos
 
-journal.window.sources.photos.ready.lede = turn on photos in the solstone app to scan your library. no photos come in until you come back here and choose how far back.
+journal.window.sources.photos.ready.lede = turn on photos in the solstone app on an iphone, ipad, or mac to scan your library. no photos from your library come in until you come back here and choose how far back.
 
-journal.window.sources.photos.ready.lede.device = turn on photos in the solstone app on your { $device_kind } to scan your library. no photos come in until you come back here and choose how far back.
+journal.window.sources.photos.ready.lede.device = turn on photos in the solstone app on your { $device_kind } to scan your library. no photos from your library come in until you come back here and choose how far back.
 
 journal.window.sources.photos.ready.note = originals stay in your photo library, and hidden photos are never read.
 
@@ -26550,7 +26550,7 @@ journal.window.sources.photos.off.note.none = photos is off and its scanned libr
 
 journal.window.sources.photos.off.reentry = to turn it back on, open photos in the solstone app on { $device }.
 
-journal.window.sources.photos.off.reentry.nodevice = to turn it back on, open photos in the solstone app.
+journal.window.sources.photos.off.reentry.nodevice = to turn it back on, open photos in the solstone app on an iphone, ipad, or mac.
 
 journal.window.sources.photos.attention.access = photo access on { $device } is limited or turned off, so no new photos come in from it. allow full access in Settings on { $device }. photos already in your journal stay.
 
