@@ -108,21 +108,26 @@ pub const COLLECTION_CONFLICTING_RANGE: &str =
 pub const COLLECTION_UNSUPPORTED_INITIAL_RANGE: &str =
     "unsupported range for initial_range: only \"none\" is allowed";
 
-/// Scratch-only feature flag in `config/journal.json` (`folder_photos.enabled`).
-///
-/// Default OFF: absent config, absent key, `false`, or non-boolean reads as `false`.
+/// Advertise folder photos by default. An explicit disable or an invalid
+/// configuration leaves the folder-photo routes off.
 #[must_use]
 pub fn folder_photos_enabled(journal: &Path) -> bool {
-    let bytes = match fs::read(journal.join("config/journal.json")) {
-        Ok(b) => b,
-        Err(_) => return false,
-    };
-    let Ok(val) = serde_json::from_slice::<serde_json::Value>(&bytes) else {
+    let Ok(read) = solstone_core_journal_config::read_journal_config(journal) else {
         return false;
     };
-    val.get("folder_photos")
-        .and_then(|s| s.get("enabled"))
-        .is_some_and(|v| v == &serde_json::Value::Bool(true))
+    let Some(section) = read
+        .config
+        .as_ref()
+        .and_then(|cfg| cfg.get("folder_photos"))
+    else {
+        return true;
+    };
+    section.as_object().is_some_and(|object| {
+        matches!(
+            object.get("enabled"),
+            None | Some(serde_json::Value::Bool(true))
+        )
+    })
 }
 
 /// Whether `collection` names the canonical primary Apple PhotoKit library
@@ -2359,54 +2364,25 @@ pub fn folder_configure_at(
     let _ = root;
 
     // Validate the entire request upfront before mutating corrections.json or state.json.
-    let range_fields_set = usize::from(req.range.is_some())
-        + usize::from(req.widen_range.is_some())
-        + usize::from(req.initial_range.is_some());
-    if range_fields_set > 1 {
+    if req.range.is_some() && req.widen_range.is_some() {
         return Err(COLLECTION_CONFLICTING_RANGE.to_owned());
     }
-    let effective_interpretation = req.interpretation.or(state.interpretation);
-    let resolved_range = if let Some(ref spec) = req.range {
+    let range = req
+        .range
+        .as_ref()
+        .or(req.widen_range.as_ref())
+        .or(req.initial_range.as_ref());
+    let resolved_range = if let Some(spec) = range {
         if state.scan_active || !state.scan_complete {
             return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
         }
-        if effective_interpretation.is_none() {
-            return Err(COLLECTION_NO_INTERPRETATION.to_owned());
-        }
-        Some(resolve_range_bounds(spec, now_ts)?)
-    } else {
-        None
-    };
-    let resolved_widen = if let Some(ref spec) = req.widen_range {
-        if state.scan_active || !state.scan_complete {
-            return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
-        }
-        if state.chosen_range.is_none() {
+        if req.widen_range.is_some() && state.chosen_range.is_none() {
             return Err(COLLECTION_NO_CHOSEN_RANGE.to_owned());
         }
-        if effective_interpretation.is_none() {
+        if req.interpretation.or(state.interpretation).is_none() {
             return Err(COLLECTION_NO_INTERPRETATION.to_owned());
         }
         Some(resolve_range_bounds(spec, now_ts)?)
-    } else {
-        None
-    };
-    let resolved_initial_range = if let Some(ref spec) = req.initial_range {
-        let is_none_preset =
-            matches!(spec, RangeSpec::Preset(p) if p.trim().eq_ignore_ascii_case("none"));
-        if !is_none_preset {
-            return Err(COLLECTION_UNSUPPORTED_INITIAL_RANGE.to_owned());
-        }
-        if state.scan_active || !state.scan_complete {
-            return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
-        }
-        if effective_interpretation.is_none() {
-            return Err(COLLECTION_NO_INTERPRETATION.to_owned());
-        }
-        Some(resolve_range_bounds(
-            &RangeSpec::Preset("none".to_owned()),
-            now_ts,
-        )?)
     } else {
         None
     };
@@ -2510,54 +2486,40 @@ pub fn folder_configure_at(
         state_mutated = true;
     }
 
-    let mut range_changed = false;
-    if let Some((key, start_at, end_at)) = resolved_range {
-        state.chosen_range = Some(key);
-        state.range_start_at = start_at;
-        state.range_end_at = end_at;
-        state.chosen_at = Some(now_iso.clone());
-        if req.paused.is_none() {
-            state.paused = false;
-        }
-        range_changed = true;
-        state_mutated = true;
-    }
-
-    if let Some((key, new_start_at, new_end_at)) = resolved_widen {
-        let widens_start = match (&state.range_start_at, &new_start_at) {
-            (None, _) => false,
-            (Some(_), None) => true,
-            (Some(cur), Some(cand)) => parse_utc_ts(Some(cand)) < parse_utc_ts(Some(cur)),
-        };
-        if widens_start {
+    // Once a range is chosen, retrying initial_range preserves its cutoff and pause.
+    let range_changed = if let Some((key, start, end)) = resolved_range
+        && (req.initial_range.is_none() || state.chosen_range.is_none())
+    {
+        if req.widen_range.is_some() {
+            let widens_start = match (&state.range_start_at, &start) {
+                (None, _) => false,
+                (Some(_), None) => true,
+                (Some(cur), Some(cand)) => parse_utc_ts(Some(cand)) < parse_utc_ts(Some(cur)),
+            };
+            if widens_start {
+                state.chosen_range = Some(key);
+                state.range_start_at = start;
+            }
+            if end.is_some() {
+                state.range_end_at = end;
+            }
+            if state.chosen_at.is_none() {
+                state.chosen_at = Some(now_iso.clone());
+            }
+        } else {
             state.chosen_range = Some(key);
-            state.range_start_at = new_start_at;
-        }
-        if new_end_at.is_some() {
-            state.range_end_at = new_end_at;
-        }
-        if state.chosen_at.is_none() {
+            state.range_start_at = start;
+            state.range_end_at = end;
             state.chosen_at = Some(now_iso.clone());
         }
-        if req.paused.is_none() {
+        if req.initial_range.is_none() && req.paused.is_none() {
             state.paused = false;
         }
-        range_changed = true;
         state_mutated = true;
-    }
-
-    // Conditional future-only initialization: under the collection lock,
-    // commit ONLY when no range has been chosen yet, and never implicitly unpause.
-    if let Some((key, start_at, end_at)) = resolved_initial_range
-        && state.chosen_range.is_none()
-    {
-        state.chosen_range = Some(key);
-        state.range_start_at = start_at;
-        state.range_end_at = end_at;
-        state.chosen_at = Some(now_iso.clone());
-        range_changed = true;
-        state_mutated = true;
-    }
+        true
+    } else {
+        false
+    };
 
     if state.keep_originals {
         // Explicit review keeps while keep_originals is on enroll prospectively

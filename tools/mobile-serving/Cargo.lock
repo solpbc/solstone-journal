@@ -7277,6 +7277,7 @@ dependencies = [
  "solstone-core-import",
  "solstone-core-import-sources",
  "solstone-core-indexer-store",
+ "solstone-core-journal-config",
  "solstone-core-journal-io",
  "solstone-core-location",
  "solstone-core-removals",

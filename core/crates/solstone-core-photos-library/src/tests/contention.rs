@@ -868,11 +868,14 @@ fn an_index_that_breaks_after_the_first_read_is_an_error_not_busy() {
 fn a_copy_arriving_between_save_and_publish_answers_the_first_receipt() {
     let temp = tempfile::tempdir().unwrap();
     let journal = temp.path().to_path_buf();
-    set_up(
-        &journal,
-        vec![kept("own", "2026-11-19T18:00:00Z")],
-        RangeSpec::Preset("all".into()),
-    );
+    let mut shared = kept("own", "2026-11-19T18:00:00Z");
+    shared.cloud_id = Some("shared-fixture".to_owned());
+    set_up(&journal, vec![shared], RangeSpec::Preset("all".into()));
+    let peer_item = lease_wanted(&journal, "tablet", 1, None)
+        .unwrap()
+        .wanted
+        .pop()
+        .expect("the tablet can supply the shared photo");
     let (tx, rx) = mpsc::channel();
     {
         let journal = journal.clone();
@@ -880,8 +883,16 @@ fn a_copy_arriving_between_save_and_publish_answers_the_first_receipt() {
             *hook.borrow_mut() = Some(Box::new(move || {
                 let journal = journal.clone();
                 let tx = tx.clone();
+                let peer_item = peer_item.clone();
                 thread::spawn(move || {
-                    let _ = tx.send(receive(&journal, "tablet", "own"));
+                    let _ = tx.send(receive_photo_copy(
+                        &journal,
+                        "tablet",
+                        &peer_item.asset_id,
+                        peer_item.cloud_id.as_deref(),
+                        &distinct_jpeg(6),
+                        None,
+                    ));
                 });
                 // Let the second copy reach the holding lock while the first holds it.
                 thread::sleep(Duration::from_millis(150));

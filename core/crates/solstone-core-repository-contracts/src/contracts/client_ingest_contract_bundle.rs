@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value, json};
 use sha2::{Digest, Sha256};
 
-const BUNDLE_SEMVER: &str = "15.10.0";
+const BUNDLE_SEMVER: &str = "16.0.0";
 const BUNDLE_DIRECTORY: &str = "docs/openapi/client-ingest-contract";
 const AUTHORITY_PATH: &str =
     "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json";
@@ -311,7 +311,7 @@ fn selected_projection(authority: &Value) -> Value {
             "x-generated-by": "solstone-core-repository-contracts"
         },
         "paths": Value::Object(paths),
-        "components": {"schemas": Value::Object(schemas)},
+        "components": {"schemas": Value::Object(schemas), "parameters": &authority["components"]["parameters"]},
         "x-photo-collections": Value::Object(photo_collections_meta),
         "x-vocabularies": {
             "FileDescriptor.disposition": file_disposition_vocabulary(),
@@ -1214,18 +1214,15 @@ fn projection_refs_resolve_and_photo_collections_extension_is_projected() {
     let expected = expected_bundle();
     let projection: Value =
         serde_json::from_slice(&expected["projection.openapi.json"]).expect("parse projection");
-    let schemas = projection["components"]["schemas"]
-        .as_object()
-        .expect("projection schemas");
     let mut refs = Vec::new();
     collect_refs(&projection, &mut refs);
     assert!(!refs.is_empty(), "projection must contain $ref links");
     for r in refs {
-        let name = r
-            .strip_prefix("#/components/schemas/")
-            .unwrap_or_else(|| panic!("unexpected $ref target: {r}"));
+        let pointer = r
+            .strip_prefix('#')
+            .unwrap_or_else(|| panic!("unexpected external reference: {r}"));
         assert!(
-            schemas.contains_key(name),
+            projection.pointer(pointer).is_some(),
             "dangling $ref in projection.openapi.json: {r}"
         );
     }
@@ -1246,11 +1243,11 @@ fn projection_refs_resolve_and_photo_collections_extension_is_projected() {
     let folder_gated = ext["capabilities"]["active_when_folder_photos_enabled"]
         .as_array()
         .expect("folder_photos gated capabilities");
-    assert!(folder_gated.iter().any(|v| v == "folder_photos"));
+    assert_eq!(folder_gated.as_slice(), &[json!("folder_photos_v2")]);
     let reserved = ext["capabilities"]["reserved_unadvertised"]
         .as_array()
         .expect("reserved capabilities");
-    assert!(!reserved.iter().any(|v| v == "folder_photos"));
+    assert!(!reserved.iter().any(|v| v == "folder_photos_v2"));
     assert!(!reserved.iter().any(|v| v == "photos_library_mac"));
 }
 

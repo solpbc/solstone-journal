@@ -18,7 +18,7 @@
     }
   ],
   "bundle_schema_identity": "solstone.client-ingest-contract-bundle.schema.v1",
-  "bundle_semver": "15.10.0",
+  "bundle_semver": "16.0.0",
   "client_protocol_version": 3,
   "component_closure": [
     "Error",
@@ -83,7 +83,7 @@
     },
     {
       "path": "fixtures/photo-collections.json",
-      "sha256": "2caf58096dd5ffb59f1a86d62a800e6ad49c91ae03ec57892f4dc8f54a82bdd7"
+      "sha256": "554e5592d822740eb120b328b16571a2f29885826287a1fdc402f4841fa9ac66"
     },
     {
       "path": "fixtures/wire-behavior.json",
@@ -91,7 +91,7 @@
     },
     {
       "path": "projection.openapi.json",
-      "sha256": "998db29ae954fe1f37798182bb6f75e6eb6e5938b24b9c5d6c1a6c8acb3e2732"
+      "sha256": "34cad967636c53e54a4fa92723a990875e0b4c7679d8ffd6dac6eadf3d8baecd"
     },
     {
       "path": "vectors.json",
@@ -104,7 +104,7 @@
       "id": "openapi.client_ingest_authority",
       "path": "core/crates/solstone-core-repository-contracts/src/contracts/client_ingest_authority.json",
       "role": "openapi_source",
-      "sha256": "ca3780566826f4cb20c19dace14bf0f8d2877247bb8a23e22e10bbb3677a60b5"
+      "sha256": "36498d19d3afd344173d1e0b766707e01ad125a5bb7dd9e8551e10fdd939b59e"
     }
   ],
   "openapi_document_version": "1.0.0",
