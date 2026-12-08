@@ -18,8 +18,8 @@ use solstone_core_observe_audio::{SAMPLE_RATE, audio_to_wav_bytes};
 use solstone_core_system::process::{Disposition, LaunchAuthority, LaunchError, launch};
 
 use crate::TranscribeError;
-use crate::backend::parakeet_cpp::{ModelInfo, TranscriptionResponse, TranscriptionWord};
 use crate::config::{parakeet_coreml_model_version, parakeet_coreml_timeout};
+use crate::speech::{ModelInfo, Recognition, SpeechSpan};
 
 const HELPER_ENV_KEY: &str = "SOLSTONE_PARAKEET_HELPER";
 const HELPER_RELATIVE: &str = "parakeet-helper";
@@ -32,7 +32,7 @@ const VERSION_TIMEOUT: Duration = Duration::from_secs(10);
 pub(crate) fn transcribe(
     audio: &[f32],
     config: &JournalConfigRead,
-) -> Result<TranscriptionResponse, TranscribeError> {
+) -> Result<Recognition, TranscribeError> {
     let helper = resolve_helper_path()?;
     let home = std::env::home_dir().unwrap_or_default();
     transcribe_with_installed_helper(
@@ -62,7 +62,7 @@ fn transcribe_with_installed_helper(
     cache_dir: &Path,
     model_version: &str,
     timeout: Duration,
-) -> Result<TranscriptionResponse, TranscribeError> {
+) -> Result<Recognition, TranscribeError> {
     let _admission =
         solstone_core_local::install::coreml_install::hold_parakeet_coreml_read_admission(home)
             .map_err(|error| deferred("coreml_models_updating", error.into_detail()))?;
@@ -85,7 +85,7 @@ pub(crate) fn transcribe_with_helper(
     cache_dir: &Path,
     model_version: &str,
     timeout: Duration,
-) -> Result<TranscriptionResponse, TranscribeError> {
+) -> Result<Recognition, TranscribeError> {
     require_ready_helper(helper)?;
     let wav = audio_to_wav_bytes(audio, SAMPLE_RATE).map_err(|error| {
         failure(
@@ -548,7 +548,7 @@ fn retry_interrupted<T>(mut operation: impl FnMut() -> io::Result<T>) -> io::Res
     }
 }
 
-fn parse_coreml_response(text: &str) -> Result<TranscriptionResponse, CoremlResponseError> {
+fn parse_coreml_response(text: &str) -> Result<Recognition, CoremlResponseError> {
     let payload: Value = serde_json::from_str(text)
         .map_err(|error| CoremlResponseError::InvalidJson(error.to_string().into()))?;
     let object = payload.as_object().ok_or_else(|| {
@@ -573,8 +573,8 @@ fn parse_coreml_response(text: &str) -> Result<TranscriptionResponse, CoremlResp
     if token_timings.is_empty() {
         return transcript
             .is_empty()
-            .then_some(TranscriptionResponse {
-                words: Vec::new(),
+            .then_some(Recognition {
+                spans: Vec::new(),
                 text: transcript,
             })
             .ok_or_else(|| {
@@ -597,8 +597,8 @@ fn parse_coreml_response(text: &str) -> Result<TranscriptionResponse, CoremlResp
             ),
         ));
     }
-    Ok(TranscriptionResponse {
-        words,
+    Ok(Recognition {
+        spans: words,
         text: transcript,
     })
 }
@@ -686,14 +686,14 @@ fn parse_token_timing(value: &Value) -> Result<TokenTiming, CoremlResponseError>
     })
 }
 
-fn collapse_subwords_to_words(tokens: &[TokenTiming]) -> Vec<TranscriptionWord> {
+fn collapse_subwords_to_words(tokens: &[TokenTiming]) -> Vec<SpeechSpan> {
     let mut words = Vec::new();
     let mut current_parts = Vec::new();
     let mut confidences = Vec::new();
     let mut start = None;
     let mut end = None;
 
-    let flush = |words: &mut Vec<TranscriptionWord>,
+    let flush = |words: &mut Vec<SpeechSpan>,
                  current_parts: &mut Vec<String>,
                  confidences: &mut Vec<f64>,
                  start: &mut Option<f64>,
@@ -706,8 +706,9 @@ fn collapse_subwords_to_words(tokens: &[TokenTiming]) -> Vec<TranscriptionWord> 
             return;
         };
         if !current_parts.is_empty() {
-            words.push(TranscriptionWord {
-                word: format!(" {}", current_parts.concat().trim_start()),
+            words.push(SpeechSpan {
+                precision: crate::speech::Precision::Word,
+                text: format!(" {}", current_parts.concat().trim_start()),
                 start: word_start,
                 end: word_end,
                 probability: Some(confidences.iter().copied().fold(f64::INFINITY, f64::min)),
@@ -959,17 +960,17 @@ mod tests {
 
         let response = parse_coreml_response(SUCCESS).unwrap();
         assert_eq!(response.text, "hello world!");
-        assert_eq!(response.words.len(), 2);
-        assert_eq!(response.words[0].word, " hello");
-        assert_eq!(response.words[0].probability, Some(0.6));
-        assert_eq!(response.words[1].word, " world!");
-        assert_eq!(response.words[1].probability, Some(0.7));
+        assert_eq!(response.spans.len(), 2);
+        assert_eq!(response.spans[0].text, " hello");
+        assert_eq!(response.spans[0].probability, Some(0.6));
+        assert_eq!(response.spans[1].text, " world!");
+        assert_eq!(response.spans[1].probability, Some(0.7));
 
         let padded = parse_coreml_response(
             r#"{"transcript":"","audio_sec":1.0,"transcribe_ms":2,"rtfx":3.0,"token_timings":[],"padding":"xxx"}"#,
         )
         .unwrap();
-        assert!(padded.words.is_empty());
+        assert!(padded.spans.is_empty());
         assert!(padded.text.is_empty());
     }
 

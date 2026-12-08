@@ -117,10 +117,10 @@ impl ParakeetIpcSession {
         ) {
             Ok(response) => ParakeetTranscribe::Ok {
                 words: response
-                    .words
+                    .spans
                     .into_iter()
                     .map(|word| ParakeetWord {
-                        word: word.word,
+                        word: word.text,
                         start: word.start,
                         end: word.end,
                         probability: word.probability,
@@ -233,10 +233,10 @@ pub fn coreml_transcribe_with_helper(
     match transcribe_with_helper(audio, helper, cache_dir, model_version, timeout) {
         Ok(response) => CoremlTranscribe::Ok {
             words: response
-                .words
+                .spans
                 .into_iter()
                 .map(|word| CoremlWord {
-                    word: word.word,
+                    word: word.text,
                     start: word.start,
                     end: word.end,
                     probability: word.probability,

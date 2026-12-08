@@ -12,12 +12,13 @@ use std::time::Duration;
 use serde_json::Value;
 #[cfg(any(target_os = "linux", windows))]
 use solstone_core_parakeet_wire::{
-    FrameError, HealthStatus, NormalizedTranscript, NormalizedWord, merge_chunk_words,
-    plan_pcm_chunks,
+    FrameError, HealthStatus, NormalizedTranscript, NormalizedWord,
+    chunk::AcousticWindows,
     transport::{ClientError, ParakeetClient, connect_journal},
 };
 
 use crate::TranscribeError;
+use crate::speech::{ModelInfo, Recognition, SpeechSpan};
 
 const PLACEMENT_FILE: &str = "parakeet-cpp.placement";
 const MODEL_FILENAME: &str = "tdt-0.6b-v3-q8_0.gguf";
@@ -94,7 +95,7 @@ pub(crate) fn transcribe_pcm_with_connection(
     journal_path: &Path,
     slot: &mut Option<ParakeetConnection>,
     samples: &[f32],
-) -> Result<TranscriptionResponse, TranscribeError> {
+) -> Result<Recognition, TranscribeError> {
     require_supported_platform()?;
     transcribe_pcm_transport_with_connection(journal_path, slot, samples, TRANSCRIBE_TIMEOUT)
 }
@@ -105,42 +106,10 @@ pub(crate) fn transcribe_pcm_transport_with_connection(
     slot: &mut Option<ParakeetConnection>,
     samples: &[f32],
     timeout: Duration,
-) -> Result<TranscriptionResponse, TranscribeError> {
-    if samples.is_empty() {
-        return Ok(TranscriptionResponse {
-            words: Vec::new(),
-            text: String::new(),
-        });
-    }
-    let chunks = plan_pcm_chunks(samples.len());
-    if chunks.len() == 1 {
-        let chunk = chunks[0];
-        let transcript = send_chunk_with_reconnect(
-            journal_path,
-            slot,
-            &samples[chunk.slice_start..chunk.slice_end],
-            timeout,
-        )?;
-        return convert_normalized_transcript(transcript);
-    }
-    let mut chunk_results = Vec::with_capacity(chunks.len());
-    for chunk in chunks {
-        let transcript = send_chunk_with_reconnect(
-            journal_path,
-            slot,
-            &samples[chunk.slice_start..chunk.slice_end],
-            timeout,
-        )?;
-        let validated = validate_normalized_transcript(transcript)?;
-        chunk_results.push((chunk, validated.words));
-    }
-    let (text, words) = merge_chunk_words(samples.len(), &chunk_results);
-    let duration = samples.len() as f64 / f64::from(solstone_core_parakeet_wire::SAMPLE_RATE);
-    convert_normalized_transcript(NormalizedTranscript {
-        text,
-        frame_sec: 0.08,
-        duration,
-        words,
+) -> Result<Recognition, TranscribeError> {
+    crate::speech::recognize_windows(samples, AcousticWindows::PARAKEET, |window| {
+        let transcript = send_chunk_with_reconnect(journal_path, slot, window, timeout)?;
+        convert_normalized_transcript(transcript)
     })
 }
 
@@ -150,7 +119,7 @@ pub(crate) fn transcribe_pcm_transport_with_connection(
     _slot: &mut Option<ParakeetConnection>,
     _samples: &[f32],
     _timeout: Duration,
-) -> Result<TranscriptionResponse, TranscribeError> {
+) -> Result<Recognition, TranscribeError> {
     Err(failure(
         "unsupported_platform",
         "parakeet helper IPC is unsupported on this platform",
@@ -311,25 +280,26 @@ fn validate_normalized_transcript(
     })
 }
 
-/// Validate and convert wire words to `TranscriptionWord`, prepending the single
+/// Validate and convert wire words to `SpeechSpan`, prepending the single
 /// leading space expected by `stage.rs` (`w.word` is concatenated without separator).
 #[cfg(any(target_os = "linux", windows))]
 fn convert_normalized_transcript(
     transcript: NormalizedTranscript,
-) -> Result<TranscriptionResponse, TranscribeError> {
+) -> Result<Recognition, TranscribeError> {
     let validated = validate_normalized_transcript(transcript)?;
     let words = validated
         .words
         .into_iter()
-        .map(|w| TranscriptionWord {
-            word: format!(" {}", w.word),
+        .map(|w| SpeechSpan {
+            precision: crate::speech::Precision::Word,
+            text: format!(" {}", w.word),
             start: w.start,
             end: w.end,
             probability: w.conf,
         })
         .collect();
-    Ok(TranscriptionResponse {
-        words,
+    Ok(Recognition {
+        spans: words,
         text: validated.text,
     })
 }
@@ -369,23 +339,6 @@ fn map_client_error(error: ClientError) -> TranscribeError {
     failure(reason, format!("parakeet helper error ({reason})"))
 }
 
-/// One normalized word timing from parakeet.cpp's verbose response.
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) struct TranscriptionWord {
-    pub(crate) word: String,
-    pub(crate) start: f64,
-    pub(crate) end: f64,
-    /// None when the engine supplied no measured confidence.
-    pub(crate) probability: Option<f64>,
-}
-
-/// Parsed parakeet.cpp transcription response.
-#[derive(Clone, Debug, PartialEq)]
-pub(crate) struct TranscriptionResponse {
-    pub(crate) words: Vec<TranscriptionWord>,
-    pub(crate) text: String,
-}
-
 /// Violations of the shared OpenAI-compatible verbose JSON word contract.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum WordContractError {
@@ -404,14 +357,6 @@ pub(crate) enum WordContractError {
         key: &'static str,
         found: &'static str,
     },
-}
-
-/// Metadata retained in transcript headers for this backend.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct ModelInfo {
-    pub(crate) model: String,
-    pub(crate) device: String,
-    pub(crate) compute_type: String,
 }
 
 /// Read the validated supervisor-published parakeet.cpp placement.
@@ -443,7 +388,7 @@ pub(crate) fn get_model_info(
 }
 
 /// Parse the OpenAI-compatible verbose JSON word-timing response used by hosted STT.
-pub(crate) fn parse_verbose_json(text: &str) -> Result<TranscriptionResponse, WordContractError> {
+pub(crate) fn parse_verbose_json(text: &str) -> Result<Recognition, WordContractError> {
     let payload: Value = serde_json::from_str(text)
         .map_err(|error| WordContractError::InvalidJson(error.to_string()))?;
     let object = payload.as_object().ok_or(WordContractError::NotObject)?;
@@ -458,8 +403,8 @@ pub(crate) fn parse_verbose_json(text: &str) -> Result<TranscriptionResponse, Wo
     };
     if raw_words.is_empty() {
         if text.is_empty() {
-            return Ok(TranscriptionResponse {
-                words: Vec::new(),
+            return Ok(Recognition {
+                spans: Vec::new(),
                 text,
             });
         }
@@ -470,10 +415,10 @@ pub(crate) fn parse_verbose_json(text: &str) -> Result<TranscriptionResponse, Wo
         .iter()
         .map(parse_word)
         .collect::<Result<Vec<_>, _>>()?;
-    Ok(TranscriptionResponse { words, text })
+    Ok(Recognition { spans: words, text })
 }
 
-fn parse_word(value: &Value) -> Result<TranscriptionWord, WordContractError> {
+fn parse_word(value: &Value) -> Result<SpeechSpan, WordContractError> {
     let object = value.as_object().ok_or(WordContractError::WordNotObject)?;
     let token = object
         .get("word")
@@ -507,8 +452,9 @@ fn parse_word(value: &Value) -> Result<TranscriptionWord, WordContractError> {
             },
         )?),
     };
-    Ok(TranscriptionWord {
-        word: format!(" {token}"),
+    Ok(SpeechSpan {
+        precision: crate::speech::Precision::Word,
+        text: format!(" {token}"),
         start,
         end,
         probability,
@@ -671,7 +617,7 @@ mod tests {
         let absent = parse_verbose_json(r#"{"words":[{"word":"hi","start":0.0,"end":0.5}]}"#)
             .expect("an absent confidence is valid");
         assert_eq!(with_null, absent);
-        assert_eq!(with_null.words[0].probability, None);
+        assert_eq!(with_null.spans[0].probability, None);
     }
 
     /// 🔒 Negative twins: only `null` is forgiven, and only for `conf`.
@@ -722,7 +668,7 @@ mod tests {
     fn empty_words_and_empty_text_are_a_valid_empty_result() {
         let response = parse_verbose_json(r#"{"words":[],"text":""}"#).unwrap();
 
-        assert!(response.words.is_empty());
+        assert!(response.spans.is_empty());
         assert_eq!(response.text, "");
     }
 
@@ -855,10 +801,10 @@ mod tests {
             ],
         })
         .expect("valid transcript");
-        assert_eq!(ok.words[0].word, " Hello");
-        assert_eq!(ok.words[0].probability, Some(0.9));
-        assert_eq!(ok.words[1].word, " world");
-        assert_eq!(ok.words[1].probability, None);
+        assert_eq!(ok.spans[0].text, " Hello");
+        assert_eq!(ok.spans[0].probability, Some(0.9));
+        assert_eq!(ok.spans[1].text, " world");
+        assert_eq!(ok.spans[1].probability, None);
 
         let empty = super::convert_normalized_transcript(NormalizedTranscript {
             text: "   ".to_owned(),
@@ -867,7 +813,7 @@ mod tests {
             words: Vec::new(),
         })
         .expect("empty transcript");
-        assert!(empty.words.is_empty());
+        assert!(empty.spans.is_empty());
         assert_eq!(empty.text, "");
 
         let secret = "PRIVATE_OWNER_SECRET_PHRASE";

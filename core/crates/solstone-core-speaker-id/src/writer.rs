@@ -223,12 +223,40 @@ struct Output {
     redo: bool,
 }
 
+/// The finest time intervals the recognizer actually supplied.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Precision {
+    #[default]
+    Word,
+    Token,
+    Segment,
+}
+
+impl Precision {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Word => "word",
+            Self::Token => "token",
+            Self::Segment => "segment",
+        }
+    }
+
+    pub fn detail_key(self) -> Option<&'static str> {
+        match self {
+            Self::Word => Some("words"),
+            Self::Token => Some("tokens"),
+            Self::Segment => None,
+        }
+    }
+}
+
 struct Statement {
     id: i32,
     start_offset_us: i64,
     text: String,
     speaker: Option<Value>,
     timing: Option<Value>,
+    precision: Precision,
     words: Option<Value>,
     speaker_turn_evidence: Option<SpeakerTurnEvidence>,
     turn_boundary_suspect: bool,
@@ -561,10 +589,19 @@ fn parse_statements(value: &Value) -> Result<Vec<Statement>, SpeakerTranscriptWr
                 })
                 .transpose()
                 .map_err(|error| invalid_statement(statement_index, error))?;
-            let words = object
-                .get("words")
+            let precision = match object.get("timing_granularity") {
+                None => Precision::Word,
+                Some(v) if v.as_str() == Some("word") => Precision::Word,
+                Some(v) if v.as_str() == Some("token") => Precision::Token,
+                Some(v) if v.as_str() == Some("segment") => Precision::Segment,
+                Some(_) => return Err(invalid_statement(statement_index, invalid_timing_precision())),
+            };
+            if ["words", "tokens"].iter().any(|key| object.contains_key(*key) && Some(*key) != precision.detail_key()) {
+                return Err(invalid_statement(statement_index, invalid_timing_precision()));
+            }
+            let words = precision.detail_key().and_then(|key| object.get(key))
                 .map(|value| {
-                    validate_words(value)?;
+                    validate_words(value, precision)?;
                     Ok::<_, SpeakerTranscriptWriteError>(value.clone())
                 })
                 .transpose()
@@ -585,6 +622,7 @@ fn parse_statements(value: &Value) -> Result<Vec<Statement>, SpeakerTranscriptWr
                 text,
                 speaker,
                 timing,
+                precision,
                 words,
                 speaker_turn_evidence,
                 turn_boundary_suspect,
@@ -601,10 +639,18 @@ fn validate_timing(value: &Value, field: &str) -> Result<(), SpeakerTranscriptWr
     Ok(())
 }
 
-fn validate_words(value: &Value) -> Result<(), SpeakerTranscriptWriteError> {
+fn invalid_timing_precision() -> SpeakerTranscriptWriteError {
+    SpeakerTranscriptWriteError::MalformedRequest {
+        detail: "inconsistent transcript timing granularity"
+            .to_owned()
+            .into(),
+    }
+}
+
+fn validate_words(value: &Value, precision: Precision) -> Result<(), SpeakerTranscriptWriteError> {
     for word in array(value, "words")? {
         let fields = object(word, "word")?;
-        string(required(fields, "word")?, "word.word")?;
+        string(required(fields, precision.label())?, precision.label())?;
         validate_timing(word, "word")?;
         let probability = required(fields, "probability")?;
         if !probability.is_null() {
@@ -913,8 +959,14 @@ fn statement_line(
     if let Some(timing) = &statement.timing {
         entry.insert("timing".to_owned(), timing.clone());
     }
-    if let Some(words) = &statement.words {
-        entry.insert("words".to_owned(), words.clone());
+    if statement.precision != Precision::Word {
+        entry.insert(
+            "timing_granularity".into(),
+            Value::from(statement.precision.label()),
+        );
+    }
+    if let (Some(key), Some(words)) = (statement.precision.detail_key(), &statement.words) {
+        entry.insert(key.to_owned(), words.clone());
     }
     if let Some(evidence) = &statement.speaker_turn_evidence {
         entry.insert("speaker_turn_evidence".to_owned(), evidence.to_value());
@@ -1361,6 +1413,7 @@ pub struct StagedTurnWrite<'a> {
 
 /// Fields around the streamed text of one statement line.
 pub struct StagedStatementLine<'a> {
+    pub precision: Precision,
     pub start_offset_us: i64,
     pub base_time_us_of_day: u64,
     pub source: Option<&'a str>,
@@ -1411,22 +1464,31 @@ pub fn write_staged_statement_line(
         let timing = serde_json::json!({"start": start_s, "end": end_s});
         write_staged(output, ascii_json::to_string(&timing).as_bytes())?;
     }
-    write_staged(output, b",\"words\":[")?;
-    let mut any_word = false;
-    while let Some(word) = next_word()? {
-        if any_word {
-            write_staged(output, b",")?;
-        }
-        any_word = true;
-        let value = serde_json::json!({
-            "word": word.word,
-            "start": word.start,
-            "end": word.end,
-            "probability": word.probability,
-        });
-        write_staged(output, ascii_json::to_string(&value).as_bytes())?;
+    if fields.precision != Precision::Word {
+        write_staged(output, b",")?;
+        write_json_key(output, "timing_granularity")?;
+        write_json_string(output, fields.precision.label())?;
     }
-    write_staged(output, b"]")?;
+    if let Some(key) = fields.precision.detail_key() {
+        write_staged(output, b",")?;
+        write_json_key(output, key)?;
+        write_staged(output, b"[")?;
+        let mut any_word = false;
+        while let Some(word) = next_word()? {
+            if any_word {
+                write_staged(output, b",")?;
+            }
+            any_word = true;
+            let value = serde_json::json!({
+                (fields.precision.label()): word.word,
+                "start": word.start,
+                "end": word.end,
+                "probability": word.probability,
+            });
+            write_staged(output, ascii_json::to_string(&value).as_bytes())?;
+        }
+        write_staged(output, b"]")?;
+    }
     if let Some(evidence) = fields.turn_evidence.as_mut() {
         write_staged(output, b",")?;
         write_json_key(output, "speaker_turn_evidence")?;
@@ -2143,6 +2205,7 @@ mod staged_line_tests {
         write_staged_statement_line(
             &mut actual,
             &mut StagedStatementLine {
+                precision: Precision::Word,
                 start_offset_us: 1_500_000,
                 base_time_us_of_day: 0,
                 source: Some("mic"),
@@ -2200,6 +2263,7 @@ mod staged_line_tests {
         write_staged_statement_line(
             &mut actual,
             &mut StagedStatementLine {
+                precision: Precision::Word,
                 start_offset_us: 0,
                 base_time_us_of_day: 0,
                 source: None,
@@ -2257,6 +2321,7 @@ mod staged_line_tests {
         write_staged_statement_line(
             &mut actual,
             &mut StagedStatementLine {
+                precision: Precision::Word,
                 start_offset_us: 0,
                 base_time_us_of_day: 0,
                 source: None,

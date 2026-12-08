@@ -30,6 +30,7 @@ mod args;
 mod audio;
 #[allow(dead_code)]
 mod backend;
+mod speech;
 pub use backend::confidential::ConfidentialIoPhase;
 #[allow(dead_code)]
 mod config;

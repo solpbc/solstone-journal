@@ -65,7 +65,10 @@ pub(crate) fn restore_statement_timestamps(
         .cloned()
         .map(|mut statement| {
             restore_interval_timestamps(&mut statement, reduction);
-            if let Some(Value::Array(words)) = statement.get_mut("words") {
+            for field in ["words", "tokens"] {
+                let Some(Value::Array(words)) = statement.get_mut(field) else {
+                    continue;
+                };
                 for word in words {
                     if let Value::Object(word) = word {
                         restore_interval_timestamps(word, reduction);
@@ -264,8 +267,10 @@ pub(crate) fn native_statement(statement: &Map<String, Value>) -> Result<Value, 
         // clock used for the existing displayed start.
         native.insert("timing".to_owned(), json!({"start":start_s,"end":end}));
     }
-    if let Some(words) = statement.get("words") {
-        native.insert("words".to_owned(), words.clone());
+    for field in ["words", "tokens", "timing_granularity"] {
+        if let Some(value) = statement.get(field) {
+            native.insert(field.into(), value.clone());
+        }
     }
     if let Some(speaker) = statement.get("speaker") {
         native.insert("speaker".to_owned(), speaker.clone());
@@ -412,13 +417,13 @@ pub(crate) mod tests {
     use solstone_core_speakers::SPEAKER_TURN_EVIDENCE_VERSION;
 
     pub(crate) fn assert_word_persistence(
-        response: &crate::backend::parakeet_cpp::TranscriptionResponse,
+        response: &crate::speech::Recognition,
         expected_words: Value,
         expected_timing: Value,
         reduction: Option<&AudioReduction>,
         expected_clock: &str,
     ) {
-        let statements = crate::stage::statements_from_words(&response.words);
+        let statements = crate::stage::statements_from_words(&response.spans);
         let restored = reduction.map_or_else(
             || statements.clone(),
             |mapping| restore_statement_timestamps(&statements, mapping),
@@ -635,6 +640,65 @@ pub(crate) mod tests {
             statement["words"],
             json!([{"start":8.0,"end":8.5,"word":"hello","probability":null}])
         );
+    }
+
+    #[test]
+    fn publication_preserves_segment_and_token_precision() {
+        use crate::speech::{Precision, SpeechSpan};
+        let temporary = tempfile::tempdir().unwrap();
+        let raw = temporary.path().join("clip.wav");
+        let jsonl = raw.with_extension("jsonl");
+        let npz = raw.with_extension("npz");
+        fs::write(&raw, b"audio").unwrap();
+        let spans = [
+            SpeechSpan {
+                text: "你好。".into(),
+                start: 1.0,
+                end: 3.0,
+                probability: None,
+                precision: Precision::Segment,
+            },
+            SpeechSpan {
+                text: "再".into(),
+                start: 4.0,
+                end: 4.2,
+                probability: None,
+                precision: Precision::Token,
+            },
+            SpeechSpan {
+                text: "见".into(),
+                start: 4.2,
+                end: 4.5,
+                probability: None,
+                precision: Precision::Token,
+            },
+        ];
+        let statements = crate::stage::statements_from_spans(&spans, None);
+        let speakers = result(statements);
+        write_full_transcript(write_request(
+            &raw,
+            &jsonl,
+            &npz,
+            &speakers,
+            &analyzed_record(5),
+        ))
+        .unwrap();
+        let rows = fs::read_to_string(jsonl)
+            .unwrap()
+            .lines()
+            .skip(1)
+            .map(|line| serde_json::from_str::<Value>(line).unwrap())
+            .collect::<Vec<_>>();
+        assert_eq!(rows.len(), 2);
+        assert_eq!(rows[0]["text"], "你好。");
+        assert_eq!(rows[0]["timing"], json!({"start":1.0,"end":3.0}));
+        assert_eq!(rows[0]["timing_granularity"], "segment");
+        assert!(rows[0].get("words").is_none() && rows[0].get("tokens").is_none());
+        assert_eq!(rows[1]["text"], "再见");
+        assert_eq!(rows[1]["timing_granularity"], "token");
+        assert!(rows[1].get("words").is_none());
+        assert_eq!(rows[1]["tokens"][1]["token"], "见");
+        assert_eq!(rows[1]["tokens"][1]["start"], 4.2);
     }
 
     #[test]

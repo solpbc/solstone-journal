@@ -17,8 +17,8 @@ use solstone_core_observe_audio::SAMPLE_RATE;
 use solstone_core_speakers::SENTENCE_TURN_INSET_S;
 use solstone_core_speakers::diarization::SpeakerInterval;
 
-use crate::backend::parakeet_cpp::TranscriptionWord;
 use crate::speakers::UnitStatementEmbedding;
+use crate::speech::SpeechSpan;
 
 const EMBEDDING_WIDTH: usize = 256;
 const COPY_CHUNK: usize = 64 * 1024;
@@ -32,6 +32,7 @@ const NONE_LEN: u64 = u64::MAX;
 
 /// One statement's place in the word spool. The words themselves stay on disk.
 pub(crate) struct WordSpan {
+    pub(crate) precision: crate::speech::Precision,
     pub(crate) origin: u64,
     pub(crate) words: u64,
     pub(crate) start_s: f64,
@@ -179,7 +180,7 @@ impl DraftSpool {
 
     /// Locate the next statement without retaining its words.
     ///
-    /// An unpunctuated recording is still one statement. Its words stay in the
+    /// An unpunctuated recording can be long. Its words stay in the
     /// spool; the caller reads them one at a time. Every 32 words polls `cancel`.
     pub(crate) fn next_statement_span(
         &mut self,
@@ -196,22 +197,28 @@ impl DraftSpool {
         let mut words = 0_u64;
         let mut start_s = 0.0_f64;
         let mut end_s = 0.0_f64;
+        let mut precision = crate::speech::Precision::Word;
+        let mut boundary = crate::speech::StatementBoundary::default();
         while *index < self.word_count {
             if words.is_multiple_of(SCAN_CHECKPOINT) {
                 cancelled(cancel)?;
             }
+            let position = self.words.stream_position()?;
             let word = read_word(&mut self.words)?;
+            if boundary.observe(&word, None) {
+                self.words.seek(SeekFrom::Start(position))?;
+                break;
+            }
             if words == 0 {
                 start_s = word.start;
+                precision = word.precision;
             }
             end_s = word.end;
             *index += 1;
             words += 1;
-            if word.word.trim_end().ends_with(['.', '?', '!']) {
-                break;
-            }
         }
         Ok(Some(WordSpan {
+            precision,
             origin,
             words,
             start_s,
@@ -224,16 +231,13 @@ impl DraftSpool {
         Ok(())
     }
 
-    pub(crate) fn read_next_word(&mut self) -> Result<TranscriptionWord, std::io::Error> {
+    pub(crate) fn read_next_word(&mut self) -> Result<SpeechSpan, std::io::Error> {
         read_word(&mut self.words)
     }
 
-    pub(crate) fn append_words(
-        &mut self,
-        words: &[TranscriptionWord],
-    ) -> Result<(), std::io::Error> {
+    pub(crate) fn append_words(&mut self, words: &[SpeechSpan]) -> Result<(), std::io::Error> {
         for word in words {
-            let bytes = word.word.as_bytes();
+            let bytes = word.text.as_bytes();
             let len = u32::try_from(bytes.len()).map_err(|_| {
                 std::io::Error::new(std::io::ErrorKind::InvalidData, "word text exceeds u32")
             })?;
@@ -241,6 +245,11 @@ impl DraftSpool {
             self.words.write_all(bytes)?;
             self.words.write_all(&word.start.to_le_bytes())?;
             self.words.write_all(&word.end.to_le_bytes())?;
+            self.words.write_all(&[match word.precision {
+                crate::speech::Precision::Word => 0,
+                crate::speech::Precision::Token => 1,
+                crate::speech::Precision::Segment => 2,
+            }])?;
             match word.probability {
                 Some(probability) => {
                     self.words.write_all(&[1])?;
@@ -1232,7 +1241,7 @@ fn read_write(path: impl AsRef<Path>) -> Result<File, std::io::Error> {
     Ok(file)
 }
 
-fn read_word(file: &mut File) -> Result<TranscriptionWord, std::io::Error> {
+fn read_word(file: &mut File) -> Result<SpeechSpan, std::io::Error> {
     let mut len_bytes = [0_u8; 4];
     file.read_exact(&mut len_bytes)?;
     let len = u32::from_le_bytes(len_bytes) as usize;
@@ -1245,13 +1254,27 @@ fn read_word(file: &mut File) -> Result<TranscriptionWord, std::io::Error> {
     file.read_exact(&mut times)?;
     let start = f64::from_le_bytes(times[0..8].try_into().expect("8 bytes"));
     let end = f64::from_le_bytes(times[8..16].try_into().expect("8 bytes"));
+    let mut tag = [0_u8; 1];
+    file.read_exact(&mut tag)?;
+    let precision = match tag[0] {
+        0 => crate::speech::Precision::Word,
+        1 => crate::speech::Precision::Token,
+        2 => crate::speech::Precision::Segment,
+        _ => {
+            return Err(std::io::Error::new(
+                std::io::ErrorKind::InvalidData,
+                "invalid timing granularity",
+            ));
+        }
+    };
     let mut flag = [0_u8; 1];
     file.read_exact(&mut flag)?;
     let mut probability_bytes = [0_u8; 8];
     file.read_exact(&mut probability_bytes)?;
     let probability = (flag[0] == 1).then(|| f64::from_le_bytes(probability_bytes));
-    Ok(TranscriptionWord {
-        word,
+    Ok(SpeechSpan {
+        precision,
+        text: word,
         start,
         end,
         probability,
@@ -1559,6 +1582,52 @@ mod tests {
             reduced_start_s: start,
             reduced_end_s: end,
         }
+    }
+
+    #[test]
+    fn streamed_spans_preserve_precision_and_match_speaker_statement_boundaries() {
+        use crate::speech::Precision;
+        let scratch = tempfile::tempdir().unwrap();
+        let mut spool = DraftSpool::open(scratch.path()).unwrap();
+        let spans = [
+            ("你", 0.0, Precision::Token),
+            ("好。", 0.2, Precision::Token),
+            ("ก", 0.5, Precision::Token),
+            ("ิ", 2.0, Precision::Token),
+            ("น", 4.0, Precision::Token),
+            ("ข้อความ", 5.0, Precision::Segment),
+        ]
+        .map(|(text, start, precision)| SpeechSpan {
+            text: text.into(),
+            start,
+            end: start + 0.1,
+            probability: None,
+            precision,
+        });
+        spool.append_words(&spans).unwrap();
+        spool.sync_rows().unwrap();
+        let expected = crate::stage::statements_from_spans(&spans, None);
+        let mut index = 0;
+        for statement in expected {
+            let span = spool
+                .next_statement_span(&mut index, &|| false)
+                .unwrap()
+                .unwrap();
+            assert_eq!(span.start_s, statement["start"].as_f64().unwrap());
+            assert_eq!(span.precision.label(), statement["timing_granularity"]);
+            spool.seek_words(span.origin).unwrap();
+            let mut text = String::new();
+            for _ in 0..span.words {
+                text.push_str(&spool.read_next_word().unwrap().text);
+            }
+            assert_eq!(text, statement["text"]);
+        }
+        assert!(
+            spool
+                .next_statement_span(&mut index, &|| false)
+                .unwrap()
+                .is_none()
+        );
     }
 
     #[test]

@@ -93,8 +93,7 @@ impl EmbeddedContext<'_> {
     pub(crate) fn transcribe(
         &self,
         samples: &[f32],
-    ) -> Result<(parakeet_cpp::TranscriptionResponse, parakeet_cpp::ModelInfo), TranscribeError>
-    {
+    ) -> Result<(crate::speech::Recognition, crate::speech::ModelInfo), TranscribeError> {
         self.checkpoint()?;
         let payload =
             self.asr
@@ -114,7 +113,7 @@ impl EmbeddedContext<'_> {
         let info = self.asr.model_info();
         Ok((
             transcript,
-            parakeet_cpp::ModelInfo {
+            crate::speech::ModelInfo {
                 model: info.model,
                 device: info.device,
                 compute_type: info.compute_type,

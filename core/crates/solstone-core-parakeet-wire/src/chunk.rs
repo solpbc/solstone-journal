@@ -25,6 +25,57 @@ pub struct PcmChunk {
     pub is_last: bool,
 }
 
+/// Model input limits in 16 kHz samples. The direct limit can be higher
+/// than a long-form window to preserve ordinary single-call recognition.
+#[derive(Clone, Copy, Debug)]
+pub struct AcousticWindows {
+    direct: usize,
+    window: usize,
+    overlap: usize,
+}
+
+impl AcousticWindows {
+    pub const PARAKEET: Self = Self {
+        direct: CLIENT_DIRECT_MAX_SAMPLES,
+        window: CLIENT_CHUNK_WINDOW_SAMPLES,
+        overlap: CLIENT_CHUNK_OVERLAP_SAMPLES,
+    };
+
+    /// Short-window models must respect the same hard cap on every call.
+    pub fn bounded(cap: usize, overlap: usize) -> Option<Self> {
+        (cap > overlap).then_some(Self {
+            direct: cap,
+            window: cap,
+            overlap,
+        })
+    }
+}
+
+impl PcmChunk {
+    /// Restore a local span once and select the single window owning its start.
+    pub fn place(
+        self,
+        local_start: f64,
+        local_end: f64,
+        total_samples: usize,
+    ) -> Option<(f64, f64)> {
+        let rate = f64::from(SAMPLE_RATE);
+        let origin = self.slice_start as f64 / rate;
+        let duration = total_samples as f64 / rate;
+        let start = (local_start + origin).clamp(0.0, duration);
+        let end = (local_end + origin).clamp(start, duration);
+        self.owns((start * rate).round() as usize)
+            .then_some((start, end))
+    }
+
+    /// Which window owns a span whose start is on the recording timeline.
+    pub fn owns(&self, start_sample: usize) -> bool {
+        start_sample >= self.committed_start
+            && (start_sample < self.committed_end
+                || (self.is_last && start_sample == self.committed_end))
+    }
+}
+
 /// Partition an interval of `total_samples` 16 kHz mono samples into helper-bounded chunks.
 ///
 /// - `0` samples yields no chunks.
@@ -34,54 +85,61 @@ pub struct PcmChunk {
 ///   assigning ownership across the overlap at its exact midpoint (`+1 s`).
 #[must_use]
 pub fn plan_pcm_chunks(total_samples: usize) -> Vec<PcmChunk> {
-    if total_samples == 0 {
-        return Vec::new();
-    }
-    if total_samples <= CLIENT_DIRECT_MAX_SAMPLES {
-        return vec![PcmChunk {
-            slice_start: 0,
-            slice_end: total_samples,
-            committed_start: 0,
-            committed_end: total_samples,
-            is_last: true,
-        }];
-    }
-    let step = CLIENT_CHUNK_WINDOW_SAMPLES - CLIENT_CHUNK_OVERLAP_SAMPLES;
-    let mut slices = Vec::new();
-    let mut start = 0;
-    while start < total_samples {
-        let end = total_samples.min(start + CLIENT_CHUNK_WINDOW_SAMPLES);
-        slices.push((start, end));
-        if end == total_samples {
-            break;
-        }
-        start += step;
-    }
+    AcousticWindows::PARAKEET.plan(total_samples)
+}
 
-    let count = slices.len();
-    let mut chunks = Vec::with_capacity(count);
-    for (idx, &(slice_start, slice_end)) in slices.iter().enumerate() {
-        let committed_start = if idx == 0 {
-            0
-        } else {
-            let prev_end = slices[idx - 1].1;
-            slice_start + (prev_end - slice_start) / 2
-        };
-        let committed_end = if idx + 1 == count {
-            total_samples
-        } else {
-            let next_start = slices[idx + 1].0;
-            next_start + (slice_end - next_start) / 2
-        };
-        chunks.push(PcmChunk {
-            slice_start,
-            slice_end,
-            committed_start,
-            committed_end,
-            is_last: idx + 1 == count,
-        });
+impl AcousticWindows {
+    /// Plan overlapping calls and disjoint owned ranges on the input timeline.
+    pub fn plan(self, total_samples: usize) -> Vec<PcmChunk> {
+        if total_samples == 0 {
+            return Vec::new();
+        }
+        if total_samples <= self.direct {
+            return vec![PcmChunk {
+                slice_start: 0,
+                slice_end: total_samples,
+                committed_start: 0,
+                committed_end: total_samples,
+                is_last: true,
+            }];
+        }
+        let step = self.window - self.overlap;
+        let mut slices = Vec::new();
+        let mut start = 0;
+        while start < total_samples {
+            let end = total_samples.min(start.saturating_add(self.window));
+            slices.push((start, end));
+            if end == total_samples {
+                break;
+            }
+            start += step;
+        }
+
+        let count = slices.len();
+        let mut chunks = Vec::with_capacity(count);
+        for (idx, &(slice_start, slice_end)) in slices.iter().enumerate() {
+            let committed_start = if idx == 0 {
+                0
+            } else {
+                let prev_end = slices[idx - 1].1;
+                slice_start + (prev_end - slice_start) / 2
+            };
+            let committed_end = if idx + 1 == count {
+                total_samples
+            } else {
+                let next_start = slices[idx + 1].0;
+                next_start + (slice_end - next_start) / 2
+            };
+            chunks.push(PcmChunk {
+                slice_start,
+                slice_end,
+                committed_start,
+                committed_end,
+                is_last: idx + 1 == count,
+            });
+        }
+        chunks
     }
-    chunks
 }
 
 /// Offset per-chunk words onto the interval timeline, keep each word owned by its chunk's
@@ -93,23 +151,12 @@ pub fn merge_chunk_words(
     total_samples: usize,
     chunk_results: &[(PcmChunk, Vec<NormalizedWord>)],
 ) -> (String, Vec<NormalizedWord>) {
-    let rate = f64::from(SAMPLE_RATE);
-    let total_duration_s = total_samples as f64 / rate;
     let mut merged = Vec::new();
     for (chunk, words) in chunk_results {
-        let origin_s = chunk.slice_start as f64 / rate;
         for word in words {
-            let start = (word.start + origin_s).clamp(0.0, total_duration_s);
-            let end = (word.end + origin_s).clamp(start, total_duration_s);
-            let start_sample = (start * rate).round() as usize;
-            let owned = if chunk.is_last {
-                start_sample >= chunk.committed_start && start_sample <= chunk.committed_end
-            } else {
-                start_sample >= chunk.committed_start && start_sample < chunk.committed_end
-            };
-            if !owned {
+            let Some((start, end)) = chunk.place(word.start, word.end, total_samples) else {
                 continue;
-            }
+            };
             merged.push(NormalizedWord {
                 word: word.word.clone(),
                 start,
@@ -134,6 +181,26 @@ pub fn merge_chunk_words(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn short_model_limits_cover_every_sample_once() {
+        assert!(AcousticWindows::bounded(0, 0).is_none());
+        assert!(AcousticWindows::bounded(5, 5).is_none());
+        let cap = 245_760;
+        let windows = AcousticWindows::bounded(cap, 16_000).unwrap();
+        for total in [0, cap, cap + 1, 5 * 60 * SAMPLE_RATE as usize] {
+            let chunks = windows.plan(total);
+            let mut next = 0;
+            for chunk in &chunks {
+                assert!(chunk.slice_end - chunk.slice_start <= cap);
+                assert_eq!(chunk.committed_start, next);
+                assert!(chunk.owns(next));
+                assert_eq!(chunk.owns(chunk.committed_end), chunk.is_last);
+                next = chunk.committed_end;
+            }
+            assert_eq!(next, total);
+        }
+    }
 
     #[test]
     fn empty_and_direct_intervals_stay_unmodified() {

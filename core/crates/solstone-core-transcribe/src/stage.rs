@@ -1074,7 +1074,7 @@ pub(crate) fn process_one_with_in(
         }
     };
 
-    if transcription.words.is_empty() {
+    if transcription.spans.is_empty() {
         let write_at = Instant::now();
         #[cfg(all(feature = "embedded", unix))]
         if let Some(runtime) = embedded {
@@ -1132,7 +1132,7 @@ pub(crate) fn process_one_with_in(
         return Ok(outcome.0);
     }
 
-    let statements = statements_from_words(&transcription.words);
+    let statements = statements_from_spans(&transcription.spans, reduction.as_ref());
     let restored = reduction.as_ref().map_or_else(
         || statements.clone(),
         |mapping| restore_statement_timestamps(&statements, mapping),
@@ -1446,21 +1446,19 @@ pub(crate) fn transcribe_retained_intervals<F>(
     reduction: Option<&solstone_core_observe_audio::AudioReduction>,
     vad: &solstone_core_observe_audio::VadResult,
     mut dispatch: F,
-) -> Result<(parakeet_cpp::TranscriptionResponse, parakeet_cpp::ModelInfo), TranscribeError>
+) -> Result<(crate::speech::Recognition, crate::speech::ModelInfo), TranscribeError>
 where
     F: FnMut(
         &[f32],
-    ) -> Result<
-        (parakeet_cpp::TranscriptionResponse, parakeet_cpp::ModelInfo),
-        TranscribeError,
-    >,
+    )
+        -> Result<(crate::speech::Recognition, crate::speech::ModelInfo), TranscribeError>,
 {
     let intervals = recognition_intervals(audio.len(), reduction, vad);
     if reduction.is_none() && intervals.len() == 1 {
         return dispatch(audio);
     }
-    let mut combined = parakeet_cpp::TranscriptionResponse {
-        words: Vec::new(),
+    let mut combined = crate::speech::Recognition {
+        spans: Vec::new(),
         text: String::new(),
     };
     let mut model_info = None;
@@ -1470,17 +1468,23 @@ where
         let start_s = interval.start as f64 / f64::from(SAMPLE_RATE);
         let end_s = interval.end as f64 / f64::from(SAMPLE_RATE);
         let (mut transcript, info) = dispatch(&audio[interval])?;
-        for word in &mut transcript.words {
+        for word in &mut transcript.spans {
             // Bound each local result to its own interval. Offset addition can round
             // an exclusive end past a cut into the next original interval.
             word.start = (word.start + start_s).clamp(start_s, end_s);
             word.end = (word.end + start_s).clamp(start_s, end_s);
         }
-        if !combined.text.is_empty() && !transcript.text.is_empty() {
+        if transcript
+            .spans
+            .first()
+            .is_none_or(|span| span.precision == crate::speech::Precision::Word)
+            && !combined.text.is_empty()
+            && !transcript.text.is_empty()
+        {
             combined.text.push(' ');
         }
         combined.text.push_str(&transcript.text);
-        combined.words.extend(transcript.words);
+        combined.spans.extend(transcript.spans);
         model_info = Some(info);
     }
     Ok((
@@ -1495,7 +1499,7 @@ fn dispatch_parakeet_cpp_with_connection(
     backend: &str,
     statement_audio: &[f32],
     connection: &mut Option<parakeet_cpp::ParakeetConnection>,
-) -> Result<(parakeet_cpp::TranscriptionResponse, parakeet_cpp::ModelInfo), TranscribeError> {
+) -> Result<(crate::speech::Recognition, crate::speech::ModelInfo), TranscribeError> {
     dispatch_after_egress_gate(config, backend, || {
         let transcription = parakeet_cpp::transcribe_pcm_with_connection(
             journal_path,
@@ -1516,7 +1520,7 @@ pub(crate) fn dispatch_backend(
     statement_audio: &[f32],
     attestation_state: &AttestationStateStore,
     #[cfg(all(feature = "embedded", unix))] embedded: Option<&crate::embedded::EmbeddedContext<'_>>,
-) -> Result<(parakeet_cpp::TranscriptionResponse, parakeet_cpp::ModelInfo), TranscribeError> {
+) -> Result<(crate::speech::Recognition, crate::speech::ModelInfo), TranscribeError> {
     if uses_parakeet_cpp(backend) {
         let mut connection = None;
         return dispatch_parakeet_cpp_with_connection(
@@ -1639,16 +1643,24 @@ fn backend_error_reason(error: &TranscribeError) -> &str {
 }
 
 pub(crate) fn statements_from_words(
-    words: &[parakeet_cpp::TranscriptionWord],
+    words: &[crate::speech::SpeechSpan],
+) -> Vec<Map<String, Value>> {
+    statements_from_spans(words, None)
+}
+
+pub(crate) fn statements_from_spans(
+    words: &[crate::speech::SpeechSpan],
+    mapping: Option<&solstone_core_observe_audio::AudioReduction>,
 ) -> Vec<Map<String, Value>> {
     let mut statements = Vec::new();
     let mut current = Vec::new();
+    let mut boundary = crate::speech::StatementBoundary::default();
     for word in words {
-        current.push(word);
-        if word.word.trim_end().ends_with(['.', '?', '!']) {
+        if boundary.observe(word, mapping) {
             statements.push(statement_from_words(statements.len() as i64 + 1, &current));
             current.clear();
         }
+        current.push(word);
     }
     if !current.is_empty() {
         statements.push(statement_from_words(statements.len() as i64 + 1, &current));
@@ -1658,17 +1670,39 @@ pub(crate) fn statements_from_words(
 
 pub(crate) fn statement_from_words(
     id: i64,
-    words: &[&parakeet_cpp::TranscriptionWord],
+    words: &[&crate::speech::SpeechSpan],
 ) -> Map<String, Value> {
     let first = words.first().expect("statement words are nonempty");
     let last = words.last().expect("statement words are nonempty");
-    Map::from_iter([
-        ("id".to_owned(), Value::from(id)), ("start".to_owned(), Value::from(first.start)),
+    let mut statement = Map::from_iter([
+        ("id".to_owned(), Value::from(id)),
+        ("start".to_owned(), Value::from(first.start)),
         ("end".to_owned(), Value::from(last.end)),
-        ("text".to_owned(), Value::String(words.iter().map(|word| word.word.as_str()).collect::<String>().trim().to_owned())),
-        ("words".to_owned(), Value::Array(words.iter().map(|word| serde_json::json!({"word": word.word, "start": word.start, "end": word.end, "probability": word.probability})).collect())),
+        (
+            "text".to_owned(),
+            Value::String(
+                words
+                    .iter()
+                    .map(|word| word.text.as_str())
+                    .collect::<String>()
+                    .trim()
+                    .to_owned(),
+            ),
+        ),
         ("speaker".to_owned(), Value::Null),
-    ])
+    ]);
+    if first.precision != crate::speech::Precision::Word {
+        statement.insert(
+            "timing_granularity".into(),
+            Value::from(first.precision.label()),
+        );
+    }
+    if let Some(key) = first.precision.detail_key() {
+        statement.insert(key.into(), Value::Array(words.iter().map(|span| serde_json::json!({
+            (span.precision.label()): span.text, "start": span.start, "end": span.end, "probability": span.probability
+        })).collect()));
+    }
+    statement
 }
 
 #[allow(clippy::too_many_arguments)]
@@ -3461,9 +3495,10 @@ mod tests {
             calls.push(pcm.to_vec());
             let text = format!("utterance {}.", calls.len());
             Ok((
-                crate::backend::parakeet_cpp::TranscriptionResponse {
-                    words: vec![crate::backend::parakeet_cpp::TranscriptionWord {
-                        word: text.clone(),
+                crate::speech::Recognition {
+                    spans: vec![crate::speech::SpeechSpan {
+                        precision: crate::speech::Precision::Word,
+                        text: text.clone(),
                         start: 0.25,
                         end: 0.5,
                         probability: Some(0.9),
@@ -3484,7 +3519,7 @@ mod tests {
             "no sample is lost, repeated or changed"
         );
         assert_eq!(transcript.text, "utterance 1. utterance 2. utterance 3.");
-        for (word, start) in transcript.words.iter().zip([0.25, 1.75, 4.75]) {
+        for (word, start) in transcript.spans.iter().zip([0.25, 1.75, 4.75]) {
             assert_eq!(word.start, start);
             assert_eq!(word.end, start + 0.25);
             assert_eq!(word.probability, Some(0.9));
@@ -3501,8 +3536,8 @@ mod tests {
                 assert_eq!(pcm, audio);
                 calls += 1;
                 Ok((
-                    crate::backend::parakeet_cpp::TranscriptionResponse {
-                        words: Vec::new(),
+                    crate::speech::Recognition {
+                        spans: Vec::new(),
                         text: "unchanged".into(),
                     },
                     utterance_model(),
@@ -3533,8 +3568,8 @@ mod tests {
                     });
                 }
                 Ok((
-                    crate::backend::parakeet_cpp::TranscriptionResponse {
-                        words: Vec::new(),
+                    crate::speech::Recognition {
+                        spans: Vec::new(),
                         text: "first utterance".into(),
                     },
                     utterance_model(),
@@ -3567,9 +3602,10 @@ mod tests {
             super::transcribe_retained_intervals(&reduced, Some(&mapping), &vad, |pcm| {
                 seen.extend_from_slice(pcm);
                 Ok((
-                    crate::backend::parakeet_cpp::TranscriptionResponse {
-                        words: vec![crate::backend::parakeet_cpp::TranscriptionWord {
-                            word: "word.".into(),
+                    crate::speech::Recognition {
+                        spans: vec![crate::speech::SpeechSpan {
+                            precision: crate::speech::Precision::Word,
+                            text: "word.".into(),
                             start: 0.125,
                             end: 0.25,
                             probability: None,
@@ -3582,7 +3618,7 @@ mod tests {
             .unwrap();
         assert_eq!(seen, reduced);
         let restored = crate::transcript::restore_statement_timestamps(
-            &super::statements_from_words(&response.words),
+            &super::statements_from_words(&response.spans),
             &mapping,
         );
         for (statement, start) in restored.iter().zip([4.125, 6.375, 14.125]) {
@@ -3605,8 +3641,8 @@ mod tests {
         }
     }
 
-    fn utterance_model() -> crate::backend::parakeet_cpp::ModelInfo {
-        crate::backend::parakeet_cpp::ModelInfo {
+    fn utterance_model() -> crate::speech::ModelInfo {
+        crate::speech::ModelInfo {
             model: "fixture".into(),
             device: "cpu".into(),
             compute_type: "float32".into(),
@@ -3635,16 +3671,17 @@ mod tests {
                 assert_eq!(samples, &audio[start * rate..(start + 3) * rate]);
                 calls += 1;
                 Ok((
-                    crate::backend::parakeet_cpp::TranscriptionResponse {
-                        words: vec![crate::backend::parakeet_cpp::TranscriptionWord {
-                            word: "hello.".into(),
+                    crate::speech::Recognition {
+                        spans: vec![crate::speech::SpeechSpan {
+                            precision: crate::speech::Precision::Word,
+                            text: "hello.".into(),
                             start: 1.0,
                             end: 1.5,
                             probability: None,
                         }],
                         text: "hello.".into(),
                     },
-                    crate::backend::parakeet_cpp::ModelInfo {
+                    crate::speech::ModelInfo {
                         model: "fixture".into(),
                         device: "cpu".into(),
                         compute_type: "float32".into(),
@@ -3657,9 +3694,9 @@ mod tests {
             "each retained interval gets one pass without retry"
         );
         assert_eq!(transcript.text, "hello. hello.");
-        assert_eq!(transcript.words[0].start, 1.0);
-        assert_eq!(transcript.words[1].start, 4.0);
-        let statements = super::statements_from_words(&transcript.words);
+        assert_eq!(transcript.spans[0].start, 1.0);
+        assert_eq!(transcript.spans[1].start, 4.0);
+        let statements = super::statements_from_words(&transcript.spans);
         let restored = crate::transcript::restore_statement_timestamps(&statements, &mapping);
         assert_eq!(restored.len(), 2);
         for (statement, start) in restored.iter().zip([5.0, 15.0]) {
@@ -3697,16 +3734,17 @@ mod tests {
         let (transcript, _) =
             super::transcribe_retained_intervals(&audio, Some(&mapping), &vad, |samples| {
                 Ok((
-                    crate::backend::parakeet_cpp::TranscriptionResponse {
-                        words: vec![crate::backend::parakeet_cpp::TranscriptionWord {
-                            word: "hello.".into(),
+                    crate::speech::Recognition {
+                        spans: vec![crate::speech::SpeechSpan {
+                            precision: crate::speech::Precision::Word,
+                            text: "hello.".into(),
                             start: 0.1,
                             end: samples.len() as f64 / f64::from(super::SAMPLE_RATE),
                             probability: None,
                         }],
                         text: "hello.".into(),
                     },
-                    crate::backend::parakeet_cpp::ModelInfo {
+                    crate::speech::ModelInfo {
                         model: "fixture".into(),
                         device: "cpu".into(),
                         compute_type: "float32".into(),
@@ -3715,7 +3753,7 @@ mod tests {
             })
             .unwrap();
         let restored = crate::transcript::restore_statement_timestamps(
-            &super::statements_from_words(&transcript.words),
+            &super::statements_from_words(&transcript.spans),
             &mapping,
         );
         assert_eq!(restored[1]["end"], json!(7.06));

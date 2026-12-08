@@ -38,19 +38,19 @@ use solstone_core_speakers::diarization::{DiarizationError, cluster_embeddings_f
 use solstone_core_speakers::{SpeakerEvidenceAccum, SpeakerWindowStats};
 use solstone_core_spp_ratls::AttestationStateStore;
 
-use crate::backend::parakeet_cpp::{ModelInfo, TranscriptionResponse, TranscriptionWord};
 use crate::embedded::{EMBEDDED_AUDIO_MAX_SAMPLES, EmbeddedContext};
 use crate::embedded_spool::DraftSpool;
 use crate::event::Timings;
 #[cfg(test)]
 use crate::speakers::SpeakerEmbeddingPayload;
 use crate::speakers::{SpeakerAnalyzeResult, UnitStatementEmbedding};
+use crate::speech::{ModelInfo, Recognition, SpeechSpan};
 use crate::stage::{
     BackendErrorContext, ProcessOutcome, TerminalOutcome, backend_failure, base_time_us_of_day,
     commit_input, decode_failure, dispatch_backend, dispatch_confidential_with_cap,
     emit_backend_error, emit_event, finish_context_output, finish_context_output_admitted,
     finish_voice_only_deletion, first_pass_analysis, merge_record_extra, segment_meta,
-    source_from_path, statements_from_words, stt_zero_statements, transcribe_retained_intervals,
+    source_from_path, statements_from_spans, stt_zero_statements, transcribe_retained_intervals,
     transcript_paths, vad_no_speech, write_failed_record,
 };
 use crate::transcript::{
@@ -137,12 +137,12 @@ pub(crate) fn empty_vad() -> VadResult {
 /// at `committed_start` belongs to this unit. A start at or after `committed_end` belongs
 /// to the following unit. Restored times are not rewritten again.
 pub(crate) fn place_unit_words(
-    words: &[TranscriptionWord],
+    words: &[SpeechSpan],
     reduction: Option<&AudioReduction>,
     origin_samples: usize,
     committed_start: usize,
     committed_end: usize,
-) -> Vec<TranscriptionWord> {
+) -> Vec<SpeechSpan> {
     let origin_s = origin_samples as f64 / f64::from(SAMPLE_RATE);
     let mut placed = Vec::new();
     for word in words {
@@ -153,8 +153,9 @@ pub(crate) fn place_unit_words(
         if start_sample < committed_start || start_sample >= committed_end {
             continue;
         }
-        placed.push(TranscriptionWord {
-            word: word.word.clone(),
+        placed.push(SpeechSpan {
+            precision: word.precision,
+            text: word.text.clone(),
             start,
             end,
             probability: word.probability,
@@ -167,8 +168,8 @@ pub(crate) fn place_unit_words(
 /// extends one vector as it goes; this helper is the same concatenation for tests.
 #[cfg(test)]
 pub(crate) fn merge_unit_words(
-    units: impl IntoIterator<Item = Vec<TranscriptionWord>>,
-) -> Vec<TranscriptionWord> {
+    units: impl IntoIterator<Item = Vec<SpeechSpan>>,
+) -> Vec<SpeechSpan> {
     units.into_iter().flatten().collect()
 }
 
@@ -177,9 +178,9 @@ pub(crate) fn transcribe_prepared_unit<F>(
     masked: &[f32],
     vad: &VadResult,
     dispatch: F,
-) -> Result<(TranscriptionResponse, ModelInfo), TranscribeError>
+) -> Result<(Recognition, ModelInfo), TranscribeError>
 where
-    F: FnMut(&[f32]) -> Result<(TranscriptionResponse, ModelInfo), TranscribeError>,
+    F: FnMut(&[f32]) -> Result<(Recognition, ModelInfo), TranscribeError>,
 {
     let retained = retain_audio(masked, vad);
     let audio = retained.samples.as_deref().unwrap_or(masked);
@@ -514,7 +515,7 @@ struct PendingTail {
     speech: Vec<(f64, f64)>,
     noisy: NoisySpan,
     filter: FilterPiece,
-    words: Vec<TranscriptionWord>,
+    words: Vec<SpeechSpan>,
     evidence: EvidencePiece,
     statement_rows: Vec<UnitStatementEmbedding>,
 }
@@ -653,7 +654,7 @@ fn spool_stop(scratch: &Path, error: std::io::Error) -> WalkStop {
 }
 
 struct RecognizeTail {
-    words: Vec<TranscriptionWord>,
+    words: Vec<SpeechSpan>,
     evidence: EvidencePiece,
     statement_rows: Vec<UnitStatementEmbedding>,
 }
@@ -727,7 +728,7 @@ fn recognize_unit(
             )
             .map_err(|error| spool_stop(scratch, error))?;
     }
-    if response.words.is_empty() {
+    if response.spans.is_empty() {
         draft.model = Some(model);
         return Ok(RecognizeTail {
             words: Vec::new(),
@@ -735,7 +736,7 @@ fn recognize_unit(
             statement_rows: Vec::new(),
         });
     }
-    let pre_restore = statements_from_words(&response.words);
+    let pre_restore = statements_from_spans(&response.spans, retained.mapping.as_ref());
     let restored = retained.mapping.as_ref().map_or_else(
         || pre_restore.clone(),
         |mapping| restore_statement_timestamps(&pre_restore, mapping),
@@ -759,7 +760,7 @@ fn recognize_unit(
     })?;
     draft.model = Some(model);
     let placed = place_unit_words(
-        &response.words,
+        &response.spans,
         retained.mapping.as_ref(),
         prepared.origin_samples,
         prepared.committed_start,
@@ -2091,11 +2092,11 @@ fn stage_recording(
                 .read_next_word()
                 .map_err(|error| spool_payload(scratch, error))?;
             text_file
-                .write_all(word.word.as_bytes())
+                .write_all(word.text.as_bytes())
                 .map_err(|error| spool_payload(scratch, error))?;
-            note_statement_text(&mut trim, &word.word);
+            note_statement_text(&mut trim, &word.text);
             since_words += 1;
-            since_bytes += word.word.len();
+            since_bytes += word.text.len();
             if since_words >= STATEMENT_CHECKPOINT || since_bytes >= 64 * 1024 {
                 since_words = 0;
                 since_bytes = 0;
@@ -2147,6 +2148,7 @@ fn stage_recording(
             })
         };
         let mut line = solstone_core_speaker_id::writer::StagedStatementLine {
+            precision: span.precision,
             start_offset_us: (start_s * 1_000_000.0).round() as i64,
             base_time_us_of_day: base_time,
             source: source.as_deref(),
@@ -2204,7 +2206,7 @@ fn stage_recording(
                 })?;
                 }
                 Ok(Some(solstone_core_speaker_id::writer::StagedWord {
-                    word: word.word,
+                    word: word.text,
                     start: word.start,
                     end: word.end,
                     probability: word.probability,
@@ -3156,9 +3158,10 @@ pub(crate) fn take_embedded_unit_commits() -> Vec<(usize, usize)> {
 mod tests {
     use super::*;
 
-    fn word(text: &str, start: f64, end: f64) -> TranscriptionWord {
-        TranscriptionWord {
-            word: text.to_owned(),
+    fn word(text: &str, start: f64, end: f64) -> SpeechSpan {
+        SpeechSpan {
+            precision: crate::speech::Precision::Word,
+            text: text.to_owned(),
             start,
             end,
             probability: None,
@@ -3371,9 +3374,9 @@ mod tests {
         assert_eq!(boundary[0].end, 110.2);
         let merged = merge_unit_words([first, overlap, boundary]);
         assert_eq!(merged.len(), 2);
-        assert_eq!(merged[0].word, "seam.");
+        assert_eq!(merged[0].text, "seam.");
         assert_eq!(merged[0].start, 5.0);
-        assert_eq!(merged[1].word, "edge.");
+        assert_eq!(merged[1].text, "edge.");
         assert_eq!(merged[1].start, 110.0);
     }
 
@@ -3406,8 +3409,8 @@ mod tests {
             assert_eq!(samples, step.audio.as_slice());
             *seen.borrow_mut() = samples.to_vec();
             Ok((
-                TranscriptionResponse {
-                    words: Vec::new(),
+                Recognition {
+                    spans: Vec::new(),
                     text: String::new(),
                 },
                 ModelInfo {

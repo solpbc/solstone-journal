@@ -41,9 +41,8 @@ use solstone_core_spp_ratls::{
 };
 
 use crate::TranscribeError;
-use crate::backend::parakeet_cpp::{
-    ModelInfo, TranscriptionResponse, WordContractError, parse_verbose_json,
-};
+use crate::backend::parakeet_cpp::{WordContractError, parse_verbose_json};
+use crate::speech::{ModelInfo, Recognition};
 
 /// The confidential ASR shim bounds a request by BYTES, not by duration.
 ///
@@ -161,7 +160,7 @@ pub(crate) fn transcribe_with<R, E, S>(
     state: &AttestationStateStore,
     readiness: R,
     establish: E,
-) -> Result<(TranscriptionResponse, ModelInfo), TranscribeError>
+) -> Result<(Recognition, ModelInfo), TranscribeError>
 where
     R: FnOnce(&Path) -> NvattestEnsureStatus,
     S: AttestedIo,
@@ -195,7 +194,7 @@ fn transcribe_with_checkpoint<R, E, S>(
     readiness: R,
     establish: E,
     control: TranscribeControl<'_>,
-) -> Result<(TranscriptionResponse, ModelInfo), TranscribeError>
+) -> Result<(Recognition, ModelInfo), TranscribeError>
 where
     R: FnOnce(&Path) -> NvattestEnsureStatus,
     S: AttestedIo,
@@ -309,7 +308,7 @@ pub(crate) fn transcribe(
     journal_path: &Path,
     config: &JournalConfigRead,
     state: &AttestationStateStore,
-) -> Result<(TranscriptionResponse, ModelInfo), TranscribeError> {
+) -> Result<(Recognition, ModelInfo), TranscribeError> {
     transcribe_cancellable(
         locale,
         audio,
@@ -332,15 +331,16 @@ pub(crate) fn transcribe_cancellable(
     checkpoint: &dyn Fn() -> Result<(), TranscribeError>,
     service_io: &dyn Fn(ConfidentialIoPhase),
     observation: Option<&solstone_core_brain::BrainObservationSink>,
-) -> Result<(TranscriptionResponse, ModelInfo), TranscribeError> {
+) -> Result<(Recognition, ModelInfo), TranscribeError> {
     #[cfg(all(test, feature = "full-tests"))]
     if CONFIDENTIAL_SEND_HOOK.with(|cell| cell.get()) {
         CONFIDENTIAL_SENDS.with(|cell| cell.borrow_mut().push(audio.len()));
         return Ok((
-            TranscriptionResponse {
+            Recognition {
                 text: "c.".to_owned(),
-                words: vec![crate::backend::parakeet_cpp::TranscriptionWord {
-                    word: "c.".to_owned(),
+                spans: vec![crate::speech::SpeechSpan {
+                    precision: crate::speech::Precision::Word,
+                    text: "c.".to_owned(),
                     start: 0.0,
                     end: 0.2,
                     probability: None,
@@ -606,9 +606,7 @@ fn word_contract_detail(error: &WordContractError) -> crate::TranscribeDetail {
     }
 }
 
-fn hosted_response(
-    response: HttpResponse,
-) -> Result<(TranscriptionResponse, ModelInfo), TranscribeError> {
+fn hosted_response(response: HttpResponse) -> Result<(Recognition, ModelInfo), TranscribeError> {
     match response.status {
         401 => Err(deferred(
             "confidential_access_ended",
