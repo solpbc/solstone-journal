@@ -29214,9 +29214,9 @@ journal.window.sources.folders.photos.scan.progress.counting = { $quantity ->
 
 journal.window.sources.folders.photos.scan.progress.empty = starting photo scan…
 
-journal.window.sources.folders.photos.scan.paused = scan paused on { $device }. reopen the solstone app there to finish checking this folder.
+journal.window.sources.folders.photos.scan.paused = scan paused on { $device }. resume in solstone on that device.
 
-journal.window.sources.folders.photos.scan.paused.nodevice = scan paused. reopen the solstone app on your device to finish checking this folder.
+journal.window.sources.folders.photos.scan.paused.nodevice = folder scan paused. resume in solstone on the device with this folder.
 
 journal.window.sources.folders.photos.scan.note.fresh = only photo details are being checked right now. no photos come in until you choose.
 
