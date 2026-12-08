@@ -1,0 +1,34 @@
+{
+  "description": "Notice when folder photos are paused mid-backfill.",
+  "context": "Journal window, /app/sources/folders/{folder_id} paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "done",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "57471a01c0078e2c812e66eaddc276b01f714ebd5d6b854fd71815d78d8d9411",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

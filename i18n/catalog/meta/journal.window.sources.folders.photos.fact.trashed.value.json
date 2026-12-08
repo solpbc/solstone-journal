@@ -1,0 +1,30 @@
+{
+  "description": "Fact value explaining owner-trashed suppression.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "e0d8d75a052d36b1dc4d2fa2e0208e19d1e2ac9823694d09eb0ca2a33c812c6d",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

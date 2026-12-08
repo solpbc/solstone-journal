@@ -1,0 +1,16 @@
+{
+  "description": "Action button on a reviewable photo row during initial setup choice.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "858232ceb870bc8c75cc2a1b82cd298454744960a75ad4806c734d189ea7bca2",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

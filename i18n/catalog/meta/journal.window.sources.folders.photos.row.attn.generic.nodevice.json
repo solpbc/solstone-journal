@@ -1,0 +1,16 @@
+{
+  "description": "Fallback short folder-row attention line without a device name.",
+  "context": "Journal window, /app/sources/ folders band and waiting strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b23230b0c9ed016fd1246b3ac88cfca76dc89f9466e35a95d08e5f5fee5125d3",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

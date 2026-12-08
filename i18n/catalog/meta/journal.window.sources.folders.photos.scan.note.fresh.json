@@ -1,0 +1,16 @@
+{
+  "description": "Custody reassurance during an initial folder photo scan.",
+  "context": "Journal window, /app/sources/folders/{folder_id} scanning state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "36b4c2d575c0d7cacc607bf90284eda386976bbf719150905af00dc881121a92",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

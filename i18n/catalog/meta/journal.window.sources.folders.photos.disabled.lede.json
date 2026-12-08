@@ -1,0 +1,16 @@
+{
+  "description": "Lede shown when folder photo selection is disabled in journal config.",
+  "context": "Journal window, /app/sources/folders/{folder_id} detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "30252b32ae39c350c5cb158c26c23a004e299836a8338211a97063a7f5722315",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

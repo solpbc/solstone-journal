@@ -1,0 +1,16 @@
+{
+  "description": "Intro text for the inline widen-range panel.",
+  "context": "Journal window, /app/sources/folders/{folder_id} widen panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e21b5b788400781ae7881153085660ccf2e5ddc309839d5f5c5c6138be7c7af1",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

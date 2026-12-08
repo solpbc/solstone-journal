@@ -2528,6 +2528,8 @@ fn router_with_roots_and_options(
         .route("/app/sources/email/", get(sources_shell))
         .route("/app/sources/photos", get(sources_shell))
         .route("/app/sources/photos/", get(sources_shell))
+        .route("/app/sources/folders/{folder_id}", get(sources_shell))
+        .route("/app/sources/folders/{folder_id}/", get(sources_shell))
         .route("/app/sources/granola", get(sources_shell))
         .route("/app/sources/granola/", get(sources_shell))
         .route("/app/sources/plaud", get(sources_shell))
@@ -3063,6 +3065,8 @@ mod tests {
             "/app/sources/",
             "/app/sources/email",
             "/app/sources/email/",
+            "/app/sources/folders/f-1",
+            "/app/sources/folders/f-1/",
             "/app/sources/granola",
             "/app/sources/granola/",
             "/app/sources/plaud",
@@ -3071,6 +3075,7 @@ mod tests {
             "/app/sources/static/selective_sync_frame.js",
             "/app/sources/static/email_source.js",
             "/app/sources/static/photos_source.js",
+            "/app/sources/static/folder_photos_source.js",
             "/app/sources/static/granola_source.js",
             "/app/sources/static/plaud_source.js",
             "/app/sources/static/oura_source.js",

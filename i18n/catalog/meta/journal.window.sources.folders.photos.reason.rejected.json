@@ -1,0 +1,16 @@
+{
+  "description": "Left-out reason label for photos with a rejected owner rating.",
+  "context": "Journal window, /app/sources/folders/{folder_id} left-out disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d3e51f07afbbc02fd5fef3ae6e5cde7c9515c9349b00f6d23531a3ea383e3c37",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

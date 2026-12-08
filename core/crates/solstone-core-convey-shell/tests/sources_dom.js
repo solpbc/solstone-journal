@@ -1744,6 +1744,138 @@ test('device kind badge, scope note, and photos ready row route through catalog 
   }
 });
 
+test('folder photos sub-blocks, scan-only state pills, multi-device sha256 focus restoration, and waiting repairs', () => {
+  const cidA = 'sha256:1111aaaa';
+  const cidB = 'sha256:2222bbbb';
+  const payload = {
+    clients: ok([client('Laptop A'), client('Desktop B')]),
+    folders: {
+      status: 200,
+      body: {
+        folders: [
+          {
+            id: 'f-shared',
+            name: 'Trips',
+            device_id: cidA,
+            device_label: 'Laptop A',
+            state: 'on',
+            facet: null,
+            kinds: ['notes', 'photos'],
+            items_count: 5,
+            segments_count: 2,
+            last_added_at: iso(NOW - 5 * MIN),
+            backfill_active: false,
+            photo_status: {
+              collection: { kind: 'folder', device_cid: cidA, folder_id: 'f-shared' },
+              display_name: 'Trips',
+              state: 'setting_up',
+              substate: 'choose',
+              counts: { in_journal: 0, selected: 0, received: 0, waiting_on_device: 0 },
+              history_estimates: { '1y': { photos: 9, segments: 3, days: 4, thoughts: 9 } },
+              device_attention: [{ cid: cidA, name: 'Laptop A', connected: true }],
+            },
+          },
+          {
+            id: 'f-shared',
+            name: 'Trips',
+            device_id: cidB,
+            device_label: 'Desktop B',
+            state: 'ready_to_set_up',
+            facet: null,
+            kinds: ['photos'],
+            items_count: 0,
+            segments_count: 0,
+            last_added_at: null,
+            backfill_active: false,
+            photo_status: {
+              collection: { kind: 'folder', device_cid: cidB, folder_id: 'f-shared' },
+              display_name: 'Trips',
+              state: 'ready_to_set_up',
+              substate: 'never_set_up',
+              counts: { in_journal: 0, selected: 0, received: 0, waiting_on_device: 0 },
+              history_estimates: {},
+              device_attention: [{ cid: cidB, name: 'Desktop B', connected: true }],
+            },
+          },
+          {
+            id: 'f-attn',
+            name: 'Drive Photos',
+            device_id: cidA,
+            device_label: 'Laptop A',
+            state: 'on',
+            facet: null,
+            kinds: ['notes', 'photos'],
+            items_count: 2,
+            segments_count: 1,
+            last_added_at: iso(NOW - 10 * MIN),
+            backfill_active: false,
+            photo_status: {
+              collection: { kind: 'folder', device_cid: cidA, folder_id: 'f-attn' },
+              display_name: 'Drive Photos',
+              state: 'needs_attention',
+              substate: 'volume_offline',
+              attention: { code: 'volume_offline', detail: 'raw detail must not leak' },
+              counts: { in_journal: 4, selected: 4, received: 4, waiting_on_device: 0 },
+              history_estimates: {},
+              device_attention: [{ cid: cidA, name: 'Laptop A', connected: true }],
+            },
+          },
+        ],
+      },
+    },
+  };
+
+  const { doc, root } = documentFor();
+  root.contains = (target) => target === root || walk(root, []).includes(target);
+  const attachFocus = (tree) => {
+    walk(tree, []).forEach((n) => { n.focus = () => { doc.activeElement = n; }; });
+  };
+  root.focus = () => { doc.activeElement = root; };
+
+  sources.render(doc, root, payload, { now: NOW, timeZone: ZONE, layout: 'wide' });
+  attachFocus(root);
+
+  // Permanent Photos row remains present alongside folder rows.
+  assert.notStrictEqual(root.querySelector('[data-sync="photos"]'), null);
+
+  const rows = root.querySelectorAll('.sources-folder-row');
+  assert.strictEqual(rows.length, 3);
+
+  // Row 0: mixed folder on device A keeps counts + choose accent link with encoded sha256 device_cid.
+  assert.strictEqual(rows[0].getAttribute('data-folder-id'), 'f-shared');
+  assert.strictEqual(rows[0].getAttribute('data-device-cid'), cidA);
+  assert.notStrictEqual(rows[0].querySelector('.sources-folder-counts'), null);
+  const linkA = rows[0].querySelector('.sources-folder-photos-action');
+  assert.strictEqual(linkA.getAttribute('href'), '/app/sources/folders/f-shared?device_cid=sha256%3A1111aaaa');
+  assert.ok(linkA.className.includes('accent'));
+  assert.strictEqual(linkA.getAttribute('data-focus-key'), 'folder-photos|sha256:1111aaaa|f-shared');
+
+  // Row 1: scan-only photo row on device B mirrors ready_to_set_up pill and omits redundant counts line.
+  assert.strictEqual(rows[1].getAttribute('data-device-cid'), cidB);
+  assert.strictEqual(rows[1].querySelector('.sources-folder-state').getAttribute('data-state'), 'ready_to_set_up');
+  assert.strictEqual(rows[1].querySelector('.sources-folder-counts'), null);
+  const linkB = rows[1].querySelector('.sources-folder-photos-action');
+  assert.strictEqual(linkB.getAttribute('href'), '/app/sources/folders/f-shared?device_cid=sha256%3A2222bbbb');
+  assert.strictEqual(linkB.getAttribute('data-focus-key'), 'folder-photos|sha256:2222bbbb|f-shared');
+
+  // Row 2: promoted to needs_attention with single attention line (no duplicate .sources-folder-attn) + waiting repair.
+  assert.ok(rows[2].className.includes('is-attention'));
+  assert.strictEqual(rows[2].querySelector('.sources-folder-state').getAttribute('data-state'), 'needs_attention');
+  assert.strictEqual(rows[2].querySelector('.sources-folder-attn'), null, 'must not duplicate attention line');
+  assert.ok(rows[2].querySelector('.sources-folder-photos').className.includes('is-attention'));
+  assert.ok(!rows[2].textContent.includes('raw detail must not leak'));
+
+  const waitingFolder = root.querySelector('[data-focus-key="waiting-folder|sha256:1111aaaa|f-attn"]');
+  assert.notStrictEqual(waitingFolder, null, 'waiting strip surfaces folder-photo repair');
+  assert.strictEqual(waitingFolder.getAttribute('href'), '/app/sources/folders/f-attn?device_cid=sha256%3A1111aaaa');
+
+  // Focus restoration on a link carrying a sha256:... device_cid re-focuses the exact control without CSS selector errors.
+  linkB.focus();
+  assert.strictEqual(doc.activeElement, linkB);
+  sources.render(doc, root, payload, { now: NOW, timeZone: ZONE, layout: 'wide' });
+  assert.strictEqual(doc.activeElement.getAttribute('data-focus-key'), 'folder-photos|sha256:2222bbbb|f-shared');
+});
+
 (async () => {
   let passed = 0;
   for (let i = 0; i < tests.length; i += 1) {
@@ -1753,6 +1885,7 @@ test('device kind badge, scope note, and photos ready row route through catalog 
   passed += await require(path.join(__dirname, 'sources_contract_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'email_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'photos_source_dom.js'))(path.join(__dirname, '..'));
+  passed += await require(path.join(__dirname, 'folder_photos_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'granola_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'plaud_source_dom.js'))(path.join(__dirname, '..'));
   passed += await require(path.join(__dirname, 'garmin_source_dom.js'))(path.join(__dirname, '..'));

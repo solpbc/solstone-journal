@@ -1,0 +1,16 @@
+{
+  "description": "Section heading while a watched folder is scanning photo metadata.",
+  "context": "Journal window, /app/sources/folders/{folder_id} scanning state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8d2f314533354a3b28d042940db3ee42883bcc5abfa591d354ec919cee9aa014",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

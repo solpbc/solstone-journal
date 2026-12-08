@@ -1,0 +1,16 @@
+{
+  "description": "Heading shown after folder photos have been turned off.",
+  "context": "Journal window, /app/sources/folders/{folder_id} off state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "aedac1ad8d3357998b3523498d52dfd85e7eaff3fa8464f124a7921916cd2215",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

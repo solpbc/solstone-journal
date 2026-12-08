@@ -1,0 +1,16 @@
+{
+  "description": "Banner explaining why nothing from before today is preselected on an upgraded folder.",
+  "context": "Journal window, /app/sources/folders/{folder_id} choose state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "293b2d7b2f2b6ee374e8a1b2fa74adf3ca07c023a0d0f9f4072dc3407f81b5b9",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Subheading for the steady-state folder kind and keep-originals preferences panel.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady/paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3eb5ba32d9ee90303a9415c20b506869ecd37dd24298d745d6fdb86a62bcd9b4",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

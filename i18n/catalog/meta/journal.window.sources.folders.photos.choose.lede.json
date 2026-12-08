@@ -1,0 +1,16 @@
+{
+  "description": "Lede on the before-anything-syncs choice screen after a folder photo scan finishes.",
+  "context": "Journal window, /app/sources/folders/{folder_id} choose state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8dbaa1a72d35bdab7c855bfed662123ce030131fa181fc619975c4c3cb78351e",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

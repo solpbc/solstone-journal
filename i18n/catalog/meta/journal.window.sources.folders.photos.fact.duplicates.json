@@ -1,0 +1,16 @@
+{
+  "description": "Fact label for photos matched to an existing photo already in the journal.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "737a251b2e01ff30897a17d43332030cf99804c0803b55beddb0c84dd8b08a2e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

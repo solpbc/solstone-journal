@@ -1,0 +1,16 @@
+{
+  "description": "Quiet link to /app/items/?kind=photos when photos from this folder are in the journal.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "cdeba593c9882320b567b9aa052072d535680701e1d66b4f84f4468af4fbfa7e",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

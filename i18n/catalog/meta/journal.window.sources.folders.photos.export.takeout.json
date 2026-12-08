@@ -1,0 +1,16 @@
+{
+  "description": "Non-blocking notice shown when a watched folder matches a Google Takeout export structure.",
+  "context": "Journal window, /app/sources/folders/{folder_id} detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "44cfeabcb9d2bfaedef17dce3b582be597449f9ac6e681b2169b6964ef3c68bd",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

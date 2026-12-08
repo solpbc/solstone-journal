@@ -1,0 +1,16 @@
+{
+  "description": "First explanatory line below the estimate band.",
+  "context": "Journal window, /app/sources/folders/{folder_id} estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "21d9f9a2881d1730d0702e146daa80ed66a33f50ec115856f1346a7c2823ab38",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

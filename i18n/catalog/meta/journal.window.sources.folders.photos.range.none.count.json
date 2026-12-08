@@ -1,0 +1,16 @@
+{
+  "description": "Right-side count label for the nothing-from-before-today option.",
+  "context": "Journal window, /app/sources/folders/{folder_id} range chooser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2a6ae5247dc70fca822189db03c958d927868d13055e31dd5e648d835ad29590",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

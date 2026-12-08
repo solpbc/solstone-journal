@@ -1,0 +1,16 @@
+{
+  "description": "Error notice when saving a folder photo configuration change fails.",
+  "context": "Journal window, /app/sources/folders/{folder_id} detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6b446f3600efc8f29ba8492edbd1d047e3e4a651149836d58bd863e574298ace",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

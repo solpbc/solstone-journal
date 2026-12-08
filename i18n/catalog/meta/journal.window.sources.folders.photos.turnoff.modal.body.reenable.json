@@ -1,0 +1,21 @@
+{
+  "description": "Re-enable instruction in the turn-off dialog with a named device.",
+  "context": "Journal window, /app/sources/folders/{folder_id} turn-off modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4392bdc9e43659eb39b9e1ab536acc48f27aa27f297cf9ddb6409c67cac46996",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -2192,3 +2192,854 @@ fn edited_revision_survives_lease_expiry_and_revision_changed_retry_while_unchan
     assert!(after_d.wanted.is_empty());
     assert_eq!(after_d.remaining, 0);
 }
+
+#[test]
+fn folder_configure_combined_interpretation_originals_range_and_atomic_validation() {
+    use jiff::{SignedDuration, Timestamp};
+    use solstone_core_format::photo_collection::{
+        DeliveryMode, FolderOriginSignal, PhotoCollectionRef, RenditionIdentity, RenditionKind,
+    };
+
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    fs::create_dir_all(journal.join("config")).unwrap();
+    fs::write(
+        journal.join("config").join("journal.json"),
+        r#"{"folder_photos":{"enabled":true}}"#,
+    )
+    .unwrap();
+
+    let cid = "sha256:aaa1111111111111111111111111111111111111111111111111111111111111";
+    let fid = "trips-fold";
+    let col = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: fid.to_owned(),
+    };
+    let store = default_photo_receipt_store(journal);
+    let now = Timestamp::now();
+    let recent_iso =
+        solstone_core_time::utc_rfc3339(now.checked_sub(SignedDuration::from_hours(48)).unwrap());
+    let recent_iso_2 =
+        solstone_core_time::utc_rfc3339(now.checked_sub(SignedDuration::from_hours(96)).unwrap());
+    let old_iso = solstone_core_time::utc_rfc3339(
+        now.checked_sub(SignedDuration::from_hours(24 * 450))
+            .unwrap(),
+    );
+
+    let mut cam = folder_cand("cam-recent", "cam.jpg", &recent_iso);
+    cam.origin_signal = FolderOriginSignal::TrustedCameraFolder;
+
+    let mut plain_recent = folder_cand("plain-recent", "plain.jpg", &recent_iso_2);
+    plain_recent.origin_signal = FolderOriginSignal::None;
+    plain_recent.camera_make = None;
+    plain_recent.camera_model = None;
+
+    let mut plain_old = folder_cand("plain-old", "old.jpg", &old_iso);
+    plain_old.origin_signal = FolderOriginSignal::None;
+    plain_old.camera_make = None;
+    plain_old.camera_model = None;
+
+    let mut undated = folder_cand("undated-1", "scan.jpg", &recent_iso);
+    undated.capture_time = CaptureTimeEvidence::Missing;
+    undated.origin_signal = FolderOriginSignal::None;
+    undated.camera_make = None;
+    undated.camera_model = None;
+
+    folder_scan_start(
+        journal,
+        cid,
+        FolderScanStartRequest {
+            folder_id: fid.to_owned(),
+            scan_id: Some("s1".to_owned()),
+            activate: true,
+            display_name: Some("Trips".to_owned()),
+            device_name: Some("Laptop".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 4,
+            interpretation: Some(FolderInterpretation::Mixed),
+            keep_originals: Some(false),
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    folder_scan_batch(
+        journal,
+        cid,
+        fid,
+        Some("s1"),
+        0,
+        vec![cam, plain_recent, plain_old, undated],
+        Some(4),
+    )
+    .unwrap();
+    folder_scan_finish(
+        journal,
+        cid,
+        fid,
+        Some("s1"),
+        Some(4),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+
+    // 1. Atomic validation failures must NOT mutate corrections.json or state.json.
+    let err_both = folder_configure(
+        journal,
+        &col,
+        FolderConfigureRequest {
+            range: Some(RangeSpec::Preset("30d".to_owned())),
+            widen_range: Some(RangeSpec::Preset("1y".to_owned())),
+            keep_candidate_ids: vec!["undated-1".to_owned()],
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap_err();
+    assert_eq!(err_both, COLLECTION_CONFLICTING_RANGE);
+    assert!(
+        !collection_root(journal, &col)
+            .join("selection")
+            .join("corrections.json")
+            .exists(),
+        "failed validation must not write corrections.json"
+    );
+
+    let err_widen_early = folder_configure(
+        journal,
+        &col,
+        FolderConfigureRequest {
+            widen_range: Some(RangeSpec::Preset("1y".to_owned())),
+            keep_candidate_ids: vec!["undated-1".to_owned()],
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap_err();
+    assert_eq!(err_widen_early, COLLECTION_NO_CHOSEN_RANGE);
+    assert!(
+        !collection_root(journal, &col)
+            .join("selection")
+            .join("corrections.json")
+            .exists()
+    );
+
+    let err_bad_range = folder_configure(
+        journal,
+        &col,
+        FolderConfigureRequest {
+            range: Some(RangeSpec::Preset("not_a_range".to_owned())),
+            keep_candidate_ids: vec!["undated-1".to_owned()],
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap_err();
+    assert!(err_bad_range.starts_with("unsupported range"));
+    assert!(
+        !collection_root(journal, &col)
+            .join("selection")
+            .join("corrections.json")
+            .exists()
+    );
+
+    // 2. Include undated item during choose, then submit combined interpretation + keep_originals + range.
+    folder_configure(
+        journal,
+        &col,
+        FolderConfigureRequest {
+            keep_candidate_ids: vec!["undated-1".to_owned()],
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    let combined = folder_configure(
+        journal,
+        &col,
+        FolderConfigureRequest {
+            interpretation: Some(FolderInterpretation::PersonalPhotoCollection),
+            keep_originals: Some(true),
+            range: Some(RangeSpec::Preset("30d".to_owned())),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    // cam-recent + plain-recent + undated-1 are all newly eligible -> all 3 selected & marked originals.
+    assert_eq!(combined.counts.selected, 3);
+    assert_eq!(combined.counts.selected_originals, 3);
+
+    // 3. Turn keep_originals off, deliver cam-recent as preview, then test keep_originals toggle alone
+    //    leaves prior deliveries/already-selected items untouched.
+    let col2 = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: "toggle-only".to_owned(),
+    };
+    folder_scan_start(
+        journal,
+        cid,
+        FolderScanStartRequest {
+            folder_id: "toggle-only".to_owned(),
+            scan_id: Some("s2".to_owned()),
+            activate: true,
+            display_name: Some("Toggle".to_owned()),
+            device_name: Some("Laptop".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 3,
+            interpretation: Some(FolderInterpretation::Mixed),
+            keep_originals: Some(false),
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    let mut t_cam = folder_cand("t-cam", "cam.jpg", &recent_iso);
+    t_cam.origin_signal = FolderOriginSignal::TrustedCameraFolder;
+    let mut t_plain = folder_cand("t-plain", "plain.jpg", &recent_iso_2);
+    t_plain.origin_signal = FolderOriginSignal::None;
+    t_plain.camera_make = None;
+    t_plain.camera_model = None;
+    let mut t_old = folder_cand("t-old", "old.jpg", &old_iso);
+    t_old.origin_signal = FolderOriginSignal::TrustedCameraFolder;
+    let mut t_undated = folder_cand("t-undated", "u.jpg", &recent_iso);
+    t_undated.capture_time = CaptureTimeEvidence::Missing;
+    t_undated.origin_signal = FolderOriginSignal::None;
+    t_undated.camera_make = None;
+    t_undated.camera_model = None;
+    folder_scan_batch(
+        journal,
+        cid,
+        "toggle-only",
+        Some("s2"),
+        0,
+        vec![t_cam, t_plain, t_old, t_undated],
+        Some(4),
+    )
+    .unwrap();
+    folder_scan_finish(
+        journal,
+        cid,
+        "toggle-only",
+        Some("s2"),
+        Some(4),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+    let st_init = folder_configure(
+        journal,
+        &col2,
+        FolderConfigureRequest {
+            range: Some(RangeSpec::Preset("1y".to_owned())),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(st_init.counts.selected, 1);
+    assert_eq!(st_init.counts.selected_originals, 0);
+
+    // Deliver t-cam as preview.
+    let leased =
+        lease_folder_wanted(journal, cid, "toggle-only", 10, Some(300), store.as_ref()).unwrap();
+    assert_eq!(leased.wanted.len(), 1);
+    assert_eq!(leased.wanted[0].delivery_mode, DeliveryMode::Preview512);
+    let jpg = distinct_jpeg(42);
+    receive_collection_photo_copy(
+        journal,
+        &CollectionPhotoCopyRequest {
+            collection: &col2,
+            submitter_cid: cid,
+            device_name: Some("Laptop"),
+            candidate_id: "t-cam",
+            submitter_local_id: Some("t-cam"),
+            cloud_id: None,
+            wanted_revision: Some(&leased.wanted[0].wanted_revision),
+            delivery_mode: DeliveryMode::Preview512,
+            rendition: RenditionIdentity {
+                rendition_kind: RenditionKind::Preview,
+                revision: None,
+                edit_id: None,
+                parent_original_sha256: None,
+                transform_reason: None,
+            },
+            sender_original_sha256: None,
+            facet: None,
+            folder_event_link: None,
+            conditional_face_check: false,
+            bytes: &jpg,
+            submitted_filename: LIBRARY_PHOTO_RAW,
+            overrides: None,
+            owner_zone: None,
+            now_ms: None,
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+
+    // Toggling keep_originals: true alone must NOT mark t-cam as original or re-lease it.
+    let st_toggled = folder_configure(
+        journal,
+        &col2,
+        FolderConfigureRequest {
+            keep_originals: Some(true),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert!(st_toggled.keep_originals);
+    assert_eq!(st_toggled.counts.selected_originals, 0);
+
+    // Steady-state Mixed -> PersonalPhotoCollection while keep_originals: true marks ONLY newly admitted t-plain.
+    let st_personal = folder_configure(
+        journal,
+        &col2,
+        FolderConfigureRequest {
+            interpretation: Some(FolderInterpretation::PersonalPhotoCollection),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(st_personal.counts.selected, 2);
+    assert_eq!(st_personal.counts.selected_originals, 1);
+
+    // Narrower widen_range ("30d" on "1y") must NOT narrow chosen_range.
+    folder_configure(
+        journal,
+        &col2,
+        FolderConfigureRequest {
+            widen_range: Some(RangeSpec::Preset("30d".to_owned())),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    let (_, det_after_narrow) =
+        folder_collection_dashboard_snapshot(journal, &col2, store.as_ref()).unwrap();
+    assert_eq!(det_after_narrow.chosen_range.as_deref(), Some("1y"));
+
+    // Widening to "all" with keep_originals: true adds t-old as original, excludes t-undated and already-settled t-cam.
+    let st_all = folder_configure(
+        journal,
+        &col2,
+        FolderConfigureRequest {
+            widen_range: Some(RangeSpec::Preset("all".to_owned())),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(st_all.counts.selected, 3);
+    assert_eq!(st_all.counts.selected_originals, 2);
+    let (_, det_all) =
+        folder_collection_dashboard_snapshot(journal, &col2, store.as_ref()).unwrap();
+    assert_eq!(det_all.chosen_range.as_deref(), Some("all"));
+}
+
+#[test]
+fn folder_dashboard_snapshot_duplicates_extra_kept_turned_off_and_badge_attention() {
+    use jiff::{SignedDuration, Timestamp};
+    use solstone_core_format::photo_collection::{
+        DeliveryMode, FolderOriginSignal, PhotoCollectionRef, PhotoCollectionState,
+        RenditionIdentity, RenditionKind,
+    };
+
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    fs::create_dir_all(journal.join("config")).unwrap();
+    fs::write(
+        journal.join("config").join("journal.json"),
+        r#"{"folder_photos":{"enabled":true}}"#,
+    )
+    .unwrap();
+
+    let cid_a = "sha256:bbb1111111111111111111111111111111111111111111111111111111111111";
+    let cid_b = "sha256:ccc2222222222222222222222222222222222222222222222222222222222222";
+    let fid = "dup-fold";
+    let col_a = PhotoCollectionRef::Folder {
+        device_cid: cid_a.to_owned(),
+        folder_id: fid.to_owned(),
+    };
+    let col_b = PhotoCollectionRef::Folder {
+        device_cid: cid_b.to_owned(),
+        folder_id: fid.to_owned(),
+    };
+    let store = default_photo_receipt_store(journal);
+    let now = Timestamp::now();
+    let recent_iso =
+        solstone_core_time::utc_rfc3339(now.checked_sub(SignedDuration::from_hours(48)).unwrap());
+    let recent_iso_2 =
+        solstone_core_time::utc_rfc3339(now.checked_sub(SignedDuration::from_hours(96)).unwrap());
+    let old_iso = solstone_core_time::utc_rfc3339(
+        now.checked_sub(SignedDuration::from_hours(24 * 450))
+            .unwrap(),
+    );
+
+    // Seed col_a with 1 recent camera photo + 1 old undated + 1 recent left-out unmarked photo (outside ±2h own moment).
+    let mut a_cam = folder_cand("a-cam", "shared.jpg", &recent_iso);
+    a_cam.origin_signal = FolderOriginSignal::TrustedCameraFolder;
+    let mut a_unmarked = folder_cand("a-unmarked", "unmarked.jpg", &recent_iso_2);
+    a_unmarked.origin_signal = FolderOriginSignal::None;
+    a_unmarked.camera_make = None;
+    a_unmarked.camera_model = None;
+    let mut a_undated = folder_cand("a-undated", "undated.jpg", &old_iso);
+    a_undated.capture_time = CaptureTimeEvidence::Missing;
+    a_undated.origin_signal = FolderOriginSignal::None;
+    a_undated.camera_make = None;
+    a_undated.camera_model = None;
+
+    folder_scan_start(
+        journal,
+        cid_a,
+        FolderScanStartRequest {
+            folder_id: fid.to_owned(),
+            scan_id: Some("sa".to_owned()),
+            activate: true,
+            display_name: Some("Vacation".to_owned()),
+            device_name: Some("Workbox".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 3,
+            interpretation: Some(FolderInterpretation::Mixed),
+            keep_originals: Some(false),
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    folder_scan_batch(
+        journal,
+        cid_a,
+        fid,
+        Some("sa"),
+        0,
+        vec![a_cam, a_unmarked, a_undated],
+        Some(3),
+    )
+    .unwrap();
+    folder_scan_finish(
+        journal,
+        cid_a,
+        fid,
+        Some("sa"),
+        Some(3),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+
+    // Include both a-unmarked (dated within 30d) and a-undated (missing date).
+    // First verify non-overridable videos/screenshots are excluded from review candidates & reviewable_counts.
+    let mut a_video = folder_cand("a-vid", "clip.mp4", &recent_iso);
+    a_video.media_type = "video".to_owned();
+    let mut a_shot = folder_cand("a-shot", "screen.png", &recent_iso);
+    a_shot.screenshot = true;
+    folder_scan_changes(
+        journal,
+        cid_a,
+        fid,
+        vec![a_video, a_shot],
+        Vec::new(),
+        Some(false),
+        Some("authorized"),
+        None,
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+    let review_all = list_folder_review_candidates(journal, &col_a, Some("left_out")).unwrap();
+    assert!(
+        !review_all
+            .iter()
+            .any(|c| c.candidate_id == "a-vid" || c.candidate_id == "a-shot"),
+        "non-overridable videos and screenshots must not appear in review candidates"
+    );
+    let (_, det_pre_keep) =
+        folder_collection_dashboard_snapshot(journal, &col_a, store.as_ref()).unwrap();
+    assert_eq!(
+        det_pre_keep.reviewable_counts.left_out as usize,
+        review_all.len()
+    );
+    assert_eq!(det_pre_keep.reviewable_counts.undated, 1);
+    assert_eq!(det_pre_keep.reviewable_counts.uncertain, 1);
+
+    folder_configure(
+        journal,
+        &col_a,
+        FolderConfigureRequest {
+            keep_candidate_ids: vec!["a-unmarked".to_owned(), "a-undated".to_owned()],
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    let (_, det_choose) =
+        folder_collection_dashboard_snapshot(journal, &col_a, store.as_ref()).unwrap();
+    // extra_kept_by_range: "none" has BOTH (2), while "30d"/"6m"/"1y"/"all" already count a-unmarked so only a-undated is extra (1).
+    assert_eq!(det_choose.extra_kept_by_range.get("none"), Some(&2));
+    assert_eq!(det_choose.extra_kept_by_range.get("30d"), Some(&1));
+    assert_eq!(det_choose.extra_kept_by_range.get("1y"), Some(&1));
+    assert_eq!(det_choose.extra_kept_by_range.get("all"), Some(&1));
+
+    // Configure col_a with keep_originals: true and deliver shared.jpg from col_a; retry own alias -> duplicates_matched MUST stay 0!
+    folder_configure(
+        journal,
+        &col_a,
+        FolderConfigureRequest {
+            keep_originals: Some(true),
+            range: Some(RangeSpec::Preset("30d".to_owned())),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    let la = lease_folder_wanted(journal, cid_a, fid, 10, Some(300), store.as_ref()).unwrap();
+    let wrev_a = la
+        .wanted
+        .iter()
+        .find(|w| w.candidate_id == "a-cam")
+        .unwrap()
+        .wanted_revision
+        .clone();
+    let shared_bytes = distinct_jpeg(77);
+    let deliver_copy = |col: &PhotoCollectionRef, cid: &str, cand_id: &str, wrev: &str| {
+        receive_collection_photo_copy(
+            journal,
+            &CollectionPhotoCopyRequest {
+                collection: col,
+                submitter_cid: cid,
+                device_name: Some("Workbox"),
+                candidate_id: cand_id,
+                submitter_local_id: Some(cand_id),
+                cloud_id: None,
+                wanted_revision: Some(wrev),
+                delivery_mode: DeliveryMode::Original,
+                rendition: RenditionIdentity {
+                    rendition_kind: RenditionKind::Original,
+                    revision: None,
+                    edit_id: None,
+                    parent_original_sha256: None,
+                    transform_reason: None,
+                },
+                sender_original_sha256: None,
+                facet: None,
+                folder_event_link: None,
+                conditional_face_check: false,
+                bytes: &shared_bytes,
+                submitted_filename: "photo_original.jpg",
+                overrides: None,
+                owner_zone: None,
+                now_ms: None,
+            },
+            store.as_ref(),
+        )
+        .unwrap()
+    };
+    let out_a = deliver_copy(&col_a, cid_a, "a-cam", &wrev_a);
+    assert!(!out_a.duplicate);
+    // Own-alias retry:
+    let retry_a = deliver_copy(&col_a, cid_a, "a-cam", &wrev_a);
+    assert!(retry_a.duplicate);
+    // Settle a-cam via real Sense (thinking off -> kept with no model inference).
+    let seg_a = solstone_core_segment::SegmentDir::resolve(
+        journal,
+        &out_a.coordinate.day,
+        &out_a.coordinate.segment,
+        &out_a.coordinate.stream,
+    )
+    .unwrap();
+    assert_eq!(
+        crate::process_raw_photo(journal, &seg_a.path().join(LIBRARY_PHOTO_RAW)),
+        Ok(true)
+    );
+    let ro_store = read_only_photo_receipt_store(journal);
+    let (_, det_a) =
+        folder_collection_dashboard_snapshot(journal, &col_a, ro_store.as_ref()).unwrap();
+    assert_eq!(
+        det_a.duplicates_matched, 0,
+        "own-alias retry must never increment duplicates_matched"
+    );
+
+    // Now seed col_b with the EXACT same photo bytes -> true cross-device duplicate -> duplicates_matched == 1!
+    let mut b_cam = folder_cand("b-cam", "shared.jpg", &recent_iso);
+    b_cam.origin_signal = FolderOriginSignal::TrustedCameraFolder;
+    folder_scan_start(
+        journal,
+        cid_b,
+        FolderScanStartRequest {
+            folder_id: fid.to_owned(),
+            scan_id: Some("sb".to_owned()),
+            activate: true,
+            display_name: Some("Vacation B".to_owned()),
+            device_name: Some("Laptop B".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 1,
+            interpretation: Some(FolderInterpretation::Mixed),
+            keep_originals: Some(false),
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    folder_scan_batch(journal, cid_b, fid, Some("sb"), 0, vec![b_cam], Some(1)).unwrap();
+    folder_scan_finish(
+        journal,
+        cid_b,
+        fid,
+        Some("sb"),
+        Some(1),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+    folder_configure(
+        journal,
+        &col_b,
+        FolderConfigureRequest {
+            keep_originals: Some(true),
+            range: Some(RangeSpec::Preset("30d".to_owned())),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    let lb = lease_folder_wanted(journal, cid_b, fid, 10, Some(300), store.as_ref()).unwrap();
+    let wrev_b = lb.wanted[0].wanted_revision.clone();
+    let out_b = deliver_copy(&col_b, cid_b, "b-cam", &wrev_b);
+    assert!(out_b.duplicate);
+    let (_, det_b_before_settle) =
+        folder_collection_dashboard_snapshot(journal, &col_b, ro_store.as_ref()).unwrap();
+    assert_eq!(det_b_before_settle.duplicates_matched, 1);
+
+    // Transition col_b entry from Received -> Landed and verify duplicates_matched stays 1!
+    let col_b_hash = solstone_core_segment::photo_receipt::collection_ref_hash(&col_b);
+    crate::collections::record_collection_photo_settled(
+        journal,
+        &col_b_hash,
+        Some(&out_b.receipt_id),
+        true,
+        None,
+    )
+    .unwrap();
+    let (_, det_b_after_settle) =
+        folder_collection_dashboard_snapshot(journal, &col_b, ro_store.as_ref()).unwrap();
+    assert_eq!(
+        det_b_after_settle.duplicates_matched, 1,
+        "duplicate provenance must survive Received -> Landed"
+    );
+
+    // Attention + badge gating + turned-off display_name preservation.
+    folder_update_status(
+        journal,
+        cid_a,
+        FolderStatusUpdateRequest {
+            folder_id: fid.to_owned(),
+            access_state: Some("unavailable".to_owned()),
+            attention_code: Some("volume_offline".to_owned()),
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(folder_photos_needs_attention(journal), 1);
+
+    // Corrupt decisions.json must NOT break O(1) badge check.
+    fs::write(
+        collection_root(journal, &col_a)
+            .join("selection")
+            .join("decisions.json"),
+        b"{unparseable",
+    )
+    .unwrap();
+    assert_eq!(folder_photos_needs_attention(journal), 1);
+
+    // Feature flag off -> badge returns 0.
+    fs::write(
+        journal.join("config").join("journal.json"),
+        r#"{"folder_photos":{"enabled":false}}"#,
+    )
+    .unwrap();
+    assert_eq!(folder_photos_needs_attention(journal), 0);
+
+    // Re-enable flag and authorize only cid_b -> unauthorized cid_a must NOT light badge.
+    fs::write(
+        journal.join("config").join("journal.json"),
+        r#"{"folder_photos":{"enabled":true}}"#,
+    )
+    .unwrap();
+    fs::create_dir_all(journal.join("link")).unwrap();
+    fs::write(
+        journal.join("link").join("authorized_clients.json"),
+        json!([{"fingerprint": cid_b, "device_label": "Laptop B"}]).to_string(),
+    )
+    .unwrap();
+    assert_eq!(folder_photos_needs_attention(journal), 0);
+
+    // Authorize both, then turn off col_a -> display_name preserved, stays calm off, badge 0.
+    fs::write(
+        journal.join("link").join("authorized_clients.json"),
+        json!([
+            {"fingerprint": cid_a, "device_label": "Workbox"},
+            {"fingerprint": cid_b, "device_label": "Laptop B"}
+        ])
+        .to_string(),
+    )
+    .unwrap();
+    assert_eq!(folder_photos_needs_attention(journal), 1);
+    let turned_off = folder_configure(
+        journal,
+        &col_a,
+        FolderConfigureRequest {
+            turn_off: true,
+            ..Default::default()
+        },
+        store.as_ref(),
+    )
+    .unwrap();
+    assert_eq!(turned_off.state, PhotoCollectionState::Off);
+    assert_eq!(turned_off.display_name, "Vacation");
+    assert_eq!(folder_photos_needs_attention(journal), 0);
+    let snaps = list_folder_collection_snapshots(journal, ro_store.as_ref()).unwrap();
+    let off_snap = snaps
+        .iter()
+        .find(|(s, _)| s.collection == col_a)
+        .expect("turned-off folder stays visible in snapshots");
+    assert_eq!(off_snap.0.state, PhotoCollectionState::Off);
+    assert_eq!(off_snap.0.display_name, "Vacation");
+}
+
+#[test]
+fn upgraded_from_existing_folder_uses_strict_per_device_evidence_not_elapsed_time_or_shared_stream()
+{
+    use solstone_core_format::photo_collection::PhotoCollectionRef;
+
+    let tmp = tempfile::tempdir().unwrap();
+    let journal = tmp.path();
+    fs::create_dir_all(journal.join("config")).unwrap();
+    fs::write(
+        journal.join("config").join("journal.json"),
+        r#"{"folder_photos":{"enabled":true}}"#,
+    )
+    .unwrap();
+    let store = default_photo_receipt_store(journal);
+    let ro_store = read_only_photo_receipt_store(journal);
+
+    let cid_a = "sha256:1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa1111aaaa";
+    let cid_b = "sha256:2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb2222bbbb";
+    let fid = "shared-folder-upgrade";
+    let col_a = PhotoCollectionRef::Folder {
+        device_cid: cid_a.to_owned(),
+        folder_id: fid.to_owned(),
+    };
+    let col_b = PhotoCollectionRef::Folder {
+        device_cid: cid_b.to_owned(),
+        folder_id: fid.to_owned(),
+    };
+
+    // Write folder.json with old `devices` timestamps (>1h ago) for BOTH devices,
+    // plus an inline `photo_*` file in the shared `folder_<hash>` chronicle stream,
+    // but record `pre_photo_path_devices` ONLY for cid_a.
+    let folder_hash = &format!("{:x}", Sha256::digest(fid.as_bytes()))[..32];
+    let fdir = journal.join("config").join("folders").join(folder_hash);
+    fs::create_dir_all(&fdir).unwrap();
+    fs::write(
+        fdir.join("folder.json"),
+        json!({
+            "v": 1,
+            "id": fid,
+            "name": "Shared",
+            "kinds": ["notes", "photos"],
+            "devices": {
+                cid_a: "2026-01-01T00:00:00Z",
+                cid_b: "2026-01-01T00:00:00Z"
+            },
+            "pre_photo_path_devices": [cid_a]
+        })
+        .to_string(),
+    )
+    .unwrap();
+    let stream = solstone_core_format::folder::folder_stream_source(fid);
+    let inline_seg = journal
+        .join("chronicle")
+        .join("20260610")
+        .join(&stream)
+        .join("120000_300");
+    fs::create_dir_all(&inline_seg).unwrap();
+    fs::write(
+        inline_seg.join("photo_legacy.jpg"),
+        b"\xff\xd8\xff\xe0legacy",
+    )
+    .unwrap();
+
+    // Before first scan: cid_a has recorded per-device evidence; cid_b stays neutral (false).
+    let (_, pre_a) =
+        folder_collection_dashboard_snapshot(journal, &col_a, ro_store.as_ref()).unwrap();
+    let (_, pre_b) =
+        folder_collection_dashboard_snapshot(journal, &col_b, ro_store.as_ref()).unwrap();
+    assert!(pre_a.upgraded_from_existing_folder);
+    assert!(
+        !pre_b.upgraded_from_existing_folder,
+        "elapsed devices timestamp or another device's shared-stream photo_* must never flag cid_b"
+    );
+
+    // After scan_start: cid_a latches true; cid_b remains false.
+    for (cid, scan_id) in [(cid_a, "sa"), (cid_b, "sb")] {
+        folder_scan_start(
+            journal,
+            cid,
+            FolderScanStartRequest {
+                folder_id: fid.to_owned(),
+                scan_id: Some(scan_id.to_owned()),
+                activate: true,
+                display_name: Some("Shared".to_owned()),
+                device_name: Some("Host".to_owned()),
+                device_kind: Some("linux".to_owned()),
+                access_state: "authorized".to_owned(),
+                total_items: 0,
+                interpretation: Some(FolderInterpretation::Mixed),
+                keep_originals: Some(false),
+                facet: None,
+                recognized_export: None,
+            },
+        )
+        .unwrap();
+        folder_scan_finish(
+            journal,
+            cid,
+            fid,
+            Some(scan_id),
+            Some(0),
+            None,
+            Some("authorized"),
+            Some(0),
+            None,
+            store.as_ref(),
+        )
+        .unwrap();
+    }
+    let (_, post_a) =
+        folder_collection_dashboard_snapshot(journal, &col_a, ro_store.as_ref()).unwrap();
+    let (_, post_b) =
+        folder_collection_dashboard_snapshot(journal, &col_b, ro_store.as_ref()).unwrap();
+    assert!(post_a.upgraded_from_existing_folder);
+    assert!(!post_b.upgraded_from_existing_folder);
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Confirmation body when switching an active folder to personal photo collection with a known device.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady/paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a0b9d2c3e533c5e05de382591ad831ad8375e236e315311c1a12520e5be32e35",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Secondary explanation under the duplicates-matched fact.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "f553c7636b2bcbc0cd3a4516622874376d28deaa9e3ee51dde32183655f2e3c6",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Option description for personal photo collection interpretation.",
+  "context": "Journal window, /app/sources/folders/{folder_id} folder kind selector.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b35a269b0493218cda6ef72e4e385b6b9221922192ba8faa811d1c787bda78c6",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

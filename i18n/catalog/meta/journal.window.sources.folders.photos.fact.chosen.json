@@ -1,0 +1,16 @@
+{
+  "description": "Fact label for total chosen photos in this folder.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c95afca7ec2dc3880eafb2c78bb8e2c8b793dc4d0347851409a3252524652dbd",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

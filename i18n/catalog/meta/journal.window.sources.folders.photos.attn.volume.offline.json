@@ -1,0 +1,21 @@
+{
+  "description": "Needs-attention notice when the drive holding the folder is offline on a named device.",
+  "context": "Journal window, /app/sources/folders/{folder_id} needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "2de788f753700094b2149d8a4fa31749b6bfde322aa91adac8d60fc1fb31cf99",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

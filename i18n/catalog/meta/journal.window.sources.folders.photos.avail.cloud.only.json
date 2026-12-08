@@ -1,0 +1,21 @@
+{
+  "description": "Availability sub-item for cloud-only files not downloaded locally.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b27b1e8d956ce86f542b6b2330aaccc4f691d2dbd3c2065612d1577be436bb08",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

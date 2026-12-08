@@ -1,0 +1,16 @@
+{
+  "description": "Availability tag on a reviewable photo row on an offline drive.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2656477f7596b1d438e7180ad6de6d34db162f3e067e8296dc59056162b8ab08",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

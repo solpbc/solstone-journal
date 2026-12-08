@@ -1,0 +1,16 @@
+{
+  "description": "Notice when steady-state folder photos are paused.",
+  "context": "Journal window, /app/sources/folders/{folder_id} paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "74801afc43f82b774e8d4f72ab670cb83a365fcfb3aa8b2bf8fa30f931dae45f",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "description": "Short folder-row attention line when the drive is offline on a named device.",
+  "context": "Journal window, /app/sources/ folders band and waiting strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a1eee8eb9835b1a28c6e3904852bb6e9b4917e52d82fc24fb1e7da41b0163cfa",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

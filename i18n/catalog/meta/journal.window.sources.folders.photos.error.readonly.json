@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when a mutation is rejected because the journal is read-only.",
+  "context": "Journal window, /app/sources/folders/{folder_id} detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ae9eeb2aea9bd9ccc4b2ab8e73805bd46752708fa946b53c1e4daa36d7d1a070",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

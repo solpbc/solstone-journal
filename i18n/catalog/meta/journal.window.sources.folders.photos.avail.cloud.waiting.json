@@ -1,0 +1,21 @@
+{
+  "description": "Availability sub-item for photos waiting for a cloud provider download.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "a477b1169ffd0973f9a5b6ececa51fb17f04306a0097bcda92528e428ec3b1ad",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

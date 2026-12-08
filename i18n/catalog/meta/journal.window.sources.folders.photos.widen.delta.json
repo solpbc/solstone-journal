@@ -1,0 +1,30 @@
+{
+  "description": "Delta count shown next to each uncovered range option when widening.",
+  "context": "Journal window, /app/sources/folders/{folder_id} widen panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "f6f14bf496c867a659d650bea23bb44454f4e7a04d35fd72be435a22491f6119",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

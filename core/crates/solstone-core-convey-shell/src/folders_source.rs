@@ -17,13 +17,17 @@ use serde_json::{Value, json};
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_format::folder::is_valid_folder_id;
-use solstone_core_format::photo_collection::{PhotoCollectionRef, PhotoCollectionStatus};
+use solstone_core_format::photo_collection::{
+    PhotoCollectionRef, PhotoCollectionState, PhotoCollectionStatus,
+};
 use solstone_core_ingest::folder::{FolderState, list_synced_folders};
 use solstone_core_photos_library::{
-    COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION, COLLECTION_NOT_SET_UP,
-    COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF, FolderConfigureRequest,
-    default_photo_receipt_store, folder_collection_status, folder_configure, folder_photos_enabled,
-    list_folder_collection_statuses, list_folder_review_candidates,
+    COLLECTION_CONFLICTING_RANGE, COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION,
+    COLLECTION_NOT_SET_UP, COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF,
+    FolderConfigureRequest, FolderPhotoDashboardDetails, default_photo_receipt_store,
+    folder_collection_dashboard_snapshot, folder_configure, folder_photos_enabled,
+    list_folder_collection_snapshots, list_folder_collection_statuses,
+    list_folder_review_candidates, read_only_photo_receipt_store,
 };
 use solstone_core_segment::is_activity_only_folder_dir;
 
@@ -81,6 +85,94 @@ struct FacetBadge {
     emoji: Option<String>,
 }
 
+#[derive(Debug, Serialize)]
+struct DashboardFolderPhotoStatus {
+    #[serde(flatten)]
+    status: PhotoCollectionStatus,
+    dashboard: DashboardFolderPhotoPayload,
+}
+
+#[derive(Debug, Serialize)]
+struct DashboardFolderPhotoPayload {
+    #[serde(flatten)]
+    details: FolderPhotoDashboardDetails,
+    device_label: String,
+    has_legacy_folder_activity: bool,
+    is_mixed_file_folder: bool,
+}
+
+fn photo_collection_state_word(state: PhotoCollectionState) -> &'static str {
+    match state {
+        PhotoCollectionState::ReadyToSetUp => "ready_to_set_up",
+        PhotoCollectionState::SettingUp => "setting_up",
+        PhotoCollectionState::On => "on",
+        PhotoCollectionState::Paused => "paused",
+        PhotoCollectionState::NeedsAttention => "needs_attention",
+        PhotoCollectionState::Off => "off",
+        PhotoCollectionState::Unavailable => "unavailable",
+    }
+}
+
+fn resolve_device_label(
+    link_ctx: &DeviceLinkContext,
+    device_cid: &str,
+    status: &PhotoCollectionStatus,
+) -> Option<String> {
+    if let Some(label) = link_ctx.labels.get(device_cid) {
+        let trimmed = label.trim();
+        if !trimmed.is_empty() {
+            return Some(trimmed.to_owned());
+        }
+    }
+    status
+        .device_attention
+        .iter()
+        .find(|d| d.cid == device_cid)
+        .or_else(|| status.device_attention.first())
+        .map(|d| d.name.trim())
+        .filter(|n| !n.is_empty() && *n != device_cid)
+        .map(str::to_owned)
+}
+
+fn build_dashboard_folder_photo_status(
+    journal: &Path,
+    col: &PhotoCollectionRef,
+    store: &dyn solstone_core_segment::photo_receipt::PhotoReceiptStore,
+) -> Result<DashboardFolderPhotoStatus, String> {
+    let (status, details) = folder_collection_dashboard_snapshot(journal, col, store)?;
+    let link_ctx = read_device_link_context(journal);
+    let (device_cid, folder_id) = match col {
+        PhotoCollectionRef::Folder {
+            device_cid,
+            folder_id,
+        } => (device_cid.as_str(), folder_id.as_str()),
+        PhotoCollectionRef::Library { .. } => ("", ""),
+    };
+    let device_label = resolve_device_label(&link_ctx, device_cid, &status).unwrap_or_default();
+    let is_mixed_file_folder = if folder_id.is_empty() {
+        false
+    } else {
+        list_synced_folders(journal)
+            .unwrap_or_default()
+            .into_iter()
+            .any(|folder| {
+                folder.id == folder_id
+                    && (folder.devices.is_empty() || folder.devices.contains_key(device_cid))
+                    && folder.kinds.iter().any(|kind| kind != "photos")
+            })
+    };
+    let has_legacy_folder_activity = details.upgraded_from_existing_folder;
+    Ok(DashboardFolderPhotoStatus {
+        status,
+        dashboard: DashboardFolderPhotoPayload {
+            details,
+            device_label,
+            has_legacy_folder_activity,
+            is_mixed_file_folder,
+        },
+    })
+}
+
 async fn api_folders(
     Extension(root): Extension<Arc<JournalRoot>>,
     Extension(basis): Extension<AccessBasis>,
@@ -118,31 +210,45 @@ async fn api_folders(
 
 fn build_folders_response(journal: &Path) -> Result<FoldersResponse, String> {
     let states = list_synced_folders(journal).map_err(|error| error.to_string())?;
-    if states.is_empty() {
+    let photos_enabled = folder_photos_enabled(journal);
+    if !photos_enabled && states.is_empty() {
         return Ok(FoldersResponse {
             folders: Vec::new(),
         });
     }
     let link_ctx = read_device_link_context(journal);
-    let (segments_by_id, backfill_by_id) = scan_folder_segments(journal);
-    let photo_statuses_by_key: BTreeMap<(String, String), PhotoCollectionStatus> =
-        if folder_photos_enabled(journal) {
-            let store = default_photo_receipt_store(journal);
-            list_folder_collection_statuses(journal, store.as_ref())
-                .unwrap_or_default()
-                .into_iter()
-                .filter_map(|status| match &status.collection {
-                    PhotoCollectionRef::Folder {
-                        device_cid,
-                        folder_id,
-                    } => Some(((device_cid.clone(), folder_id.clone()), status)),
-                    PhotoCollectionRef::Library { .. } => None,
-                })
-                .collect()
-        } else {
-            BTreeMap::new()
-        };
-    let mut folders = Vec::with_capacity(states.len());
+    let mut photo_snapshots_by_key: BTreeMap<
+        (String, String),
+        (PhotoCollectionStatus, FolderPhotoDashboardDetails),
+    > = if photos_enabled {
+        let store = read_only_photo_receipt_store(journal);
+        list_folder_collection_snapshots(journal, store.as_ref())
+            .unwrap_or_default()
+            .into_iter()
+            .filter_map(|(status, details)| match &status.collection {
+                PhotoCollectionRef::Folder {
+                    device_cid,
+                    folder_id,
+                } if link_ctx.is_authorized(device_cid) => {
+                    Some(((device_cid.clone(), folder_id.clone()), (status, details)))
+                }
+                _ => None,
+            })
+            .collect()
+    } else {
+        BTreeMap::new()
+    };
+    if states.is_empty() && photo_snapshots_by_key.is_empty() {
+        return Ok(FoldersResponse {
+            folders: Vec::new(),
+        });
+    }
+    let (segments_by_id, backfill_by_id) = if states.is_empty() {
+        (BTreeMap::new(), BTreeSet::new())
+    } else {
+        scan_folder_segments(journal)
+    };
+    let mut folders = Vec::with_capacity(states.len() + photo_snapshots_by_key.len());
     for state in states {
         let (device_id, last_added_at, folder_state) = resolve_device_and_state(&state, &link_ctx);
         let device_label = link_ctx
@@ -159,9 +265,9 @@ fn build_folders_response(journal: &Path) -> Result<FoldersResponse, String> {
         let photo_status = if device_id.is_empty() {
             None
         } else {
-            photo_statuses_by_key
-                .get(&(device_id.clone(), state.id.clone()))
-                .cloned()
+            photo_snapshots_by_key
+                .remove(&(device_id.clone(), state.id.clone()))
+                .map(|(status, _)| status)
         };
         folders.push(FolderSummaryRow {
             id: state.id,
@@ -176,6 +282,48 @@ fn build_folders_response(journal: &Path) -> Result<FoldersResponse, String> {
             last_added_at,
             backfill_active,
             photo_status,
+        });
+    }
+    for ((device_cid, folder_id), (status, details)) in photo_snapshots_by_key {
+        let device_label = resolve_device_label(&link_ctx, &device_cid, &status)
+            .unwrap_or_else(|| "this device".to_owned());
+        let facet = details
+            .facet
+            .as_deref()
+            .and_then(|slug| read_facet_badge(journal, slug));
+        let name = if status.display_name.trim().is_empty() {
+            folder_id.clone()
+        } else {
+            status.display_name.clone()
+        };
+        let state = photo_collection_state_word(status.state);
+        folders.push(FolderSummaryRow {
+            id: folder_id,
+            name,
+            device_id: device_cid,
+            device_label,
+            state,
+            facet,
+            kinds: vec!["photos".to_owned()],
+            items_count: 0,
+            segments_count: 0,
+            last_added_at: None,
+            backfill_active: false,
+            photo_status: Some(status),
+        });
+    }
+    if photos_enabled {
+        folders.sort_by(|a, b| {
+            a.name
+                .to_ascii_lowercase()
+                .cmp(&b.name.to_ascii_lowercase())
+                .then_with(|| a.id.cmp(&b.id))
+                .then_with(|| {
+                    a.device_label
+                        .to_ascii_lowercase()
+                        .cmp(&b.device_label.to_ascii_lowercase())
+                })
+                .then_with(|| a.device_id.cmp(&b.device_id))
         });
     }
     Ok(FoldersResponse { folders })
@@ -223,12 +371,24 @@ fn resolve_dashboard_folder_collection(
         ));
     }
     if let Some(cid) = device_cid.map(str::trim).filter(|s| !s.is_empty()) {
-        return Ok(PhotoCollectionRef::Folder {
+        let col = PhotoCollectionRef::Folder {
             device_cid: cid.to_owned(),
             folder_id: folder_id.to_owned(),
-        });
+        };
+        if let Err(err) = col.validate() {
+            return Err(Box::new(
+                error_envelope(
+                    "invalid_request",
+                    "Bad Request",
+                    err.0,
+                    StatusCode::BAD_REQUEST,
+                )
+                .into_response(),
+            ));
+        }
+        return Ok(col);
     }
-    let store = default_photo_receipt_store(journal);
+    let store = read_only_photo_receipt_store(journal);
     let matching_cids: BTreeSet<String> = list_folder_collection_statuses(journal, store.as_ref())
         .map_err(|detail| {
             Box::new(
@@ -353,7 +513,7 @@ async fn api_folder_photo_collections(
         if !folder_photos_enabled(&root.0) {
             return folder_photos_disabled_response();
         }
-        let store = default_photo_receipt_store(&root.0);
+        let store = read_only_photo_receipt_store(&root.0);
         match list_folder_collection_statuses(&root.0, store.as_ref()) {
             Ok(collections) => Json(json!({ "collections": collections })).into_response(),
             Err(detail) if detail.contains("photo receipt ledger unavailable") => error_envelope(
@@ -406,8 +566,8 @@ async fn api_folder_photo_status(
             Ok(c) => c,
             Err(resp) => return *resp,
         };
-        let store = default_photo_receipt_store(&root.0);
-        match folder_collection_status(&root.0, &col, store.as_ref()) {
+        let store = read_only_photo_receipt_store(&root.0);
+        match build_dashboard_folder_photo_status(&root.0, &col, store.as_ref()) {
             Ok(status) => Json(status).into_response(),
             Err(detail) if detail.contains("photo receipt ledger unavailable") => error_envelope(
                 "folders_read_failed",
@@ -535,7 +695,28 @@ async fn api_folder_photo_configure(
             facet: body.facet,
         };
         match folder_configure(&root.0, &col, configure, store.as_ref()) {
-            Ok(status) => Json(status).into_response(),
+            Ok(_) => {
+                let ro_store = read_only_photo_receipt_store(&root.0);
+                match build_dashboard_folder_photo_status(&root.0, &col, ro_store.as_ref()) {
+                    Ok(status) => Json(status).into_response(),
+                    Err(detail) if detail.contains("photo receipt ledger unavailable") => {
+                        error_envelope(
+                            "folders_read_failed",
+                            "Service Unavailable",
+                            detail,
+                            StatusCode::SERVICE_UNAVAILABLE,
+                        )
+                        .into_response()
+                    }
+                    Err(detail) => error_envelope(
+                        "folders_read_failed",
+                        "Internal Server Error",
+                        detail,
+                        StatusCode::INTERNAL_SERVER_ERROR,
+                    )
+                    .into_response(),
+                }
+            }
             Err(detail)
                 if matches!(
                     detail.as_str(),
@@ -544,6 +725,7 @@ async fn api_folder_photo_configure(
                         | COLLECTION_TURNED_OFF
                         | COLLECTION_NO_INTERPRETATION
                         | COLLECTION_NO_CHOSEN_RANGE
+                        | COLLECTION_CONFLICTING_RANGE
                 ) || detail.starts_with("unsupported range")
                     || detail.starts_with("invalid range") =>
             {
@@ -637,6 +819,20 @@ struct DeviceLinkContext {
     labels: BTreeMap<String, String>,
     authorized: Option<BTreeSet<String>>,
     declarations: BTreeMap<String, solstone_core_sol_link::source_declarations::Declaration>,
+}
+
+impl DeviceLinkContext {
+    fn is_authorized(&self, cid: &str) -> bool {
+        #[cfg(feature = "host")]
+        {
+            self.authorized.as_ref().is_none_or(|set| set.contains(cid))
+        }
+        #[cfg(not(feature = "host"))]
+        {
+            let _ = cid;
+            true
+        }
+    }
 }
 
 #[cfg(feature = "host")]
@@ -1416,10 +1612,29 @@ mod tests {
 
         let (st_f1, b_f1) = call("GET", "/app/sources/api/folders", None).await;
         assert_eq!(st_f1, StatusCode::OK, "{b_f1}");
+        let rows_f1 = b_f1["folders"].as_array().unwrap();
         assert_eq!(
-            b_f1["folders"][0]["photo_status"]["collection"]["device_cid"],
-            cid_a
+            rows_f1.len(),
+            2,
+            "multi-device union must expose both (cid_a, shared-fid) and (cid_b, shared-fid): {b_f1}"
         );
+        let row_a = rows_f1
+            .iter()
+            .find(|r| r["device_id"] == cid_a)
+            .expect("cid_a row");
+        let row_b = rows_f1
+            .iter()
+            .find(|r| r["device_id"] == cid_b)
+            .expect("cid_b row");
+        assert_eq!(row_a["items_count"], 1);
+        assert_eq!(row_a["photo_status"]["collection"]["device_cid"], cid_a);
+        assert_eq!(
+            row_b["items_count"], 0,
+            "shared folder activity must not duplicate onto second device"
+        );
+        assert_eq!(row_b["segments_count"], 0);
+        assert_eq!(row_b["backfill_active"], false);
+        assert_eq!(row_b["photo_status"]["collection"]["device_cid"], cid_b);
 
         let (st_cols, b_cols) =
             call("GET", "/app/sources/api/folders/photos/collections", None).await;
@@ -1449,8 +1664,9 @@ mod tests {
         .await;
         assert_eq!(st_amb_c, StatusCode::BAD_REQUEST);
 
-        // Explicit device_cid targets only that device's collection.
+        // Explicit device_cid targets only that device's collection and includes dashboard payload.
         let encoded_a = cid_a.replace(':', "%3A");
+        let encoded_b = cid_b.replace(':', "%3A");
         let (st_ok_s, b_ok_s) = call(
             "GET",
             &format!("/app/sources/api/folders/shared-fid/photos/status?device_cid={encoded_a}"),
@@ -1459,6 +1675,7 @@ mod tests {
         .await;
         assert_eq!(st_ok_s, StatusCode::OK, "{b_ok_s}");
         assert_eq!(b_ok_s["collection"]["device_cid"], cid_a);
+        assert!(b_ok_s["dashboard"].is_object());
 
         let (st_ok_r, b_ok_r) = call(
             "GET",
@@ -1469,6 +1686,21 @@ mod tests {
         assert_eq!(st_ok_r, StatusCode::OK, "{b_ok_r}");
         assert_eq!(b_ok_r["collection"]["device_cid"], cid_a);
 
+        // Simultaneous range + widen_range -> 400 Bad Request.
+        let (st_conflict_range, _) = call(
+            "POST",
+            "/app/sources/api/folders/shared-fid/photos/configure",
+            Some(json!({
+                "device_cid": cid_a,
+                "interpretation": "personal_photo_collection",
+                "range": "30d",
+                "widen_range": "all",
+            })),
+        )
+        .await;
+        assert_eq!(st_conflict_range, StatusCode::BAD_REQUEST);
+
+        // Mutating cid_a leaves cid_b untouched.
         let (st_ok_c, b_ok_c) = call(
             "POST",
             "/app/sources/api/folders/shared-fid/photos/configure",
@@ -1481,6 +1713,18 @@ mod tests {
         .await;
         assert_eq!(st_ok_c, StatusCode::OK, "{b_ok_c}");
         assert_eq!(b_ok_c["collection"]["device_cid"], cid_a);
+        assert_eq!(b_ok_c["dashboard"]["chosen_range"], "all");
+
+        let (st_b_s, b_b_s) = call(
+            "GET",
+            &format!("/app/sources/api/folders/shared-fid/photos/status?device_cid={encoded_b}"),
+            None,
+        )
+        .await;
+        assert_eq!(st_b_s, StatusCode::OK, "{b_b_s}");
+        assert_eq!(b_b_s["state"], "setting_up");
+        assert_eq!(b_b_s["substate"], "choose");
+        assert!(b_b_s["dashboard"]["chosen_range"].is_null());
 
         // Pending whole-journal restore -> 409 Conflict on /configure.
         #[cfg(unix)]
@@ -1505,5 +1749,129 @@ mod tests {
             .await;
             assert_eq!(st_rest, StatusCode::CONFLICT);
         }
+    }
+
+    #[cfg(feature = "host")]
+    #[tokio::test]
+    async fn folders_api_exposes_scan_only_and_turned_off_rows_for_authorized_devices_only() {
+        use solstone_core_format::photo_collection::{
+            CaptureTimeEvidence, CaptureTimePrecision, CaptureTimeProvenance, CloudAvailability,
+            FolderOriginSignal, FolderPhotoCandidate,
+        };
+        use solstone_core_photos_library::{
+            FolderScanStartRequest, folder_scan_batch, folder_scan_finish, folder_scan_start,
+        };
+
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path();
+        std::fs::create_dir_all(root.join("config")).unwrap();
+        std::fs::write(
+            root.join("config").join("journal.json"),
+            r#"{"folder_photos":{"enabled":true}}"#,
+        )
+        .unwrap();
+
+        let cid_ok = "sha256:6666666666666666666666666666666666666666666666666666666666666666";
+        let cid_unpaired =
+            "sha256:7777777777777777777777777777777777777777777777777777777777777777";
+        authorize_device(root, cid_ok, "Studio Mac");
+        solstone_core_facets::create_facet(root, "trips", "Trips", "", "#2E6F9E", "", None)
+            .unwrap();
+
+        let seed = |cid: &str, fid: &str, name: &str| {
+            folder_scan_start(
+                root,
+                cid,
+                FolderScanStartRequest {
+                    folder_id: fid.to_owned(),
+                    scan_id: Some("s1".to_owned()),
+                    activate: true,
+                    display_name: Some(name.to_owned()),
+                    device_name: Some("Device".to_owned()),
+                    device_kind: Some("mac".to_owned()),
+                    access_state: "authorized".to_owned(),
+                    total_items: 1,
+                    interpretation: None,
+                    keep_originals: None,
+                    facet: Some("trips".to_owned()),
+                    recognized_export: None,
+                },
+            )
+            .unwrap();
+            let cand = FolderPhotoCandidate {
+                candidate_id: "c1".to_owned(),
+                item_id: "c1".to_owned(),
+                relative_path: "c1.jpg".to_owned(),
+                media_type: "photo".to_owned(),
+                capture_time: CaptureTimeEvidence::ExactInstant {
+                    instant: "2026-12-01T12:00:00Z".to_owned(),
+                    recorded_offset_seconds: Some(0),
+                    precision: CaptureTimePrecision::Second,
+                    provenance: CaptureTimeProvenance::EmbeddedExif,
+                },
+                origin_signal: FolderOriginSignal::TrustedCameraFolder,
+                availability: CloudAvailability::LocalAvailable,
+                file_bytes: Some(1024),
+                revision: Some("r1".to_owned()),
+                ..FolderPhotoCandidate::default()
+            };
+            folder_scan_batch(root, cid, fid, Some("s1"), 0, vec![cand], Some(1)).unwrap();
+            let store = default_photo_receipt_store(root);
+            folder_scan_finish(
+                root,
+                cid,
+                fid,
+                Some("s1"),
+                Some(1),
+                None,
+                Some("authorized"),
+                Some(0),
+                None,
+                store.as_ref(),
+            )
+            .unwrap();
+        };
+
+        // No config/folders/*/folder.json exists at all (scan-only).
+        seed(cid_ok, "scan-only-1", "Camera Roll");
+        seed(cid_unpaired, "unpaired-1", "Ghost Folder");
+
+        let body = fetch_folders_json(root).await;
+        let rows = body["folders"].as_array().unwrap();
+        assert_eq!(
+            rows.len(),
+            1,
+            "unpaired scan-only ghost must be filtered out: {body}"
+        );
+        assert_eq!(rows[0]["id"], "scan-only-1");
+        assert_eq!(rows[0]["name"], "Camera Roll");
+        assert_eq!(rows[0]["device_label"], "Studio Mac");
+        assert_eq!(rows[0]["state"], "setting_up");
+        assert_eq!(rows[0]["facet"]["name"], "trips");
+        assert_eq!(rows[0]["kinds"], json!(["photos"]));
+        assert_eq!(rows[0]["items_count"], 0);
+        assert_eq!(rows[0]["photo_status"]["substate"], "choose");
+
+        // Turn off scan-only folder -> remains calm `off` with preserved display_name.
+        let store = default_photo_receipt_store(root);
+        folder_configure(
+            root,
+            &PhotoCollectionRef::Folder {
+                device_cid: cid_ok.to_owned(),
+                folder_id: "scan-only-1".to_owned(),
+            },
+            FolderConfigureRequest {
+                turn_off: true,
+                ..Default::default()
+            },
+            store.as_ref(),
+        )
+        .unwrap();
+        let after_off = fetch_folders_json(root).await;
+        let off_rows = after_off["folders"].as_array().unwrap();
+        assert_eq!(off_rows.len(), 1);
+        assert_eq!(off_rows[0]["state"], "off");
+        assert_eq!(off_rows[0]["name"], "Camera Roll");
+        assert_eq!(off_rows[0]["photo_status"]["state"], "off");
     }
 }

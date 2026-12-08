@@ -1,0 +1,16 @@
+{
+  "description": "Danger-outline button and modal confirm label to turn off folder photos.",
+  "context": "Journal window, /app/sources/folders/{folder_id} actions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "3d35f910883c764fdaf9ed29f54b1d33db6776f9a41c223908b440cdfa941ed6",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

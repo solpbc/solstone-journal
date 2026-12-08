@@ -179913,6 +179913,3034 @@
       "selector": null
     },
     {
+      "id": "journal.window.sources.folders.photos.action.bring.older",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e6272696e672e6f6c646572",
+      "namespace": "journal.window.sources.folders.photos.action.bring",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.action.pause",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7061757365",
+      "namespace": "journal.window.sources.folders.photos.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.action.resume",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e726573756d65",
+      "namespace": "journal.window.sources.folders.photos.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.action.turn.off",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e7475726e2e6f6666",
+      "namespace": "journal.window.sources.folders.photos.action.turn",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.action.view.journal",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e766965772e6a6f75726e616c",
+      "namespace": "journal.window.sources.folders.photos.action.view",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.action.widen",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616374696f6e2e776964656e",
+      "namespace": "journal.window.sources.folders.photos.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.ambiguous.action",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e616374696f6e",
+      "namespace": "journal.window.sources.folders.photos.ambiguous",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.ambiguous.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e616d626967756f75732e626f6479",
+      "namespace": "journal.window.sources.folders.photos.ambiguous",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.access.limited",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d69746564",
+      "namespace": "journal.window.sources.folders.photos.attn.access",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.access.limited.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6163636573732e6c696d697465642e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.attn.access.limited",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.folder.missing",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e67",
+      "namespace": "journal.window.sources.folders.photos.attn.folder",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.folder.missing.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.attn.folder.missing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.generic",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e65726963",
+      "namespace": "journal.window.sources.folders.photos.attn",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.generic.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e67656e657269632e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.attn.generic",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.grant.lost",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f7374",
+      "namespace": "journal.window.sources.folders.photos.attn.grant",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.grant.lost.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e6772616e742e6c6f73742e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.attn.grant.lost",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.volume.offline",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e65",
+      "namespace": "journal.window.sources.folders.photos.attn.volume",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.attn.volume.offline.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.attn.volume.offline",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.avail.cloud.only",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e6f6e6c79",
+      "namespace": "journal.window.sources.folders.photos.avail.cloud",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.avail.cloud.waiting",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e636c6f75642e77616974696e67",
+      "namespace": "journal.window.sources.folders.photos.avail.cloud",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.avail.offline",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e6f66666c696e65",
+      "namespace": "journal.window.sources.folders.photos.avail",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.avail.unavailable",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e617661696c61626c65",
+      "namespace": "journal.window.sources.folders.photos.avail",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.avail.unsupported.original",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e617661696c2e756e737570706f727465642e6f726967696e616c",
+      "namespace": "journal.window.sources.folders.photos.avail.unsupported",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e68656164696e67",
+      "namespace": "journal.window.sources.folders.photos.bringing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.offline",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e6f66666c696e65",
+      "namespace": "journal.window.sources.folders.photos.bringing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "waiting",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.offline.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e6f66666c696e652e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.bringing.offline",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "waiting",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.progress",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e70726f6772657373",
+      "namespace": "journal.window.sources.folders.photos.bringing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "done",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.progress.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e70726f67726573732e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.bringing.progress",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "done",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.stat.journal",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e6a6f75726e616c",
+      "namespace": "journal.window.sources.folders.photos.bringing.stat",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.stat.pending",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e70656e64696e67",
+      "namespace": "journal.window.sources.folders.photos.bringing.stat",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.stat.waiting",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e737461742e77616974696e67",
+      "namespace": "journal.window.sources.folders.photos.bringing.stat",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.status.link",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e6c696e6b",
+      "namespace": "journal.window.sources.folders.photos.bringing.status",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.status.paused",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e706175736564",
+      "namespace": "journal.window.sources.folders.photos.bringing.status",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.bringing.status.paused.link",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6272696e67696e672e7374617475732e7061757365642e6c696e6b",
+      "namespace": "journal.window.sources.folders.photos.bringing.status.paused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.choose.confirm",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e636f6e6669726d",
+      "namespace": "journal.window.sources.folders.photos.choose",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.choose.lede",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e6c656465",
+      "namespace": "journal.window.sources.folders.photos.choose",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.choose.upgraded",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e63686f6f73652e7570677261646564",
+      "namespace": "journal.window.sources.folders.photos.choose",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.disabled.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e626f6479",
+      "namespace": "journal.window.sources.folders.photos.disabled",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.disabled.lede",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e64697361626c65642e6c656465",
+      "namespace": "journal.window.sources.folders.photos.disabled",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.error.action",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e616374696f6e",
+      "namespace": "journal.window.sources.folders.photos.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.error.load",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e6c6f6164",
+      "namespace": "journal.window.sources.folders.photos.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.error.readonly",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726561646f6e6c79",
+      "namespace": "journal.window.sources.folders.photos.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.error.restore",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6572726f722e726573746f7265",
+      "namespace": "journal.window.sources.folders.photos.error",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.gloss.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e6f6e65",
+      "namespace": "journal.window.sources.folders.photos.estimate.gloss",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.gloss.two.after",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6166746572",
+      "namespace": "journal.window.sources.folders.photos.estimate.gloss.two",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.gloss.two.before",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6265666f7265",
+      "namespace": "journal.window.sources.folders.photos.estimate.gloss.two",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.gloss.two.link",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e676c6f73732e74776f2e6c696e6b",
+      "namespace": "journal.window.sources.folders.photos.estimate.gloss.two",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.more.photos",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6d6f72652e70686f746f73",
+      "namespace": "journal.window.sources.folders.photos.estimate.more",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.no.thinking",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e6e6f2e7468696e6b696e67",
+      "namespace": "journal.window.sources.folders.photos.estimate.no",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.photos",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e70686f746f73",
+      "namespace": "journal.window.sources.folders.photos.estimate",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.zero.days",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e64617973",
+      "namespace": "journal.window.sources.folders.photos.estimate.zero",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.zero.photos",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e70686f746f73",
+      "namespace": "journal.window.sources.folders.photos.estimate.zero",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.zero.segments",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e7365676d656e7473",
+      "namespace": "journal.window.sources.folders.photos.estimate.zero",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.estimate.zero.thoughts",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e657374696d6174652e7a65726f2e74686f7567687473",
+      "namespace": "journal.window.sources.folders.photos.estimate.zero",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.export.generic",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e67656e65726963",
+      "namespace": "journal.window.sources.folders.photos.export",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.export.takeout",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6578706f72742e74616b656f7574",
+      "namespace": "journal.window.sources.folders.photos.export",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.chosen",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e63686f73656e",
+      "namespace": "journal.window.sources.folders.photos.fact",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.device",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e646576696365",
+      "namespace": "journal.window.sources.folders.photos.fact",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.duplicates",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c696361746573",
+      "namespace": "journal.window.sources.folders.photos.fact",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.duplicates.sub",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e737562",
+      "namespace": "journal.window.sources.folders.photos.fact.duplicates",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.duplicates.value",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6475706c6963617465732e76616c7565",
+      "namespace": "journal.window.sources.folders.photos.fact.duplicates",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.in.journal",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e696e2e6a6f75726e616c",
+      "namespace": "journal.window.sources.folders.photos.fact.in",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.last.added",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e6164646564",
+      "namespace": "journal.window.sources.folders.photos.fact.last",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.last.checked",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6c6173742e636865636b6564",
+      "namespace": "journal.window.sources.folders.photos.fact.last",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.originals",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c73",
+      "namespace": "journal.window.sources.folders.photos.fact",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.originals.value",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e6f726967696e616c732e76616c7565",
+      "namespace": "journal.window.sources.folders.photos.fact.originals",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.range",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e6765",
+      "namespace": "journal.window.sources.folders.photos.fact",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.range.since",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e73696e6365",
+      "namespace": "journal.window.sources.folders.photos.fact.range",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "start",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.range.today",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e72616e67652e746f646179",
+      "namespace": "journal.window.sources.folders.photos.fact.range",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.trashed",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e74726173686564",
+      "namespace": "journal.window.sources.folders.photos.fact",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.trashed.value",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e747261736865642e76616c7565",
+      "namespace": "journal.window.sources.folders.photos.fact.trashed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.unavailable",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c65",
+      "namespace": "journal.window.sources.folders.photos.fact",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fact.unavailable.value",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e666163742e756e617661696c61626c652e76616c7565",
+      "namespace": "journal.window.sources.folders.photos.fact.unavailable",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.fallback.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e66616c6c6261636b2e7469746c65",
+      "namespace": "journal.window.sources.folders.photos.fallback",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e68656164696e67",
+      "namespace": "journal.window.sources.folders.photos.kind",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.intro",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e696e74726f",
+      "namespace": "journal.window.sources.folders.photos.kind",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.mixed.desc",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e64657363",
+      "namespace": "journal.window.sources.folders.photos.kind.mixed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.mixed.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d697865642e7469746c65",
+      "namespace": "journal.window.sources.folders.photos.kind.mixed",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.modal.cancel",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e63616e63656c",
+      "namespace": "journal.window.sources.folders.photos.kind.modal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.modal.confirm",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e636f6e6669726d",
+      "namespace": "journal.window.sources.folders.photos.kind.modal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.modal.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e7469746c65",
+      "namespace": "journal.window.sources.folders.photos.kind.modal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.modal.to.mixed",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e6d69786564",
+      "namespace": "journal.window.sources.folders.photos.kind.modal.to",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.modal.to.personal",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c",
+      "namespace": "journal.window.sources.folders.photos.kind.modal.to",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.modal.to.personal.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e6d6f64616c2e746f2e706572736f6e616c2e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.kind.modal.to.personal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.personal.desc",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e64657363",
+      "namespace": "journal.window.sources.folders.photos.kind.personal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.personal.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e706572736f6e616c2e7469746c65",
+      "namespace": "journal.window.sources.folders.photos.kind.personal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.kind.updating",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6b696e642e7570646174696e67",
+      "namespace": "journal.window.sources.folders.photos.kind",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.leftout.note",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e6e6f7465",
+      "namespace": "journal.window.sources.folders.photos.leftout",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.leftout.summary",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6c6566746f75742e73756d6d617279",
+      "namespace": "journal.window.sources.folders.photos.leftout",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.off.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f6479",
+      "namespace": "journal.window.sources.folders.photos.off",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.off.body.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e626f64792e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.off.body",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.off.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f66662e68656164696e67",
+      "namespace": "journal.window.sources.folders.photos.off",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.originals.choose.desc",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e64657363",
+      "namespace": "journal.window.sources.folders.photos.originals.choose",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.originals.choose.label",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e63686f6f73652e6c6162656c",
+      "namespace": "journal.window.sources.folders.photos.originals.choose",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.originals.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e68656164696e67",
+      "namespace": "journal.window.sources.folders.photos.originals",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.originals.saved",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7361766564",
+      "namespace": "journal.window.sources.folders.photos.originals",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.originals.steady.desc",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e64657363",
+      "namespace": "journal.window.sources.folders.photos.originals.steady",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.originals.steady.label",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e6f726967696e616c732e7374656164792e6c6162656c",
+      "namespace": "journal.window.sources.folders.photos.originals.steady",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.paused.backfill",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e6261636b66696c6c",
+      "namespace": "journal.window.sources.folders.photos.paused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "done",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.paused.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e68656164696e67",
+      "namespace": "journal.window.sources.folders.photos.paused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.paused.steady",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7061757365642e737465616479",
+      "namespace": "journal.window.sources.folders.photos.paused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.prefs.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e70726566732e68656164696e67",
+      "namespace": "journal.window.sources.folders.photos.prefs",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.range.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e636f756e74",
+      "namespace": "journal.window.sources.folders.photos.range",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.range.helper",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e68656c706572",
+      "namespace": "journal.window.sources.folders.photos.range",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.range.none.count",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72616e67652e6e6f6e652e636f756e74",
+      "namespace": "journal.window.sources.folders.photos.range.none",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.ready.body",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f6479",
+      "namespace": "journal.window.sources.folders.photos.ready",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.ready.body.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e626f64792e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.ready.body",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.ready.upgraded",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e7570677261646564",
+      "namespace": "journal.window.sources.folders.photos.ready",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.ready.upgraded.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e72656164792e75706772616465642e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.ready.upgraded",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.reason.busy.moments",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e627573792e6d6f6d656e7473",
+      "namespace": "journal.window.sources.folders.photos.reason.busy",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.reason.near.duplicates",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6561722e6475706c696361746573",
+      "namespace": "journal.window.sources.folders.photos.reason.near",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.reason.noise",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e6e6f697365",
+      "namespace": "journal.window.sources.folders.photos.reason",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.reason.rejected",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e72656a6563746564",
+      "namespace": "journal.window.sources.folders.photos.reason",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.reason.saved.shared",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73617665642e736861726564",
+      "namespace": "journal.window.sources.folders.photos.reason.saved",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.reason.screenshots",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e73637265656e73686f7473",
+      "namespace": "journal.window.sources.folders.photos.reason",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.reason.uncertain",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6365727461696e",
+      "namespace": "journal.window.sources.folders.photos.reason",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.reason.undated",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e756e6461746564",
+      "namespace": "journal.window.sources.folders.photos.reason",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.reason.videos",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726561736f6e2e766964656f73",
+      "namespace": "journal.window.sources.folders.photos.reason",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.action.add",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e616464",
+      "namespace": "journal.window.sources.folders.photos.review.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.action.add.paused",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e6164642e706175736564",
+      "namespace": "journal.window.sources.folders.photos.review.action.add",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.action.include",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e616374696f6e2e696e636c756465",
+      "namespace": "journal.window.sources.folders.photos.review.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.empty",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e656d707479",
+      "namespace": "journal.window.sources.folders.photos.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.fold.summary",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e666f6c642e73756d6d617279",
+      "namespace": "journal.window.sources.folders.photos.review.fold",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e68656164696e67",
+      "namespace": "journal.window.sources.folders.photos.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.included.active",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e616374697665",
+      "namespace": "journal.window.sources.folders.photos.review.included",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.included.choose",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e63686f6f7365",
+      "namespace": "journal.window.sources.folders.photos.review.included",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.included.paused",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e696e636c756465642e706175736564",
+      "namespace": "journal.window.sources.folders.photos.review.included",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.lede",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c656465",
+      "namespace": "journal.window.sources.folders.photos.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.lede.attention",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6564652e617474656e74696f6e",
+      "namespace": "journal.window.sources.folders.photos.review.lede",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.loading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6c6f6164696e67",
+      "namespace": "journal.window.sources.folders.photos.review",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.meta.cloud.only",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e636c6f75642e6f6e6c79",
+      "namespace": "journal.window.sources.folders.photos.review.meta.cloud",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.meta.marked",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6d61726b6564",
+      "namespace": "journal.window.sources.folders.photos.review.meta",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.meta.nodate",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6e6f64617465",
+      "namespace": "journal.window.sources.folders.photos.review.meta",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.meta.offline",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e6f66666c696e65",
+      "namespace": "journal.window.sources.folders.photos.review.meta",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.meta.unavailable",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e6d6574612e756e617661696c61626c65",
+      "namespace": "journal.window.sources.folders.photos.review.meta",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.show.more",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e73686f772e6d6f7265",
+      "namespace": "journal.window.sources.folders.photos.review.show",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "remaining",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.tab.all",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e616c6c",
+      "namespace": "journal.window.sources.folders.photos.review.tab",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.tab.uncertain",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6365727461696e",
+      "namespace": "journal.window.sources.folders.photos.review.tab",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.tab.undated",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461622e756e6461746564",
+      "namespace": "journal.window.sources.folders.photos.review.tab",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.review.tablist.label",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7265766965772e7461626c6973742e6c6162656c",
+      "namespace": "journal.window.sources.folders.photos.review.tablist",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.action.choose",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e63686f6f7365",
+      "namespace": "journal.window.sources.folders.photos.row.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.action.manage",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6d616e616765",
+      "namespace": "journal.window.sources.folders.photos.row.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.action.open",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e616374696f6e2e6f70656e",
+      "namespace": "journal.window.sources.folders.photos.row.action",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.access.limited",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d69746564",
+      "namespace": "journal.window.sources.folders.photos.row.attn.access",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.access.limited.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6163636573732e6c696d697465642e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.row.attn.access.limited",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.folder.missing",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e67",
+      "namespace": "journal.window.sources.folders.photos.row.attn.folder",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.folder.missing.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e666f6c6465722e6d697373696e672e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.row.attn.folder.missing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.generic",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e65726963",
+      "namespace": "journal.window.sources.folders.photos.row.attn",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.generic.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e67656e657269632e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.row.attn.generic",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.grant.lost",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f7374",
+      "namespace": "journal.window.sources.folders.photos.row.attn.grant",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.grant.lost.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e6772616e742e6c6f73742e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.row.attn.grant.lost",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.volume.offline",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e65",
+      "namespace": "journal.window.sources.folders.photos.row.attn.volume",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.attn.volume.offline.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6174746e2e766f6c756d652e6f66666c696e652e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.row.attn.volume.offline",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.bringing.in",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6272696e67696e672e696e",
+      "namespace": "journal.window.sources.folders.photos.row.bringing",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "done",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.choose",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f7365",
+      "namespace": "journal.window.sources.folders.photos.row",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.choose.generic",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e63686f6f73652e67656e65726963",
+      "namespace": "journal.window.sources.folders.photos.row.choose",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.in.journal",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c",
+      "namespace": "journal.window.sources.folders.photos.row.in",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.in.journal.none",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e696e2e6a6f75726e616c2e6e6f6e65",
+      "namespace": "journal.window.sources.folders.photos.row.in.journal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.label",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6c6162656c",
+      "namespace": "journal.window.sources.folders.photos.row",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.off",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e6f6666",
+      "namespace": "journal.window.sources.folders.photos.row",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.paused.backfill",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e6261636b66696c6c",
+      "namespace": "journal.window.sources.folders.photos.row.paused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "done",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.paused.steady",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7061757365642e737465616479",
+      "namespace": "journal.window.sources.folders.photos.row.paused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.ready",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7265616479",
+      "namespace": "journal.window.sources.folders.photos.row",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.ready.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e72656164792e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.row.ready",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.scan.paused",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e706175736564",
+      "namespace": "journal.window.sources.folders.photos.row.scan",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.scan.paused.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e2e7061757365642e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.row.scan.paused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.row.scanning",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e726f772e7363616e6e696e67",
+      "namespace": "journal.window.sources.folders.photos.row",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.scan.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e68656164696e67",
+      "namespace": "journal.window.sources.folders.photos.scan",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.scan.note.fresh",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e6672657368",
+      "namespace": "journal.window.sources.folders.photos.scan.note",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.scan.note.rescan",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e6e6f74652e72657363616e",
+      "namespace": "journal.window.sources.folders.photos.scan.note",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.scan.paused",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e706175736564",
+      "namespace": "journal.window.sources.folders.photos.scan",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.scan.paused.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e7061757365642e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.scan.paused",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.scan.progress",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f6772657373",
+      "namespace": "journal.window.sources.folders.photos.scan",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "checked",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "total",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.scan.progress.counting",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e636f756e74696e67",
+      "namespace": "journal.window.sources.folders.photos.scan.progress",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "checked",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.scan.progress.empty",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7363616e2e70726f67726573732e656d707479",
+      "namespace": "journal.window.sources.folders.photos.scan.progress",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.steady.boundary",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7374656164792e626f756e64617279",
+      "namespace": "journal.window.sources.folders.photos.steady",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.turnoff.modal.body.mixed",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6d69786564",
+      "namespace": "journal.window.sources.folders.photos.turnoff.modal.body",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.turnoff.modal.body.one",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e6f6e65",
+      "namespace": "journal.window.sources.folders.photos.turnoff.modal.body",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.turnoff.modal.body.reenable",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c65",
+      "namespace": "journal.window.sources.folders.photos.turnoff.modal.body",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "device",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.turnoff.modal.body.reenable.nodevice",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e7265656e61626c652e6e6f646576696365",
+      "namespace": "journal.window.sources.folders.photos.turnoff.modal.body.reenable",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.turnoff.modal.body.two",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e626f64792e74776f",
+      "namespace": "journal.window.sources.folders.photos.turnoff.modal.body",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.turnoff.modal.cancel",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e63616e63656c",
+      "namespace": "journal.window.sources.folders.photos.turnoff.modal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.turnoff.modal.title",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e7475726e6f66662e6d6f64616c2e7469746c65",
+      "namespace": "journal.window.sources.folders.photos.turnoff.modal",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.widen.confirm",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e636f6e6669726d",
+      "namespace": "journal.window.sources.folders.photos.widen",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.widen.delta",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e64656c7461",
+      "namespace": "journal.window.sources.folders.photos.widen",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "cardinal",
+      "arguments": [
+        {
+          "name": "quantity",
+          "type": "cardinal",
+          "numeric_style": "ungrouped",
+          "min": null,
+          "max": null
+        },
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": {
+        "name": "quantity",
+        "type": "cardinal",
+        "enum_values": [],
+        "enum_default": null
+      }
+    },
+    {
+      "id": "journal.window.sources.folders.photos.widen.estimate.gloss",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e657374696d6174652e676c6f7373",
+      "namespace": "journal.window.sources.folders.photos.widen.estimate",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.widen.heading",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e68656164696e67",
+      "namespace": "journal.window.sources.folders.photos.widen",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.widen.intro",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e696e74726f",
+      "namespace": "journal.window.sources.folders.photos.widen",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
+      "id": "journal.window.sources.folders.photos.widen.total",
+      "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e70686f746f732e776964656e2e746f74616c",
+      "namespace": "journal.window.sources.folders.photos.widen",
+      "owner": "journal",
+      "tombstone": false,
+      "replacement": null,
+      "format_intent": "text",
+      "arguments": [
+        {
+          "name": "count",
+          "type": "string",
+          "numeric_style": null,
+          "min": null,
+          "max": null
+        }
+      ],
+      "protected_slots": [],
+      "selector": null
+    },
+    {
       "id": "journal.window.sources.folders.segments",
       "resource": "m6a6f75726e616c2e77696e646f772e736f75726365732e666f6c646572732e7365676d656e7473",
       "namespace": "journal.window.sources.folders",

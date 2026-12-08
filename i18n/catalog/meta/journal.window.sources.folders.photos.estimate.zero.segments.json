@@ -1,0 +1,16 @@
+{
+  "description": "Zero-state segments sub-label in the estimate band.",
+  "context": "Journal window, /app/sources/folders/{folder_id} estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4f002e432132c5cdb0e71f3827e65dc78feaeada37b923f0e2b4bc88416315f4",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

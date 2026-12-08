@@ -1,0 +1,16 @@
+{
+  "description": "Loading state text while fetching reviewable photo candidates.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "a09aa6da5edb06f0060581b24841791d4ef177cb10e2f67e4cfeaa807b2fdebe",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Non-blocking notice shown when a watched folder matches an exported photo library structure.",
+  "context": "Journal window, /app/sources/folders/{folder_id} detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "698d6213596915ca0b62313400779860d68f3e32d30e9bdc96baf9597e652b8d",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

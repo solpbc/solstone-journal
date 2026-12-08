@@ -1,0 +1,16 @@
+{
+  "description": "Needs-attention notice when the drive holding the folder is offline and device name is unknown.",
+  "context": "Journal window, /app/sources/folders/{folder_id} needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5dde0691320b5a85ac93819601c7b12612b6c58e43505d12d310b9b6d0fb7b8e",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

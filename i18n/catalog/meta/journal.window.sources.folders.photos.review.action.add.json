@@ -1,0 +1,16 @@
+{
+  "description": "Action button on a reviewable photo row when the folder is active.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e831499828ef4bede8bb49d9624bc0028ad068d3b1f101d048dbfe7a8b000d0b",
+  "max_length": 50,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

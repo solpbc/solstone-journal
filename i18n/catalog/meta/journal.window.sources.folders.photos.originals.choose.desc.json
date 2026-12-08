@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox description during initial folder photo choice.",
+  "context": "Journal window, /app/sources/folders/{folder_id} choose state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ff96868def68d431b759038708fcd6c3e33aea6dee34f9bf8067dae6214030f4",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

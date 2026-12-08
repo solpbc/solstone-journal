@@ -1,0 +1,16 @@
+{
+  "description": "Needs-attention notice when folder access is partial/limited and device name is unknown.",
+  "context": "Journal window, /app/sources/folders/{folder_id} needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "707f8e56365163d0021a17a864beb235fda66e8347d5dac551c3b82b2ca1dde2",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

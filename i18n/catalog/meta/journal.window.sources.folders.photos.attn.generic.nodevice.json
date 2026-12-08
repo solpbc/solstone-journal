@@ -1,0 +1,16 @@
+{
+  "description": "Fallback needs-attention notice when device name is unknown.",
+  "context": "Journal window, /app/sources/folders/{folder_id} needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8477bbdf22dccc0a2e319530a7060bf740b4fb73caf99623f3da6198cd5b8e1b",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

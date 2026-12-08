@@ -1,0 +1,16 @@
+{
+  "description": "Error notice when the folder photo status request fails.",
+  "context": "Journal window, /app/sources/folders/{folder_id} detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "69f06b8e003a810ece8068f68724b4ad8b80c04d895a046624b53fcfb42e47bb",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

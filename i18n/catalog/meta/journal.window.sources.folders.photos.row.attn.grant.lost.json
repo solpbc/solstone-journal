@@ -1,0 +1,21 @@
+{
+  "description": "Short folder-row attention line when folder access was lost on a named device.",
+  "context": "Journal window, /app/sources/ folders band and waiting strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "aeba60243a2c8c10afa7380c8f0e714a253062281e1f087bd31ec25c58d18156",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

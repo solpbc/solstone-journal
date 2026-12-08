@@ -232,13 +232,18 @@ pub(crate) fn badges_payload_at(
 
     let email_attention = usize::from(solstone_core_settings_web::email_needs_attention(root));
     let photos_attention = usize::from(solstone_core_photos_library::photos_needs_attention(root));
+    let folder_photos_attention = solstone_core_photos_library::folder_photos_needs_attention(root);
     let granola_attention = usize::from(solstone_core_settings_web::granola_needs_attention(root));
     let plaud_attention = usize::from(solstone_core_settings_web::plaud_needs_attention(root));
     let garmin_attention = usize::from(solstone_core_settings_web::garmin_needs_attention_at(
         root, now,
     ));
-    let sources_attention =
-        email_attention + photos_attention + granola_attention + plaud_attention + garmin_attention;
+    let sources_attention = email_attention
+        + photos_attention
+        + folder_photos_attention
+        + granola_attention
+        + plaud_attention
+        + garmin_attention;
     if sources_attention > 0 {
         issues += sources_attention;
         if severity != Some("red") {
@@ -859,5 +864,97 @@ mod tests {
         let granola_only = read_badges(app).await;
         assert_eq!(granola_only["sources"], 1);
         assert_eq!(granola_only["home"]["issues"], 1 + low_disk);
+    }
+
+    #[tokio::test]
+    async fn shell_badges_gates_folder_photos_needs_attention_behind_feature_flag() {
+        let parent = fs::canonicalize(std::env::temp_dir()).expect("temporary directory");
+        let dir = tempfile::TempDir::new_in(parent).expect("journal root");
+        fs::create_dir_all(dir.path().join("config")).expect("config dir");
+        let now = jiff::Timestamp::now();
+        fs::write(
+            dir.path().join("config").join("journal.json"),
+            serde_json::to_vec(&json!({
+                "setup": { "completed_at": now.as_second() },
+                "folder_photos": { "enabled": false }
+            }))
+            .unwrap(),
+        )
+        .expect("journal config off");
+        let cid = "sha256:8888888888888888888888888888888888888888888888888888888888888888";
+        let store = solstone_core_photos_library::default_photo_receipt_store(dir.path());
+        solstone_core_photos_library::folder_update_status(
+            dir.path(),
+            cid,
+            solstone_core_photos_library::FolderStatusUpdateRequest {
+                folder_id: "f-badge".to_owned(),
+                display_name: Some("Trips".to_owned()),
+                device_name: Some("Laptop".to_owned()),
+                device_kind: Some("linux".to_owned()),
+                access_state: Some("unavailable".to_owned()),
+                attention_code: Some("volume_offline".to_owned()),
+                ..Default::default()
+            },
+            store.as_ref(),
+        )
+        .expect("folder_update_status");
+        solstone_core_brain::begin_refresh(dir.path(), now, None, None, false, None)
+            .expect("initial none brain record");
+
+        let app = crate::router(dir.path().to_path_buf());
+        let read_badges = |app: axum::Router| async move {
+            let mut req = Request::get("/api/shell/badges")
+                .body(Body::empty())
+                .unwrap();
+            req.extensions_mut().insert(AccessBasis::Localhost);
+            let resp = app.oneshot(req).await.unwrap();
+            assert_eq!(resp.status(), StatusCode::OK);
+            serde_json::from_slice::<Value>(&to_bytes(resp.into_body(), usize::MAX).await.unwrap())
+                .unwrap()
+        };
+        let low_disk = live_low_disk_issues(dir.path());
+        let off = read_badges(app.clone()).await;
+        assert_eq!(off["sources"], 0);
+        assert_eq!(off["home"]["issues"], low_disk);
+
+        fs::write(
+            dir.path().join("config").join("journal.json"),
+            serde_json::to_vec(&json!({
+                "setup": { "completed_at": now.as_second() },
+                "folder_photos": { "enabled": true }
+            }))
+            .unwrap(),
+        )
+        .expect("journal config on");
+        let on = read_badges(app.clone()).await;
+        assert_eq!(on["sources"], 1);
+        assert_eq!(on["home"]["issues"], 1 + low_disk);
+        assert_eq!(on["home"]["severity"], "amber");
+
+        // Badge check reads only state.json, ignoring corrupt decisions.json.
+        let col = solstone_core_format::photo_collection::PhotoCollectionRef::Folder {
+            device_cid: cid.to_owned(),
+            folder_id: "f-badge".to_owned(),
+        };
+        let sel_dir =
+            solstone_core_photos_library::collection_root(dir.path(), &col).join("selection");
+        fs::create_dir_all(&sel_dir).expect("selection dir");
+        fs::write(sel_dir.join("decisions.json"), b"{corrupt").expect("corrupt decisions");
+        let fast = read_badges(app.clone()).await;
+        assert_eq!(fast["sources"], 1);
+
+        // Turning off clears badge cleanly.
+        solstone_core_photos_library::folder_configure(
+            dir.path(),
+            &col,
+            solstone_core_photos_library::FolderConfigureRequest {
+                turn_off: true,
+                ..Default::default()
+            },
+            store.as_ref(),
+        )
+        .expect("turn off");
+        let after_off = read_badges(app).await;
+        assert_eq!(after_off["sources"], 0);
     }
 }

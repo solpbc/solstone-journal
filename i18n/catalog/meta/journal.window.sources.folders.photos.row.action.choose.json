@@ -1,0 +1,16 @@
+{
+  "description": "Action link on a folder row when folder photo setup is ready for owner choice.",
+  "context": "Journal window, /app/sources/ folders band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "80e02b092050eb06a5856ad5b66a5927e3ebb3925e22235e03673ff737844c76",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

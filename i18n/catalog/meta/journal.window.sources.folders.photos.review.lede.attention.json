@@ -1,0 +1,16 @@
+{
+  "description": "Intro line for the reviewable photos card when the folder is in needs_attention state and include actions are hidden.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c5b0839ea0dd724bbab471353aa10c430c12a2d74df47311f95deb5a699d20ce",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

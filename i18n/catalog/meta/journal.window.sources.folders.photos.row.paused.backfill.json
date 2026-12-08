@@ -1,0 +1,34 @@
+{
+  "description": "Folder row photo summary when bringing in chosen folder photos is paused.",
+  "context": "Journal window, /app/sources/ folders band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "done",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "228b324c5610d563df7205ef9eec20b3a3b575a6f0a7830a554c3d1050c8b928",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

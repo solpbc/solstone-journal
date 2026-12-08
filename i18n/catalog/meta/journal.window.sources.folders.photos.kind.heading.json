@@ -1,0 +1,16 @@
+{
+  "description": "Heading for selecting mixed folder vs personal photo collection.",
+  "context": "Journal window, /app/sources/folders/{folder_id} folder kind selector.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7b4ff15feaa870c97bfb026450e14ee0889a2fd5e406f215f028401db8a8881f",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Option title for a mixed folder containing documents or shared files alongside photos.",
+  "context": "Journal window, /app/sources/folders/{folder_id} folder kind selector.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1202cb14d187aba83b7bca817a8d4cfce0159ac698fbc761d2da5915d75543bf",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

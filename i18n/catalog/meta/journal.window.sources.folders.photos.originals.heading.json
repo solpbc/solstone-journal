@@ -1,0 +1,16 @@
+{
+  "description": "Heading for the keep-originals toggle during folder photo setup.",
+  "context": "Journal window, /app/sources/folders/{folder_id} choose state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0bc401f4349df42a8aac6029c1b986a7bf85f736092df3ec47aad85a4f3c00b2",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

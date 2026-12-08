@@ -1,0 +1,21 @@
+{
+  "description": "Tab label for all left-out photos in the folder.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "4e935bc24d6fa7f41c9b92a0ca516a4f6ae5491b49048b3f495e6d68f7026289",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

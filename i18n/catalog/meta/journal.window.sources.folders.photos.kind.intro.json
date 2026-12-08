@@ -1,0 +1,16 @@
+{
+  "description": "Helper line introducing folder kind selection.",
+  "context": "Journal window, /app/sources/folders/{folder_id} folder kind selector.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ab12b5a00854641528f6f876237fba206b1b78ab609c93d8e3ab6fcffe63563e",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

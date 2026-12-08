@@ -1,0 +1,21 @@
+{
+  "description": "Needs-attention notice when the watched folder path is missing on a named device.",
+  "context": "Journal window, /app/sources/folders/{folder_id} needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "b0c47b7ad4ec5acbf6de93fbdc1ad6cca782da1fe80e08b7572132e1d1717f19",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

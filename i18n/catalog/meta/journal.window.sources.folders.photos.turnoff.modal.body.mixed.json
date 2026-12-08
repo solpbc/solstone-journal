@@ -1,0 +1,16 @@
+{
+  "description": "Conditional sentence in the turn-off dialog when the folder also syncs non-photo files.",
+  "context": "Journal window, /app/sources/folders/{folder_id} turn-off modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ca7546a52ce8e55fdd75bf365b8711a55ee9f447ce10dbd8ebbd6b9ab9b43c8d",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

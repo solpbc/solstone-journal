@@ -1,0 +1,16 @@
+{
+  "description": "Option title for a folder dedicated to personal photos.",
+  "context": "Journal window, /app/sources/folders/{folder_id} folder kind selector.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e8602d01d582c1021711f2cce36c7926bed56dc0c952ad3f59101a24627382ab",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

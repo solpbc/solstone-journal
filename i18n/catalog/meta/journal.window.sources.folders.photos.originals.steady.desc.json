@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox description in active folder photo settings.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady/paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "01d19296867b67222ba669953022b98b82cc94dd3f0d077be268e318cbcaad22",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

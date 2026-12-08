@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation body when switching an active folder back to mixed folder.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady/paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c22c11e9ba36049c0d256135b1a7e08deb9b733e6316419086840f98f68730dc",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

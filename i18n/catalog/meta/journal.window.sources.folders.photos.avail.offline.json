@@ -1,0 +1,21 @@
+{
+  "description": "Availability sub-item for photos stored on a disconnected or offline volume.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1c19b549428818191470253f3c3602a5b917f0b3e0375b87767dcd05c9933c53",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

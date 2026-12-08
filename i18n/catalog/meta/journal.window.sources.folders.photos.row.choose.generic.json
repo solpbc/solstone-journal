@@ -1,0 +1,16 @@
+{
+  "description": "Folder row photo summary when a scan has finished and is waiting for owner choice.",
+  "context": "Journal window, /app/sources/ folders band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5240a024f6235a6160620611d25a8bcdf57f77b9ecd6d0755b90384ad834fac8",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

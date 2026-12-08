@@ -1,0 +1,16 @@
+{
+  "description": "Stat label for received photos awaiting description.",
+  "context": "Journal window, /app/sources/folders/{folder_id} bringing-in state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5cdeab65ed856a5830dc111554f5e14bec23e1117e87f01c974db6c463f277cd",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

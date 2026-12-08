@@ -1,0 +1,16 @@
+{
+  "description": "Action button on a reviewable photo row when the folder is paused.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b3e3345f124a9493aece196c1a87c86ef47ccbcd3b79f2c6efbb98bc299f5f1b",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

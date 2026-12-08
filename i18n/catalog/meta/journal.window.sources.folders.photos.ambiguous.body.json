@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when a direct folder-photo URL lacks a unique device identifier.",
+  "context": "Journal window, /app/sources/folders/{folder_id} detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "961689286b06347c651b55c18e1b2b851bb8288d173cf3375efe11425bcfb698",
+  "max_length": 220,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

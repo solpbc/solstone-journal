@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation notice after adding a reviewable photo while paused.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "e0943935d61051fa7861d9c5279e00eee6d91be8b2493a354978f2a079f4e2b3",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "description": "Reassurance and re-enable instructions when folder photos are off without a known device name.",
+  "context": "Journal window, /app/sources/folders/{folder_id} off state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "61c0a279159d14da8bd62b0d25a7d8f66662489e625f325748cd94f78050171e",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

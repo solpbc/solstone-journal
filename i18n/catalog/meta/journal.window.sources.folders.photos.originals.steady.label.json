@@ -1,0 +1,16 @@
+{
+  "description": "Checkbox label in active folder photo settings for prospective original retention.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady/paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "57f74501de0e99f84dc9adb2bda7805ed302f09fcb61687749791b12ddc8d38c",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

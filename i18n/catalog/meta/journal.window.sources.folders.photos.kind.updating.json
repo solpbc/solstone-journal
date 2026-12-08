@@ -1,0 +1,16 @@
+{
+  "description": "Live status indicator while switching folder kind recalculates range estimates.",
+  "context": "Journal window, /app/sources/folders/{folder_id} choose state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0793185f0abff0b140fed6bd921b6cff2f335d5926bc18f782d340d829d57e76",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

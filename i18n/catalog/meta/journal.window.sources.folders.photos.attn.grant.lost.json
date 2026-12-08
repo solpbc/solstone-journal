@@ -1,0 +1,21 @@
+{
+  "description": "Needs-attention notice when folder permission was lost on a named device.",
+  "context": "Journal window, /app/sources/folders/{folder_id} needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "fd8f39c41294c055ecbf3bab0f3e07f75f497e32da89490a0c763129d66a22ee",
+  "max_length": 320,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

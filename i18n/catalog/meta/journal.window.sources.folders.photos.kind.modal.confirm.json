@@ -1,0 +1,16 @@
+{
+  "description": "Confirm button label in the folder kind change dialog.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady/paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "22ec9bc1d1e532e3afbda989f70e203d930377fecdc6bc84795a451e0fbce527",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

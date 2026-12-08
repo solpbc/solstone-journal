@@ -1481,6 +1481,149 @@
     color: var(--danger);
     line-height: 1.45;
   }
+  .sources-folder-photos {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 14px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid var(--hairline);
+    font-size: 0.86rem;
+    line-height: 1.45;
+  }
+  .sources-folder-photos-meta {
+    color: var(--ink-soft);
+    min-width: 0;
+    flex: 1 1 220px;
+    overflow-wrap: anywhere;
+  }
+  .sources-folder-photos-label {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .sources-folder-photos.is-attention .sources-folder-photos-summary {
+    color: var(--danger);
+    font-weight: 500;
+  }
+  .fp-est-sub {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+  .fp-updating {
+    margin: 8px 0 0;
+    font-size: 0.84rem;
+    color: var(--ink-soft);
+    font-style: italic;
+  }
+  .fp-kind-fieldset {
+    margin: 14px 0 0;
+    padding: 0;
+    border: 0;
+  }
+  .fp-kind-fieldset legend {
+    padding: 0;
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .fp-prefs-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .fp-kind-inline {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .fp-review-card {
+    max-width: 740px;
+  }
+  .fp-tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 12px 0;
+    border-bottom: 1px solid var(--hairline);
+    padding-bottom: 8px;
+  }
+  .fp-tab {
+    min-height: 44px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--hairline-2);
+    background: var(--paper);
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .fp-tab:hover {
+    color: var(--ink);
+    border-color: var(--ink-faint);
+  }
+  .fp-tab[aria-selected="true"] {
+    background: var(--orange-wash);
+    border-color: var(--orange-ink);
+    color: var(--ink);
+  }
+  .fp-tab:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  .fp-review-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .fp-review-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 14px;
+    flex-wrap: wrap;
+    padding: 10px 0;
+    border-top: 1px solid var(--hairline);
+  }
+  .fp-review-row:first-child {
+    border-top: 0;
+  }
+  .fp-review-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 220px;
+  }
+  .fp-review-path {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .fp-review-meta {
+    font-size: 0.82rem;
+    color: var(--ink-soft);
+    overflow-wrap: anywhere;
+  }
+  .fp-review-action {
+    flex: 0 0 auto;
+    min-height: 44px;
+  }
+  .fp-review-more {
+    margin-top: 12px;
+  }
   .ss-disc-card {
     margin: 14px 0;
     padding: 14px 16px;
@@ -1994,6 +2137,7 @@
 <script src="/app/sources/static/selective_sync_frame.js"></script>
 <script src="/app/sources/static/email_source.js" data-route-prefix="/app/sources/email"></script>
 <script src="/app/sources/static/photos_source.js" data-route-prefix="/app/sources/photos"></script>
+<script src="/app/sources/static/folder_photos_source.js" data-route-prefix="/app/sources/folders/"></script>
 <script src="/app/sources/static/granola_source.js" data-route-prefix="/app/sources/granola"></script>
 <script src="/app/sources/static/plaud_source.js" data-route-prefix="/app/sources/plaud"></script>
 <script src="/app/sources/static/oura_source.js" data-route-prefix="/app/sources/oura"></script>

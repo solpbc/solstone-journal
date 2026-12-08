@@ -36,6 +36,7 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use solstone_core_entity::faceprints;
 use solstone_core_format::content::{LIBRARY_PHOTO_INPUT, LIBRARY_PHOTO_RAW, LIBRARY_PHOTO_RESULT};
+use solstone_core_format::folder::is_folder_source_name;
 use solstone_core_format::photo_collection::{
     CaptureTimeEvidence, CaptureTimeProvenance, CaptureTimeQualification, CloudAvailability,
     CollectionAttention, CollectionRangeEstimate, CollectionWantedItem, DeliveryMode,
@@ -65,7 +66,7 @@ use crate::holding::{
     HIGHER_FIDELITY_SCAN_ACTIVE, NON_OWNER_CATALOG_REQUIRED, SCAN_BUSY, SCAN_RESTART,
     attention_for_access, decision_in_window_ts, device_is_connected, is_client_authorized,
     others_face_check_ready_now, read_authorized_client_cids, read_link_device_last_seen,
-    resolve_range_bounds,
+    read_thinking_and_band4, resolve_range_bounds,
 };
 use crate::keep::CopyMetadataOverride;
 use crate::raw::{
@@ -102,6 +103,7 @@ pub const COLLECTION_SCAN_INCOMPLETE: &str = "a full photo scan is not complete"
 pub const COLLECTION_TURNED_OFF: &str = "photo collection is turned off";
 pub const COLLECTION_NO_INTERPRETATION: &str = "photo folder interpretation is not chosen yet";
 pub const COLLECTION_NO_CHOSEN_RANGE: &str = "no photo range is chosen yet";
+pub const COLLECTION_CONFLICTING_RANGE: &str = "cannot specify both range and widen_range";
 
 /// Scratch-only feature flag in `config/journal.json` (`folder_photos.enabled`).
 ///
@@ -502,6 +504,7 @@ pub(crate) fn record_collection_photo_settled(
         cloud_id,
         candidate_revision,
         primary_alias,
+        duplicate,
         ..
     }) = wanted.items.get(&cand_id).cloned()
     {
@@ -524,6 +527,7 @@ pub(crate) fn record_collection_photo_settled(
                     at: now_iso,
                     candidate_revision,
                     primary_alias,
+                    duplicate,
                 },
             );
         } else {
@@ -668,6 +672,10 @@ struct CollectionState {
     /// on, ensuring prospective-only originals delivery.
     #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
     prospective_original_ids: BTreeSet<String>,
+    /// True when this device's folder already had legacy folder activity or
+    /// inline photos prior to its first photo scan.
+    #[serde(default)]
+    upgraded_from_existing_folder: bool,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     updated_at: Option<String>,
 }
@@ -705,6 +713,7 @@ impl CollectionState {
             recognized_export: None,
             prospective_arrival_ids: BTreeSet::new(),
             prospective_original_ids: BTreeSet::new(),
+            upgraded_from_existing_folder: false,
             updated_at: None,
         }
     }
@@ -837,6 +846,8 @@ enum CollectionWantedEntry {
         candidate_revision: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         primary_alias: Option<ReceiptAliasKey>,
+        #[serde(default)]
+        duplicate: bool,
     },
     Landed {
         coordinate: PhotoSegmentCoordinate,
@@ -847,6 +858,8 @@ enum CollectionWantedEntry {
         candidate_revision: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         primary_alias: Option<ReceiptAliasKey>,
+        #[serde(default)]
+        duplicate: bool,
     },
     NonCopy {
         status: WantedNonCopyStatus,
@@ -954,6 +967,63 @@ struct StoredFolderEventLink {
 struct FolderEventLinksFile {
     schema: u32,
     links: BTreeMap<String, StoredFolderEventLink>,
+}
+
+#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+struct TurnedOffMarker {
+    turned_off_at: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    collection: Option<PhotoCollectionRef>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    display_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    device_name: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    facet: Option<String>,
+}
+
+/// Disjoint per-candidate availability & non-copy breakdown for dashboard UI.
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
+pub struct FolderPhotoAvailabilityBreakdown {
+    pub cloud_only: u64,
+    pub offline_referenced: u64,
+    pub unavailable: u64,
+    pub cloud_waiting: u64,
+    pub unsupported_original: u64,
+}
+
+/// Exact reviewable `DecisionKind::LeftOut` candidate counts matching
+/// [`list_folder_review_candidates`].
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
+pub struct FolderPhotoReviewableCounts {
+    pub undated: u64,
+    pub uncertain: u64,
+    pub left_out: u64,
+}
+
+/// Dashboard-only details paired with [`PhotoCollectionStatus`] in a single
+/// read-only pass (keeps OpenAPI `PhotoCollectionStatus` wire fields stable).
+#[derive(Clone, Debug, Default, Deserialize, PartialEq, Eq, Serialize)]
+pub struct FolderPhotoDashboardDetails {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub chosen_range: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub range_start_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub facet: Option<String>,
+    pub scan_items_checked: usize,
+    pub scan_items_total: usize,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_scan_at: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub last_upload_at: Option<String>,
+    pub duplicates_matched: u64,
+    pub availability_breakdown: FolderPhotoAvailabilityBreakdown,
+    pub extra_kept_by_range: BTreeMap<String, u64>,
+    pub reviewable_counts: FolderPhotoReviewableCounts,
+    pub upgraded_from_existing_folder: bool,
+    pub thinking_ready: bool,
+    pub band4_paused: bool,
 }
 
 // ---------------------------------------------------------------------------
@@ -1591,8 +1661,13 @@ pub fn folder_scan_start(
         .filter(|s| !s.is_empty())
         .unwrap_or(&req.folder_id)
         .to_owned();
+    let is_fresh_collection = existing.is_none();
     let mut state =
         existing.unwrap_or_else(|| CollectionState::new(collection.clone(), default_name.clone()));
+    if is_fresh_collection {
+        state.upgraded_from_existing_folder =
+            detect_preexisting_folder_for_device(journal, cid, &req.folder_id);
+    }
     if let Some(name) = req
         .display_name
         .as_deref()
@@ -2177,6 +2252,22 @@ pub fn folder_configure(
         }
         let lock = lock_collection(journal, collection)?;
         if root.is_dir() {
+            let prev_state = load_collection_state(journal, collection).ok().flatten();
+            let prev_device_name =
+                load_collection_devices(journal, collection)
+                    .ok()
+                    .and_then(|d| {
+                        let cid = match collection {
+                            PhotoCollectionRef::Folder { device_cid, .. } => {
+                                Some(device_cid.as_str())
+                            }
+                            PhotoCollectionRef::Library { .. } => None,
+                        };
+                        cid.and_then(|c| d.devices.get(c))
+                            .or_else(|| d.devices.values().next())
+                            .map(|dev| dev.name.trim().to_owned())
+                            .filter(|n| !n.is_empty())
+                    });
             let candidates: BTreeMap<String, FolderPhotoCandidate> =
                 load_folder_candidates(journal, collection)
                     .unwrap_or_default()
@@ -2193,10 +2284,17 @@ pub fn folder_configure(
                 )?;
             }
             fs::remove_dir_all(&root).map_err(|e| format!("remove collection dir: {e}"))?;
-            write_json_private(
-                &collection_turned_off_path(journal, collection),
-                &serde_json::json!({ "turned_off_at": now_iso }),
-            )?;
+            let marker = TurnedOffMarker {
+                turned_off_at: now_iso,
+                collection: Some(collection.clone()),
+                display_name: prev_state
+                    .as_ref()
+                    .map(|s| s.display_name.trim().to_owned())
+                    .filter(|s| !s.is_empty()),
+                device_name: prev_device_name,
+                facet: prev_state.and_then(|s| s.facet),
+            };
+            write_json_private(&collection_turned_off_path(journal, collection), &marker)?;
         }
         drop(lock);
         return folder_collection_status_at(journal, collection, store, now_ts);
@@ -2224,6 +2322,65 @@ pub fn folder_configure(
     };
     let _ = root;
 
+    // Validate the entire request upfront before mutating corrections.json or state.json.
+    if req.range.is_some() && req.widen_range.is_some() {
+        return Err(COLLECTION_CONFLICTING_RANGE.to_owned());
+    }
+    let effective_interpretation = req.interpretation.or(state.interpretation);
+    let resolved_range = if let Some(ref spec) = req.range {
+        if state.scan_active || !state.scan_complete {
+            return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
+        }
+        if effective_interpretation.is_none() {
+            return Err(COLLECTION_NO_INTERPRETATION.to_owned());
+        }
+        Some(resolve_range_bounds(spec, now_ts)?)
+    } else {
+        None
+    };
+    let resolved_widen = if let Some(ref spec) = req.widen_range {
+        if state.scan_active || !state.scan_complete {
+            return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
+        }
+        if state.chosen_range.is_none() {
+            return Err(COLLECTION_NO_CHOSEN_RANGE.to_owned());
+        }
+        if effective_interpretation.is_none() {
+            return Err(COLLECTION_NO_INTERPRETATION.to_owned());
+        }
+        Some(resolve_range_bounds(spec, now_ts)?)
+    } else {
+        None
+    };
+
+    // Snapshot pre-request eligibility before mutating state or rebuilding selection,
+    // so prospective-original enrollment only marks newly eligible unsettled photos.
+    let face_active = faceprints::photo_faces_active(journal).unwrap_or(false);
+    let old_corrections = load_collection_corrections(journal, collection)?;
+    let old_eligible_ids: BTreeSet<String> = if state.is_configured() && state.scan_complete {
+        let old_start = state
+            .range_start_at
+            .as_deref()
+            .map(|s| parse_utc_ts(Some(s)));
+        let old_end = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
+        load_folder_decisions(journal, collection)?
+            .iter()
+            .filter(|d| {
+                candidate_is_eligible_for_choice(
+                    d,
+                    &state,
+                    &old_corrections,
+                    face_active,
+                    old_start,
+                    old_end,
+                )
+            })
+            .map(|d| d.id.clone())
+            .collect()
+    } else {
+        BTreeSet::new()
+    };
+
     if let Some(name) = req
         .display_name
         .as_deref()
@@ -2243,6 +2400,28 @@ pub fn folder_configure(
         state.interpretation = Some(interp);
         need_reselect = true;
     }
+
+    let mut corrections = old_corrections;
+    let has_correction_edits =
+        !req.keep_candidate_ids.is_empty() || !req.drop_candidate_ids.is_empty();
+    if has_correction_edits {
+        for id in &req.keep_candidate_ids {
+            corrections.drop_assets.retain(|d| d != id);
+            if !corrections.keep_assets.contains(id) {
+                corrections.keep_assets.push(id.clone());
+            }
+        }
+        for id in &req.drop_candidate_ids {
+            corrections.keep_assets.retain(|k| k != id);
+            state.prospective_original_ids.remove(id);
+            if !corrections.drop_assets.contains(id) {
+                corrections.drop_assets.push(id.clone());
+            }
+        }
+        save_collection_corrections(journal, collection, &corrections)?;
+        need_reselect = true;
+    }
+
     if let Some(keep_orig) = req.keep_originals
         && keep_orig != state.keep_originals
     {
@@ -2255,32 +2434,16 @@ pub fn folder_configure(
         }
     }
 
-    if !req.keep_candidate_ids.is_empty() || !req.drop_candidate_ids.is_empty() {
-        let mut corrections = load_collection_corrections(journal, collection)?;
-        for id in &req.keep_candidate_ids {
-            corrections.drop_assets.retain(|d| d != id);
-            if !corrections.keep_assets.contains(id) {
-                corrections.keep_assets.push(id.clone());
-            }
-            if state.keep_originals {
-                state.prospective_original_ids.insert(id.clone());
-            }
-        }
-        for id in &req.drop_candidate_ids {
-            corrections.keep_assets.retain(|k| k != id);
-            if !corrections.drop_assets.contains(id) {
-                corrections.drop_assets.push(id.clone());
-            }
-        }
-        save_collection_corrections(journal, collection, &corrections)?;
-        need_reselect = true;
+    // Rebuild selection BEFORE applying range/widen prospective originals so a
+    // combined interpretation + keep_originals + range request uses the rebuilt
+    // decisions immediately.
+    if need_reselect && state.scan_complete {
+        let candidates = load_folder_candidates(journal, collection)?;
+        let _ = rebuild_folder_selection_locked(journal, collection, &candidates, &mut state)?;
     }
 
-    if let Some(spec) = req.range {
-        if state.scan_active || !state.scan_complete {
-            return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
-        }
-        let (key, start_at, end_at) = resolve_range_bounds(&spec, now_ts)?;
+    let range_changed = resolved_range.is_some() || resolved_widen.is_some();
+    if let Some((key, start_at, end_at)) = resolved_range {
         state.chosen_range = Some(key);
         state.range_start_at = start_at;
         state.range_end_at = end_at;
@@ -2288,72 +2451,18 @@ pub fn folder_configure(
         if req.paused.is_none() {
             state.paused = false;
         }
-        if state.keep_originals {
-            // Candidates selected by this range choice (not already received/landed)
-            // are eligible for Original delivery.
-            let wanted_now = load_collection_wanted(journal, collection)?;
-            let new_start = state
-                .range_start_at
-                .as_deref()
-                .map(|s| parse_utc_ts(Some(s)));
-            let new_end = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
-            let decisions = load_folder_decisions(journal, collection)?;
-            for d in &decisions {
-                let already_settled = matches!(
-                    wanted_now.items.get(&d.id),
-                    Some(
-                        CollectionWantedEntry::Received { .. }
-                            | CollectionWantedEntry::Landed { .. }
-                    )
-                );
-                if !already_settled
-                    && d.decision == DecisionKind::Keep
-                    && d.time_qualification != CaptureTimeQualification::Missing
-                    && decision_in_window_ts(d.captured_ts, new_start, new_end)
-                {
-                    state.prospective_original_ids.insert(d.id.clone());
-                }
-            }
-        }
     }
 
-    if let Some(spec) = req.widen_range {
-        if state.scan_active || !state.scan_complete {
-            return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
-        }
-        if state.chosen_range.is_none() {
-            return Err(COLLECTION_NO_CHOSEN_RANGE.to_owned());
-        }
-        let (key, new_start_at, new_end_at) = resolve_range_bounds(&spec, now_ts)?;
-        let effective_start = match (&state.range_start_at, &new_start_at) {
-            (_, None) | (None, Some(_)) => None,
-            (Some(cur), Some(cand)) => {
-                if parse_utc_ts(Some(cand)) < parse_utc_ts(Some(cur)) {
-                    Some(cand.clone())
-                } else {
-                    Some(cur.clone())
-                }
-            }
+    if let Some((key, new_start_at, new_end_at)) = resolved_widen {
+        let widens_start = match (&state.range_start_at, &new_start_at) {
+            (None, _) => false,
+            (Some(_), None) => true,
+            (Some(cur), Some(cand)) => parse_utc_ts(Some(cand)) < parse_utc_ts(Some(cur)),
         };
-        if state.keep_originals {
-            // Newly uncovered candidates by widening range are eligible for Original delivery.
-            let old_start = state
-                .range_start_at
-                .as_deref()
-                .map(|s| parse_utc_ts(Some(s)));
-            let new_start = effective_start.as_deref().map(|s| parse_utc_ts(Some(s)));
-            let decisions = load_folder_decisions(journal, collection)?;
-            for d in &decisions {
-                if d.decision == DecisionKind::Keep
-                    && !decision_in_window_ts(d.captured_ts, old_start, None)
-                    && decision_in_window_ts(d.captured_ts, new_start, None)
-                {
-                    state.prospective_original_ids.insert(d.id.clone());
-                }
-            }
+        if widens_start {
+            state.chosen_range = Some(key);
+            state.range_start_at = new_start_at;
         }
-        state.chosen_range = Some(key);
-        state.range_start_at = effective_start;
         if new_end_at.is_some() {
             state.range_end_at = new_end_at;
         }
@@ -2365,13 +2474,54 @@ pub fn folder_configure(
         }
     }
 
-    if let Some(paused) = req.paused {
-        state.paused = paused;
+    if state.keep_originals {
+        // Explicit review keeps while keep_originals is on enroll prospectively
+        // even before a range is chosen, so they survive into delivery.
+        for id in &req.keep_candidate_ids {
+            if !req.drop_candidate_ids.contains(id) {
+                state.prospective_original_ids.insert(id.clone());
+            }
+        }
+        // Any newly eligible unsettled photo admitted by range, widen_range,
+        // interpretation change, or review keep enrolls prospectively without
+        // touching already-selected history or prior deliveries.
+        if state.is_configured() && state.scan_complete && (range_changed || need_reselect) {
+            let wanted_now = load_collection_wanted(journal, collection)?;
+            let new_start = state
+                .range_start_at
+                .as_deref()
+                .map(|s| parse_utc_ts(Some(s)));
+            let new_end = state.range_end_at.as_deref().map(|s| parse_utc_ts(Some(s)));
+            let decisions = load_folder_decisions(journal, collection)?;
+            for d in &decisions {
+                if old_eligible_ids.contains(&d.id) {
+                    continue;
+                }
+                let already_settled = matches!(
+                    wanted_now.items.get(&d.id),
+                    Some(
+                        CollectionWantedEntry::Received { .. }
+                            | CollectionWantedEntry::Landed { .. }
+                    )
+                );
+                if !already_settled
+                    && candidate_is_eligible_for_choice(
+                        d,
+                        &state,
+                        &corrections,
+                        face_active,
+                        new_start,
+                        new_end,
+                    )
+                {
+                    state.prospective_original_ids.insert(d.id.clone());
+                }
+            }
+        }
     }
 
-    if need_reselect && state.scan_complete {
-        let candidates = load_folder_candidates(journal, collection)?;
-        let _ = rebuild_folder_selection_locked(journal, collection, &candidates, &mut state)?;
+    if let Some(paused) = req.paused {
+        state.paused = paused;
     }
 
     state.updated_at = Some(now_iso);
@@ -3466,6 +3616,7 @@ pub fn receive_collection_photo_copy(
                     conditional: conditional || req.conditional_face_check,
                     candidate_revision,
                     primary_alias: resolved_primary_alias,
+                    duplicate: false,
                 },
             );
             save_collection_wanted(journal, req.collection, &wanted)?;
@@ -3493,10 +3644,31 @@ pub fn receive_collection_photo_copy(
             receipt_id,
             digests,
             rendition,
-            ..
+            linked_existing,
         } => {
             let resolved_receipt_id =
                 receipt_id.unwrap_or_else(|| format!("rcpt-{}", &payload_sha256[..16]));
+            let is_true_duplicate = if linked_existing {
+                let own_hash = resolved_primary_alias
+                    .as_ref()
+                    .map(ReceiptAliasKey::alias_key_hash);
+                let receipt_check = resolved_primary_alias.as_ref().and_then(|alias| {
+                    let lookup = PhotoReceiptLookup {
+                        aliases: vec![alias.clone()],
+                        original_digest: None,
+                        preview_sha256: None,
+                    };
+                    match store.lookup_photo_receipt(&lookup, &pending_check).ok()? {
+                        PhotoReceiptMatch::Live { record, .. } => Some(record),
+                        _ => None,
+                    }
+                });
+                receipt_check.is_some_and(|rec| {
+                    record_is_duplicate_for_collection(&rec, req.collection, own_hash.as_deref())
+                })
+            } else {
+                false
+            };
             let mut dirty = false;
             if let Some(ref rev) = candidate_revision
                 && wanted.delivered_revisions.get(candidate_id) != Some(rev)
@@ -3542,6 +3714,7 @@ pub fn receive_collection_photo_copy(
                         conditional: conditional || req.conditional_face_check,
                         candidate_revision,
                         primary_alias: resolved_primary_alias,
+                        duplicate: is_true_duplicate,
                     },
                 );
                 dirty = true;
@@ -3642,6 +3815,45 @@ impl<'a> FolderRangeAcc<'a> {
     }
 }
 
+/// Check recorded per-device evidence that `(cid, folder_id)` previously synced
+/// before the shared folder-photo path was active (recorded in `folder.json`
+/// `pre_photo_path_devices` when this device synced with `folder_photos` off or
+/// uploaded legacy inline photos). Never guesses from elapsed time or scans the
+/// shared folder stream across devices — returns `false` (neutral copy) when
+/// per-device history is unknown.
+fn detect_preexisting_folder_for_device(journal: &Path, cid: &str, folder_id: &str) -> bool {
+    let folder_hash = &sha256_hex(folder_id.as_bytes())[..32];
+    let state_path = journal
+        .join("config")
+        .join("folders")
+        .join(folder_hash)
+        .join("folder.json");
+    let Ok(Some(val)) = read_json_optional::<serde_json::Value>(&state_path) else {
+        return false;
+    };
+    val.get("pre_photo_path_devices")
+        .and_then(serde_json::Value::as_array)
+        .is_some_and(|arr| arr.iter().any(|item| item.as_str() == Some(cid)))
+}
+
+/// True when `record` already belongs to another source or alias beyond this
+/// candidate's own alias (cross-source duplicate, same-folder byte duplicate,
+/// or legacy v1 receipt), and false for a retry of the candidate's own alias.
+fn record_is_duplicate_for_collection(
+    record: &PhotoReceiptRecord,
+    collection: &PhotoCollectionRef,
+    own_alias_hash: Option<&str>,
+) -> bool {
+    let own_col_hash = collection_ref_hash(collection);
+    if record.source_refs.is_empty() {
+        return record.collection_hash.as_deref() != Some(own_col_hash.as_str());
+    }
+    record.source_refs.iter().any(|r| {
+        own_alias_hash.is_some_and(|own| r.alias_hash != own)
+            || r.collection_hash.as_deref() != Some(own_col_hash.as_str())
+    })
+}
+
 /// Build the validated [`PhotoCollectionStatus`] snapshot for one watched folder.
 ///
 /// Strictly read-only: creates zero directories or lock files. Treats an
@@ -3661,18 +3873,80 @@ pub fn folder_collection_status_at(
     store: &dyn PhotoReceiptStore,
     now: Timestamp,
 ) -> Result<PhotoCollectionStatus, String> {
+    folder_collection_dashboard_snapshot_at(journal, collection, store, now).map(|(s, _)| s)
+}
+
+/// Build [`PhotoCollectionStatus`] plus dashboard-only UI details in a single
+/// read-only pass (zero directories or lock files created when used with
+/// [`crate::read_only_photo_receipt_store`]).
+pub fn folder_collection_dashboard_snapshot(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    store: &dyn PhotoReceiptStore,
+) -> Result<(PhotoCollectionStatus, FolderPhotoDashboardDetails), String> {
+    folder_collection_dashboard_snapshot_at(journal, collection, store, Timestamp::now())
+}
+
+pub fn folder_collection_dashboard_snapshot_at(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    store: &dyn PhotoReceiptStore,
+    now: Timestamp,
+) -> Result<(PhotoCollectionStatus, FolderPhotoDashboardDetails), String> {
     collection.validate().map_err(|e| e.0)?;
     let fallback_name = match collection {
         PhotoCollectionRef::Folder { folder_id, .. } => folder_id.clone(),
         PhotoCollectionRef::Library { collection_id, .. } => collection_id.clone(),
     };
-    let turned_off = collection_turned_off_path(journal, collection).is_file();
+    let (thinking_ready, band4_paused) = read_thinking_and_band4(journal);
+    let turned_off_path = collection_turned_off_path(journal, collection);
+    let turned_off_marker: Option<TurnedOffMarker> = if turned_off_path.is_file() {
+        read_json_optional(&turned_off_path).ok().flatten()
+    } else {
+        None
+    };
+    let turned_off = turned_off_path.is_file();
     let state_opt = load_collection_state(journal, collection)?;
     let Some(state) = state_opt else {
+        let display_name = turned_off_marker
+            .as_ref()
+            .and_then(|m| m.display_name.as_deref())
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+            .unwrap_or(fallback_name);
+        let device_attention = match (
+            collection,
+            turned_off_marker
+                .as_ref()
+                .and_then(|m| m.device_name.as_deref())
+                .map(str::trim)
+                .filter(|s| !s.is_empty()),
+        ) {
+            (PhotoCollectionRef::Folder { device_cid, .. }, Some(dev_name)) => {
+                vec![PerDeviceAttention {
+                    cid: device_cid.clone(),
+                    name: dev_name.to_owned(),
+                    device_kind: String::new(),
+                    connected: false,
+                    access_state: String::new(),
+                    waiting_on_device: 0,
+                    attention_code: None,
+                }]
+            }
+            _ => Vec::new(),
+        };
+        let upgraded = match collection {
+            PhotoCollectionRef::Folder {
+                device_cid,
+                folder_id,
+            } => detect_preexisting_folder_for_device(journal, device_cid, folder_id),
+            PhotoCollectionRef::Library { .. } => false,
+        };
         let status = PhotoCollectionStatus {
             contract_version: PHOTO_COLLECTION_CONTRACT_VERSION,
             collection: collection.clone(),
-            display_name: fallback_name,
+            display_name,
             state: if turned_off {
                 PhotoCollectionState::Off
             } else {
@@ -3687,7 +3961,7 @@ pub fn folder_collection_status_at(
             keep_originals: false,
             selection_revision: None,
             attention: None,
-            device_attention: Vec::new(),
+            device_attention,
             counts: PhotoCollectionCounts::default(),
             history_estimates: BTreeMap::new(),
             upgrade_state: if matches!(collection, PhotoCollectionRef::Folder { .. }) {
@@ -3697,7 +3971,14 @@ pub fn folder_collection_status_at(
             },
             recognized_export: None,
         };
-        return Ok(status);
+        let details = FolderPhotoDashboardDetails {
+            facet: turned_off_marker.and_then(|m| m.facet),
+            upgraded_from_existing_folder: upgraded,
+            thinking_ready,
+            band4_paused,
+            ..FolderPhotoDashboardDetails::default()
+        };
+        return Ok((status, details));
     };
 
     let candidates: BTreeMap<String, FolderPhotoCandidate> =
@@ -3707,6 +3988,7 @@ pub fn folder_collection_status_at(
             .collect();
     let decisions = load_folder_decisions(journal, collection)?;
     let corrections = load_collection_corrections(journal, collection)?;
+    let keep_set: HashSet<&str> = corrections.keep_assets.iter().map(String::as_str).collect();
     let wanted = load_collection_wanted(journal, collection)?;
     let devices_file = load_collection_devices(journal, collection)?;
     let face_active = faceprints::photo_faces_active(journal).unwrap_or(false);
@@ -3732,6 +4014,8 @@ pub fn folder_collection_status_at(
         FolderRangeAcc::default(),
         FolderRangeAcc::default(),
     ];
+    let mut extra_kept_counts = [0u64; 4];
+    let mut extra_kept_none = 0u64;
 
     let pending_check = |rec: &PhotoReceiptRecord| record_has_live_or_pending_custody(journal, rec);
     let mut counts = PhotoCollectionCounts {
@@ -3739,6 +4023,10 @@ pub fn folder_collection_status_at(
         ..PhotoCollectionCounts::default()
     };
     let mut active_left_out_reasons: Vec<&str> = Vec::new();
+    let mut duplicates_matched = 0u64;
+    let mut availability_breakdown = FolderPhotoAvailabilityBreakdown::default();
+    let mut reviewable_counts = FolderPhotoReviewableCounts::default();
+    let mut saw_legacy_inline_photo_receipt = false;
 
     for d in &decisions {
         let cand = candidates.get(&d.id);
@@ -3749,6 +4037,17 @@ pub fn folder_collection_status_at(
         if d.reason == "missing_capture_date" && d.decision == DecisionKind::LeftOut {
             counts.undated += 1;
         }
+        if d.decision == DecisionKind::LeftOut
+            && is_reviewable_left_out_reason(&d.reason)
+            && let Some(bucket) = left_out_bucket(&d.reason)
+        {
+            reviewable_counts.left_out += 1;
+            if bucket == "undated" {
+                reviewable_counts.undated += 1;
+            } else if bucket == "uncertain" {
+                reviewable_counts.uncertain += 1;
+            }
+        }
 
         // Check durable receipt & post-Sense result file so counts update once Sense settles.
         let is_edited_new_rev =
@@ -3758,6 +4057,20 @@ pub fn folder_collection_status_at(
         let mut pending_analysis = false;
         let mut noise_dropped = !is_edited_new_rev
             && matches!(w_entry, Some(CollectionWantedEntry::NoiseDropped { .. }));
+        let mut matched_duplicate = !is_edited_new_rev
+            && matches!(
+                w_entry,
+                Some(
+                    CollectionWantedEntry::Received {
+                        duplicate: true,
+                        ..
+                    } | CollectionWantedEntry::Landed {
+                        duplicate: true,
+                        ..
+                    }
+                )
+            );
+        let mut live_receipt_record: Option<PhotoReceiptRecord> = None;
 
         if let Some(
             CollectionWantedEntry::Received {
@@ -3812,9 +4125,9 @@ pub fn folder_collection_status_at(
             }
         }
 
-        if !receipt_live
-            && !receipt_suppressed
-            && !pending_analysis
+        let need_receipt_lookup = (!receipt_live && !receipt_suppressed && !pending_analysis)
+            || (receipt_live && !matched_duplicate);
+        if need_receipt_lookup
             && let (
                 PhotoCollectionRef::Folder {
                     device_cid,
@@ -3835,25 +4148,96 @@ pub fn folder_collection_status_at(
             )
         {
             match check {
-                FolderReceiptLookupState::OwnerSuppressed => receipt_suppressed = true,
-                FolderReceiptLookupState::Live(record) => {
-                    let seg_dir =
-                        SegmentDir::resolve(journal, &record.day, &record.segment, &record.stream)
-                            .ok();
-                    if seg_dir
-                        .as_ref()
-                        .is_some_and(|sd| library_photo_is_private(sd.path()))
-                    {
-                        pending_analysis = true;
-                    } else {
-                        receipt_live = true;
+                FolderReceiptLookupState::OwnerSuppressed => {
+                    if !receipt_live && !pending_analysis {
+                        receipt_suppressed = true;
                     }
+                }
+                FolderReceiptLookupState::Live(record) => {
+                    if is_folder_source_name(&record.stream) {
+                        saw_legacy_inline_photo_receipt = true;
+                    }
+                    if !receipt_live && !receipt_suppressed && !pending_analysis {
+                        let seg_dir = SegmentDir::resolve(
+                            journal,
+                            &record.day,
+                            &record.segment,
+                            &record.stream,
+                        )
+                        .ok();
+                        if seg_dir
+                            .as_ref()
+                            .is_some_and(|sd| library_photo_is_private(sd.path()))
+                        {
+                            pending_analysis = true;
+                        } else {
+                            receipt_live = true;
+                        }
+                    }
+                    live_receipt_record = Some(*record);
                 }
                 FolderReceiptLookupState::None => {}
             }
         }
 
+        if receipt_live
+            && !matched_duplicate
+            && let (
+                Some(rec),
+                PhotoCollectionRef::Folder {
+                    device_cid,
+                    folder_id,
+                },
+                Some(c),
+            ) = (live_receipt_record.as_ref(), collection, cand)
+        {
+            let own_alias = wanted.delivered_alias(&d.id).cloned().unwrap_or_else(|| {
+                ReceiptAliasKey::FolderItem {
+                    device_cid: device_cid.clone(),
+                    folder_id: folder_id.clone(),
+                    item_id: c.item_id.clone(),
+                }
+            });
+            let own_hash = own_alias.alias_key_hash();
+            if record_is_duplicate_for_collection(rec, collection, Some(&own_hash)) {
+                matched_duplicate = true;
+            }
+        }
+
         let is_received = receipt_live || receipt_suppressed || pending_analysis;
+        let is_gone = matches!(w_entry, Some(CollectionWantedEntry::Gone { .. }));
+        if !is_received && !noise_dropped && !is_gone {
+            match w_entry {
+                Some(CollectionWantedEntry::NonCopy { status, .. }) => match status.canonical() {
+                    WantedNonCopyStatus::UnsupportedOriginal => {
+                        availability_breakdown.unsupported_original += 1;
+                    }
+                    WantedNonCopyStatus::CloudWaiting => {
+                        availability_breakdown.cloud_waiting += 1;
+                    }
+                    WantedNonCopyStatus::Unavailable => {
+                        availability_breakdown.unavailable += 1;
+                    }
+                    _ => match d.availability {
+                        CloudAvailability::CloudOnly => availability_breakdown.cloud_only += 1,
+                        CloudAvailability::OfflineReferenced => {
+                            availability_breakdown.offline_referenced += 1;
+                        }
+                        CloudAvailability::Unavailable => availability_breakdown.unavailable += 1,
+                        CloudAvailability::LocalAvailable => {}
+                    },
+                },
+                _ => match d.availability {
+                    CloudAvailability::CloudOnly => availability_breakdown.cloud_only += 1,
+                    CloudAvailability::OfflineReferenced => {
+                        availability_breakdown.offline_referenced += 1;
+                    }
+                    CloudAvailability::Unavailable => availability_breakdown.unavailable += 1,
+                    CloudAvailability::LocalAvailable => {}
+                },
+            }
+        }
+
         let eligible_now = is_configured
             && candidate_is_eligible_for_choice(
                 d,
@@ -3865,11 +4249,17 @@ pub fn folder_collection_status_at(
             );
         let already_covered = eligible_now || is_received;
 
+        let is_owner_kept = keep_set.contains(d.id.as_str()) && d.decision == DecisionKind::Keep;
+        if is_owner_kept {
+            extra_kept_none += 1;
+        }
         for (idx, acc) in preset_accs.iter_mut().enumerate() {
-            if d.time_qualification != CaptureTimeQualification::Missing
-                && decision_in_window_ts(d.captured_ts, preset_bounds[idx], None)
-            {
+            let in_preset_window = d.time_qualification != CaptureTimeQualification::Missing
+                && decision_in_window_ts(d.captured_ts, preset_bounds[idx], None);
+            if in_preset_window {
                 acc.observe(d, already_covered, noise_dropped);
+            } else if is_owner_kept {
+                extra_kept_counts[idx] += 1;
             }
         }
 
@@ -3885,11 +4275,14 @@ pub fn folder_collection_status_at(
                 counts.pending_analysis += 1;
             } else if receipt_live {
                 counts.in_journal += 1;
+                if matched_duplicate {
+                    duplicates_matched += 1;
+                }
             } else if receipt_suppressed {
                 counts.moved_to_trash_by_owner += 1;
             } else if noise_dropped {
                 active_left_out_reasons.push("read_as_noise");
-            } else if matches!(w_entry, Some(CollectionWantedEntry::Gone { .. })) {
+            } else if is_gone {
                 // Permanently gone from device; no longer waiting.
             } else {
                 counts.waiting_on_device += 1;
@@ -3916,6 +4309,7 @@ pub fn folder_collection_status_at(
     }
 
     let mut history_estimates = BTreeMap::new();
+    let mut extra_kept_by_range = BTreeMap::new();
     for (idx, (preset, acc)) in PRESETS.iter().zip(preset_accs).enumerate() {
         let covered = is_configured
             && (current_range_is_all
@@ -3924,6 +4318,7 @@ pub fn folder_collection_status_at(
                     _ => false,
                 });
         history_estimates.insert((*preset).to_owned(), acc.finish(covered));
+        extra_kept_by_range.insert((*preset).to_owned(), extra_kept_counts[idx]);
     }
     history_estimates.insert(
         "none".to_owned(),
@@ -3932,6 +4327,7 @@ pub fn folder_collection_status_at(
             ..CollectionRangeEstimate::default()
         },
     );
+    extra_kept_by_range.insert("none".to_owned(), extra_kept_none);
 
     let (top_state, substate) = if let Some(ref code) = state.attention_code {
         (PhotoCollectionState::NeedsAttention, code.clone())
@@ -3961,10 +4357,24 @@ pub fn folder_collection_status_at(
 
     let authorized = read_authorized_client_cids(journal);
     let link_last_seen = read_link_device_last_seen(journal);
+    let mut last_upload_at: Option<String> = None;
+    let mut last_scan_at: Option<String> = state.last_scan_at.clone();
     let mut device_attention: Vec<PerDeviceAttention> = devices_file
         .devices
         .values()
         .map(|dev| {
+            if let Some(ref ts) = dev.last_upload_at
+                && last_upload_at
+                    .as_deref()
+                    .is_none_or(|cur| ts.as_str() > cur)
+            {
+                last_upload_at = Some(ts.clone());
+            }
+            if let Some(ref ts) = dev.last_scan_at
+                && last_scan_at.as_deref().is_none_or(|cur| ts.as_str() > cur)
+            {
+                last_scan_at = Some(ts.clone());
+            }
             let ds = dev.to_device_state();
             let connected =
                 device_is_connected(&ds, authorized.as_ref(), None, &link_last_seen, now);
@@ -3994,6 +4404,24 @@ pub fn folder_collection_status_at(
         PhotoCollectionRef::Library { .. } => FolderPhotoUpgradeState::NotApplicable,
     };
 
+    let details = FolderPhotoDashboardDetails {
+        chosen_range: state.chosen_range,
+        range_start_at: state.range_start_at,
+        facet: state.facet,
+        scan_items_checked: state.scan_items_checked,
+        scan_items_total: state.scan_items_total,
+        last_scan_at,
+        last_upload_at,
+        duplicates_matched,
+        availability_breakdown,
+        extra_kept_by_range,
+        reviewable_counts,
+        upgraded_from_existing_folder: state.upgraded_from_existing_folder
+            || saw_legacy_inline_photo_receipt,
+        thinking_ready,
+        band4_paused,
+    };
+
     let status = PhotoCollectionStatus {
         contract_version: PHOTO_COLLECTION_CONTRACT_VERSION,
         collection: collection.clone(),
@@ -4018,7 +4446,73 @@ pub fn folder_collection_status_at(
         recognized_export: state.recognized_export,
     };
     status.validate().map_err(|e| e.0)?;
-    Ok(status)
+    Ok((status, details))
+}
+
+/// List all watched-folder photo collection statuses and dashboard details
+/// present under `config/photos-collections/`, including turned-off markers
+/// that carry a folder collection reference for an authorized device.
+pub fn list_folder_collection_snapshots(
+    journal: &Path,
+    store: &dyn PhotoReceiptStore,
+) -> Result<Vec<(PhotoCollectionStatus, FolderPhotoDashboardDetails)>, String> {
+    let base = journal.join(COLLECTIONS_DIR_REL);
+    if !base.is_dir() {
+        return Ok(Vec::new());
+    }
+    let authorized = read_authorized_client_cids(journal);
+    let mut seen: BTreeSet<PhotoCollectionRef> = BTreeSet::new();
+    let mut out = Vec::new();
+    for entry in fs::read_dir(&base).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let file_type = entry.file_type().map_err(|e| e.to_string())?;
+        if file_type.is_dir() {
+            let state_path = entry.path().join("state.json");
+            let Some(state) = read_json_optional::<CollectionState>(&state_path)? else {
+                continue;
+            };
+            let PhotoCollectionRef::Folder { ref device_cid, .. } = state.collection else {
+                continue;
+            };
+            if !is_client_authorized(authorized.as_ref(), device_cid) {
+                continue;
+            }
+            if seen.insert(state.collection.clone()) {
+                out.push(folder_collection_dashboard_snapshot(
+                    journal,
+                    &state.collection,
+                    store,
+                )?);
+            }
+        }
+    }
+    for entry in fs::read_dir(&base).map_err(|e| e.to_string())? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        let name = entry.file_name();
+        let Some(name_str) = name.to_str() else {
+            continue;
+        };
+        if !(name_str.starts_with(".fld-") && name_str.ends_with(".turned_off.json")) {
+            continue;
+        }
+        let Ok(Some(marker)) = read_json_optional::<TurnedOffMarker>(&entry.path()) else {
+            continue;
+        };
+        let Some(col) = marker.collection else {
+            continue;
+        };
+        let PhotoCollectionRef::Folder { ref device_cid, .. } = col else {
+            continue;
+        };
+        if !is_client_authorized(authorized.as_ref(), device_cid) {
+            continue;
+        }
+        if seen.insert(col.clone()) {
+            out.push(folder_collection_dashboard_snapshot(journal, &col, store)?);
+        }
+    }
+    out.sort_by(|a, b| a.0.collection.cmp(&b.0.collection));
+    Ok(out)
 }
 
 /// List all watched-folder photo collection statuses present under
@@ -4027,27 +4521,69 @@ pub fn list_folder_collection_statuses(
     journal: &Path,
     store: &dyn PhotoReceiptStore,
 ) -> Result<Vec<PhotoCollectionStatus>, String> {
-    let base = journal.join(COLLECTIONS_DIR_REL);
-    if !base.is_dir() {
-        return Ok(Vec::new());
+    list_folder_collection_snapshots(journal, store)
+        .map(|rows| rows.into_iter().map(|(status, _)| status).collect())
+}
+
+/// O(1)-per-folder read-only count of watched-folder photo collections in
+/// `needs_attention` for shell badge polling.
+///
+/// Strictly gated behind `folder_photos.enabled`, reads only `state.json`
+/// (never `decisions.json`), acquires zero locks, ignores turned-off folders,
+/// ignores non-folder library collections, and ignores unpaired devices when
+/// `authorized_clients.json` is present.
+#[must_use]
+pub fn folder_photos_needs_attention(journal: &Path) -> usize {
+    if !folder_photos_enabled(journal) {
+        return 0;
     }
-    let mut out = Vec::new();
-    for entry in fs::read_dir(&base).map_err(|e| e.to_string())? {
-        let entry = entry.map_err(|e| e.to_string())?;
-        if !entry.file_type().map_err(|e| e.to_string())?.is_dir() {
-            continue;
-        }
-        let state_path = entry.path().join("state.json");
-        let Some(state) = read_json_optional::<CollectionState>(&state_path)? else {
+    let base = journal.join(COLLECTIONS_DIR_REL);
+    let Ok(entries) = fs::read_dir(&base) else {
+        return 0;
+    };
+    let authorized = read_authorized_client_cids(journal);
+    let mut count = 0usize;
+    for entry in entries.flatten() {
+        let Ok(ft) = entry.file_type() else {
             continue;
         };
-        if !matches!(state.collection, PhotoCollectionRef::Folder { .. }) {
+        if !ft.is_dir() {
             continue;
         }
-        out.push(folder_collection_status(journal, &state.collection, store)?);
+        let Ok(Some(state)) =
+            read_json_optional::<CollectionState>(&entry.path().join("state.json"))
+        else {
+            continue;
+        };
+        let PhotoCollectionRef::Folder { ref device_cid, .. } = state.collection else {
+            continue;
+        };
+        if collection_turned_off_path(journal, &state.collection).is_file() {
+            continue;
+        }
+        if !is_client_authorized(authorized.as_ref(), device_cid) {
+            continue;
+        }
+        if state.attention_code.is_some() {
+            count += 1;
+        }
     }
-    out.sort_by(|a, b| a.collection.cmp(&b.collection));
-    Ok(out)
+    count
+}
+
+/// Whether a left-out decision reason can actually be overridden by
+/// `keep_candidate_ids` in `select_candidates` (excludes non-overridable
+/// videos, non-photo files, screenshots, hidden items, and explicit drops).
+fn is_reviewable_left_out_reason(reason: &str) -> bool {
+    !matches!(
+        reason,
+        "video"
+            | "non_photo"
+            | "screenshot"
+            | "hidden"
+            | "owner_rule_drop"
+            | "owner_rule_never_album"
+    )
 }
 
 /// List reviewable undated/uncertain/left-out candidates for a watched folder.
@@ -4069,7 +4605,7 @@ pub fn list_folder_review_candidates(
     let decisions = load_folder_decisions(journal, collection)?;
     let mut out = Vec::new();
     for d in decisions {
-        if d.decision != DecisionKind::LeftOut {
+        if d.decision != DecisionKind::LeftOut || !is_reviewable_left_out_reason(&d.reason) {
             continue;
         }
         let Some(bucket) = left_out_bucket(&d.reason) else {

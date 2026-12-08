@@ -1,0 +1,16 @@
+{
+  "description": "Fact value when only new matching photos from start forward were chosen.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "d312fcfa0ccd8cad7fe69b8733beeda4685d96ed76a0eef1532dd90a12863381",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

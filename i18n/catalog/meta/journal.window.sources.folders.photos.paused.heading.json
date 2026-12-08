@@ -1,0 +1,16 @@
+{
+  "description": "Heading shown when photo sync for this folder is paused.",
+  "context": "Journal window, /app/sources/folders/{folder_id} paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "96e8e962dca7b86a8d0fab81c696b17f8403e5b13d75205c802419fc7f830ef3",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

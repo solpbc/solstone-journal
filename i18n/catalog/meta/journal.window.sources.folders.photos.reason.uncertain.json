@@ -1,0 +1,16 @@
+{
+  "description": "Left-out reason label for unmarked photos in a mixed folder.",
+  "context": "Journal window, /app/sources/folders/{folder_id} left-out disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "803a693f8533e0746d95746500105b2f9088d94ac1fe5360e4bcbd5b259898db",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

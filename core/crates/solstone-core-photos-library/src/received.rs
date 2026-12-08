@@ -37,6 +37,13 @@ pub fn default_photo_receipt_store(journal: &Path) -> Arc<dyn PhotoReceiptStore 
     Arc::new(JournalPhotoReceiptStore::new(journal))
 }
 
+/// Construct a strictly lock-free read-only [`PhotoReceiptStore`] rooted at
+/// `journal` for dashboard status reads.
+#[must_use]
+pub fn read_only_photo_receipt_store(journal: &Path) -> Arc<dyn PhotoReceiptStore + Send + Sync> {
+    Arc::new(JournalPhotoReceiptStore::new_read_only(journal))
+}
+
 /// Where the photos source first kept a library asset.
 #[derive(Clone, Debug, Deserialize, PartialEq, Eq, Serialize)]
 pub struct PhotoReceipt {

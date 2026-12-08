@@ -966,6 +966,7 @@ fn primary_payload_digest_for_record(
 #[derive(Clone, Debug)]
 pub struct JournalPhotoReceiptStore {
     journal_root: PathBuf,
+    read_only: bool,
 }
 
 impl JournalPhotoReceiptStore {
@@ -974,6 +975,21 @@ impl JournalPhotoReceiptStore {
     pub fn new(journal_root: impl Into<PathBuf>) -> Self {
         Self {
             journal_root: journal_root.into(),
+            read_only: false,
+        }
+    }
+
+    /// Construct a strictly lock-free read-only store rooted at `journal_root`.
+    ///
+    /// Lookups perform the same fail-closed primary-shard JSON reads as
+    /// [`Self::new`] without opening or creating `config/photos/received/.lock`,
+    /// keeping read-only dashboard views safe on both writable and `chmod a-w`
+    /// journal trees. Every mutating method fails closed.
+    #[must_use]
+    pub fn new_read_only(journal_root: impl Into<PathBuf>) -> Self {
+        Self {
+            journal_root: journal_root.into(),
+            read_only: true,
         }
     }
 
@@ -1023,7 +1039,31 @@ impl JournalPhotoReceiptStore {
         Ok(Some(lock))
     }
 
+    /// Acquire the leaf lock on writable stores, or verify the directory is
+    /// readable without touching `.lock` on `read_only` stores.
+    /// Returns `Ok(None)` when the ledger directory does not exist yet.
+    fn lock_for_read_if_present(&self) -> Result<Option<Option<FileLock>>, PhotoReceiptError> {
+        if self.read_only {
+            if !self.ensure_readable_dir()? {
+                return Ok(None);
+            }
+            Ok(Some(None))
+        } else {
+            self.lock_if_present().map(|opt| opt.map(Some))
+        }
+    }
+
+    fn require_writable(&self) -> Result<(), PhotoReceiptError> {
+        if self.read_only {
+            return Err(PhotoReceiptError::LedgerUnavailable(
+                "photo receipt store is read-only".to_owned(),
+            ));
+        }
+        Ok(())
+    }
+
     fn lock_for_write(&self) -> Result<FileLock, PhotoReceiptError> {
+        self.require_writable()?;
         let dir = self.received_dir();
         match std::fs::symlink_metadata(&dir) {
             Ok(meta) if meta.is_dir() => {}
@@ -1413,7 +1453,7 @@ impl JournalPhotoReceiptStore {
         alias: &ReceiptAliasKey,
     ) -> Result<Option<PhotoReceiptRecord>, PhotoReceiptError> {
         validate_alias_key(alias)?;
-        let Some(_lock) = self.lock_if_present()? else {
+        let Some(_lock) = self.lock_for_read_if_present()? else {
             return Ok(None);
         };
         self.read_primary_shard_unlocked(&alias.alias_key_hash())
@@ -1426,7 +1466,7 @@ impl JournalPhotoReceiptStore {
         coord: &PhotoSegmentCoordinate,
     ) -> Result<Vec<PhotoReceiptRecord>, PhotoReceiptError> {
         validate_coordinate(coord)?;
-        let Some(_lock) = self.lock_if_present()? else {
+        let Some(_lock) = self.lock_for_read_if_present()? else {
             return Ok(Vec::new());
         };
         let (records, _) = self.resolve_segment_shards_unlocked(coord, false)?;
@@ -1436,7 +1476,7 @@ impl JournalPhotoReceiptStore {
     /// Fail-closed enumeration of all 2-hex-sharded primary receipt hashes on disk
     /// (for bulk wanted/dashboard snapshots).
     pub fn read_present_shard_hashes(&self) -> Result<HashSet<String>, PhotoReceiptError> {
-        let Some(_lock) = self.lock_if_present()? else {
+        let Some(_lock) = self.lock_for_read_if_present()? else {
             return Ok(HashSet::new());
         };
         let received_dir = self.received_dir();
@@ -1480,7 +1520,7 @@ impl JournalPhotoReceiptStore {
         &self,
         hash: &str,
     ) -> Result<Option<PhotoReceiptRecord>, PhotoReceiptError> {
-        let Some(_lock) = self.lock_if_present()? else {
+        let Some(_lock) = self.lock_for_read_if_present()? else {
             return Ok(None);
         };
         self.read_primary_shard_unlocked(hash)
@@ -1701,6 +1741,7 @@ impl JournalPhotoReceiptStore {
         &self,
         coord: &PhotoSegmentCoordinate,
     ) -> Result<usize, PhotoReceiptError> {
+        self.require_writable()?;
         validate_coordinate(coord)?;
         let Some(_lock) = self.lock_if_present()? else {
             return Ok(0);
@@ -1851,6 +1892,7 @@ impl JournalPhotoReceiptStore {
             validate_alias_key(alias)?;
         }
 
+        self.require_writable()?;
         let _lock = if create_if_absent {
             self.lock_for_write()?
         } else {
@@ -2086,7 +2128,7 @@ impl PhotoReceiptStore for JournalPhotoReceiptStore {
             ));
         }
 
-        let Some(_lock) = self.lock_if_present()? else {
+        let Some(_lock) = self.lock_for_read_if_present()? else {
             return Ok(PhotoReceiptMatch::None);
         };
 
@@ -2290,6 +2332,7 @@ impl PhotoReceiptStore for JournalPhotoReceiptStore {
         &self,
         target: &PhotoSuppressionTarget,
     ) -> Result<usize, PhotoReceiptError> {
+        self.require_writable()?;
         let seed_hash = match target {
             PhotoSuppressionTarget::Alias(key) => {
                 validate_alias_key(key)?;

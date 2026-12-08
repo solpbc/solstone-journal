@@ -1,0 +1,16 @@
+{
+  "description": "Notice when a folder photo scan is paused and no device name is known.",
+  "context": "Journal window, /app/sources/folders/{folder_id} scanning state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "8627a94c462fff5cc9ad796b8ea593a0be9c55102c849f854c66526463158f93",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

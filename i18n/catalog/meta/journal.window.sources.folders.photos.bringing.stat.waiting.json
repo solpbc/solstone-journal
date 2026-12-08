@@ -1,0 +1,16 @@
+{
+  "description": "Stat label for chosen photos still waiting on the paired device.",
+  "context": "Journal window, /app/sources/folders/{folder_id} bringing-in state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0dff81916c42c458518b99cd0182bb41ac3151750f290455ad41562babb4f478",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

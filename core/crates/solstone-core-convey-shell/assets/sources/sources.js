@@ -624,6 +624,25 @@
         });
       }
     }
+    folderRowsFrom(unpacked.folders).forEach((folder) => {
+      const ps = folder && folder.photo_status;
+      if (!ps || ps.state !== 'needs_attention') return;
+      const col = ps.collection || {};
+      const fid = String(folder.id || col.folder_id || '');
+      if (!fid) return;
+      const cid = String(folder.device_id || col.device_cid || '');
+      const devName = folderPhotoDeviceName(folder, ps);
+      const folderName = String(folder.name || ps.display_name || fid);
+      items.push({
+        kind: 'repair',
+        id: 'folder-photos',
+        focusKey: 'waiting-folder|' + cid + '|' + fid,
+        title: t('journal.window.sources.waiting.repair.title', [['source', folderName]]),
+        meta: folderPhotoRowAttentionText(ps, devName),
+        actionLabel: t('journal.window.sources.folders.photos.row.action.open'),
+        actionHref: folderPhotoHref(fid, cid),
+      });
+    });
 
     // 2. Waiting staged bulk imports (`imports[].needs_review`)
     const importsOk = !importsFailed(unpacked.imports);
@@ -756,7 +775,7 @@
       collected.items.forEach((item) => {
         const li = el(doc, 'li', 'sources-waiting-row is-' + item.kind);
         li.setAttribute('data-waiting-kind', item.kind);
-        li.setAttribute('data-waiting-id', item.id);
+        li.setAttribute('data-waiting-id', item.focusKey || item.id);
 
         const body = el(doc, 'div', 'sources-waiting-main');
         body.appendChild(text(doc, 'strong', 'sources-waiting-item-title', item.title));
@@ -775,7 +794,11 @@
         const actCls = item.kind === 'repair' || item.kind === 'staged'
           ? 'sources-waiting-action pri sources-waiting-action-' + item.id
           : 'sources-waiting-action sources-waiting-action-' + item.id;
-        li.appendChild(link(doc, actCls, item.actionLabel, item.actionHref));
+        const actionNode = link(doc, actCls, item.actionLabel, item.actionHref);
+        if (item.focusKey) {
+          actionNode.setAttribute('data-focus-key', item.focusKey);
+        }
+        li.appendChild(actionNode);
         list.appendChild(li);
       });
       section.appendChild(list);
@@ -1606,7 +1629,121 @@
     setting_up: true,
     needs_attention: true,
     off: true,
+    ready_to_set_up: true,
+    unavailable: true,
   };
+
+  function folderPhotoHref(folderId, deviceCid) {
+    const base = '/app/sources/folders/' + encodeURIComponent(String(folderId || ''));
+    const cid = String(deviceCid || '').trim();
+    return cid ? base + '?device_cid=' + encodeURIComponent(cid) : base;
+  }
+
+  function folderPhotoDeviceName(folder, ps) {
+    const label = String((folder && folder.device_label) || '').trim();
+    if (label && label !== 'this device') return label;
+    const devs = ps && Array.isArray(ps.device_attention) ? ps.device_attention : [];
+    const cid = String((folder && folder.device_id) || (ps && ps.collection && ps.collection.device_cid) || '').trim();
+    for (let i = 0; i < devs.length; i += 1) {
+      const name = devs[i] && typeof devs[i].name === 'string' ? devs[i].name.trim() : '';
+      if (name && name !== cid) return name;
+    }
+    return '';
+  }
+
+  function folderPhotoRowAttentionText(ps, deviceName) {
+    const code = String((ps && ps.attention && ps.attention.code) || (ps && ps.substate) || '').trim();
+    let baseKey = 'journal.window.sources.folders.photos.row.attn.generic';
+    if (code === 'grant_lost') baseKey = 'journal.window.sources.folders.photos.row.attn.grant.lost';
+    else if (code === 'volume_offline') baseKey = 'journal.window.sources.folders.photos.row.attn.volume.offline';
+    else if (code === 'access_limited') baseKey = 'journal.window.sources.folders.photos.row.attn.access.limited';
+    else if (code === 'folder_missing') baseKey = 'journal.window.sources.folders.photos.row.attn.folder.missing';
+    return deviceName
+      ? t(baseKey, [['device', deviceName]])
+      : t(baseKey + '.nodevice');
+  }
+
+  function folderPhotoRowSummary(ps, deviceName, f) {
+    const fmt = (n) => (f && typeof f.formatCount === 'function' ? f.formatCount(n) : String(n));
+    const st = String((ps && ps.state) || 'ready_to_set_up');
+    const sub = String((ps && ps.substate) || '');
+    const counts = (ps && ps.counts) || {};
+    if (st === 'ready_to_set_up') {
+      return deviceName
+        ? t('journal.window.sources.folders.photos.row.ready', [['device', deviceName]])
+        : t('journal.window.sources.folders.photos.row.ready.nodevice');
+    }
+    if (st === 'needs_attention') {
+      return folderPhotoRowAttentionText(ps, deviceName);
+    }
+    if (st === 'setting_up') {
+      if (sub === 'scan_paused') {
+        return deviceName
+          ? t('journal.window.sources.folders.photos.row.scan.paused', [['device', deviceName]])
+          : t('journal.window.sources.folders.photos.row.scan.paused.nodevice');
+      }
+      if (sub === 'scanning') {
+        return t('journal.window.sources.folders.photos.row.scanning');
+      }
+      const estimates = (ps && ps.history_estimates) || {};
+      const readyN = Number((estimates.all && estimates.all.photos) || (estimates['1y'] && estimates['1y'].photos) || 0);
+      if (readyN > 0) {
+        return t('journal.window.sources.folders.photos.row.choose', [
+          ['quantity', cardinal(readyN)],
+          ['count', fmt(readyN)],
+        ]);
+      }
+      return t('journal.window.sources.folders.photos.row.choose.generic');
+    }
+    if (st === 'paused') {
+      const done = Number(counts.received || 0);
+      const total = Number(counts.selected || 0);
+      const waiting = Number(counts.waiting_on_device || 0);
+      if (waiting > 0 && total > 0) {
+        return t('journal.window.sources.folders.photos.row.paused.backfill', [
+          ['quantity', cardinal(total)],
+          ['done', fmt(done)],
+          ['total', fmt(total)],
+        ]);
+      }
+      return t('journal.window.sources.folders.photos.row.paused.steady');
+    }
+    if (st === 'off') {
+      return t('journal.window.sources.folders.photos.row.off');
+    }
+    if (sub === 'bringing_in') {
+      const done = Number(counts.received || 0);
+      const total = Number(counts.selected || 0);
+      return t('journal.window.sources.folders.photos.row.bringing.in', [
+        ['quantity', cardinal(total)],
+        ['done', fmt(done)],
+        ['total', fmt(total)],
+      ]);
+    }
+    const inJournal = Number(counts.in_journal || 0);
+    if (inJournal > 0) {
+      return t('journal.window.sources.folders.photos.row.in.journal', [
+        ['quantity', cardinal(inJournal)],
+        ['count', fmt(inJournal)],
+      ]);
+    }
+    return t('journal.window.sources.folders.photos.row.in.journal.none');
+  }
+
+  function folderPhotoRowAction(ps) {
+    const st = String((ps && ps.state) || '');
+    const sub = String((ps && ps.substate) || '');
+    if (st === 'setting_up' && sub === 'choose') {
+      return { label: t('journal.window.sources.folders.photos.row.action.choose'), tone: 'accent' };
+    }
+    if (st === 'on' && sub === 'steady') {
+      return { label: t('journal.window.sources.folders.photos.row.action.manage'), tone: '' };
+    }
+    if (st === 'needs_attention') {
+      return { label: t('journal.window.sources.folders.photos.row.action.open'), tone: 'attn' };
+    }
+    return { label: t('journal.window.sources.folders.photos.row.action.open'), tone: '' };
+  }
 
   function folderIconSvg(doc) {
     const ns = 'http://www.w3.org/2000/svg';
@@ -1653,9 +1790,29 @@
     const f = frame || global.SolSelectiveSync;
     const list = el(doc, 'ul', 'sources-folder-list');
     rows.forEach((folder) => {
-      const state = Object.prototype.hasOwnProperty.call(FOLDER_STATES, folder.state) ? folder.state : 'on';
+      const ps = folder.photo_status && typeof folder.photo_status === 'object' ? folder.photo_status : null;
+      const col = (ps && ps.collection) || {};
+      const folderId = String(folder.id || col.folder_id || '');
+      const deviceCid = String(folder.device_id || col.device_cid || '');
+      const kinds = Array.isArray(folder.kinds) ? folder.kinds : [];
+      const itemsCount = Number(folder.items_count || 0);
+      const segmentsCount = Number(folder.segments_count || 0);
+      const addedMs = parseTime(folder.last_added_at);
+      const isPhotoOnly = Boolean(ps)
+        && itemsCount === 0
+        && segmentsCount === 0
+        && addedMs === null
+        && (kinds.length === 0 || kinds.every((k) => k === 'photos'));
+      const baseState = Object.prototype.hasOwnProperty.call(FOLDER_STATES, folder.state) ? folder.state : 'on';
+      let state = baseState;
+      if (isPhotoOnly && Object.prototype.hasOwnProperty.call(FOLDER_STATES, ps.state)) {
+        state = ps.state;
+      } else if (ps && ps.state === 'needs_attention') {
+        state = 'needs_attention';
+      }
       const item = el(doc, 'li', state === 'needs_attention' ? 'sources-folder-row is-attention' : 'sources-folder-row');
-      if (folder.id) item.setAttribute('data-folder-id', String(folder.id));
+      if (folderId) item.setAttribute('data-folder-id', folderId);
+      if (deviceCid) item.setAttribute('data-device-cid', deviceCid);
 
       const top = el(doc, 'div', 'sources-folder-top');
       const idGroup = el(doc, 'div', 'sources-folder-id');
@@ -1682,7 +1839,6 @@
       }
       item.appendChild(top);
 
-      const kinds = Array.isArray(folder.kinds) ? folder.kinds : [];
       if (kinds.length > 0) {
         const kindRow = el(doc, 'div', 'sources-folder-kinds');
         let kindCount = 0;
@@ -1695,31 +1851,30 @@
         if (kindCount > 0) item.appendChild(kindRow);
       }
 
-      const itemsCount = Number(folder.items_count || 0);
-      const segmentsCount = Number(folder.segments_count || 0);
-      const addedMs = parseTime(folder.last_added_at);
-      let countLine;
-      if (itemsCount === 0 && addedMs === null) {
-        countLine = COPY.nothing;
-      } else {
-        const parts = [
-          t('journal.window.sources.folders.items', [
-            ['quantity', itemsCount],
-            ['count', f && typeof f.formatCount === 'function' ? f.formatCount(itemsCount) : String(itemsCount)],
-          ]),
-          t('journal.window.sources.folders.segments', [
-            ['quantity', segmentsCount],
-            ['count', f && typeof f.formatCount === 'function' ? f.formatCount(segmentsCount) : String(segmentsCount)],
-          ]),
-        ];
-        if (addedMs !== null) {
-          parts.push(t('journal.window.sources.syncs.last.added', [['when', relative(addedMs, opts.now, opts.timeZone)]]));
+      if (!isPhotoOnly) {
+        let countLine;
+        if (itemsCount === 0 && addedMs === null) {
+          countLine = COPY.nothing;
+        } else {
+          const parts = [
+            t('journal.window.sources.folders.items', [
+              ['quantity', itemsCount],
+              ['count', f && typeof f.formatCount === 'function' ? f.formatCount(itemsCount) : String(itemsCount)],
+            ]),
+            t('journal.window.sources.folders.segments', [
+              ['quantity', segmentsCount],
+              ['count', f && typeof f.formatCount === 'function' ? f.formatCount(segmentsCount) : String(segmentsCount)],
+            ]),
+          ];
+          if (addedMs !== null) {
+            parts.push(t('journal.window.sources.syncs.last.added', [['when', relative(addedMs, opts.now, opts.timeZone)]]));
+          }
+          countLine = parts.join('\u00a0\u00b7 ');
         }
-        countLine = parts.join(' \u00b7 ');
+        item.appendChild(text(doc, 'p', 'sources-folder-counts', countLine));
       }
-      item.appendChild(text(doc, 'p', 'sources-folder-counts', countLine));
 
-      const hasBrowse = Boolean(folder.id) && (itemsCount > 0 || segmentsCount > 0);
+      const hasBrowse = Boolean(folderId) && (itemsCount > 0 || segmentsCount > 0);
       const hasBackfill = folder.backfill_active === true;
       if (hasBrowse || hasBackfill) {
         const linksRow = el(doc, 'div', 'sources-folder-links');
@@ -1728,7 +1883,7 @@
             doc,
             'sources-folder-browse',
             t('journal.window.sources.folders.browse.link'),
-            `/app/items/?scope=folder:${encodeURIComponent(String(folder.id))}`,
+            `/app/items/?scope=folder:${encodeURIComponent(folderId)}`,
           ));
         }
         if (hasBackfill) {
@@ -1737,7 +1892,30 @@
         item.appendChild(linksRow);
       }
 
-      if (state === 'needs_attention') {
+      if (ps && folderId) {
+        const photoSub = el(
+          doc,
+          'div',
+          ps.state === 'needs_attention' ? 'sources-folder-photos is-attention' : 'sources-folder-photos',
+        );
+        photoSub.setAttribute('data-folder-photos', 'true');
+        photoSub.setAttribute('data-photo-state', String(ps.state || ''));
+        const meta = el(doc, 'span', 'sources-folder-photos-meta');
+        meta.appendChild(text(doc, 'span', 'sources-folder-photos-label', t('journal.window.sources.folders.photos.row.label')));
+        meta.appendChild(text(doc, 'span', 'sources-folder-photos-sep', '\u00a0\u00b7 '));
+        const devName = folderPhotoDeviceName(folder, ps);
+        meta.appendChild(text(doc, 'span', 'sources-folder-photos-summary', folderPhotoRowSummary(ps, devName, f)));
+        photoSub.appendChild(meta);
+        const actionSpec = folderPhotoRowAction(ps);
+        const actionCls = ['ss-action-link', 'sources-folder-photos-action'];
+        if (actionSpec.tone) actionCls.push(actionSpec.tone);
+        const actionLink = link(doc, actionCls.join(' '), actionSpec.label, folderPhotoHref(folderId, deviceCid));
+        actionLink.setAttribute('data-focus-key', 'folder-photos|' + deviceCid + '|' + folderId);
+        photoSub.appendChild(actionLink);
+        item.appendChild(photoSub);
+      }
+
+      if (state === 'needs_attention' && !(ps && ps.state === 'needs_attention')) {
         item.appendChild(text(doc, 'p', 'sources-folder-attn', t('journal.window.sources.folders.attention', [['device', deviceLabel || 'this device']])));
       }
 
@@ -2170,6 +2348,8 @@
   function focusedControl(doc, root) {
     const active = doc.activeElement;
     if (!active || active === root || !root.contains(active)) return active === root ? 'root' : null;
+    const attrKey = typeof active.getAttribute === 'function' ? active.getAttribute('data-focus-key') : null;
+    if (attrKey) return { attrKey: attrKey };
     const classes = (active.className || '').split(/\s+/);
     const name = CONTROLS.find((value) => classes.indexOf(value) !== -1);
     if (name) return name;
@@ -2179,7 +2359,18 @@
 
   function refocus(doc, root, held) {
     if (!held) return;
-    const again = held === 'root' ? null : root.querySelector('.' + held);
+    let again = null;
+    if (typeof held === 'object' && held.attrKey) {
+      const nodes = root.querySelectorAll('[data-focus-key]');
+      for (let i = 0; i < nodes.length; i += 1) {
+        if (nodes[i].getAttribute('data-focus-key') === held.attrKey) {
+          again = nodes[i];
+          break;
+        }
+      }
+    } else if (held !== 'root') {
+      again = root.querySelector('.' + held);
+    }
     const target = again || root;
     if (doc.activeElement !== target && typeof target.focus === 'function') target.focus();
   }
@@ -2307,17 +2498,31 @@
     }
   }
 
+  function detailRouteFor(pathname) {
+    const path = String(pathname || '');
+    const folderMatch = /^\/app\/sources\/folders\/([^/]+)\/?$/.exec(path);
+    if (folderMatch) {
+      let folderId = folderMatch[1];
+      try {
+        folderId = decodeURIComponent(folderId);
+      } catch (_) {}
+      return { slug: 'folder-photos', folderId: folderId };
+    }
+    const slug = detailSlugFor(path);
+    return slug ? { slug: slug } : null;
+  }
+
   function mount(ctx) {
     const doc = global.document;
     const root = doc.getElementById('sources-root');
     if (!root) throw new Error('sources has no root');
     const pathname = (ctx.route && ctx.route.pathname) || (global.location && global.location.pathname) || SOURCES_HREF;
-    const slug = detailSlugFor(pathname);
+    const matched = detailRouteFor(pathname);
     const sharedFrame = frame || global.SolSelectiveSync;
-    if (slug && sharedFrame && typeof sharedFrame.getDetail === 'function') {
-      const detail = sharedFrame.getDetail(slug);
+    if (matched && sharedFrame && typeof sharedFrame.getDetail === 'function') {
+      const detail = sharedFrame.getDetail(matched.slug);
       if (detail) {
-        return detail.mount(ctx, root, sharedFrame);
+        return detail.mount(ctx, root, sharedFrame, matched);
       }
     }
     const state = stateFor(ctx.fetch);

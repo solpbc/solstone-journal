@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label in the folder kind change dialog.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady/paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6526f6d01c104b1306fdc3db2ed43fc4261db970fcd797900853c6f4d09a3830",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

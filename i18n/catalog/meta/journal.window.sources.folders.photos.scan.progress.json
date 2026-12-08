@@ -1,0 +1,34 @@
+{
+  "description": "Progress label while scanning a folder with a known total item count.",
+  "context": "Journal window, /app/sources/folders/{folder_id} scanning state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "quantity",
+      "type": "cardinal",
+      "numeric_style": "ungrouped"
+    },
+    {
+      "name": "checked",
+      "type": "string"
+    },
+    {
+      "name": "total",
+      "type": "string"
+    }
+  ],
+  "format_intent": "cardinal",
+  "source_revision": "6d82ec0da69db640d745754ba7f44f8c4d5c63db4e09cef1d381a85b9234c4b8",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ],
+  "selector": {
+    "name": "quantity",
+    "type": "cardinal"
+  }
+}

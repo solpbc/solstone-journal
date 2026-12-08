@@ -1,0 +1,16 @@
+{
+  "description": "Second reassurance sentence in the turn-off folder photos confirmation dialog.",
+  "context": "Journal window, /app/sources/folders/{folder_id} turn-off modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6f707a7cb711fbe3f90cf767b445b2cc0cce0e94696df08340bfaaebad46cd3a",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

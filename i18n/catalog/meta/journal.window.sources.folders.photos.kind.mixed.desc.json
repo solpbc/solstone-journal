@@ -1,0 +1,16 @@
+{
+  "description": "Option description for mixed folder interpretation.",
+  "context": "Journal window, /app/sources/folders/{folder_id} folder kind selector.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "144f6e35f791bbfb50f6c8ec55be14083a05504e635787eb26e8a9c265bcc45f",
+  "max_length": 300,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

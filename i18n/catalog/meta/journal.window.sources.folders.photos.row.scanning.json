@@ -1,0 +1,16 @@
+{
+  "description": "Folder row photo summary while a watched folder is scanning photo metadata.",
+  "context": "Journal window, /app/sources/ folders band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "547c6faff63b3b61b3ab853aae679e1efaaf989a74dbeda7578285ae010233c4",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

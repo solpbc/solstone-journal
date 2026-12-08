@@ -1,0 +1,16 @@
+{
+  "description": "Notice shown when a mutation is blocked by a pending whole-journal restore.",
+  "context": "Journal window, /app/sources/folders/{folder_id} detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2699a52e89839f557a80d7faf00f6a3ac4b57b903343ec95a3508e29575bbd12",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

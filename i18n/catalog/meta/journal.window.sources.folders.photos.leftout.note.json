@@ -1,0 +1,16 @@
+{
+  "description": "Explanatory footer inside the left-out breakdown disclosure.",
+  "context": "Journal window, /app/sources/folders/{folder_id} left-out disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "404e6c7203cb62fbe7b81a0b7cdd6ee545db653b0560f89b0ec3cb94139efb54",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

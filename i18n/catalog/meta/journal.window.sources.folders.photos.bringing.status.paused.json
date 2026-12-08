@@ -1,0 +1,16 @@
+{
+  "description": "Notice when Band 4 older-history processing is paused on /app/health/.",
+  "context": "Journal window, /app/sources/folders/{folder_id} bringing-in state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "4026f72ee4f69b61fd9a19434df64a973cd2767adaedfb4b3b177be45c1cedbb",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

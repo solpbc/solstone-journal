@@ -1,0 +1,757 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// Copyright (c) 2026 sol pbc
+
+// End-to-end DOM tests for `/app/sources/folders/{folder_id}?device_cid=...`
+// running on the shared selective-sync frame (`SolSelectiveSync`) under plain Node.
+// Asserts state transitions, attributes, API requests, and i18n keys
+// without pinning copy prose or styling tokens.
+
+const assert = require('assert');
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+const { journalContext } = require('./journal_catalog_dom.js');
+
+const NOW = Date.parse('2026-12-08T12:00:00Z');
+const ZONE = 'America/Denver';
+
+let cases = 0;
+async function test(name, fn) {
+  try {
+    await fn();
+    cases += 1;
+  } catch (error) {
+    error.message = `folder_photos_source_dom: ${name}: ${error.message}`;
+    throw error;
+  }
+}
+
+class Target {
+  constructor() { this.listeners = new Map(); }
+  addEventListener(type, fn) {
+    const list = this.listeners.get(type) || [];
+    if (!list.includes(fn)) list.push(fn);
+    this.listeners.set(type, list);
+  }
+  removeEventListener(type, fn) {
+    const list = this.listeners.get(type) || [];
+    this.listeners.set(type, list.filter((f) => f !== fn));
+  }
+  fire(event) {
+    for (const fn of [...(this.listeners.get(event.type) || [])]) fn.call(this, event);
+  }
+}
+
+class TextNode {
+  constructor(text) { this.nodeType = 3; this.data = String(text); this.parentNode = null; }
+  get textContent() { return this.data; }
+}
+
+function simpleMatch(el, part) {
+  const re = /([a-zA-Z][a-zA-Z0-9-]*)|#([\w-]+)|\.([\w-]+)|\[([\w-]+)(?:=["']?([^\]"']*)["']?)?\]|:(checked)/g;
+  let m;
+  let any = false;
+  while ((m = re.exec(part))) {
+    any = true;
+    if (m[1] && el.tagName !== m[1].toUpperCase()) return false;
+    if (m[2] && el.getAttribute('id') !== m[2]) return false;
+    if (m[3] && !(el.getAttribute('class') || '').split(/\s+/).includes(m[3])) return false;
+    if (m[4]) {
+      if (!el.hasAttribute(m[4])) return false;
+      if (m[5] !== undefined && el.getAttribute(m[4]) !== m[5]) return false;
+    }
+    if (m[6] === 'checked' && !el.checked) return false;
+  }
+  return any;
+}
+
+class Element extends Target {
+  constructor(doc, tagName) {
+    super();
+    this.ownerDocument = doc;
+    this.nodeType = 1;
+    this.tagName = tagName.toUpperCase();
+    this.attrs = new Map();
+    this.childNodes = [];
+    this.parentNode = null;
+    this.style = {};
+    this.value = '';
+    this.checked = false;
+    this.disabled = false;
+    this.open = false;
+  }
+  get children() { return this.childNodes.filter((n) => n.nodeType === 1); }
+  get className() { return this.getAttribute('class') || ''; }
+  set className(v) { this.setAttribute('class', v); }
+  get id() { return this.getAttribute('id') || ''; }
+  setAttribute(k, v) {
+    this.attrs.set(k, String(v));
+    if (k === 'open') this.open = true;
+    if (k === 'value') this.value = String(v);
+    if (k === 'checked') this.checked = true;
+    if (k === 'disabled') this.disabled = true;
+  }
+  getAttribute(k) { return this.attrs.has(k) ? this.attrs.get(k) : null; }
+  hasAttribute(k) { return this.attrs.has(k); }
+  removeAttribute(k) {
+    this.attrs.delete(k);
+    if (k === 'open') this.open = false;
+    if (k === 'checked') this.checked = false;
+    if (k === 'disabled') this.disabled = false;
+  }
+  get textContent() { return this.childNodes.map((n) => n.textContent).join(''); }
+  set textContent(v) {
+    [...this.childNodes].forEach((n) => this.removeChild(n));
+    if (String(v ?? '')) this.appendChild(new TextNode(v));
+  }
+  appendChild(node) {
+    if (node.parentNode) node.parentNode.removeChild(node);
+    node.parentNode = this;
+    this.childNodes.push(node);
+    return node;
+  }
+  removeChild(node) {
+    const i = this.childNodes.indexOf(node);
+    if (i !== -1) { this.childNodes.splice(i, 1); node.parentNode = null; }
+    return node;
+  }
+  click() {
+    if (this.disabled) return;
+    this.fire({ type: 'click', target: this, preventDefault() {} });
+  }
+  focus() { this.ownerDocument.activeElement = this; }
+  querySelectorAll(sel) {
+    const groups = sel.split(',').map((s) => s.trim()).filter(Boolean);
+    const out = [];
+    const walk = (n) => {
+      for (const c of n.childNodes) {
+        if (c.nodeType !== 1) continue;
+        if (groups.some((g) => {
+          const parts = g.split(/\s+/);
+          if (!simpleMatch(c, parts[parts.length - 1])) return false;
+          let p = c.parentNode;
+          for (let i = parts.length - 2; i >= 0; i -= 1) {
+            while (p && p.nodeType === 1 && !simpleMatch(p, parts[i])) p = p.parentNode;
+            if (!p || p.nodeType !== 1) return false;
+            p = p.parentNode;
+          }
+          return true;
+        })) out.push(c);
+        walk(c);
+      }
+    };
+    walk(this);
+    return out;
+  }
+  querySelector(sel) { return this.querySelectorAll(sel)[0] || null; }
+}
+
+class Document extends Target {
+  constructor() {
+    super();
+    this.body = new Element(this, 'body');
+    this.activeElement = this.body;
+  }
+  createElement(tag) { return new Element(this, tag); }
+}
+
+function flush() { return new Promise((r) => setImmediate(r)); }
+async function settle() { for (let i = 0; i < 12; i += 1) await flush(); }
+
+function baseSnap(overrides) {
+  const o = overrides || {};
+  const dash = Object.assign({
+    chosen_range: null,
+    range_start_at: null,
+    facet: null,
+    scan_items_checked: 20,
+    scan_items_total: 20,
+    last_scan_at: '2026-12-08T11:55:00Z',
+    last_upload_at: null,
+    duplicates_matched: 0,
+    availability_breakdown: {
+      cloud_only: 0,
+      offline_referenced: 0,
+      unavailable: 0,
+      cloud_waiting: 0,
+      unsupported_original: 0,
+    },
+    extra_kept_by_range: { '30d': 0, '6m': 0, '1y': 0, all: 0, none: 0 },
+    reviewable_counts: { undated: 0, uncertain: 0, left_out: 0 },
+    upgraded_from_existing_folder: false,
+    thinking_ready: true,
+    band4_paused: false,
+    device_label: 'Work Laptop',
+    has_legacy_folder_activity: false,
+    is_mixed_file_folder: true,
+  }, o.dashboard || {});
+  const counts = Object.assign({
+    selected: 0,
+    selected_originals: 0,
+    received: 0,
+    in_journal: 0,
+    pending_analysis: 0,
+    waiting_on_device: 0,
+    available: 0,
+    unavailable: 0,
+    left_out: 0,
+    moved_to_trash_by_owner: 0,
+    left_out_reasons: {},
+  }, o.counts || {});
+  return Object.assign({
+    contract_version: 1,
+    collection: { kind: 'folder', device_cid: 'sha256:dev1', folder_id: 'f-trips' },
+    display_name: 'Trips',
+    state: 'setting_up',
+    substate: 'choose',
+    interpretation: 'mixed',
+    keep_originals: false,
+    selection_revision: 'srev-1',
+    attention: null,
+    device_attention: [{
+      cid: 'sha256:dev1',
+      name: 'Work Laptop',
+      device_kind: 'linux',
+      connected: true,
+      access_state: 'authorized',
+      waiting_on_device: 0,
+      attention_code: null,
+    }],
+    history_estimates: {
+      '30d': { photos: 4, segments: 2, days: 2, thoughts: 4, delta_photos: 4, delta_segments: 2, delta_days: 2, delta_thoughts: 4, covered: false, earliest_date: null },
+      '6m': { photos: 8, segments: 3, days: 4, thoughts: 8, delta_photos: 8, delta_segments: 3, delta_days: 4, delta_thoughts: 8, covered: false, earliest_date: null },
+      '1y': { photos: 12, segments: 5, days: 6, thoughts: 12, delta_photos: 12, delta_segments: 5, delta_days: 6, delta_thoughts: 12, covered: false, earliest_date: null },
+      all: { photos: 20, segments: 9, days: 11, thoughts: 20, delta_photos: 20, delta_segments: 9, delta_days: 11, delta_thoughts: 20, covered: false, earliest_date: '2024-03-01T00:00:00Z' },
+      none: { photos: 0, segments: 0, days: 0, thoughts: 0, delta_photos: 0, delta_segments: 0, delta_days: 0, delta_thoughts: 0, covered: false, earliest_date: null },
+    },
+    upgrade_state: 'pending_choice',
+    recognized_export: null,
+  }, o, { counts, dashboard: dash });
+}
+
+function makeHarness(manifestDir, routes, locOpts) {
+  const doc = new Document();
+  const root = doc.createElement('main');
+  root.setAttribute('id', 'sources-root');
+  doc.body.appendChild(root);
+
+  const requests = [];
+  const timers = new Map();
+  let nextTimer = 1;
+  const readyStates = [];
+  const i18nCalls = [];
+  let badgeRefreshes = 0;
+
+  const location = Object.assign({
+    pathname: '/app/sources/folders/f-trips',
+    search: '?device_cid=sha256%3Adev1',
+  }, locOpts || {});
+
+  const winTarget = new Target();
+
+  const ctx = {
+    disposed: false,
+    timeZone: ZONE,
+    now: () => NOW,
+    route: { pathname: location.pathname },
+    ready: (s) => readyStates.push(s),
+    setTimeout(fn, ms) {
+      const id = nextTimer++;
+      timers.set(id, { fn, ms });
+      return id;
+    },
+    clearTimeout(id) { timers.delete(id); },
+    on(target, type, fn) {
+      if (target && typeof target.addEventListener === 'function') {
+        target.addEventListener(type, fn);
+        return () => target.removeEventListener(type, fn);
+      }
+      return () => {};
+    },
+    async fetch(url, init) {
+      const method = (init && init.method) || 'GET';
+      const body = init && init.body ? JSON.parse(init.body) : null;
+      requests.push({ method, url, body });
+      const handler = routes[`${method} ${url}`] || routes[`${method} ${url.split('?')[0]}`];
+      if (!handler) return { ok: false, status: 404, json: async () => ({ code: 'not_found' }) };
+      const out = typeof handler === 'function' ? await handler(body, url) : handler;
+      const status = out.status || 200;
+      return { ok: status >= 200 && status < 300, status, json: async () => out.body };
+    },
+  };
+
+  const sandbox = journalContext({
+    document: doc,
+    window: null,
+    location,
+    Intl,
+    Date,
+    Number,
+    Math,
+    Array,
+    Object,
+    String,
+    Boolean,
+    Map,
+    Set,
+    Promise,
+    Error,
+    RegExp,
+    JSON,
+    encodeURIComponent,
+    decodeURIComponent,
+    addEventListener: (t, fn) => winTarget.addEventListener(t, fn),
+    removeEventListener: (t, fn) => winTarget.removeEventListener(t, fn),
+    dispatchEvent: (ev) => {
+      if (ev && ev.type === 'sol:refresh-shell-badges') badgeRefreshes += 1;
+      winTarget.fire(ev);
+    },
+    CustomEvent: function CustomEvent(type, init) {
+      this.type = type;
+      this.detail = init && init.detail;
+    },
+  });
+  sandbox.window = sandbox;
+
+  const realRender = sandbox.JournalI18n.render;
+  sandbox.JournalI18n = Object.assign({}, sandbox.JournalI18n, {
+    render(key, args) {
+      i18nCalls.push({ key, args: args || [] });
+      return realRender(key, args || []);
+    },
+  });
+
+  const frameCode = fs.readFileSync(path.join(manifestDir, 'assets/sources/selective_sync_frame.js'), 'utf8');
+  const detailCode = fs.readFileSync(path.join(manifestDir, 'assets/sources/folder_photos_source.js'), 'utf8');
+  vm.runInContext(frameCode, sandbox, { filename: 'selective_sync_frame.js' });
+  vm.runInContext(detailCode, sandbox, { filename: 'folder_photos_source.js' });
+
+  const detail = sandbox.SolSelectiveSync.getDetail('folder-photos');
+  detail.mount(ctx, root, sandbox.SolSelectiveSync, { slug: 'folder-photos', folderId: location.pathname.split('/').pop() });
+
+  return {
+    doc,
+    root,
+    ctx,
+    location,
+    requests,
+    timers,
+    readyStates,
+    i18nCalls,
+    badgeRefreshes: () => badgeRefreshes,
+    firePopstate: () => winTarget.fire({ type: 'popstate' }),
+    runTimers() {
+      const list = [...timers.entries()];
+      timers.clear();
+      list.forEach(([, item]) => item.fn());
+    },
+  };
+}
+
+module.exports = async function folderPhotosSourceCases(manifestDir) {
+  cases = 0;
+
+  await test('disabled (404 folder_photos_disabled) and ambiguous (400) render calm fallbacks', async () => {
+    const hDisabled = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': {
+        status: 404,
+        body: { reason_code: 'folder_photos_disabled' },
+      },
+    });
+    await settle();
+    assert.deepStrictEqual(hDisabled.readyStates, ['empty']);
+    assert.strictEqual(hDisabled.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+    assert.ok(hDisabled.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.disabled.body'));
+
+    const hAmb = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': {
+        status: 400,
+        body: { error: 'multiple devices' },
+      },
+    }, { search: '' });
+    await settle();
+    assert.deepStrictEqual(hAmb.readyStates, ['error']);
+    assert.strictEqual(hAmb.root.querySelector('.ss-btn.pri').getAttribute('href'), '/app/sources/');
+    assert.ok(hAmb.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.ambiguous.body'));
+  });
+
+  await test('ready_to_set_up and scanning states handle upgraded copy, determinate vs counting progress, pause, and 2s poll', async () => {
+    const hReady = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': {
+        status: 200,
+        body: baseSnap({
+          state: 'ready_to_set_up',
+          substate: 'never_set_up',
+          device_attention: [],
+          dashboard: { has_legacy_folder_activity: true, device_label: '' },
+        }),
+      },
+    });
+    await settle();
+    assert.ok(hReady.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.ready.upgraded.nodevice'));
+
+    // Scanning with total === 0 renders counting line without fake progress bar, schedules 2s poll.
+    let pollCount = 0;
+    const hScan = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': () => {
+        pollCount += 1;
+        if (pollCount === 1) {
+          return {
+            status: 200,
+            body: baseSnap({
+              state: 'setting_up',
+              substate: 'scanning',
+              dashboard: { scan_items_checked: 7, scan_items_total: 0 },
+            }),
+          };
+        }
+        return {
+          status: 200,
+          body: baseSnap({
+            state: 'setting_up',
+            substate: 'scanning',
+            dashboard: { scan_items_checked: 15, scan_items_total: 40 },
+          }),
+        };
+      },
+    });
+    await settle();
+    assert.strictEqual(hScan.root.querySelector('[role="progressbar"]'), null, 'no fake 0% bar when total === 0');
+    assert.strictEqual(hScan.timers.size, 1);
+    hScan.runTimers();
+    await settle();
+    assert.notStrictEqual(hScan.root.querySelector('[role="progressbar"]'), null, 'bar appears once total > 0');
+  });
+
+  await test('choose state handles fresh vs upgraded defaults, request-generation guard on live interpretation, extra_kept CTA, and atomic submit', async () => {
+    let resolveSlow;
+    const slowPromise = new Promise((r) => { resolveSlow = r; });
+    let interpCalls = 0;
+    const snapChoose = baseSnap({
+      state: 'setting_up',
+      substate: 'choose',
+      interpretation: 'mixed',
+      recognized_export: { kind: 'google_takeout' },
+      dashboard: {
+        has_legacy_folder_activity: true,
+        thinking_ready: false,
+        extra_kept_by_range: { '30d': 1, '6m': 1, '1y': 1, all: 1, none: 1 },
+      },
+    });
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: snapChoose },
+      'POST /app/sources/api/folders/f-trips/photos/configure': async (body) => {
+        if (body.range) {
+          return {
+            status: 200,
+            body: baseSnap({
+              state: 'on',
+              substate: 'bringing_in',
+              interpretation: body.interpretation,
+              keep_originals: body.keep_originals,
+              counts: { selected: 5, received: 1, in_journal: 0, pending_analysis: 1, waiting_on_device: 4 },
+              dashboard: { chosen_range: body.range },
+            }),
+          };
+        }
+        interpCalls += 1;
+        if (interpCalls === 1) {
+          await slowPromise;
+          // Stale response with 99 photos MUST be ignored because call 2 superseded it!
+          return {
+            status: 200,
+            body: baseSnap({
+              state: 'setting_up',
+              substate: 'choose',
+              interpretation: 'personal_photo_collection',
+              history_estimates: Object.assign({}, snapChoose.history_estimates, {
+                '30d': { photos: 99, segments: 9, days: 9, thoughts: 99, delta_photos: 99, delta_segments: 9, delta_days: 9, delta_thoughts: 99, covered: false },
+              }),
+            }),
+          };
+        }
+        return {
+          status: 200,
+          body: baseSnap({
+            state: 'setting_up',
+            substate: 'choose',
+            interpretation: 'mixed',
+            dashboard: { has_legacy_folder_activity: true, extra_kept_by_range: { '30d': 1, '6m': 1, '1y': 1, all: 1, none: 1 } },
+          }),
+        };
+      },
+    });
+    await settle();
+
+    // Orthogonal Google Takeout notice + upgraded banner + preselected 'none' range + segments subline + thinking-not-ready note.
+    assert.strictEqual(h.root.querySelector('[data-recognized-export]').getAttribute('data-recognized-export'), 'google_takeout');
+    assert.strictEqual(h.root.querySelector('a[href="/app/import/"]'), null, 'no dead-end import link on recognized export notice');
+    assert.notStrictEqual(h.root.querySelector('[data-upgraded-banner]'), null);
+    assert.strictEqual(h.root.querySelector('input[name="folder-photos-range"]:checked').value, 'none');
+    assert.notStrictEqual(h.root.querySelector('[data-estimate-segments]'), null);
+    assert.ok(h.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.estimate.no.thinking'));
+
+    // With 'none' + extra_kept_by_range.none === 1 -> CTA uses choose.confirm (quantity 1), NOT start.from.today!
+    assert.ok(h.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.choose.confirm' && c.args.some(([k, v]) => k === 'count' && v === '1')));
+
+    // Trigger overlapping interpretation switches: slow call 1 (personal), then fast call 2 (mixed).
+    const personalRadio = h.root.querySelector('input[name="folder-photos-kind"][value="personal_photo_collection"]');
+    personalRadio.checked = true;
+    personalRadio.fire({ type: 'change', target: personalRadio });
+    await flush();
+    const mixedRadio = h.root.querySelector('input[name="folder-photos-kind"][value="mixed"]');
+    mixedRadio.checked = true;
+    mixedRadio.fire({ type: 'change', target: mixedRadio });
+    await settle();
+    resolveSlow();
+    await settle();
+    // Stale 99-photo response was discarded; selected interpretation remains mixed.
+    assert.strictEqual(h.root.querySelector('input[name="folder-photos-kind"]:checked').value, 'mixed');
+
+    // Pick 30d + check keep_originals -> atomic submit sends { device_cid, interpretation, keep_originals: true, range: '30d' }.
+    const r30 = h.root.querySelector('input[name="folder-photos-range"][value="30d"]');
+    r30.checked = true;
+    r30.fire({ type: 'change', target: r30 });
+    await flush();
+    const origChk = h.root.querySelector('[data-keep-originals="choose"]');
+    origChk.checked = true;
+    origChk.fire({ type: 'change', target: origChk });
+    const form = h.root.querySelector('[data-folder-choose-form]');
+    form.fire({ type: 'submit', target: form, preventDefault() {} });
+    await settle();
+
+    const submitReq = h.requests.filter((r) => r.method === 'POST').slice(-1)[0];
+    assert.deepStrictEqual(submitReq.body, {
+      device_cid: 'sha256:dev1',
+      interpretation: 'mixed',
+      keep_originals: true,
+      range: '30d',
+    });
+    assert.ok(h.badgeRefreshes() >= 1, 'notifyBadgesRefresh called after configure');
+  });
+
+  await test('steady state: &action=history auto-opens widen panel on upgraded range=none, Tier 2 kind modal, Tier 1 originals, facts, journal link, and 3-beat turn-off', async () => {
+    const steadySnap = baseSnap({
+      state: 'on',
+      substate: 'steady',
+      interpretation: 'mixed',
+      keep_originals: false,
+      counts: {
+        selected: 5,
+        selected_originals: 2,
+        received: 5,
+        in_journal: 4,
+        pending_analysis: 0,
+        waiting_on_device: 0,
+        unavailable: 2,
+        moved_to_trash_by_owner: 1,
+        left_out: 3,
+        left_out_reasons: { screenshots: 3 },
+      },
+      dashboard: {
+        chosen_range: 'none',
+        duplicates_matched: 1,
+        availability_breakdown: { cloud_only: 1, offline_referenced: 0, unavailable: 0, cloud_waiting: 0, unsupported_original: 1 },
+        reviewable_counts: { undated: 0, uncertain: 0, left_out: 3 },
+        is_mixed_file_folder: true,
+      },
+    });
+    let current = steadySnap;
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': () => ({ status: 200, body: current }),
+      'GET /app/sources/api/folders/f-trips/photos/review': { status: 200, body: { candidates: [] } },
+      'POST /app/sources/api/folders/f-trips/photos/configure': (body) => {
+        if (body.turn_off) {
+          current = baseSnap({ state: 'off', substate: 'off', counts: {} });
+        } else if (body.widen_range) {
+          current = Object.assign({}, current, {
+            dashboard: Object.assign({}, current.dashboard, { chosen_range: body.widen_range }),
+          });
+        } else if (typeof body.keep_originals === 'boolean') {
+          current = Object.assign({}, current, { keep_originals: body.keep_originals });
+        } else if (body.interpretation) {
+          current = Object.assign({}, current, { interpretation: body.interpretation });
+        }
+        return { status: 200, body: current };
+      },
+    }, { search: '?device_cid=sha256%3Adev1&action=history' });
+    await settle();
+
+    // &action=history opens widen panel immediately WITHOUT auto-committing any POST!
+    assert.notStrictEqual(h.root.querySelector('[data-widen-panel]'), null);
+    assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, 0);
+
+    // Confirm widen -> sends widen_range.
+    h.root.querySelector('[data-action="widen-confirm"]').click();
+    await settle();
+    assert.strictEqual(h.requests.filter((r) => r.method === 'POST')[0].body.widen_range, '30d');
+
+    // Facts list carries originals, duplicates, unavailable breakdown, trashed, and journal link points to /app/items/?kind=photos.
+    assert.notStrictEqual(h.root.querySelector('[data-fact="originals"]'), null);
+    assert.notStrictEqual(h.root.querySelector('[data-fact="duplicates"]'), null);
+    assert.notStrictEqual(h.root.querySelector('[data-fact="unavailable"]'), null);
+    assert.notStrictEqual(h.root.querySelector('[data-fact="trashed"]'), null);
+    assert.strictEqual(h.root.querySelector('.fp-view-journal').getAttribute('href'), '/app/items/?kind=photos');
+
+    // Routine-only review card starts collapsed inside <details> and does not fetch /review until opened.
+    assert.strictEqual(h.requests.filter((r) => r.url.includes('/photos/review')).length, 0);
+    const fold = h.root.querySelector('[data-folder-review-card] details');
+    assert.notStrictEqual(fold, null);
+
+    // Tier 1 keep_originals saves immediately and displays .ss-toggle-saved.
+    const steadyOrig = h.root.querySelector('[data-keep-originals="steady"]');
+    steadyOrig.checked = true;
+    steadyOrig.fire({ type: 'change', target: steadyOrig });
+    await settle();
+    assert.notStrictEqual(h.root.querySelector('.ss-toggle-saved'), null);
+
+    // Tier 2 steady interpretation change requires modal confirmation before POST.
+    const postsBeforeModal = h.requests.filter((r) => r.method === 'POST').length;
+    const steadyPersonal = h.root.querySelector('input[name="folder-photos-kind-steady"][value="personal_photo_collection"]');
+    steadyPersonal.checked = true;
+    steadyPersonal.fire({ type: 'change', target: steadyPersonal });
+    await flush();
+    assert.notStrictEqual(h.root.querySelector('[data-modal="change-folder-kind"]'), null);
+    assert.strictEqual(h.requests.filter((r) => r.method === 'POST').length, postsBeforeModal);
+    h.root.querySelector('[data-modal-confirm]').click();
+    await settle();
+    assert.strictEqual(h.requests.filter((r) => r.method === 'POST').slice(-1)[0].body.interpretation, 'personal_photo_collection');
+
+    // Turn off opens 3-beat modal including mixed-folder paragraph, then transitions to calm off.
+    h.root.querySelector('[data-action="turn-off"]').click();
+    await flush();
+    const modal = h.root.querySelector('[data-modal="turn-off-folder-photos"]');
+    assert.notStrictEqual(modal, null);
+    assert.strictEqual(modal.querySelectorAll('.ss-modal-body p').length, 4, 'includes conditional mixed-folder paragraph');
+    modal.querySelector('[data-modal-confirm]').click();
+    await settle();
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+    assert.strictEqual(h.root.querySelector('[data-action="turn-off"]'), null);
+  });
+
+  await test('405 read-only, 409 restore, paused/resume, bringing_in offline + band4_paused, and needs_attention', async () => {
+    const pausedSnap = baseSnap({ state: 'paused', substate: 'paused', counts: { selected: 5, received: 2, waiting_on_device: 3, in_journal: 2 } });
+    const h405 = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: pausedSnap },
+      'POST /app/sources/api/folders/f-trips/photos/configure': { status: 405, body: { reason_code: 'read_only' } },
+    });
+    await settle();
+    h405.root.querySelector('[data-action="resume"]').click();
+    await settle();
+    assert.ok(h405.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.error.readonly'));
+
+    const h409 = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': { status: 200, body: pausedSnap },
+      'POST /app/sources/api/folders/f-trips/photos/configure': { status: 409, body: { code: 'journal_write_failed' } },
+    });
+    await settle();
+    h409.root.querySelector('[data-action="resume"]').click();
+    await settle();
+    assert.ok(h409.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.error.restore'));
+
+    const hBring = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': {
+        status: 200,
+        body: baseSnap({
+          state: 'on',
+          substate: 'bringing_in',
+          device_attention: [{ cid: 'sha256:dev1', name: 'Work Laptop', connected: false }],
+          counts: { selected: 6, received: 2, in_journal: 1, pending_analysis: 1, waiting_on_device: 4 },
+          dashboard: { band4_paused: true },
+        }),
+      },
+    });
+    await settle();
+    assert.ok(hBring.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.bringing.offline'));
+    assert.ok(hBring.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.bringing.status.paused'));
+    assert.notStrictEqual(hBring.root.querySelector('[data-fact="in_journal"]'), null, 'facts stay visible while bringing in');
+
+    const hAttn = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': {
+        status: 200,
+        body: baseSnap({
+          state: 'needs_attention',
+          substate: 'grant_lost',
+          attention: { code: 'grant_lost', detail: 'internal_os_err_123' },
+          dashboard: { reviewable_counts: { undated: 1, uncertain: 0, left_out: 1 } },
+        }),
+      },
+      'GET /app/sources/api/folders/f-trips/photos/review': {
+        status: 200,
+        body: {
+          candidates: [{ candidate_id: 'c1', relative_path: 'u.jpg', bucket: 'undated', reason: 'missing_capture_time', detail: 'internal_detail' }],
+        },
+      },
+    });
+    await settle();
+    assert.ok(hAttn.i18nCalls.some((c) => c.key === 'journal.window.sources.folders.photos.attn.grant.lost'));
+    assert.ok(!hAttn.root.textContent.includes('internal_os_err_123'), 'never render raw attention.detail');
+    assert.strictEqual(hAttn.root.querySelector('[data-action="retry-load"]'), null, 'zero fake retry button in needs_attention');
+    assert.strictEqual(hAttn.root.querySelector('[data-action="review-include"]'), null, 'review include buttons hidden in needs_attention');
+  });
+
+  await test('reviewable photos card: tablist keyboard nav, 25-row pagination, include POST, zero raw detail/reason, and popstate device_cid reload', async () => {
+    const many = [];
+    for (let i = 0; i < 30; i += 1) {
+      many.push({
+        candidate_id: `u-${i}`,
+        item_id: `u-${i}`,
+        relative_path: `sub/photo_${i}.jpg`,
+        bucket: 'undated',
+        reason: 'missing_capture_time_raw',
+        detail: 'raw_engine_detail_hidden',
+        owner_marked: i === 0,
+        availability: i === 1 ? 'cloud_only' : 'local_available',
+        captured_at: null,
+      });
+    }
+    const snap = baseSnap({
+      state: 'setting_up',
+      substate: 'choose',
+      counts: { left_out: 31, left_out_reasons: { undated: 30, uncertain: 1 } },
+      dashboard: { reviewable_counts: { undated: 30, uncertain: 1, left_out: 31 } },
+    });
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/api/folders/f-trips/photos/status': (body, url) => ({
+        status: 200,
+        body: url.includes('dev2')
+          ? baseSnap({ collection: { kind: 'folder', device_cid: 'sha256:dev2', folder_id: 'f-trips' }, display_name: 'Trips Dev2', dashboard: { device_label: 'Phone B' } })
+          : snap,
+      }),
+      'GET /app/sources/api/folders/f-trips/photos/review': (body, url) => ({
+        status: 200,
+        body: { candidates: url.includes('bucket=uncertain') ? [many[0]] : many },
+      }),
+      'POST /app/sources/api/folders/f-trips/photos/configure': { status: 200, body: snap },
+    });
+    await settle();
+
+    // 25 rows initially shown + show more button; raw engine detail/reason never rendered.
+    assert.strictEqual(h.root.querySelectorAll('.fp-review-row').length, 25);
+    assert.ok(!h.root.textContent.includes('raw_engine_detail_hidden'));
+    assert.ok(!h.root.textContent.includes('missing_capture_time_raw'));
+    h.root.querySelector('[data-action="review-show-more"]').click();
+    await flush();
+    assert.strictEqual(h.root.querySelectorAll('.fp-review-row').length, 30);
+
+    // Keyboard ArrowRight switches tab from undated -> uncertain.
+    const firstTab = h.root.querySelector('[data-review-tab="undated"]');
+    firstTab.fire({ type: 'keydown', key: 'ArrowRight', preventDefault() {} });
+    await settle();
+    assert.strictEqual(h.root.querySelector('[data-review-tab="uncertain"]').getAttribute('aria-selected'), 'true');
+
+    // Include action sends keep_candidate_ids with exact device_cid.
+    h.root.querySelector('[data-action="review-include"]').click();
+    await settle();
+    const incReq = h.requests.filter((r) => r.method === 'POST').slice(-1)[0];
+    assert.deepStrictEqual(incReq.body, { device_cid: 'sha256:dev1', keep_candidate_ids: ['u-0'] });
+
+    // popstate with updated ?device_cid= reloads cleanly for the second device!
+    h.location.search = '?device_cid=sha256%3Adev2';
+    h.firePopstate();
+    await settle();
+    assert.strictEqual(h.root.querySelector('.sources-detail-card').getAttribute('data-device-cid'), 'sha256:dev2');
+  });
+
+  return cases;
+};

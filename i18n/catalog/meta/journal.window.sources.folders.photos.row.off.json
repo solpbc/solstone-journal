@@ -1,0 +1,16 @@
+{
+  "description": "Folder row photo summary when folder photos have been turned off.",
+  "context": "Journal window, /app/sources/ folders band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "261ed3c4efc3ef55ad6537391c856f6b9fb074bc48b2641cfcbedf53b9f5c9dc",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

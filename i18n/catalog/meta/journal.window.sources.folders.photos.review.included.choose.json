@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation notice after including a reviewable photo during setup.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "41fa92348e8e1eec6d84672d0dc522af9f1514eda8c13deab9cf748fb51bc91d",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

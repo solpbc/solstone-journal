@@ -1,0 +1,21 @@
+{
+  "description": "Tab label for unmarked photos in a mixed folder.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "1a24d734414495f13379114badd68b79350b14f5d2effedd5772dd7fd6c5a3b1",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

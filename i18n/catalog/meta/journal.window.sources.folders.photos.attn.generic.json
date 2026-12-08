@@ -1,0 +1,21 @@
+{
+  "description": "Fallback needs-attention notice for a named device.",
+  "context": "Journal window, /app/sources/folders/{folder_id} needs-attention state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "f2530792bdf742f10230eb5b20519c3a59645cb862cb5cd626cfbb3d572f8990",
+  "max_length": 280,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

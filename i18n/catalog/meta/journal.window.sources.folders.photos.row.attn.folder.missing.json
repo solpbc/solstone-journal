@@ -1,0 +1,21 @@
+{
+  "description": "Short folder-row attention line when the folder path is missing on a named device.",
+  "context": "Journal window, /app/sources/ folders band and waiting strip.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "970a3fcd7fbf1fb9e2acd21eea5c8e29fea6063e60b75f64fe8149007c103860",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

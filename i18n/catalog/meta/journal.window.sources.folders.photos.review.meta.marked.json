@@ -1,0 +1,16 @@
+{
+  "description": "Metadata tag on a reviewable photo row that carries an owner mark (star, favorite, or rating).",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7313ddd7e511f965440bc44ef3129447191c69332fe7764e0d59b64d13831142",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

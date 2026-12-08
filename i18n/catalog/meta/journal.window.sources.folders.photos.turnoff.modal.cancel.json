@@ -1,0 +1,16 @@
+{
+  "description": "Cancel button label in the turn-off folder photos dialog.",
+  "context": "Journal window, /app/sources/folders/{folder_id} turn-off modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5a00ee08c2b2afe20f24e0859da223438c20995cc6a7efbdc91fb7c67301f1d7",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

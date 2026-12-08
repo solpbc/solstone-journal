@@ -1,0 +1,16 @@
+{
+  "description": "Availability tag on a reviewable photo row stored only in cloud storage.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "969210998f1e91e475e1c401d33dd314d895b9911f6cb2bfdda0c1bb2fb871f1",
+  "max_length": 40,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

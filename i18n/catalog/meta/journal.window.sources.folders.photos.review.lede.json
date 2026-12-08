@@ -1,0 +1,16 @@
+{
+  "description": "Intro line for the reviewable photos card.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "ad2a97fb5749a9835277ff35b327870351b43a46bfd8a2f1e1938dfae199274d",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

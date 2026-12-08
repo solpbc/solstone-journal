@@ -1,0 +1,16 @@
+{
+  "description": "Empty-state text when a review tab has no remaining items.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5d417727ca5f371000ca1dd1bc15d5779dd79581fa7d52777b8df87c0465fe2a",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

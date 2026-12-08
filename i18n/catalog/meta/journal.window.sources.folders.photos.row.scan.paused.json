@@ -1,0 +1,21 @@
+{
+  "description": "Folder row photo summary when a watched-folder photo scan is paused on a named device.",
+  "context": "Journal window, /app/sources/ folders band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "019ccfdc9d5e156eb4e18513a7ac765749b86095bd012b45663a9cd5723c5ae5",
+  "max_length": 120,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

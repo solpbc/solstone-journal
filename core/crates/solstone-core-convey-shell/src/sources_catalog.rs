@@ -21,7 +21,9 @@ use solstone_core_convey_http::coalesce::ResponseLocale;
 use solstone_core_convey_http::envelope::error_envelope;
 use solstone_core_convey_http::identity::AccessBasis;
 use solstone_core_import_web::ImportRouteSlot;
-use solstone_core_photos_library::{PhotosCatalogState, photos_catalog_status};
+use solstone_core_photos_library::{
+    PhotosCatalogState, folder_photos_needs_attention, photos_catalog_status,
+};
 use solstone_core_settings_web::{
     CatalogSyncState, CatalogSyncStatus, GARMIN_AVAILABLE, email_catalog_status,
     garmin_catalog_status_for, granola_catalog_status, plaud_catalog_status,
@@ -268,7 +270,8 @@ pub(crate) fn build_catalog_payload(
     let repairs_count = syncs
         .iter()
         .filter(|sync| sync["status"].as_str() == Some("attention"))
-        .count();
+        .count()
+        + folder_photos_needs_attention(root);
     let staged_reviews =
         solstone_core_import_web::catalog_staged_reviews(root, import_route, locale);
     let active_uploads_count = solstone_core_import_web::active_uploads_count(root);
@@ -1372,5 +1375,63 @@ mod tests {
         assert_eq!(degraded["devices_unavailable"], true);
         assert_eq!(degraded["devices"], json!([]));
         assert!(!degraded["importers"].as_array().unwrap().is_empty());
+    }
+
+    #[test]
+    fn catalog_waiting_repairs_count_tracks_folder_photos_needs_attention() {
+        let journal = fresh_journal();
+        let now = jiff::Timestamp::from_second(1_796_400_000).expect("timestamp");
+        let cid = "sha256:cccc111111111111111111111111111111111111111111111111111111111111";
+        fs::create_dir_all(journal.path().join("config")).unwrap();
+        fs::write(
+            journal.path().join("config").join("journal.json"),
+            br#"{"folder_photos":{"enabled":true}}"#,
+        )
+        .unwrap();
+        let store = solstone_core_photos_library::default_photo_receipt_store(journal.path());
+        solstone_core_photos_library::folder_scan_start(
+            journal.path(),
+            cid,
+            solstone_core_photos_library::FolderScanStartRequest {
+                folder_id: "f-cat-attn".to_owned(),
+                scan_id: Some("sc-1".to_owned()),
+                activate: true,
+                display_name: Some("Drive".to_owned()),
+                device_name: Some("Linux".to_owned()),
+                device_kind: Some("linux".to_owned()),
+                access_state: "authorized".to_owned(),
+                total_items: 0,
+                interpretation: Some(
+                    solstone_core_format::photo_collection::FolderInterpretation::Mixed,
+                ),
+                keep_originals: Some(false),
+                facet: None,
+                recognized_export: None,
+            },
+        )
+        .unwrap();
+        solstone_core_photos_library::folder_update_status(
+            journal.path(),
+            cid,
+            solstone_core_photos_library::FolderStatusUpdateRequest {
+                folder_id: "f-cat-attn".to_owned(),
+                access_state: Some("unavailable".to_owned()),
+                attention_code: Some("volume_offline".to_owned()),
+                ..Default::default()
+            },
+            store.as_ref(),
+        )
+        .unwrap();
+
+        let on = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        assert_eq!(on["waiting"]["repairs_count"], 1);
+
+        fs::write(
+            journal.path().join("config").join("journal.json"),
+            br#"{"folder_photos":{"enabled":false}}"#,
+        )
+        .unwrap();
+        let off = build_catalog_payload(journal.path(), None, ENGLISH, now, false);
+        assert_eq!(off["waiting"]["repairs_count"], 0);
     }
 }

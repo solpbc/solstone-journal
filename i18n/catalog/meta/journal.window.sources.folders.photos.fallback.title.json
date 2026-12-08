@@ -1,0 +1,16 @@
+{
+  "description": "Fallback page heading when folder display name is not yet loaded.",
+  "context": "Journal window, /app/sources/folders/{folder_id} detail view.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "c4d87883b00bddd0bf2c5954635acabc97dbd7213725430630071ef960ae2241",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

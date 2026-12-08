@@ -1,0 +1,16 @@
+{
+  "description": "Heading for the sibling card listing undated, unmarked, and left-out photos.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "6ab08f53b11e068e86f11c97e51038ecd2623934a8f31c3f68b7d40328cdaf75",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

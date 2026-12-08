@@ -1,0 +1,21 @@
+{
+  "description": "Body text when an existing synced folder is ready for its first photo scan on a named device.",
+  "context": "Journal window, /app/sources/folders/{folder_id} ready state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "db6d7a2eabd8cf88f327270443c1780cf929f35fd46ce4e87c7a79c4ab247ba4",
+  "max_length": 260,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

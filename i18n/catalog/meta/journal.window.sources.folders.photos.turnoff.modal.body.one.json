@@ -1,0 +1,16 @@
+{
+  "description": "First sentence in the turn-off folder photos confirmation dialog.",
+  "context": "Journal window, /app/sources/folders/{folder_id} turn-off modal.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "1006c2232396016bda931cdae3d13cc3d3d78abc787f48dc996afffc4573a038",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

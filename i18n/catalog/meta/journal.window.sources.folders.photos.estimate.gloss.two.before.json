@@ -1,0 +1,16 @@
+{
+  "description": "Second explanatory line before the status link.",
+  "context": "Journal window, /app/sources/folders/{folder_id} estimate band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7c54125a0925d0dab89da764a60fa3357b419afc46dface50fc9cb5e6b0beed7",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

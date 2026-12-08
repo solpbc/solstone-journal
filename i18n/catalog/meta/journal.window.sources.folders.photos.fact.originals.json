@@ -1,0 +1,16 @@
+{
+  "description": "Fact label for chosen photos configured to keep original image files.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "2a9b9891ad12340fe90eec22fa4997eb2f4afbb1ed2c5efe0fa921a3e112b993",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

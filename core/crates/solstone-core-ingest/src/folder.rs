@@ -230,6 +230,11 @@ pub struct FolderState {
     pub kinds: Vec<String>,
     #[serde(default)]
     pub devices: BTreeMap<String, String>,
+    /// Devices that factually synced this folder before the shared folder-photo
+    /// path was active (while `folder_photos.enabled` was off or by delivering
+    /// legacy inline photo payloads). Strictly per-device evidence.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub pre_photo_path_devices: BTreeSet<String>,
     #[serde(default)]
     renames: Vec<StoredRename>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -1918,6 +1923,12 @@ pub(crate) fn write_folder(
     folder_state
         .devices
         .insert(cid.to_owned(), sync_stamp.clone());
+    if !folder_photos_enabled(&state.journal_root)
+        || !pending_inline_photo_receipts.is_empty()
+        || !pending_live_photo_links.is_empty()
+    {
+        folder_state.pre_photo_path_devices.insert(cid.to_owned());
+    }
     folder_state.last_synced_at = Some(sync_stamp);
     folder_state.event_count = folder_state
         .event_count

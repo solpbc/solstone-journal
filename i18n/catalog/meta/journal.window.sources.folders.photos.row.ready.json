@@ -1,0 +1,21 @@
+{
+  "description": "Folder row photo summary when a folder is ready for its first photo scan on a named device.",
+  "context": "Journal window, /app/sources/ folders band.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "9d0134ab9d6412bdd052e425667b3b6db0bad5a05d0a9d596fa16d9ae677165c",
+  "max_length": 140,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

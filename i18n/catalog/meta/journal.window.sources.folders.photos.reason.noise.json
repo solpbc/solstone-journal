@@ -1,0 +1,16 @@
+{
+  "description": "Left-out reason label for blurry, accidental, or blank photos filtered after reading.",
+  "context": "Journal window, /app/sources/folders/{folder_id} left-out disclosure.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "412c8be4b77833135fc3cfb2431174a0f255de243669c1b4c5e5c82ed50699fb",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

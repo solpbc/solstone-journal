@@ -303,6 +303,9 @@ function makePage(env, { wide = true, withApi = false } = {}) {
     loadPhotosScript() {
       vm.runInContext(env.photosScript, context, { filename: 'photos_source.js' });
     },
+    loadFolderPhotosScript() {
+      vm.runInContext(env.folderPhotosScript, context, { filename: 'folder_photos_source.js' });
+    },
     loadGranolaScript() {
       vm.runInContext(env.granolaScript, context, { filename: 'granola_source.js' });
     },
@@ -403,11 +406,12 @@ module.exports = async function sourcesContractCases(manifestDir) {
   const frameScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/selective_sync_frame.js'), 'utf8');
   const emailScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/email_source.js'), 'utf8');
   const photosScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/photos_source.js'), 'utf8');
+  const folderPhotosScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/folder_photos_source.js'), 'utf8');
   const granolaScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/granola_source.js'), 'utf8');
   const plaudScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/plaud_source.js'), 'utf8');
   const garminScript = fs.readFileSync(path.join(manifestDir, 'assets/sources/garmin_source.js'), 'utf8');
   const script = fs.readFileSync(path.join(manifestDir, 'assets/sources/sources.js'), 'utf8');
-  const env = { manifestDir, frameScript, emailScript, photosScript, granolaScript, plaudScript, garminScript, script, workspace };
+  const env = { manifestDir, frameScript, emailScript, photosScript, folderPhotosScript, granolaScript, plaudScript, garminScript, script, workspace };
 
   await test('the fragment declares the contract and its first reads', async () => {
     assert.ok(workspace.includes('<!-- view-contract -->'), 'the view-contract marker');
@@ -695,6 +699,66 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
   });
 
+  await test('/app/sources/folders/{folder_id}?device_cid=... mounts folder_photos_source.js and disposes cleanly', async () => {
+    const p = makePage(env);
+    p.window.location.href = ORIGIN + '/app/sources/folders/f-1?device_cid=sha256%3Aaaa';
+    p.window.location.pathname = '/app/sources/folders/f-1';
+    p.window.location.search = '?device_cid=sha256%3Aaaa';
+    p.place();
+    const keys = p.windowKeys();
+    p.loadFolderPhotosScript();
+    p.loadScript();
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global added when loading folder photos detail + sources');
+    await p.mount();
+    const statusUrl = '/app/sources/api/folders/f-1/photos/status?device_cid=sha256%3Aaaa';
+    assert.strictEqual(p.readsOf(statusUrl).length, 1, 'one folder photo status read');
+    assert.strictEqual(p.reads().length, 0, 'does not read clients on folder photos detail route');
+    p.readsOf(statusUrl)[0].answer(200, {
+      contract_version: 1,
+      collection: { kind: 'folder', device_cid: 'sha256:aaa', folder_id: 'f-1' },
+      display_name: 'Trips',
+      state: 'setting_up',
+      substate: 'scanning',
+      interpretation: null,
+      keep_originals: false,
+      selection_revision: null,
+      attention: null,
+      device_attention: [{ cid: 'sha256:aaa', name: 'Laptop', device_kind: 'linux', connected: true, access_state: 'authorized', waiting_on_device: 0, attention_code: null }],
+      counts: { selected: 0, selected_originals: 0, received: 0, in_journal: 0, pending_analysis: 0, waiting_on_device: 0, available: 0, unavailable: 0, left_out: 0, moved_to_trash_by_owner: 0, left_out_reasons: {} },
+      history_estimates: {},
+      upgrade_state: 'pending_choice',
+      recognized_export: null,
+      dashboard: {
+        chosen_range: null,
+        range_start_at: null,
+        facet: null,
+        scan_items_checked: 10,
+        scan_items_total: 100,
+        last_scan_at: null,
+        last_upload_at: null,
+        duplicates_matched: 0,
+        availability_breakdown: { cloud_only: 0, offline_referenced: 0, unavailable: 0, cloud_waiting: 0, unsupported_original: 0 },
+        extra_kept_by_range: {},
+        reviewable_counts: { undated: 0, uncertain: 0, left_out: 0 },
+        upgraded_from_existing_folder: false,
+        thinking_ready: true,
+        band4_paused: false,
+        device_label: 'Laptop',
+        has_legacy_folder_activity: false,
+        is_mixed_file_folder: false,
+      },
+    });
+    await settle();
+    assert.deepStrictEqual(p.ready, ['content'], 'folder photos detail reports content');
+    assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while scanning');
+    const view = p.view;
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
+    assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
   await test('/app/sources/photos mounts through the shared selective-sync frame and disposes cleanly', async () => {
     const p = makePage(env);
     p.window.location.href = ORIGIN + '/app/sources/photos';
@@ -732,6 +796,66 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
   });
 
+  await test('/app/sources/folders/{folder_id}?device_cid=... mounts folder_photos_source.js and disposes cleanly', async () => {
+    const p = makePage(env);
+    p.window.location.href = ORIGIN + '/app/sources/folders/f-1?device_cid=sha256%3Aaaa';
+    p.window.location.pathname = '/app/sources/folders/f-1';
+    p.window.location.search = '?device_cid=sha256%3Aaaa';
+    p.place();
+    const keys = p.windowKeys();
+    p.loadFolderPhotosScript();
+    p.loadScript();
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global added when loading folder photos detail + sources');
+    await p.mount();
+    const statusUrl = '/app/sources/api/folders/f-1/photos/status?device_cid=sha256%3Aaaa';
+    assert.strictEqual(p.readsOf(statusUrl).length, 1, 'one folder photo status read');
+    assert.strictEqual(p.reads().length, 0, 'does not read clients on folder photos detail route');
+    p.readsOf(statusUrl)[0].answer(200, {
+      contract_version: 1,
+      collection: { kind: 'folder', device_cid: 'sha256:aaa', folder_id: 'f-1' },
+      display_name: 'Trips',
+      state: 'setting_up',
+      substate: 'scanning',
+      interpretation: null,
+      keep_originals: false,
+      selection_revision: null,
+      attention: null,
+      device_attention: [{ cid: 'sha256:aaa', name: 'Laptop', device_kind: 'linux', connected: true, access_state: 'authorized', waiting_on_device: 0, attention_code: null }],
+      counts: { selected: 0, selected_originals: 0, received: 0, in_journal: 0, pending_analysis: 0, waiting_on_device: 0, available: 0, unavailable: 0, left_out: 0, moved_to_trash_by_owner: 0, left_out_reasons: {} },
+      history_estimates: {},
+      upgrade_state: 'pending_choice',
+      recognized_export: null,
+      dashboard: {
+        chosen_range: null,
+        range_start_at: null,
+        facet: null,
+        scan_items_checked: 10,
+        scan_items_total: 100,
+        last_scan_at: null,
+        last_upload_at: null,
+        duplicates_matched: 0,
+        availability_breakdown: { cloud_only: 0, offline_referenced: 0, unavailable: 0, cloud_waiting: 0, unsupported_original: 0 },
+        extra_kept_by_range: {},
+        reviewable_counts: { undated: 0, uncertain: 0, left_out: 0 },
+        upgraded_from_existing_folder: false,
+        thinking_ready: true,
+        band4_paused: false,
+        device_label: 'Laptop',
+        has_legacy_folder_activity: false,
+        is_mixed_file_folder: false,
+      },
+    });
+    await settle();
+    assert.deepStrictEqual(p.ready, ['content'], 'folder photos detail reports content');
+    assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while scanning');
+    const view = p.view;
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
+    assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
   await test('/app/sources/granola mounts through the shared selective-sync frame and disposes cleanly', async () => {
     const p = makePage(env);
     p.window.location.href = ORIGIN + '/app/sources/granola';
@@ -756,6 +880,66 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await settle();
     assert.deepStrictEqual(p.ready, ['content'], 'granola detail reports content');
     assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while syncing');
+    const view = p.view;
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
+    assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
+  await test('/app/sources/folders/{folder_id}?device_cid=... mounts folder_photos_source.js and disposes cleanly', async () => {
+    const p = makePage(env);
+    p.window.location.href = ORIGIN + '/app/sources/folders/f-1?device_cid=sha256%3Aaaa';
+    p.window.location.pathname = '/app/sources/folders/f-1';
+    p.window.location.search = '?device_cid=sha256%3Aaaa';
+    p.place();
+    const keys = p.windowKeys();
+    p.loadFolderPhotosScript();
+    p.loadScript();
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global added when loading folder photos detail + sources');
+    await p.mount();
+    const statusUrl = '/app/sources/api/folders/f-1/photos/status?device_cid=sha256%3Aaaa';
+    assert.strictEqual(p.readsOf(statusUrl).length, 1, 'one folder photo status read');
+    assert.strictEqual(p.reads().length, 0, 'does not read clients on folder photos detail route');
+    p.readsOf(statusUrl)[0].answer(200, {
+      contract_version: 1,
+      collection: { kind: 'folder', device_cid: 'sha256:aaa', folder_id: 'f-1' },
+      display_name: 'Trips',
+      state: 'setting_up',
+      substate: 'scanning',
+      interpretation: null,
+      keep_originals: false,
+      selection_revision: null,
+      attention: null,
+      device_attention: [{ cid: 'sha256:aaa', name: 'Laptop', device_kind: 'linux', connected: true, access_state: 'authorized', waiting_on_device: 0, attention_code: null }],
+      counts: { selected: 0, selected_originals: 0, received: 0, in_journal: 0, pending_analysis: 0, waiting_on_device: 0, available: 0, unavailable: 0, left_out: 0, moved_to_trash_by_owner: 0, left_out_reasons: {} },
+      history_estimates: {},
+      upgrade_state: 'pending_choice',
+      recognized_export: null,
+      dashboard: {
+        chosen_range: null,
+        range_start_at: null,
+        facet: null,
+        scan_items_checked: 10,
+        scan_items_total: 100,
+        last_scan_at: null,
+        last_upload_at: null,
+        duplicates_matched: 0,
+        availability_breakdown: { cloud_only: 0, offline_referenced: 0, unavailable: 0, cloud_waiting: 0, unsupported_original: 0 },
+        extra_kept_by_range: {},
+        reviewable_counts: { undated: 0, uncertain: 0, left_out: 0 },
+        upgraded_from_existing_folder: false,
+        thinking_ready: true,
+        band4_paused: false,
+        device_label: 'Laptop',
+        has_legacy_folder_activity: false,
+        is_mixed_file_folder: false,
+      },
+    });
+    await settle();
+    assert.deepStrictEqual(p.ready, ['content'], 'folder photos detail reports content');
+    assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while scanning');
     const view = p.view;
     p.leave();
     await settle();
@@ -802,6 +986,66 @@ module.exports = async function sourcesContractCases(manifestDir) {
     assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
   });
 
+  await test('/app/sources/folders/{folder_id}?device_cid=... mounts folder_photos_source.js and disposes cleanly', async () => {
+    const p = makePage(env);
+    p.window.location.href = ORIGIN + '/app/sources/folders/f-1?device_cid=sha256%3Aaaa';
+    p.window.location.pathname = '/app/sources/folders/f-1';
+    p.window.location.search = '?device_cid=sha256%3Aaaa';
+    p.place();
+    const keys = p.windowKeys();
+    p.loadFolderPhotosScript();
+    p.loadScript();
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global added when loading folder photos detail + sources');
+    await p.mount();
+    const statusUrl = '/app/sources/api/folders/f-1/photos/status?device_cid=sha256%3Aaaa';
+    assert.strictEqual(p.readsOf(statusUrl).length, 1, 'one folder photo status read');
+    assert.strictEqual(p.reads().length, 0, 'does not read clients on folder photos detail route');
+    p.readsOf(statusUrl)[0].answer(200, {
+      contract_version: 1,
+      collection: { kind: 'folder', device_cid: 'sha256:aaa', folder_id: 'f-1' },
+      display_name: 'Trips',
+      state: 'setting_up',
+      substate: 'scanning',
+      interpretation: null,
+      keep_originals: false,
+      selection_revision: null,
+      attention: null,
+      device_attention: [{ cid: 'sha256:aaa', name: 'Laptop', device_kind: 'linux', connected: true, access_state: 'authorized', waiting_on_device: 0, attention_code: null }],
+      counts: { selected: 0, selected_originals: 0, received: 0, in_journal: 0, pending_analysis: 0, waiting_on_device: 0, available: 0, unavailable: 0, left_out: 0, moved_to_trash_by_owner: 0, left_out_reasons: {} },
+      history_estimates: {},
+      upgrade_state: 'pending_choice',
+      recognized_export: null,
+      dashboard: {
+        chosen_range: null,
+        range_start_at: null,
+        facet: null,
+        scan_items_checked: 10,
+        scan_items_total: 100,
+        last_scan_at: null,
+        last_upload_at: null,
+        duplicates_matched: 0,
+        availability_breakdown: { cloud_only: 0, offline_referenced: 0, unavailable: 0, cloud_waiting: 0, unsupported_original: 0 },
+        extra_kept_by_range: {},
+        reviewable_counts: { undated: 0, uncertain: 0, left_out: 0 },
+        upgraded_from_existing_folder: false,
+        thinking_ready: true,
+        band4_paused: false,
+        device_label: 'Laptop',
+        has_legacy_folder_activity: false,
+        is_mixed_file_folder: false,
+      },
+    });
+    await settle();
+    assert.deepStrictEqual(p.ready, ['content'], 'folder photos detail reports content');
+    assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while scanning');
+    const view = p.view;
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
+    assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
   await test('/app/sources/garmin mounts through the shared selective-sync frame and disposes cleanly', async () => {
     const p = makePage(env);
     p.window.location.href = ORIGIN + '/app/sources/garmin';
@@ -832,6 +1076,66 @@ module.exports = async function sourcesContractCases(manifestDir) {
     await settle();
     assert.deepStrictEqual(p.ready, ['content'], 'garmin detail reports content');
     assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while syncing');
+    const view = p.view;
+    p.leave();
+    await settle();
+    assert.deepStrictEqual(JSON.parse(JSON.stringify(view.ctx.held())), { listeners: 0, timeouts: 0, intervals: 0, observers: 0, undo: 0, bodyClasses: 0, reads: 0 });
+    assert.strictEqual(p.timers.size, 0, 'polling timer cleared on dispose');
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global left after dispose');
+  });
+
+  await test('/app/sources/folders/{folder_id}?device_cid=... mounts folder_photos_source.js and disposes cleanly', async () => {
+    const p = makePage(env);
+    p.window.location.href = ORIGIN + '/app/sources/folders/f-1?device_cid=sha256%3Aaaa';
+    p.window.location.pathname = '/app/sources/folders/f-1';
+    p.window.location.search = '?device_cid=sha256%3Aaaa';
+    p.place();
+    const keys = p.windowKeys();
+    p.loadFolderPhotosScript();
+    p.loadScript();
+    assert.deepStrictEqual(p.windowKeys(), keys, 'no global added when loading folder photos detail + sources');
+    await p.mount();
+    const statusUrl = '/app/sources/api/folders/f-1/photos/status?device_cid=sha256%3Aaaa';
+    assert.strictEqual(p.readsOf(statusUrl).length, 1, 'one folder photo status read');
+    assert.strictEqual(p.reads().length, 0, 'does not read clients on folder photos detail route');
+    p.readsOf(statusUrl)[0].answer(200, {
+      contract_version: 1,
+      collection: { kind: 'folder', device_cid: 'sha256:aaa', folder_id: 'f-1' },
+      display_name: 'Trips',
+      state: 'setting_up',
+      substate: 'scanning',
+      interpretation: null,
+      keep_originals: false,
+      selection_revision: null,
+      attention: null,
+      device_attention: [{ cid: 'sha256:aaa', name: 'Laptop', device_kind: 'linux', connected: true, access_state: 'authorized', waiting_on_device: 0, attention_code: null }],
+      counts: { selected: 0, selected_originals: 0, received: 0, in_journal: 0, pending_analysis: 0, waiting_on_device: 0, available: 0, unavailable: 0, left_out: 0, moved_to_trash_by_owner: 0, left_out_reasons: {} },
+      history_estimates: {},
+      upgrade_state: 'pending_choice',
+      recognized_export: null,
+      dashboard: {
+        chosen_range: null,
+        range_start_at: null,
+        facet: null,
+        scan_items_checked: 10,
+        scan_items_total: 100,
+        last_scan_at: null,
+        last_upload_at: null,
+        duplicates_matched: 0,
+        availability_breakdown: { cloud_only: 0, offline_referenced: 0, unavailable: 0, cloud_waiting: 0, unsupported_original: 0 },
+        extra_kept_by_range: {},
+        reviewable_counts: { undated: 0, uncertain: 0, left_out: 0 },
+        upgraded_from_existing_folder: false,
+        thinking_ready: true,
+        band4_paused: false,
+        device_label: 'Laptop',
+        has_legacy_folder_activity: false,
+        is_mixed_file_folder: false,
+      },
+    });
+    await settle();
+    assert.deepStrictEqual(p.ready, ['content'], 'folder photos detail reports content');
+    assert.strictEqual(p.timers.size, 1, 'polling timer scheduled while scanning');
     const view = p.view;
     p.leave();
     await settle();

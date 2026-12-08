@@ -1,0 +1,16 @@
+{
+  "description": "Body text when a fresh folder is ready for its first photo scan and no device name is known.",
+  "context": "Journal window, /app/sources/folders/{folder_id} ready state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "edb92c9f35f8497d6f47d900859296fa0f510631f0c5c9d4c52dc5b6aea437a0",
+  "max_length": 240,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

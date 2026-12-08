@@ -1,0 +1,16 @@
+{
+  "description": "Confirmation dialog title when changing folder kind on an already-configured folder.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady/paused state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "5165baa39b8b80b07705fc521490f7dd19f726eb7c74b8912b97dcba965e93da",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

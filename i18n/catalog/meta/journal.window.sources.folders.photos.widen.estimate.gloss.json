@@ -1,0 +1,16 @@
+{
+  "description": "Explanatory line below the delta estimate band when widening.",
+  "context": "Journal window, /app/sources/folders/{folder_id} widen panel.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "190d6bdbdfd6977a9877eee740ee725d7d05f195e59ae4971a919ac6ac1593e7",
+  "max_length": 200,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

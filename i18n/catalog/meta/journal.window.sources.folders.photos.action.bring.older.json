@@ -1,0 +1,16 @@
+{
+  "description": "Button label to open the range picker when no older range was chosen yet.",
+  "context": "Journal window, /app/sources/folders/{folder_id} actions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "0c15e4aea6e2b37dada1152e6c2637e976f5b4385eb0f9d438fce335e9ed6696",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

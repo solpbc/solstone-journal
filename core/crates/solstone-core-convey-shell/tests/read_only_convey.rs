@@ -79,11 +79,155 @@ fn write_file(root: &Path, relative: &str, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();
 }
 
+fn seed_folder_photos_collection_with_receipt_shard(root: &Path) {
+    use solstone_core_format::photo_collection::{
+        CaptureTimeEvidence, CaptureTimePrecision, CaptureTimeProvenance, CloudAvailability,
+        FolderOriginSignal, FolderPhotoCandidate,
+    };
+    use solstone_core_photos_library::{
+        FolderScanStartRequest, default_photo_receipt_store, folder_scan_batch, folder_scan_finish,
+        folder_scan_start,
+    };
+    let cid = "sha256:9999999999999999999999999999999999999999999999999999999999999999";
+    let fid = "f-ro";
+    folder_scan_start(
+        root,
+        cid,
+        FolderScanStartRequest {
+            folder_id: fid.to_owned(),
+            scan_id: Some("s-ro".to_owned()),
+            activate: true,
+            display_name: Some("Read Only Photos".to_owned()),
+            device_name: Some("Laptop".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 1,
+            interpretation: None,
+            keep_originals: None,
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .expect("seed folder scan_start");
+    let cand = FolderPhotoCandidate {
+        candidate_id: "ro-cand-1".to_owned(),
+        item_id: "ro-cand-1".to_owned(),
+        relative_path: "ro.jpg".to_owned(),
+        media_type: "photo".to_owned(),
+        capture_time: CaptureTimeEvidence::ExactInstant {
+            instant: "2026-06-10T12:00:00Z".to_owned(),
+            recorded_offset_seconds: Some(0),
+            precision: CaptureTimePrecision::Second,
+            provenance: CaptureTimeProvenance::EmbeddedExif,
+        },
+        origin_signal: FolderOriginSignal::TrustedCameraFolder,
+        availability: CloudAvailability::LocalAvailable,
+        file_bytes: Some(1024),
+        revision: Some("r1".to_owned()),
+        ..FolderPhotoCandidate::default()
+    };
+    folder_scan_batch(root, cid, fid, Some("s-ro"), 0, vec![cand], Some(1))
+        .expect("seed folder scan_batch");
+    let store = default_photo_receipt_store(root);
+    folder_scan_finish(
+        root,
+        cid,
+        fid,
+        Some("s-ro"),
+        Some(1),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .expect("seed folder scan_finish");
+    // Seed a real receipt shard in config/photos/received/ and remove all `.lock` sidecars
+    // so read-only GETs exercise actual shard lookup with zero lock creation.
+    use solstone_core_format::photo_collection::{
+        DigestEvidence, DigestTrust, IdentityResolutionState, PhotoCollectionRef,
+        PhotoSegmentCoordinate, RenditionIdentity, RenditionKind, TypedDigest,
+    };
+    use solstone_core_segment::photo_receipt::{
+        PhotoReceiptRequest, PhotoSourceRef, ReceiptAliasKey,
+    };
+    let seg_path = root
+        .join("chronicle")
+        .join("20260610")
+        .join("photos")
+        .join("120000_000");
+    fs::create_dir_all(&seg_path).unwrap();
+    fs::write(seg_path.join("library_photo.jpg"), b"\xff\xd8\xff\xe0ro").unwrap();
+    let alias = ReceiptAliasKey::FolderItem {
+        device_cid: cid.to_owned(),
+        folder_id: fid.to_owned(),
+        item_id: "ro-cand-1".to_owned(),
+    };
+    store
+        .record_photo_receipt(
+            &PhotoReceiptRequest {
+                source_ref: PhotoSourceRef {
+                    alias,
+                    collection: Some(PhotoCollectionRef::Folder {
+                        device_cid: cid.to_owned(),
+                        folder_id: fid.to_owned(),
+                    }),
+                    coordinate: PhotoSegmentCoordinate {
+                        day: "20260610".to_owned(),
+                        stream: "photos".to_owned(),
+                        segment: "120000_000".to_owned(),
+                    },
+                    facet: None,
+                    folder_event: None,
+                },
+                additional_aliases: Vec::new(),
+                received_at: "2026-06-15T11:00:00Z".to_owned(),
+                receipt_id: Some("rcpt-ro-1".to_owned()),
+                rendition: RenditionIdentity {
+                    rendition_kind: RenditionKind::Preview,
+                    revision: None,
+                    edit_id: None,
+                    parent_original_sha256: None,
+                    transform_reason: None,
+                },
+                digests: DigestEvidence {
+                    original: None,
+                    rendition: None,
+                    preview: Some(TypedDigest {
+                        sha256: "a".repeat(64),
+                        bytes: Some(6),
+                        trust: DigestTrust::JournalVerifiedPreview,
+                    }),
+                    resolution_state: IdentityResolutionState::UnresolvedPreviewOnly,
+                },
+            },
+            &|_| false,
+        )
+        .expect("seed real photo receipt shard");
+    let _ = fs::remove_file(
+        root.join("config")
+            .join("photos")
+            .join("received")
+            .join(".lock"),
+    );
+    if let Ok(entries) = fs::read_dir(root.join("config").join("photos-collections")) {
+        for entry in entries.flatten() {
+            if entry
+                .file_name()
+                .to_str()
+                .is_some_and(|name| name.ends_with(".lock"))
+            {
+                let _ = fs::remove_file(entry.path());
+            }
+        }
+    }
+}
+
 fn seed_established_journal_with_entity_and_faces(root: &Path) {
     write_file(
         root,
         "config/journal.json",
-        br#"{"setup":{"completed_at":1767225600},"timezone":"UTC","faces":{"enabled":true}}"#,
+        br#"{"setup":{"completed_at":1767225600},"timezone":"UTC","faces":{"enabled":true},"folder_photos":{"enabled":true}}"#,
     );
     write_file(
         root,
@@ -156,6 +300,7 @@ fn seed_established_journal_with_entity_and_faces(root: &Path) {
         "config/photos-library/state.json",
         br#"{"schema":1,"scan_active":false,"scan_complete":false,"scan_paused":false,"scan_items_checked":0,"scan_items_total":0,"paused":false}"#,
     );
+    seed_folder_photos_collection_with_receipt_shard(root);
     // Remove lock sidecars left behind by seeding so read-only checks start clean.
     let _ = fs::remove_dir_all(root.join("health/locks"));
     let _ = fs::remove_file(root.join("entities/alice/faceprints.npz.lock"));
@@ -219,8 +364,9 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
     write_file(
         writable.path(),
         "config/journal.json",
-        br#"{"setup":{"completed_at":1767225600},"timezone":"UTC"}"#,
+        br#"{"setup":{"completed_at":1767225600},"timezone":"UTC","folder_photos":{"enabled":true}}"#,
     );
+    seed_folder_photos_collection_with_receipt_shard(writable.path());
     // Plant expired .trash entry, activity JSONL without BODY_ENTRIES_QUEUED, and export staging stub.
     write_file(
         writable.path(),
@@ -252,6 +398,9 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
         "/app/sources/photos",
         "/app/sources/photos/api/state",
         "/app/sources/photos/api/photos",
+        "/app/sources/folders/f-ro",
+        "/app/sources/api/folders",
+        "/app/sources/api/folders/f-ro/photos/status?device_cid=sha256%3A9999999999999999999999999999999999999999999999999999999999999999",
         "/app/sources/api/catalog",
         "/app/export/api/state",
     ] {
@@ -344,23 +493,31 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
             StatusCode::OK,
             "entity detail must fail on chmod a-w before read-only locks are enabled"
         );
-        // `/app/sources/api/catalog` must succeed even before read-only locks are enabled
-        // because every sync/device/import status reader it invokes is strictly lock-free.
-        let catalog_before = ro_app_before
-            .oneshot(
-                Request::get("/app/sources/api/catalog")
-                    .header(header::HOST, "localhost")
-                    .extension(AccessBasis::Localhost)
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
-        assert_eq!(
-            catalog_before.status(),
-            StatusCode::OK,
-            "sources catalog must succeed lock-free on chmod a-w even before set_read_only_locks(true)"
-        );
+        // `/app/sources/api/catalog` and folder-photo GET routes must succeed even before read-only
+        // locks are enabled because every status reader they invoke is strictly lock-free.
+        for lock_free_path in [
+            "/app/sources/api/catalog",
+            "/app/sources/api/folders",
+            "/app/sources/api/folders/f-ro/photos/status?device_cid=sha256%3A9999999999999999999999999999999999999999999999999999999999999999",
+            "/app/sources/folders/f-ro",
+        ] {
+            let resp_before = ro_app_before
+                .clone()
+                .oneshot(
+                    Request::get(lock_free_path)
+                        .header(header::HOST, "localhost")
+                        .extension(AccessBasis::Localhost)
+                        .body(Body::empty())
+                        .unwrap(),
+                )
+                .await
+                .unwrap();
+            assert_eq!(
+                resp_before.status(),
+                StatusCode::OK,
+                "{lock_free_path} must succeed lock-free on chmod a-w even before set_read_only_locks(true)"
+            );
+        }
     }
 
     // Enable read-only locks for the remainder of this isolated test process.

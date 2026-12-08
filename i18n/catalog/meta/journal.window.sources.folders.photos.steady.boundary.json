@@ -1,0 +1,16 @@
+{
+  "description": "Custody boundary reassurance in the steady folder photo detail view.",
+  "context": "Journal window, /app/sources/folders/{folder_id} steady state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "331dbbdb97a1ee584eb73d81acad60604f51ad41341722ea6e7c7279ef682850",
+  "max_length": 160,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

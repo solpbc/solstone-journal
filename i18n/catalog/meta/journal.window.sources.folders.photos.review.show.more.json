@@ -1,0 +1,21 @@
+{
+  "description": "Pagination button revealing the next 25 reviewable photos.",
+  "context": "Journal window, /app/sources/folders/{folder_id} reviewable photos card.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "remaining",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "360b51f41a7d052fa2e3a2b3b36f1be25cd157e2f6e431a72d252a2927d12301",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

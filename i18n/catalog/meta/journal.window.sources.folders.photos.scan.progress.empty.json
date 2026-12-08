@@ -1,0 +1,16 @@
+{
+  "description": "Progress label right after a photo scan begins before any items are reported.",
+  "context": "Journal window, /app/sources/folders/{folder_id} scanning state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "b5f56a1357bb6269aaaaed29489ad9120eb536fc11da5b9058957e31ec8b67c8",
+  "max_length": 80,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

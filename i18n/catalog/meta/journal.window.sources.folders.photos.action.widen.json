@@ -1,0 +1,16 @@
+{
+  "description": "Button label to open the range picker to include older photos.",
+  "context": "Journal window, /app/sources/folders/{folder_id} actions.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "9cb737dd8eb31f87bf04379f114db23b32413a5b42592be4e82fcdd51b0bad85",
+  "max_length": 60,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

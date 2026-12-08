@@ -30,21 +30,25 @@ pub use apple_adapter::{
     validate_smart_album_contract,
 };
 pub use collections::{
-    COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION, COLLECTION_NOT_SET_UP,
-    COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF, COLLECTIONS_DIR_REL,
+    COLLECTION_CONFLICTING_RANGE, COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION,
+    COLLECTION_NOT_SET_UP, COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF, COLLECTIONS_DIR_REL,
     CollectionPhotoCopyOutcome, CollectionPhotoCopyRequest, CollectionWantedResponse,
-    FolderActivityLinkUpdate, FolderConfigureRequest, FolderReviewCandidate,
+    FolderActivityLinkUpdate, FolderConfigureRequest, FolderPhotoAvailabilityBreakdown,
+    FolderPhotoDashboardDetails, FolderPhotoReviewableCounts, FolderReviewCandidate,
     FolderScanStartRequest, FolderStatusUpdateRequest, MAX_FOLDER_BATCH_CANDIDATES,
-    collection_root, collection_storage_key, compute_wanted_revision, folder_collection_status,
-    folder_collection_status_at, folder_configure, folder_pending_pixels_remaining,
-    folder_photos_enabled, folder_scan_batch, folder_scan_changes, folder_scan_finish,
-    folder_scan_start, folder_update_status, is_default_apple_library, lease_folder_wanted,
-    lease_folder_wanted_at, lease_library_collection_wanted, library_collection_choose_range,
+    collection_root, collection_storage_key, compute_wanted_revision,
+    folder_collection_dashboard_snapshot, folder_collection_dashboard_snapshot_at,
+    folder_collection_status, folder_collection_status_at, folder_configure,
+    folder_pending_pixels_remaining, folder_photos_enabled, folder_photos_needs_attention,
+    folder_scan_batch, folder_scan_changes, folder_scan_finish, folder_scan_start,
+    folder_update_status, is_default_apple_library, lease_folder_wanted, lease_folder_wanted_at,
+    lease_library_collection_wanted, library_collection_choose_range,
     library_collection_scan_batch, library_collection_scan_changes, library_collection_scan_finish,
     library_collection_scan_start, library_collection_update_status,
-    list_folder_collection_statuses, list_folder_review_candidates, mark_folder_non_copy,
-    mark_library_collection_non_copy, receive_collection_photo_copy, record_folder_event_links,
-    record_has_live_or_pending_custody, remove_unpaired_device_collections, resolve_folder_item_id,
+    list_folder_collection_snapshots, list_folder_collection_statuses,
+    list_folder_review_candidates, mark_folder_non_copy, mark_library_collection_non_copy,
+    receive_collection_photo_copy, record_folder_event_links, record_has_live_or_pending_custody,
+    remove_unpaired_device_collections, resolve_folder_item_id,
 };
 pub use folder_adapter::{adapt_folder_candidates, select_folder_candidates};
 pub use holding::{
@@ -73,7 +77,8 @@ pub use keep::{
 use raw::settled_photo_copy;
 pub use received::{
     PhotoReceipt, ReceivedLedgerSnapshot, default_photo_receipt_store, is_segment_live,
-    lookup_received, record_received, record_suppression_for_segment,
+    lookup_received, read_only_photo_receipt_store, record_received,
+    record_suppression_for_segment,
 };
 pub use selection::{
     CandidateCaptureTime, PhotoDecision, PhotoSelectionOutput, SelectionCandidate, UndatedPolicy,

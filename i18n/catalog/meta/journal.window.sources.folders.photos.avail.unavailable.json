@@ -1,0 +1,21 @@
+{
+  "description": "Availability sub-item for photos unreadable on the paired device.",
+  "context": "Journal window, /app/sources/folders/{folder_id} facts list.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "count",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "71771802564f85c83b12cdddfa44ed588bd11a02f42c18bfc7181831dd4611ba",
+  "max_length": 100,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

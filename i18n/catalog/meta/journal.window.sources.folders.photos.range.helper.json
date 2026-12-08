@@ -1,0 +1,16 @@
+{
+  "description": "Helper line below the range options.",
+  "context": "Journal window, /app/sources/folders/{folder_id} range chooser.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [],
+  "format_intent": "text",
+  "source_revision": "7d90ccddb323d5df4d1e2fb83ffb65447214eae8839a736bf3856237cdf941e3",
+  "max_length": 180,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}
