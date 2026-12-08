@@ -2968,6 +2968,22 @@ async fn folder_photo_configure_initial_range_conditional_and_rejections() {
             "range": "none",
             "widen_range": "30d",
         }),
+        json!({
+            "folder_id": folder_id,
+            "turn_off": true,
+            "initial_range": "30d",
+        }),
+        json!({
+            "folder_id": folder_id,
+            "turn_off": true,
+            "initial_range": "none",
+        }),
+        json!({
+            "folder_id": folder_id,
+            "turn_off": true,
+            "range": "none",
+            "initial_range": "none",
+        }),
     ] {
         let (st, body) = send_json(
             &app,
@@ -2981,6 +2997,10 @@ async fn folder_photo_configure_initial_range_conditional_and_rejections() {
             st,
             StatusCode::BAD_REQUEST,
             "expected 400 for {bad_body}, got {st}: {body}"
+        );
+        assert!(
+            col_dir.is_dir(),
+            "collection directory must remain intact on rejected {bad_body}"
         );
         assert_eq!(
             fs::read(&state_path).unwrap(),
@@ -3151,4 +3171,64 @@ async fn folder_photo_configure_initial_range_conditional_and_rejections() {
         state_h_before,
         "H-confirm-first state.json must be byte-identical after late initial_range:none"
     );
+
+    // Rescan with keep_originals=false and interpretation=mixed must NOT overwrite
+    // existing H-confirmed keep_originals=true or interpretation=personal_photo_collection.
+    let (st_rs, b_rs) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/scan/start",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_h,
+            "scan_id": "scan-h-rescan",
+            "activate": true,
+            "display_name": "Family",
+            "device_name": "Linux Laptop",
+            "device_kind": "linux",
+            "access_state": "authorized",
+            "total_items": 0,
+            "interpretation": "mixed",
+            "keep_originals": false,
+        })),
+    )
+    .await;
+    assert_eq!(st_rs, StatusCode::OK, "{b_rs}");
+    let (st_rf, b_rf) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/scan/finish",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_h,
+            "scan_id": "scan-h-rescan",
+            "items_checked": 0,
+            "access_state": "authorized",
+        })),
+    )
+    .await;
+    assert_eq!(st_rf, StatusCode::OK, "{b_rf}");
+    assert_eq!(
+        b_rf["status"]["keep_originals"], true,
+        "rescan scan/start must not overwrite existing keep_originals: {b_rf}"
+    );
+    assert_eq!(
+        b_rf["status"]["interpretation"], "personal_photo_collection",
+        "rescan scan/start must not overwrite existing interpretation: {b_rf}"
+    );
+
+    // Explicit configure still toggles keep_originals cleanly!
+    let (st_exp, b_exp) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/configure",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_h,
+            "keep_originals": false,
+        })),
+    )
+    .await;
+    assert_eq!(st_exp, StatusCode::OK, "{b_exp}");
+    assert_eq!(b_exp["keep_originals"], false);
 }

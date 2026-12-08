@@ -1684,7 +1684,8 @@ pub fn folder_scan_start(
     if state.interpretation.is_none() && req.interpretation.is_some() {
         state.interpretation = req.interpretation;
     }
-    if let Some(keep_orig) = req.keep_originals
+    if is_fresh_collection
+        && let Some(keep_orig) = req.keep_originals
         && keep_orig != state.keep_originals
     {
         state.keep_originals = keep_orig;
@@ -2258,6 +2259,24 @@ pub fn folder_configure_at(
 ) -> Result<PhotoCollectionStatus, String> {
     collection.validate().map_err(|e| e.0)?;
     let now_iso = solstone_core_time::utc_rfc3339(now_ts);
+
+    // Pure shape validation for additive `initial_range` runs before the
+    // `turn_off` early return so malformed or conflicting initializer requests
+    // always return 400 with zero mutation or deletion, while keeping valid
+    // legacy `turn_off` requests (where `initial_range` is `None`) unchanged.
+    if let Some(ref spec) = req.initial_range {
+        if req.range.is_some() || req.widen_range.is_some() {
+            return Err(COLLECTION_CONFLICTING_RANGE.to_owned());
+        }
+        let is_none_preset =
+            matches!(spec, RangeSpec::Preset(p) if p.trim().eq_ignore_ascii_case("none"));
+        if !is_none_preset {
+            return Err(COLLECTION_UNSUPPORTED_INITIAL_RANGE.to_owned());
+        }
+        if req.turn_off {
+            return Err(COLLECTION_CONFLICTING_RANGE.to_owned());
+        }
+    }
 
     // Idempotent turn_off on a never-scanned or already-off folder: zero holding
     // directories created!
