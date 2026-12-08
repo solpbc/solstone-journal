@@ -245,14 +245,14 @@ async function issueReadCases() {
   await afterFinish;
   assert.strictEqual(window.__narrative, 'finished narrative');
 
-  // Status mark header, R7 integrity slot seam, per-device strip, crashed services,
-  // pending import reviews, security states, and zero-double-count live badge delta.
+  // Clean status link header (no status sun mark), R7 integrity slot seam, per-device strip,
+  // crashed services, pending import reviews, security states, and zero-double-count live badge delta.
   receiveSupervisorStatus({ event: 'status', queues: {}, held: [], crashed: [] });
   window.solShellStatus = { statusMarksBase: '/static/sol-status/', stem: 'mark-active' };
   const activeHeaderHtml = renderVitalsHtml(ordinary);
-  assert(activeHeaderHtml.includes('data-home-status-mark'), activeHeaderHtml);
-  assert(activeHeaderHtml.includes('src="/static/sol-status/mark-active.svg"'), activeHeaderHtml);
-  assert(activeHeaderHtml.includes('href="/app/health/"'), activeHeaderHtml);
+  assert(!activeHeaderHtml.includes('data-home-status-mark'), activeHeaderHtml);
+  assert(!activeHeaderHtml.includes('/static/sol-status/'), activeHeaderHtml);
+  assert(activeHeaderHtml.includes('class="pulse-vitals-health-link" href="/app/health/"'), activeHeaderHtml);
   assert(activeHeaderHtml.includes('data-home-integrity-slot'), activeHeaderHtml);
 
   // Day-0 empty registry device strip vs paired device strip
@@ -396,6 +396,7 @@ async function issueReadCases() {
   receiveSupervisorStatus({ event: 'status', queues: {}, held: [], crashed: [] });
 
   // Integrity slot rendering: calm not_checked_yet, warn incomplete/unavailable, hidden when quiet.
+  // Today's status link stays text-only (no status sun mark) across all health and shell states.
   window.solShellStatus = { statusMarksBase: '/static/sol-status/', stem: 'mark' };
   const notCheckedHtml = renderVitalsHtml({
     ...ordinary,
@@ -405,9 +406,10 @@ async function issueReadCases() {
   assert(notCheckedHtml.includes('data-home-integrity-slot data-integrity-state="not_checked_yet"'), notCheckedHtml);
   assert(notCheckedHtml.includes('pulse-integrity-slot--calm'), notCheckedHtml);
   assert(notCheckedHtml.includes('href="/app/health/#integrity"'), notCheckedHtml);
-  assert(notCheckedHtml.includes('src="/static/sol-status/mark.svg"'), 'calm integrity leaves shell mark intact');
+  assert(!notCheckedHtml.includes('data-home-status-mark'), 'calm integrity renders no status sun mark');
+  assert(!notCheckedHtml.includes('/static/sol-status/'), 'calm integrity loads no status mark asset');
 
-  // Incomplete/unavailable blocks green and renders amber slot, without inventing a nonexistent mark SVG.
+  // Incomplete/unavailable blocks green and renders amber slot without any status mark image.
   const incompleteHtml = renderVitalsHtml({
     ...ordinary,
     health_glance: { verdict: 'unavailable', severity: 'amber', headline: 'unclear', issues: [] },
@@ -415,10 +417,9 @@ async function issueReadCases() {
   });
   assert(incompleteHtml.includes('pulse-integrity-slot--warn'), incompleteHtml);
   assert(incompleteHtml.includes('data-integrity-state="incomplete"'), incompleteHtml);
-  assert(incompleteHtml.includes('src="/static/sol-status/mark.svg"'), 'incomplete with 0 urgent faults preserves shipped stem');
+  assert(!incompleteHtml.includes('data-home-status-mark'), 'incomplete renders no status sun mark');
 
-  // Urgent attention faults escalate calmer shell stems (mark, mark-paused, mark-connecting) to mark-attention.svg,
-  // while preserving mark-offline / mark-error transport outage stems.
+  // Urgent attention faults render the red headline and fault rows while keeping the status link iconless.
   const urgentPulse = {
     ...ordinary,
     health_glance: {
@@ -429,15 +430,12 @@ async function issueReadCases() {
     },
     integrity: { state: 'needs_attention', tone: 'none', text: null, href: null },
   };
-  for (const calmStem of ['mark', 'mark-paused', 'mark-connecting', 'mark-connecting-animated']) {
-    window.solShellStatus = { statusMarksBase: '/static/sol-status/', stem: calmStem };
+  for (const stem of ['mark', 'mark-paused', 'mark-connecting', 'mark-offline', 'mark-error']) {
+    window.solShellStatus = { statusMarksBase: '/static/sol-status/', stem };
     const html = renderVitalsHtml(urgentPulse);
-    assert(html.includes('src="/static/sol-status/mark-attention.svg"'), `escalates ${calmStem} to mark-attention`);
-  }
-  for (const severeStem of ['mark-offline', 'mark-error']) {
-    window.solShellStatus = { statusMarksBase: '/static/sol-status/', stem: severeStem };
-    const html = renderVitalsHtml(urgentPulse);
-    assert(html.includes(`src="/static/sol-status/${severeStem}.svg"`), `preserves ${severeStem}`);
+    assert(html.includes('class="pulse-vitals-health-link" href="/app/health/"'), html);
+    assert(!html.includes('data-home-status-mark'), `urgent attention renders no mark for ${stem}`);
+    assert(!html.includes('/static/sol-status/'), `urgent attention loads no mark asset for ${stem}`);
   }
 
   console.log('vitals render and issue-read contracts passed');

@@ -348,47 +348,6 @@
       return SERVICE_NAMES[internal] || String(internal || '').replace(/[_:-]+/g, ' ');
     }
 
-    function statusMarkSpec(reconciledGlance) {
-      const shellStatus = isPlainObject(window.solShellStatus) ? window.solShellStatus : null;
-      const base = typeof shellStatus?.statusMarksBase === 'string' && shellStatus.statusMarksBase
-        ? shellStatus.statusMarksBase
-        : '/static/sol-status/';
-      let stem = typeof shellStatus?.stem === 'string' && /^[a-z0-9-]+$/i.test(shellStatus.stem)
-        ? shellStatus.stem
-        : 'mark-connecting';
-      const glance = reconciledGlance || (lastPulse ? homeHealthGlance(lastPulse).glance : null);
-      const hasUrgentAttention = Boolean(
-        glance && glance.verdict === 'attention' && Array.isArray(glance.issues) && glance.issues.length > 0
-      );
-      if (hasUrgentAttention && (
-        stem === 'mark'
-        || stem === 'mark-paused'
-        || stem === 'mark-connecting'
-        || stem === 'mark-connecting-animated'
-      )) {
-        stem = 'mark-attention';
-      }
-      return { src: base + stem + '.svg' };
-    }
-
-    function syncStatusMarkIcon() {
-      const vitals = document.getElementById?.('pulse-vitals');
-      const img = vitals?.querySelector?.('[data-home-status-mark]')
-        || document.querySelector?.('[data-home-status-mark]');
-      if (!img) return;
-      const { src } = statusMarkSpec();
-      if (img.getAttribute?.('src') !== src) {
-        img.hidden = false;
-        img.setAttribute?.('src', src);
-      }
-      if (!img.__errorBound && typeof img.addEventListener === 'function') {
-        img.__errorBound = true;
-        img.addEventListener('error', function () {
-          img.hidden = true;
-        });
-      }
-    }
-
     function syncHomePinOffer(pulse) {
       const host = document.getElementById?.('home-pin-offer');
       if (!host) return;
@@ -472,7 +431,6 @@
         earlyBriefing = null;
         cards.push(renderWelcomeHtml());
         setSurfaceHtml(cards.join(''));
-        syncStatusMarkIcon();
         syncHomePinOffer(data);
         syncHomeLiveBadge(data);
         reportHomeReady('empty');
@@ -481,7 +439,6 @@
       cards.push(renderAccountHtml(data));
       cards.push(renderPairHtml(data));
       setSurfaceHtml(cards.join(''));
-      syncStatusMarkIcon();
       syncHomePinOffer(data);
       syncHomeLiveBadge(data);
       placeAccountZoneNote();
@@ -995,7 +952,6 @@
         };
       });
       const hasCaptureHealth = isPlainObject(pulse?.capture_health);
-      const { src: markSrc } = statusMarkSpec(g);
       let html = '<div class="pulse-status" id="pulse-vitals" data-home-surface="vitals" role="status" aria-live="polite">'
         + '<div class="pulse-vitals">'
         + '<div class="pulse-vitals-item"><span class="pulse-vitals-dot ' + esc(severity) + `" aria-hidden="true"></span>`
@@ -1011,8 +967,7 @@
         }
       }
       html += '<a class="pulse-vitals-health-link" href="/app/health/">'
-        + '<img class="pulse-status-mark" data-home-status-mark src="' + esc(markSrc) + '" alt="" aria-hidden="true">'
-        + '<span>' + window.JournalI18n.renderHtml('journal.window.view.status.label') + '</span>'
+        + window.JournalI18n.renderHtml('journal.window.view.status.label')
         + '</a>';
       if (hasCaptureHealth) {
         html += renderDeviceStripHtml(pulse);
@@ -1056,7 +1011,6 @@
           next?.focus({ preventScroll: true });
         }
       }
-      syncStatusMarkIcon();
       renderReadyToShape(pulse);
       syncHomePinOffer(pulse);
       syncHomeLiveBadge(pulse);
@@ -3066,7 +3020,6 @@
           window.location.reload();
         }
       });
-      ctx.on(window, 'sol:shell-status', syncStatusMarkIcon);
       ctx.on(window, 'sol:shell-badges', function (event) {
         applyShellBadges(event?.detail || window.solShellBadges);
       });

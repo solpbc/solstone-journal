@@ -37,7 +37,6 @@ window.whenShellReady(() => {
 
   function syncHomeBadge() {
     if (!window.solShellChrome?.setBadge) return;
-    const unviewed = window.AppServices?.quietNotifs?.unviewedCount?.() || 0;
     const serverIssues = Number.isFinite(latestServerBadges?.home?.issues)
       ? Math.max(0, Math.floor(latestServerBadges.home.issues))
       : 0;
@@ -45,11 +44,10 @@ window.whenShellReady(() => {
     const delta = window.solShellChrome?.getHomeBadgeDelta?.() || null;
     const deltaIssues = Number.isFinite(delta?.issues) ? Math.max(0, Math.floor(delta.issues)) : 0;
     const deltaSeverity = delta?.severity || null;
-    const totalIssues = serverIssues + unviewed + deltaIssues;
+    const totalIssues = serverIssues + deltaIssues;
     const combinedSeverity = (serverSeverity === 'red' || deltaSeverity === 'red')
       ? 'red'
       : (serverSeverity === 'amber' || deltaSeverity === 'amber' ? 'amber' : null);
-    const wsState = window.appEvents?.getMetrics?.()?.state || 'connecting';
     if (totalIssues > 0) {
       window.solShellChrome.setBadge('home', {
         count: totalIssues,
@@ -57,8 +55,7 @@ window.whenShellReady(() => {
       });
       return;
     }
-    const uncertain = wsState === 'disconnected'
-      || badgesFetchFailed
+    const uncertain = badgesFetchFailed
       || serverSeverity === 'amber'
       || Boolean(delta?.uncertain)
       || lastCaptureStatusForPane === 'unknown';

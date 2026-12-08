@@ -85,12 +85,12 @@ serving path.
    pinned `runs` views plus fixed management views (`sources`, `import`, `agents`,
    `network`, `settings`) under `running`. The mobile dock holds four slots:
    `home` (`today`), the first two pins, and `more`. Live count badges (`GET /api/shell/badges`
-   + `window.solShellChrome.setBadge`) sit on `home`, `suggestions`, and `import`,
-   while the live status mark is published via `window.solShellStatus` for `today`'s
-   `status` link to `/app/health/` (`/app/status/` redirects permanently).
-   The same status node survives navigation rebuilds. Health mounts the shared
-   status details section after its workspace loads. `/app/more/` is the page
-   that lists every other view.
+   + `window.solShellChrome.setBadge`) sit on `home`, `suggestions`, and `import`;
+   `home`'s badge reflects journal attention counts and unconfirmed journal health
+   (not SSE-only disconnect or unread Status-page quiet notices), and Today links
+   to `/app/health/` (`/app/status/` redirects permanently) with its text `status`
+   link. Health mounts the shared status details section after its workspace
+   loads. `/app/more/` is the page that lists every other view.
 3. The workspace fragment for the current app is fetched and mounted.
 4. The fragment's script(s) run; each app makes **at most one initial-state
    fetch** before first meaningful paint (see below), then subscribes to its
@@ -189,7 +189,7 @@ holds that function.
 
 **Moving between two contract views stays in the page** (`static/router.js`).
 A click on a link, or a day step, between two contract views swaps `<main>`;
-the rail, the status mark, the sun arc and the live stream stay. Anything else
+the rail, the sun arc and the live stream stay. Anything else
 is a whole page load: to or from another view, out of the journal, or when
 the page has learned the journal is another build (`appEvents.buildChanged()`)
 or doesn't know the destination's app. Each history entry has one owner: an

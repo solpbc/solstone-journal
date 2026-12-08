@@ -2662,6 +2662,88 @@ asyncCase('status_pane publishes sol:shell-badges and honors uncertain Home live
   assert.strictEqual(badgeEvents.length, beforeCount + 1, 'sol:refresh-shell-badges triggers immediate badge refresh');
 });
 
+asyncCase('home rail badge ignores SSE-only disconnect and quietNotifs, while keeping real health uncertainty', async () => {
+  const fetchResponses = {
+    '/api/system/status': {
+      status: 200,
+      body: JSON.stringify({ capture: { status: 'offline', clients: [] }, version: { current: '2.0.0' }, ok: true }),
+    },
+    '/api/shell/badges': {
+      status: 200,
+      body: JSON.stringify({ home: { issues: 0, severity: null }, curation: 0, import: 0 }),
+    },
+  };
+  const harness = createHarness({ fetchResponses });
+  harness.window.solShellData = harness.shell;
+  renderChrome(harness, 'home');
+  harness.window.EventSource = class EventSource {
+    constructor() {
+      this.listeners = {};
+      setImmediate(() => {
+        if (this.onopen) this.onopen();
+        for (const listener of this.listeners.continuity || []) {
+          listener({ data: JSON.stringify({ state: 'unavailable' }) });
+        }
+      });
+    }
+    addEventListener(type, listener) {
+      (this.listeners[type] ||= []).push(listener);
+    }
+    close() {}
+  };
+  harness.context.EventSource = harness.window.EventSource;
+  harness.window.setInterval = () => 0;
+
+  vm.runInContext(
+    fs.readFileSync(path.join(crateDir, 'assets/static/websocket.js'), 'utf8'),
+    harness.context,
+    { filename: 'websocket.js' },
+  );
+  vm.runInContext(
+    fs.readFileSync(path.join(crateDir, 'assets/static/status_pane.js'), 'utf8'),
+    harness.context,
+    { filename: 'status_pane.js' },
+  );
+
+  await new Promise((resolve) => setTimeout(resolve, 30));
+
+  assert.strictEqual(harness.window.appEvents.getMetrics().state, 'disconnected');
+  assert.strictEqual(harness.chrome.getBadge('home'), null, 'SSE-only disconnect leaves home badge clear');
+
+  // Unread quiet notices belong on Status, not in Today's numeric badge count.
+  harness.window.AppServices.quietNotifs.add({ source: 'health', message: 'worker log error' });
+  harness.window.updateStatusLabel();
+  assert.strictEqual(harness.chrome.getBadge('home'), null, 'quietNotifs do not create a phantom Today badge');
+
+  // Even alongside real issues, quietNotifs never inflate Today's count.
+  harness.chrome.setHomeBadgeDelta({ issues: 2, severity: 'amber', uncertain: false });
+  assert.strictEqual(harness.chrome.getBadge('home')?.count, 2, 'Today count reflects only real issues');
+
+  // Real unconfirmed journal health still renders the amber "!" marker.
+  harness.chrome.setHomeBadgeDelta({ issues: 0, severity: null, uncertain: true });
+  assert.strictEqual(harness.chrome.getBadge('home')?.marker, '!');
+  assert.strictEqual(harness.chrome.getBadge('home')?.tone, 'warn');
+
+  // Clearing live uncertainty while /api/shell/badges fails still renders "!".
+  harness.chrome.setHomeBadgeDelta(null);
+  assert.strictEqual(harness.chrome.getBadge('home'), null);
+  fetchResponses['/api/shell/badges'] = { status: 503, body: '' };
+  harness.window.dispatchEvent(new harness.window.CustomEvent('sol:refresh-shell-badges'));
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(harness.chrome.getBadge('home')?.marker, '!');
+  assert.strictEqual(harness.chrome.getBadge('home')?.tone, 'warn');
+
+  // Server-reported unconfirmed health (issues: 0, severity: amber) also renders "!".
+  fetchResponses['/api/shell/badges'] = {
+    status: 200,
+    body: JSON.stringify({ home: { issues: 0, severity: 'amber' }, curation: 0, import: 0 }),
+  };
+  harness.window.dispatchEvent(new harness.window.CustomEvent('sol:refresh-shell-badges'));
+  await new Promise((resolve) => setTimeout(resolve, 30));
+  assert.strictEqual(harness.chrome.getBadge('home')?.marker, '!');
+  assert.strictEqual(harness.chrome.getBadge('home')?.tone, 'warn');
+});
+
 function dashboardLockHarness(cold = false, options = {}) {
   const timers = new Map();
   let clockId = 0;
