@@ -903,9 +903,11 @@ mod tests {
         // A segment with 21 entities ran past the talent's output budget on every
         // retry; the list bound lets an engine close the answer, and a provider
         // that cannot hold it while generating keeps the first items.
-        let schema_text =
-            include_str!("../../../../payload/solstone/apps/entities/talent/detection.schema.json")
-                .replace("\"__RUNTIME_FACETS__\"", "\"work\"");
+        let schema_path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../payload/solstone/apps/entities/talent/detection.schema.json");
+        let schema_text = fs::read_to_string(&schema_path)
+            .unwrap_or_else(|error| panic!("cannot read {}: {error}", schema_path.display()))
+            .replace("\"__RUNTIME_FACETS__\"", "\"work\"");
         let schema: Value = serde_json::from_str(&schema_text).unwrap();
         let detections: Vec<Value> = (0..21)
             .map(|i| {
