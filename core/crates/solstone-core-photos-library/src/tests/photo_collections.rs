@@ -1100,6 +1100,7 @@ fn ac4_multi_collection_isolation_and_concurrent_shared_local_42() {
                 keep_originals: None,
                 range: Some(RangeSpec::Preset("all".into())),
                 widen_range: None,
+                initial_range: None,
                 paused: None,
                 turn_off: false,
                 keep_candidate_ids: Vec::new(),
@@ -1233,6 +1234,7 @@ fn ac4_multi_collection_isolation_and_concurrent_shared_local_42() {
             keep_originals: None,
             range: None,
             widen_range: None,
+            initial_range: None,
             paused: None,
             turn_off: true,
             keep_candidate_ids: Vec::new(),
@@ -1780,6 +1782,7 @@ fn ac7_interrupted_upgrade_legacy_pending_drains_and_interrupted_folder_scan_rec
             keep_originals: None,
             range: Some(RangeSpec::Preset("all".into())),
             widen_range: None,
+            initial_range: None,
             paused: None,
             turn_off: false,
             keep_candidate_ids: Vec::new(),
@@ -1881,6 +1884,7 @@ fn edited_revision_survives_lease_expiry_and_revision_changed_retry_while_unchan
             keep_originals: Some(true),
             range: Some(RangeSpec::Preset("all".into())),
             widen_range: None,
+            initial_range: None,
             paused: None,
             turn_off: false,
             keep_candidate_ids: Vec::new(),
@@ -3042,4 +3046,190 @@ fn upgraded_from_existing_folder_uses_strict_per_device_evidence_not_elapsed_tim
         folder_collection_dashboard_snapshot(journal, &col_b, ro_store.as_ref()).unwrap();
     assert!(post_a.upgraded_from_existing_folder);
     assert!(!post_b.upgraded_from_existing_folder);
+}
+
+#[test]
+fn initial_range_conditional_lock_retry_no_reanchor_and_h_first() {
+    use jiff::Timestamp;
+    use solstone_core_format::photo_collection::PhotoCollectionRef;
+
+    let dir = tempfile::tempdir().unwrap();
+    let journal = dir.path();
+    let store = default_photo_receipt_store(journal);
+    let cid = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
+    let fid = "cond-init-retry";
+    let col = PhotoCollectionRef::Folder {
+        device_cid: cid.to_owned(),
+        folder_id: fid.to_owned(),
+    };
+
+    let t1: Timestamp = "2026-12-08T10:00:00Z".parse().unwrap();
+    let t2: Timestamp = "2026-12-08T11:00:00Z".parse().unwrap();
+
+    let make_cand = |id: &str, path: &str, instant: &str| FolderPhotoCandidate {
+        candidate_id: id.to_owned(),
+        item_id: format!("item-{id}"),
+        relative_path: path.to_owned(),
+        media_type: "photo".to_owned(),
+        origin_signal:
+            solstone_core_format::photo_collection::FolderOriginSignal::TrustedCameraFolder,
+        capture_time: CaptureTimeEvidence::ExactInstant {
+            instant: instant.to_owned(),
+            recorded_offset_seconds: Some(0),
+            precision: CaptureTimePrecision::Second,
+            provenance: CaptureTimeProvenance::EmbeddedExif,
+        },
+        availability: CloudAvailability::LocalAvailable,
+        file_bytes: Some(4096),
+        revision: Some("rev-1".to_owned()),
+        ..FolderPhotoCandidate::default()
+    };
+
+    // 1. Initial scan with one older photo (2026-01-15).
+    folder_scan_start(
+        journal,
+        cid,
+        FolderScanStartRequest {
+            folder_id: fid.to_owned(),
+            scan_id: Some("s1".to_owned()),
+            activate: true,
+            display_name: Some("Trips".to_owned()),
+            device_name: Some("Linux Box".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 1,
+            interpretation: Some(FolderInterpretation::Mixed),
+            keep_originals: Some(false),
+            facet: Some("work".to_owned()),
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    folder_scan_batch(
+        journal,
+        cid,
+        fid,
+        Some("s1"),
+        0,
+        vec![make_cand("old-1", "old.jpg", "2026-01-15T12:00:00Z")],
+        Some(1),
+    )
+    .unwrap();
+    folder_scan_finish(
+        journal,
+        cid,
+        fid,
+        Some("s1"),
+        Some(1),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+
+    // 2. Commit conditional initial_range:"none" at T1 (while paused = false).
+    let st_t1 = folder_configure_at(
+        journal,
+        &col,
+        FolderConfigureRequest {
+            display_name: Some("Trips".to_owned()),
+            initial_range: Some(RangeSpec::Preset("none".to_owned())),
+            ..Default::default()
+        },
+        store.as_ref(),
+        t1,
+    )
+    .unwrap();
+    assert!(st_t1.history_estimates["none"].covered);
+    let state_path = collection_root(journal, &col).join("state.json");
+    let raw_t1 = fs::read(&state_path).unwrap();
+    let state_json_t1: Value = serde_json::from_slice(&raw_t1).unwrap();
+    assert_eq!(state_json_t1["chosen_range"], "none");
+    assert_eq!(state_json_t1["range_start_at"], "2026-12-08T10:00:00+00:00");
+    assert_eq!(state_json_t1["chosen_at"], "2026-12-08T10:00:00+00:00");
+    assert_eq!(state_json_t1["facet"], "work");
+
+    // 3. Lost reply / retry at T2 = T1 + 3600s -> byte-identical state.json, ZERO re-anchoring!
+    let st_t2 = folder_configure_at(
+        journal,
+        &col,
+        FolderConfigureRequest {
+            display_name: Some("Trips".to_owned()),
+            initial_range: Some(RangeSpec::Preset("none".to_owned())),
+            ..Default::default()
+        },
+        store.as_ref(),
+        t2,
+    )
+    .unwrap();
+    assert!(st_t2.history_estimates["none"].covered);
+    assert_eq!(
+        fs::read(&state_path).unwrap(),
+        raw_t1,
+        "lost-reply retry must not rewrite state.json or re-anchor range_start_at"
+    );
+
+    // 4. Full rescan (NOT scan/changes, so NOT in prospective_arrival_ids!) adds post-t1
+    //    captured at T1 + 60s. Because range_start_at stayed at T1 (not T2), post-t1 IS leased
+    //    while old-1 stays excluded!
+    folder_scan_start(
+        journal,
+        cid,
+        FolderScanStartRequest {
+            folder_id: fid.to_owned(),
+            scan_id: Some("s2".to_owned()),
+            activate: true,
+            display_name: Some("Trips".to_owned()),
+            device_name: Some("Linux Box".to_owned()),
+            device_kind: Some("linux".to_owned()),
+            access_state: "authorized".to_owned(),
+            total_items: 2,
+            interpretation: Some(FolderInterpretation::Mixed),
+            keep_originals: None,
+            facet: None,
+            recognized_export: None,
+        },
+    )
+    .unwrap();
+    folder_scan_batch(
+        journal,
+        cid,
+        fid,
+        Some("s2"),
+        0,
+        vec![
+            make_cand("old-1", "old.jpg", "2026-01-15T12:00:00Z"),
+            make_cand("post-t1", "post_t1.jpg", "2026-12-08T10:01:00Z"),
+        ],
+        Some(2),
+    )
+    .unwrap();
+    folder_scan_finish(
+        journal,
+        cid,
+        fid,
+        Some("s2"),
+        Some(2),
+        None,
+        Some("authorized"),
+        Some(0),
+        None,
+        store.as_ref(),
+    )
+    .unwrap();
+
+    let leased =
+        lease_folder_wanted_at(journal, cid, fid, 10, Some(300), t2, store.as_ref()).unwrap();
+    let leased_ids: Vec<&str> = leased
+        .wanted
+        .iter()
+        .map(|w| w.candidate_id.as_str())
+        .collect();
+    assert_eq!(
+        leased_ids,
+        vec!["post-t1"],
+        "post-t1 (T1+60s) must remain eligible because retry did not re-anchor to T2; old-1 must stay excluded"
+    );
 }

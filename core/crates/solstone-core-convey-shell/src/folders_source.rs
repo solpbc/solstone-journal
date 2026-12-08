@@ -24,9 +24,9 @@ use solstone_core_ingest::folder::{FolderState, list_synced_folders};
 use solstone_core_photos_library::{
     COLLECTION_CONFLICTING_RANGE, COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION,
     COLLECTION_NOT_SET_UP, COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF,
-    FolderConfigureRequest, FolderPhotoDashboardDetails, default_photo_receipt_store,
-    folder_collection_dashboard_snapshot, folder_configure, folder_photos_enabled,
-    list_folder_collection_snapshots, list_folder_collection_statuses,
+    COLLECTION_UNSUPPORTED_INITIAL_RANGE, FolderConfigureRequest, FolderPhotoDashboardDetails,
+    default_photo_receipt_store, folder_collection_dashboard_snapshot, folder_configure,
+    folder_photos_enabled, list_folder_collection_snapshots, list_folder_collection_statuses,
     list_folder_review_candidates, read_only_photo_receipt_store,
 };
 use solstone_core_segment::is_activity_only_folder_dir;
@@ -703,6 +703,7 @@ async fn api_folder_photo_configure(
             keep_originals: body.keep_originals,
             range: body.range,
             widen_range: body.widen_range,
+            initial_range: None,
             paused: body.paused,
             turn_off: body.turn_off,
             keep_candidate_ids: body.keep_candidate_ids,
@@ -741,6 +742,7 @@ async fn api_folder_photo_configure(
                         | COLLECTION_NO_INTERPRETATION
                         | COLLECTION_NO_CHOSEN_RANGE
                         | COLLECTION_CONFLICTING_RANGE
+                        | COLLECTION_UNSUPPORTED_INITIAL_RANGE
                 ) || detail.starts_with("unsupported range")
                     || detail.starts_with("invalid range") =>
             {

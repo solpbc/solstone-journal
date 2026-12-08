@@ -28,11 +28,12 @@ use solstone_core_format::photo_collection::{
 };
 use solstone_core_photos_library::types::RangeSpec;
 use solstone_core_photos_library::{
-    COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION, COLLECTION_NOT_SET_UP,
-    COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF, FolderConfigureRequest,
-    FolderScanStartRequest, FolderStatusUpdateRequest, SCAN_BUSY, SCAN_RESTART, folder_configure,
-    folder_photos_enabled, folder_scan_batch, folder_scan_changes, folder_scan_finish,
-    folder_scan_start, folder_update_status, lease_folder_wanted, mark_folder_non_copy,
+    COLLECTION_CONFLICTING_RANGE, COLLECTION_NO_CHOSEN_RANGE, COLLECTION_NO_INTERPRETATION,
+    COLLECTION_NOT_SET_UP, COLLECTION_SCAN_INCOMPLETE, COLLECTION_TURNED_OFF,
+    COLLECTION_UNSUPPORTED_INITIAL_RANGE, FolderConfigureRequest, FolderScanStartRequest,
+    FolderStatusUpdateRequest, SCAN_BUSY, SCAN_RESTART, folder_configure, folder_photos_enabled,
+    folder_scan_batch, folder_scan_changes, folder_scan_finish, folder_scan_start,
+    folder_update_status, lease_folder_wanted, mark_folder_non_copy,
 };
 
 use crate::model::ReasonCode;
@@ -90,7 +91,9 @@ fn map_collection_error(detail: String) -> Response {
         | COLLECTION_SCAN_INCOMPLETE
         | COLLECTION_TURNED_OFF
         | COLLECTION_NO_INTERPRETATION
-        | COLLECTION_NO_CHOSEN_RANGE => bad_request(detail),
+        | COLLECTION_NO_CHOSEN_RANGE
+        | COLLECTION_CONFLICTING_RANGE
+        | COLLECTION_UNSUPPORTED_INITIAL_RANGE => bad_request(detail),
         _ if detail.contains("photo receipt ledger unavailable") => outcome_error(
             "retryable",
             ReasonCode::JournalReadFailed,
@@ -491,6 +494,8 @@ struct ConfigureBody {
     #[serde(default)]
     widen_range: Option<RangeSpec>,
     #[serde(default)]
+    initial_range: Option<RangeSpec>,
+    #[serde(default)]
     paused: Option<bool>,
     #[serde(default)]
     turn_off: bool,
@@ -537,6 +542,7 @@ pub(crate) async fn configure(
             keep_originals: req.keep_originals,
             range: req.range,
             widen_range: req.widen_range,
+            initial_range: req.initial_range,
             paused: req.paused,
             turn_off: req.turn_off,
             keep_candidate_ids: req.keep_candidate_ids,

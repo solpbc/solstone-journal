@@ -2818,3 +2818,337 @@ async fn ac8_same_id_edited_revisions_replay_and_prior_erase_suppression_over_ht
         }
     }
 }
+
+#[tokio::test]
+async fn folder_photo_configure_initial_range_conditional_and_rejections() {
+    let dir = tempfile::tempdir().unwrap();
+    let root = dir.path();
+    enable_folder_photos(root, None);
+    authorize(root, LINUX_CID, "Linux Laptop");
+    let app = app_for(root, DENVER_SPLIT_NOW_MS);
+    let folder_id = "cond-init-1";
+    let col = PhotoCollectionRef::Folder {
+        device_cid: LINUX_CID.to_owned(),
+        folder_id: folder_id.to_owned(),
+    };
+
+    // Uninitialized collection: { paused: true, initial_range: "none" } must fail 400 (never 200).
+    let (st_uninit, b_uninit) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/configure",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_id,
+            "paused": true,
+            "initial_range": "none",
+        })),
+    )
+    .await;
+    assert_eq!(st_uninit, StatusCode::BAD_REQUEST, "{b_uninit}");
+
+    // Scan one old candidate (180d ago) + one recent candidate (10d ago).
+    let (st_start, b_start) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/scan/start",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_id,
+            "scan_id": "scan-ci-1",
+            "activate": true,
+            "display_name": "Trips",
+            "device_name": "Linux Laptop",
+            "device_kind": "linux",
+            "access_state": "authorized",
+            "total_items": 1,
+            "interpretation": "mixed",
+            "keep_originals": false,
+            "facet": "work",
+        })),
+    )
+    .await;
+    assert_eq!(st_start, StatusCode::OK, "{b_start}");
+
+    let (st_batch, b_batch) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/scan/batch",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_id,
+            "scan_id": "scan-ci-1",
+            "batch_index": 0,
+            "items_checked": 1,
+            "candidates": [
+                {
+                    "candidate_id": "old-1",
+                    "item_id": "item-old-1",
+                    "relative_path": "old_180d.jpg",
+                    "media_type": "photo",
+                    "origin_signal": "trusted_camera_folder",
+                    "capture_time": {
+                        "kind": "exact_instant",
+                        "instant": "2026-01-15T12:00:00Z",
+                        "precision": "second",
+                        "provenance": "embedded_exif"
+                    },
+                    "availability": "local_available",
+                    "file_bytes": 4096,
+                    "revision": "rev-1"
+                }
+            ],
+        })),
+    )
+    .await;
+    assert_eq!(st_batch, StatusCode::OK, "{b_batch}");
+
+    let (st_fin, b_fin) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/scan/finish",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_id,
+            "scan_id": "scan-ci-1",
+            "items_checked": 1,
+            "access_state": "authorized",
+        })),
+    )
+    .await;
+    assert_eq!(st_fin, StatusCode::OK, "{b_fin}");
+    assert_eq!(b_fin["status"]["substate"], "choose");
+
+    let col_dir = collection_root(root, &col);
+    let state_path = col_dir.join("state.json");
+    let corrections_path = col_dir.join("corrections.json");
+    let before_state = fs::read(&state_path).unwrap();
+    let before_corr = fs::read(&corrections_path).ok();
+
+    // Historical initial_range values AND range/widen conflicts combined with mutations must
+    // return 400 (never 500) and leave state.json and corrections.json byte-identical.
+    for bad_body in [
+        json!({
+            "folder_id": folder_id,
+            "initial_range": "30d",
+            "interpretation": "personal_photo_collection",
+            "keep_originals": true,
+            "keep_candidate_ids": ["old-1"],
+        }),
+        json!({
+            "folder_id": folder_id,
+            "initial_range": "6m",
+            "keep_candidate_ids": ["old-1"],
+        }),
+        json!({
+            "folder_id": folder_id,
+            "initial_range": "1y",
+        }),
+        json!({
+            "folder_id": folder_id,
+            "initial_range": "all",
+        }),
+        json!({
+            "folder_id": folder_id,
+            "initial_range": { "since": "2026-01-01" },
+        }),
+        json!({
+            "folder_id": folder_id,
+            "range": "none",
+            "initial_range": "none",
+            "keep_candidate_ids": ["old-1"],
+        }),
+        json!({
+            "folder_id": folder_id,
+            "widen_range": "30d",
+            "initial_range": "none",
+        }),
+        json!({
+            "folder_id": folder_id,
+            "range": "none",
+            "widen_range": "30d",
+        }),
+    ] {
+        let (st, body) = send_json(
+            &app,
+            Method::POST,
+            "/app/devices/ingest/folder/photos/configure",
+            LINUX_CID,
+            Some(bad_body.clone()),
+        )
+        .await;
+        assert_eq!(
+            st,
+            StatusCode::BAD_REQUEST,
+            "expected 400 for {bad_body}, got {st}: {body}"
+        );
+        assert_eq!(
+            fs::read(&state_path).unwrap(),
+            before_state,
+            "state.json mutated on rejected {bad_body}"
+        );
+        assert_eq!(
+            fs::read(&corrections_path).ok(),
+            before_corr,
+            "corrections.json mutated on rejected {bad_body}"
+        );
+    }
+
+    // Pause before initial_range: initial_range:"none" must commit "none" without unpausing!
+    let (st_pause, b_pause) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/configure",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_id,
+            "paused": true,
+        })),
+    )
+    .await;
+    assert_eq!(st_pause, StatusCode::OK, "{b_pause}");
+
+    let (st_init, b_init) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/configure",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_id,
+            "display_name": "Trips",
+            "initial_range": "none",
+        })),
+    )
+    .await;
+    assert_eq!(st_init, StatusCode::OK, "{b_init}");
+    assert_eq!(b_init["history_estimates"]["none"]["covered"], true);
+    assert_eq!(
+        b_init["state"], "paused",
+        "initial_range must not unpause: {b_init}"
+    );
+
+    // Retry with same display_name and omitted facet on faceted collection -> 200 OK, byte-identical state.json.
+    let state_after_init = fs::read(&state_path).unwrap();
+    let (st_retry, b_retry) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/configure",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_id,
+            "display_name": "Trips",
+            "initial_range": "none",
+        })),
+    )
+    .await;
+    assert_eq!(st_retry, StatusCode::OK, "{b_retry}");
+    assert_eq!(b_retry["state"], "paused");
+    assert_eq!(
+        fs::read(&state_path).unwrap(),
+        state_after_init,
+        "idempotent initial_range retry must not rewrite state.json"
+    );
+
+    // H confirms 30d + paused=true + personal_photo_collection + keep_originals=true on a second folder,
+    // then late device initial_range:"none" arrives -> 200 OK with H's settings & byte-identical state.json!
+    let folder_h = "cond-init-h-first";
+    let col_h = PhotoCollectionRef::Folder {
+        device_cid: LINUX_CID.to_owned(),
+        folder_id: folder_h.to_owned(),
+    };
+    let (st, _) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/scan/start",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_h,
+            "scan_id": "scan-h-1",
+            "activate": true,
+            "display_name": "Family",
+            "device_name": "Linux Laptop",
+            "device_kind": "linux",
+            "access_state": "authorized",
+            "total_items": 0,
+            "interpretation": "mixed",
+            "keep_originals": false,
+            "facet": "personal",
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    let (st, _) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/scan/finish",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_h,
+            "scan_id": "scan-h-1",
+            "items_checked": 0,
+            "access_state": "authorized",
+        })),
+    )
+    .await;
+    assert_eq!(st, StatusCode::OK);
+    let (st_h, b_h) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/configure",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_h,
+            "interpretation": "personal_photo_collection",
+            "keep_originals": true,
+            "range": "30d",
+            "paused": true,
+        })),
+    )
+    .await;
+    assert_eq!(st_h, StatusCode::OK, "{b_h}");
+    assert_eq!(b_h["history_estimates"]["30d"]["covered"], true);
+    assert_eq!(b_h["state"], "paused");
+
+    let state_h_path = collection_root(root, &col_h).join("state.json");
+    let state_h_before = fs::read(&state_h_path).unwrap();
+
+    // Historical initial_range on already-chosen collection STILL returns 400!
+    let (st_bad_h, b_bad_h) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/configure",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_h,
+            "initial_range": "all",
+        })),
+    )
+    .await;
+    assert_eq!(st_bad_h, StatusCode::BAD_REQUEST, "{b_bad_h}");
+    assert_eq!(fs::read(&state_h_path).unwrap(), state_h_before);
+
+    // Late device conditional initial_range:"none" with same display_name and omitted facet -> 200 no-op!
+    let (st_late, b_late) = send_json(
+        &app,
+        Method::POST,
+        "/app/devices/ingest/folder/photos/configure",
+        LINUX_CID,
+        Some(json!({
+            "folder_id": folder_h,
+            "display_name": "Family",
+            "initial_range": "none",
+        })),
+    )
+    .await;
+    assert_eq!(st_late, StatusCode::OK, "{b_late}");
+    assert_eq!(b_late["history_estimates"]["30d"]["covered"], true);
+    assert_eq!(b_late["history_estimates"]["none"]["covered"], false);
+    assert_eq!(b_late["interpretation"], "personal_photo_collection");
+    assert_eq!(b_late["keep_originals"], true);
+    assert_eq!(b_late["state"], "paused");
+    assert_eq!(
+        fs::read(&state_h_path).unwrap(),
+        state_h_before,
+        "H-confirm-first state.json must be byte-identical after late initial_range:none"
+    );
+}

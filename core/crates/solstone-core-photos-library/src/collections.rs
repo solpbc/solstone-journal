@@ -103,7 +103,10 @@ pub const COLLECTION_SCAN_INCOMPLETE: &str = "a full photo scan is not complete"
 pub const COLLECTION_TURNED_OFF: &str = "photo collection is turned off";
 pub const COLLECTION_NO_INTERPRETATION: &str = "photo folder interpretation is not chosen yet";
 pub const COLLECTION_NO_CHOSEN_RANGE: &str = "no photo range is chosen yet";
-pub const COLLECTION_CONFLICTING_RANGE: &str = "cannot specify both range and widen_range";
+pub const COLLECTION_CONFLICTING_RANGE: &str =
+    "cannot specify more than one of range, widen_range, and initial_range";
+pub const COLLECTION_UNSUPPORTED_INITIAL_RANGE: &str =
+    "unsupported range for initial_range: only \"none\" is allowed";
 
 /// Scratch-only feature flag in `config/journal.json` (`folder_photos.enabled`).
 ///
@@ -1073,6 +1076,8 @@ pub struct FolderConfigureRequest {
     pub range: Option<RangeSpec>,
     #[serde(default)]
     pub widen_range: Option<RangeSpec>,
+    #[serde(default)]
+    pub initial_range: Option<RangeSpec>,
     #[serde(default)]
     pub paused: Option<bool>,
     #[serde(default)]
@@ -2232,15 +2237,26 @@ pub fn folder_update_status(
 }
 
 /// Configure a watched-folder photo collection (interpretation, prospective
-/// originals, backfill range, pause, undated keep/drop overrides, or turn-off).
+/// originals, backfill range, conditional initial range, pause, undated keep/drop
+/// overrides, or turn-off).
 pub fn folder_configure(
     journal: &Path,
     collection: &PhotoCollectionRef,
     req: FolderConfigureRequest,
     store: &dyn PhotoReceiptStore,
 ) -> Result<PhotoCollectionStatus, String> {
+    folder_configure_at(journal, collection, req, store, Timestamp::now())
+}
+
+/// Deterministic timestamp variant of [`folder_configure`].
+pub fn folder_configure_at(
+    journal: &Path,
+    collection: &PhotoCollectionRef,
+    req: FolderConfigureRequest,
+    store: &dyn PhotoReceiptStore,
+    now_ts: Timestamp,
+) -> Result<PhotoCollectionStatus, String> {
     collection.validate().map_err(|e| e.0)?;
-    let now_ts = Timestamp::now();
     let now_iso = solstone_core_time::utc_rfc3339(now_ts);
 
     // Idempotent turn_off on a never-scanned or already-off folder: zero holding
@@ -2311,6 +2327,7 @@ pub fn folder_configure(
         if req.paused == Some(true)
             && req.range.is_none()
             && req.widen_range.is_none()
+            && req.initial_range.is_none()
             && req.interpretation.is_none()
             && req.keep_candidate_ids.is_empty()
             && req.drop_candidate_ids.is_empty()
@@ -2323,7 +2340,10 @@ pub fn folder_configure(
     let _ = root;
 
     // Validate the entire request upfront before mutating corrections.json or state.json.
-    if req.range.is_some() && req.widen_range.is_some() {
+    let range_fields_set = usize::from(req.range.is_some())
+        + usize::from(req.widen_range.is_some())
+        + usize::from(req.initial_range.is_some());
+    if range_fields_set > 1 {
         return Err(COLLECTION_CONFLICTING_RANGE.to_owned());
     }
     let effective_interpretation = req.interpretation.or(state.interpretation);
@@ -2349,6 +2369,25 @@ pub fn folder_configure(
             return Err(COLLECTION_NO_INTERPRETATION.to_owned());
         }
         Some(resolve_range_bounds(spec, now_ts)?)
+    } else {
+        None
+    };
+    let resolved_initial_range = if let Some(ref spec) = req.initial_range {
+        let is_none_preset =
+            matches!(spec, RangeSpec::Preset(p) if p.trim().eq_ignore_ascii_case("none"));
+        if !is_none_preset {
+            return Err(COLLECTION_UNSUPPORTED_INITIAL_RANGE.to_owned());
+        }
+        if state.scan_active || !state.scan_complete {
+            return Err(COLLECTION_SCAN_INCOMPLETE.to_owned());
+        }
+        if effective_interpretation.is_none() {
+            return Err(COLLECTION_NO_INTERPRETATION.to_owned());
+        }
+        Some(resolve_range_bounds(
+            &RangeSpec::Preset("none".to_owned()),
+            now_ts,
+        )?)
     } else {
         None
     };
@@ -2381,16 +2420,22 @@ pub fn folder_configure(
         BTreeSet::new()
     };
 
+    let mut state_mutated = false;
     if let Some(name) = req
         .display_name
         .as_deref()
         .map(str::trim)
         .filter(|s| !s.is_empty())
+        && state.display_name != name
     {
         state.display_name = name.to_owned();
+        state_mutated = true;
     }
-    if req.facet.is_some() {
-        state.facet = req.facet;
+    if let Some(facet) = req.facet
+        && state.facet.as_ref() != Some(&facet)
+    {
+        state.facet = Some(facet);
+        state_mutated = true;
     }
 
     let mut need_reselect = false;
@@ -2399,6 +2444,7 @@ pub fn folder_configure(
     {
         state.interpretation = Some(interp);
         need_reselect = true;
+        state_mutated = true;
     }
 
     let mut corrections = old_corrections;
@@ -2420,6 +2466,7 @@ pub fn folder_configure(
         }
         save_collection_corrections(journal, collection, &corrections)?;
         need_reselect = true;
+        state_mutated = true;
     }
 
     if let Some(keep_orig) = req.keep_originals
@@ -2432,6 +2479,7 @@ pub fn folder_configure(
             state.keep_originals_since = None;
             state.prospective_original_ids.clear();
         }
+        state_mutated = true;
     }
 
     // Rebuild selection BEFORE applying range/widen prospective originals so a
@@ -2440,9 +2488,10 @@ pub fn folder_configure(
     if need_reselect && state.scan_complete {
         let candidates = load_folder_candidates(journal, collection)?;
         let _ = rebuild_folder_selection_locked(journal, collection, &candidates, &mut state)?;
+        state_mutated = true;
     }
 
-    let range_changed = resolved_range.is_some() || resolved_widen.is_some();
+    let mut range_changed = false;
     if let Some((key, start_at, end_at)) = resolved_range {
         state.chosen_range = Some(key);
         state.range_start_at = start_at;
@@ -2451,6 +2500,8 @@ pub fn folder_configure(
         if req.paused.is_none() {
             state.paused = false;
         }
+        range_changed = true;
+        state_mutated = true;
     }
 
     if let Some((key, new_start_at, new_end_at)) = resolved_widen {
@@ -2472,6 +2523,21 @@ pub fn folder_configure(
         if req.paused.is_none() {
             state.paused = false;
         }
+        range_changed = true;
+        state_mutated = true;
+    }
+
+    // Conditional future-only initialization: under the collection lock,
+    // commit ONLY when no range has been chosen yet, and never implicitly unpause.
+    if let Some((key, start_at, end_at)) = resolved_initial_range
+        && state.chosen_range.is_none()
+    {
+        state.chosen_range = Some(key);
+        state.range_start_at = start_at;
+        state.range_end_at = end_at;
+        state.chosen_at = Some(now_iso.clone());
+        range_changed = true;
+        state_mutated = true;
     }
 
     if state.keep_originals {
@@ -2480,11 +2546,12 @@ pub fn folder_configure(
         for id in &req.keep_candidate_ids {
             if !req.drop_candidate_ids.contains(id) {
                 state.prospective_original_ids.insert(id.clone());
+                state_mutated = true;
             }
         }
         // Any newly eligible unsettled photo admitted by range, widen_range,
-        // interpretation change, or review keep enrolls prospectively without
-        // touching already-selected history or prior deliveries.
+        // applied initial_range, interpretation change, or review keep enrolls
+        // prospectively without touching already-selected history or prior deliveries.
         if state.is_configured() && state.scan_complete && (range_changed || need_reselect) {
             let wanted_now = load_collection_wanted(journal, collection)?;
             let new_start = state
@@ -2513,19 +2580,25 @@ pub fn folder_configure(
                         new_start,
                         new_end,
                     )
+                    && state.prospective_original_ids.insert(d.id.clone())
                 {
-                    state.prospective_original_ids.insert(d.id.clone());
+                    state_mutated = true;
                 }
             }
         }
     }
 
-    if let Some(paused) = req.paused {
+    if let Some(paused) = req.paused
+        && state.paused != paused
+    {
         state.paused = paused;
+        state_mutated = true;
     }
 
-    state.updated_at = Some(now_iso);
-    save_collection_state(journal, collection, &state)?;
+    if state_mutated {
+        state.updated_at = Some(now_iso);
+        save_collection_state(journal, collection, &state)?;
+    }
     drop(lock);
     folder_collection_status_at(journal, collection, store, now_ts)
 }

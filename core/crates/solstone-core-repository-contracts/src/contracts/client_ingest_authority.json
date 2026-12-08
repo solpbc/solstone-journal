@@ -4330,6 +4330,17 @@
           "widen_range": {
             "description": "Widened range preset or custom {since, until} object."
           },
+          "initial_range": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "none",
+              null
+            ],
+            "description": "Conditional future-only initial range. Restricted to \"none\" and mutually exclusive with range and widen_range. Under the collection lock, sets chosen_range to \"none\" only when no range is chosen yet, without unpausing; no-op returning live status when a range already exists."
+          },
           "paused": {
             "type": [
               "boolean",

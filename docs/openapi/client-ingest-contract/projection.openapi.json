@@ -949,6 +949,17 @@
             "pattern": "^[a-z0-9][a-z0-9_-]{0,63}$",
             "type": "string"
           },
+          "initial_range": {
+            "description": "Conditional future-only initial range. Restricted to \"none\" and mutually exclusive with range and widen_range. Under the collection lock, sets chosen_range to \"none\" only when no range is chosen yet, without unpausing; no-op returning live status when a range already exists.",
+            "enum": [
+              "none",
+              null
+            ],
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "interpretation": {
             "enum": [
               "personal_photo_collection",
@@ -2457,7 +2468,7 @@
   "info": {
     "description": "Generated from client_ingest_authority.json. Covers the Rust-served linked-device devices/ingest operations: upload, segment listing, Obsidian vault list, watched-folder helpers, and watched-folder photo selection routes.",
     "title": "Linked-device v3 ingest client contract",
-    "version": "15.9.0",
+    "version": "15.10.0",
     "x-generated": true,
     "x-generated-by": "solstone-core-repository-contracts"
   },
