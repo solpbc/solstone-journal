@@ -26179,9 +26179,9 @@ journal.window.sources.photos.row.ready = turn on photos in the solstone app on 
 
 journal.window.sources.photos.row.ready.device = turn on photos in the solstone app on your { $device_kind } to scan your library.
 
-journal.window.sources.photos.row.scanning = scanning your library: { $checked } of { $total } items checked. no photos brought in yet.
+journal.window.sources.photos.row.scanning = scanning your library: { $checked } of { $total } items checked. no photos brought in from your library yet.
 
-journal.window.sources.photos.row.scanning.empty = scanning your library. no photos brought in yet.
+journal.window.sources.photos.row.scanning.empty = scanning your library. no photos brought in from your library yet.
 
 journal.window.sources.photos.row.scan.paused = scan paused at { $checked } of { $total } items. reopen the solstone app on { $device } to scan your library again.
 
@@ -26206,7 +26206,7 @@ journal.window.sources.photos.row.paused.backfill = { $quantity ->
        *[other] paused at { $done } of { $total } photos checked. no more photos are coming in.
     }
 
-journal.window.sources.photos.row.paused.steady = paused. no photos are coming in.
+journal.window.sources.photos.row.paused.steady = paused. no photos are coming in from your library.
 
 journal.window.sources.photos.row.in.journal = { $quantity ->
         [one] 1 photo in your journal
@@ -26266,7 +26266,7 @@ journal.window.sources.photos.scan.stat.brought.zero = 0 (details only)
 
 journal.window.sources.photos.scan.stat.earliest = earliest item checked so far
 
-journal.window.sources.photos.scan.note = hidden photos are never read. you can leave this page while the scan runs. no photos come in until you come back and choose.
+journal.window.sources.photos.scan.note = hidden photos are never read. you can leave this page while the scan runs. no photos from your library come in until you come back and choose.
 
 journal.window.sources.photos.scan.paused = scan paused at { $checked } of { $total } items. reopen the solstone app on { $device } to scan your library again.
 
@@ -26436,7 +26436,7 @@ journal.window.sources.photos.paused.backfill = { $quantity ->
        *[other] paused at { $done } of { $total } photos checked. no more photos are coming in until you resume.
     }
 
-journal.window.sources.photos.paused.steady = no photos are coming in while this is paused. photos already in your journal stay.
+journal.window.sources.photos.paused.steady = no photos are coming in from your library while paused. photos already in your journal stay.
 
 journal.window.sources.photos.fact.in.journal = in your journal
 
