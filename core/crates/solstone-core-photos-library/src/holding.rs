@@ -52,6 +52,20 @@ const DEFAULT_LEASE_SECONDS: i64 = 300;
 const SCAN_LEASE_SECONDS: i64 = 300;
 pub const SCAN_BUSY: &str = "A full photo scan is in progress.";
 pub const SCAN_RESTART: &str = "Start a new full photo scan.";
+pub const PHOTOS_NOT_SET_UP: &str = "photos library source is not set up yet";
+pub const PHOTOS_SCAN_INCOMPLETE: &str = "a full photo scan is not complete";
+pub const PHOTOS_NO_CHOSEN_RANGE: &str = "no photo range is chosen yet";
+pub const PHOTOS_TURNED_OFF: &str = "photos library source is turned off";
+
+/// Whether a holding mutation error reflects an unmet lifecycle precondition
+/// (client/state refusal -> HTTP 400) rather than an I/O or corruption failure (HTTP 500).
+#[must_use]
+pub fn is_precondition_error(err: &str) -> bool {
+    matches!(
+        err,
+        PHOTOS_NOT_SET_UP | PHOTOS_SCAN_INCOMPLETE | PHOTOS_NO_CHOSEN_RANGE | PHOTOS_TURNED_OFF
+    )
+}
 const MAX_BATCH_ROWS: usize = 5_000;
 const MAX_WANTED_LIMIT: usize = 100;
 /// Others' photos one lease withdraws after the face setting turns off. The
@@ -257,28 +271,9 @@ pub fn capable_device_kinds(journal: &Path) -> Vec<String> {
     kinds
 }
 
-fn has_existing_photos_state(journal: &Path) -> bool {
-    holding_root(journal).is_dir()
-        || journal.join("config/photos/received").is_dir()
-        || journal.join(TURNED_OFF_MARKER_REL).is_file()
-        || has_any_live_photo_in_journal(journal)
-}
-
-/// Whether the Photos row (`/app/sources/`) and page (`/app/sources/photos`)
-/// are visible on this journal: requires `photos_library.enabled` AND either a
-/// paired photos-capable iPhone/iPad that has reported in, or existing photos
-/// holding/landed/turned-off state.
-#[must_use]
-pub fn photos_library_visible(journal: &Path) -> bool {
-    if !photos_library_enabled(journal) {
-        return false;
-    }
-    !capable_device_kinds(journal).is_empty() || has_existing_photos_state(journal)
-}
-
 /// Fast O(1) attention check for shell badge polling (`GET /api/shell/badges`).
 ///
-/// Equivalent to `photos_library_visible(journal) && dashboard_state(journal).state == "needs_attention"`,
+/// Equivalent to `photos_library_enabled(journal) && dashboard_state(journal).state == "needs_attention"`,
 /// without reading `decisions.json`, scanning `chronicle/*/photos/`, or loading the face index.
 #[must_use]
 pub fn photos_needs_attention(journal: &Path) -> bool {
@@ -299,6 +294,7 @@ pub enum PhotosCatalogState {
     Attention,
     Disconnected,
     Available,
+    Off,
 }
 
 /// Read-only O(1) Photos catalog summary matching [`photos_needs_attention`].
@@ -309,59 +305,62 @@ pub struct PhotosCatalogStatus {
 }
 
 /// Compute the Photos Library catalog state without reading `decisions.json`,
-/// scanning `chronicle/`, or taking any file lock. Returns `None` when Photos
-/// Library is hidden on this journal.
+/// scanning `chronicle/`, or taking any file lock. Always returns a status so
+/// the Photos entry stays discoverable across every journal configuration.
 #[must_use]
-pub fn photos_catalog_status(journal: &Path) -> Option<PhotosCatalogStatus> {
-    if !photos_library_visible(journal) {
-        return None;
+pub fn photos_catalog_status(journal: &Path) -> PhotosCatalogStatus {
+    if !photos_library_enabled(journal) {
+        return PhotosCatalogStatus {
+            state: PhotosCatalogState::Off,
+            attention_reason: None,
+        };
     }
     if !holding_root(journal).is_dir() {
         let is_off = journal.join(TURNED_OFF_MARKER_REL).is_file()
             || journal.join("config/photos/received").is_dir();
-        return Some(PhotosCatalogStatus {
+        return PhotosCatalogStatus {
             state: if is_off {
                 PhotosCatalogState::Disconnected
             } else {
                 PhotosCatalogState::Available
             },
             attention_reason: None,
-        });
+        };
     }
     let Ok(state) = load_holding_state(journal) else {
-        return Some(PhotosCatalogStatus {
+        return PhotosCatalogStatus {
             state: PhotosCatalogState::Available,
             attention_reason: None,
-        });
+        };
     };
     if let Some(reason) = state.attention_reason {
-        return Some(PhotosCatalogStatus {
+        return PhotosCatalogStatus {
             state: PhotosCatalogState::Attention,
             attention_reason: Some(reason),
-        });
+        };
     }
     if state.paused {
-        return Some(PhotosCatalogStatus {
+        return PhotosCatalogStatus {
             state: PhotosCatalogState::Paused,
             attention_reason: None,
-        });
+        };
     }
     if state.chosen_range.is_some() {
-        return Some(PhotosCatalogStatus {
+        return PhotosCatalogStatus {
             state: PhotosCatalogState::Connected,
             attention_reason: None,
-        });
+        };
     }
     if state.scan_active || state.scan_complete || state.scan_paused {
-        return Some(PhotosCatalogStatus {
+        return PhotosCatalogStatus {
             state: PhotosCatalogState::SettingUp,
             attention_reason: None,
-        });
+        };
     }
-    Some(PhotosCatalogStatus {
+    PhotosCatalogStatus {
         state: PhotosCatalogState::Available,
         attention_reason: None,
-    })
+    }
 }
 
 #[must_use]
@@ -414,7 +413,7 @@ pub(crate) fn lock_holding(journal: &Path) -> Result<FileLock, String> {
 fn lock_enabled_holding(journal: &Path) -> Result<FileLock, String> {
     let lock = lock_holding(journal)?;
     if journal.join(TURNED_OFF_MARKER_REL).is_file() {
-        return Err("photos library source is turned off".to_owned());
+        return Err(PHOTOS_TURNED_OFF.to_owned());
     }
     Ok(lock)
 }
@@ -2230,10 +2229,23 @@ pub fn choose_range_with_live_seen(
     spec: &RangeSpec,
     live_seen: Option<&BTreeMap<String, String>>,
 ) -> Result<PhotosDashboardState, String> {
+    if !holding_root(journal).is_dir() {
+        return Err(if journal.join(TURNED_OFF_MARKER_REL).is_file() {
+            PHOTOS_TURNED_OFF.to_owned()
+        } else {
+            PHOTOS_NOT_SET_UP.to_owned()
+        });
+    }
     let _lock = lock_enabled_holding(journal)?;
+    if !holding_root(journal).is_dir() {
+        return Err(PHOTOS_NOT_SET_UP.to_owned());
+    }
     let now = Timestamp::now();
     let (key, start_at, end_at) = resolve_range_bounds(spec, now)?;
     let mut state = load_holding_state(journal)?;
+    if state.scan_active || !state.scan_complete {
+        return Err(PHOTOS_SCAN_INCOMPLETE.to_owned());
+    }
     state.chosen_range = Some(key);
     state.range_start_at = start_at;
     state.range_end_at = end_at;
@@ -2256,10 +2268,26 @@ pub fn widen_range_with_live_seen(
     spec: &RangeSpec,
     live_seen: Option<&BTreeMap<String, String>>,
 ) -> Result<PhotosDashboardState, String> {
+    if !holding_root(journal).is_dir() {
+        return Err(if journal.join(TURNED_OFF_MARKER_REL).is_file() {
+            PHOTOS_TURNED_OFF.to_owned()
+        } else {
+            PHOTOS_NOT_SET_UP.to_owned()
+        });
+    }
     let _lock = lock_enabled_holding(journal)?;
+    if !holding_root(journal).is_dir() {
+        return Err(PHOTOS_NOT_SET_UP.to_owned());
+    }
     let now = Timestamp::now();
     let (key, new_start_at, new_end_at) = resolve_range_bounds(spec, now)?;
     let mut state = load_holding_state(journal)?;
+    if state.scan_active || !state.scan_complete {
+        return Err(PHOTOS_SCAN_INCOMPLETE.to_owned());
+    }
+    if state.chosen_range.is_none() {
+        return Err(PHOTOS_NO_CHOSEN_RANGE.to_owned());
+    }
     // Only move range_start_at earlier (or to None for "all").
     let effective_start = match (&state.range_start_at, &new_start_at) {
         (_, None) => None,
@@ -2298,9 +2326,22 @@ pub fn set_paused_with_live_seen(
     paused: bool,
     live_seen: Option<&BTreeMap<String, String>>,
 ) -> Result<PhotosDashboardState, String> {
+    if !holding_root(journal).is_dir() {
+        return Err(if journal.join(TURNED_OFF_MARKER_REL).is_file() {
+            PHOTOS_TURNED_OFF.to_owned()
+        } else {
+            PHOTOS_NOT_SET_UP.to_owned()
+        });
+    }
     let _lock = lock_enabled_holding(journal)?;
+    if !holding_root(journal).is_dir() {
+        return Err(PHOTOS_NOT_SET_UP.to_owned());
+    }
     let now = Timestamp::now();
     let mut state = load_holding_state(journal)?;
+    if state.chosen_range.is_none() {
+        return Err(PHOTOS_NO_CHOSEN_RANGE.to_owned());
+    }
     state.paused = paused;
     state.updated_at = Some(solstone_core_time::utc_rfc3339(now));
     save_holding_state(journal, &state)?;
@@ -2320,8 +2361,22 @@ pub fn turn_off_with_live_seen(
     journal: &Path,
     live_seen: Option<&BTreeMap<String, String>>,
 ) -> Result<PhotosDashboardState, String> {
-    let lock = lock_holding(journal)?;
     let root = holding_root(journal);
+    if !root.is_dir() {
+        return Err(if journal.join(TURNED_OFF_MARKER_REL).is_file() {
+            PHOTOS_TURNED_OFF.to_owned()
+        } else {
+            PHOTOS_NOT_SET_UP.to_owned()
+        });
+    }
+    let lock = lock_holding(journal)?;
+    if !root.is_dir() {
+        return Err(if journal.join(TURNED_OFF_MARKER_REL).is_file() {
+            PHOTOS_TURNED_OFF.to_owned()
+        } else {
+            PHOTOS_NOT_SET_UP.to_owned()
+        });
+    }
     crate::raw::cancel_pending(journal)?;
     if root.exists() {
         fs::remove_dir_all(&root).map_err(|e| format!("remove holding area: {e}"))?;
@@ -2675,28 +2730,6 @@ pub fn mark_wanted_non_copy(
     Ok(ack)
 }
 
-/// Fast short-circuit check for whether at least one live photo exists under `chronicle/*/photos/`.
-fn has_any_live_photo_in_journal(journal: &Path) -> bool {
-    let chronicle = journal.join("chronicle");
-    let Ok(days) = fs::read_dir(&chronicle) else {
-        return false;
-    };
-    for day_entry in days.filter_map(Result::ok) {
-        let photos_dir = day_entry.path().join("photos");
-        let Ok(segs) = fs::read_dir(&photos_dir) else {
-            continue;
-        };
-        for seg_entry in segs.filter_map(Result::ok) {
-            if seg_entry.file_type().is_ok_and(|t| t.is_dir())
-                && crate::raw::listed_photo_dir(&seg_entry.path())
-            {
-                return true;
-            }
-        }
-    }
-    false
-}
-
 /// Count all live landed library photos in `chronicle/*/photos/`.
 fn count_live_photos_in_journal(journal: &Path) -> usize {
     let chronicle = journal.join("chronicle");
@@ -2868,7 +2901,6 @@ pub fn dashboard_state_at(
 ) -> Result<PhotosDashboardState, String> {
     let root = holding_root(journal);
     let (thinking_ready, band4_paused) = read_thinking_and_band4(journal);
-    let profile_pics_enabled = can_run_others_face_check(journal);
     let live_in_journal = count_live_photos_in_journal(journal);
     let capable_kinds = capable_device_kinds(journal);
 
@@ -2900,11 +2932,14 @@ pub fn dashboard_state_at(
             },
             band4_paused,
             thinking_ready,
-            profile_pics_enabled,
+            profile_pics_enabled: false,
             capable_device_kinds: capable_kinds,
         });
     }
 
+    // Only inspect the entity faceprints index once a holding area exists, so
+    // visits on unconfigured journals stay strictly read-only with zero locks.
+    let profile_pics_enabled = can_run_others_face_check(journal);
     let state = load_holding_state(journal)?;
     let devices_file = load_devices(journal)?;
     let cached = load_cached_decisions(journal)?;

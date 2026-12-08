@@ -611,14 +611,151 @@ module.exports = async function photosSourceDomCases(manifestDir) {
     hReenableScan.dispose();
   });
 
-  await test('404 disabled state renders unavailable fallback without crashing', async () => {
-    const h = makeHarness(manifestDir, {
-      'GET /app/sources/photos/api/state': { status: 404, body: { code: 'photos_library_disabled' } },
+  await test('ready state branches strictly on single capable_device_kinds with zero action buttons', async () => {
+    const emptyState = baseState({
+      state: 'ready_to_set_up',
+      substate: 'never_set_up',
+      devices: [],
+      capable_device_kinds: [],
+      progress: { chosen_total: 0, arrived: 0, in_journal: 0, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+    });
+
+    // Zero capable devices -> neutral ready.lede, zero buttons.
+    const hEmpty = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': { status: 200, body: emptyState },
     });
     await settle();
-    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'unavailable');
+    assert.strictEqual(hEmpty.root.querySelector('.ss-pill').getAttribute('data-state'), 'ready_to_set_up');
+    assert.strictEqual(
+      hEmpty.root.querySelector('.ss-detail-lede').textContent,
+      hEmpty.i18n.render('journal.window.sources.photos.ready.lede')
+    );
+    assert.strictEqual(hEmpty.root.querySelectorAll('button').length, 0);
+    assert.deepStrictEqual(hEmpty.readyStates, ['content']);
+    hEmpty.dispose();
+
+    // Exactly one capable kind (ipad) -> ready.lede.device with ipad kind label.
+    const hIpad = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: Object.assign({}, emptyState, { capable_device_kinds: ['ipad'] }),
+      },
+    });
+    await settle();
+    const expectedIpadLede = hIpad.i18n.render('journal.window.sources.photos.ready.lede.device', [
+      ['device_kind', hIpad.i18n.render('journal.window.sources.devices.kind.label', [['kind', 'ipad']])],
+    ]);
+    assert.strictEqual(hIpad.root.querySelector('.ss-detail-lede').textContent, expectedIpadLede);
+    assert.strictEqual(hIpad.root.querySelectorAll('button').length, 0);
+    hIpad.dispose();
+
+    // Two capable kinds -> neutral ready.lede (never picks one over the other).
+    const hMulti = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 200,
+        body: Object.assign({}, emptyState, { capable_device_kinds: ['iphone', 'ipad'] }),
+      },
+    });
+    await settle();
+    assert.strictEqual(
+      hMulti.root.querySelector('.ss-detail-lede').textContent,
+      hMulti.i18n.render('journal.window.sources.photos.ready.lede')
+    );
+    assert.strictEqual(hMulti.root.querySelectorAll('button').length, 0);
+    hMulti.dispose();
+  });
+
+  await test('explicit photos_library_disabled renders off state with zero buttons and clears active poll and modal', async () => {
+    const h = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': {
+        status: 404,
+        body: { reason_code: 'photos_library_disabled', error: 'Not Found', detail: '' },
+      },
+    });
+    await settle();
+    assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+    assert.strictEqual(
+      h.root.querySelector('.ss-detail-lede').textContent,
+      h.i18n.render('journal.window.sources.photos.unavailable.lede')
+    );
+    assert.strictEqual(h.root.querySelectorAll('button').length, 0);
     assert.deepStrictEqual(h.readyStates, ['empty']);
     h.dispose();
+
+    // Mid-session disable while polling with an open confirm modal clears poll timer and closes modal.
+    let disabledNow = false;
+    const hMid = makeHarness(manifestDir, {
+      'GET /app/sources/photos/api/state': () => (disabledNow
+        ? { status: 404, body: { reason_code: 'photos_library_disabled', error: 'Not Found', detail: '' } }
+        : {
+          status: 200,
+          body: baseState({
+            state: 'on',
+            substate: 'bringing_in',
+            choice: { range: '1y', range_start_at: '2025-11-26T00:00:00Z', can_widen: true },
+            progress: { chosen_total: 40, arrived: 10, in_journal: 10, waiting_on_phone: 30, moved_to_trash_by_owner: 0 },
+          }),
+        }),
+    });
+    await settle();
+    assert.strictEqual(hMid.timers.size, 1, 'poll timer active during bringing_in');
+    const turnOffBtn = hMid.root.querySelector('[data-action="turn-off"]');
+    assert.notStrictEqual(turnOffBtn, null);
+    turnOffBtn.click();
+    assert.notStrictEqual(hMid.root.querySelector('[data-modal="turn-off-photos"]'), null, 'confirm modal opened');
+
+    disabledNow = true;
+    const pollEntries = [...hMid.timers.values()];
+    hMid.timers.clear();
+    pollEntries[0].fn();
+    await settle();
+
+    assert.strictEqual(hMid.timers.size, 0, 'poll timer cleared on mid-session disable');
+    assert.strictEqual(hMid.root.querySelector('[data-modal="turn-off-photos"]'), null, 'confirm modal closed on mid-session disable');
+    assert.strictEqual(hMid.root.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+    assert.strictEqual(hMid.root.querySelectorAll('button').length, 0);
+    hMid.dispose();
+  });
+
+  await test('generic 404 and 503 render unavailable error with retry button and recover cleanly', async () => {
+    for (const firstReply of [
+      { status: 404, body: { reason_code: 'not_found' } },
+      { status: 503, body: null },
+    ]) {
+      let attempts = 0;
+      const h = makeHarness(manifestDir, {
+        'GET /app/sources/photos/api/state': () => {
+          attempts += 1;
+          if (attempts === 1) return firstReply;
+          return {
+            status: 200,
+            body: baseState({
+              state: 'ready_to_set_up',
+              substate: 'never_set_up',
+              devices: [],
+              capable_device_kinds: [],
+              progress: { chosen_total: 0, arrived: 0, in_journal: 0, waiting_on_phone: 0, moved_to_trash_by_owner: 0 },
+            }),
+          };
+        },
+      });
+      await settle();
+      assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'unavailable');
+      assert.strictEqual(
+        h.root.querySelector('.ss-notice.err').textContent,
+        h.i18n.render('journal.window.sources.photos.error.load')
+      );
+      const retry = h.root.querySelector('[data-action="retry-load"]');
+      assert.notStrictEqual(retry, null);
+      assert.deepStrictEqual(h.readyStates, ['error']);
+
+      retry.click();
+      await settle();
+      assert.strictEqual(attempts, 2);
+      assert.strictEqual(h.root.querySelector('.ss-pill').getAttribute('data-state'), 'ready_to_set_up');
+      assert.strictEqual(h.root.querySelector('[data-action="retry-load"]'), null);
+      h.dispose();
+    }
   });
 
   return cases;

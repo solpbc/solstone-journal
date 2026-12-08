@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Copyright (c) 2026 sol pbc
 
-//! HTTP routes for the Photos Library source (phase 1, iPhone/iPad).
+//! HTTP routes for the Photos Library source.
 //!
-//! Device routes (`/app/devices/photos-library/*`) are gated by
-//! `photos_library.enabled` (ON by default unless explicitly set `false`).
-//! Dashboard routes (`/app/sources/photos/api/*`) additionally require
-//! `photos_library_visible`: either a paired iPhone or iPad running a
-//! photos-capable app has reported in, or the journal already has photos state.
+//! Device routes (`/app/devices/photos-library/*`) and dashboard API routes
+//! (`/app/sources/photos/api/*`) are gated by `photos_library.enabled` (ON by
+//! default unless explicitly set `false`). Dashboard read routes stay available
+//! on empty, folder-only, legacy-client, and unpaired journals without creating
+//! holding state; mutation routes enforce lifecycle preconditions.
 //!
 //! - Device channel (`/app/devices/photos-library/*`): paired devices only
 //!   (`AccessBasis::LinkedDevice`). Every connection is initiated by the app.
@@ -34,8 +34,8 @@ use solstone_core_photos_library::keep::{
 use solstone_core_photos_library::types::{RangeSpec, ScanAssetRow, SmartAlbumCatalogEntry};
 use solstone_core_photos_library::{
     PhotoCopyError, SCAN_BUSY, SCAN_RESTART, choose_range_with_live_seen,
-    dashboard_state_with_live_seen, is_smart_album_contract_error, lease_wanted,
-    list_landed_photos, mark_wanted_non_copy, photos_library_enabled, photos_library_visible,
+    dashboard_state_with_live_seen, is_precondition_error, is_smart_album_contract_error,
+    lease_wanted, list_landed_photos, mark_wanted_non_copy, photos_library_enabled,
     scan_batch_for_attempt, scan_changes, scan_finish_for_attempt, scan_start_with_activation,
     set_paused_with_live_seen, turn_off_with_live_seen, update_device_status,
     widen_range_with_live_seen,
@@ -150,6 +150,17 @@ fn internal_error(detail: impl Into<String>) -> Response {
         StatusCode::INTERNAL_SERVER_ERROR,
     )
     .into_response()
+}
+
+fn mutation_error(detail: String) -> Response {
+    if is_precondition_error(&detail)
+        || detail.starts_with("unsupported range")
+        || detail.starts_with("invalid range")
+    {
+        bad_request(detail)
+    } else {
+        internal_error(detail)
+    }
 }
 
 fn require_device(basis: &AccessBasis) -> Result<String, Box<Response>> {
@@ -612,7 +623,7 @@ async fn api_state(
     Extension(basis): Extension<AccessBasis>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
-        if !photos_library_visible(&root.0) {
+        if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
         if let Err(r) = require_owner_or_device(&basis) {
@@ -642,7 +653,7 @@ async fn api_choose_range(
     Json(body): Json<RangeBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
-        if !photos_library_visible(&root.0) {
+        if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
         if let Err(r) = require_owner_or_device(&basis) {
@@ -651,7 +662,7 @@ async fn api_choose_range(
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match choose_range_with_live_seen(&root.0, &body.range, Some(&live_seen)) {
             Ok(state) => Json(state).into_response(),
-            Err(e) => bad_request(e),
+            Err(e) => mutation_error(e),
         }
     })
     .await
@@ -667,7 +678,7 @@ async fn api_widen_range(
     Json(body): Json<RangeBody>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
-        if !photos_library_visible(&root.0) {
+        if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
         if let Err(r) = require_owner_or_device(&basis) {
@@ -676,7 +687,7 @@ async fn api_widen_range(
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match widen_range_with_live_seen(&root.0, &body.range, Some(&live_seen)) {
             Ok(state) => Json(state).into_response(),
-            Err(e) => bad_request(e),
+            Err(e) => mutation_error(e),
         }
     })
     .await
@@ -691,7 +702,7 @@ async fn api_pause(
     Extension(basis): Extension<AccessBasis>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
-        if !photos_library_visible(&root.0) {
+        if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
         if let Err(r) = require_owner_or_device(&basis) {
@@ -700,7 +711,7 @@ async fn api_pause(
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match set_paused_with_live_seen(&root.0, true, Some(&live_seen)) {
             Ok(state) => Json(state).into_response(),
-            Err(e) => internal_error(e),
+            Err(e) => mutation_error(e),
         }
     })
     .await
@@ -715,7 +726,7 @@ async fn api_resume(
     Extension(basis): Extension<AccessBasis>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
-        if !photos_library_visible(&root.0) {
+        if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
         if let Err(r) = require_owner_or_device(&basis) {
@@ -724,7 +735,7 @@ async fn api_resume(
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match set_paused_with_live_seen(&root.0, false, Some(&live_seen)) {
             Ok(state) => Json(state).into_response(),
-            Err(e) => internal_error(e),
+            Err(e) => mutation_error(e),
         }
     })
     .await
@@ -739,7 +750,7 @@ async fn api_turn_off(
     Extension(basis): Extension<AccessBasis>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
-        if !photos_library_visible(&root.0) {
+        if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
         if let Err(r) = require_owner_or_device(&basis) {
@@ -748,7 +759,7 @@ async fn api_turn_off(
         let live_seen = solstone_core_sol_link::live_seen_for(&root.0);
         match turn_off_with_live_seen(&root.0, Some(&live_seen)) {
             Ok(state) => Json(state).into_response(),
-            Err(e) => internal_error(e),
+            Err(e) => mutation_error(e),
         }
     })
     .await
@@ -774,7 +785,7 @@ async fn api_photos(
     Query(query): Query<PhotosListQuery>,
 ) -> Response {
     match tokio::task::spawn_blocking(move || {
-        if !photos_library_visible(&root.0) {
+        if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
         if let Err(r) = require_owner_or_device(&basis) {
@@ -813,7 +824,7 @@ async fn api_trash(
         .and_then(|v| v.to_str().ok())
         .map(str::to_owned);
     match tokio::task::spawn_blocking(move || {
-        if !photos_library_visible(&root.0) {
+        if !photos_library_enabled(&root.0) {
             return disabled_response();
         }
         if let Err(r) = require_owner_or_device(&basis) {
@@ -868,16 +879,76 @@ mod tests {
         (status, parsed)
     }
 
+    fn snapshot_tree(root: &Path) -> Vec<(std::path::PathBuf, Option<Vec<u8>>)> {
+        fn walk(base: &Path, cur: &Path, out: &mut Vec<(std::path::PathBuf, Option<Vec<u8>>)>) {
+            let mut entries: Vec<_> = std::fs::read_dir(cur)
+                .unwrap()
+                .map(|e| e.unwrap())
+                .collect();
+            entries.sort_by_key(|e| e.file_name());
+            for entry in entries {
+                let path = entry.path();
+                let rel = path.strip_prefix(base).unwrap().to_path_buf();
+                if entry.file_type().unwrap().is_dir() {
+                    out.push((rel, None));
+                    walk(base, &path, out);
+                } else {
+                    out.push((rel, Some(std::fs::read(&path).unwrap())));
+                }
+            }
+        }
+        let mut out = Vec::new();
+        walk(root, root, &mut out);
+        out
+    }
+
     #[tokio::test]
-    async fn routes_honor_row_visibility_flag_override_and_device_basis() {
+    async fn routes_keep_photos_open_across_empty_legacy_folder_and_disabled_states() {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path().to_path_buf();
 
-        // Case (a): fresh journal with no capable device -> dashboard route is 404,
-        // while device route is enabled (default ON) and rejects Localhost with 403.
+        // Seed a populated entities/<person>/ directory so any accidental face-index lock
+        // acquisition on an unconfigured visit shows up in the recursive tree snapshot.
+        std::fs::create_dir_all(root.join("entities/alice")).unwrap();
+        std::fs::write(root.join("entities/alice/faceprints.npz"), b"synthetic").unwrap();
+
+        // 1. Fresh empty journal: dashboard reads return 200 ready_to_set_up with zero disk writes;
+        //    mutations refuse with 400 (no holding or lock created); device route rejects Localhost.
         let owner_app = test_app(root.clone(), AccessBasis::Localhost);
-        let (st, _) = send_json(&owner_app, "GET", "/app/sources/photos/api/state", None).await;
-        assert_eq!(st, StatusCode::NOT_FOUND);
+        let before_empty = snapshot_tree(&root);
+        let (st, body) = send_json(&owner_app, "GET", "/app/sources/photos/api/state", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(body["source"], "photos");
+        assert_eq!(body["state"], "ready_to_set_up");
+        assert_eq!(body["substate"], "never_set_up");
+        assert_eq!(body["capable_device_kinds"], json!([]));
+        assert_eq!(body["devices"], json!([]));
+        assert_eq!(body["progress"]["in_journal"], 0);
+        assert_eq!(body["profile_pics_enabled"], false);
+        let (st, photos_page) =
+            send_json(&owner_app, "GET", "/app/sources/photos/api/photos", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(photos_page["items"], json!([]));
+        assert_eq!(snapshot_tree(&root), before_empty);
+
+        for (uri, payload) in [
+            (
+                "/app/sources/photos/api/choose-range",
+                Some(json!({"range": "1y"})),
+            ),
+            (
+                "/app/sources/photos/api/widen-range",
+                Some(json!({"range": "all"})),
+            ),
+            ("/app/sources/photos/api/pause", None),
+            ("/app/sources/photos/api/resume", None),
+            ("/app/sources/photos/api/turn-off", None),
+        ] {
+            let (st, _) = send_json(&owner_app, "POST", uri, payload).await;
+            assert_eq!(st, StatusCode::BAD_REQUEST, "empty journal {uri}");
+        }
+        assert_eq!(snapshot_tree(&root), before_empty);
+
         let (st, _) = send_json(
             &owner_app,
             "GET",
@@ -887,7 +958,9 @@ mod tests {
         .await;
         assert_eq!(st, StatusCode::FORBIDDEN);
 
-        // Case (b): paired old iOS app (authorized_clients.json entry, no check-in) -> still 404!
+        // 2. Non-Apple watched folder + direct image import + paired legacy iOS client:
+        //    /app/sources/api/folders sees the folder, Photos stays ready_to_set_up with empty
+        //    capable_device_kinds, zero disk writes, and /trash refuses non-library streams.
         let old_cid = "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
         let new_cid = "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
         std::fs::create_dir_all(root.join("link")).unwrap();
@@ -900,8 +973,63 @@ mod tests {
             .unwrap(),
         )
         .unwrap();
-        let (st, _) = send_json(&owner_app, "GET", "/app/sources/photos/api/state", None).await;
-        assert_eq!(st, StatusCode::NOT_FOUND);
+        let folder_dir = root.join("config/folders/camera-roll-linux");
+        std::fs::create_dir_all(&folder_dir).unwrap();
+        std::fs::write(
+            folder_dir.join("folder.json"),
+            serde_json::to_vec(&json!({
+                "v": 1,
+                "id": "folder-photos-1",
+                "name": "Pictures",
+                "facet": null,
+                "kinds": ["photos"],
+                "devices": { old_cid: "2026-11-27T17:00:00Z" },
+                "last_synced_at": "2026-11-27T17:00:00Z",
+                "event_count": 2
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let import_seg = root.join("chronicle/20261120/import.image/120000");
+        std::fs::create_dir_all(&import_seg).unwrap();
+        std::fs::write(import_seg.join("original.jpg"), b"synthetic-import-jpeg").unwrap();
+
+        let folders_app = crate::folders_source::router()
+            .layer(Extension(Arc::new(JournalRoot(root.clone()))))
+            .layer(Extension(AccessBasis::Localhost));
+        let (st, folders_body) =
+            send_json(&folders_app, "GET", "/app/sources/api/folders", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(folders_body["folders"].as_array().unwrap().len(), 1);
+        assert_eq!(folders_body["folders"][0]["id"], "folder-photos-1");
+
+        let before_folder_read = snapshot_tree(&root);
+        let (st, body) = send_json(&owner_app, "GET", "/app/sources/photos/api/state", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(body["state"], "ready_to_set_up");
+        assert_eq!(body["substate"], "never_set_up");
+        assert_eq!(body["capable_device_kinds"], json!([]));
+        assert_eq!(body["progress"]["in_journal"], 0);
+        let (st, photos_page) =
+            send_json(&owner_app, "GET", "/app/sources/photos/api/photos", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(photos_page["items"], json!([]));
+        let (st, trash_res) = send_json(
+            &owner_app,
+            "POST",
+            "/app/sources/photos/api/trash",
+            Some(json!({
+                "segments": [
+                    {"day": "20261120", "stream": "import.image", "segment": "120000"},
+                    {"day": "20261120", "stream": "folder", "segment": "120000"}
+                ]
+            })),
+        )
+        .await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(trash_res["moved"], 0);
+        assert_eq!(trash_res["failed"], 2);
+        assert_eq!(snapshot_tree(&root), before_folder_read);
 
         let dev_basis = AccessBasis::LinkedDevice {
             carrier: Carrier::Direct,
@@ -910,19 +1038,49 @@ mod tests {
         };
         let dev_app = test_app(root.clone(), dev_basis);
 
-        // Explicit `photos_library.enabled: false` returns 404 on BOTH device and dashboard routes.
+        // 3. Explicit `photos_library.enabled: false` returns 404 photos_library_disabled on
+        //    device routes AND all dashboard API routes (read + mutations).
         std::fs::create_dir_all(root.join("config")).unwrap();
         std::fs::write(
             root.join("config/journal.json"),
             r#"{"photos_library":{"enabled":false}}"#,
         )
         .unwrap();
-        let (st, _) = send_json(&dev_app, "GET", "/app/devices/photos-library/wanted", None).await;
-        assert_eq!(st, StatusCode::NOT_FOUND);
-        let (st, _) = send_json(&owner_app, "GET", "/app/sources/photos/api/state", None).await;
-        assert_eq!(st, StatusCode::NOT_FOUND);
+        for (app, method, uri, payload) in [
+            (&dev_app, "GET", "/app/devices/photos-library/wanted", None),
+            (&owner_app, "GET", "/app/sources/photos/api/state", None),
+            (&owner_app, "GET", "/app/sources/photos/api/photos", None),
+            (
+                &owner_app,
+                "POST",
+                "/app/sources/photos/api/choose-range",
+                Some(json!({"range": "1y"})),
+            ),
+            (
+                &owner_app,
+                "POST",
+                "/app/sources/photos/api/widen-range",
+                Some(json!({"range": "all"})),
+            ),
+            (&owner_app, "POST", "/app/sources/photos/api/pause", None),
+            (&owner_app, "POST", "/app/sources/photos/api/resume", None),
+            (&owner_app, "POST", "/app/sources/photos/api/turn-off", None),
+            (
+                &owner_app,
+                "POST",
+                "/app/sources/photos/api/trash",
+                Some(json!({"segments": []})),
+            ),
+        ] {
+            let (st, body) = send_json(app, method, uri, payload).await;
+            assert_eq!(st, StatusCode::NOT_FOUND, "disabled {method} {uri}");
+            assert_eq!(
+                body["reason_code"], "photos_library_disabled",
+                "disabled reason_code {method} {uri}"
+            );
+        }
 
-        // Remove explicit false -> default ON; capable iPhone checks in with source_enabled=false.
+        // 4. Remove explicit false -> default ON; capable iPhone checks in with source_enabled=false.
         std::fs::write(root.join("config/journal.json"), r#"{}"#).unwrap();
         let (st, _) = send_json(
             &dev_app,
@@ -966,6 +1124,23 @@ mod tests {
         )
         .await;
         assert_eq!(st, StatusCode::OK);
+
+        // Mid-scan precondition checks: choose-range, widen-range, pause, resume refuse with 400.
+        for (uri, payload) in [
+            (
+                "/app/sources/photos/api/choose-range",
+                Some(json!({"range": "1y"})),
+            ),
+            (
+                "/app/sources/photos/api/widen-range",
+                Some(json!({"range": "all"})),
+            ),
+            ("/app/sources/photos/api/pause", None),
+            ("/app/sources/photos/api/resume", None),
+        ] {
+            let (st, _) = send_json(&owner_app, "POST", uri, payload).await;
+            assert_eq!(st, StatusCode::BAD_REQUEST, "mid-scan {uri}");
+        }
 
         let (st, _) = send_json(
             &dev_app,
@@ -1094,7 +1269,43 @@ mod tests {
             send_json(&owner_app, "POST", "/app/sources/photos/api/turn-off", None).await;
         assert_eq!(st, StatusCode::OK);
         assert!(!root.join("config/photos-library").exists());
-        assert!(off["state"] == "ready_to_set_up" || off["state"] == "off");
+        assert_eq!(off["state"], "off");
+
+        // After turn-off, unpairing the capable device keeps GET /api/state open with empty capable_device_kinds.
+        std::fs::write(root.join("link/authorized_clients.json"), b"[]").unwrap();
+        let (st, after_unpair) =
+            send_json(&owner_app, "GET", "/app/sources/photos/api/state", None).await;
+        assert_eq!(st, StatusCode::OK);
+        assert_eq!(after_unpair["state"], "off");
+        assert_eq!(after_unpair["capable_device_kinds"], json!([]));
+    }
+
+    #[tokio::test]
+    async fn corrupt_holding_state_still_returns_internal_server_error_on_mutations() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = dir.path().to_path_buf();
+        selected_source(&root);
+        std::fs::write(root.join("config/photos-library/state.json"), b"{corrupt").unwrap();
+        let owner_app = test_app(root, AccessBasis::Localhost);
+        for (uri, payload) in [
+            (
+                "/app/sources/photos/api/choose-range",
+                Some(json!({"range": "1y"})),
+            ),
+            (
+                "/app/sources/photos/api/widen-range",
+                Some(json!({"range": "all"})),
+            ),
+            ("/app/sources/photos/api/pause", None),
+            ("/app/sources/photos/api/resume", None),
+        ] {
+            let (st, _) = send_json(&owner_app, "POST", uri, payload).await;
+            assert_eq!(
+                st,
+                StatusCode::INTERNAL_SERVER_ERROR,
+                "corrupt state.json must stay 500 on {uri}"
+            );
+        }
     }
     const TINY_JPEG: &str = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAALCAABAAEBAREA/8QAFAABAAAAAAAAAAAAAAAAAAAACP/EABQQAQAAAAAAAAAAAAAAAAAAAAD/2gAIAQEAAD8AP7//2Q==";
 

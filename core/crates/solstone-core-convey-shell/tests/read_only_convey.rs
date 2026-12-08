@@ -249,6 +249,9 @@ async fn read_only_convey_zero_writes_startup_refusals_locks_and_live_tcp() {
         "/app/transcripts/",
         "/app/items/api/list",
         "/app/import/api/sources",
+        "/app/sources/photos",
+        "/app/sources/photos/api/state",
+        "/app/sources/photos/api/photos",
         "/app/sources/api/catalog",
         "/app/export/api/state",
     ] {

@@ -1,0 +1,21 @@
+{
+  "description": "Detail view explanation when photos has not been scanned yet and exactly one photos-capable paired device kind is known.",
+  "context": "Journal window, /app/sources/photos ready state.",
+  "bundles": [
+    "journal-window"
+  ],
+  "arguments": [
+    {
+      "name": "device_kind",
+      "type": "string"
+    }
+  ],
+  "format_intent": "text",
+  "source_revision": "e629983c150e1227e214827196c3dc4d837f54506230b1c16c5d14a97f478911",
+  "max_length": 270,
+  "risk": "routine",
+  "auto_merge": true,
+  "surfaces": [
+    "journal-window"
+  ]
+}

@@ -326,7 +326,7 @@ function makePage(env, { wide = true, withApi = false } = {}) {
       granola = [200, { connected: false, syncing: false }],
       garmin = [200, { available: true, connected: false, syncing: false }],
       email = [200, { source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }],
-      photos = [404, { code: 'photos_library_disabled' }],
+      photos = [200, { source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', capable_device_kinds: [], devices: [], scan: {}, choice: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} }],
       folders = [200, { folders: [] }],
       imports = [200, { imports: [], active_uploads: [] }],
       catalog = [200, {

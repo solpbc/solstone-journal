@@ -490,7 +490,7 @@ test('try again replaces the error with the device it gets back', async () => {
         return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
       }
       if (url === '/app/sources/photos/api/state') {
-        return { status: 404, json: async () => ({ code: 'photos_library_disabled' }) };
+        return { status: 404, json: async () => ({ reason_code: 'photos_library_disabled' }) };
       }
       if (url === '/app/sources/api/folders') {
         return { status: 200, json: async () => ({ folders: [] }) };
@@ -564,7 +564,7 @@ test('framed switcher links sources and imports across empty, paired, and error 
   assert.notStrictEqual(render(ok([client('studio', {})])).querySelector('.sources-manage'), null);
 });
 
-test('unified journal syncs band lists Email, Granola, Plaud, and Garmin with 1-hop /app/sources/<slug> links and zero /app/settings/#sync links', () => {
+test('unified journal syncs band lists Photos, Email, Granola, Plaud, and Garmin with 1-hop /app/sources/<slug> links and zero /app/settings/#sync links', () => {
   const heading = globalThis.JournalI18n.render('journal.window.sources.syncs.heading');
   [
     ok([client('studio', { last_accepted_ingest_at: iso(NOW - 5 * MIN) })]),
@@ -582,11 +582,12 @@ test('unified journal syncs band lists Email, Granola, Plaud, and Garmin with 1-
     assert.strictEqual(syncs.querySelector('.sources-syncs-title').textContent, heading);
     assert.strictEqual(root.querySelectorAll('a').some((a) => String(a.getAttribute('href') || '').includes('#sync')), false, 'zero links to /app/settings/#sync');
     const rows = syncs.querySelectorAll('.sources-sync-row');
-    assert.deepStrictEqual(rows.map((r) => r.getAttribute('data-sync')), ['email', 'granola', 'plaud', 'garmin']);
-    assert.strictEqual(rows[0].querySelector('.sources-sync-action-email').getAttribute('href'), '/app/sources/email');
-    assert.strictEqual(rows[1].querySelector('.sources-sync-action-granola').getAttribute('href'), '/app/sources/granola');
-    assert.strictEqual(rows[2].querySelector('.sources-sync-action-plaud').getAttribute('href'), '/app/sources/plaud');
-    assert.strictEqual(rows[3].querySelector('.sources-sync-action-garmin').getAttribute('href'), '/app/sources/garmin');
+    assert.deepStrictEqual(rows.map((r) => r.getAttribute('data-sync')), ['photos', 'email', 'granola', 'plaud', 'garmin']);
+    assert.strictEqual(rows[0].querySelector('.sources-sync-action-photos').getAttribute('href'), '/app/sources/photos');
+    assert.strictEqual(rows[1].querySelector('.sources-sync-action-email').getAttribute('href'), '/app/sources/email');
+    assert.strictEqual(rows[2].querySelector('.sources-sync-action-granola').getAttribute('href'), '/app/sources/granola');
+    assert.strictEqual(rows[3].querySelector('.sources-sync-action-plaud').getAttribute('href'), '/app/sources/plaud');
+    assert.strictEqual(rows[4].querySelector('.sources-sync-action-garmin').getAttribute('href'), '/app/sources/garmin');
     rows.forEach((r) => {
       assert.strictEqual(r.querySelector('.ss-pill').getAttribute('data-state'), 'ready_to_set_up');
     });
@@ -743,7 +744,7 @@ test('sync endpoint failure isolates per tool, routes to /app/sources/<slug>, an
         return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
       }
       if (url === '/app/sources/photos/api/state') {
-        return { status: 404, json: async () => ({ code: 'photos_library_disabled' }) };
+        return { status: 404, json: async () => ({ reason_code: 'photos_library_disabled' }) };
       }
       if (url === '/app/sources/api/folders') {
         return { status: 200, json: async () => ({ folders: [] }) };
@@ -1098,79 +1099,65 @@ test('email selective-sync row covers all 8 states, inline left-out counts-only 
   assert.notStrictEqual(broken.querySelector('.sources-sync-unavailable-email'), null);
 });
 
-test('photos sync row stays hidden when disabled (404) and renders every enabled state on the shared frame', () => {
-  // Default OFF (404): zero photos row in the DOM.
-  const hidden = render({
-    clients: ok([]),
-    photos: { status: 404, body: { code: 'photos_library_disabled' } },
-  });
-  assert.strictEqual(hidden.querySelector('[data-sync="photos"]'), null);
+test('photos sync row stays visible across empty, folder/import, legacy, disabled, error, and configured states', async () => {
+  const realI18n = globalThis.JournalI18n;
+  const spyRender = (payload) => {
+    const calls = [];
+    globalThis.JournalI18n = {
+      cardinalQuantity: (n) => realI18n.cardinalQuantity(n),
+      render: (key, args) => {
+        calls.push([key, args || []]);
+        return realI18n.render(key, args);
+      },
+    };
+    try {
+      return { root: render(payload), calls };
+    } finally {
+      globalThis.JournalI18n = realI18n;
+    }
+  };
 
-  // Ready to set up
-  const ready = render({
+  // 1. Empty journal: single ready_to_set_up row using neutral row.ready (no device kind fabricated).
+  const emptySpy = spyRender({
     clients: ok([]),
-    photos: { status: 200, body: { source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} } },
+    photos: { status: 200, body: { source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', capable_device_kinds: [], devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} } },
   });
-  const readyRow = ready.querySelector('[data-sync="photos"]');
-  assert.notStrictEqual(readyRow, null);
+  assert.strictEqual(emptySpy.root.querySelectorAll('[data-sync="photos"]').length, 1);
+  const readyRow = emptySpy.root.querySelector('[data-sync="photos"]');
   assert.strictEqual(readyRow.querySelector('.ss-pill').getAttribute('data-state'), 'ready_to_set_up');
   assert.strictEqual(readyRow.querySelector('.sources-sync-action-photos').getAttribute('href'), '/app/sources/photos');
+  assert.strictEqual(emptySpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready'), true);
+  assert.strictEqual(emptySpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready.device'), false);
 
-  // Choose state (accent action)
-  const choose = render({
+  // 2. Non-Apple folder alongside Photos row: both render cleanly with zero duplicate Photos rows.
+  const folderAndPhotos = render({
     clients: ok([]),
-    photos: { status: 200, body: { source: 'photos', state: 'setting_up', substate: 'choose', devices: [{ name: 'Test Phone' }], scan: { items_checked: 200, items_total: 200 }, ranges: { '1y': { photos: 40 } }, left_out: { total: 0, reasons: {} }, progress: {} } },
+    folders: {
+      status: 200,
+      body: {
+        folders: [{ id: 'f-photos', name: 'Pictures', state: 'on', kinds: ['photos'], items_count: 5, segments_count: 2 }],
+      },
+    },
+    photos: { status: 200, body: { source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', capable_device_kinds: [], devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} } },
   });
-  assert.ok(choose.querySelector('.sources-sync-action-photos').className.includes('accent'));
+  assert.strictEqual(folderAndPhotos.querySelectorAll('[data-sync="photos"]').length, 1);
+  assert.notStrictEqual(folderAndPhotos.querySelector('.sources-folders'), null);
 
-  // Bringing in (status link)
-  const bringing = render({
-    clients: ok([]),
-    photos: { status: 200, body: { source: 'photos', state: 'on', substate: 'bringing_in', devices: [{ name: 'Test Phone' }], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: { chosen_total: 40, arrived: 12, in_journal: 12, waiting_on_phone: 28 } } },
-  });
-  const bringingRow = bringing.querySelector('[data-sync="photos"]');
-  assert.strictEqual(bringingRow.querySelector('.ss-inline-link').getAttribute('href'), '/app/health/');
-
-  // Steady with left-out fold
-  const steady = render({
-    clients: ok([]),
-    photos: { status: 200, body: { source: 'photos', state: 'on', substate: 'steady', devices: [{ name: 'Test Phone', last_upload_at: iso(NOW - 10 * MIN), last_scan_at: iso(NOW - 5 * MIN) }], scan: {}, ranges: {}, left_out: { total: 15, reasons: { near_duplicates: 10, videos: 5 } }, progress: { in_journal: 38 } } },
-  });
-  assert.notStrictEqual(steady.querySelector('[data-sync="photos"]').querySelector('details'), null);
-
-  // Needs attention & off & isolated failure
-  const attn = render({
-    clients: ok([]),
-    photos: { status: 200, body: { source: 'photos', state: 'needs_attention', substate: 'access_limited', attention_reason: 'access_limited', devices: [{ name: 'Test Phone' }], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} } },
-  });
-  assert.strictEqual(attn.querySelector('[data-sync="photos"]').querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
-
-  const off = render({
-    clients: ok([]),
-    photos: { status: 200, body: { source: 'photos', state: 'off', substate: 'off', devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: { in_journal: 38 } } },
-  });
-  assert.strictEqual(off.querySelector('[data-sync="photos"]').querySelector('.ss-pill').getAttribute('data-state'), 'off');
-
-  const broken = render({
-    clients: ok([]),
-    photos: { status: 503, body: null },
-  });
-  assert.notStrictEqual(broken.querySelector('.sources-sync-unavailable-photos'), null);
-
-  // Case (b): old iOS app paired (in clients list) + journal returns 404 -> no photos row.
+  // 3. Paired legacy iPhone (never checked in as photos-capable) -> neutral row.ready, never row.ready.device.
   const oldIphoneClient = {
     display_label: 'Old Phone',
     reported: { platform: 'ios', device_type: 'phone' },
     sources: [],
   };
-  const hiddenWithOldIos = render({
+  const legacySpy = spyRender({
     clients: ok([oldIphoneClient]),
-    photos: { status: 404, body: { code: 'photos_library_disabled' } },
+    photos: { status: 200, body: { source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', capable_device_kinds: [], devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} } },
   });
-  assert.strictEqual(hiddenWithOldIos.querySelector('[data-sync="photos"]'), null);
+  assert.strictEqual(legacySpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready'), true);
+  assert.strictEqual(legacySpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready.device'), false);
 
-  // Capable iPad reported in while an old iPhone is also paired -> names ipad, not old iphone.
-  const capableIpad = render({
+  // 4. Single capable iPad alongside legacy iPhone -> row.ready.device with kind=ipad (not iphone).
+  const capableIpadSpy = spyRender({
     clients: ok([oldIphoneClient]),
     photos: {
       status: 200,
@@ -1187,9 +1174,163 @@ test('photos sync row stays hidden when disabled (404) and renders every enabled
       },
     },
   });
-  const ipadStatus = capableIpad.querySelector('[data-sync="photos"]').textContent;
-  assert.ok(ipadStatus.includes('ipad'), 'expected ready row to name capable ipad, got: ' + ipadStatus);
-  assert.ok(!ipadStatus.includes('iphone'), 'expected ready row not to name old iphone, got: ' + ipadStatus);
+  assert.strictEqual(capableIpadSpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready.device'), true);
+  assert.strictEqual(
+    capableIpadSpy.calls.some(([k, a]) => k === 'journal.window.sources.devices.kind.label' && a.some(([ak, av]) => ak === 'kind' && av === 'ipad')),
+    true
+  );
+  assert.strictEqual(
+    capableIpadSpy.calls.some(([k, a]) => k === 'journal.window.sources.photos.row.ready.device' && a.some(([, av]) => av === realI18n.render('journal.window.sources.devices.kind.label', [['kind', 'iphone']]))),
+    false
+  );
+
+  // 5. Multiple capable kinds (iphone + ipad) -> neutral row.ready (not row.ready.device).
+  const multiCapableSpy = spyRender({
+    clients: ok([oldIphoneClient]),
+    photos: {
+      status: 200,
+      body: {
+        source: 'photos',
+        state: 'ready_to_set_up',
+        substate: 'never_set_up',
+        capable_device_kinds: ['iphone', 'ipad'],
+        devices: [],
+        scan: {},
+        ranges: {},
+        left_out: { total: 0, reasons: {} },
+        progress: {},
+      },
+    },
+  });
+  assert.strictEqual(multiCapableSpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready'), true);
+  assert.strictEqual(multiCapableSpy.calls.some(([k]) => k === 'journal.window.sources.photos.row.ready.device'), false);
+
+  // 6. Explicit photos_library_disabled (404 + reason_code) renders off row (not hidden, not unavailable).
+  const disabled = render({
+    clients: ok([]),
+    photos: { status: 404, body: { reason_code: 'photos_library_disabled', error: 'Not Found', detail: '' } },
+  });
+  const disabledRow = disabled.querySelector('[data-sync="photos"]');
+  assert.notStrictEqual(disabledRow, null);
+  assert.strictEqual(disabledRow.querySelector('.ss-pill').getAttribute('data-state'), 'off');
+  assert.strictEqual(disabledRow.querySelector('.sources-sync-unavailable-photos'), null);
+  assert.strictEqual(
+    disabledRow.querySelector('.sources-sync-status').textContent,
+    realI18n.render('journal.window.sources.photos.unavailable.lede')
+  );
+  assert.strictEqual(disabledRow.querySelector('.sources-sync-action-photos').getAttribute('href'), '/app/sources/photos');
+
+  // 7. Backend failures (503, generic 404 without photos_library_disabled, 404 null) render unavailable.
+  for (const failedPhotos of [
+    { status: 503, body: null },
+    { status: 404, body: { reason_code: 'not_found' } },
+    { status: 404, body: null },
+  ]) {
+    const broken = render({ clients: ok([]), photos: failedPhotos });
+    const brokenRow = broken.querySelector('[data-sync="photos"]');
+    assert.notStrictEqual(brokenRow, null);
+    assert.strictEqual(brokenRow.querySelector('.ss-pill').getAttribute('data-state'), 'unavailable');
+    assert.notStrictEqual(brokenRow.querySelector('.sources-sync-unavailable-photos'), null);
+    assert.strictEqual(
+      brokenRow.querySelector('.sources-sync-status').textContent,
+      realI18n.render('journal.window.sources.syncs.unavailable')
+    );
+  }
+
+  // 8. Generic 404 IS retried by sources.load and recovers to 200, while photos_library_disabled is NOT retried.
+  {
+    const { doc, root } = documentFor();
+    let clientAttempts = 0;
+    let photosAttempts = 0;
+    const opts = {
+      now: NOW,
+      timeZone: ZONE,
+      layout: 'wide',
+      fetch: async (url) => {
+        if (url === '/app/network/api/clients') {
+          clientAttempts += 1;
+          return clientAttempts === 1
+            ? { status: 503, json: async () => ({ reason_code: 'unavailable' }) }
+            : { status: 200, json: async () => ({ clients: [] }) };
+        }
+        if (url === '/app/sources/photos/api/state') {
+          photosAttempts += 1;
+          return photosAttempts === 1
+            ? { status: 404, json: async () => ({ reason_code: 'not_found' }) }
+            : { status: 200, json: async () => ({ source: 'photos', state: 'ready_to_set_up', substate: 'never_set_up', capable_device_kinds: [], devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} }) };
+        }
+        if (url === '/app/sources/api/email') return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
+        if (url === '/app/settings/api/garmin') return { status: 200, json: async () => ({ available: false, connected: false, syncing: false }) };
+        if (url === '/app/sources/api/folders') return { status: 200, json: async () => ({ folders: [] }) };
+        if (url.startsWith('/app/import/api/list')) return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
+        if (url === '/app/sources/api/catalog') return { status: 200, json: async () => ({ version: 1, waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 }, syncs: [], categories: [], importers: [], devices: [], devices_unavailable: false, device_sources: [] }) };
+        return { status: 200, json: async () => ({ connected: false, syncing: false }) };
+      },
+    };
+    await sources.load(doc, root, opts);
+    assert.strictEqual(root.querySelector('[data-sync="photos"]').querySelector('.ss-pill').getAttribute('data-state'), 'unavailable');
+    await root.querySelector('[data-retry]').click();
+    assert.strictEqual(photosAttempts, 2, 'generic 404 must be refetched on retry');
+    assert.strictEqual(root.querySelector('[data-sync="photos"]').querySelector('.ss-pill').getAttribute('data-state'), 'ready_to_set_up');
+  }
+
+  // 9. Discovery #add hides status:"off" in default browse, shows it on search with localized off chip.
+  const offLabel = realI18n.render('journal.window.sources.catalog.sync.status.off');
+  const catalogOff = {
+    status: 200,
+    body: {
+      version: 1,
+      waiting: { repairs_count: 0, staged_reviews: [], active_uploads_count: 0 },
+      syncs: [
+        { slug: 'photos', name: realI18n.render('journal.window.sources.photos.title'), description: realI18n.render('journal.window.sources.catalog.sync.photos.desc'), icon: 'image', status: 'off', status_label: offLabel, href: '/app/sources/photos', synonyms: ['apple photos', 'library'] },
+      ],
+      categories: [{ slug: 'all', label: 'all' }],
+      importers: [],
+      devices: [],
+      devices_unavailable: false,
+      device_sources: [],
+    },
+  };
+  const browseOff = render({ clients: ok([]), catalog: catalogOff });
+  assert.strictEqual(browseOff.querySelector('[data-discovery-slug="photos"]'), null, 'status:off stays out of default #add browse');
+  const { doc: searchDoc, root: searchOff } = documentFor();
+  sources.render(searchDoc, searchOff, { clients: ok([]), catalog: catalogOff }, { now: NOW, timeZone: ZONE, layout: 'wide', discoveryQuery: 'photos' });
+  const searchCard = searchOff.querySelector('[data-discovery-slug="photos"]');
+  assert.notStrictEqual(searchCard, null, 'status:off appears when searching photos');
+  assert.strictEqual(searchCard.getAttribute('href'), '/app/sources/photos');
+  assert.strictEqual(searchCard.querySelector('.sources-discovery-chip').textContent, offLabel);
+
+  // 10. Configured states (choose, bringing_in, steady, needs_attention, off) preserved.
+  const choose = render({
+    clients: ok([]),
+    photos: { status: 200, body: { source: 'photos', state: 'setting_up', substate: 'choose', devices: [{ name: 'Test Phone' }], scan: { items_checked: 200, items_total: 200 }, ranges: { '1y': { photos: 40 } }, left_out: { total: 0, reasons: {} }, progress: {} } },
+  });
+  assert.ok(choose.querySelector('.sources-sync-action-photos').className.includes('accent'));
+
+  const bringing = render({
+    clients: ok([]),
+    photos: { status: 200, body: { source: 'photos', state: 'on', substate: 'bringing_in', devices: [{ name: 'Test Phone' }], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: { chosen_total: 40, arrived: 12, in_journal: 12, waiting_on_phone: 28 } } },
+  });
+  const bringingRow = bringing.querySelector('[data-sync="photos"]');
+  assert.strictEqual(bringingRow.querySelector('.ss-inline-link').getAttribute('href'), '/app/health/');
+
+  const steady = render({
+    clients: ok([]),
+    photos: { status: 200, body: { source: 'photos', state: 'on', substate: 'steady', devices: [{ name: 'Test Phone', last_upload_at: iso(NOW - 10 * MIN), last_scan_at: iso(NOW - 5 * MIN) }], scan: {}, ranges: {}, left_out: { total: 15, reasons: { near_duplicates: 10, videos: 5 } }, progress: { in_journal: 38 } } },
+  });
+  assert.notStrictEqual(steady.querySelector('[data-sync="photos"]').querySelector('details'), null);
+
+  const attn = render({
+    clients: ok([]),
+    photos: { status: 200, body: { source: 'photos', state: 'needs_attention', substate: 'access_limited', attention_reason: 'access_limited', devices: [{ name: 'Test Phone' }], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: {} } },
+  });
+  assert.strictEqual(attn.querySelector('[data-sync="photos"]').querySelector('.ss-pill').getAttribute('data-state'), 'needs_attention');
+
+  const off = render({
+    clients: ok([]),
+    photos: { status: 200, body: { source: 'photos', state: 'off', substate: 'off', devices: [], scan: {}, ranges: {}, left_out: { total: 0, reasons: {} }, progress: { in_journal: 38 } } },
+  });
+  assert.strictEqual(off.querySelector('[data-sync="photos"]').querySelector('.ss-pill').getAttribute('data-state'), 'off');
 });
 
 test('folders band hides when empty or 404 and renders active, backfill, and attention rows', () => {
@@ -1389,7 +1530,7 @@ test('concept 1A catalog 404 degrades silently without error/retry; 500 shows re
       if (url === '/app/settings/api/plaud' || url === '/app/settings/api/granola') return { status: 200, json: async () => ({ connected: false, syncing: false }) };
       if (url === '/app/settings/api/garmin') return { status: 200, json: async () => ({ available: false, connected: false, syncing: false }) };
       if (url === '/app/sources/api/email') return { status: 200, json: async () => ({ source: 'email', state: 'ready_to_set_up', phase: 'not_connected', connected: false, syncing: false }) };
-      if (url === '/app/sources/photos/api/state') return { status: 404, json: async () => ({ code: 'photos_library_disabled' }) };
+      if (url === '/app/sources/photos/api/state') return { status: 404, json: async () => ({ reason_code: 'photos_library_disabled' }) };
       if (url === '/app/sources/api/folders') return { status: 200, json: async () => ({ folders: [] }) };
       if (url === '/app/import/api/list?needs_review=1&per_page=100') return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
       catalogAttempts += 1;
@@ -1428,7 +1569,7 @@ test('malformed ?add query with CSS selector characters never throws', async () 
     location: { search: '?add=bad%22%5D%5Bslug', hash: '#add' },
     fetch: async (url) => {
       if (url === '/app/network/api/clients') return { status: 200, json: async () => ({ clients: [] }) };
-      if (url === '/app/sources/photos/api/state') return { status: 404, json: async () => ({ code: 'photos_library_disabled' }) };
+      if (url === '/app/sources/photos/api/state') return { status: 404, json: async () => ({ reason_code: 'photos_library_disabled' }) };
       if (url === '/app/sources/api/folders') return { status: 200, json: async () => ({ folders: [] }) };
       if (url.startsWith('/app/import/api/list')) return { status: 200, json: async () => ({ imports: [], active_uploads: [] }) };
       if (url === '/app/sources/api/catalog') {

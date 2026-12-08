@@ -585,7 +585,7 @@ pub struct PhotosDashboardState {
     pub band4_paused: bool,
     pub thinking_ready: bool,
     pub profile_pics_enabled: bool,
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(default)]
     pub capable_device_kinds: Vec<String>,
 }
 

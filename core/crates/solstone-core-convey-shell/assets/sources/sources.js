@@ -10,9 +10,8 @@
 // 2. Device-first cards (one card per paired device with only that device's
 //    active sources and an honest app-scope note — never fake toggles).
 // 3. Folders band (when watched folders exist).
-// 4. Unified journal syncs band (Photos library when enabled, Email, Granola,
-//    Plaud, and Garmin when available on desktop) with 1-hop links into
-//    `/app/sources/<slug>`.
+// 4. Unified journal syncs band (Photos, Email, Granola, Plaud, and Garmin
+//    when available on desktop) with 1-hop links into `/app/sources/<slug>`.
 
 (function (global) {
   'use strict';
@@ -79,7 +78,21 @@
 
   const DEFAULT_SYNC = { status: 200, body: { connected: false, syncing: false } };
   const DEFAULT_GARMIN_SYNC = { status: 200, body: { available: false, connected: false, syncing: false } };
-  const DEFAULT_PHOTOS_SYNC = { status: 404, body: { code: 'photos_library_disabled' } };
+  const DEFAULT_PHOTOS_SYNC = {
+    status: 200,
+    body: {
+      source: 'photos',
+      state: 'ready_to_set_up',
+      substate: 'never_set_up',
+      capable_device_kinds: [],
+      devices: [],
+      scan: {},
+      choice: {},
+      ranges: {},
+      left_out: { total: 0, reasons: {} },
+      progress: {},
+    },
+  };
   const DEFAULT_FOLDERS = { status: 200, body: { folders: [] } };
   const DEFAULT_IMPORTS = { status: 200, body: { imports: [], active_uploads: [] } };
   const DEFAULT_EMAIL_SYNC = {
@@ -286,12 +299,13 @@
     return typeof entry.body.phase !== 'string';
   }
 
-  function photosHidden(entry) {
-    return Boolean(entry && entry.status === 404);
+  function photosDisabled(entry) {
+    if (!entry || entry.status !== 404 || !entry.body || typeof entry.body !== 'object') return false;
+    return entry.body.reason_code === 'photos_library_disabled';
   }
 
   function photosFailed(entry) {
-    if (photosHidden(entry)) return false;
+    if (photosDisabled(entry)) return false;
     if (!entry || entry.status !== 200) return true;
     if (!entry.body || typeof entry.body !== 'object') return true;
     return typeof entry.body.state !== 'string';
@@ -520,7 +534,7 @@
         });
       }
     }
-    if (!photosHidden(unpacked.photos) && !photosFailed(unpacked.photos)) {
+    if (!photosDisabled(unpacked.photos) && !photosFailed(unpacked.photos)) {
       const pd = unpacked.photos.body;
       if (pd.state === 'needs_attention') {
         items.push({
@@ -1020,29 +1034,29 @@
     return best;
   }
 
-  function readyPhotosDeviceKind(photosData, clientsEntry) {
+  const KNOWN_CAPABLE_PHOTO_KINDS = { iphone: true, ipad: true, mac: true };
+
+  function readyPhotosDeviceKind(photosData) {
     const capable = photosData && Array.isArray(photosData.capable_device_kinds)
       ? photosData.capable_device_kinds
-      : null;
-    if (capable && capable.length > 0) {
-      if (capable.indexOf('iphone') !== -1) return 'iphone';
-      if (capable.indexOf('ipad') !== -1) return 'ipad';
-    }
-    const clients = clientsEntry && clientsEntry.body && Array.isArray(clientsEntry.body.clients)
-      ? clientsEntry.body.clients
       : [];
-    let foundIpad = false;
-    for (let i = 0; i < clients.length; i += 1) {
-      const kind = kindWord(clients[i]);
-      if (kind === 'iphone') return 'iphone';
-      if (kind === 'ipad') foundIpad = true;
-    }
-    return foundIpad ? 'ipad' : null;
+    if (capable.length !== 1) return null;
+    const kind = typeof capable[0] === 'string' ? capable[0].trim().toLowerCase() : '';
+    return Object.prototype.hasOwnProperty.call(KNOWN_CAPABLE_PHOTO_KINDS, kind) ? kind : null;
   }
 
-  function paintPhotosRow(doc, photosEntry, clientsEntry, opts) {
-    if (photosHidden(photosEntry)) return null;
+  function paintPhotosRow(doc, photosEntry, opts) {
     const f = frame || global.SolSelectiveSync;
+    if (photosDisabled(photosEntry)) {
+      return f.renderSyncRow(doc, {
+        id: 'photos',
+        name: COPY.photos,
+        state: 'off',
+        statusText: t('journal.window.sources.photos.unavailable.lede'),
+        actionLabel: t('journal.window.sources.photos.row.open'),
+        actionHref: PHOTOS_HREF,
+      });
+    }
     if (photosFailed(photosEntry)) {
       return f.renderSyncRow(doc, {
         id: 'photos',
@@ -1065,7 +1079,7 @@
     const lo = data.left_out || { total: 0, reasons: {} };
 
     if (topState === 'ready_to_set_up') {
-      const kind = readyPhotosDeviceKind(data, clientsEntry);
+      const kind = readyPhotosDeviceKind(data);
       const statusText = kind
         ? t('journal.window.sources.photos.row.ready.device', [['device_kind', t('journal.window.sources.devices.kind.label', [['kind', kind]])]])
         : t('journal.window.sources.photos.row.ready');
@@ -1524,7 +1538,7 @@
     });
   }
 
-  function paintSyncs(doc, plaudEntry, granolaEntry, garminEntry, emailEntry, photosEntry, clientsEntry, opts, catalog) {
+  function paintSyncs(doc, plaudEntry, granolaEntry, garminEntry, emailEntry, photosEntry, opts, catalog) {
     const section = el(doc, 'section', 'sources-syncs');
     section.setAttribute('aria-labelledby', 'sources-syncs-title');
 
@@ -1536,8 +1550,7 @@
     section.appendChild(head);
 
     const list = el(doc, 'ul', 'sources-sync-list');
-    const photosRow = paintPhotosRow(doc, photosEntry, clientsEntry, opts);
-    if (photosRow) list.appendChild(photosRow);
+    list.appendChild(paintPhotosRow(doc, photosEntry, opts));
     list.appendChild(paintEmailRow(doc, emailEntry, opts));
     list.appendChild(paintGranolaRow(doc, granolaEntry, opts));
     list.appendChild(paintPlaudRow(doc, plaudEntry, opts));
@@ -2168,7 +2181,7 @@
     root.appendChild(paintDevices(doc, root, clientsEntry, opts));
     const foldersBand = paintFolders(doc, unpacked.folders, opts);
     if (foldersBand) root.appendChild(foldersBand);
-    root.appendChild(paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.email, unpacked.photos, clientsEntry, opts, unpacked.catalog));
+    root.appendChild(paintSyncs(doc, unpacked.plaud, unpacked.granola, unpacked.garmin, unpacked.email, unpacked.photos, opts, unpacked.catalog));
     const discoveryBand = paintDiscovery(doc, root, unpacked.catalog, opts);
     if (discoveryBand) root.appendChild(discoveryBand);
   }
@@ -2202,7 +2215,7 @@
     const needGranola = !prev || !prev.granola || syncFailed(prev.granola);
     const needGarmin = !prev || !prev.garmin || (!garminHidden(prev.garmin) && syncFailed(prev.garmin));
     const needEmail = !prev || !prev.email || emailFailed(prev.email);
-    const needPhotos = !prev || !prev.photos || (!photosHidden(prev.photos) && photosFailed(prev.photos));
+    const needPhotos = !prev || !prev.photos || photosFailed(prev.photos);
     const needFolders = !prev || !prev.folders || (prev.folders.status !== 200 && prev.folders.status !== 404);
     const needImports = !prev || !prev.imports || importsFailed(prev.imports);
     const needCatalog = !prev || !prev.catalog || (!catalogHidden(prev.catalog) && catalogFailed(prev.catalog));

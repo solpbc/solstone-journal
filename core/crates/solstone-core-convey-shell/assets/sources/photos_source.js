@@ -384,15 +384,29 @@
       }
     }
 
+    function isDisabledResponse(res) {
+      return Boolean(
+        res && res.status === 404 && res.body && typeof res.body === 'object'
+        && res.body.reason_code === 'photos_library_disabled'
+      );
+    }
+
+    function enterDisabledState() {
+      clearPoll();
+      closeModal();
+      state.disabled = true;
+      state.snap = null;
+      state.loadFailed = false;
+      state.errorMsg = '';
+      paint();
+      reportReady('empty');
+    }
+
     async function fetchState(fromPoll) {
       const res = await apiRequest(STATE_API, 'GET');
       if (ended() || !res) return;
-      if (res.status === 404) {
-        state.disabled = true;
-        state.snap = null;
-        state.loadFailed = false;
-        paint();
-        reportReady('empty');
+      if (isDisabledResponse(res)) {
+        enterDisabledState();
         return;
       }
       if (!res.ok || !res.body || typeof res.body !== 'object' || typeof res.body.state !== 'string') {
@@ -418,6 +432,10 @@
       const res = await apiRequest(url, 'POST', bodyObj);
       if (ended() || !res) return;
       state.busy = false;
+      if (isDisabledResponse(res)) {
+        enterDisabledState();
+        return;
+      }
       if (res.ok && res.body && typeof res.body === 'object') {
         if (typeof afterOk === 'function') afterOk(res.body);
         else applyState(res.body);
@@ -824,8 +842,25 @@
 
     // ---- State renderers ----
 
-    function paintReady(body) {
-      body.appendChild(frame.text(doc, 'p', 'ss-detail-lede', t('journal.window.sources.photos.ready.lede')));
+    const KNOWN_CAPABLE_KINDS = { iphone: true, ipad: true, mac: true };
+
+    function singleCapableDeviceKind(snap) {
+      const capable = snap && Array.isArray(snap.capable_device_kinds)
+        ? snap.capable_device_kinds
+        : [];
+      if (capable.length !== 1) return null;
+      const kind = typeof capable[0] === 'string' ? capable[0].trim().toLowerCase() : '';
+      return Object.prototype.hasOwnProperty.call(KNOWN_CAPABLE_KINDS, kind) ? kind : null;
+    }
+
+    function paintReady(body, snap) {
+      const kind = singleCapableDeviceKind(snap);
+      const lede = kind
+        ? t('journal.window.sources.photos.ready.lede.device', [
+          ['device_kind', t('journal.window.sources.devices.kind.label', [['kind', kind]])],
+        ])
+        : t('journal.window.sources.photos.ready.lede');
+      body.appendChild(frame.text(doc, 'p', 'ss-detail-lede', lede));
       const notes = frame.el(doc, 'div', 'ss-boundary-notes');
       notes.appendChild(frame.text(doc, 'span', null, t('journal.window.sources.photos.ready.note')));
       body.appendChild(notes);
@@ -1507,7 +1542,7 @@
       if (state.disabled) {
         const shell = frame.renderDetailShell(doc, {
           title: t('journal.window.sources.photos.title'),
-          state: 'unavailable',
+          state: 'off',
           lede: t('journal.window.sources.photos.unavailable.lede'),
         });
         root.appendChild(shell.card);
@@ -1564,7 +1599,7 @@
       } else if (snap.substate === 'steady') {
         paintSteady(shell.body, snap);
       } else {
-        paintReady(shell.body);
+        paintReady(shell.body, snap);
       }
 
       root.appendChild(shell.card);

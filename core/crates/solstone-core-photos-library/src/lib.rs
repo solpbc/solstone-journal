@@ -18,16 +18,17 @@ pub mod selection;
 pub mod types;
 
 pub use holding::{
-    DEVICE_CONNECTED_WINDOW_SECS, HOLDING_DIR_REL, PhotosCatalogState, PhotosCatalogStatus,
-    SCAN_BUSY, SCAN_RESTART, can_run_others_face_check, capable_device_kinds, choose_range,
+    DEVICE_CONNECTED_WINDOW_SECS, HOLDING_DIR_REL, PHOTOS_NO_CHOSEN_RANGE, PHOTOS_NOT_SET_UP,
+    PHOTOS_SCAN_INCOMPLETE, PHOTOS_TURNED_OFF, PhotosCatalogState, PhotosCatalogStatus, SCAN_BUSY,
+    SCAN_RESTART, can_run_others_face_check, capable_device_kinds, choose_range,
     choose_range_with_live_seen, dashboard_state, dashboard_state_at,
-    dashboard_state_with_live_seen, holding_root, is_smart_album_contract_error, lease_wanted,
-    list_landed_photos, mark_wanted_non_copy, photos_catalog_status, photos_library_enabled,
-    photos_library_visible, photos_needs_attention, rebuild_from_plain_json, rebuild_sqlite_index,
-    record_capable_device, remove_capable_device, scan_batch, scan_batch_for_attempt, scan_changes,
-    scan_finish, scan_finish_for_attempt, scan_start, scan_start_with_activation, set_paused,
-    set_paused_with_live_seen, sqlite_cache_path, turn_off, turn_off_with_live_seen,
-    update_device_status, widen_range, widen_range_with_live_seen,
+    dashboard_state_with_live_seen, holding_root, is_precondition_error,
+    is_smart_album_contract_error, lease_wanted, list_landed_photos, mark_wanted_non_copy,
+    photos_catalog_status, photos_library_enabled, photos_needs_attention, rebuild_from_plain_json,
+    rebuild_sqlite_index, record_capable_device, remove_capable_device, scan_batch,
+    scan_batch_for_attempt, scan_changes, scan_finish, scan_finish_for_attempt, scan_start,
+    scan_start_with_activation, set_paused, set_paused_with_live_seen, sqlite_cache_path, turn_off,
+    turn_off_with_live_seen, update_device_status, widen_range, widen_range_with_live_seen,
 };
 #[cfg(test)]
 use keep::ingest_photo_copy_with;
@@ -2212,24 +2213,78 @@ mod tests {
     }
 
     #[test]
-    fn row_visibility_requires_capable_ios_device_or_existing_photos_state() {
+    fn catalog_and_dashboard_stay_read_only_across_empty_legacy_unpaired_and_disabled_journals() {
         let dir = tempfile::tempdir().unwrap();
         let journal = dir.path();
 
-        // Case (a): fresh journal with no paired devices -> enabled, NOT visible.
-        assert!(photos_library_enabled(journal));
-        assert!(!photos_library_visible(journal));
+        // Seed an entity faceprints directory so any accidental face-index lock
+        // acquisition on an unconfigured visit would write under health/locks/ or entities/.
+        let entity_dir = journal.join("entities/alice");
+        fs::create_dir_all(&entity_dir).unwrap();
+        fs::write(entity_dir.join("faceprints.npz"), b"synthetic-npz").unwrap();
 
-        // Case (b): paired old iOS app (in authorized_clients.json, never checked in) -> NOT visible.
+        fn snapshot_paths(root: &Path) -> Vec<std::path::PathBuf> {
+            fn walk(base: &Path, cur: &Path, out: &mut Vec<std::path::PathBuf>) {
+                let mut entries: Vec<_> = fs::read_dir(cur).unwrap().map(|e| e.unwrap()).collect();
+                entries.sort_by_key(|e| e.file_name());
+                for entry in entries {
+                    let path = entry.path();
+                    out.push(path.strip_prefix(base).unwrap().to_path_buf());
+                    if entry.file_type().unwrap().is_dir() {
+                        walk(base, &path, out);
+                    }
+                }
+            }
+            let mut out = Vec::new();
+            walk(root, root, &mut out);
+            out
+        }
+
+        // 1. Fresh empty journal: enabled, catalog available, dashboard ready_to_set_up, zero writes.
+        let before_empty = snapshot_paths(journal);
+        assert!(photos_library_enabled(journal));
+        assert_eq!(
+            photos_catalog_status(journal).state,
+            PhotosCatalogState::Available
+        );
+        let empty_state = dashboard_state(journal).unwrap();
+        assert_eq!(empty_state.state, "ready_to_set_up");
+        assert_eq!(empty_state.substate, "never_set_up");
+        assert!(empty_state.capable_device_kinds.is_empty());
+        assert!(!empty_state.profile_pics_enabled);
+        let wire = serde_json::to_value(&empty_state).unwrap();
+        assert_eq!(wire["capable_device_kinds"], serde_json::json!([]));
+        assert_eq!(snapshot_paths(journal), before_empty);
+
+        // Mutations on an unconfigured journal fail closed without creating holding or lock files.
+        for err in [
+            choose_range(journal, &RangeSpec::Preset("1y".into())).unwrap_err(),
+            widen_range(journal, &RangeSpec::Preset("all".into())).unwrap_err(),
+            set_paused(journal, true).unwrap_err(),
+            set_paused(journal, false).unwrap_err(),
+            turn_off(journal).unwrap_err(),
+        ] {
+            assert_eq!(err, PHOTOS_NOT_SET_UP);
+            assert!(is_precondition_error(&err));
+        }
+        assert_eq!(snapshot_paths(journal), before_empty);
+
+        // 2. Paired legacy client (never checked in) -> still empty capable_device_kinds.
         fs::create_dir_all(journal.join("link")).unwrap();
         fs::write(
             journal.join("link/authorized_clients.json"),
             r#"[{"kind":"cert","fingerprint":"sha256:old-iphone","device_label":"Old Phone","paired_at":"2026-11-01T00:00:00Z","instance_id":"old-1"}]"#,
         )
         .unwrap();
-        assert!(!photos_library_visible(journal));
+        let legacy_state = dashboard_state(journal).unwrap();
+        assert_eq!(legacy_state.state, "ready_to_set_up");
+        assert!(legacy_state.capable_device_kinds.is_empty());
+        assert_eq!(
+            photos_catalog_status(journal).state,
+            PhotosCatalogState::Available
+        );
 
-        // Non-iOS device kinds (mac/android) do not unlock phase-1 iOS/iPadOS visibility.
+        // Non-iOS check-in does not fabricate an iOS capable device kind or holding dir.
         update_device_status(
             journal,
             "sha256:old-iphone",
@@ -2241,10 +2296,11 @@ mod tests {
             Some(false),
         )
         .unwrap();
-        assert!(!photos_library_visible(journal));
+        assert!(capable_device_kinds(journal).is_empty());
         assert!(!holding_root(journal).exists());
 
-        // Capable iPad checks in with source_enabled=false -> visible, holding dir NOT created!
+        // 3. Capable iPad checks in with source_enabled=false -> capable_device_kinds reports ipad
+        //    without creating holding_root or raising attention.
         fs::write(
             journal.join("link/authorized_clients.json"),
             r#"[
@@ -2264,16 +2320,112 @@ mod tests {
             Some(false),
         )
         .unwrap();
-        assert!(photos_library_visible(journal));
         assert!(!holding_root(journal).exists());
         let st = dashboard_state(journal).unwrap();
         assert_eq!(st.state, "ready_to_set_up");
         assert!(st.attention_reason.is_none());
         assert_eq!(st.capable_device_kinds, vec!["ipad".to_owned()]);
 
-        // Unpairing the capable device hides the row again when no photos state exists.
+        // 4. Unpairing the capable device clears capable_device_kinds while keeping catalog/dashboard open.
         remove_capable_device(journal, "sha256:new-ipad").unwrap();
-        assert!(!photos_library_visible(journal));
+        let unpaired = dashboard_state(journal).unwrap();
+        assert_eq!(unpaired.state, "ready_to_set_up");
+        assert!(unpaired.capable_device_kinds.is_empty());
+        assert_eq!(
+            photos_catalog_status(journal).state,
+            PhotosCatalogState::Available
+        );
+
+        // 5. Explicit photos_library.enabled: false reports Off in catalog and false for attention.
+        fs::create_dir_all(journal.join("config")).unwrap();
+        fs::write(
+            journal.join("config/journal.json"),
+            r#"{"photos_library":{"enabled":false}}"#,
+        )
+        .unwrap();
+        assert!(!photos_library_enabled(journal));
+        assert!(!photos_needs_attention(journal));
+        assert_eq!(
+            photos_catalog_status(journal).state,
+            PhotosCatalogState::Off
+        );
+    }
+
+    #[test]
+    fn mutation_guards_enforce_scan_and_choice_preconditions_including_rescan_window() {
+        let dir = tempfile::tempdir().unwrap();
+        let journal = dir.path();
+
+        // Mid-initial-scan (scan_active=true, scan_complete=false): choose/widen/pause refuse,
+        // while turn_off succeeds once holding_root exists.
+        scan_start(
+            journal,
+            "dev-1",
+            "Test Phone",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        assert_eq!(
+            choose_range(journal, &RangeSpec::Preset("1y".into())).unwrap_err(),
+            PHOTOS_SCAN_INCOMPLETE
+        );
+        assert_eq!(
+            widen_range(journal, &RangeSpec::Preset("all".into())).unwrap_err(),
+            PHOTOS_SCAN_INCOMPLETE
+        );
+        assert_eq!(
+            set_paused(journal, true).unwrap_err(),
+            PHOTOS_NO_CHOSEN_RANGE
+        );
+        assert_eq!(
+            set_paused(journal, false).unwrap_err(),
+            PHOTOS_NO_CHOSEN_RANGE
+        );
+
+        // Finish scan (scan_complete=true, chosen_range=None): widen/pause refuse, choose succeeds.
+        let p1 = make_row(
+            "asset-guard-1",
+            "2026-11-19T18:00:00Z",
+            &[SMART_CAPTURED_BY_ME],
+        );
+        scan_batch(journal, "dev-1", 0, vec![p1], Some(1)).unwrap();
+        scan_finish(journal, "dev-1", Some(1), None, Some("authorized"), Some(0)).unwrap();
+        assert_eq!(
+            widen_range(journal, &RangeSpec::Preset("all".into())).unwrap_err(),
+            PHOTOS_NO_CHOSEN_RANGE
+        );
+        assert_eq!(
+            set_paused(journal, true).unwrap_err(),
+            PHOTOS_NO_CHOSEN_RANGE
+        );
+        choose_range(journal, &RangeSpec::Preset("30d".into())).unwrap();
+
+        // Active rescan (scan_active=true while scan_complete stays true): choose/widen refuse.
+        scan_start(
+            journal,
+            "dev-1",
+            "Test Phone",
+            "iphone",
+            "authorized",
+            1,
+            std_catalog(),
+        )
+        .unwrap();
+        assert_eq!(
+            choose_range(journal, &RangeSpec::Preset("1y".into())).unwrap_err(),
+            PHOTOS_SCAN_INCOMPLETE
+        );
+        assert_eq!(
+            widen_range(journal, &RangeSpec::Preset("all".into())).unwrap_err(),
+            PHOTOS_SCAN_INCOMPLETE
+        );
+        // turn_off still succeeds during an active scan/rescan.
+        let off = turn_off(journal).unwrap();
+        assert_eq!(off.state, "off");
+        assert_eq!(turn_off(journal).unwrap_err(), PHOTOS_TURNED_OFF);
     }
 
     #[test]

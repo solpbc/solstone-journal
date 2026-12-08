@@ -18,6 +18,7 @@ Format adapted from [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- sources now always shows the photos row and opens its page on every journal, even before an iphone or ipad is paired, or when photo sync is turned off in your journal config. until an updated solstone app on a paired iphone or ipad connects, the row and page no longer assume you have one paired.
 - your iphone or ipad now keeps sending photos from your Photos library while your journal is still working through earlier ones, and each photo lands in your journal as soon as it arrives. this works with the solstone app you already have.
 - with an updated solstone app, photos from your Photos library now show as that device's recent activity on home, as screenshots do. if one can't come in, home marks that device.
 - the import page on android and iphone development journals no longer has a Plaud row.

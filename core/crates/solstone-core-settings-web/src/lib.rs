@@ -21,6 +21,7 @@ pub enum CatalogSyncState {
     Attention,
     Disconnected,
     Available,
+    Off,
 }
 
 /// Read-only sync provider summary for `GET /app/sources/api/catalog`.

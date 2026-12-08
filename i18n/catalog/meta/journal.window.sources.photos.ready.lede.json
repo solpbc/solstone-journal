@@ -1,12 +1,12 @@
 {
-  "description": "Detail view explanation when photos has not been scanned yet.",
+  "description": "Detail view explanation when photos has not been scanned yet (zero or multiple capable device kinds).",
   "context": "Journal window, /app/sources/photos ready state.",
   "bundles": [
     "journal-window"
   ],
   "arguments": [],
   "format_intent": "text",
-  "source_revision": "d28b794d8330399e2c8d275350f5af3d63b69926b9dea4b98d5d89d361207b88",
+  "source_revision": "f52b93e9550586c9199ff2cf17bcce8beb3d5d3a3a2aaf395565dc015f29cfcd",
   "max_length": 259,
   "risk": "routine",
   "auto_merge": true,

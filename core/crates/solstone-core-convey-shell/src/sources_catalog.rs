@@ -301,6 +301,7 @@ fn sync_wire_status(state: CatalogSyncState) -> &'static str {
         CatalogSyncState::Attention => "attention",
         CatalogSyncState::Disconnected => "disconnected",
         CatalogSyncState::Available => "available",
+        CatalogSyncState::Off => "off",
     }
 }
 
@@ -342,6 +343,7 @@ fn sync_status_label(locale: &str, slug: &str, status: &CatalogSyncStatus) -> St
         CatalogSyncState::Paused => "journal.window.sources.catalog.sync.status.paused",
         CatalogSyncState::Disconnected => "journal.window.sources.catalog.sync.status.disconnected",
         CatalogSyncState::Available => "journal.window.sources.catalog.sync.status.available",
+        CatalogSyncState::Off => "journal.window.sources.catalog.sync.status.off",
         CatalogSyncState::Attention => {
             if slug == "garmin" && status.attention_code.as_deref() == Some("key_expiring") {
                 "journal.window.sources.catalog.sync.status.attention.expiring"
@@ -395,34 +397,34 @@ fn build_syncs(
         &email,
     ));
 
-    if let Some(photos) = photos_catalog_status(root) {
-        let mapped = CatalogSyncStatus {
-            state: match photos.state {
-                PhotosCatalogState::Connected => CatalogSyncState::Connected,
-                PhotosCatalogState::SettingUp => CatalogSyncState::SettingUp,
-                PhotosCatalogState::Paused => CatalogSyncState::Paused,
-                PhotosCatalogState::Attention => CatalogSyncState::Attention,
-                PhotosCatalogState::Disconnected => CatalogSyncState::Disconnected,
-                PhotosCatalogState::Available => CatalogSyncState::Available,
-            },
-            attention_code: photos.attention_reason,
-        };
-        syncs.push(sync_entry(
-            locale,
-            "photos",
-            "journal.window.sources.photos.title",
-            "journal.window.sources.catalog.sync.photos.desc",
-            "image",
-            &[
-                "apple photos",
-                "camera roll",
-                "pictures",
-                "icloud",
-                "library",
-            ],
-            &mapped,
-        ));
-    }
+    let photos = photos_catalog_status(root);
+    let mapped_photos = CatalogSyncStatus {
+        state: match photos.state {
+            PhotosCatalogState::Connected => CatalogSyncState::Connected,
+            PhotosCatalogState::SettingUp => CatalogSyncState::SettingUp,
+            PhotosCatalogState::Paused => CatalogSyncState::Paused,
+            PhotosCatalogState::Attention => CatalogSyncState::Attention,
+            PhotosCatalogState::Disconnected => CatalogSyncState::Disconnected,
+            PhotosCatalogState::Available => CatalogSyncState::Available,
+            PhotosCatalogState::Off => CatalogSyncState::Off,
+        },
+        attention_code: photos.attention_reason,
+    };
+    syncs.push(sync_entry(
+        locale,
+        "photos",
+        "journal.window.sources.photos.title",
+        "journal.window.sources.catalog.sync.photos.desc",
+        "image",
+        &[
+            "apple photos",
+            "camera roll",
+            "pictures",
+            "icloud",
+            "library",
+        ],
+        &mapped_photos,
+    ));
 
     let granola = granola_catalog_status(root);
     syncs.push(sync_entry(
@@ -812,17 +814,19 @@ mod tests {
         assert_eq!(desktop["devices_unavailable"], false);
         assert_eq!(desktop["devices"], json!([]));
 
-        // Photos hidden when not visible; Garmin hidden when garmin_available = false.
-        let sync_slugs: Vec<&str> = desktop["syncs"]
-            .as_array()
-            .expect("syncs array")
+        // Photos is always present (available on an empty journal); Garmin hides when unavailable.
+        let syncs = desktop["syncs"].as_array().expect("syncs array");
+        let sync_slugs: Vec<&str> = syncs
             .iter()
             .filter_map(|row| row["slug"].as_str())
             .collect();
         assert!(sync_slugs.contains(&"email"));
         assert!(sync_slugs.contains(&"granola"));
         assert!(sync_slugs.contains(&"plaud"));
-        assert!(!sync_slugs.contains(&"photos"));
+        assert_eq!(sync_slugs.iter().filter(|&&s| s == "photos").count(), 1);
+        let photos_row = syncs.iter().find(|r| r["slug"] == "photos").unwrap();
+        assert_eq!(photos_row["status"], "available");
+        assert_eq!(photos_row["href"], "/app/sources/photos");
         assert!(!sync_slugs.contains(&"garmin"));
 
         // Generic catch-alls excluded from importers[]; old_blogs & google_takeout families intact.
@@ -1087,6 +1091,53 @@ mod tests {
             )
         );
         assert_eq!(p4["waiting"]["repairs_count"], 1);
+
+        // 5. Explicit photos_library.enabled: false keeps one Photos entry with status "off"
+        //    and repairs_count == 0; turned_off.json reports status "disconnected".
+        let j5 = fresh_journal();
+        fs::write(
+            j5.path().join("config/journal.json"),
+            serde_json::to_vec(&json!({
+                "setup": { "completed_at": 1767225600 },
+                "photos_library": { "enabled": false }
+            }))
+            .unwrap(),
+        )
+        .unwrap();
+        let p5 = build_catalog_payload(j5.path(), None, ENGLISH, now, false);
+        let p5_photos: Vec<_> = p5["syncs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .filter(|r| r["slug"] == "photos")
+            .collect();
+        assert_eq!(p5_photos.len(), 1);
+        assert_eq!(p5_photos[0]["status"], "off");
+        assert_eq!(
+            p5_photos[0]["status_label"],
+            crate::window_catalog::text(ENGLISH, "journal.window.sources.catalog.sync.status.off")
+        );
+        assert_eq!(p5["waiting"]["repairs_count"], 0);
+        assert!(!solstone_core_photos_library::photos_needs_attention(
+            j5.path()
+        ));
+
+        let j6 = fresh_journal();
+        fs::create_dir_all(j6.path().join("config/photos")).unwrap();
+        fs::write(
+            j6.path().join("config/photos/turned_off.json"),
+            br#"{"turned_off_at":"2026-12-01T00:00:00Z"}"#,
+        )
+        .unwrap();
+        let p6 = build_catalog_payload(j6.path(), None, ENGLISH, now, false);
+        let p6_photos = p6["syncs"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|r| r["slug"] == "photos")
+            .expect("photos entry present when turned off");
+        assert_eq!(p6_photos["status"], "disconnected");
+        assert_eq!(p6["waiting"]["repairs_count"], 0);
     }
 
     #[test]

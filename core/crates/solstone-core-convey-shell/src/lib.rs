@@ -2526,8 +2526,8 @@ fn router_with_roots_and_options(
         .route("/app/sources/", get(sources_shell))
         .route("/app/sources/email", get(sources_shell))
         .route("/app/sources/email/", get(sources_shell))
-        .route("/app/sources/photos", get(photos_sources_shell))
-        .route("/app/sources/photos/", get(photos_sources_shell))
+        .route("/app/sources/photos", get(sources_shell))
+        .route("/app/sources/photos/", get(sources_shell))
         .route("/app/sources/granola", get(sources_shell))
         .route("/app/sources/granola/", get(sources_shell))
         .route("/app/sources/plaud", get(sources_shell))
@@ -2814,18 +2814,6 @@ async fn more_static(Path(rest): Path<String>) -> Response {
 }
 
 async fn sources_shell() -> Response {
-    asset_response("/static/shell.html")
-}
-
-async fn photos_sources_shell(Extension(root): Extension<Arc<JournalRoot>>) -> Response {
-    let visible = tokio::task::spawn_blocking(move || {
-        solstone_core_photos_library::photos_library_visible(&root.0)
-    })
-    .await
-    .unwrap_or(false);
-    if !visible {
-        return StatusCode::NOT_FOUND.into_response();
-    }
     asset_response("/static/shell.html")
 }
 
@@ -3139,16 +3127,16 @@ mod tests {
             super::desktop_source_shell_for(false).status(),
             StatusCode::NOT_FOUND
         );
-        // `/app/sources/photos` is 404 on a fresh journal until a capable iPhone/iPad reports in.
+        // `/app/sources/photos` always serves the shell on a fresh journal, with a capable device,
+        // and when `photos_library.enabled: false` (so the detail view can render its state).
         for path in ["/app/sources/photos", "/app/sources/photos/"] {
             let response = app
                 .clone()
                 .oneshot(Request::get(path).body(Body::empty()).expect("request"))
                 .await
                 .expect("router responds");
-            assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
         }
-        // Once a capable iPhone reports in, `/app/sources/photos` serves the shell.
         solstone_core_photos_library::record_capable_device(
             journal.path(),
             "sha256:capable-iphone",
@@ -3164,7 +3152,6 @@ mod tests {
                 .expect("router responds");
             assert_eq!(response.status(), StatusCode::OK, "{path}");
         }
-        // Explicit `photos_library.enabled: false` still hides `/app/sources/photos`.
         fs::write(
             journal.path().join("config/journal.json"),
             br#"{"setup":{"completed_at":1700000000000},"photos_library":{"enabled":false}}"#,
@@ -3176,7 +3163,7 @@ mod tests {
                 .oneshot(Request::get(path).body(Body::empty()).expect("request"))
                 .await
                 .expect("router responds");
-            assert_eq!(response.status(), StatusCode::NOT_FOUND, "{path}");
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
         }
     }
 
